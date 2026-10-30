@@ -28,6 +28,7 @@ docs/
 │   └── api/                 기능별 API 계약
 │       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │       └── (기능 이름).md    product/features와 같은 이름
+├── design/                  디자인 시스템, 토큰, 화면 시안 19장(PNG·HTML), 화면 지도
 ├── prompts/                 Claude Code 작업 프롬프트
 └── _archive/                쪼개기 전 원본(00~05), 고치지 않음
 ```
@@ -38,6 +39,7 @@ docs/
 | 테이블을 만들 때 | `dev/data-model.md` |
 | 구조·기술 선택이 궁금할 때 | `dev/architecture.md` |
 | 방향이 헷갈릴 때 | `product/concept.md` |
+| 화면(iOS)을 만들 때 | `design/screens.md` → 시안 + `product/features/<기능>.md` + `design/design-system.md` |
 
 우선순위: API 계약(`dev/api`) = 기능 명세(`product/features`) > 데이터 모델 > 나머지. 둘이 어긋나면 작업을 멈추고 사람에게 묻습니다.
 
@@ -55,4 +57,4 @@ docs/
 
 원본 기획 문서(기록용, 더 이상 고치지 않음): [컨셉·화면 목록](https://claude.ai/artifact/2Hp9VucHAFE4w6tFYVsUJe) · [기능 명세와 정책](https://claude.ai/artifact/G3FdUWEMdkkdhrdHsZfZH5) · [API 명세](https://claude.ai/artifact/QtYTTZMHGKahVyXyKgh2Et) · [성공 지표](https://claude.ai/artifact/TSTSLhtK55se6NddU5uuY1) · [백엔드 계획·ERD](https://claude.ai/artifact/5xzDtRxkdvgdv8eoQx527k)
 
-iOS 개발을 시작할 때 디자인 시스템 토큰과 README, 시안 스크린샷을 `docs/design/`으로 옮깁니다.
+디자인 시스템과 화면 시안은 `docs/design/`으로 옮겼습니다(2026-10-30). Claude Code는 claude.ai 링크를 열 수 없으므로 iOS 작업은 그 폴더를 기준으로 합니다.
