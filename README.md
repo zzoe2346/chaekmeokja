@@ -1,0 +1,27 @@
+# 책먹자
+
+책을 읽다가 좋은 페이지를 찍으면 표시한 문장과 AI가 고른 핵심 문장을 정리해 쌓아 주고, 해볼 일과 복습으로 이어 주는 iOS 독서 앱입니다. 이 저장소에 서버, 분석 워커, iOS 앱, 문서를 함께 둡니다.
+
+- **먹는다**: 독서 중 페이지 촬영 → 백그라운드 업로드
+- **소화한다**: OCR + 형광펜·밑줄 판별 + AI 핵심 문장 추천 → 되짚어 보기
+- **영양이 된다**: 해보기 제안, 비슷한 문장, 복습 알림
+
+## 구조
+
+```
+chaekmeokja/
+├── server/   Spring Boot API (Java 21)
+├── worker/   Python 분석 워커 (OCR, OpenCV, LLM)
+├── ios/      SwiftUI 앱 — 나중에
+└── docs/     기획·설계 문서, Claude Code 작업 프롬프트
+```
+
+## 로컬 실행 (뼈대가 만들어진 뒤)
+
+```bash
+docker compose up -d          # PostgreSQL(pgvector), MinIO
+cd server && ./gradlew bootRun
+./gradlew test                # Testcontainers 통합 테스트 포함
+```
+
+자세한 설계는 [docs/README.md](docs/README.md)부터 보세요. 브랜치·커밋·PR 규칙은 [docs/dev/git.md](docs/dev/git.md).

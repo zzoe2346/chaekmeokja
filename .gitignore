@@ -1,0 +1,38 @@
+# Gradle / Java
+.gradle/
+build/
+out/
+*.class
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+
+# Local data
+data/
+*.log
+
+# iOS / Xcode
+ios/**/xcuserdata/
+ios/**/DerivedData/
+*.xcuserstate
+ios/**/build/
+Pods/
+
+# Node (도구용)
+node_modules/

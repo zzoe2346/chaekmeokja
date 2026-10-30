@@ -1,0 +1,184 @@
+# 데이터 모델
+
+사진은 독서 세션에 속하고, 처리 작업과 추출 문장은 사진에 매달립니다.
+
+```mermaid
+erDiagram
+  USERS ||--o{ AUTH_PROVIDERS : signs_in_with
+  USERS ||--o{ REFRESH_TOKENS : holds
+  USERS ||--o{ DEVICES : notifies
+  USERS ||--o{ BOOKS : owns
+  BOOKS ||--o{ READING_SESSIONS : has
+  READING_SESSIONS ||--o{ PAGE_IMAGES : contains
+  PAGE_IMAGES ||--o{ PROCESSING_JOBS : triggers
+  PAGE_IMAGES ||--o{ PAGE_SENTENCES : splits_into
+  PAGE_IMAGES ||--o| REVIEW_DRAFTS : draft_of
+  PAGE_IMAGES ||--o{ HIGHLIGHTS : yields
+  READING_SESSIONS ||--o{ ACTION_ITEMS : suggests
+  ACTION_ITEMS ||--o{ ACTION_SOURCES : cites
+  HIGHLIGHTS ||--o{ ACTION_SOURCES : source_of
+  USERS ||--o{ REVIEWS : gets
+  HIGHLIGHTS ||--o{ REVIEWS : reviewed_as
+  USERS ||--o{ EVENTS : logs
+  USERS ||--o{ USER_AGREEMENTS : agrees
+  USERS {
+    bigint id PK
+    string email "nullable"
+    boolean notification_asked
+    time review_notify_at
+    string time_zone
+    boolean review_enabled
+    boolean hide_preview
+    timestamp deleted_at
+  }
+  AUTH_PROVIDERS {
+    bigint id PK
+    bigint user_id FK
+    string provider
+    string provider_user_id
+    string apple_auth_code
+  }
+  REFRESH_TOKENS {
+    bigint id PK
+    bigint user_id FK
+    string token_hash
+    timestamp expires_at
+    timestamp revoked_at
+  }
+  DEVICES {
+    string id PK
+    bigint user_id FK
+    string push_token
+    string app_version
+  }
+  BOOKS {
+    bigint id PK
+    bigint user_id FK
+    string title
+    string author
+    string status
+  }
+  READING_SESSIONS {
+    bigint id PK
+    bigint book_id FK
+    string status
+    timestamp started_at
+    timestamp last_activity_at
+    timestamp ended_at
+    string ended_reason
+    timestamp review_completed_at
+    int regenerations_used
+  }
+  PAGE_IMAGES {
+    bigint id PK
+    bigint session_id FK
+    string storage_key
+    int shot_order
+    int page_number
+    string status
+    float ocr_confidence
+    float blur_score
+    jsonb client_ocr
+    bigint replaced_by FK
+  }
+  PROCESSING_JOBS {
+    bigint id PK
+    bigint image_id FK
+    string status
+    int retry_count
+    timestamp run_after
+  }
+  PAGE_SENTENCES {
+    bigint id PK
+    bigint image_id FK
+    int idx
+    text raw_text
+    string bbox
+    int llm_rank
+    string llm_prompt_version
+  }
+  REVIEW_DRAFTS {
+    bigint image_id PK
+    jsonb selections
+    jsonb manual_texts
+    boolean skipped
+    timestamp updated_at
+  }
+  HIGHLIGHTS {
+    bigint id PK
+    bigint image_id FK
+    int sentence_start_idx
+    int sentence_end_idx
+    int sentence_count
+    text text
+    text edited_text
+    string edit_method
+    string mark_type
+    string detected_by
+    string review_status
+    vector embedding
+  }
+  ACTION_ITEMS {
+    bigint id PK
+    bigint session_id FK
+    string status
+    text content
+    text original_content
+    timestamp done_at
+    timestamp deleted_at
+  }
+  ACTION_SOURCES {
+    bigint action_id FK
+    bigint highlight_id FK
+  }
+  REVIEWS {
+    bigint id PK
+    bigint user_id FK
+    bigint highlight_id FK
+    date review_date
+    timestamp push_sent_at
+  }
+  EVENTS {
+    uuid event_id PK
+    bigint user_id FK
+    string name
+    jsonb props
+    timestamp occurred_at
+  }
+  IDEMPOTENCY_KEYS {
+    string key PK
+    bigint user_id FK
+    string request_hash
+    jsonb response
+    timestamp expires_at
+  }
+  USER_AGREEMENTS {
+    bigint id PK
+    bigint user_id FK
+    timestamp age_confirmed_at
+    string terms_version
+    string privacy_version
+    timestamp created_at
+  }
+  ACCOUNT_DELETION_REASONS {
+    bigint id PK
+    string code
+    text text
+    date deleted_on
+  }
+```
+
+- `PROCESSING_JOBS`를 분리해 두면 재처리 이력과 실패·재시도 횟수를 추적할 수 있고, `idempotency_key`(지금은 별도 IDEMPOTENCY\_KEYS 테이블)로 같은 업로드의 중복 작업을 막습니다.
+- **문장 단위 + 합치기**: OCR 결과를 `PAGE_SENTENCES`에 페이지 내 순서(`idx`)대로 저장하고, 저장한 문장(묶음)인 `HIGHLIGHTS`는 그 목록의 `sentence_start_idx`\~`sentence_end_idx`만 가집니다. 합치기는 끝 번호를 늘리는 것, 나누기는 한 행을 두 행으로 쪼개는 것이라 로직이 단순하고, 같은 사진 안 이어진 문장만 합칠 수 있다는 규칙도 `image_id`와 번호 연속성으로 검증할 수 있습니다.
+- 자동 판별이든 직접 고르기든 저장 형태는 같고, 어떻게 골랐는지는 `detected_by`(OpenCV·LLM·사용자)로만 구분합니다.
+- **글자 고치기(2026-10-30)**: `text`는 OCR 원문 묶음으로 바꾸지 않고, 사용자가 고친 글자는 `edited_text`에, 어떻게 고쳤는지는 `edit_method`(`manual`·`ai`, 안 고쳤으면 null)에 둡니다. 자동 LLM 교정은 없고, AI 교정은 사용자가 결과를 보고 적용했을 때만 `ai`로 남습니다(MY-05, P-MY-02). 화면과 검색은 `edited_text`가 있으면 그것, 없으면 `text`를 씁니다. 원문을 남겨 두므로 문장 수정률과 AI 교정 적용률을 바로 계산할 수 있고, 추천 문장이 지어낸 것인지는 `PAGE_SENTENCES` 원문과 대조합니다.
+- **핵심 문장 추천(2026-10-24)**: LLM은 표시 정보 없이 페이지의 핵심 문장을 순위대로 최대 4개 고르고, `PAGE_SENTENCES.llm_rank`(1\~4, 안 고르면 null)와 `llm_prompt_version`에 남긴다. 화면에 보일 추천 2개는 저장된 순위에서 표시한 문장과 겹치는 것을 빼고 계산한다. 표시한 페이지에서는 `llm_rank`와 표시 결과를 비교해 추천 일치율을 바로 구한다(`experiments.md`). 칼럼 이름은 dev 검토 때 다시 본다.
+- `review_status`(제안·확정·해제)로 미리 선택된 문장의 해제 비율과 추천 문장 채택 비율을 계산합니다. 되짚어 보기 A안을 검증하는 데이터입니다.
+- `ACTION_ITEMS`는 출처 묶음과 세션을 함께 가지고, `regenerate_count`로 다시 제안받기 횟수 제한과 LLM 호출 비용을 추적합니다.
+- `PAGE_IMAGES.ocr_confidence`가 낮으면 되짚어 보기에서 "글자를 잘 읽지 못했어요" 표시를 붙입니다.
+- **세션 종료(2026-10-30)**: 자동 종료는 `started_at + 6시간` 기준이고(P-SES-02), `ended_reason`(`user`·`auto`)으로 구분합니다. `last_activity_at`은 기록용으로만 남깁니다. `review_completed_at`이 있으면 되짚어 보기를 마친 세션이라 사진을 더 받지 않고, 없는 `done` 세션(사진 0장으로 끝남)은 늦게 온 사진을 받으면 `reviewing`으로 돌아갑니다(CAP-05).
+- **쪽수**: `PAGE_IMAGES.page_number` 하나만 둡니다. 되짚어 보기·문장 상세에서 고치면 그 사진의 문장 모두에 반영됩니다(CAP-06).
+- **계정(2026-10-30)**: `USERS.email`은 비어 있을 수 있고 유일 제약을 두지 않습니다. 계정은 `AUTH_PROVIDERS(provider, provider_user_id)` 유일 키로 찾습니다(P-AUTH-02). `USER_AGREEMENTS`는 나이 확인·약관 버전을 이력으로 쌓습니다(AUTH-04). `ACCOUNT_DELETION_REASONS`는 `user_id` 없이 익명으로 남아 계정 완전 삭제 뒤에도 지워지지 않습니다(SET-05).
+
+* **글자를 못 읽은 사진**: 사용자가 직접 입력한 문장은 `PAGE_SENTENCES`와 연결되지 않으므로 `HIGHLIGHTS.sentence_start_idx`·`sentence_end_idx`를 비워 두고 `text`만 저장하며, `detected_by = 사용자`, `mark_type = 직접 입력`으로 구분합니다. 다시 찍기는 되짚어 보기 안에서 바로 같은 `shot_order` 자리를 교체하고, "나중에 다시 찍기"(대기 상태)는 MVP에서 뺀니다. `ocr_confidence` 분포, 직접 입력·건너뛰기 비율로 이 경로가 얼마나 쓰이는지 확인합니다.
+* **API 명세에 맞춰 추가(2026-10-24)**: 계정·인증(`AUTH_PROVIDERS`, `REFRESH_TOKENS`, `DEVICES`), 되짚어 보기 임시 선택(`REVIEW_DRAFTS`), 복습(`REVIEWS`), 수집·멱등(`EVENTS`, `IDEMPOTENCY_KEYS`). 해보기는 제안과 저장을 같은 `ACTION_ITEMS`에 `status`(proposed·todo·done·dismissed·replaced)로 두고, 다시 제안 횟수는 세션 단위(`READING_SESSIONS.regenerations_used`)로 옮겼다. 근거 문장이 여러 개일 수 있어 해보기↔문장은 연결 테이블(`ACTION_SOURCES`)로 둔다. 멱등성 키는 사진별 칼럼 대신 `IDEMPOTENCY_KEYS`로 모았다.

@@ -1,0 +1,58 @@
+# 책먹자 문서
+
+기획 단계에서 Claude Docs로 만든 문서를 내보내 기능별로 나눈 것입니다(2026-10-24 기준).
+
+> **이 폴더가 기준 문서입니다.** 2026-10-24부터 명세가 바뀌면 이 폴더의 문서를 고치고, 가능하면 관련 코드와 같은 커밋에 넣습니다. claude.ai의 Claude Docs 문서는 기획 기록으로만 남기고 따로 고치지 않습니다.
+
+문서는 **기획(product)** 과 **개발(dev)** 으로 나뉘고, 기능마다 같은 이름의 파일이 한 쌍으로 있습니다. 예: `product/features/review.md`(무엇을, 완료 기준, 정책) ↔ `dev/api/review.md`(어떻게, API 계약).
+
+```
+docs/
+├── product/                 기획 (PRD)
+│   ├── concept.md           컨셉, 타깃, 차별점, MVP 범위, 말투
+│   ├── screens.md           화면 목록(S01~S19)과 되짚어 보기 규칙
+│   ├── metrics.md           성공 지표, 검증할 가설
+│   ├── open-questions.md    기획에서 확정이 필요한 것
+│   └── features/            기능별 사용자 스토리 · 완료 기준 · 정책(P-)
+│       ├── README.md        ID 읽는 법, 기능 문서 목록
+│       ├── auth.md  library.md  session-capture.md  review.md
+│       └── action.md  highlights.md  reminder.md  settings.md
+├── dev/                     개발 (설계)
+│   ├── architecture.md      구성도, 설계 결정(ADR 요약), 작업 처리 정책(P-JOB)
+│   ├── data-model.md        ERD
+│   ├── events.md            이벤트 정의와 수집 API
+│   ├── experiments.md       OCR·검출 실험 기록
+│   ├── roadmap.md           개발 순서, 진행 상황
+│   ├── open-questions.md    개발에서 열린 질문
+│   ├── git.md               브랜치·커밋·PR 규칙
+│   └── api/                 기능별 API 계약
+│       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
+│       └── (기능 이름).md    product/features와 같은 이름
+├── prompts/                 Claude Code 작업 프롬프트
+└── _archive/                쪼개기 전 원본(00~05), 고치지 않음
+```
+
+| 언제 | 볼 문서 |
+| --- | --- |
+| 기능을 구현·테스트할 때 | `product/features/<기능>.md` + `dev/api/<기능>.md` + `dev/api/conventions.md` |
+| 테이블을 만들 때 | `dev/data-model.md` |
+| 구조·기술 선택이 궁금할 때 | `dev/architecture.md` |
+| 방향이 헷갈릴 때 | `product/concept.md` |
+
+우선순위: API 계약(`dev/api`) = 기능 명세(`product/features`) > 데이터 모델 > 나머지. 둘이 어긋나면 작업을 멈추고 사람에게 묻습니다.
+
+## 시각 자료 (claude.ai 아티팩트)
+
+저장소에 넣지 않고 claude.ai에 둔 자료입니다. 링크는 비공개라 본인 계정에서만 열립니다.
+
+| 자료 | 내용 | 링크 |
+| --- | --- | --- |
+| 디자인 시스템 | 색·글자·간격 토큰, 컴포넌트, SwiftUI 대응 | https://claude.ai/artifact/DPMLTmthWJxxeQHC8McT7X |
+| 화면 시안 | 화면 19개 (서재, 책 고르기, 첫 가입 약관, 독서 중, 촬영, 되짚어 보기 6종, 직접 입력, 해보기 제안·목록·상세, 문장 상세, AI로 고치기, 복습 카드, 업데이트 필요) | https://claude.ai/artifact/WGA57qH2KkUeenfHqFR1Y2 |
+| 화면 흐름 애니메이션 | 16장면, 먹는다·소화한다·영양이 된다 | https://claude.ai/artifact/GuCTGkVmXpNDTkU5e1ZnFG |
+| 백엔드 아키텍처 | 구성 요소와 업로드·복습 흐름 애니메이션 | https://claude.ai/artifact/Mp2Q5ZPs2xFQ3WgUBJykEH |
+| 15초 소개 영상 | 앱 소개 애니메이션 | https://claude.ai/artifact/6juALdt3CUZy7JuMaom1qh |
+
+원본 기획 문서(기록용, 더 이상 고치지 않음): [컨셉·화면 목록](https://claude.ai/artifact/2Hp9VucHAFE4w6tFYVsUJe) · [기능 명세와 정책](https://claude.ai/artifact/G3FdUWEMdkkdhrdHsZfZH5) · [API 명세](https://claude.ai/artifact/QtYTTZMHGKahVyXyKgh2Et) · [성공 지표](https://claude.ai/artifact/TSTSLhtK55se6NddU5uuY1) · [백엔드 계획·ERD](https://claude.ai/artifact/5xzDtRxkdvgdv8eoQx527k)
+
+iOS 개발을 시작할 때 디자인 시스템 토큰과 README, 시안 스크린샷을 `docs/design/`으로 옮깁니다.
