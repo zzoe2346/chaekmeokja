@@ -11,9 +11,9 @@
 - 문서 지도: `docs/README.md`. 기능마다 기획·개발 파일이 같은 이름으로 한 쌍이다.
 - 기능의 완료 기준과 정책 값(P-): `docs/product/features/<기능>.md`
 - 그 기능의 API 계약: `docs/dev/api/<기능>.md`, 공통 규칙·에러 코드·상태 값: `docs/dev/api/conventions.md`
-- 데이터 모델: `docs/dev/data-model.md`, 설계 결정과 작업 큐 정책: `docs/dev/architecture.md`
+- 데이터 모델: `docs/dev/data-model.md`, 구조와 작업 큐 정책: `docs/dev/architecture.md`, 설계 결정: `docs/dev/decisions/`
 - 이벤트 정의: `docs/dev/events.md`
-- 작업에 필요한 기능 파일만 읽는다. `docs/_archive/`는 옛 원본이라 읽지 않는다.
+- 작업에 필요한 기능 파일만 읽는다. 아직 정하지 않은 것은 `docs/open-questions.md`.
 - 문서끼리 어긋나거나 문서에 없는 결정이 필요하면 **추측하지 말고 멈추고 물어볼 것.** API 계약을 바꾸는 변경은 반드시 먼저 묻는다.
 - 화면 용어: 앱에서는 "해보기", 코드·문서에서는 `action`.
 
