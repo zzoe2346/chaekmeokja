@@ -7,8 +7,8 @@
 
 오늘의 복습 문장은 매일 새벽 배치가 사용자마다 하나씩 골라 `REVIEWS` 행(날짜, 문장)으로 만들어 둡니다. 서재의 `todayReview`와 푸시는 같은 행을 쓰고, 푸시는 사용자가 정한 시각에 스케줄러가 보냅니다(RVW-01, RVW-04, P-RVW-03).
 
-- 푸시 본문: `{ "aps": { "alert": { "title": "예전에 먹은 문장, 다시 꺼내 볼까요?", "body": "질문은 답보다 오래 남는다" } }, "reviewId": "rv_..." }`. 미리보기 숨김이면 `title`만 "오늘의 문장이 도착했어요"로 보내고 `body`는 비운다(RVW-02).
-- 앱은 푸시의 `reviewId`로 복습 카드를 연다. 카드 내용은 `GET /highlights/{highlightId}`를 쓴다.
+- 푸시 본문: `{ "aps": { "alert": { "title": "예전에 먹은 문장, 다시 꺼내 볼까요?", "body": "질문은 답보다 오래 남는다" } }, "reviewId": "rv_...", "highlightId": "hl_..." }`. 미리보기 숨김이면 `title`만 "오늘의 문장이 도착했어요"로 보내고 `body`는 비운다(RVW-02).
+- 앱은 푸시의 `highlightId`로 복습 카드를 열고 내용은 `GET /highlights/{highlightId}`로 그린다. `reviewId`는 열기 이벤트(`review_opened`) 집계에 쓴다(결정 D18).
 
 - 고르는 규칙: 그 사용자의 `confirmed` 문장 중 `REVIEWS` 행이 한 번도 없는 문장을 먼저(먼저 남긴 순), 없으면 마지막 `REVIEWS.review_date`가 가장 오래된 것(P-RVW-03).
   - "복습했다" = `REVIEWS` 행이 만들어진 것(뽑힌 날). 열어 봤는지는 보지 않는다.
