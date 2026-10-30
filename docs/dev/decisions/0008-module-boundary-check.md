@@ -21,7 +21,6 @@
 - Spring Modulith는 규칙을 관례로 정해 주므로 테스트 한 줄로 시작할 수 있고, 모듈 하나만 띄우는 테스트(`@ApplicationModuleTest`), 모듈 사이 이벤트(`@ApplicationModuleListener`), 관계도 생성을 함께 준다. 이미 정한 "후속 처리는 이벤트로"와 맞는다.
 - ArchUnit은 규칙을 직접 쓸 수 있어 `CLAUDE.md`에 글로만 있던 코드 규칙을 옮기기 좋다. Spring Modulith가 내부에서 ArchUnit을 쓰므로 의존성 부담이 작다.
 - 대안 "ArchUnit만"은 가볍지만 모듈 경계 규칙을 직접 써야 하고, 모듈 단독 테스트와 이벤트 지원이 없다.
-- 설명 페이지: [책먹자 모듈 경계 검사](https://claude.ai/artifact/MTKa6EXdwa27jaw1MHnLEE)(claude.ai, 비공개).
 
 ## 대가와 재검토 조건
 

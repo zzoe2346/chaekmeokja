@@ -19,6 +19,7 @@
 - starter는 기술별: 웹은 `spring-boot-starter-webmvc`, Flyway는 `spring-boot-starter-flyway`를 따로. 테스트도 기술별 `-test` starter.
 - `@SpringBootTest`만으로는 MockMvc가 설정되지 않는다. `@AutoConfigureMockMvc`를 붙인다.
 - Jackson은 3이다. 패키지는 `tools.jackson`(어노테이션만 `com.fasterxml.jackson.annotation` 그대로). 매퍼를 바꾸려면 `JsonMapper` 빈을 둔다.
+- Testcontainers는 2다. 모듈 이름은 `org.testcontainers:testcontainers-postgresql`, 컨테이너 클래스는 `org.testcontainers.postgresql.PostgreSQLContainer`를 쓴다.
 - 확실하지 않은 API는 Boot 4 문서나 빌드로 확인하고 쓴다.
 
 ## 명령어

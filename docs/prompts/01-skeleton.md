@@ -5,7 +5,7 @@ CLAUDE.md와 docs/README.md를 먼저 읽고, 아래를 만드는 **계획부터
 ## 만들 것
 
 1. `server/`에 Spring Boot 4.1.x 프로젝트 (Java 21, Gradle Kotlin DSL, ADR 0009). 시작 전에 4.1 릴리스 노트를 확인하고, `server/CLAUDE.md` "Spring Boot 4 주의"를 따른다
-   - 의존성: webmvc, validation, data-jpa, postgresql, flyway, actuator, security(지금은 전부 허용), testcontainers(postgresql), junit, assertj (Boot 4의 기술별 starter 이름으로)
+   - 의존성: webmvc, validation, data-jpa, postgresql, flyway, actuator, security(지금은 전부 허용), testcontainers-postgresql(Testcontainers 2), junit, assertj (Boot 4의 기술별 starter 이름으로)
    - 모듈 경계 검사(ADR 0008): Spring Modulith 2.1.x(core, test, docs), ArchUnit
    - 패키지 루트 `com.chaekmeokja`, CLAUDE.md의 기능별 패키지 중 `common`만 실제로 만든다
 2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, MinIO. `.env.example` 포함
