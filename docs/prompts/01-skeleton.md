@@ -27,6 +27,10 @@ CLAUDE.md와 docs/README.md를 먼저 읽고, 아래를 만드는 **계획부터
    - `/app-config`가 정책 값을 돌려주는지
 
 8. `.github/workflows/server-ci.yml`: PR과 `main` 푸시에서 `server/` 변경이 있으면 JDK 21로 `./gradlew test`를 돌린다(Testcontainers가 GitHub Actions의 Docker로 동작하는지 확인)
+   - 기본 `./gradlew test`는 `@Tag("pending")`을 뺀다. pending만 돌리는 방법(예: `-PincludePending`)도 둔다
+   - "인수 테스트 불변" 검사: PR에서 `src/test/java/com/chaekmeokja/acceptance/` 아래 변경이 `@Tag("pending")` 삭제뿐인지 확인하고, 아니면 실패. PR에 `tests-approved` 라벨이 있으면 통과
+9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
+10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(테스트, 인수 테스트 불변), "Allow auto-merge", "Automatically delete head branches"
 
 ## 작업 방식
 
