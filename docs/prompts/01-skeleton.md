@@ -19,7 +19,7 @@ CLAUDE.md와 docs/README.md를 먼저 읽고, 아래를 만드는 **계획부터
 6. 모듈 경계 검사 (ADR 0008)
    - `common/package-info.java`에 `@ApplicationModule(type = Type.OPEN)` (공용 모듈이라 하위 패키지까지 공개)
    - `ModularityTest`: `ApplicationModules.of(...).verify()`와 `Documenter`로 모듈 관계도 생성
-   - `ArchitectureRulesTest`: domain은 infra를 모른다, api는 Repository를 직접 쓰지 않는다, 엔티티에 public setter 없음
+   - `ArchitectureRulesTest`: domain은 infra를 모른다, api는 Repository를 직접 쓰지 않는다, 엔티티에 public setter 없음, `common`은 다른 기능 모듈을 참조하지 않는다
    - 둘 다 `./gradlew test`에 포함
 7. 테스트
    - Testcontainers로 컨텍스트가 뜨고 Flyway가 적용되는 통합 테스트
