@@ -11,7 +11,7 @@ docs/dev/api/auth.md 전체와 docs/dev/api/settings.md의 `GET /me`·`POST /me/
 
 ## 공급자 검증
 
-- 공급자별 토큰 검증은 `ProviderTokenVerifier` 인터페이스로 감싸고, 이번 작업에서는 **테스트용 가짜 구현**과 애플(JWT 서명 검증) 하나만 실제로 만든다. 카카오·구글·네이버는 인터페이스 구현 틀만.
+- 공급자별 토큰 검증은 `ProviderTokenVerifier` 인터페이스로 감싸고, 이번 작업에서는 **테스트용 가짜 구현**과 애플(JWT 서명 검증 + `authorizationCode`를 애플 토큰 API로 교환해 리프레시 토큰을 암호화 저장, `docs/dev/api/auth.md`) 하나만 실제로 만든다. 카카오·구글·네이버는 인터페이스 구현 틀만.
 - 실제 키나 시크릿은 저장소에 넣지 않는다(`.env.example`에 이름만).
 
 ## 테스트 (기능 ID를 이름에)
