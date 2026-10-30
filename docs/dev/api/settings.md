@@ -38,7 +38,7 @@
 
 ## DELETE /me
 
-`{ "confirm": "DELETE", "reason": { "code": "not_using", "text": "..." } }`. `confirm`을 받아야 지운다. `reason`은 선택(SET-05). `code`는 `not_using`·`missing_feature`·`privacy`·`hard_to_use`·`other` 중 하나, `text`는 0\~200자. 사유는 사용자 ID 없이 `ACCOUNT_DELETION_REASONS`에 따로 남긴다. 즉시 모든 토큰을 폐기하고 공급자 연결(`auth_providers`)도 바로 지운 뒤 `202`를 돌려주며(같은 공급자로 다시 로그인하면 새 계정이 된다, 결정 D02), 사진·문장·해보기·이벤트의 완전 삭제는 뒤에서 7일 안에 끝낸다. 애플 계정이 연결돼 있으면 로그인 때 저장한 애플 리프레시 토큰으로 애플 토큰 해지 API를 부른다(P-DATA-01, 결정 D01).
+`{ "confirm": "DELETE", "reason": { "code": "not_using", "text": "..." } }`. `confirm`을 받아야 지운다. `reason`은 선택(SET-05). `code`는 `not_using`·`missing_feature`·`privacy`·`hard_to_use`·`other` 중 하나, `text`는 0\~200자. 사유는 사용자 ID 없이 `ACCOUNT_DELETION_REASONS`에 따로 남긴다. 즉시 모든 토큰을 폐기하고 공급자 연결(`auth_providers`)과 이메일(`users.email`)도 바로 지운 뒤 `202`를 돌려주며(같은 공급자로 다시 로그인하면 새 계정이 되고, 같은 이메일로 다른 공급자 로그인이 와도 계정 연결 안내가 뜨지 않는다, 결정 D02), 사진·문장·해보기·이벤트의 완전 삭제는 뒤에서 7일 안에 끝낸다. 애플 계정이 연결돼 있으면 로그인 때 저장한 애플 리프레시 토큰으로 애플 토큰 해지 API를 부른다(P-DATA-01, 결정 D01).
 
 ## PUT /me/devices/{deviceId} · DELETE
 

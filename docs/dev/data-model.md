@@ -82,6 +82,7 @@ erDiagram
     jsonb client_ocr
     bigint replaced_by FK
     string idempotency_key "사용자 안에서 유일"
+    string request_hash
   }
   PROCESSING_JOBS {
     bigint id PK
@@ -195,10 +196,11 @@ erDiagram
 * **글자를 못 읽은 사진**: 사용자가 직접 입력한 문장은 `PAGE_SENTENCES`와 연결되지 않으므로 `HIGHLIGHTS.sentence_start_idx`·`sentence_end_idx`를 비워 두고 `text`만 저장하며, `detected_by = 사용자`, `mark_type = 직접 입력`으로 구분합니다. 다시 찍기는 되짚어 보기 안에서 바로 같은 `shot_order` 자리를 교체하고, "나중에 다시 찍기"(대기 상태)는 MVP에서 뺀니다. `ocr_confidence` 분포, 직접 입력·건너뛰기 비율로 이 경로가 얼마나 쓰이는지 확인합니다.
 * **API 명세에 맞춰 추가(2026-10-24)**: 계정·인증(`AUTH_PROVIDERS`, `REFRESH_TOKENS`, `DEVICES`), 되짚어 보기 임시 선택(`REVIEW_DRAFTS`), 복습(`REVIEWS`), 수집·멱등(`EVENTS`, `IDEMPOTENCY_KEYS`). 해보기는 제안과 저장을 같은 `ACTION_ITEMS`에 `status`(proposed·todo·done·dismissed·replaced)로 두고, 다시 제안 횟수는 세션 단위(`READING_SESSIONS.regenerations_used`)로 옮겼다. 근거 문장이 여러 개일 수 있어 해보기↔문장은 연결 테이블(`ACTION_SOURCES`)로 둔다. 멱등성 키는 `IDEMPOTENCY_KEYS`로 모았다. 사진 등록만 예외로 `PAGE_IMAGES.idempotency_key`에 둔다(2026-10-30, ADR 0010).
 * **결정 반영(2026-10-30)**
-  * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행은 바로 지웁니다(D02).
+  * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).
   * `USERS.review_enabled`의 처음 값은 `false`입니다(D04).
   * 멱등성: `IDEMPOTENCY_KEYS`는 (사용자, 엔드포인트, 키)가 기본 키이고 처리 상태와 요청 해시를 둡니다. 사진 등록의 키는 `PAGE_IMAGES.idempotency_key`에 둡니다([ADR 0010](decisions/0010-idempotency.md)).
   * 썸네일은 저장하지 않습니다. 앱이 만듭니다(D11).
+  * 다시 찍기: 이전 사진은 `PAGE_IMAGES.status = replaced`와 `replaced_by`로 남기고, 그 사진의 `PAGE_SENTENCES`·`REVIEW_DRAFTS`는 지웁니다(D12).
   * 문장 삭제는 `HIGHLIGHTS.deleted_at`(소프트 삭제)이고, 계정 삭제 때 실제로 지웁니다(D17).
   * 해보기 제안: `READING_SESSIONS.suggestion_status`와 `ACTION_ITEMS.slot` + `(session_id, slot) WHERE status = 'proposed'` 부분 유니크 인덱스([ADR 0014](decisions/0014-action-suggestion-concurrency.md), 잠정). 제안과 해보기는 같은 행이라 공개 ID도 하나(`ac_`)입니다(D15).
   * 이벤트 발행 기록 표(`event_publication`)는 Spring Modulith가 쓰는 표로, 되짚어 보기 완료 이벤트에 씁니다([ADR 0013](decisions/0013-review-complete-transaction.md), 잠정).

@@ -17,7 +17,7 @@
 2. (잠정 [ADR 0011](../dev/decisions/0011-job-queue-lease.md), 확정 필요) 작업 가져가기 쿼리: `SKIP LOCKED` + `run_after`, 한 번에 몇 개, 가져간 작업의 타임아웃(P-JOB-01 60초)을 어떻게 감지할지(lease/heartbeat)
 3. (잠정 ADR 0011, 확정 필요) 재시도: 최대 3회, 간격 늘리기(지수 백오프 값), 최종 실패 시 사진 상태
 4. (잠정 [ADR 0012](../dev/decisions/0012-worker-writes-db.md), 확정 필요) 워커와 서버 경계: 워커가 결과를 DB에 직접 쓸지, 서버 내부 API로 보낼지
-5. 다시 찍기 교체 시점: 새 사진 분석이 끝날 때 이전 사진·결과를 지우는 트랜잭션
+5. 다시 찍기 교체 시점: 새 사진 분석이 끝날 때 이전 사진을 `replaced`로 바꾸고 그 결과를 지우는 트랜잭션(무엇을 남기고 지울지는 `docs/dev/api/session-capture.md`)
 
 ## 테스트 아이디어
 
