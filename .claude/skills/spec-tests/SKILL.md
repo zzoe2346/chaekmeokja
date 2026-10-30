@@ -28,7 +28,7 @@ disable-model-invocation: true
 
 ## 3. 확인
 
-- `./gradlew test -PincludePending`(또는 01단계에서 정한 방법)로 pending 테스트만 돌려, **모두 실패하는지** 본다. 구현이 없는데 통과하는 테스트는 아무것도 확인하지 않으므로 고친다. 응답이 없는 실패(404, 연결 실패)여도 된다.
+- `./gradlew test -PincludePending`(또는 0단계 뼈대에서 정한 방법)로 pending 테스트만 돌려, **모두 실패하는지** 본다. 구현이 없는데 통과하는 테스트는 아무것도 확인하지 않으므로 고친다. 응답이 없는 실패(404, 연결 실패)여도 된다.
 - 기본 `./gradlew test`는 그대로 초록이어야 한다.
 
 ## 4. PR

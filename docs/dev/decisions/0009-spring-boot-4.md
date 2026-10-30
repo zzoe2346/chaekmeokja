@@ -5,7 +5,7 @@
 
 ## 맥락
 
-서버 뼈대를 만들기 전에 Spring Boot 주 버전을 정해야 했다. `server/CLAUDE.md`와 뼈대 단계 프롬프트에는 "Spring Boot 3.x"로 적혀 있었다. 2026-10 기준 Maven Central의 최신은 3.5.16과 4.1.2다. Spring Modulith도 Boot 버전에 맞춰 고른다(1.4.x는 Boot 3.5, 2.0.x는 Boot 4.0, 2.1.x는 Boot 4.1 기준).
+서버 뼈대를 만들기 전에 Spring Boot 주 버전을 정해야 했다. `server/CLAUDE.md`와 뼈대 단계 작업 목록에는 "Spring Boot 3.x"로 적혀 있었다. 2026-10 기준 Maven Central의 최신은 3.5.16과 4.1.2다. Spring Modulith도 Boot 버전에 맞춰 고른다(1.4.x는 Boot 3.5, 2.0.x는 Boot 4.0, 2.1.x는 Boot 4.1 기준).
 
 ## 결정
 

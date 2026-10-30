@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 - ID의 영역으로 기능 문서를 찾는다: AUTH→`auth`, LIB→`library`, SES·CAP→`session-capture`, REV→`review`, ACT·MY-06~09→`action`, MY-01~05→`highlights`, RVW→`reminder`, SET→`settings`.
 - 읽을 것: `docs/product/features/<기능>.md`의 해당 ID 완료 기준과 관련 정책(P-), `docs/dev/api/<기능>.md`의 관련 엔드포인트, `docs/dev/api/conventions.md`의 에러 코드·상태 값, 필요하면 `docs/dev/data-model.md`.
-- 단계 범위가 적힌 브리프가 있으면(`docs/prompts/`) 함께 읽는다.
+- `docs/dev/roadmap.md` "구현 순서"에서 이 기능 문서의 범위 메모와 "시작 전에"를 확인한다.
 - 문서끼리 어긋나거나 정해지지 않은 것이 있으면 여기서 멈추고 목록으로 묻는다. 추측해서 채우지 않는다.
 
 ## 2. 사람이 설계하는 영역인지 확인
@@ -28,7 +28,7 @@ disable-model-invocation: true
 - **인수 테스트가 이미 머지돼 있으면**(`acceptance/<기능>/`) 테스트 목록 승인은 건너뛰고 그 테스트를 쓴다. `@Tag("pending")`만 떼고 내용은 바꾸지 않는다.
 - **없으면 완료 기준 → 테스트 목록**: 완료 기준 한 줄마다 테스트 하나 이상. 이름에 ID를 넣는다(`@DisplayName("SES-01 ...")`). 테스트마다 **주어진 상황과 기대 결과**(상태 코드, 에러 코드, 바뀌는 값)를 한 줄로 적는다. 사람이 승인한 이 목록이 기준이다.
 - **바꿀 파일**: 모듈(폴더·패키지)별로. 요청 범위 밖 모듈이 있으면 이유를 적는다.
-- **새 테이블·마이그레이션, 새 라이브러리**: 있으면 따로 표시한다(라이브러리는 승인 필요).
+- **새 테이블·마이그레이션, 새 라이브러리**: 있으면 따로 표시한다(기준 밖 라이브러리는 승인 필요, `server/CLAUDE.md` "라이브러리 고르기").
 - **명세와 다르게 해야 할 점**: 있으면 이유와 함께.
 
 ## 4. 테스트 먼저

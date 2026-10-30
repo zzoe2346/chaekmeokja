@@ -11,6 +11,18 @@
 - 테스트: JUnit, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
 - 모듈 경계 검사: Spring Modulith 2.1.x, ArchUnit ([ADR 0008](../docs/dev/decisions/0008-module-boundary-check.md))
 
+## 라이브러리 고르기
+
+사람에게 묻지 않고 아래 기준으로 고르고, PR "왜 이렇게, 다른 선택지"에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
+
+1. Spring Boot가 버전을 관리하는 공식 starter·모듈이 있으면 그것을 쓴다.
+2. 없으면 그 서비스의 공식 SDK(예: AWS SDK, Anthropic Java SDK)를 쓴다.
+3. 그것도 없으면 널리 쓰이고 최근 1년 안에 릴리스가 있는 라이브러리. 라이선스는 Apache 2.0·MIT·BSD.
+4. 이미 같은 일을 하는 의존성이 있으면 새로 더하지 않는다.
+5. JDK와 Spring으로 짧게 할 수 있으면 라이브러리를 더하지 않는다.
+
+**묻고 나서 쓰는 것**: 새 인프라가 필요한 것(Redis, 메시지 큐 등), 코드 모양을 바꾸는 것(Lombok, MapStruct, QueryDSL 같은 코드 생성·어노테이션 처리기), 유료·상용, 이미 정한 라이브러리를 바꾸는 것.
+
 ## Spring Boot 4 주의
 
 예제와 습관이 Boot 3 기준인 경우가 많다. 아래는 Boot 4 방식으로 쓴다.

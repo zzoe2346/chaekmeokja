@@ -28,7 +28,6 @@ docs/
 │       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │       └── (기능 이름).md    product/features와 같은 이름
 ├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)
-├── prompts/                 Claude Code 작업 프롬프트
 └── open-questions.md        아직 정하지 않은 것 (기획·개발)
 ```
 
