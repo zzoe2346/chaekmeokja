@@ -4,8 +4,9 @@ CLAUDE.md와 docs/README.md를 먼저 읽고, 아래를 만드는 **계획부터
 
 ## 만들 것
 
-1. `server/`에 Spring Boot 3.x 프로젝트 (Java 21, Gradle Kotlin DSL)
-   - 의존성: web, validation, data-jpa, postgresql, flyway, actuator, security(지금은 전부 허용), testcontainers(postgresql), junit5, assertj
+1. `server/`에 Spring Boot 4.1.x 프로젝트 (Java 21, Gradle Kotlin DSL, ADR 0009). 시작 전에 4.1 릴리스 노트를 확인하고, `server/CLAUDE.md` "Spring Boot 4 주의"를 따른다
+   - 의존성: webmvc, validation, data-jpa, postgresql, flyway, actuator, security(지금은 전부 허용), testcontainers(postgresql), junit, assertj (Boot 4의 기술별 starter 이름으로)
+   - 모듈 경계 검사(ADR 0008): Spring Modulith 2.1.x(core, test, docs), ArchUnit
    - 패키지 루트 `com.chaekmeokja`, CLAUDE.md의 기능별 패키지 중 `common`만 실제로 만든다
 2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, MinIO. `.env.example` 포함
 3. Flyway `V1__init.sql`: `CREATE EXTENSION IF NOT EXISTS vector;`와 `users` 테이블만. 나머지 테이블은 각 기능 작업 때 추가한다
@@ -15,12 +16,17 @@ CLAUDE.md와 docs/README.md를 먼저 읽고, 아래를 만드는 **계획부터
    - 공개 ID 생성기(접두어 + 임의 문자열)
    - `chaekmeokja.policies.*` 설정 바인딩(`@ConfigurationProperties`): 문서 "GET /app-config"의 policies 값 전부
 5. `GET /app-config` 엔드포인트(인증 없음) — 설정 값을 그대로 내려준다
-6. 테스트
+6. 모듈 경계 검사 (ADR 0008)
+   - `common/package-info.java`에 `@ApplicationModule(type = Type.OPEN)` (공용 모듈이라 하위 패키지까지 공개)
+   - `ModularityTest`: `ApplicationModules.of(...).verify()`와 `Documenter`로 모듈 관계도 생성
+   - `ArchitectureRulesTest`: domain은 infra를 모른다, api는 Repository를 직접 쓰지 않는다, 엔티티에 public setter 없음
+   - 둘 다 `./gradlew test`에 포함
+7. 테스트
    - Testcontainers로 컨텍스트가 뜨고 Flyway가 적용되는 통합 테스트
    - 없는 경로 → 404 `NOT_FOUND` 형식 확인
    - `/app-config`가 정책 값을 돌려주는지
 
-7. `.github/workflows/server-ci.yml`: PR과 `main` 푸시에서 `server/` 변경이 있으면 JDK 21로 `./gradlew test`를 돌린다(Testcontainers가 GitHub Actions의 Docker로 동작하는지 확인)
+8. `.github/workflows/server-ci.yml`: PR과 `main` 푸시에서 `server/` 변경이 있으면 JDK 21로 `./gradlew test`를 돌린다(Testcontainers가 GitHub Actions의 Docker로 동작하는지 확인)
 
 ## 작업 방식
 

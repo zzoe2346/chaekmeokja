@@ -4,11 +4,22 @@
 
 ## 기술 스택
 
-- Java 21, Spring Boot 3.x, Gradle(Kotlin DSL)
+- Java 21, Spring Boot 4.1.x, Gradle(Kotlin DSL) ([ADR 0009](../docs/dev/decisions/0009-spring-boot-4.md))
 - PostgreSQL 16 + pgvector, Flyway
 - Spring Data JPA. 작업 큐처럼 SQL을 직접 다뤄야 하는 곳은 JdbcTemplate이나 네이티브 쿼리
 - 객체 저장소: S3 호환(로컬은 MinIO), 업로드는 presigned URL
-- 테스트: JUnit 5, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
+- 테스트: JUnit, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
+- 모듈 경계 검사: Spring Modulith 2.1.x, ArchUnit ([ADR 0008](../docs/dev/decisions/0008-module-boundary-check.md))
+
+## Spring Boot 4 주의
+
+예제와 습관이 Boot 3 기준인 경우가 많다. 아래는 Boot 4 방식으로 쓴다.
+
+- 목 빈은 `@MockitoBean`·`@MockitoSpyBean`. `@MockBean`·`@SpyBean`은 없다.
+- starter는 기술별: 웹은 `spring-boot-starter-webmvc`, Flyway는 `spring-boot-starter-flyway`를 따로. 테스트도 기술별 `-test` starter.
+- `@SpringBootTest`만으로는 MockMvc가 설정되지 않는다. `@AutoConfigureMockMvc`를 붙인다.
+- Jackson은 3이다. 패키지는 `tools.jackson`(어노테이션만 `com.fasterxml.jackson.annotation` 그대로). 매퍼를 바꾸려면 `JsonMapper` 빈을 둔다.
+- 확실하지 않은 API는 Boot 4 문서나 빌드로 확인하고 쓴다.
 
 ## 명령어
 
@@ -42,9 +53,11 @@ src/main/java/com/chaekmeokja/
 
 ## 모듈 경계
 
-자세한 규칙은 `docs/dev/architecture.md` "모듈 경계".
+자세한 규칙은 `docs/dev/architecture.md` "모듈 경계". **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
 
 - 다른 기능 패키지의 Repository·엔티티·`infra`를 직접 쓰지 않는다. 그 기능이 공개한 서비스·record·이벤트만 쓴다.
+- 다른 모듈에 공개할 인터페이스·record는 **모듈 최상위 패키지**에 둔다. 하위 패키지(`api`, `application`, `domain`, `infra`)는 내부다. 예외는 `common` 하나로, 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 누구나 쓴다.
+- 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄운다. 다른 모듈은 공개 인터페이스를 `@MockitoBean`으로 대신한다.
 - 기능을 넘는 참조는 ID 값으로만 둔다. 모듈을 넘는 JPA 연관관계를 만들지 않는다.
 - 후속 처리는 이벤트로 잇는다(예: 되짚어 보기 완료 → 해보기·복습).
 - `common`은 누구나 쓰고, `common`은 다른 모듈을 모른다. 순환 참조를 만들지 않는다.
