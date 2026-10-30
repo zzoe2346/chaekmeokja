@@ -1,0 +1,76 @@
+# server/CLAUDE.md — Spring Boot API
+
+루트 `CLAUDE.md`에 더해, `server/`에서 일할 때 지키는 규칙입니다.
+
+## 기술 스택
+
+- Java 21, Spring Boot 3.x, Gradle(Kotlin DSL)
+- PostgreSQL 16 + pgvector, Flyway
+- Spring Data JPA. 작업 큐처럼 SQL을 직접 다뤄야 하는 곳은 JdbcTemplate이나 네이티브 쿼리
+- 객체 저장소: S3 호환(로컬은 MinIO), 업로드는 presigned URL
+- 테스트: JUnit 5, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
+
+## 명령어
+
+```bash
+docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, MinIO
+./gradlew test              # 전체 테스트 (Docker 필요)
+./gradlew bootRun           # 로컬 실행
+```
+
+## 패키지 구조 (기능별)
+
+아래는 목표 구조다. 패키지는 그 기능을 작업할 때 만든다.
+
+```
+src/main/java/com/chaekmeokja/
+├── common/        에러 코드, 전역 예외 처리, 공통 응답, 시간, ID 생성, 설정(policies)
+├── auth/          소셜 로그인, JWT, 리프레시 토큰, 계정 연결
+├── user/          내 정보, 설정, 기기(푸시 토큰), 계정 삭제
+├── book/          서재, 책
+├── session/       독서 세션
+├── photo/         사진 등록, 업로드 URL, 업로드 완료
+├── job/           분석 작업 큐 (JobQueue 인터페이스 + DB 구현)
+├── review/        되짚어 보기 조회·임시 저장·완료
+├── highlight/     내 문장, 검색, 비슷한 문장
+├── action/        해보기 제안·저장·목록
+├── reminder/      오늘의 복습, 푸시 발송
+└── event/         클라이언트 이벤트 수집, 멱등성 키
+```
+
+각 기능 안은 `api`(Controller, 요청·응답 DTO) / `application`(Service, 유스케이스) / `domain`(Entity, Repository, 도메인 규칙) / `infra`(외부 연동)로 나눈다. 작은 기능은 억지로 나누지 않아도 된다.
+
+## 모듈 경계
+
+자세한 규칙은 `docs/dev/architecture.md` "모듈 경계".
+
+- 다른 기능 패키지의 Repository·엔티티·`infra`를 직접 쓰지 않는다. 그 기능이 공개한 서비스·record·이벤트만 쓴다.
+- 기능을 넘는 참조는 ID 값으로만 둔다. 모듈을 넘는 JPA 연관관계를 만들지 않는다.
+- 후속 처리는 이벤트로 잇는다(예: 되짚어 보기 완료 → 해보기·복습).
+- `common`은 누구나 쓰고, `common`은 다른 모듈을 모른다. 순환 참조를 만들지 않는다.
+
+## 코딩 규칙
+
+- 컨트롤러는 DTO만 받고 돌려준다. **엔티티를 API 응답으로 직접 내보내지 않는다.**
+- 트랜잭션 경계는 application 서비스에 둔다(`@Transactional`). 컨트롤러·리포지토리에 두지 않는다.
+- 에러는 `ErrorCode` enum(`conventions.md` "에러 코드" 표와 1:1) + `BusinessException` + 전역 핸들러. 응답은 `{ code, message, details }`.
+- 외부에 노출하는 ID는 `bk_`, `se_`, `ph_` 같은 접두어 + 임의 문자열(`public_id` 칼럼). DB PK(bigint)는 밖으로 내보내지 않는다.
+- 시간은 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`. 현재 시각은 주입한 `Clock`에서 얻는다.
+- 정책 숫자(사진 50장, 다시 제안 3회 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
+- `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 테이블로 처리한다.
+- 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
+
+## 데이터베이스
+
+- 스키마는 Flyway 마이그레이션으로만 바꾼다. 테이블 설계는 `docs/dev/data-model.md`.
+- **`main`에 들어간 마이그레이션 파일은 고치지 않는다.** 바꿀 게 있으면 새 버전 파일을 만든다.
+- 워커도 이 스키마를 쓴다. 워커가 읽고 쓰는 테이블·칼럼을 바꾸면 워커 쪽 영향을 PR에 적는다.
+
+## 테스트
+
+- 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣는다.
+  예: `@DisplayName("SES-01 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
+- 단위 테스트: 도메인 규칙, 서비스 분기
+- 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
+- 동시성 규칙(세션 1개, 제안 3개 등)은 스레드를 여러 개 띄운 테스트로 확인한다.
+- 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.

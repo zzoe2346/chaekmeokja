@@ -9,37 +9,36 @@
 ```
 docs/
 ├── product/                 기획 (PRD)
-│   ├── concept.md           컨셉, 타깃, 차별점, MVP 범위, 말투
-│   ├── screens.md           화면 목록(S01~S19)과 되짚어 보기 규칙
+│   ├── concept.md           컨셉, 타깃, 차별점, MVP 범위, 톤
+│   ├── screens.md           화면 목록(S01~S19), 탭 구성, 화면별 API와 시안
 │   ├── metrics.md           성공 지표, 검증할 가설
-│   ├── open-questions.md    기획에서 확정이 필요한 것
 │   └── features/            기능별 사용자 스토리 · 완료 기준 · 정책(P-)
 │       ├── README.md        ID 읽는 법, 기능 문서 목록
 │       ├── auth.md  library.md  session-capture.md  review.md
 │       └── action.md  highlights.md  reminder.md  settings.md
 ├── dev/                     개발 (설계)
-│   ├── architecture.md      구성도, 설계 결정(ADR 요약), 작업 처리 정책(P-JOB)
+│   ├── architecture.md      구성도, 모듈 경계, 작업 처리 정책(P-JOB)
+│   ├── decisions/           설계 결정 기록(ADR), 한 결정당 한 파일
 │   ├── data-model.md        ERD
 │   ├── events.md            이벤트 정의와 수집 API
 │   ├── experiments.md       OCR·검출 실험 기록
 │   ├── roadmap.md           개발 순서, 진행 상황
-│   ├── open-questions.md    개발에서 열린 질문
 │   ├── git.md               브랜치·커밋·PR 규칙
 │   └── api/                 기능별 API 계약
 │       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │       └── (기능 이름).md    product/features와 같은 이름
-├── design/                  디자인 시스템, 토큰, 화면 시안 19장(PNG·HTML), 화면 지도
+├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)
 ├── prompts/                 Claude Code 작업 프롬프트
-└── _archive/                쪼개기 전 원본(00~05), 고치지 않음
+└── open-questions.md        아직 정하지 않은 것 (기획·개발)
 ```
 
 | 언제 | 볼 문서 |
 | --- | --- |
 | 기능을 구현·테스트할 때 | `product/features/<기능>.md` + `dev/api/<기능>.md` + `dev/api/conventions.md` |
 | 테이블을 만들 때 | `dev/data-model.md` |
-| 구조·기술 선택이 궁금할 때 | `dev/architecture.md` |
+| 구조·기술 선택이 궁금할 때 | `dev/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |
-| 화면(iOS)을 만들 때 | `design/screens.md` → 시안 + `product/features/<기능>.md` + `design/design-system.md` |
+| 화면(iOS)을 만들 때 | `product/screens.md` → 시안 + `product/features/<기능>.md` + `design/design-system.md` |
 
 우선순위: API 계약(`dev/api`) = 기능 명세(`product/features`) > 데이터 모델 > 나머지. 둘이 어긋나면 작업을 멈추고 사람에게 묻습니다.
 

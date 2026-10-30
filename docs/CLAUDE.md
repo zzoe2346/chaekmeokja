@@ -1,0 +1,37 @@
+# docs/CLAUDE.md — 문서 고치기
+
+루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙입니다. 이 폴더가 기준 문서이고, claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않습니다.
+
+## 한 사실은 한 곳에
+
+같은 내용을 두 곳에 쓰면 하나만 고쳐져 어긋난다. 다른 곳에서는 링크로 가리킨다.
+
+| 무엇 | 기준 문서 |
+| --- | --- |
+| 기능 동작, 완료 기준, 정책 값(P-) | `product/features/<기능>.md` |
+| API 요청·응답, 에러 코드, 상태 값 | `dev/api/<기능>.md`, `dev/api/conventions.md` |
+| 테이블과 칼럼 | `dev/data-model.md` |
+| 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
+| 화면 목록, 탭, 화면별 API, 시안 지도 | `product/screens.md` |
+| 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
+| 이벤트 | `dev/events.md` |
+| 아직 정하지 않은 것 | `open-questions.md` |
+
+## 바꿀 때 같이 고칠 곳
+
+- **정책 값**: 기능 문서의 정책 표 → `dev/api/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
+- **동작**: 기능 문서의 완료 기준과 API 문서를 함께. API 계약이 바뀌면 고치기 전에 먼저 묻는다.
+- **테이블**: `dev/data-model.md`의 ERD와 설명을 함께.
+- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 기능 문서에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
+- **디자인**: 순서는 `design/README.md` "바꿀 때".
+
+## ID
+
+- 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트 이름에 들어간다. 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
+- 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `product/features/README.md`.
+
+## 쓰는 법
+
+- 완료 기준은 테스트로 옮길 수 있게, 확인 가능한 동작으로 쓴다.
+- 화면 문구에는 중앙점(·)을 쓰지 않지만, 문서 본문의 중앙점은 괜찮다.
+- 실제 사용자 사진이나 개인 데이터를 넣지 않는다.
