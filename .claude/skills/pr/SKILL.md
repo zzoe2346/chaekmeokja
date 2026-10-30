@@ -2,7 +2,6 @@
 name: pr
 description: 현재 브랜치의 변경으로 사람이 빨리 검토할 수 있는 PR 설명을 만든다. 선요약, 그림, 읽는 순서, 사람이 꼭 볼 곳, AI가 한 일과 사람이 정한 일을 나눠 적는다.
 argument-hint: "[기준 브랜치, 기본 main]"
-disable-model-invocation: true
 ---
 
 # /pr $ARGUMENTS

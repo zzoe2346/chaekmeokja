@@ -45,6 +45,7 @@ chore: GitHub Actions에 테스트 작업 추가
 - 머지는 **Squash merge**. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
 - 기획·API가 바뀌면 문서(`docs/`)와 코드를 같은 PR에 넣는다.
 - 리뷰는 바뀐 파일 목록부터 본다. 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`dev/architecture.md` "모듈 경계").
+- 머지한 뒤 `docs/dev/roadmap.md`의 진행 상황을 체크한다.
 - PR을 올리기 전에 `reviewer` 에이전트로 먼저 리뷰한다. 사람 리뷰는 "사람이 꼭 볼 곳"과 "누가 정했나"의 AI 판단부터 본다.
 
 ## 하지 않는 것

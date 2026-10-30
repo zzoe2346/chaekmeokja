@@ -41,7 +41,7 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 
 목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. AI가 작업해도 지켜지도록 나중에 테스트로 검사한다(검사 도구는 [`open-questions.md`](../open-questions.md)에서 결정).
 
-여기서 "모듈"은 `CLAUDE.md`의 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
+여기서 "모듈"은 `server/CLAUDE.md`의 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
 
 - **자기 모듈 안에서는** JPA, Repository, 엔티티를 평소처럼 쓴다. 같은 모듈 안의 `@ManyToOne` 같은 연관관계도 괜찮다.
 - **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다.
