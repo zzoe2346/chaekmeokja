@@ -29,7 +29,7 @@ model: inherit
 - 문서에 없는 동작을 지어낸 곳.
 
 **설계 규칙** (각 폴더 `CLAUDE.md`)
-- 모듈 경계: 다른 기능의 Repository·엔티티·infra를 직접 쓰는가, 모듈을 넘는 JPA 연관관계가 있는가.
+- 모듈 경계: 다른 기능의 Repository·엔티티·infra를 직접 쓰는가, 모듈을 넘는 JPA 연관관계가 있는가. `ModularityTest`·`ArchitectureRulesTest`를 통과시키려고 우회한 곳(내부 타입을 최상위로 옮기기만 한 것, `@NamedInterface`·열린 모듈 남용, 규칙이나 검사 테스트를 고치거나 끈 것)이 있는가.
 - 엔티티를 응답으로 내보내는가, 트랜잭션이 서비스 밖에 있는가, `@Setter`·`@Data`가 있는가.
 - 머지된 마이그레이션을 고쳤는가.
 

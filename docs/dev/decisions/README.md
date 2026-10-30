@@ -30,3 +30,5 @@
 | [0005](0005-process-on-capture.md) | 분석은 촬영 즉시 시작 | 채택 |
 | [0006](0006-postgresql-pgvector.md) | 데이터베이스는 PostgreSQL + pgvector | 채택 |
 | [0007](0007-recommend-without-marks.md) | 핵심 문장 추천은 표시 정보 없이 고르게 한다 | 채택 |
+| [0008](0008-module-boundary-check.md) | 모듈 경계는 Spring Modulith와 ArchUnit 테스트로 검사한다 | 채택 |
+| [0009](0009-spring-boot-4.md) | Spring Boot 4.1로 시작한다 | 채택 |

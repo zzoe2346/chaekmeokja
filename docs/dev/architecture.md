@@ -37,14 +37,14 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 
 대안을 비교해 고른 결정은 [`decisions/`](decisions/README.md)에 한 파일씩 남긴다(OCR 위치, 표시 판별, 작업 큐, 데이터베이스 등).
 
-## 모듈 경계 (초안 · dev 검토 때 다시 논의)
+## 모듈 경계
 
-목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. AI가 작업해도 지켜지도록 나중에 테스트로 검사한다(검사 도구는 [`open-questions.md`](../open-questions.md)에서 결정).
+목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. AI가 작업해도 지켜지도록 **테스트로 검사한다**: 모듈 사이는 Spring Modulith, 모듈 안쪽은 ArchUnit([ADR 0008](decisions/0008-module-boundary-check.md)).
 
 여기서 "모듈"은 `server/CLAUDE.md`의 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
 
 - **자기 모듈 안에서는** JPA, Repository, 엔티티를 평소처럼 쓴다. 같은 모듈 안의 `@ManyToOne` 같은 연관관계도 괜찮다.
-- **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다.
+- **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다. 공개할 타입(서비스 인터페이스·record·이벤트)은 **모듈 최상위 패키지**에 둔다(예: `com.chaekmeokja.highlight.HighlightQuery`, `com.chaekmeokja.review.ReviewCompleted`). 하위 패키지(`api`, `application`, `domain`, `infra`)는 모듈 내부다.
 - **모듈을 넘는 참조는 ID 값으로만** 둔다(`Long sessionId`). 모듈을 넘는 JPA 연관관계는 만들지 않는다.
 - **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 action(해보기 제안)과 reminder(복습 일정)가 받아서 처리한다. review는 action·reminder를 모른다.
 - `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다.
@@ -58,7 +58,7 @@ private final HighlightRepository highlightRepository;
 List<Highlight> hs = highlightRepository.findBySessionId(sessionId);
 
 // ✅ highlight가 공개한 것만 씀
-public interface HighlightQuery {               // highlight 모듈이 공개
+public interface HighlightQuery {               // highlight 모듈 최상위 패키지에 둠(공개)
     List<HighlightSummary> findBySession(Long sessionId);  // 엔티티 대신 record
 }
 private final HighlightQuery highlightQuery;    // action 모듈 안
