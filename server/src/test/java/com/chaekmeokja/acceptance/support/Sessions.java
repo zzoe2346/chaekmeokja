@@ -27,6 +27,11 @@ public final class Sessions {
 			.exchange(), 201).get("id").asString();
 	}
 
+	/** {@code GET /sessions/{id}}(200)의 세션 본문 */
+	public static JsonNode get(TestUser user, String sessionId) {
+		return ApiAssertions.expectJson(user.api().get().uri("/sessions/{sessionId}", sessionId).exchange(), 200);
+	}
+
 	/** {@code POST /sessions/{id}/end}를 서버 시각으로 부르고(200) 세션 본문을 돌려준다 */
 	public static JsonNode end(TestUser user, String sessionId) {
 		return ApiAssertions.expectJson(user.api()

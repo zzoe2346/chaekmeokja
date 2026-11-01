@@ -31,6 +31,8 @@ import tools.jackson.databind.JsonNode;
  * <ul>
  * <li>소셜 공급자: 실제 애플·카카오·구글·네이버에 갈 수 없어 {@link FakeProviders}(HTTP 서버)로 돌린다. 로그인 자체는 API로 한다</li>
  * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다</li>
+ * <li>사진 저장소: 앱이 presigned URL로 올리는 객체 저장소는 {@link PhotoStorage}(SeaweedFS 컨테이너)로 돌린다</li>
+ * <li>스케줄러: 자동 종료처럼 서버가 뒤에서 하는 일은 주기를 줄여 띄우고 {@link Eventually}로 기다린다</li>
  * </ul>
  * DB는 테스트끼리 함께 쓰고 지우지 않는다. 테스트마다 새 사용자({@link #signUp()})를 만들어 서로 겹치지 않게 한다.
  */
@@ -46,6 +48,16 @@ public abstract class AcceptanceTest {
 	@DynamicPropertySource
 	static void fakeProviders(DynamicPropertyRegistry registry) {
 		FakeProviders.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
+	}
+
+	/**
+	 * 사진 저장소(SeaweedFS 컨테이너, 서버가 읽을 때 뜬다)와 자동 종료 스케줄러 주기. 자동 종료는 시계를 움직인 뒤
+	 * 스케줄러가 돌아야 보여서, 주기를 짧게 줄이고 {@link Eventually}로 기다린다.
+	 */
+	@DynamicPropertySource
+	static void photoStorageAndScheduler(DynamicPropertyRegistry registry) {
+		PhotoStorage.register(registry);
+		registry.add("chaekmeokja.sessions.auto-end-interval", Eventually.SCHEDULER_INTERVAL::toString);
 	}
 
 	@BeforeEach
