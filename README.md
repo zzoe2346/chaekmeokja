@@ -12,7 +12,7 @@
 chaekmeokja/
 ├── server/   Spring Boot API (Java 21)
 ├── worker/   Python 분석 워커 (OCR, OpenCV, LLM)
-├── ios/      SwiftUI 앱 — 나중에
+├── ios/      SwiftUI 앱 — 디자인 시스템부터 백엔드와 병행 (docs/dev/ios-plan.md)
 └── docs/     기획·설계 문서. 개발 순서는 docs/dev/roadmap.md
 ```
 

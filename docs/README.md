@@ -23,6 +23,7 @@ docs/
 │   ├── events.md            이벤트 정의와 수집 API
 │   ├── experiments.md       OCR·검출 실험 기록
 │   ├── roadmap.md           개발 순서, 진행 상황
+│   ├── ios-plan.md          iOS 범위, 단계, 확인 방법
 │   ├── git.md               브랜치·커밋·PR 규칙
 │   └── api/                 기능별 API 계약
 │       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정

@@ -47,6 +47,7 @@
 - 멱등성 처리(`IDEMPOTENCY_KEYS`)
 - 되짚어 보기 완료 트랜잭션(`POST /sessions/{id}/review/complete`)
 - 해보기 제안 동시성(세션당 proposed 최대 3개)
+- iOS 업로드 큐(오프라인 보관, 재시도, 앱을 다시 켰을 때 이어 올리기, 결정 D31)
 
 ## 용어
 

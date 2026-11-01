@@ -38,6 +38,9 @@
 | [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 잠정 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 잠정 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
+| [0015](0015-ios-26-minimum.md) | iOS 앱은 iOS 26 이상만 지원한다 | 채택 |
+| [0016](0016-ios-observable-state.md) | iOS 화면 상태는 `@Observable` 화면 모델로, 구조 라이브러리 없이 | 채택 |
+| [0017](0017-ios-xcode-project-packages.md) | iOS는 Xcode 기본 프로젝트 + 로컬 Swift 패키지 2개 | 채택 |
 
 ## 결정 목록 D01~D21 (2026-10-30)
 
@@ -67,3 +70,20 @@
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `api/review.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | `open-questions.md` |
 
+## 결정 목록 D22~D32 (2026-11-02, iOS)
+
+iOS 개발 계획([`../ios-plan.md`](../ios-plan.md))을 시작하며 정한 기록입니다.
+
+| 번호 | 결정 | 반영한 곳 |
+| --- | --- | --- |
+| D22 | iOS 1차 범위는 핵심 루프(S03, S05, S06, S08, S10, S11)와 S04 책 추가. S01 로그인, S19 업데이트 필요를 포함한 MVP의 나머지 화면은 그 뒤에 하나씩 | `roadmap.md` 7, `ios-plan.md` |
+| D23 | 디자인 시스템과 앱 뼈대(I1, I2)는 지금부터 백엔드와 병행. 서버 연결(I3부터)은 해당 API가 생긴 뒤 | `roadmap.md` 7, `ios-plan.md` |
+| D24 | 최소 iOS 26 | [0015](0015-ios-26-minimum.md) |
+| D25 | 로그인은 애플을 먼저. 카카오·구글·네이버는 D22 범위 뒤. 개발용 로그인은 API 계약 변경이라 따로 정한다 | `ios-plan.md`, `open-questions.md` |
+| D26 | 화면 상태는 `@Observable` 화면 모델, 구조 라이브러리 없음 | [0016](0016-ios-observable-state.md) |
+| D27 | Xcode 기본 프로젝트 + 로컬 패키지 `DesignSystem`, `APIClient` | [0017](0017-ios-xcode-project-packages.md) |
+| D28 | 개발자 계정은 무료로 시작. 애플 로그인, 푸시, TestFlight가 필요해질 때 유료 | `ios-plan.md` |
+| D29 | 1차에도 탭 3개(서재, 문장, 해보기)를 둔다. 범위 밖 탭과 서재에서 범위 밖 화면(문장 상세, 책 상세, 복습 카드)으로 가는 길은 "준비 중" 빈 화면 | `ios-plan.md` |
+| D30 | 처음 알림 묻기(ACT-06)는 1차에서 뺀다. 푸시와 복습 카드를 만들 때 함께 | `ios-plan.md` |
+| D31 | iOS 업로드 큐(오프라인 보관, 재시도, 이어 올리기)를 사람이 설계하는 영역에 더한다 | 루트 `CLAUDE.md`, `git.md`, `ios/CLAUDE.md` |
+| D32 | iOS PR은 iOS CI가 생기기 전까지 리뷰 깊이와 상관없이 사람이 머지한다 | `git.md`, `ios/CLAUDE.md` |
