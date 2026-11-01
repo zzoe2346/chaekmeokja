@@ -41,7 +41,8 @@ import tools.jackson.databind.json.JsonMapper;
  * 흉내 내는 것(각 공급자 공식 문서의 모양):
  * <ul>
  * <li>애플: 공개키 {@code GET /auth/keys}(JWKS), identityToken(RS256, iss {@code https://appleid.apple.com}, aud = client-id,
- * nonce = 앱이 보낸 nonce의 SHA-256 16진수), 코드 교환 {@code POST /auth/token}(client_secret은 ES256 JWT, 한 코드는 한 번만)</li>
+ * nonce = 앱이 보낸 nonce의 SHA-256 16진수), 코드 교환 {@code POST /auth/token}(client_secret은 ES256 JWT, 한 코드는 한 번만),
+ * 토큰 해지 {@code POST /auth/revoke}(교환으로 준 refresh_token, token_type_hint {@code refresh_token})</li>
  * <li>구글: 공개키 {@code GET /oauth2/v3/certs}, idToken(RS256, iss {@code https://accounts.google.com}, aud = client-id)</li>
  * <li>카카오: {@code GET /v2/user/me}(Bearer 액세스 토큰) → {@code { id, kakao_account: { email, ... } }}</li>
  * <li>네이버: {@code GET /v1/nid/me}(Bearer 액세스 토큰) → {@code { resultcode: "00", response: { id, email } }}</li>
@@ -92,6 +93,11 @@ public final class FakeProviders {
 
 	private final Map<String, ProviderUser> issuedAccessTokens = new ConcurrentHashMap<>();
 
+	/** 코드 교환으로 서버에 준 애플 리프레시 토큰. 계정 삭제 때 서버가 이 토큰으로 해지를 부른다(D01) */
+	private final Map<String, ProviderUser> issuedAppleRefreshTokens = new ConcurrentHashMap<>();
+
+	private final List<ProviderUser> revokedAppleUsers = new CopyOnWriteArrayList<>();
+
 	private FakeProviders(TestClock clock) {
 		this.clock = clock;
 		try {
@@ -102,6 +108,7 @@ public final class FakeProviders {
 		}
 		server.createContext("/apple/auth/keys", ex -> respond(ex, 200, jwks(appleSigningKey, "apple-key")));
 		server.createContext("/apple/auth/token", this::appleToken);
+		server.createContext("/apple/auth/revoke", this::appleRevoke);
 		server.createContext("/google/oauth2/v3/certs", ex -> respond(ex, 200, jwks(googleSigningKey, "google-key")));
 		server.createContext("/kakao/v2/user/me", this::kakaoMe);
 		server.createContext("/naver/v1/nid/me", this::naverMe);
@@ -130,6 +137,7 @@ public final class FakeProviders {
 		p.put("chaekmeokja.auth.apple.private-key", pem(appleClientKey.getPrivate()));
 		p.put("chaekmeokja.auth.apple.jwks-uri", base + "/apple/auth/keys");
 		p.put("chaekmeokja.auth.apple.token-uri", base + "/apple/auth/token");
+		p.put("chaekmeokja.auth.apple.revoke-uri", base + "/apple/auth/revoke");
 		p.put("chaekmeokja.auth.google.client-id", GOOGLE_CLIENT_ID);
 		p.put("chaekmeokja.auth.google.jwks-uri", base + "/google/oauth2/v3/certs");
 		p.put("chaekmeokja.auth.kakao.user-info-uri", base + "/kakao/v2/user/me");
@@ -239,6 +247,11 @@ public final class FakeProviders {
 		return List.copyOf(exchangedAppleCodes);
 	}
 
+	/** 서버가 애플 토큰 해지 API로 해지에 성공한 사용자, 요청마다 한 번씩(올바른 client_secret, 교환 때 준 refresh_token, hint refresh_token) */
+	public List<ProviderUser> revokedAppleUsers() {
+		return List.copyOf(revokedAppleUsers);
+	}
+
 	// ---- 토큰 만들기 ----
 
 	private Map<String, Object> appleLoginBody(ProviderUser user, KeyPair key, String audience, Duration validFor,
@@ -306,8 +319,31 @@ public final class FakeProviders {
 			return;
 		}
 		exchangedAppleCodes.add(code);
+		String refreshToken = "r" + hex(30);
+		issuedAppleRefreshTokens.put(refreshToken, user);
 		respond(ex, 200, Map.of("access_token", "a" + hex(20), "token_type", "Bearer", "expires_in", 3600,
-				"refresh_token", "r" + hex(30), "id_token", (String) loginBody(user).get("token")));
+				"refresh_token", refreshToken, "id_token", (String) loginBody(user).get("token")));
+	}
+
+	/** 애플 토큰 해지: 성공하면 200, 본문 없음. 애플은 모르는 토큰에도 200을 주므로, 해지됐는지는 {@link #revokedAppleUsers()}로 본다 */
+	private void appleRevoke(HttpExchange ex) throws IOException {
+		Map<String, String> form = form(ex.getRequestBody());
+		if (!"POST".equals(ex.getRequestMethod())) {
+			respond(ex, 400, Map.of("error", "invalid_request"));
+			return;
+		}
+		if (!APPLE_CLIENT_ID.equals(form.get("client_id")) || !validAppleClientSecret(form.get("client_secret"))) {
+			respond(ex, 400, Map.of("error", "invalid_client"));
+			return;
+		}
+		// 토큰을 지우지 않고 요청마다 남긴다. 서버가 같은 토큰을 두 번 해지하면 두 번 남아 테스트가 알아챈다
+		String token = form.get("token");
+		ProviderUser user = token == null ? null : issuedAppleRefreshTokens.get(token);
+		if (user != null && "refresh_token".equals(form.get("token_type_hint"))) {
+			revokedAppleUsers.add(user);
+		}
+		ex.sendResponseHeaders(200, -1);
+		ex.close();
 	}
 
 	/** 애플 규칙의 client_secret: ES256, kid = key-id, iss = team-id, sub = client-id, aud = 애플, 아직 만료 전 */
