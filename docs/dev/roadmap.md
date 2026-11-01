@@ -17,7 +17,7 @@
    - 의존성: webmvc, validation, data-jpa, postgresql, flyway, actuator, security(지금은 전부 허용), testcontainers-postgresql(Testcontainers 2), junit, assertj (Boot 4의 기술별 starter 이름으로)
    - 모듈 경계 검사(ADR 0008): Spring Modulith 2.1.x(core, test, docs), ArchUnit
    - 패키지 루트 `com.chaekmeokja`, `server/CLAUDE.md`의 기능별 패키지 중 `common`만 실제로 만든다
-2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, MinIO. `.env.example` 포함
+2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, S3 호환 저장소(SeaweedFS, ADR 0018. MinIO는 이미지가 더 나오지 않음). `.env.example` 포함
 3. Flyway `V1__init.sql`: `CREATE EXTENSION IF NOT EXISTS vector;`와 `users` 테이블만. 나머지 테이블은 각 기능 작업 때 추가한다
 4. `common` 모듈
    - `ErrorCode` enum: docs/dev/api/conventions.md의 "에러 코드" 표 전체를 옮긴다(HTTP 상태, code, 기본 message)
@@ -41,7 +41,7 @@
    - "검토표" 검사(`acceptance/<기능>/`이 바뀐 PR만): 기능 문서의 기능 ID가 모두 `REVIEW.md` 대조표나 "앱 확인 대상"에 있는지, 대조표의 테스트 클래스가 실제로 있는지, `@DisplayName`의 ID가 대조표에 있는지, 테스트 메서드마다 단언이 하나 이상인지, 테스트에 쓴 에러 `code` 값이 `conventions.md` 에러 코드 표에 있는지. 하나라도 아니면 실패
    - "pending은 모두 실패" 검사(같은 PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하는 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
-10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(테스트, 인수 테스트 불변), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(자동 머지를 여는 조건은 `git.md` "리뷰 깊이", ADR 0015)
+10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`server-ci`의 `test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(자동 머지를 여는 조건은 `git.md` "리뷰 깊이", ADR 0015)
 
 **완료 조건**
 

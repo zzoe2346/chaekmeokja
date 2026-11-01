@@ -13,7 +13,7 @@ model: inherit
 
 - `docs/product/features/<기능>.md`: 완료 기준과 정책(P-)
 - `docs/dev/api/<기능>.md`, `docs/dev/api/conventions.md`: 요청·응답, 에러 코드, 상태 값
-- `server/src/test/java/com/chaekmeokja/acceptance/<기능>/`: 테스트 코드와 `REVIEW.md`
+- `server/src/test/java/com/chaekmeokja/acceptance/<기능에서 -를 뺀 이름>/`(예: `sessioncapture`): 테스트 코드와 `REVIEW.md`
 - `server/src/test/java/com/chaekmeokja/acceptance/support/`: 테스트가 쓰는 도우미
 
 ## 볼 것

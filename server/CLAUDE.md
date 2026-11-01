@@ -7,7 +7,7 @@
 - Java 21, Spring Boot 4.1.x, Gradle(Kotlin DSL) ([ADR 0009](../docs/dev/decisions/0009-spring-boot-4.md))
 - PostgreSQL 16 + pgvector, Flyway
 - Spring Data JPA. 작업 큐처럼 SQL을 직접 다뤄야 하는 곳은 JdbcTemplate이나 네이티브 쿼리
-- 객체 저장소: S3 호환(로컬은 MinIO), 업로드는 presigned URL
+- 객체 저장소: S3 호환(로컬은 SeaweedFS, [ADR 0018](../docs/dev/decisions/0018-local-s3-seaweedfs.md)), 업로드는 presigned URL
 - 테스트: JUnit, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
 - 모듈 경계 검사: Spring Modulith 2.1.x, ArchUnit ([ADR 0008](../docs/dev/decisions/0008-module-boundary-check.md))
 
@@ -37,9 +37,10 @@
 ## 명령어
 
 ```bash
-docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, MinIO
-./gradlew test              # 전체 테스트 (Docker 필요)
-./gradlew bootRun           # 로컬 실행
+docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(SeaweedFS)
+./gradlew test              # 전체 테스트 (Docker 필요). @Tag("pending") 인수 테스트는 뺀다
+./gradlew test -PincludePending   # pending 인수 테스트만. 구현 전에는 모두 실패해야 한다
+./gradlew bootRun           # 로컬 실행. API는 /v1 아래(예: /v1/app-config)
 ```
 
 ## 패키지 구조 (기능별)
@@ -77,6 +78,7 @@ src/main/java/com/chaekmeokja/
 
 ## 코딩 규칙
 
+- 컨트롤러 경로에는 `/v1`을 쓰지 않는다. `common.web.ApiPathConfig`가 `@RestController`에 붙인다(actuator는 `/actuator` 그대로).
 - 컨트롤러는 DTO만 받고 돌려준다. **엔티티를 API 응답으로 직접 내보내지 않는다.**
 - 트랜잭션 경계는 application 서비스에 둔다(`@Transactional`). 컨트롤러·리포지토리에 두지 않는다.
 - 에러는 `ErrorCode` enum(`conventions.md` "에러 코드" 표와 1:1) + `BusinessException` + 전역 핸들러. 응답은 `{ code, message, details }`.
@@ -96,7 +98,7 @@ src/main/java/com/chaekmeokja/
 
 - 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣는다.
   예: `@DisplayName("SES-01 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
-- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): 사람이 검토해 확정한 명세. HTTP 요청·응답 수준이고 구현 클래스를 import하지 않는다. 구현 PR은 `@Tag("pending")`만 떼고 내용은 바꾸지 않는다(`docs/dev/git.md` "리뷰 깊이"). 같은 폴더의 `REVIEW.md`가 사람이 검토한 검토표다(`/spec-tests`).
+- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): 사람이 검토해 확정한 명세. HTTP 요청·응답 수준이고 구현 클래스를 import하지 않는다. 구현 PR은 `@Tag("pending")`만 떼고 내용은 바꾸지 않는다(`docs/dev/git.md` "리뷰 깊이"). 같은 폴더의 `REVIEW.md`가 사람이 검토한 검토표다(`/spec-tests`). 폴더(패키지) 이름은 기능 문서 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
 - 단위 테스트: 도메인 규칙, 서비스 분기
 - 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
 - 동시성 규칙(세션 1개, 제안 3개 등)은 스레드를 여러 개 띄운 테스트로 확인한다.
