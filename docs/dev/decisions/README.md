@@ -70,7 +70,7 @@
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `api/review.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | `open-questions.md` |
 
-## 결정 목록 D22~D32 (2026-11-02, iOS)
+## 결정 목록 D22~D33 (2026-11-02, iOS)
 
 iOS 개발 계획([`../ios-plan.md`](../ios-plan.md))을 시작하며 정한 기록입니다.
 
@@ -79,7 +79,7 @@ iOS 개발 계획([`../ios-plan.md`](../ios-plan.md))을 시작하며 정한 기
 | D22 | iOS 1차 범위는 핵심 루프(S03, S05, S06, S08, S10, S11)와 S04 책 추가. S01 로그인, S19 업데이트 필요를 포함한 MVP의 나머지 화면은 그 뒤에 하나씩 | `roadmap.md` 7, `ios-plan.md` |
 | D23 | 디자인 시스템과 앱 뼈대(I1, I2)는 지금부터 백엔드와 병행. 서버 연결(I3부터)은 해당 API가 생긴 뒤 | `roadmap.md` 7, `ios-plan.md` |
 | D24 | 최소 iOS 26 | [0015](0015-ios-26-minimum.md) |
-| D25 | 로그인은 애플을 먼저. 카카오·구글·네이버는 D22 범위 뒤. 개발용 로그인은 API 계약 변경이라 따로 정한다 | `ios-plan.md`, `open-questions.md` |
+| D25 | 로그인은 애플을 먼저. 카카오·구글·네이버는 D22 범위 뒤. 개발용 로그인은 두지 않는다(D33) | `ios-plan.md`, `open-questions.md` |
 | D26 | 화면 상태는 `@Observable` 화면 모델, 구조 라이브러리 없음 | [0016](0016-ios-observable-state.md) |
 | D27 | Xcode 기본 프로젝트 + 로컬 패키지 `DesignSystem`, `APIClient` | [0017](0017-ios-xcode-project-packages.md) |
 | D28 | 개발자 계정은 무료로 시작. 애플 로그인, 푸시, TestFlight가 필요해질 때 유료 | `ios-plan.md` |
@@ -87,3 +87,4 @@ iOS 개발 계획([`../ios-plan.md`](../ios-plan.md))을 시작하며 정한 기
 | D30 | 처음 알림 묻기(ACT-06)는 1차에서 뺀다. 푸시와 복습 카드를 만들 때 함께 | `ios-plan.md` |
 | D31 | iOS 업로드 큐(오프라인 보관, 재시도, 이어 올리기)를 사람이 설계하는 영역에 더한다 | 루트 `CLAUDE.md`, `git.md`, `ios/CLAUDE.md` |
 | D32 | iOS PR은 iOS CI가 생기기 전까지 리뷰 깊이와 상관없이 사람이 머지한다 | `git.md`, `ios/CLAUDE.md` |
+| D33 | 1차에는 로그인 화면(S01) 대신 애플 로그인 버튼 하나만 임시로 둔다. 개발용 로그인은 만들지 않는다(API 계약 그대로). 나이 확인·약관 화면(AUTH-04)도 1차 밖이라, 다른 사람이 쓰기 전(TestFlight 전)에 S01과 함께 만든다 | `ios-plan.md`, `open-questions.md` |

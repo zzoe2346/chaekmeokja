@@ -1,6 +1,6 @@
 # iOS 개발 계획
 
-> 2026-11-02. 결정은 D22~D32([`decisions/README.md`](decisions/README.md))로 확정했다. iOS 작업 규칙은 [`../../ios/CLAUDE.md`](../../ios/CLAUDE.md), 전체 일정은 [`roadmap.md`](roadmap.md) 7.
+> 2026-11-02. 결정은 D22~D33([`decisions/README.md`](decisions/README.md))로 확정했다. iOS 작업 규칙은 [`../../ios/CLAUDE.md`](../../ios/CLAUDE.md), 전체 일정은 [`roadmap.md`](roadmap.md) 7.
 
 ## 목표와 전제
 
@@ -10,9 +10,9 @@
 
 ## 정한 것
 
-결정 D22~D32([`decisions/README.md`](decisions/README.md)). 요약하면 1차 범위는 핵심 루프와 S04 책 추가(D22), 탭 3개를 두고 범위 밖은 "준비 중"(D29), 알림 묻기는 1차에서 뺌(D30), 업로드 큐는 사람이 설계(D31), iOS PR은 사람이 머지(D32), 디자인 시스템과 뼈대는 지금부터 병행(D23), iOS 26(ADR 0015), 애플 로그인 먼저(D25), `@Observable` 화면 모델(ADR 0016), Xcode 기본 프로젝트 + 로컬 패키지 2개(ADR 0017), 무료 개발자 계정으로 시작(D28).
+결정 D22~D33([`decisions/README.md`](decisions/README.md)). 요약하면 1차 범위는 핵심 루프와 S04 책 추가(D22), 탭 3개를 두고 범위 밖은 "준비 중"(D29), 알림 묻기는 1차에서 뺌(D30), 업로드 큐는 사람이 설계(D31), iOS PR은 사람이 머지(D32), 디자인 시스템과 뼈대는 지금부터 병행(D23), iOS 26(ADR 0015), 애플 로그인 먼저(D25), `@Observable` 화면 모델(ADR 0016), Xcode 기본 프로젝트 + 로컬 패키지 2개(ADR 0017), 무료 개발자 계정으로 시작(D28), 1차 로그인은 애플 버튼 하나만 임시로(D33).
 
-아직 안 정한 것: API 클라이언트를 손으로 쓸지 OpenAPI에서 만들지, 포맷·린트 도구, 개발용 로그인(`open-questions.md` "iOS 프로젝트").
+아직 안 정한 것: API 클라이언트를 손으로 쓸지 OpenAPI에서 만들지, 포맷·린트 도구(`open-questions.md` "iOS 프로젝트").
 
 ## 폴더 구조
 
@@ -39,11 +39,11 @@ ios/
 | I0 환경 | Xcode·iOS 26 SDK 설치, 빈 프로젝트와 패키지 2개, 시뮬레이터에서 실행 | 아니요 | 빈 앱이 시뮬레이터에 뜬다 |
 | I1 디자인 시스템 | `tokens.json` → 색·글자·간격 코드, 컴포넌트 7종(Button, SentenceCard, SelectRow, PhotoCell, ProgressBanner, ActionCard, WarningCard). 컴포넌트마다 `#Preview`(라이트·다크·대비 증가·큰 글자) | 아니요 | 컴포넌트 미리 보기가 시안과 맞고, `design-system.md` "확인 체크리스트" 통과 |
 | I2 앱 뼈대 | 탭 3개(문장, 해보기 탭은 "준비 중", D29), 화면 이동, `APIClient` 프로토콜과 가짜 구현, S03 서재를 가짜 데이터로 | 아니요 | 서재가 시안(`S03-library`)처럼 보이고 빈 상태·로딩·에러가 있다 |
-| I3 로그인·서재 연결 | 토큰 저장(키체인), 갱신, `GET /library`, 책 고르기 시트(`GET /books`), S04 책 추가(`POST /books`), `POST /sessions`. 로그인 화면(S01)은 1차 밖이라 로그인하는 길은 따로 정한다(`open-questions.md`) | 구현 순서 1 auth, 3 library, 4 session-capture의 SES | 실제 서버로 로그인하고 세션을 연다 |
+| I3 로그인·서재 연결 | 토큰 저장(키체인), 갱신, `GET /library`, 책 고르기 시트(`GET /books`), S04 책 추가(`POST /books`), `POST /sessions`. 로그인은 애플 버튼 하나만 임시로(D33). 애플 로그인은 유료 개발자 계정이 필요해 I3 전에 가입한다(D28) | 구현 순서 1 auth, 3 library, 4 session-capture의 SES | 실제 서버로 로그인하고 세션을 연다 |
 | I4 독서 중·촬영 | S05 타이머, S06 카메라와 흐림 검사, presigned URL 업로드, 오프라인 보관과 재시도 | 구현 순서 4 session-capture의 CAP | 실기기에서 찍은 사진이 서버 작업 큐에 들어간다 |
 | I5 되짚어 보기 | S08 6가지 상태, 진행 표시, 합치기·나누기, 직접 입력 시트, 완료 | 구현 순서 5 review | REV 완료 기준이 앱에서 재현된다 |
 | I6 해보기·요약 | S10 제안 고르기·다시 제안, S11 완료 요약(알림 묻기 ACT-06 없이, D30) | 구현 순서 6 action | 세션 한 바퀴가 처음부터 끝까지 돈다 |
-| 이후 | S01 로그인과 약관, S19, S12~S18, 다른 소셜 로그인, 푸시·복습 카드와 ACT-06 | 각 API | 화면마다 |
+| 이후 | S01 로그인과 약관(TestFlight 전에, D33), S19, S12~S18, 다른 소셜 로그인, 푸시·복습 카드와 ACT-06 | 각 API | 화면마다 |
 
 - 단계는 일의 묶음이고, 브랜치와 PR은 `docs/dev/git.md`대로 기능 ID 하나씩이다. 기능 ID가 없는 I0~I2는 단계 하나가 PR 하나. 커밋 모듈 이름은 `ios`, 예: `feat(ios): 디자인 시스템 컴포넌트 7종`.
 - I4의 업로드 큐(오프라인 보관, 재시도, 앱이 꺼졌다 켜졌을 때 이어 올리기)는 **사람이 설계하는 영역**이다(D31). I4를 시작하기 전에 설계 질문과 선택지를 먼저 보고, 정한 것은 ADR로 남긴다.

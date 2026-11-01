@@ -47,4 +47,4 @@
 
 ## 아직 정하지 않은 것
 
-iOS 쪽 미정 항목(API 클라이언트, 포맷 도구, 개발용 로그인)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.
+iOS 쪽 미정 항목(API 클라이언트, 포맷 도구)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.
