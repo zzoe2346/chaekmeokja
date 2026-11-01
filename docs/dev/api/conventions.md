@@ -109,7 +109,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | 문장 `reviewStatus` | `confirmed` | 남긴 문장. 내 문장·복습에 나오는 것은 이것뿐 |
 |  | `dismissed` | 미리 선택됐지만 푼 것, 또는 보여 준 추천 중 고르지 않은 것. 화면에는 안 나오고 해제율·채택률 계산에만 쓴다 |
-| 문장 `detectedBy` | `opencv` · `llm` · `user` | 표시 감지 · 추천 · 다른 문장에서 고름이나 직접 입력 |
+| 문장 `detectedBy` | `opencv` · `llm` · `user` | 표시 감지 · LLM이 고름(핵심 문장 추천, 또는 애매한 밑줄의 LLM 보조 판별) · 다른 문장에서 고름이나 직접 입력. `llm`의 두 경우는 `markType`으로 가른다: 추천은 `none`, 표시 판별은 `underline` 등 표시 종류. 해제율·채택률은 이 조합으로 따로 센다 |
 | 문장 `markType` | `highlighter` · `underline` · `none` · `manual` | 형광펜 · 밑줄 · 표시 없음(추천·고름) · 직접 입력 |
 | 해보기 `status` | `proposed` → `todo` · `dismissed` · `replaced` | 제안 단계(세션당 최대 3개). finish에서 고른 것은 `todo`, 고르지 않은 것은 `dismissed`, regenerate로 바뀐 것은 `replaced` |
 |  | `todo` ↔ `done` | 해볼 것 / 해본 것 |

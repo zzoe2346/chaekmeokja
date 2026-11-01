@@ -174,7 +174,7 @@ erDiagram
 - **글자 고치기(2026-10-30)**: `text`는 OCR 원문 묶음으로 바꾸지 않고, 사용자가 고친 글자는 `edited_text`에, 어떻게 고쳤는지는 `edit_method`(`manual`·`ai`, 안 고쳤으면 null)에 둡니다. 자동 LLM 교정은 없고, AI 교정은 사용자가 결과를 보고 적용했을 때만 `ai`로 남습니다(MY-05, P-MY-02). 화면과 검색은 `edited_text`가 있으면 그것, 없으면 `text`를 씁니다. 원문을 남겨 두므로 문장 수정률과 AI 교정 적용률을 바로 계산할 수 있고, 추천 문장이 지어낸 것인지는 `PAGE_SENTENCES` 원문과 대조합니다.
 - **핵심 문장 추천(2026-10-24)**: LLM은 표시 정보 없이 페이지의 핵심 문장을 순위대로 최대 4개 고르고, `PAGE_SENTENCES.llm_rank`(1\~4, 안 고르면 null)와 `llm_prompt_version`에 남긴다. 화면에 보일 추천 2개는 저장된 순위에서 표시한 문장과 겹치는 것을 빼고 계산한다. 표시한 페이지에서는 `llm_rank`와 표시 결과를 비교해 추천 일치율을 바로 구한다(`experiments.md`). 칼럼 이름은 dev 검토 때 다시 본다.
 - `review_status`(제안·확정·해제)로 미리 선택된 문장의 해제 비율과 추천 문장 채택 비율을 계산합니다. 되짚어 보기 A안을 검증하는 데이터입니다.
-- `ACTION_ITEMS`는 출처 묶음과 세션을 함께 가지고, `regenerate_count`로 다시 제안받기 횟수 제한과 LLM 호출 비용을 추적합니다.
+- `ACTION_ITEMS`는 세션을 가지고 출처 문장은 `ACTION_SOURCES`로 잇습니다. 다시 제안받기 횟수 제한과 LLM 호출 비용은 세션의 `READING_SESSIONS.regenerations_used`로 추적합니다(P-ACT-02).
 - `PAGE_IMAGES.ocr_confidence`가 낮으면 되짚어 보기에서 "글자를 잘 읽지 못했어요" 표시를 붙입니다.
 - **세션 종료(2026-10-30)**: 자동 종료는 `started_at + 6시간` 기준이고(P-SES-02), `ended_reason`(`user`·`auto`)으로 구분합니다. `last_activity_at`은 기록용으로만 남깁니다. `review_completed_at`이 있으면 되짚어 보기를 마친 세션이라 사진을 더 받지 않고, 없는 `done` 세션(사진 0장으로 끝남)은 늦게 온 사진을 받으면 `reviewing`으로 돌아갑니다(CAP-05).
 - **쪽수**: `PAGE_IMAGES.page_number` 하나만 둡니다. 되짚어 보기·문장 상세에서 고치면 그 사진의 문장 모두에 반영됩니다(CAP-06).
