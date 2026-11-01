@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0 # 인수 테스트 변경을 base...head로 비교하려고
 
       # 규칙이 아직 main에 없을 때(이 검사를 처음 들이는 PR)만 PR 쪽 규칙을 쓴다
       - name: 규칙이 main에 없으면 PR 쪽 규칙 쓰기
@@ -35,17 +36,33 @@ jobs:
             echo "> 규칙이 아직 main에 없어 이 PR의 규칙으로 계산했어요." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # 구현 PR은 인수 테스트에서 @Tag("pending")만 뗀다. 그것뿐이면 인수 테스트 폴더를 건드려도 관문 수정으로 보지 않는다.
+      # 판정은 main의 acceptance-lock.sh로 한다(PR이 고친 스크립트가 아니다)
+      - name: 인수 테스트 변경이 태그 삭제뿐인지
+        id: tags
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          result=""
+          if [ -f .github/scripts/acceptance-lock.sh ] && git fetch --quiet origin "$HEAD_SHA" \
+            && GITHUB_OUTPUT= bash .github/scripts/acceptance-lock.sh "$BASE_SHA" "$HEAD_SHA" false > lock.md; then
+            result=tag-only
+          fi
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+
       - name: 깊이 계산
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          TAGS: ${{ steps.tags.outputs.result }}
         run: |
           declared=$(printf '%s\n' "$PR_BODY" | grep -m1 '리뷰 깊이' || true)
           gh api --paginate "repos/$REPO/pulls/$PR/files" \
             --jq '.[] | [.status, .additions, .deletions, .filename] | @tsv' > files.tsv
-          bash .github/scripts/review-depth.sh .github/review-depth.txt "$declared" < files.tsv > comment.md
+          bash .github/scripts/review-depth.sh .github/review-depth.txt "$declared" "$TAGS" < files.tsv > comment.md
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: 라벨과 코멘트
