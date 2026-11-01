@@ -12,13 +12,13 @@
 {
   "openSession": { "id": "se_7h2m...", "bookId": "bk_8f3k...", "startedAt": "2026-10-24T00:10:00Z", "photoCount": 3 },
   "pending": [
-    { "type": "review", "sessionId": "se_6a1p...", "bookTitle": "[책 제목]", "photoCount": 4, "endedAt": "2026-10-23T12:40:00Z" },
+    { "type": "review", "sessionId": "se_6a1p...", "bookTitle": "[책 제목]", "photoCount": 4, "remainingPhotoCount": 1, "endedAt": "2026-10-23T12:40:00Z" },
     { "type": "action", "sessionId": "se_5k0z...", "bookTitle": "[책 제목]", "suggestionCount": 3, "endedAt": "2026-10-22T13:10:00Z" }
   ],
   "pendingTotal": 2,
   "finishedBookCount": 2,
   "readingBooks": [
-    { "id": "bk_8f3k...", "title": "[책 제목]", "author": "[저자]", "lastPage": 132, "highlightCount": 12, "lastReadAt": "2026-10-23T12:40:00Z" }
+    { "id": "bk_8f3k...", "title": "[책 제목]", "author": "[저자]", "highlightCount": 12, "lastReadAt": "2026-10-23T12:40:00Z" }
   ],
   "todayReview": { "reviewId": "rv_2c9...", "highlight": { "id": "hl_...", "text": "질문은 답보다 오래 남는다", "bookTitle": "[책 제목]", "page": 132, "savedAt": "2026-10-21T13:02:00Z" } },
   "recentHighlights": [ { "id": "hl_...", "text": "습관은 의지보다 환경이 만든다" } ]
@@ -27,7 +27,7 @@
 
 - `openSession`이 있으면 앱은 서재 대신 바로 독서 중 화면(S05)으로 간다(SES-01). 없으면 `null`.
 - `pending`은 "이어서 하기" 목록이다. 세션이 끝난 시각 최근 순이고, 없으면 빈 배열. 기한 없이 남는다(P-REV-07).
-  - `type: "review"`: `reviewing` 세션. 누르면 되짚어 보기(S08)를 이어 간다(SES-04, REV-13).
+  - `type: "review"`: `reviewing` 세션. 누르면 되짚어 보기(S08)를 이어 간다(SES-04, REV-13). `remainingPhotoCount`는 아직 임시 저장이 없는 사진 수(= 아직 넘겨 보지 않은 사진)로, 서재의 "N장 남음"에 쓴다(결정 D06).
   - `type: "action"`: 되짚어 보기를 마쳤지만 해보기 `finish`를 안 한 세션(`proposed` 제안이 남음). 누르면 `POST /sessions/{id}/action-suggestions`로 같은 제안을 다시 받아 S10을 연다. LLM을 다시 부르지 않는다(ACT-07). 별도 세션 상태는 두지 않고 "세션 `done` + `proposed`가 있음"으로 판단한다.
   - 목록이 길어질 수 있어 최대 20개만 주고, 그 이상은 `pendingTotal`로 개수만 준다. 앱은 처음에 2개만 보이고 "N개 더 보기"으로 펼친다(LIB-01). `pendingTotal`은 항상 준다.
 - `finishedBookCount`는 서재 아래 "다 읽은 책 N"에 쓴다. 목록은 `GET /books?status=finished`(LIB-01).

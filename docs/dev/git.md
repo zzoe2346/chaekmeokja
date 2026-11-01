@@ -10,7 +10,7 @@
 ## 브랜치
 
 - `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(브랜치 보호 + CI 통과 필수).
-- 작업 브랜치: `종류/번호-이름`. 번호는 `docs/prompts/`의 프롬프트 번호(없으면 생략). `/build-stage`로 기능마다 나눌 때는 `feat/<기능 문서>-<기능 ID 소문자>`(예: `feat/session-capture-ses-01`). 인수 테스트는 `test/<기능 문서>`.
+- 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). `/build-stage`로 기능마다 나눌 때는 `feat/<기능 문서>-<기능 ID 소문자>`(예: `feat/session-capture-ses-01`). 인수 테스트는 `test/<기능 문서>`.
   - `feat/03-books-sessions`, `fix/session-auto-end`, `docs/no-middle-dot`, `chore/ci`
 - 종류: `feat`(기능), `fix`(버그), `docs`(문서만), `chore`(설정·빌드·의존성), `refactor`(동작이 같은 구조 변경), `test`(테스트만)
 
@@ -39,7 +39,7 @@ chore: GitHub Actions에 테스트 작업 추가
 
 ## PR
 
-- 프롬프트 하나 = 브랜치 하나 = PR 하나. 크면 나눈다.
+- 기능 ID 하나 = 브랜치 하나 = PR 하나(인수 테스트는 기능 문서 하나 = PR 하나). 크면 나눈다.
 - 설명은 `.github/pull_request_template.md`를 채운다. Claude Code에서는 `/pr`이 만든다. "왜 이렇게, 다른 선택지"와 "누가 정했나"가 포트폴리오 기록이 된다.
 - 설명은 선요약(3줄) → 그림 → 읽는 순서 → 사람이 꼭 볼 곳 순서다. 리뷰어가 의도를 먼저 알고, 위험한 곳부터, 의존 순서대로 읽게 하기 위해서다.
 - 머지는 **Squash merge**. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.

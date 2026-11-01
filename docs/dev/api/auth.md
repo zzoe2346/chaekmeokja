@@ -5,7 +5,7 @@
 
 ## POST /auth/{provider}/login
 
-앱이 각 공급자 SDK로 받은 토큰을 보내면, 서버가 공급자에 검증한 뒤 책먹자 토큰을 돌려줍니다. 애플은 `identityToken`(JWT)과 `authorizationCode`, 카카오·네이버는 `accessToken`, 구글은 `idToken`을 보냅니다. 애플의 `authorizationCode`는 계정 삭제 때 토큰 해지에 쓰려고 서버가 보관합니다(SET-05).
+앱이 각 공급자 SDK로 받은 토큰을 보내면, 서버가 공급자에 검증한 뒤 책먹자 토큰을 돌려줍니다. 애플은 `identityToken`(JWT)과 `authorizationCode`, 카카오·네이버는 `accessToken`, 구글은 `idToken`을 보냅니다. 애플의 `authorizationCode`는 5분 안에 한 번만 쓸 수 있어서, 서버가 로그인 때 바로 애플 토큰 API로 교환하고 받은 리프레시 토큰을 암호화해 저장합니다. 계정 삭제 때 이 토큰으로 애플 토큰을 해지합니다(SET-05, 결정 D01).
 
 ```json
 // 요청

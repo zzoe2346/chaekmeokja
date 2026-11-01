@@ -17,7 +17,7 @@
 - 서버와는 PostgreSQL 작업 큐와 테이블로만 통신한다([ADR 0004](../docs/dev/decisions/0004-db-job-queue.md)).
 - **스키마는 서버의 Flyway가 소유한다.** 워커는 마이그레이션을 만들지 않는다. 테이블이 더 필요하면 서버 쪽 작업으로 요청한다.
 - 작업을 가져가는 방식, 재시도, 타임아웃은 사람이 설계하는 영역이다. 정책 값은 `docs/dev/architecture.md` "작업 처리 정책"(P-JOB-01~03).
-- **워커가 어느 테이블·칼럼에 무엇을 쓰는지는 아직 정해지지 않았다.** 이 계약이 문서로 정해지기 전에는 결과 저장 코드를 짜지 말고 멈추고 묻는다.
+- **결과는 DB에 직접 쓴다**([ADR 0012](../docs/dev/decisions/0012-worker-writes-db.md), 잠정): 페이지 문장(`page_sentences`, 표시 종류·묶음 번호 포함), 사진 상태(`page_images`), 작업 완료(`processing_jobs`)를 한 트랜잭션으로. 가져가기·재시도는 [ADR 0011](../docs/dev/decisions/0011-job-queue-lease.md)(잠정). 두 ADR이 "채택"이 되기 전에는 결과 저장·큐 코드를 짜지 않는다.
 
 ## 규칙
 
@@ -29,4 +29,4 @@
 
 ## 아직 정하지 않은 것
 
-워커 쪽 미정 항목(도구, OCR 엔진, 영역→문장 규칙, 결과 저장 위치)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.
+워커 쪽 미정 항목(도구, OCR 엔진, 영역→문장 규칙, 임베딩 모델)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.

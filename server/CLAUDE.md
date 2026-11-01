@@ -11,6 +11,18 @@
 - 테스트: JUnit, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
 - 모듈 경계 검사: Spring Modulith 2.1.x, ArchUnit ([ADR 0008](../docs/dev/decisions/0008-module-boundary-check.md))
 
+## 라이브러리 고르기
+
+사람에게 묻지 않고 아래 기준으로 고르고, PR "왜 이렇게, 다른 선택지"에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
+
+1. Spring Boot가 버전을 관리하는 공식 starter·모듈이 있으면 그것을 쓴다.
+2. 없으면 그 서비스의 공식 SDK(예: AWS SDK, Anthropic Java SDK)를 쓴다.
+3. 그것도 없으면 널리 쓰이고 최근 1년 안에 릴리스가 있는 라이브러리. 라이선스는 Apache 2.0·MIT·BSD.
+4. 이미 같은 일을 하는 의존성이 있으면 새로 더하지 않는다.
+5. JDK와 Spring으로 짧게 할 수 있으면 라이브러리를 더하지 않는다.
+
+**묻고 나서 쓰는 것**: 새 인프라가 필요한 것(Redis, 메시지 큐 등), 코드 모양을 바꾸는 것(Lombok, MapStruct, QueryDSL 같은 코드 생성·어노테이션 처리기), 유료·상용, 이미 정한 라이브러리를 바꾸는 것.
+
 ## Spring Boot 4 주의
 
 예제와 습관이 Boot 3 기준인 경우가 많다. 아래는 Boot 4 방식으로 쓴다.
@@ -71,7 +83,7 @@ src/main/java/com/chaekmeokja/
 - 외부에 노출하는 ID는 `bk_`, `se_`, `ph_` 같은 접두어 + 임의 문자열(`public_id` 칼럼). DB PK(bigint)는 밖으로 내보내지 않는다.
 - 시간은 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`. 현재 시각은 주입한 `Clock`에서 얻는다.
 - 정책 숫자(사진 50장, 다시 제안 3회 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
-- `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 테이블로 처리한다.
+- `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 장부로 처리하고, 사진 등록만 `page_images.idempotency_key`로 같은 사진을 찾아 새 업로드 주소를 준다([ADR 0010](../docs/dev/decisions/0010-idempotency.md)).
 - 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
 
 ## 데이터베이스

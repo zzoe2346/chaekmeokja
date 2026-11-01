@@ -18,7 +18,8 @@
 { "reviewTime": "08:30", "hidePreview": true }
 ```
 
-- `reviewTime`은 30분 단위(SET-01). 알림을 물어본 뒤에는 "좋아요"든 "나중에"든 `notificationAsked: true`로 바꿔 다시 묻지 않는다(ACT-06).
+- `reviewTime`은 30분 단위(SET-01). 알림을 물어본 뒤에는 "좋아요"든 "나중에"든 `PATCH /me/settings`에 `notificationAsked: true`를 함께 보내 다시 묻지 않는다(ACT-06, 결정 D03). 예: "좋아요"면 `{ "reviewEnabled": true, "reviewTime": "21:00", "notificationAsked": true }`, "나중에"면 `{ "notificationAsked": true }`.
+- 처음 가입한 계정의 `reviewEnabled`는 `false`다. 알림을 묻기 전에는 알림이 가지 않는다(결정 D04).
 - `emailMasked`는 이메일이 없는 계정이면 `null`이고, 앱은 공급자만 보여 준다(SET-03, P-AUTH-02).
 - `agreements`가 `null`이면 아직 나이 확인·약관 고지를 거치지 않은 것이다. 앱은 그 화면(AUTH-04)부터 보여 준다.
 
@@ -37,7 +38,7 @@
 
 ## DELETE /me
 
-`{ "confirm": "DELETE", "reason": { "code": "not_using", "text": "..." } }`. `confirm`을 받아야 지운다. `reason`은 선택(SET-05). `code`는 `not_using`·`missing_feature`·`privacy`·`hard_to_use`·`other` 중 하나, `text`는 0\~200자. 사유는 사용자 ID 없이 `ACCOUNT_DELETION_REASONS`에 따로 남긴다. 즉시 모든 토큰을 폐기하고 `202`를 돌려주며, 사진·문장·해보기·이벤트의 완전 삭제는 뒤에서 7일 안에 끝낸다. 애플 계정이 연결돼 있으면 애플 토큰 해지 API도 부른다(P-DATA-01).
+`{ "confirm": "DELETE", "reason": { "code": "not_using", "text": "..." } }`. `confirm`을 받아야 지운다. `reason`은 선택(SET-05). `code`는 `not_using`·`missing_feature`·`privacy`·`hard_to_use`·`other` 중 하나, `text`는 0\~200자. 사유는 사용자 ID 없이 `ACCOUNT_DELETION_REASONS`에 따로 남긴다. 즉시 모든 토큰을 폐기하고 공급자 연결(`auth_providers`)과 이메일(`users.email`)도 바로 지운 뒤 `202`를 돌려주며(같은 공급자로 다시 로그인하면 새 계정이 되고, 같은 이메일로 다른 공급자 로그인이 와도 계정 연결 안내가 뜨지 않는다, 결정 D02), 사진·문장·해보기·이벤트의 완전 삭제는 뒤에서 7일 안에 끝낸다. 애플 계정이 연결돼 있으면 로그인 때 저장한 애플 리프레시 토큰으로 애플 토큰 해지 API를 부른다(P-DATA-01, 결정 D01).
 
 ## PUT /me/devices/{deviceId} · DELETE
 
