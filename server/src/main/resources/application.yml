@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: chaekmeokja-server
+  config:
+    # 저장소 루트의 .env(docker compose가 읽는 것)를 bootRun도 읽는다. 없으면 아래 기본값(compose 기본값과 같다)
+    import: optional:file:../.env[.properties]
+  datasource:
+    # logServerErrorDetail=false: 제약 위반 메시지에 값(이메일, 문장)이 실려 로그에 남지 않게 한다(루트 CLAUDE.md)
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:chaekmeokja}?logServerErrorDetail=false
+    username: ${POSTGRES_USER:chaekmeokja}
+    password: ${POSTGRES_PASSWORD:chaekmeokja}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 스키마는 Flyway만 바꾼다
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+chaekmeokja:
+  app:
+    min-supported-version: 1.0.0
+    latest-version: 1.0.0
+    # update-message: 업데이트 화면 문구. 키를 두지 않으면 null로 내려간다(빈 값으로 두면 ""가 된다)
+  # 정책 값. docs/dev/api/conventions.md "GET /app-config"와 기능 문서 정책 표(P-)와 같아야 한다
+  policies:
+    max-photos-per-session: 50
+    thumbnail-seconds: 2.5
+    max-action-suggestions: 3
+    max-regenerations: 3
+    manual-text-max-length: 500
+    action-content-max-length: 200
+    action-restore-seconds: 600
+    review-poll-ms: 2000
+    local-photo-cache-days: 30
+    local-photo-cache-mb: 500

@@ -1,0 +1,27 @@
+package com.chaekmeokja.common.config;
+
+import jakarta.validation.constraints.Positive;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+/**
+ * 정책 숫자({@code chaekmeokja.policies.*}). 서버 검증과 {@code GET /app-config}가 같은 값을 쓴다.
+ * 값은 기능 문서 정책 표(P-)와 conventions.md "GET /app-config"와 같아야 한다.
+ * <p>
+ * 하나라도 빠지거나 0 이하면 서버가 뜨지 않는다. 코드에 기본값을 두지 않아 값이 한 곳(application.yml)에만 있게 한다.
+ */
+@Validated
+@ConfigurationProperties("chaekmeokja.policies")
+public record PolicyProperties(
+		@Positive int maxPhotosPerSession, // P-CAP-04
+		@Positive double thumbnailSeconds,
+		@Positive int maxActionSuggestions,
+		@Positive int maxRegenerations, // P-ACT-02
+		@Positive int manualTextMaxLength,
+		@Positive int actionContentMaxLength,
+		@Positive int actionRestoreSeconds,
+		@Positive int reviewPollMs,
+		@Positive int localPhotoCacheDays,
+		@Positive int localPhotoCacheMb) {
+}

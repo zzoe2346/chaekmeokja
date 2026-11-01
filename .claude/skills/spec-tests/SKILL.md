@@ -18,7 +18,11 @@ disable-model-invocation: true
 
 ## 2. 테스트 쓰기
 
-- 위치: `server/src/test/java/com/chaekmeokja/acceptance/<기능>/`. 기능 ID마다 클래스 하나(예: `Ses01StartSessionTest`).
+- 위치: `server/src/test/java/com/chaekmeokja/acceptance/<기능>/`. 폴더(패키지) 이름은 기능 문서 이름에서 `-`를 뺀 것(`session-capture` → `sessioncapture`). 기능 ID마다 클래스 하나(예: `Ses01StartSessionTest`).
+- `acceptance.support.AcceptanceTest`를 상속하고 `api()`로 부른다. 경로는 API 문서 그대로(`/sessions`, 앞의 `/v1`은 붙여 준다).
+- 에러는 `ApiAssertions.expectError(응답, 상태, "CODE")`로 확인한다. CI "검토표" 검사가 이 호출의 code를 conventions.md 에러 표와 대조한다.
+- `@Tag("pending")`은 한 줄에 따로 쓴다. "인수 테스트 불변" 검사가 구현 PR에서 그 줄만 지워졌는지 줄 단위로 본다.
+- 단언은 `assert*`·`expect*`·AssertJ로 한다. 테스트 메서드가 이것을 하나도 부르지 않으면 `ArchitectureRulesTest`가 실패한다(같은 클래스 private 도우미 한 단계까지 따라간다).
 - **HTTP 요청과 응답 수준으로** 쓴다. 구현 클래스(엔티티, 서비스, Repository)를 import하지 않는다. 요청·응답은 API 문서의 JSON 모양 그대로. 사전 상태도 가능하면 API로 만든다. API로 만들 수 없는 상태(자동 종료, 워커 결과)는 테스트 지원 코드(`acceptance/support/`)로 만들고 그 이유를 주석에 적는다.
 - 모든 테스트에 `@Tag("pending")`을 붙인다. 아직 구현이 없어서 CI에서 뺀다. 구현 PR이 기능별로 이 태그를 뗀다.
 - `@DisplayName`은 `"<기능 ID> <상황> → <기대 결과>"`. 예: `"SES-01 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN"`.
@@ -75,6 +79,7 @@ disable-model-invocation: true
 ## 5. PR
 
 - 제목: `test(<기능>): 인수 테스트 (<ID 범위>)`.
+- CI "인수 테스트 불변"은 이 PR에서 실패한다(새 테스트라서). 사람이 검토를 마치고 `tests-approved` 라벨을 붙여야 통과한다. **AI는 이 라벨을 붙이지 않는다.**
 - 리뷰 깊이: **직접 읽기**. 단, 인수 테스트 PR에서 사람이 읽는 것은 검토표, 해석 질문, "코드까지 읽을 테스트"다(`docs/dev/git.md` "리뷰 깊이"). 자동 머지하지 않는다.
 - PR 설명 맨 위에 `REVIEW.md` 링크와 **해석 질문**을 그대로 옮긴다. 질문마다 "이렇게 옮김"과 "다른 해석"을 나란히 보여 주고 어느 쪽인지 묻는다.
 - `spec-auditor` 결과(남은 지적 수와 고친 것)를 붙인다.

@@ -25,6 +25,8 @@ gate *ArchitectureRulesTest.java                                모듈 경계 �
 gate server/build.gradle.kts                                    의존성·빌드
 gate server/settings.gradle.kts                                 의존성·빌드
 gate server/gradle/*                                            의존성·빌드
+gate server/src/test/resources/*                                테스트 설정(인수 테스트를 끄거나 바꿀 수 있다)
+gate .gitattributes                                             diff 방식을 바꿔 인수 테스트 불변 검사를 흔들 수 있다
 gate worker/requirements*                                       의존성
 gate worker/pyproject.toml                                      의존성
 gate docs/dev/api/*                                             API 계약
@@ -38,5 +40,4 @@ test ios/*                                                      앱 코드
 skim docs/*                                                     문서
 skim *.md                                                       문서
 skim .gitignore                                                 설정
-skim .gitattributes                                             설정
 skim docker-compose.yml                                         로컬 인프라

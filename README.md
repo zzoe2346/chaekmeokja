@@ -16,12 +16,17 @@ chaekmeokja/
 └── docs/     기획·설계 문서. 개발 순서는 docs/dev/roadmap.md
 ```
 
-## 로컬 실행 (뼈대가 만들어진 뒤)
+## 로컬 실행
+
+JDK 21과 Docker가 필요합니다.
 
 ```bash
-docker compose up -d          # PostgreSQL(pgvector), MinIO
-cd server && ./gradlew bootRun
-./gradlew test                # Testcontainers 통합 테스트 포함
+cp .env.example .env          # 값을 바꿀 때만. 없어도 기본값으로 뜬다. compose와 bootRun이 같이 읽는다
+docker compose up -d          # PostgreSQL(pgvector), S3 호환 저장소(SeaweedFS)
+cd server
+./gradlew test                # 전체 테스트. Testcontainers가 테스트용 DB를 따로 띄운다
+./gradlew bootRun             # http://localhost:8080
+curl localhost:8080/v1/app-config
 ```
 
 자세한 설계는 [docs/README.md](docs/README.md)부터 보세요. 브랜치·커밋·PR 규칙은 [docs/dev/git.md](docs/dev/git.md).
