@@ -39,6 +39,7 @@
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 잠정 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
 | [0015](0015-human-merge-first.md) | 모든 PR은 사람이 머지하고, 자동 머지는 근거가 쌓이면 연다 | 채택 |
+| [0016](0016-review-depth-rules.md) | 리뷰 깊이는 경로 규칙 파일로 CI가 계산한다 | 채택 |
 
 ## 결정 목록 D01~D21 (2026-10-30)
 
