@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # 규칙과 스크립트는 기준 브랜치(main) 것을 쓴다. PR이 규칙을 느슨하게 바꿔도 그 PR의 판정에는 쓰이지 않는다
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.base.sha }}
 
