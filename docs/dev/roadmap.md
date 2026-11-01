@@ -28,7 +28,7 @@
 6. 모듈 경계 검사 (ADR 0008)
    - `common/package-info.java`에 `@ApplicationModule(type = Type.OPEN)` (공용 모듈이라 하위 패키지까지 공개)
    - `ModularityTest`: `ApplicationModules.of(...).verify()`와 `Documenter`로 모듈 관계도 생성
-   - `ArchitectureRulesTest`: domain은 infra를 모른다, api는 Repository를 직접 쓰지 않는다, 엔티티에 public setter 없음, `common`은 다른 기능 모듈을 참조하지 않는다
+   - `ArchitectureRulesTest`: domain은 infra를 모른다, api는 Repository를 직접 쓰지 않는다, 엔티티에 public setter 없음, `common`은 다른 기능 모듈을 참조하지 않는다, `acceptance` 테스트는 `acceptance.support` 밖의 서버 클래스를 import하지 않는다
    - 둘 다 `./gradlew test`에 포함
 7. 테스트
    - Testcontainers로 컨텍스트가 뜨고 Flyway가 적용되는 통합 테스트
@@ -38,6 +38,8 @@
 8. `.github/workflows/server-ci.yml`: PR과 `main` 푸시에서 `server/` 변경이 있으면 JDK 21로 `./gradlew test`를 돌린다(Testcontainers가 GitHub Actions의 Docker로 동작하는지 확인)
    - 기본 `./gradlew test`는 `@Tag("pending")`을 뺀다. pending만 돌리는 방법(예: `-PincludePending`)도 둔다
    - "인수 테스트 불변" 검사: PR에서 `src/test/java/com/chaekmeokja/acceptance/` 아래 변경이 `@Tag("pending")` 삭제뿐인지 확인하고, 아니면 실패. PR에 `tests-approved` 라벨이 있으면 통과
+   - "검토표" 검사(`acceptance/<기능>/`이 바뀐 PR만): 기능 문서의 기능 ID가 모두 `REVIEW.md` 대조표나 "앱 확인 대상"에 있는지, 대조표의 테스트 클래스가 실제로 있는지, `@DisplayName`의 ID가 대조표에 있는지, 테스트 메서드마다 단언이 하나 이상인지, 테스트에 쓴 에러 `code` 값이 `conventions.md` 에러 코드 표에 있는지. 하나라도 아니면 실패
+   - "pending은 모두 실패" 검사(같은 PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하는 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
 10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(테스트, 인수 테스트 불변), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(자동 머지를 여는 조건은 `git.md` "리뷰 깊이", ADR 0015)
 
