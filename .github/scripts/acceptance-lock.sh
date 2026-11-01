@@ -7,11 +7,24 @@
 #   content_changed=true|false  태그 삭제 말고 다른 변경이 있었나("pending은 모두 실패" 검사를 돌릴지)
 #   features=<패키지 이름들>     내용이 바뀐 기능 패키지(support가 바뀌면 support도 들어간다)
 # macOS 기본 bash 3.2에서도 돈다(로컬에서 돌려 보기 위해).
+#
+# 실패해야 할 때 통과하지 않게 한 것:
+# - git이 실패하면(커밋을 못 찾음 등) 검사도 실패한다. diff는 파일로 받아 종료 코드를 본다
+# - PR이 .gitattributes로 diff를 끄거나 바꿔도(-diff, binary, textconv) 원문 그대로 비교한다(-a, --no-textconv, --no-ext-diff)
+# - 한글 경로가 따옴표·8진 이스케이프로 바뀌지 않게 core.quotepath=off
+# - 내용이 "-- "로 시작하는 줄이 헤더("--- ")로 오인되지 않게, 헤더는 첫 @@ 앞에서만 건너뛴다
 
 set -euo pipefail
 
 base="$1"; head="$2"; approved="${3:-false}"
 root="server/src/test/java/com/chaekmeokja/acceptance/"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+g() { git -c core.quotepath=off "$@"; }
+
+g rev-parse --verify --quiet "$base^{commit}" >/dev/null || { echo "기준 커밋을 찾지 못했어요: $base" >&2; exit 2; }
+g rev-parse --verify --quiet "$head^{commit}" >/dev/null || { echo "PR 커밋을 찾지 못했어요: $head" >&2; exit 2; }
 
 # 지워도 되는 줄: 태그 줄과, 태그를 다 떼면 쓰이지 않게 되는 import
 allowed_removal() {
@@ -26,30 +39,47 @@ violations=""
 features=""
 add_feature() { case " $features " in *" $1 "*) ;; *) features="${features:+$features }$1";; esac; }
 
+g diff --name-status -M --no-color "$base...$head" -- "$root" > "$work/files"
+
 while IFS=$'\t' read -r status path newpath; do
   [ -z "$status" ] && continue
   case "$status" in
     M) ;;
     A) violations="$violations\n- \`$path\`: 새 파일"; add_feature "$(feature_of "$path")"; continue;;
     D) violations="$violations\n- \`$path\`: 지운 파일"; add_feature "$(feature_of "$path")"; continue;;
-    *) violations="$violations\n- \`$path\` → \`$newpath\`: 이름 바꿈·복사($status)"
+    *) violations="$violations\n- \`$path\` → \`$newpath\`: 이름 바꿈·복사·종류 바뀜($status)"
        add_feature "$(feature_of "$path")"; add_feature "$(feature_of "${newpath:-$path}")"; continue;;
   esac
 
+  g diff -a --no-textconv --no-ext-diff -U0 --no-color "$base...$head" -- "$path" > "$work/diff"
   file_bad=""
+  in_hunk=false
   while IFS= read -r line; do
+    if [ "$in_hunk" = false ]; then
+      case "$line" in
+        '@@'*) in_hunk=true;;
+        'Binary files'*|'GIT binary patch'*) file_bad="$file_bad\n  - 바이너리로 비교됨";;
+        'old mode'*) file_bad="$file_bad\n  - 파일 권한이 바뀜";;
+      esac
+      continue
+    fi
     case "$line" in
-      'diff '*|'index '*|'--- '*|'+++ '*|'@@'*|'\ No newline'*) continue;;
+      '@@'*) ;;
+      '\ No newline'*) ;;
       +*) file_bad="$file_bad\n  - 더한 줄: \`${line#+}\`";;
       -*) allowed_removal "${line#-}" || file_bad="$file_bad\n  - 지운 줄: \`${line#-}\`";;
     esac
-  done < <(git diff -U0 --no-color "$base...$head" -- "$path")
+  done < "$work/diff"
+  # M인데 hunk도 위 표시도 없으면 무엇이 바뀌었는지 모르므로 변경으로 본다
+  if [ "$in_hunk" = false ] && [ -z "$file_bad" ]; then
+    file_bad="\n  - 내용 말고 다른 것이 바뀜"
+  fi
 
   if [ -n "$file_bad" ]; then
     violations="$violations\n- \`$path\`$file_bad"
     add_feature "$(feature_of "$path")"
   fi
-done < <(git diff --name-status -M --no-color "$base...$head" -- "$root")
+done < "$work/files"
 
 content_changed=false
 [ -n "$violations" ] && content_changed=true
@@ -69,7 +99,7 @@ if [ "$approved" = "true" ]; then
   echo "\`tests-approved\` 라벨로 통과했어요. 사람이 승인한 인수 테스트 변경:"
 else
   echo "인수 테스트가 \`@Tag(\"pending\")\` 삭제 말고도 바뀌었어요. 잠긴 명세라 실패시켜요."
-  echo "사람이 검토해 맞으면 PR에 \`tests-approved\` 라벨을 붙여 주세요(AI는 붙이지 않아요)."
+  echo "사람이 검토해 맞으면 PR에 \`tests-approved\` 라벨을 붙여 주세요(AI는 붙이지 않아요). 라벨은 다음 푸시 때 떨어져요."
 fi
 printf '%b\n' "$violations"
 [ "$approved" = "true" ]

@@ -7,7 +7,7 @@
 1. 기능 문서 "사용자 스토리와 완료 기준" 표의 기능 ID가 모두 대조표나 "앱 확인 대상"에 있다
 2. 대조표 "테스트" 칸의 클래스가 그 기능 폴더에 실제로 있다
 3. @DisplayName은 기능·정책 ID로 시작하고, 그 ID가 대조표에 있다
-4. expectError(..., "CODE")와 jsonPath("$.code").isEqualTo("CODE")의 code가 conventions.md 에러 표에 있다
+4. expectError(..., "CODE")와 jsonPath("$.code").isEqualTo|value("CODE")의 code가 conventions.md 에러 표에 있다
 
 "테스트 메서드마다 단언이 하나 이상"은 바이트코드로 보는 편이 정확해서 ArchitectureRulesTest가 맡는다.
 
@@ -29,7 +29,7 @@ ID_RE = re.compile(rf"\b{ID}\b")
 CLASS_RE = re.compile(r"\b[A-Z][A-Za-z0-9_]*\b")
 DISPLAY_NAME_RE = re.compile(r'@DisplayName\(\s*"((?:[^"\\]|\\.)*)"')
 EXPECT_ERROR_RE = re.compile(r'expectError\((?:[^;"]|"(?:[^"\\]|\\.)*")*?,\s*"([A-Za-z_]+)"\s*\)', re.S)
-JSONPATH_CODE_RE = re.compile(r'jsonPath\(\s*"\$\.code"\s*\)\s*\.isEqualTo\(\s*"([A-Za-z_]+)"\s*\)', re.S)
+JSONPATH_CODE_RE = re.compile(r'jsonPath\(\s*"\$\.code"\s*\)\s*\.(?:isEqualTo|value)\(\s*"([A-Za-z_]+)"\s*\)', re.S)
 ERROR_ROW_RE = re.compile(r"^\|\s*\d{3}\s*\|\s*`([A-Z_]+)`\s*\|", re.M)
 
 ACCEPTANCE = Path("server/src/test/java/com/chaekmeokja/acceptance")
@@ -134,8 +134,11 @@ def check_feature(root: Path, folder: Path, error_codes: set[str], report: Repor
     for _, row in table_rows(app_body, app_start):
         app_ids.update(ID_RE.findall(row.get("ID", "")))
 
-    # 1. 기능 ID가 빠짐없이
-    for fid, line_no in feature_ids(doc):
+    # 1. 기능 ID가 빠짐없이. 문서에서 ID를 하나도 못 읽었으면(제목·표 모양이 바뀜) 검사가 저절로 통과하지 않게 실패한다
+    ids = feature_ids(doc)
+    if not ids:
+        report.error(doc, 1, "'## 사용자 스토리와 완료 기준' 표에서 기능 ID를 하나도 읽지 못했다(제목이나 첫 칸 모양이 바뀌었는지 본다)")
+    for fid, line_no in ids:
         if fid not in matrix_ids and fid not in app_ids:
             report.error(doc, line_no, f"{fid}: {review.relative_to(root)}의 대조표에도 '앱 확인 대상'에도 없다")
 

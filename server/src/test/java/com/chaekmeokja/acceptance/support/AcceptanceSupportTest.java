@@ -17,6 +17,12 @@ class AcceptanceSupportTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("보안 방화벽이 거절한 경로(//)도 같은 에러 형식")
+	void rejectedByFirewall() {
+		expectError(api().get().uri(rawUri("//app-config")).exchange(), 400, "BAD_REQUEST");
+	}
+
+	@Test
 	@DisplayName("모든 응답에 X-Request-Id가 붙는다(에러 응답 포함)")
 	void requestIdOnErrors() {
 		api().get().uri("/no-such-path").exchange().expectHeader().exists("X-Request-Id");

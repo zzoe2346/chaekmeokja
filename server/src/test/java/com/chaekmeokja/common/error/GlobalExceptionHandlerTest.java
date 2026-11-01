@@ -8,17 +8,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Map;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * 스프링 컨텍스트 없이 처리기만 붙여 에러 응답 모양을 본다. 실제 서버의 404와 X-Request-Id는 AcceptanceSupportTest가 본다.
@@ -75,6 +79,37 @@ class GlobalExceptionHandlerTest {
 	}
 
 	@Test
+	@DisplayName("표에 없는 415(Content-Type 틀림)도 400 BAD_REQUEST")
+	void unsupportedMediaType() throws Exception {
+		mvc.perform(post("/validate").contentType(MediaType.TEXT_PLAIN).content("x"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+	}
+
+	@Test
+	@DisplayName("필수 파라미터 없음·형식 틀림 → 400 BAD_REQUEST")
+	void badParameters() throws Exception {
+		mvc.perform(get("/page")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+		mvc.perform(get("/page").param("limit", "abc"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+	}
+
+	@Test
+	@DisplayName("파라미터 제약 위반(@Max) → 400 BAD_REQUEST, 500이 아니다")
+	void parameterConstraint() throws Exception {
+		mvc.perform(get("/page").param("limit", "51"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+	}
+
+	@Test
+	@DisplayName("ResponseStatusException 같은 Spring 예외는 상태를 보고 표 안의 code로 모은다")
+	void springErrorResponse() throws Exception {
+		mvc.perform(get("/gone")).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+	}
+
+	@Test
 	@DisplayName("예상하지 못한 예외 → 500 INTERNAL, 원인은 응답에 싣지 않는다")
 	void unexpected() throws Exception {
 		mvc.perform(get("/boom"))
@@ -99,6 +134,15 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/boom")
 		void boom() {
 			throw new IllegalStateException("db password is secret");
+		}
+
+		@GetMapping("/page")
+		void page(@RequestParam @Max(50) int limit) {
+		}
+
+		@GetMapping("/gone")
+		void gone() {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 
 		@PostMapping("/validate")

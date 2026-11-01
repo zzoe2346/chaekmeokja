@@ -1,5 +1,7 @@
 package com.chaekmeokja.acceptance.support;
 
+import java.net.URI;
+
 import com.chaekmeokja.TestcontainersConfiguration;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +35,11 @@ public abstract class AcceptanceTest {
 	/** 인증 없이 부르는 클라이언트. 로그인한 테스트 사용자 클라이언트는 auth 기능 작업 때 더한다. */
 	protected RestTestClient api() {
 		return anonymous;
+	}
+
+	/** 경로를 고치거나 인코딩하지 않은 그대로의 주소. 이상한 경로({@code //}, {@code %2F})를 보내는 테스트용 */
+	protected URI rawUri(String path) {
+		return URI.create("http://localhost:" + port + "/v1" + path);
 	}
 
 }

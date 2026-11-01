@@ -4,11 +4,15 @@ import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
@@ -19,14 +23,22 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * Spring Modulith가 못 보는 규칙(ADR 0008, ADR 0017). 아직 기능 패키지가 없어 대상이 비어도 통과하게 둔다.
+ * Spring Modulith가 못 보는 규칙(ADR 0008, ADR 0017). 아직 기능 패키지가 없어 대상이 비어도 통과하게 둔 규칙이 있다
+ * ({@code allowEmptyShould}). 첫 기능(auth)이 들어오면 빼는 것을 검토한다.
  * 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않으면 멈추고 묻는다(server/CLAUDE.md "모듈 경계").
+ * <p>
+ * 인수 테스트 규칙은 PR의 코드로 돈다(CI 검사 스크립트처럼 main 것을 쓰지 않는다). 이 파일은 review-depth에서 관문이라
+ * 느슨하게 고치면 사람이 직접 읽는다.
  */
 class ArchitectureRulesTest {
 
@@ -67,11 +79,12 @@ class ArchitectureRulesTest {
 	}
 
 	@Test
-	@DisplayName("엔티티에 public setter가 없다(상태 변경은 의도가 드러나는 메서드로)")
+	@DisplayName("엔티티·임베디드·상위 매핑 클래스에 public setter가 없다(상태 변경은 의도가 드러나는 메서드로)")
 	void entitiesHaveNoPublicSetters() {
 		methods().that().areDeclaredInClassesThat().areAnnotatedWith(jakarta.persistence.Entity.class)
-			.and().haveNameStartingWith("set")
-			.should().notBePublic()
+			.or().areDeclaredInClassesThat().areAnnotatedWith(jakarta.persistence.Embeddable.class)
+			.or().areDeclaredInClassesThat().areAnnotatedWith(jakarta.persistence.MappedSuperclass.class)
+			.should(notBePublicSetter())
 			.because("Lombok @Setter는 컴파일 뒤 남지 않으므로 결과물인 public set… 메서드를 본다")
 			.allowEmptyShould(true)
 			.check(MAIN);
@@ -95,21 +108,86 @@ class ArchitectureRulesTest {
 	}
 
 	@Test
-	@DisplayName("인수 테스트 메서드는 단언을 하나 이상 부른다(assert*·expect*·AssertJ)")
+	@DisplayName("인수 테스트는 건너뛰지 않는다(@Disabled·조건부 실행·assume 금지)")
+	void acceptanceTestsAreNeverSkipped() {
+		noClasses().that().resideInAPackage(ACCEPTANCE)
+			.should().dependOnClassesThat().areAssignableTo(Disabled.class)
+			.orShould().dependOnClassesThat().resideInAPackage("org.junit.jupiter.api.condition..")
+			.orShould().dependOnClassesThat().areAssignableTo(Assumptions.class)
+			.because("건너뛴 테스트는 아무것도 확인하지 않는데 초록으로 남고, 잠금 때문에 다시 켤 수도 없다")
+			.check(TESTS);
+	}
+
+	@Test
+	@DisplayName("인수 테스트 메서드에는 @DisplayName이 있다(검토표 검사가 그 ID를 대조표와 맞춘다)")
+	void acceptanceTestsHaveDisplayName() {
+		methods().that().areDeclaredInClassesThat().resideInAPackage(ACCEPTANCE)
+			.and(TEST_METHOD)
+			.should().beAnnotatedWith(DisplayName.class)
+			.check(TESTS);
+	}
+
+	@Test
+	@DisplayName("인수 테스트 메서드는 끝까지 가는 단언을 하나 이상 부른다")
 	void acceptanceTestsAssertSomething() {
 		methods().that().areDeclaredInClassesThat().resideInAPackage(ACCEPTANCE)
 			.and(TEST_METHOD)
 			.should(callAnAssertion())
-			.allowEmptyShould(true)
 			.check(TESTS);
 	}
 
+	@Test
+	@DisplayName("단언 규칙 자체: 시작만 하고 끝내지 않은 단언은 단언으로 치지 않는다")
+	void assertionRuleRecognizesTerminalAssertionsOnly() {
+		JavaClass fixtures = new ClassFileImporter().importClasses(AssertionFixtures.class).get(AssertionFixtures.class);
+		List<String> asserting = fixtures.getMethods()
+			.stream()
+			.filter(m -> !m.getModifiers().contains(JavaModifier.PRIVATE))
+			.filter(m -> asserts(m, 1, new HashSet<>()))
+			.map(JavaMethod::getName)
+			.sorted()
+			.toList();
+
+		assertThat(asserting).containsExactly("assertjFinished", "junitAssertion", "privateHelper", "statusChecked",
+				"supportHelper");
+	}
+
 	/**
-	 * 바이트코드에서 메서드가 부르는 것을 본다. 주석이나 문자열의 "assertThat"에 속지 않는다.
-	 * 같은 클래스의 private 도우미는 한 단계까지 따라간다. 단언이 "의미 있는지"는 spec-auditor가 본다.
+	 * 끝까지 가는 단언만 센다. {@code assertThat(x)}나 {@code expectStatus()}처럼 단언을 시작만 하고 확인하지 않는 호출은 세지 않는다.
+	 * 바이트코드로 보므로 주석이나 문자열의 "assertThat"에 속지 않는다. 같은 클래스 private 도우미는 한 단계까지 따라간다.
+	 * 단언이 "의미 있는지"(이름과 맞는지)는 spec-auditor가 본다.
 	 */
+	static boolean isAssertion(JavaMethodCall call) {
+		JavaClass owner = call.getTargetOwner();
+		String name = call.getTarget().getName();
+		String pkg = owner.getPackageName();
+		if (owner.isEquivalentTo(Assertions.class)) {
+			return name.startsWith("assert") || name.equals("fail");
+		}
+		if (pkg.startsWith("org.assertj")) {
+			// assertThat(x)는 Assertions 소유라 세지 않는다. 그 뒤 Assert 타입의 확인 메서드를 불러야 한다(설명 붙이기는 빼고)
+			return owner.isAssignableTo(org.assertj.core.api.Assert.class) && !ASSERTJ_NOT_CHECKING.contains(name);
+		}
+		if (pkg.equals("org.springframework.test.web.servlet.client")) {
+			if (owner.getSimpleName().endsWith("Assertions")) {
+				return true;
+			}
+			return TERMINAL_CLIENT_METHOD.matcher(name).matches();
+		}
+		if (pkg.startsWith(ROOT + ".acceptance.support")) {
+			return name.startsWith("expect") || name.startsWith("assert");
+		}
+		return false;
+	}
+
+	private static final Set<String> ASSERTJ_NOT_CHECKING = Set.of("as", "describedAs", "withFailMessage",
+			"overridingErrorMessage", "withRepresentation", "usingComparator", "usingDefaultComparator", "extracting");
+
+	// RestTestClient의 BodySpec·BodyContentSpec에서 실제로 확인하는 메서드(jsonPath·returnResult 같은 중간 단계는 뺀다)
+	private static final Pattern TERMINAL_CLIENT_METHOD = Pattern.compile("is[A-Z].*|isEqualTo|value|json|xml|isEmpty");
+
 	private static ArchCondition<JavaMethod> callAnAssertion() {
-		return new ArchCondition<>("단언(assert*·expect*·AssertJ)을 하나 이상 부른다") {
+		return new ArchCondition<>("끝까지 가는 단언(isOk·isEqualTo·expectError 등)을 하나 이상 부른다") {
 			@Override
 			public void check(JavaMethod method, ConditionEvents events) {
 				if (!asserts(method, 1, new HashSet<>())) {
@@ -125,9 +203,7 @@ class ArchitectureRulesTest {
 			return false;
 		}
 		for (JavaMethodCall call : method.getMethodCallsFromSelf()) {
-			String name = call.getTarget().getName();
-			if (name.startsWith("assert") || name.startsWith("expect") || name.equals("fail")
-					|| call.getTargetOwner().getPackageName().startsWith("org.assertj")) {
+			if (isAssertion(call)) {
 				return true;
 			}
 			if (depth > 0 && call.getTargetOwner().equals(method.getOwner())) {
@@ -139,6 +215,69 @@ class ArchitectureRulesTest {
 			}
 		}
 		return false;
+	}
+
+	private static ArchCondition<JavaMethod> notBePublicSetter() {
+		return new ArchCondition<>("public set… 메서드가 아니다") {
+			@Override
+			public void check(JavaMethod method, ConditionEvents events) {
+				if (method.getName().startsWith("set") && method.getModifiers().contains(JavaModifier.PUBLIC)) {
+					events.add(SimpleConditionEvent.violated(method,
+							method.getFullName() + " 는 public setter다 (" + method.getSourceCodeLocation() + ")"));
+				}
+			}
+		};
+	}
+
+	/** 단언 규칙을 확인하려는 견본. 실행하지 않는다(테스트 어노테이션 없음). */
+	@SuppressWarnings({ "unused", "ResultOfMethodCallIgnored" })
+	static class AssertionFixtures {
+
+		void statusOnly(RestTestClient client) {
+			client.get().uri("/").exchange().expectStatus();
+		}
+
+		void bodyNotChecked(RestTestClient client) {
+			client.get().uri("/").exchange().expectBody().jsonPath("$.code");
+		}
+
+		void statusChecked(RestTestClient client) {
+			client.get().uri("/").exchange().expectStatus().isOk();
+		}
+
+		void assertjStarted() {
+			assertThat(1);
+		}
+
+		void assertjDescribedOnly() {
+			assertThat(1).as("설명만");
+		}
+
+		void assertjFinished() {
+			assertThat(1).isEqualTo(1);
+		}
+
+		void junitAssertion() {
+			Assertions.assertEquals(1, 1);
+		}
+
+		void supportHelper(RestTestClient client) {
+			com.chaekmeokja.acceptance.support.ApiAssertions.expectError(client.get().uri("/").exchange(), 404,
+					"NOT_FOUND");
+		}
+
+		void privateHelper() {
+			check();
+		}
+
+		void commentOnly() {
+			// assertThat(1).isEqualTo(1)
+		}
+
+		private void check() {
+			assertThat("x").isNotBlank();
+		}
+
 	}
 
 }
