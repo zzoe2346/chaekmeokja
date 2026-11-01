@@ -1,0 +1,42 @@
+# 리뷰 깊이 규칙. CI(.github/workflows/review-depth.yml)가 PR의 바뀐 파일에 이 규칙을 대어 깊이를 계산한다.
+# 기준 설명은 docs/dev/git.md "리뷰 깊이", 이렇게 정한 이유는 docs/dev/decisions/0016-review-depth-rules.md.
+#
+# 형식: <깊이> <경로 패턴> <이유>
+#   깊이: read(직접 읽기) | gate(관문 수정, 깊이는 직접 읽기) | test(테스트로 확인) | skim(훑기)
+#   패턴: 저장소 루트 기준. *는 /를 넘어 아무 글자나 맞는다(bash [[ == ]] 패턴).
+#   한 파일에 여러 줄이 맞으면 가장 깊은 것을 쓴다. 어느 줄에도 맞지 않으면 test로 보고 PR 코멘트에 따로 적는다.
+
+# 사람이 설계하는 4개 영역 (루트 CLAUDE.md)
+read server/src/main/java/com/chaekmeokja/job/*                 작업 큐 (ADR 0004, 0011)
+read server/src/main/java/com/chaekmeokja/event/*               멱등성 (ADR 0010)
+read server/src/main/java/com/chaekmeokja/review/*              되짚어 보기 완료 (ADR 0013)
+read server/src/main/java/com/chaekmeokja/action/*              해보기 동시성 (ADR 0014)
+
+# 인증·권한·토큰
+read server/src/main/java/com/chaekmeokja/auth/*                인증·토큰
+
+# 관문: 테스트·검사·규칙·의존성을 바꾸면 기준이 느슨해질 수 있다
+gate .github/*                                                  CI·PR 규칙
+gate .claude/*                                                  AI 작업 규칙
+gate *CLAUDE.md                                                 AI 작업 규칙
+gate server/src/test/java/com/chaekmeokja/acceptance/*          인수 테스트(잠금)
+gate *ModularityTest.java                                       모듈 경계 검사
+gate *ArchitectureRulesTest.java                                모듈 경계 검사
+gate server/build.gradle.kts                                    의존성·빌드
+gate server/settings.gradle.kts                                 의존성·빌드
+gate server/gradle/*                                            의존성·빌드
+gate worker/requirements*                                       의존성
+gate worker/pyproject.toml                                      의존성
+gate docs/dev/api/*                                             API 계약
+
+# 테스트로 확인
+test server/*                                                   서버 코드
+test worker/*                                                   워커 코드
+test ios/*                                                      앱 코드
+
+# 훑기
+skim docs/*                                                     문서
+skim *.md                                                       문서
+skim .gitignore                                                 설정
+skim .gitattributes                                             설정
+skim docker-compose.yml                                         로컬 인프라
