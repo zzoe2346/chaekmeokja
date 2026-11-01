@@ -24,12 +24,12 @@
 
 ## GET /highlights/{highlightId}/similar
 
-`{ "items": [ { "id": "hl_...", "text": "...", "bookTitle": "...", "score": 0.83 } ] }`. pgvector 코사인 유사도 상위 3개, 기준 미만은 빼고 빈 배열이면 앱이 영역을 숨긴다. 임베딩이 아직 없는 문장(방금 남긴 것)도 빈 배열(MY-04, P-MY-01).
+`{ "items": [ { "id": "hl_...", "text": "...", "bookId": "bk_...", "bookTitle": "...", "page": 171, "score": 0.83 } ] }`. 앱은 `bookId`로 "같은 책"을 판단해 "같은 책, 171쪽"처럼 보여 준다(결정 D19). pgvector 코사인 유사도 상위 3개, 기준 미만은 빼고 빈 배열이면 앱이 영역을 숨긴다. 임베딩이 아직 없는 문장(방금 남긴 것)도 빈 배열(MY-04, P-MY-01).
 
 ## PATCH /highlights/{highlightId} · DELETE
 
 - PATCH: `{ "editedText": "...", "editMethod": "manual" | "ai" }`. AI 교정 결과를 적용했으면 `ai`, 직접 고쳤거나 AI 결과를 다시 손봤으면 `manual`. 1자 이상, 빈 문구는 `422 VALIDATION_FAILED`. `editedText: null`이면 원문으로 되돌린다. 원문(`text`)은 바꾸지 않는다. 글자를 고치면 임베딩을 다시 만든다(MY-05, P-MY-02).
-- DELETE: `204`. 복습 대상에서 빠지고, 이 문장에서 나온 해보기는 남되 출처가 "지운 문장"으로 표시된다. 오늘의 문장(`REVIEWS`의 오늘 행)이면 그날은 복습 없음(서재 `todayReview: null`, 푸시 안 보냄, P-RVW-03).
+- DELETE: `204`. 소프트 삭제(`deleted_at`)라 목록·검색·비슷한 문장·복습 후보에서 빠지고, 계정 삭제 때 실제로 지워진다(결정 D17). 복습 대상에서 빠지고, 이 문장에서 나온 해보기는 남되 출처가 "지운 문장"으로 표시된다. 오늘의 문장(`REVIEWS`의 오늘 행)이면 그날은 복습 없음(서재 `todayReview: null`, 푸시 안 보냄, P-RVW-03).
 
 ## POST /highlights/{highlightId}/ai-correction
 

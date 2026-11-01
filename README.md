@@ -13,7 +13,7 @@ chaekmeokja/
 ├── server/   Spring Boot API (Java 21)
 ├── worker/   Python 분석 워커 (OCR, OpenCV, LLM)
 ├── ios/      SwiftUI 앱 — 나중에
-└── docs/     기획·설계 문서, Claude Code 작업 프롬프트
+└── docs/     기획·설계 문서. 개발 순서는 docs/dev/roadmap.md
 ```
 
 ## 로컬 실행 (뼈대가 만들어진 뒤)

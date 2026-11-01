@@ -12,7 +12,7 @@
 | 성공 응답 | 본문에 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
 | 에러 응답 | HTTP 상태 코드 + `{ "code": "SESSION_ALREADY_OPEN", "message": "이미 읽고 있는 책이 있어요", "details": {...} }`. `message`는 화면에 바로 띄울 수 있는 문장, 분기는 `code`로 한다 |
 | 페이지네이션 | 커서 방식. `?cursor=...&limit=20`(최대 50). 마지막 페이지면 `nextCursor: null` |
-| 멱등성 | 생성 요청(사진 등록, 되짚어 보기 완료, 이벤트)은 `Idempotency-Key` 헤더(클라이언트 UUID)를 받는다. 같은 키로 24시간 안에 다시 오면 첫 응답을 그대로 돌려준다(P-CAP-03) |
+| 멱등성 | 사진 등록, 되짚어 보기 완료, 해보기 저장은 `Idempotency-Key` 헤더(클라이언트 UUID)를 받는다. 같은 사용자·엔드포인트·키로 24시간 안에 다시 오면 첫 응답을 그대로 돌려준다. 처리 중에 또 오면 `409 IDEMPOTENCY_IN_PROGRESS`, 같은 키에 다른 본문이면 `422 IDEMPOTENCY_KEY_REUSED`. 사진 등록만 예외로 같은 사진에 새 업로드 주소를 준다. 이벤트는 `eventId`로 거른다(P-CAP-03, [ADR 0010](../decisions/0010-idempotency.md)) |
 | ID | 외부에 노출하는 ID는 문자열(`bk_8f3k...`처럼 종류 접두어 + 임의값). DB의 bigint는 드러내지 않는다 |
 | 시간 | ISO 8601, UTC(`2026-10-24T01:14:00Z`). 알림 시각처럼 사용자 현지 시각이 필요한 것만 `"21:00"` + `timeZone: "Asia/Seoul"` |
 | 부분 수정 | `PATCH`는 보낸 필드만 바꾼다 |
@@ -21,7 +21,7 @@
 
 ## 엔드포인트 한눈에 보기
 
-엔드포인트는 45개이고(2026-10-30에 3개 추가), 표에서는 짝이 되는 두 개를 한 줄로 묶은 곳이 있습니다. 자세한 요청·응답은 아래 각 섹션에 있습니다.
+엔드포인트는 44개이고, 표에서는 짝이 되는 두 개를 한 줄로 묶은 곳이 있습니다. 자세한 요청·응답은 아래 각 섹션에 있습니다.
 
 | 영역 | 메서드 | 경로 | 하는 일 | 관련 ID |
 | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@
 | 인증 | POST | `/auth/logout` | 로그아웃, 리프레시 토큰 폐기 | SET-04 |
 | 계정 | GET | `/me` | 내 정보와 연결된 공급자, 설정, 동의 기록 | SET-03 |
 | 계정 | POST | `/me/agreements` | 나이 확인·약관 버전 기록 | AUTH-04 |
-| 계정 | PATCH | `/me/settings` | 복습 알림 켜기·시간, 미리보기 숨김, 시간대 | SET-01, SET-02, ACT-06 |
+| 계정 | PATCH | `/me/settings` | 복습 알림 켜기·시간, 미리보기 숨김, 시간대, 알림 물어봤음 | SET-01, SET-02, ACT-06 |
 | 계정 | DELETE | `/me` | 계정 삭제(사유 선택) | SET-05 |
 | 계정 | PUT | `/me/devices/{deviceId}` | 푸시 토큰 등록·갱신 | RVW-01 |
 | 계정 | DELETE | `/me/devices/{deviceId}` | 푸시 토큰 해제 | SET-04 |
@@ -141,10 +141,13 @@ stateDiagram-v2
 | 409 | `NO_HIGHLIGHTS` | 남긴 문장 없이 해보기 요청 | 완료 요약으로 |
 | 409 | `REGENERATE_LIMIT` | 다시 제안 3회 초과 | 버튼 비활성(P-ACT-02) |
 | 409 | `INVALID_STATE` | 허용되지 않는 상태 전이 | 리소스를 다시 불러옴 |
+| 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 `Idempotency-Key` 요청을 아직 처리 중 | 잠시 뒤 같은 키로 다시 보냄(ADR 0010) |
+| 409 | `SUGGESTION_IN_PROGRESS` | 이 세션의 해보기 제안을 만드는 중 | 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014, 잠정) |
 | 410 | `RESTORE_EXPIRED` | 삭제 10분 후 복구 | 실행 취소 숨김 |
 | 413 | `PHOTO_TOO_LARGE` | 8MB 초과 | 다시 압축해 올림 |
 | 422 | `INVALID_SELECTION` | 문장 범위가 틀림·겹침 | 되짚어 보기를 다시 불러옴 |
 | 422 | `VALIDATION_FAILED` | 길이·필수값 위반 | `details.fields`로 칸 아래 안내 |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | 같은 `Idempotency-Key`에 다른 요청 본문 | 개발 중 버그. 새 키로 보냄(ADR 0010) |
 | 429 | `RATE_LIMITED` | 요청 제한 | `Retry-After` 후 재시도 |
 | 503 | `ACTION_UNAVAILABLE` | LLM 실패·시간 초과 | 완료 요약으로 넘김(ACT-04) |
 | 503 | `AI_CORRECTION_UNAVAILABLE` | AI 교정 LLM 실패·시간 초과 | "지금은 고치지 못했어요", 직접 고치기는 그대로 가능(MY-05) |

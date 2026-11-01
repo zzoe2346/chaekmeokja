@@ -15,7 +15,7 @@
   "photos": [
     {
       "photoId": "ph_1...", "shotOrder": 1, "pageNumber": 132, "status": "ready",
-      "thumbnailUrl": "https://cdn.../thumb.jpg", "sentenceCount": 24,
+      "sentenceCount": 24, "otherSentenceCount": 20,
       "marked": [
         { "start": 1, "end": 1, "text": "질문은 답보다 오래 남는다.", "markType": "highlighter" },
         { "start": 3, "end": 4, "text": "기록은 기억을 대신하지 않는다. 기록은 생각을 다시 시작하게 한다.", "markType": "highlighter" }
@@ -23,7 +23,7 @@
       "recommended": [ { "start": 5, "end": 5, "text": "기록이 생각의 지도가 된다." } ],
       "draft": null
     },
-    { "photoId": "ph_3...", "shotOrder": 3, "pageNumber": 158, "status": "low_ocr", "thumbnailUrl": "...", "sentenceCount": 0, "marked": [], "recommended": [], "draft": null }
+    { "photoId": "ph_3...", "shotOrder": 3, "pageNumber": 158, "status": "low_ocr", "sentenceCount": 0, "otherSentenceCount": 0, "marked": [], "recommended": [], "draft": null }
   ]
 }
 ```
@@ -31,6 +31,9 @@
 - 사진은 `shotOrder` 순. 분석 중인 사진은 `status: "processing"`이고 배열이 비어 있다. 하나라도 분석 중이면 `pollAfterMs`를 주고, 앱은 그 간격으로 다시 부른다. `ETag`를 주므로 바뀐 게 없으면 `304`(REV-01).
 - `marked`는 미리 선택된 채로 보여 줄 묶음이고, 이어 칠한 문장은 서버가 이미 하나로 묶어 준다(REV-02, REV-03, P-REV-01). `recommended`는 최대 2개(P-REV-02)로, LLM이 고른 순위에서 `marked`와 겹치는 문장을 빼고 위에서부터 채운다(`dev/architecture.md` "핵심 문장 추천 흐름"). LLM이 실패했으면 빈 배열(P-JOB-03). `marked`가 비어 있으면 앱은 `recommended`를 "이 페이지의 핵심 문장" 레이아웃(큰 카드, 위쪽)으로 보여 준다(REV-06).
 - `low_ocr`와 `failed`는 앱에서 같은 "글자를 잘 읽지 못했어요" 화면으로 보여 준다(REV-08). 구분은 통계용.
+- `marked`는 워커가 페이지 문장(`page_sentences`)에 남긴 표시 종류와 묶음 번호로 서버가 만든다(결정 D10).
+- `otherSentenceCount`는 "이 페이지의 다른 문장 보기 N"의 N이다. 전체 문장 수(`sentenceCount`)에서 카드에 이미 보이는 문장(`marked`, `recommended`)을 뺀 수(REV-14, 결정 D20).
+- 사진 이미지(썸네일)는 서버가 만들지 않는다. 앱이 기기에 있는 사진을 줄여 쓰고, 없으면 `GET /photos/{photoId}/image`로 원본을 받아 줄여 캐시한다(결정 D11).
 - `draft`는 이전에 저장해 둔 선택. 중간에 닫았다 돌아와도 그대로 이어진다(REV-13).
 
 ## GET /photos/{photoId}/sentences
@@ -82,8 +85,10 @@
 { "savedCount": 3, "sentenceCount": 4, "highlightIds": ["hl_...", "hl_...", "hl_..."], "next": "action" }
 ```
 
-- 선택을 한 번도 저장하지 않은 사진은 `marked` 그대로(미리 선택된 상태)를 골랑다고 본다. A안의 기본값이다.
+- 선택을 한 번도 저장하지 않은 사진은 `marked` 그대로(미리 선택된 상태)를 골랐다고 본다. A안의 기본값이다.
+- 보여 줬지만 고르지 않은 표시·추천 문장은 `dismissed`로 저장한다(해제율·채택률 계산용). 트랜잭션 순서와 후속 이벤트는 [ADR 0013](../decisions/0013-review-complete-transaction.md)(잠정).
 - 분석 중인 사진이 남아 있으면 `409 REVIEW_NOT_READY`(앱은 마지막 사진에서 기다리게 한다).
+- 이미 마친 세션이면 거절하지 않고, 확정된 결과로 같은 모양의 응답(200)을 준다(멱등성 장부가 지워진 뒤에도, ADR 0010).
 - 기기에 아직 안 올라간 사진은 서버가 모르므로, 앱이 대기열이 빌 때까지 이 요청을 보내지 않는다(REV-15). 서버는 따로 검사하지 않는다.
 - `savedCount`는 남긴 개수(묶음은 1개, P-REV-06), `sentenceCount`는 실제 문장 수. 화면은 `savedCount`를 쓴다.
 - 세션은 `done`이 되고, `savedCount`가 0이면 `next: "summary"`로 해보기 화면을 건너뛴다(ACT-01). 문장 임베딩은 이 뒤 비동기로 만든다.

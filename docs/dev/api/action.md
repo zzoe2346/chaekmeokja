@@ -15,23 +15,24 @@
 {
   "status": "proposed",
   "suggestions": [
-    { "suggestionId": "as_5q...", "content": "이번 주 회의가 끝나면 배운 점을 한 줄 적어 보기", "sources": [ { "highlightId": "hl_...", "text": "기록은 기억을 대신하지 않는다. 기록은 생각을 다시 시작하게 한다.", "bookTitle": "[책 제목]", "page": 171 } ] },
-    { "suggestionId": "as_5r...", "content": "자기 전에 오늘 떠오른 질문 하나를 메모에 남기기", "sources": [ { "highlightId": "hl_...", "text": "질문은 답보다 오래 남는다.", "bookTitle": "[책 제목]", "page": 132 } ] }
+    { "suggestionId": "ac_5q...", "content": "이번 주 회의가 끝나면 배운 점을 한 줄 적어 보기", "sources": [ { "highlightId": "hl_...", "text": "기록은 기억을 대신하지 않는다. 기록은 생각을 다시 시작하게 한다.", "bookTitle": "[책 제목]", "page": 171 } ] },
+    { "suggestionId": "ac_5r...", "content": "자기 전에 오늘 떠오른 질문 하나를 메모에 남기기", "sources": [ { "highlightId": "hl_...", "text": "질문은 답보다 오래 남는다.", "bookTitle": "[책 제목]", "page": 132 } ] }
   ],
   "regenerationsLeft": 3
 }
 ```
 
 - 제안은 1\~3개. 남긴 문장이 적거나 서로 비슷해 억지스러운 제안만 나오면 3개를 채우지 않는다. 각 제안의 근거 문장은 이 세션에서 남긴 문장 중 1\~3개(P-ACT-01). 남긴 문장이 없는 세션이면 `409 NO_HIGHLIGHTS`.
-- LLM 호출은 한 번에 묶음 전체를 만든다. 제한 시간(10초) 안에 못 받으면 `503 ACTION_UNAVAILABLE`. 앱은 "지금은 제안을 만들지 못했어요"와 함께 완료 요약으로 넘어간다(ACT-04). 연기되면 워커 비동기로 바꾼다(열린 질문).
+- LLM 호출은 한 번에 묶음 전체를 만든다. 제한 시간(10초) 안에 못 받으면 `503 ACTION_UNAVAILABLE`. 앱은 "지금은 제안을 만들지 못했어요"와 함께 완료 요약으로 넘어간다(ACT-04). 나중에 다시 받는 길은 두지 않는다(결정 D16). 연기되면 워커 비동기로 바꾼다(열린 질문).
 - 마친 뒤(`finish` 이후) 다시 부르면 새로 만들지 않고 `status: "finished"`와 각 제안의 결과(`todo` 또는 `dismissed`)를 돌려준다.
 - S10에서 고르기 전에 나간 경우, 서재 "이어서 하기"(`GET /library`의 `pending`, `type: "action"`)에서 이 요청을 다시 불러 같은 제안을 받는다. 남은 다시 제안 횟수도 그대로다(ACT-07).
 - 근거 문장은 같은 날 다른 세션의 문장을 섞지 않는다(P-ACT-01, 2026-10-30 확정).
-- 세션당 `proposed` 상태는 최대 3개. 앱이 동시에 두 번 불러도 한 묶음만 생기도록 세션 행을 `FOR UPDATE`로 잠그고 만든다.
+- 세션당 `proposed` 상태는 최대 3개. 앱이 동시에 두 번 불러도 한 묶음만 생기도록, "생성 중" 표시를 먼저 차지한 요청만 LLM을 부른다. 만드는 중에 또 부르면 `409 SUGGESTION_IN_PROGRESS`이고, 잠시 뒤 다시 부르면 만든 제안을 받는다. 자리 번호 부분 유니크 인덱스가 3개를 넘지 못하게 막는다([ADR 0014](../decisions/0014-action-suggestion-concurrency.md), 잠정).
+- 제안과 저장한 해보기는 같은 행이라 ID도 같다(`ac_`). 저장하면 `suggestionId`가 그대로 해보기 `id`가 된다(결정 D15).
 
 ## POST /sessions/{sessionId}/action-suggestions/regenerate
 
-`{ "keepIds": ["as_5q..."] }` → 새 묶음. 체크해 둔 제안(`keepIds`)은 그대로 두고 나머지만 새로 만들어, 합쳐서 최대 3개가 되게 한다. 바뀐 제안은 `replaced`. 세션당 3회를 넘으면 `409 REGENERATE_LIMIT`(P-ACT-02). 남은 횟수는 세션 단위로 셈다.
+`{ "keepIds": ["ac_5q..."] }` → 새 묶음. 체크해 둔 제안(`keepIds`)은 그대로 두고 나머지만 새로 만들어, 합쳐서 최대 3개가 되게 한다. 바뀐 제안은 `replaced`. 세션당 3회를 넘으면 `409 REGENERATE_LIMIT`(P-ACT-02). LLM이 실패하면 `503 ACTION_UNAVAILABLE`이고 남은 횟수는 줄지 않는다(결정 D16). 남은 횟수는 세션 단위로 셈다.
 
 ## POST /sessions/{sessionId}/action-suggestions/finish
 
@@ -39,7 +40,7 @@
 
 ```json
 // 요청: 고른 제안만, 문구를 고쳤으면 content도
-{ "accept": [ { "suggestionId": "as_5q...", "content": "회의 끝에 배운 점 한 줄 적기" }, { "suggestionId": "as_5r..." } ] }
+{ "accept": [ { "suggestionId": "ac_5q...", "content": "회의 끝에 배운 점 한 줄 적기" }, { "suggestionId": "ac_5r..." } ] }
 
 // 201
 { "actions": [ { "id": "ac_...", "content": "회의 끝에 배운 점 한 줄 적기", "status": "todo" }, { "id": "ac_...", "content": "...", "status": "todo" } ] }
@@ -47,7 +48,7 @@
 
 - 고른 제안은 해보기(`todo`)가 되고, 고르지 않은 제안은 `dismissed`. `accept`가 빈 배열이면 넘기기다(ACT-02).
 - 고친 문구는 1\~200자. LLM이 만든 원래 문구는 `originalContent`로 따로 남긴다(ACT-03, MY-08).
-- 정말로 넘긴 것과 에러로 못 받은 것을 구분해 저장률을 계산한다. 이미 마친 세션이면 첫 응답을 그대로 돌려준다(멱등).
+- 정말로 넘긴 것과 에러로 못 받은 것을 구분해 저장률을 계산한다. 이미 마친 세션이면 첫 응답을 그대로 돌려준다(멱등). 멱등성 장부가 지워진 뒤나 다른 키로 와도 거절하지 않고 저장된 해보기로 같은 모양의 응답을 준다(ADR 0010).
 
 ## GET /sessions/{sessionId}/summary
 

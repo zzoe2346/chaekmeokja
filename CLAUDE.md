@@ -1,96 +1,94 @@
-# CLAUDE.md — 책먹자 백엔드
+# CLAUDE.md — 책먹자
 
-이 파일은 Claude Code가 매 작업 전에 읽는 규칙입니다. 규칙과 실제 코드가 어긋나면 규칙을 고칠지 먼저 물어보세요.
+이 파일은 저장소 어디서 일하든 맞는 규칙만 둡니다. 서버·워커·iOS·문서의 규칙은 각 폴더의 `CLAUDE.md`에 있고, 그 폴더의 파일을 다룰 때 함께 읽힙니다. 규칙과 실제 코드가 어긋나면 규칙을 고칠지 먼저 물어보세요.
 
 ## 프로젝트
 
-책 사진에서 표시한 문장을 뽑아 정리하고, 해보기 제안과 복습으로 잇는 iOS 앱의 백엔드. 포트폴리오 프로젝트라 **"왜 이렇게 설계했는지 설명할 수 있는 코드"**가 목표다. 화려한 추상화보다 읽히는 코드.
+책 사진에서 표시한 문장을 뽑아 정리하고, 해보기 제안과 복습으로 잇는 iOS 독서 앱. 포트폴리오 프로젝트라 **"왜 이렇게 설계했는지 설명할 수 있는 코드"**가 목표다. 화려한 추상화보다 읽히는 코드.
 
-## 작업 전에 읽을 것
+## 저장소 지도
 
-- 문서 지도: `docs/README.md`. 기능마다 기획·개발 파일이 같은 이름으로 한 쌍이다.
-- 기능의 완료 기준과 정책 값(P-): `docs/product/features/<기능>.md`
-- 그 기능의 API 계약: `docs/dev/api/<기능>.md`, 공통 규칙·에러 코드·상태 값: `docs/dev/api/conventions.md`
-- 데이터 모델: `docs/dev/data-model.md`, 설계 결정과 작업 큐 정책: `docs/dev/architecture.md`
-- 이벤트 정의: `docs/dev/events.md`
-- 작업에 필요한 기능 파일만 읽는다. `docs/_archive/`는 옛 원본이라 읽지 않는다.
-- 문서끼리 어긋나거나 문서에 없는 결정이 필요하면 **추측하지 말고 멈추고 물어볼 것.** API 계약을 바꾸는 변경은 반드시 먼저 묻는다.
-- 화면 용어: 앱에서는 "해보기", 코드·문서에서는 `action`.
+| 폴더 | 무엇 | 지침 |
+| --- | --- | --- |
+| `server/` | Spring Boot API (Java 21) | `server/CLAUDE.md` |
+| `worker/` | Python 분석 워커 (OCR, 표시 판별, LLM) | `worker/CLAUDE.md` |
+| `ios/` | SwiftUI 앱 | `ios/CLAUDE.md` |
+| `docs/` | 기획·설계 문서, 디자인 | `docs/CLAUDE.md` |
 
-## 기술 스택
+세 부분은 아래 길로만 이어진다. 다른 부분의 코드를 직접 가져다 쓰지 않는다.
 
-- Java 21, Spring Boot 3.x, Gradle(Kotlin DSL)
-- PostgreSQL 16 + pgvector, Flyway(스키마는 마이그레이션으로만 변경)
-- Spring Data JPA (작업 큐처럼 SQL 제어가 필요한 곳은 JdbcTemplate/네이티브 쿼리)
-- 객체 저장소: S3 호환(로컬은 MinIO), 업로드는 presigned URL
-- 테스트: JUnit 5, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
-- 로컬 인프라: `docker-compose.yml`
-- 분석 워커는 `worker/`(Python)에서 별도로. 서버와는 DB 작업 큐로만 통신한다.
+- iOS ↔ 서버: REST API. 계약은 `docs/dev/api/`.
+- 서버 ↔ 워커: PostgreSQL 작업 큐와 테이블. 스키마는 서버의 Flyway 마이그레이션이 소유한다.
+- 사진 파일: 앱이 객체 저장소에 직접 올리고(presigned URL), 워커가 읽는다.
 
-## 패키지 구조 (기능별)
+## 문서
 
-```
-server/src/main/java/com/chaekmeokja/
-├── common/        에러 코드, 전역 예외 처리, 공통 응답, 시간, ID 생성, 설정(policies)
-├── auth/          소셜 로그인, JWT, 리프레시 토큰, 계정 연결
-├── user/          내 정보, 설정, 기기(푸시 토큰), 계정 삭제
-├── book/          서재, 책
-├── session/       독서 세션
-├── photo/         사진 등록, 업로드 URL, 업로드 완료
-├── job/           분석 작업 큐 (JobQueue 인터페이스 + DB 구현)
-├── review/        되짚어 보기 조회·임시 저장·완료
-├── highlight/     내 문장, 검색, 비슷한 문장
-├── action/        해보기 제안·저장·목록
-├── reminder/      오늘의 복습, 푸시 발송
-└── event/         클라이언트 이벤트 수집, 멱등성 키
-```
+- 지도는 `docs/README.md`. 기능마다 기획 `docs/product/features/<기능>.md`(무엇, 완료 기준, 정책 P-)와 개발 `docs/dev/api/<기능>.md`(API 계약)가 같은 이름으로 한 쌍이다.
+- 공통 API 규칙·에러 코드·상태 값은 `docs/dev/api/conventions.md`, 화면은 `docs/product/screens.md`, 설계 결정은 `docs/dev/decisions/`, 아직 정하지 않은 것은 `docs/open-questions.md`.
+- 작업에 필요한 기능 문서만 읽는다.
+- 우선순위: API 계약 = 기능 명세 > 데이터 모델 > 나머지.
 
-각 기능 안에서는 `api`(Controller, 요청·응답 DTO) / `application`(Service, 유스케이스) / `domain`(Entity, Repository, 도메인 규칙) / `infra`(외부 연동)로 나눈다. 작은 기능은 억지로 나누지 않아도 된다.
+## 멈추고 물어볼 때
 
-## 코딩 규칙
+추측해서 진행하지 않는다.
 
-- 컨트롤러는 DTO만 받고 돌려준다. **엔티티를 API 응답으로 직접 내보내지 않는다.**
-- 트랜잭션 경계는 application 서비스에 둔다(`@Transactional`). 컨트롤러·리포지토리에 두지 않는다.
-- 에러는 `ErrorCode` enum(API 명세 "에러 코드" 표와 1:1) + `BusinessException` + 전역 핸들러. 응답 형식 `{ code, message, details }`.
-- 외부에 노출하는 ID는 `bk_`, `se_`, `ph_` 같은 접두어 + 임의 문자열. DB PK(bigint)는 밖으로 내보내지 않는다(`public_id` 칼럼).
-- 시간은 `Instant`(UTC)로 저장·전달. 사용자 시간대가 필요한 것만 `ZoneId`.
-- 정책 숫자(사진 50장, 다시 제안 3회 등)는 코드에 박지 말고 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
-- `Idempotency-Key`가 필요한 엔드포인트는 API 명세에 표시된 것. `IDEMPOTENCY_KEYS` 테이블로 처리한다.
-- 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
-- 새 라이브러리를 추가하기 전에 먼저 물어본다.
-- **모듈 경계**: 다른 기능 패키지의 Repository·엔티티·infra를 직접 쓰지 않는다. 그 기능이 공개한 서비스·record·이벤트만 쓰고, 기능을 넘는 참조는 ID로만 둔다. 자세한 규칙: `docs/dev/architecture.md` "모듈 경계".
-- **작업 범위**: 프롬프트에 적힌 모듈 밖을 고쳐야 하면 멈추고 묻는다.
-- 로그에 문장 본문, 토큰, 이메일 전문을 남기지 않는다.
+- 문서끼리 어긋나거나, 문서에 없는 결정이 필요할 때
+- API 계약을 바꾸는 변경
+- 명세와 다르게 구현해야 할 이유가 생겼을 때 (합의되면 `docs/`도 같이 고친다)
+- 새 인프라(Redis 같은 별도 서버)가 필요하거나, 코드 모양을 바꾸는 라이브러리(Lombok, MapStruct 같은 것)를 쓰고 싶을 때. 그 밖의 라이브러리는 각 폴더 지침의 기준으로 골라 쓰고 PR에 이유를 적는다
+- 요청받은 범위 밖의 모듈·폴더를 고쳐야 할 때
+- 큰 작업은 계획을 먼저 보여 주고 승인받는다
 
-## 사람이 직접 설계하는 부분 (중요)
+## 사람이 직접 설계하는 부분
 
-아래는 포트폴리오의 핵심이라 **사람이 설계를 정하고, Claude는 계획 승인 없이 구현하지 않는다.** 구현을 요청받으면 먼저 설계 질문과 선택지를 보여 줄 것. 테스트 작성과 리뷰는 적극적으로 돕는다.
+포트폴리오의 핵심이라 **사람이 설계를 정하고, Claude는 계획 승인 없이 구현하지 않는다.** 구현을 요청받으면 설계 질문과 선택지를 먼저 보여 준다. 테스트 작성과 리뷰는 적극적으로 돕는다.
 
-- 작업 큐(`FOR UPDATE SKIP LOCKED`, 재시도, 타임아웃) — `job/`
-- 멱등성 처리 — `event/` 의 IDEMPOTENCY_KEYS
+- 작업 큐(`FOR UPDATE SKIP LOCKED`, 재시도, 타임아웃)
+- 멱등성 처리(`IDEMPOTENCY_KEYS`)
 - 되짚어 보기 완료 트랜잭션(`POST /sessions/{id}/review/complete`)
 - 해보기 제안 동시성(세션당 proposed 최대 3개)
 
-## 테스트
+## 용어
 
-- 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣는다. 예: `@DisplayName("SES-01 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
-- 단위 테스트: 도메인 규칙, 서비스 분기
-- 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
-- 작업을 끝냈다고 말하기 전에 `./gradlew test`를 돌려 통과를 확인한다.
+| 화면 | 코드·문서 |
+| --- | --- |
+| 해보기 | `action` |
+| 되짚어 보기 | `review` (S08, REV) |
+| 복습, 오늘의 복습 문장 | `reminder` 모듈, `REVIEWS` 테이블 (RVW). 되짚어 보기의 `review`와 헷갈리지 말 것 |
+| 연관 있는 문장 | `similar` |
+| 문장 | `highlight` |
 
-## 명령어
+## 작업 도구
 
-```bash
-docker compose up -d                 # 로컬 PostgreSQL, MinIO
-cd server && ./gradlew test          # 전체 테스트
-cd server && ./gradlew bootRun       # 로컬 실행
-cd server && ./gradlew spotlessApply # 포맷 (도입 후)
-```
+| 할 일 | 쓰는 것 |
+| --- | --- |
+| 기능 하나 구현 | `/feature <ID>` (명세 → 계획 → 테스트 → 구현 → 리뷰 → PR 준비) |
+| 인수 테스트 만들기 | `/spec-tests <기능 문서>` (완료 기준 → HTTP 수준 테스트 PR, 사람이 검토·머지) |
+| 기능 문서 하나를 끝까지 | `/build-stage <기능 문서>` (인수 테스트 통과하는 구현을 기능 ID마다 PR, 자동 머지, 멈춤 조건에서만 사람을 부름) |
+| 결정을 문서에 남기기 | `/decide` |
+| API 계약 바꾸기 | `/api-change` (승인부터) |
+| 문서끼리 어긋난 곳 찾기 | `/doc-check` |
+| PR 설명 만들기 | `/pr` |
+| 변경 리뷰 | `reviewer` 에이전트 (읽기 전용) |
 
-## 작업 방식
+## 어디서나 지키는 것
 
-- 큰 작업은 먼저 계획을 보여 주고 승인받은 뒤 구현한다.
-- 한 번에 하나의 기능(ID 단위)만. 끝나면 무엇을 바꿨는지, 어떤 테스트로 확인했는지 요약한다.
-- 브랜치·커밋·PR 규칙은 `docs/dev/git.md`를 따른다. 커밋 메시지는 한국어, `종류(모듈): 무엇을 (관련 ID)`. 예: `feat(session): 독서 세션 시작 API (SES-01)`
-- `main`에 직접 커밋하지 않는다. 작업은 브랜치에서 하고 PR로 올린다.
-- 명세와 다르게 구현해야 할 이유가 생기면 구현하지 말고 먼저 알린다. 합의되면 `docs/`도 같이 고친다.
+- 로그와 이벤트에 문장 본문, 토큰, 이메일 전문을 남기지 않는다.
+- 비밀 값(API 키, `.env`, `.p8`·`.pem`)과 실제 사용자 사진을 커밋하지 않는다. 예시는 `.env.example`에.
+- 정책 숫자는 코드에 박지 않는다. 서버는 설정에서 읽고, 앱은 `GET /app-config`로 받는다.
+- 시간은 UTC로 저장·전달한다. 사용자 현지 시각이 필요한 것만 시간대를 함께 둔다.
+
+## Git
+
+자세한 규칙은 `docs/dev/git.md`.
+
+- `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다.
+- 커밋 메시지는 한국어, `종류(모듈): 무엇을 (관련 ID)`. 예: `feat(session): 독서 세션 시작 API (SES-01)`
+- 기획·API가 바뀌면 `docs/`를 코드와 같은 PR에 넣는다.
+- 사람이 코드를 얼마나 읽을지는 "리뷰 깊이"(직접 읽기 / 테스트로 확인 / 훑기)로 정한다. 구현 전에 사람이 인수 테스트를 검토해 확정하고, 구현은 그 테스트를 바꾸지 않는다(`docs/dev/git.md`).
+
+## 끝내기 전에
+
+- 한 번에 기능 하나(ID 단위)만 한다.
+- 고친 폴더의 지침에 적힌 테스트를 돌려 통과를 확인한다. 돌리지 못했으면 못 돌렸다고 말한다.
+- 무엇을 바꿨는지, 어떤 테스트로 확인했는지 요약한다.
