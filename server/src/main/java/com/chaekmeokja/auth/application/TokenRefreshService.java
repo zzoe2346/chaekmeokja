@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.chaekmeokja.auth.domain.RefreshToken;
 import com.chaekmeokja.auth.domain.RefreshTokenRepository;
 import com.chaekmeokja.auth.domain.RevokeReason;
+import com.chaekmeokja.auth.domain.UserTokenLock;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.user.UserAccount;
@@ -15,6 +16,9 @@ import com.chaekmeokja.user.UserAccounts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,7 +33,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </ul>
  * 같은 토큰이 동시에 오면 하나만 이긴다. 진 요청은 탈취로 치지 않는다. 둘을 가르는 기준은 "요청이 토큰을 처음 읽었을 때 살아
  * 있었는가"다. 동시에 온 요청은 모두 살아 있는 토큰을 읽고 폐기 UPDATE에서 줄을 서므로, 진 쪽은 0행을 받고 401만 받는다.
- * 이미 폐기된 뒤에 도착한 요청은 처음 읽을 때 폐기된 토큰을 보므로 재사용(탈취)이다.
+ * 이미 폐기된 뒤에 도착한 요청은 처음 읽을 때 폐기된 토큰을 보므로 재사용(탈취)이다. 그래서 이긴 요청이 커밋한 뒤 도착한 요청은
+ * 몇 ms 차이여도 동시로 보지 않는다.
+ * <p>
+ * 이 기준은 PostgreSQL READ COMMITTED에 기댄다(문장마다 새 스냅샷, 잠금이 풀린 뒤 조건을 다시 봄). 그래서 격리 수준을 박아 둔다.
+ * 같은 사용자의 갱신·전체 폐기·로그아웃은 {@link UserTokenLock}으로 줄을 세운다. 판단은 잠금 전에 처음 읽은 상태로 한다
+ * (잠금을 기다린 동시 요청이 이긴 쪽 결과를 보고 탈취로 오인하지 않게).
  */
 @Service
 public class TokenRefreshService {
@@ -44,17 +53,21 @@ public class TokenRefreshService {
 
 	private final UserAccounts userAccounts;
 
+	private final UserTokenLock lock;
+
 	private final TransactionTemplate tx;
 
 	private final Clock clock;
 
 	TokenRefreshService(RefreshTokenRepository tokens, RefreshTokens refreshTokens, AccessTokens accessTokens,
-			UserAccounts userAccounts, TransactionTemplate tx, Clock clock) {
+			UserAccounts userAccounts, UserTokenLock lock, PlatformTransactionManager transactionManager, Clock clock) {
 		this.tokens = tokens;
 		this.refreshTokens = refreshTokens;
 		this.accessTokens = accessTokens;
 		this.userAccounts = userAccounts;
-		this.tx = tx;
+		this.lock = lock;
+		this.tx = new TransactionTemplate(transactionManager);
+		this.tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
 		this.clock = clock;
 	}
 
@@ -78,6 +91,7 @@ public class TokenRefreshService {
 			return Optional.empty();
 		}
 		RefreshToken token = found.get();
+		lock.lock(token.userId());
 		if (token.isRevoked()) {
 			if (token.revokedReason() == RevokeReason.ROTATED) {
 				int revoked = tokens.revokeAllActive(token.userId(), now, RevokeReason.REUSE);
@@ -102,11 +116,12 @@ public class TokenRefreshService {
 	 *
 	 * @param userPublicId 액세스 토큰의 sub
 	 */
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public void logout(String userPublicId, String rawRefreshToken) {
-		userAccounts.findByPublicId(userPublicId)
-			.ifPresent(user -> tokens.revokeOwned(RefreshToken.hash(rawRefreshToken), user.id(), clock.instant(),
-					RevokeReason.LOGOUT));
+		userAccounts.findByPublicId(userPublicId).ifPresent(user -> {
+			lock.lock(user.id());
+			tokens.revokeOwned(RefreshToken.hash(rawRefreshToken), user.id(), clock.instant(), RevokeReason.LOGOUT);
+		});
 	}
 
 }
