@@ -2,7 +2,7 @@
 
 기능 문서: docs/product/features/settings.md · API: docs/dev/api/settings.md (`POST /auth/logout`은 docs/dev/api/auth.md)
 
-공통 준비: 로그인한 사용자는 auth 인수 테스트의 지원 코드(`support/AcceptanceTest.signUp`)로 API 로그인해 만든다. 소셜 공급자는 가짜 공급자 서버(`support/FakeProviders`)가 흉내 내고, 이번에 애플 토큰 해지 API(`POST /auth/revoke`)를 더했다(해석 9). 테스트마다 새 사용자를 만든다.
+공통 준비: 로그인한 사용자는 auth 인수 테스트의 지원 코드(`support/AcceptanceTest.signUp`)로 API 로그인해 만든다. 이 단계는 애플 로그인만 있어(docs/product/features/auth.md "단계") 모든 사용자가 애플 사용자다(해석 13). 소셜 공급자는 가짜 공급자 서버(`support/FakeProviders`)가 흉내 내고, 이번에 애플 토큰 해지 API(`POST /auth/revoke`)를 더했다(해석 9). 테스트마다 새 사용자를 만든다.
 
 ## 대조표
 
@@ -18,20 +18,17 @@
 | SET-01 | 보낸 칸만 바뀐다(동시에) | Set01ReviewNotificationTest | 칸 하나씩 보내는 PATCH 4개(`reviewEnabled`, `reviewTime` "06:30", `timeZone` "Europe/London", `hidePreview`)를 동시에 출발 → 모두 200 → `GET /me`에 네 칸이 다 바뀌어 있다 | 4개 동시 | 해석 5 |
 | SET-01 | 로그인이 필요하다 | Set01ReviewNotificationTest | 토큰 없이, 발급하지 않은 토큰으로 `PATCH /me/settings` → 둘 다 401 `UNAUTHORIZED` | | |
 | SET-02 | 미리보기 숨김을 켜고 끈다 | Set02HidePreviewTest | 알림 켜고 "22:30" → `{hidePreview: true}` → 200 → 숨김 켜짐, 알림 켜짐·"22:30" 그대로 → `{hidePreview: false}` → 200 → 숨김 꺼짐 | | 해석 2 |
-| SET-03 | 공급자와 가린 이메일 | Set03AccountInfoTest | 카카오(이메일 `reader-…@example.com`) 가입 → `GET /me` → 내 `id`, `providers` ["kakao"], `emailMasked` "re***@example.com" | | 해석 6 |
-| SET-03 | 가린 이메일(짧은 앞부분) | Set03AccountInfoTest | 이메일 `ab@<도메인>`인 구글 가입 → `emailMasked` "a***@<도메인>" | 2글자 a*** | 해석 6 |
-| SET-03 | 가린 이메일(짧은 앞부분) | Set03AccountInfoTest | 이메일 `abc@<도메인>`인 구글 가입 → `emailMasked` "ab***@<도메인>" | 3글자 ab*** | 해석 6 |
-| SET-03 | 이메일이 없으면 공급자만 | Set03AccountInfoTest | 이메일 없는 네이버 가입 → `providers` ["naver"], `emailMasked` 키가 있고 값은 null | | |
-| SET-03 | 연결된 공급자 모두 | Set03AccountInfoTest | 카카오 가입 → 같은 이메일 구글로 409 → link 200 → `GET /me`의 `providers`가 kakao·google(순서 무관), `emailMasked` "re***@example.com" | | |
+| SET-03 | 공급자와 가린 이메일 | Set03AccountInfoTest | 애플(이메일 `reader-…@example.com`) 가입 → `GET /me` → 내 `id`, `providers` ["apple"], `emailMasked` "re***@example.com" | | 해석 6 |
+| SET-03 | 가린 이메일(짧은 앞부분) | Set03AccountInfoTest | 이메일 `ab@<도메인>`인 애플 가입 → `emailMasked` "a***@<도메인>" | 2글자 a*** | 해석 6 |
+| SET-03 | 가린 이메일(짧은 앞부분) | Set03AccountInfoTest | 이메일 `abc@<도메인>`인 애플 가입 → `emailMasked` "ab***@<도메인>" | 3글자 ab*** | 해석 6 |
+| SET-03 | 이메일이 없으면 공급자만 | Set03AccountInfoTest | 이메일 없는 애플 가입 → `providers` ["apple"], `emailMasked` 키가 있고 값은 null | | |
 | SET-04 | 로그아웃 때 기기 해제 | Set04LogoutDeviceTest | 기기 등록(2xx) → `DELETE /me/devices/{deviceId}` → 204 → 같은 기기 다시 해제 → 404 `NOT_FOUND` | | 해석 7 |
 | SET-04 | 등록하지 않은 기기 | Set04LogoutDeviceTest | 등록한 적 없는 UUID 해제 → 404 `NOT_FOUND` | | 해석 7 |
 | SET-04 | 다른 사용자의 기기 | Set04LogoutDeviceTest | A가 기기 등록 → B가 그 기기 해제 → 404 `NOT_FOUND` → A가 해제하면 204(남아 있었다) | | 해석 7 |
 | SET-04 | 로그인이 필요하다 | Set04LogoutDeviceTest | 토큰 없이, 발급하지 않은 토큰으로 기기 해제와 기기 등록 → 모두 401 `UNAUTHORIZED` | | |
 | P-DATA-01 | 요청 즉시 접근 차단 | Set05DeleteAccountTest | 가입 → `DELETE /me` `{confirm: "DELETE"}` → 202 → 그 액세스 토큰으로 `GET /me` 401 `UNAUTHORIZED`, 그 리프레시 토큰으로 갱신 401 `REFRESH_TOKEN_INVALID` | | 해석 8 |
 | P-DATA-01 | 다른 기기도 바로 차단 | Set05DeleteAccountTest | 같은 사람 폰·태블릿 로그인 → 폰에서 삭제 202 → 태블릿 액세스 토큰 401 `UNAUTHORIZED`, 리프레시 토큰 401 `REFRESH_TOKEN_INVALID` | | 해석 8 |
-| SET-05 | 같은 공급자로 다시 로그인하면 새 계정 | Set05DeleteAccountTest | 카카오 가입, 알림·숨김 켬, 동의 기록 → 삭제 202 → 같은 카카오 로그인 → 200, `isNewUser` true, 다른 id, 새 계정의 알림·숨김 false, `agreements` null | | |
-| SET-05 | 같은 이메일은 연결을 묻지 않는다(D02) | Set05DeleteAccountTest | 카카오(E) 가입 → 삭제 202 → 구글(E) 로그인 → 409가 아니라 200, `isNewUser` true, 다른 id | | |
-| SET-05 | 연결했던 공급자도 새 계정 | Set05DeleteAccountTest | 카카오 가입 + 구글 연결 → 삭제 202 → 구글 로그인 → 200, `isNewUser` true, 다른 id | | |
+| SET-05 | 같은 공급자로 다시 로그인하면 새 계정 | Set05DeleteAccountTest | 애플 가입, 알림·숨김 켬, 동의 기록 → 삭제 202 → 같은 애플 로그인 → 200, `isNewUser` true, 다른 id, 새 계정의 알림·숨김 false, `agreements` null | | |
 | SET-05 | 애플 토큰 해지(D01) | Set05DeleteAccountTest | 애플 가입(코드 교환) → 삭제 202 → 가짜 애플이 그 사용자의 리프레시 토큰 해지 요청을 정확히 한 번 받았다(올바른 client_secret, `token_type_hint` refresh_token) | | 해석 9 |
 | SET-05 | 두 번 확인(`confirm`) | Set05DeleteAccountTest | `confirm` 없이, `confirm` "delete" → 각각 422 `VALIDATION_FAILED` → `GET /me` 200(계정 그대로) | | 해석 10 |
 | SET-05 | 사유 고르기 | Set05DeleteAccountTest | `reason.code` not_using·missing_feature·privacy·hard_to_use·other 각각 새 사용자로 → 202 | | |
@@ -72,7 +69,7 @@
 - 사람의 답: (머지 전에 채운다)
 
 ### 해석 6 (SET-03 이메일 가리기)
-- 문서: 예시 `"tj***@icloud.com"`뿐이다. auth 검토표 해석 14가 정확한 규칙을 여기로 넘겼다
+- 문서: 예시 `"tj***@icloud.com"`뿐이다. auth 검토표 해석 11이 정확한 규칙을 여기로 넘겼다
 - 이렇게 옮김: `@` 앞의 앞 두 글자 + `***` + `@도메인`. 앞부분이 두 글자 이하면 첫 글자만 남긴다(`ab@x.com` → `a***@x.com`). 도메인은 가리지 않는다
 - 다른 해석: 앞부분 길이와 상관없이 앞 두 글자(`ab***@x.com`, 이메일 전체가 드러난다). 또는 도메인도 일부 가린다(`tj***@ic***.com`)
 - 사람의 답: (머지 전에 채운다)
@@ -80,7 +77,7 @@
 ### 해석 7 (SET-04 기기 해제)
 - 문서: "`PUT /me/devices/{deviceId}` · DELETE". DELETE 응답과 없는 기기일 때는 없다
 - 이렇게 옮김: 해제는 204. 등록하지 않았거나 이미 해제한 기기, 다른 사용자의 기기는 404 `NOT_FOUND`(conventions.md "없거나 지운 리소스", 공통 "다른 사용자의 리소스 → 404"). 앱은 로그아웃 중 404를 무시하고 로그아웃을 이어 간다
-- **문서와 어긋남**: conventions.md 에러 표는 "다른 사용자의 리소스"를 `403 FORBIDDEN`으로 적었다("있어서는 안 됨. 로그"). 인수 테스트 공통 검사(`support/ApiAssertions.expectHiddenFromOtherUser`)는 404로 둔다(있는지조차 알리지 않는다). `/me/devices`는 "내 기기" 범위라 남의 기기는 "내 것 중에 없음"으로 보는 404가 자연스럽다고 봤다. auth 해석 9·10과 같은 질문이라 한 번에 정하고, 404로 정하면 conventions.md의 403 행을 고친다
+- **문서와 어긋남**: conventions.md 에러 표는 "다른 사용자의 리소스"를 `403 FORBIDDEN`으로 적었다("있어서는 안 됨. 로그"). 인수 테스트 공통 검사(`support/ApiAssertions.expectHiddenFromOtherUser`)는 404로 둔다(있는지조차 알리지 않는다). `/me/devices`는 "내 기기" 범위라 남의 기기는 "내 것 중에 없음"으로 보는 404가 자연스럽다고 봤다. auth 해석 9(남의 리프레시 토큰으로 로그아웃)와 같은 질문이라 한 번에 정하고, 404로 정하면 conventions.md의 403 행을 고친다
 - 다른 해석: 다른 사용자의 기기는 conventions.md대로 403 `FORBIDDEN`. 또는 없는 기기도 204(멱등, 로그아웃이 실패할 일이 없다). 그러면 "다시 해제", "등록하지 않은 기기" 테스트가 204로 바뀌고, "다른 사용자의 기기"는 남았는지 확인할 길이 없어진다
 - 등록(`PUT`)의 성공 상태, 검증, 같은 기기를 다른 계정이 등록할 때(계정을 바꿔 로그인한 폰)는 reminder(RVW-01) 인수 테스트에서 정한다. 여기서는 2xx만 본다
 - 사람의 답: (머지 전에 채운다)
@@ -95,7 +92,7 @@
 - 문서: "애플 계정이 연결돼 있으면 로그인 때 저장한 애플 리프레시 토큰으로 애플 토큰 해지 API를 부른다"(D01). 언제 부르는지(202 전·뒤), 실패하면 어떻게 하는지는 없다
 - 이렇게 옮김: 가짜 공급자에 애플 `POST /auth/revoke`(form: `client_id`, `client_secret`, `token`, `token_type_hint=refresh_token`)를 더하고, 서버는 설정 `chaekmeokja.auth.apple.revoke-uri`를 읽는다(기본값은 실제 애플 주소). **202를 돌려주기 전에** 해지를 부른다(테스트가 202 직후에 확인한다)
 - 다른 해석: 202 뒤에 뒤에서 부른다(완전 삭제 작업과 함께). 그러면 테스트가 몇 초 기다리며 확인해야 한다
-- 테스트하지 않은 것: 애플 해지가 실패할 때(삭제는 그대로 202인지, 다시 시도하는지), 애플을 연결 공급자로 붙인 계정(auth 해석 12와 엮인다), 애플이 아닌 계정은 해지를 부르지 않는지
+- 테스트하지 않은 것: 애플 해지가 실패할 때(삭제는 그대로 202인지, 다시 시도하는지), 애플을 연결 공급자로 붙인 계정(계정 연결은 두 번째 공급자 단계, 해석 13), 애플이 아닌 계정은 해지를 부르지 않는지
 - 사람의 답: (머지 전에 채운다)
 
 ### 해석 10 (SET-05 confirm)
@@ -121,6 +118,16 @@
   - 같은 계정 `DELETE /me`가 동시에 두 번 올 때
   - SET-04의 `POST /auth/logout`(conventions.md가 SET-04로 묶음): auth 인수 테스트 `Auth02StayLoggedInTest`가 본다(auth 해석 9). 대조표에 넣지 않은 것은 검토표 검사가 "테스트" 칸의 클래스를 이 폴더에서만 찾기 때문
   - P-DATA-02는 서버 정책이지만 위의 이유로 대조표에 없다(빠뜨린 것이 아니다)
+- 사람의 답: (머지 전에 채운다)
+
+### 해석 13 (이 단계는 애플만: 미룬 장면)
+- 문서: auth 해석 2의 답으로 "이 단계는 애플 로그인만"(docs/product/features/auth.md "단계", docs/dev/roadmap.md 구현 순서 1). 계정 연결(AUTH-03, `POST /auth/link`)과 `409 ACCOUNT_EXISTS`는 두 번째 공급자 단계로 미뤘다
+- 이렇게 옮김: 공급자가 둘 있어야 생기는 장면은 이 PR에서 빼고, 두 번째 공급자 단계에서 `/spec-tests settings`로 더한다
+  - SET-03 "연결된 공급자 모두 보인다"(`providers`에 여럿)
+  - SET-05 "지운 계정의 이메일로 다른 공급자 로그인이 와도 연결을 묻지 않는다"(D02)
+  - SET-05 "연결했던 공급자로 로그인해도 새 계정"
+- D02를 "같은 이메일, 다른 애플 ID"로 바꿔 남기지 않았다. 같은 공급자의 다른 ID는 이메일이 같아도 원래 묻지 않으므로(auth 해석 10) 이메일을 지웠는지와 상관없이 통과해, 아무것도 확인하지 못한다
+- 다른 해석: 미룬 장면을 지금 `@Disabled`로 남겨 두고 단계가 오면 연다
 - 사람의 답: (머지 전에 채운다)
 
 ## 앱 확인 대상

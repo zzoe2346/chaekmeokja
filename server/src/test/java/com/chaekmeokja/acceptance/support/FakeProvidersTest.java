@@ -53,12 +53,12 @@ class FakeProvidersTest {
 	}
 
 	@Test
-	@DisplayName("다른 키로 서명한 토큰은 공급자 JWKS로 검증되지 않는다")
+	@DisplayName("다른 키로 서명한 토큰은 애플 JWKS로 검증되지 않는다")
 	void unknownKeyDoesNotVerify() throws Exception {
-		String[] jwt = ((String) providers.loginBodySignedByUnknownKey(providers.newUser("google")).get("token"))
+		String[] jwt = ((String) providers.loginBodySignedByUnknownKey(providers.newUser("apple")).get("token"))
 			.split("\\.");
 
-		assertThat(verifiesWith(jwks(props.get("chaekmeokja.auth.google.jwks-uri")), jwt)).isFalse();
+		assertThat(verifiesWith(jwks(props.get("chaekmeokja.auth.apple.jwks-uri")), jwt)).isFalse();
 	}
 
 	@Test
@@ -114,38 +114,6 @@ class FakeProvidersTest {
 		assertThat(JSON.readTree(response.body()).get("error").asString()).isEqualTo("invalid_client");
 	}
 
-	@Test
-	@DisplayName("카카오 사용자 정보: 발급한 토큰이면 id와 kakao_account.email, 모르는 토큰이면 401")
-	void kakaoUserInfo() throws Exception {
-		ProviderUser user = providers.newUser("kakao");
-		String token = providers.providerToken(user);
-
-		HttpResponse<String> ok = get(props.get("chaekmeokja.auth.kakao.user-info-uri"), token);
-		HttpResponse<String> unknown = get(props.get("chaekmeokja.auth.kakao.user-info-uri"), "nope");
-
-		assertThat(ok.statusCode()).isEqualTo(200);
-		JsonNode body = JSON.readTree(ok.body());
-		assertThat(body.get("id").asString()).isEqualTo(user.id());
-		assertThat(body.get("kakao_account").get("email").asString()).isEqualTo(user.email());
-		assertThat(unknown.statusCode()).isEqualTo(401);
-	}
-
-	@Test
-	@DisplayName("네이버 사용자 정보: 이메일을 주지 않는 사용자면 response에 email이 없다, 카카오 토큰은 401")
-	void naverUserInfo() throws Exception {
-		ProviderUser user = providers.newUser("naver", null);
-
-		HttpResponse<String> ok = get(props.get("chaekmeokja.auth.naver.user-info-uri"), providers.providerToken(user));
-		HttpResponse<String> kakaoToken = get(props.get("chaekmeokja.auth.naver.user-info-uri"),
-				providers.providerToken(providers.newUser("kakao")));
-
-		assertThat(ok.statusCode()).isEqualTo(200);
-		JsonNode response = JSON.readTree(ok.body()).get("response");
-		assertThat(response.get("id").asString()).isEqualTo(user.id());
-		assertThat(response.has("email")).isFalse();
-		assertThat(kakaoToken.statusCode()).isEqualTo(401);
-	}
-
 	/** 애플 규칙대로 서버가 만들 client_secret. 설정의 PEM이 그대로 읽히는지도 함께 본다 */
 	private String clientSecret() throws Exception {
 		String pem = props.get("chaekmeokja.auth.apple.private-key")
@@ -186,11 +154,6 @@ class FakeProvidersTest {
 			.header("Content-Type", "application/x-www-form-urlencoded")
 			.POST(HttpRequest.BodyPublishers.ofString(form))
 			.build(), HttpResponse.BodyHandlers.ofString());
-	}
-
-	private HttpResponse<String> get(String uri, String bearer) throws Exception {
-		return http.send(HttpRequest.newBuilder(URI.create(uri)).header("Authorization", "Bearer " + bearer).build(),
-				HttpResponse.BodyHandlers.ofString());
 	}
 
 	private static String enc(String value) {

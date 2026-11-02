@@ -94,9 +94,9 @@ public abstract class AcceptanceTest {
 		return login(user.provider(), providers().loginBody(user));
 	}
 
-	/** 카카오(이메일 있음)로 처음 가입한 사용자. 다른 기능의 인수 테스트가 "로그인한 사용자"로 쓴다 */
+	/** 애플(이메일 있음)로 처음 가입한 사용자. 다른 기능의 인수 테스트가 "로그인한 사용자"로 쓴다 */
 	protected TestUser signUp() {
-		return signUp(providers().newUser("kakao"));
+		return signUp(providers().newUser("apple"));
 	}
 
 	/** 이 공급자 사용자로 로그인해(처음이면 가입) 토큰을 받은 사용자 */

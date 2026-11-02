@@ -20,9 +20,9 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("P-AUTH-02 같은 공급자 사용자 ID면 공급자 쪽 이메일이 바뀌어도 → 200, 같은 계정(isNewUser false)")
+	@DisplayName("P-AUTH-02 같은 애플 사용자 ID면 애플 쪽 이메일이 바뀌어도 → 200, 같은 계정(isNewUser false)")
 	void sameProviderUserIdIsSameAccountEvenIfEmailChanged() {
-		ProviderUser identity = providers().newUser("kakao");
+		ProviderUser identity = providers().newUser("apple");
 		TestUser user = signUp(identity);
 
 		JsonNode body = expectJson(login(identity.withEmail(FakeProviders.uniqueEmail())), 200);
@@ -33,12 +33,12 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("P-AUTH-02 같은 공급자의 다른 사용자 ID면 이메일이 같아도 → 묻지 않고 200, 새 계정(isNewUser true)")
+	@DisplayName("P-AUTH-02 애플의 다른 사용자 ID면 이메일이 같아도 → 묻지 않고 200, 새 계정(isNewUser true)")
 	void otherProviderUserIdIsNewAccountEvenWithSameEmail() {
-		ProviderUser first = providers().newUser("kakao");
+		ProviderUser first = providers().newUser("apple");
 		TestUser user = signUp(first);
 
-		JsonNode body = expectJson(login(providers().newUser("kakao", first.email())), 200);
+		JsonNode body = expectJson(login(providers().newUser("apple", first.email())), 200);
 
 		assertThat(body.get("isNewUser").asBoolean()).isTrue();
 		assertThat(body.get("user").get("id").asString()).isNotEqualTo(user.id());
@@ -46,9 +46,9 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("P-AUTH-02 공급자가 이메일을 주지 않으면 → 200으로 가입되고 user.emailMasked는 null")
+	@DisplayName("P-AUTH-02 애플 토큰에 이메일이 없으면 → 200으로 가입되고 user.emailMasked는 null")
 	void accountWithoutEmail() {
-		JsonNode body = expectJson(login(providers().newUser("kakao", null)), 200);
+		JsonNode body = expectJson(login(providers().newUser("apple", null)), 200);
 
 		assertThat(body.get("isNewUser").asBoolean()).isTrue();
 		assertThat(body.get("user").has("emailMasked")).as("값이 없어도 키는 내려준다").isTrue();

@@ -23,6 +23,7 @@ import tools.jackson.databind.JsonNode;
 /**
  * SET-05 계정 삭제와 P-DATA-01 "요청 즉시 접근 차단". {@code DELETE /me}(docs/dev/api/settings.md, 결정 D01·D02).
  * 사진·문장·해보기의 완전 삭제(7일 안, 뒤에서)는 HTTP로 볼 수 없어 검토표 "해석"에 남긴다.
+ * 이 단계는 애플 로그인만 있어, 다른 공급자가 필요한 장면(D02 같은 이메일·다른 공급자, 연결했던 공급자)은 미룬다.
  */
 class Set05DeleteAccountTest extends AcceptanceTest {
 
@@ -57,8 +58,8 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 	@Test
 	@DisplayName("SET-05 지운 뒤 같은 공급자로 다시 로그인하면 → 200 새 계정(isNewUser true, 다른 id), 설정·동의 기록은 처음 상태")
 	void sameProviderAfterDeleteIsNewAccount() {
-		ProviderUser kakao = providers().newUser("kakao");
-		TestUser before = signUp(kakao);
+		ProviderUser apple = providers().newUser("apple");
+		TestUser before = signUp(apple);
 		before.api()
 			.patch()
 			.uri("/me/settings")
@@ -77,7 +78,7 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 			.isOk();
 		deleteMe(before, CONFIRM).expectStatus().isAccepted();
 
-		JsonNode login = expectJson(login(kakao), 200);
+		JsonNode login = expectJson(login(apple), 200);
 
 		assertThat(login.get("isNewUser").asBoolean()).isTrue();
 		String newId = login.get("user").get("id").asString();
@@ -86,42 +87,6 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 		assertThat(me.get("settings").get("reviewEnabled").asBoolean()).isFalse();
 		assertThat(me.get("settings").get("hidePreview").asBoolean()).isFalse();
 		assertThat(me.get("agreements").isNull()).isTrue();
-	}
-
-	@Tag("pending")
-	@Test
-	@DisplayName("SET-05 지운 계정의 이메일로 다른 공급자 로그인이 오면 → 연결을 묻지 않고(ACCOUNT_EXISTS 아님) 200 새 계정")
-	void sameEmailOtherProviderAfterDeleteIsNewAccount() {
-		ProviderUser kakao = providers().newUser("kakao");
-		TestUser before = signUp(kakao);
-		deleteMe(before, CONFIRM).expectStatus().isAccepted();
-
-		JsonNode login = expectJson(login(providers().newUser("google", kakao.email())), 200);
-
-		assertThat(login.get("isNewUser").asBoolean()).isTrue();
-		assertThat(login.get("user").get("id").asString()).isNotEqualTo(before.id());
-	}
-
-	@Tag("pending")
-	@Test
-	@DisplayName("SET-05 구글을 연결한 계정을 지우면 → 연결했던 구글로 로그인해도 200 새 계정")
-	void linkedProviderAfterDeleteIsNewAccount() {
-		ProviderUser kakao = providers().newUser("kakao");
-		TestUser before = signUp(kakao);
-		ProviderUser google = providers().newUser("google", kakao.email());
-		JsonNode exists = expectError(login(google), 409, "ACCOUNT_EXISTS");
-		expectJson(api().post()
-			.uri("/auth/link")
-			.contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("linkToken", exists.get("details").get("linkToken").asString(), "existingProviderToken",
-					providers().providerToken(kakao)))
-			.exchange(), 200);
-		deleteMe(before, CONFIRM).expectStatus().isAccepted();
-
-		JsonNode login = expectJson(login(google), 200);
-
-		assertThat(login.get("isNewUser").asBoolean()).isTrue();
-		assertThat(login.get("user").get("id").asString()).isNotEqualTo(before.id());
 	}
 
 	@Tag("pending")

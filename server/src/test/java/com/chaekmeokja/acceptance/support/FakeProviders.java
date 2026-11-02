@@ -34,7 +34,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 애플·카카오·구글·네이버를 흉내 내는 HTTP 서버. 인수 테스트는 실제 공급자에 갈 수 없어서, 서버가 공급자에 묻는 주소를
+ * 애플을 흉내 내는 HTTP 서버. 인수 테스트는 실제 공급자에 갈 수 없어서, 서버가 공급자에 묻는 주소를
  * 이 서버로 돌린다({@link #serverProperties()}). 서버 코드를 흉내 내지 않고 공급자의 HTTP 응답을 흉내 내므로,
  * 서버의 진짜 검증 코드(서명, 발급자, 대상, 만료, nonce, 코드 교환)가 그대로 돈다.
  * <p>
@@ -43,10 +43,8 @@ import tools.jackson.databind.json.JsonMapper;
  * <li>애플: 공개키 {@code GET /auth/keys}(JWKS), identityToken(RS256, iss {@code https://appleid.apple.com}, aud = client-id,
  * nonce = 앱이 보낸 nonce의 SHA-256 16진수), 코드 교환 {@code POST /auth/token}(client_secret은 ES256 JWT, 한 코드는 한 번만),
  * 토큰 해지 {@code POST /auth/revoke}(교환으로 준 refresh_token, token_type_hint {@code refresh_token})</li>
- * <li>구글: 공개키 {@code GET /oauth2/v3/certs}, idToken(RS256, iss {@code https://accounts.google.com}, aud = client-id)</li>
- * <li>카카오: {@code GET /v2/user/me}(Bearer 액세스 토큰) → {@code { id, kakao_account: { email, ... } }}</li>
- * <li>네이버: {@code GET /v1/nid/me}(Bearer 액세스 토큰) → {@code { resultcode: "00", response: { id, email } }}</li>
  * </ul>
+ * 이 단계는 애플만 실제로 검증한다(docs/product/features/auth.md "단계"). 카카오·구글·네이버는 그 공급자를 붙일 때 여기에 더한다.
  * 토큰의 iat·exp와 client_secret 만료는 {@link TestClock}으로 본다. 서버와 같은 시계라 시간을 움직여도 어긋나지 않는다.
  * <p>
  * 서버 설정 이름({@link #serverProperties()})은 구현이 따라야 할 약속이다. 인수 테스트가 잠기면 함께 잠긴다.
@@ -55,15 +53,11 @@ public final class FakeProviders {
 
 	public static final String APPLE_ISSUER = "https://appleid.apple.com";
 
-	public static final String GOOGLE_ISSUER = "https://accounts.google.com";
-
 	static final String APPLE_CLIENT_ID = "app.chaekmeokja.test";
 
 	static final String APPLE_TEAM_ID = "TEAM123456";
 
 	static final String APPLE_KEY_ID = "KEY1234567";
-
-	static final String GOOGLE_CLIENT_ID = "chaekmeokja-test.apps.googleusercontent.com";
 
 	private static final FakeProviders SHARED = new FakeProviders(TestClock.shared());
 
@@ -77,8 +71,6 @@ public final class FakeProviders {
 
 	private final KeyPair appleSigningKey = rsa();
 
-	private final KeyPair googleSigningKey = rsa();
-
 	/** 공급자 공개키 목록에 없는 키. "서명이 틀린 토큰"을 만든다 */
 	private final KeyPair strangerKey = rsa();
 
@@ -90,8 +82,6 @@ public final class FakeProviders {
 	private final Set<String> usedAppleCodes = ConcurrentHashMap.newKeySet();
 
 	private final List<String> exchangedAppleCodes = new CopyOnWriteArrayList<>();
-
-	private final Map<String, ProviderUser> issuedAccessTokens = new ConcurrentHashMap<>();
 
 	/** 코드 교환으로 서버에 준 애플 리프레시 토큰. 계정 삭제 때 서버가 이 토큰으로 해지를 부른다(D01) */
 	private final Map<String, ProviderUser> issuedAppleRefreshTokens = new ConcurrentHashMap<>();
@@ -109,9 +99,6 @@ public final class FakeProviders {
 		server.createContext("/apple/auth/keys", ex -> respond(ex, 200, jwks(appleSigningKey, "apple-key")));
 		server.createContext("/apple/auth/token", this::appleToken);
 		server.createContext("/apple/auth/revoke", this::appleRevoke);
-		server.createContext("/google/oauth2/v3/certs", ex -> respond(ex, 200, jwks(googleSigningKey, "google-key")));
-		server.createContext("/kakao/v2/user/me", this::kakaoMe);
-		server.createContext("/naver/v1/nid/me", this::naverMe);
 		// 동시 요청 테스트에서 서버가 공급자를 여러 번 동시에 부른다
 		server.setExecutor(Executors.newCachedThreadPool(r -> {
 			Thread t = new Thread(r, "fake-providers");
@@ -138,27 +125,20 @@ public final class FakeProviders {
 		p.put("chaekmeokja.auth.apple.jwks-uri", base + "/apple/auth/keys");
 		p.put("chaekmeokja.auth.apple.token-uri", base + "/apple/auth/token");
 		p.put("chaekmeokja.auth.apple.revoke-uri", base + "/apple/auth/revoke");
-		p.put("chaekmeokja.auth.google.client-id", GOOGLE_CLIENT_ID);
-		p.put("chaekmeokja.auth.google.jwks-uri", base + "/google/oauth2/v3/certs");
-		p.put("chaekmeokja.auth.kakao.user-info-uri", base + "/kakao/v2/user/me");
-		p.put("chaekmeokja.auth.naver.user-info-uri", base + "/naver/v1/nid/me");
 		return p;
 	}
 
 	// ---- 공급자 사용자 ----
 
-	/** 이 공급자에 처음 가입하는 사용자. 이메일은 테스트마다 겹치지 않는 주소 */
+	/** 이 공급자에 처음 가입하는 사용자. 이메일은 테스트마다 겹치지 않는 주소. 지금은 {@code apple}만 받는다 */
 	public ProviderUser newUser(String provider) {
 		return newUser(provider, uniqueEmail());
 	}
 
-	/** 이메일을 정해 만든다. {@code null}이면 공급자가 이메일을 주지 않는 사용자(카카오 선택 동의 등) */
+	/** 이메일을 정해 만든다. {@code null}이면 토큰에 이메일이 없는 사용자(앱이 이메일 범위를 요청하지 않은 경우) */
 	public ProviderUser newUser(String provider, String email) {
-		String id = switch (provider) {
-			case "kakao" -> Long.toString(ThreadLocalRandom.current().nextLong(1_000_000_000L, Long.MAX_VALUE));
-			case "apple" -> "000" + ThreadLocalRandom.current().nextInt(100_000, 999_999) + "." + hex(16) + ".0123";
-			default -> hex(20);
-		};
+		requireApple(provider);
+		String id = "000" + ThreadLocalRandom.current().nextInt(100_000, 999_999) + "." + hex(16) + ".0123";
 		return new ProviderUser(provider, id, email);
 	}
 
@@ -175,41 +155,26 @@ public final class FakeProviders {
 
 	/** 앱이 공급자 SDK로 방금 받은 값으로 만든 정상 로그인 본문 */
 	public Map<String, Object> loginBody(ProviderUser user) {
-		return switch (user.provider()) {
-			case "apple" -> appleLoginBody(user, appleSigningKey, APPLE_CLIENT_ID, Duration.ofMinutes(10), false);
-			case "google" -> Map.of("token", googleIdToken(user, googleSigningKey, GOOGLE_CLIENT_ID, Duration.ofHours(1)));
-			case "kakao", "naver" -> Map.of("token", accessToken(user));
-			default -> throw new IllegalArgumentException("모르는 공급자: " + user.provider());
-		};
+		requireApple(user.provider());
+		return appleLoginBody(user, appleSigningKey, APPLE_CLIENT_ID, Duration.ofMinutes(10), false);
 	}
 
-	/** 공급자 공개키 목록에 없는 키로 서명한 토큰(애플·구글) */
+	/** 애플 공개키 목록에 없는 키로 서명한 identityToken */
 	public Map<String, Object> loginBodySignedByUnknownKey(ProviderUser user) {
-		return switch (user.provider()) {
-			case "apple" -> appleLoginBody(user, strangerKey, APPLE_CLIENT_ID, Duration.ofMinutes(10), false);
-			case "google" -> Map.of("token", googleIdToken(user, strangerKey, GOOGLE_CLIENT_ID, Duration.ofHours(1)));
-			default -> throw new IllegalArgumentException("서명이 있는 토큰은 애플·구글뿐이다");
-		};
+		requireApple(user.provider());
+		return appleLoginBody(user, strangerKey, APPLE_CLIENT_ID, Duration.ofMinutes(10), false);
 	}
 
-	/** 10분 전에 만료된 토큰(애플·구글). 서버가 시계 오차를 조금 봐줘도 만료로 보이게 넉넉히 지난 값 */
+	/** 10분 전에 만료된 identityToken. 서버가 시계 오차를 조금 봐줘도 만료로 보이게 넉넉히 지난 값 */
 	public Map<String, Object> expiredLoginBody(ProviderUser user) {
-		Duration expired = Duration.ofMinutes(-10);
-		return switch (user.provider()) {
-			case "apple" -> appleLoginBody(user, appleSigningKey, APPLE_CLIENT_ID, expired, false);
-			case "google" -> Map.of("token", googleIdToken(user, googleSigningKey, GOOGLE_CLIENT_ID, expired));
-			default -> throw new IllegalArgumentException("만료 시각이 있는 토큰은 애플·구글뿐이다");
-		};
+		requireApple(user.provider());
+		return appleLoginBody(user, appleSigningKey, APPLE_CLIENT_ID, Duration.ofMinutes(-10), false);
 	}
 
-	/** 다른 앱(aud)에 발급된 토큰(애플·구글) */
+	/** 다른 앱(aud)에 발급된 identityToken */
 	public Map<String, Object> loginBodyForOtherApp(ProviderUser user) {
-		return switch (user.provider()) {
-			case "apple" -> appleLoginBody(user, appleSigningKey, "com.other.app", Duration.ofMinutes(10), false);
-			case "google" -> Map.of("token",
-					googleIdToken(user, googleSigningKey, "other-app.apps.googleusercontent.com", Duration.ofHours(1)));
-			default -> throw new IllegalArgumentException("대상(aud)이 있는 토큰은 애플·구글뿐이다");
-		};
+		requireApple(user.provider());
+		return appleLoginBody(user, appleSigningKey, "com.other.app", Duration.ofMinutes(10), false);
 	}
 
 	/** identityToken의 nonce가 본문의 nonce와 맞지 않는 애플 로그인(다른 로그인 시도의 토큰을 가져다 쓴 경우) */
@@ -222,24 +187,6 @@ public final class FakeProviders {
 		Map<String, Object> body = new LinkedHashMap<>(loginBody(user));
 		body.put("authorizationCode", "c" + hex(30));
 		return body;
-	}
-
-	/** 공급자가 모르는(발급하지 않았거나 끊긴) 액세스 토큰(카카오·네이버) */
-	public Map<String, Object> unknownAccessTokenBody() {
-		return Map.of("token", "fake-" + hex(30));
-	}
-
-	/**
-	 * 계정 연결(POST /auth/link)의 {@code existingProviderToken}. 기존 공급자로 한 번 더 로그인해 받은 토큰이다.
-	 * 애플은 연결 요청에 nonce·code 칸이 없어 identityToken만 준다(검토표 "해석").
-	 */
-	public String providerToken(ProviderUser user) {
-		return switch (user.provider()) {
-			case "apple" -> (String) loginBody(user).get("token");
-			case "google" -> googleIdToken(user, googleSigningKey, GOOGLE_CLIENT_ID, Duration.ofHours(1));
-			case "kakao", "naver" -> accessToken(user);
-			default -> throw new IllegalArgumentException("모르는 공급자: " + user.provider());
-		};
 	}
 
 	/** 서버가 애플 토큰 API로 교환에 성공한 authorizationCode 목록(올바른 client_secret으로, 한 번씩) */
@@ -276,28 +223,6 @@ public final class FakeProviders {
 		issuedAppleCodes.put(code, user);
 		return Map.of("token", jwt("RS256", "apple-key", claims, key.getPrivate()),
 				"authorizationCode", code, "nonce", nonce);
-	}
-
-	private String googleIdToken(ProviderUser user, KeyPair key, String audience, Duration validFor) {
-		Instant now = clock.now();
-		Map<String, Object> claims = new LinkedHashMap<>();
-		claims.put("iss", GOOGLE_ISSUER);
-		claims.put("azp", audience);
-		claims.put("aud", audience);
-		claims.put("sub", user.id());
-		claims.put("iat", now.getEpochSecond());
-		claims.put("exp", now.plus(validFor).getEpochSecond());
-		if (user.email() != null) {
-			claims.put("email", user.email());
-			claims.put("email_verified", true);
-		}
-		return jwt("RS256", "google-key", claims, key.getPrivate());
-	}
-
-	private String accessToken(ProviderUser user) {
-		String token = user.provider() + "-at-" + hex(30);
-		issuedAccessTokens.put(token, user);
-		return token;
 	}
 
 	// ---- 공급자 HTTP 응답 ----
@@ -374,46 +299,6 @@ public final class FakeProviders {
 		}
 	}
 
-	private void kakaoMe(HttpExchange ex) throws IOException {
-		ProviderUser user = bearerUser(ex, "kakao");
-		if (user == null) {
-			respond(ex, 401, Map.of("msg", "this access token does not exist", "code", -401));
-			return;
-		}
-		Map<String, Object> account = new LinkedHashMap<>();
-		account.put("has_email", user.email() != null);
-		account.put("email_needs_agreement", user.email() == null);
-		if (user.email() != null) {
-			account.put("email", user.email());
-			account.put("is_email_valid", true);
-			account.put("is_email_verified", true);
-		}
-		respond(ex, 200, Map.of("id", Long.parseLong(user.id()), "kakao_account", account));
-	}
-
-	private void naverMe(HttpExchange ex) throws IOException {
-		ProviderUser user = bearerUser(ex, "naver");
-		if (user == null) {
-			respond(ex, 401, Map.of("resultcode", "024", "message", "Authentication failed"));
-			return;
-		}
-		Map<String, Object> profile = new LinkedHashMap<>();
-		profile.put("id", user.id());
-		if (user.email() != null) {
-			profile.put("email", user.email());
-		}
-		respond(ex, 200, Map.of("resultcode", "00", "message", "success", "response", profile));
-	}
-
-	private ProviderUser bearerUser(HttpExchange ex, String provider) {
-		String auth = ex.getRequestHeaders().getFirst("Authorization");
-		if (auth == null || !auth.startsWith("Bearer ")) {
-			return null;
-		}
-		ProviderUser user = issuedAccessTokens.get(auth.substring("Bearer ".length()));
-		return user != null && user.provider().equals(provider) ? user : null;
-	}
-
 	private static void respond(HttpExchange ex, int status, Object body) throws IOException {
 		byte[] bytes = JSON.writeValueAsBytes(body);
 		ex.getResponseHeaders().set("Content-Type", "application/json;charset=UTF-8");
@@ -434,6 +319,12 @@ public final class FakeProviders {
 			}
 		}
 		return form;
+	}
+
+	private static void requireApple(String provider) {
+		if (!"apple".equals(provider)) {
+			throw new IllegalArgumentException("이 단계의 가짜 공급자는 애플뿐이다: " + provider);
+		}
 	}
 
 	// ---- JWT·키 ----
