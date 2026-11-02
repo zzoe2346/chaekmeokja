@@ -75,7 +75,7 @@ class Auth02StayLoggedInTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("AUTH-02 같은 리프레시 토큰으로 갱신이 동시에 5번 오면 → 200은 하나, 나머지는 401 REFRESH_TOKEN_INVALID")
+	@DisplayName("AUTH-02 같은 리프레시 토큰으로 갱신이 동시에 5번 오면 → 200은 하나, 나머지는 401 REFRESH_TOKEN_INVALID, 이긴 쪽 새 토큰은 끊기지 않는다")
 	void concurrentRefreshSucceedsOnce() {
 		TestUser user = signUp();
 
@@ -88,6 +88,9 @@ class Auth02StayLoggedInTest extends AcceptanceTest {
 				assertThat(r.status()).isEqualTo(401);
 				assertThat(r.body().get("code").asString()).isEqualTo("REFRESH_TOKEN_INVALID");
 			});
+		String winner = responses.stream().filter(r -> r.status() == 200).findFirst().orElseThrow().body()
+			.get("refreshToken").asString();
+		expectJson(refresh(winner), 200);
 	}
 
 	@Tag("pending")
