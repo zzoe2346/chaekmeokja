@@ -21,7 +21,7 @@ run "main에 있는 spec 편집 → 막음" 2 work/2026-01-01-x/api docs/work/20
 run "같은 폴더 브랜치에서 plan 편집 → 허용" 0 work/2026-01-01-x/api docs/work/2026-01-01-x/plan.md
 run "다른 브랜치에서 plan 편집 → 막음" 2 work/2026-09-09-y/intent docs/work/2026-01-01-x/plan.md
 run "아직 main에 없는 새 폴더 spec → 허용" 0 work/2026-02-01-new/spec docs/work/2026-02-01-new/spec.md
-run "템플릿 편집 → 허용" 0 chore/x docs/work/_template/spec.md
+run "템플릿 편집 → 허용" 0 chore/x docs/work/_template/intent.md
 # worktree: 본 체크아웃을 CLAUDE_PROJECT_DIR로 두고 worktree 안의 파일을 고친다
 git checkout -q -B main && git worktree add -q -b work/2026-09-09-z/api "$repo/wt" >/dev/null 2>&1
 printf '{"tool_input":{"file_path":"%s"}}' "$repo/wt/docs/work/2026-01-01-x/spec.md" | CLAUDE_PROJECT_DIR="$repo" bash "$hook" 2>/dev/null
