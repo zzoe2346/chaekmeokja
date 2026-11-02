@@ -39,3 +39,18 @@ chaekmeokja:
     review-poll-ms: 2000
     local-photo-cache-days: 30
     local-photo-cache-mb: 500
+    # P-AUTH-01. 발급 후 딱 이 시간이 되면 만료하고 시계 오차 여유는 두지 않는다
+    access-token-ttl: 1h
+    refresh-token-ttl: 30d
+  # 인증 키. 없으면 서버가 뜨지 않는다. 로컬은 .env(.env.example), 운영은 환경 변수로 넣는다
+  auth:
+    jwt-secret: ${AUTH_JWT_SECRET:} # 액세스 토큰(HS256) 서명 키, base64 32바이트 이상
+    token-encryption-key: ${AUTH_TOKEN_ENCRYPTION_KEY:} # 애플 리프레시 토큰 암호화(AES-256-GCM, D01), base64 32바이트
+    # 애플 로그인. 비어 있으면 서버는 뜨지만 애플 로그인이 401 PROVIDER_TOKEN_INVALID로 실패한다
+    apple:
+      client-id: ${APPLE_CLIENT_ID:}
+      team-id: ${APPLE_TEAM_ID:}
+      key-id: ${APPLE_KEY_ID:}
+      private-key: ${APPLE_PRIVATE_KEY:} # .p8 파일 내용(PKCS#8 PEM)
+      jwks-uri: https://appleid.apple.com/auth/keys
+      token-uri: https://appleid.apple.com/auth/token

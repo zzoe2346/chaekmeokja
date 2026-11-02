@@ -15,7 +15,6 @@ import com.chaekmeokja.acceptance.support.Concurrently;
 import com.chaekmeokja.acceptance.support.ProviderUser;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -25,7 +24,6 @@ import tools.jackson.databind.JsonNode;
  */
 class Auth01LoginTest extends AcceptanceTest {
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플로 처음 로그인하면 → 200, 계정이 만들어지고 isNewUser true, 토큰과 user")
 	void firstLoginCreatesAccount() {
@@ -42,7 +40,6 @@ class Auth01LoginTest extends AcceptanceTest {
 			.containsExactly("apple");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 같은 애플 계정으로 다시 로그인하면 → 200, 기존 계정(같은 user.id)이고 isNewUser false")
 	void sameProviderLogsIntoExistingAccount() {
@@ -55,7 +52,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		assertThat(again.get("user").get("id").asString()).isEqualTo(firstId);
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 로그인으로 받은 액세스 토큰으로 GET /me → 200, 같은 계정과 연결된 공급자")
 	void accessTokenAuthenticatesMe() {
@@ -67,7 +63,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		assertThat(me.get("providers").valueStream().map(JsonNode::asString).toList()).containsExactly("apple");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플이 이메일을 주면 → user.emailMasked는 가린 값(이메일 전문이 아님)")
 	void emailIsMasked() {
@@ -79,7 +74,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		assertThat(user.get("emailMasked").asString()).isNotBlank().isNotEqualTo(identity.email());
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 첫 로그인 → 서버가 authorizationCode를 애플 토큰 API로 바로 교환한다")
 	void appleCodeIsExchangedAtLogin() {
@@ -91,7 +85,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		assertThat(providers().exchangedAppleCodes()).contains((String) body.get("authorizationCode"));
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 authorizationCode 교환이 실패하면 → 401 PROVIDER_TOKEN_INVALID, 계정을 만들지 않는다")
 	void appleCodeExchangeFailure() {
@@ -103,7 +96,6 @@ class Auth01LoginTest extends AcceptanceTest {
 			.isTrue();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 identityToken이 공급자 키로 서명되지 않았으면 → 401 PROVIDER_TOKEN_INVALID")
 	void appleTokenWithWrongSignature() {
@@ -111,7 +103,6 @@ class Auth01LoginTest extends AcceptanceTest {
 				"PROVIDER_TOKEN_INVALID");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 identityToken이 만료됐으면 → 401 PROVIDER_TOKEN_INVALID")
 	void expiredAppleToken() {
@@ -119,7 +110,6 @@ class Auth01LoginTest extends AcceptanceTest {
 				"PROVIDER_TOKEN_INVALID");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 identityToken이 다른 앱(aud)에 발급됐으면 → 401 PROVIDER_TOKEN_INVALID")
 	void appleTokenForOtherApp() {
@@ -127,7 +117,6 @@ class Auth01LoginTest extends AcceptanceTest {
 				"PROVIDER_TOKEN_INVALID");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플 identityToken의 nonce가 요청의 nonce와 맞지 않으면 → 401 PROVIDER_TOKEN_INVALID")
 	void appleNonceMismatch() {
@@ -135,7 +124,6 @@ class Auth01LoginTest extends AcceptanceTest {
 				"PROVIDER_TOKEN_INVALID");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플인데 token이 없으면 → 422 VALIDATION_FAILED")
 	void tokenMissing() {
@@ -145,7 +133,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		expectError(login("apple", body), 422, "VALIDATION_FAILED");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 애플인데 authorizationCode가 없으면 → 422 VALIDATION_FAILED")
 	void appleCodeMissing() {
@@ -155,7 +142,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		expectError(login("apple", body), 422, "VALIDATION_FAILED");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 같은 애플 계정의 첫 로그인이 동시에 5번 오면 → 모두 200, 계정은 하나, isNewUser true는 한 번")
 	void concurrentFirstLoginsCreateOneAccount() {
@@ -171,7 +157,6 @@ class Auth01LoginTest extends AcceptanceTest {
 		assertThat(responses).filteredOn(r -> r.body().get("isNewUser").asBoolean()).hasSize(1);
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-01 GET /me를 로그인하지 않고 부르면 → 401 UNAUTHORIZED")
 	void meRequiresLogin() {

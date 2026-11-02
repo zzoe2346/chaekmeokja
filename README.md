@@ -21,7 +21,7 @@ chaekmeokja/
 JDK 21과 Docker가 필요합니다.
 
 ```bash
-cp .env.example .env          # 값을 바꿀 때만. 없어도 기본값으로 뜬다. compose와 bootRun이 같이 읽는다
+cp .env.example .env          # 처음 한 번. bootRun은 여기의 인증 키가 있어야 뜬다. compose와 bootRun이 같이 읽는다
 docker compose up -d          # PostgreSQL(pgvector), S3 호환 저장소(SeaweedFS)
 cd server
 ./gradlew test                # 전체 테스트. Testcontainers가 테스트용 DB를 따로 띄운다

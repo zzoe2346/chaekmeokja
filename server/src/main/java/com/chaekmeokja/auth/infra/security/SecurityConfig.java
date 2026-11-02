@@ -1,0 +1,99 @@
+package com.chaekmeokja.auth.infra.security;
+
+import java.util.function.Supplier;
+
+import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.common.error.ErrorResponse;
+import com.chaekmeokja.common.web.PublicApi;
+
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationResult;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerExecutionChain;
+import org.springframework.web.servlet.HandlerMapping;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * 인증 규칙. 앱은 쿠키 세션 없이 {@code Authorization: Bearer <액세스 토큰>}으로 부르므로 CSRF와 세션을 끈다.
+ * <p>
+ * 기본은 닫힘: 우리 컨트롤러의 API는 {@link PublicApi}를 붙인 것 말고 모두 로그인이 필요하다. 새 API를 만들고 잊어도 열리지 않는다.
+ * 어느 컨트롤러에도 맞지 않는 경로는 로그인 여부와 상관없이 404로 보낸다(없는 것을 401로 숨기지 않는다, 인수 테스트 지원 검사).
+ * 토큰 없음·틀림·만료는 모두 {@code 401 UNAUTHORIZED} 공통 에러 형식이다.
+ */
+@Configuration(proxyBeanMethods = false)
+class SecurityConfig {
+
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http,
+			@Qualifier("requestMappingHandlerMapping") HandlerMapping handlers, JsonMapper json) throws Exception {
+		AuthenticationEntryPoint unauthorized = (request, response, e) -> {
+			response.setStatus(ErrorCode.UNAUTHORIZED.status().value());
+			response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+			response.setCharacterEncoding("UTF-8");
+			response.setHeader("WWW-Authenticate", "Bearer");
+			json.writeValue(response.getOutputStream(), ErrorResponse.of(ErrorCode.UNAUTHORIZED));
+		};
+		return http
+			.csrf(csrf -> csrf.disable())
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.httpBasic(basic -> basic.disable())
+			.formLogin(form -> form.disable())
+			.authorizeHttpRequests(auth -> auth
+				// 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 헬스 체크 말고 다른 actuator는 내보내지 않는다(application.yml)
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+				.requestMatchers("/error", "/actuator/health").permitAll()
+				.anyRequest().access(loginUnlessPublic(handlers)))
+			.oauth2ResourceServer(resource -> resource.jwt(jwt -> {
+			}).authenticationEntryPoint(unauthorized))
+			.exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))
+			.build();
+	}
+
+	/** 요청이 갈 컨트롤러 메서드를 찾아, {@link PublicApi}면 허용하고 아니면 로그인을 요구한다. 맞는 메서드가 없으면 허용(404·400은 MVC가 낸다) */
+	private static AuthorizationManager<RequestAuthorizationContext> loginUnlessPublic(HandlerMapping handlers) {
+		return new AuthorizationManager<>() {
+			@Override
+			public AuthorizationResult authorize(Supplier<? extends Authentication> authentication,
+					RequestAuthorizationContext context) {
+				HandlerMethod handler = handlerOf(handlers, context.getRequest());
+				if (handler == null || isPublic(handler)) {
+					return new AuthorizationDecision(true);
+				}
+				Authentication auth = authentication.get();
+				return new AuthorizationDecision(
+						auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken));
+			}
+		};
+	}
+
+	private static HandlerMethod handlerOf(HandlerMapping handlers, HttpServletRequest request) {
+		try {
+			HandlerExecutionChain chain = handlers.getHandler(request);
+			return chain != null && chain.getHandler() instanceof HandlerMethod method ? method : null;
+		}
+		catch (Exception methodNotAllowedOrMediaType) {
+			// 경로는 맞는데 메서드·Content-Type이 틀린 경우. MVC가 400 BAD_REQUEST를 낸다
+			return null;
+		}
+	}
+
+	private static boolean isPublic(HandlerMethod handler) {
+		return handler.hasMethodAnnotation(PublicApi.class) || handler.getBeanType().isAnnotationPresent(PublicApi.class);
+	}
+
+}
