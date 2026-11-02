@@ -12,7 +12,8 @@ name: server-ci
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # edited: 스택 아래 층이 머지돼 기준 브랜치가 main으로 바뀌면 다시 판정한다(ADR 0024)
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
   push:
     branches: [main]
 
@@ -214,7 +215,7 @@ jobs:
           SRC: origin/${{ github.event.repository.default_branch }}
         run: |
           set -o pipefail
-          git diff --name-only "$BASE...$HEAD" > changed.txt
+          git diff --name-status -M "$BASE...$HEAD" > changed.txt
           bash "$RUNNER_TEMP/checks/plan-first.sh" "$BRANCH" changed.txt "$SRC" | tee -a "$GITHUB_STEP_SUMMARY"
 
   pending-fail:

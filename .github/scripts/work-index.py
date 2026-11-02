@@ -11,7 +11,8 @@ docs/work/<날짜>-<이름>/spec.md 머리의 선언을 날짜순으로 읽어 "
 1. 같은 ID를 두 폴더가 "새로" 선언한다
 2. 아직 아무 폴더도 만들지 않은 ID를 "바꿈"으로 선언한다
 3. 결번한 ID를 뒤 폴더가 다시 "새로"나 "바꿈"으로 쓴다
-4. spec.md에 선언이 하나도 없다(_template은 빼고)
+4. spec.md에 선언이 하나도 없다(_template은 빼고). intent만 있는 폴더(spec 층 전)는 건너뛴다
+5. spec.md 표 첫 칸의 ID 모음과 선언(새로+바꿈+결번)이 다르다(표에 더하고 선언을 빠뜨린 것)
 
 사용법: work-index.py [저장소 루트] [--id 기능ID]
   --id를 주면 그 ID의 최신 폴더만 출력한다(스킬과 에이전트가 쓴다).
@@ -30,6 +31,7 @@ DECL_RE = re.compile(r"^(새로|바꿈|결번):(.*)$", re.M)
 RANGE_RE = re.compile(rf"({ID})\s*~\s*((?:P-)?[A-Z]+-)?(\d+)")
 ID_RE = re.compile(rf"\b{ID}\b")
 FOLDER_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
+TABLE_ID_RE = re.compile(rf"^\|\s*\**({ID})\**\s*\|", re.M)
 
 
 def expand(text: str) -> list[str]:
@@ -66,12 +68,17 @@ def build(root: Path) -> tuple[dict[str, str], dict[str, str], list[str]]:
         spec = folder / "spec.md"
         rel = spec.relative_to(root)
         if not spec.exists():
-            errors.append(f"{rel}: spec.md가 없다")
             continue
         d = read_decls(spec)
         if not any(d.values()):
             errors.append(f"{rel}: 머리에 '새로:', '바꿈:', '결번:' 선언이 없다")
             continue
+        declared = set(d["새로"]) | set(d["바꿈"]) | set(d["결번"])
+        in_tables = set(TABLE_ID_RE.findall(spec.read_text(encoding="utf-8")))
+        if in_tables - declared:
+            errors.append(f"{rel}: 표에는 있지만 선언에 없는 ID: {', '.join(sorted(in_tables - declared))}")
+        if declared - in_tables:
+            errors.append(f"{rel}: 선언했지만 요구사항 표에 없는 ID: {', '.join(sorted(declared - in_tables))}")
         for fid in d["새로"]:
             if fid in retired:
                 errors.append(f"{rel}: {fid}는 {retired[fid]}에서 결번했다. 다시 쓰지 않는다")

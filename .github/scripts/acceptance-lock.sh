@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # "인수 테스트 불변" 검사. 머지된 인수 테스트는 잠긴 명세라, PR이 바꿀 수 있는 것은 @Tag("pending") 줄을 지우는 것뿐이다.
-# 새 인수 테스트 파일을 더하는 것은 통과한다(ADR 0024: 사람은 plan.md 증명 표를 승인하고, 표와 테스트는 plan-check·spec-auditor가 대조한다)
+# 새 인수 테스트 파일을 더하는 것은 통과한다(ADR 0024: 사람은 plan.md 증명 표를 승인하고, 표와 테스트는 plan-check·spec-auditor가 대조한다).
+# 단 acceptance/<기능>/*Test.java만, 그리고 스프링 빈을 만드는 어노테이션이 없을 때만. 컴포넌트 스캔으로 잠긴 테스트의 동작을
+# 바꿀 수 있어서다. support/ 아래 새 파일과 그 밖의 새 파일은 예전처럼 위반이다
 # (docs/dev/git.md "리뷰와 머지"). 그 밖의 변경은 실패하고, 사람이 tests-approved 라벨을 붙이면 같은 내용을 알리고 통과한다.
 #
 # 인자: $1 기준 커밋, $2 PR 커밋, $3 tests-approved 라벨이 있으면 true
@@ -47,7 +49,19 @@ while IFS=$'\t' read -r status path newpath; do
   [ -z "$status" ] && continue
   case "$status" in
     M) ;;
-    A) added="$added\n- \`$path\`"; add_feature "$(feature_of "$path")"; continue;;
+    A)
+      add_feature "$(feature_of "$path")"
+      case "$path" in
+        "${root}support/"*) violations="$violations\n- \`$path\`: 지원 코드의 새 파일"; continue;;
+        "$root"*/*Test.java) ;;
+        *) violations="$violations\n- \`$path\`: 테스트 클래스(*Test.java)가 아닌 새 파일"; continue;;
+      esac
+      if g show "$head:$path" | grep -qE '@(Component|Configuration|TestConfiguration|Bean|Primary|MockitoBean|MockBean|SpyBean|Service|Repository|RestController|Controller)\b'; then
+        violations="$violations\n- \`$path\`: 새 테스트에 스프링 빈 어노테이션이 있음"
+      else
+        added="$added\n- \`$path\`"
+      fi
+      continue;;
     D) violations="$violations\n- \`$path\`: 지운 파일"; add_feature "$(feature_of "$path")"; continue;;
     *) violations="$violations\n- \`$path\` → \`$newpath\`: 이름 바꿈·복사·종류 바뀜($status)"
        add_feature "$(feature_of "$path")"; add_feature "$(feature_of "${newpath:-$path}")"; continue;;

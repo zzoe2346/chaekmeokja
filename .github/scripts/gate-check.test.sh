@@ -28,5 +28,11 @@ check "태그 말고도 바뀐 인수 테스트" gate "인수 테스트" "" "mod
 check "새 인수 테스트 파일" none "" "" "added${T}server/src/test/java/com/chaekmeokja/acceptance/library/Lib01Test.java${T}"
 check "새 인수 테스트 지원 코드" gate "인수 테스트" "" "added${T}server/src/test/java/com/chaekmeokja/acceptance/support/Helper.java${T}"
 check "작업 폴더 문서" gate "작업 폴더" "" "added${T}docs/work/2026-12-10-x/intent.md${T}"
+check "새 인수 테스트지만 Test.java가 아님" gate "인수 테스트" "" "added${T}server/src/test/java/com/chaekmeokja/acceptance/library/Helper.java${T}"
+
+own=$(printf 'modified\tdocs/work/2026-01-01-x/plan.md\t\n' | bash "$dir/gate-check.sh" "$list" "" "work/2026-01-01-x/api" | head -1)
+[ "$own" = "<!-- gate-check: none -->" ] && echo "통과: 자기 작업 브랜치의 plan 수정" || { echo "실패: 자기 작업 브랜치의 plan 수정"; fail=1; }
+other=$(printf 'modified\tdocs/work/2026-01-01-x/plan.md\t\n' | bash "$dir/gate-check.sh" "$list" "" "work/2026-09-09-y/api" | head -1)
+[ "$other" = "<!-- gate-check: gate -->" ] && echo "통과: 다른 작업 브랜치의 plan 수정" || { echo "실패: 다른 작업 브랜치의 plan 수정"; fail=1; }
 
 exit $fail

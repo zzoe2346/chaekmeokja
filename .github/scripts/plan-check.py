@@ -8,7 +8,9 @@
    정책 ID(P-)는 다른 기능의 테스트가 확인하기도 해서(예: settings가 정한 P-DATA-02를 library가 확인) 여기서는 요구하지 않는다
 2. 증명 표 "테스트" 칸의 클래스가 acceptance/ 아래에 실제로 있다.
    다만 그 plan의 클래스가 하나도 없으면 아직 빌드 전(plan 층)이라 건너뛴다. tests 층이 하나라도 더하면 전부 있어야 한다
-3. 인수 테스트의 @DisplayName은 기능·정책 ID로 시작하고, 그 ID가 어느 plan.md 증명 표에 있다
+3. 인수 테스트의 @DisplayName은 기능·정책 ID로 시작하고, 그 ID가 어느 plan.md 증명 표에 있다.
+   빌드된 증명 줄은 그 ID로 시작하는 @DisplayName이 지정 클래스 안에 하나 이상 있다(표를 옮기지 않은 테스트를 막는다).
+   인수 테스트 클래스(support/ 밖의 *Test.java)는 모두 어느 증명 표의 "테스트" 칸에 있다(표 밖의 테스트를 막는다)
 4. expectError(..., "CODE")와 jsonPath("$.code").isEqualTo|value("CODE")의 code가 conventions.md 에러 표에 있다
 
 증명 표: 머리글에 "ID"와 "테스트"가 있는 표. 앱 확인 대상: 제목에 "앱 확인"이 들어간 절의 표.
@@ -104,6 +106,7 @@ def main() -> int:
     print()
 
     proof_ids: set[str] = set()
+    referenced: set[str] = set()
     sources = {p.stem: p for p in (root / ACCEPTANCE).rglob("*.java")} if (root / ACCEPTANCE).exists() else {}
     checked: list[str] = []
 
@@ -141,6 +144,16 @@ def main() -> int:
             for name in names:
                 if built and name not in sources:
                     report.error(plan, line_no, f"테스트 클래스 {name}: {ACCEPTANCE}에 없다")
+            if built:
+                leads = set()
+                for name in names:
+                    if name in sources:
+                        code = sources[name].read_text(encoding="utf-8")
+                        leads |= {m.group(1) for m in (re.match(rf"\s*({ID})\b", d) for d in DISPLAY_NAME_RE.findall(code)) if m}
+                for fid in found:
+                    if names and fid not in leads:
+                        report.error(plan, line_no, f"{fid}: 지정한 테스트 클래스에 '{fid} …'로 시작하는 @DisplayName이 없다")
+            referenced |= set(names)
         proof_ids |= ids_here
 
         decls = work_index.read_decls(spec)
@@ -154,6 +167,8 @@ def main() -> int:
     for path in sorted(sources.values()):
         if "/support/" in path.as_posix():
             continue
+        if path.stem.endswith("Test") and path.stem not in referenced:
+            report.error(path, 1, f"{path.stem}: 어느 plan.md 증명 표의 '테스트' 칸에도 없다")
         code = path.read_text(encoding="utf-8")
         for m in DISPLAY_NAME_RE.finditer(code):
             name = m.group(1)
