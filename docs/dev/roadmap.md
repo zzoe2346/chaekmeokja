@@ -5,9 +5,9 @@
 | 단계 | 시키는 법 |
 | --- | --- |
 | 0단계 뼈대 (한 번) | 새 세션에서 "`docs/dev/roadmap.md`의 0단계대로 진행해줘. 먼저 계획부터 보여줘." 기능 ID가 없는 기반 공사라 아래 체크리스트로 진행해요 |
-| 기능 문서마다 | ① `/spec-tests <기능 문서>` → ② 사람이 인수 테스트 PR을 검토해 머지 → ③ `/build-stage <기능 문서>`(편집을 묻지 않는 모드, 예: `claude --permission-mode acceptEdits`) → ④ 머지 대기 목록을 보고 사람이 깊이에 맞게 확인해 머지("직접 읽기"는 설명 확인 뒤). 기능 문서마다 새 세션을 여는 게 좋아요 |
+| 기능 문서마다 | ① `/spec-tests <기능 문서>` → ② 사람이 인수 테스트 PR을 검토해 머지 → ③ `/build-stage <기능 문서>`(편집을 묻지 않는 모드, 예: `claude --permission-mode acceptEdits`) → ④ 머지 대기 목록을 보고 사람이 관문과 위험 라벨이 붙은 층을 확인해 아래 층부터 머지. 기능 문서마다 새 세션을 여는 게 좋아요 |
 
-모두 로컬(Docker 켠 상태)에서 해요. 테스트와 실행 확인에 Docker가 필요해요.
+모두 로컬(Docker 켠 상태)에서 해요. 테스트에 Docker가 필요해요.
 
 ## 0단계: 뼈대
 
@@ -42,7 +42,7 @@
    - "pending은 모두 실패" 검사(인수 테스트 내용이 바뀐 PR, 곧 `/spec-tests` PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하거나 건너뛴 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다. 태그만 뗀 구현 PR에서는 돌리지 않는다(남은 pending이 우연히 통과해도 그 PR의 잘못이 아니라서)
    - `tests-approved` 라벨은 새 커밋이 올라오면 CI가 뗀다. 사람이 본 커밋에만 효력이 있다
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
-10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(자동 머지를 여는 조건은 `git.md` "리뷰 깊이", ADR 0015)
+10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`gate-check`의 `gate`, `server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(`git.md` "리뷰와 머지", ADR 0023)
 
 **완료 조건**
 

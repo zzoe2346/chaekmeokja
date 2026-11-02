@@ -23,7 +23,8 @@ docs/
 │   ├── events.md            이벤트 정의와 수집 API
 │   ├── experiments.md       OCR·검출 실험 기록
 │   ├── roadmap.md           개발 순서, 진행 상황
-│   ├── git.md               브랜치·커밋·PR 규칙
+│   ├── git.md               브랜치·커밋·PR·리뷰 규칙
+│   ├── risk.md              리뷰 위험 라벨 기준
 │   └── api/                 기능별 API 계약
 │       ├── conventions.md   공통 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │       └── (기능 이름).md    product/features와 같은 이름
