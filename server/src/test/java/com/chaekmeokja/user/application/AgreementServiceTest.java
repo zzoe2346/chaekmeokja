@@ -25,7 +25,9 @@ class AgreementServiceTest {
 	void truncatesToSeconds() {
 		UserRepository users = mock(UserRepository.class);
 		UserAgreementRepository agreements = mock(UserAgreementRepository.class);
-		when(users.findByPublicId("us_x")).thenReturn(Optional.of(User.register("us_x", null, Instant.EPOCH)));
+		User user = mock(User.class);
+		when(user.id()).thenReturn(1L);
+		when(users.findByPublicId("us_x")).thenReturn(Optional.of(user));
 		when(agreements.save(any(UserAgreement.class))).thenAnswer(call -> call.getArgument(0));
 		Clock clock = Clock.fixed(Instant.parse("2026-11-02T00:03:05.987654321Z"), ZoneOffset.UTC);
 
