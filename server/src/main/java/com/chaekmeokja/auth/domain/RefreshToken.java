@@ -37,7 +37,7 @@ public class RefreshToken {
 
 	private Instant revokedAt;
 
-	private String revokedReason;
+	private RevokeReason revokedReason;
 
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
@@ -71,6 +71,20 @@ public class RefreshToken {
 
 	public Long userId() {
 		return userId;
+	}
+
+	public boolean isRevoked() {
+		return revokedAt != null;
+	}
+
+	/** 폐기 이유. 살아 있으면 {@code null} */
+	public RevokeReason revokedReason() {
+		return revokedReason;
+	}
+
+	/** 발급 후 딱 유효 기간이 되는 순간부터 만료(P-AUTH-01) */
+	public boolean isExpiredAt(Instant now) {
+		return !now.isBefore(expiresAt);
 	}
 
 }
