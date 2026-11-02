@@ -17,7 +17,7 @@ disable-model-invocation: true
 - `server/src/test/java/com/chaekmeokja/acceptance/<$ARGUMENTS에서 -를 뺀 이름>/`(예: `sessioncapture`)에 인수 테스트가 머지돼 있다(`@Tag("pending")` 상태).
 - `cd server && ./gradlew test`가 Docker와 함께 통과한다. 검증 없이 자율로 진행하지 않는다.
 - CI와 브랜치 보호(필수 검사)가 있다.
-- 이 기능에 걸린 결정이 모두 문서에 있다. 사람이 설계하는 4개 영역(루트 `CLAUDE.md`)은 `docs/dev/decisions/`에 ADR이 있어야 한다.
+- 이 기능에 걸린 결정이 모두 문서에 있다. 사람이 설계하는 영역(루트 `CLAUDE.md`)은 `docs/dev/decisions/`에 ADR이 있어야 한다.
 
 ## 1. 순서
 

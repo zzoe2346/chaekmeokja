@@ -42,6 +42,10 @@
 | [0016](0016-review-depth-rules.md) | 리뷰 깊이는 경로 규칙 파일로 CI가 계산한다 | 채택 |
 | [0017](0017-acceptance-test-review-split.md) | 인수 테스트 검토는 사람이 의도를, 기계와 독립 AI가 번역을 본다 | 채택 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
+| [0019](0019-ios-26-minimum.md) | iOS 앱은 iOS 26 이상만 지원한다 | 채택 |
+| [0020](0020-ios-observable-state.md) | iOS 화면 상태는 `@Observable` 화면 모델로, 구조 라이브러리 없이 | 채택 |
+| [0021](0021-ios-xcode-project-packages.md) | iOS는 Xcode 기본 프로젝트 + 로컬 Swift 패키지 2개 | 채택 |
+| [0022](0022-ios-handwritten-api-client.md) | iOS API 클라이언트는 손으로 쓴다 | 채택 |
 
 ## 결정 목록 D01~D21 (2026-10-30)
 
@@ -71,3 +75,23 @@
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `api/review.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | `open-questions.md` |
 
+## 결정 목록 D22~D35 (2026-11-02, iOS)
+
+iOS 개발 계획([`../ios-plan.md`](../ios-plan.md))을 시작하며 정한 기록입니다.
+
+| 번호 | 결정 | 반영한 곳 |
+| --- | --- | --- |
+| D22 | iOS 1차 범위는 핵심 루프(S03, S05, S06, S08, S10, S11)와 S04 책 추가. S01 로그인, S19 업데이트 필요를 포함한 MVP의 나머지 화면은 그 뒤에 하나씩 | `roadmap.md` 7, `ios-plan.md` |
+| D23 | 디자인 시스템과 앱 뼈대(I1, I2)는 지금부터 백엔드와 병행. 서버 연결(I3부터)은 해당 API가 생긴 뒤 | `roadmap.md` 7, `ios-plan.md` |
+| D24 | 최소 iOS 26 | [0019](0019-ios-26-minimum.md) |
+| D25 | 로그인은 애플을 먼저. 카카오·구글·네이버는 D22 범위 뒤. 개발용 로그인은 두지 않는다(D33) | `ios-plan.md` |
+| D26 | 화면 상태는 `@Observable` 화면 모델, 구조 라이브러리 없음 | [0020](0020-ios-observable-state.md) |
+| D27 | Xcode 기본 프로젝트 + 로컬 패키지 `DesignSystem`, `APIClient` | [0021](0021-ios-xcode-project-packages.md) |
+| D28 | 개발자 계정은 무료로 시작. 애플 로그인, 푸시, TestFlight가 필요해질 때 유료 | `ios-plan.md` |
+| D29 | 1차에도 탭 3개(서재, 문장, 해보기)를 둔다. 범위 밖 탭과 서재에서 범위 밖 화면(문장 상세, 책 상세, 복습 카드)으로 가는 길은 "준비 중" 빈 화면 | `ios-plan.md` |
+| D30 | 처음 알림 묻기(ACT-06)는 1차에서 뺀다. 푸시와 복습 카드를 만들 때 함께 | `ios-plan.md` |
+| D31 | iOS 업로드 큐(오프라인 보관, 재시도, 이어 올리기)를 사람이 설계하는 영역에 더한다 | 루트 `CLAUDE.md`, `git.md`, `ios/CLAUDE.md` |
+| D32 | iOS PR은 사람이 머지한다. 모든 PR을 사람이 머지하기로 해서([0015](0015-human-merge-first.md)) iOS만의 규칙은 따로 두지 않는다 | [0015](0015-human-merge-first.md) |
+| D33 | 1차에는 로그인 화면(S01) 대신 애플 로그인 버튼 하나만 임시로 둔다. 개발용 로그인은 만들지 않는다(API 계약 그대로). 나이 확인·약관 화면(AUTH-04)도 1차 밖이라, 다른 사람이 쓰기 전(TestFlight 전)에 S01과 함께 만든다 | `ios-plan.md` |
+| D34 | API 클라이언트는 `URLSession`과 `Codable`로 손으로 쓰고, 문서의 JSON 예시를 디코딩하는 테스트로 어긋남을 본다 | [0022](0022-ios-handwritten-api-client.md) |
+| D35 | 포맷은 swift-format(Xcode 툴체인에 들어 있는 `swift format`). SwiftLint·SwiftFormat은 쓰지 않는다 | `ios/CLAUDE.md` |
