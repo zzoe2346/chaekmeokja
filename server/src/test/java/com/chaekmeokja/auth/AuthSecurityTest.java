@@ -2,12 +2,14 @@ package com.chaekmeokja.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.ApiAssertions;
 import com.chaekmeokja.acceptance.support.ProviderUser;
+import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,19 @@ class AuthSecurityTest extends AcceptanceTest {
 			.body(providers().loginBody(identity))
 			.exchange(), 200);
 		api("expired-or-broken").get().uri("/app-config").exchange().expectStatus().isOk();
+	}
+
+	@Test
+	@DisplayName("만료된 액세스 토큰을 단 채 갱신해도 → 200(UNAUTHORIZED를 주면 앱이 갱신을 끝없이 다시 부른다)")
+	void refreshIgnoresExpiredAccessToken() {
+		TestUser user = signUp();
+		clock().advance(Duration.ofHours(2));
+
+		ApiAssertions.expectJson(api(user.accessToken()).post()
+			.uri("/auth/refresh")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of("refreshToken", user.refreshToken()))
+			.exchange(), 200);
 	}
 
 	@Test
