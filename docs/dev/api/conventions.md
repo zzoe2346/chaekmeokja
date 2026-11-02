@@ -128,8 +128,8 @@ stateDiagram-v2
 | 401 | `UNAUTHORIZED` | 액세스 토큰 없음·만료 | `/auth/refresh` 후 한 번 재시도 |
 | 401 | `REFRESH_TOKEN_INVALID` | 리프레시 만료·폐기 | 로그인 화면 |
 | 401 | `PROVIDER_TOKEN_INVALID` | 소셜 토큰 검증 실패 | 다시 로그인 |
-| 403 | `FORBIDDEN` | 다른 사용자의 리소스 | 있어서는 안 됨. 로그 |
-| 404 | `NOT_FOUND` | 없거나 지운 리소스 | 목록으로 돌아감 |
+| 403 | `FORBIDDEN` | 권한이 없는 요청. 다른 사용자의 리소스에는 쓰지 않는다(`404 NOT_FOUND`) | 있어서는 안 됨. 로그 |
+| 404 | `NOT_FOUND` | 없거나 지운 리소스, 다른 사용자의 리소스(있는지 알리지 않는다) | 목록으로 돌아감 |
 | 409 | `ACCOUNT_EXISTS` | 같은 이메일, 다른 공급자 | 계정 연결 안내(AUTH-03) |
 | 409 | `BOOK_DUPLICATE` | 같은 책이 이미 있음 | 그 책으로 이동(LIB-03) |
 | 409 | `BOOK_HAS_OPEN_SESSION` | 읽는 중인 책 삭제 | 세션을 끝내라고 안내 |
