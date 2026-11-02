@@ -44,4 +44,5 @@ argument-hint: "[기준 브랜치, 기본은 스택의 아래 층 또는 main]"
   # review.json: {"event":"COMMENT","body":"위험 라벨 근거(reviewer)","comments":[{"path":"…","line":42,"side":"RIGHT","body":"위험:권한 · 질문: … · 답: … (확인: Ses01…Test)"}]}
   gh api repos/{owner}/{repo}/pulls/<번호>/reviews --input review.json
   ```
+- **새 커밋이 오면 다시 판단한다**: 리뷰를 고치거나, 아래 층을 바꿔 rebase해서 이 층의 diff가 바뀌면 `reviewer`를 다시 돌려 라벨과 인라인 코멘트를 고친다. 붙일 근거가 사라진 라벨은 뗀다(`위험:관문` 제외).
 - 자동 머지를 켜지 않고, PR을 머지하지 않는다. 머지는 사람이 한다.

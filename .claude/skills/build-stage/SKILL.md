@@ -14,7 +14,8 @@ disable-model-invocation: true
 하나라도 아니면 시작하지 않고, 무엇이 빠졌는지 목록으로 보여 준다.
 
 - `main`이 최신이고, 작업 트리가 깨끗하다.
-- `gh stack`이 설치돼 있다(`gh extension list`).
+- `gh stack`과 그 스킬이 설치돼 있다(`gh extension install github/gh-stack`, `gh skill install github/gh-stack --all --agent claude-code --scope user`).
+- CI와 브랜치 보호(필수 검사, `gate-check` 포함)가 있다. 라벨 없는 층은 필수 검사 통과를 근거로 머지하므로, 검사가 없으면 시작하지 않는다.
 - `server/src/test/java/com/chaekmeokja/acceptance/<기능 문서 이름에서 -를 뺀 것>/`(예: `sessioncapture`)에 인수 테스트가 머지돼 있다(`@Tag("pending")` 상태).
 - `cd server && ./gradlew test`가 Docker와 함께 통과한다. 검증 없이 자율로 진행하지 않는다.
 - 이 기능에 걸린 결정이 모두 문서에 있다. 사람이 설계하는 4개 영역(루트 `CLAUDE.md`)은 `docs/dev/decisions/`에 ADR이 있어야 한다.
