@@ -42,7 +42,7 @@
    - "pending은 모두 실패" 검사(인수 테스트 내용이 바뀐 PR, 곧 `/spec-tests` PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하거나 건너뛴 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다. 태그만 뗀 구현 PR에서는 돌리지 않는다(남은 pending이 우연히 통과해도 그 PR의 잘못이 아니라서)
    - `tests-approved` 라벨은 새 커밋이 올라오면 CI가 뗀다. 사람이 본 커밋에만 효력이 있다
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
-10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(`git.md` "리뷰와 머지", ADR 0023)
+10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`gate-check`의 `gate`, `server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(`git.md` "리뷰와 머지", ADR 0023)
 
 **완료 조건**
 
