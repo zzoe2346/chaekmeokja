@@ -11,7 +11,6 @@ import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -29,7 +28,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 
 	private static final Duration ONE_SECOND = Duration.ofSeconds(1);
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 액세스 토큰은 발급 후 59분 59초까지 → GET /me 200")
 	void accessTokenValidJustBeforeOneHour() {
@@ -40,7 +38,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("id").asString()).isEqualTo(user.id());
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 액세스 토큰은 발급 후 딱 1시간이 되면 → 401 UNAUTHORIZED")
 	void accessTokenExpiresAtOneHour() {
@@ -51,7 +48,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 		expectError(user.api().get().uri("/me").exchange(), 401, "UNAUTHORIZED");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 갱신으로 받은 액세스 토큰은 갱신한 때부터 1시간 → 59분 59초 200, 1시간 401 UNAUTHORIZED")
 	void refreshedAccessTokenCountsFromRefresh() {
@@ -66,7 +62,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 		expectError(api(accessToken).get().uri("/me").exchange(), 401, "UNAUTHORIZED");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 리프레시 토큰은 발급 후 29일 23시간 59분 59초까지 → 갱신 200")
 	void refreshTokenValidJustBeforeThirtyDays() {
@@ -77,7 +72,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 		assertThat(expectJson(refresh(user.refreshToken()), 200).get("accessToken").asString()).isNotBlank();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 리프레시 토큰은 발급 후 딱 30일이 되면 → 401 REFRESH_TOKEN_INVALID")
 	void refreshTokenExpiresAtThirtyDays() {
@@ -88,7 +82,6 @@ class PAuth01TokenLifetimeTest extends AcceptanceTest {
 		expectError(refresh(user.refreshToken()), 401, "REFRESH_TOKEN_INVALID");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-01 갱신으로 받은 리프레시 토큰은 갱신한 때부터 새 30일 → 그 직전 200, 딱 30일 401 REFRESH_TOKEN_INVALID")
 	void refreshExtendsThirtyDays() {
