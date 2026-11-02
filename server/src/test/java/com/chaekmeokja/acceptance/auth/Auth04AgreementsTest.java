@@ -71,16 +71,18 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("AUTH-04 ageConfirmed가 없으면 → 422 VALIDATION_FAILED")
+	@DisplayName("AUTH-04 ageConfirmed가 없으면 → 422 VALIDATION_FAILED, 기록되지 않는다(agreements null)")
 	void ageConfirmedMissing() {
 		TestUser user = signUp();
 
 		expectError(agree(user, Map.of("termsVersion", TERMS, "privacyVersion", PRIVACY)), 422, "VALIDATION_FAILED");
+
+		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements").isNull()).isTrue();
 	}
 
 	@Tag("pending")
 	@Test
-	@DisplayName("AUTH-04 termsVersion이나 privacyVersion이 없으면 → 422 VALIDATION_FAILED")
+	@DisplayName("AUTH-04 termsVersion이나 privacyVersion이 없으면 → 422 VALIDATION_FAILED, 기록되지 않는다(agreements null)")
 	void versionMissing() {
 		TestUser user = signUp();
 		Map<String, Object> noTerms = new HashMap<>(Map.of("ageConfirmed", true, "privacyVersion", PRIVACY));
@@ -88,6 +90,8 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 		expectError(agree(user, noTerms), 422, "VALIDATION_FAILED");
 		expectError(agree(user, noPrivacy), 422, "VALIDATION_FAILED");
+
+		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements").isNull()).isTrue();
 	}
 
 	@Tag("pending")

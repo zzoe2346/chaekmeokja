@@ -24,6 +24,9 @@
 - 같은 이메일로 다른 공급자 계정이 이미 있으면 `409 ACCOUNT_EXISTS` + `details: { "existingProvider": "kakao", "linkToken": "lk_..." }`. `linkToken`은 10분 유효. 공급자가 이메일을 주지 않았거나 겹치는 이메일이 없으면(애플 대리 주소 포함) 묻지 않고 새 계정을 만든다.
 - 사용자가 연결을 거절하면 앱은 로그인을 취소하고 로그인 화면으로 돌아간다. 서버는 아무것도 만들지 않으며 `linkToken`은 만료로 버려진다(AUTH-03).
 - 공급자 토큰 검증 실패는 `401 PROVIDER_TOKEN_INVALID`.
+- 애플 `nonce`는 앱이 만든 원래 값을 보낸다. 애플 요청과 identityToken의 `nonce`에는 그 SHA-256 16진수가 들어가고, 서버가 해시해 비교한다. `authorizationCode` 교환이 실패하면 로그인도 `401 PROVIDER_TOKEN_INVALID`이고 계정을 만들지 않는다.
+- `token`이나 애플 `authorizationCode`가 없으면 `422 VALIDATION_FAILED`.
+- 같은 사람의 첫 로그인이 동시에 와도 모두 `200`, 계정 하나, `isNewUser: true`는 한 번.
 - 첫 단계는 `apple`만 실제로 검증한다(기획 문서 "단계"). 다른 `provider`와 `POST /auth/link`는 그 공급자를 붙이는 단계에서 만든다.
 
 ## POST /auth/link
@@ -32,5 +35,5 @@
 
 ## POST /auth/refresh · POST /auth/logout
 
-- refresh: `{ "refreshToken": "rt_..." }` → 새 액세스·리프레시 토큰. 쓴 리프레시 토큰은 즉시 폐기하고, 폐기된 토큰이 다시 오면 그 계정의 토큰을 모두 끊는다(탈취 감지). 실패는 `401 REFRESH_TOKEN_INVALID` → 앱은 로그인 화면으로.
-- logout: 리프레시 토큰을 폐기하고 `204`. 앱은 이 전에 `DELETE /me/devices/{deviceId}`를 부른다. 기기에 안 올라간 사진이 있으면 앱이 다 올라갈 때까지 로그아웃을 막는다(SET-04). 서버는 검사하지 않는다.
+- refresh: `{ "refreshToken": "rt_..." }` → `200 { "accessToken": "eyJ...", "refreshToken": "rt_...", "expiresIn": 3600 }`(login 응답에서 `isNewUser`·`user`를 뺀 모양). 쓴 리프레시 토큰은 즉시 폐기하고, 폐기된 토큰이 다시 오면 그 계정의 리프레시 토큰을 모든 기기에서 끊는다(탈취 감지, 액세스 토큰은 만료까지 둔다). 같은 토큰이 동시에 오면 하나만 성공하고, 동시에 진 요청은 탈취로 치지 않는다(이긴 쪽 새 토큰은 그대로). 실패는 `401 REFRESH_TOKEN_INVALID` → 앱은 로그인 화면으로. 토큰은 발급 후 딱 유효 기간이 되면 만료한다(P-AUTH-01).
+- logout: 본문 `{ "refreshToken": "rt_..." }`, 액세스 토큰이 필요하다(없으면 `401 UNAUTHORIZED`). 그 리프레시 토큰을 폐기하고 `204`. 내 토큰이 아니면 아무것도 끊지 않고 `204`. 로그아웃한 토큰이 다시 와도 탈취로 치지 않는다. 앱은 이 전에 `DELETE /me/devices/{deviceId}`를 부른다. 기기에 안 올라간 사진이 있으면 앱이 다 올라갈 때까지 로그아웃을 막는다(SET-04). 서버는 검사하지 않는다.
