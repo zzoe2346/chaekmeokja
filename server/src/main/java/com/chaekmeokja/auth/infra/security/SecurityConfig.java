@@ -125,7 +125,7 @@ class SecurityConfig {
 		}
 		catch (Exception e) {
 			// 그 밖의 실패는 허용으로 바꾸지 않는다(500)
-			throw new IllegalStateException("요청을 처리할 컨트롤러를 찾지 못했다", e);
+			throw new IllegalStateException("요청을 처리할 핸들러를 찾지 못했다", e);
 		}
 	}
 
