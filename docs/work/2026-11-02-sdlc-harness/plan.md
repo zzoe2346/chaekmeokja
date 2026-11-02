@@ -50,7 +50,16 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md) (WF-01~WF-10)
 
 모든 층 공통: `cd server && ./gradlew test` 통과, `bash .github/scripts/gate-check.test.sh` 통과, 각 층 PR의 CI 초록.
 
+## 계획에서 벗어난 것
+
+빌드하면서 바뀐 것. 같은 브랜치에서 이 plan을 함께 고쳤다(WF-03).
+
+1. **`tests-approved` 라벨을 남긴다(WF-07과 다름).** 새 인수 테스트 추가에는 라벨이 필요 없게 했지만, 머지된 인수 테스트를 고치거나 지우는 길이 라벨 말고는 없다. spec이 "바꿈"으로 완료 기준을 고치면 테스트도 고쳐야 하는데, 라벨을 없애면 그 PR이 영영 머지되지 않는다. 그래서 수정·삭제의 사람 승인 수단으로만 남긴다. 받아들이지 않으면 이 층에서 다른 길을 정해야 한다.
+2. **`plan-check`는 정책 ID(P-)를 요구하지 않는다(WF-06보다 약함).** settings가 정한 P-DATA-02를 library 테스트가 확인하듯, 정책은 다른 기능의 증명에 있을 수 있다. 기능 ID(P- 아님)는 모두 요구한다.
+3. **3층 순서를 바꿨다.** main의 검사 스크립트가 3층 PR을 판정하므로, `review-sheet-check.py`가 작업 폴더 spec도 읽게 하는 호환 코드를 2층에 먼저 넣었다. `REVIEW.md` 원본은 3층에서 복사만 하고 4층에서 지웠다.
+4. **4층 PR에는 `tests-approved` 라벨이 한 번 필요하다.** `REVIEW.md`를 지우는 것이 main의 옛 `acceptance-lock`에는 인수 테스트 폴더 변경으로 보여서다.
+
 ## 머지 뒤 사람이 할 일
 
 - 브랜치 보호 필수 검사에 `work-index`, `plan-first` 추가
-- `tests-approved` 라벨 삭제
+- (`tests-approved` 라벨은 남긴다. 위 1번)

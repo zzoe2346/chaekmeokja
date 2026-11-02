@@ -12,7 +12,7 @@
 - 동작을 바꾸는 일은 `docs/work/<YYYY-MM-DD>-<이름>/`에 `intent.md`(왜), `spec.md`(무엇을, 요구사항과 설계), `plan.md`(어떤 순서로, 무엇으로 증명하나) 셋으로 시작한다. Claude AI 네이티브 SDLC 플레이북의 사슬을 따른다.
 - 폴더는 날짜순으로 쌓기만 하고, 머지한 폴더의 intent와 spec은 고치지 않는다. 늦은 폴더가 최신이다. "지금 이 기능 ID는 어느 폴더에 있나"는 CI가 만드는 색인이 답한다.
 - 사람의 승인은 스택 층 머지다(`work/<폴더>/intent` → `spec` → `plan`). plan이 `main`에 있어야 같은 접두어로 코드 층을 쌓을 수 있다.
-- 구현 전 사람이 보는 것은 `plan.md`의 증명 표다. 인수 테스트는 빌드 스택의 맨 아래 층에서 AI가 그 표대로 쓰고, CI와 `spec-auditor`가 표와 대조한다. 새 인수 테스트 파일 추가에는 `tests-approved` 라벨이 필요 없다. 머지된 인수 테스트의 수정·삭제는 지금처럼 실패한다.
+- 구현 전 사람이 보는 것은 `plan.md`의 증명(어떤 테스트가 어느 기능 ID의 무엇을 확인하나)이다. plan은 플랜 모드로 세우고 승인된 최종본을 그대로 남긴다. 인수 테스트는 빌드 스택의 맨 아래 층에서 AI가 그 증명대로 쓰고, CI는 spec의 기능 ID마다 그 ID의 `@DisplayName` 테스트가 있는지, `spec-auditor`는 테스트가 증명의 뜻을 옮겼는지 본다. 새 인수 테스트 파일 추가에는 `tests-approved` 라벨이 필요 없다. 머지된 인수 테스트의 수정·삭제는 지금처럼 실패한다.
 - 여러 기능이 같이 쓰는 지침(`conventions.md`, `data-model.md`, `architecture.md`, `screens.md`, `events.md`)은 `docs/common/`에 두고 고쳐 쓴다.
 
 ## 근거
