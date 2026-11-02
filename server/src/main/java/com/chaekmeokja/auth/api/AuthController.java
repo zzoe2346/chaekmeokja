@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 인증 API(docs/dev/api/auth.md).
+ * 인증 API(docs/work/2026-10-30-auth/spec.md).
  */
 @RestController
 @RequestMapping("/auth")
