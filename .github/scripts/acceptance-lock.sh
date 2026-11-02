@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# "인수 테스트 불변" 검사. 머지된 인수 테스트는 잠긴 명세라, PR이 바꿀 수 있는 것은 @Tag("pending") 줄을 지우는 것뿐이다
+# "인수 테스트 불변" 검사. 머지된 인수 테스트는 잠긴 명세라, PR이 바꿀 수 있는 것은 @Tag("pending") 줄을 지우는 것뿐이다.
+# 새 인수 테스트 파일을 더하는 것은 통과한다(ADR 0024: 사람은 plan.md 증명 표를 승인하고, 표와 테스트는 plan-check·spec-auditor가 대조한다)
 # (docs/dev/git.md "리뷰와 머지"). 그 밖의 변경은 실패하고, 사람이 tests-approved 라벨을 붙이면 같은 내용을 알리고 통과한다.
 #
 # 인자: $1 기준 커밋, $2 PR 커밋, $3 tests-approved 라벨이 있으면 true
@@ -36,6 +37,7 @@ allowed_removal() {
 feature_of() { local rest="${1#"$root"}"; echo "${rest%%/*}"; }
 
 violations=""
+added=""
 features=""
 add_feature() { case " $features " in *" $1 "*) ;; *) features="${features:+$features }$1";; esac; }
 
@@ -45,7 +47,7 @@ while IFS=$'\t' read -r status path newpath; do
   [ -z "$status" ] && continue
   case "$status" in
     M) ;;
-    A) violations="$violations\n- \`$path\`: 새 파일"; add_feature "$(feature_of "$path")"; continue;;
+    A) added="$added\n- \`$path\`"; add_feature "$(feature_of "$path")"; continue;;
     D) violations="$violations\n- \`$path\`: 지운 파일"; add_feature "$(feature_of "$path")"; continue;;
     *) violations="$violations\n- \`$path\` → \`$newpath\`: 이름 바꿈·복사·종류 바뀜($status)"
        add_feature "$(feature_of "$path")"; add_feature "$(feature_of "${newpath:-$path}")"; continue;;
@@ -82,7 +84,7 @@ while IFS=$'\t' read -r status path newpath; do
 done < "$work/files"
 
 content_changed=false
-[ -n "$violations" ] && content_changed=true
+[ -n "$violations$added" ] && content_changed=true
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
   echo "content_changed=$content_changed" >> "$GITHUB_OUTPUT"
   echo "features=$features" >> "$GITHUB_OUTPUT"
@@ -90,8 +92,13 @@ fi
 
 echo "## 인수 테스트 불변"
 echo
+if [ -n "$added" ]; then
+  echo "새 인수 테스트(plan.md 증명 표와 대조는 plan-check):"
+  printf '%b\n' "$added"
+  echo
+fi
 if [ -z "$violations" ]; then
-  echo "인수 테스트 변경은 \`@Tag(\"pending\")\` 삭제뿐이에요."
+  echo "머지된 인수 테스트의 변경은 \`@Tag(\"pending\")\` 삭제뿐이에요."
   exit 0
 fi
 

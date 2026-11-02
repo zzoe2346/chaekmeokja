@@ -38,6 +38,10 @@ while IFS=$'\t' read -r status path old; do
   if [ "$acceptance_tag_only" = tag-only ] && [ "$status" = modified ] && [[ "$path" == "$acceptance_root"* ]]; then
     hit=""
   fi
+  # 새 인수 테스트 파일 추가는 관문이 아니다(ADR 0024). 사람은 plan.md 증명 표를 이미 승인했다. support/는 그대로 관문이다
+  if [ "$status" = added ] && [[ "$path" == "$acceptance_root"* ]] && [[ "$path" != "${acceptance_root}support/"* ]]; then
+    hit=""
+  fi
   # 머지된 마이그레이션은 새 버전 파일로만 바꾼다(server/CLAUDE.md). 추가가 아닌 변경은 관문이다
   if { [[ "$path" == server/src/main/resources/db/migration/V*.sql ]] || [[ "$old" == server/src/main/resources/db/migration/V*.sql ]]; } && [ "$status" != "added" ]; then
     hit="머지된 마이그레이션 수정($status)"

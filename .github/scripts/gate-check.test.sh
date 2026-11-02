@@ -25,4 +25,8 @@ check "새 마이그레이션" none "" "" "added${T}server/src/main/resources/db
 check "태그만 뗀 인수 테스트" none "" tag-only "modified${T}server/src/test/java/com/chaekmeokja/acceptance/settings/S.java${T}"
 check "태그 말고도 바뀐 인수 테스트" gate "인수 테스트" "" "modified${T}server/src/test/java/com/chaekmeokja/acceptance/settings/S.java${T}"
 
+check "새 인수 테스트 파일" none "" "" "added${T}server/src/test/java/com/chaekmeokja/acceptance/library/Lib01Test.java${T}"
+check "새 인수 테스트 지원 코드" gate "인수 테스트" "" "added${T}server/src/test/java/com/chaekmeokja/acceptance/support/Helper.java${T}"
+check "작업 폴더 문서" gate "작업 폴더" "" "added${T}docs/work/2026-12-10-x/intent.md${T}"
+
 exit $fail

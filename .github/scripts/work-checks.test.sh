@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# work-index.py, plan-check.py, plan-first.sh, acceptance-lock.sh 시험 (ADR 0024, WF-04~07).
+# 임시 git 저장소에 작은 작업 폴더와 인수 테스트를 만들어 경우마다 결과를 본다.
+# 실행: bash .github/scripts/work-checks.test.sh (저장소 루트에서). server-ci가 검사 전에 main 것을 돌린다.
+set -u
+scripts=$(cd "$(dirname "$0")" && pwd)
+fail=0
+ok() { echo "통과: $1"; }
+no() { echo "실패: $1"; fail=1; }
+expect() { # 이름, 기대 종료 코드, 명령...
+  local name="$1" want="$2"; shift 2
+  "$@" >/dev/null 2>&1; local got=$?
+  [ "$got" -eq "$want" ] && ok "$name" || no "$name (종료 $got, 기대 $want)"
+}
+
+repo=$(mktemp -d); trap 'rm -rf "$repo"' EXIT
+cd "$repo" && git init -q && git config user.email t@t && git config user.name t
+A=server/src/test/java/com/chaekmeokja/acceptance
+mkdir -p docs/work docs/common "$A/x"
+printf '## 에러 코드\n\n| 상태 | code |\n| --- | --- |\n| 404 | `NOT_FOUND` | 없음 |\n' > docs/common/conventions.md
+spec() { mkdir -p "docs/work/$1"; printf '%s\n\n## 요구사항\n' "$2" > "docs/work/$1/spec.md"; }
+
+# --- work-index ---
+spec 2026-01-01-x '새로: X-01, X-02, P-X-01'
+expect "색인: 정상 선언" 0 python3 -I "$scripts/work-index.py" .
+spec 2026-02-01-y '바꿈: X-01 (이전: 2026-01-01-x)'
+[ "$(python3 -I "$scripts/work-index.py" . --id X-01)" = "docs/work/2026-02-01-y/spec.md" ] && ok "색인: 바꿈은 늦은 폴더가 최신" || no "색인: 바꿈은 늦은 폴더가 최신"
+spec 2026-03-01-z '새로: X-02'
+expect "색인: 같은 ID를 두 번 새로 → 실패" 1 python3 -I "$scripts/work-index.py" .
+spec 2026-03-01-z '결번: X-02'; spec 2026-04-01-w '새로: X-02'
+expect "색인: 결번 ID 재사용 → 실패" 1 python3 -I "$scripts/work-index.py" .
+rm -rf docs/work/2026-03-01-z docs/work/2026-04-01-w
+spec 2026-05-01-v '바꿈: Y-09'
+expect "색인: 앞에 없는 ID를 바꿈 → 실패" 1 python3 -I "$scripts/work-index.py" .
+rm -rf docs/work/2026-02-01-y docs/work/2026-05-01-v
+spec 2026-06-01-r '새로: R-01~03'
+[ "$(python3 -I "$scripts/work-index.py" . --id R-02)" = "docs/work/2026-06-01-r/spec.md" ] && ok "색인: 범위 R-01~03" || no "색인: 범위 R-01~03"
+rm -rf docs/work/2026-06-01-r
+
+# --- plan-check ---
+test_class() { printf 'class %s {\n  @DisplayName("%s")\n  void t() { expectError(r, 404, "%s"); }\n}\n' "$1" "$2" "$3" > "$A/x/$1.java"; }
+plan() { printf '# Plan\n\n## 증명\n\n| ID | 상황 → 기대 | 테스트 |\n| --- | --- | --- |\n%s\n' "$1" > docs/work/2026-01-01-x/plan.md; }
+test_class X01Test "X-01 정상 → 200" NOT_FOUND
+test_class X02Test "X-02 없음 → 404" NOT_FOUND
+plan $'| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
+expect "증명: 맞음" 0 python3 -I "$scripts/plan-check.py" .
+plan $'| X-01 | a | X01Test |'
+expect "증명: spec ID 빠짐 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+plan $'| X-01 | a | X01Test |\n| X-02 | b | NoSuchTest |'
+expect "증명: 없는 테스트 클래스 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+plan $'| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
+test_class X02Test "X-02 없음 → 404" NO_SUCH_CODE
+expect "증명: 표에 없는 에러 코드 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+test_class X02Test "X-02 없음 → 404" NOT_FOUND
+printf '# Plan\n\n아직 계획이 없다.\n' > docs/work/2026-01-01-x/plan.md
+test_class X02Test "Z-09 없는 ID" NOT_FOUND
+expect "증명: 표에 없는 @DisplayName ID → 실패" 1 python3 -I "$scripts/plan-check.py" .
+rm -f "$A/x/"*.java
+
+# --- plan-first ---
+git add -A && git commit -qm base && git branch -q -M main && git update-ref refs/remotes/origin/main HEAD
+echo "server/src/main/A.java" > changed.txt
+expect "계획 먼저: 계획 전 plan으로 코드 → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
+expect "계획 먼저: plan 없는 폴더로 코드 → 실패" 1 bash "$scripts/plan-first.sh" work/2026-09-09-none/api changed.txt
+plan $'| X-01 | a | X01Test |'; git add -A && git commit -qm plan && git update-ref refs/remotes/origin/main HEAD
+expect "계획 먼저: 승인된 plan으로 코드 → 통과" 0 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
+expect "계획 먼저: work 브랜치가 아니면 해당 없음" 0 bash "$scripts/plan-first.sh" fix/something changed.txt
+echo "docs/x.md" > changed.txt
+expect "계획 먼저: 문서만 바꾸면 통과" 0 bash "$scripts/plan-first.sh" work/2026-09-09-none/intent changed.txt
+
+# --- acceptance-lock ---
+printf 'class Old {\n  @Tag("pending")\n  void t() { assertThat(1).isEqualTo(1); }\n}\n' > "$A/x/OldTest.java"
+git add -A && git commit -qm old && base=$(git rev-parse HEAD)
+printf 'class New {}\n' > "$A/x/NewTest.java"; git add -A && git commit -qm add
+expect "잠금: 새 인수 테스트 추가 → 통과(라벨 없이)" 0 bash "$scripts/acceptance-lock.sh" "$base" HEAD false
+git reset -q --hard "$base"
+sed -i.bak '/@Tag("pending")/d' "$A/x/OldTest.java" && rm -f "$A/x/OldTest.java.bak"; git add -A && git commit -qm untag
+expect "잠금: pending 줄만 삭제 → 통과" 0 bash "$scripts/acceptance-lock.sh" "$base" HEAD false
+git reset -q --hard "$base"
+sed -i.bak 's/isEqualTo(1)/isEqualTo(2)/' "$A/x/OldTest.java" && rm -f "$A/x/OldTest.java.bak"; git add -A && git commit -qm change
+expect "잠금: 머지된 테스트 내용 변경 → 실패" 1 bash "$scripts/acceptance-lock.sh" "$base" HEAD false
+expect "잠금: 내용 변경 + tests-approved → 통과" 0 bash "$scripts/acceptance-lock.sh" "$base" HEAD true
+git reset -q --hard "$base"
+git rm -q "$A/x/OldTest.java"; git commit -qm del
+expect "잠금: 머지된 테스트 삭제 → 실패" 1 bash "$scripts/acceptance-lock.sh" "$base" HEAD false
+
+exit $fail

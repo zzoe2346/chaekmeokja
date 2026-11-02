@@ -1,5 +1,5 @@
 # 서버 테스트와 인수 테스트 관문.
-# 필수 검사: changes, server-test, acceptance-lock, review-sheet, pending-fail (roadmap 0단계 10번).
+# 필수 검사: changes, server-test, acceptance-lock, review-sheet, pending-fail (roadmap 0단계 10번), work-index, plan-first (ADR 0024).
 #
 # 워크플로 단위 paths 필터를 쓰지 않는다. 필수 검사가 아예 돌지 않으면 머지가 계속 막히기 때문이다.
 # 대신 changes 잡이 바뀐 경로를 보고, 해당 없는 잡은 if로 건너뛴다(건너뛴 잡은 필수 검사에서 통과로 친다).
@@ -50,7 +50,7 @@ jobs:
           {
             echo "server=$(has '^(server/|\.github/workflows/server-ci\.yml|\.github/scripts/|docs/common/conventions\.md)')"
             echo "acceptance=$(has '^server/src/test/java/com/chaekmeokja/acceptance/')"
-            echo "features=$(has '^(docs/product/features/|docs/common/conventions\.md)')"
+            echo "features=$(has '^(docs/work/|docs/common/conventions\.md|\.github/scripts/(plan-check|work-index)\.py)')"
           } >> "$GITHUB_OUTPUT"
           cat changed.txt >> "$GITHUB_STEP_SUMMARY"
 
@@ -132,6 +132,7 @@ jobs:
           bash "$RUNNER_TEMP/checks/acceptance-lock.sh" "$BASE" "$HEAD" "$APPROVED" | tee -a "$GITHUB_STEP_SUMMARY"
 
   review-sheet:
+    # 이름은 브랜치 보호의 필수 검사라 그대로 둔다. 하는 일은 plan.md 증명 검사다(ADR 0024, review-sheet-check.py를 plan-check.py로 대체)
     needs: changes
     if: github.event_name == 'pull_request' && (needs.changes.outputs.acceptance == 'true' || needs.changes.outputs.features == 'true')
     runs-on: ubuntu-latest
@@ -145,7 +146,7 @@ jobs:
           SRC: origin/${{ github.event.repository.default_branch }}
         run: |
           mkdir -p "$RUNNER_TEMP/checks"
-          for f in review-sheet-check.py; do
+          for f in plan-check.py work-index.py; do
             if git cat-file -e "$SRC:.github/scripts/$f" 2>/dev/null; then
               git show "$SRC:.github/scripts/$f" > "$RUNNER_TEMP/checks/$f"
             else
@@ -155,11 +156,70 @@ jobs:
           done
       - run: |
           set -o pipefail
-          python3 "$RUNNER_TEMP/checks/review-sheet-check.py" . | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$RUNNER_TEMP/checks/plan-check.py" . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  work-index:
+    # 작업 폴더의 기능 ID 선언이 겹치거나 결번을 다시 쓰지 않는지(ADR 0024, WF-05)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.features == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 검사 스크립트를 main에서 가져오기
+        env:
+          SRC: origin/${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/checks"
+          for f in work-index.py plan-check.py plan-first.sh acceptance-lock.sh work-checks.test.sh; do
+            if git cat-file -e "$SRC:.github/scripts/$f" 2>/dev/null; then
+              git show "$SRC:.github/scripts/$f" > "$RUNNER_TEMP/checks/$f"
+            else
+              cp ".github/scripts/$f" "$RUNNER_TEMP/checks/$f"
+              echo "> \`$f\`가 아직 main에 없어 이 PR의 것으로 검사했어요." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - name: 검사 스크립트 시험
+        run: bash "$RUNNER_TEMP/checks/work-checks.test.sh"
+      - run: |
+          set -o pipefail
+          python3 "$RUNNER_TEMP/checks/work-index.py" . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  plan-first:
+    # work/<폴더>/<층> 브랜치가 코드를 바꾸면 main에 그 폴더의 승인된 plan.md가 있어야 한다(ADR 0024, WF-04)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 검사 스크립트를 main에서 가져오기
+        env:
+          SRC: origin/${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/checks"
+          for f in plan-first.sh; do
+            if git cat-file -e "$SRC:.github/scripts/$f" 2>/dev/null; then
+              git show "$SRC:.github/scripts/$f" > "$RUNNER_TEMP/checks/$f"
+            else
+              cp ".github/scripts/$f" "$RUNNER_TEMP/checks/$f"
+              echo "> \`$f\`가 아직 main에 없어 이 PR의 것으로 검사했어요." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - env:
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          SRC: origin/${{ github.event.repository.default_branch }}
+        run: |
+          set -o pipefail
+          git diff --name-only "$BASE...$HEAD" > changed.txt
+          bash "$RUNNER_TEMP/checks/plan-first.sh" "$BRANCH" changed.txt "$SRC" | tee -a "$GITHUB_STEP_SUMMARY"
 
   pending-fail:
     needs: acceptance-lock
-    # 인수 테스트 내용이 바뀐 PR(/spec-tests)만. 태그만 뗀 구현 PR에서 남은 pending이 우연히 통과해도 막지 않는다.
+    # 인수 테스트를 더하거나 바꾼 PR(빌드 스택의 tests 층)만. 태그만 뗀 구현 PR에서 남은 pending이 우연히 통과해도 막지 않는다.
     # 라벨이 없어 acceptance-lock이 실패해도 돌린다(사람이 라벨을 붙이기 전에 결과를 보도록)
     if: ${{ !cancelled() && needs.acceptance-lock.outputs.content_changed == 'true' }}
     runs-on: ubuntu-latest
