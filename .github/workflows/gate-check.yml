@@ -55,10 +55,11 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           TAGS: ${{ steps.tags.outputs.result }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           gh api --paginate "repos/$REPO/pulls/$PR/files" \
             --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' > files.tsv
-          bash .github/scripts/gate-check.sh .github/gate-paths.txt "$TAGS" < files.tsv > comment.md
+          bash .github/scripts/gate-check.sh .github/gate-paths.txt "$TAGS" "$BRANCH" < files.tsv > comment.md
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: 라벨과 코멘트

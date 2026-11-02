@@ -1,7 +1,7 @@
 ---
 name: doc-check
-description: 기획·API·데이터 모델·화면 시안 문서끼리 어긋나는 곳을 찾아 목록으로 보고한다. 기획을 고친 뒤나 개발 단계 사이에 쓴다. 문서를 고치지는 않는다.
-argument-hint: "[범위: 기능 이름이나 ID, 비우면 전체]"
+description: 작업 폴더 spec·공통 지침(데이터 모델, 에러 코드, 화면)·화면 시안 문서끼리 어긋나는 곳을 찾아 목록으로 보고한다. spec을 쓴 뒤나 개발 단계 사이에 쓴다. 문서를 고치지는 않는다.
+argument-hint: "[범위: 작업 폴더나 기능 ID, 비우면 전체]"
 context: fork
 agent: doc-auditor
 ---

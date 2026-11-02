@@ -71,7 +71,7 @@ Oct 23, 2026 · @SeongHun
 
 ## 이벤트 정의
 
-이벤트 목록과 속성은 개발 문서 [`dev/events.md`](../dev/events.md)로 옮겼다.
+이벤트 목록과 속성은 개발 문서 [`common/events.md`](../common/events.md)로 옮겼다.
 
 ## 검증할 가설
 

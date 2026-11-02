@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(TestcontainersConfiguration.class)
 class AppConfigApiTest {
 
-	private static final Path CONVENTIONS = Path.of("../docs/dev/api/conventions.md");
+	private static final Path CONVENTIONS = Path.of("../docs/common/conventions.md");
 
 	@LocalServerPort
 	int port;

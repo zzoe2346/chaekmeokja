@@ -3,7 +3,7 @@ package com.chaekmeokja.common.error;
 import org.springframework.http.HttpStatus;
 
 /**
- * API 에러 코드. docs/dev/api/conventions.md "에러 코드" 표와 1:1이다(ErrorCodeDocTest가 확인한다).
+ * API 에러 코드. docs/common/conventions.md "에러 코드" 표와 1:1이다(ErrorCodeDocTest가 확인한다).
  * <p>
  * 앱은 {@code code}로 분기하고 {@code message}는 그대로 화면에 띄운다. 표에 message 칸이 없어 기본 문구는 여기서 정했다.
  */

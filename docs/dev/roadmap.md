@@ -5,7 +5,7 @@
 | 단계 | 시키는 법 |
 | --- | --- |
 | 0단계 뼈대 (한 번) | 새 세션에서 "`docs/dev/roadmap.md`의 0단계대로 진행해줘. 먼저 계획부터 보여줘." 기능 ID가 없는 기반 공사라 아래 체크리스트로 진행해요 |
-| 기능 문서마다 | ① `/spec-tests <기능 문서>` → ② 사람이 인수 테스트 PR을 검토해 머지 → ③ `/build-stage <기능 문서>`(편집을 묻지 않는 모드, 예: `claude --permission-mode acceptEdits`) → ④ 머지 대기 목록을 보고 사람이 관문과 위험 라벨이 붙은 층을 확인해 아래 층부터 머지. 기능 문서마다 새 세션을 여는 게 좋아요 |
+| 기능마다 | ① `/work <하려는 일>`(이미 있는 MVP 기능은 그 `2026-10-30-<기능>` 폴더의 plan부터) → ② 사람이 intent·spec·plan 층을 읽고 머지 → ③ `/build-stage <작업 폴더>`(편집을 묻지 않는 모드, 예: `claude --permission-mode acceptEdits`) → ④ 머지 대기 목록을 보고 관문과 위험 라벨이 붙은 층을 확인해 아래부터 머지. 작업마다 새 세션을 여는 게 좋아요 |
 
 모두 로컬(Docker 켠 상태)에서 해요. 테스트에 Docker가 필요해요.
 
@@ -20,7 +20,7 @@
 2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, S3 호환 저장소(SeaweedFS, ADR 0018. MinIO는 이미지가 더 나오지 않음). `.env.example` 포함
 3. Flyway `V1__init.sql`: `CREATE EXTENSION IF NOT EXISTS vector;`와 `users` 테이블만. 나머지 테이블은 각 기능 작업 때 추가한다
 4. `common` 모듈
-   - `ErrorCode` enum: docs/dev/api/conventions.md의 "에러 코드" 표 전체를 옮긴다(HTTP 상태, code, 기본 message)
+   - `ErrorCode` enum: docs/common/conventions.md의 "에러 코드" 표 전체를 옮긴다(HTTP 상태, code, 기본 message)
    - `BusinessException`, 전역 예외 처리기 → `{ code, message, details }` 응답, `X-Request-Id` 헤더
    - 공개 ID 생성기(접두어 + 임의 문자열)
    - `chaekmeokja.policies.*` 설정 바인딩(`@ConfigurationProperties`): 문서 "GET /app-config"의 policies 값 전부
@@ -41,6 +41,7 @@
    - "검토표" 검사(`acceptance/<기능>/`이 바뀐 PR만): 기능 문서의 기능 ID가 모두 `REVIEW.md` 대조표나 "앱 확인 대상"에 있는지, 대조표의 테스트 클래스가 실제로 있는지, `@DisplayName`의 ID가 대조표에 있는지, 테스트에 쓴 에러 `code` 값이 `conventions.md` 에러 코드 표에 있는지. 하나라도 아니면 실패
    - "pending은 모두 실패" 검사(인수 테스트 내용이 바뀐 PR, 곧 `/spec-tests` PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하거나 건너뛴 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다. 태그만 뗀 구현 PR에서는 돌리지 않는다(남은 pending이 우연히 통과해도 그 PR의 잘못이 아니라서)
    - `tests-approved` 라벨은 새 커밋이 올라오면 CI가 뗀다. 사람이 본 커밋에만 효력이 있다
+   - (2026-11-02 바뀜, ADR 0024) 검토표는 작업 폴더 `plan.md`의 증명이 되고 `review-sheet` 잡은 `plan-check.py`를 돌린다. 새 인수 테스트 추가는 라벨 없이 통과하고, `work-index`·`plan-first` 검사가 더해졌다. 위 두 줄은 0단계 당시의 기록이다
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
 10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`gate-check`의 `gate`, `server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(`git.md` "리뷰와 머지", ADR 0023)
 
@@ -52,9 +53,9 @@
 
 ## 구현 순서
 
-기능 문서 단위로, 위에서부터. "시작 전에"가 끝나지 않은 기능은 `/build-stage`가 멈추거나 그 기능 ID를 건너뛴다.
+기능 단위로, 위에서부터. 각 기능의 spec은 `docs/work/2026-10-30-<기능>/`. "시작 전에"가 끝나지 않은 기능은 `/build-stage`가 멈추거나 그 기능 ID를 건너뛴다.
 
-| 순서 | 기능 문서 | 범위 메모 | 시작 전에 |
+| 순서 | 기능 | 범위 메모 | 시작 전에 |
 | --- | --- | --- | --- |
 | 1 | `auth` | AUTH-01·02·04와 `GET /me`, `POST /me/agreements`. 공급자 토큰 검증은 `ProviderTokenVerifier` 인터페이스로 감싸고, 애플(서명 검증 + 코드 교환·저장)만 실제로, 카카오·구글·네이버는 틀만. AUTH-03(계정 연결)은 두 번째 공급자를 붙일 때. 실제 키는 `.env.example`에 이름만 | 0단계 |
 | 2 | `settings` | 나머지 SET(`PATCH /me/settings`, `DELETE /me`, 기기 등록) | |
@@ -77,7 +78,7 @@
 4. **LLM 레이어 (1주)**: 핵심 문장 추천, 해보기 제안, 사용자가 누를 때만 하는 AI 오타 교정(MY-05)을 붙이고 평가셋과 비교 기록을 시작합니다. 태깅은 MVP에서 뺐습니다.
 5. **개인화 (1주)**: 임베딩 기반 유사 문장 추천과 복습 문장 선정 로직을 넣습니다.
 6. **배포·운영 (3\~5일)**: Docker, CI/CD, 모니터링, 부하 테스트를 갖춥니다.
-7. **iOS 앱**: 화면 16개(`docs/product/screens.md`)를 디자인 시스템과 시안대로 만듭니다. 처음 구상은 "촬영·업로드·조회만"이었지만 기획이 구체화되며 범위가 넓어졌습니다.
+7. **iOS 앱**: 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만듭니다. 처음 구상은 "촬영·업로드·조회만"이었지만 기획이 구체화되며 범위가 넓어졌습니다.
 8. **(MVP 밖) 마케팅 자동화**: 주간 하이라이트 카드로 SNS 게시글 초안을 만드는 스케줄러는 다음 버전 후보로 둔다. SNS 공유는 MVP에서 하지 않기로 했고(`product/concept.md`), 사용자가 남긴 문장은 책 본문이라 게시하려면 저작권과 사용자 동의를 먼저 정해야 한다.
 
 
@@ -90,7 +91,7 @@
 - [x] 컨셉, 화면 목록, 디자인 시스템
 - [x] 사진 6장으로 형광펜·밑줄 1차 검증
 - [x] 기획 마무리: 화면 시안, 기능 명세·정책서, 성공 지표
-- [x] 설계 문서: API 명세(`dev/api/`), ERD(`dev/data-model.md`), 이벤트 정의
+- [x] 설계 문서: API 명세(지금은 `work/2026-10-30-<기능>/spec.md` 설계 절), ERD(`common/data-model.md`), 이벤트 정의
 - [x] 디자인 시스템·화면 시안을 저장소로 옮김(`docs/design/`, 2026-10-30)
 - [ ] (개발 단계) 칠해진 영역을 문장으로 바꾸는 규칙 정하기
 - [ ] (개발 단계) 한국어 OCR 후보 비교: Apple Vision, CLOVA OCR 등을 같은 사진으로. 앱이 기기 OCR 결과(clientOcr)를 함께 보내는 하이브리드 실험 포함(API 명세 열린 질문)

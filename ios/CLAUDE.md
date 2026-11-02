@@ -6,11 +6,11 @@
 
 | 무엇 | 문서 |
 | --- | --- |
-| 화면 목록, 탭 구성, 화면별 API, 상태별 시안 | `docs/product/screens.md` |
-| 화면 동작(완료 기준) | `docs/product/features/<기능>.md` |
+| 화면 목록, 탭 구성, 화면별 API, 상태별 시안 | `docs/common/screens.md` |
+| 화면 동작(완료 기준) | 그 기능의 최신 `docs/work/<폴더>/spec.md` 요구사항 절 |
 | 색·글자·간격·컴포넌트, 말투, 화면 표기 | `docs/design/design-system.md`, `docs/design/tokens.json` |
 | 시안 이미지와 정확한 값 | `docs/design/screens/*.png`, 같은 이름의 `.html` |
-| 주고받는 데이터 | `docs/dev/api/<기능>.md`, `docs/dev/api/conventions.md` |
+| 주고받는 데이터 | 같은 `spec.md` 설계 절, `docs/common/conventions.md` |
 
 ## 화면 만들기
 
@@ -26,7 +26,7 @@
 서버가 검사하지 않고 앱만 지키는 규칙이 있다. 놓치면 데이터를 잃는다.
 
 - 정책 숫자는 `GET /app-config`에서 받고 캐시한다. 앱 버전이 최소 지원 버전보다 낮으면 업데이트 화면(S19)만 보여 준다.
-- 사진 전처리: HEIC → JPEG, 긴 변 2048px, 페이지 영역 보정, 흐림 점수(`docs/dev/api/session-capture.md`).
+- 사진 전처리: HEIC → JPEG, 긴 변 2048px, 페이지 영역 보정, 흐림 점수(`docs/work/2026-10-30-session-capture/spec.md`).
 - 사진은 앱 전용 폴더에 저장하고 사진 앱에는 저장하지 않는다(P-CAP-05, P-CAP-06).
 - 업로드는 백그라운드로, 실패하면 기기에 남겨 다시 올린다. 사진마다 `Idempotency-Key`를 만들어 둔다(CAP-04, CAP-05, P-CAP-03).
 - 안 올라간 사진이 있으면 되짚어 보기 "마치기"와 로그아웃을 막는다(REV-15, SET-04).

@@ -1,7 +1,7 @@
 package com.chaekmeokja.auth.application;
 
 /**
- * 공급자 토큰 검증. 공급자마다 하나씩 빈으로 둔다. 이 단계는 애플만 있다(docs/product/features/auth.md "단계").
+ * 공급자 토큰 검증. 공급자마다 하나씩 빈으로 둔다. 이 단계는 애플만 있다(docs/work/2026-10-30-auth/spec.md "단계").
  * 카카오·구글·네이버는 그 공급자를 붙이는 단계에서 이 인터페이스를 구현해 더한다.
  */
 public interface ProviderTokenVerifier {

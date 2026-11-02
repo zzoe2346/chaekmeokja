@@ -119,7 +119,7 @@ class ArchitectureRulesTest {
 	}
 
 	@Test
-	@DisplayName("인수 테스트 메서드에는 @DisplayName이 있다(검토표 검사가 그 ID를 대조표와 맞춘다)")
+	@DisplayName("인수 테스트 메서드에는 @DisplayName이 있다(plan-check가 그 ID를 plan.md 증명 표와 맞춘다)")
 	void acceptanceTestsHaveDisplayName() {
 		methods().that().areDeclaredInClassesThat().resideInAPackage(ACCEPTANCE)
 			.and(TEST_METHOD)
