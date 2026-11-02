@@ -15,7 +15,7 @@
 | SET-01 | 시간은 30분 단위 | Set01ReviewNotificationTest | "08:30"으로 맞춤 → "08:15", "08:29", "08:31", "23:59", "24:00", "0830" → 각각 422 `VALIDATION_FAILED`, 시간은 "08:30" 그대로 | 08:29·08:31 거절 / 24:00 거절 | 해석 3 |
 | SET-01 | 시간대 | Set01ReviewNotificationTest | `{timeZone: "America/New_York"}` → 200 → 시간대가 바뀌고 `reviewTime`은 "21:00" 그대로 | | 해석 4 |
 | SET-01 | 시간대 | Set01ReviewNotificationTest | `{timeZone: "Mars/Olympus"}` → 422 `VALIDATION_FAILED`, 시간대는 "Asia/Seoul" 그대로 | | 해석 4 |
-| SET-01 | 보낸 칸만 바뀐다(동시에) | Set01ReviewNotificationTest | 칸 하나씩 보내는 PATCH 4개(`reviewEnabled`, `reviewTime` "06:30", `timeZone` "Europe/London", `hidePreview`)를 동시에 출발 → 모두 200 → `GET /me`에 네 칸이 다 바뀌어 있다 | 4개 동시 | 해석 5 |
+| SET-01 | 보낸 칸만 바뀐다(동시에) | Set01ReviewNotificationTest | 칸 하나씩 보내는 PATCH 4개(`reviewEnabled`, `reviewTime` "06:30", `timeZone` "Europe/London", `hidePreview`)를 동시에 출발 → 모두 200 → `GET /me`에 네 칸이 다 바뀌어 있다. 새 사용자로 10번 반복 | 4개 동시 × 10 | 해석 5 |
 | SET-01 | 로그인이 필요하다 | Set01ReviewNotificationTest | 토큰 없이, 발급하지 않은 토큰으로 `PATCH /me/settings` → 둘 다 401 `UNAUTHORIZED` | | |
 | SET-02 | 미리보기 숨김을 켜고 끈다 | Set02HidePreviewTest | 알림 켜고 "22:30" → `{hidePreview: true}` → 200 → 숨김 켜짐, 알림 켜짐·"22:30" 그대로 → `{hidePreview: false}` → 200 → 숨김 꺼짐 | | 해석 2 |
 | SET-03 | 공급자와 가린 이메일 | Set03AccountInfoTest | 애플(이메일 `reader-…@example.com`) 가입 → `GET /me` → 내 `id`, `providers` ["apple"], `emailMasked` "re***@example.com" | | 해석 6 |
@@ -31,8 +31,8 @@
 | SET-05 | 같은 공급자로 다시 로그인하면 새 계정 | Set05DeleteAccountTest | 애플 가입, 알림·숨김 켬, 동의 기록 → 삭제 202 → 같은 애플 로그인 → 200, `isNewUser` true, 다른 id, 새 계정의 알림·숨김 false, `agreements` null | | |
 | SET-05 | 애플 토큰 해지(D01) | Set05DeleteAccountTest | 애플 가입(코드 교환) → 삭제 202 → 가짜 애플이 그 사용자의 리프레시 토큰 해지 요청을 정확히 한 번 받았다(올바른 client_secret, `token_type_hint` refresh_token) | | 해석 9 |
 | SET-05 | 두 번 확인(`confirm`) | Set05DeleteAccountTest | `confirm` 없이, `confirm` "delete" → 각각 422 `VALIDATION_FAILED` → `GET /me` 200(계정 그대로) | | 해석 10 |
-| SET-05 | 사유 고르기 | Set05DeleteAccountTest | `reason.code` not_using·missing_feature·privacy·hard_to_use·other 각각 새 사용자로 → 202 | | |
-| SET-05 | 사유 한 줄 0~200자 | Set05DeleteAccountTest | `other` + text 0자, 200자 각각 → 202 | 200자 통과 | 해석 11 |
+| SET-05 | 사유 고르기 | Set05DeleteAccountTest | `reason.code` not_using·missing_feature·privacy·hard_to_use·other 각각 새 사용자로 → 202 → `GET /me` 401 `UNAUTHORIZED`(지워졌다) | | |
+| SET-05 | 사유 한 줄 0~200자 | Set05DeleteAccountTest | `other` + text 0자, 200자 각각 → 202 → `GET /me` 401 `UNAUTHORIZED` | 200자 통과 | 해석 11 |
 | SET-05 | 사유 검증 | Set05DeleteAccountTest | text 201자, code "bored" → 각각 422 `VALIDATION_FAILED` → `GET /me` 200(계정 그대로) | 201자 거절 | 해석 11 |
 | SET-05 | 로그인이 필요하다 | Set05DeleteAccountTest | 토큰 없이, 발급하지 않은 토큰으로 `DELETE /me` → 둘 다 401 `UNAUTHORIZED` | | |
 
@@ -70,7 +70,7 @@
 
 ### 해석 6 (SET-03 이메일 가리기)
 - 문서: 예시 `"tj***@icloud.com"`뿐이다. auth 검토표 해석 11이 정확한 규칙을 여기로 넘겼다
-- 이렇게 옮김: `@` 앞의 앞 두 글자 + `***` + `@도메인`. 앞부분이 두 글자 이하면 첫 글자만 남긴다(`ab@x.com` → `a***@x.com`). 도메인은 가리지 않는다
+- 이렇게 옮김: `@` 앞의 앞 두 글자 + `***` + `@도메인`. 앞부분이 두 글자 이하면 첫 글자만 남긴다(`ab@x.com` → `a***@x.com`). 도메인은 가리지 않는다. 앞부분이 한 글자인 이메일(`a@x.com`)은 테스트하지 않았다(이 규칙이면 `a***@x.com`으로 앞부분이 다 드러난다. 필요하면 정한다)
 - 다른 해석: 앞부분 길이와 상관없이 앞 두 글자(`ab***@x.com`, 이메일 전체가 드러난다). 또는 도메인도 일부 가린다(`tj***@ic***.com`)
 - 사람의 답: (머지 전에 채운다)
 

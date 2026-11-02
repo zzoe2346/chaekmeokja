@@ -121,20 +121,25 @@ class Set01ReviewNotificationTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("SET-01 칸 하나씩 보내는 PATCH 4개가 동시에 오면 → 모두 200, 네 칸이 다 바뀐다(서로 덮어쓰지 않는다)")
+	@DisplayName("SET-01 칸 하나씩 보내는 PATCH 4개가 동시에 오면 → 모두 200, 네 칸이 다 바뀐다(서로 덮어쓰지 않는다, 사용자 10명으로 반복)")
 	void concurrentPartialUpdatesDoNotOverwriteEachOther() {
-		TestUser user = signUp();
 		List<Map<String, Object>> bodies = List.of(Map.of("reviewEnabled", true), Map.of("reviewTime", "06:30"),
 				Map.of("timeZone", "Europe/London"), Map.of("hidePreview", true));
 
-		List<ApiResponse> responses = Concurrently.run(bodies.size(), i -> ApiResponse.of(patch(user, bodies.get(i))));
+		// 한 번은 우연히 차례로 처리될 수 있어, 새 사용자로 여러 번 겹치게 한다
+		for (int round = 0; round < 10; round++) {
+			TestUser user = signUp();
 
-		assertThat(responses).extracting(ApiResponse::status).containsOnly(200);
-		JsonNode settings = settings(user);
-		assertThat(settings.get("reviewEnabled").asBoolean()).isTrue();
-		assertThat(settings.get("reviewTime").asString()).isEqualTo("06:30");
-		assertThat(settings.get("timeZone").asString()).isEqualTo("Europe/London");
-		assertThat(settings.get("hidePreview").asBoolean()).isTrue();
+			List<ApiResponse> responses = Concurrently.run(bodies.size(),
+					i -> ApiResponse.of(patch(user, bodies.get(i))));
+
+			assertThat(responses).extracting(ApiResponse::status).containsOnly(200);
+			JsonNode settings = settings(user);
+			assertThat(settings.get("reviewEnabled").asBoolean()).isTrue();
+			assertThat(settings.get("reviewTime").asString()).isEqualTo("06:30");
+			assertThat(settings.get("timeZone").asString()).isEqualTo("Europe/London");
+			assertThat(settings.get("hidePreview").asBoolean()).isTrue();
+		}
 	}
 
 	@Tag("pending")

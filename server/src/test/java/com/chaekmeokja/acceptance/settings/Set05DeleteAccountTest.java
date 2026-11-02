@@ -116,24 +116,28 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("SET-05 삭제 사유 code 다섯 가지는 → 각각 202")
+	@DisplayName("SET-05 삭제 사유 code 다섯 가지는 → 각각 202, 계정이 지워져 GET /me 401 UNAUTHORIZED")
 	void everyReasonCodeAccepted() {
 		for (String code : List.of("not_using", "missing_feature", "privacy", "hard_to_use", "other")) {
 			TestUser user = signUp();
 
 			deleteMe(user, Map.of("confirm", "DELETE", "reason", Map.of("code", code))).expectStatus().isAccepted();
+
+			expectError(user.api().get().uri("/me").exchange(), 401, "UNAUTHORIZED");
 		}
 	}
 
 	@Tag("pending")
 	@Test
-	@DisplayName("SET-05 사유 text가 0자, 200자면 → 각각 202")
+	@DisplayName("SET-05 사유 text가 0자, 200자면 → 각각 202, 계정이 지워져 GET /me 401 UNAUTHORIZED")
 	void reasonTextUpTo200Accepted() {
 		for (String text : List.of("", "가".repeat(200))) {
 			TestUser user = signUp();
 
 			deleteMe(user, Map.of("confirm", "DELETE", "reason", Map.of("code", "other", "text", text))).expectStatus()
 				.isAccepted();
+
+			expectError(user.api().get().uri("/me").exchange(), 401, "UNAUTHORIZED");
 		}
 	}
 
