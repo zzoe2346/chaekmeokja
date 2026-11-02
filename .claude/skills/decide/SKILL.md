@@ -15,7 +15,7 @@ argument-hint: "<무엇을 정했는지 한 줄>"
 | 기획 결정 (동작, 정책 숫자, 문구) | 자동 종료 6시간, 촬영 직후 문구 | `docs/product/features/<기능>.md`의 완료 기준·정책 표. 문구는 `docs/design/design-system.md` |
 | 설계 결정 (대안을 비교해 고름) | DB 큐 vs Redis, 멱등성 키 저장 방식 | `docs/dev/decisions/NNNN-이름.md` 새 ADR |
 
-헷갈리면: "다른 선택지와 비교해 고른 이유를 면접에서 설명할 일이 있나?" 있으면 ADR.
+헷갈리면: "다른 선택지와 비교해 고른 이유를 나중에 다시 찾아볼 일이 있나?" 있으면 ADR.
 
 ## 2. 쓰기
 
