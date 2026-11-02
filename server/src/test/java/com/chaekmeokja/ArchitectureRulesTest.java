@@ -37,8 +37,8 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  * ({@code allowEmptyShould}). 첫 기능(auth)이 들어오면 빼는 것을 검토한다.
  * 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않으면 멈추고 묻는다(server/CLAUDE.md "모듈 경계").
  * <p>
- * 인수 테스트 규칙은 PR의 코드로 돈다(CI 검사 스크립트처럼 main 것을 쓰지 않는다). 이 파일은 review-depth에서 관문이라
- * 느슨하게 고치면 사람이 직접 읽는다.
+ * 인수 테스트 규칙은 PR의 코드로 돈다(CI 검사 스크립트처럼 main 것을 쓰지 않는다). 이 파일은 관문(.github/gate-paths.txt)이라
+ * 고치면 사람이 직접 읽는다.
  */
 class ArchitectureRulesTest {
 

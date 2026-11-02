@@ -51,7 +51,7 @@ dependencyManagement {
 	}
 }
 
-// 인수 테스트는 머지될 때 @Tag("pending")이라 기본 실행에서 뺀다(docs/dev/git.md "리뷰 깊이").
+// 인수 테스트는 머지될 때 @Tag("pending")이라 기본 실행에서 뺀다(docs/dev/git.md "리뷰와 머지").
 // -PincludePending이면 반대로 pending만 돌린다. 구현 없이 모두 실패하는지 보는 용도다.
 val includePending = providers.gradleProperty("includePending").isPresent
 
