@@ -24,6 +24,7 @@
 - 같은 이메일로 다른 공급자 계정이 이미 있으면 `409 ACCOUNT_EXISTS` + `details: { "existingProvider": "kakao", "linkToken": "lk_..." }`. `linkToken`은 10분 유효. 공급자가 이메일을 주지 않았거나 겹치는 이메일이 없으면(애플 대리 주소 포함) 묻지 않고 새 계정을 만든다.
 - 사용자가 연결을 거절하면 앱은 로그인을 취소하고 로그인 화면으로 돌아간다. 서버는 아무것도 만들지 않으며 `linkToken`은 만료로 버려진다(AUTH-03).
 - 공급자 토큰 검증 실패는 `401 PROVIDER_TOKEN_INVALID`.
+- 첫 단계는 `apple`만 실제로 검증한다(기획 문서 "단계"). 다른 `provider`와 `POST /auth/link`는 그 공급자를 붙이는 단계에서 만든다.
 
 ## POST /auth/link
 
