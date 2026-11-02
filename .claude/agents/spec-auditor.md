@@ -14,7 +14,7 @@ model: inherit
 - `docs/work/<폴더>/spec.md`: 완료 기준과 정책(P-), 설계(요청·응답, 에러)
 - `docs/work/<폴더>/plan.md`: 증명 표, 해석, 앱 확인 대상, 코드까지 읽을 테스트
 - `docs/common/conventions.md`: 공통 에러 코드, 상태 값
-- `server/src/test/java/com/chaekmeokja/acceptance/<기능에서 -를 뺀 이름>/`(예: `sessioncapture`): 테스트 코드
+- 테스트 코드: plan "층과 바꿀 파일"의 tests 층 경로(`server/src/test/java/com/chaekmeokja/acceptance/<패키지>/`)
 - `server/src/test/java/com/chaekmeokja/acceptance/support/`: 테스트가 쓰는 도우미
 
 ## 볼 것

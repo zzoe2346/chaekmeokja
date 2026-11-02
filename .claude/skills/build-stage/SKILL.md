@@ -29,7 +29,7 @@ disable-model-invocation: true
 
 plan의 증명 표를 인수 테스트로 옮긴다. 사람은 이 표를 승인했고 테스트 코드는 읽지 않으므로, 표를 정확히 옮기는 것이 이 층의 일이다.
 
-- 위치: `server/src/test/java/com/chaekmeokja/acceptance/<기능>/`. 패키지 이름은 폴더 이름의 기능 부분에서 `-`를 뺀 것(`2026-10-30-session-capture` → `sessioncapture`). 증명 표의 테스트 클래스 이름 그대로.
+- 위치: plan "층과 바꿀 파일"에 적은 경로. 패키지는 기능 ID가 원래 속한 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 기존 ID를 바꾸는 작업도 그 ID의 원래 패키지에 둔다. 증명 표의 테스트 클래스 이름 그대로.
 - `acceptance.support.AcceptanceTest`를 상속하고 `api()`로 부른다. 경로는 spec 설계 절 그대로(앞의 `/v1`은 붙여 준다).
 - **HTTP 요청과 응답 수준으로** 쓴다. 구현 클래스를 import하지 않는다. 사전 상태도 가능하면 API로 만든다. API로 만들 수 없는 상태(자동 종료, 워커 결과)는 `acceptance/support/`로 만들고 이유를 주석에 적는다. `support/`를 바꾸면 그것은 관문이라 따로 아래 층에 둔다.
 - 에러는 `ApiAssertions.expectError(응답, 상태, "CODE")`. 단언은 `assert*`·`expect*`·AssertJ로, 테스트마다 하나 이상(`ArchitectureRulesTest`가 본다).
@@ -42,10 +42,10 @@ plan의 증명 표를 인수 테스트로 옮긴다. 사람은 이 표를 승인
 plan의 층 순서대로.
 
 - **브랜치**: `work/$ARGUMENTS/<층>`. 첫 층은 `gh stack init`, 다음 층은 `gh stack add`. 아래 층을 고쳐야 하면 내려가(`gh stack down`) 커밋하고 `gh stack rebase --upstack`.
-- **인수 테스트는 바꾸지 않는다.** 그 기능 ID의 **맨 위 층**에서 `@Tag("pending")` 줄만 뗀다. 그 밖의 줄을 바꿔야 하면 멈춤 조건 2다.
+- **인수 테스트는 바꾸지 않는다.** 그 기능 ID의 **맨 위 층**에서 `@Tag("pending")` 줄만 뗀다. 그 밖의 줄을 바꿔야 하면 멈춤 조건 2다. 구현 층을 쓰기 시작한 뒤에는 아직 머지 전이라도 tests 층을 고치지 않는다.
 - **내부 테스트**(도메인 규칙, 서비스 분기)는 자유롭게 더한다. 구현 전에 실패하는지 본다. 테스트를 지우거나 끄지 않는다.
 - **구현**: 고친 폴더의 `CLAUDE.md`를 따른다. 쓰는 API·라이브러리 메서드가 실제로 있는지 빌드나 테스트로 확인한다.
-- **plan에서 벗어나면** 같은 커밋에서 `plan.md`의 "계획에서 벗어난 것"에 이유와 함께 적는다. 바꿀 파일 목록 밖의 모듈을 고쳐야 하면 멈춤 조건 4다.
+- **plan에서 벗어나면** 같은 커밋에서 `plan.md`의 "계획에서 벗어난 것"에 이유와 함께 적는다(자기 작업 브랜치의 plan 수정은 관문이 아니다). PR "볼 곳"에도 적는다. 바꿀 파일 목록 밖의 모듈을 고쳐야 하면 멈춤 조건 4다.
 - **맡기기**: 층 하나를 서브에이전트에 맡겨도 된다(가능하면 worktree 격리). 넘길 것은 작업 폴더, 층, 브랜치, 멈춤 조건. 돌아온 결과는 아래 관문으로 직접 확인한다.
 - **관문** (모두 통과해야 그 층을 올린다)
   1. 그 폴더의 전체 테스트 통과(맨 위 층이면 이 기능의 인수 테스트, `ModularityTest`·`ArchitectureRulesTest` 포함).
@@ -57,6 +57,7 @@ plan의 층 순서대로.
 ## 4. 올리기
 
 - 층이 다 되면 `gh stack submit --auto`, 층마다 `.claude/skills/pr/SKILL.md` 절차로 설명, 위험 라벨, 인라인 코멘트를 단다.
+- **tests 층이 먼저 `main`에 들어가야** 구현 층의 CI `plan-first`가 초록이 된다(구현을 보고 테스트를 휘게 하는 길을 막는다). 머지 대기 목록에 tests 층을 맨 앞에 두고, 사람이 머지하면 `gh stack sync`로 위 층을 다시 올린다.
 - 자동 머지를 켜지 않고 머지하지 않는다. 앞 층이 머지되면 `gh stack sync`.
 
 ## 멈춤 조건 (사람을 부르는 경우는 이것뿐)

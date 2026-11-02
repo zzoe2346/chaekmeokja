@@ -21,7 +21,9 @@ if [ "$name" = ".env" ] || { case "$name" in .env.*) true;; *) false;; esac && [
 fi
 
 # 심볼릭 링크(macOS /private/var 등)에 흔들리지 않게 실제 경로로 비교한다.
-root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+# worktree에서 편집해도 그 파일이 속한 저장소를 기준으로 본다(CLAUDE_PROJECT_DIR는 본 체크아웃을 가리킬 수 있다)
+dir0=$(dirname "$file"); while [ ! -d "$dir0" ] && [ "$dir0" != "/" ]; do dir0=$(dirname "$dir0"); done
+root=$(git -C "$dir0" rev-parse --show-toplevel 2>/dev/null || echo "${CLAUDE_PROJECT_DIR:-$(pwd)}")
 root=$(cd "$root" 2>/dev/null && pwd -P) || exit 0
 dir=$(dirname "$file")
 [ -d "$dir" ] && file="$(cd "$dir" && pwd -P)/$name"
