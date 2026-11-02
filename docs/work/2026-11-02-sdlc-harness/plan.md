@@ -56,8 +56,19 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md) (WF-01~WF-10)
 
 1. **`tests-approved` 라벨을 남긴다(WF-07과 다름).** 새 인수 테스트 추가에는 라벨이 필요 없게 했지만, 머지된 인수 테스트를 고치거나 지우는 길이 라벨 말고는 없다. spec이 "바꿈"으로 완료 기준을 고치면 테스트도 고쳐야 하는데, 라벨을 없애면 그 PR이 영영 머지되지 않는다. 그래서 수정·삭제의 사람 승인 수단으로만 남긴다. 받아들이지 않으면 이 층에서 다른 길을 정해야 한다.
 2. **`plan-check`는 정책 ID(P-)를 요구하지 않는다(WF-06보다 약함).** settings가 정한 P-DATA-02를 library 테스트가 확인하듯, 정책은 다른 기능의 증명에 있을 수 있다. 기능 ID(P- 아님)는 모두 요구한다.
-3. **3층 순서를 바꿨다.** main의 검사 스크립트가 3층 PR을 판정하므로, `review-sheet-check.py`가 작업 폴더 spec도 읽게 하는 호환 코드를 2층에 먼저 넣었다. `REVIEW.md` 원본은 3층에서 복사만 하고 4층에서 지웠다.
-4. **4층 PR에는 `tests-approved` 라벨이 한 번 필요하다.** `REVIEW.md`를 지우는 것이 main의 옛 `acceptance-lock`에는 인수 테스트 폴더 변경으로 보여서다.
+3. **3층 순서를 바꿨다.** main의 검사 스크립트가 3층 PR을 판정하므로, `review-sheet-check.py`가 작업 폴더 spec도 읽게 하는 호환 코드를 2층에 먼저 넣었다. `REVIEW.md` 원본은 3층에서 복사만 하고, 새 잠금(4층)이 `main`에 들어간 뒤 판정되도록 6층에서 지웠다.
+4. **6층 PR에는 `tests-approved` 라벨이 한 번 필요하다.** `REVIEW.md`를 지우는 것은 인수 테스트 폴더의 변경이라 잠금 위반이다. 새 잠금은 테스트 코드가 아닌 변경에 "pending은 모두 실패" 검사를 부르지 않는다(옛 잠금은 불러서, 이미 구현돼 통과하는 pending 테스트 때문에 실패했다).
+
+5. **리뷰를 받고 검사를 강화했다(4·5층).** 독립 reviewer가 "tests 층을 건너뛴 구현"과 "새 파일이면 무엇이든 통과"를 높음으로 짚었다. 그래서 구현 층은 증명 테스트가 `main`에 먼저 있어야 통과하고(`plan-first`), 새 파일은 `acceptance/<기능>/*Test.java`이면서 스프링 빈 어노테이션이 없을 때만 잠금을 통과한다. plan-check는 증명 줄의 ID가 지정 클래스의 `@DisplayName`에 있는지, 표 밖의 인수 테스트 클래스가 없는지도 본다. 머지한 작업 폴더의 intent·spec 수정은 훅만이 아니라 CI(`plan-first`)도 막는다.
+6. **자기 작업 브랜치의 plan 수정은 관문에서 뺐다.** "같은 커밋에서 plan 갱신"(WF-03)이 그 구현 층을 통째로 관문으로 만들지 않게. 벗어난 것은 reviewer와 PR "볼 곳"이 짚는다.
+7. **옛 경로가 남은 곳(WF-08·WF-10 증명의 예외).** 잠긴 파일이라 고치지 않았다: auth·settings 인수 테스트 javadoc, `acceptance/support/FakeProviders.java`·`ApiAssertions.java` 주석, V1·V2 마이그레이션 주석, `docs/dev/decisions/README.md` 결정 목록(경로 안내 한 줄을 더함), `docs/dev/roadmap.md` 0단계 기록. 링크가 아니라 주석과 기록이라 동작에는 영향이 없다.
+
+8. **CI가 짚은 것(4층).** 색인 잡이 시험은 PR에서, 스크립트는 main에서 가져와 섞여 실패했다. 시험과 스크립트를 한 출처에서 가져오게 했다. `plan-first`가 `ios/CLAUDE.md` 같은 문서를 코드로 셌다. `.md`는 빼게 했다.
+
+9. **spec·plan 템플릿을 지웠다(WF-01의 "템플릿 셋"과 다름).** Claude 플레이북은 intent만 "합의된 템플릿"을 두고, spec은 프롬프트로, plan은 플랜 모드의 결과를 그대로 커밋한다. 그래서 `_template/`에는 `intent.md`만 남기고, spec은 기계가 읽는 필수 요소(ID 선언과 요구사항 표)만, plan은 절 넷(바꿀 파일, 작업 순서, 위험, 증명)만 `docs/work/README.md`에 정했다. `/work`의 plan 단계는 플랜 모드로 세우고 승인된 최종본을 그대로 남긴다.
+
+10. **증명 검사를 plan의 표가 아니라 `@DisplayName`으로 바꿨다(WF-06과 다름).** 플레이북 강의 4의 plan 예시는 증명을 문장 한 줄로 쓴다. 표 모양을 강제하면 플랜 모드 결과를 그대로 남기자는 것과 부딪힌다. 그래서 `plan-check`는 spec이 선언한 기능 ID마다 그 ID로 시작하는 `@DisplayName`의 인수 테스트가 있는지만 보고(plan에 "앱에서 확인"으로 적은 ID는 예외), `plan-first`는 구현 층 전에 그 테스트가 `main`에 있는지를 본다. 줄 단위로 뜻이 맞는지는 `spec-auditor`가 맡는다. 같이 고친 것: ID 정규식이 한글 조사(`SET-04가`) 앞에서도 ID를 찾게 했다.
+11. **1~3층(#34~#36)이 머지된 뒤 1층에 더한 커밋 하나(README "절 넷", ADR 문구)는 4층으로 옮겼다.**
 
 ## 머지 뒤 사람이 할 일
 
