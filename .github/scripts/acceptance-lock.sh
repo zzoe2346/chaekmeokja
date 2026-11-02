@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # "인수 테스트 불변" 검사. 머지된 인수 테스트는 잠긴 명세라, PR이 바꿀 수 있는 것은 @Tag("pending") 줄을 지우는 것뿐이다
-# (docs/dev/git.md "리뷰 깊이"). 그 밖의 변경은 실패하고, 사람이 tests-approved 라벨을 붙이면 같은 내용을 알리고 통과한다.
+# (docs/dev/git.md "리뷰와 머지"). 그 밖의 변경은 실패하고, 사람이 tests-approved 라벨을 붙이면 같은 내용을 알리고 통과한다.
 #
 # 인자: $1 기준 커밋, $2 PR 커밋, $3 tests-approved 라벨이 있으면 true
 # 출력: 요약 마크다운(stdout). GITHUB_OUTPUT이 있으면 아래를 쓴다.
