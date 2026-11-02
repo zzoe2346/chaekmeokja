@@ -19,6 +19,7 @@ read server/src/main/java/com/chaekmeokja/auth/*                인증·토큰
 gate .github/*                                                  CI·PR 규칙
 gate .claude/*                                                  AI 작업 규칙
 gate *CLAUDE.md                                                 AI 작업 규칙
+# 인수 테스트는 잠금이다. 단 구현 PR이 @Tag("pending")만 뗐으면(main의 acceptance-lock.sh로 확인) 그 파일은 test로 본다
 gate server/src/test/java/com/chaekmeokja/acceptance/*          인수 테스트(잠금)
 gate *ModularityTest.java                                       모듈 경계 검사
 gate *ArchitectureRulesTest.java                                모듈 경계 검사

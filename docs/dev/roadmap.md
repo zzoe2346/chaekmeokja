@@ -56,7 +56,7 @@
 
 | 순서 | 기능 문서 | 범위 메모 | 시작 전에 |
 | --- | --- | --- | --- |
-| 1 | `auth` | AUTH-01~04와 `GET /me`, `POST /me/agreements`. 공급자 토큰 검증은 `ProviderTokenVerifier` 인터페이스로 감싸고, 애플(서명 검증 + 코드 교환·저장)만 실제로, 카카오·구글·네이버는 틀만. 실제 키는 `.env.example`에 이름만 | 0단계 |
+| 1 | `auth` | AUTH-01·02·04와 `GET /me`, `POST /me/agreements`. 공급자 토큰 검증은 `ProviderTokenVerifier` 인터페이스로 감싸고, 애플(서명 검증 + 코드 교환·저장)만 실제로, 카카오·구글·네이버는 틀만. AUTH-03(계정 연결)은 두 번째 공급자를 붙일 때. 실제 키는 `.env.example`에 이름만 | 0단계 |
 | 2 | `settings` | 나머지 SET(`PATCH /me/settings`, `DELETE /me`, 기기 등록) | |
 | 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채우고, 해당 인수 테스트도 그때 pending을 뗀다 | |
 | 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 |

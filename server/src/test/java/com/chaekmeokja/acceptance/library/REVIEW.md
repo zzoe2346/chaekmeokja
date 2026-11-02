@@ -153,10 +153,10 @@
 - 사람의 답: (머지 전에 채운다)
 
 ### 해석 11 (다른 사용자의 책)
-- 문서: conventions.md 에러 표는 "다른 사용자의 리소스"를 `403 FORBIDDEN`으로 적었다
-- 이렇게 옮김: auth·settings 인수 테스트와 같이 404 `NOT_FOUND`(공통 검사 `expectHiddenFromOtherUser`). 있는지조차 알리지 않는다
-- 다른 해석: 403 `FORBIDDEN`. auth 해석 9·10, settings 해석 7과 같은 질문이라 한 번에 정한다
-- 사람의 답: (머지 전에 채운다)
+- 문서: conventions.md 에러 표 "다른 사용자의 리소스(있는지 알리지 않는다)" → `404 NOT_FOUND`, `403 FORBIDDEN`은 "다른 사용자의 리소스에는 쓰지 않는다"(auth·settings PR 머지 때 정해짐)
+- 이렇게 옮김: 404 `NOT_FOUND`(공통 검사 `expectHiddenFromOtherUser`)
+- 다른 해석: 없음(문서로 정해졌다)
+- 사람의 답: 문서로 정해짐(conventions.md 에러 표). 확인만 해 주세요
 
 ### 해석 12 (P-DATA-02 책 삭제 때 함께 지우는 것)
 - 문서: "사진·문장·해보기는 함께 지우고, 저장소의 사진 파일은 뒤에서 지운다". 세션은 적혀 있지 않다
