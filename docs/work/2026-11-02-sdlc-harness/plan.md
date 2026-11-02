@@ -59,6 +59,10 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md) (WF-01~WF-10)
 3. **3층 순서를 바꿨다.** main의 검사 스크립트가 3층 PR을 판정하므로, `review-sheet-check.py`가 작업 폴더 spec도 읽게 하는 호환 코드를 2층에 먼저 넣었다. `REVIEW.md` 원본은 3층에서 복사만 하고 4층에서 지웠다.
 4. **4층 PR에는 `tests-approved` 라벨이 한 번 필요하다.** `REVIEW.md`를 지우는 것이 main의 옛 `acceptance-lock`에는 인수 테스트 폴더 변경으로 보여서다.
 
+5. **리뷰를 받고 검사를 강화했다(4·5층).** 독립 reviewer가 "tests 층을 건너뛴 구현"과 "새 파일이면 무엇이든 통과"를 높음으로 짚었다. 그래서 구현 층은 증명 테스트가 `main`에 먼저 있어야 통과하고(`plan-first`), 새 파일은 `acceptance/<기능>/*Test.java`이면서 스프링 빈 어노테이션이 없을 때만 잠금을 통과한다. plan-check는 증명 줄의 ID가 지정 클래스의 `@DisplayName`에 있는지, 표 밖의 인수 테스트 클래스가 없는지도 본다. 머지한 작업 폴더의 intent·spec 수정은 훅만이 아니라 CI(`plan-first`)도 막는다.
+6. **자기 작업 브랜치의 plan 수정은 관문에서 뺐다.** "같은 커밋에서 plan 갱신"(WF-03)이 그 구현 층을 통째로 관문으로 만들지 않게. 벗어난 것은 reviewer와 PR "볼 곳"이 짚는다.
+7. **옛 경로가 남은 곳(WF-08·WF-10 증명의 예외).** 잠긴 파일이라 고치지 않았다: auth·settings 인수 테스트 javadoc, `acceptance/support/FakeProviders.java`·`ApiAssertions.java` 주석, V1·V2 마이그레이션 주석, `docs/dev/decisions/README.md` 결정 목록(경로 안내 한 줄을 더함), `docs/dev/roadmap.md` 0단계 기록. 링크가 아니라 주석과 기록이라 동작에는 영향이 없다.
+
 ## 머지 뒤 사람이 할 일
 
 - 브랜치 보호 필수 검사에 `work-index`, `plan-first` 추가

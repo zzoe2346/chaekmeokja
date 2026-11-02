@@ -43,15 +43,15 @@ chore: GitHub Actions에 테스트 작업 추가
 - 폴더 없이 하는 것(문서 오타, 주석, CI·도구 손질, 의존성 패치 버전)은 `종류/이름` 브랜치로 바로 PR을 낸다.
 - 설명은 `.github/pull_request_template.md`를 채운다. Claude Code에서는 `/pr`이 만든다.
 - 머지는 **Squash merge**(`gh stack merge <PR> --yes --squash`, 그 PR과 아래 층 전부). PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
-- 기획·API가 바뀌면 문서(`docs/`)와 코드를 같은 PR에 넣는다.
+- 기획·API는 작업 폴더의 spec 층에서 먼저 바꾸고 머지한 뒤, 그 위에 코드를 쌓는다.
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
 - 머지한 뒤 `docs/dev/roadmap.md`의 진행 상황을 체크한다.
 
 ## 리뷰와 머지
 
-AI가 짠 코드를 사람이 전부 읽지는 않는다. 사람은 **관문 PR**과 **위험 라벨이 붙은 층**만 보고, 나머지는 사람이 먼저 확정한 인수 테스트와 CI가 확인한다. 머지는 모든 PR을 사람이 한다([ADR 0023](decisions/0023-review-by-stack-and-risk.md)).
+AI가 짠 코드를 사람이 전부 읽지는 않는다. 사람은 **작업 폴더의 intent·spec·plan**, **관문 PR**, **위험 라벨이 붙은 층**만 보고, 나머지는 사람이 승인한 증명 표를 옮긴 인수 테스트와 CI가 확인한다. 머지는 모든 PR을 사람이 한다([ADR 0023](decisions/0023-review-by-stack-and-risk.md)).
 
-- **관문**: 기준을 정하는 파일(CI, 검사 규칙, AI 작업 규칙, `risk.md`, 의존성, API 계약, 인수 테스트). 목록은 [`.github/gate-paths.txt`](../../.github/gate-paths.txt)이고 머지된 마이그레이션 수정도 관문이다. CI `gate-check`가 `main`의 목록과 워크플로로 판정해 `위험:관문`을 붙인다(이름을 바꾼 파일은 옛 경로도 본다). 사람은 코드 전부를 읽고 기준이 느슨해진 곳이 없는지 본다. 구현 PR이 인수 테스트에서 `@Tag("pending")`만 뗀 것은 관문으로 보지 않는다(`acceptance-lock`이 확인한다).
+- **관문**: 기준을 정하는 파일(CI, 검사 규칙, AI 작업 규칙, `risk.md`, 의존성, API 계약, 인수 테스트). 목록은 [`.github/gate-paths.txt`](../../.github/gate-paths.txt)이고 머지된 마이그레이션 수정도 관문이다. CI `gate-check`가 `main`의 목록과 워크플로로 판정해 `위험:관문`을 붙인다(이름을 바꾼 파일은 옛 경로도 본다). 사람은 코드 전부를 읽고 기준이 느슨해진 곳이 없는지 본다. 관문으로 보지 않는 것: 구현 PR이 인수 테스트에서 `@Tag("pending")`만 뗀 것(`acceptance-lock`이 확인한다), tests 층의 새 인수 테스트(`acceptance/<기능>/*Test.java`, 빈 어노테이션 없음. 사람은 plan 증명 표를 이미 승인했다), 작업 브랜치가 계획에서 벗어나 고친 자기 폴더의 `plan.md`(reviewer가 본다).
 - **관문 변경은 기능 코드와 다른 층으로, 아래에 둔다.** 예: 기능에 라이브러리가 필요하면 `build.gradle.kts`만 바꾼 층(`chore(deps): …`, 이유와 대안은 그 PR에)을 먼저 두고 기능 층을 그 위에 쌓는다. 공통 API 계약(`docs/common/conventions.md`)은 그 작업의 spec 층에서 고친다.
 - **위험 라벨**: PR을 쓴 맥락이 없는 `reviewer`가 `main`의 [`risk.md`](risk.md) 기준으로 층마다 붙인다. 위험한 줄에는 질문과 답을 인라인 코멘트로 달고, 나머지 파일은 "안 봐도 될 곳"에 지켜 주는 테스트와 함께 적는다. 사람은 짚은 줄에서 AI의 답이 맞는지 본다.
 - **라벨 없는 층**은 `gate-check`를 포함한 CI 필수 검사가 통과하고 `reviewer`의 "높음" 지적이 없으면 읽지 않고 머지해도 무방하다.
