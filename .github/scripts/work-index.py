@@ -29,7 +29,8 @@ WORK = Path("docs/work")
 ID = r"(?:P-)?[A-Z]+-\d+"
 DECL_RE = re.compile(r"^(새로|바꿈|결번):(.*)$", re.M)
 RANGE_RE = re.compile(rf"({ID})\s*~\s*((?:P-)?[A-Z]+-)?(\d+)")
-ID_RE = re.compile(rf"\b{ID}\b")
+# 경계는 \b로 보지 않는다. 한글 조사(SET-04가, X-02는)도 낱말 글자라 \b가 경계로 보지 않아서다
+ID_RE = re.compile(rf"(?<![A-Za-z0-9-]){ID}(?![0-9])")
 FOLDER_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 TABLE_ID_RE = re.compile(rf"^\|\s*\**({ID})\**\s*\|", re.M)
 
@@ -52,7 +53,11 @@ def expand(text: str) -> list[str]:
 
 
 def read_decls(spec: Path) -> dict[str, list[str]]:
-    head = spec.read_text(encoding="utf-8").split("\n## ", 1)[0]
+    return read_decls_text(spec.read_text(encoding="utf-8"))
+
+
+def read_decls_text(text: str) -> dict[str, list[str]]:
+    head = text.split("\n## ", 1)[0]
     decls: dict[str, list[str]] = {"새로": [], "바꿈": [], "결번": []}
     for kind, rest in DECL_RE.findall(head):
         decls[kind] += expand(rest)

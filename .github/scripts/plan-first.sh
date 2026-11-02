@@ -3,8 +3,9 @@
 #
 # 1. 머지한 작업 폴더의 intent.md·spec.md(main에 있는 것)를 고치거나 지우거나 옮기면 실패한다. 브랜치와 상관없다.
 # 2. work/<폴더>/<층> 브랜치가 코드(server/src/main, worker/, ios/)를 바꾸면
-#    - main의 docs/work/<폴더>/plan.md 증명 표에 데이터 행이 있어야 하고(템플릿 그대로나 "아직 계획 없음"은 안 된다)
-#    - 그 증명 표의 테스트 클래스가 main에 모두 있어야 한다. tests 층을 먼저 머지해야 구현 층이 들어간다.
+#    - main의 docs/work/<폴더>/plan.md에 증명 절이 있어야 하고("아직 계획 없음"은 안 된다)
+#    - 그 폴더 spec이 선언한 기능 ID(P-, 앱 확인 제외)마다 그 ID로 시작하는 @DisplayName의 인수 테스트가
+#      main에 있어야 한다. tests 층을 먼저 머지해야 구현 층이 들어간다.
 #      AI가 구현을 보고 테스트를 휘게 하는 길을 막는다(사람은 tests 층 코드를 읽지 않는다).
 # 3. work/ 브랜치가 아닌데 server/src/main을 바꾸면 실패하지 않고 경고만 남긴다(폴더 없이 하는 일인지는 사람이 본다).
 #
@@ -13,7 +14,6 @@
 # macOS 기본 bash 3.2에서도 돈다(로컬에서 돌려 보기 위해).
 
 branch="$1"; changed="$2"; ref="${3:-origin/main}"
-acceptance="server/src/test/java/com/chaekmeokja/acceptance/"
 fail=0
 
 echo "## 계획 없이 코드 없음"
@@ -52,33 +52,6 @@ if [ -z "$code" ]; then
   exit $fail
 fi
 
-plan="docs/work/$folder/plan.md"
-if ! text=$(git show "$ref:$plan" 2>/dev/null); then
-  echo "\`$folder\`의 코드를 바꿨는데 main에 \`$plan\`이 없어요. intent → spec → plan 층을 먼저 머지해요."
-  exit 1
-fi
-
-# 증명 표: 머리글에 ID와 테스트가 있는 표의 데이터 행에서 테스트 클래스 이름
-classes=$(printf '%s\n' "$text" | awk -F'|' '
-  /^\|/ {
-    if (!inh) { inh=1; idc=0; tc=0; for (i=2;i<NF;i++) { h=$i; gsub(/^ +| +$/,"",h); if (h=="ID") idc=i; if (h=="테스트") tc=i }; next }
-    if ($0 ~ /^\|[ :|-]+\|$/) next
-    if (idc && tc) print $tc
-    next }
-  { inh=0 }' | grep -oE '[A-Z][A-Za-z0-9_]*Test' | sort -u)
-if [ -z "$classes" ]; then
-  echo "main의 \`$plan\` 증명 표에 테스트 행이 없어요. 증명을 채운 plan 층을 먼저 머지해요."
-  exit 1
-fi
-
-missing=""
-for c in $classes; do
-  git ls-tree -r --name-only "$ref" -- "$acceptance" | grep -q "/$c\.java$" || missing="$missing $c"
-done
-if [ -n "$missing" ]; then
-  echo "\`$folder\`의 구현 층인데 증명 표의 테스트가 main에 아직 없어요:$missing"
-  echo "tests 층을 먼저 머지하고 \`gh stack sync\`로 이 층을 다시 올려요."
-  exit 1
-fi
-echo "\`$folder\`: main에 승인된 plan과 그 증명 테스트가 있어요."
+# 승인된 plan(증명 절 있음)과, 그 spec이 선언한 ID의 인수 테스트가 main에 먼저 있는지는 plan-check.py --ready가 본다
+python3 "$(cd "$(dirname "$0")" && pwd)/plan-check.py" --ready "$ref" "$folder" || exit 1
 exit $fail

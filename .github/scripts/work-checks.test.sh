@@ -45,44 +45,39 @@ mkdir -p docs/work/2026-07-01-i && echo "# Intent" > docs/work/2026-07-01-i/inte
 expect "색인: intent만 있는 폴더(spec 층 전) → 통과" 0 python3 -I "$scripts/work-index.py" .
 rm -rf docs/work/2026-07-01-i
 
-# --- plan-check ---
+# --- plan-check: spec 선언 ↔ @DisplayName ---
 test_class() { printf 'class %s {\n  @DisplayName("%s")\n  void t() { expectError(r, 404, "%s"); }\n}\n' "$1" "$2" "$3" > "$A/x/$1.java"; }
-plan() { printf '# Plan\n\n## 증명\n\n| ID | 상황 → 기대 | 테스트 |\n| --- | --- | --- |\n%s\n' "$1" > docs/work/2026-01-01-x/plan.md; }
+plan() { printf '# Plan\n\n## 바꿀 파일\n\n## 작업 순서\n\n## 위험\n\n## 증명\n\n%s\n' "$1" > docs/work/2026-01-01-x/plan.md; }
+plan '- X01Test가 X-01을, X02Test가 X-02를 확인한다'
+expect "증명: 빌드 전(선언 ID의 테스트가 하나도 없음) → 통과" 0 python3 -I "$scripts/plan-check.py" .
 test_class X01Test "X-01 정상 → 200" NOT_FOUND
 test_class X02Test "X-02 없음 → 404" NOT_FOUND
-plan $'| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
-expect "증명: 맞음" 0 python3 -I "$scripts/plan-check.py" .
-plan $'| X-01 | a | X01Test |'
-expect "증명: spec ID 빠짐 → 실패" 1 python3 -I "$scripts/plan-check.py" .
-plan $'| X-01 | a | X01Test |\n| X-02 | b | NoSuchTest |'
-expect "증명: 없는 테스트 클래스 → 실패" 1 python3 -I "$scripts/plan-check.py" .
-plan $'| X-01 | a | X01Test |\n| X-02 | b | X01Test |'
-expect "증명: 지정 클래스에 그 ID의 @DisplayName 없음 → 실패" 1 python3 -I "$scripts/plan-check.py" .
-plan $'| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
-test_class X03Test "X-01 덤 → 200" NOT_FOUND
-expect "증명: 표 밖의 인수 테스트 클래스 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+expect "증명: 선언 ID마다 @DisplayName 테스트 → 통과" 0 python3 -I "$scripts/plan-check.py" .
+rm -f "$A/x/X02Test.java"
+expect "증명: X-02의 테스트가 없음 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+plan $'- X01Test가 X-01을 확인한다\n- X-02는 앱에서 확인한다'
+expect "증명: 테스트 없는 ID를 앱에서 확인으로 적음 → 통과" 0 python3 -I "$scripts/plan-check.py" .
+plan '| ID | 무엇 | 테스트 |\n| --- | --- | --- |\n| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
+test_class X02Test "X-02 없음 → 404" NOT_FOUND
+expect "증명: 표로 써도 → 통과" 0 python3 -I "$scripts/plan-check.py" .
+test_class X03Test "Z-09 선언 안 된 ID" NOT_FOUND
+expect "증명: 선언 안 된 ID의 @DisplayName → 실패" 1 python3 -I "$scripts/plan-check.py" .
 rm -f "$A/x/X03Test.java"
 test_class X02Test "X-02 없음 → 404" NO_SUCH_CODE
 expect "증명: 표에 없는 에러 코드 → 실패" 1 python3 -I "$scripts/plan-check.py" .
-rm -f "$A/x/"*.java
-plan $'| X-01 | a | P01Test |\n| X-02 | b | P02Test |'
-expect "증명: 빌드 전(클래스 하나도 없음) → 통과" 0 python3 -I "$scripts/plan-check.py" .
-printf '# Plan\n\n아직 계획이 없다.\n' > docs/work/2026-01-01-x/plan.md
-test_class X02Test "Z-09 없는 ID" NOT_FOUND
-expect "증명: 표에 없는 @DisplayName ID → 실패" 1 python3 -I "$scripts/plan-check.py" .
 rm -f "$A/x/"*.java
 
 # --- plan-first ---
 git add -A && git commit -qm base && git branch -q -M main && git update-ref refs/remotes/origin/main HEAD
 printf 'M\tserver/src/main/A.java\n' > changed.txt
+printf '# Plan\n\n아직 계획이 없다.\n' > docs/work/2026-01-01-x/plan.md; git add -A && git commit -qm noplan && git update-ref refs/remotes/origin/main HEAD
 expect "계획 먼저: 계획 전 plan으로 코드 → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
 expect "계획 먼저: plan 없는 폴더로 코드 → 실패" 1 bash "$scripts/plan-first.sh" work/2026-09-09-none/api changed.txt
-printf '# Plan\n\n## 층과 바꿀 파일\n\n## 증명\n\n| ID | 상황 → 기대 | 테스트 |\n| --- | --- | --- |\n' > docs/work/2026-01-01-x/plan.md
-git add -A && git commit -qm tmpl && git update-ref refs/remotes/origin/main HEAD
-expect "계획 먼저: 템플릿 그대로(증명 행 없음) → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
-plan $'| X-01 | a | X01Test |'; git add -A && git commit -qm plan && git update-ref refs/remotes/origin/main HEAD
-expect "계획 먼저: 증명 테스트가 main에 없음(tests 층 전) → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
-test_class X01Test "X-01 정상 → 200" NOT_FOUND; git add -A && git commit -qm tests && git update-ref refs/remotes/origin/main HEAD
+plan '- X01Test가 X-01을, X02Test가 X-02를 확인한다'; git add -A && git commit -qm plan && git update-ref refs/remotes/origin/main HEAD
+expect "계획 먼저: 선언 ID의 테스트가 main에 없음(tests 층 전) → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
+test_class X01Test "X-01 정상 → 200" NOT_FOUND; git add -A && git commit -qm t1 && git update-ref refs/remotes/origin/main HEAD
+expect "계획 먼저: 일부 ID의 테스트만 main에 있음 → 실패" 1 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
+test_class X02Test "X-02 없음 → 404" NOT_FOUND; git add -A && git commit -qm t2 && git update-ref refs/remotes/origin/main HEAD
 expect "계획 먼저: 승인된 plan과 테스트가 main에 있음 → 통과" 0 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
 expect "계획 먼저: work 브랜치가 아니면 경고만" 0 bash "$scripts/plan-first.sh" fix/something changed.txt
 printf 'M\tios/CLAUDE.md\nM\tworker/CLAUDE.md\n' > changed.txt
@@ -93,7 +88,7 @@ printf 'M\tdocs/work/2026-01-01-x/spec.md\n' > changed.txt
 expect "머지한 작업의 spec 수정 → 실패(어느 브랜치든)" 1 bash "$scripts/plan-first.sh" fix/typo changed.txt
 printf 'A\tdocs/work/2026-09-09-new/spec.md\n' > changed.txt
 expect "새 작업 폴더의 spec 추가 → 통과" 0 bash "$scripts/plan-first.sh" work/2026-09-09-new/spec changed.txt
-rm -f changed.txt
+rm -f changed.txt "$A/x/"*.java
 
 # --- acceptance-lock ---
 printf 'class Old {\n  @Tag("pending")\n  void t() { assertThat(1).isEqualTo(1); }\n}\n' > "$A/x/OldTest.java"
