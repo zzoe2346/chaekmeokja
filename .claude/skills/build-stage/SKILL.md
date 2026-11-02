@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 ## 1. 명세 읽기
 
-- 기능 문서 `docs/product/features/<기능>.md`의 완료 기준과 정책(P-), `docs/dev/api/<기능>.md`, `docs/dev/api/conventions.md`의 에러 코드·상태 값, 필요하면 `docs/dev/data-model.md`.
+- 기능 문서 `docs/product/features/<기능>.md`의 완료 기준과 정책(P-), `docs/dev/api/<기능>.md`, `docs/common/conventions.md`의 에러 코드·상태 값, 필요하면 `docs/common/data-model.md`.
 - `docs/dev/roadmap.md` "구현 순서"에서 이 기능 문서의 범위 메모와 "시작 전에"를 확인한다.
 - 기능 ID를 받았으면 그 ID만, 아니면 문서의 모든 기능 ID를 한다. 영역으로 문서를 찾는다: AUTH→`auth`, LIB→`library`, SES·CAP→`session-capture`, REV→`review`, ACT·MY-06~09→`action`, MY-01~05→`highlights`, RVW→`reminder`, SET→`settings`.
 - 사람이 설계하는 영역(작업 큐, 멱등성, 되짚어 보기 완료, 해보기 동시성)은 ADR을 그대로 따른다. ADR에 없는 결정이 필요하면 멈춤 조건 7이다.

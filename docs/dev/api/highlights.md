@@ -1,7 +1,7 @@
 # 내 문장 API
 
 - 기획 문서: [`product/features/highlights.md`](../../product/features/highlights.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 ## GET /highlights
 

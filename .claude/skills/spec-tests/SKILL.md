@@ -12,7 +12,7 @@ disable-model-invocation: true
 ## 1. 읽기
 
 - `docs/product/features/$ARGUMENTS.md`의 모든 완료 기준과 정책(P-).
-- `docs/dev/api/$ARGUMENTS.md`, `docs/dev/api/conventions.md`(에러 코드, 상태 값, 공통 규칙).
+- `docs/dev/api/$ARGUMENTS.md`, `docs/common/conventions.md`(에러 코드, 상태 값, 공통 규칙).
 - 결정 기록 `docs/dev/decisions/`.
 - 문서끼리 어긋나거나 응답 모양이 정해지지 않은 곳이 있으면 테스트를 지어내지 말고 **한 번에 모아 묻는다.** 답을 받으면 `/decide` 절차로 문서에 남긴 뒤 진행한다.
 

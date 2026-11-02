@@ -1,6 +1,6 @@
 # 아키텍처
 
-- 데이터 모델: [`data-model.md`](data-model.md) · API: [`api/`](api/conventions.md) · 설계 결정: [`decisions/`](decisions/README.md)
+- 데이터 모델: [`data-model.md`](data-model.md) · API: [`api/`](conventions.md) · 설계 결정: [`decisions/`](../dev/decisions/README.md)
 
 ## 구성
 
@@ -30,16 +30,16 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 3. 고른 순위와 프롬프트 버전을 `PAGE_SENTENCES`에 저장한다.
 4. API는 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 2개를 `recommended`로 준다(P-REV-02).
 
-표시를 모르는 채로 고르게 하는 이유는 [ADR 0007](decisions/0007-recommend-without-marks.md).
+표시를 모르는 채로 고르게 하는 이유는 [ADR 0007](../dev/decisions/0007-recommend-without-marks.md).
 
 
 ## 주요 설계 결정
 
-대안을 비교해 고른 결정은 [`decisions/`](decisions/README.md)에 한 파일씩 남긴다(OCR 위치, 표시 판별, 작업 큐, 데이터베이스 등).
+대안을 비교해 고른 결정은 [`decisions/`](../dev/decisions/README.md)에 한 파일씩 남긴다(OCR 위치, 표시 판별, 작업 큐, 데이터베이스 등).
 
 ## 모듈 경계
 
-목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. AI가 작업해도 지켜지도록 **테스트로 검사한다**: 모듈 사이는 Spring Modulith, 모듈 안쪽은 ArchUnit([ADR 0008](decisions/0008-module-boundary-check.md)).
+목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. AI가 작업해도 지켜지도록 **테스트로 검사한다**: 모듈 사이는 Spring Modulith, 모듈 안쪽은 ArchUnit([ADR 0008](../dev/decisions/0008-module-boundary-check.md)).
 
 여기서 "모듈"은 `server/CLAUDE.md`의 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
 
@@ -71,7 +71,7 @@ private final HighlightQuery highlightQuery;    // action 모듈 안
 | ID | 정책 | 값 | 이유 |
 | --- | --- | --- | --- |
 | P-JOB-01 | 분석 작업 제한 시간 | 사진 1장당 60초 | 넘으면 실패로 보고 재시도한다 |
-| P-JOB-02 | 분석 재시도 | 최대 3회, 30초·2분·10분 뒤([ADR 0011](decisions/0011-job-queue-lease.md), 잠정) | 일시적 오류는 넘기고, 계속 실패하면 낮은 인식으로 처리해 REV-08 화면을 띄운다 |
+| P-JOB-02 | 분석 재시도 | 최대 3회, 30초·2분·10분 뒤([ADR 0011](../dev/decisions/0011-job-queue-lease.md), 잠정) | 일시적 오류는 넘기고, 계속 실패하면 낮은 인식으로 처리해 REV-08 화면을 띄운다 |
 | P-JOB-03 | LLM 실패 시 | 추천 문장·액션 없이 진행, 감지된 문장은 원문대로 보여 준다 | LLM이 없어도 문장을 남기는 핵심 흐름은 돌아가야 한다 |
 
 ## 백엔드 관점에서 보여줄 수 있는 주제

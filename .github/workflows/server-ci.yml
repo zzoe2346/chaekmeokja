@@ -48,9 +48,9 @@ jobs:
           git diff --name-only "$BASE...$HEAD" > changed.txt
           has() { grep -qE "$1" changed.txt && echo true || echo false; }
           {
-            echo "server=$(has '^(server/|\.github/workflows/server-ci\.yml|\.github/scripts/|docs/dev/api/conventions\.md)')"
+            echo "server=$(has '^(server/|\.github/workflows/server-ci\.yml|\.github/scripts/|docs/common/conventions\.md)')"
             echo "acceptance=$(has '^server/src/test/java/com/chaekmeokja/acceptance/')"
-            echo "features=$(has '^(docs/product/features/|docs/dev/api/conventions\.md)')"
+            echo "features=$(has '^(docs/product/features/|docs/common/conventions\.md)')"
           } >> "$GITHUB_OUTPUT"
           cat changed.txt >> "$GITHUB_STEP_SUMMARY"
 

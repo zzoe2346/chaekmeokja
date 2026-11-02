@@ -6,7 +6,7 @@ iOS 앱을 만들 때 볼 디자인 자료다. claude.ai에 있는 시안과 디
 | --- | --- |
 | [`design-system.md`](design-system.md) | 원칙, 색·글자·간격, Liquid Glass 쓰는 법, 말투와 화면 표기 규칙, 컴포넌트 7종(SwiftUI 대응 포함) |
 | [`tokens.json`](tokens.json) | 색(라이트·다크·대비 증가 4테마), 글자 스타일, 간격, 모서리 값 |
-| `screens/` | 화면 시안 19장(PNG 2배, HTML 원본). 화면 ID·상태별 시안 지도는 [`../product/screens.md`](../product/screens.md) |
+| `screens/` | 화면 시안 19장(PNG 2배, HTML 원본). 화면 ID·상태별 시안 지도는 [`../common/screens.md`](../common/screens.md) |
 
 ## 원칙
 

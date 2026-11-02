@@ -1,7 +1,7 @@
 # 인증 API
 
 - 기획 문서: [`product/features/auth.md`](../../product/features/auth.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 ## POST /auth/{provider}/login
 

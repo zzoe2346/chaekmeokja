@@ -34,11 +34,11 @@ docs/
 
 | 언제 | 볼 문서 |
 | --- | --- |
-| 기능을 구현·테스트할 때 | `product/features/<기능>.md` + `dev/api/<기능>.md` + `dev/api/conventions.md` |
-| 테이블을 만들 때 | `dev/data-model.md` |
-| 구조·기술 선택이 궁금할 때 | `dev/architecture.md`, `dev/decisions/` |
+| 기능을 구현·테스트할 때 | `product/features/<기능>.md` + `dev/api/<기능>.md` + `common/conventions.md` |
+| 테이블을 만들 때 | `common/data-model.md` |
+| 구조·기술 선택이 궁금할 때 | `common/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |
-| 화면(iOS)을 만들 때 | `product/screens.md` → 시안 + `product/features/<기능>.md` + `design/design-system.md` |
+| 화면(iOS)을 만들 때 | `common/screens.md` → 시안 + `product/features/<기능>.md` + `design/design-system.md` |
 
 우선순위: API 계약(`dev/api`) = 기능 명세(`product/features`) > 데이터 모델 > 나머지. 둘이 어긋나면 작업을 멈추고 사람에게 묻습니다.
 

@@ -43,7 +43,7 @@ chore: GitHub Actions에 테스트 작업 추가
 - 설명은 `.github/pull_request_template.md`를 채운다. Claude Code에서는 `/pr`이 만든다.
 - 머지는 **Squash merge**(`gh stack merge <PR> --yes --squash`, 그 PR과 아래 층 전부). PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
 - 기획·API가 바뀌면 문서(`docs/`)와 코드를 같은 PR에 넣는다.
-- 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`dev/architecture.md` "모듈 경계").
+- 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
 - 머지한 뒤 `docs/dev/roadmap.md`의 진행 상황을 체크한다.
 
 ## 리뷰와 머지

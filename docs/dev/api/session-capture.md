@@ -1,7 +1,7 @@
 # 독서 세션과 사진 업로드 API
 
 - 기획 문서: [`product/features/session-capture.md`](../../product/features/session-capture.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 
 사진 파일은 API 서버를 거치지 않고 발급받은 URL로 객체 저장소에 직접 올립니다. 서버는 "사진 등록"과 "업로드 완료 통보" 두 번만 받고, 완료 통보와 같은 트랜잭션에서 분석 작업을 큐에 넣습니다.

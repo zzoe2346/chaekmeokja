@@ -9,19 +9,19 @@
 | 무엇 | 기준 문서 |
 | --- | --- |
 | 기능 동작, 완료 기준, 정책 값(P-) | `product/features/<기능>.md` |
-| API 요청·응답, 에러 코드, 상태 값 | `dev/api/<기능>.md`, `dev/api/conventions.md` |
-| 테이블과 칼럼 | `dev/data-model.md` |
+| API 요청·응답, 에러 코드, 상태 값 | `dev/api/<기능>.md`, `common/conventions.md` |
+| 테이블과 칼럼 | `common/data-model.md` |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
-| 화면 목록, 탭, 화면별 API, 시안 지도 | `product/screens.md` |
+| 화면 목록, 탭, 화면별 API, 시안 지도 | `common/screens.md` |
 | 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
-| 이벤트 | `dev/events.md` |
+| 이벤트 | `common/events.md` |
 | 아직 정하지 않은 것 | `open-questions.md` |
 
 ## 바꿀 때 같이 고칠 곳
 
-- **정책 값**: 기능 문서의 정책 표 → `dev/api/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
+- **정책 값**: 기능 문서의 정책 표 → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
 - **동작**: 기능 문서의 완료 기준과 API 문서를 함께. API 계약이 바뀌면 고치기 전에 먼저 묻는다.
-- **테이블**: `dev/data-model.md`의 ERD와 설명을 함께.
+- **테이블**: `common/data-model.md`의 ERD와 설명을 함께.
 - **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 기능 문서에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 - **디자인**: 순서는 `design/README.md` "바꿀 때".
 

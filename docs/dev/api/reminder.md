@@ -1,7 +1,7 @@
 # 복습 API
 
 - 기획 문서: [`product/features/reminder.md`](../../product/features/reminder.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 ## 복습: 오늘의 문장
 

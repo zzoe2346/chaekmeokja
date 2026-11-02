@@ -20,9 +20,9 @@ API 계약은 서버와 iOS의 약속이라, 한쪽만 바뀌면 앱이 깨진�
 
 1. `docs/product/features/<기능>.md`: 동작이 바뀌면 완료 기준
 2. `docs/dev/api/<기능>.md`: 요청·응답 예시와 설명
-3. `docs/dev/api/conventions.md`: 에러 코드 표, 상태 값, 엔드포인트 표, `/app-config` 정책 값 중 해당하는 것
-4. `docs/dev/data-model.md`: 테이블이 바뀌면
-5. `docs/product/screens.md`: 화면별 API 칸이 바뀌면
+3. `docs/common/conventions.md`: 에러 코드 표, 상태 값, 엔드포인트 표, `/app-config` 정책 값 중 해당하는 것
+4. `docs/common/data-model.md`: 테이블이 바뀌면
+5. `docs/common/screens.md`: 화면별 API 칸이 바뀌면
 
 ## 3. 코드
 
