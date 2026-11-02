@@ -6,7 +6,8 @@
 
 1. 증명 표가 있는 plan.md는, 그 폴더 spec.md가 "새로"·"바꿈"으로 선언한 기능 ID를 증명 표나 "앱 확인 대상"에 모두 둔다.
    정책 ID(P-)는 다른 기능의 테스트가 확인하기도 해서(예: settings가 정한 P-DATA-02를 library가 확인) 여기서는 요구하지 않는다
-2. 증명 표 "테스트" 칸의 클래스가 acceptance/ 아래에 실제로 있다
+2. 증명 표 "테스트" 칸의 클래스가 acceptance/ 아래에 실제로 있다.
+   다만 그 plan의 클래스가 하나도 없으면 아직 빌드 전(plan 층)이라 건너뛴다. tests 층이 하나라도 더하면 전부 있어야 한다
 3. 인수 테스트의 @DisplayName은 기능·정책 ID로 시작하고, 그 ID가 어느 plan.md 증명 표에 있다
 4. expectError(..., "CODE")와 jsonPath("$.code").isEqualTo|value("CODE")의 code가 conventions.md 에러 표에 있다
 
@@ -124,8 +125,10 @@ def main() -> int:
                 proof_rows += rows
         if not proof_rows:
             continue
-        checked.append(folder.name)
 
+        planned = {n for _, row in proof_rows for n in CLASS_RE.findall(row.get("테스트", "").replace("`", ""))}
+        built = any(n in sources for n in planned)
+        checked.append(folder.name if built else f"{folder.name}(빌드 전)")
         ids_here: set[str] = set()
         for line_no, row in proof_rows:
             found = ID_RE.findall(row.get("ID", ""))
@@ -136,7 +139,7 @@ def main() -> int:
             if not names:
                 report.error(plan, line_no, "증명 표 '테스트' 칸에 테스트 클래스가 없다")
             for name in names:
-                if name not in sources:
+                if built and name not in sources:
                     report.error(plan, line_no, f"테스트 클래스 {name}: {ACCEPTANCE}에 없다")
         proof_ids |= ids_here
 

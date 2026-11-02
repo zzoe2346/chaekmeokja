@@ -48,6 +48,11 @@ plan $'| X-01 | a | X01Test |'
 expect "증명: spec ID 빠짐 → 실패" 1 python3 -I "$scripts/plan-check.py" .
 plan $'| X-01 | a | X01Test |\n| X-02 | b | NoSuchTest |'
 expect "증명: 없는 테스트 클래스 → 실패" 1 python3 -I "$scripts/plan-check.py" .
+rm -f "$A/x/"*.java
+plan $'| X-01 | a | P01Test |\n| X-02 | b | P02Test |'
+expect "증명: 빌드 전(클래스 하나도 없음) → 통과" 0 python3 -I "$scripts/plan-check.py" .
+test_class X01Test "X-01 정상 → 200" NOT_FOUND
+test_class X02Test "X-02 없음 → 404" NOT_FOUND
 plan $'| X-01 | a | X01Test |\n| X-02 | b | X02Test |'
 test_class X02Test "X-02 없음 → 404" NO_SUCH_CODE
 expect "증명: 표에 없는 에러 코드 → 실패" 1 python3 -I "$scripts/plan-check.py" .
