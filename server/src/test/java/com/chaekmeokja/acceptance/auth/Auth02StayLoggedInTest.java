@@ -52,16 +52,18 @@ class Auth02StayLoggedInTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("AUTH-02 쓴 리프레시 토큰이 다시 오면(탈취 감지) → 그 계정의 리프레시 토큰이 모두 끊겨 다른 기기 것도 401 REFRESH_TOKEN_INVALID")
+	@DisplayName("AUTH-02 쓴 리프레시 토큰이 다시 오면(탈취 감지) → 그 계정의 리프레시 토큰이 모두 끊겨 다른 기기 것도 401 REFRESH_TOKEN_INVALID, 이미 나간 액세스 토큰은 만료까지 쓸 수 있다")
 	void reuseRevokesAllTokensOfAccount() {
 		TestUser phone = signUp();
 		TestUser tablet = signUp(phone.identity());
-		String rotated = expectJson(refresh(phone.refreshToken()), 200).get("refreshToken").asString();
+		JsonNode rotated = expectJson(refresh(phone.refreshToken()), 200);
 
 		expectError(refresh(phone.refreshToken()), 401, "REFRESH_TOKEN_INVALID");
 
-		expectError(refresh(rotated), 401, "REFRESH_TOKEN_INVALID");
+		expectError(refresh(rotated.get("refreshToken").asString()), 401, "REFRESH_TOKEN_INVALID");
 		expectError(refresh(tablet.refreshToken()), 401, "REFRESH_TOKEN_INVALID");
+		expectJson(api(rotated.get("accessToken").asString()).get().uri("/me").exchange(), 200);
+		expectJson(tablet.api().get().uri("/me").exchange(), 200);
 	}
 
 	@Tag("pending")

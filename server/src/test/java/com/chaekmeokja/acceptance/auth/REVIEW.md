@@ -2,7 +2,7 @@
 
 기능 문서: docs/product/features/auth.md · API: docs/dev/api/auth.md (`GET /me`·`POST /me/agreements`는 docs/dev/api/settings.md)
 
-공통 준비: 이 단계는 애플 로그인만 확인한다(기능 문서 "단계", 해석 2). 애플은 가짜 공급자 서버(`support/FakeProviders`)가 흉내 낸다. 서버는 진짜 검증(서명, 발급자, 대상, 만료, nonce, 코드 교환)을 그대로 돌린다. 시간은 테스트 시계(`support/TestClock`)로 움직이고 테스트마다 2026-11-02T00:00:00Z에서 시작한다. 테스트마다 새 공급자 사용자를 만들어 서로 겹치지 않는다.
+공통 준비: 이 단계는 애플 로그인만 확인한다(기능 문서 "단계", 해석 2). 애플은 가짜 공급자 서버(`support/FakeProviders`)가 흉내 낸다. 서버는 진짜 검증(서명, 발급자, 대상, 만료, nonce, 코드 교환)을 그대로 돌린다. 시간은 테스트 시계(`support/TestClock`)로 움직이고 테스트마다 2026-11-02T00:00:00Z에서 시작한다. 테스트마다 새 공급자 사용자를 만들어 서로 겹치지 않는다. "발급하지 않은 토큰"(로그인 필요 검사, `ApiAssertions.expectLoginRequired`)은 네 가지다: 모양부터 틀린 값, 서명 없는 JWT(`alg none`), 모르는 키로 서명한 JWT(sub는 사용자 ID 모양, 아직 유효 기간 안), 애플 identityToken을 액세스 토큰처럼 보낸 것.
 
 ## 대조표
 
@@ -20,7 +20,7 @@
 | AUTH-01 | 로그인이 필요한 `GET /me` | Auth01LoginTest | 토큰 없이, 그리고 책먹자가 발급하지 않은 토큰으로 `GET /me` → 둘 다 401 `UNAUTHORIZED` | | |
 | AUTH-02 | 토큰 갱신 | Auth02StayLoggedInTest | 가입 → `POST /auth/refresh` → 200, 리프레시 토큰이 새 값, `expiresIn` 3600, 새 액세스 토큰으로 `GET /me` 200 같은 id | | |
 | AUTH-02 | 쓴 리프레시 토큰은 즉시 폐기 | Auth02StayLoggedInTest | 갱신 한 번 → 같은 리프레시 토큰으로 다시 갱신 → 401 `REFRESH_TOKEN_INVALID` | | |
-| AUTH-02 | 폐기된 토큰이 다시 오면 계정 토큰을 모두 끊음 | Auth02StayLoggedInTest | 같은 사람이 폰·태블릿 두 번 로그인 → 폰 토큰 갱신 → 쓴 폰 토큰 다시 갱신(401 `REFRESH_TOKEN_INVALID`) → 폰의 새 토큰, 태블릿 토큰도 각각 401 `REFRESH_TOKEN_INVALID` | | 해석 7 |
+| AUTH-02 | 폐기된 토큰이 다시 오면 계정 토큰을 모두 끊음 | Auth02StayLoggedInTest | 같은 사람이 폰·태블릿 두 번 로그인 → 폰 토큰 갱신 → 쓴 폰 토큰 다시 갱신(401 `REFRESH_TOKEN_INVALID`) → 폰의 새 토큰, 태블릿 토큰도 각각 401 `REFRESH_TOKEN_INVALID` → 폰의 새 액세스 토큰과 태블릿 액세스 토큰으로 `GET /me`는 200(만료까지 쓸 수 있음) | | 해석 7 |
 | AUTH-02 | 모르는 리프레시 토큰 | Auth02StayLoggedInTest | 발급한 적 없는 값으로 갱신 → 401 `REFRESH_TOKEN_INVALID` | | |
 | AUTH-02 | 같은 리프레시 토큰 갱신이 동시에 | Auth02StayLoggedInTest | 같은 리프레시 토큰으로 갱신 5번을 동시에 출발 → 200은 정확히 하나, 나머지 4개는 401 `REFRESH_TOKEN_INVALID` | 5개 동시 | 해석 8 |
 | AUTH-02 | 로그아웃 전까지 로그인 상태 | Auth02StayLoggedInTest | 가입 → `POST /auth/logout`(본문에 리프레시 토큰) → 204 → 그 리프레시 토큰으로 갱신 → 401 `REFRESH_TOKEN_INVALID` | | 해석 9 |
@@ -33,12 +33,12 @@
 | P-AUTH-01 | 쓸 때마다 새 30일 | PAuth01TokenLifetimeTest | 가입 → 29일 뒤 갱신 → 그로부터 30일-1초 뒤 새 토큰으로 갱신 200 → 그 토큰은 다시 30일 뒤 401 `REFRESH_TOKEN_INVALID` | 갱신 기준 30일-1초 / 30일 | 해석 1 |
 | P-AUTH-02 | 공급자 + 공급자 사용자 ID로 구분 | PAuth02AccountIdentityTest | 애플 가입 → 같은 애플 ID(sub)인데 애플 쪽 이메일만 바뀐 채 로그인 → 200 같은 계정, `isNewUser` false | | |
 | P-AUTH-02 | 같은 공급자, 다른 ID | PAuth02AccountIdentityTest | 애플 가입 → 다른 애플 ID, 같은 이메일로 로그인 → 묻지 않고 200, 새 계정(`isNewUser` true, 다른 id) | | 해석 10 |
-| P-AUTH-02 | 이메일은 없을 수 있다 | PAuth02AccountIdentityTest | identityToken에 이메일이 없는 애플 사용자 로그인 → 200 가입, `user.emailMasked` 키가 있고 값은 null | | |
+| P-AUTH-02 | 이메일은 없을 수 있다 | PAuth02AccountIdentityTest | identityToken에 이메일이 없는 애플 사용자 로그인 → 200 가입, `user.emailMasked` 키가 있고 값은 null, 받은 토큰으로 `GET /me`의 `emailMasked`도 키가 있고 null | | |
 | AUTH-04 | 첫 가입 직후는 고지 전 | Auth04AgreementsTest | 가입 → `GET /me` → `agreements` 키가 있고 값은 null | | |
 | AUTH-04 | 확인 시각과 버전을 남긴다 | Auth04AgreementsTest | 가입 → 3분 5초 뒤 `POST /me/agreements`(`ageConfirmed` true, 약관 2026-10-01, 처리방침 2026-10-15) → 200, `ageConfirmedAt` "2026-11-02T00:03:05Z", 두 버전이 각자 칸에 그대로, `GET /me`의 `agreements`가 응답과 같다 | | 해석 12 |
 | AUTH-04 | 확인해야 한다 | Auth04AgreementsTest | `ageConfirmed` false → 422 `VALIDATION_FAILED`, `GET /me`의 `agreements`는 여전히 null | | |
-| AUTH-04 | 확인해야 한다 | Auth04AgreementsTest | `ageConfirmed` 없이 → 422 `VALIDATION_FAILED` | | |
-| AUTH-04 | 버전이 필요하다 | Auth04AgreementsTest | `termsVersion` 없이, `privacyVersion` 없이 → 각각 422 `VALIDATION_FAILED` | | 해석 12 |
+| AUTH-04 | 확인해야 한다 | Auth04AgreementsTest | `ageConfirmed` 없이 → 422 `VALIDATION_FAILED`, `GET /me`의 `agreements`는 여전히 null | | |
+| AUTH-04 | 버전이 필요하다 | Auth04AgreementsTest | `termsVersion` 없이, `privacyVersion` 없이 → 각각 422 `VALIDATION_FAILED`, 그 뒤 `GET /me`의 `agreements`는 여전히 null | | 해석 12 |
 | AUTH-04 | 약관이 바뀌면 다시 부른다 | Auth04AgreementsTest | 약관 2026-10-01·처리방침 2026-10-15로 확인 → 40일 뒤 다시 로그인해 약관만 2026-12-01로 확인 → 200 → `GET /me`가 약관 2026-12-01, 처리방침 2026-10-15, "2026-12-12T00:00:00Z" | | 해석 12 |
 | AUTH-04 | 로그인이 필요하다 | Auth04AgreementsTest | 토큰 없이, 발급하지 않은 토큰으로 `POST /me/agreements` → 둘 다 401 `UNAUTHORIZED` | | |
 
@@ -85,7 +85,7 @@
 
 ### 해석 7 (AUTH-02 탈취 감지)
 - 문서: "폐기된 토큰이 다시 오면 그 계정의 토큰을 모두 끊는다"
-- 이렇게 옮김: 그 계정의 **리프레시 토큰을 모두**(다른 기기 것 포함) 끊는다. 이미 발급한 액세스 토큰은 확인하지 않았다(JWT라 만료까지 쓸 수 있다고 본다)
+- 이렇게 옮김: 그 계정의 **리프레시 토큰을 모두**(다른 기기 것 포함) 끊는다. 이미 발급한 액세스 토큰은 만료까지 쓸 수 있다(두 기기의 `GET /me` 200으로 확인. 기능 문서 "서버 규칙"에 정함)
 - 다른 해석: 그 토큰에서 갈라진 갱신 사슬(같은 기기)만 끊는다. 또는 액세스 토큰까지 바로 막는다
 - 사람의 답: (2026-11-02) 이렇게 옮긴 대로
 
@@ -122,6 +122,8 @@
 ### 해석 13 (테스트하지 않은 것)
 - 문서에 없거나 HTTP로 볼 수 없어 테스트하지 않았다. 필요하면 기능 문서에 정하고 테스트를 더한다
   - 애플 리프레시 토큰을 암호화해 저장하는지(D01, 계정 삭제 SET-05 때 해지 호출로 간접 확인)
+  - 422 `VALIDATION_FAILED`의 `details.fields`(conventions.md에 모양이 없다). 상태와 code만 본다
+  - 애플 `nonce`가 빠진 로그인, `refreshToken`이 빠진 갱신·로그아웃의 응답 코드
   - 애플이 아닌 공급자 경로(`/auth/kakao/login`, `/auth/facebook/login`)의 응답 코드. 이 단계에서 정하지 않았다
 - 사람의 답: (2026-11-02) 이렇게 옮긴 대로
 
@@ -138,4 +140,4 @@
 
 - 인증·권한: `Auth01LoginTest`, `Auth02StayLoggedInTest`, `Auth04AgreementsTest`, `PAuth01TokenLifetimeTest`, `PAuth02AccountIdentityTest`(auth 전체가 인증이다)
 - 동시 요청: `Auth01LoginTest.concurrentFirstLoginsCreateOneAccount`, `Auth02StayLoggedInTest.concurrentRefreshSucceedsOnce`
-- 지원 코드(다음 기능도 함께 쓰고, 함께 잠긴다): `support/FakeProviders`(가짜가 실제 애플처럼 답하는지), `support/AcceptanceTest`(`signUp`, 테스트 시계), `support/ApiAssertions`(`expectLoginRequired`, `expectHiddenFromOtherUser`), `support/Concurrently`
+- 지원 코드(다음 기능도 함께 쓰고, 함께 잠긴다): `support/FakeProviders`(가짜가 실제 애플처럼 답하는지), `support/AcceptanceTest`(`signUp`, 테스트 시계), `support/TestClock`(경계값 테스트가 모두 기댄다), `support/ApiAssertions`(`expectLoginRequired`의 위조 토큰 네 가지, `expectHiddenFromOtherUser`), `support/Concurrently`

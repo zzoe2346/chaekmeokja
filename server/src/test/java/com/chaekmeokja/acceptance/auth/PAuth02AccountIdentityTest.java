@@ -46,13 +46,16 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 
 	@Tag("pending")
 	@Test
-	@DisplayName("P-AUTH-02 애플 토큰에 이메일이 없으면 → 200으로 가입되고 user.emailMasked는 null")
+	@DisplayName("P-AUTH-02 애플 토큰에 이메일이 없으면 → 200으로 가입되고 로그인 응답과 GET /me의 emailMasked는 null")
 	void accountWithoutEmail() {
 		JsonNode body = expectJson(login(providers().newUser("apple", null)), 200);
 
 		assertThat(body.get("isNewUser").asBoolean()).isTrue();
 		assertThat(body.get("user").has("emailMasked")).as("값이 없어도 키는 내려준다").isTrue();
 		assertThat(body.get("user").get("emailMasked").isNull()).isTrue();
+		JsonNode me = expectJson(api(body.get("accessToken").asString()).get().uri("/me").exchange(), 200);
+		assertThat(me.has("emailMasked")).isTrue();
+		assertThat(me.get("emailMasked").isNull()).isTrue();
 	}
 
 }
