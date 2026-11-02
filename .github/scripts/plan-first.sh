@@ -32,7 +32,8 @@ while IFS=$'\t' read -r status path newpath; do
   esac
 done < "$changed"
 
-code=$(cut -f2- "$changed" | tr '\t' '\n' | grep -E '^(server/src/main/|worker/|ios/)' || true)
+# 코드: server/src/main, worker, ios 아래의 문서(.md)가 아닌 파일
+code=$(cut -f2- "$changed" | tr '\t' '\n' | grep -E '^(server/src/main/|worker/|ios/)' | grep -vE '\.md$' || true)
 
 case "$branch" in
   work/*/*) ;;

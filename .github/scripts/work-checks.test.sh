@@ -85,6 +85,8 @@ expect "계획 먼저: 증명 테스트가 main에 없음(tests 층 전) → 실
 test_class X01Test "X-01 정상 → 200" NOT_FOUND; git add -A && git commit -qm tests && git update-ref refs/remotes/origin/main HEAD
 expect "계획 먼저: 승인된 plan과 테스트가 main에 있음 → 통과" 0 bash "$scripts/plan-first.sh" work/2026-01-01-x/api changed.txt
 expect "계획 먼저: work 브랜치가 아니면 경고만" 0 bash "$scripts/plan-first.sh" fix/something changed.txt
+printf 'M\tios/CLAUDE.md\nM\tworker/CLAUDE.md\n' > changed.txt
+expect "계획 먼저: 폴더 안 문서(CLAUDE.md)는 코드가 아님 → 통과" 0 bash "$scripts/plan-first.sh" work/2026-09-09-none/docs changed.txt
 printf 'A\tdocs/x.md\n' > changed.txt
 expect "계획 먼저: 문서만 바꾸면 통과" 0 bash "$scripts/plan-first.sh" work/2026-09-09-none/intent changed.txt
 printf 'M\tdocs/work/2026-01-01-x/spec.md\n' > changed.txt
@@ -114,5 +116,10 @@ expect "잠금: 내용 변경 + tests-approved → 통과" 0 bash "$scripts/acce
 git reset -q --hard "$base"
 git rm -q "$A/x/OldTest.java"; git commit -qm del
 expect "잠금: 머지된 테스트 삭제 → 실패" 1 bash "$scripts/acceptance-lock.sh" "$base" HEAD false
+git reset -q --hard "$base"
+printf '# 표\n' > "$A/x/REVIEW.md"; git add -A && git commit -qm doc && base2=$(git rev-parse HEAD)
+git rm -q "$A/x/REVIEW.md"; git commit -qm deldoc
+out=$(GITHUB_OUTPUT="$repo/out.txt" bash "$scripts/acceptance-lock.sh" "$base2" HEAD false 2>/dev/null; cat "$repo/out.txt")
+case "$out" in *content_changed=false*) ok "잠금: 문서만 지우면 위반이지만 pending 검사는 부르지 않음";; *) no "잠금: 문서만 지우면 위반이지만 pending 검사는 부르지 않음";; esac
 
 exit $fail

@@ -42,6 +42,8 @@ violations=""
 added=""
 features=""
 add_feature() { case " $features " in *" $1 "*) ;; *) features="${features:+$features }$1";; esac; }
+# 테스트 코드(.java)가 바뀌었을 때만 "pending은 모두 실패" 검사를 돌린다. 문서(.md 등) 변경은 위반이지만 그 검사와 상관없다
+java_changed=false
 
 g diff --name-status -M --no-color "$base...$head" -- "$root" > "$work/files"
 
@@ -52,7 +54,7 @@ while IFS=$'\t' read -r status path newpath; do
     A)
       add_feature "$(feature_of "$path")"
       case "$path" in
-        "${root}support/"*) violations="$violations\n- \`$path\`: 지원 코드의 새 파일"; continue;;
+        "${root}support/"*) violations="$violations\n- \`$path\`: 지원 코드의 새 파일"; case "$path" in *.java) java_changed=true;; esac; continue;;
         "$root"*/*Test.java) ;;
         *) violations="$violations\n- \`$path\`: 테스트 클래스(*Test.java)가 아닌 새 파일"; continue;;
       esac
@@ -60,13 +62,19 @@ while IFS=$'\t' read -r status path newpath; do
         violations="$violations\n- \`$path\`: 새 테스트에 스프링 빈 어노테이션이 있음"
       else
         added="$added\n- \`$path\`"
+        java_changed=true
       fi
       continue;;
-    D) violations="$violations\n- \`$path\`: 지운 파일"; add_feature "$(feature_of "$path")"; continue;;
+    D) violations="$violations\n- \`$path\`: 지운 파일"
+       case "$path" in *.java) add_feature "$(feature_of "$path")"; java_changed=true;; esac
+       continue;;
     *) violations="$violations\n- \`$path\` → \`$newpath\`: 이름 바꿈·복사·종류 바뀜($status)"
-       add_feature "$(feature_of "$path")"; add_feature "$(feature_of "${newpath:-$path}")"; continue;;
+       add_feature "$(feature_of "$path")"; add_feature "$(feature_of "${newpath:-$path}")"; java_changed=true; continue;;
   esac
 
+  case "$path" in *.java) ;; *)
+    violations="$violations\n- \`$path\`: 테스트가 아닌 파일이 바뀜"; continue;;
+  esac
   g diff -a --no-textconv --no-ext-diff -U0 --no-color "$base...$head" -- "$path" > "$work/diff"
   file_bad=""
   in_hunk=false
@@ -94,11 +102,11 @@ while IFS=$'\t' read -r status path newpath; do
   if [ -n "$file_bad" ]; then
     violations="$violations\n- \`$path\`$file_bad"
     add_feature "$(feature_of "$path")"
+    java_changed=true
   fi
 done < "$work/files"
 
-content_changed=false
-[ -n "$violations$added" ] && content_changed=true
+content_changed=$java_changed
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
   echo "content_changed=$content_changed" >> "$GITHUB_OUTPUT"
   echo "features=$features" >> "$GITHUB_OUTPUT"
