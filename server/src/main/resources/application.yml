@@ -9,6 +9,10 @@ spring:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:chaekmeokja}?logServerErrorDetail=false
     username: ${POSTGRES_USER:chaekmeokja}
     password: ${POSTGRES_PASSWORD:chaekmeokja}
+  web:
+    resources:
+      # API 서버라 정적 파일이 없다. 켜 두면 모든 경로(/**)가 정적 리소스 핸들러에 맞아 SecurityConfig가 없는 경로와 열린 핸들러를 가르지 못한다
+      add-mappings: false
   jpa:
     open-in-view: false
     hibernate:
