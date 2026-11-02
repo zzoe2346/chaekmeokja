@@ -24,7 +24,7 @@
 ## 문서
 
 - 지도는 `docs/README.md`. 기능마다 기획 `docs/product/features/<기능>.md`(무엇, 완료 기준, 정책 P-)와 개발 `docs/dev/api/<기능>.md`(API 계약)가 같은 이름으로 한 쌍이다.
-- 공통 API 규칙·에러 코드·상태 값은 `docs/dev/api/conventions.md`, 화면은 `docs/product/screens.md`, 설계 결정은 `docs/dev/decisions/`, 아직 정하지 않은 것은 `docs/open-questions.md`.
+- 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 화면은 `docs/common/screens.md`, 설계 결정은 `docs/dev/decisions/`, 아직 정하지 않은 것은 `docs/open-questions.md`.
 - 작업에 필요한 기능 문서만 읽는다.
 - 우선순위: API 계약 = 기능 명세 > 데이터 모델 > 나머지.
 

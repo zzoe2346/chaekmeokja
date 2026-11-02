@@ -1,7 +1,7 @@
 # 계정·설정 API
 
 - 기획 문서: [`product/features/settings.md`](../../product/features/settings.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 ## GET /me · PATCH /me/settings
 

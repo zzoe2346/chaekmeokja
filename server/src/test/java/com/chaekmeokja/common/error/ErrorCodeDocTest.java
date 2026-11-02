@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class ErrorCodeDocTest {
 
-	private static final Path CONVENTIONS = Path.of("../docs/dev/api/conventions.md");
+	private static final Path CONVENTIONS = Path.of("../docs/common/conventions.md");
 
 	// | 409 | `SESSION_ALREADY_OPEN` | ...
 	private static final Pattern ROW = Pattern.compile("^\\|\\s*(\\d{3})\\s*\\|\\s*`([A-Z_]+)`\\s*\\|", Pattern.MULTILINE);

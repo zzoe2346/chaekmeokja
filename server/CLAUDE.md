@@ -67,7 +67,7 @@ src/main/java/com/chaekmeokja/
 
 ## 모듈 경계
 
-자세한 규칙은 `docs/dev/architecture.md` "모듈 경계". **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
+자세한 규칙은 `docs/common/architecture.md` "모듈 경계". **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
 
 - 다른 기능 패키지의 Repository·엔티티·`infra`를 직접 쓰지 않는다. 그 기능이 공개한 서비스·record·이벤트만 쓴다.
 - 다른 모듈에 공개할 인터페이스·record는 **모듈 최상위 패키지**에 둔다. 하위 패키지(`api`, `application`, `domain`, `infra`)는 내부다. 예외는 `common` 하나로, 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 누구나 쓴다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
@@ -90,7 +90,7 @@ src/main/java/com/chaekmeokja/
 
 ## 데이터베이스
 
-- 스키마는 Flyway 마이그레이션으로만 바꾼다. 테이블 설계는 `docs/dev/data-model.md`.
+- 스키마는 Flyway 마이그레이션으로만 바꾼다. 테이블 설계는 `docs/common/data-model.md`.
 - **`main`에 들어간 마이그레이션 파일은 고치지 않는다.** 바꿀 게 있으면 새 버전 파일을 만든다.
 - 워커도 이 스키마를 쓴다. 워커가 읽고 쓰는 테이블·칼럼을 바꾸면 워커 쪽 영향을 PR에 적는다.
 

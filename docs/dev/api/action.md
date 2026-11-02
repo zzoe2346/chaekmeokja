@@ -1,7 +1,7 @@
 # 해보기 API
 
 - 기획 문서: [`product/features/action.md`](../../product/features/action.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 
 화면에서는 "해보기", API와 코드에서는 `action`입니다. 제안(`action-suggestion`)은 저장하기 전의 초안이고, 저장하면 해보기(`action`)가 됩니다. 한 세션에서 제안은 최대 3개가 한 묶음으로 나오고, 사용자는 그중 0\~3개를 골라 한 번에 저장합니다.

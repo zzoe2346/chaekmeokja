@@ -1,7 +1,7 @@
 # 되짚어 보기 API
 
 - 기획 문서: [`product/features/review.md`](../../product/features/review.md)
-- 공통 규칙·에러 코드·상태 값: [`conventions.md`](conventions.md)
+- 공통 규칙·에러 코드·상태 값: [`conventions.md`](../../common/conventions.md)
 
 
 문장은 항상 "그 사진의 페이지 문장 목록에서 시작 번호\~끝 번호"로 주고받습니다(`start`, `end`, 0부터). 표시한 문장이든 추천이든 직접 고른 것이든 같은 모양이라, 묶음과 나누기도 번호 범위를 바꾸는 일일 뿐입니다. 진행 중인 선택은 사진마다 임시 저장하고, `complete`에서 한 번에 문장(`HIGHLIGHTS`)으로 확정합니다.
@@ -29,7 +29,7 @@
 ```
 
 - 사진은 `shotOrder` 순. 분석 중인 사진은 `status: "processing"`이고 배열이 비어 있다. 하나라도 분석 중이면 `pollAfterMs`를 주고, 앱은 그 간격으로 다시 부른다. `ETag`를 주므로 바뀐 게 없으면 `304`(REV-01).
-- `marked`는 미리 선택된 채로 보여 줄 묶음이고, 이어 칠한 문장은 서버가 이미 하나로 묶어 준다(REV-02, REV-03, P-REV-01). `recommended`는 최대 2개(P-REV-02)로, LLM이 고른 순위에서 `marked`와 겹치는 문장을 빼고 위에서부터 채운다(`dev/architecture.md` "핵심 문장 추천 흐름"). LLM이 실패했으면 빈 배열(P-JOB-03). `marked`가 비어 있으면 앱은 `recommended`를 "이 페이지의 핵심 문장" 레이아웃(큰 카드, 위쪽)으로 보여 준다(REV-06).
+- `marked`는 미리 선택된 채로 보여 줄 묶음이고, 이어 칠한 문장은 서버가 이미 하나로 묶어 준다(REV-02, REV-03, P-REV-01). `recommended`는 최대 2개(P-REV-02)로, LLM이 고른 순위에서 `marked`와 겹치는 문장을 빼고 위에서부터 채운다(`common/architecture.md` "핵심 문장 추천 흐름"). LLM이 실패했으면 빈 배열(P-JOB-03). `marked`가 비어 있으면 앱은 `recommended`를 "이 페이지의 핵심 문장" 레이아웃(큰 카드, 위쪽)으로 보여 준다(REV-06).
 - `low_ocr`와 `failed`는 앱에서 같은 "글자를 잘 읽지 못했어요" 화면으로 보여 준다(REV-08). 구분은 통계용.
 - `marked`는 워커가 페이지 문장(`page_sentences`)에 남긴 표시 종류와 묶음 번호로 서버가 만든다(결정 D10).
 - `otherSentenceCount`는 "이 페이지의 다른 문장 보기 N"의 N이다. 전체 문장 수(`sentenceCount`)에서 카드에 이미 보이는 문장(`marked`, `recommended`)을 뺀 수(REV-14, 결정 D20).

@@ -20,7 +20,7 @@
 2. 루트에 `docker-compose.yml`: `pgvector/pgvector:pg16`, S3 호환 저장소(SeaweedFS, ADR 0018. MinIO는 이미지가 더 나오지 않음). `.env.example` 포함
 3. Flyway `V1__init.sql`: `CREATE EXTENSION IF NOT EXISTS vector;`와 `users` 테이블만. 나머지 테이블은 각 기능 작업 때 추가한다
 4. `common` 모듈
-   - `ErrorCode` enum: docs/dev/api/conventions.md의 "에러 코드" 표 전체를 옮긴다(HTTP 상태, code, 기본 message)
+   - `ErrorCode` enum: docs/common/conventions.md의 "에러 코드" 표 전체를 옮긴다(HTTP 상태, code, 기본 message)
    - `BusinessException`, 전역 예외 처리기 → `{ code, message, details }` 응답, `X-Request-Id` 헤더
    - 공개 ID 생성기(접두어 + 임의 문자열)
    - `chaekmeokja.policies.*` 설정 바인딩(`@ConfigurationProperties`): 문서 "GET /app-config"의 policies 값 전부
@@ -77,7 +77,7 @@
 4. **LLM 레이어 (1주)**: 핵심 문장 추천, 해보기 제안, 사용자가 누를 때만 하는 AI 오타 교정(MY-05)을 붙이고 평가셋과 비교 기록을 시작합니다. 태깅은 MVP에서 뺐습니다.
 5. **개인화 (1주)**: 임베딩 기반 유사 문장 추천과 복습 문장 선정 로직을 넣습니다.
 6. **배포·운영 (3\~5일)**: Docker, CI/CD, 모니터링, 부하 테스트를 갖춥니다.
-7. **iOS 앱**: 화면 16개(`docs/product/screens.md`)를 디자인 시스템과 시안대로 만듭니다. 처음 구상은 "촬영·업로드·조회만"이었지만 기획이 구체화되며 범위가 넓어졌습니다.
+7. **iOS 앱**: 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만듭니다. 처음 구상은 "촬영·업로드·조회만"이었지만 기획이 구체화되며 범위가 넓어졌습니다.
 8. **(MVP 밖) 마케팅 자동화**: 주간 하이라이트 카드로 SNS 게시글 초안을 만드는 스케줄러는 다음 버전 후보로 둔다. SNS 공유는 MVP에서 하지 않기로 했고(`product/concept.md`), 사용자가 남긴 문장은 책 본문이라 게시하려면 저작권과 사용자 동의를 먼저 정해야 한다.
 
 
@@ -90,7 +90,7 @@
 - [x] 컨셉, 화면 목록, 디자인 시스템
 - [x] 사진 6장으로 형광펜·밑줄 1차 검증
 - [x] 기획 마무리: 화면 시안, 기능 명세·정책서, 성공 지표
-- [x] 설계 문서: API 명세(`dev/api/`), ERD(`dev/data-model.md`), 이벤트 정의
+- [x] 설계 문서: API 명세(`dev/api/`), ERD(`common/data-model.md`), 이벤트 정의
 - [x] 디자인 시스템·화면 시안을 저장소로 옮김(`docs/design/`, 2026-10-30)
 - [ ] (개발 단계) 칠해진 영역을 문장으로 바꾸는 규칙 정하기
 - [ ] (개발 단계) 한국어 OCR 후보 비교: Apple Vision, CLOVA OCR 등을 같은 사진으로. 앱이 기기 OCR 결과(clientOcr)를 함께 보내는 하이브리드 실험 포함(API 명세 열린 질문)

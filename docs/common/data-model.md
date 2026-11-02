@@ -182,7 +182,7 @@ erDiagram
   }
 ```
 
-- `PROCESSING_JOBS`를 분리해 두면 재처리 이력과 실패·재시도 횟수를 추적할 수 있습니다. 작업 종류(`job_type`)는 사진 분석과 문장 임베딩 두 가지이고, 임대 시각(`locked_until`)으로 멈춘 작업을 다시 가져갑니다([ADR 0011](decisions/0011-job-queue-lease.md), 잠정).
+- `PROCESSING_JOBS`를 분리해 두면 재처리 이력과 실패·재시도 횟수를 추적할 수 있습니다. 작업 종류(`job_type`)는 사진 분석과 문장 임베딩 두 가지이고, 임대 시각(`locked_until`)으로 멈춘 작업을 다시 가져갑니다([ADR 0011](../dev/decisions/0011-job-queue-lease.md), 잠정).
 - **문장 단위 + 합치기**: OCR 결과를 `PAGE_SENTENCES`에 페이지 내 순서(`idx`)대로 저장하고, 저장한 문장(묶음)인 `HIGHLIGHTS`는 그 목록의 `sentence_start_idx`\~`sentence_end_idx`만 가집니다. 합치기는 끝 번호를 늘리는 것, 나누기는 한 행을 두 행으로 쪼개는 것이라 로직이 단순하고, 같은 사진 안 이어진 문장만 합칠 수 있다는 규칙도 `image_id`와 번호 연속성으로 검증할 수 있습니다.
 - 자동 판별이든 직접 고르기든 저장 형태는 같고, 어떻게 골랐는지는 `detected_by`(OpenCV·LLM·사용자)로만 구분합니다.
 - **글자 고치기(2026-10-30)**: `text`는 OCR 원문 묶음으로 바꾸지 않고, 사용자가 고친 글자는 `edited_text`에, 어떻게 고쳤는지는 `edit_method`(`manual`·`ai`, 안 고쳤으면 null)에 둡니다. 자동 LLM 교정은 없고, AI 교정은 사용자가 결과를 보고 적용했을 때만 `ai`로 남습니다(MY-05, P-MY-02). 화면과 검색은 `edited_text`가 있으면 그것, 없으면 `text`를 씁니다. 원문을 남겨 두므로 문장 수정률과 AI 교정 적용률을 바로 계산할 수 있고, 추천 문장이 지어낸 것인지는 `PAGE_SENTENCES` 원문과 대조합니다.
@@ -201,9 +201,9 @@ erDiagram
 * **결정 반영(2026-10-30)**
   * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).
   * `USERS.review_enabled`의 처음 값은 `false`입니다(D04).
-  * 멱등성: `IDEMPOTENCY_KEYS`는 (사용자, 엔드포인트, 키)가 기본 키이고 처리 상태와 요청 해시를 둡니다. 사진 등록의 키는 `PAGE_IMAGES.idempotency_key`에 둡니다([ADR 0010](decisions/0010-idempotency.md)).
+  * 멱등성: `IDEMPOTENCY_KEYS`는 (사용자, 엔드포인트, 키)가 기본 키이고 처리 상태와 요청 해시를 둡니다. 사진 등록의 키는 `PAGE_IMAGES.idempotency_key`에 둡니다([ADR 0010](../dev/decisions/0010-idempotency.md)).
   * 썸네일은 저장하지 않습니다. 앱이 만듭니다(D11).
   * 다시 찍기: 이전 사진은 `PAGE_IMAGES.status = replaced`와 `replaced_by`로 남기고, 그 사진의 `PAGE_SENTENCES`·`REVIEW_DRAFTS`는 지웁니다(D12).
   * 문장 삭제는 `HIGHLIGHTS.deleted_at`(소프트 삭제)이고, 계정 삭제 때 실제로 지웁니다(D17).
-  * 해보기 제안: `READING_SESSIONS.suggestion_status`와 `ACTION_ITEMS.slot` + `(session_id, slot) WHERE status = 'proposed'` 부분 유니크 인덱스([ADR 0014](decisions/0014-action-suggestion-concurrency.md), 잠정). 제안과 해보기는 같은 행이라 공개 ID도 하나(`ac_`)입니다(D15).
-  * 이벤트 발행 기록 표(`event_publication`)는 Spring Modulith가 쓰는 표로, 되짚어 보기 완료 이벤트에 씁니다([ADR 0013](decisions/0013-review-complete-transaction.md), 잠정).
+  * 해보기 제안: `READING_SESSIONS.suggestion_status`와 `ACTION_ITEMS.slot` + `(session_id, slot) WHERE status = 'proposed'` 부분 유니크 인덱스([ADR 0014](../dev/decisions/0014-action-suggestion-concurrency.md), 잠정). 제안과 해보기는 같은 행이라 공개 ID도 하나(`ac_`)입니다(D15).
+  * 이벤트 발행 기록 표(`event_publication`)는 Spring Modulith가 쓰는 표로, 되짚어 보기 완료 이벤트에 씁니다([ADR 0013](../dev/decisions/0013-review-complete-transaction.md), 잠정).
