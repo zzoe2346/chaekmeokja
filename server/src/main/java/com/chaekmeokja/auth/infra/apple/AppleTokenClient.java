@@ -1,5 +1,6 @@
 package com.chaekmeokja.auth.infra.apple;
 
+import java.net.http.HttpClient;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.interfaces.ECPrivateKey;
@@ -52,13 +53,16 @@ class AppleTokenClient {
 	AppleTokenClient(AuthProperties properties, Clock clock) {
 		this.apple = properties.apple();
 		this.clock = clock;
-		JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
+		JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
+				HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
 		requestFactory.setReadTimeout(TIMEOUT);
 		this.http = RestClient.builder().requestFactory(requestFactory).build();
 	}
 
-	/** @return 애플 리프레시 토큰(원문). 교환이 실패하면 401 PROVIDER_TOKEN_INVALID */
-	String exchange(String authorizationCode) {
+	/**
+	 * @return 애플 응답의 리프레시 토큰(원문)과 id_token. 교환이 실패하면 401 PROVIDER_TOKEN_INVALID
+	 */
+	TokenResponse exchange(String authorizationCode) {
 		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
 		form.add("grant_type", "authorization_code");
 		form.add("client_id", apple.clientId());
@@ -71,10 +75,10 @@ class AppleTokenClient {
 				.body(form)
 				.retrieve()
 				.body(TokenResponse.class);
-			if (response == null || response.refresh_token() == null || response.refresh_token().isBlank()) {
+			if (response == null || isBlank(response.refresh_token()) || isBlank(response.id_token())) {
 				throw new BusinessException(ErrorCode.PROVIDER_TOKEN_INVALID);
 			}
-			return response.refresh_token();
+			return response;
 		}
 		catch (RestClientException e) {
 			// 응답 본문에 토큰이 있을 수 있어 예외 종류만 남긴다
@@ -117,8 +121,12 @@ class AppleTokenClient {
 		return value == null || value.isBlank();
 	}
 
-	/** 애플 응답에서 쓰는 칸만. 이름은 애플 응답(snake_case) 그대로 */
-	record TokenResponse(String refresh_token) {
+	/**
+	 * 애플 응답에서 쓰는 칸만. 이름은 애플 응답(snake_case) 그대로.
+	 *
+	 * @param id_token 이 코드의 주인. 로그인한 identityToken과 같은 사람인지 확인한다
+	 */
+	record TokenResponse(String refresh_token, String id_token) {
 	}
 
 }

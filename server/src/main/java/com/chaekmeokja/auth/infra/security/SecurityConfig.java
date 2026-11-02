@@ -22,7 +22,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.web.HttpMediaTypeException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.HandlerMapping;
@@ -34,6 +38,11 @@ import tools.jackson.databind.json.JsonMapper;
  * 기본은 닫힘: 우리 컨트롤러의 API는 {@link PublicApi}를 붙인 것 말고 모두 로그인이 필요하다. 새 API를 만들고 잊어도 열리지 않는다.
  * 어느 컨트롤러에도 맞지 않는 경로는 로그인 여부와 상관없이 404로 보낸다(없는 것을 401로 숨기지 않는다, 인수 테스트 지원 검사).
  * 토큰 없음·틀림·만료는 모두 {@code 401 UNAUTHORIZED} 공통 에러 형식이다.
+ * <p>
+ * 공개 API는 Authorization 헤더를 아예 읽지 않는다. 앱이 만료된 액세스 토큰을 단 채 {@code /auth/refresh}를 불러도
+ * UNAUTHORIZED가 아니라 갱신 결과를 받아야 하기 때문이다(UNAUTHORIZED면 앱은 다시 갱신하러 가서 끝나지 않는다).
+ * <p>
+ * actuator는 컨트롤러가 아니라 이 검사 밖이라 경로로 정한다: 헬스 체크만 열고 나머지는 닫는다.
  */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -57,9 +66,10 @@ class SecurityConfig {
 				// 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 헬스 체크 말고 다른 actuator는 내보내지 않는다(application.yml)
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers("/error", "/actuator/health").permitAll()
+				.requestMatchers("/actuator/**").denyAll()
 				.anyRequest().access(loginUnlessPublic(handlers)))
 			.oauth2ResourceServer(resource -> resource.jwt(jwt -> {
-			}).authenticationEntryPoint(unauthorized))
+			}).bearerTokenResolver(ignoredOnPublicApi(handlers)).authenticationEntryPoint(unauthorized))
 			.exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))
 			.build();
 	}
@@ -81,14 +91,27 @@ class SecurityConfig {
 		};
 	}
 
+	/** 공개 API면 헤더에 토큰이 있어도 없는 것으로 본다 */
+	private static BearerTokenResolver ignoredOnPublicApi(HandlerMapping handlers) {
+		DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
+		return request -> {
+			HandlerMethod handler = handlerOf(handlers, request);
+			return handler != null && isPublic(handler) ? null : header.resolve(request);
+		};
+	}
+
 	private static HandlerMethod handlerOf(HandlerMapping handlers, HttpServletRequest request) {
 		try {
 			HandlerExecutionChain chain = handlers.getHandler(request);
 			return chain != null && chain.getHandler() instanceof HandlerMethod method ? method : null;
 		}
-		catch (Exception methodNotAllowedOrMediaType) {
+		catch (HttpRequestMethodNotSupportedException | HttpMediaTypeException methodNotAllowedOrMediaType) {
 			// 경로는 맞는데 메서드·Content-Type이 틀린 경우. MVC가 400 BAD_REQUEST를 낸다
 			return null;
+		}
+		catch (Exception e) {
+			// 그 밖의 실패는 허용으로 바꾸지 않는다(500)
+			throw new IllegalStateException("요청을 처리할 컨트롤러를 찾지 못했다", e);
 		}
 	}
 
