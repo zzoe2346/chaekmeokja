@@ -19,8 +19,10 @@ class ApplicationStartupTest {
 	@Test
 	@DisplayName("컨텍스트가 뜨고 Flyway V1이 적용된다: vector 확장과 users 표")
 	void flywayAppliesInitialSchema() {
-		assertThat(jdbc.queryForObject("select max(version) from flyway_schema_history where success", String.class))
-			.isEqualTo("1");
+		// 마지막 버전이 아니라 V1이 성공했는지를 본다. 기능마다 새 버전 파일이 더해진다
+		assertThat(jdbc.queryForObject("select count(*) from flyway_schema_history where version = '1' and success",
+				Integer.class))
+			.isEqualTo(1);
 		assertThat(jdbc.queryForObject("select count(*) from pg_extension where extname = 'vector'", Integer.class))
 			.isEqualTo(1);
 		assertThat(jdbc.queryForList(

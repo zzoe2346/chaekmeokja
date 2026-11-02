@@ -2,6 +2,7 @@ package com.chaekmeokja.common.api;
 
 import com.chaekmeokja.common.config.AppVersionProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.web.PublicApi;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +22,7 @@ class AppConfigController {
 		this.response = AppConfigResponse.from(app, policies);
 	}
 
+	@PublicApi
 	@GetMapping
 	AppConfigResponse get() {
 		return response;

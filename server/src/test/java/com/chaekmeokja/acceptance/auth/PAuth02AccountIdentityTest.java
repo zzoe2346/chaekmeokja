@@ -9,7 +9,6 @@ import com.chaekmeokja.acceptance.support.ProviderUser;
 import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -18,7 +17,6 @@ import tools.jackson.databind.JsonNode;
  */
 class PAuth02AccountIdentityTest extends AcceptanceTest {
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-02 같은 애플 사용자 ID면 애플 쪽 이메일이 바뀌어도 → 200, 같은 계정(isNewUser false)")
 	void sameProviderUserIdIsSameAccountEvenIfEmailChanged() {
@@ -31,7 +29,6 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 		assertThat(body.get("user").get("id").asString()).isEqualTo(user.id());
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-02 애플의 다른 사용자 ID면 이메일이 같아도 → 묻지 않고 200, 새 계정(isNewUser true)")
 	void otherProviderUserIdIsNewAccountEvenWithSameEmail() {
@@ -44,7 +41,6 @@ class PAuth02AccountIdentityTest extends AcceptanceTest {
 		assertThat(body.get("user").get("id").asString()).isNotEqualTo(user.id());
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("P-AUTH-02 애플 토큰에 이메일이 없으면 → 200으로 가입되고 로그인 응답과 GET /me의 emailMasked는 null")
 	void accountWithoutEmail() {
