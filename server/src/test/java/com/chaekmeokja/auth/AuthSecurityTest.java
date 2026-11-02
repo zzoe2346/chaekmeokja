@@ -48,6 +48,19 @@ class AuthSecurityTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("만료된 rotated 리프레시 토큰이 다시 오면 → 401만, 같은 계정의 다른 기기는 끊기지 않는다")
+	void expiredRotatedTokenIsNotTheft() {
+		TestUser phone = signUp();
+		ApiAssertions.expectJson(refresh(phone.refreshToken()), 200); // phone.refreshToken()은 이제 rotated
+		clock().advance(Duration.ofDays(30)); // 그 토큰은 만료됐다
+		TestUser tablet = signUp(phone.identity()); // 같은 사람이 새 기기에서 로그인
+
+		ApiAssertions.expectError(refresh(phone.refreshToken()), 401, "REFRESH_TOKEN_INVALID");
+
+		ApiAssertions.expectJson(refresh(tablet.refreshToken()), 200);
+	}
+
+	@Test
 	@DisplayName("actuator는 헬스 체크만 열려 있다")
 	void onlyHealthIsOpen() {
 		RestTestClient actuator = RestTestClient.bindToServer()
@@ -68,6 +81,14 @@ class AuthSecurityTest extends AcceptanceTest {
 		ApiAssertions.expectError(login("apple", body), 401, "PROVIDER_TOKEN_INVALID");
 
 		assertThat(ApiAssertions.expectJson(login(me), 200).get("isNewUser").asBoolean()).isTrue();
+	}
+
+	private RestTestClient.ResponseSpec refresh(String refreshToken) {
+		return api().post()
+			.uri("/auth/refresh")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of("refreshToken", refreshToken))
+			.exchange();
 	}
 
 }
