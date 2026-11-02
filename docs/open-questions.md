@@ -1,6 +1,6 @@
 # 열린 질문
 
-아직 정하지 않은 것만 둡니다. 정하면 이 목록에서 지우고, 기획 결정은 `product/features/`의 완료 기준·정책 표에, 대안을 비교한 설계 결정은 [`dev/decisions/`](dev/decisions/README.md)에 남깁니다.
+아직 정하지 않은 것만 둡니다. 정하면 이 목록에서 지우고, 기획 결정은 작업 폴더의 `spec.md`에, 대안을 비교한 설계 결정은 [`dev/decisions/`](dev/decisions/README.md)에 남깁니다.
 
 ## 기획
 
