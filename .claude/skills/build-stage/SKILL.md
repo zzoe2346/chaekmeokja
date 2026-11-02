@@ -1,6 +1,6 @@
 ---
 name: build-stage
-description: plan.md가 머지된 작업 폴더 하나를 끝까지 자율로 구현한다. plan의 층대로 맨 아래 인수 테스트(증명 표)부터 구현 층까지 GitHub 스택으로 쌓고, 위험 라벨을 붙이고, 머지는 사람에게 남긴다. 멈춤 조건에서만 사람을 부른다.
+description: plan.md가 머지된 작업 폴더 하나를 끝까지 자율로 구현한다. plan의 층대로 맨 아래 인수 테스트(plan의 증명)부터 구현 층까지 GitHub 스택으로 쌓고, 위험 라벨을 붙이고, 머지는 사람에게 남긴다. 멈춤 조건에서만 사람을 부른다.
 argument-hint: "<작업 폴더 이름, 예: 2026-10-30-library>"
 disable-model-invocation: true
 ---
@@ -27,14 +27,14 @@ disable-model-invocation: true
 
 ## 2. tests 층 (맨 아래)
 
-plan의 증명 표를 인수 테스트로 옮긴다. 사람은 이 표를 승인했고 테스트 코드는 읽지 않으므로, 표를 정확히 옮기는 것이 이 층의 일이다.
+plan의 증명을 인수 테스트로 옮긴다. 사람은 이 증명을 승인했고 테스트 코드는 읽지 않으므로, 증명을 정확히 옮기는 것이 이 층의 일이다.
 
-- 위치: plan "층과 바꿀 파일"에 적은 경로. 패키지는 기능 ID가 원래 속한 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 기존 ID를 바꾸는 작업도 그 ID의 원래 패키지에 둔다. 증명 표의 테스트 클래스 이름 그대로.
+- 위치: plan "층과 바꿀 파일"에 적은 경로. 패키지는 기능 ID가 원래 속한 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 기존 ID를 바꾸는 작업도 그 ID의 원래 패키지에 둔다. 증명에 테스트 클래스 이름이 있으면 그대로.
 - `acceptance.support.AcceptanceTest`를 상속하고 `api()`로 부른다. 경로는 spec 설계 절 그대로(앞의 `/v1`은 붙여 준다).
 - **HTTP 요청과 응답 수준으로** 쓴다. 구현 클래스를 import하지 않는다. 사전 상태도 가능하면 API로 만든다. API로 만들 수 없는 상태(자동 종료, 워커 결과)는 `acceptance/support/`로 만들고 이유를 주석에 적는다. `support/`를 바꾸면 그것은 관문이라 따로 아래 층에 둔다.
 - 에러는 `ApiAssertions.expectError(응답, 상태, "CODE")`. 단언은 `assert*`·`expect*`·AssertJ로, 테스트마다 하나 이상(`ArchitectureRulesTest`가 본다).
 - `@DisplayName`은 `"<기능 ID> <상황> → <기대 결과>"`. 모든 테스트에 `@Tag("pending")`을 **한 줄에 따로** 붙인다.
-- 증명 표 줄마다 테스트 하나 이상: 정상 흐름, 에러 코드, 경계값 양쪽, 동시 요청(스레드 여러 개가 실제로 겹치게), 엔드포인트마다 인증 없음 → 401과 다른 사용자의 리소스 → 404.
+- 증명의 항목마다 테스트 하나 이상. spec이 선언한 기능 ID마다 그 ID로 시작하는 `@DisplayName`이 있어야 한다("앱에서 확인"으로 적은 ID 빼고): 정상 흐름, 에러 코드, 경계값 양쪽, 동시 요청(스레드 여러 개가 실제로 겹치게), 엔드포인트마다 인증 없음 → 401과 다른 사용자의 리소스 → 404.
 - **확인**: `./gradlew test -PincludePending`으로 새 테스트가 **모두 실패하는지** 본다(구현 없이 통과하는 테스트는 고친다). 기본 `./gradlew test`는 초록. `python3 .github/scripts/plan-check.py .` 통과. `spec-auditor`에 작업 폴더 이름을 넘겨 돌린다(이 대화의 맥락은 넘기지 않는다). "높음"은 고친다.
 
 ## 3. 구현 층
