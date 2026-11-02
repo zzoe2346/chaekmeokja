@@ -98,7 +98,7 @@ src/main/java/com/chaekmeokja/
 
 - 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣는다.
   예: `@DisplayName("SES-01 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
-- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): 사람이 검토해 확정한 명세. HTTP 요청·응답 수준이고 구현 클래스를 import하지 않는다. 구현 PR은 `@Tag("pending")`만 떼고 내용은 바꾸지 않는다(`docs/dev/git.md` "리뷰와 머지"). 같은 폴더의 `REVIEW.md`가 사람이 검토한 검토표다(`/spec-tests`). 폴더(패키지) 이름은 기능 문서 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
+- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): 사람이 승인한 증명 표를 옮긴 명세. HTTP 요청·응답 수준이고 구현 클래스를 import하지 않는다. 구현 PR은 `@Tag("pending")`만 떼고 내용은 바꾸지 않는다(`docs/dev/git.md` "리뷰와 머지"). 사람이 승인한 증명 표는 작업 폴더의 `plan.md`에 있다(`/build-stage`의 tests 층이 옮긴다). 폴더(패키지) 이름은 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
 - 단위 테스트: 도메인 규칙, 서비스 분기
 - 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
 - 동시성 규칙(세션 1개, 제안 3개 등)은 스레드를 여러 개 띄운 테스트로 확인한다.

@@ -17,16 +17,16 @@
 
 세 부분은 아래 길로만 이어진다. 다른 부분의 코드를 직접 가져다 쓰지 않는다.
 
-- iOS ↔ 서버: REST API. 계약은 `docs/dev/api/`.
+- iOS ↔ 서버: REST API. 계약은 각 작업 폴더 `spec.md`의 설계 절과 `docs/common/conventions.md`.
 - 서버 ↔ 워커: PostgreSQL 작업 큐와 테이블. 스키마는 서버의 Flyway 마이그레이션이 소유한다.
 - 사진 파일: 앱이 객체 저장소에 직접 올리고(presigned URL), 워커가 읽는다.
 
 ## 문서
 
-- 지도는 `docs/README.md`. 기능마다 기획 `docs/product/features/<기능>.md`(무엇, 완료 기준, 정책 P-)와 개발 `docs/dev/api/<기능>.md`(API 계약)가 같은 이름으로 한 쌍이다.
+- 지도는 `docs/README.md`. 동작을 바꾸는 일은 날짜 작업 폴더 `docs/work/<날짜>-<이름>/`의 `intent.md`(왜) → `spec.md`(요구사항과 API 설계) → `plan.md`(층과 증명)로 시작하고, 쌓기만 한다(ADR 0024). 기능 ID의 최신 spec은 `python3 .github/scripts/work-index.py . --id <ID>`로 찾는다.
 - 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 화면은 `docs/common/screens.md`, 설계 결정은 `docs/dev/decisions/`, 아직 정하지 않은 것은 `docs/open-questions.md`.
-- 작업에 필요한 기능 문서만 읽는다.
-- 우선순위: API 계약 = 기능 명세 > 데이터 모델 > 나머지.
+- 작업에 필요한 작업 폴더만 읽는다.
+- 우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지.
 
 ## 멈추고 물어볼 때
 
@@ -62,10 +62,9 @@
 
 | 할 일 | 쓰는 것 |
 | --- | --- |
-| 인수 테스트 만들기 | `/spec-tests <기능 문서>` (완료 기준 → HTTP 수준 테스트 PR, 사람이 검토·머지) |
-| 기능 구현 | `/build-stage <기능 문서> [기능 ID]` (인수 테스트 통과하는 구현을 작은 층의 스택으로, 머지는 사람이, 멈춤 조건에서만 사람을 부름) |
-| 결정을 문서에 남기기 | `/decide` |
-| API 계약 바꾸기 | `/api-change` (승인부터) |
+| 일 시작하기 | `/work <하려는 일>` (intent → spec → plan을 층마다 올리고, 사람이 머지하면 다음 단계) |
+| 구현하기 | `/build-stage <작업 폴더>` (plan대로 인수 테스트 층부터 구현 층까지 스택으로, 머지는 사람이, 멈춤 조건에서만 사람을 부름) |
+| 설계 결정을 ADR로 남기기 | `/decide` |
 | 문서끼리 어긋난 곳 찾기 | `/doc-check` |
 | PR 설명 만들기 | `/pr` |
 | 변경 리뷰, 위험 라벨 | `reviewer` 에이전트 (읽기 전용, 기준은 `docs/dev/risk.md`) |
