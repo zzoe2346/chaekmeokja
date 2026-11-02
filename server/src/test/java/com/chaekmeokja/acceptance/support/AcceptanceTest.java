@@ -1,14 +1,23 @@
 package com.chaekmeokja.acceptance.support;
 
 import java.net.URI;
+import java.time.Clock;
+import java.util.Map;
 
 import com.chaekmeokja.TestcontainersConfiguration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 인수 테스트의 바탕. 실제 포트로 서버를 띄우고(Testcontainers DB), HTTP 요청만으로 확인한다.
@@ -17,9 +26,16 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  * API로 만들 수 없는 사전 상태(자동 종료, 워커 결과)가 필요하면 이 패키지에 도우미를 두고 이유를 주석에 적는다.
  * <p>
  * 경로는 API 문서 그대로 쓴다: {@code api().get().uri("/app-config")}는 {@code /v1/app-config}로 간다.
+ * <p>
+ * API만으로 만들 수 없어 여기서 대신하는 것:
+ * <ul>
+ * <li>소셜 공급자: 실제 애플·카카오·구글·네이버에 갈 수 없어 {@link FakeProviders}(HTTP 서버)로 돌린다. 로그인 자체는 API로 한다</li>
+ * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다</li>
+ * </ul>
+ * DB는 테스트끼리 함께 쓰고 지우지 않는다. 테스트마다 새 사용자({@link #signUp()})를 만들어 서로 겹치지 않게 한다.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, AcceptanceTest.ServerClock.class })
 public abstract class AcceptanceTest {
 
 	@LocalServerPort
@@ -27,19 +43,84 @@ public abstract class AcceptanceTest {
 
 	private RestTestClient anonymous;
 
-	@BeforeEach
-	void setUpClient() {
-		anonymous = RestTestClient.bindToServer().baseUrl("http://localhost:" + port + "/v1").build();
+	@DynamicPropertySource
+	static void fakeProviders(DynamicPropertyRegistry registry) {
+		FakeProviders.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
 	}
 
-	/** 인증 없이 부르는 클라이언트. 로그인한 테스트 사용자 클라이언트는 auth 기능 작업 때 더한다. */
+	@BeforeEach
+	void setUpClient() {
+		TestClock.shared().reset();
+		anonymous = RestTestClient.bindToServer().baseUrl(baseUrl()).build();
+	}
+
+	/** 인증 없이 부르는 클라이언트 */
 	protected RestTestClient api() {
 		return anonymous;
 	}
 
+	/** {@code Authorization: Bearer <accessToken>}을 붙여 부르는 클라이언트 */
+	protected RestTestClient api(String accessToken) {
+		return RestTestClient.bindToServer()
+			.baseUrl(baseUrl())
+			.defaultHeader("Authorization", "Bearer " + accessToken)
+			.build();
+	}
+
 	/** 경로를 고치거나 인코딩하지 않은 그대로의 주소. 이상한 경로({@code //}, {@code %2F})를 보내는 테스트용 */
 	protected URI rawUri(String path) {
-		return URI.create("http://localhost:" + port + "/v1" + path);
+		return URI.create(baseUrl() + path);
+	}
+
+	protected FakeProviders providers() {
+		return FakeProviders.shared();
+	}
+
+	protected TestClock clock() {
+		return TestClock.shared();
+	}
+
+	/** {@code POST /auth/{provider}/login}을 이 본문으로 부른다 */
+	protected RestTestClient.ResponseSpec login(String provider, Map<String, Object> body) {
+		return api().post()
+			.uri("/auth/{provider}/login", provider)
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(body)
+			.exchange();
+	}
+
+	/** 공급자 SDK가 방금 준 정상 토큰으로 로그인한다 */
+	protected RestTestClient.ResponseSpec login(ProviderUser user) {
+		return login(user.provider(), providers().loginBody(user));
+	}
+
+	/** 애플(이메일 있음)로 처음 가입한 사용자. 다른 기능의 인수 테스트가 "로그인한 사용자"로 쓴다 */
+	protected TestUser signUp() {
+		return signUp(providers().newUser("apple"));
+	}
+
+	/** 이 공급자 사용자로 로그인해(처음이면 가입) 토큰을 받은 사용자 */
+	protected TestUser signUp(ProviderUser identity) {
+		JsonNode body = ApiAssertions.expectJson(login(identity), 200);
+		String accessToken = body.get("accessToken").asString();
+		return new TestUser(body.get("user").get("id").asString(), accessToken, body.get("refreshToken").asString(),
+				identity, api(accessToken));
+	}
+
+	private String baseUrl() {
+		return "http://localhost:" + port + "/v1";
+	}
+
+	/** 서버가 현재 시각을 얻는 {@link Clock}을 {@link TestClock}으로 바꾼다 */
+	@TestConfiguration(proxyBeanMethods = false)
+	static class ServerClock {
+
+		@Bean
+		@Primary
+		Clock testClock() {
+			return TestClock.shared();
+		}
+
 	}
 
 }
