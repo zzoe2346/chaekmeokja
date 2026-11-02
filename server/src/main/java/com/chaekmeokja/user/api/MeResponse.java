@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import com.chaekmeokja.user.application.Agreement;
 import com.chaekmeokja.user.application.Me;
 
 /**
@@ -25,13 +26,19 @@ public record MeResponse(String id, List<String> providers, String emailMasked, 
 
 	/** 가장 최근의 나이 확인·약관 고지 기록 */
 	public record Agreements(Instant ageConfirmedAt, String termsVersion, String privacyVersion) {
+
+		/** {@code null}이면 {@code null}(아직 거치지 않음) */
+		static Agreements from(Agreement a) {
+			return a == null ? null : new Agreements(a.ageConfirmedAt(), a.termsVersion(), a.privacyVersion());
+		}
+
 	}
 
 	static MeResponse from(Me me) {
 		String reviewTime = me.reviewNotifyAt() == null ? null : me.reviewNotifyAt().format(REVIEW_TIME);
 		return new MeResponse(me.id(), me.providers(), me.emailMasked(),
 				new Settings(me.reviewEnabled(), reviewTime, me.timeZone(), me.hidePreview()),
-				new Onboarding(me.notificationAsked()), null);
+				new Onboarding(me.notificationAsked()), Agreements.from(me.agreement()));
 	}
 
 }

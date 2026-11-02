@@ -13,7 +13,6 @@ import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -29,7 +28,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 	private static final String PRIVACY = "2026-10-15";
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 처음 가입한 계정은 → GET /me의 agreements가 null(앱이 고지 화면부터 보여 준다)")
 	void newAccountHasNoAgreements() {
@@ -41,7 +39,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(me.get("agreements").isNull()).isTrue();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 만 14세 이상을 확인하면 → 200, 서버 시각 ageConfirmedAt과 약관·처리방침 버전, GET /me에도 같은 값")
 	void confirmRecordsTimeAndVersions() {
@@ -57,7 +54,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements")).isEqualTo(body);
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 ageConfirmed가 false면 → 422 VALIDATION_FAILED, 기록되지 않는다(agreements null)")
 	void ageNotConfirmed() {
@@ -69,7 +65,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements").isNull()).isTrue();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 ageConfirmed가 없으면 → 422 VALIDATION_FAILED, 기록되지 않는다(agreements null)")
 	void ageConfirmedMissing() {
@@ -80,7 +75,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements").isNull()).isTrue();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 termsVersion이나 privacyVersion이 없으면 → 422 VALIDATION_FAILED, 기록되지 않는다(agreements null)")
 	void versionMissing() {
@@ -94,7 +88,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(expectJson(user.api().get().uri("/me").exchange(), 200).get("agreements").isNull()).isTrue();
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 약관만 바뀌어 새 버전으로 다시 부르면 → 200, GET /me는 새 약관 버전, 그대로인 처리방침 버전, 새 확인 시각")
 	void newVersionCanBeRecordedAgain() {
@@ -112,7 +105,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		assertThat(agreements.get("ageConfirmedAt").asString()).isEqualTo("2026-12-12T00:00:00Z");
 	}
 
-	@Tag("pending")
 	@Test
 	@DisplayName("AUTH-04 POST /me/agreements를 로그인하지 않고 부르면 → 401 UNAUTHORIZED")
 	void agreementsRequireLogin() {

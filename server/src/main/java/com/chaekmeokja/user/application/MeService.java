@@ -4,6 +4,7 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.user.LinkedProviders;
 import com.chaekmeokja.user.domain.User;
+import com.chaekmeokja.user.domain.UserAgreementRepository;
 import com.chaekmeokja.user.domain.UserRepository;
 
 import org.springframework.stereotype.Service;
@@ -19,9 +20,12 @@ public class MeService {
 
 	private final LinkedProviders linkedProviders;
 
-	MeService(UserRepository users, LinkedProviders linkedProviders) {
+	private final UserAgreementRepository agreements;
+
+	MeService(UserRepository users, LinkedProviders linkedProviders, UserAgreementRepository agreements) {
 		this.users = users;
 		this.linkedProviders = linkedProviders;
+		this.agreements = agreements;
 	}
 
 	/**
@@ -32,7 +36,8 @@ public class MeService {
 	public Me find(String userPublicId) {
 		User user = users.findByPublicId(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
-		return new Me(user, linkedProviders.of(user.id()));
+		Agreement latest = agreements.findFirstByUserIdOrderByIdDesc(user.id()).map(Agreement::of).orElse(null);
+		return new Me(user, linkedProviders.of(user.id()), latest);
 	}
 
 }
