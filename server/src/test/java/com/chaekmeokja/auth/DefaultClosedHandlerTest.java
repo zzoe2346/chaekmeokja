@@ -1,5 +1,7 @@
 package com.chaekmeokja.auth;
 
+import java.time.Duration;
+
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.ApiAssertions;
 import com.chaekmeokja.acceptance.support.TestUser;
@@ -27,6 +29,22 @@ class DefaultClosedHandlerTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("컨트롤러가 아닌 핸들러에 틀린 토큰을 달면 → 401 UNAUTHORIZED(공개 API처럼 헤더를 버리지 않는다)")
+	void nonControllerHandlerRejectsBrokenToken() {
+		ApiAssertions.expectError(api("expired-or-broken").get().uri("/test-only/router").exchange(), 401,
+				"UNAUTHORIZED");
+	}
+
+	@Test
+	@DisplayName("컨트롤러가 아닌 핸들러에 만료된 토큰을 달면 → 401 UNAUTHORIZED")
+	void nonControllerHandlerRejectsExpiredToken() {
+		TestUser user = signUp();
+		clock().advance(Duration.ofHours(2));
+
+		ApiAssertions.expectError(user.api().get().uri("/test-only/router").exchange(), 401, "UNAUTHORIZED");
+	}
+
+	@Test
 	@DisplayName("로그인하면 컨트롤러가 아닌 핸들러도 부를 수 있다")
 	void nonControllerHandlerWithLogin() {
 		TestUser user = signUp();
@@ -38,6 +56,14 @@ class DefaultClosedHandlerTest extends AcceptanceTest {
 	@DisplayName("어느 핸들러에도 맞지 않는 경로는 로그인 없이도 → 404 NOT_FOUND(401로 숨기지 않는다)")
 	void unknownPathStaysNotFound() {
 		ApiAssertions.expectError(api().get().uri("/no-such-path").exchange(), 404, "NOT_FOUND");
+	}
+
+	@Test
+	@DisplayName("로그인한 사용자가 없는 경로를 불러도 → 404 NOT_FOUND")
+	void unknownPathWithLoginStaysNotFound() {
+		TestUser user = signUp();
+
+		ApiAssertions.expectError(user.api().get().uri("/no-such-path").exchange(), 404, "NOT_FOUND");
 	}
 
 	@TestConfiguration(proxyBeanMethods = false)

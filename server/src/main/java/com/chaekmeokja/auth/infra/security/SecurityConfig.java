@@ -38,8 +38,10 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>
  * 기본은 닫힘: 우리 컨트롤러의 API는 {@link PublicApi}를 붙인 것 말고 모두 로그인이 필요하다. 새 API를 만들고 잊어도 열리지 않는다.
  * 컨트롤러가 아닌 핸들러(RouterFunction 같은 다른 HandlerMapping)는 {@link PublicApi}를 붙일 수 없으니 언제나 로그인이 필요하다.
- * 어느 핸들러에도 맞지 않는 경로는 로그인 여부와 상관없이 404로 보낸다(없는 것을 401로 숨기지 않는다, 인수 테스트 지원 검사).
+ * 어느 핸들러에도 맞지 않는 경로는 토큰이 없거나 정상이면 404로 보낸다(없는 것을 401로 숨기지 않는다, 인수 테스트 지원 검사).
+ * 틀린 토큰을 달았으면 토큰 검사가 먼저라 401이다.
  * 그래서 모든 경로({@code /**})를 받는 정적 리소스 매핑은 끈다({@code spring.web.resources.add-mappings: false}).
+ * CORS preflight는 MVC가 컨트롤러 메서드가 아닌 핸들러로 바꿔 주므로 로그인이 필요하다. 앱은 preflight를 보내지 않는다(CORS를 켤 때 다시 본다).
  * 토큰 없음·틀림·만료는 모두 {@code 401 UNAUTHORIZED} 공통 에러 형식이다.
  * <p>
  * 공개 API는 Authorization 헤더를 아예 읽지 않는다. 앱이 만료된 액세스 토큰을 단 채 {@code /auth/refresh}를 불러도
