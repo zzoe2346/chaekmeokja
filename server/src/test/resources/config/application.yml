@@ -1,0 +1,9 @@
+# 테스트에서만 쓰는 설정. classpath:/config/application.yml은 main의 application.yml 위에 덮인다(Spring Boot 기본 위치).
+# 운영과 로컬(bootRun)은 이 값이 없으면 뜨지 않는다. 키는 .env로 넣는다(.env.example).
+# 아래 키는 테스트용 문구를 base64로 바꾼 값이다. 다른 곳에 쓰지 않는다.
+chaekmeokja:
+  auth:
+    # 액세스 토큰(JWT HS256) 서명 키. base64로 32바이트
+    jwt-secret: dGVzdC1vbmx5LWp3dC1rZXktY2hhZWttZW9ramEtMDE= # "test-only-jwt-key-chaekmeokja-01"
+    # 애플 리프레시 토큰 암호화 키(AES-256-GCM, D01). base64로 32바이트
+    token-encryption-key: dGVzdC1vbmx5LWVuYy1rZXktY2hhZWttZW9ramEtMDE= # "test-only-enc-key-chaekmeokja-01"
