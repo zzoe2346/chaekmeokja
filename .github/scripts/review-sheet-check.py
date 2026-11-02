@@ -34,7 +34,10 @@ ERROR_ROW_RE = re.compile(r"^\|\s*\d{3}\s*\|\s*`([A-Z_]+)`\s*\|", re.M)
 
 ACCEPTANCE = Path("server/src/test/java/com/chaekmeokja/acceptance")
 FEATURES = Path("docs/product/features")
-CONVENTIONS = Path("docs/dev/api/conventions.md")
+WORK = Path("docs/work")
+# 공통 지침이 docs/common으로 옮겨 가는 동안(ADR 0024) 두 곳 다 본다
+CONVENTIONS = Path("docs/common/conventions.md")
+OLD_CONVENTIONS = Path("docs/dev/api/conventions.md")
 
 
 class Report:
@@ -92,7 +95,7 @@ def feature_ids(doc: Path) -> list[tuple[str, int]]:
 
 
 def documented_error_codes(root: Path) -> set[str]:
-    text = (root / CONVENTIONS).read_text(encoding="utf-8")
+    text = (root / (CONVENTIONS if (root / CONVENTIONS).exists() else OLD_CONVENTIONS)).read_text(encoding="utf-8")
     body, _ = section(text, "에러 코드")
     codes = set(ERROR_ROW_RE.findall(body))
     if "`500 INTERNAL`" in body:
@@ -106,6 +109,13 @@ def line_of(text: str, index: int) -> int:
 
 def check_feature(root: Path, folder: Path, error_codes: set[str], report: Report) -> None:
     docs = {p.stem.replace("-", ""): p for p in (root / FEATURES).glob("*.md") if p.stem != "README"}
+    # 기획이 작업 폴더로 옮겨 가는 동안(ADR 0024): docs/work/<날짜>-<기능>/spec.md도 기능 문서로 본다.
+    # 같은 기능이 두 곳에 있으면 옛 기능 문서를 쓴다. 날짜가 늦은 폴더가 이긴다(정렬 뒤 덮어씀)
+    for spec in sorted((root / WORK).glob("*/spec.md")):
+        name = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", spec.parent.name).replace("-", "")
+        if (root / FEATURES / f"{spec.parent.name[11:]}.md").exists():
+            continue
+        docs[name] = spec
     doc = docs.get(folder.name)
     review = folder / "REVIEW.md"
     if doc is None:
