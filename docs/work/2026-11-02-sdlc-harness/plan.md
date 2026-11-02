@@ -65,6 +65,8 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md) (WF-01~WF-10)
 
 8. **CI가 짚은 것(4층).** 색인 잡이 시험은 PR에서, 스크립트는 main에서 가져와 섞여 실패했다. 시험과 스크립트를 한 출처에서 가져오게 했다. `plan-first`가 `ios/CLAUDE.md` 같은 문서를 코드로 셌다. `.md`는 빼게 했다.
 
+9. **spec·plan 템플릿을 지웠다(WF-01의 "템플릿 셋"과 다름).** Claude 플레이북은 intent만 "합의된 템플릿"을 두고, spec은 프롬프트로, plan은 플랜 모드의 결과를 그대로 커밋한다. 그래서 `_template/`에는 `intent.md`만 남기고, spec과 plan은 기계가 읽는 필수 요소(spec의 ID 선언과 요구사항 표, plan의 층 목록과 증명 표)만 `docs/work/README.md`에 정했다. `/work`의 plan 단계는 플랜 모드로 세우고 승인된 최종본을 그대로 남긴다.
+
 ## 머지 뒤 사람이 할 일
 
 - 브랜치 보호 필수 검사에 `work-index`, `plan-first` 추가

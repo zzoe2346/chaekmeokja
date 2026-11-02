@@ -13,7 +13,7 @@ docs/
 │   └── metrics.md           성공 지표, 검증할 가설
 ├── work/                    작업 폴더. 쌓기만 한다
 │   ├── README.md            규칙, 기능 ID 선언, 기능 ID 읽는 법
-│   ├── _template/           intent.md  spec.md  plan.md
+│   ├── _template/           intent.md (spec·plan은 템플릿 없이 필수 요소만)
 │   ├── 2026-10-30-<기능>/   MVP 기획 8개 (auth, settings, library, session-capture, review, action, highlights, reminder)
 │   └── <날짜>-<이름>/       intent.md(왜)  spec.md(요구사항과 API 설계)  plan.md(층과 증명)
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
