@@ -49,6 +49,7 @@ class AppConfigApiTest {
 		assertThat(actual.get("agreements").get("termsVersion").asString()).as("AUTH-04 지금 약관 버전").isEqualTo("2026-10-01");
 		assertThat(actual.get("agreements").get("privacyVersion").asString()).isEqualTo("2026-10-01");
 		assertThat(actual.get("policies").get("reviewTimeStepMinutes").asInt()).as("SET-01 알림 시각 단위(분)").isEqualTo(30);
+		assertThat(actual.get("policies").get("deletionReasonMaxLength").asInt()).as("SET-05 삭제 사유 최대 길이").isEqualTo(200);
 		assertThat(actual.get("minSupportedVersion").asString()).isEqualTo("1.0.0");
 		assertThat(actual.get("latestVersion").asString()).isNotBlank();
 		assertThat(actual.has("updateMessage")).as("값이 없어도 키는 내려준다").isTrue();
