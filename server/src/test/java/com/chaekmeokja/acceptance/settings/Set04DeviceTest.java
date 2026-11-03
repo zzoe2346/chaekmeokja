@@ -70,6 +70,28 @@ class Set04DeviceTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("RVW-01 appVersion이 빈 값이면 → 422 VALIDATION_FAILED, 등록되지 않는다")
+	void rejectsBlankAppVersion() {
+		TestUser user = signUp();
+		String deviceId = newDeviceId();
+
+		expectError(register(user, deviceId, Map.of("platform", "ios", "pushToken", "push-1", "appVersion", " ")), 422,
+				"VALIDATION_FAILED");
+
+		expectError(unregister(user, deviceId), 404, "NOT_FOUND");
+	}
+
+	@Test
+	@DisplayName("SET-04 대문자로 등록한 deviceId를 소문자로 해제해도 → 204(같은 기기)")
+	void deviceIdIgnoresCase() {
+		TestUser user = signUp();
+		String deviceId = newDeviceId();
+		register(user, deviceId, body("push-1")).expectStatus().isNoContent();
+
+		unregister(user, deviceId.toLowerCase()).expectStatus().isNoContent();
+	}
+
+	@Test
 	@DisplayName("SET-04 등록한 기기를 해제하면 → 204, 다시 해제하면 → 404 NOT_FOUND")
 	void unregisterTwice() {
 		TestUser user = signUp();

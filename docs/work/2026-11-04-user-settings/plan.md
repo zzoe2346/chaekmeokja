@@ -144,3 +144,5 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
   - `account-purge-within: 7d`는 읽는 코드가 생기는 모듈(session-capture)에서 설정에 넣는다
 
 ## Changes
+
+- 2(기기): 마이그레이션을 spec의 `V3__user_settings.sql` 하나 대신 단위마다 하나로 나눴다(`V3__devices.sql`). 층마다 혼자 머지·되돌릴 수 있게(plan Deferred에 미리 적은 것)
