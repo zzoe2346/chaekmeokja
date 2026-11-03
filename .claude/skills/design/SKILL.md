@@ -47,7 +47,7 @@ disable-model-invocation: true
 
 - 새 폴더를 만든다. 머지된 작업 폴더는 고치지 않는다.
 - 브랜치 `work/<폴더>/docs`를 `main`에서 만들고 두 파일을 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> intent·spec`. 푸시와 PR은 하지 않는다.
-- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약, 남긴 것, 다음에 할 말 "`/slice <폴더>`".
+- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약, 남긴 것, 다음에 할 말 "`/slice <폴더 이름>`"(`docs/work/` 없이, 예: `/slice 2026-11-04-user-settings`).
 
 ## intent.md 틀
 
