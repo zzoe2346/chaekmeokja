@@ -66,3 +66,4 @@ chaekmeokja:
       private-key: ${APPLE_PRIVATE_KEY:} # .p8 파일 내용(PKCS#8 PEM)
       jwks-uri: https://appleid.apple.com/auth/keys
       token-uri: https://appleid.apple.com/auth/token
+      revoke-uri: https://appleid.apple.com/auth/revoke # 계정 삭제 때 토큰 해지(D01)

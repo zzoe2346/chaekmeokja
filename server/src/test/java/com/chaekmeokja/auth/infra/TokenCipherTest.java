@@ -35,7 +35,7 @@ class TokenCipherTest {
 
 	private static AuthProperties properties(byte[] key) {
 		return new AuthProperties("unused", Base64.getEncoder().encodeToString(key),
-				new AuthProperties.Apple(null, null, null, null, "http://jwks", "http://token"));
+				new AuthProperties.Apple(null, null, null, null, "http://jwks", "http://token", "http://revoke"));
 	}
 
 }

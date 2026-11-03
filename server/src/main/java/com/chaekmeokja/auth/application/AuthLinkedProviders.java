@@ -9,9 +9,12 @@ import com.chaekmeokja.auth.domain.AuthProviderRepository;
 import com.chaekmeokja.auth.domain.RefreshTokenRepository;
 import com.chaekmeokja.auth.domain.RevokeReason;
 import com.chaekmeokja.auth.domain.UserTokenLock;
+import com.chaekmeokja.auth.infra.TokenCipher;
 import com.chaekmeokja.user.DisconnectedProviders;
 import com.chaekmeokja.user.LinkedProviders;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,19 +24,27 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class AuthLinkedProviders implements LinkedProviders {
 
+	private static final Logger log = LoggerFactory.getLogger(AuthLinkedProviders.class);
+
 	private final AuthProviderRepository providers;
 
 	private final RefreshTokenRepository tokens;
 
 	private final UserTokenLock lock;
 
+	private final TokenCipher cipher;
+
+	private final AppleTokenRevoker apple;
+
 	private final Clock clock;
 
 	AuthLinkedProviders(AuthProviderRepository providers, RefreshTokenRepository tokens, UserTokenLock lock,
-			Clock clock) {
+			TokenCipher cipher, AppleTokenRevoker apple, Clock clock) {
 		this.providers = providers;
 		this.tokens = tokens;
 		this.lock = lock;
+		this.cipher = cipher;
+		this.apple = apple;
 		this.clock = clock;
 	}
 
@@ -58,6 +69,22 @@ class AuthLinkedProviders implements LinkedProviders {
 		List<String> appleTokens = linked.stream().map(AuthProvider::appleRefreshToken).filter(Objects::nonNull).toList();
 		providers.deleteAllInBatch(linked);
 		return new DisconnectedProviders(appleTokens);
+	}
+
+	/**
+	 * 애플 토큰마다 한 번 해지를 부른다. 실패해도 던지지 않는다(애플 장애로 탈퇴를 못 하게 두지 않는다, spec "Decisions").
+	 * 다시 시도하지 않는다(Deferred). 로그에는 예외 종류만 남긴다. 토큰·응답 본문은 남기지 않는다.
+	 */
+	@Override
+	public void revokeAtProviders(DisconnectedProviders disconnected) {
+		for (String encrypted : disconnected.encryptedAppleRefreshTokens()) {
+			try {
+				apple.revoke(cipher.decrypt(encrypted));
+			}
+			catch (RuntimeException e) {
+				log.warn("계정 삭제 뒤 애플 토큰 해지 실패: {}", e.getClass().getSimpleName());
+			}
+		}
 	}
 
 }

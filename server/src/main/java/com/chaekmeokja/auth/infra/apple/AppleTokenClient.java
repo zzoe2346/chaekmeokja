@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 
+import com.chaekmeokja.auth.application.AppleTokenRevoker;
 import com.chaekmeokja.auth.infra.AuthProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
@@ -32,11 +33,12 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * 애플 토큰 API({@code POST /auth/token})로 authorizationCode를 리프레시 토큰으로 바꾼다.
+ * 애플 토큰 API({@code POST /auth/token})로 authorizationCode를 리프레시 토큰으로 바꾸고, 계정 삭제 때
+ * {@code POST /auth/revoke}로 그 토큰을 해지한다.
  * client_secret은 애플 규칙대로 .p8 키로 서명한 ES256 JWT다(iss = team-id, sub = client-id, aud = 애플, 5분 유효).
  */
 @Component
-class AppleTokenClient {
+class AppleTokenClient implements AppleTokenRevoker {
 
 	private static final Logger log = LoggerFactory.getLogger(AppleTokenClient.class);
 
@@ -85,6 +87,22 @@ class AppleTokenClient {
 			log.info("애플 코드 교환 실패: {}", e.getClass().getSimpleName());
 			throw new BusinessException(ErrorCode.PROVIDER_TOKEN_INVALID);
 		}
+	}
+
+	/** 애플은 성공하면 200(본문 없음). 그 밖의 상태와 연결 실패는 {@link RestClientException}으로 올라간다 */
+	@Override
+	public void revoke(String refreshToken) {
+		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		form.add("client_id", apple.clientId());
+		form.add("client_secret", clientSecret());
+		form.add("token", refreshToken);
+		form.add("token_type_hint", "refresh_token");
+		http.post()
+			.uri(apple.revokeUri())
+			.contentType(MediaType.APPLICATION_FORM_URLENCODED)
+			.body(form)
+			.retrieve()
+			.toBodilessEntity();
 	}
 
 	private String clientSecret() {
