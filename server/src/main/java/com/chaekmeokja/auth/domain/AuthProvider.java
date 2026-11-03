@@ -70,4 +70,9 @@ public class AuthProvider {
 		return provider;
 	}
 
+	/** 암호화한 애플 리프레시 토큰. 애플이 아니거나 받지 못했으면 {@code null} */
+	public String appleRefreshToken() {
+		return appleRefreshToken;
+	}
+
 }

@@ -44,14 +44,26 @@ class UserAccountService implements UserAccounts {
 	@Override
 	@Transactional(readOnly = true)
 	public UserAccount get(long userId) {
-		return users.findById(userId).map(UserAccountService::toAccount)
+		return users.findActiveById(userId).map(UserAccountService::toAccount)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
+	public Optional<UserAccount> find(long userId) {
+		return users.findActiveById(userId).map(UserAccountService::toAccount);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<UserAccount> findByPublicId(String publicId) {
-		return users.findByPublicId(publicId).map(UserAccountService::toAccount);
+		return users.findActiveByPublicId(publicId).map(UserAccountService::toAccount);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean isActive(String publicId) {
+		return users.existsActiveByPublicId(publicId);
 	}
 
 	private static UserAccount toAccount(User user) {

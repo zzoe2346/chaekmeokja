@@ -89,6 +89,16 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("SET-05 본문이 없으면 → 422 VALIDATION_FAILED, 계정은 그대로")
+	void noBody() {
+		TestUser user = signUp();
+
+		expectError(user.api().delete().uri("/me").exchange(), 422, "VALIDATION_FAILED");
+
+		expectJson(user.api().get().uri("/me").exchange(), 200);
+	}
+
+	@Test
 	@DisplayName("SET-05 confirm이 정확히 DELETE가 아니면(delete) → 422 VALIDATION_FAILED, 계정은 그대로")
 	void confirmLowerCase() {
 		expectNotDeleted(Map.of("confirm", "delete"));

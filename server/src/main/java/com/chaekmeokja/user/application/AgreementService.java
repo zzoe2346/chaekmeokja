@@ -58,7 +58,8 @@ public class AgreementService {
 		if (!invalid.isEmpty()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
 		}
-		User user = users.findByPublicId(userPublicId)
+		// 사용자 행을 잠근다. 계정 삭제와 줄을 서서, 삭제와 겹친 확인이 지운 계정에 기록을 남기지 않는다
+		User user = users.findActiveByPublicIdForUpdate(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 		return Agreements.from(agreements.save(UserAgreement.record(user.id(), termsVersion, privacyVersion,
 				clock.instant())));

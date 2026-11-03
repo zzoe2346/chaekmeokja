@@ -31,13 +31,13 @@ class AccountDeletionStorageTest extends AcceptanceTest {
 	@Test
 	@DisplayName("SET-05 지우면 → deleted_at이 찍히고 이메일·기기·공급자 연결이 지워지고, 리프레시 토큰은 account_deleted로 폐기되고, 사유는 사용자 ID 없이 UTC 날짜로 남는다")
 	void deletionRecords() {
+		// 지운 날이 서버 시간대가 아닌 UTC로 찍히는지 보려고 한국 시각으로는 다음 날인 시각에서 시작한다
+		clock().advance(Duration.ofHours(20));
 		TestUser user = signUp();
 		signUp(user.identity());
 		user.api().put().uri("/me/devices/{id}", UUID.randomUUID().toString()).contentType(MediaType.APPLICATION_JSON)
 			.body(Map.of("platform", "ios", "pushToken", "push-1", "appVersion", "1.0.0")).exchange()
 			.expectStatus().isNoContent();
-		// UTC 날짜가 서버 시간대가 아닌 UTC로 찍히는지 보려고 한국 시각으로는 다음 날인 시각으로 옮긴다
-		clock().advance(Duration.ofHours(20));
 		String text = "다른 앱을 써요 " + UUID.randomUUID();
 
 		user.api().method(HttpMethod.DELETE).uri("/me").contentType(MediaType.APPLICATION_JSON)
