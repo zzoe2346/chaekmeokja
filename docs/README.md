@@ -13,8 +13,8 @@ docs/
 │   └── metrics.md           성공 지표, 검증할 가설
 ├── work/                    작업 폴더
 │   ├── README.md            폴더 규칙, 기능 ID 읽는 법
-│   ├── 2026-10-30-<기능>/   MVP 기획 8개 (auth, settings, library, session-capture, review, action, highlights, reminder)
-│   └── <날짜>-<이름>/       intent.md(왜)  spec.md(요구사항과 API 설계)  plan.md(구현 단위)
+│   ├── 2026-10-30-<기능>/   옛 형식의 MVP 기획 8개. 기능마다 /design으로 새 폴더로 옮기는 중
+│   └── <날짜>-<도메인>-<이름>/  intent.md(무엇을, 왜)  spec.md(어떻게)  plan.md(구현 단위)
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
 │   ├── conventions.md       공통 API 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │   ├── data-model.md        ERD
@@ -23,9 +23,9 @@ docs/
 │   └── events.md            이벤트 정의와 수집 API
 ├── dev/                     작업 방식
 │   ├── decisions/           설계 결정 기록(ADR), 한 결정당 한 파일
-│   ├── git.md               브랜치·커밋·PR·리뷰 규칙
-│   ├── risk.md              리뷰 위험 라벨 기준
-│   ├── roadmap.md           개발 순서, 진행 상황
+│   ├── git.md               브랜치·커밋·PR 규칙
+│   ├── risk.md              위험한 곳 표(설계와 리뷰 때 본다)
+│   ├── roadmap.md           개발 순서와 상태
 │   └── experiments.md       OCR·검출 실험 기록
 ├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)
 └── open-questions.md        아직 정하지 않은 것 (MVP 동안. 새 질문은 각 작업의 intent로)

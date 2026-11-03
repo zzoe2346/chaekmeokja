@@ -65,7 +65,7 @@
 | 문장 | GET | `/highlights/{highlightId}/similar` | 비슷한 문장 | MY-04 |
 | 문장 | PATCH / DELETE | `/highlights/{highlightId}` | 글자 고치기(직접·AI 적용), 삭제 | MY-05 |
 | 문장 | POST | `/highlights/{highlightId}/ai-correction` | AI 교정 결과 미리 받기(저장 안 함) | MY-05 |
-| 이벤트 | POST | `/events` | 클라이언트 이벤트 묶음 전송 | 성공 지표 문서 |
+| 이벤트 | POST | `/events` | 클라이언트 이벤트 묶음 전송 | [`events.md`](events.md) |
 | 앱 | GET | `/app-config` | 최소 지원 앱 버전과 정책 값(인증 없음) | 정책 표 전체 |
 
 

@@ -24,7 +24,7 @@
 - 왜 이렇게 했는지, 주의할 점 (필요할 때만)
 ```
 
-- 모듈: `CLAUDE.md`의 패키지 이름(auth, book, session, photo, job, review, highlight, action, reminder, event, common) 또는 `worker`, `ios`, `docs`.
+- 모듈: `server/CLAUDE.md`의 패키지 이름(auth, user, book, session, photo, job, review, highlight, action, reminder, event, common) 또는 `worker`, `ios`, `docs`, `tooling`.
 - 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. "~함", "~추가"처럼 짧게.
 - 관련 기능·정책 ID(`SES-04`, `P-SES-02`)를 괄호에 넣는다. `git log --grep SES-04`로 기능의 변경 이력을 찾을 수 있다.
 
@@ -44,7 +44,7 @@ chore: GitHub Actions에 테스트 작업 추가
 - 설명은 `.github/pull_request_template.md`를 채운다.
 - 머지는 사람이 **Squash merge**로 한다. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다. AI는 머지하지 않고 자동 머지를 켜지 않는다.
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
-- 머지한 뒤 `docs/dev/roadmap.md`의 진행 상황을 체크한다.
+- 머지한 뒤 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸에 PR 번호를 적는다.
 
 ## 하지 않는 것
 
