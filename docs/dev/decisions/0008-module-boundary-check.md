@@ -15,7 +15,7 @@
 - 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄우고, 다른 모듈은 공개 인터페이스를 `@MockitoBean`으로 대신한다. 고친 모듈의 테스트가 다른 모듈에 기대지 않게 하기 위해서다.
 - `common`은 모든 모듈이 쓰는 공용 모듈이라 하위 패키지(에러 코드, 설정 등)까지 공개하는 **열린 모듈**로 선언한다(`common/package-info.java`에 `@ApplicationModule(type = Type.OPEN)`). 열린 모듈은 Modulith의 순환 검사에서 빠질 수 있으므로, "`common`은 다른 모듈을 모른다"는 ArchUnit 규칙(4번째)으로 따로 막는다.
 - 처음 도입 범위(뼈대 단계): `verify()` 테스트, 모듈 관계도 생성(`Documenter`), ArchUnit 규칙 4개. 둘 다 `./gradlew test`에 포함되어 CI에서 돈다.
-- 나중에 정할 것: 모듈별 허용 의존 목록(`allowedDependencies`), 이벤트 발행 기록 표(`event_publication`). 이벤트 기록은 되짚어 보기 완료 트랜잭션을 설계할 때 함께 정한다(사람이 설계하는 영역). → [0013](0013-review-complete-transaction.md)에서 쓰기로 잠정 결정.
+- 나중에 정할 것: 모듈별 허용 의존 목록(`allowedDependencies`), 이벤트 발행 기록 표(`event_publication`). 이벤트 기록은 되짚어 보기 완료 트랜잭션을 설계할 때 함께 정한다. → [0013](0013-review-complete-transaction.md)에서 쓰기로 잠정 결정.
 
 ## 근거
 

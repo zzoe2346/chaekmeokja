@@ -5,7 +5,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 새로: LIB-01, LIB-03, LIB-04, LIB-05, LIB-06
 결번: LIB-02
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/library.md`와 `docs/dev/api/library.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/library.md`와 `docs/dev/api/library.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/library.md)
 

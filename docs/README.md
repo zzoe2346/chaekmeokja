@@ -2,20 +2,19 @@
 
 기획 단계에서 Claude Docs로 만든 문서를 내보내 기능별로 나눈 것입니다(2026-10-24 기준).
 
-> **이 폴더가 기준 문서입니다.** 명세를 바꿀 때는 이미 머지한 작업 폴더를 고치지 않고 새 작업 폴더를 만듭니다(ADR 0024). 여러 기능이 같이 쓰는 `common/`만 그 자리에서 고칩니다. claude.ai의 Claude Docs 문서는 기획 기록으로만 남기고 따로 고치지 않습니다.
+> **이 폴더가 기준 문서입니다.** claude.ai의 Claude Docs 문서는 기획 기록으로만 남기고 따로 고치지 않습니다.
 
-동작을 바꾸는 일은 날짜 작업 폴더의 **intent → spec → plan**으로 시작하고, 폴더는 날짜순으로 쌓기만 합니다([ADR 0024](dev/decisions/0024-work-folders.md), [`work/README.md`](work/README.md)). 여러 기능이 같이 쓰는 지침만 `common/`에 두고 고쳐 씁니다.
+동작을 바꾸는 일은 작업 폴더의 **intent → spec → plan**으로 시작합니다([`work/README.md`](work/README.md)). 여러 기능이 같이 쓰는 지침은 `common/`에 둡니다.
 
 ```
 docs/
 ├── product/                 제품 전체의 의도 (모든 작업 intent의 기준선)
 │   ├── concept.md           컨셉, 타깃, 차별점, MVP 범위, 톤
 │   └── metrics.md           성공 지표, 검증할 가설
-├── work/                    작업 폴더. 쌓기만 한다
-│   ├── README.md            규칙, 기능 ID 선언, 기능 ID 읽는 법
-│   ├── _template/           intent.md (spec·plan은 템플릿 없이 필수 요소만)
+├── work/                    작업 폴더
+│   ├── README.md            폴더 규칙, 기능 ID 읽는 법
 │   ├── 2026-10-30-<기능>/   MVP 기획 8개 (auth, settings, library, session-capture, review, action, highlights, reminder)
-│   └── <날짜>-<이름>/       intent.md(왜)  spec.md(요구사항과 API 설계)  plan.md(층과 증명)
+│   └── <날짜>-<이름>/       intent.md(왜)  spec.md(요구사항과 API 설계)  plan.md(구현 단위)
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
 │   ├── conventions.md       공통 API 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │   ├── data-model.md        ERD
@@ -34,7 +33,7 @@ docs/
 
 | 언제 | 볼 문서 |
 | --- | --- |
-| 기능을 구현·테스트할 때 | 그 기능 ID의 최신 `work/<폴더>/spec.md`(`python3 .github/scripts/work-index.py . --id <ID>`) + `plan.md` + `common/conventions.md` |
+| 기능을 구현·테스트할 때 | 그 기능의 `work/<폴더>/spec.md` + `plan.md` + `common/conventions.md` |
 | 테이블을 만들 때 | `common/data-model.md` |
 | 구조·기술 선택이 궁금할 때 | `common/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |

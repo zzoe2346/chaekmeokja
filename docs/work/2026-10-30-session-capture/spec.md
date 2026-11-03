@@ -4,7 +4,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 
 새로: SES-01, SES-02, SES-03, SES-04, CAP-01, CAP-02, CAP-03, CAP-04, CAP-05, CAP-06, P-SES-01, P-SES-02, P-CAP-01, P-CAP-02, P-CAP-03, P-CAP-04, P-CAP-05, P-CAP-06
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/session-capture.md`와 `docs/dev/api/session-capture.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/session-capture.md`와 `docs/dev/api/session-capture.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/session-capture.md)
 

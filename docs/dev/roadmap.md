@@ -5,7 +5,7 @@
 | 단계 | 시키는 법 |
 | --- | --- |
 | 0단계 뼈대 (한 번) | 새 세션에서 "`docs/dev/roadmap.md`의 0단계대로 진행해줘. 먼저 계획부터 보여줘." 기능 ID가 없는 기반 공사라 아래 체크리스트로 진행해요 |
-| 기능마다 | ① `/work <하려는 일>`(이미 있는 MVP 기능은 그 `2026-10-30-<기능>` 폴더의 plan부터) → ② 사람이 intent·spec·plan 층을 읽고 머지 → ③ `/build-stage <작업 폴더>`(편집을 묻지 않는 모드, 예: `claude --permission-mode acceptEdits`) → ④ 머지 대기 목록을 보고 관문과 위험 라벨이 붙은 층을 확인해 아래부터 머지. 작업마다 새 세션을 여는 게 좋아요 |
+| 기능마다 | 그 기능의 작업 폴더(`docs/work/2026-10-30-<기능>/`)에서 intent → spec → plan을 정하고, plan의 단위대로 스택 PR로 구현한다. 머지는 사람이 아래 층부터 한다. 작업마다 새 세션을 여는 게 좋아요 |
 
 모두 로컬(Docker 켠 상태)에서 해요. 테스트에 Docker가 필요해요.
 
@@ -36,14 +36,9 @@
    - `/app-config`가 정책 값을 돌려주는지
 
 8. `.github/workflows/server-ci.yml`: PR과 `main` 푸시에서 `server/` 변경이 있으면 JDK 21로 `./gradlew test`를 돌린다(Testcontainers가 GitHub Actions의 Docker로 동작하는지 확인)
-   - 기본 `./gradlew test`는 `@Tag("pending")`을 뺀다. pending만 돌리는 방법(예: `-PincludePending`)도 둔다
-   - "인수 테스트 불변" 검사: PR에서 `src/test/java/com/chaekmeokja/acceptance/` 아래 변경이 `@Tag("pending")` 삭제뿐인지 확인하고, 아니면 실패. PR에 `tests-approved` 라벨이 있으면 통과
-   - "검토표" 검사(`acceptance/<기능>/`이 바뀐 PR만): 기능 문서의 기능 ID가 모두 `REVIEW.md` 대조표나 "앱 확인 대상"에 있는지, 대조표의 테스트 클래스가 실제로 있는지, `@DisplayName`의 ID가 대조표에 있는지, 테스트에 쓴 에러 `code` 값이 `conventions.md` 에러 코드 표에 있는지. 하나라도 아니면 실패
-   - "pending은 모두 실패" 검사(인수 테스트 내용이 바뀐 PR, 곧 `/spec-tests` PR): `-PincludePending`으로 그 기능의 pending 테스트를 돌려 통과하거나 건너뛴 테스트가 있으면 실패. 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다. 태그만 뗀 구현 PR에서는 돌리지 않는다(남은 pending이 우연히 통과해도 그 PR의 잘못이 아니라서)
-   - `tests-approved` 라벨은 새 커밋이 올라오면 CI가 뗀다. 사람이 본 커밋에만 효력이 있다
-   - (2026-11-02 바뀜, ADR 0024) 검토표는 작업 폴더 `plan.md`의 증명이 되고 `review-sheet` 잡은 `plan-check.py`를 돌린다. 새 인수 테스트 추가는 라벨 없이 통과하고, `work-index`·`plan-first` 검사가 더해졌다. 위 두 줄은 0단계 당시의 기록이다
+   - (2026-11-03 바뀜) 0단계 때 둔 인수 테스트 잠금·검토표·pending 검사는 지웠다. 지금 필수 검사는 `changes`, `server-test`
 9. 인수 테스트 지원 코드 `acceptance/support/`: Testcontainers DB로 서버를 띄우고, 테스트 사용자로 HTTP 요청을 보내는 짧은 도우미. 인증이 없는 지금은 틀만 둔다
-10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`gate-check`의 `gate`, `server-ci`의 `changes`, `server-test`, `acceptance-lock`, `review-sheet`, `pending-fail`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다(`git.md` "리뷰와 머지", ADR 0023)
+10. 머지 뒤 GitHub 설정(사람이 함): `main` 브랜치 보호, 필수 검사(`server-ci`의 `changes`, `server-test`), "Automatically delete head branches". "Allow auto-merge"는 켜지 않는다
 
 **완료 조건**
 
@@ -53,7 +48,7 @@
 
 ## 구현 순서
 
-기능 단위로, 위에서부터. 각 기능의 spec은 `docs/work/2026-10-30-<기능>/`. "시작 전에"가 끝나지 않은 기능은 `/build-stage`가 멈추거나 그 기능 ID를 건너뛴다.
+기능 단위로, 위에서부터. 각 기능의 spec은 `docs/work/2026-10-30-<기능>/`.
 
 | 순서 | 기능 | 범위 메모 | 시작 전에 |
 | --- | --- | --- | --- |

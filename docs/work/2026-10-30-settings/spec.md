@@ -4,7 +4,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 
 새로: SET-01, SET-02, SET-03, SET-04, SET-05, SET-06, P-DATA-01, P-DATA-02
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/settings.md`와 `docs/dev/api/settings.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/settings.md`와 `docs/dev/api/settings.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/settings.md)
 

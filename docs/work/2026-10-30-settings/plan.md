@@ -2,7 +2,7 @@
 
 intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
-> 인수 테스트는 옛 방식으로 이미 머지돼 있다. 아래 증명은 옛 `acceptance/settings/REVIEW.md`를 링크 대상만 고쳐 그대로 옮겼다. 층 계획은 빌드할 때 이 파일에 더한다.
+> 옛 방식으로 머지했던 인수 테스트는 2026-11-03에 지웠다. 구현할 때 아래 증명을 참고해 다시 쓴다. 아래 증명은 옛 `acceptance/settings/REVIEW.md`를 링크 대상만 고쳐 그대로 옮겼다. 층 계획은 빌드할 때 이 파일에 더한다.
 
 ## 증명 (옛 acceptance/settings/REVIEW.md)
 

@@ -33,12 +33,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * Spring Modulith가 못 보는 규칙(ADR 0008, ADR 0017). 아직 기능 패키지가 없어 대상이 비어도 통과하게 둔 규칙이 있다
+ * Spring Modulith가 못 보는 규칙(ADR 0008). 아직 기능 패키지가 없어 대상이 비어도 통과하게 둔 규칙이 있다
  * ({@code allowEmptyShould}). 첫 기능(auth)이 들어오면 빼는 것을 검토한다.
  * 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않으면 멈추고 묻는다(server/CLAUDE.md "모듈 경계").
- * <p>
- * 인수 테스트 규칙은 PR의 코드로 돈다(CI 검사 스크립트처럼 main 것을 쓰지 않는다). 이 파일은 관문(.github/gate-paths.txt)이라
- * 고치면 사람이 직접 읽는다.
  */
 class ArchitectureRulesTest {
 
@@ -114,12 +111,12 @@ class ArchitectureRulesTest {
 			.should().dependOnClassesThat().areAssignableTo(Disabled.class)
 			.orShould().dependOnClassesThat().resideInAPackage("org.junit.jupiter.api.condition..")
 			.orShould().dependOnClassesThat().areAssignableTo(Assumptions.class)
-			.because("건너뛴 테스트는 아무것도 확인하지 않는데 초록으로 남고, 잠금 때문에 다시 켤 수도 없다")
+			.because("건너뛴 테스트는 아무것도 확인하지 않는데 초록으로 남는다")
 			.check(TESTS);
 	}
 
 	@Test
-	@DisplayName("인수 테스트 메서드에는 @DisplayName이 있다(plan-check가 그 ID를 plan.md 증명 표와 맞춘다)")
+	@DisplayName("인수 테스트 메서드에는 @DisplayName이 있다(이름이 기능 ID와 기대 결과를 말한다)")
 	void acceptanceTestsHaveDisplayName() {
 		methods().that().areDeclaredInClassesThat().resideInAPackage(ACCEPTANCE)
 			.and(TEST_METHOD)
@@ -155,7 +152,7 @@ class ArchitectureRulesTest {
 	/**
 	 * 끝까지 가는 단언만 센다. {@code assertThat(x)}나 {@code expectStatus()}처럼 단언을 시작만 하고 확인하지 않는 호출은 세지 않는다.
 	 * 바이트코드로 보므로 주석이나 문자열의 "assertThat"에 속지 않는다. 같은 클래스 private 도우미는 한 단계까지 따라간다.
-	 * 단언이 "의미 있는지"(이름과 맞는지)는 spec-auditor가 본다.
+	 * 단언이 "의미 있는지"(이름과 맞는지)는 리뷰가 본다.
 	 */
 	static boolean isAssertion(JavaMethodCall call) {
 		JavaClass owner = call.getTargetOwner();
