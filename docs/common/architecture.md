@@ -1,6 +1,6 @@
 # 아키텍처
 
-- 데이터 모델: [`data-model.md`](data-model.md) · API: [`api/`](conventions.md) · 설계 결정: [`decisions/`](../dev/decisions/README.md)
+- 데이터 모델: [`data-model.md`](data-model.md) · API 공통 규칙: [`conventions.md`](conventions.md) · 설계 결정: [`decisions/`](../dev/decisions/README.md)
 
 ## 구성
 
@@ -47,8 +47,9 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 - **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다. 공개할 타입(서비스 인터페이스·record·이벤트)은 **모듈 최상위 패키지**에 둔다(예: `com.chaekmeokja.highlight.HighlightQuery`, `com.chaekmeokja.review.ReviewCompleted`). 하위 패키지(`api`, `application`, `domain`, `infra`)는 모듈 내부다.
 - **모듈을 넘는 참조는 ID 값으로만** 둔다(`Long sessionId`). 모듈을 넘는 JPA 연관관계는 만들지 않는다.
 - **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 action(해보기 제안)과 reminder(복습 일정)가 받아서 처리한다. review는 action·reminder를 모른다.
-- `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다.
+- `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다. `common`만 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 공개된다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
 - 순환 참조를 만들지 않는다.
+- 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄운다. 다른 모듈은 공개 인터페이스를 `@MockitoBean`으로 대신한다.
 
 예: action이 문장을 읽어야 할 때
 
@@ -73,17 +74,3 @@ private final HighlightQuery highlightQuery;    // action 모듈 안
 | P-JOB-01 | 분석 작업 제한 시간 | 사진 1장당 60초 | 넘으면 실패로 보고 재시도한다 |
 | P-JOB-02 | 분석 재시도 | 최대 3회, 30초·2분·10분 뒤([ADR 0011](../dev/decisions/0011-job-queue-lease.md), 잠정) | 일시적 오류는 넘기고, 계속 실패하면 낮은 인식으로 처리해 REV-08 화면을 띄운다 |
 | P-JOB-03 | LLM 실패 시 | 추천 문장·액션 없이 진행, 감지된 문장은 원문대로 보여 준다 | LLM이 없어도 문장을 남기는 핵심 흐름은 돌아가야 한다 |
-
-## 백엔드 관점에서 보여줄 수 있는 주제
-
-다섯 가지 영역에서 설계 판단과 그 근거를 남길 수 있습니다.
-
-| 영역 | 보여줄 내용 |
-| --- | --- |
-| 비동기 처리 파이프라인 | 업로드 → 객체 스토리지 → 큐 → 워커 → DB, 작업 상태 관리, 재시도, 멱등성, 실패 시 보상 처리 |
-| LLM 연동 설계 | 공급자 추상화 계층, 타임아웃·재시도·폴백, 호출 비용 추적, 결과 캐싱, 사용자별 호출 제한 |
-| 데이터 모델링 | 책·페이지·하이라이트 관계, 임베딩 저장과 유사도 검색(PostgreSQL + pgvector) |
-| 품질 관리 | 테스트셋 기반 정확도 측정, 프롬프트 버전 관리, 모델별 비용·지연시간 비교 |
-| 운영 | Docker, CI/CD, 로그·메트릭 모니터링, 간단한 부하 테스트 결과 |
-
-처음부터 Kafka나 Kubernetes를 넣을 필요는 없습니다. DB 기반 작업 큐나 Redis로 시작해 병목이 실제로 생겼을 때 교체하고, 그 과정을 기록하는 쪽이 더 설득력 있습니다.

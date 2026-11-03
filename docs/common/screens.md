@@ -2,7 +2,7 @@
 
 화면 ID는 S01~S19이지만, 그중 S02(온보딩)는 MVP에서 빠지고 S07(소화 중)·S09(직접 선택)는 S08(되짚어 보기) 안으로 합쳐져 **실제로 만드는 화면은 16개**입니다. 따로 들어가는 화면만 ID를 주고, 시트·펼침 영역은 부모 화면의 "주요 요소"에 적습니다. 독서 세션 흐름(S05~S11)이 핵심이고, 나머지는 쌓인 문장과 해보기를 다시 보는 화면입니다.
 
-- **모양은 시안, 동작은 기능 명세**(`features/`). 둘이 다르면 기능 명세를 따르고 시안을 고친다.
+- **모양은 시안, 동작은 기능 명세**(그 기능의 작업 폴더). 둘이 다르면 기능 명세를 따르고 시안을 고친다.
 - 시안은 한 상태만 그렸다. 빈 상태·로딩·에러는 기능 명세의 완료 기준과 [`../design/design-system.md`](../design/design-system.md)의 컴포넌트로 만든다.
 
 ## 탭과 흐름
@@ -39,7 +39,7 @@
 | S18 | 해보기 상세 | 해보기 | 해보기 문구(눌러서 고치기), 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기", 삭제 버튼(MY-07, MY-08) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
 
-되짚어 보기(S08)의 세부 규칙(문장 단위, 나누기, 글자를 못 읽은 사진)은 [`features/review.md`](../work/2026-10-30-review/spec.md)에 있습니다.
+되짚어 보기(S08)의 세부 규칙(문장 단위, 나누기, 글자를 못 읽은 사진)은 [`work/2026-10-30-review/spec.md`](../work/2026-10-30-review/spec.md)에 있습니다.
 
 ## 시안
 
@@ -47,23 +47,23 @@
 
 | 화면 | 상태 | 시안 | 동작 기준 |
 | --- | --- | --- | --- |
-| S01 로그인 | 첫 가입: 나이 확인과 약관 | [`S01-agreement`](../design/screens/S01-agreement.png) | `features/auth.md` AUTH-04 |
-| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `features/library.md` LIB-01 |
-| S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `features/session-capture.md` SES-01 |
+| S01 로그인 | 첫 가입: 나이 확인과 약관 | [`S01-agreement`](../design/screens/S01-agreement.png) | `work/2026-10-30-auth/spec.md` AUTH-04 |
+| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `work/2026-10-30-library/spec.md` LIB-01 |
+| S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-10-30-session-capture/spec.md` SES-01 |
 | S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | SES-01~03 |
 | S06 촬영 | 찍은 직후 썸네일 | [`S06-capture`](../design/screens/S06-capture.png) | CAP-01~04 |
-| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `features/review.md` REV-01~06, REV-12 |
+| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `work/2026-10-30-review/spec.md` REV-01~06, REV-12 |
 | S08 되짚어 보기 | 표시 없는 사진(핵심 문장이 주인공) | [`S08-review-no-mark`](../design/screens/S08-review-no-mark.png) | REV-06 |
 | S08 되짚어 보기 | 이 페이지의 다른 문장 펼침(S09) | [`S08-review-more`](../design/screens/S08-review-more.png) | REV-14 |
 | S08 되짚어 보기 | 3문장 이상 묶음 나누기 | [`S08-review-split`](../design/screens/S08-review-split.png) | REV-04, REV-05 |
 | S08 되짚어 보기 | 글자를 거의 못 읽은 사진 | [`S08-review-low-ocr`](../design/screens/S08-review-low-ocr.png) | REV-08 |
 | S08 되짚어 보기 | 아직 안 올라간 사진, 마치기 잠김 | [`S08-review-uploading`](../design/screens/S08-review-uploading.png) | REV-15, CAP-05 |
 | S08 직접 입력 시트 | 원본 보며 입력 | [`S08-manual-input`](../design/screens/S08-manual-input.png) | REV-10 |
-| S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `features/action.md` ACT-01~03 |
-| S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `features/highlights.md` MY-03~05 |
+| S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `work/2026-10-30-action/spec.md` ACT-01~03 |
+| S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-10-30-highlights/spec.md` MY-03~05 |
 | S13 AI로 고치기 시트 | 미리 보기와 적용 | [`S13-ai-fix`](../design/screens/S13-ai-fix.png) | MY-05, P-MY-02 |
 | S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | MY-06, MY-09 |
-| S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `features/reminder.md` RVW-03 |
+| S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-10-30-reminder/spec.md` RVW-03 |
 | S18 해보기 상세 | 해볼 것 상태 | [`S18-action-detail`](../design/screens/S18-action-detail.png) | MY-07, MY-08 |
 | S19 업데이트 필요 | 최소 버전보다 낮을 때 | [`S19-update-required`](../design/screens/S19-update-required.png) | 위 표 S19 |
 

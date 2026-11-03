@@ -2,7 +2,7 @@
 
 intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
-> 옛 방식으로 머지했던 인수 테스트는 2026-11-03에 지웠다. 구현할 때 아래 증명을 참고해 다시 쓴다. 아래 증명은 옛 `acceptance/settings/REVIEW.md`를 링크 대상만 고쳐 그대로 옮겼다. 층 계획은 빌드할 때 이 파일에 더한다.
+> 옛 방식으로 머지했던 인수 테스트는 2026-11-03에 지웠다. 구현할 때 아래 증명을 참고해 다시 쓴다. 아래 증명은 옛 `acceptance/settings/REVIEW.md`를 링크 대상만 고쳐 그대로 옮겼다. 옛 흐름(검토표, `/spec-tests`)의 기록이라 용어가 지금과 다르다. 고치지 않고 `/design`으로 옮길 때 참고한다.
 
 ## 증명 (옛 acceptance/settings/REVIEW.md)
 

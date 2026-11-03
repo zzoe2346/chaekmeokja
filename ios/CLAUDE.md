@@ -7,10 +7,10 @@
 | 무엇 | 문서 |
 | --- | --- |
 | 화면 목록, 탭 구성, 화면별 API, 상태별 시안 | `docs/common/screens.md` |
-| 화면 동작(완료 기준) | 그 기능의 최신 `docs/work/<폴더>/spec.md` 요구사항 절 |
+| 화면 동작(완료 기준) | 그 기능의 가장 최근 작업 폴더 `intent.md`(옛 `2026-10-30-<기능>` 폴더는 `spec.md` 요구사항 절) |
 | 색·글자·간격·컴포넌트, 말투, 화면 표기 | `docs/design/design-system.md`, `docs/design/tokens.json` |
 | 시안 이미지와 정확한 값 | `docs/design/screens/*.png`, 같은 이름의 `.html` |
-| 주고받는 데이터 | 같은 `spec.md` 설계 절, `docs/common/conventions.md` |
+| 주고받는 데이터 | 같은 작업 폴더의 `spec.md`, `docs/common/conventions.md` |
 
 ## 화면 만들기
 

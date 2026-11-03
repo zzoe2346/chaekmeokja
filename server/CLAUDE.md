@@ -66,14 +66,7 @@ src/main/java/com/chaekmeokja/
 
 ## 모듈 경계
 
-자세한 규칙은 `docs/common/architecture.md` "모듈 경계". **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
-
-- 다른 기능 패키지의 Repository·엔티티·`infra`를 직접 쓰지 않는다. 그 기능이 공개한 서비스·record·이벤트만 쓴다.
-- 다른 모듈에 공개할 인터페이스·record는 **모듈 최상위 패키지**에 둔다. 하위 패키지(`api`, `application`, `domain`, `infra`)는 내부다. 예외는 `common` 하나로, 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 누구나 쓴다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
-- 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄운다. 다른 모듈은 공개 인터페이스를 `@MockitoBean`으로 대신한다.
-- 기능을 넘는 참조는 ID 값으로만 둔다. 모듈을 넘는 JPA 연관관계를 만들지 않는다.
-- 후속 처리는 이벤트로 잇는다(예: 되짚어 보기 완료 → 해보기·복습).
-- `common`은 누구나 쓰고, `common`은 다른 모듈을 모른다. 순환 참조를 만들지 않는다.
+규칙은 `docs/common/architecture.md` "모듈 경계". 요점: 다른 기능 모듈은 그 모듈이 최상위 패키지에 공개한 서비스·record·이벤트만 쓰고, 모듈을 넘는 참조는 ID 값으로만 둔다. **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
 
 ## 코딩 규칙
 
