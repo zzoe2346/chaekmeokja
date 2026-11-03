@@ -44,7 +44,7 @@ disable-model-invocation: true
 ## 5. 남기기
 
 - 승인되면 `docs/work/$ARGUMENTS/plan.md`로 저장하고 같은 브랜치에 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> plan`. 푸시와 PR은 하지 않는다.
-- 끝으로 보여 준다: 단위 목록(번호, 제목, Risk), Deferred, 다음에 할 말 "plan의 Units 1부터 구현해 줘".
+- 끝으로 보여 준다: 단위 목록(번호, 제목, Risk), Deferred, 다음에 할 말 "`/build <폴더 이름>`"(`docs/work/` 없이, 예: `/build 2026-11-04-user-settings`).
 
 ## plan.md 틀
 
