@@ -2,7 +2,7 @@
 
 대안을 비교해 고른 설계 결정을 한 파일에 하나씩 남깁니다. 나중에 "왜 이렇게 했나"에 답하는 기록입니다.
 
-- 기획 결정(동작, 정책 숫자)은 여기 쓰지 않고 `product/features/`의 완료 기준과 정책 표를 바로 고칩니다.
+- 기획 결정(동작, 정책 숫자)은 여기 쓰지 않고 작업 폴더의 `spec.md`에 씁니다(`../../work/README.md`).
 - **잠정**은 방향은 정했지만 사람이 이해하고 설명할 수 있을 때까지 확정을 미룬 결정입니다. 구현은 잠정 ADR을 따르되, 그 영역을 구현하기 전에 "채택"으로 바꿉니다.
 - 번호는 다시 쓰지 않습니다. 결정을 바꾸면 새 파일을 만들고, 옛 파일의 상태를 "대체됨(→ 새 번호)"으로 바꿉니다.
 - 아직 정하지 않은 것은 [`../../open-questions.md`](../../open-questions.md)에 둡니다.
@@ -38,37 +38,35 @@
 | [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 잠정 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 잠정 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
-| [0015](0015-human-merge-first.md) | 모든 PR은 사람이 머지하고, 자동 머지는 근거가 쌓이면 연다 | 대체됨(→ 0023) |
-| [0016](0016-review-depth-rules.md) | 리뷰 깊이는 경로 규칙 파일로 CI가 계산한다 | 대체됨(→ 0023) |
-| [0017](0017-acceptance-test-review-split.md) | 인수 테스트 검토는 사람이 의도를, 기계와 독립 AI가 번역을 본다 | 채택 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
-| [0023](0023-review-by-stack-and-risk.md) | 리뷰는 스택 PR과 위험 라벨로 한다 | 채택 |
+
+0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 씁니다.
 
 ## 결정 목록 D01~D21 (2026-10-30)
 
-자율 구현 전에 문서의 빈 곳을 한 번에 정한 기록입니다. 문서에서 "결정 D07"처럼 가리킵니다. 대안을 비교한 설계 결정은 ADR로, 나머지는 해당 문서에 바로 반영했습니다.
+자율 구현 전에 문서의 빈 곳을 한 번에 정한 기록입니다. 문서에서 "결정 D07"처럼 가리킵니다. 대안을 비교한 설계 결정은 ADR로, 나머지는 해당 문서에 바로 반영했습니다. 아래 "반영한 곳"의 `work/...`는 `../../work/`, `common/...`은 `../../common/` 아래에 있습니다.
 
 | 번호 | 결정 | 반영한 곳 |
 | --- | --- | --- |
-| D01 | 애플 `authorizationCode`는 로그인 때 교환해 리프레시 토큰을 암호화 저장, 계정 삭제 때 해지 | `api/auth.md`, `api/settings.md`, ERD |
-| D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `api/settings.md`, `features/settings.md` SET-05 |
-| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `api/settings.md`, `api/conventions.md` |
-| D04 | `reviewEnabled` 처음 값은 `false` | `api/settings.md`, ERD |
-| D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `api/library.md`, 시안 S03 |
-| D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `api/library.md` |
+| D01 | 애플 `authorizationCode`는 로그인 때 교환해 리프레시 토큰을 암호화 저장, 계정 삭제 때 해지 | `work/2026-10-30-auth/spec.md`, `work/2026-10-30-settings/spec.md`, ERD |
+| D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `work/2026-10-30-settings/spec.md`, `work/2026-10-30-settings/spec.md` SET-05 |
+| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `work/2026-10-30-settings/spec.md`, `common/conventions.md` |
+| D04 | `reviewEnabled` 처음 값은 `false` | `work/2026-10-30-settings/spec.md`, ERD |
+| D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `work/2026-10-30-library/spec.md`, 시안 S03 |
+| D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `work/2026-10-30-library/spec.md` |
 | D07 | 멱등성 장부 | [0010](0010-idempotency.md) |
 | D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) (잠정) |
 | D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) (잠정) |
-| D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `api/review.md`, ERD |
-| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `api/review.md`, `ios/CLAUDE.md`, ERD |
-| D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `api/session-capture.md`, P-CAP-04 |
+| D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `work/2026-10-30-review/spec.md`, ERD |
+| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `work/2026-10-30-review/spec.md`, `ios/CLAUDE.md`, ERD |
+| D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `work/2026-10-30-session-capture/spec.md`, P-CAP-04 |
 | D13 | 되짚어 보기 완료 트랜잭션 | [0013](0013-review-complete-transaction.md) (잠정) |
 | D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) (잠정) |
-| D15 | 제안과 해보기는 ID 하나(`ac_`) | `api/action.md` |
-| D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `api/action.md` |
-| D17 | 문장 삭제는 소프트 삭제 | `api/highlights.md`, ERD |
-| D18 | 복습 푸시에 `highlightId` | `api/reminder.md` |
-| D19 | `/similar` 응답에 `bookId`·`page` | `api/highlights.md` |
-| D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `api/review.md`, REV-14, 시안 S08 |
+| D15 | 제안과 해보기는 ID 하나(`ac_`) | `work/2026-10-30-action/spec.md` |
+| D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `work/2026-10-30-action/spec.md` |
+| D17 | 문장 삭제는 소프트 삭제 | `work/2026-10-30-highlights/spec.md`, ERD |
+| D18 | 복습 푸시에 `highlightId` | `work/2026-10-30-reminder/spec.md` |
+| D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-10-30-highlights/spec.md` |
+| D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-10-30-review/spec.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | `open-questions.md` |
 

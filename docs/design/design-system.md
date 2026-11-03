@@ -2,7 +2,7 @@
 
 > 원본: [디자인 시스템 아티팩트](https://claude.ai/artifact/DPMLTmthWJxxeQHC8McT7X)(claude.ai, 비공개)에서 2026-10-30에 옮겼다. **이 파일이 기준이다.** 원본과 다르면 이 파일을 따른다. 옮기면서 그 뒤 기획 변경(중앙점 규칙, 문구)을 반영했다.
 >
-> 값은 [`tokens.json`](tokens.json). 화면별 시안은 [`../product/screens.md`](../product/screens.md) "시안".
+> 값은 [`tokens.json`](tokens.json). 화면별 시안은 [`../common/screens.md`](../common/screens.md) "시안".
 
 찍고, 소화하고, 남기는 독서. 책먹자는 iOS 앱이고, 이 디자인 시스템은 Apple Human Interface Guidelines(HIG)를 기준으로 한다. **iOS가 이미 잘하는 건 그대로 쓰고, 책먹자만의 것은 본문 영역의 문장과 딥 그린 한 가지 색에 담는다.**
 

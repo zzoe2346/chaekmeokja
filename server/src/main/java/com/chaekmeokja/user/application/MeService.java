@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@code GET /me}(docs/dev/api/settings.md).
+ * {@code GET /me}(docs/work/2026-10-30-settings/spec.md).
  */
 @Service
 public class MeService {

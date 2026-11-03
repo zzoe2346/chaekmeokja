@@ -8,27 +8,27 @@
 
 | 무엇 | 기준 문서 |
 | --- | --- |
-| 기능 동작, 완료 기준, 정책 값(P-) | `product/features/<기능>.md` |
-| API 요청·응답, 에러 코드, 상태 값 | `dev/api/<기능>.md`, `dev/api/conventions.md` |
-| 테이블과 칼럼 | `dev/data-model.md` |
+| 기능 동작, 완료 기준, 정책 값(P-), API 요청·응답 | 그 기능의 가장 최근 `work/<날짜>-<도메인>-<이름>/` |
+| 공통 에러 코드, 상태 값, 앱 설정 | `common/conventions.md` |
+| 테이블과 칼럼 | `common/data-model.md` |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
-| 화면 목록, 탭, 화면별 API, 시안 지도 | `product/screens.md` |
+| 화면 목록, 탭, 화면별 API, 시안 지도 | `common/screens.md` |
 | 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
-| 이벤트 | `dev/events.md` |
+| 이벤트 | `common/events.md` |
 | 아직 정하지 않은 것 | `open-questions.md` |
 
 ## 바꿀 때 같이 고칠 곳
 
-- **정책 값**: 기능 문서의 정책 표 → `dev/api/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
-- **동작**: 기능 문서의 완료 기준과 API 문서를 함께. API 계약이 바뀌면 고치기 전에 먼저 묻는다.
-- **테이블**: `dev/data-model.md`의 ERD와 설명을 함께.
-- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 기능 문서에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
+- **정책 값**: 작업 spec의 정책 표 → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
+- **동작**: `/design`으로 새 작업 폴더를 만든다(`work/README.md`). 머지된 폴더는 고치지 않는다. API 계약을 바꾸면 이미 나간 앱이 깨지는지 spec에 적는다.
+- **테이블**: `common/data-model.md`의 ERD와 설명을 함께.
+- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 작업 폴더 spec에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 - **디자인**: 순서는 `design/README.md` "바꿀 때".
 
 ## ID
 
 - 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트 이름에 들어간다. 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
-- 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `product/features/README.md`.
+- 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `work/README.md`.
 
 ## 쓰는 법
 

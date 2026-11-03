@@ -14,7 +14,7 @@ PostgreSQL + pgvector를 쓴다.
 ## 근거
 
 - 비슷한 문장을 문장 데이터와 같은 DB·트랜잭션에서 SQL로 찾을 수 있다.
-- "세션당 진행 중 제안 최대 3개" 같은 조건부 제약을 DB에서 보장하는 수단이 있다(부분 인덱스 등. 구체적인 방법은 사람이 설계한다).
+- "세션당 진행 중 제안 최대 3개" 같은 조건부 제약을 DB에서 보장하는 수단이 있다(부분 인덱스 등. 구체적인 방법은 [0014](0014-action-suggestion-concurrency.md)).
 - MySQL 커뮤니티판은 9.x 기준 VECTOR 타입은 있지만 `DISTANCE()`가 HeatWave on OCI·MySQL AI 전용이고 벡터 인덱스도 없다(2026-10 확인, MySQL 9.5 매뉴얼).
 - 익숙한 스택 밖의 DB를 익히려는 목적도 있다.
 - `SKIP LOCKED`와 JSON은 둘 다 되므로 선택 이유에서 뺐다.

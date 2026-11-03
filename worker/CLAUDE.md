@@ -10,13 +10,13 @@
 2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM([ADR 0002](../docs/dev/decisions/0002-mark-detection-rule-first.md)). 1차 지원은 형광펜과 진한 펜 밑줄([ADR 0003](../docs/dev/decisions/0003-mvp-mark-scope.md)).
 3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**([ADR 0007](../docs/dev/decisions/0007-recommend-without-marks.md)).
 
-문장 임베딩도 워커가 만든다(`docs/dev/architecture.md` 구성도).
+문장 임베딩도 워커가 만든다(`docs/common/architecture.md` 구성도).
 
 ## 서버와의 경계
 
 - 서버와는 PostgreSQL 작업 큐와 테이블로만 통신한다([ADR 0004](../docs/dev/decisions/0004-db-job-queue.md)).
 - **스키마는 서버의 Flyway가 소유한다.** 워커는 마이그레이션을 만들지 않는다. 테이블이 더 필요하면 서버 쪽 작업으로 요청한다.
-- 작업을 가져가는 방식, 재시도, 타임아웃은 사람이 설계하는 영역이다. 정책 값은 `docs/dev/architecture.md` "작업 처리 정책"(P-JOB-01~03).
+- 작업을 가져가는 방식, 재시도, 타임아웃의 정책 값은 `docs/common/architecture.md` "작업 처리 정책"(P-JOB-01~03).
 - **결과는 DB에 직접 쓴다**([ADR 0012](../docs/dev/decisions/0012-worker-writes-db.md), 잠정): 페이지 문장(`page_sentences`, 표시 종류·묶음 번호 포함), 사진 상태(`page_images`), 작업 완료(`processing_jobs`)를 한 트랜잭션으로. 가져가기·재시도는 [ADR 0011](../docs/dev/decisions/0011-job-queue-lease.md)(잠정). 두 ADR이 "채택"이 되기 전에는 결과 저장·큐 코드를 짜지 않는다.
 
 ## 규칙
