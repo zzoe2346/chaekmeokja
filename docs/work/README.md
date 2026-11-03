@@ -1,6 +1,13 @@
 # 작업 폴더
 
-동작을 바꾸는 일은 여기서 시작한다. `/design <하려는 일>`로 사람과 같이 정해 intent와 spec을 남기고, 플랜 모드에서 이 폴더를 읽어 plan을 더한다.
+동작을 바꾸는 일은 여기서 시작한다.
+
+```
+/design <하려는 일>   질문 대화로 정해 intent.md, spec.md     브랜치 work/<폴더>/docs에 커밋
+/slice <폴더>         단위로 나눠 plan.md, 질문으로 승인       같은 브랜치에 커밋
+/build <폴더>         Units마다 테스트 먼저 → 구현 → 확인 → 리뷰 두 갈래 → 층 하나, 끝나면 스택 PR로
+사람                  PR의 Review focus를 보고 아래 층부터 머지
+```
 
 ## 폴더
 
@@ -9,12 +16,15 @@
 
 | 파일 | 답하는 질문 |
 | --- | --- |
-| `intent.md` | 왜 하나, 무엇이 달라지면 되나 |
-| `spec.md` | 정확히 어떻게 동작해야 하나(요구사항과 API 설계) |
-| `plan.md` | 무엇을 어떤 단위로 나눠 만드나 |
+| `intent.md` | 왜 하나, 무엇이 달라지면 되나, 완료 기준(Problem, Outcome, Done when, Out of scope) |
+| `spec.md` | 어떻게 동작하나: API·데이터 설계와 정한 것(Design, Decisions, Verify, Deferred) |
+| `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred, Changes) |
 
-- 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 "이전:"으로 이어받는 폴더를 적는다.
-- plan은 구현하는 동안 같은 브랜치에서 고친다.
+틀은 `/design`과 `/slice` 스킬 안에, PR 본문 틀은 `.github/pull_request_template.md`에 있다.
+
+- 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
+- **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
+- 구현하다 plan과 달라지면 그 단위의 층에서 plan의 Changes에 한 줄 더한다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
 - 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질, 의존성 패치 버전.
 
 ## 기능 ID 읽는 법
