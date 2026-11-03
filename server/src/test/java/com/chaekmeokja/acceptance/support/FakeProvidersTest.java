@@ -102,6 +102,30 @@ class FakeProvidersTest {
 	}
 
 	@Test
+	@DisplayName("애플 토큰 해지 실패 모드: 올바른 요청에도 500이고 해지 목록에 남지 않는다, 끄면 다시 200")
+	void appleRevokeFailureMode() throws Exception {
+		ProviderUser user = providers.newUser("apple");
+		String code = (String) providers.loginBody(user).get("authorizationCode");
+		String clientId = enc(props.get("chaekmeokja.auth.apple.client-id"));
+		HttpResponse<String> exchanged = post(props.get("chaekmeokja.auth.apple.token-uri"),
+				"grant_type=authorization_code&client_id=" + clientId + "&client_secret=" + enc(clientSecret())
+						+ "&code=" + enc(code));
+		String form = "client_id=" + clientId + "&client_secret=" + enc(clientSecret()) + "&token="
+				+ enc(JSON.readTree(exchanged.body()).get("refresh_token").asString()) + "&token_type_hint=refresh_token";
+
+		providers.failAppleRevoke();
+		try {
+			assertThat(post(props.get("chaekmeokja.auth.apple.revoke-uri"), form).statusCode()).isEqualTo(500);
+			assertThat(providers.revokedAppleUsers()).doesNotContain(user);
+		}
+		finally {
+			providers.reset();
+		}
+		assertThat(post(props.get("chaekmeokja.auth.apple.revoke-uri"), form).statusCode()).isEqualTo(200);
+		assertThat(providers.revokedAppleUsers()).containsOnlyOnce(user);
+	}
+
+	@Test
 	@DisplayName("애플 코드 교환: client_secret 서명이 틀리면 400 invalid_client")
 	void appleCodeExchangeRejectsBadClientSecret() throws Exception {
 		String code = (String) providers.loginBody(providers.newUser("apple")).get("authorizationCode");

@@ -88,6 +88,9 @@ public final class FakeProviders {
 
 	private final List<ProviderUser> revokedAppleUsers = new CopyOnWriteArrayList<>();
 
+	/** 켜면 애플 토큰 해지가 500을 준다(애플 장애). 테스트마다 꺼진 채로 시작한다({@link #reset()}) */
+	private volatile boolean appleRevokeFails;
+
 	private FakeProviders(TestClock clock) {
 		this.clock = clock;
 		try {
@@ -199,6 +202,16 @@ public final class FakeProviders {
 		return List.copyOf(revokedAppleUsers);
 	}
 
+	/** 이제부터 애플 토큰 해지가 500 server_error를 준다. 해지 목록에는 남지 않는다 */
+	public void failAppleRevoke() {
+		appleRevokeFails = true;
+	}
+
+	/** 테스트마다 부른다. 실패 모드를 끈다 */
+	void reset() {
+		appleRevokeFails = false;
+	}
+
 	// ---- 토큰 만들기 ----
 
 	private Map<String, Object> appleLoginBody(ProviderUser user, KeyPair key, String audience, Duration validFor,
@@ -253,6 +266,10 @@ public final class FakeProviders {
 	/** 애플 토큰 해지: 성공하면 200, 본문 없음. 애플은 모르는 토큰에도 200을 주므로, 해지됐는지는 {@link #revokedAppleUsers()}로 본다 */
 	private void appleRevoke(HttpExchange ex) throws IOException {
 		Map<String, String> form = form(ex.getRequestBody());
+		if (appleRevokeFails) {
+			respond(ex, 500, Map.of("error", "server_error"));
+			return;
+		}
 		if (!"POST".equals(ex.getRequestMethod())) {
 			respond(ex, 400, Map.of("error", "invalid_request"));
 			return;
