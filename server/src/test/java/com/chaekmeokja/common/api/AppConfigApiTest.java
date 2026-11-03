@@ -45,6 +45,7 @@ class AppConfigApiTest {
 		JsonNode actual = json.readTree(body);
 
 		assertThat(actual.get("policies")).isEqualTo(documentedExample(json).get("policies"));
+		assertThat(actual.get("policies").get("reviewTimeStepMinutes").asInt()).as("SET-01 알림 시각 단위(분)").isEqualTo(30);
 		assertThat(actual.get("minSupportedVersion").asString()).isEqualTo("1.0.0");
 		assertThat(actual.get("latestVersion").asString()).isNotBlank();
 		assertThat(actual.has("updateMessage")).as("값이 없어도 키는 내려준다").isTrue();
