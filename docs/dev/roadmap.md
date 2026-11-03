@@ -10,8 +10,8 @@
 
 | 순서 | 기능 | 범위 메모 | 시작 전에 | 상태 |
 | --- | --- | --- | --- | --- |
-| 1 | `auth` | 애플 로그인과 첫 가입(AUTH-01), 토큰 갱신·로그아웃·탈취 감지(AUTH-02), `GET /me`. 공급자 검증은 `ProviderTokenVerifier`로 감싸고 애플만 있다 | | 완료 #18 #19 #28 |
-|  |  | 나이 확인·약관 기록(AUTH-04, `POST /me/agreements`) | | 진행 중 #20 |
+| 1 | `auth` | 애플 로그인과 첫 가입(AUTH-01), 토큰 갱신·로그아웃·탈취 감지(AUTH-02), `GET /me`. 공급자 검증은 `ProviderTokenVerifier`로 감싸고 애플만 있다. 컨트롤러가 아닌 핸들러도 기본 닫힘 | | 완료 #18 #19 #28 #29 |
+|  |  | 나이 확인·약관 기록(AUTH-04, `POST /me/agreements`) | settings와 같은 `user` 모듈이라 settings `/design` 때 같이 정한다. 옛 구현은 닫은 #20(브랜치 `feat/auth-auth-04`)에 참고용으로 있다 | |
 |  |  | 다른 공급자(카카오·구글·네이버), 계정 연결(AUTH-03) | 두 번째 공급자를 붙일 때 | |
 | 2 | `settings` | `PATCH /me/settings`, `DELETE /me`, 기기 등록 | | |
 | 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | | |
@@ -31,7 +31,7 @@
 
 ## iOS
 
-서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 범위와 기반 결정은 PR #21에서 다룬다.
+서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 범위와 기반 결정(최소 iOS 버전, 상태 관리, 프로젝트 구성, API 클라이언트)은 iOS를 시작할 때 `/design`으로 정한다. 옛 초안은 닫은 #21(브랜치 `docs/ios-decisions`)에 참고용으로 있다.
 
 ## MVP 밖
 
