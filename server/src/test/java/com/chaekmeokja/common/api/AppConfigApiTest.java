@@ -45,6 +45,9 @@ class AppConfigApiTest {
 		JsonNode actual = json.readTree(body);
 
 		assertThat(actual.get("policies")).isEqualTo(documentedExample(json).get("policies"));
+		assertThat(actual.get("agreements")).isEqualTo(documentedExample(json).get("agreements"));
+		assertThat(actual.get("agreements").get("termsVersion").asString()).as("AUTH-04 지금 약관 버전").isEqualTo("2026-10-01");
+		assertThat(actual.get("agreements").get("privacyVersion").asString()).isEqualTo("2026-10-01");
 		assertThat(actual.get("policies").get("reviewTimeStepMinutes").asInt()).as("SET-01 알림 시각 단위(분)").isEqualTo(30);
 		assertThat(actual.get("minSupportedVersion").asString()).isEqualTo("1.0.0");
 		assertThat(actual.get("latestVersion").asString()).isNotBlank();
