@@ -162,6 +162,7 @@ stateDiagram-v2
 ```json
 {
   "minSupportedVersion": "1.0.0", "latestVersion": "1.0.3", "updateMessage": null,
+  "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
   "policies": {
     "maxPhotosPerSession": 50, "thumbnailSeconds": 2.5, "maxActionSuggestions": 3, "maxRegenerations": 3,
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
@@ -171,4 +172,4 @@ stateDiagram-v2
 }
 ```
 
-앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.
+앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. `agreements`는 지금 이용약관·개인정보 처리방침 버전이고, `GET /me`의 `agreements`가 `null`이거나 버전이 다르면 앱이 나이 확인·약관 고지 화면을 띄운다(AUTH-04). 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.

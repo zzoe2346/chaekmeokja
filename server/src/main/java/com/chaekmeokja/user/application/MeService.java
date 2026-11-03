@@ -14,13 +14,14 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.user.LinkedProviders;
 import com.chaekmeokja.user.domain.User;
+import com.chaekmeokja.user.domain.UserAgreementRepository;
 import com.chaekmeokja.user.domain.UserRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@code GET /me}, {@code PATCH /me/settings}(docs/work/2026-11-04-user-settings/spec.md).
+ * {@code GET /me}, {@code PATCH /me/settings}, {@code POST /me/agreements}(docs/work/2026-11-04-user-settings/spec.md).
  */
 @Service
 public class MeService {
@@ -31,14 +32,18 @@ public class MeService {
 
 	private final UserRepository users;
 
+	private final UserAgreementRepository agreements;
+
 	private final LinkedProviders linkedProviders;
 
 	private final PolicyProperties policies;
 
 	private final Clock clock;
 
-	MeService(UserRepository users, LinkedProviders linkedProviders, PolicyProperties policies, Clock clock) {
+	MeService(UserRepository users, UserAgreementRepository agreements, LinkedProviders linkedProviders,
+			PolicyProperties policies, Clock clock) {
 		this.users = users;
+		this.agreements = agreements;
 		this.linkedProviders = linkedProviders;
 		this.policies = policies;
 		this.clock = clock;
@@ -52,7 +57,7 @@ public class MeService {
 	public Me find(String userPublicId) {
 		User user = users.findByPublicId(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
-		return new Me(user, linkedProviders.of(user.id()));
+		return me(user);
 	}
 
 	/**
@@ -71,7 +76,13 @@ public class MeService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 		user.changeSettings(change.reviewEnabled(), reviewTime, timeZone, change.hidePreview(),
 				change.notificationAsked(), clock.instant());
-		return new Me(user, linkedProviders.of(user.id()));
+		return me(user);
+	}
+
+	/** 트랜잭션 안에서 부른다 */
+	Me me(User user) {
+		Agreements latest = agreements.findFirstByUserIdOrderByIdDesc(user.id()).map(Agreements::from).orElse(null);
+		return new Me(user, linkedProviders.of(user.id()), latest);
 	}
 
 	/** 분이 알림 시각 단위의 배수가 아니면 맞추어 주지 않고 거절한다 */
