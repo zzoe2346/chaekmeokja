@@ -4,7 +4,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 
 새로: RVW-01, RVW-02, RVW-03, RVW-04, P-RVW-01, P-RVW-02, P-RVW-03
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/reminder.md`와 `docs/dev/api/reminder.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/reminder.md`와 `docs/dev/api/reminder.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/reminder.md)
 

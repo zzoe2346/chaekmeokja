@@ -5,7 +5,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 새로: REV-01, REV-02, REV-03, REV-04, REV-05, REV-06, REV-07, REV-08, REV-10, REV-11, REV-12, REV-13, REV-14, REV-15, P-REV-01, P-REV-02, P-REV-03, P-REV-04, P-REV-05, P-REV-06, P-REV-07
 결번: REV-09
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/review.md`와 `docs/dev/api/review.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/review.md`와 `docs/dev/api/review.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/review.md)
 

@@ -38,16 +38,11 @@
 | [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 잠정 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 잠정 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
-| [0015](0015-human-merge-first.md) | 모든 PR은 사람이 머지하고, 자동 머지는 근거가 쌓이면 연다 | 대체됨(→ 0023) |
-| [0016](0016-review-depth-rules.md) | 리뷰 깊이는 경로 규칙 파일로 CI가 계산한다 | 대체됨(→ 0023) |
-| [0017](0017-acceptance-test-review-split.md) | 인수 테스트 검토는 사람이 의도를, 기계와 독립 AI가 번역을 본다 | 대체됨(→ 0024) |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
-| [0023](0023-review-by-stack-and-risk.md) | 리뷰는 스택 PR과 위험 라벨로 한다 | 채택 |
-| [0024](0024-work-folders.md) | 동작을 바꾸는 일은 날짜 작업 폴더의 intent → spec → plan으로 시작한다 | 채택 |
 
 ## 결정 목록 D01~D21 (2026-10-30)
 
-자율 구현 전에 문서의 빈 곳을 한 번에 정한 기록입니다. 문서에서 "결정 D07"처럼 가리킵니다. 대안을 비교한 설계 결정은 ADR로, 나머지는 해당 문서에 바로 반영했습니다. 아래 "반영한 곳"의 `features/<기능>.md`, `api/<기능>.md`는 지금 `../../work/2026-10-30-<기능>/spec.md`에, `api/conventions.md`는 `../../common/conventions.md`에 있습니다(ADR 0024).
+자율 구현 전에 문서의 빈 곳을 한 번에 정한 기록입니다. 문서에서 "결정 D07"처럼 가리킵니다. 대안을 비교한 설계 결정은 ADR로, 나머지는 해당 문서에 바로 반영했습니다. 아래 "반영한 곳"의 `features/<기능>.md`, `api/<기능>.md`는 지금 `../../work/2026-10-30-<기능>/spec.md`에, `api/conventions.md`는 `../../common/conventions.md`에 있습니다.
 
 | 번호 | 결정 | 반영한 곳 |
 | --- | --- | --- |

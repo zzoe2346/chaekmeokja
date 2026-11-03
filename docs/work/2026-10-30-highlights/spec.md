@@ -4,7 +4,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 
 새로: MY-01, MY-02, MY-03, MY-04, MY-05, P-MY-01, P-MY-02
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/highlights.md`와 `docs/dev/api/highlights.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/highlights.md`와 `docs/dev/api/highlights.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/highlights.md)
 

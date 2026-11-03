@@ -38,8 +38,7 @@
 
 ```bash
 docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(SeaweedFS)
-./gradlew test              # 전체 테스트 (Docker 필요). @Tag("pending") 인수 테스트는 뺀다
-./gradlew test -PincludePending   # pending 인수 테스트만. 구현 전에는 모두 실패해야 한다
+./gradlew test              # 전체 테스트 (Docker 필요)
 ./gradlew bootRun           # 로컬 실행. API는 /v1 아래(예: /v1/app-config)
 ```
 
@@ -98,7 +97,7 @@ src/main/java/com/chaekmeokja/
 
 - 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣는다.
   예: `@DisplayName("SES-01 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
-- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): 사람이 승인한 증명을 옮긴 명세. HTTP 요청·응답 수준이고 구현 클래스를 import하지 않는다. 구현 PR은 `@Tag("pending")`만 떼고 내용은 바꾸지 않는다(`docs/dev/git.md` "리뷰와 머지"). 사람이 승인한 증명은 작업 폴더의 `plan.md`에 있다(`/build-stage`의 tests 층이 옮긴다). 폴더(패키지) 이름은 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
+- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): spec의 완료 기준을 HTTP 요청·응답 수준으로 확인한다. 구현 클래스를 import하지 않는다(`ArchitectureRulesTest`가 막는다). 폴더(패키지) 이름은 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
 - 단위 테스트: 도메인 규칙, 서비스 분기
 - 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
 - 동시성 규칙(세션 1개, 제안 3개 등)은 스레드를 여러 개 띄운 테스트로 확인한다.

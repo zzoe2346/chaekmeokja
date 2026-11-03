@@ -4,7 +4,7 @@ intent: [intent.md](intent.md) · 기준: [`conventions.md`](../../common/conven
 
 새로: AUTH-01, AUTH-02, AUTH-03, AUTH-04, P-AUTH-01, P-AUTH-02
 
-> 2026-10-30 기획을 옮긴 것이다([ADR 0024](../../dev/decisions/0024-work-folders.md)). 아래 두 절은 옛 `docs/product/features/auth.md`와 `docs/dev/api/auth.md`를 링크 대상만 고쳐 그대로 옮겼다.
+> 2026-10-30 기획을 옮긴 것이다. 아래 두 절은 옛 `docs/product/features/auth.md`와 `docs/dev/api/auth.md`를 링크 대상만 고쳐 그대로 옮겼다.
 
 ## 요구사항 (옛 product/features/auth.md)
 

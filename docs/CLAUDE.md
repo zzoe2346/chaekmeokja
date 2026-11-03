@@ -8,7 +8,7 @@
 
 | 무엇 | 기준 문서 |
 | --- | --- |
-| 기능 동작, 완료 기준, 정책 값(P-), API 요청·응답 | 그 ID의 최신 `work/<날짜>-<이름>/spec.md` (`work-index.py --id`) |
+| 기능 동작, 완료 기준, 정책 값(P-), API 요청·응답 | 그 기능의 `work/<날짜>-<이름>/spec.md` |
 | 공통 에러 코드, 상태 값, 앱 설정 | `common/conventions.md` |
 | 테이블과 칼럼 | `common/data-model.md` |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
@@ -20,7 +20,7 @@
 ## 바꿀 때 같이 고칠 곳
 
 - **정책 값**: 작업 spec의 정책 표 → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
-- **동작**: 머지된 작업 폴더의 spec은 고치지 않는다. `/work`로 새 폴더를 만들고 바꾸는 ID를 `바꿈:`으로 선언한다. API 계약 변경은 그 spec 층 머지가 승인이다.
+- **동작**: 그 기능의 spec을 고친다. 새 기능이면 새 작업 폴더를 만든다. API 계약을 바꾸면 이미 나간 앱이 깨지는지 spec에 적는다.
 - **테이블**: `common/data-model.md`의 ERD와 설명을 함께.
 - **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 작업 폴더 spec에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 - **디자인**: 순서는 `design/README.md` "바꿀 때".
@@ -28,7 +28,7 @@
 ## ID
 
 - 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트 이름에 들어간다. 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
-- 새 동작을 더하면 새 ID를 붙인다. 읽는 법과 선언은 `work/README.md`.
+- 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `work/README.md`.
 
 ## 쓰는 법
 

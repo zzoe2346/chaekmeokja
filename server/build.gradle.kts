@@ -51,15 +51,6 @@ dependencyManagement {
 	}
 }
 
-// 인수 테스트는 머지될 때 @Tag("pending")이라 기본 실행에서 뺀다(docs/dev/git.md "리뷰와 머지").
-// -PincludePending이면 반대로 pending만 돌린다. 구현 없이 모두 실패하는지 보는 용도다.
-val includePending = providers.gradleProperty("includePending").isPresent
-
 tasks.withType<Test> {
-	useJUnitPlatform {
-		if (includePending) includeTags("pending") else excludeTags("pending")
-	}
-	// pending 테스트가 하나도 없을 때도 -PincludePending이 실패하지 않게 한다. 0개가 맞는지는 CI의 pending-must-fail.py가 판단한다
-	failOnNoDiscoveredTests = !includePending
-	filter.isFailOnNoMatchingTests = !includePending
+	useJUnitPlatform()
 }
