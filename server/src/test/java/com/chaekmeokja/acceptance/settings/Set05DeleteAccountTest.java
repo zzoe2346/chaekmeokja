@@ -71,7 +71,7 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 	@DisplayName("SET-05 계정을 지우면 → 202 전에 가짜 애플이 그 사용자의 해지 요청을 정확히 한 번 받는다(client_secret, token_type_hint refresh_token)")
 	void appleTokenRevokedOnce() {
 		TestUser phone = signUp();
-		signUp(phone.identity()); // 다시 로그인하면 애플 토큰이 바뀐다. 해지할 것은 가장 최근 토큰 하나다
+		signUp(phone.identity()); // 다시 로그인해 애플 토큰이 바뀌어도 해지 요청은 한 번이다(저장한 토큰은 가장 최근 것 하나)
 
 		delete(phone, Map.of("confirm", "DELETE")).expectStatus().isAccepted();
 

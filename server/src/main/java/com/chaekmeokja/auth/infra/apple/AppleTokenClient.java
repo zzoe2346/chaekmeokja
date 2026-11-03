@@ -107,7 +107,7 @@ class AppleTokenClient implements AppleTokenRevoker {
 
 	private String clientSecret() {
 		if (isBlank(apple.privateKey()) || isBlank(apple.keyId()) || isBlank(apple.teamId()) || isBlank(apple.clientId())) {
-			log.warn("애플 로그인 설정(chaekmeokja.auth.apple.*)이 비어 있어 코드를 교환할 수 없다");
+			log.warn("애플 로그인 설정(chaekmeokja.auth.apple.*)이 비어 있어 client_secret을 만들 수 없다(코드 교환·토큰 해지)");
 			throw new BusinessException(ErrorCode.PROVIDER_TOKEN_INVALID);
 		}
 		Instant now = clock.instant();
