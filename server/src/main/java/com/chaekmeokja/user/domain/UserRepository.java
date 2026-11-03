@@ -2,10 +2,22 @@ package com.chaekmeokja.user.domain;
 
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
 	Optional<User> findByPublicId(String publicId);
+
+	/**
+	 * 행을 잠그고({@code SELECT … FOR UPDATE}) 읽는다. 같은 계정을 고치는 요청이 줄을 서서, 서로 다른 칸을 바꾼 동시 요청이
+	 * 서로의 쓰기를 덮지 않는다(엔티티는 모든 칸을 한꺼번에 UPDATE한다). 트랜잭션 안에서 부른다.
+	 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select u from User u where u.publicId = :publicId")
+	Optional<User> findByPublicIdForUpdate(String publicId);
 
 }

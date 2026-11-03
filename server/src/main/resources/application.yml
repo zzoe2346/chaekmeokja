@@ -46,6 +46,10 @@ chaekmeokja:
     # P-AUTH-01. 발급 후 딱 이 시간이 되면 만료하고 시계 오차 여유는 두지 않는다
     access-token-ttl: 1h
     refresh-token-ttl: 30d
+    # 가입할 때 채우는 복습 알림 시각(P-RVW-01)과 시간대. 앱에 내려주지 않는다(GET /me로 안다)
+    default-review-time: "21:00"
+    default-time-zone: Asia/Seoul
+    review-time-step-minutes: 30 # SET-01
   # 인증 키. 없으면 서버가 뜨지 않는다. 로컬은 .env(.env.example), 운영은 환경 변수로 넣는다
   auth:
     jwt-secret: ${AUTH_JWT_SECRET:} # 액세스 토큰(HS256) 서명 키, base64 32바이트 이상

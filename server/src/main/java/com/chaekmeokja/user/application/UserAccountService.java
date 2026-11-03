@@ -3,6 +3,7 @@ package com.chaekmeokja.user.application;
 import java.time.Clock;
 import java.util.Optional;
 
+import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
@@ -22,18 +23,22 @@ class UserAccountService implements UserAccounts {
 
 	private final PublicIdGenerator ids;
 
+	private final PolicyProperties policies;
+
 	private final Clock clock;
 
-	UserAccountService(UserRepository users, PublicIdGenerator ids, Clock clock) {
+	UserAccountService(UserRepository users, PublicIdGenerator ids, PolicyProperties policies, Clock clock) {
 		this.users = users;
 		this.ids = ids;
+		this.policies = policies;
 		this.clock = clock;
 	}
 
 	@Override
 	@Transactional
 	public UserAccount register(String email) {
-		return toAccount(users.save(User.register(ids.generate(IdPrefix.USER), email, clock.instant())));
+		return toAccount(users.save(User.register(ids.generate(IdPrefix.USER), email,
+				policies.defaultReviewTime(), policies.defaultTimeZone(), clock.instant())));
 	}
 
 	@Override

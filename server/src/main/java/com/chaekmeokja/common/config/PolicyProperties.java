@@ -1,6 +1,8 @@
 package com.chaekmeokja.common.config;
 
 import java.time.Duration;
+import java.time.LocalTime;
+import java.time.ZoneId;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -28,5 +30,8 @@ public record PolicyProperties(
 		@Positive int localPhotoCacheDays,
 		@Positive int localPhotoCacheMb,
 		@NotNull Duration accessTokenTtl, // P-AUTH-01, 앱에 내려주지 않는다(응답의 expiresIn으로 안다)
-		@NotNull Duration refreshTokenTtl) { // P-AUTH-01
+		@NotNull Duration refreshTokenTtl, // P-AUTH-01
+		@NotNull LocalTime defaultReviewTime, // P-RVW-01, 가입할 때 채우는 알림 시각(사용자 현지 시각)
+		@NotNull ZoneId defaultTimeZone, // SET-01, 가입할 때 채우는 시간대
+		@Positive int reviewTimeStepMinutes) { // SET-01, 알림 시각은 이 분 단위의 배수만 받는다
 }

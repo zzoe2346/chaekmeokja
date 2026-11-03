@@ -157,8 +157,11 @@ class Set01ReviewNotificationTest extends AcceptanceTest {
 
 		JsonNode body = expectJson(patch(user, Map.of("timeZone", "America/New_York")), 200);
 
+		assertThat(body).isEqualTo(me(user));
 		assertThat(body.get("settings").get("timeZone").asString()).isEqualTo("America/New_York");
 		assertThat(body.get("settings").get("reviewTime").asString()).isEqualTo("08:30");
+		assertThat(body.get("settings").get("reviewEnabled").asBoolean()).isFalse();
+		assertThat(body.get("settings").get("hidePreview").asBoolean()).isFalse();
 	}
 
 	@Test
