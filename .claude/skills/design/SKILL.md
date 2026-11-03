@@ -1,6 +1,6 @@
 ---
 name: design
-description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 기능, 버그, 문서 정리, 도구 손질 등 어떤 일이든. 끝나면 /to-plan으로 넘긴다.
+description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 기능, 버그, 문서 정리, 도구 손질 등 어떤 일이든. 끝나면 /slice로 넘긴다.
 argument-hint: "<하려는 일 한 줄>"
 disable-model-invocation: true
 ---
@@ -47,7 +47,7 @@ disable-model-invocation: true
 
 - 새 폴더를 만든다. 머지된 작업 폴더는 고치지 않는다.
 - 브랜치 `work/<폴더>/docs`를 `main`에서 만들고 두 파일을 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> intent·spec`. 푸시와 PR은 하지 않는다.
-- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약, 남긴 것, 다음에 할 말 "`/to-plan <폴더>`".
+- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약, 남긴 것, 다음에 할 말 "`/slice <폴더>`".
 
 ## intent.md 틀
 
@@ -93,4 +93,4 @@ intent: [intent.md](intent.md) · previous: <이어받는 작업 폴더, 없으�
 
 - 확인받지 않은 파일을 읽거나, 코드를 고치지 않는다.
 - 사람 대신 결정하지 않는다. 추천은 하되 답은 사람이 한다.
-- plan을 쓰지 않는다. plan은 `/to-plan`이 이 폴더를 읽고 세운다.
+- plan을 쓰지 않는다. plan은 `/slice`가 이 폴더를 읽고 세운다.

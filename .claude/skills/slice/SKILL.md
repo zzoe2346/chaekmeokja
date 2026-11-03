@@ -1,11 +1,11 @@
 ---
-name: to-plan
+name: slice
 description: /design으로 만든 작업 폴더의 intent·spec을 읽고, 스택 PR 단위로 나눈 plan.md를 쓴다. 쪼갠 크기·순서·빠진 것을 질문으로 확인받고, 승인되면 같은 브랜치에 커밋한다. 코드는 고치지 않는다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
 
-# /to-plan $ARGUMENTS
+# /slice $ARGUMENTS
 
 `docs/work/$ARGUMENTS/`의 intent와 spec을 구현 단위로 나눈다. 단위 하나는 스택 PR 하나다. 정하는 것은 사람이고, 너는 초안을 쓰고 묻는다. 코드는 고치지 않는다.
 

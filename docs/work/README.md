@@ -4,7 +4,7 @@
 
 ```
 /design <하려는 일>   질문 대화로 정해 intent.md, spec.md     브랜치 work/<폴더>/docs에 커밋
-/to-plan <폴더>       단위로 나눠 plan.md, 질문으로 승인       같은 브랜치에 커밋
+/slice <폴더>         단위로 나눠 plan.md, 질문으로 승인       같은 브랜치에 커밋
 구현                  Units 1부터. 단위마다 Tests를 먼저 쓰고 실패 확인 → 구현 → Verify → 스택 층 하나
 올리기                스택 전체를 PR로(gh stack). 사람이 아래 층부터 머지
 ```
@@ -20,7 +20,7 @@
 | `spec.md` | 어떻게 동작하나: API·데이터 설계와 정한 것(Design, Decisions, Verify, Deferred) |
 | `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred, Changes) |
 
-틀은 `/design`과 `/to-plan` 스킬 안에 있다.
+틀은 `/design`과 `/slice` 스킬 안에 있다.
 
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
