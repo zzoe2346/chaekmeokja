@@ -23,7 +23,7 @@
 
 ## 문서
 
-- 지도는 `docs/README.md`. 동작을 바꾸는 일은 `/design <하려는 일>`로 작업 폴더 `docs/work/<날짜>-<도메인>-<이름>/`를 만들어 시작한다(`intent.md` → `spec.md` → 플랜 모드에서 `plan.md`).
+- 지도는 `docs/README.md`. 동작을 바꾸는 일은 `/design <하려는 일>`로 작업 폴더 `docs/work/<날짜>-<도메인>-<이름>/`를 만들어 시작한다(`intent.md`, `spec.md`). 그다음 `/to-plan <폴더>`로 `plan.md`(`docs/work/README.md`).
 - 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 화면은 `docs/common/screens.md`, 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
 - 작업에 필요한 작업 폴더만 읽는다.
 
