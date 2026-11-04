@@ -54,6 +54,8 @@ chaekmeokja:
     default-time-zone: Asia/Seoul
     review-time-step-minutes: 30 # SET-01
     deletion-reason-max-length: 200 # SET-05, 한글 한 글자를 1자로 센다
+    book-title-max-length: 100 # LIB-03, 한글 한 글자를 1자로 센다
+    book-author-max-length: 100 # LIB-03
   # 인증 키. 없으면 서버가 뜨지 않는다. 로컬은 .env(.env.example), 운영은 환경 변수로 넣는다
   auth:
     jwt-secret: ${AUTH_JWT_SECRET:} # 액세스 토큰(HS256) 서명 키, base64 32바이트 이상
