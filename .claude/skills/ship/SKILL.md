@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /ship $ARGUMENTS
 
-`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. 사람은 `/design`에서 spec의 Verify를, `/slice`에서 plan을 이미 승인했다. 그래서 여기서는 코드를 판단하지 않고, **승인된 Verify가 그대로 테스트됐고 통과했는지**만 본다. 판단이 필요한 것이 보이면 머지하지 않고 사람을 부른다. 스택 명령은 `gh-stack` 스킬을 따른다(`--yes`, `--json`).
+`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. 사람은 `/design`에서 spec의 Verify를 이미 승인했다. 그래서 여기서는 코드를 판단하지 않고, **승인된 Verify가 그대로 테스트됐고 통과했는지**만 본다. 판단이 필요한 것이 보이면 머지하지 않고 사람을 부른다. 스택 명령은 `gh-stack` 스킬을 따른다(`--yes`, `--json`).
 
 ## 0. 시작 조건
 
@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 | # | 검사 | 어떻게 | 걸리면 |
 | --- | --- | --- | --- |
-| 1 | CI가 다 초록 | `gh pr checks <PR> --required` | 실패면 멈춘다. 아직 돌고 있으면 "CI가 끝나면 다시 `/ship`"이라 하고 끝낸다(기다리며 다시 묻지 않는다) |
+| 1 | CI가 다 초록 | `gh pr checks <PR> --required --watch`로 끝날 때까지 기다린 뒤 본다 | 실패면 멈춘다 |
 | 2 | 테스트 커밋 뒤에 테스트를 고치거나 지우지 않았다 | 이 층의 첫 `test(` 커밋을 `<T>`라 하고 `git diff -U0 <T> <층> -- server/src/test \| grep -E '^-[^-]'`가 비어 있다. 테스트 커밋이 없는 층(docs, 정리)은 `<아래>`부터 같은 검사 | 지운 줄을 보여 주고 멈춘다 |
 | 3 | 채점하는 쪽을 건드리지 않았다 | `git diff --name-only <아래> <층>`에 `.github/`, `.claude/`, `server/build.gradle.kts`, `server/settings.gradle.kts`가 없다 | 그 파일의 diff를 보여 주고 멈춘다 |
 | 4 | CI가 없는 곳을 건드리지 않았다 | 같은 목록에 `worker/`, `ios/`가 없다 | 멈춘다 |
@@ -40,6 +40,7 @@ disable-model-invocation: true
 모든 검사를 통과했을 때만.
 
 - 대조표를 먼저 보여 준다. Verify ID마다 `V<번호> — 테스트 이름 — 층(PR 번호)` 한 줄. PR 본문의 Verify 칸에서 가져온다.
+- 그 아래 `docs/work/$ARGUMENTS/report.md`를 그대로 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 머지된 뒤나 기능 묶음을 점검할 때 이 파일을 본다.
 - `gh stack merge <맨 위 PR> --yes --squash`. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
 
@@ -49,7 +50,9 @@ disable-model-invocation: true
 
 - 머지한 PR 번호와 한 줄 설명(아래 층부터)
 - plan의 App-only, Deferred, 고치지 않은 리뷰 "중간"
-- 이 기능으로 로드맵의 덩어리가 끝났으면 "덩어리 끝 QA를 할 때"라고 한 줄
+- 이 기능으로 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝났으면 "묶음 끝 점검(시나리오 테스트, 부하, QA)을 할 때"라고 한 줄
+- `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> 머지: 가정 <n>개, 확인 안 한 것 <n>개, 남은 것 <n>개`). report.md의 절마다 줄 수를 센다.
+- `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
 
 ## 멈출 때
 
@@ -58,6 +61,7 @@ disable-model-invocation: true
 - 걸린 층(PR 번호)과 검사 번호, 걸린 줄이나 파일
 - 사람이 볼 것: 6번이면 그 위험 줄의 `파일:줄` — 질문 — 답. 코드 전체가 아니라 그 줄만
 - 고르는 길: "그대로 머지"(사람이 채팅으로 말하면 3으로 간다), "`/build $ARGUMENTS`로 고치기"
+- `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /ship 멈춤: PR #<번호> 검사 <번호>`).
 
 ## 하지 않는 것
 
