@@ -1,13 +1,13 @@
 ---
 name: build
-description: /slice로 승인된 plan.md를 읽고, Units를 위에서부터 하나씩 구현한다. 단위마다 테스트 먼저 → 구현 → 확인 → 리뷰 두 갈래 → 커밋으로 스택 층 하나를 쌓고, 끝나면 스택 전체를 PR로 올린다. 테스트는 구현을 모르는 서브에이전트가 쓴다. 머지는 /ship이 한다. 멈춤 조건에서만 사람을 부른다.
+description: /slice로 승인된 plan.md를 읽고, Units를 위에서부터 하나씩 구현한다. 단위마다 테스트 먼저 → 구현 → 확인 → 리뷰 두 갈래 → 커밋으로 스택 층 하나를 쌓고, 끝나면 스택 전체를 PR로 올린다. 테스트는 구현을 모르는 서브에이전트가 쓴다. 끝나면 /ship으로 이어 간다. 멈춤 조건에서만 사람을 부른다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
 
 # /build $ARGUMENTS
 
-`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 이미 intent·spec(`/design`)과 plan(`/slice`)을 승인했다. 아래 "멈출 때"에 걸릴 때만 사람을 부른다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
+`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 `/design`에서 intent·spec과 Verify를 승인했고, plan은 `/slice`가 남겼다. 아래 "멈출 때"에 걸릴 때만 사람을 부른다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
 
 ## 0. 시작 조건
 
@@ -34,10 +34,10 @@ disable-model-invocation: true
 1. **층 만들기**: `gh stack add work/$ARGUMENTS/<단위 이름>`. 단위 이름은 단위 제목을 짧은 영어 kebab-case로(`review-notification`).
 2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 새 서브에이전트에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다.
 3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이다.
-4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 테스트 코드는 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 테스트가 틀렸다고 보이면 멈춘다(멈출 때 1번).
+4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 테스트 코드는 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 테스트가 틀렸다고 보이면 멈춘다(멈출 때 1번). spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 적어 두었다가 PR 본문의 "spec에 없이 정한 것"에 옮긴다. 위험에 걸리거나 되돌리기 어려운 결정이면 정하지 않고 멈춘다(1번).
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
-7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. "중간"은 고치거나, 고치지 않는 이유를 PR 본문에 남긴다. "낮음"은 남기기만 한다. 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
+7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. "중간"은 고치거나, 고치지 않는 이유를 PR 본문에 남긴다. "낮음"은 남기기만 한다. 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다. 같은 종류의 지적이 이 스택에서 두 번째로 나왔거나 `docs/dev/lessons.md`에 이미 있는 종류면, lessons.md에 한 줄 더해 이 층에 커밋한다.
 8. **plan과 달라졌으면**: plan.md의 Changes에 한 줄 더한다(`<단위>: 무엇을 왜 바꿨나`). 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
 10. 다음 단위로.
@@ -57,11 +57,11 @@ disable-model-invocation: true
 서브에이전트 둘. 서로의 결과를 보지 않는다. 둘 다 "스타일(이름 취향, 포맷, 주석 문장)은 빼라"고 시킨다. 찾으라고 하면 늘 무언가 찾아내므로, 확실한 것만 `높음·중간·낮음`과 `파일:줄`로 받는다.
 
 - **① spec 대조** (넘길 것: 이 층의 diff, intent의 이 단위 Done when, spec, plan의 이 단위)
-  > 이 diff가 이 단위의 완료 기준을 다 채웠나? 빠진 것, 시키지 않았는데 한 것, 했지만 잘못 만든 것만 적어라. 테스트가 완료 기준을 실제로 확인하나(코드를 틀리게 바꾸면 실패하나, 기대값이 명세에서 왔나, 대조군 짝이 다 들어갔나)도 봐라. 스타일은 빼라.
+  > 이 diff가 이 단위의 완료 기준을 다 채웠나? 빠진 것, 시키지 않았는데 한 것, 했지만 잘못 만든 것만 적어라. 테스트가 완료 기준을 실제로 확인하나(코드를 틀리게 바꾸면 실패하나, 기대값이 명세에서 왔나, 대조군 짝이 다 들어갔나)도 봐라. 끝에 이 테스트들이 확인하지 않는 것(틀려도 통과할 것)을 한두 줄 적어라. 스타일은 빼라.
 - **② 위험·규칙** (넘길 것: 이 층의 diff, spec의 Verify, `docs/dev/risk.md`, 고친 폴더의 `CLAUDE.md`, `docs/common/architecture.md` "모듈 경계")
   > risk.md의 의심 신호에 걸린 줄마다 "물어볼 질문"에 답하고, 그 답을 확인하는 Verify ID와 테스트 이름을 대라. Verify에 없는 위험이면 "Verify 밖"이라고 적어라. CLAUDE.md 규칙과 모듈 경계를 어긴 곳을 적어라. 스타일은 빼라.
 
-②에서 나온 "Verify 밖" 위험은 PR 본문 Review focus에 그대로 적는다. 하나라도 있으면 `/ship`이 그 층에서 멈추고 사람을 부른다. ①에서 나온 "일부러 안 한 것"은 Scope의 재료가 된다.
+②에서 나온 "Verify 밖" 위험은 PR 본문 Review focus에 그대로 적는다. 하나라도 있으면 `/ship`이 그 층에서 멈추고 사람을 부른다. ①에서 나온 "일부러 안 한 것"은 Scope의 재료가 되고, "확인하지 않는 것"은 Review focus에 옮긴다.
 
 ## 4. 올리기
 
@@ -72,9 +72,9 @@ disable-model-invocation: true
   - **What changed**: 1~3불릿이나 가장 작은 그림 하나. 파일별 목록은 쓰지 않는다
   - **Evidence**: 테스트가 구현 전에 실패한 출력 → 통과한 출력, Verify 출력
   - **Verify**: 이 층의 Verify ID마다 `V<번호> — 테스트 이름 — 넣은 것 / 확인한 것` 한 줄
-  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), 리뷰 ②의 "Verify 밖" 위험(없으면 none), Changed expectations(없어야 정상), 고치지 않은 리뷰 지적과 이유
+  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), 리뷰 ②의 "Verify 밖" 위험(없으면 none), Changed expectations(없어야 정상), spec에 없이 정한 것(4에서 적어 둔 것), 테스트가 확인하지 않는 것(리뷰 ①), 고치지 않은 리뷰 지적과 이유
   - **Scope**: Not in this PR(다음 층, Deferred), Out of scope changes(Touches 밖을 고쳤으면 이유)
-- 맨 아래 docs 층 PR 본문은 "intent·spec·plan. `/design`과 `/slice`에서 승인됨"과 plan의 Units 목록.
+- 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent·spec과 Verify는 `/design`에서 승인됨, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`). 스택이 머지되면 로드맵도 같이 맞게 된다.
 
 ## 5. 끝
@@ -83,7 +83,8 @@ disable-model-invocation: true
 
 - **층 목록**: 아래 층부터 PR 번호, 한 줄 설명, Risk, "Verify 밖" 위험이 있는 층
 - 남은 리뷰 지적, plan의 Changes, Deferred
-- 다음에 할 말: "`/ship <폴더 이름>`". CI가 끝난 뒤 부르면 `/ship`이 검사하고 머지한다.
+
+이어서 `.claude/skills/ship/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 이 폴더 이름을 넣어 그대로 한다. 사람의 말을 기다리지 않는다.
 
 ## 멈출 때 (사람을 부르는 경우는 이것뿐)
 
@@ -94,7 +95,7 @@ disable-model-invocation: true
 5. 새 인프라나 코드 모양을 바꾸는 라이브러리가 필요하다(루트 `CLAUDE.md` "멈추고 물어볼 때").
 6. 리뷰 "높음"을 고칠 수 없다.
 
-멈출 때는 지금까지 쌓은 층, 멈춘 곳과 이유, 필요한 결정(선택지와 추천), 답을 받으면 어디서부터 다시 하는지를 보여 준다. 다시 `/build $ARGUMENTS`를 부르면 2의 "이어 가기"로 시작한다.
+멈출 때는 지금까지 쌓은 층, 멈춘 곳과 이유, 필요한 결정(선택지와 추천), 답을 받으면 어디서부터 다시 하는지를 보여 준다. `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /build 멈춤: <이유>`). 다시 `/build $ARGUMENTS`를 부르면 2의 "이어 가기"로 시작한다.
 
 ## 하지 않는 것
 

@@ -25,6 +25,7 @@ docs/
 │   ├── decisions/           설계 결정 기록(ADR), 한 결정당 한 파일
 │   ├── git.md               브랜치·커밋·PR 규칙
 │   ├── risk.md              위험한 곳 표(설계와 리뷰 때 본다)
+│   ├── lessons.md           찾은 문제 수집함(/queue가 막는 PR로 비운다)
 │   ├── roadmap.md           개발 순서와 상태
 │   └── experiments.md       OCR·검출 실험 기록
 ├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)

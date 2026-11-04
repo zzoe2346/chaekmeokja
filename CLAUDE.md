@@ -23,7 +23,7 @@
 
 ## 문서
 
-- 지도는 `docs/README.md`. 동작을 바꾸는 일은 `/design <하려는 일>`로 작업 폴더 `docs/work/<날짜>-<도메인>-<이름>/`를 만들어 시작한다(`intent.md`, `spec.md`). 그다음 `/slice <폴더>`로 `plan.md`, `/build <폴더>`로 구현과 스택 PR, `/ship <폴더>`로 검사와 머지(`docs/work/README.md`).
+- 지도는 `docs/README.md`. 동작을 바꾸는 일은 `/design <하려는 일>`로 작업 폴더 `docs/work/<날짜>-<도메인>-<이름>/`를 만들어 시작한다(`intent.md`, `spec.md`). 그다음 `/slice <폴더>`로 `plan.md`, `/build <폴더>`로 구현과 스택 PR, `/ship <폴더>`로 검사와 머지. 셋은 이어서 돌고, 쌓인 설계는 `/queue`가 차례로 머지까지 가져간다(`docs/work/README.md`). 찾은 문제는 `docs/dev/lessons.md`에 모아 기계 검사로 막는다.
 - 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 화면은 `docs/common/screens.md`, 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
 - 작업에 필요한 작업 폴더만 읽는다.
 
@@ -58,7 +58,7 @@
 
 자세한 규칙은 `docs/dev/git.md`.
 
-- `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다. 작업 폴더의 스택은 `/ship`이 검사를 통과하면 머지하고, 그 밖의 PR은 사람이 머지한다.
+- `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다. 작업 폴더의 스택은 `/ship`이 검사를 통과하면 머지하고, 그 밖의 PR은 사람이 머지하거나 채팅으로 "머지해"라고 한다(`docs/dev/git.md`).
 - 커밋 메시지는 한국어, `종류(모듈): 무엇을 (관련 ID)`. 예: `feat(session): 독서 세션 시작 API (SES-01)`
 
 ## 끝내기 전에

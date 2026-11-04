@@ -1,6 +1,6 @@
 ---
 name: design
-description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 기능, 버그, 문서 정리, 도구 손질 등 어떤 일이든. 끝나면 /slice로 넘긴다.
+description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 기능, 버그, 문서 정리, 도구 손질 등 어떤 일이든. 끝나면 설계 대기열에 쌓이고 /queue가 가져간다.
 argument-hint: "<하려는 일 한 줄>"
 disable-model-invocation: true
 ---
@@ -55,11 +55,20 @@ disable-model-invocation: true
   - 자원소모: `V9 (LIB-01) 책 51권에서 limit=50 → 50개 / limit=51 → 422 VALIDATION_FAILED`
 - spec을 보여 줄 때 Verify를 따로 보여 주고 "빠진 시나리오가 없나"를 묻는다.
 
+### depends 쓰기
+
+`/queue`는 `depends:`에 적힌 폴더가 모두 머지된 설계만 꺼낸다. 사람에게 묻지 않고 네가 판단해 적고, Verify와 함께 보여 확인받는다.
+
+- 이 기능이 쓰는 테이블, 모듈, 이벤트를 만드는 작업 폴더가 아직 머지되지 않았으면 적는다. 머지 안 된 설계 목록은 `git for-each-ref --format='%(refname:short)' 'refs/heads/work/*/docs'` 중 `git cat-file -e origin/main:docs/work/<폴더>/spec.md`가 실패하는 것이다.
+- 로드맵(`docs/dev/roadmap.md`)의 순서와 "시작 전에" 칸도 본다. 아직 채택되지 않은 ADR처럼 폴더가 아닌 조건이면 depends가 아니라 Deferred나 질문으로 다룬다.
+- 폴더마다 이유를 괄호에 한 줄. 이미 머지된 폴더는 적지 않는다. 없으면 `none`.
+
 ## 4. 남기기
 
 - 새 폴더를 만든다. 머지된 작업 폴더는 고치지 않는다.
 - 브랜치 `work/<폴더>/docs`를 `main`에서 만들고 두 파일을 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> intent·spec`. 푸시와 PR은 하지 않는다.
-- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약, 남긴 것, 다음에 할 말 "`/slice <폴더 이름>`"(`docs/work/` 없이, 예: `/slice 2026-11-04-user-settings`).
+- 이 브랜치가 곧 설계 대기열의 한 칸이다. `/queue`가 돌고 있으면 다음 차례에 가져간다.
+- 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약(depends 포함), 남긴 것, 다음에 할 말 "`/queue`"(이 폴더 하나만 바로 하려면 "`/slice <폴더 이름>`", `docs/work/` 없이).
 
 ## intent.md 틀
 
@@ -86,6 +95,7 @@ disable-model-invocation: true
 # Spec: <한 줄 제목>
 
 intent: [intent.md](intent.md) · previous: <이어받는 작업 폴더, 없으면 none>
+depends: <먼저 머지돼야 하는 작업 폴더 (이유), 여럿이면 쉼표로. 없으면 none>
 
 ## Design
 <!-- 기능이면 API(요청·응답·에러), 데이터 변경. 문서·도구 일이면 어떤 파일에 무엇을 두고 무엇을 옮기나.
