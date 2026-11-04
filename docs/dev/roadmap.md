@@ -11,10 +11,10 @@
 | 순서 | 기능 | 범위 메모 | 시작 전에 | 상태 |
 | --- | --- | --- | --- | --- |
 | 1 | `auth` | 애플 로그인과 첫 가입(AUTH-01), 토큰 갱신·로그아웃·탈취 감지(AUTH-02), `GET /me`. 공급자 검증은 `ProviderTokenVerifier`로 감싸고 애플만 있다. 컨트롤러가 아닌 핸들러도 기본 닫힘 | | 완료 #18 #19 #28 #29 |
-|  |  | 나이 확인·약관 기록(AUTH-04, `POST /me/agreements`) | settings와 같은 `user` 모듈이라 settings `/design` 때 같이 정한다. 옛 구현은 닫은 #20(브랜치 `feat/auth-auth-04`)에 참고용으로 있다 | |
+|  |  | 나이 확인·약관 기록(AUTH-04, `POST /me/agreements`). settings와 함께 `2026-11-04-user-settings`에서 했다 | | 완료 #52 |
 |  |  | 다른 공급자(카카오·구글·네이버), 계정 연결(AUTH-03) | 두 번째 공급자를 붙일 때 | |
-| 2 | `settings` | `PATCH /me/settings`, `DELETE /me`, 기기 등록 | | |
-| 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | | |
+| 2 | `settings` | `PATCH /me/settings`, `DELETE /me`(애플 토큰 해지 포함), 기기 등록 | | 완료 #49 #50 #51 #53 #54 |
+| 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | 옛 `2026-10-30-settings`에만 있는 P-DATA-02(원본 사진 보관)·SET-06을 옮기고 그 폴더를 지운다 | |
 | 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 | |
 | 5 | `review` | 워커 결과(페이지 문장, 표시)는 인수 테스트 지원 코드로 흉내 낸다 | ADR 0013 채택 | |
 | 6 | `action` | 해보기 제안·저장·목록 | ADR 0014 채택 | |
