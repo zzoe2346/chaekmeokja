@@ -151,3 +151,4 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 - 4(계정 삭제): auth의 `LinkedProvidersQuery`를 `AuthLinkedProviders`로 이름을 바꿨다. 조회만 하던 구현이 토큰 폐기·연결 삭제도 하게 돼서
 - 4(계정 삭제): DB에만 남는 결과(이메일·기기·공급자 연결 삭제, `account_deleted`, 익명 사유와 UTC 날짜)를 확인하는 통합 테스트 `AccountDeletionStorageTest`를 더했다. 인수 테스트로는 지운 계정을 볼 수 없어서
 - 4(계정 삭제): 리뷰에서 나온 경합 두 개를 막았다. 로그인(이미 있는 계정)도 `UserTokenLock`을 잡고 계정이 살아 있는지 다시 본다(지워졌으면 새 트랜잭션에서 새 계정으로). 기기 등록·동의 기록은 사용자 행을 잠근다. 삭제와 겹치면 지운 계정에 리프레시 토큰·기기가 남았다(`AccountDeletionRaceTest`의 두 테스트가 1번째 판에서 재현)
+- 5(애플 해지): 옛 `2026-10-30-settings` 폴더는 지우지 않았다. P-DATA-02(원본 사진 보관)·SET-06 정의가 그 spec에만 있고 library spec·ADR 0001·open-questions가 가리켜서. `work/README.md` 줄에 SET-01~05와 AUTH-04를 옮겼다고 적고, ADR 목록 D01~D04와 `MeController` 주석은 새 폴더를 가리키게 했다. intent·spec의 "근거·previous" 링크는 옛 폴더가 남아 그대로 둔다. 폴더 삭제는 library `/design` 때(사용자 결정)
