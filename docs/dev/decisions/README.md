@@ -48,10 +48,10 @@
 
 | 번호 | 결정 | 반영한 곳 |
 | --- | --- | --- |
-| D01 | 애플 `authorizationCode`는 로그인 때 교환해 리프레시 토큰을 암호화 저장, 계정 삭제 때 해지 | `work/2026-10-30-auth/spec.md`, `work/2026-10-30-settings/spec.md`, ERD |
-| D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `work/2026-10-30-settings/spec.md`, `work/2026-10-30-settings/spec.md` SET-05 |
-| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `work/2026-10-30-settings/spec.md`, `common/conventions.md` |
-| D04 | `reviewEnabled` 처음 값은 `false` | `work/2026-10-30-settings/spec.md`, ERD |
+| D01 | 애플 `authorizationCode`는 로그인 때 교환해 리프레시 토큰을 암호화 저장, 계정 삭제 때 해지 | `work/2026-10-30-auth/spec.md`, `work/2026-11-04-user-settings/spec.md`, ERD |
+| D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `work/2026-11-04-user-settings/spec.md` SET-05 |
+| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `work/2026-11-04-user-settings/spec.md`, `common/conventions.md` |
+| D04 | `reviewEnabled` 처음 값은 `false` | `work/2026-11-04-user-settings/spec.md`, ERD |
 | D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `work/2026-10-30-library/spec.md`, 시안 S03 |
 | D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `work/2026-10-30-library/spec.md` |
 | D07 | 멱등성 장부 | [0010](0010-idempotency.md) |

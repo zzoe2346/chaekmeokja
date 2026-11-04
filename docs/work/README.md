@@ -41,8 +41,8 @@ MVP 기획을 옮겨 둔 폴더다. intent는 링크뿐이고 요구사항과 �
 
 | 폴더 | ID | 내용 | 도메인 |
 | --- | --- | --- | --- |
-| [`2026-10-30-auth`](2026-10-30-auth/spec.md) | AUTH | 인증과 계정 연결. AUTH-01·02 구현됨 | `auth` |
-| [`2026-10-30-settings`](2026-10-30-settings/spec.md) | SET | 설정과 데이터 | `user` |
+| [`2026-10-30-auth`](2026-10-30-auth/spec.md) | AUTH | 인증과 계정 연결. AUTH-01·02 구현됨. AUTH-04는 [`2026-11-04-user-settings`](2026-11-04-user-settings/spec.md)로 옮김 | `auth` |
+| [`2026-10-30-settings`](2026-10-30-settings/spec.md) | SET | 설정과 데이터. SET-01~05는 [`2026-11-04-user-settings`](2026-11-04-user-settings/spec.md)로 옮김. P-DATA-02·SET-06은 아직 여기 | `user` |
 | [`2026-10-30-library`](2026-10-30-library/spec.md) | LIB | 서재와 책 | `book` |
 | [`2026-10-30-session-capture`](2026-10-30-session-capture/spec.md) | SES, CAP | 독서 세션과 촬영 | `session`, `photo` |
 | [`2026-10-30-review`](2026-10-30-review/spec.md) | REV | 되짚어 보기 | `review` |

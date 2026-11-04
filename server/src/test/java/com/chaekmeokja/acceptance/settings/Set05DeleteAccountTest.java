@@ -22,7 +22,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * SET-05 사용자는 계정을 지운다, P-DATA-01 지우면 바로 접근이 막힌다. {@code DELETE /me}
- * (docs/work/2026-11-04-user-settings/spec.md). 애플 토큰 해지는 단위 5에서 더한다.
+ * (docs/work/2026-11-04-user-settings/spec.md). 애플 토큰 해지(D01)는 가짜 애플이 받은 요청으로 본다.
  */
 class Set05DeleteAccountTest extends AcceptanceTest {
 
@@ -65,6 +65,33 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 		assertThat(me.get("settings").get("hidePreview").asBoolean()).isFalse();
 		assertThat(me.get("onboarding").get("notificationAsked").asBoolean()).isFalse();
 		assertThat(me.get("agreements").isNull()).isTrue();
+	}
+
+	@Test
+	@DisplayName("SET-05 계정을 지우면 → 202 전에 가짜 애플이 그 사용자의 해지 요청을 정확히 한 번 받는다(client_secret, token_type_hint refresh_token)")
+	void appleTokenRevokedOnce() {
+		TestUser phone = signUp();
+		signUp(phone.identity()); // 다시 로그인해 애플 토큰이 바뀌어도 해지 요청은 한 번이다(저장한 토큰은 가장 최근 것 하나)
+
+		delete(phone, Map.of("confirm", "DELETE")).expectStatus().isAccepted();
+
+		assertThat(providers().revokedAppleUsers()).containsOnlyOnce(phone.identity());
+	}
+
+	@Test
+	@DisplayName("SET-05 가짜 애플이 해지에 500을 줘도 → 202, 토큰은 막히고, 다시 로그인하면 새 계정이다")
+	void appleRevokeFailureStillDeletes() {
+		TestUser user = signUp();
+		providers().failAppleRevoke();
+
+		delete(user, Map.of("confirm", "DELETE")).expectStatus().isAccepted();
+
+		assertThat(providers().revokedAppleUsers()).doesNotContain(user.identity());
+		expectError(user.api().get().uri("/me").exchange(), 401, "UNAUTHORIZED");
+		expectError(refresh(user.refreshToken()), 401, "REFRESH_TOKEN_INVALID");
+		JsonNode login = expectJson(login(user.identity()), 200);
+		assertThat(login.get("isNewUser").asBoolean()).isTrue();
+		assertThat(login.get("user").get("id").asString()).isNotEqualTo(user.id());
 	}
 
 	@Test

@@ -18,4 +18,9 @@ public interface LinkedProviders {
 	 */
 	DisconnectedProviders disconnect(long userId);
 
+	/**
+	 * 계정 삭제가 커밋된 뒤 공급자 쪽 토큰을 해지한다(애플, D01). 트랜잭션 밖에서 부른다(외부 HTTP). 실패해도 던지지 않는다.
+	 */
+	void revokeAtProviders(DisconnectedProviders disconnected);
+
 }

@@ -25,9 +25,10 @@ public record AuthProperties(@NotBlank String jwtSecret, @NotBlank String tokenE
 	 * 애플 로그인. 식별 값이 비어 있어도 서버는 뜬다(애플 계정 없이 로컬에서 다른 기능을 볼 수 있게). 그때 애플 로그인은 실패한다.
 	 *
 	 * @param privateKey 애플 개발자 계정의 .p8 내용(PKCS#8 PEM). client_secret(ES256)을 서명한다
+	 * @param revokeUri 계정 삭제 때 애플 리프레시 토큰을 해지하는 주소(D01)
 	 */
 	public record Apple(String clientId, String teamId, String keyId, String privateKey, @NotBlank String jwksUri,
-			@NotBlank String tokenUri) {
+			@NotBlank String tokenUri, @NotBlank String revokeUri) {
 	}
 
 }
