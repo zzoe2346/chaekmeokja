@@ -5,7 +5,7 @@
 - 로그인과 계정은 되지만, 독서를 시작할 책이 서버에 없다. 서재(S03)·책 추가(S04)·책 상세(S15)를 그릴 API가 없다.
 - 목록 API가 처음 생기는데 커서 페이지네이션(`?cursor&limit`, 최대 50, `conventions.md`)을 구현한 공통 도구가 없다.
 - 옛 기획은 책 삭제가 무엇을 언제 지우는지(LIB-05, P-DATA-02), 서재에 읽는 책을 몇 권까지 주는지 정하지 않았다.
-- 근거: 옛 기획 [`2026-10-30-library`](../2026-10-30-library/spec.md) LIB-01·03~06, 로드맵 3번
+- 근거: 옛 기획 [`2026-10-30-library`](https://github.com/zzoe2346/chaekmeokja/blob/88ea99ea0a730da4da247c9806ae6c38a6310d2b/docs/work/2026-10-30-library/spec.md) LIB-01·03~06(이 폴더로 합치고 지웠다), 로드맵 3번
 
 ## Outcome
 

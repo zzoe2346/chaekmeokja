@@ -1,6 +1,6 @@
 # Spec: 내 정보·설정·기기·계정 삭제와 가입 동의 기록
 
-intent: [intent.md](intent.md) · previous: [`2026-10-30-settings`](../2026-10-30-settings/spec.md), [`2026-10-30-auth`](../2026-10-30-auth/spec.md) AUTH-04
+intent: [intent.md](intent.md) · previous: [`2026-10-30-settings`](https://github.com/zzoe2346/chaekmeokja/blob/88ea99ea0a730da4da247c9806ae6c38a6310d2b/docs/work/2026-10-30-settings/spec.md), [`2026-10-30-auth`](../2026-10-30-auth/spec.md) AUTH-04
 
 옛 기획의 해석(2026-11-02 사람 답)은 아래에서 바꾼 것 말고 그대로 이어받는다. 이 폴더가 SET-01~05와 AUTH-04의 기준 문서다.
 
@@ -141,7 +141,7 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-settings`](../2026-10-3
 
 ## Verify
 
-모두 HTTP 입구에서 확인한다. 옛 [settings plan](../2026-10-30-settings/plan.md)·[auth plan](../2026-10-30-auth/plan.md)의 대조표를 출발점으로 쓴다.
+모두 HTTP 입구에서 확인한다. 옛 [settings plan](https://github.com/zzoe2346/chaekmeokja/blob/88ea99ea0a730da4da247c9806ae6c38a6310d2b/docs/work/2026-10-30-settings/plan.md)·[auth plan](../2026-10-30-auth/plan.md)의 대조표를 출발점으로 쓴다.
 
 - `GET /me` (SET-01·03, AUTH-04): 처음 값 네 개와 `notificationAsked` false, `agreements` null. `emailMasked`는 `reader…`, `abc`, `ab`, `a`, 이메일 없음
 - `PATCH /me/settings` (SET-01·02, ACT-06)

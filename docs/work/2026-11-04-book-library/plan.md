@@ -101,7 +101,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 - settings 단위 4(마이그레이션 하나, `conventions.md` `/app-config`, `data-model.md`)가 먼저 머지된다(spec "데이터").
 - `/build`는 그 전에 시작해도 된다. 단위 1은 최신 main 위에서 그때 빈 번호로 마이그레이션 이름을 정하고(지금은 `V5`, settings 단위 4가 먼저 들어가면 `V6`), settings가 머지되면 스택을 main 위로 다시 올려 번호와 `/app-config`·ERD 줄을 맞춘다. 단위 1은 settings 단위 4 다음에 머지한다.
-- `work/README.md`의 library 줄 지우기와 `2026-10-30-library/` 지우기는 이 폴더를 머지하는 docs PR(이 브랜치)에서 한다.
+- `work/README.md`의 library·settings 줄 지우기와 `2026-10-30-library/`·`2026-10-30-settings/` 지우기는 이 폴더를 머지하는 docs PR(이 브랜치)에서 한다.
 
 ## App-only
 
@@ -120,3 +120,5 @@ none (화면은 iOS 때, spec Deferred)
 - 로그·이벤트에 제목·저자를 남기지 않는 것은 테스트가 아니라 각 PR의 Review focus로 본다
 
 ## Changes
+
+- docs: 옛 `2026-10-30-library`의 남길 내용(화면 동작, 다른 기능이 채울 칸, LIB-02 결번)과 옛 `2026-10-30-settings`에만 있던 P-DATA-02를 spec으로 옮기고 두 폴더를 지웠다(사람 결정, 로드맵 3번 "시작 전에"). 지운 폴더를 가리키던 링크(머지된 `2026-11-04-user-settings` 포함)는 내용은 두고 지우기 직전 커밋(`88ea99e`)의 고정 주소로 바꿨다

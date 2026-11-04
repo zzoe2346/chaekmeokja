@@ -1,8 +1,8 @@
 # Spec: 서재와 책, 커서 페이지네이션
 
-intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30-library/spec.md)
+intent: [intent.md](intent.md) · previous: 옛 기획 [`2026-10-30-library`](https://github.com/zzoe2346/chaekmeokja/blob/88ea99ea0a730da4da247c9806ae6c38a6310d2b/docs/work/2026-10-30-library/spec.md)(이 폴더로 합치고 지웠다)
 
-옛 기획에서 아래에서 바꾼 것 말고는 그대로 이어받는다. 이 폴더가 LIB-01·03~06의 기준 문서다. 계정 완전 삭제 방식은 [`2026-11-04-user-settings`](../2026-11-04-user-settings/spec.md)(머지 전)를 따른다.
+이 폴더가 LIB의 기준 문서다. 옛 기획에서 남길 것(화면 동작, 다른 기능이 채울 칸의 뜻, P-DATA-02)은 아래로 옮겼다. 결번: LIB-02. 계정 완전 삭제 방식은 [`2026-11-04-user-settings`](../2026-11-04-user-settings/spec.md)를 따른다.
 
 ## Design
 
@@ -28,7 +28,19 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 ```
 
 - `readingBooks`: `reading` 책을 `GET /books`와 같은 순서로 최대 20권(`library-reading-books-limit`). `readingBookTotal`은 `reading` 책 전체 수. 넘으면 앱이 `GET /books?status=reading`으로 모두 보여 준다.
-- `openSession`·`pending`·`pendingTotal`·`todayReview`·`recentHighlights`의 뜻은 옛 기획 그대로이고, 이번엔 빈 값이다. 그 기능 때 채운다.
+- `openSession`·`pending`·`pendingTotal`·`todayReview`·`recentHighlights`는 이번엔 빈 값이다. 뜻은 아래 "다른 기능이 채울 칸"이고, 그 기능 때 채운다.
+
+#### 다른 기능이 채울 칸 (옛 기획에서 옮김, 그 기능의 `/design`에서 다시 본다)
+
+| 칸 | 뜻 | 채우는 기능 |
+| --- | --- | --- |
+| `openSession` | `{ id, bookId, startedAt, photoCount }`. 있으면 앱은 서재 대신 독서 중 화면(S05)으로 간다(SES-01). 없으면 `null` | session-capture |
+| `pending` | "이어서 하기" 목록. 세션이 끝난 시각 최근 순, 최대 20개, 기한 없이 남는다(P-REV-07). `type: "review"`는 `reviewing` 세션 `{ sessionId, bookTitle, photoCount, remainingPhotoCount, endedAt }`이고 누르면 S08을 이어 간다(SES-04, REV-13). `remainingPhotoCount`는 임시 저장이 없는 사진 수(D06). `type: "action"`은 되짚어 보기를 마쳤지만 `proposed` 제안이 남은 세션 `{ sessionId, bookTitle, suggestionCount, endedAt }`이고, 누르면 LLM을 다시 부르지 않고 같은 제안으로 S10을 연다(ACT-07) | review, action |
+| `pendingTotal` | `pending` 전체 수. 항상 준다 | review, action |
+| `todayReview` | `{ reviewId, highlight: { id, text, bookTitle, page, savedAt } }`. 하루에 하나로 고정되고 푸시와 같은 문장이다(P-RVW-03). 남긴 문장이 없거나 그날 그 문장을 지웠으면 `null`(다른 문장으로 바꾸지 않는다). 알림 설정과 상관없이 준다(RVW-04) | reminder |
+| `recentHighlights` | 최근 남긴 문장 `[{ id, text }]` | highlights |
+| 책 상세 `sessions` | 세션마다 날짜, 읽은 분, 남긴 문장 수(LIB-04) | session-capture |
+| 책 상세 `actionCount`, 책의 `highlightCount` | 이 책에서 나온 해보기 수, 남긴 문장 수 | action, highlights |
 
 ### POST /books (LIB-03)
 
@@ -47,7 +59,7 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 
 ### GET /books/{bookId} (LIB-04)
 
-책 한 권의 모양 + `"sessions": []`, `"actionCount": 0`. 두 칸의 뜻은 옛 기획 그대로이고 session-capture·action이 채운다. 문장·해보기 목록은 각각 `GET /highlights?bookId=`, `GET /actions?bookId=`.
+책 한 권의 모양 + `"sessions": []`, `"actionCount": 0`. 두 칸의 뜻은 "다른 기능이 채울 칸"이고 session-capture·action이 채운다. 문장·해보기 목록은 각각 `GET /highlights?bookId=`, `GET /actions?bookId=`.
 
 ### PATCH /books/{bookId} (LIB-05, LIB-06)
 
@@ -76,6 +88,22 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 
 - 이번에는 듣는 모듈이 없어 `books` 행만 지운다.
 - 세션이 열린 책의 `409 BOOK_HAS_OPEN_SESSION`은 session-capture가 붙인다.
+
+### 정책 (옛 `2026-10-30-settings`에서 옮김)
+
+| ID | 정책 | 값 | 이유 |
+| --- | --- | --- | --- |
+| P-DATA-02 | 원본 사진 보관 | 계정이 있는 동안 보관. 사용자가 책을 지우면(LIB-05) 그 책의 사진도 함께 지운다 | 문장 상세에서 원본을 보여 주기 때문. 저장 비용은 session-capture 설계 때 다시 본다. 기간은 출시 전 확정(`open-questions.md`) |
+
+### 화면 동작 (옛 기획에서 옮김, 앱 몫)
+
+| ID | 화면 | 동작 |
+| --- | --- | --- |
+| LIB-01 | S03 | 책이 없으면 "첫 책을 추가해 보세요" 빈 상태와 책 추가 버튼. 복습할 문장이 없으면 복습 카드 자리를 숨긴다. "이어서 하기"는 최근 2개만 보이고 "N개 더 보기"로 펼친다(REV-13, ACT-07). 아래쪽에 "다 읽은 책 N"이 접혀 있고, 펼쳐서 누르면 책 상세(S15) |
+| LIB-03 | S04 | 같은 책이면 "이미 서재에 있어요"로 알리고 `details.bookId`의 책으로 간다 |
+| LIB-04 | S15 | 세션 목록(날짜·읽은 시간·문장 수), 이 책의 문장, 이 책에서 나온 해보기 |
+| LIB-05 | S15 | 지우기 전에 확인을 거친다 |
+| LIB-06 | S15 | 다 읽은 책에 "다시 읽는 중으로". 다 읽은 책으로 독서를 시작해도 저절로 돌아온다(SES-01, session-capture) |
 
 ### 계정 완전 삭제에서 book의 몫 (P-DATA-01)
 
@@ -118,7 +146,7 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 - `common/data-model.md`: `BOOKS` 칸, book 마이그레이션 설명. settings 단위 4도 이 파일을 고치므로 그 머지 뒤에 맞춘다.
 - `common/screens.md`: S03의 API에 `readingBookTotal`이 넘을 때 `GET /books?status=reading`, 시안 지도의 S03 동작 기준을 이 폴더로.
 - `server/CLAUDE.md` 패키지 구조: `library/`(서재 홈 모으기) 줄을 더하고 `book/`은 "책"으로.
-- `work/README.md`: 옛 형식 표에서 library 줄을 지우고, 이 폴더가 머지되는 PR에서 `2026-10-30-library/`를 지운다.
+- `work/README.md`: 옛 형식 표에서 library·settings 줄을 지운다. 이 폴더가 머지되는 PR에서 `2026-10-30-library/`와 `2026-10-30-settings/`를 지운다(settings의 SET-01~05는 `2026-11-04-user-settings`, SET-06은 그 plan의 App-only, P-DATA-02는 위 정책 표).
 
 ### 이미 나간 앱
 
