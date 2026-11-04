@@ -1,0 +1,44 @@
+package com.chaekmeokja.acceptance.booklibrary;
+
+import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.chaekmeokja.acceptance.support.TestUser;
+
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.RestTestClient;
+
+/**
+ * 서재와 책 인수 테스트가 함께 쓰는 요청(docs/work/2026-11-04-book-library/spec.md).
+ */
+final class BookRequests {
+
+	private BookRequests() {
+	}
+
+	/** {@code POST /books}. author가 {@code null}이면 칸을 보내지 않는다 */
+	static RestTestClient.ResponseSpec add(TestUser user, String title, String author) {
+		Map<String, Object> body = new HashMap<>();
+		body.put("title", title);
+		if (author != null) {
+			body.put("author", author);
+		}
+		return add(user, body);
+	}
+
+	static RestTestClient.ResponseSpec add(TestUser user, Map<String, Object> body) {
+		return user.api().post().uri("/books").contentType(MediaType.APPLICATION_JSON).body(body).exchange();
+	}
+
+	/** 책을 추가하고 그 ID(bk_…)를 돌려준다 */
+	static String addId(TestUser user, String title, String author) {
+		return expectJson(add(user, title, author), 201).get("id").asString();
+	}
+
+	static RestTestClient.ResponseSpec get(TestUser user, String bookId) {
+		return user.api().get().uri("/books/{bookId}", bookId).exchange();
+	}
+
+}
