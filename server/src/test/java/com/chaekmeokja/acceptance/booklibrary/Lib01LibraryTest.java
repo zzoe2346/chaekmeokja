@@ -78,8 +78,8 @@ class Lib01LibraryTest extends AcceptanceTest {
 	void finishedBooksCounted() {
 		TestUser user = signUp();
 		String reading = BookRequests.addId(user, "읽는 중", null);
-		markBookFinished(BookRequests.addId(user, "다 읽음 1", null));
-		markBookFinished(BookRequests.addId(user, "다 읽음 2", null));
+		BookRequests.finish(user, BookRequests.addId(user, "다 읽음 1", null));
+		BookRequests.finish(user, BookRequests.addId(user, "다 읽음 2", null));
 
 		JsonNode library = library(user);
 
@@ -93,7 +93,7 @@ class Lib01LibraryTest extends AcceptanceTest {
 	void otherUsersBooksHidden() {
 		TestUser owner = signUp();
 		BookRequests.addId(owner, "남의 읽는 책", null);
-		markBookFinished(BookRequests.addId(owner, "남의 다 읽은 책", null));
+		BookRequests.finish(owner, BookRequests.addId(owner, "남의 다 읽은 책", null));
 
 		JsonNode library = library(signUp());
 
