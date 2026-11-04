@@ -51,6 +51,7 @@ class Ses03EndSessionTest extends AcceptanceTest {
 		TestUser user = signUp();
 		String sessionId = startAtClock(user);
 		clock().advance(Duration.ofHours(4));
+		user = refreshed(user);
 
 		JsonNode session = expectJson(SessionRequests.endAt(user, sessionId, "2026-11-02T01:00:00Z"), 200);
 
@@ -112,6 +113,7 @@ class Ses03EndSessionTest extends AcceptanceTest {
 		JsonNode first = expectJson(SessionRequests.end(user, sessionId), 200);
 		assertThat(first.get("readSeconds").asLong()).isEqualTo(2400);
 		clock().advance(Duration.ofMinutes(20));
+		user = refreshed(user);
 
 		JsonNode again = expectJson(SessionRequests.endAt(user, sessionId, "2026-11-02T00:50:00Z"), 200);
 		JsonNode withoutEndedAt = expectJson(SessionRequests.end(user, sessionId), 200);
