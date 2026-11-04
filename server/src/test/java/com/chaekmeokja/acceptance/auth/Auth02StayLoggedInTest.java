@@ -8,13 +8,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 
+import javax.sql.DataSource;
+
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.ApiResponse;
-import com.chaekmeokja.acceptance.support.Concurrently;
 import com.chaekmeokja.acceptance.support.TestUser;
+import com.chaekmeokja.acceptance.support.UserTokenQueue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
@@ -24,6 +27,9 @@ import tools.jackson.databind.JsonNode;
  * 시간에 따른 만료는 {@link PAuth01TokenLifetimeTest}가 본다.
  */
 class Auth02StayLoggedInTest extends AcceptanceTest {
+
+	@Autowired
+	private DataSource dataSource;
 
 	@Test
 	@DisplayName("AUTH-02 리프레시 토큰으로 갱신하면 → 200, 새 액세스·리프레시 토큰(리프레시는 다른 값), 새 액세스 토큰으로 GET /me")
@@ -73,7 +79,10 @@ class Auth02StayLoggedInTest extends AcceptanceTest {
 	void concurrentRefreshSucceedsOnce() {
 		TestUser user = signUp();
 
-		List<ApiResponse> responses = Concurrently.run(5, i -> ApiResponse.of(refresh(user.refreshToken())));
+		// 다섯 요청이 모두 살아 있는 토큰을 읽은 뒤 겹치게 한다. 그냥 동시에 보내면 이긴 쪽 커밋 뒤에 읽는 요청이 생길 수 있고,
+		// 그 요청은 재사용(탈취)이라 이긴 쪽 새 토큰까지 끊는다(spec "서버 규칙", 유예 없음)
+		List<ApiResponse> responses = UserTokenQueue.run(dataSource, user.id(), 5,
+				i -> ApiResponse.of(refresh(user.refreshToken())));
 
 		assertThat(responses).filteredOn(r -> r.status() == 200).hasSize(1);
 		assertThat(responses).filteredOn(r -> r.status() != 200)
