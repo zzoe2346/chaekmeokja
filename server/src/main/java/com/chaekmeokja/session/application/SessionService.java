@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import com.chaekmeokja.book.BookRef;
 import com.chaekmeokja.book.Books;
@@ -26,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class SessionService {
+
+	/** 책 공개 ID의 모양({@code PublicIdGenerator}: 접두어 + {@code _} + base62 20자). 모양이 틀리면 422, 맞는데 없으면 404 */
+	private static final Pattern BOOK_ID = Pattern.compile("bk_[0-9A-Za-z]{20}");
 
 	private final SessionRepository sessions;
 
@@ -54,11 +58,11 @@ public class SessionService {
 	 * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
 	 * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
 	 *
-	 * @throws BusinessException bookId가 없으면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
+	 * @throws BusinessException bookId가 없거나 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
 	 */
 	@Transactional
 	public SessionView start(String userPublicId, String bookPublicId) {
-		if (bookPublicId == null || bookPublicId.isBlank()) {
+		if (bookPublicId == null || !BOOK_ID.matcher(bookPublicId).matches()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
 					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
 		}

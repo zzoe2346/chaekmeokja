@@ -8,7 +8,8 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - slice: `LibraryService.find`를 쓰기 트랜잭션으로 바꾼다. `Sessions.openSession`이 만료 세션을 UPDATE로 닫아서 읽기 전용 트랜잭션에서는 실패한다
 - slice: `BookDeleted` 리스너의 "만료 세션 닫기"는 그 책의 세션만 닫는다. 이벤트에 사용자 ID가 없고, 그 책의 409 판단에는 그 책의 세션만 필요하다
 - slice: V24(모듈 방향)는 library가 session을 마지막으로 더 쓰는 단위 4에 둔다
-- start-and-end-session: `bookId`가 없거나 공백뿐이면 422 `details.fields.bookId`. 문자열 아닌 값은 Jackson 기본 변환에 맡긴다
+- start-and-end-session: `bookId`의 "형식"은 `PublicIdGenerator` 모양(`bk_` + base62 20자)으로 본다. 없거나 모양이 틀리면 422 `details.fields.bookId`, 모양이 맞는데 없으면 404. 본문이 없거나 JSON이 깨지면 공통 처리기대로 400
+- start-and-end-session: 검사 순서는 `bookId` 모양 → 열린 세션(409) → 책(404). 열린 세션이 있을 때 없는 책으로 시작하면 409다. 넘어가는 정보는 내 열린 세션뿐이다
 - start-and-end-session: `endedAt`은 `Instant.parse`로 읽는다. `Z`와 오프셋(`+09:00`)을 받고, 날짜만이나 `T` 없는 값은 422
 - start-and-end-session: 열린 세션 확인 → 책 잠금·고치기 → `INSERT … ON CONFLICT DO NOTHING` 순서. 넣지 못하면 그때 열린 세션을 다시 읽어 409 details에 넣는다 (위험: 동시성)
 - start-and-end-session: 같은 세션의 끝내기는 세션 행 `FOR UPDATE`로 줄 세운다. 먼저 끝낸 값이 남는다 (위험: 동시성)
@@ -20,6 +21,13 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 
 ## Not tested
 
+- start-and-end-session: `bookId` 모양 틀림·숫자·본문 없음(V5는 없음·빈 값만 본다)
+- start-and-end-session: 같은 세션에 끝내기를 동시에 두 번(세션 행 잠금이 없어도 통과한다). 다 읽은 책으로 시작했을 때 `lastReadAt` 갱신(V1이 읽는 책으로 본다)
+- start-and-end-session: 토큰은 맞는데 계정이 없을 때 401
+
 ## Left over
+
+- start-and-end-session: (리뷰 ② 중간) 이 층만 머지되면 세션이 있는 책을 지울 때 외래키 위반으로 500이다. 단위 5의 `BookDeleted` 리스너가 고친다. 스택은 한꺼번에 머지된다
+- start-and-end-session: (리뷰 ① 낮음) `endedAt` 형식 검사가 소유 검사보다 앞서, 남의 세션에 틀린 `endedAt`을 보내면 404가 아니라 422다. 넘어가는 정보는 없다
 
 - start-and-end-session: V8, V10이 처음에는 401로 실패했다. 테스트가 시계를 1시간 넘게 움직여 액세스 토큰(P-AUTH-01)이 만료됐다. 사람이 규칙 완화를 승인해(2026-11-05 채팅), 테스트를 쓴 서브에이전트가 준비 줄만 고쳤다: `AcceptanceTest.refreshed(TestUser)`를 더하고 V8·V10에 `user = refreshed(user);` 한 줄씩. 단언·입력·기대값은 그대로. 지운 줄은 `AcceptanceTest` 클래스 주석 한 줄(문장을 이어 씀)
