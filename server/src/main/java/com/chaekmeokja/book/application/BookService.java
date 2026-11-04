@@ -22,11 +22,13 @@ import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 책 추가·조회({@code POST /books}, {@code GET /books}, {@code GET /books/{bookId}}, docs/work/2026-11-04-book-library/spec.md).
+ * 책 추가·조회·고치기({@code POST /books}, {@code GET /books}, {@code GET·PATCH /books/{bookId}},
+ * docs/work/2026-11-04-book-library/spec.md).
  * 남의 책과 없는 책은 같은 404 NOT_FOUND다(있는지 알려 주지 않는다).
  */
 @Service
@@ -102,6 +104,58 @@ public class BookService {
 		}
 		catch (DateTimeParseException e) {
 			throw Cursor.invalid();
+		}
+	}
+
+	/**
+	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
+	 * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다(spec "Decisions").
+	 *
+	 * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
+	 */
+	@Transactional
+	public BookSummary change(String userPublicId, String bookPublicId, BookChange change) {
+		Map<String, String> invalid = new LinkedHashMap<>();
+		String title = change.titleSent() ? BookText.title(change.title(), policies.bookTitleMaxLength(), invalid) : null;
+		String author = change.authorSent() ? BookText.author(change.author(), policies.bookAuthorMaxLength(), invalid)
+				: null;
+		BookStatus status = change.status() == null ? null : BookStatus.fromValue(change.status());
+		if (change.status() != null && status == null) {
+			invalid.put("status", "reading이나 finished로 보내 주세요");
+		}
+		if (!invalid.isEmpty()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
+		}
+		long userId = userId(userPublicId);
+		Book book = books.findOwnedForUpdate(bookPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (change.titleSent() || change.authorSent()) {
+			rename(book, change.titleSent() ? title : book.title(), change.authorSent() ? author : book.author());
+		}
+		if (status == BookStatus.FINISHED) {
+			book.finish(clock.instant());
+		}
+		else if (status == BookStatus.READING) {
+			book.resume(clock.instant());
+		}
+		return BookSummary.from(book);
+	}
+
+	/** 다른 책과 같아지면 409. 동시에 같은 키로 바꾸는 요청은 유일 인덱스가 막는다(그때는 어느 책인지 알려 주지 않는다) */
+	private void rename(Book book, String title, String author) {
+		String titleKey = BookKey.of(title);
+		String authorKey = BookKey.of(author);
+		books.findByUserIdAndTitleKeyAndAuthorKey(book.userId(), titleKey, authorKey)
+			.filter(other -> !other.id().equals(book.id()))
+			.ifPresent(other -> {
+				throw duplicate(other);
+			});
+		book.rename(title, author, clock.instant());
+		try {
+			books.flush();
+		}
+		catch (DataIntegrityViolationException e) {
+			throw new BusinessException(ErrorCode.BOOK_DUPLICATE);
 		}
 	}
 

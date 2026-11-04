@@ -98,7 +98,7 @@ class BookListTest extends AcceptanceTest {
 		String reading = BookRequests.addId(user, "읽는 책", null);
 		clock().advance(Duration.ofMinutes(1));
 		String finished = BookRequests.addId(user, "다 읽은 책", null);
-		markBookFinished(finished);
+		BookRequests.finish(user, finished);
 
 		assertThat(ids(expectJson(BookRequests.list(user, "status=finished"), 200))).containsExactly(finished);
 		assertThat(ids(expectJson(BookRequests.list(user, "status=reading"), 200))).containsExactly(reading);
