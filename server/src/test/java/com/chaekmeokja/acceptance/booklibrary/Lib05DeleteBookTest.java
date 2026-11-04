@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
+import com.chaekmeokja.acceptance.support.ApiResponse;
+import com.chaekmeokja.acceptance.support.Concurrently;
 import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.junit.jupiter.api.DisplayName;
@@ -72,6 +74,20 @@ class Lib05DeleteBookTest extends AcceptanceTest {
 
 		expectError(BookRequests.delete(user, bookId), 404, "NOT_FOUND");
 		expectError(BookRequests.patch(user, bookId, java.util.Map.of("status", "finished")), 404, "NOT_FOUND");
+	}
+
+	@Test
+	@DisplayName("LIB-05 같은 책을 동시에 두 번 지우면 × 5회 → 한 번은 204, 한 번은 404 NOT_FOUND")
+	void concurrentDeletes() {
+		TestUser user = signUp();
+		for (int round = 0; round < 5; round++) {
+			String bookId = BookRequests.addId(user, "동시 삭제 " + round, null);
+
+			List<ApiResponse> responses = Concurrently.run(2, i -> ApiResponse.of(BookRequests.delete(user, bookId)));
+
+			assertThat(responses.stream().map(ApiResponse::status).toList()).as("round %d", round)
+				.containsExactlyInAnyOrder(204, 404);
+		}
 	}
 
 	@Test

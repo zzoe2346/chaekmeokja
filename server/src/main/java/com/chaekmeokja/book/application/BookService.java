@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.chaekmeokja.book.BookDeleted;
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookKey;
@@ -22,12 +23,13 @@ import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 책 추가·조회·고치기({@code POST /books}, {@code GET /books}, {@code GET·PATCH /books/{bookId}},
+ * 책 추가·조회·고치기·지우기({@code POST /books}, {@code GET /books}, {@code GET·PATCH·DELETE /books/{bookId}},
  * docs/work/2026-11-04-book-library/spec.md).
  * 남의 책과 없는 책은 같은 404 NOT_FOUND다(있는지 알려 주지 않는다).
  */
@@ -42,14 +44,17 @@ public class BookService {
 
 	private final PolicyProperties policies;
 
+	private final ApplicationEventPublisher events;
+
 	private final Clock clock;
 
 	BookService(BookRepository books, UserAccounts userAccounts, PublicIdGenerator ids, PolicyProperties policies,
-			Clock clock) {
+			ApplicationEventPublisher events, Clock clock) {
 		this.books = books;
 		this.userAccounts = userAccounts;
 		this.ids = ids;
 		this.policies = policies;
+		this.events = events;
 		this.clock = clock;
 	}
 
@@ -157,6 +162,20 @@ public class BookService {
 		catch (DataIntegrityViolationException e) {
 			throw new BusinessException(ErrorCode.BOOK_DUPLICATE);
 		}
+	}
+
+	/**
+	 * 책을 바로 지운다(LIB-05, P-DATA-02). 한 트랜잭션에서 {@link BookDeleted}를 동기로 내 듣는 모듈이 자기 행을 지운 뒤
+	 * {@code books} 행을 지운다. 리스너가 실패하면 아무것도 지워지지 않는다. 책 행을 잠가 같은 책의 PATCH와 줄을 선다.
+	 *
+	 * @throws BusinessException 없거나 남의 책이면(이미 지웠어도) 404 NOT_FOUND
+	 */
+	@Transactional
+	public void delete(String userPublicId, String bookPublicId) {
+		Book book = books.findOwnedForUpdate(bookPublicId, userId(userPublicId))
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		events.publishEvent(new BookDeleted(book.id()));
+		books.delete(book);
 	}
 
 	/** @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND */

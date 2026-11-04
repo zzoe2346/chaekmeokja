@@ -8,6 +8,7 @@ import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -60,6 +61,13 @@ class BookController {
 	@PatchMapping("/{bookId}")
 	BookDetailResponse change(Principal principal, @PathVariable String bookId, @RequestBody JsonNode body) {
 		return BookDetailResponse.from(bookService.change(principal.getName(), bookId, ChangeBookRequest.read(body)));
+	}
+
+	/** LIB-05. 204, 본문 없음 */
+	@DeleteMapping("/{bookId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(Principal principal, @PathVariable String bookId) {
+		bookService.delete(principal.getName(), bookId);
 	}
 
 }
