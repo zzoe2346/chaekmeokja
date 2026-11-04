@@ -92,6 +92,7 @@ class Lib03AddBookTest extends AcceptanceTest {
 		JsonNode korean = expectJson(BookRequests.add(user, "가".repeat(100), "나".repeat(100)), 201);
 
 		assertThat(korean.get("title").asString()).hasSize(100);
+		assertThat(korean.get("author").asString()).hasSize(100);
 	}
 
 	@ParameterizedTest

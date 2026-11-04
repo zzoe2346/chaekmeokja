@@ -34,5 +34,7 @@ public record PolicyProperties(
 		@NotNull LocalTime defaultReviewTime, // P-RVW-01, 가입할 때 채우는 알림 시각(사용자 현지 시각)
 		@NotNull ZoneId defaultTimeZone, // SET-01, 가입할 때 채우는 시간대
 		@Positive int reviewTimeStepMinutes, // SET-01, 알림 시각은 이 분 단위의 배수만 받는다
-		@Positive int deletionReasonMaxLength) { // SET-05, 계정 삭제 사유 text 최대 글자 수
+		@Positive int deletionReasonMaxLength, // SET-05, 계정 삭제 사유 text 최대 글자 수
+		@Positive int bookTitleMaxLength, // LIB-03, 한글 한 글자를 1자로
+		@Positive int bookAuthorMaxLength) { // LIB-03
 }

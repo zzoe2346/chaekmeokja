@@ -1,0 +1,91 @@
+package com.chaekmeokja.book.domain;
+
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * 서재의 책(BOOKS). 사용자는 ID 값({@code userId})으로만 가리킨다.
+ * 제목·저자는 앞뒤 공백을 지운 값이고, 바꿀 때마다 비교용 키({@link BookKey})도 함께 바뀐다.
+ */
+@Entity
+@Table(name = "books")
+public class Book {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(nullable = false, updatable = false)
+	private String publicId;
+
+	@Column(nullable = false, updatable = false)
+	private Long userId;
+
+	@Column(nullable = false)
+	private String title;
+
+	private String author;
+
+	@Column(nullable = false)
+	private String titleKey;
+
+	@Column(nullable = false)
+	private String authorKey;
+
+	@Convert(converter = BookStatusConverter.class)
+	@Column(nullable = false)
+	private BookStatus status;
+
+	private Instant lastReadAt;
+
+	@Column(nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(nullable = false)
+	private Instant updatedAt;
+
+	protected Book() {
+	}
+
+	public Long id() {
+		return id;
+	}
+
+	public String publicId() {
+		return publicId;
+	}
+
+	public Long userId() {
+		return userId;
+	}
+
+	public String title() {
+		return title;
+	}
+
+	/** 없으면 {@code null} */
+	public String author() {
+		return author;
+	}
+
+	public BookStatus status() {
+		return status;
+	}
+
+	/** 아직 읽기 시작하지 않았으면 {@code null} */
+	public Instant lastReadAt() {
+		return lastReadAt;
+	}
+
+	public Instant createdAt() {
+		return createdAt;
+	}
+
+}

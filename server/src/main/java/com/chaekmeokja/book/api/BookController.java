@@ -1,0 +1,42 @@
+package com.chaekmeokja.book.api;
+
+import java.security.Principal;
+
+import com.chaekmeokja.book.application.BookService;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 책(docs/work/2026-11-04-book-library/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
+ */
+@RestController
+@RequestMapping("/books")
+class BookController {
+
+	private final BookService bookService;
+
+	BookController(BookService bookService) {
+		this.bookService = bookService;
+	}
+
+	/** LIB-03. 201 + 책 한 권 */
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	BookResponse add(Principal principal, @RequestBody AddBookRequest request) {
+		return BookResponse.from(bookService.add(principal.getName(), request.title(), request.author()));
+	}
+
+	/** LIB-04 */
+	@GetMapping("/{bookId}")
+	BookDetailResponse get(Principal principal, @PathVariable String bookId) {
+		return BookDetailResponse.from(bookService.get(principal.getName(), bookId));
+	}
+
+}
