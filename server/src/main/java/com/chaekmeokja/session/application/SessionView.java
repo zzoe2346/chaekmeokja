@@ -1,0 +1,16 @@
+package com.chaekmeokja.session.application;
+
+import java.time.Instant;
+
+/**
+ * 세션 한 개의 모양(spec "세션 한 개의 모양").
+ *
+ * @param bookId 책의 공개 ID(bk_…)
+ * @param endedAt 열려 있으면 {@code null}
+ * @param endedReason {@code user}·{@code auto}, 열려 있으면 {@code null}
+ * @param photoCount CAP이 채울 때까지 0
+ * @param readSeconds 열려 있으면 {@code null}
+ */
+public record SessionView(String id, String bookId, String status, Instant startedAt, Instant endedAt,
+		String endedReason, int photoCount, Long readSeconds) {
+}

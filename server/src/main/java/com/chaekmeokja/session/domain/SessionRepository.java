@@ -1,0 +1,39 @@
+package com.chaekmeokja.session.domain;
+
+import java.time.Instant;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+/**
+ * 찾는 메서드는 모두 사용자 ID를 함께 받는다. 남의 세션은 없는 세션과 같다(404).
+ */
+public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
+
+	Optional<ReadingSession> findByPublicIdAndUserId(String publicId, Long userId);
+
+	/** 행을 잠그고 읽는다. 같은 세션을 끝내는 요청이 줄을 선다. 트랜잭션 안에서 부른다 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select s from ReadingSession s where s.publicId = :publicId and s.userId = :userId")
+	Optional<ReadingSession> findOwnedForUpdate(String publicId, Long userId);
+
+	Optional<ReadingSession> findByUserIdAndStatus(Long userId, SessionStatus status);
+
+	/**
+	 * 그 사용자에게 열린 세션이 없을 때만 넣는다(부분 유일 인덱스 {@code ux_reading_sessions_user_open}). 넣었으면 1, 이미 있으면 0.
+	 * 다른 트랜잭션이 넣은 열린 세션이 아직 커밋되지 않았으면 그 결과를 기다리므로, 동시에 와도 한 요청만 1을 받는다.
+	 */
+	@Modifying
+	@Query(value = """
+			INSERT INTO reading_sessions (public_id, user_id, book_id, status, started_at, created_at, updated_at)
+			VALUES (:publicId, :userId, :bookId, 'open', :now, :now, :now)
+			ON CONFLICT (user_id) WHERE status = 'open' DO NOTHING
+			""", nativeQuery = true)
+	int insertIfNoneOpen(String publicId, Long userId, Long bookId, Instant now);
+
+}
