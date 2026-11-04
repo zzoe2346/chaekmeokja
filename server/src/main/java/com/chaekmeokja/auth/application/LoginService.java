@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import com.chaekmeokja.auth.domain.AuthProvider;
 import com.chaekmeokja.auth.domain.AuthProviderRepository;
+import com.chaekmeokja.auth.domain.UserTokenLock;
 import com.chaekmeokja.auth.infra.TokenCipher;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
@@ -28,6 +29,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code (provider, provider_user_id)} 유일 키가 하나만 통과시키고, 진 쪽은 저장이 실패해 만든 계정까지 함께 되돌린다.
  * 진 쪽은 새 트랜잭션에서 한 번 더 찾으므로 이긴 쪽 계정으로 로그인한다. 그래서 모두 200, 계정은 하나,
  * {@code isNewUser} true는 한 번이다.
+ * <p>
+ * 이미 있는 계정이면 리프레시 토큰을 내기 전에 {@link UserTokenLock}을 잡아 계정 삭제와 줄을 선다(SET-05). 잠그지 않으면
+ * 삭제의 "모두 폐기"가 지나간 뒤 이 로그인의 토큰이 들어가 지운 계정에 살아 있는 토큰이 남는다. 잠금을 기다리는 사이 계정이
+ * 지워졌으면 새 트랜잭션에서 한 번 더 찾는다. 공급자 연결도 지워졌으므로 새 계정으로 가입한다(D02).
  */
 @Service
 public class LoginService {
@@ -44,19 +49,22 @@ public class LoginService {
 
 	private final TokenCipher cipher;
 
+	private final UserTokenLock lock;
+
 	private final TransactionTemplate tx;
 
 	private final Clock clock;
 
 	LoginService(List<ProviderTokenVerifier> verifiers, AuthProviderRepository providers, UserAccounts userAccounts,
-			RefreshTokens refreshTokens, AccessTokens accessTokens, TokenCipher cipher, TransactionTemplate tx,
-			Clock clock) {
+			RefreshTokens refreshTokens, AccessTokens accessTokens, TokenCipher cipher, UserTokenLock lock,
+			TransactionTemplate tx, Clock clock) {
 		this.verifiers = verifiers.stream().collect(Collectors.toMap(ProviderTokenVerifier::provider, Function.identity()));
 		this.providers = providers;
 		this.userAccounts = userAccounts;
 		this.refreshTokens = refreshTokens;
 		this.accessTokens = accessTokens;
 		this.cipher = cipher;
+		this.lock = lock;
 		this.tx = tx;
 		this.clock = clock;
 	}
@@ -75,9 +83,18 @@ public class LoginService {
 		try {
 			return tx.execute(status -> signIn(identity, encryptedAppleToken));
 		}
-		catch (DataIntegrityViolationException lostFirstLoginRace) {
+		catch (DataIntegrityViolationException | AccountDeletedMeanwhile lostRace) {
 			return tx.execute(status -> signIn(identity, encryptedAppleToken));
 		}
+	}
+
+	/** 로그인이 잠금을 기다리는 사이 그 계정이 지워졌다. 트랜잭션을 되돌리고 한 번 더 찾는다 */
+	private static final class AccountDeletedMeanwhile extends RuntimeException {
+
+		AccountDeletedMeanwhile() {
+			super(null, null, false, false);
+		}
+
 	}
 
 	private LoginResult signIn(VerifiedIdentity identity, String encryptedAppleToken) {
@@ -91,8 +108,9 @@ public class LoginService {
 					encryptedAppleToken, clock.instant()));
 		}
 		else {
+			lock.lock(linked.get().userId());
+			user = userAccounts.find(linked.get().userId()).orElseThrow(AccountDeletedMeanwhile::new);
 			linked.get().replaceAppleRefreshToken(encryptedAppleToken, clock.instant());
-			user = userAccounts.get(linked.get().userId());
 		}
 		String refreshToken = refreshTokens.issue(user.id());
 		List<String> linkedProviders = providers.findByUserIdOrderByIdAsc(user.id()).stream()

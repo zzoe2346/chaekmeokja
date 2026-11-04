@@ -13,7 +13,9 @@ public enum RevokeReason {
 	/** 로그아웃했다. 다시 와도 탈취로 치지 않는다 */
 	LOGOUT("logout"),
 	/** 탈취를 감지해 그 계정의 토큰을 모두 끊었다 */
-	REUSE("reuse");
+	REUSE("reuse"),
+	/** 계정을 지워 그 계정의 토큰을 모두 끊었다(SET-05) */
+	ACCOUNT_DELETED("account_deleted");
 
 	private final String value;
 

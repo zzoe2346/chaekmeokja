@@ -6,15 +6,24 @@ import java.util.Optional;
  * 다른 모듈이 계정을 만들고 찾는 공개 인터페이스. auth가 첫 로그인 때 계정을 만든다.
  * <p>
  * 호출한 쪽의 트랜잭션에 함께 묶인다. auth는 공급자 연결 저장이 실패하면 만든 계정도 함께 되돌린다.
+ * <p>
+ * 지운 계정({@code users.deleted_at}이 찍힌 계정)은 찾지 않는다(SET-05).
  */
 public interface UserAccounts {
 
 	/** 새 계정. 이메일은 공급자가 주지 않으면 {@code null}이다(P-AUTH-02) */
 	UserAccount register(String email);
 
+	/** @throws com.chaekmeokja.common.error.BusinessException 없거나 지운 계정이면 404 NOT_FOUND */
 	UserAccount get(long userId);
 
-	/** 액세스 토큰의 사용자 ID(us_…)로 찾는다. 없으면 빈 값 */
+	/** 내부 ID로 찾는다. 없거나 지운 계정이면 빈 값 */
+	Optional<UserAccount> find(long userId);
+
+	/** 액세스 토큰의 사용자 ID(us_…)로 찾는다. 없거나 지운 계정이면 빈 값 */
 	Optional<UserAccount> findByPublicId(String publicId);
+
+	/** 살아 있는 계정인지. auth 보안 설정이 요청마다 액세스 토큰의 sub로 본다 */
+	boolean isActive(String publicId);
 
 }

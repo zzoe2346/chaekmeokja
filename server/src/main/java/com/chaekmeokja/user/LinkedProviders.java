@@ -12,4 +12,10 @@ public interface LinkedProviders {
 	/** 연결한 순서대로. 예: {@code ["apple"]} */
 	List<String> of(long userId);
 
+	/**
+	 * 계정 삭제(SET-05): 그 계정의 리프레시 토큰을 모두 폐기하고 공급자 연결을 지운다. 지우기 전에 암호화한 애플 리프레시 토큰을 꺼내 돌려준다.
+	 * 부르는 쪽 트랜잭션에 함께 묶인다(삭제가 실패하면 함께 되돌린다). 같은 계정의 토큰 갱신과는 줄을 세워, 삭제 뒤 살아 있는 토큰이 없다.
+	 */
+	DisconnectedProviders disconnect(long userId);
+
 }

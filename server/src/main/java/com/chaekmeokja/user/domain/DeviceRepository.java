@@ -21,6 +21,11 @@ public interface DeviceRepository extends JpaRepository<Device, String> {
 			""", nativeQuery = true)
 	void upsert(String id, long userId, String platform, String pushToken, String appVersion, Instant now);
 
+	/** 계정 삭제 때 그 계정의 기기를 모두 지운다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("delete from Device d where d.userId = :userId")
+	int deleteAllOwned(long userId);
+
 	/** 이 계정의 기기일 때만 지운다. 다른 계정의 기기면 0 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from Device d where d.id = :id and d.userId = :userId")

@@ -27,7 +27,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 			+ "where t.tokenHash = :tokenHash and t.userId = :userId and t.revokedAt is null")
 	int revokeOwned(String tokenHash, Long userId, Instant now, RevokeReason reason);
 
-	/** 이 사용자의 살아 있는 토큰을 모두 폐기한다(탈취 감지) */
+	/** 이 사용자의 살아 있는 토큰을 모두 폐기한다(탈취 감지, 계정 삭제) */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("update RefreshToken t set t.revokedAt = :now, t.revokedReason = :reason where t.userId = :userId and t.revokedAt is null")
 	int revokeAllActive(Long userId, Instant now, RevokeReason reason);

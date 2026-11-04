@@ -55,7 +55,7 @@ public class MeService {
 	 */
 	@Transactional(readOnly = true)
 	public Me find(String userPublicId) {
-		User user = users.findByPublicId(userPublicId)
+		User user = users.findActiveByPublicId(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 		return me(user);
 	}
@@ -72,7 +72,7 @@ public class MeService {
 		if (!invalid.isEmpty()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
 		}
-		User user = users.findByPublicIdForUpdate(userPublicId)
+		User user = users.findActiveByPublicIdForUpdate(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 		user.changeSettings(change.reviewEnabled(), reviewTime, timeZone, change.hidePreview(),
 				change.notificationAsked(), clock.instant());

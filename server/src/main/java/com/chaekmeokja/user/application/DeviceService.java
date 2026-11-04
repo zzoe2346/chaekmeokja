@@ -63,8 +63,9 @@ public class DeviceService {
 		return deviceId.toLowerCase(Locale.ROOT);
 	}
 
+	/** 사용자 행을 잠근다. 계정 삭제와 줄을 서서, 삭제와 겹친 등록이 지운 계정에 기기를 남기지 않는다 */
 	private User user(String userPublicId) {
-		return users.findByPublicId(userPublicId).orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+		return users.findActiveByPublicIdForUpdate(userPublicId).orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
 	}
 
 }

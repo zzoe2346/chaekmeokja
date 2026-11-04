@@ -147,3 +147,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 - 2(기기): 마이그레이션을 spec의 `V3__user_settings.sql` 하나 대신 단위마다 하나로 나눴다(`V3__devices.sql`). 층마다 혼자 머지·되돌릴 수 있게(plan Deferred에 미리 적은 것)
 - 3(가입 동의): 마이그레이션은 `V4__user_agreements.sql`(단위 2와 같은 이유)
+- 4(계정 삭제): 마이그레이션은 `V5__account_deletion_reasons.sql`(단위 2와 같은 이유). `account-purge-within: 7d`는 설정에 넣지 않았다(읽는 코드가 생기는 session-capture에서 넣는다, plan Deferred)
+- 4(계정 삭제): auth의 `LinkedProvidersQuery`를 `AuthLinkedProviders`로 이름을 바꿨다. 조회만 하던 구현이 토큰 폐기·연결 삭제도 하게 돼서
+- 4(계정 삭제): DB에만 남는 결과(이메일·기기·공급자 연결 삭제, `account_deleted`, 익명 사유와 UTC 날짜)를 확인하는 통합 테스트 `AccountDeletionStorageTest`를 더했다. 인수 테스트로는 지운 계정을 볼 수 없어서
+- 4(계정 삭제): 리뷰에서 나온 경합 두 개를 막았다. 로그인(이미 있는 계정)도 `UserTokenLock`을 잡고 계정이 살아 있는지 다시 본다(지워졌으면 새 트랜잭션에서 새 계정으로). 기기 등록·동의 기록은 사용자 행을 잠근다. 삭제와 겹치면 지운 계정에 리프레시 토큰·기기가 남았다(`AccountDeletionRaceTest`의 두 테스트가 1번째 판에서 재현)
