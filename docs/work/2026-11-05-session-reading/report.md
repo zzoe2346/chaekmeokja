@@ -14,11 +14,13 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - start-and-end-session: 열린 세션 확인 → 책 잠금·고치기 → `INSERT … ON CONFLICT DO NOTHING` 순서. 넣지 못하면 그때 열린 세션을 다시 읽어 409 details에 넣는다 (위험: 동시성)
 - start-and-end-session: 같은 세션의 끝내기는 세션 행 `FOR UPDATE`로 줄 세운다. 먼저 끝낸 값이 남는다 (위험: 동시성)
 - auto-end-session: 만료 세션 닫기는 엔티티 메서드가 아니라 조건부 UPDATE 한 문장이다(spec 그대로). `ended_at`은 DB에서 `started_at + 6h`로 계산한다. `end` 입구에서는 `endedAt` 형식 검사 뒤, 세션 잠금 앞에서 부른다 (위험: 시간)
+- library-open-session: `SessionService`가 `Sessions`를 직접 구현한다. 만료 닫기를 같은 곳에 둔다
 
 ## Changes
 
 - start-and-end-session: 정책 `session-auto-end-after`(6h)를 단위 2가 아니라 여기서 더했다. SES-03의 `endedAt` 자르기(`startedAt + 6h`)에 필요하다
 - start-and-end-session: `Books.find`는 단위 4에서 더한다. 이 층은 `startReading`, `publicId`와 record `BookRef`만 더했다
+- library-open-session: `LibraryService.find`를 읽기 전용에서 쓰기 트랜잭션으로 바꿨다(slice 가정대로)
 
 ## Not tested
 
