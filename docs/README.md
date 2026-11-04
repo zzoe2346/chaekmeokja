@@ -26,7 +26,8 @@ docs/
 │   ├── git.md               브랜치·커밋·PR 규칙
 │   ├── risk.md              위험한 곳 표(설계와 리뷰 때 본다)
 │   ├── roadmap.md           개발 순서와 상태
-│   └── experiments.md       OCR·검출 실험 기록
+│   ├── experiments.md       OCR·검출 실험 기록
+│   └── ideas.md             작업 방식 아이디어 중 나중에 할 것
 ├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)
 └── open-questions.md        아직 정하지 않은 것 (MVP 동안. 새 질문은 각 작업의 intent로)
 ```
