@@ -1,6 +1,6 @@
 # Report: 독서 세션 시작·끝·자동 종료
 
-plan: [plan.md](plan.md) · 스택: #70~#71
+plan: [plan.md](plan.md) · 스택: #70, #71, #73~#76
 
 ## Assumptions
 
