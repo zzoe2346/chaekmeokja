@@ -32,6 +32,7 @@ import tools.jackson.databind.JsonNode;
  * <li>소셜 공급자: 실제 애플·카카오·구글·네이버에 갈 수 없어 {@link FakeProviders}(HTTP 서버)로 돌린다. 로그인 자체는 API로 한다</li>
  * <li>공급자 장애: 애플 토큰 해지 실패 같은 장면은 {@link FakeProviders}의 실패 모드로 만든다. 테스트마다 꺼진다</li>
  * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다</li>
+ * <li>겹침: 같은 토큰 요청이 모두 토큰을 읽은 뒤 겹치는 장면은 {@link UserTokenQueue}가 서버의 사용자 잠금 앞에 세워 만든다</li>
  * </ul>
  * DB는 테스트끼리 함께 쓰고 지우지 않는다. 테스트마다 새 사용자({@link #signUp()})를 만들어 서로 겹치지 않게 한다.
  */
