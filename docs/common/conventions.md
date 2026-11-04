@@ -11,7 +11,7 @@
 | 형식 | 요청·응답 모두 JSON, 필드는 camelCase. 사진 파일만 객체 저장소로 직접 올린다 |
 | 성공 응답 | 본문에 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
 | 에러 응답 | HTTP 상태 코드 + `{ "code": "SESSION_ALREADY_OPEN", "message": "이미 읽고 있는 책이 있어요", "details": {...} }`. `message`는 화면에 바로 띄울 수 있는 문장, 분기는 `code`로 한다 |
-| 페이지네이션 | 커서 방식. `?cursor=...&limit=20`(최대 50). 마지막 페이지면 `nextCursor: null` |
+| 페이지네이션 | 커서 방식. `?cursor=...&limit=20`(최대 50). 마지막 페이지면 `nextCursor: null`. `limit`이 숫자가 아니거나 1~50 밖이면 `422 VALIDATION_FAILED`(맞추어 주지 않는다), 받은 적 없는 `cursor`는 `400 BAD_REQUEST`. 커서는 불투명 문자열이라 앱은 받은 값을 그대로 돌려준다 |
 | 멱등성 | 사진 등록, 되짚어 보기 완료, 해보기 저장은 `Idempotency-Key` 헤더(클라이언트 UUID)를 받는다. 같은 사용자·엔드포인트·키로 24시간 안에 다시 오면 첫 응답을 그대로 돌려준다. 처리 중에 또 오면 `409 IDEMPOTENCY_IN_PROGRESS`, 같은 키에 다른 본문이면 `422 IDEMPOTENCY_KEY_REUSED`. 사진 등록만 예외로 같은 사진에 새 업로드 주소를 준다. 이벤트는 `eventId`로 거른다(P-CAP-03, [ADR 0010](../dev/decisions/0010-idempotency.md)) |
 | ID | 외부에 노출하는 ID는 문자열(`bk_8f3k...`처럼 종류 접두어 + 임의값). DB의 bigint는 드러내지 않는다 |
 | 시간 | ISO 8601, UTC(`2026-10-24T01:14:00Z`). 알림 시각처럼 사용자 현지 시각이 필요한 것만 `"21:00"` + `timeZone: "Asia/Seoul"` |

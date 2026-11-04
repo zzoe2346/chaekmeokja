@@ -137,8 +137,8 @@ class BookListTest extends AcceptanceTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "not-a-cursor", "%%%", "eyJ4IjoxfQ", "AAAA" })
-	@DisplayName("페이지네이션 풀 수 없는 커서면 → 400 BAD_REQUEST")
+	@ValueSource(strings = { "not-a-cursor", "%%%", "eyJ4IjoxfQ", "AAAA", "YWJjCmJrX3g" })
+	@DisplayName("페이지네이션 풀 수 없는 커서(정렬 값이 시각이 아닌 것 포함)면 → 400 BAD_REQUEST")
 	void brokenCursor(String cursor) {
 		TestUser user = signUp();
 		BookRequests.addId(user, "커서 확인", null);

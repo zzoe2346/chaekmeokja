@@ -20,5 +20,6 @@ CREATE TABLE books (
 
 -- 같은 사용자의 같은 책은 하나(동시에 추가해도). 중복 검사도 이 인덱스로 찾는다
 CREATE UNIQUE INDEX ux_books_user_key ON books (user_id, title_key, author_key);
--- 목록 순서: 마지막으로 읽은 시각(없으면 추가한 시각) 내림차순, 같으면 public_id 내림차순
-CREATE INDEX ix_books_user_list ON books (user_id, status, (coalesce(last_read_at, created_at)) DESC, public_id DESC);
+-- 목록 순서: 마지막으로 읽은 시각(없으면 추가한 시각) 내림차순, 같으면 public_id 내림차순.
+-- public_id는 바이트 순서(COLLATE "C")로 비교한다. DB 기본 로캘 순서는 대소문자를 섞어 커서 비교와 정렬이 어긋날 수 있다
+CREATE INDEX ix_books_user_list ON books (user_id, status, (coalesce(last_read_at, created_at)) DESC, public_id COLLATE "C" DESC);

@@ -36,5 +36,7 @@ public record PolicyProperties(
 		@Positive int reviewTimeStepMinutes, // SET-01, 알림 시각은 이 분 단위의 배수만 받는다
 		@Positive int deletionReasonMaxLength, // SET-05, 계정 삭제 사유 text 최대 글자 수
 		@Positive int bookTitleMaxLength, // LIB-03, 한글 한 글자를 1자로
-		@Positive int bookAuthorMaxLength) { // LIB-03
+		@Positive int bookAuthorMaxLength, // LIB-03
+		@Positive int pageDefaultLimit, // 목록 limit을 보내지 않았을 때, 앱에 내려주지 않는다
+		@Positive int pageMaxLimit) { // 목록 limit 최대값, 앱에 내려주지 않는다
 }
