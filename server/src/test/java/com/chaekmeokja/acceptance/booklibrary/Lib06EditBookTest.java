@@ -212,6 +212,42 @@ class Lib06EditBookTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("LIB-06 서로 다른 두 책을 같은 제목으로 동시에 바꾸면 × 10회 → 한쪽만 200, 다른 쪽은 409 BOOK_DUPLICATE이고 그 책은 그대로")
+	void concurrentRenamesToSameTitle() {
+		TestUser user = signUp();
+		for (int round = 0; round < 10; round++) {
+			List<String> bookIds = List.of(BookRequests.addId(user, "가 " + round, null),
+					BookRequests.addId(user, "나 " + round, null));
+			String target = "같아질 제목 " + round;
+
+			List<ApiResponse> responses = Concurrently.run(2,
+					i -> ApiResponse.of(BookRequests.patch(user, bookIds.get(i), Map.of("title", target))));
+
+			assertThat(responses.stream().map(ApiResponse::status).toList()).as("round %d", round)
+				.containsExactlyInAnyOrder(200, 409);
+			ApiResponse lost = responses.stream().filter(r -> r.status() == 409).findFirst().orElseThrow();
+			assertThat(lost.body().get("code").asString()).isEqualTo("BOOK_DUPLICATE");
+			String loser = bookIds.get(responses.indexOf(lost));
+			assertThat(expectJson(BookRequests.get(user, loser), 200).get("title").asString()).as("round %d", round)
+				.startsWith(loser.equals(bookIds.get(0)) ? "가 " : "나 ");
+		}
+	}
+
+	@Test
+	@DisplayName("LIB-06 status null, 숫자 제목, 객체가 아닌 본문이면 → 422 VALIDATION_FAILED, 책은 그대로")
+	void malformedFields() {
+		Map<String, Object> nullStatus = new HashMap<>();
+		nullStatus.put("status", null);
+		expectUnchanged(nullStatus, 422, "VALIDATION_FAILED");
+		expectUnchanged(Map.of("title", 42), 422, "VALIDATION_FAILED");
+		TestUser user = signUp();
+		String bookId = BookRequests.addId(user, "배열 본문", null);
+
+		expectError(user.api().patch().uri("/books/{bookId}", bookId).contentType(MediaType.APPLICATION_JSON)
+			.body(List.of("title")).exchange(), 422, "VALIDATION_FAILED");
+	}
+
+	@Test
 	@DisplayName("LIB-06 다른 사용자의 책을 고치면 → 404 NOT_FOUND, 그 책은 그대로")
 	void otherUsersBook() {
 		TestUser owner = signUp();

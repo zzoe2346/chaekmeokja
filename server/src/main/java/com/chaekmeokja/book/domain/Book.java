@@ -54,6 +54,36 @@ public class Book {
 	protected Book() {
 	}
 
+	/**
+	 * 제목·저자를 바꾼다(LIB-06). 값은 부르는 쪽이 앞뒤 공백을 지우고 검사한 것이다. 비교용 키도 함께 바뀐다.
+	 *
+	 * @param author 저자 없음이면 {@code null}
+	 */
+	public void rename(String title, String author, Instant now) {
+		this.title = title;
+		this.author = author;
+		this.titleKey = BookKey.of(title);
+		this.authorKey = BookKey.of(author);
+		this.updatedAt = now;
+	}
+
+	/** 다 읽음(LIB-05). 이미 다 읽은 책이어도 된다 */
+	public void finish(Instant now) {
+		changeStatus(BookStatus.FINISHED, now);
+	}
+
+	/** 다시 읽는 중(LIB-06). 이미 읽는 중이어도 된다 */
+	public void resume(Instant now) {
+		changeStatus(BookStatus.READING, now);
+	}
+
+	private void changeStatus(BookStatus status, Instant now) {
+		if (this.status != status) {
+			this.status = status;
+			this.updatedAt = now;
+		}
+	}
+
 	public Long id() {
 		return id;
 	}

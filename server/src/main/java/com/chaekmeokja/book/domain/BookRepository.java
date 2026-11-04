@@ -4,7 +4,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -14,6 +17,14 @@ import org.springframework.data.jpa.repository.Query;
 public interface BookRepository extends JpaRepository<Book, Long> {
 
 	Optional<Book> findByPublicIdAndUserId(String publicId, Long userId);
+
+	/**
+	 * 행을 잠그고({@code SELECT … FOR UPDATE}) 읽는다. 같은 책을 고치는 요청이 줄을 서서, 서로 다른 칸을 바꾼 동시 요청이
+	 * 서로의 쓰기를 덮지 않는다(엔티티는 모든 칸을 한꺼번에 UPDATE한다). 트랜잭션 안에서 부른다.
+	 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select b from Book b where b.publicId = :publicId and b.userId = :userId")
+	Optional<Book> findOwnedForUpdate(String publicId, Long userId);
 
 	long countByUserIdAndStatus(Long userId, BookStatus status);
 
