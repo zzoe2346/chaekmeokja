@@ -49,8 +49,8 @@
 | --- | --- | --- | --- |
 | S01 로그인 | 첫 가입: 나이 확인과 약관 | [`S01-agreement`](../design/screens/S01-agreement.png) | `work/2026-10-30-auth/spec.md` AUTH-04 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `work/2026-11-04-book-library/spec.md` LIB-01 |
-| S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-10-30-session-capture/spec.md` SES-01 |
-| S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | SES-01~03 |
+| S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-11-05-session-reading/spec.md` SES-01 |
+| S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
 | S06 촬영 | 찍은 직후 썸네일 | [`S06-capture`](../design/screens/S06-capture.png) | CAP-01~04 |
 | S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `work/2026-10-30-review/spec.md` REV-01~06, REV-12 |
 | S08 되짚어 보기 | 표시 없는 사진(핵심 문장이 주인공) | [`S08-review-no-mark`](../design/screens/S08-review-no-mark.png) | REV-06 |

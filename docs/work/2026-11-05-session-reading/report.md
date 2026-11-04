@@ -17,6 +17,7 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - library-open-session: `SessionService`가 `Sessions`를 직접 구현한다. 만료 닫기를 같은 곳에 둔다
 - book-detail-sessions: PATCH 본문 읽기(`ChangeBookRequest`)는 엔드포인트와 함께 library api로 옮겼고, `BookChange`는 book 최상위 패키지로 올려 공개했다. book의 `BookService.change`는 내부 사용자 ID를 받는다
 - book-detail-sessions: 책 상세의 세션 목록과 수는 같은 트랜잭션에서 따로 읽는다(READ COMMITTED). 그 사이에 세션이 끝나면 한 개 어긋날 수 있다
+- delete-book-sessions: 리스너의 만료 닫기와 세션 지우기는 영속성 컨텍스트를 비우지 않는다. book이 지우려고 잡은 `Book` 엔티티가 남아야 한다
 
 ## Changes
 
@@ -24,6 +25,8 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - start-and-end-session: `Books.find`는 단위 4에서 더한다. 이 층은 `startReading`, `publicId`와 record `BookRef`만 더했다
 - library-open-session: `LibraryService.find`를 읽기 전용에서 쓰기 트랜잭션으로 바꿨다(slice 가정대로)
 - book-detail-sessions: Touches 밖은 없다. `Books.find`·`change`, record `OwnedBook`, `BookChange` 이동이 plan Shape의 "상세용·쓰기 메서드"다
+- delete-book-sessions: 시작의 순서를 "열린 세션 확인 → 책 잠금"에서 "책 잠금 → 만료 닫기 → 열린 세션 확인 → 넣기"로 바꿨다(단위 1·2 코드). 책 고치기·지우기가 책 행 → 세션 행 순서라, 만료 세션이 있을 때 시작과 엇갈려 교착(500)할 수 있었다(리뷰 4 ①·② 중간). 그래서 열린 세션이 있을 때 없는 책으로 시작하면 이제 409가 아니라 404다 (위험: 동시성)
+- delete-book-sessions: spec "같이 고칠 문서"를 이 층에서 고쳤다(`data-model.md`, `screens.md`, `work/README.md`, `server/CLAUDE.md`)
 
 ## Not tested
 
@@ -36,6 +39,9 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 
 - book-detail-sessions: V24(모듈 방향)는 구현 전부터 통과했다. library → session 의존은 단위 3이 만들었다. 이 층에서는 회귀 검사다
 - book-detail-sessions: PATCH 응답의 `sessions`·`sessionTotal`(Lib06 기존 테스트는 책 칸만 본다)
+
+- delete-book-sessions: V20(시작과 지우기 동시)은 리스너 없이도 통과했다. 10회가 모두 삭제가 이긴 쪽이었던 것으로 보인다. 어느 쪽이 이겼는지 세지 않는다
+- delete-book-sessions: 같은 책 동시 시작·PATCH·지우기 테스트(`Lib04BookSessionsMoreTest`)는 옛 순서에서 실패, 새 순서에서 통과를 확인했다. 다른 책끼리의 조합 둘은 옛 순서에서도 통과한다(회귀 검사)
 
 ## Left over
 

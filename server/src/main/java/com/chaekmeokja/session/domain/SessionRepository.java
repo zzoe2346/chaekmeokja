@@ -60,4 +60,24 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 			""", nativeQuery = true)
 	int closeExpired(Long userId, Instant cutoff, long autoEndSeconds, Instant now);
 
+	/**
+	 * 그 책의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다. {@link #closeExpired}의 책 기준판(책 지우기).
+	 * 책 삭제 트랜잭션 안에서 부르므로 영속성 컨텍스트를 비우지 않는다(book이 지우려고 잡은 엔티티가 남아야 한다).
+	 */
+	@Modifying(flushAutomatically = true)
+	@Query(value = """
+			UPDATE reading_sessions
+			SET status = 'done', ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
+			    updated_at = :now
+			WHERE book_id = :bookId AND status = 'open' AND started_at <= :cutoff
+			""", nativeQuery = true)
+	int closeExpiredOfBook(Long bookId, Instant cutoff, long autoEndSeconds, Instant now);
+
+	boolean existsByBookIdAndStatus(Long bookId, SessionStatus status);
+
+	/** 그 책의 세션을 모두 지운다(책 지우기). 영속성 컨텍스트는 비우지 않는다 */
+	@Modifying(flushAutomatically = true)
+	@Query("delete from ReadingSession s where s.bookId = :bookId")
+	int deleteAllByBook(Long bookId);
+
 }
