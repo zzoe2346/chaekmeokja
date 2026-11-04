@@ -8,7 +8,6 @@ plan: [plan.md](plan.md) · 스택: #<첫 PR>~#<마지막 PR>
 - slice: `LibraryService.find`를 쓰기 트랜잭션으로 바꾼다. `Sessions.openSession`이 만료 세션을 UPDATE로 닫아서 읽기 전용 트랜잭션에서는 실패한다
 - slice: `BookDeleted` 리스너의 "만료 세션 닫기"는 그 책의 세션만 닫는다. 이벤트에 사용자 ID가 없고, 그 책의 409 판단에는 그 책의 세션만 필요하다
 - slice: V24(모듈 방향)는 library가 session을 마지막으로 더 쓰는 단위 4에 둔다
-
 - start-and-end-session: `bookId`가 없거나 공백뿐이면 422 `details.fields.bookId`. 문자열 아닌 값은 Jackson 기본 변환에 맡긴다
 - start-and-end-session: `endedAt`은 `Instant.parse`로 읽는다. `Z`와 오프셋(`+09:00`)을 받고, 날짜만이나 `T` 없는 값은 422
 - start-and-end-session: 열린 세션 확인 → 책 잠금·고치기 → `INSERT … ON CONFLICT DO NOTHING` 순서. 넣지 못하면 그때 열린 세션을 다시 읽어 409 details에 넣는다 (위험: 동시성)
