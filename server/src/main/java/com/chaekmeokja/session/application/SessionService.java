@@ -125,7 +125,7 @@ public class SessionService implements Sessions {
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
 		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
-			.map(open -> new OpenSession(open.publicId(), books.publicId(open.bookId()), open.startedAt(), 0));
+			.map(open -> new OpenSession(open.publicId(), openBookId(open), open.startedAt(), 0));
 	}
 
 	@Override
@@ -171,11 +171,19 @@ public class SessionService implements Sessions {
 
 	private BusinessException alreadyOpen(ReadingSession open) {
 		return new BusinessException(ErrorCode.SESSION_ALREADY_OPEN,
-				Map.of("sessionId", open.publicId(), "bookId", books.publicId(open.bookId())));
+				Map.of("sessionId", open.publicId(), "bookId", openBookId(open)));
 	}
 
+	/** 열린 세션의 책은 지울 수 없으므로(BOOK_HAS_OPEN_SESSION) 늘 있다 */
+	private String openBookId(ReadingSession open) {
+		return books.publicId(open.bookId())
+			.orElseThrow(() -> new IllegalStateException("열린 세션의 책이 없다 " + open.bookId()));
+	}
+
+	/** 세션을 읽은 뒤 그 책과 세션이 지워졌으면(책 삭제가 그 사이 커밋) 없는 세션과 같은 404 NOT_FOUND */
 	private SessionView view(ReadingSession session) {
-		return view(session, books.publicId(session.bookId()));
+		return view(session, books.publicId(session.bookId())
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND)));
 	}
 
 	private static SessionView view(ReadingSession session, String bookPublicId) {
