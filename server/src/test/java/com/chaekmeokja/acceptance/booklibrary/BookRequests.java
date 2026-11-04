@@ -37,6 +37,11 @@ final class BookRequests {
 		return expectJson(add(user, title, author), 201).get("id").asString();
 	}
 
+	/** {@code GET /books?…}. 쿼리는 그대로 붙인다(예: {@code "status=reading&limit=20"}, 없으면 {@code ""}) */
+	static RestTestClient.ResponseSpec list(TestUser user, String query) {
+		return user.api().get().uri("/books" + (query.isEmpty() ? "" : "?" + query)).exchange();
+	}
+
 	static RestTestClient.ResponseSpec get(TestUser user, String bookId) {
 		return user.api().get().uri("/books/{bookId}", bookId).exchange();
 	}
