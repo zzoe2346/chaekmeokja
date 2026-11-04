@@ -6,33 +6,37 @@
 /design <하려는 일>   질문 대화로 정해 intent.md, spec.md     브랜치 work/<폴더>/docs에 커밋 = 설계 대기열
                       사람은 spec의 Verify(테스트할 시나리오)와 depends를 승인한다
 /queue                대기열에서 depends가 모두 머지된 설계를 하나씩 꺼내 아래를 돌린다. 먼저 lessons.md를 비운다
-  /slice <폴더>       단위로 나눠 plan.md. 정할 것이 있을 때만 묻는다
+  /slice <폴더>       단위로 나눠 plan.md. 묻지 않고, spec에 없어 정한 것은 report.md에
   /build <폴더>       Units마다 테스트(서브에이전트) → 구현 → 확인 → 리뷰 두 갈래 → 층 하나, 끝나면 스택 PR로
+                      정한 것, 바꾼 것, 확인 안 한 것, 못 한 것을 층마다 report.md에 더한다
   /ship <폴더>        CI를 기다려 검사하고 통과하면 스택 머지. 걸리면 그 층과 줄만 보여 주고 사람을 부른다
+                      머지하면 report.md를 보여 주고 줄 수를 알린다
 ```
 
-- **사람이 하는 일은 셋이다.** 원할 때 설계하고 Verify를 승인한다. 멈춤 알림을 받으면 판단한다. 스킬·CI를 바꾸는 PR을 "머지해"로 승인한다.
+- **사람이 하는 일은 셋이다.** 원할 때 설계하고 Verify를 승인한다. 알림을 받으면 report.md나 `/ship`이 멈춘 줄을 본다. 스킬·CI를 바꾸는 PR을 "머지해"로 승인한다.
+- **스킬은 묻지 않는다.** 모호하면 가정하고 report.md에 적은 뒤 이어 간다. 되돌리기 어려운 것(머지된 마이그레이션, 채점 파일, 실패한 테스트)은 `/ship`의 기계 검사가 멈춘다.
 - **사람이 보는 곳은 PR이 아니라 Verify다.** 승인한 Verify가 그대로 테스트되고 통과하면 머지한다. 테스트는 구현을 모르는 서브에이전트가 쓰고, 구현은 테스트 커밋의 테스트를 고칠 수 없다(`/ship`이 diff로 검사).
 - **구현은 한 번에 하나다.** 설계는 몇 개든 쌓아도 되지만, 마이그레이션 번호와 공통 코드가 겹치므로 `/queue`는 하나를 머지한 뒤 다음을 꺼낸다. 폴더 하나만 바로 하려면 `/slice <폴더>`를 부른다(뒤는 이어서 돈다).
 - **찾은 문제는 PR에 묻히지 않게 [`dev/lessons.md`](../dev/lessons.md)에 모은다.** `/queue`가 기계 검사부터 막는다.
-- **기능 버그는 묶음 끝에 몰아 찾는다.** 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝나면 여러 기능을 잇는 시나리오 테스트, 부하 측정, (앱이 생기면) QA를 한다. 이때 `/ship`이 모아 보여 준 "spec에 없이 정한 것"과 "테스트가 확인하지 않는 것"부터 본다. 찾은 문제는 `fix/…` PR로 고치고 lessons.md에 한 줄 더한다.
+- **기능 버그는 묶음 끝에 몰아 찾는다.** 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝나면 여러 기능을 잇는 시나리오 테스트, 부하 측정, (앱이 생기면) QA를 한다. 이때 묶음에 든 폴더들의 report.md(Assumptions, Not tested)부터 본다. 찾은 문제는 `fix/…` PR로 고치고 lessons.md에 한 줄 더한다.
 
 ## 폴더
 
 - 일 하나에 폴더 하나, PR 스택 하나. 이름은 `<YYYY-MM-DD>-<도메인>-<짧은 이름>`(예: `2026-12-10-reminder-30min-notice`). 날짜는 시작한 날, 도메인은 서버 모듈 이름이나 `docs`, `tooling`, `ios`, `worker`.
-- 파일은 셋.
+- 파일은 넷.
 
 | 파일 | 답하는 질문 |
 | --- | --- |
 | `intent.md` | 왜 하나, 무엇이 달라지면 되나, 완료 기준(Problem, Outcome, Done when, Out of scope) |
 | `spec.md` | 어떻게 동작하나: API·데이터 설계와 정한 것(Design, Decisions, Verify, Deferred) |
-| `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred, Changes) |
+| `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred) |
+| `report.md` | 만들면서 무엇을 정하고 무엇을 못 했나(Assumptions, Changes, Not tested, Left over). `/slice`가 만들고 `/build`가 더한다 |
 
-틀은 `/design`과 `/slice` 스킬 안에, PR 본문 틀은 `.github/pull_request_template.md`에 있다.
+틀은 `/design`과 `/slice` 스킬 안에(report.md도 `/slice`), PR 본문 틀은 `.github/pull_request_template.md`에 있다.
 
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
-- 구현하다 plan과 달라지면 그 단위의 층에서 plan의 Changes에 한 줄 더한다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
+- 구현하다 plan과 달라지면 그 단위의 층에서 report.md Changes에 한 줄 더한다. plan은 고치지 않는다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
 - 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질, 의존성 패치 버전.
 
 ## 기능 ID 읽는 법

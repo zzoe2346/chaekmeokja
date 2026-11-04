@@ -14,7 +14,7 @@ docs/
 ├── work/                    작업 폴더
 │   ├── README.md            폴더 규칙, 기능 ID 읽는 법
 │   ├── 2026-10-30-<기능>/   옛 형식의 MVP 기획 8개. 기능마다 /design으로 새 폴더로 옮기는 중
-│   └── <날짜>-<도메인>-<이름>/  intent.md(무엇을, 왜)  spec.md(어떻게)  plan.md(구현 단위)
+│   └── <날짜>-<도메인>-<이름>/  intent.md(무엇을, 왜)  spec.md(어떻게)  plan.md(구현 단위)  report.md(정한 것, 못 한 것)
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
 │   ├── conventions.md       공통 API 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │   ├── data-model.md        ERD

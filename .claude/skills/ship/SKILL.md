@@ -40,7 +40,7 @@ disable-model-invocation: true
 모든 검사를 통과했을 때만.
 
 - 대조표를 먼저 보여 준다. Verify ID마다 `V<번호> — 테스트 이름 — 층(PR 번호)` 한 줄. PR 본문의 Verify 칸에서 가져온다.
-- 그 아래 층마다 PR 본문의 "spec에 없이 정한 것"과 "테스트가 확인하지 않는 것"을 모아 보여 준다. 이것 때문에 멈추지는 않는다. 기능 묶음을 점검할 때 사람이 이 목록을 본다.
+- 그 아래 `docs/work/$ARGUMENTS/report.md`를 그대로 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 머지된 뒤나 기능 묶음을 점검할 때 이 파일을 본다.
 - `gh stack merge <맨 위 PR> --yes --squash`. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
 
@@ -51,6 +51,7 @@ disable-model-invocation: true
 - 머지한 PR 번호와 한 줄 설명(아래 층부터)
 - plan의 App-only, Deferred, 고치지 않은 리뷰 "중간"
 - 이 기능으로 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝났으면 "묶음 끝 점검(시나리오 테스트, 부하, QA)을 할 때"라고 한 줄
+- `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> 머지: 가정 <n>개, 확인 안 한 것 <n>개, 남은 것 <n>개`). report.md의 절마다 줄 수를 센다.
 - `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
 
 ## 멈출 때

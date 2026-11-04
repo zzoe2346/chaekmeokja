@@ -1,13 +1,13 @@
 ---
 name: slice
-description: /design으로 만든 작업 폴더의 intent·spec을 읽고, 스택 PR 단위로 나눈 plan.md를 쓴다. 정할 것이 있을 때만 사람에게 묻고, 없으면 커밋하고 /build로 이어 간다. 코드는 고치지 않는다.
+description: /design으로 만든 작업 폴더의 intent·spec을 읽고, 스택 PR 단위로 나눈 plan.md를 쓴다. 사람에게 묻지 않는다. spec으로 정할 수 없는 것은 가정하고 report.md에 적은 뒤 커밋하고 /build로 이어 간다. 코드는 고치지 않는다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
 
 # /slice $ARGUMENTS
 
-`docs/work/$ARGUMENTS/`의 intent와 spec을 구현 단위로 나눈다. 단위 하나는 스택 PR 하나다. 사람은 `/design`에서 Verify를 이미 승인했다. 단위 나누기는 되돌릴 수 있는 일이라, spec으로 정할 수 없는 것이 있을 때만 묻는다. 코드는 고치지 않는다.
+`docs/work/$ARGUMENTS/`의 intent와 spec을 구현 단위로 나눈다. 단위 하나는 스택 PR 하나다. 사람은 `/design`에서 Verify를 이미 승인했다. 단위 나누기는 되돌릴 수 있는 일이라 묻지 않는다. spec으로 정할 수 없는 것은 가정하고 `report.md`에 적는다. 코드는 고치지 않는다.
 
 ## 1. 확인부터
 
@@ -26,28 +26,25 @@ disable-model-invocation: true
 
 - **단위는 사용자 관점으로 자른다.** 단위 하나가 API부터 테스트까지 기능 하나를 끝까지 꿰뚫고, 혼자 테스트할 수 있어야 한다. 테이블만, API만 하는 단위로 자르지 않는다. 정리(prefactor)가 필요하면 맨 앞 단위로 둔다.
 - **intent의 완료 기준 ID는 모두** 어느 단위의 Done when이나 App-only에 들어간다.
-- **Tests는 spec Verify의 ID로** 쓴다(`V1, V4, V7`). spec의 Verify ID는 모두 어느 한 단위에 들어간다. 단위를 나누다 Verify에 없는 시나리오가 필요해 보이면 지어내지 않고 묻는다. spec에 Verify ID가 없는 옛 형식이면 지금처럼 어느 입구에서 무엇을 확인하나를 쓴다.
+- **Tests는 spec Verify의 ID로** 쓴다(`V1, V4, V7`). spec의 Verify ID는 모두 어느 한 단위에 들어간다. 단위를 나누다 Verify에 없는 시나리오가 필요해 보이면 Tests에 지어 넣지 않고 report.md Left over에 적는다. spec에 Verify ID가 없는 옛 형식이면 지금처럼 어느 입구에서 무엇을 확인하나를 쓴다.
 - **Touches는 모듈과 계층까지만.** 파일 이름은 쓰지 않는다. 모듈 경계를 넘으면 적는다.
 - **Risk는 `docs/dev/risk.md` 표의 이름**으로. 없으면 none.
-- **Size가 L이면 쪼갠다.** 단위가 대여섯 개를 넘거나 서로 기다릴 필요 없는 덩어리가 보이면, 이 폴더를 나누자고 제안한다(`/design`을 둘로).
-- spec에 답이 없어 단위를 정할 수 없으면 지어내지 않는다. 묻거나 Deferred에 적는다.
+- **Size가 L이면 쪼갠다.** 단위가 대여섯 개를 넘거나 서로 기다릴 필요 없는 묶음이 보이면, 그대로 진행하되 "폴더를 둘로 나눴어야 했다"를 report.md Left over에 적는다.
+- spec에 답이 없어 단위를 정할 수 없으면 spec에 가장 가까운 해석으로 정하고 report.md Assumptions에 적는다. 정할 수 없을 만큼 크면 Deferred로 뺀다.
 
-## 4. 정할 것이 있을 때만 묻는다
+## 4. 스스로 점검하고 적는다
 
-초안을 스스로 점검한다. 아래 중 하나라도 있으면 그것만 `/design`과 같은 모양(❓ 질문, ➡️ 추천)으로 한 번에 묻고, 답에 따라 고친다.
+초안을 아래로 점검한다. 묻지 않는다.
 
-1. spec에 답이 없어 단위를 정할 수 없다.
-2. 단위를 나누다 보니 Verify에 없는 시나리오가 필요해 보인다.
-3. intent의 완료 기준 ID나 spec의 Verify ID가 어느 단위에도 들어가지 않는다(빠진 ID의 이름을 댄다).
-4. 위험에 걸린 결정이 spec에서 정해지지 않았다.
-5. Size가 L이라 폴더를 둘로 나눠야 한다.
+- intent의 완료 기준 ID와 spec의 Verify ID가 모두 어느 단위(또는 App-only)에 들어갔다. 빠졌으면 넣는다.
+- spec에 답이 없어 정한 것은 report.md Assumptions에 `- slice: <무엇을 어떻게> (이유)`로 적는다. 위험(risk.md)에 걸린 결정이면 줄 끝에 `(위험: <이름>)`을 붙인다. 리뷰 ②가 "Verify 밖"으로 잡아 `/ship`이 멈춘다.
 
-하나도 없으면 묻지 않고 5로 간다. 쪼갠 크기, 순서, Depends on은 네가 정한다.
+쪼갠 크기, 순서, Depends on은 네가 정한다.
 
 ## 5. 남기기
 
-- `docs/work/$ARGUMENTS/plan.md`로 저장하고 같은 브랜치에 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> plan`. 푸시와 PR은 하지 않는다.
-- 단위 목록(번호, 제목, Risk)과 Deferred를 짧게 보여 준다.
+- `docs/work/$ARGUMENTS/plan.md`와 아래 틀의 `report.md`(4에서 적은 줄과 함께)를 저장하고 같은 브랜치에 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> plan`. 푸시와 PR은 하지 않는다.
+- 단위 목록(번호, 제목, Risk), Deferred, report.md에 적은 줄을 짧게 보여 준다.
 - 이어서 `.claude/skills/build/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 이 폴더 이름을 넣어 그대로 한다. 사람의 말을 기다리지 않는다.
 
 ## plan.md 틀
@@ -85,13 +82,32 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 ## Deferred
 <!-- 이번에 안 하는 것, 아직 못 정한 것. 없으면 none -->
+```
+
+## report.md 틀
+
+`/slice`가 만들고 `/build`가 층마다 줄을 더한다. 사람은 머지된 뒤 이 파일을 본다. 줄은 `- <slice 또는 단위>: <무엇> (이유)`.
+
+```markdown
+# Report: <한 줄 제목>
+
+plan: [plan.md](plan.md) · 스택: #<첫 PR>~#<마지막 PR>
+
+## Assumptions
+<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
-<!-- 구현하다 위 계획과 달라졌을 때만, 그 단위의 층에서 한 줄씩 더한다. 처음에는 비어 있다 -->
+<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+
+## Not tested
+<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+
+## Left over
+<!-- 고치지 않은 리뷰 지적, Verify에 없어 넣지 않은 시나리오, 실패한 채 올린 것과 시도한 것 -->
 ```
 
 ## 하지 않는 것
 
-- 코드를 고치지 않는다. intent와 spec도 고치지 않는다. 바꿔야 하면 멈추고 말한다.
-- spec에 없는 것을 지어내 단위를 확정하지 않는다. 4의 정할 것이면 묻는다.
+- 코드를 고치지 않는다. intent와 spec도 고치지 않는다. 바꿔야 할 것 같으면 report.md Left over에 적는다.
+- spec에 없는 것을 정했으면 빠짐없이 report.md에 적는다.
 - 진행 체크박스를 두지 않는다. 진행은 스택 PR이 보여 준다.

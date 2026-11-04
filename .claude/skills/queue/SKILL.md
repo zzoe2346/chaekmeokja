@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /queue
 
-사람은 `/design`으로 설계를 쌓기만 한다. 너는 쌓인 설계를 하나씩 꺼내 머지까지 가져간다. 구현은 한 번에 하나다. 마이그레이션 번호, `roadmap.md`, 공통 코드가 겹치기 때문이다. 사람을 부르는 것은 각 스킬의 "멈출 때"뿐이다.
+사람은 `/design`으로 설계를 쌓기만 한다. 너는 쌓인 설계를 하나씩 꺼내 머지까지 가져간다. 구현은 한 번에 하나다. 마이그레이션 번호, `roadmap.md`, 공통 코드가 겹치기 때문이다. 스킬은 사람을 부르지 않고, 정한 것은 폴더의 `report.md`에 남긴다. 멈추는 것은 `/slice`의 시작 조건과 `/ship`의 검사뿐이다.
 
 ## 1. 대기열 보기
 
@@ -33,7 +33,7 @@ disable-model-invocation: true
 ## 3. 하나 꺼내서 돌리기
 
 1. 꺼낼 수 있는 폴더 중 `docs/dev/roadmap.md`의 순서가 가장 앞인 것, 같으면 폴더 날짜가 이른 것을 고른다.
-2. **앞 기능이 정한 것과 부딪히는지 본다.** depends 폴더의 머지된 PR 본문에서 "spec에 없이 정한 것"을 모은다(`gh pr list --state merged --search "head:work/<폴더>/" --json number,body`). 이 spec과 어긋나는 것이 있으면 이 폴더는 건너뛰고 알린다.
+2. **앞 기능이 정한 것과 부딪히는지 본다.** depends 폴더의 `report.md` Assumptions와 Changes를 `main`에서 읽는다(`git show origin/main:docs/work/<폴더>/report.md`, 없으면 건너뛴다). 이 spec과 어긋나는 것이 있으면 이 폴더는 건너뛰고 알린다.
 3. `.claude/skills/slice/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 폴더 이름을 넣어 그대로 한다. `/slice`는 `/build`로, `/build`는 `/ship`으로 이어진다.
 4. `/ship`이 머지했으면 1로 돌아간다. 어느 스킬이든 멈췄으면 그 스킬이 알린 뒤, 그 폴더와 그 폴더에 기대는 폴더는 이번 차례에서 빼고 1로 돌아간다.
 
