@@ -2,15 +2,6 @@
 
 루트 `CLAUDE.md`에 더해, `server/`에서 일할 때 지키는 규칙입니다.
 
-## 기술 스택
-
-- Java 21, Spring Boot 4.1.x, Gradle(Kotlin DSL) ([ADR 0009](../docs/dev/decisions/0009-spring-boot-4.md))
-- PostgreSQL 16 + pgvector, Flyway
-- Spring Data JPA. 작업 큐처럼 SQL을 직접 다뤄야 하는 곳은 JdbcTemplate이나 네이티브 쿼리
-- 객체 저장소: S3 호환(로컬은 SeaweedFS, [ADR 0018](../docs/dev/decisions/0018-local-s3-seaweedfs.md)), 업로드는 presigned URL
-- 테스트: JUnit, AssertJ, Testcontainers(`pgvector/pgvector:pg16`)
-- 모듈 경계 검사: Spring Modulith 2.1.x, ArchUnit ([ADR 0008](../docs/dev/decisions/0008-module-boundary-check.md))
-
 ## 라이브러리 고르기
 
 사람에게 묻지 않고 아래 기준으로 고르고, PR "왜 이렇게, 다른 선택지"에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
