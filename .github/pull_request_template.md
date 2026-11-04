@@ -13,10 +13,14 @@
 
 <!-- 구현 전에 실패한 테스트 → 통과한 출력. 확인 명령(./gradlew test 등) 출력. 화면이면 스크린샷 -->
 
+## Verify
+
+<!-- 이 층이 맡은 spec Verify ID마다 한 줄: V<번호> — 테스트 이름 — 넣은 것 / 확인한 것. 작업 폴더 없이 하는 PR이면 이 절을 지운다 -->
+
 ## Review focus
 
 - Reversible: <!-- yes / no. no면 이유와 영향 범위(마이그레이션, API 계약, 데이터 삭제) -->
-- <!-- docs/dev/risk.md 의심 신호에 걸린 줄마다: 파일:줄 — 질문 — 답 — 확인하는 테스트 -->
+- Verify 밖 위험: none <!-- docs/dev/risk.md 의심 신호에 걸렸는데 Verify에 없는 줄마다: 파일:줄 — 질문 — 답. 하나라도 있으면 /ship이 멈춘다 -->
 - Changed expectations: none <!-- 기대값을 바꾸거나 지운 테스트와 이유 -->
 - <!-- 고치지 않은 리뷰 지적과 이유. 없으면 이 줄을 지운다 -->
 

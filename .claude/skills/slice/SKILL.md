@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 - **단위는 사용자 관점으로 자른다.** 단위 하나가 API부터 테스트까지 기능 하나를 끝까지 꿰뚫고, 혼자 테스트할 수 있어야 한다. 테이블만, API만 하는 단위로 자르지 않는다. 정리(prefactor)가 필요하면 맨 앞 단위로 둔다.
 - **intent의 완료 기준 ID는 모두** 어느 단위의 Done when이나 App-only에 들어간다.
-- **Tests는 밖에서 보이는 동작으로**, 어느 입구(API)에서 무엇을 확인하나를 쓴다. 기대값은 intent·spec에서 가져온다. 구현 때 이 테스트를 먼저 쓰고 실패를 본다(`server/CLAUDE.md` "테스트").
+- **Tests는 spec Verify의 ID로** 쓴다(`V1, V4, V7`). spec의 Verify ID는 모두 어느 한 단위에 들어간다. 단위를 나누다 Verify에 없는 시나리오가 필요해 보이면 지어내지 않고 묻는다. spec에 Verify ID가 없는 옛 형식이면 지금처럼 어느 입구에서 무엇을 확인하나를 쓴다.
 - **Touches는 모듈과 계층까지만.** 파일 이름은 쓰지 않는다. 모듈 경계를 넘으면 적는다.
 - **Risk는 `docs/dev/risk.md` 표의 이름**으로. 없으면 none.
 - **Size가 L이면 쪼갠다.** 단위가 대여섯 개를 넘거나 서로 기다릴 필요 없는 덩어리가 보이면, 이 폴더를 나누자고 제안한다(`/design`을 둘로).
@@ -36,7 +36,7 @@ disable-model-invocation: true
 초안을 보여 준 뒤, 아래를 `/design`과 같은 모양(❓ 질문, ➡️ 추천)으로 한 번에 묻는다. "응"이면 추천을 받아들인다.
 
 1. **쪼갠 크기와 순서**: 단위 하나가 PR 하나로 볼 만한가, Depends on이 맞나, 합치거나 더 쪼갤 것이 있나
-2. **빠진 것**: intent의 완료 기준 ID가 모두 들어갔나(빠진 ID가 있으면 이름을 댄다)
+2. **빠진 것**: intent의 완료 기준 ID와 spec의 Verify ID가 모두 들어갔나(빠진 ID가 있으면 이름을 댄다)
 3. **Risk와 Deferred**: 위험에 걸린 결정이 spec에서 이미 정해졌나, 미룬 것을 이번에 안 해도 되나
 
 답에 따라 고치고, 질문이 남지 않을 때까지 간다.
@@ -68,7 +68,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 ### 1. <사용자 관점으로 무엇이 동작하나>
 - Depends on: <단위 번호, 없으면 none>
 - Done when: <intent의 ID>
-- Tests: <어느 입구에서 무엇을 확인하나>
+- Tests: <spec Verify의 ID, 예: V1, V4>
 - Touches: <모듈과 계층>
 - Risk: <risk.md의 이름, 없으면 none>
 - Size: <S·M·L>
