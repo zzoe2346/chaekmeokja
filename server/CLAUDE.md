@@ -51,7 +51,8 @@ src/main/java/com/chaekmeokja/
 ├── common/        에러 코드, 전역 예외 처리, 공통 응답, 시간, ID 생성, 설정(policies)
 ├── auth/          소셜 로그인, JWT, 리프레시 토큰, 계정 연결
 ├── user/          내 정보, 설정, 기기(푸시 토큰), 계정 삭제
-├── book/          서재, 책
+├── book/          책
+├── library/       서재 홈 모으기(GET /library, 표 없음)
 ├── session/       독서 세션
 ├── photo/         사진 등록, 업로드 URL, 업로드 완료
 ├── job/           분석 작업 큐 (JobQueue 인터페이스 + DB 구현)

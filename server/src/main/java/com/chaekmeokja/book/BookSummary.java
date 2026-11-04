@@ -1,0 +1,22 @@
+package com.chaekmeokja.book;
+
+import java.time.Instant;
+
+import com.chaekmeokja.book.domain.Book;
+
+/**
+ * 다른 모듈과 api에 보여 주는 책 한 권(spec "책 한 권의 모양"에서 다른 기능이 채울 칸을 뺀 것).
+ *
+ * @param author 없으면 {@code null}
+ * @param status {@code reading}·{@code finished}
+ * @param lastReadAt 아직 읽기 시작하지 않았으면 {@code null}
+ */
+public record BookSummary(String id, String title, String author, String status, Instant lastReadAt,
+		Instant createdAt) {
+
+	public static BookSummary from(Book book) {
+		return new BookSummary(book.publicId(), book.title(), book.author(), book.status().value(), book.lastReadAt(),
+				book.createdAt());
+	}
+
+}

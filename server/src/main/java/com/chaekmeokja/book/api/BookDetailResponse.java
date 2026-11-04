@@ -3,7 +3,7 @@ package com.chaekmeokja.book.api;
 import java.time.Instant;
 import java.util.List;
 
-import com.chaekmeokja.book.application.BookView;
+import com.chaekmeokja.book.BookSummary;
 
 /**
  * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code actionCount}.
@@ -12,7 +12,7 @@ import com.chaekmeokja.book.application.BookView;
 record BookDetailResponse(String id, String title, String author, String status, int highlightCount,
 		Instant lastReadAt, Instant createdAt, List<Object> sessions, int actionCount) {
 
-	static BookDetailResponse from(BookView book) {
+	static BookDetailResponse from(BookSummary book) {
 		return new BookDetailResponse(book.id(), book.title(), book.author(), book.status(), 0, book.lastReadAt(),
 				book.createdAt(), List.of(), 0);
 	}

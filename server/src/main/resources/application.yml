@@ -59,6 +59,7 @@ chaekmeokja:
     # 목록의 ?limit(conventions.md "페이지네이션"). 앱에 내려주지 않는다
     page-default-limit: 20
     page-max-limit: 50
+    library-reading-books-limit: 20 # LIB-01, 넘으면 앱이 GET /books?status=reading으로 모두 보여 준다
   # 인증 키. 없으면 서버가 뜨지 않는다. 로컬은 .env(.env.example), 운영은 환경 변수로 넣는다
   auth:
     jwt-secret: ${AUTH_JWT_SECRET:} # 액세스 토큰(HS256) 서명 키, base64 32바이트 이상
