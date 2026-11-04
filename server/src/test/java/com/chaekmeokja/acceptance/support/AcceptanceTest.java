@@ -7,6 +7,7 @@ import java.util.Map;
 import com.chaekmeokja.TestcontainersConfiguration;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -32,6 +34,7 @@ import tools.jackson.databind.JsonNode;
  * <li>소셜 공급자: 실제 애플·카카오·구글·네이버에 갈 수 없어 {@link FakeProviders}(HTTP 서버)로 돌린다. 로그인 자체는 API로 한다</li>
  * <li>공급자 장애: 애플 토큰 해지 실패 같은 장면은 {@link FakeProviders}의 실패 모드로 만든다. 테스트마다 꺼진다</li>
  * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다</li>
+ * <li>다 읽은 책: 상태를 바꾸는 {@code PATCH /books/{id}}가 생기기 전까지 {@link #markBookFinished}가 DB에서 바꾼다</li>
  * </ul>
  * DB는 테스트끼리 함께 쓰고 지우지 않는다. 테스트마다 새 사용자({@link #signUp()})를 만들어 서로 겹치지 않게 한다.
  */
@@ -43,6 +46,9 @@ public abstract class AcceptanceTest {
 	private int port;
 
 	private RestTestClient anonymous;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	@DynamicPropertySource
 	static void fakeProviders(DynamicPropertyRegistry registry) {
@@ -107,6 +113,13 @@ public abstract class AcceptanceTest {
 		String accessToken = body.get("accessToken").asString();
 		return new TestUser(body.get("user").get("id").asString(), accessToken, body.get("refreshToken").asString(),
 				identity, api(accessToken));
+	}
+
+	/** 책을 다 읽은 책으로 바꾼다. {@code PATCH /books/{id}}(LIB-05)가 생기기 전에 목록·서재 테스트가 쓴다 */
+	protected void markBookFinished(String bookId) {
+		if (jdbc.update("UPDATE books SET status = 'finished' WHERE public_id = ?", bookId) != 1) {
+			throw new IllegalStateException("책이 없다: " + bookId);
+		}
 	}
 
 	private String baseUrl() {

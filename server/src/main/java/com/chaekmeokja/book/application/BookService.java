@@ -1,24 +1,31 @@
 package com.chaekmeokja.book.application;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookKey;
 import com.chaekmeokja.book.domain.BookRepository;
+import com.chaekmeokja.book.domain.BookStatus;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.common.pagination.Cursor;
+import com.chaekmeokja.common.pagination.CursorPage;
+import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.user.UserAccounts;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 책 추가·조회({@code POST /books}, {@code GET /books/{bookId}}, docs/work/2026-11-04-book-library/spec.md).
+ * 책 추가·조회({@code POST /books}, {@code GET /books}, {@code GET /books/{bookId}}, docs/work/2026-11-04-book-library/spec.md).
  * 남의 책과 없는 책은 같은 404 NOT_FOUND다(있는지 알려 주지 않는다).
  */
 @Service
@@ -67,6 +74,34 @@ public class BookService {
 				.orElseGet(() -> new BusinessException(ErrorCode.BOOK_DUPLICATE));
 		}
 		return BookView.from(owned(publicId, userId));
+	}
+
+	/**
+	 * 내 책 목록. 넘기는 도중 정렬 시각이 바뀌면 겹치거나 빠질 수 있다(spec "페이지네이션 공통 도구").
+	 *
+	 * @param status {@code reading}·{@code finished}, {@code null}이면 둘 다
+	 * @throws BusinessException status가 다른 값이면 422 VALIDATION_FAILED
+	 */
+	@Transactional(readOnly = true)
+	public CursorPage<BookView> list(String userPublicId, String status, PageRequest page) {
+		if (status != null && BookStatus.fromValue(status) == null) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("status", "reading이나 finished로 보내 주세요")));
+		}
+		long userId = userId(userPublicId);
+		List<Book> fetched = page.cursor() == null ? books.findPage(userId, status, page.fetchSize())
+				: books.findPageAfter(userId, status, sortedAt(page.cursor()), page.cursor().id(), page.fetchSize());
+		return CursorPage.of(fetched, page, book -> new Cursor(book.sortedAt().toString(), book.publicId()))
+			.map(BookView::from);
+	}
+
+	private static Instant sortedAt(Cursor cursor) {
+		try {
+			return Instant.parse(cursor.value());
+		}
+		catch (DateTimeParseException e) {
+			throw Cursor.invalid();
+		}
 	}
 
 	/** @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND */

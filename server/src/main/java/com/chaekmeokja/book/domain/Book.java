@@ -88,4 +88,9 @@ public class Book {
 		return createdAt;
 	}
 
+	/** 목록 순서의 기준 시각: 마지막으로 읽은 시각, 없으면 추가한 시각 */
+	public Instant sortedAt() {
+		return lastReadAt != null ? lastReadAt : createdAt;
+	}
+
 }

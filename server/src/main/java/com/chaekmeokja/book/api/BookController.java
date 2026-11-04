@@ -3,6 +3,9 @@ package com.chaekmeokja.book.api;
 import java.security.Principal;
 
 import com.chaekmeokja.book.application.BookService;
+import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.pagination.CursorPage;
+import com.chaekmeokja.common.pagination.PageRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,8 +26,11 @@ class BookController {
 
 	private final BookService bookService;
 
-	BookController(BookService bookService) {
+	private final PolicyProperties policies;
+
+	BookController(BookService bookService, PolicyProperties policies) {
 		this.bookService = bookService;
+		this.policies = policies;
 	}
 
 	/** LIB-03. 201 + 책 한 권 */
@@ -31,6 +38,14 @@ class BookController {
 	@ResponseStatus(HttpStatus.CREATED)
 	BookResponse add(Principal principal, @RequestBody AddBookRequest request) {
 		return BookResponse.from(bookService.add(principal.getName(), request.title(), request.author()));
+	}
+
+	/** LIB-01. limit은 숫자가 아니어도 422로 답하려고 문자열로 받는다 */
+	@GetMapping
+	CursorPage<BookResponse> list(Principal principal, @RequestParam(required = false) String status,
+			@RequestParam(required = false) String cursor, @RequestParam(required = false) String limit) {
+		return bookService.list(principal.getName(), status, PageRequest.of(cursor, limit, policies))
+			.map(BookResponse::from);
 	}
 
 	/** LIB-04 */
