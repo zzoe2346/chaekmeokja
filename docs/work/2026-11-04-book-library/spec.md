@@ -99,12 +99,12 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 | `chaekmeokja.policies.book-title-max-length` | `100` | 예(`bookTitleMaxLength`) | LIB-03 |
 | `chaekmeokja.policies.book-author-max-length` | `100` | 예(`bookAuthorMaxLength`) | LIB-03 |
 
-### 데이터 (`V4__book.sql`, 새 표만)
+### 데이터 (`V<다음 번호>__book.sql`, 새 표만)
 
 - `books`: `id`, `public_id`(`bk_`, 유일), `user_id`(FK `users`), `title`, `author`(null 가능), `title_key`, `author_key`(`''` 가능), `status`, `last_read_at`(null 가능), `created_at`, `updated_at`.
 - 유일 인덱스 `(user_id, title_key, author_key)`. 목록 인덱스 `(user_id, status, coalesce(last_read_at, created_at) desc, public_id desc)`.
 - `last_read_at`은 이번엔 비어 있다. session-capture가 세션을 시작할 때 book의 공개 인터페이스로 고친다.
-- `V3`은 settings가 쓴다. settings가 먼저 머지돼야 한다.
+- settings가 `V3`·`V4`를 이미 썼고, 단위 4(계정 삭제)가 하나를 더 쓴다. 그 단위가 먼저 머지되고, book은 그다음 빈 번호를 쓴다.
 
 ### 모듈
 
@@ -115,7 +115,7 @@ intent: [intent.md](intent.md) · previous: [`2026-10-30-library`](../2026-10-30
 ### 같이 고칠 문서
 
 - `common/conventions.md`: 페이지네이션 줄에 잘못된 `cursor`(400)와 `limit`(422) 처리, `/app-config` 예시에 두 칸(`bookTitleMaxLength`, `bookAuthorMaxLength`). `/app-config`는 settings 세션이 같은 줄을 고치므로 settings 머지 뒤에.
-- `common/data-model.md`: `BOOKS` 칸, `V4` 설명. ERD의 `BOOKS` 블록이 settings가 고치는 `DEVICES` 블록 바로 아래라 settings 머지 뒤에.
+- `common/data-model.md`: `BOOKS` 칸, book 마이그레이션 설명. settings 단위 4도 이 파일을 고치므로 그 머지 뒤에 맞춘다.
 - `common/screens.md`: S03의 API에 `readingBookTotal`이 넘을 때 `GET /books?status=reading`, 시안 지도의 S03 동작 기준을 이 폴더로.
 - `server/CLAUDE.md` 패키지 구조: `library/`(서재 홈 모으기) 줄을 더하고 `book/`은 "책"으로.
 - `work/README.md`: 옛 형식 표에서 library 줄을 지우고, 이 폴더가 머지되는 PR에서 `2026-10-30-library/`를 지운다.
