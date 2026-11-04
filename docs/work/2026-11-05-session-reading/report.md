@@ -13,6 +13,7 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - start-and-end-session: `endedAt`은 `Instant.parse`로 읽는다. `Z`와 오프셋(`+09:00`)을 받고, 날짜만이나 `T` 없는 값은 422
 - start-and-end-session: 열린 세션 확인 → 책 잠금·고치기 → `INSERT … ON CONFLICT DO NOTHING` 순서. 넣지 못하면 그때 열린 세션을 다시 읽어 409 details에 넣는다 (위험: 동시성)
 - start-and-end-session: 같은 세션의 끝내기는 세션 행 `FOR UPDATE`로 줄 세운다. 먼저 끝낸 값이 남는다 (위험: 동시성)
+- auto-end-session: 만료 세션 닫기는 엔티티 메서드가 아니라 조건부 UPDATE 한 문장이다(spec 그대로). `ended_at`은 DB에서 `started_at + 6h`로 계산한다. `end` 입구에서는 `endedAt` 형식 검사 뒤, 세션 잠금 앞에서 부른다 (위험: 시간)
 
 ## Changes
 
@@ -24,6 +25,9 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - start-and-end-session: `bookId` 모양 틀림·숫자·본문 없음(V5는 없음·빈 값만 본다)
 - start-and-end-session: 같은 세션에 끝내기를 동시에 두 번(세션 행 잠금이 없어도 통과한다). 다 읽은 책으로 시작했을 때 `lastReadAt` 갱신(V1이 읽는 책으로 본다)
 - start-and-end-session: 토큰은 맞는데 계정이 없을 때 401
+
+- auto-end-session: 만료 UPDATE의 `user_id` 조건. 지워서 남의 만료 세션까지 닫아도 결과 값(`started_at + 6h`, auto)이 같아 HTTP로는 가려지지 않는다
+- auto-end-session: 정확히 6시간인 경계(`<=`), 만료 세션이 있을 때 시작을 동시에 여러 번
 
 ## Left over
 

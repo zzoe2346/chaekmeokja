@@ -1,6 +1,7 @@
 package com.chaekmeokja.session.application;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
  * docs/work/2026-11-05-session-reading/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
+ * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04).
  */
 @Service
 public class SessionService {
@@ -67,6 +69,7 @@ public class SessionService {
 					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
 		}
 		long userId = userId(userPublicId);
+		closeExpired(userId);
 		sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN).ifPresent(open -> {
 			throw alreadyOpen(open);
 		});
@@ -85,7 +88,9 @@ public class SessionService {
 	/** @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND */
 	@Transactional
 	public SessionView get(String userPublicId, String sessionPublicId) {
-		ReadingSession session = sessions.findByPublicIdAndUserId(sessionPublicId, userId(userPublicId))
+		long userId = userId(userPublicId);
+		closeExpired(userId);
+		ReadingSession session = sessions.findByPublicIdAndUserId(sessionPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		return view(session);
 	}
@@ -99,10 +104,22 @@ public class SessionService {
 	@Transactional
 	public SessionView end(String userPublicId, String sessionPublicId, String endedAt) {
 		Instant requested = parseEndedAt(endedAt);
-		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId(userPublicId))
+		long userId = userId(userPublicId);
+		closeExpired(userId);
+		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		session.end(requested, clock.instant(), policies.sessionAutoEndAfter());
 		return view(session);
+	}
+
+	/**
+	 * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다(SES-04). 예약 작업 없이 모든 입구가 부른다(spec
+	 * "6시간 지난 세션 닫기"). 그래서 그 시간이 지난 뒤에는 어느 API로 보든 {@code done}이다.
+	 */
+	private void closeExpired(long userId) {
+		Instant now = clock.instant();
+		Duration after = policies.sessionAutoEndAfter();
+		sessions.closeExpired(userId, now.minus(after), after.toSeconds(), now);
 	}
 
 	private static Instant parseEndedAt(String endedAt) {

@@ -36,4 +36,20 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 			""", nativeQuery = true)
 	int insertIfNoneOpen(String publicId, Long userId, Long bookId, Instant now);
 
+	/**
+	 * 그 사용자의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다(SES-04, P-SES-02).
+	 * {@code ended_at}은 시작 + {@code autoEndSeconds}다. 조건부라 동시에 여러 번 돌아도 결과가 같다(뒤에 온 쪽은 0행).
+	 * 영속성 컨텍스트를 비워, 뒤에 읽는 엔티티가 닫힌 값을 본다.
+	 *
+	 * @return 닫은 세션 수
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE reading_sessions
+			SET status = 'done', ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
+			    updated_at = :now
+			WHERE user_id = :userId AND status = 'open' AND started_at <= :cutoff
+			""", nativeQuery = true)
+	int closeExpired(Long userId, Instant cutoff, long autoEndSeconds, Instant now);
+
 }
