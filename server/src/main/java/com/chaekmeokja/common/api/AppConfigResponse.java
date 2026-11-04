@@ -11,14 +11,15 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 
 	public record Policies(int maxPhotosPerSession, double thumbnailSeconds, int maxActionSuggestions,
 			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
-			int reviewPollMs, int localPhotoCacheDays, int localPhotoCacheMB) {
+			int reviewPollMs, int localPhotoCacheDays, int localPhotoCacheMB, int reviewTimeStepMinutes) {
 	}
 
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p) {
 		return new AppConfigResponse(app.minSupportedVersion(), app.latestVersion(), app.updateMessage(),
 				new Policies(p.maxPhotosPerSession(), p.thumbnailSeconds(), p.maxActionSuggestions(),
 						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
-						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb()));
+						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb(),
+						p.reviewTimeStepMinutes()));
 	}
 
 }

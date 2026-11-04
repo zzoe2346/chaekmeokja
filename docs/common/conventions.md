@@ -165,7 +165,8 @@ stateDiagram-v2
   "policies": {
     "maxPhotosPerSession": 50, "thumbnailSeconds": 2.5, "maxActionSuggestions": 3, "maxRegenerations": 3,
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
-    "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500
+    "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
+    "reviewTimeStepMinutes": 30
   }
 }
 ```

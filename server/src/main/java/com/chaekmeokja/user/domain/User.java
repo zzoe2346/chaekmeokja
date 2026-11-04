@@ -2,6 +2,7 @@ package com.chaekmeokja.user.domain;
 
 import java.time.Instant;
 import java.time.LocalTime;
+import java.time.ZoneId;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -47,15 +48,47 @@ public class User {
 	protected User() {
 	}
 
-	/** 첫 로그인으로 만드는 계정. 알림은 꺼진 채로 시작한다(D04) */
-	public static User register(String publicId, String email, Instant now) {
+	/**
+	 * 첫 로그인으로 만드는 계정. 알림은 꺼진 채로 시작하고(D04), 알림 시각과 시간대는 설정의 처음 값으로 채운다.
+	 */
+	public static User register(String publicId, String email, LocalTime reviewNotifyAt, ZoneId timeZone, Instant now) {
 		User user = new User();
 		user.publicId = publicId;
 		user.email = email;
 		user.reviewEnabled = false;
+		user.reviewNotifyAt = reviewNotifyAt;
+		user.timeZone = timeZone.getId();
 		user.createdAt = now;
 		user.updatedAt = now;
 		return user;
+	}
+
+	/**
+	 * 알림 설정을 바꾼다({@code PATCH /me/settings}). {@code null}인 칸은 그대로 둔다. 값이 맞는지는 부르는 쪽이 확인한다.
+	 * 시간대를 바꿔도 알림 시각(현지 시각)은 그대로다.
+	 */
+	public void changeSettings(Boolean reviewEnabled, LocalTime reviewNotifyAt, ZoneId timeZone, Boolean hidePreview,
+			Boolean notificationAsked, Instant now) {
+		if (reviewEnabled == null && reviewNotifyAt == null && timeZone == null && hidePreview == null
+				&& notificationAsked == null) {
+			return;
+		}
+		if (reviewEnabled != null) {
+			this.reviewEnabled = reviewEnabled;
+		}
+		if (reviewNotifyAt != null) {
+			this.reviewNotifyAt = reviewNotifyAt;
+		}
+		if (timeZone != null) {
+			this.timeZone = timeZone.getId();
+		}
+		if (hidePreview != null) {
+			this.hidePreview = hidePreview;
+		}
+		if (notificationAsked != null) {
+			this.notificationAsked = notificationAsked;
+		}
+		this.updatedAt = now;
 	}
 
 	public Long id() {
