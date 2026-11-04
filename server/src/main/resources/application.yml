@@ -31,6 +31,9 @@ chaekmeokja:
     min-supported-version: 1.0.0
     latest-version: 1.0.0
     # update-message: 업데이트 화면 문구. 키를 두지 않으면 null로 내려간다(빈 값으로 두면 ""가 된다)
+    # 지금 이용약관·개인정보 처리방침 버전(AUTH-04). 바꾸면 앱이 확인 화면을 다시 띄운다
+    terms-version: "2026-10-01"
+    privacy-version: "2026-10-01"
   # 정책 값. docs/common/conventions.md "GET /app-config"와 기능 문서 정책 표(P-)와 같아야 한다
   policies:
     max-photos-per-session: 50

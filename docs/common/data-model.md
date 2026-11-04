@@ -200,6 +200,7 @@ erDiagram
 * **공개 ID(2026-11-02)**: 밖으로 내보내는 리소스 테이블은 `public_id`(종류 접두어 + base62 20자, 유일)를 두고, bigint PK는 내보내지 않습니다(`conventions.md` "ID"). ERD에는 줄여서 적지 않았습니다. `USERS`는 `V1__init.sql`에서 `public_id`(`us_`), `created_at`, `updated_at`과 함께 만들었습니다.
 * **리프레시 토큰(2026-11-02)**: `REFRESH_TOKENS.revoked_reason`으로 폐기 이유를 남깁니다. 갱신에 쓴 토큰(`rotated`)이 다시 오면 탈취로 보고 그 계정의 토큰을 모두 끊고(`reuse`), 로그아웃한 토큰(`logout`)은 다시 와도 탈취로 치지 않습니다(AUTH-02, `work/2026-10-30-auth/spec.md` "서버 규칙"). 토큰 원문은 저장하지 않고 SHA-256(`token_hash`)만 둡니다. `AUTH_PROVIDERS`·`REFRESH_TOKENS`는 `V2__auth.sql`에서 `created_at`(·`updated_at`)과 함께 만들었습니다.
 * **기기(2026-11-04)**: `DEVICES.id`는 앱이 처음 설치 때 만든 UUID(소문자로 저장)입니다. 같은 기기를 다른 계정이 등록하면 그 계정으로 옮기고, 행은 언제나 하나입니다(`work/2026-11-04-user-settings/spec.md`). `platform`은 지금 `ios`뿐입니다. `V3__devices.sql`에서 `created_at`·`updated_at`과 함께 만들었습니다.
+* **가입 동의(2026-11-04)**: `USER_AGREEMENTS`는 서버 설정의 지금 약관·처리방침 버전으로만 남기고, `age_confirmed_at`은 서버 시각(초 단위)입니다. `GET /me`는 가장 큰 `id`를 봅니다(`(user_id, id)` 인덱스). `V4__user_agreements.sql`에서 만들었습니다.
 * **결정 반영(2026-10-30)**
   * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).
   * `USERS.review_enabled`의 처음 값은 `false`입니다(D04).

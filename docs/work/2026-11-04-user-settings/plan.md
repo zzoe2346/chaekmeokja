@@ -146,3 +146,4 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 ## Changes
 
 - 2(기기): 마이그레이션을 spec의 `V3__user_settings.sql` 하나 대신 단위마다 하나로 나눴다(`V3__devices.sql`). 층마다 혼자 머지·되돌릴 수 있게(plan Deferred에 미리 적은 것)
+- 3(가입 동의): 마이그레이션은 `V4__user_agreements.sql`(단위 2와 같은 이유)

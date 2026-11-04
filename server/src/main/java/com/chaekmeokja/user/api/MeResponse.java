@@ -23,15 +23,21 @@ public record MeResponse(String id, List<String> providers, String emailMasked, 
 	public record Onboarding(boolean notificationAsked) {
 	}
 
-	/** 가장 최근의 나이 확인·약관 고지 기록 */
+	/** 가장 최근의 나이 확인·약관 고지 기록. {@code POST /me/agreements}의 응답도 이 모양이다 */
 	public record Agreements(Instant ageConfirmedAt, String termsVersion, String privacyVersion) {
+
+		static Agreements from(com.chaekmeokja.user.application.Agreements agreements) {
+			return agreements == null ? null
+					: new Agreements(agreements.ageConfirmedAt(), agreements.termsVersion(), agreements.privacyVersion());
+		}
+
 	}
 
 	static MeResponse from(Me me) {
 		String reviewTime = me.reviewNotifyAt() == null ? null : me.reviewNotifyAt().format(REVIEW_TIME);
 		return new MeResponse(me.id(), me.providers(), me.emailMasked(),
 				new Settings(me.reviewEnabled(), reviewTime, me.timeZone(), me.hidePreview()),
-				new Onboarding(me.notificationAsked()), null);
+				new Onboarding(me.notificationAsked()), Agreements.from(me.agreements()));
 	}
 
 }

@@ -7,7 +7,11 @@ import com.chaekmeokja.common.config.PolicyProperties;
  * {@code GET /app-config} 응답. 설정 record를 그대로 내보내지 않고 옮겨 담아, 설정 이름을 바꿔도 API가 흔들리지 않게 한다.
  */
 public record AppConfigResponse(String minSupportedVersion, String latestVersion, String updateMessage,
-		Policies policies) {
+		Agreements agreements, Policies policies) {
+
+	/** 지금 약관·개인정보 처리방침 버전. 앱은 {@code GET /me}의 agreements와 다르면 확인 화면을 다시 띄운다(AUTH-04) */
+	public record Agreements(String termsVersion, String privacyVersion) {
+	}
 
 	public record Policies(int maxPhotosPerSession, double thumbnailSeconds, int maxActionSuggestions,
 			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
@@ -16,7 +20,7 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p) {
 		return new AppConfigResponse(app.minSupportedVersion(), app.latestVersion(), app.updateMessage(),
-				new Policies(p.maxPhotosPerSession(), p.thumbnailSeconds(), p.maxActionSuggestions(),
+				new Agreements(app.termsVersion(), app.privacyVersion()), new Policies(p.maxPhotosPerSession(), p.thumbnailSeconds(), p.maxActionSuggestions(),
 						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
 						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb(),
 						p.reviewTimeStepMinutes()));
