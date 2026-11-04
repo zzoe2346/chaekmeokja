@@ -5,7 +5,7 @@
 - 로그인(AUTH-01·02)은 됐지만, 로그인한 사용자가 자기 계정으로 할 일이 서버에 없다.
   - 복습 알림 설정, 기기 등록·해제, 계정 삭제, 첫 가입 동의 기록
 - `GET /me`는 있지만 `settings`·`onboarding`·`agreements`를 채우지 않는다.
-- 근거: 옛 기획 [`2026-10-30-settings`](../2026-10-30-settings/spec.md) SET-01~05, [`2026-10-30-auth`](../2026-10-30-auth/spec.md) AUTH-04, 로드맵 2번과 1번의 AUTH-04 줄
+- 근거: 옛 기획 [`2026-10-30-settings`](https://github.com/zzoe2346/chaekmeokja/blob/88ea99ea0a730da4da247c9806ae6c38a6310d2b/docs/work/2026-10-30-settings/spec.md) SET-01~05, [`2026-10-30-auth`](../2026-10-30-auth/spec.md) AUTH-04, 로드맵 2번과 1번의 AUTH-04 줄
 - 옛 기획의 해석(2026-11-02 사람 답)을 기본으로 이어받는다. 위험 표에 걸리거나, 비어 있거나, 지금 코드·문서와 어긋나는 것만 다시 정한다.
 
 ## Outcome

@@ -52,8 +52,8 @@
 | D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `work/2026-11-04-user-settings/spec.md` SET-05 |
 | D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `work/2026-11-04-user-settings/spec.md`, `common/conventions.md` |
 | D04 | `reviewEnabled` 처음 값은 `false` | `work/2026-11-04-user-settings/spec.md`, ERD |
-| D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `work/2026-10-30-library/spec.md`, 시안 S03 |
-| D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `work/2026-10-30-library/spec.md` |
+| D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `work/2026-11-04-book-library/spec.md` "책 한 권의 모양", 시안 S03 |
+| D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `work/2026-11-04-book-library/spec.md` "다른 기능이 채울 칸" |
 | D07 | 멱등성 장부 | [0010](0010-idempotency.md) |
 | D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) (잠정) |
 | D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) (잠정) |
