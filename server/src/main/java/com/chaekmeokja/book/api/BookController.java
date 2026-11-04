@@ -10,7 +10,6 @@ import com.chaekmeokja.common.pagination.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tools.jackson.databind.JsonNode;
 
 /**
- * 책(docs/work/2026-11-04-book-library/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
+ * 책(docs/work/2026-11-04-book-library/spec.md). 로그인이 필요하다. {@code GET·PATCH /books/{bookId}}는 세션을 함께
+ * 보여 주므로 library가 맡는다(docs/work/2026-11-05-session-reading/spec.md "GET /books/{bookId}의 sessions"). {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
  */
 @RestController
 @RequestMapping("/books")
@@ -49,18 +48,6 @@ class BookController {
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) String limit) {
 		return bookService.list(principal.getName(), status, PageRequest.of(cursor, limit, policies))
 			.map(BookResponse::from);
-	}
-
-	/** LIB-04 */
-	@GetMapping("/{bookId}")
-	BookDetailResponse get(Principal principal, @PathVariable String bookId) {
-		return BookDetailResponse.from(bookService.get(principal.getName(), bookId));
-	}
-
-	/** LIB-05, LIB-06. 보낸 칸만 바꾸고 {@code GET /books/{bookId}}와 같은 본문을 돌려준다 */
-	@PatchMapping("/{bookId}")
-	BookDetailResponse change(Principal principal, @PathVariable String bookId, @RequestBody JsonNode body) {
-		return BookDetailResponse.from(bookService.change(principal.getName(), bookId, ChangeBookRequest.read(body)));
 	}
 
 	/** LIB-05. 204, 본문 없음 */

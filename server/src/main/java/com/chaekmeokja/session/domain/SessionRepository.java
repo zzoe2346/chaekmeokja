@@ -1,10 +1,12 @@
 package com.chaekmeokja.session.domain;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -23,6 +25,12 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	Optional<ReadingSession> findOwnedForUpdate(String publicId, Long userId);
 
 	Optional<ReadingSession> findByUserIdAndStatus(Long userId, SessionStatus status);
+
+	/** 책 상세의 끝난 세션(인덱스 {@code ix_reading_sessions_book_ended}). {@code status}에는 {@code OPEN}을 넘긴다 */
+	List<ReadingSession> findByUserIdAndBookIdAndStatusNotOrderByStartedAtDesc(Long userId, Long bookId,
+			SessionStatus status, Limit limit);
+
+	long countByUserIdAndBookIdAndStatusNot(Long userId, Long bookId, SessionStatus status);
 
 	/**
 	 * 그 사용자에게 열린 세션이 없을 때만 넣는다(부분 유일 인덱스 {@code ux_reading_sessions_user_open}). 넣었으면 1, 이미 있으면 0.

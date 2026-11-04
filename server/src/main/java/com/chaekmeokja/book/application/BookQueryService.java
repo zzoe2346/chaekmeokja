@@ -3,10 +3,12 @@ package com.chaekmeokja.book.application;
 import java.time.Instant;
 import java.util.List;
 
+import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
 import com.chaekmeokja.book.BookRef;
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.Books;
+import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookRepository;
 import com.chaekmeokja.book.domain.BookStatus;
@@ -24,8 +26,11 @@ class BookQueryService implements Books {
 
 	private final BookRepository books;
 
-	BookQueryService(BookRepository books) {
+	private final BookService bookService;
+
+	BookQueryService(BookRepository books, BookService bookService) {
 		this.books = books;
+		this.bookService = bookService;
 	}
 
 	@Override
@@ -48,6 +53,19 @@ class BookQueryService implements Books {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		book.startReading(at);
 		return new BookRef(book.id(), book.publicId());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public OwnedBook find(long userId, String bookPublicId) {
+		Book book = books.findByPublicIdAndUserId(bookPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		return new OwnedBook(book.id(), BookSummary.from(book));
+	}
+
+	@Override
+	public OwnedBook change(long userId, String bookPublicId, BookChange change) {
+		return bookService.change(userId, bookPublicId, change);
 	}
 
 	@Override

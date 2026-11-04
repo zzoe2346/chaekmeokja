@@ -1,0 +1,32 @@
+package com.chaekmeokja.library.api;
+
+import java.time.Instant;
+import java.util.List;
+
+import com.chaekmeokja.book.BookSummary;
+import com.chaekmeokja.library.application.BookDetail;
+import com.chaekmeokja.session.EndedSession;
+
+/**
+ * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}, {@code actionCount}.
+ * {@code highlightCount}는 highlights가, {@code actionCount}는 action이 채울 때까지 0이다.
+ */
+record BookDetailResponse(String id, String title, String author, String status, int highlightCount,
+		Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal, int actionCount) {
+
+	static BookDetailResponse from(BookDetail detail) {
+		BookSummary book = detail.book();
+		return new BookDetailResponse(book.id(), book.title(), book.author(), book.status(), 0, book.lastReadAt(),
+				book.createdAt(), detail.sessions().stream().map(SessionItem::from).toList(), detail.sessionTotal(), 0);
+	}
+
+	/** 끝난 세션 한 줄. 날짜는 앱이 {@code startedAt}을 사용자 시간대로 바꿔 보인다. {@code highlightCount}는 highlights가 채운다 */
+	record SessionItem(String id, Instant startedAt, Instant endedAt, long readSeconds, int highlightCount) {
+
+		static SessionItem from(EndedSession session) {
+			return new SessionItem(session.id(), session.startedAt(), session.endedAt(), session.readSeconds(), 0);
+		}
+
+	}
+
+}
