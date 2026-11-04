@@ -1,5 +1,7 @@
 package com.chaekmeokja;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
@@ -17,6 +19,22 @@ class ModularityTest {
 	@DisplayName("모듈 경계를 지킨다")
 	void verifiesModuleBoundaries() {
 		modules.verify();
+	}
+
+	@Test
+	@DisplayName("LIB-01 library는 book에 기대고, book은 library를 모른다(서재 홈은 모으기만 한다)")
+	void libraryDependsOnBookOnly() {
+		assertThat(dependencyNames("library")).contains("book");
+		assertThat(dependencyNames("book")).doesNotContain("library");
+	}
+
+	private java.util.List<String> dependencyNames(String module) {
+		return modules.getModuleByName(module)
+			.orElseThrow()
+			.getDirectDependencies(modules)
+			.uniqueModules()
+			.map(m -> m.getIdentifier().toString())
+			.toList();
 	}
 
 	@Test

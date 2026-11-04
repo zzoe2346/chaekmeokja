@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookKey;
 import com.chaekmeokja.book.domain.BookRepository;
@@ -56,7 +57,7 @@ public class BookService {
 	 * @throws BusinessException 제목·저자가 틀리면 422 VALIDATION_FAILED(아무것도 넣지 않는다)
 	 */
 	@Transactional
-	public BookView add(String userPublicId, String title, String author) {
+	public BookSummary add(String userPublicId, String title, String author) {
 		Map<String, String> invalid = new LinkedHashMap<>();
 		String cleanTitle = BookText.title(title, policies.bookTitleMaxLength(), invalid);
 		String cleanAuthor = BookText.author(author, policies.bookAuthorMaxLength(), invalid);
@@ -73,7 +74,7 @@ public class BookService {
 				.map(BookService::duplicate)
 				.orElseGet(() -> new BusinessException(ErrorCode.BOOK_DUPLICATE));
 		}
-		return BookView.from(owned(publicId, userId));
+		return BookSummary.from(owned(publicId, userId));
 	}
 
 	/**
@@ -83,7 +84,7 @@ public class BookService {
 	 * @throws BusinessException status가 다른 값이면 422 VALIDATION_FAILED
 	 */
 	@Transactional(readOnly = true)
-	public CursorPage<BookView> list(String userPublicId, String status, PageRequest page) {
+	public CursorPage<BookSummary> list(String userPublicId, String status, PageRequest page) {
 		if (status != null && BookStatus.fromValue(status) == null) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
 					Map.of("fields", Map.of("status", "reading이나 finished로 보내 주세요")));
@@ -92,7 +93,7 @@ public class BookService {
 		List<Book> fetched = page.cursor() == null ? books.findPage(userId, status, page.fetchSize())
 				: books.findPageAfter(userId, status, sortedAt(page.cursor()), page.cursor().id(), page.fetchSize());
 		return CursorPage.of(fetched, page, book -> new Cursor(book.sortedAt().toString(), book.publicId()))
-			.map(BookView::from);
+			.map(BookSummary::from);
 	}
 
 	private static Instant sortedAt(Cursor cursor) {
@@ -106,8 +107,8 @@ public class BookService {
 
 	/** @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND */
 	@Transactional(readOnly = true)
-	public BookView get(String userPublicId, String bookPublicId) {
-		return BookView.from(owned(bookPublicId, userId(userPublicId)));
+	public BookSummary get(String userPublicId, String bookPublicId) {
+		return BookSummary.from(owned(bookPublicId, userId(userPublicId)));
 	}
 
 	private Book owned(String bookPublicId, long userId) {

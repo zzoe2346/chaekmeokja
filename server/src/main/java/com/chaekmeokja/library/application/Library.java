@@ -1,0 +1,14 @@
+package com.chaekmeokja.library.application;
+
+import java.util.List;
+
+import com.chaekmeokja.book.BookSummary;
+
+/**
+ * 서재 홈에 모은 값.
+ *
+ * @param readingBooks 읽는 책, 최대 {@code library-reading-books-limit}권
+ * @param readingBookTotal 읽는 책 전체 수. 넘으면 앱이 {@code GET /books?status=reading}으로 모두 보여 준다
+ */
+public record Library(List<BookSummary> readingBooks, long readingBookTotal, long finishedBookCount) {
+}

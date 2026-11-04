@@ -38,5 +38,6 @@ public record PolicyProperties(
 		@Positive int bookTitleMaxLength, // LIB-03, 한글 한 글자를 1자로
 		@Positive int bookAuthorMaxLength, // LIB-03
 		@Positive int pageDefaultLimit, // 목록 limit을 보내지 않았을 때, 앱에 내려주지 않는다
-		@Positive int pageMaxLimit) { // 목록 limit 최대값, 앱에 내려주지 않는다
+		@Positive int pageMaxLimit, // 목록 limit 최대값, 앱에 내려주지 않는다
+		@Positive int libraryReadingBooksLimit) { // LIB-01, 서재 홈의 읽는 책 최대 권수
 }

@@ -21,7 +21,7 @@
 | --- | --- | --- | --- | --- |
 | S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 나이 확인·약관 고지(AUTH-04) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
 | S02 | 온보딩 | 시작 | MVP 제외. 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
-| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), 읽는 중인 책, 오늘의 복습 문장, 최근 문장, 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`, 책 고르기 시트 `GET /books`, `POST /sessions` |
+| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), 읽는 중인 책, 오늘의 복습 문장, 최근 문장, 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
 | S06 | 촬영 | 독서 세션 | 카메라, 찍으면 썸네일이 잠깐(P-CAP-01) 떠 있다가 자동으로 S05로 복귀(그동안 다시 찍기 가능). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
@@ -48,7 +48,7 @@
 | 화면 | 상태 | 시안 | 동작 기준 |
 | --- | --- | --- | --- |
 | S01 로그인 | 첫 가입: 나이 확인과 약관 | [`S01-agreement`](../design/screens/S01-agreement.png) | `work/2026-10-30-auth/spec.md` AUTH-04 |
-| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `work/2026-10-30-library/spec.md` LIB-01 |
+| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `work/2026-11-04-book-library/spec.md` LIB-01 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-10-30-session-capture/spec.md` SES-01 |
 | S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | SES-01~03 |
 | S06 촬영 | 찍은 직후 썸네일 | [`S06-capture`](../design/screens/S06-capture.png) | CAP-01~04 |

@@ -15,6 +15,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
 	Optional<Book> findByPublicIdAndUserId(String publicId, Long userId);
 
+	long countByUserIdAndStatus(Long userId, BookStatus status);
+
 	Optional<Book> findByUserIdAndTitleKeyAndAuthorKey(Long userId, String titleKey, String authorKey);
 
 	/**
