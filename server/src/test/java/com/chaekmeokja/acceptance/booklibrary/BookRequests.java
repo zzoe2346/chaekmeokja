@@ -53,6 +53,11 @@ final class BookRequests {
 		expectJson(patch(user, bookId, Map.of("status", "finished")), 200);
 	}
 
+	/** {@code DELETE /books/{bookId}} */
+	static RestTestClient.ResponseSpec delete(TestUser user, String bookId) {
+		return user.api().delete().uri("/books/{bookId}", bookId).exchange();
+	}
+
 	static RestTestClient.ResponseSpec get(TestUser user, String bookId) {
 		return user.api().get().uri("/books/{bookId}", bookId).exchange();
 	}
