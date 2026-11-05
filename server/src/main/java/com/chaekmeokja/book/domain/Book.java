@@ -77,6 +77,13 @@ public class Book {
 		changeStatus(BookStatus.READING, now);
 	}
 
+	/** 독서를 시작했다(SES-01). 다 읽은 책이면 읽는 중으로 돌리고, 마지막으로 읽은 시각을 시작 시각으로 */
+	public void startReading(Instant startedAt) {
+		this.status = BookStatus.READING;
+		this.lastReadAt = startedAt;
+		this.updatedAt = startedAt;
+	}
+
 	private void changeStatus(BookStatus status, Instant now) {
 		if (this.status != status) {
 			this.status = status;

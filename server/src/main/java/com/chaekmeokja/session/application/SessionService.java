@@ -1,0 +1,143 @@
+package com.chaekmeokja.session.application;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import com.chaekmeokja.book.BookRef;
+import com.chaekmeokja.book.Books;
+import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.error.BusinessException;
+import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.common.id.IdPrefix;
+import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.session.domain.ReadingSession;
+import com.chaekmeokja.session.domain.SessionRepository;
+import com.chaekmeokja.session.domain.SessionStatus;
+import com.chaekmeokja.user.UserAccounts;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
+ * docs/work/2026-11-05-session-reading/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
+ */
+@Service
+public class SessionService {
+
+	/** 책 공개 ID의 모양({@code PublicIdGenerator}: 접두어 + {@code _} + base62 20자). 모양이 틀리면 422, 맞는데 없으면 404 */
+	private static final Pattern BOOK_ID = Pattern.compile("bk_[0-9A-Za-z]{20}");
+
+	private final SessionRepository sessions;
+
+	private final Books books;
+
+	private final UserAccounts userAccounts;
+
+	private final PublicIdGenerator ids;
+
+	private final PolicyProperties policies;
+
+	private final Clock clock;
+
+	SessionService(SessionRepository sessions, Books books, UserAccounts userAccounts, PublicIdGenerator ids,
+			PolicyProperties policies, Clock clock) {
+		this.sessions = sessions;
+		this.books = books;
+		this.userAccounts = userAccounts;
+		this.ids = ids;
+		this.policies = policies;
+		this.clock = clock;
+	}
+
+	/**
+	 * 독서를 시작한다(SES-01). 한 트랜잭션에서 책 행을 잠가 읽는 중으로·{@code last_read_at}을 시작 시각으로 고치고 세션을 넣는다.
+	 * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
+	 * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
+	 *
+	 * @throws BusinessException bookId가 없거나 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
+	 */
+	@Transactional
+	public SessionView start(String userPublicId, String bookPublicId) {
+		if (bookPublicId == null || !BOOK_ID.matcher(bookPublicId).matches()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
+		}
+		long userId = userId(userPublicId);
+		sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN).ifPresent(open -> {
+			throw alreadyOpen(open);
+		});
+		Instant now = clock.instant();
+		BookRef book = books.startReading(userId, bookPublicId, now);
+		String publicId = ids.generate(IdPrefix.SESSION);
+		if (sessions.insertIfNoneOpen(publicId, userId, book.id(), now) == 0) {
+			// 그사이 다른 요청이 열었다. 그 세션은 커밋됐으므로 이 문장에서 보인다(READ COMMITTED)
+			throw sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
+				.map(this::alreadyOpen)
+				.orElseGet(() -> new BusinessException(ErrorCode.SESSION_ALREADY_OPEN));
+		}
+		return view(sessions.findByPublicIdAndUserId(publicId, userId).orElseThrow(), book.publicId());
+	}
+
+	/** @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND */
+	@Transactional
+	public SessionView get(String userPublicId, String sessionPublicId) {
+		ReadingSession session = sessions.findByPublicIdAndUserId(sessionPublicId, userId(userPublicId))
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		return view(session);
+	}
+
+	/**
+	 * 독서를 끝낸다(SES-03). 이미 끝난 세션이면 아무것도 바꾸지 않고 지금 값을 준다(멱등).
+	 *
+	 * @param endedAt 앱이 독서 끝을 누른 시각(ISO-8601). 없으면 서버 시각
+	 * @throws BusinessException endedAt 형식이 틀리면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404 NOT_FOUND
+	 */
+	@Transactional
+	public SessionView end(String userPublicId, String sessionPublicId, String endedAt) {
+		Instant requested = parseEndedAt(endedAt);
+		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId(userPublicId))
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		session.end(requested, clock.instant(), policies.sessionAutoEndAfter());
+		return view(session);
+	}
+
+	private static Instant parseEndedAt(String endedAt) {
+		if (endedAt == null) {
+			return null;
+		}
+		try {
+			return Instant.parse(endedAt);
+		}
+		catch (DateTimeParseException e) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("endedAt", "시각을 ISO-8601로 보내 주세요")));
+		}
+	}
+
+	private BusinessException alreadyOpen(ReadingSession open) {
+		return new BusinessException(ErrorCode.SESSION_ALREADY_OPEN,
+				Map.of("sessionId", open.publicId(), "bookId", books.publicId(open.bookId())));
+	}
+
+	private SessionView view(ReadingSession session) {
+		return view(session, books.publicId(session.bookId()));
+	}
+
+	private static SessionView view(ReadingSession session, String bookPublicId) {
+		return new SessionView(session.publicId(), bookPublicId, session.status().value(), session.startedAt(),
+				session.endedAt(), session.endedReason() == null ? null : session.endedReason().value(), 0,
+				session.readSeconds());
+	}
+
+	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
+	private long userId(String userPublicId) {
+		return userAccounts.findByPublicId(userPublicId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
+			.id();
+	}
+
+}

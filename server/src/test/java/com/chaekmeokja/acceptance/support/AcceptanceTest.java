@@ -31,7 +31,8 @@ import tools.jackson.databind.JsonNode;
  * <ul>
  * <li>소셜 공급자: 실제 애플·카카오·구글·네이버에 갈 수 없어 {@link FakeProviders}(HTTP 서버)로 돌린다. 로그인 자체는 API로 한다</li>
  * <li>공급자 장애: 애플 토큰 해지 실패 같은 장면은 {@link FakeProviders}의 실패 모드로 만든다. 테스트마다 꺼진다</li>
- * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다</li>
+ * <li>시간: 토큰 만료처럼 시간이 지나야 보이는 규칙은 {@link TestClock}을 서버 시계로 끼워 움직인다. 테스트마다 처음 시각으로 돌아간다.
+ * 액세스 토큰도 이 시계로 만료되므로(1시간) 시계를 그만큼 움직인 뒤에는 {@link #refreshed(TestUser)}로 갱신한 사용자로 부른다</li>
  * <li>겹침: 같은 토큰 요청이 모두 토큰을 읽은 뒤 겹치는 장면은 {@link UserTokenQueue}가 서버의 사용자 잠금 앞에 세워 만든다</li>
  * </ul>
  * DB는 테스트끼리 함께 쓰고 지우지 않는다. 테스트마다 새 사용자({@link #signUp()})를 만들어 서로 겹치지 않게 한다.
@@ -108,6 +109,23 @@ public abstract class AcceptanceTest {
 		String accessToken = body.get("accessToken").asString();
 		return new TestUser(body.get("user").get("id").asString(), accessToken, body.get("refreshToken").asString(),
 				identity, api(accessToken));
+	}
+
+	/**
+	 * {@code POST /auth/refresh}로 새 토큰을 받은 같은 사용자. 액세스 토큰 만료 검사도 {@link TestClock}을 쓰므로
+	 * 시계를 1시간 이상 움직인 테스트(세션 끝·자동 종료 등)는 요청 전에 이것으로 갈아 끼운다(P-AUTH-01, 액세스 1시간·리프레시 30일).
+	 * 리프레시 토큰은 회전하므로 돌려받은 새 리프레시 토큰을 넣는다. 예전 TestUser의 리프레시 토큰은 다시 쓰지 않는다
+	 * (쓴 토큰이 다시 오면 탈취로 보고 그 계정의 토큰을 모두 끊는다).
+	 */
+	protected TestUser refreshed(TestUser user) {
+		JsonNode body = ApiAssertions.expectJson(api().post()
+			.uri("/auth/refresh")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of("refreshToken", user.refreshToken()))
+			.exchange(), 200);
+		String accessToken = body.get("accessToken").asString();
+		return new TestUser(user.id(), accessToken, body.get("refreshToken").asString(), user.identity(),
+				api(accessToken));
 	}
 
 	private String baseUrl() {

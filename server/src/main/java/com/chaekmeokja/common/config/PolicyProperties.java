@@ -39,5 +39,6 @@ public record PolicyProperties(
 		@Positive int bookAuthorMaxLength, // LIB-03
 		@Positive int pageDefaultLimit, // 목록 limit을 보내지 않았을 때, 앱에 내려주지 않는다
 		@Positive int pageMaxLimit, // 목록 limit 최대값, 앱에 내려주지 않는다
-		@Positive int libraryReadingBooksLimit) { // LIB-01, 서재 홈의 읽는 책 최대 권수
+		@Positive int libraryReadingBooksLimit, // LIB-01, 서재 홈의 읽는 책 최대 권수
+		@NotNull Duration sessionAutoEndAfter) { // P-SES-02, 시작 후 이만큼 지나면 세션이 끝난다. 앱에 내려주지 않는다
 }

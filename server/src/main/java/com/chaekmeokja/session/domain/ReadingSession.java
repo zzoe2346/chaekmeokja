@@ -1,0 +1,119 @@
+package com.chaekmeokja.session.domain;
+
+import java.time.Duration;
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * 독서 세션(READING_SESSIONS). 사용자와 책은 ID 값({@code userId}, {@code bookId})으로만 가리킨다.
+ * 행은 {@link SessionRepository#insertIfNoneOpen}으로 넣는다(사용자당 열린 세션 하나, P-SES-01).
+ */
+@Entity
+@Table(name = "reading_sessions")
+public class ReadingSession {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(nullable = false, updatable = false)
+	private String publicId;
+
+	@Column(nullable = false, updatable = false)
+	private Long userId;
+
+	@Column(nullable = false, updatable = false)
+	private Long bookId;
+
+	@Convert(converter = SessionStatusConverter.class)
+	@Column(nullable = false)
+	private SessionStatus status;
+
+	@Column(nullable = false, updatable = false)
+	private Instant startedAt;
+
+	private Instant endedAt;
+
+	@Convert(converter = EndedReasonConverter.class)
+	private EndedReason endedReason;
+
+	@Column(nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(nullable = false)
+	private Instant updatedAt;
+
+	protected ReadingSession() {
+	}
+
+	/**
+	 * 사용자가 독서를 끝냈다(SES-03). 앱이 보낸 시각을 [{@code startedAt}, min({@code now}, {@code startedAt + autoEndAfter})]로
+	 * 잘라 맞춘다(거절하지 않는다). 이미 끝난 세션이면 아무것도 바꾸지 않는다(멱등).
+	 *
+	 * @param requested 앱이 독서 끝을 누른 시각. 없으면 {@code now}
+	 */
+	public void end(Instant requested, Instant now, Duration autoEndAfter) {
+		if (status != SessionStatus.OPEN) {
+			return;
+		}
+		Instant latest = now.isBefore(startedAt.plus(autoEndAfter)) ? now : startedAt.plus(autoEndAfter);
+		Instant at = requested == null ? now : requested;
+		if (at.isAfter(latest)) {
+			at = latest;
+		}
+		if (at.isBefore(startedAt)) {
+			at = startedAt;
+		}
+		this.status = SessionStatus.DONE;
+		this.endedAt = at;
+		this.endedReason = EndedReason.USER;
+		this.updatedAt = now;
+	}
+
+	/** 읽은 시간(초, 내림). 열려 있으면 {@code null}(앱이 {@code startedAt}으로 센다) */
+	public Long readSeconds() {
+		return endedAt == null ? null : Duration.between(startedAt, endedAt).getSeconds();
+	}
+
+	public Long id() {
+		return id;
+	}
+
+	public String publicId() {
+		return publicId;
+	}
+
+	public Long userId() {
+		return userId;
+	}
+
+	public Long bookId() {
+		return bookId;
+	}
+
+	public SessionStatus status() {
+		return status;
+	}
+
+	public Instant startedAt() {
+		return startedAt;
+	}
+
+	/** 열려 있으면 {@code null} */
+	public Instant endedAt() {
+		return endedAt;
+	}
+
+	/** 열려 있으면 {@code null} */
+	public EndedReason endedReason() {
+		return endedReason;
+	}
+
+}
