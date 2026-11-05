@@ -147,7 +147,7 @@ class Rev08RetakeTest extends AcceptanceTest {
 			.get("photoId").asString();
 		expectJson(SessionRequests.end(user, firstSessionId), 200);
 
-		String sessionId = SessionRequests.startWithNewBook(user);
+		String sessionId = SessionRequests.startWithNewBook(user, "다시 찍을 다른 책");
 		String ownPhotoId = expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(1, BYTE_SIZE)), 201)
 			.get("photoId").asString();
 

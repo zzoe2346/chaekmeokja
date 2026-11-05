@@ -26,6 +26,14 @@ final class SessionRequests {
 		return expectJson(response, 201).get("id").asString();
 	}
 
+	/** 주어진 제목의 책을 하나 넣고 그 책으로 세션을 시작해 세션 ID(se_…)를 돌려준다. 같은 사용자가 세션을 둘 이상 열 때 */
+	static String startWithNewBook(TestUser user, String bookTitle) {
+		String bookId = BookRequests.addId(user, bookTitle);
+		RestTestClient.ResponseSpec response = user.api().post().uri("/sessions")
+			.contentType(MediaType.APPLICATION_JSON).body(Map.of("bookId", bookId)).exchange();
+		return expectJson(response, 201).get("id").asString();
+	}
+
 	/** {@code GET /sessions/{sessionId}} */
 	static RestTestClient.ResponseSpec get(TestUser user, String sessionId) {
 		return user.api().get().uri("/sessions/{sessionId}", sessionId).exchange();
