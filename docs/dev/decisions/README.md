@@ -34,8 +34,8 @@
 | [0008](0008-module-boundary-check.md) | 모듈 경계는 Spring Modulith와 ArchUnit 테스트로 검사한다 | 채택 |
 | [0009](0009-spring-boot-4.md) | Spring Boot 4.1로 시작한다 | 채택 |
 | [0010](0010-idempotency.md) | 멱등성은 (사용자, 엔드포인트, 꼬리표) 장부로, 사진 등록만 자원 재사용 | 채택 |
-| [0011](0011-job-queue-lease.md) | 작업 큐는 임대 방식, 재시도 30초·2분·10분 | 잠정 |
-| [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 잠정 |
+| [0011](0011-job-queue-lease.md) | 작업 큐는 임대 방식, 시도 번호로 쓰기 가림, 재시도 30초·2분·10분 | 채택 |
+| [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 채택 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 잠정 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
@@ -55,8 +55,8 @@
 | D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `work/2026-11-04-book-library/spec.md` "책 한 권의 모양", 시안 S03 |
 | D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `work/2026-11-04-book-library/spec.md` "다른 기능이 채울 칸" |
 | D07 | 멱등성 장부 | [0010](0010-idempotency.md) |
-| D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) (잠정) |
-| D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) (잠정) |
+| D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) |
+| D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) |
 | D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `work/2026-10-30-review/spec.md`, ERD |
 | D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `work/2026-10-30-review/spec.md`, `ios/CLAUDE.md`, ERD |
 | D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `work/2026-10-30-session-capture/spec.md`, P-CAP-04 |
