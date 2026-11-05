@@ -142,7 +142,7 @@ stateDiagram-v2
 | 409 | `REGENERATE_LIMIT` | 다시 제안 3회 초과 | 버튼 비활성(P-ACT-02) |
 | 409 | `INVALID_STATE` | 허용되지 않는 상태 전이 | 리소스를 다시 불러옴 |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 `Idempotency-Key` 요청을 아직 처리 중 | 잠시 뒤 같은 키로 다시 보냄(ADR 0010) |
-| 409 | `SUGGESTION_IN_PROGRESS` | 이 세션의 해보기 제안을 만드는 중 | 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014, 잠정) |
+| 409 | `SUGGESTION_IN_PROGRESS` | 이 세션의 해보기 제안을 만드는 중 | 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014) |
 | 410 | `RESTORE_EXPIRED` | 삭제 10분 후 복구 | 실행 취소 숨김 |
 | 413 | `PHOTO_TOO_LARGE` | 8MB 초과 | 다시 압축해 올림 |
 | 422 | `INVALID_SELECTION` | 문장 범위가 틀림·겹침 | 되짚어 보기를 다시 불러옴 |

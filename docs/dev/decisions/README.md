@@ -37,7 +37,7 @@
 | [0011](0011-job-queue-lease.md) | 작업 큐는 임대 방식, 시도 번호로 쓰기 가림, 재시도 30초·2분·10분 | 채택 |
 | [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 채택 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 채택 |
-| [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 잠정 |
+| [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 채택 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
 
 0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. iOS 결정을 다시 하면 0019부터 씁니다.
@@ -61,7 +61,7 @@
 | D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `work/2026-10-30-review/spec.md`, `ios/CLAUDE.md`, ERD |
 | D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `work/2026-10-30-session-capture/spec.md`, P-CAP-04 |
 | D13 | 되짚어 보기 완료 트랜잭션 | [0013](0013-review-complete-transaction.md) |
-| D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) (잠정) |
+| D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) |
 | D15 | 제안과 해보기는 ID 하나(`ac_`) | `work/2026-10-30-action/spec.md` |
 | D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `work/2026-10-30-action/spec.md` |
 | D17 | 문장 삭제는 소프트 삭제 | `work/2026-10-30-highlights/spec.md`, ERD |
