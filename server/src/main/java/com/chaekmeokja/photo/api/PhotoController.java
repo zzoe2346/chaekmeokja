@@ -8,12 +8,14 @@ import com.chaekmeokja.photo.application.RegisteredPhoto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 사진(docs/work/2026-11-05-photo-capture/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
@@ -32,6 +34,13 @@ class PhotoController {
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	PhotoResponse uploaded(Principal principal, @PathVariable String photoId) {
 		return PhotoResponse.from(photoService.markUploaded(principal.getName(), photoId));
+	}
+
+	/** CAP-06. 200 + 사진 한 장. 본문의 {@code pageNumber}가 없으면 그대로, {@code null}이면 지운다 */
+	@PatchMapping("/photos/{photoId}")
+	PhotoResponse changePageNumber(Principal principal, @PathVariable String photoId,
+			@RequestBody(required = false) JsonNode body) {
+		return PhotoResponse.from(photoService.changePageNumber(principal.getName(), photoId, body));
 	}
 
 	/** CAP-01. 처음이면 201, 같은 키로 다시 오면 200 + 새 업로드 주소 */

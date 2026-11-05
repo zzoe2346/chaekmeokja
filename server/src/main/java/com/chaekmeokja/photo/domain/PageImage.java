@@ -108,6 +108,12 @@ public class PageImage {
 		this.updatedAt = now;
 	}
 
+	/** 쪽수를 고치거나({@code null}이면) 지운다(CAP-06) */
+	public void changePageNumber(Integer pageNumber, Instant now) {
+		this.pageNumber = pageNumber;
+		this.updatedAt = now;
+	}
+
 	/** 원본 파일의 저장소 키 */
 	public static String storageKeyOf(String publicId) {
 		return "photos/" + publicId + ".jpg";

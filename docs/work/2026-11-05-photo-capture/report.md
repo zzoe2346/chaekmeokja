@@ -20,6 +20,7 @@ Reviewed: none
 - slice: 표 셋은 단위 1의 V8 하나에 모두 만든다 (spec이 마이그레이션 하나로 정함)
 - 1: 업로드 주소의 `expiresAt`은 서버 `Clock` + 10분, 서명 자체는 SDK가 실제 시각으로 한다 (테스트 시계로 서명하면 저장소가 이미 만료로 본다. 운영에서는 둘이 같다)
 - 1: 검사 실패 `details.fields`의 키는 본문 칸 이름, 키 헤더는 `Idempotency-Key` (spec에 없음)
+- 5: 본문 없는 PATCH(`required = false`)는 `{}`와 같이 아무것도 바꾸지 않고 200 (spec "pageNumber가 없으면"을 넓게 읽음)
 - 2: 같은 키로 다시 오면 사진 상태와 상관없이(이미 올렸거나 `replaced`여도) 새 업로드 주소를 준다 (spec "같은 키"가 상태를 가르지 않음)
 - 2: 업로드 주소에 서명된 임의 쿼리 값 `upload`를 넣는다. 같은 초에 다시 서명해도 주소가 달라야 해서(V5 "다른 uploadUrl"), 서명 시각은 실제 시각이라 테스트 시계로 바꿀 수 없다
 - 1: `.env.example`에 `S3_ENDPOINT`·`S3_REGION`을 더하지 않았다. 고칠 수 있는 곳 밖이라 기본값(`http://localhost:${S3_PORT}`, `us-east-1`)으로 둔다
@@ -47,6 +48,9 @@ Reviewed: none
 | 저장소 오류·느림이 500, 시간 제한 없음 | Medium | fixed | SDK 호출 시간 제한(전체 10초, 시도 3초). 실패는 500이고 사진은 `registered` 그대로라 다시 부르면 이어진다 | 단위 4 |
 | 완료 통보는 길이만 보고 내용은 안 봄(같은 길이 덮어쓰기) | Medium | kept | spec이 정한 확인(있음·크기)이다. 자기 사진만 바뀐다 | 단위 4 |
 | `Sessions.publicIdOf`가 사용자 조건 없이 공개 ID를 줌 | Low | kept | 사진 행의 세션 ID에서만 부른다 | 단위 4 |
+| PATCH 값 검사(422)가 주인 확인(404)보다 앞 | Medium | kept | 남의 사진의 있음은 드러나지 않는다(422는 본문만 본다). 등록도 같은 순서다 | 단위 5 |
+| 동시 PATCH·PATCH와 uploaded 테스트 없음 | Medium | kept | 사진 행 잠금으로 줄 선다 | 단위 5 |
+| 이상한 PATCH 본문(배열·소수·큰 수) 테스트 없음 | Medium | kept | 코드는 422로 막는다. 틀려도 쪽수가 잘못 바뀌지 않는다 | 단위 5 |
 
 ## Not tested
 
@@ -60,4 +64,5 @@ Reviewed: none
 - 3: V11은 `endedAt`을 직접 보지 않는다
 - 4: `registered`가 아니면 저장소를 부르지 않는 것, `run_after`·`uploaded_at` 값, 완료 통보와 다시 찍기의 경주는 보지 않는다
 - 4: V2는 작은 쪽(`byteSize - 1`)만 보고, 저장소가 틀린 크기를 거절했는지는 보지 않는다
+- 5: PATCH의 이상한 본문(객체·배열·소수·본문 없음·깨진 JSON), `registered` 밖 상태·끝난 세션에서 고치기, 동시 PATCH는 보지 않는다
 - 1: V4는 검사 실패 때 `photoCount`가 0인지 보지 않는다
