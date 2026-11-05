@@ -59,12 +59,12 @@ public abstract class AcceptanceTest {
 	}
 
 	/** 인증 없이 부르는 클라이언트 */
-	protected RestTestClient api() {
+	protected final RestTestClient api() {
 		return anonymous;
 	}
 
 	/** {@code Authorization: Bearer <accessToken>}을 붙여 부르는 클라이언트 */
-	protected RestTestClient api(String accessToken) {
+	protected final RestTestClient api(String accessToken) {
 		return RestTestClient.bindToServer()
 			.baseUrl(baseUrl())
 			.defaultHeader("Authorization", "Bearer " + accessToken)
@@ -72,20 +72,20 @@ public abstract class AcceptanceTest {
 	}
 
 	/** 경로를 고치거나 인코딩하지 않은 그대로의 주소. 이상한 경로({@code //}, {@code %2F})를 보내는 테스트용 */
-	protected URI rawUri(String path) {
+	protected final URI rawUri(String path) {
 		return URI.create(baseUrl() + path);
 	}
 
-	protected FakeProviders providers() {
+	protected final FakeProviders providers() {
 		return FakeProviders.shared();
 	}
 
-	protected TestClock clock() {
+	protected final TestClock clock() {
 		return TestClock.shared();
 	}
 
 	/** {@code POST /auth/{provider}/login}을 이 본문으로 부른다 */
-	protected RestTestClient.ResponseSpec login(String provider, Map<String, Object> body) {
+	protected final RestTestClient.ResponseSpec login(String provider, Map<String, Object> body) {
 		return api().post()
 			.uri("/auth/{provider}/login", provider)
 			.contentType(MediaType.APPLICATION_JSON)
@@ -94,17 +94,17 @@ public abstract class AcceptanceTest {
 	}
 
 	/** 공급자 SDK가 방금 준 정상 토큰으로 로그인한다 */
-	protected RestTestClient.ResponseSpec login(ProviderUser user) {
+	protected final RestTestClient.ResponseSpec login(ProviderUser user) {
 		return login(user.provider(), providers().loginBody(user));
 	}
 
 	/** 애플(이메일 있음)로 처음 가입한 사용자. 다른 기능의 인수 테스트가 "로그인한 사용자"로 쓴다 */
-	protected TestUser signUp() {
+	protected final TestUser signUp() {
 		return signUp(providers().newUser("apple"));
 	}
 
 	/** 이 공급자 사용자로 로그인해(처음이면 가입) 토큰을 받은 사용자 */
-	protected TestUser signUp(ProviderUser identity) {
+	protected final TestUser signUp(ProviderUser identity) {
 		JsonNode body = ApiAssertions.expectJson(login(identity), 200);
 		String accessToken = body.get("accessToken").asString();
 		return new TestUser(body.get("user").get("id").asString(), accessToken, body.get("refreshToken").asString(),
@@ -117,7 +117,7 @@ public abstract class AcceptanceTest {
 	 * 리프레시 토큰은 회전하므로 돌려받은 새 리프레시 토큰을 넣는다. 예전 TestUser의 리프레시 토큰은 다시 쓰지 않는다
 	 * (쓴 토큰이 다시 오면 탈취로 보고 그 계정의 토큰을 모두 끊는다).
 	 */
-	protected TestUser refreshed(TestUser user) {
+	protected final TestUser refreshed(TestUser user) {
 		JsonNode body = ApiAssertions.expectJson(api().post()
 			.uri("/auth/refresh")
 			.contentType(MediaType.APPLICATION_JSON)

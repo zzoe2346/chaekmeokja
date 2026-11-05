@@ -10,22 +10,25 @@ disable-model-invocation: true
 
 ## 1. 대기열 보기
 
-`git fetch origin`부터 한다. 아래 셋을 모두 만족하는 폴더가 대기열이다.
+```bash
+git fetch origin
+python3 -I scripts/queue_status.py
+```
 
-- 로컬 브랜치 `work/<폴더>/docs`가 있다: `git for-each-ref --format='%(refname:short)' 'refs/heads/work/*/docs'`
-- 아직 머지되지 않았다: `git cat-file -e origin/main:docs/work/<폴더>/spec.md`가 실패한다.
-- 아직 손대지 않았다: 그 폴더의 다른 층 브랜치(`work/<폴더>/<단위>`)도, 열린 PR(`gh pr list --head work/<폴더>/docs`)도 없다. 있으면 멈춘 채 사람을 기다리는 일이니 건너뛴다.
+상태는 git 브랜치, PR, report.md의 `Stopped:` 줄에서만 읽는다(대화 기억에 두지 않는다). 상태의 뜻은 스크립트 맨 위 설명에 있다.
 
-대기열마다 그 브랜치의 `spec.md`에서 `depends:`를 읽는다(줄이 없으면 none). 적힌 폴더가 모두 `origin/main`에 있으면 **꺼낼 수 있다**.
+- `ready`만 꺼낸다. 스크립트가 보인 순서(spec의 `roadmap:` 번호 → 폴더 날짜) 그대로.
+- `started`는 손댄 흔적이 있는 폴더다(plan만 있음, 층은 있고 PR 없음, PR 열림, `Stopped:`). 사람의 답 없이 다시 꺼내지 않고 끝에 이유와 함께 보여 준다. 사람이 "이어 가"라고 하면 `/build <폴더>`(이어 가기)를 부른다.
+- `waiting`은 depends를 기다리고, `skipped`(worker, ios)와 `invalid`는 끝에 목록으로만 보인다.
 
 ## 2. 하나 꺼내서 돌리기
 
-1. 꺼낼 수 있는 폴더 중 `docs/dev/roadmap.md`의 순서가 가장 앞인 것, 같으면 폴더 날짜가 이른 것을 고른다.
-2. **앞 기능이 정한 것과 부딪히는지 본다.** depends 폴더의 `report.md` Assumptions와 Changes를 `main`에서 읽는다(`git show origin/main:docs/work/<폴더>/report.md`, 없으면 건너뛴다). 이 spec과 어긋나는 것이 있으면 이 폴더는 건너뛰고 알린다.
+1. `ready` 중 맨 앞 폴더를 고른다.
+2. **앞 기능이 정한 것과 부딪히는지 본다.** depends 폴더의 `report.md` Assumptions와 Changes를 `main`에서 읽는다(`git show origin/main:docs/work/<폴더>/report.md`, 없으면 건너뛴다). 이 spec과 어긋나는 것이 있으면 그 폴더 docs 브랜치의 report.md를 만들어 `Stopped: queue: <폴더>의 <무엇>과 어긋남`을 커밋하고 다음으로 간다(다음 `queue_status`에서 `started`로 보인다).
 3. `.claude/skills/slice/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 폴더 이름을 넣어 그대로 한다. `/slice`는 `/build`로, `/build`는 `/ship`으로 이어진다.
-4. `/ship`이 머지했으면 1로 돌아간다. 어느 스킬이든 멈췄으면 그 스킬이 알린 뒤, 그 폴더와 그 폴더에 기대는 폴더는 이번 차례에서 빼고 1로 돌아간다.
+4. 어느 스킬이든 끝나면(머지했든 멈췄든) 1로 돌아가 스크립트를 다시 돌린다. 멈춘 폴더는 `Stopped:`나 브랜치로 `started`가 되어 다시 꺼내지지 않는다. 멈춘 폴더가 있어도 기대지 않는 다음 폴더는 돌린다. 마이그레이션 번호가 겹치면 `/ship` 검사 5가 늦게 머지되는 쪽을 막고, 그쪽 `/build` 이어 가기가 번호를 올린다.
 
-진행 상황은 git 브랜치와 PR이 기록한다. 대화가 길어져 요약되더라도 1부터 다시 보면 이어 갈 수 있다.
+대화가 길어져 요약되더라도 1부터 다시 보면 이어 갈 수 있다. 진행 상황은 모두 git과 PR에 있다.
 
 ## 3. 끝
 
@@ -44,6 +47,5 @@ disable-model-invocation: true
 ## 하지 않는 것
 
 - 구현을 둘 이상 동시에 돌리지 않는다.
-- 멈춘 폴더를 사람의 답 없이 다시 돌리지 않는다.
-- 도메인이 `worker`나 `ios`인 폴더는 꺼내지 않는다(CI가 없다). 대기열에 있으면 끝에 목록으로만 보여 준다.
+- `ready`가 아닌 폴더를 사람의 답 없이 돌리지 않는다.
 - 푸시·머지 규칙은 `docs/dev/git.md` "PR".

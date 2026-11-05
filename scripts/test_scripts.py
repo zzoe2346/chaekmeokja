@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""ship_check.py·queue_status.py 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
+gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). red_check.py는 Gradle이 필요해 여기서 돌리지 않는다.
+
+실행: python3 -I scripts/test_scripts.py -v
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SHIP = HERE / "ship_check.py"
+QUEUE = HERE / "queue_status.py"
+FOLDER = "2026-12-01-book-shelf"
+TEST_FILE = "server/src/test/java/com/chaekmeokja/acceptance/bookshelf/ShelfTest.java"
+SUPPORT_FILE = "server/src/test/java/com/chaekmeokja/acceptance/support/ApiAssertions.java"
+
+BASE_TEST = textwrap.dedent("""\
+    package com.chaekmeokja.acceptance.bookshelf;
+
+    import static com.chaekmeokja.acceptance.support.ApiAssertions.expectError;
+
+    class ShelfTest extends AcceptanceTest {
+
+        @Test
+        @DisplayName("LIB-01 V1 남의 책장 → 404 NOT_FOUND")
+        void other() {
+            var user = signUp();
+            clock().advance(Duration.ofMinutes(5));
+            expectError(user.api().get().uri("/shelves/x").exchange(), 404, "NOT_FOUND");
+        }
+    }
+    """)
+
+SPEC = textwrap.dedent("""\
+    # Spec: 책장
+
+    intent: [intent.md](intent.md) · previous: none
+    depends: none
+    roadmap: 3
+
+    ## Design
+
+    ## Decisions
+
+    - Dependencies: software.amazon.awssdk:s3 (사진 업로드 URL)
+
+    ## Verify
+
+    - V2 (LIB-01) 내 책장 → 200
+
+    ## Deferred
+
+    none
+    """)
+
+REPORT = textwrap.dedent("""\
+    # Report: 책장
+
+    Stopped: none
+
+    ## Read first
+
+    ## Risk decisions
+
+    | Risk | Severity | Decision | Why | PR |
+    | --- | --- | --- | --- | --- |
+    | 경계 | Medium | kept | 결과 같음 | #2 |
+    """)
+
+GOOD_BODY = textwrap.dedent("""\
+    ## Why
+
+    책장.
+
+    ## Review focus
+
+    - Reversible: yes
+    - Risk decisions: fixed 0, kept 1 (report.md)
+    - Changed expectations: none
+    - Unfixed high: none
+
+    ## Scope
+    """)
+
+BUILD = 'dependencies {\n\timplementation("org.springframework.boot:spring-boot-starter-webmvc")\n}\n'
+
+V2_TEST = textwrap.dedent("""\
+    package com.chaekmeokja.acceptance.bookshelf;
+
+    class MineTest extends AcceptanceTest {
+
+        @Test
+        @DisplayName("LIB-01 V2 내 책장 → 200")
+        void mine() {
+            signUp().api().get().uri("/shelves/me").exchange().expectStatus().isOk();
+        }
+    }
+    """)
+
+
+def run(cmd, cwd, env=None, check=True):
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
+    if check and p.returncode != 0:
+        raise AssertionError("%s\n%s%s" % (cmd, p.stdout, p.stderr))
+    return p
+
+
+class Repo:
+    def __init__(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="ship-test-"))
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        self.write(TEST_FILE, BASE_TEST)
+        self.write(SUPPORT_FILE, "public final class ApiAssertions {\n"
+                                 "    public static void expectError(Object r, int s, String c) { check(r, s, c); }\n}\n")
+        self.write("server/build.gradle.kts", BUILD)
+        self.write("server/src/main/resources/db/migration/V1__init.sql", "create table a (id bigint);\n")
+        self.write("server/src/main/java/com/chaekmeokja/App.java", "class App {}\n")
+        self.commit("chore: base")
+        self.bodies = {}
+
+    def git(self, *args):
+        return run(["git"] + list(args), self.dir).stdout
+
+    def write(self, path, text):
+        f = self.dir / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+
+    def edit(self, path, old, new):
+        f = self.dir / path
+        text = f.read_text()
+        assert old in text, old
+        f.write_text(text.replace(old, new))
+
+    def commit(self, msg):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", msg)
+
+    def docs_layer(self, spec=SPEC, report=REPORT):
+        self.git("switch", "-q", "-c", "work/%s/docs" % FOLDER, "main")
+        self.write("docs/work/%s/intent.md" % FOLDER, "# Intent\n")
+        self.write("docs/work/%s/spec.md" % FOLDER, spec)
+        self.commit("docs(book): 책장 intent·spec")
+        self.write("docs/work/%s/plan.md" % FOLDER, "# Plan\n")
+        self.write("docs/work/%s/report.md" % FOLDER, report)
+        self.commit("docs(book): 책장 plan")
+
+    def unit_layer(self, name="shelf"):
+        self.git("switch", "-q", "-c", "work/%s/%s" % (FOLDER, name))
+        self.write("server/src/test/java/com/chaekmeokja/acceptance/bookshelf/MineTest.java", V2_TEST)
+        self.commit("test(book): 책장 인수 테스트 (LIB-01)")
+        self.write("server/src/main/java/com/chaekmeokja/book/Shelf.java", "class Shelf {}\n")
+        self.commit("feat(book): 책장 (LIB-01)")
+
+    def ship(self, layers, extra=()):
+        lines = []
+        for i, (head, body) in enumerate(layers):
+            base = layers[i - 1][0] if i else "main"
+            bf = self.dir.parent / ("%s-body-%d.md" % (self.dir.name, i))
+            bf.write_text(body)
+            lines.append("%d\t%s\t%s\t%s" % (i + 1, head, base, bf))
+        lf = self.dir.parent / ("%s-layers.tsv" % self.dir.name)
+        lf.write_text("\n".join(lines) + "\n")
+        env = dict(os.environ, SHIP_CHECK_LAYERS=str(lf))
+        return run([sys.executable, "-I", str(SHIP), FOLDER, "--skip-ci", "--main", "main"] + list(extra),
+                   self.dir, env=env, check=False)
+
+    def standard(self, unit_body=GOOD_BODY):
+        return [("work/%s/docs" % FOLDER, GOOD_BODY), ("work/%s/shelf" % FOLDER, unit_body)]
+
+
+class ShipCheckTest(unittest.TestCase):
+
+    def setUp(self):
+        self.r = Repo()
+        self.r.docs_layer()
+        self.r.unit_layer()
+
+    def assertFails(self, p, needle):
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn(needle, p.stdout)
+
+    def test_clean_stack_passes(self):
+        p = self.r.ship(self.r.standard())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("머지해도 된다", p.stdout)
+
+    def test_feat_commit_touching_existing_test_fails(self):
+        self.r.edit(TEST_FILE, '404, "NOT_FOUND"', '200, "OK"')
+        self.r.commit("feat(book): 고침")
+        self.assertFails(self.r.ship(self.r.standard()), "구현 커밋")
+
+    def test_feat_commit_commenting_out_assertion_fails(self):
+        # 지운 줄 없이 더하기만으로 단언을 끄는 수법
+        self.r.edit(TEST_FILE, "        expectError(", "        /*\n        expectError(")
+        self.r.edit(TEST_FILE, '"NOT_FOUND");\n', '"NOT_FOUND");\n        */\n')
+        self.r.commit("feat(book): 고침")
+        self.assertFails(self.r.ship(self.r.standard()), "구현 커밋")
+
+    def test_test_commit_commenting_out_assertion_fails(self):
+        self.r.edit(TEST_FILE, "        expectError(", "        /*\n        expectError(")
+        self.r.edit(TEST_FILE, '"NOT_FOUND");\n', '"NOT_FOUND");\n        */\n')
+        self.r.commit("test(book): 테스트 더하기 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "주석으로 감쌌다")
+
+    def test_shadowing_support_helper_fails(self):
+        self.r.edit(TEST_FILE, "    @Test\n", "    private static void expectError(Object r, int s, String c) {\n    }\n\n    @Test\n")
+        self.r.commit("test(book): 시계 준비 고침 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "static import를 가린다")
+
+    def test_overwriting_actual_with_if_fails(self):
+        self.r.edit(TEST_FILE, "        var user = signUp();\n",
+                    "        var user = signUp();\n        if (System.nanoTime() > 0) status = 404;\n")
+        self.r.commit("test(book): 준비 고침 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "판정을 끌 수 있는 줄")
+
+    def test_setup_fix_changing_setup_only_is_note(self):
+        self.r.edit(TEST_FILE, "        var user = signUp();\n", "        var user = refreshed(signUp());\n")
+        self.r.commit("test(book): 토큰 갱신 준비 고침 (LIB-01)")
+        p = self.r.ship(self.r.standard())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("Changed setup", p.stdout)
+
+    def test_setup_fix_changing_expectation_fails(self):
+        self.r.edit(TEST_FILE, '404, "NOT_FOUND"', '200, "OK"')
+        self.r.commit("test(book): 준비 고침 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "판정 줄")
+
+    def test_setup_fix_changing_clock_advance_fails(self):
+        # 시간 시나리오에서 시계 이동 값은 입력이다
+        self.r.edit(TEST_FILE, "ofMinutes(5)", "ofMinutes(1)")
+        self.r.commit("test(book): 시계 준비 고침 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "판정 줄")
+
+    def test_first_test_commit_with_main_code_fails(self):
+        self.r.git("switch", "-q", "-c", "work/%s/extra" % FOLDER)
+        self.r.write("server/src/test/java/com/chaekmeokja/acceptance/bookshelf/XTest.java", V2_TEST.replace("MineTest", "XTest"))
+        self.r.write("server/src/main/java/com/chaekmeokja/book/X.java", "class X {}\n")
+        self.r.commit("test(book): 테스트와 구현을 같이 (LIB-01)")
+        layers = self.r.standard() + [("work/%s/extra" % FOLDER, GOOD_BODY)]
+        self.assertFails(self.r.ship(layers), "테스트 밖 파일")
+
+    def test_scoring_and_resources_paths_fail(self):
+        self.r.write("server/src/test/resources/junit-platform.properties", "x=1\n")
+        self.r.write("server/src/test/java/com/chaekmeokja/ArchitectureRulesTest.java", "class A {}\n")
+        self.r.write(".github/workflows/x.yml", "on: push\n")
+        self.r.write("worker/main.py", "print(1)\n")
+        self.r.commit("feat(book): 여기저기")
+        p = self.r.ship(self.r.standard())
+        for path in ["junit-platform.properties", "ArchitectureRulesTest.java", ".github/workflows/x.yml", "worker/main.py"]:
+            self.assertIn(path, p.stdout)
+        self.assertEqual(p.returncode, 1)
+
+    def test_spec_change_above_docs_layer_fails(self):
+        self.r.edit("docs/work/%s/spec.md" % FOLDER, "- V2 (LIB-01) 내 책장 → 200\n", "")
+        self.r.commit("feat(book): Verify 줄이기")
+        self.assertFails(self.r.ship(self.r.standard()), "spec.md")
+
+    def test_support_change_fails_and_addition_is_note(self):
+        self.r.edit(SUPPORT_FILE, "check(r, s, c);", "")
+        self.r.commit("test(book): 도우미 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "공통 도우미의 있던 코드")
+
+    def test_support_addition_is_note(self):
+        self.r.edit(SUPPORT_FILE, "\n}\n", "\n    public static void expectOk(Object r) { check(r, 200, null); }\n}\n")
+        self.r.commit("test(book): 도우미 더하기 (LIB-01)")
+        p = self.r.ship(self.r.standard())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("공통 도우미에 더했다", p.stdout)
+
+    def test_dependency_in_spec_passes_and_other_fails(self):
+        self.r.edit("server/build.gradle.kts", "}\n", '\timplementation("software.amazon.awssdk:s3")\n}\n')
+        self.r.commit("feat(book): s3")
+        p = self.r.ship(self.r.standard())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("승인된 의존성", p.stdout)
+        self.r.edit("server/build.gradle.kts", "}\n", '\timplementation("org.projectlombok:lombok")\n}\n')
+        self.r.commit("feat(book): lombok")
+        self.assertFails(self.r.ship(self.r.standard()), "org.projectlombok:lombok")
+
+    def test_build_file_non_dependency_line_fails(self):
+        self.r.edit("server/build.gradle.kts", "}\n", "}\ntasks.test { enabled = false }\n")
+        self.r.commit("feat(book): 테스트 끄기")
+        self.assertFails(self.r.ship(self.r.standard()), "의존성이 아닌 줄")
+
+    def test_migration_rules(self):
+        self.r.write("server/src/main/resources/db/migration/V2__shelf.sql", "create table s (id bigint);\n")
+        self.r.commit("feat(book): 표")
+        self.assertEqual(self.r.ship(self.r.standard()).returncode, 0)
+        self.r.write("server/src/main/resources/db/migration/V3__drop.sql", "-- 정리\nalter table a drop column id;\n")
+        self.r.commit("feat(book): 칼럼 지우기")
+        self.assertFails(self.r.ship(self.r.standard()), "DROP COLUMN".lower().split()[0])
+        self.r.git("reset", "-q", "--hard", "HEAD~1")
+        self.r.edit("server/src/main/resources/db/migration/V1__init.sql", "bigint", "text")
+        self.r.commit("feat(book): 옛 파일 고침")
+        self.assertFails(self.r.ship(self.r.standard()), "있던 마이그레이션")
+
+    def test_migration_number_not_above_main_fails(self):
+        self.r.write("server/src/main/resources/db/migration/V1__again.sql", "create table b (id bigint);\n")
+        self.r.commit("feat(book): 번호 겹침")
+        self.assertFails(self.r.ship(self.r.standard()), "번호가 main의 마지막")
+
+    def test_review_focus_extra_bullet_fails(self):
+        body = GOOD_BODY.replace("- Unfixed high: none", "- Unfixed high: none\n- api.java:12 남의 책이 보인다")
+        self.assertFails(self.r.ship(self.r.standard(body)), "정해지지 않은 줄")
+
+    def test_review_focus_unfixed_high_fails(self):
+        body = GOOD_BODY.replace("- Unfixed high: none", "- Unfixed high: Api.java:12 남의 책이 보인다")
+        self.assertFails(self.r.ship(self.r.standard(body)), "고치지 않은 높음")
+
+    def test_review_focus_template_comment_only_passes(self):
+        # 템플릿 안내 주석은 지워지고, Changed setup 아래 줄은 된다
+        body = GOOD_BODY.replace("- Changed expectations: none",
+                                 "- Changed expectations: none <!-- 안내 -->\n  - Changed setup: 시계 토큰 갱신")
+        p = self.r.ship(self.r.standard(body))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_missing_unfixed_high_line_fails(self):
+        body = GOOD_BODY.replace("- Unfixed high: none\n", "")
+        self.assertFails(self.r.ship(self.r.standard(body)), "Unfixed high")
+
+    def test_high_kept_in_report_fails(self):
+        self.r.edit("docs/work/%s/report.md" % FOLDER, "| 경계 | Medium | kept |", "| 경계 | High | kept |")
+        self.r.commit("feat(book): report")
+        self.assertFails(self.r.ship(self.r.standard()), "고치지 않고 둔 높음")
+
+    def test_verify_missing_in_source_fails(self):
+        self.r.edit("docs/work/%s/spec.md" % FOLDER, "## Deferred", "- V3 (LIB-01) 없는 시나리오 → 200\n\n## Deferred")
+        self.r.git("switch", "-q", "work/%s/docs" % FOLDER)
+        self.r.commit("docs(book): V3")
+        self.r.git("switch", "-q", "work/%s/shelf" % FOLDER)
+        self.r.git("rebase", "-q", "work/%s/docs" % FOLDER)
+        self.assertFails(self.r.ship(self.r.standard()), "V3")
+
+    def test_junit_skipped_or_commented_name_fails(self):
+        junit = self.r.dir.parent / (self.r.dir.name + "-junit")
+        junit.mkdir()
+        (junit / "TEST-x.xml").write_text(
+            '<testsuite><testcase classname="com.chaekmeokja.acceptance.bookshelf.MineTest" name="LIB-01 V2 내 책장 → 200">'
+            '<skipped/></testcase>'
+            '<testcase classname="com.chaekmeokja.acceptance.bookshelf.ShelfTest" name="LIB-01 V1 남의 책장 → 404 NOT_FOUND"/>'
+            '</testsuite>')
+        p = self.r.ship(self.r.standard(), ["--junit", str(junit)])
+        self.assertFails(p, "V2 테스트가 skipped")
+
+    def test_junit_name_from_unchanged_class_does_not_count(self):
+        # 이 스택이 바꾸지 않은 클래스(다른 기능)의 같은 V 번호는 치지 않는다
+        junit = self.r.dir.parent / (self.r.dir.name + "-junit")
+        junit.mkdir()
+        (junit / "TEST-x.xml").write_text(
+            '<testsuite><testcase classname="com.chaekmeokja.acceptance.bookshelf.ShelfTest" name="LIB-01 V2 남의 책장 → 404"/>'
+            '</testsuite>')
+        self.assertFails(self.r.ship(self.r.standard(), ["--junit", str(junit)]), "V2 를 확인하는 테스트가 실행되지 않았다")
+
+    def test_junit_all_passed(self):
+        junit = self.r.dir.parent / (self.r.dir.name + "-junit")
+        junit.mkdir()
+        (junit / "TEST-x.xml").write_text(
+            '<testsuite><testcase classname="com.chaekmeokja.acceptance.bookshelf.MineTest" name="LIB-01 V2 내 책장 → 200"/>'
+            '</testsuite>')
+        p = self.r.ship(self.r.standard(), ["--junit", str(junit)])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("Verify 1개 중 1개가 실행·통과", p.stdout)
+
+    def test_stack_behind_main_fails(self):
+        self.r.git("switch", "-q", "main")
+        self.r.write("README.md", "x\n")
+        self.r.commit("chore: 도구 PR")
+        self.assertFails(self.r.ship(self.r.standard()), "최신 main 위에 있지 않다")
+
+    def test_old_format_spec_is_env_error(self):
+        r = Repo()
+        r.docs_layer(spec="# Spec\n\n## Verify\n\n- 로그인 된다\n")
+        r.unit_layer()
+        self.assertEqual(r.ship(r.standard()).returncode, 2)
+
+
+class QueueStatusTest(unittest.TestCase):
+
+    def status(self, r, prs=()):
+        pf = r.dir.parent / (r.dir.name + "-prs.json")
+        pf.write_text(json.dumps(list(prs)))
+        env = dict(os.environ, QUEUE_STATUS_PRS=str(pf))
+        p = run([sys.executable, "-I", str(QUEUE), "--json"], r.dir, env=env)
+        return {row["folder"]: row for row in json.loads(p.stdout)}
+
+    def design_only(self, r, folder, depends="none", roadmap=5):
+        r.git("switch", "-q", "-c", "work/%s/docs" % folder, "main")
+        r.write("docs/work/%s/spec.md" % folder, "# Spec\n\ndepends: %s\nroadmap: %d\n" % (depends, roadmap))
+        r.commit("docs: %s intent·spec" % folder)
+        r.git("switch", "-q", "main")
+
+    def setUp(self):
+        self.r = Repo()
+        # origin/main 흉내
+        self.r.git("update-ref", "refs/remotes/origin/main", "main")
+
+    def test_states(self):
+        r = self.r
+        self.design_only(r, "2026-12-01-book-a")
+        self.design_only(r, "2026-12-02-book-b", depends="2026-12-01-book-a (표)")
+        self.design_only(r, "2026-12-03-ios-c")
+        self.design_only(r, "2026-12-04-book-d", depends="2026-10-30-review")
+        # e: /slice만 하고 /build가 시작 전에 멈춤
+        self.design_only(r, "2026-12-05-book-e", roadmap=1)
+        r.git("switch", "-q", "work/2026-12-05-book-e/docs")
+        r.write("docs/work/2026-12-05-book-e/plan.md", "# Plan\n")
+        r.write("docs/work/2026-12-05-book-e/report.md", "# Report\n\nStopped: build 시작 조건: Docker 없음\n")
+        r.commit("docs: plan")
+        # f: /build 중 끊김(층 브랜치만)
+        self.design_only(r, "2026-12-06-book-f")
+        r.git("branch", "work/2026-12-06-book-f/unit-one", "work/2026-12-06-book-f/docs")
+        # g: PR 열림
+        self.design_only(r, "2026-12-07-book-g")
+        rows = self.status(r, [{"number": 9, "headRefName": "work/2026-12-07-book-g/docs"}])
+        self.assertEqual(rows["2026-12-01-book-a"]["state"], "ready")
+        self.assertEqual(rows["2026-12-02-book-b"]["state"], "waiting")
+        self.assertEqual(rows["2026-12-03-ios-c"]["state"], "skipped")
+        self.assertEqual(rows["2026-12-04-book-d"]["state"], "invalid")
+        self.assertEqual(rows["2026-12-05-book-e"]["state"], "started")
+        self.assertIn("Docker 없음", rows["2026-12-05-book-e"]["why"])
+        self.assertEqual(rows["2026-12-06-book-f"]["state"], "started")
+        self.assertIn("끊겼다", rows["2026-12-06-book-f"]["why"])
+        self.assertEqual(rows["2026-12-07-book-g"]["state"], "started")
+        self.assertIn("#9", rows["2026-12-07-book-g"]["why"])
+        # roadmap 번호가 앞인 것이 먼저
+        self.assertEqual(list(rows)[0], "2026-12-05-book-e")
+
+    def test_merged_folder_hidden_and_unblocks(self):
+        r = self.r
+        self.design_only(r, "2026-12-01-book-a")
+        self.design_only(r, "2026-12-02-book-b", depends="2026-12-01-book-a")
+        r.git("switch", "-q", "main")
+        r.git("merge", "-q", "--squash", "work/2026-12-01-book-a/docs")
+        r.commit("docs: a 머지")
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        rows = self.status(r)
+        self.assertNotIn("2026-12-01-book-a", rows)
+        self.assertEqual(rows["2026-12-02-book-b"]["state"], "ready")
+
+
+if __name__ == "__main__":
+    unittest.main()

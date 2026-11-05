@@ -26,18 +26,21 @@ disable-model-invocation: true
 
 ## 2. 스택 시작
 
-- docs 브랜치를 스택의 맨 아래로 삼는다: `gh stack init work/$ARGUMENTS/docs`(이미 있는 브랜치를 그대로 쓴다).
-- **이어 가기**: 이미 스택이 있으면(중간에 끊겼다가 다시 부른 경우) `gh stack view`로 어디까지 했는지 보고, 다음 단위부터 이어 간다.
+- **이어 가기부터 본다.** `git branch -a --list 'work/$ARGUMENTS/*'`에 단위 층이 이미 있으면(끊겼다가 다시 부른 경우, `/ship`이 멈춘 경우) init하지 않는다. `gh stack checkout work/$ARGUMENTS/docs`로 받고 `git rebase origin/main`이 아니라 `gh stack rebase`로 맞춘다. 층 이름은 plan의 `Branch:`라 단위와 바로 이어진다. 맨 위 층에 `test(` 커밋만 있고 `feat(` 커밋이 없으면 그 단위의 3.4(구현)부터, 둘 다 있으면 다음 단위부터. `/ship`이 멈춰 다시 불렸으면 report.md `Stopped:`의 층과 검사부터 고친다. 이어 가면 `Stopped:`를 `none`으로 되돌린다.
+- rebase 뒤 이 스택의 새 마이그레이션 번호가 main의 마지막 이하면, 그 파일을 만든 층에서 번호를 올린다(머지 전 파일이라 된다).
+- 처음이면 docs 브랜치를 스택의 맨 아래로 삼는다: `gh stack init work/$ARGUMENTS/docs`(이미 있는 브랜치를 그대로 쓴다).
+
+스택 명령은 이것만 쓴다(대화형 화면이 뜨지 않게): `gh stack init <브랜치>`, `gh stack add <브랜치>`, `gh stack view --json`, `gh stack checkout <브랜치>`, `gh stack rebase`, `gh stack push`, `gh stack submit --auto --open`. 강제 푸시(`git push -f`)는 하지 않는다.
 
 ## 3. 단위마다 (Units 위에서부터)
 
-1. **층 만들기**: `gh stack add work/$ARGUMENTS/<단위 이름>`. 단위 이름은 단위 제목을 짧은 영어 kebab-case로(`review-notification`).
+1. **층 만들기**: `gh stack add work/$ARGUMENTS/<plan의 Branch>`.
 2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 새 서브에이전트에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 이유를 report.md Not tested에 적고 이어 간다.
-3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이다.
-4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 단언·`@Test`·`@DisplayName`·입력·기대값은 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
+3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이고, `server/src/test/` 밖은 넣지 않는다. 이 뒤 구현 커밋은 있던 테스트 파일을 건드리지 않는다(`/ship` 검사 2, 새 테스트 파일은 된다).
+4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 파일은 고치지 않는다.** 판정 줄을 바꾸지 않고 준비만 고칠 길은 아래 "준비 고치기" 하나다(`/ship` 검사 2). 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
-7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test(<모듈>): <무엇> (<ID>)` 커밋으로 따로 남긴다.
+7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 다시 하는 리뷰는 한 번뿐이다. 그 리뷰에서 나온 새 지적은 고치지 않고 아래 기준대로 report.md에 적는다. 고칠 수 없는 "높음"은 PR 본문 `- Unfixed high:`에 적는다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`Severity`는 리뷰 등급 `High`·`Medium`·`Low`, `fixed`/`kept`와 이유). `High`를 `kept`로 적으면 `/ship`이 멈춘다. 리뷰 두 갈래의 답은 원문 그대로 PR 댓글로 남긴다(`gh pr comment`, 올린 뒤 4에서). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test(<모듈>): <무엇> (<ID>)` 커밋으로 따로 남긴다.
 8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `docs/work/templates/report.md`로 만든다. 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
 10. 다음 단위로.
@@ -85,7 +88,8 @@ disable-model-invocation: true
   - **Evidence**는 2의 구현 전 실패 출력과 5의 통과 출력
   - **Review focus**에 이 층에서 고치지 않은 "높음"이 있으면 그대로 적는다(`/ship` 검사 6)
 - 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent·spec과 Verify는 `/design`에서 승인됨, plan은 `/slice`"과 plan의 Units 목록.
-- PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸과 report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`). 스택이 머지되면 로드맵도 같이 맞게 된다.
+- PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸을 `완료 #<첫 PR>~#<마지막 PR>`로(스택은 한꺼번에 머지되므로 머지 전에 "완료"로 적는다. 기능의 일부만 했으면 `<ID 묶음> 완료 #…, <남은 것> 남음`), report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`).
+- 층마다 리뷰 두 갈래의 답을 PR 댓글로 남긴다(7).
 
 ## 5. 끝
 
@@ -102,6 +106,8 @@ disable-model-invocation: true
 
 - **판단이 필요하면** (이유가 무엇이든): spec에 가장 가까운 쪽으로 하고 report.md에 적은 뒤 이어 간다.
 - **통과시킬 수 없으면** (준비를 고쳐도 계속 실패하거나 기대값이 틀려 보이면): 테스트는 그대로 두고 이 층까지를 실패한 채로 커밋한다. 시도한 것과 이유를 Read first에 적고, 다음 단위로 가지 않고 4로 가서 올린다. CI가 빨가니 `/ship`이 멈춘다.
+- **시작 조건(0)에서 멈추면**: 무엇이 빠졌는지 보여 주고, report.md `Stopped:`를 `build 시작 조건: <무엇>`으로 docs 브랜치에 커밋한다. `/queue`가 이 줄을 보고 다시 꺼내지 않는다.
+- **승인된 spec이 "하지 않는 것"과 부딪히면**(기존 칼럼을 바꾸는 마이그레이션 등): 구현하지 않고 위 "통과시킬 수 없으면"처럼 이 단위까지 올린 뒤 Read first에 적는다. spec을 바꾸는 일은 `/design`이다.
 
 중간에 끊겼으면 다시 `/build $ARGUMENTS`를 부른다. 2의 "이어 가기"로 시작한다.
 

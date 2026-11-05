@@ -47,28 +47,42 @@
 
 ## Changing tests after the test commit
 
-`/build`에서 각 층의 첫 `test(` 커밋이 채점 기준이다. 그 뒤에는 이렇게 한다.
+`/build`에서 각 층의 첫 `test(` 커밋이 채점 기준이다. 그 커밋은 `server/src/test/`만 바꾼다. 그 뒤에는 이렇게 한다.
 
-| 줄 | 고칠 수 있나 |
+| 커밋 | 테스트 파일 |
 | --- | --- |
-| **판정 줄**: 단언(`assert…`, `expect…`, `isEqualTo`, `status()`), `@Test`, `@DisplayName`, 요청 입력, 기대값 리터럴 | 아니요. 더하는 것만 된다 |
-| **준비 줄**: 로그인, 시계, 데이터 넣기, 도우미, 주석 | 구현이 맞는데 준비 때문에 실패할 때만 된다. 커밋은 따로 `test(<모듈>): … 준비 고침` |
+| 구현(`feat(`, `fix(` 등) | 있던 테스트 파일은 건드리지 않는다. 새 테스트 파일만 된다 |
+| 테스트 더하기(`test(`) | 더하기만. 있던 판정 줄을 지우거나 고치거나 주석으로 감싸지 않는다 |
+| 준비 고침(`test(…): … 준비 고침`) | 준비 줄만 바꾼다. 판정 줄은 그대로 |
 
-- 절차는 `/build` "준비 고치기"에 있고, 검사는 `/ship` 검사 2가 한다. 아래 층에서 머지된 테스트의 판정 줄도 지우거나 고치지 않는다(검사 2가 아래 층과도 비교한다).
+| 줄 | 무엇 |
+| --- | --- |
+| **판정 줄** | 단언(`assert…`, `expect…`, `isEqualTo`, `status()` 등), `@Test`, `@DisplayName`, 요청 입력(`.uri(`, `.body(`), 기대값 리터럴, **시계 이동 값**(`advance(…)`: 시간 시나리오에서는 시계가 입력이다) |
+| **준비 줄** | 로그인, 토큰 갱신, 데이터 넣기, 도우미 호출, 주석 |
+
+- 어느 커밋이든 있던 테스트 파일에 판정을 끄는 줄(`catch (`, `return;`, `if (…) 값 =`, `@Disabled`, `@ExtendWith`, 공통 도우미와 같은 이름의 메서드)을 더하지 않는다.
+- 아래 층에서 머지된 테스트의 판정 줄도 지우거나 고치지 않는다.
+- 절차는 `/build` "준비 고치기", 검사는 `scripts/ship_check.py`(검사 2)가 한다. 판정 줄 모양의 정규식은 그 파일의 `JUDGMENT`다.
 - 기대값이 틀려 보이면 고치지 않는다. `/build` "막혔을 때"대로 한다.
 
 ## Machine checks
 
 `./gradlew test`에서 함께 돈다.
+
 - `ArchitectureRulesTest`가 인수 테스트에 대해 막는 것:
   - support 밖 import
   - 건너뛰기(`@Disabled`·조건부 실행·assume)
-  - `@DisplayName` 없음
-  - 단언 없음
+  - `@DisplayName` 없음, 단언 없음
+  - 최상위·`@Nested`가 아닌 안쪽 클래스의 테스트(JUnit이 돌리지 않는다)
+  - `@ExtendWith`·`@RegisterExtension`·`@MockitoBean`·`@TestConfiguration`·`@Primary`(support 밖)
+  - `AcceptanceTest`를 상속하지 않은 테스트 클래스
 - `ArchitectureRulesTest`가 그 밖에 막는 것: 엔티티 public setter 등
 - `ModularityTest`: 모듈 경계(Spring Modulith)
 - `ErrorCodeDocTest`: `ErrorCode` enum과 `conventions.md` 에러 표
-- 이 파일들과 `TestcontainersConfiguration`은 작업 폴더 흐름에서 고치지 않는다. `acceptance/support/`는 더하기만 된다(새 도우미·새 메서드). 있던 코드를 바꾸려면 폴더 없는 PR로(`/ship` 검사 3)
+- `junit-platform.properties`: JUnit이 찾았지만 돌리지 못하는 테스트(발견 경고)를 실패로 친다
+- `AcceptanceTest`의 진입 메서드(`api`, `signUp`, `refreshed`, `login`, `clock` 등)는 `final`이라 테스트가 덮어쓸 수 없다
+
+`/ship`이 스택에 대해 보는 것(`scripts/ship_check.py`, `scripts/red_check.py`): 테스트 커밋 고정, 고칠 수 있는 곳(허용 목록과 채점 파일 목록은 `ship_check.py` 맨 위가 단일 출처), 마이그레이션, Verify마다 CI에서 실행·통과, 구현 전 실패. 스크립트 시험은 `python3 -I scripts/test_scripts.py`(CI `scripts-test`).
 
 ## Known pitfalls
 

@@ -4,7 +4,7 @@
 
 ## 라이브러리 고르기
 
-사람에게 묻지 않고 아래 기준으로 고르고, PR `Why`에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
+아래 기준으로 고르고, PR `Why`에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다. 작업 폴더 흐름에서는 `/design`이 spec `Dependencies:`로 승인받고, `/build`는 그 줄에 있는 것만 더한다(`/ship` 검사 3).
 
 1. Spring Boot가 버전을 관리하는 공식 starter·모듈이 있으면 그것을 쓴다.
 2. 없으면 그 서비스의 공식 SDK(예: AWS SDK, Anthropic Java SDK)를 쓴다.
@@ -82,6 +82,6 @@ src/main/java/com/chaekmeokja/
 
 쓰는 법, 커밋 뒤 고치기, 기계 검사, 알려진 함정은 [`docs/dev/testing.md`](../docs/dev/testing.md). 여기는 서버에서만 필요한 것.
 
-- 인수 테스트: `src/test/java/com/chaekmeokja/acceptance/<기능>/`, 도우미는 `acceptance/support/`.
+- 인수 테스트 자리와 패키지 이름은 `testing.md` "Acceptance tests".
 - 목은 `@MockitoBean`(Boot 4, 위 "Spring Boot 4 주의"), 통합 테스트는 Testcontainers PostgreSQL.
 - 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.

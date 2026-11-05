@@ -16,6 +16,7 @@
 - **지금은 처음 만드는 단계다(사용자 없음).** 먼저 머지하고, 사람은 뒤에 report.md를 본다. 리뷰가 찾은 위험도 `/build`가 고칠지 둘지 정해 Risk decisions에 적는다. 출시 전에 다시 엄하게 한다([`dev/ideas.md`](../dev/ideas.md)).
 - **사람이 하는 일은 셋이다.** 원할 때 설계하고 Verify를 승인한다. 알림을 받으면 report.md의 Read first나 `/ship`이 멈춘 줄을 보고, 뒤집을 것은 `/design`이나 `fix/…` PR로 넘긴다. 스킬·CI를 바꾸는 PR을 "머지해"로 승인한다.
 - **스킬은 묻지 않는다.** 모호하면 가정하고 report.md에 적은 뒤 이어 간다. 되돌리기 어려운 것(머지된 마이그레이션, 채점 파일, 실패한 테스트)은 `/ship`의 기계 검사가 멈춘다.
+- **기계로 볼 수 있는 것은 스크립트가 본다.** 대기열 상태는 `scripts/queue_status.py`, 머지 검사는 `scripts/ship_check.py`·`red_check.py`(main의 것을 돌린다). 스킬은 돌리고 결과를 보여 준다. 멈춘 스킬은 report.md `Stopped:`에 적어 다음 `/queue`가 다시 꺼내지 않게 한다.
 - **사람이 보는 곳은 PR이 아니라 Verify다.** 승인한 Verify가 그대로 테스트되고 통과하면 머지한다. 테스트는 구현을 모르는 서브에이전트가 쓰고, 구현은 테스트 커밋의 판정 줄을 고칠 수 없다([`dev/testing.md`](../dev/testing.md) "Changing tests after the test commit", `/ship`이 diff로 검사).
 - **구현은 한 번에 하나다.** 설계는 몇 개든 쌓아도 되지만, 마이그레이션 번호와 공통 코드가 겹치므로 `/queue`는 하나를 머지한 뒤 다음을 꺼낸다. 폴더 하나만 바로 하려면 `/slice <폴더>`를 부른다(뒤는 이어서 돈다).
 - **찾은 문제는 PR에 묻히지 않게 [`dev/lessons.md`](../dev/lessons.md)에 쌓는다.**
@@ -38,7 +39,7 @@ intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 두 �
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
 - 구현하다 plan과 달라지면 그 단위의 층에서 report.md Changes에 한 줄 더한다. plan은 고치지 않는다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
-- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`), 의존성 패치 버전. `/ship`이 `.claude/`·`.github/` 변경에서 멈추고, Verify ID가 서버 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다.
+- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다.
 
 ## 기능 ID 읽는 법
 
