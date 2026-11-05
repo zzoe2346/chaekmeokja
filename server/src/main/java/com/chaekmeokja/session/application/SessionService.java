@@ -136,6 +136,14 @@ public class SessionService implements Sessions {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public String publicIdOf(long sessionId) {
+		return sessions.findById(sessionId)
+			.map(ReadingSession::publicId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	@Override
 	@Transactional
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
