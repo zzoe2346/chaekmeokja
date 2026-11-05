@@ -1,0 +1,37 @@
+package com.chaekmeokja.acceptance.photocapture;
+
+import javax.sql.DataSource;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * 사진 행을 DB에서 직접 본다. 이 단위에는 사진 목록 API가 없어 "사진 행 없음"과 "{@code clientOcr}를 그대로 저장"을
+ * API로 확인할 수 없기 때문이다(spec "데이터"의 {@code page_images}).
+ */
+final class PhotoRows {
+
+	private static final JsonMapper JSON = JsonMapper.builder().build();
+
+	private final JdbcTemplate jdbc;
+
+	PhotoRows(DataSource dataSource) {
+		this.jdbc = new JdbcTemplate(dataSource);
+	}
+
+	/** 이 사용자(us_…)의 사진 행 수 */
+	long countOfUser(String userPublicId) {
+		return jdbc.queryForObject("""
+				SELECT count(*) FROM page_images p JOIN users u ON u.id = p.user_id WHERE u.public_id = ?
+				""", Long.class, userPublicId);
+	}
+
+	/** 이 사진(ph_…)의 {@code client_ocr} */
+	JsonNode clientOcr(String photoPublicId) {
+		String text = jdbc.queryForObject("SELECT client_ocr::text FROM page_images WHERE public_id = ?",
+				String.class, photoPublicId);
+		return text == null ? JSON.nullNode() : JSON.readTree(text);
+	}
+
+}

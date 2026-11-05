@@ -51,6 +51,12 @@ public abstract class AcceptanceTest {
 		FakeProviders.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
 	}
 
+	/** 사진 저장소: 실제 S3 호환 저장소({@link PhotoStorageContainer})에 서버를 잇는다 */
+	@DynamicPropertySource
+	static void photoStorage(DynamicPropertyRegistry registry) {
+		PhotoStorageContainer.serverProperties().forEach((key, value) -> registry.add(key, () -> value));
+	}
+
 	@BeforeEach
 	void setUpClient() {
 		TestClock.shared().reset();
