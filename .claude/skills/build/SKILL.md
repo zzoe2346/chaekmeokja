@@ -38,7 +38,7 @@ disable-model-invocation: true
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
 7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
-8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `/slice` 스킬의 report.md 틀로 만든다. 이 층의 커밋에 넣는다.
+8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `docs/work/templates/report.md`로 만든다. 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
 10. 다음 단위로.
 
@@ -80,14 +80,10 @@ disable-model-invocation: true
 ## 4. 올리기
 
 - 회고가 끝나면 `gh stack submit --auto --open`으로 스택 전체를 올린다.
-- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`docs/dev/git.md` "커밋 메시지"). 본문은 `.github/pull_request_template.md`를 채우고, 안내 주석은 지운다. 40줄 안쪽.
-  - **Stack 줄**: 몇 번째 층인지, plan의 Units 번호, Done when의 ID
-  - **Why**: 이 단위가 무엇을 동작하게 하나, 이 방법을 고른 이유와 약점(plan의 Shape·Rejected에서)
-  - **What changed**: 1~3불릿이나 가장 작은 그림 하나. 파일별 목록은 쓰지 않는다
-  - **Evidence**: 테스트가 구현 전에 실패한 출력 → 통과한 출력, Verify 출력
-  - **Verify**: 이 층의 Verify ID마다 `V<번호> — 테스트 이름 — 넣은 것 / 확인한 것` 한 줄
-  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), Risk decisions(이 층의 `fixed`·`kept` 수와 report.md 링크, 없으면 none), Changed expectations(없어야 정상, 준비를 고쳤으면 `Changed setup:`), 고치지 않은 "높음". 가정, 위험 판단, 확인하지 않는 것은 report.md에 있으니 여기 다시 쓰지 않는다
-  - **Scope**: Not in this PR(다음 층, Deferred), Out of scope changes(Touches 밖을 고쳤으면 이유)
+- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`docs/dev/git.md` "커밋 메시지"). 본문은 `.github/pull_request_template.md`를 절마다 주석대로 채운다. 템플릿에 없는 것만 여기 적는다.
+  - **Why**의 재료는 plan의 Shape·Rejected
+  - **Evidence**는 2의 구현 전 실패 출력과 5의 통과 출력
+  - **Review focus**에 이 층에서 고치지 않은 "높음"이 있으면 그대로 적는다(`/ship` 검사 6)
 - 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent·spec과 Verify는 `/design`에서 승인됨, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸과 report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`). 스택이 머지되면 로드맵도 같이 맞게 된다.
 
@@ -115,4 +111,4 @@ disable-model-invocation: true
 - 모듈 경계 검사를 통과하려고 내부 타입을 공개로 옮기기만 하거나, 검사 규칙을 고치지 않는다.
 - intent, spec, plan을 고치지 않는다. 달라진 것은 report.md에 적는다.
 - 기존 테이블·칼럼을 바꾸거나 지우는 마이그레이션을 쓰지 않는다(더하는 것만). 필요하면 Read first에 적는다.
-- 머지하지 않는다(머지는 `/ship`). 자동 머지를 켜지 않는다. `main`에 직접 푸시하지 않는다.
+- 머지하지 않는다(머지는 `/ship`). 푸시·머지 규칙은 `docs/dev/git.md` "PR".

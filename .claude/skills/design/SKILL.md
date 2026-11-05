@@ -59,7 +59,7 @@ disable-model-invocation: true
 
 `/queue`는 `depends:`에 적힌 폴더가 모두 머지된 설계만 꺼낸다. 사람에게 묻지 않고 네가 판단해 적고, Verify와 함께 보여 확인받는다.
 
-- 이 기능이 쓰는 테이블, 모듈, 이벤트를 만드는 작업 폴더가 아직 머지되지 않았으면 적는다. 머지 안 된 설계 목록은 `git for-each-ref --format='%(refname:short)' 'refs/heads/work/*/docs'` 중 `git cat-file -e origin/main:docs/work/<폴더>/spec.md`가 실패하는 것이다.
+- 이 기능이 쓰는 테이블, 모듈, 이벤트를 만드는 작업 폴더가 아직 머지되지 않았으면 적는다. 머지 안 된 설계 목록을 찾는 명령은 `/queue` "1. 대기열 보기".
 - 로드맵(`docs/dev/roadmap.md`)의 순서와 "시작 전에" 칸도 본다. 아직 채택되지 않은 ADR처럼 폴더가 아닌 조건이면 depends가 아니라 Deferred나 질문으로 다룬다.
 - 폴더마다 이유를 괄호에 한 줄. 이미 머지된 폴더는 적지 않는다. 없으면 `none`.
 
