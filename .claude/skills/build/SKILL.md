@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /build $ARGUMENTS
 
-`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 `/design`에서 intent·spec과 Verify를 승인했고, plan은 `/slice`가 남겼다. 사람을 부르지 않는다. 모호한 것은 가정하고, 정한 것과 못 한 것을 `docs/work/$ARGUMENTS/report.md`에 적는다. 사람은 머지된 뒤 이 파일을 본다. 되돌리기 어려운 것은 `/ship`의 기계 검사가 막는다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
+`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 `/design`에서 intent·spec과 Verify를 승인했고, plan은 `/slice`가 남겼다. 사람을 부르지 않는다. 모호한 것은 가정하고, 리뷰가 찾은 위험은 고칠지 둘지 네가 정한다. 정한 것과 못 한 것을 `docs/work/$ARGUMENTS/report.md`에 적는다. 사람은 머지된 뒤 이 파일을 보고 뒤집을 것을 고른다. 되돌리기 어려운 것은 `/ship`의 기계 검사가 막는다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
 
 ## 0. 시작 조건
 
@@ -32,13 +32,13 @@ disable-model-invocation: true
 ## 3. 단위마다 (Units 위에서부터)
 
 1. **층 만들기**: `gh stack add work/$ARGUMENTS/<단위 이름>`. 단위 이름은 단위 제목을 짧은 영어 kebab-case로(`review-notification`).
-2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 새 서브에이전트에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다.
+2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 새 서브에이전트에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 이유를 report.md Not tested에 적고 이어 간다.
 3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이다.
-4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 테스트 코드는 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
+4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 단언·`@DisplayName`·입력·기대값은 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
-7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"은 고치거나, 고치지 않는 이유를 PR 본문에 남긴다. "낮음"은 남기기만 한다. 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
-8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 고치지 않은 리뷰 지적은 Left over. 줄마다 `<단위>:`로 시작한다. 파일이 없으면 `/slice` 스킬의 report.md 틀로 만든다. 이 층의 커밋에 넣는다.
+7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
+8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `/slice` 스킬의 report.md 틀로 만든다. 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
 10. 다음 단위로.
 
@@ -48,9 +48,19 @@ disable-model-invocation: true
 
 - 넘길 것: intent, spec(특히 이 단위의 Verify 줄), plan의 이 단위, `server/CLAUDE.md` "테스트", `acceptance/support/`와 같은 기능의 기존 테스트
 - 넘기지 않을 것: 이 단위의 구현 계획을 넘는 설명, 구현 코드(아직 없다)
-  > 이 단위의 Verify 줄마다 테스트를 써라. 인수 테스트는 HTTP 입구로(`acceptance/<기능>/`), `@DisplayName`은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. 기대값은 Verify 줄의 고정값을 그대로 쓴다. 대조군과 짝인 줄은 한 테스트 안에서 둘 다 확인한다. 구현에 쓸 클래스를 지어내 import하지 말고 HTTP와 DB로만 확인해라. Verify 줄이 모호하거나 서로 어긋나면 쓰지 말고 그렇다고 답해라.
+  > 이 단위의 Verify 줄마다 테스트를 써라. 시계(`TestClock`)를 액세스 토큰 수명보다 많이 움직이면 토큰이 만료되니 `refreshed(user)`로 다시 로그인해라. 인수 테스트는 HTTP 입구로(`acceptance/<기능>/`), `@DisplayName`은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. 기대값은 Verify 줄의 고정값을 그대로 쓴다. 대조군과 짝인 줄은 한 테스트 안에서 둘 다 확인한다. 구현에 쓸 클래스를 지어내 import하지 말고 HTTP와 DB로만 확인해라. Verify 줄이 모호하거나 서로 어긋나면 쓰지 말고 그렇다고 답해라.
 
 서브에이전트가 Verify가 모호하다고 답하면, 그 줄을 spec의 다른 부분과 가장 잘 맞게 읽은 해석을 정해 다시 맡기고 report.md Assumptions에 적는다. Verify ID가 없는 옛 형식 spec이면 plan의 Tests를 넘기고, `@DisplayName`은 `"<기능 ID> <상황> → <기대>"`로 쓴다.
+
+## 준비 고치기
+
+테스트가 구현이 아니라 준비 때문에 실패할 때만. 테스트를 쓴 서브에이전트(없으면 같은 지시로 새 서브에이전트)에게 실패 출력을 넘긴다.
+
+> 이 테스트가 준비 때문에 실패한다. 준비 줄(로그인, 시계, 데이터 넣기, 도우미)만 고쳐라. 단언, `@DisplayName`, 요청 입력, 기대값은 그대로 둔다. 그것을 바꿔야 통과한다면 고치지 말고 그렇다고 답해라.
+
+- 커밋은 따로: `test(<모듈>): <무엇> 준비 고침 (<ID>)`. 한 층에 한 번.
+- report.md Changes에 무엇을 왜 고쳤는지, PR 본문 Changed expectations 아래에 `Changed setup:` 한 줄.
+- 서브에이전트가 "바꿔야 한다"고 답하면 "막혔을 때"대로 한다.
 
 ## 리뷰
 
@@ -61,11 +71,11 @@ disable-model-invocation: true
 - **② 위험·규칙** (넘길 것: 이 층의 diff, spec의 Verify, `docs/dev/risk.md`, 고친 폴더의 `CLAUDE.md`, `docs/common/architecture.md` "모듈 경계")
   > risk.md의 의심 신호에 걸린 줄마다 "물어볼 질문"에 답하고, 그 답을 확인하는 Verify ID와 테스트 이름을 대라. Verify에 없는 위험이면 "Verify 밖"이라고 적어라. CLAUDE.md 규칙과 모듈 경계를 어긴 곳을 적어라. 스타일은 빼라.
 
-②에서 나온 "Verify 밖" 위험은 PR 본문 Review focus에 그대로 적는다. 하나라도 있으면 `/ship`이 그 층에서 멈추고 사람을 부른다. ①에서 나온 "일부러 안 한 것"은 Scope의 재료가 되고, "확인하지 않는 것"은 report.md Not tested에 옮긴다.
+②에서 나온 "Verify 밖" 위험은 3의 7대로 정하고 report.md Risk decisions에 적는다. PR 본문에는 다시 쓰지 않는다. ①에서 나온 "일부러 안 한 것"은 Scope의 재료가 되고, "확인하지 않는 것"은 report.md Not tested에 옮긴다.
 
 ## 회고
 
-모든 단위가 끝나면, 올리기 전에 이 스택에서 지적된 것을 돌아본다. 리뷰 지적(고친 것 포함), 막혔던 것, report.md의 Left over 중 다른 기능에서도 다시 날 수 있는 종류를 `docs/dev/lessons.md`에 한 줄씩 더하고 맨 위 층에 커밋한다(`docs(tooling): <폴더> 회고`). 이 기능에서만 날 일은 적지 않는다. 어떻게 막을지는 정하지 않는다.
+모든 단위가 끝나면, 올리기 전에 이 스택에서 지적된 것을 돌아본다. 리뷰 지적(고친 것 포함), 막혔던 것, report.md의 Risk decisions·Read first 중 다른 기능에서도 다시 날 수 있는 종류를 `docs/dev/lessons.md`에 한 줄씩 더하고 맨 위 층에 커밋한다(`docs(tooling): <폴더> 회고`). 이 기능에서만 날 일은 적지 않는다. 어떻게 막을지는 정하지 않는다.
 
 ## 4. 올리기
 
@@ -76,7 +86,7 @@ disable-model-invocation: true
   - **What changed**: 1~3불릿이나 가장 작은 그림 하나. 파일별 목록은 쓰지 않는다
   - **Evidence**: 테스트가 구현 전에 실패한 출력 → 통과한 출력, Verify 출력
   - **Verify**: 이 층의 Verify ID마다 `V<번호> — 테스트 이름 — 넣은 것 / 확인한 것` 한 줄
-  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), 리뷰 ②의 "Verify 밖" 위험(없으면 none), Changed expectations(없어야 정상), 고치지 않은 리뷰 지적과 이유. 가정과 확인하지 않는 것은 report.md에 있으니 여기 다시 쓰지 않는다
+  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), Risk decisions(이 층의 `fixed`·`kept` 수와 report.md 링크, 없으면 none), Changed expectations(없어야 정상, 준비를 고쳤으면 `Changed setup:`), 고치지 않은 "높음". 가정, 위험 판단, 확인하지 않는 것은 report.md에 있으니 여기 다시 쓰지 않는다
   - **Scope**: Not in this PR(다음 층, Deferred), Out of scope changes(Touches 밖을 고쳤으면 이유)
 - 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent·spec과 Verify는 `/design`에서 승인됨, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸과 report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`). 스택이 머지되면 로드맵도 같이 맞게 된다.
@@ -85,7 +95,7 @@ disable-model-invocation: true
 
 보여 줄 것:
 
-- **층 목록**: 아래 층부터 PR 번호, 한 줄 설명, Risk, "Verify 밖" 위험이 있는 층
+- **층 목록**: 아래 층부터 PR 번호, 한 줄 설명, Risk, Risk decisions의 `kept` 수
 - report.md의 줄 수(가정 n개, 바꾼 것 n개, 확인 안 한 것 n개, 남은 것 n개)와 Deferred
 
 이어서 `.claude/skills/ship/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 이 폴더 이름을 넣어 그대로 한다. 사람의 말을 기다리지 않는다.
@@ -95,7 +105,7 @@ disable-model-invocation: true
 사람을 부르지 않는다.
 
 - **판단이 필요하면** (이유가 무엇이든): spec에 가장 가까운 쪽으로 하고 report.md에 적은 뒤 이어 간다.
-- **통과시킬 수 없으면** (테스트가 계속 실패하거나 기대값이 틀려 보이면): 테스트는 그대로 두고 이 층까지를 실패한 채로 커밋한다. 시도한 것과 이유를 Left over에 적고, 다음 단위로 가지 않고 4로 가서 올린다. CI가 빨가니 `/ship`이 멈춘다.
+- **통과시킬 수 없으면** (준비를 고쳐도 계속 실패하거나 기대값이 틀려 보이면): 테스트는 그대로 두고 이 층까지를 실패한 채로 커밋한다. 시도한 것과 이유를 Read first에 적고, 다음 단위로 가지 않고 4로 가서 올린다. CI가 빨가니 `/ship`이 멈춘다.
 
 중간에 끊겼으면 다시 `/build $ARGUMENTS`를 부른다. 2의 "이어 가기"로 시작한다.
 
@@ -104,6 +114,6 @@ disable-model-invocation: true
 - 테스트를 통과시키려고 테스트의 기대값을 바꾸거나, 테스트를 지우거나 끄지 않는다. 기대값이 틀렸다고 보이면 "막혔을 때"대로 한다.
 - 모듈 경계 검사를 통과하려고 내부 타입을 공개로 옮기기만 하거나, 검사 규칙을 고치지 않는다.
 - intent, spec, plan을 고치지 않는다. 달라진 것은 report.md에 적는다.
-- 기존 테이블·칼럼을 바꾸거나 지우는 마이그레이션을 쓰지 않는다(더하는 것만). 필요하면 Left over에 적는다.
-- 테스트 커밋 뒤에 테스트 코드를 고치거나 지우지 않는다(더하는 것만 된다).
+- 기존 테이블·칼럼을 바꾸거나 지우는 마이그레이션을 쓰지 않는다(더하는 것만). 필요하면 Read first에 적는다.
+- 테스트 커밋 뒤에 단언·`@DisplayName`·입력·기대값을 고치거나 지우지 않는다(더하는 것과 "준비 고치기"만 된다).
 - 머지하지 않는다(머지는 `/ship`). 자동 머지를 켜지 않는다. `main`에 직접 푸시하지 않는다.

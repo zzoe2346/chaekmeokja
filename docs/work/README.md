@@ -30,7 +30,7 @@
 | `intent.md` | 왜 하나, 무엇이 달라지면 되나, 완료 기준(Problem, Outcome, Done when, Out of scope) |
 | `spec.md` | 어떻게 동작하나: API·데이터 설계와 정한 것(Design, Decisions, Verify, Deferred) |
 | `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred) |
-| `report.md` | 만들면서 무엇을 정하고 무엇을 못 했나(Assumptions, Changes, Not tested, Left over). `/slice`가 만들고 `/build`가 더한다 |
+| `report.md` | 만들면서 무엇을 정하고 무엇을 못 했나(Read first, Assumptions, Changes, Risk decisions, Not tested). 사람은 머지된 뒤 Read first부터 본다. `/slice`가 만들고 `/build`가 더한다 |
 
 틀은 `/design`과 `/slice` 스킬 안에(report.md도 `/slice`), PR 본문 틀은 `.github/pull_request_template.md`에 있다.
 

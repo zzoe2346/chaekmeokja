@@ -20,10 +20,10 @@
 ## Review focus
 
 - Reversible: <!-- yes / no. no면 이유와 영향 범위(마이그레이션, API 계약, 데이터 삭제) -->
-- Verify 밖 위험: none <!-- docs/dev/risk.md 의심 신호에 걸렸는데 Verify에 없는 줄마다: 파일:줄 — 질문 — 답. 하나라도 있으면 /ship이 멈춘다 -->
-- Changed expectations: none <!-- 기대값을 바꾸거나 지운 테스트와 이유 -->
+- Risk decisions: none <!-- 작업 폴더의 PR이면 이 층의 fixed·kept 수와 report.md 링크. 판단은 report.md에만 쓴다. 폴더 없는 PR이면 Verify 밖 위험마다: 파일:줄 — 질문 — 답 -->
+- Changed expectations: none <!-- 기대값을 바꾸거나 지운 테스트와 이유. 준비 줄만 고쳤으면 그 아래 Changed setup: 한 줄 -->
 <!-- 작업 폴더의 PR이면 spec에 없이 정한 것과 테스트가 확인하지 않는 것은 docs/work/<폴더>/report.md에 쓴다. 여기 다시 쓰지 않는다 -->
-- <!-- 고치지 않은 리뷰 지적과 이유. 없으면 이 줄을 지운다 -->
+- <!-- 고치지 않은 "높음"과 이유(/ship이 멈춘다). 없으면 이 줄을 지운다 -->
 
 ## Scope
 
