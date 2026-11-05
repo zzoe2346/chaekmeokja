@@ -40,11 +40,11 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 ## PR
 
 - 작업 하나는 스택 하나(`gh stack`)로 작게 쌓는다. 층 하나는 한 문장으로 설명되는 관심사 하나다.
-- 폴더 없이 하는 것(문서 오타, 주석, CI·도구 손질, 의존성 패치 버전)은 `종류/이름` 브랜치로 바로 PR을 낸다.
+- 폴더 없이 하는 것(목록은 [`work/README.md`](../work/README.md) "폴더")은 `종류/이름` 브랜치로 바로 PR을 낸다.
 - 설명은 `.github/pull_request_template.md`를 채운다.
 - 머지는 **Squash merge**다. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
   - 작업 폴더의 스택: `/ship`이 CI, Verify마다 테스트, 테스트 커밋 뒤 테스트를 고치지 않았는지 등을 검사하고 통과하면 머지한다. 걸리면 사람이 본다. 사람이 보는 곳은 PR이 아니라 `/design`의 Verify 승인이다(`docs/work/README.md`).
-  - 그 밖의 PR(폴더 없이 하는 것, `.github/`·`.claude/`·빌드 설정을 바꾸는 것): 사람이 머지한다. 사람이 채팅으로 "머지해"라고 하면 에이전트가 그 PR 하나를 머지한다(CI 초록 확인, 브랜치가 뒤처졌으면 `gh pr update-branch` 뒤 다시 확인).
+  - 그 밖의 PR(폴더 없이 하는 것): 사람이 머지한다. 사람이 채팅으로 "머지해"라고 하면 에이전트가 그 PR 하나를 머지한다(CI 초록 확인, 브랜치가 뒤처졌으면 `gh pr update-branch` 뒤 다시 확인).
   - GitHub 자동 머지는 켜지 않는다.
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
 - 기능 PR이 머지되면 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸에 PR 번호가 있어야 한다. 스택은 `/build`가 맨 위 층에 미리 적는다.

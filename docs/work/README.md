@@ -34,7 +34,7 @@
 | `plan.md` | 어떤 단위로 나눠 만드나(Current state, Shape, Verify, Units, App-only, Rejected, Deferred) |
 | `report.md` | 만들면서 무엇을 정하고 무엇을 못 했나(Read first, Assumptions, Changes, Risk decisions, Not tested). 사람은 머지된 뒤 Read first부터 본다. `/slice`가 만들고 `/build`가 더한다 |
 
-intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 두 스킬이 같이 쓰고 사람이 읽는 report.md 틀은 [`templates/report.md`](templates/report.md), PR 본문 틀은 `.github/pull_request_template.md`에 있다.
+intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 테스트 작성자와 리뷰어 둘은 `.claude/agents/`에, 테스트·마이그레이션 파일을 다룰 때 읽히는 규칙은 `.claude/rules/`에 있다. 두 스킬이 같이 쓰고 사람이 읽는 report.md 틀은 [`templates/report.md`](templates/report.md), PR 본문 틀은 `.github/pull_request_template.md`에 있다.
 
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.

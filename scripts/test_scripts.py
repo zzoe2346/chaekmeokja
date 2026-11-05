@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SHIP = HERE / "ship_check.py"
 QUEUE = HERE / "queue_status.py"
+DOCS = HERE / "check_docs.py"
 FOLDER = "2026-12-01-book-shelf"
 TEST_FILE = "server/src/test/java/com/chaekmeokja/acceptance/bookshelf/ShelfTest.java"
 SUPPORT_FILE = "server/src/test/java/com/chaekmeokja/acceptance/support/ApiAssertions.java"
@@ -446,6 +447,24 @@ class QueueStatusTest(unittest.TestCase):
         rows = self.status(r)
         self.assertNotIn("2026-12-01-book-a", rows)
         self.assertEqual(rows["2026-12-02-book-b"]["state"], "ready")
+
+
+class CheckDocsTest(unittest.TestCase):
+
+    def test_broken_pointers_are_found(self):
+        d = Path(tempfile.mkdtemp(prefix="docs-test-"))
+        (d / ".claude/skills/ship").mkdir(parents=True)
+        (d / ".claude/skills/ship/SKILL.md").write_text("# ship\n")
+        (d / "docs/dev").mkdir(parents=True)
+        (d / "docs/dev/testing.md").write_text("# 테스트\n\n## Acceptance tests\n")
+        (d / "CLAUDE.md").write_text(
+            "- 좋음: `docs/dev/testing.md` \"Acceptance tests\", [t](docs/dev/testing.md), /ship\n"
+            "- 나쁨: `docs/dev/gone.md`, [g](docs/gone.md), `testing.md` \"없는 절\", /slice\n")
+        p = run([sys.executable, "-I", str(DOCS)], d, check=False)
+        self.assertEqual(p.returncode, 1, p.stdout)
+        for needle in ["경로가 없다: docs/dev/gone.md", "링크 대상이 없다: docs/gone.md", "\"없는 절\" 절이 없다", "스킬이 없다: /slice"]:
+            self.assertIn(needle, p.stdout)
+        self.assertIn("어긋남 4개", p.stdout)
 
 
 if __name__ == "__main__":
