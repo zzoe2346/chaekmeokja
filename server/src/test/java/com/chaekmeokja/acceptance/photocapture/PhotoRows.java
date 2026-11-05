@@ -56,6 +56,12 @@ final class PhotoRows {
 		return jdbc.queryForObject("SELECT status FROM page_images WHERE public_id = ?", String.class, photoPublicId);
 	}
 
+	/** 이 사진(ph_…) 행의 {@code page_number}. 없으면 null. 남이 고치려 한 뒤 그대로인지 보려고 DB로 본다 */
+	Integer pageNumber(String photoPublicId) {
+		return jdbc.queryForObject("SELECT page_number FROM page_images WHERE public_id = ?", Integer.class,
+				photoPublicId);
+	}
+
 	/**
 	 * 이 사진(ph_…)의 작업 행들({@code processing_jobs.image_id → page_images.id}). 큐를 읽는 API가 없어(가져가기는 워커)
 	 * DB로 본다(spec "데이터"의 {@code processing_jobs}).
