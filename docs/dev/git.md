@@ -4,7 +4,7 @@
 
 ## 저장소
 
-- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `docs/`를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다.
+- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `docs/`를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 스택으로 묶는다(아래 "PR").
 - GitHub 비공개 저장소. 공개로 바꿀 때는 비밀 값과 개인 데이터가 없는지 다시 확인한다.
 
 ## 브랜치
