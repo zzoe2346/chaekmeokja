@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /slice $ARGUMENTS
 
-`docs/work/$ARGUMENTS/`의 intent와 spec을 구현 단위로 나눈다. 단위 하나는 스택 PR 하나다. 사람은 `/design`에서 intent만 확인했고, spec과 Verify는 `/design`이 정하고 `verify-reviewer`가 봤다. 단위 나누기는 되돌릴 수 있는 일이라 묻지 않는다. spec으로 정할 수 없는 것은 가정하고 `report.md`에 적는다. 코드는 고치지 않는다.
+`docs/work/$ARGUMENTS/`의 intent와 spec을 구현 단위로 나눈다. 단위 하나는 스택 PR 하나다. 사람은 `/design`에서 intent와 위험 결정만 정했고, 나머지 spec과 Verify는 `/design`이 정하고 `verify-reviewer`가 봤다. 단위 나누기는 되돌릴 수 있는 일이라 묻지 않는다. spec으로 정할 수 없는 것은 가정하고 `report.md`에 적는다. 코드는 고치지 않는다.
 
 ## 1. 확인부터
 
@@ -37,8 +37,7 @@ disable-model-invocation: true
 초안을 아래로 점검한다. 묻지 않는다.
 
 - intent의 완료 기준 ID와 spec의 Verify ID가 모두 어느 단위(또는 App-only)에 들어갔다. 빠졌으면 넣는다.
-- spec Decisions에서 `(위험: …)`, `(코드 모양)`, `(바꾸기)`가 붙은 줄은 report.md Read first에 `- design: <무엇> (spec Decisions)`로 옮긴다. 사람이 spec을 보지 않았으니 여기서 처음 본다. 세 줄까지, 넘으면 큰 것부터 두 줄과 `- design: 외 <n>개는 spec Decisions`.
-- spec을 구현하려면 새 인프라나 유료·상용 서비스가 필요한데 spec에 없으면 plan을 쓰지 않고 report.md `Stopped:`를 `slice: 새 인프라 <무엇>`으로 docs 브랜치에 커밋하고 멈춘다.
+- spec Decisions에서 `(위험: …, 묻지 않음)`, `(코드 모양)`, `(바꾸기)`가 붙은 줄은 report.md Read first에 `- design: <무엇> (spec Decisions)`로 옮긴다. 사람이 spec을 보지 않았으니 여기서 처음 본다. 세 줄까지, 넘으면 큰 것부터 두 줄과 `- design: 외 <n>개는 spec Decisions`.
 - spec에 답이 없어 정한 것은 report.md Assumptions에 `- slice: <무엇을 어떻게> (이유)`로 적는다. 위험(risk.md)에 걸린 결정이면 줄 끝에 `(위험: <이름>)`을 붙인다. 리뷰 ②가 다시 보고 `/build`가 Risk decisions에 판단을 적는다.
 
 쪼갠 크기, 순서, Depends on은 네가 정한다.

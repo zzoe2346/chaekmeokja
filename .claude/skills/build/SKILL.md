@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /build $ARGUMENTS
 
-`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 `/design`에서 intent를 확인했고, spec과 Verify는 `/design`이, plan은 `/slice`가 남겼다. 사람을 부르지 않는다. 모호한 것은 가정하고, 리뷰가 찾은 위험은 고칠지 둘지 네가 정한다. 정한 것과 못 한 것을 `docs/work/$ARGUMENTS/report.md`에 적는다. 사람은 머지된 뒤 이 파일을 보고 뒤집을 것을 고른다. 되돌리기 어려운 것은 `/ship`의 기계 검사가 막는다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
+`docs/work/$ARGUMENTS/plan.md`의 Units를 위에서부터 구현해 스택 PR로 올린다. 사람은 `/design`에서 intent와 위험 결정을 정했고, 나머지 spec과 Verify는 `/design`이, plan은 `/slice`가 남겼다. 사람을 부르지 않는다. 모호한 것은 가정하고, 리뷰가 찾은 위험은 고칠지 둘지 네가 정한다. 정한 것과 못 한 것을 `docs/work/$ARGUMENTS/report.md`에 적는다. 사람은 머지된 뒤 이 파일을 보고 뒤집을 것을 고른다. 되돌리기 어려운 것은 `/ship`의 기계 검사가 막는다. 스택 명령은 `gh-stack` 스킬을 따른다(대화형 화면이 뜨지 않게 `--auto`, `--yes`, `--json`).
 
 ## 0. 시작 조건
 
@@ -82,7 +82,7 @@ disable-model-invocation: true
   - **Why**의 재료는 plan의 Shape·Rejected
   - **Evidence**는 2의 구현 전 실패 출력과 5의 통과 출력
   - **Review focus**에 이 층에서 고치지 않은 "높음"이 있으면 그대로 적는다(`/ship` 검사 6)
-- 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent는 `/design`에서 사람이 확인, spec과 Verify는 `/design`, plan은 `/slice`"과 plan의 Units 목록.
+- 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent와 위험 결정은 `/design`에서 사람이, 나머지 spec과 Verify는 `/design`, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸을 `완료 #<첫 PR>~#<마지막 PR>`로(스택은 한꺼번에 머지되므로 머지 전에 "완료"로 적는다. 기능의 일부만 했으면 `<ID 묶음> 완료 #…, <남은 것> 남음`), report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`).
 - 층마다 리뷰 두 갈래의 답을 PR 댓글로 남긴다(7).
 
@@ -102,7 +102,6 @@ disable-model-invocation: true
 - **판단이 필요하면** (이유가 무엇이든): spec에 가장 가까운 쪽으로 하고 report.md에 적은 뒤 이어 간다.
 - **통과시킬 수 없으면** (준비를 고쳐도 계속 실패하거나 기대값이 틀려 보이면): 테스트는 그대로 두고 이 층까지를 실패한 채로 커밋한다. 시도한 것과 이유를 Read first에 적고, 다음 단위로 가지 않고 4로 가서 올린다. CI가 빨가니 `/ship`이 멈춘다.
 - **시작 조건(0)에서 멈추면**: 무엇이 빠졌는지 보여 주고, report.md `Stopped:`를 `build 시작 조건: <무엇>`으로 docs 브랜치에 커밋한다. `/queue`가 이 줄을 보고 다시 꺼내지 않는다.
-- **새 인프라나 유료·상용 서비스가 필요해지면**(spec에 없는데): 그 단위를 구현하지 않고, 이 층까지 올린 뒤 report.md `Stopped:`를 `build: 새 인프라 <무엇>`으로 커밋한다. `/queue`가 다시 꺼내지 않는다.
 - **spec이 "하지 않는 것"과 부딪히면**(기존 칼럼을 바꾸는 마이그레이션 등): 구현하지 않고 위 "통과시킬 수 없으면"처럼 이 단위까지 올린 뒤 Read first에 적는다. spec을 바꾸는 일은 `/design`이다.
 
 중간에 끊겼으면 다시 `/build $ARGUMENTS`를 부른다. 2의 "이어 가기"로 시작한다.

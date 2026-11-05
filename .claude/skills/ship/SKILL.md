@@ -1,6 +1,6 @@
 ---
 name: ship
-description: /build가 올린 스택 PR을 검사하고, 통과하면 머지한다. 검사는 main의 scripts/ship_check.py가 기계로 한다(CI, 테스트 커밋 고정, 고칠 수 있는 곳, 마이그레이션, Review focus, Verify마다 실행·통과, 구현 전 실패). 하나라도 걸리면 머지하지 않고 그 층과 이유만 보여 준다.
+description: /build가 올린 스택 PR을 검사하고, 통과하면 머지한다. 검사는 main의 scripts/ship_check.py가 기계로 한다(CI, 테스트 커밋 고정, 고칠 수 있는 곳, 마이그레이션, Review focus, Verify마다 실행·통과, 구현 전 실패). 걸리면 고칠 수 있는 것은 두 번까지 고쳐 보고, 그래도 안 되면 Stopped를 남긴다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
@@ -29,7 +29,7 @@ gh pr checks <맨 위 PR> --required --watch    # CI가 끝날 때까지
 python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 ```
 
-- 종료 코드 0이면 2로, 1이면 "멈출 때"로, 2이면 출력의 이유를 보여 주고 멈춘다(옛 형식 spec, PR 없음 등).
+- 종료 코드 0이면 2로, 1이면 "걸렸을 때"로, 2이면 출력의 이유를 보여 주고 "멈출 때"로 간다(옛 형식 spec, PR 없음 등).
 - 검사 번호(출력의 셋째 칸):
 
 | # | 무엇 |
@@ -50,7 +50,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 모든 검사를 통과했을 때만.
 
 - 대조표를 먼저 보여 준다. Verify ID마다 `V<번호> — 테스트 이름 — 층(PR 번호)` 한 줄. PR 본문의 Verify 칸에서 가져온다.
-- 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 머지된 뒤 이 파일을 보고 뒤집을 것을 `/design`이나 `fix/…` PR로 넘긴다.
+- 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 몰아 보기에서 이 파일을 보고 뒤집을 것을 고른다.
 - 맨 위 층을 받고(`gh stack checkout work/$ARGUMENTS/<맨 위 층>`) **번호 없이** `gh stack merge --yes --squash`. 맨 숫자는 스택 번호로 먼저 읽히므로 PR 번호를 넘기지 않는다. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
 
@@ -64,18 +64,38 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> 머지: 가정 <n>개, 둔 위험 <n>개, 확인 안 한 것 <n>개`). report.md의 절마다 줄 수를 센다.
 - `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
 
+## 걸렸을 때
+
+사람을 부르지 않고 고친다. 한 번 고치면 1부터 다시 검사하고, **두 번 고쳐도 FAIL이 남으면** "멈출 때"로 간다.
+
+- FAIL 줄마다 그 층을 받고(`gh stack checkout work/$ARGUMENTS/<층>`) 아래 표대로 고친다. 고친 뒤 `gh stack rebase --upstack` → `gh stack push` → CI를 기다린다.
+
+| 검사 | 고치는 법 |
+| --- | --- |
+| 1 CI 빨강 | 실패한 테스트의 출력을 읽고 **구현만** 고친다(`fix(<모듈>): …`). 테스트가 흔들려 실패했으면(같은 커밋에서 다시 돌려 통과) 한 번 다시 돌린다 |
+| 2 테스트를 고쳤다 | 걸린 줄을 테스트 커밋의 모양으로 되돌린다. 준비 줄 문제면 `/build` "준비 고치기"대로 |
+| 3 고치면 안 되는 곳 | 그 변경을 되돌린다. spec `Dependencies:`에 없는 의존성이면 의존성 없이 구현한다 |
+| 5 마이그레이션 | 있던 마이그레이션 변경을 되돌리고 새 번호의 마이그레이션으로 옮긴다. 지우거나 바꾸는 문장은 더하는 쪽으로 다시 쓴다 |
+| 6 Review focus, High kept | PR 본문을 틀대로 고친다. `High` + `kept`는 구현을 고쳐 `fixed`로 바꾼다 |
+| V Verify 테스트 없음·실패 | 없으면 `test-writer`에게 그 V만 새 테스트 파일로 쓰게 한다(`test(…)`, 더하기만). 실패면 1처럼 구현을 고친다 |
+| red 구현 전에도 통과 | `test-writer`에게 그 V를 더 날카롭게 확인하는 테스트를 새 파일로 더하게 한다. 그래도 안 되면 report.md Not tested에 V 번호와 이유를 적는다 |
+
+- **넘지 않는 선**: 판정 줄, 채점 파일(`scripts/ship_check.py` 맨 위 목록), 이 폴더의 intent·spec·plan은 고치지 않는다. 고친 커밋도 똑같이 검사받으니 넘으면 다시 걸린다.
+- 고친 것은 그 층 report.md Changes에 `- ship: 검사 <번호> <무엇을 고쳤나>`로 한 줄씩 더한다.
+- 검사 4(`worker/`·`ios/` 변경)와 0의 rebase 충돌은 고치지 않고 바로 "멈출 때"로 간다.
+
 ## 멈출 때
 
-머지하지 않는다.
+머지하지 않는다. 사람을 기다리지 않는다.
 
-- 스크립트의 FAIL 줄을 그대로 보여 준다(층, 검사 번호, 파일·줄). 코드 전체가 아니라 그 줄만.
-- report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않는다.
-- 고르는 길: "그대로 머지"(사람이 채팅으로 말하면 2로 간다), "`/build $ARGUMENTS`로 고치기".
+- 남은 FAIL 줄(층, 검사 번호, 파일·줄)과 고쳐 본 것을 report.md Read first에 적는다.
+- report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않고, 사람은 몰아 보기에서 본다(`docs/work/README.md` "몰아 보기").
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /ship 멈춤: PR #<번호> 검사 <번호>`).
+- `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
 
 ## 하지 않는 것
 
-- 검사를 통과시키려고 코드, 테스트, PR 본문을 고치지 않는다. 고치는 것은 `/build`다. `Stopped:` 줄과 0의 rebase만 한다.
+- "걸렸을 때"의 표 밖으로 고치지 않는다. 판정 줄과 채점 파일은 어떤 이유로도 고치지 않는다.
 - 스크립트를 고치거나 다른 검사로 대신하지 않는다. 스크립트가 틀렸다고 보이면 멈추고 사람에게 말한다.
 - CI가 실패하거나 끝나지 않은 PR을 머지하지 않는다.
 - 이 스택 밖의 PR을 머지하지 않는다. 그 밖의 푸시·머지 규칙은 `docs/dev/git.md` "PR".

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ship_check.py·queue_status.py 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
+"""ship_check.py·queue_status.py·review_digest.py·check_docs.py 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
 gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). red_check.py는 Gradle이 필요해 여기서 돌리지 않는다.
 
 실행: python3 -I scripts/test_scripts.py -v
@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 SHIP = HERE / "ship_check.py"
 QUEUE = HERE / "queue_status.py"
 DOCS = HERE / "check_docs.py"
+DIGEST = HERE / "review_digest.py"
 FOLDER = "2026-12-01-book-shelf"
 TEST_FILE = "server/src/test/java/com/chaekmeokja/acceptance/bookshelf/ShelfTest.java"
 SUPPORT_FILE = "server/src/test/java/com/chaekmeokja/acceptance/support/ApiAssertions.java"
@@ -465,6 +466,51 @@ class CheckDocsTest(unittest.TestCase):
         for needle in ["경로가 없다: docs/dev/gone.md", "링크 대상이 없다: docs/gone.md", "\"없는 절\" 절이 없다", "스킬이 없다: /slice"]:
             self.assertIn(needle, p.stdout)
         self.assertIn("어긋남 4개", p.stdout)
+
+
+class ReviewDigestTest(unittest.TestCase):
+
+    def digest(self, r):
+        p = run([sys.executable, "-I", str(DIGEST), "--json"], r.dir)
+        return {x["folder"]: x["items"] for x in json.loads(p.stdout)}
+
+    def test_unreviewed_items_and_reviewed_hidden(self):
+        r = Repo()
+        r.write("docs/work/2026-12-01-book-a/report.md", textwrap.dedent("""\
+            # Report: a
+
+            Stopped: ship: PR #9 검사 2
+            Reviewed: none
+
+            ## Read first
+            <!-- 안내 -->
+            - delete-photo: 분석 중 사진을 지우면 결과만 버린다
+
+            ## Risk decisions
+
+            | Risk | Severity | Decision | Why | PR |
+            | --- | --- | --- | --- | --- |
+            | 동시 완료 통보 | Medium | kept | 조건 UPDATE | #8 |
+            | 남의 사진 | High | fixed | 404로 | #8 |
+            """))
+        r.write("docs/work/2026-12-02-book-b/report.md", "# Report\n\nStopped: none\nReviewed: 2026-12-10\n\n## Read first\n- 숨겨야 함\n")
+        r.write("docs/work/2026-10-30-review/report.md", "# 옛 형식\n\n## Read first\n- 숨겨야 함\n")
+        r.commit("docs: reports")
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        rows = self.digest(r)
+        self.assertEqual(list(rows), ["2026-12-01-book-a"])
+        kinds = [(i["kind"], i["text"]) for i in rows["2026-12-01-book-a"]]
+        self.assertEqual(kinds[0], ("Stopped", "ship: PR #9 검사 2"))
+        self.assertIn(("Read first", "delete-photo: 분석 중 사진을 지우면 결과만 버린다"), kinds)
+        self.assertEqual([t for k, t in kinds if k == "Kept risk"], ["동시 완료 통보 · Medium · 조건 UPDATE · #8"])
+
+    def test_branch_only_report_is_not_shown(self):
+        r = Repo()
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        r.git("switch", "-q", "-c", "work/2026-12-03-book-c/docs")
+        r.write("docs/work/2026-12-03-book-c/report.md", "# Report\n\n## Read first\n- 아직 머지 전\n")
+        r.commit("docs: plan")
+        self.assertEqual(self.digest(r), {})
 
 
 if __name__ == "__main__":
