@@ -21,7 +21,7 @@ disable-model-invocation: true
 ## 1. 읽기
 
 - 작업 폴더의 파일 전부(intent, spec, plan, report). plan의 Current state, Shape, Verify, Units, Deferred.
-- 고칠 폴더의 `CLAUDE.md`(서버면 `server/CLAUDE.md` "테스트"), `docs/common/architecture.md` "모듈 경계", `docs/dev/risk.md`.
+- 고칠 폴더의 `CLAUDE.md`, `docs/dev/testing.md`, `docs/common/architecture.md` "모듈 경계", `docs/dev/risk.md`.
 - 그 밖은 필요할 때 읽는다. plan에 없는 큰 탐색이 필요했으면 plan이 모자랐던 것이니 report.md Changes에 적는다.
 
 ## 2. 스택 시작
@@ -46,7 +46,7 @@ disable-model-invocation: true
 
 새 서브에이전트 하나. 구현을 보기 전에 쓰게 해서, 테스트가 구현을 따라 하지 않게 한다. 이 대화의 맥락은 넘기지 않는다.
 
-- 넘길 것: intent, spec(특히 이 단위의 Verify 줄), plan의 이 단위, `server/CLAUDE.md` "테스트", `acceptance/support/`와 같은 기능의 기존 테스트
+- 넘길 것: intent, spec(특히 이 단위의 Verify 줄), plan의 이 단위, `docs/dev/testing.md`, `acceptance/support/`와 같은 기능의 기존 테스트
 - 넘기지 않을 것: 이 단위의 구현 계획을 넘는 설명, 구현 코드(아직 없다)
   > 이 단위의 Verify 줄마다 테스트를 써라. 시계(`TestClock`)를 액세스 토큰 수명보다 많이 움직이면 토큰이 만료되니 `refreshed(user)`로 다시 로그인해라. 인수 테스트는 HTTP 입구로(`acceptance/<기능>/`), `@DisplayName`은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. 기대값은 Verify 줄의 고정값을 그대로 쓴다. 대조군과 짝인 줄은 한 테스트 안에서 둘 다 확인한다. 구현에 쓸 클래스를 지어내 import하지 말고 HTTP와 DB로만 확인해라. Verify 줄이 모호하거나 서로 어긋나면 쓰지 말고 그렇다고 답해라.
 

@@ -15,6 +15,7 @@
 | 화면 목록, 탭, 화면별 API, 시안 지도 | `common/screens.md` |
 | 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
 | 이벤트 | `common/events.md` |
+| 테스트 쓰는 법, 커밋 뒤 고치기, 테스트 함정 | `dev/testing.md` |
 | 아직 정하지 않은 것 | `open-questions.md` |
 
 ## 바꿀 때 같이 고칠 곳
@@ -27,7 +28,7 @@
 
 ## ID
 
-- 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트의 `@DisplayName`에 들어간다(`server/CLAUDE.md` "테스트"). 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
+- 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트의 `@DisplayName`에 들어간다(`dev/testing.md`). 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
 - 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `work/README.md`.
 
 ## 쓰는 법
