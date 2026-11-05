@@ -34,4 +34,19 @@ final class PhotoRows {
 		return text == null ? JSON.nullNode() : JSON.readTree(text);
 	}
 
+	/** 이 세션(se_…)의 사진 행 수(상태와 상관없이) */
+	long countOfSession(String sessionPublicId) {
+		return jdbc.queryForObject("""
+				SELECT count(*) FROM page_images p JOIN reading_sessions s ON s.id = p.session_id WHERE s.public_id = ?
+				""", Long.class, sessionPublicId);
+	}
+
+	/** 이 세션(se_…)의 살아 있는({@code replaced}가 아닌) 사진 행 수 */
+	long liveCountOfSession(String sessionPublicId) {
+		return jdbc.queryForObject("""
+				SELECT count(*) FROM page_images p JOIN reading_sessions s ON s.id = p.session_id
+				WHERE s.public_id = ? AND p.status <> 'replaced'
+				""", Long.class, sessionPublicId);
+	}
+
 }

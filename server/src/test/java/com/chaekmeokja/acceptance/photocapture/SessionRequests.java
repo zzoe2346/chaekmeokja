@@ -36,4 +36,10 @@ final class SessionRequests {
 		return expectJson(get(user, sessionId), 200).get("photoCount").asInt();
 	}
 
+	/** {@code POST /sessions/{sessionId}/end}를 {@code endedAt} 없이({@code {}}) */
+	static RestTestClient.ResponseSpec end(TestUser user, String sessionId) {
+		return user.api().post().uri("/sessions/{sessionId}/end", sessionId).contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of()).exchange();
+	}
+
 }
