@@ -26,9 +26,9 @@
 
 사람이 머지된 일을 한 번에 보는 자리다. 묶음이 끝났을 때나 보고 싶을 때 채팅에 "몰아 보기"라고 한다.
 
-1. `python3 -I scripts/review_digest.py`가 `origin/main`의 작업 폴더 중 report.md에 `Reviewed:` 줄이 없는 것을 찾아, Read first, Risk decisions의 `kept`, `Stopped:`를 번호 붙여 한 목록으로 보인다.
-2. 사람은 번호로 답한다: 괜찮음, 뒤집기(동작을 바꾸면 `/design`, 작으면 `fix/…` PR), 다시 돌려(Stopped 줄을 지워 `/queue`가 다시 꺼내게).
-3. 본 폴더마다 report.md에 `Reviewed: <날짜>` 줄을 더하는 폴더 없는 PR 하나를 올린다(`docs(work): 몰아 보기 <날짜>`). 다음 몰아 보기에는 그 뒤에 머지된 것만 나온다.
+1. `python3 -I scripts/review_digest.py`가 두 곳을 모아 번호 붙인 한 목록으로 보인다: `origin/main`의 작업 폴더 중 `Reviewed:`가 없거나 none인 report.md의 Read first와 Risk decisions `kept`, 그리고 머지 전에 멈춘 폴더(로컬 `work/<폴더>/*` 브랜치의 report.md `Stopped:`)의 Stopped와 Read first.
+2. 사람은 번호로 답한다: 괜찮음, 뒤집기(동작을 바꾸면 `/design`, 작으면 `fix/…` PR), 이어 가(머지 전에 멈춘 폴더면 채팅으로 "이어 가 <폴더>" → `/build` 이어 가기가 Stopped를 none으로 되돌리고 이어 간다).
+3. 머지된 폴더마다 report.md의 `Reviewed: none`을 날짜로 바꾸는(줄이 없으면 더하는) 폴더 없는 PR 하나를 올린다(`docs(work): 몰아 보기 <날짜>`). 다음 몰아 보기에는 그 뒤에 머지된 것만 나온다.
 
 ## 폴더
 
@@ -47,7 +47,7 @@ intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 테스
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
 - 구현하다 plan과 달라지면 그 단위의 층에서 report.md Changes에 한 줄 더한다. plan은 고치지 않는다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
-- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다.
+- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전, 몰아 보기의 `Reviewed:` 줄. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다.
 
 ## 기능 ID 읽는 법
 

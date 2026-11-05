@@ -493,24 +493,31 @@ class ReviewDigestTest(unittest.TestCase):
             | 동시 완료 통보 | Medium | kept | 조건 UPDATE | #8 |
             | 남의 사진 | High | fixed | 404로 | #8 |
             """))
-        r.write("docs/work/2026-12-02-book-b/report.md", "# Report\n\nStopped: none\nReviewed: 2026-12-10\n\n## Read first\n- 숨겨야 함\n")
+        r.write("docs/work/2026-12-02-book-b/report.md", "# Report\n\nStopped: none\nReviewed: none\nReviewed: 2026-12-10\n\n## Read first\n- 숨겨야 함\n")
         r.write("docs/work/2026-10-30-review/report.md", "# 옛 형식\n\n## Read first\n- 숨겨야 함\n")
         r.commit("docs: reports")
         r.git("update-ref", "refs/remotes/origin/main", "main")
         rows = self.digest(r)
         self.assertEqual(list(rows), ["2026-12-01-book-a"])
         kinds = [(i["kind"], i["text"]) for i in rows["2026-12-01-book-a"]]
-        self.assertEqual(kinds[0], ("Stopped", "ship: PR #9 검사 2"))
+        self.assertNotIn("Stopped", [k for k, _ in kinds])
         self.assertIn(("Read first", "delete-photo: 분석 중 사진을 지우면 결과만 버린다"), kinds)
         self.assertEqual([t for k, t in kinds if k == "Kept risk"], ["동시 완료 통보 · Medium · 조건 UPDATE · #8"])
 
-    def test_branch_only_report_is_not_shown(self):
+    def test_unmerged_branch_shown_only_when_stopped(self):
         r = Repo()
         r.git("update-ref", "refs/remotes/origin/main", "main")
         r.git("switch", "-q", "-c", "work/2026-12-03-book-c/docs")
-        r.write("docs/work/2026-12-03-book-c/report.md", "# Report\n\n## Read first\n- 아직 머지 전\n")
+        r.write("docs/work/2026-12-03-book-c/spec.md", "# Spec\n")
+        r.write("docs/work/2026-12-03-book-c/report.md", "# Report\n\nStopped: none\n\n## Read first\n- 아직 머지 전\n")
         r.commit("docs: plan")
         self.assertEqual(self.digest(r), {})
+        r.git("switch", "-q", "-c", "work/2026-12-03-book-c/unit")
+        r.write("docs/work/2026-12-03-book-c/report.md", "# Report\n\nStopped: ship: PR #9 검사 2\n\n## Read first\n- 검사 2 남음\n")
+        r.commit("docs: stopped")
+        items = self.digest(r)["2026-12-03-book-c"]
+        self.assertEqual(items[0], {"kind": "Stopped", "text": "ship: PR #9 검사 2 (work/2026-12-03-book-c/unit)"})
+        self.assertEqual(items[1], {"kind": "Read first", "text": "검사 2 남음"})
 
 
 if __name__ == "__main__":

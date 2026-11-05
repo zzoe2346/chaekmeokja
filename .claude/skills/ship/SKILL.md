@@ -66,23 +66,29 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 
 ## 걸렸을 때
 
-사람을 부르지 않고 고친다. 한 번 고치면 1부터 다시 검사하고, **두 번 고쳐도 FAIL이 남으면** "멈출 때"로 간다.
+사람을 부르지 않는다. 고칠 수 있는 것은 고치고 1부터 다시 검사한다. 고친 횟수는 맨 위 층 report.md Changes의 `- ship:` 줄 수로 센다(대화 기억으로 세지 않는다). **두 줄이 된 뒤에도 FAIL이 남으면** "멈출 때"로 간다.
 
-- FAIL 줄마다 그 층을 받고(`gh stack checkout work/$ARGUMENTS/<층>`) 아래 표대로 고친다. 고친 뒤 `gh stack rebase --upstack` → `gh stack push` → CI를 기다린다.
+**고치는 것** (그 층을 받고 `gh stack checkout work/$ARGUMENTS/<층>` → 고침 → `gh stack rebase --upstack` → `gh stack push` → CI 기다림)
 
 | 검사 | 고치는 법 |
 | --- | --- |
 | 1 CI 빨강 | 실패한 테스트의 출력을 읽고 **구현만** 고친다(`fix(<모듈>): …`). 테스트가 흔들려 실패했으면(같은 커밋에서 다시 돌려 통과) 한 번 다시 돌린다 |
-| 2 테스트를 고쳤다 | 걸린 줄을 테스트 커밋의 모양으로 되돌린다. 준비 줄 문제면 `/build` "준비 고치기"대로 |
-| 3 고치면 안 되는 곳 | 그 변경을 되돌린다. spec `Dependencies:`에 없는 의존성이면 의존성 없이 구현한다 |
-| 5 마이그레이션 | 있던 마이그레이션 변경을 되돌리고 새 번호의 마이그레이션으로 옮긴다. 지우거나 바꾸는 문장은 더하는 쪽으로 다시 쓴다 |
-| 6 Review focus, High kept | PR 본문을 틀대로 고친다. `High` + `kept`는 구현을 고쳐 `fixed`로 바꾼다 |
-| V Verify 테스트 없음·실패 | 없으면 `test-writer`에게 그 V만 새 테스트 파일로 쓰게 한다(`test(…)`, 더하기만). 실패면 1처럼 구현을 고친다 |
-| red 구현 전에도 통과 | `test-writer`에게 그 V를 더 날카롭게 확인하는 테스트를 새 파일로 더하게 한다. 그래도 안 되면 report.md Not tested에 V 번호와 이유를 적는다 |
+| 3 고치면 안 되는 곳 | 그 변경을 되돌리는 커밋을 더한다. spec `Dependencies:`에 없는 의존성이면 의존성 없이 구현한다 |
+| 6 Review focus 모양 | 정해지지 않은 줄을 빼거나 빠진 줄을 틀대로 더한다. 값은 바꾸지 않는다 |
 
-- **넘지 않는 선**: 판정 줄, 채점 파일(`scripts/ship_check.py` 맨 위 목록), 이 폴더의 intent·spec·plan은 고치지 않는다. 고친 커밋도 똑같이 검사받으니 넘으면 다시 걸린다.
-- 고친 것은 그 층 report.md Changes에 `- ship: 검사 <번호> <무엇을 고쳤나>`로 한 줄씩 더한다.
-- 검사 4(`worker/`·`ios/` 변경)와 0의 rebase 충돌은 고치지 않고 바로 "멈출 때"로 간다.
+**고치지 않고 바로 "멈출 때"로**
+
+- 검사 2(테스트 커밋 뒤 테스트를 고쳤다): 커밋마다 보는 검사라 뒤에 되돌리는 커밋을 더해도 남는다. 이력을 다시 쓰는 것은 `/build` 이어 가기의 몫이다.
+- 검사 3 중 경로가 `worker/`·`ios/`인 것: CI가 없어 고쳐도 확인할 길이 없다.
+- 검사 5(마이그레이션): spec의 데이터 변경을 바꾸는 판단이라 `/design`의 몫이다.
+- 검사 6의 값: `Unfixed high`나 `Changed expectations`가 none이 아니거나, report.md에 `High` + `kept`가 있다.
+- 검사 V(Verify 테스트 없음): 지금 더하면 구현 전 실패(red)를 확인하지 못한다. 실패면 1처럼 고친다.
+- 검사 red(구현 전에도 통과): red 판정은 층의 첫 `test(` 커밋만 보므로 뒤에 더한 테스트로 고칠 수 없다.
+- 맨 위 층 report.md `Stopped:`가 이미 none이 아니다(`/build`가 통과시킬 수 없다고 남긴 것).
+- 0의 rebase 충돌, 종료 코드 2, 스크립트가 틀렸다고 보일 때(`Stopped: ship: 스크립트 의심 <무엇>`).
+
+- **넘지 않는 선**: 판정 줄, 채점 파일(`scripts/ship_check.py` 맨 위 목록), report.md Not tested, 이 폴더의 intent·spec·plan은 고치지 않는다. 고친 커밋도 똑같이 검사받는다.
+- 고친 것은 **맨 위 층** report.md Changes에 `- ship: 검사 <번호> <무엇을 고쳤나>`로 한 줄씩 더한다(아래 층 report를 고치면 rebase가 부딪힌다).
 
 ## 멈출 때
 
@@ -96,6 +102,6 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 ## 하지 않는 것
 
 - "걸렸을 때"의 표 밖으로 고치지 않는다. 판정 줄과 채점 파일은 어떤 이유로도 고치지 않는다.
-- 스크립트를 고치거나 다른 검사로 대신하지 않는다. 스크립트가 틀렸다고 보이면 멈추고 사람에게 말한다.
+- 스크립트를 고치거나 다른 검사로 대신하지 않는다. 스크립트가 틀렸다고 보이면 "멈출 때"로 간다.
 - CI가 실패하거나 끝나지 않은 PR을 머지하지 않는다.
 - 이 스택 밖의 PR을 머지하지 않는다. 그 밖의 푸시·머지 규칙은 `docs/dev/git.md` "PR".

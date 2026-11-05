@@ -4,9 +4,11 @@
 쓰는 법 (저장소 루트에서, 먼저 git fetch origin):
     python3 -I scripts/review_digest.py [--json]
 
-- 대상: origin/main의 docs/work/<폴더>/report.md 중 `Reviewed:` 줄이 없거나 none인 것. 옛 형식 폴더(2026-10-30-*)는 뺀다.
-- 뽑는 것: `Stopped:`(none이 아니면), Read first의 불릿, Risk decisions 표에서 Decision이 kept인 줄.
-- 다 본 폴더는 report.md에 `Reviewed: <날짜>`를 더한다(docs/work/README.md "몰아 보기").
+- 머지된 것: origin/main의 docs/work/<폴더>/report.md 중 `Reviewed:`가 없거나 none인 것에서 Read first 불릿과
+  Risk decisions 표의 kept 줄을 뽑는다. 옛 형식 폴더(2026-10-30-*)는 뺀다.
+- 머지 전에 멈춘 것: main에 없는 폴더의 work/<폴더>/* 브랜치(로컬과 origin) report.md에 `Stopped:`가 none이 아니면
+  Stopped와 Read first를 뽑는다. `Stopped:`는 머지 전 브랜치에만 있다.
+- 다 본 머지된 폴더는 report.md의 `Reviewed: none`을 날짜로 바꾼다(docs/work/README.md "몰아 보기").
 """
 
 import argparse
@@ -29,6 +31,27 @@ def git(*args):
 def folders():
     out = git("ls-tree", "--name-only", "%s:docs/work" % REF) or ""
     return sorted(f for f in out.splitlines() if FOLDER_RE.match(f) and not f.startswith(OLD_FORMAT))
+
+
+def branch_reports():
+    """main에 없는 폴더마다 (브랜치, report.md 내용) 목록. 로컬 브랜치를 먼저 본다."""
+    out = {}
+    names = (git("for-each-ref", "--format=%(refname:short)", "refs/heads/work/", "refs/remotes/origin/work/") or "").split()
+    for ref in names:
+        m = re.match(r'^(?:origin/)?work/([^/]+)/[^/]+$', ref)
+        if not m or not FOLDER_RE.match(m.group(1)) or m.group(1).startswith(OLD_FORMAT):
+            continue
+        folder = m.group(1)
+        if git("cat-file", "-e", "%s:docs/work/%s/spec.md" % (REF, folder)) is not None:
+            continue
+        text = git("show", "%s:docs/work/%s/report.md" % (ref, folder))
+        if text is not None:
+            out.setdefault(folder, []).append((ref, text))
+    return out
+
+
+def reviewed(text):
+    return any(v.strip().lower() not in ("", "none") for v in re.findall(r'^Reviewed:\s*(.*)$', text, flags=re.M))
 
 
 def line_value(text, key):
@@ -66,13 +89,15 @@ def kept_risks(body):
     return out
 
 
-def items_of(text):
-    items = []
-    stopped = line_value(text, "Stopped")
-    if stopped:
-        items.append(("Stopped", stopped))
-    items += [("Read first", b) for b in bullets(section(text, "Read first"))]
+def merged_items(text):
+    items = [("Read first", b) for b in bullets(section(text, "Read first"))]
     items += [("Kept risk", k) for k in kept_risks(section(text, "Risk decisions"))]
+    return items
+
+
+def stopped_items(ref, text):
+    items = [("Stopped", "%s (%s)" % (line_value(text, "Stopped"), ref))]
+    items += [("Read first", b) for b in bullets(section(text, "Read first"))]
     return items
 
 
@@ -86,21 +111,26 @@ def main():
     result = []
     for f in folders():
         text = git("show", "%s:docs/work/%s/report.md" % (REF, f))
-        if text is None or line_value(text, "Reviewed"):
+        if text is None or reviewed(text):
             continue
-        result.append({"folder": f, "items": [{"kind": k, "text": t} for k, t in items_of(text)]})
+        result.append({"folder": f, "merged": True, "items": [{"kind": k, "text": t} for k, t in merged_items(text)]})
+    for f, reports in sorted(branch_reports().items()):
+        hit = next(((ref, t) for ref, t in reports if line_value(t, "Stopped")), None)
+        if hit:
+            result.append({"folder": f, "merged": False, "items": [{"kind": k, "text": t} for k, t in stopped_items(*hit)]})
     if a.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     if not result:
         print("몰아 보기: 아직 안 본 폴더 없음")
         return 0
-    print("몰아 보기: 아직 안 본 폴더 %d개 (%s)" % (len(result), ", ".join(r["folder"] for r in result)))
+    print("몰아 보기: 아직 안 본 폴더 %d개 (%s)" % (len(result), ", ".join(
+        r["folder"] + ("" if r["merged"] else " 머지 전 멈춤") for r in result)))
     n = 0
     for r in result:
         print()
         if not r["items"]:
-            print("    %s · 볼 것 없음" % r["folder"])
+            print("    %s · 볼 것 없음 (Reviewed만 달면 된다)" % r["folder"])
         for it in r["items"]:
             n += 1
             print("[%d] %s · %s" % (n, r["folder"], it["kind"]))

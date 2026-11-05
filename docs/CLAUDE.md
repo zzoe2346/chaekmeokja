@@ -21,7 +21,7 @@
 ## 바꿀 때 같이 고칠 곳
 
 - **정책 값**: 작업 spec의 정책 표 → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
-- **동작**: `/design`으로 새 작업 폴더를 만든다(`work/README.md`). 머지된 폴더는 고치지 않는다. API 계약을 바꾸면 이미 나간 앱이 깨지는지 spec에 적는다.
+- **동작**: `/design`으로 새 작업 폴더를 만든다(`work/README.md`). 머지된 폴더는 고치지 않는다(report.md의 `Reviewed:` 줄만 몰아 보기 PR이 바꾼다). API 계약을 바꾸면 이미 나간 앱이 깨지는지 spec에 적는다.
 - **테이블**: `common/data-model.md`의 ERD와 설명을 함께.
 - **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 작업 폴더 spec에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 - **디자인**: 순서는 `design/README.md` "바꿀 때".
