@@ -69,17 +69,21 @@ erDiagram
     bigint book_id FK
     string status
     timestamp started_at
-    timestamp last_activity_at
     timestamp ended_at
     string ended_reason
+    int photo_count "살아 있는 사진 수"
     timestamp review_completed_at
     int regenerations_used
     string suggestion_status "none·generating·generated"
   }
   PAGE_IMAGES {
     bigint id PK
+    string public_id "ph_"
+    bigint user_id FK
     bigint session_id FK
     string storage_key
+    string content_type
+    bigint byte_size
     int shot_order
     int page_number
     string status
@@ -89,17 +93,24 @@ erDiagram
     bigint replaced_by FK
     string idempotency_key "사용자 안에서 유일"
     string request_hash
+    timestamp uploaded_at
   }
   PROCESSING_JOBS {
     bigint id PK
     string job_type "analyze_photo·embed_highlight"
     bigint image_id FK "analyze_photo일 때"
-    bigint highlight_id FK "embed_highlight일 때"
+    bigint highlight_id FK "embed_highlight일 때, 그 폴더가 더함"
     string status
     int attempts "가져갈 때 1 오름, 시도 번호"
     timestamp run_after
     timestamp locked_until
     text last_error
+  }
+  STORAGE_DELETIONS {
+    bigint id PK
+    string storage_key
+    int attempts
+    string last_error "오류 종류만"
   }
   PAGE_SENTENCES {
     bigint id PK
@@ -195,7 +206,7 @@ erDiagram
 - `review_status`(확정·해제)로 미리 선택된 문장의 해제 비율과 추천 문장 채택 비율을 계산합니다. 확정 전의 표시 결과는 `HIGHLIGHTS`가 아니라 `PAGE_SENTENCES`의 `mark_type`·`mark_group`에 있습니다(결정 D10). 되짚어 보기 A안을 검증하는 데이터입니다.
 - `ACTION_ITEMS`는 출처 묶음과 세션을 함께 가지고, 다시 제안받기 횟수는 세션의 `regenerations_used`로 제한하고 LLM 호출 비용을 추적합니다.
 - `PAGE_IMAGES.ocr_confidence`가 낮으면 되짚어 보기에서 "글자를 잘 읽지 못했어요" 표시를 붙입니다.
-- **세션 종료(2026-10-30)**: 자동 종료는 `started_at + 6시간` 기준이고(P-SES-02), `ended_reason`(`user`·`auto`)으로 구분합니다. `last_activity_at`은 기록용으로만 남깁니다. `review_completed_at`이 있으면 되짚어 보기를 마친 세션이라 사진을 더 받지 않고, 없는 `done` 세션(사진 0장으로 끝남)은 늦게 온 사진을 받으면 `reviewing`으로 돌아갑니다(CAP-05).
+- **세션 종료(2026-10-30)**: 자동 종료는 `started_at + 6시간` 기준이고(P-SES-02), `ended_reason`(`user`·`auto`)으로 구분합니다. `review_completed_at`이 있으면 되짚어 보기를 마친 세션이라 사진을 더 받지 않고, 없는 `done` 세션(사진 0장으로 끝남)은 늦게 온 사진을 받으면 `reviewing`으로 돌아갑니다(CAP-05).
 - **쪽수**: `PAGE_IMAGES.page_number` 하나만 둡니다. 되짚어 보기·문장 상세에서 고치면 그 사진의 문장 모두에 반영됩니다(CAP-06).
 - **계정(2026-10-30)**: `USERS.email`은 비어 있을 수 있고 유일 제약을 두지 않습니다. 계정은 `AUTH_PROVIDERS(provider, provider_user_id)` 유일 키로 찾습니다(P-AUTH-02). `USER_AGREEMENTS`는 나이 확인·약관 버전을 이력으로 쌓습니다(AUTH-04). `ACCOUNT_DELETION_REASONS`는 `user_id` 없이 익명으로 남아 계정 완전 삭제 뒤에도 지워지지 않습니다(SET-05).
 
@@ -208,6 +219,7 @@ erDiagram
 * **계정 삭제(2026-11-04)**: 요청 때 `USERS.deleted_at`을 찍고 `email`을 지우며, 그 계정의 `DEVICES`와 `AUTH_PROVIDERS`를 지우고 `REFRESH_TOKENS`를 모두 `account_deleted`로 폐기합니다(한 트랜잭션). `USERS` 행은 남고, 지운 계정은 `deleted_at`으로 찾습니다. `ACCOUNT_DELETION_REASONS`는 사용자 ID 없이 날짜(UTC)만 둡니다. `V5__account_deletion_reasons.sql`에서 만들었습니다.
 * **책(2026-11-04)**: 같은 책은 `title_key`·`author_key`(NFC → 앞뒤 공백 제거 → 소문자, 저자 없음은 `''`)로 가리고, `(user_id, title_key, author_key)` 유일 인덱스가 동시 추가에도 한 권만 남깁니다. `last_read_at`은 독서를 시작할 때 session(`work/2026-11-05-session-reading/spec.md`)이 채우고, 목록은 `coalesce(last_read_at, created_at)` 내림차순·`public_id` 내림차순입니다(`work/2026-11-04-book-library/spec.md`). `V6__book.sql`에서 `public_id`(`bk_`), `created_at`·`updated_at`과 함께 만들었습니다.
 * **독서 세션(2026-11-05)**: `READING_SESSIONS`는 `V7__reading_sessions.sql`에서 `public_id`(`se_`), `user_id`, `book_id`, `status`(open·done), `started_at`, `ended_at`, `ended_reason`(user·auto), `created_at`·`updated_at`으로 만들었습니다. 사용자당 열린 세션 하나는 부분 유일 인덱스 `(user_id) WHERE status = 'open'`이 지키고(P-SES-01), 책 상세는 `(book_id, started_at desc) WHERE status <> 'open'`을 씁니다. 시작 후 6시간이 지난 세션은 예약 작업 없이 다음 조회 때 `ended_at = started_at + 6h`, `auto`로 닫습니다(P-SES-02). `last_activity_at`, `review_completed_at`, `regenerations_used`, `suggestion_status`는 그 칸을 쓰는 기능(CAP, review, action)이 더합니다(`work/2026-11-05-session-reading/spec.md`).
+* **사진 촬영(2026-11-06)**: `V8__photos_and_jobs.sql`에서 `PAGE_IMAGES`·`PROCESSING_JOBS`·`STORAGE_DELETIONS`를 만들고 `READING_SESSIONS.photo_count`를 더했습니다. 사진은 `public_id`(`ph_`)와 `user_id`를 두고, 같은 키는 `(user_id, idempotency_key)`, 한 자리에 살아 있는 사진 하나는 `(session_id, shot_order) WHERE status <> 'replaced'`가 지킵니다. 분석 작업은 사진당 하나(`(image_id) WHERE job_type = 'analyze_photo'`)입니다. 저장소 파일은 지우는 쪽 트랜잭션에서 `STORAGE_DELETIONS`에 넣고 서버 예약 작업이 지웁니다(다시 찍기, 책 삭제). `last_activity_at`은 만들지 않았습니다(`work/2026-11-05-photo-capture/spec.md`).
 * **결정 반영(2026-10-30)**
   * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).
   * `USERS.review_enabled`의 처음 값은 `false`입니다(D04).

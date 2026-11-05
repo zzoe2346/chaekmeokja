@@ -24,7 +24,7 @@
 | S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), 읽는 중인 책, 오늘의 복습 문장, 최근 문장, 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
-| S06 | 촬영 | 독서 세션 | 카메라, 찍으면 썸네일이 잠깐(P-CAP-01) 떠 있다가 자동으로 S05로 복귀(그동안 다시 찍기 가능). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
+| S06 | 촬영 | 독서 세션 | 카메라, 찍으면 썸네일이 잠깐(P-CAP-01) 떠 있다가 자동으로 S05로 복귀(그동안 다시 찍기 가능). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
 | S07 | 소화 중 | 독서 세션 | S08 상단 진행 표시. 처리 진행률, 남은 사진은 끝나는 대로 채움 | `GET /sessions/{id}/review`의 `progress` |
 | S08 | 되짚어 보기 | 독서 세션 | 찍은 순서대로 사진 한 장씩, 썸네일(탭하면 원본), 표시한 문장(미리 선택)과 추천 문장(선택 안 됨), 선택한 것만 저장. 표시가 없는 사진은 추천 문장을 큰 카드로 위에. OCR 신뢰도가 아주 낮은 사진은 "글자를 잘 읽지 못했어요" 표시와 함께 다시 찍기·직접 입력하기·건너뛰기. 원본 사진 확대, 직접 입력 시트(REV-10), 쪽수 입력(CAP-06), 아직 안 올라간 사진의 "N장 올리는 중"(REV-15). 글자 고치기는 두지 않음 | `GET /sessions/{id}/review`, `PUT …/review/photos/{photoId}`, `POST …/review/complete`, `GET /photos/{id}/image`, 다시 찍기 `POST /sessions/{id}/photos` |
 | S09 | 직접 선택 | 독서 세션 | S08 안 펼침 영역. 페이지 전체 텍스트에서 문장 탭으로 선택. 이어서 고른 문장은 자동으로 한 묶음, 사이의 나누기로 분리 | `GET /photos/{id}/sentences` |

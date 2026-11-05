@@ -76,6 +76,10 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 
 	boolean existsByBookIdAndStatus(Long bookId, SessionStatus status);
 
+	/** 그 책의 세션 ID 전부(책 지우기에서 {@code SessionsDeleting}에 싣는다) */
+	@Query("select s.id from ReadingSession s where s.bookId = :bookId")
+	List<Long> findIdsByBookId(Long bookId);
+
 	/** 그 책의 세션을 모두 지운다(책 지우기). 영속성 컨텍스트는 비우지 않는다 */
 	@Modifying(flushAutomatically = true)
 	@Query("delete from ReadingSession s where s.bookId = :bookId")

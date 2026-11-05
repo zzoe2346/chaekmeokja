@@ -1,11 +1,14 @@
 package com.chaekmeokja.photo.domain;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 /**
@@ -22,5 +25,13 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 
 	/** 같은 사용자의 같은 {@code Idempotency-Key}로 등록한 사진(유일 인덱스 {@code ux_page_images_user_key}) */
 	Optional<PageImage> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
+
+	/** 그 세션들의 사진 전부(다시 찍기로 바뀐 것도). 세션 지우기에서 쓴다 */
+	List<PageImage> findAllBySessionIdIn(Collection<Long> sessionIds);
+
+	/** 그 세션들의 사진을 한 문장으로 지운다(자기 참조 {@code replaced_by}도 함께) */
+	@Modifying(flushAutomatically = true)
+	@Query("delete from PageImage p where p.sessionId in :sessionIds")
+	int deleteAllBySessions(Collection<Long> sessionIds);
 
 }
