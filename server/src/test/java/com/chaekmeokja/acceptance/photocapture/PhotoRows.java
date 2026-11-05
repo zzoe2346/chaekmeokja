@@ -1,5 +1,7 @@
 package com.chaekmeokja.acceptance.photocapture;
 
+import java.util.List;
+
 import javax.sql.DataSource;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -47,6 +49,27 @@ final class PhotoRows {
 				SELECT count(*) FROM page_images p JOIN reading_sessions s ON s.id = p.session_id
 				WHERE s.public_id = ? AND p.status <> 'replaced'
 				""", Long.class, sessionPublicId);
+	}
+
+	/** 이 사진(ph_…) 행의 {@code status}. 사진 하나를 읽는 API가 이 단위에 없어 DB로 본다 */
+	String status(String photoPublicId) {
+		return jdbc.queryForObject("SELECT status FROM page_images WHERE public_id = ?", String.class, photoPublicId);
+	}
+
+	/**
+	 * 이 사진(ph_…)의 작업 행들({@code processing_jobs.image_id → page_images.id}). 큐를 읽는 API가 없어(가져가기는 워커)
+	 * DB로 본다(spec "데이터"의 {@code processing_jobs}).
+	 */
+	List<JobRow> jobsOfPhoto(String photoPublicId) {
+		return jdbc.query("""
+				SELECT j.job_type, j.status, j.attempts FROM processing_jobs j JOIN page_images p ON p.id = j.image_id
+				WHERE p.public_id = ?
+				""", (rs, n) -> new JobRow(rs.getString("job_type"), rs.getString("status"), rs.getInt("attempts")),
+				photoPublicId);
+	}
+
+	/** {@code processing_jobs} 한 줄에서 테스트가 보는 칸 */
+	record JobRow(String jobType, String status, int attempts) {
 	}
 
 }

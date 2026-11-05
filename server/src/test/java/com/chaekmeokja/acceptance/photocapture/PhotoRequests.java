@@ -61,6 +61,11 @@ final class PhotoRequests {
 			.contentType(MediaType.APPLICATION_JSON).body(body).exchange();
 	}
 
+	/** {@code POST /photos/{photoId}/uploaded}(본문 없음) */
+	static RestTestClient.ResponseSpec uploaded(TestUser user, String photoId) {
+		return user.api().post().uri("/photos/{photoId}/uploaded", photoId).exchange();
+	}
+
 	/**
 	 * 등록 응답의 {@code uploadUrl}로 저장소에 직접 PUT하고 저장소의 HTTP 상태를 돌려준다. 앱이 하는 그대로
 	 * {@code uploadHeaders}를 붙이고, Content-Length는 보낸 바이트 수다.
