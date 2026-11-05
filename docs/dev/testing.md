@@ -4,7 +4,7 @@
 
 ## Verify is the test
 
-- 기능의 완료 기준(intent의 Done when)과 spec의 Verify가 곧 테스트다. `/design`에서 사람이 Verify를 승인하고, `/ship`은 그 Verify가 그대로 테스트되고 통과했는지만 본다([`work/README.md`](../work/README.md)).
+- 기능의 완료 기준(intent의 Done when)과 spec의 Verify가 곧 테스트다. `/design`이 Verify를 쓰고 `verify-reviewer`가 빠진 것을 보며, `/ship`은 그 Verify가 그대로 테스트되고 통과했는지만 본다([`work/README.md`](../work/README.md)).
 - `@DisplayName`에 기능 ID(정책을 확인하면 정책 ID도)와 Verify ID를 넣는다. 형식은 `"<기능 ID> <Verify ID> <상황> → <기대>"`.
   예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
 - `/ship`은 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다. Verify ID가 없는 옛 형식 spec이면 `"<기능 ID> <상황> → <기대>"`.

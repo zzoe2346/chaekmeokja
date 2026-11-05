@@ -42,7 +42,7 @@ docs/
 | 방향이 헷갈릴 때 | `product/concept.md` |
 | 화면(iOS)을 만들 때 | `common/screens.md` → 시안 + 그 기능의 최신 `spec.md` + `design/design-system.md` |
 
-우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지. 어긋나면 사람과 일할 때는 멈추고 묻고, 작업 폴더 흐름에서는 가정해 report.md에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
+우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지. 어긋나면 사람과 일할 때는 멈추고 묻고, 작업 폴더 흐름에서는 가정해 spec이나 report.md에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
 
 ## 시각 자료 (claude.ai 아티팩트)
 

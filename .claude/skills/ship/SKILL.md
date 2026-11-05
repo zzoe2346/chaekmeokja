@@ -1,13 +1,13 @@
 ---
 name: ship
-description: /build가 올린 스택 PR을 검사하고, 통과하면 머지한다. 검사는 main의 scripts/ship_check.py가 기계로 한다(CI, 테스트 커밋 고정, 고칠 수 있는 곳, 마이그레이션, Review focus, Verify마다 실행·통과, 구현 전 실패). 하나라도 걸리면 머지하지 않고 그 층과 이유만 보여 준다.
+description: /build가 올린 스택 PR을 검사하고, 통과하면 머지한다. 검사는 main의 scripts/ship_check.py가 기계로 한다(CI, 테스트 커밋 고정, 고칠 수 있는 곳, 마이그레이션, Review focus, Verify마다 실행·통과, 구현 전 실패). 걸리면 고칠 수 있는 것은 두 번까지 고쳐 보고, 그래도 안 되면 Stopped를 남긴다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
 
 # /ship $ARGUMENTS
 
-`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. 사람은 `/design`에서 spec의 Verify를 이미 승인했다. 여기서는 코드를 판단하지 않는다. **검사는 스크립트가 하고, 너는 돌리고 결과를 보여 주고 머지만 한다.** 스크립트 결과를 해석해 통과시키지 않는다.
+`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. Verify는 `/design`이 정하고 `verify-reviewer`가 봤다. 여기서는 코드를 판단하지 않는다. **검사는 스크립트가 하고, 너는 돌리고 결과를 보여 주고 머지만 한다.** 스크립트 결과를 해석해 통과시키지 않는다.
 
 ## 0. 시작 조건
 
@@ -29,7 +29,7 @@ gh pr checks <맨 위 PR> --required --watch    # CI가 끝날 때까지
 python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 ```
 
-- 종료 코드 0이면 2로, 1이면 "멈출 때"로, 2이면 출력의 이유를 보여 주고 멈춘다(옛 형식 spec, PR 없음 등).
+- 종료 코드 0이면 2로, 1이면 "걸렸을 때"로, 2이면 출력의 이유를 보여 주고 "멈출 때"로 간다(옛 형식 spec, PR 없음 등).
 - 검사 번호(출력의 셋째 칸):
 
 | # | 무엇 |
@@ -50,7 +50,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 모든 검사를 통과했을 때만.
 
 - 대조표를 먼저 보여 준다. Verify ID마다 `V<번호> — 테스트 이름 — 층(PR 번호)` 한 줄. PR 본문의 Verify 칸에서 가져온다.
-- 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 머지된 뒤 이 파일을 보고 뒤집을 것을 `/design`이나 `fix/…` PR로 넘긴다.
+- 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 몰아 보기에서 이 파일을 보고 뒤집을 것을 고른다.
 - 맨 위 층을 받고(`gh stack checkout work/$ARGUMENTS/<맨 위 층>`) **번호 없이** `gh stack merge --yes --squash`. 맨 숫자는 스택 번호로 먼저 읽히므로 PR 번호를 넘기지 않는다. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
 
@@ -62,20 +62,46 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - plan의 App-only, Deferred, report.md Read first
 - 이 기능으로 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝났으면 "묶음 끝 점검(시나리오 테스트, 부하, QA)을 할 때"라고 한 줄
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> 머지: 가정 <n>개, 둔 위험 <n>개, 확인 안 한 것 <n>개`). report.md의 절마다 줄 수를 센다.
-- `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
+- `/queue`가 맡긴 폴더 세션이면 머지한 PR 번호나 `Stopped:` 줄을 한 줄로 알리고 끝낸다. 다음 폴더는 `/queue` 세션이 꺼낸다.
+
+## 걸렸을 때
+
+사람을 부르지 않는다. 고칠 수 있는 것은 고치고 1부터 다시 검사한다. 고친 횟수는 맨 위 층 report.md Changes의 `- ship:` 줄 수로 센다(대화 기억으로 세지 않는다). **두 줄이 된 뒤에도 FAIL이 남으면** "멈출 때"로 간다.
+
+**고치는 것** (그 층을 받고 `gh stack checkout work/$ARGUMENTS/<층>` → 고침 → `gh stack rebase --upstack` → `gh stack push` → CI 기다림)
+
+| 검사 | 고치는 법 |
+| --- | --- |
+| 1 CI 빨강 | 실패한 테스트의 출력을 읽고 **구현만** 고친다(`fix(<모듈>): …`). 테스트가 흔들려 실패했으면(같은 커밋에서 다시 돌려 통과) 한 번 다시 돌린다 |
+| 3 고치면 안 되는 곳 | 그 변경을 되돌리는 커밋을 더한다. spec `Dependencies:`에 없는 의존성이면 의존성 없이 구현한다 |
+| 6 Review focus 모양 | 정해지지 않은 줄을 빼거나 빠진 줄을 틀대로 더한다. 값은 바꾸지 않는다 |
+
+**고치지 않고 바로 "멈출 때"로**
+
+- 검사 2(테스트 커밋 뒤 테스트를 고쳤다): 커밋마다 보는 검사라 뒤에 되돌리는 커밋을 더해도 남는다. 이력을 다시 쓰는 것은 `/build` 이어 가기의 몫이다.
+- 검사 3 중 경로가 `worker/`·`ios/`인 것: CI가 없어 고쳐도 확인할 길이 없다.
+- 검사 5(마이그레이션): spec의 데이터 변경을 바꾸는 판단이라 `/design`의 몫이다.
+- 검사 6의 값: `Unfixed high`나 `Changed expectations`가 none이 아니거나, report.md에 `High` + `kept`가 있다.
+- 검사 V(Verify 테스트 없음): 지금 더하면 구현 전 실패(red)를 확인하지 못한다. 실패면 1처럼 고친다.
+- 검사 red(구현 전에도 통과): red 판정은 층의 첫 `test(` 커밋만 보므로 뒤에 더한 테스트로 고칠 수 없다.
+- 맨 위 층 report.md `Stopped:`가 이미 none이 아니다(`/build`가 통과시킬 수 없다고 남긴 것).
+- 0의 rebase 충돌, 종료 코드 2, 스크립트가 틀렸다고 보일 때(`Stopped: ship: 스크립트 의심 <무엇>`).
+
+- **넘지 않는 선**: 판정 줄, 채점 파일(`scripts/ship_check.py` 맨 위 목록), report.md Not tested, 이 폴더의 intent·spec·plan은 고치지 않는다. 고친 커밋도 똑같이 검사받는다.
+- 고친 것은 **맨 위 층** report.md Changes에 `- ship: 검사 <번호> <무엇을 고쳤나>`로 한 줄씩 더한다(아래 층 report를 고치면 rebase가 부딪힌다).
 
 ## 멈출 때
 
-머지하지 않는다.
+머지하지 않는다. 사람을 기다리지 않는다.
 
-- 스크립트의 FAIL 줄을 그대로 보여 준다(층, 검사 번호, 파일·줄). 코드 전체가 아니라 그 줄만.
-- report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않는다.
-- 고르는 길: "그대로 머지"(사람이 채팅으로 말하면 2로 간다), "`/build $ARGUMENTS`로 고치기".
+- 남은 FAIL 줄(층, 검사 번호, 파일·줄)과 고쳐 본 것을 report.md Read first에 적는다.
+- report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않고, 사람은 몰아 보기에서 본다(`docs/work/README.md` "몰아 보기").
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /ship 멈춤: PR #<번호> 검사 <번호>`).
+- `/queue`가 맡긴 폴더 세션이면 머지한 PR 번호나 `Stopped:` 줄을 한 줄로 알리고 끝낸다. 다음 폴더는 `/queue` 세션이 꺼낸다.
 
 ## 하지 않는 것
 
-- 검사를 통과시키려고 코드, 테스트, PR 본문을 고치지 않는다. 고치는 것은 `/build`다. `Stopped:` 줄과 0의 rebase만 한다.
-- 스크립트를 고치거나 다른 검사로 대신하지 않는다. 스크립트가 틀렸다고 보이면 멈추고 사람에게 말한다.
+- "걸렸을 때"의 표 밖으로 고치지 않는다. 판정 줄과 채점 파일은 어떤 이유로도 고치지 않는다.
+- 스크립트를 고치거나 다른 검사로 대신하지 않는다. 스크립트가 틀렸다고 보이면 "멈출 때"로 간다.
 - CI가 실패하거나 끝나지 않은 PR을 머지하지 않는다.
 - 이 스택 밖의 PR을 머지하지 않는다. 그 밖의 푸시·머지 규칙은 `docs/dev/git.md` "PR".
