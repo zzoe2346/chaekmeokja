@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import com.chaekmeokja.book.BookRef;
@@ -14,6 +15,8 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.session.OpenSession;
+import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.domain.ReadingSession;
 import com.chaekmeokja.session.domain.SessionRepository;
 import com.chaekmeokja.session.domain.SessionStatus;
@@ -25,10 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
  * docs/work/2026-11-05-session-reading/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
- * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04).
+ * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04). 다른 모듈에는 {@link Sessions}로 보인다.
  */
 @Service
-public class SessionService {
+public class SessionService implements Sessions {
 
 	/** 책 공개 ID의 모양({@code PublicIdGenerator}: 접두어 + {@code _} + base62 20자). 모양이 틀리면 422, 맞는데 없으면 404 */
 	private static final Pattern BOOK_ID = Pattern.compile("bk_[0-9A-Za-z]{20}");
@@ -110,6 +113,14 @@ public class SessionService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		session.end(requested, clock.instant(), policies.sessionAutoEndAfter());
 		return view(session);
+	}
+
+	@Override
+	@Transactional
+	public Optional<OpenSession> openSession(long userId) {
+		closeExpired(userId);
+		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
+			.map(open -> new OpenSession(open.publicId(), books.publicId(open.bookId()), open.startedAt(), 0));
 	}
 
 	/**
