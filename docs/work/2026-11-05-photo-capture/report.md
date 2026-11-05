@@ -1,6 +1,6 @@
 # Report: 사진 등록, 업로드, 분석 작업 등록
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #90~#97
 
 Stopped: none
 Reviewed: none
