@@ -2,6 +2,7 @@ package com.chaekmeokja.book;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 다른 모듈이 책을 읽고 고치는 공개 인터페이스. library가 서재 홈의 읽는 책과 수를 읽고, session이 독서를 시작한다.
@@ -32,8 +33,10 @@ public interface Books {
 	 */
 	OwnedBook change(long userId, String bookPublicId, BookChange change);
 
-	/** 내부 ID의 공개 ID(bk_…). 없는 책이면 {@code IllegalStateException}(다른 모듈 표의 {@code book_id}는 늘 있는 책이다) */
-	String publicId(long bookId);
+	/**
+	 * 내부 ID의 공개 ID(bk_…). 그 사이 지운 책이면 빈 값(다른 모듈이 행을 읽은 뒤 책 삭제가 커밋될 수 있다)
+	 */
+	Optional<String> publicId(long bookId);
 
 	/** 읽는 책을 {@code GET /books}와 같은 순서로 최대 {@code limit}권 */
 	List<BookSummary> readingBooks(long userId, int limit);

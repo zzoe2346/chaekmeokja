@@ -1,0 +1,53 @@
+package com.chaekmeokja.session.application;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+
+import com.chaekmeokja.book.BookDeleted;
+import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.error.BusinessException;
+import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.session.domain.SessionRepository;
+import com.chaekmeokja.session.domain.SessionStatus;
+
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 책을 지울 때 그 책의 세션을 지운다(LIB-05, spec "책 지우기"). book이 책 행을 잠근 뒤 같은 트랜잭션에서 낸
+ * {@link BookDeleted}를 동기로 받는다. 시작도 같은 책 행을 잠그므로 시작과 삭제가 동시에 와도 하나가 먼저 끝난다.
+ */
+@Component
+class BookDeletedListener {
+
+	private final SessionRepository sessions;
+
+	private final PolicyProperties policies;
+
+	private final Clock clock;
+
+	BookDeletedListener(SessionRepository sessions, PolicyProperties policies, Clock clock) {
+		this.sessions = sessions;
+		this.policies = policies;
+		this.clock = clock;
+	}
+
+	/**
+	 * 만료 세션을 먼저 닫고(SES-04), 그래도 열린 세션이 있으면 409 BOOK_HAS_OPEN_SESSION을 던져 책 삭제를 되돌린다.
+	 * 없으면 그 책의 세션을 모두 지운다.
+	 */
+	@EventListener
+	@Transactional
+	public void on(BookDeleted event) {
+		Instant now = clock.instant();
+		Duration after = policies.sessionAutoEndAfter();
+		sessions.closeExpiredOfBook(event.bookId(), now.minus(after), after.toSeconds(), now);
+		if (sessions.existsByBookIdAndStatus(event.bookId(), SessionStatus.OPEN)) {
+			throw new BusinessException(ErrorCode.BOOK_HAS_OPEN_SESSION);
+		}
+		sessions.deleteAllByBook(event.bookId());
+	}
+
+}

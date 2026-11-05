@@ -2,6 +2,7 @@ package com.chaekmeokja.book.application;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
@@ -70,10 +71,8 @@ class BookQueryService implements Books {
 
 	@Override
 	@Transactional(readOnly = true)
-	public String publicId(long bookId) {
-		return books.findById(bookId)
-			.map(Book::publicId)
-			.orElseThrow(() -> new IllegalStateException("없는 책 " + bookId));
+	public Optional<String> publicId(long bookId) {
+		return books.findById(bookId).map(Book::publicId);
 	}
 
 }

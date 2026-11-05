@@ -62,7 +62,8 @@ public class SessionService implements Sessions {
 	}
 
 	/**
-	 * 독서를 시작한다(SES-01). 한 트랜잭션에서 책 행을 잠가 읽는 중으로·{@code last_read_at}을 시작 시각으로 고치고 세션을 넣는다.
+	 * 독서를 시작한다(SES-01). 한 트랜잭션에서 책 행을 잠가 읽는 중으로·{@code last_read_at}을 시작 시각으로 고치고, 만료 세션을
+	 * 닫은 뒤 세션을 넣는다.
 	 * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
 	 * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
 	 *
@@ -75,12 +76,13 @@ public class SessionService implements Sessions {
 					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
 		}
 		long userId = userId(userPublicId);
+		Instant now = clock.instant();
+		// 책 행을 먼저 잠근다. 책 고치기·지우기도 책 행 → 세션 행 순서라, 만료 닫기(세션 행 UPDATE)와 엇갈려 교착하지 않는다
+		BookRef book = books.startReading(userId, bookPublicId, now);
 		closeExpired(userId);
 		sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN).ifPresent(open -> {
 			throw alreadyOpen(open);
 		});
-		Instant now = clock.instant();
-		BookRef book = books.startReading(userId, bookPublicId, now);
 		String publicId = ids.generate(IdPrefix.SESSION);
 		if (sessions.insertIfNoneOpen(publicId, userId, book.id(), now) == 0) {
 			// 그사이 다른 요청이 열었다. 그 세션은 커밋됐으므로 이 문장에서 보인다(READ COMMITTED)
@@ -123,7 +125,7 @@ public class SessionService implements Sessions {
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
 		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
-			.map(open -> new OpenSession(open.publicId(), books.publicId(open.bookId()), open.startedAt(), 0));
+			.map(open -> new OpenSession(open.publicId(), openBookId(open), open.startedAt(), 0));
 	}
 
 	@Override
@@ -169,11 +171,19 @@ public class SessionService implements Sessions {
 
 	private BusinessException alreadyOpen(ReadingSession open) {
 		return new BusinessException(ErrorCode.SESSION_ALREADY_OPEN,
-				Map.of("sessionId", open.publicId(), "bookId", books.publicId(open.bookId())));
+				Map.of("sessionId", open.publicId(), "bookId", openBookId(open)));
 	}
 
+	/** 열린 세션의 책은 지울 수 없으므로(BOOK_HAS_OPEN_SESSION) 늘 있다 */
+	private String openBookId(ReadingSession open) {
+		return books.publicId(open.bookId())
+			.orElseThrow(() -> new IllegalStateException("열린 세션의 책이 없다 " + open.bookId()));
+	}
+
+	/** 세션을 읽은 뒤 그 책과 세션이 지워졌으면(책 삭제가 그 사이 커밋) 없는 세션과 같은 404 NOT_FOUND */
 	private SessionView view(ReadingSession session) {
-		return view(session, books.publicId(session.bookId()));
+		return view(session, books.publicId(session.bookId())
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND)));
 	}
 
 	private static SessionView view(ReadingSession session, String bookPublicId) {
