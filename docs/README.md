@@ -13,7 +13,7 @@ docs/
 │   └── metrics.md           성공 지표, 검증할 가설
 ├── work/                    작업 폴더
 │   ├── README.md            폴더 규칙, 기능 ID 읽는 법
-│   ├── 2026-10-30-<기능>/   옛 형식의 MVP 기획 8개. 기능마다 /design으로 새 폴더로 옮기는 중
+│   ├── 2026-10-30-<기능>/   옛 형식의 MVP 기획. 기능마다 /design으로 새 폴더로 옮기는 중(목록은 work/README.md)
 │   └── <날짜>-<도메인>-<이름>/  intent.md(무엇을, 왜)  spec.md(어떻게)  plan.md(구현 단위)  report.md(정한 것, 못 한 것)
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
 │   ├── conventions.md       공통 API 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
@@ -35,13 +35,13 @@ docs/
 
 | 언제 | 볼 문서 |
 | --- | --- |
-| 기능을 구현·테스트할 때 | 그 기능의 `work/<폴더>/spec.md` + `plan.md` + `common/conventions.md` |
+| 기능을 구현·테스트할 때 | 그 기능의 `work/<폴더>/intent.md`(완료 기준) + `spec.md` + `plan.md` + `common/conventions.md` |
 | 테이블을 만들 때 | `common/data-model.md` |
 | 구조·기술 선택이 궁금할 때 | `common/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |
 | 화면(iOS)을 만들 때 | `common/screens.md` → 시안 + 그 기능의 최신 `spec.md` + `design/design-system.md` |
 
-우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지. 어긋나면 작업을 멈추고 사람에게 묻습니다.
+우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지. 어긋나면 사람과 일할 때는 멈추고 묻고, 작업 폴더 흐름에서는 가정해 report.md에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
 
 ## 시각 자료 (claude.ai 아티팩트)
 

@@ -1,6 +1,6 @@
 ---
 name: design
-description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 기능, 버그, 문서 정리, 도구 손질 등 어떤 일이든. 끝나면 설계 대기열에 쌓이고 /queue가 가져간다.
+description: 하려는 일 하나를 사람과 질문 대화로 정하고, 새 작업 폴더에 intent.md와 spec.md를 남긴다. 앱 동작을 바꾸는 일(기능, 동작이 바뀌는 버그 고침). 문서 오타·CI·도구 손질은 폴더 없는 PR이다(docs/work/README.md). 끝나면 설계 대기열에 쌓이고 /queue가 가져간다.
 argument-hint: "<하려는 일 한 줄>"
 disable-model-invocation: true
 ---
@@ -14,7 +14,7 @@ disable-model-invocation: true
 아무것도 읽기 전에 아래를 한 번에 내놓고 멈춘다.
 
 - **이렇게 이해했습니다**: 사람이 풀려는 문제와 바라는 결과를 네 말로 한두 문장.
-- **폴더 이름**: `docs/work/<오늘 날짜>-<도메인>-<짧은 이름>/`. 도메인은 서버 모듈 이름(`auth`, `user`, `book`, `session`, `photo`, `job`, `review`, `highlight`, `action`, `reminder`, `event`, `common`)이나 `docs`, `tooling`, `ios`, `worker`. 여러 도메인에 걸치면 주된 하나.
+- **폴더 이름**: `docs/work/<오늘 날짜>-<도메인>-<짧은 이름>/`. 도메인은 `server/CLAUDE.md` "패키지 구조"의 모듈 이름이나 `ios`, `worker`. 여러 도메인에 걸치면 주된 하나.
 - **읽으려는 것**: 파일마다 한 줄 근거. 같은 도메인의 이전 작업 폴더가 있으면 넣는다(`ls docs/work | grep <도메인>`).
 - **읽지 않으려는 것**: 관련 있어 보이지만 빼는 것과 이유.
 

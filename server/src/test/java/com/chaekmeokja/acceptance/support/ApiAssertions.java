@@ -17,7 +17,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 인수 테스트의 공통 단언. 에러는 {@link #expectError}로 확인한다.
- * CI "검토표" 검사가 이 호출의 code를 읽어 conventions.md 에러 표에 있는지 본다.
  * <p>
  * 엔드포인트마다 붙이는 공통 검사도 여기 둔다: 로그인하지 않으면 401({@link #expectLoginRequired}),
  * 다른 사용자의 리소스면 404({@link #expectHiddenFromOtherUser}).

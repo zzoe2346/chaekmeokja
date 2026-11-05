@@ -27,14 +27,14 @@ disable-model-invocation: true
 ## 2. 스택 시작
 
 - docs 브랜치를 스택의 맨 아래로 삼는다: `gh stack init work/$ARGUMENTS/docs`(이미 있는 브랜치를 그대로 쓴다).
-- 이미 스택이 있으면(중간에 끊겼다가 다시 부른 경우) `gh stack view`로 어디까지 했는지 보고, 다음 단위부터 이어 간다.
+- **이어 가기**: 이미 스택이 있으면(중간에 끊겼다가 다시 부른 경우) `gh stack view`로 어디까지 했는지 보고, 다음 단위부터 이어 간다.
 
 ## 3. 단위마다 (Units 위에서부터)
 
 1. **층 만들기**: `gh stack add work/$ARGUMENTS/<단위 이름>`. 단위 이름은 단위 제목을 짧은 영어 kebab-case로(`review-notification`).
 2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 새 서브에이전트에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 이유를 report.md Not tested에 적고 이어 간다.
 3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이다.
-4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 단언·`@DisplayName`·입력·기대값은 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
+4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 단언·`@Test`·`@DisplayName`·입력·기대값은 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
 7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
@@ -80,7 +80,7 @@ disable-model-invocation: true
 ## 4. 올리기
 
 - 회고가 끝나면 `gh stack submit --auto --open`으로 스택 전체를 올린다.
-- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`feat(<모듈>): <무엇> (<ID>)`), 명령형 한 문장. 본문은 `.github/pull_request_template.md`를 채우고, 안내 주석은 지운다. 40줄 안쪽.
+- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`docs/dev/git.md` "커밋 메시지"). 본문은 `.github/pull_request_template.md`를 채우고, 안내 주석은 지운다. 40줄 안쪽.
   - **Stack 줄**: 몇 번째 층인지, plan의 Units 번호, Done when의 ID
   - **Why**: 이 단위가 무엇을 동작하게 하나, 이 방법을 고른 이유와 약점(plan의 Shape·Rejected에서)
   - **What changed**: 1~3불릿이나 가장 작은 그림 하나. 파일별 목록은 쓰지 않는다
@@ -96,7 +96,7 @@ disable-model-invocation: true
 보여 줄 것:
 
 - **층 목록**: 아래 층부터 PR 번호, 한 줄 설명, Risk, Risk decisions의 `kept` 수
-- report.md의 줄 수(가정 n개, 바꾼 것 n개, 확인 안 한 것 n개, 남은 것 n개)와 Deferred
+- report.md의 줄 수(가정 n개, 바꾼 것 n개, 둔 위험 n개, 확인 안 한 것 n개)와 Deferred
 
 이어서 `.claude/skills/ship/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 이 폴더 이름을 넣어 그대로 한다. 사람의 말을 기다리지 않는다.
 
@@ -115,5 +115,4 @@ disable-model-invocation: true
 - 모듈 경계 검사를 통과하려고 내부 타입을 공개로 옮기기만 하거나, 검사 규칙을 고치지 않는다.
 - intent, spec, plan을 고치지 않는다. 달라진 것은 report.md에 적는다.
 - 기존 테이블·칼럼을 바꾸거나 지우는 마이그레이션을 쓰지 않는다(더하는 것만). 필요하면 Read first에 적는다.
-- 테스트 커밋 뒤에 단언·`@DisplayName`·입력·기대값을 고치거나 지우지 않는다(더하는 것과 "준비 고치기"만 된다).
 - 머지하지 않는다(머지는 `/ship`). 자동 머지를 켜지 않는다. `main`에 직접 푸시하지 않는다.

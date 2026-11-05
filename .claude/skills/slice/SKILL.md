@@ -55,7 +55,7 @@ disable-model-invocation: true
 intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 ## Current state
-<!-- 이 일과 관련해 이미 있는 코드와 진행 중인 PR. 2~3줄 -->
+<!-- 이 일과 관련해 이미 있는 코드와 진행 중인 PR. 2~3줄. 먼저 머지돼야 하는 PR이 있으면 "먼저 머지: #<번호>" (/build 시작 조건) -->
 
 ## Shape
 <!-- 새 테이블·칼럼, 주요 타입과 메서드 이름, 다른 모듈에 공개할 것. 몇 줄 -->
@@ -94,7 +94,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
 ## Read first
-<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지: 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것 -->
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지: 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
