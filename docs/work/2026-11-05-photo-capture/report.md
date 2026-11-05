@@ -20,6 +20,8 @@ Reviewed: none
 - slice: 표 셋은 단위 1의 V8 하나에 모두 만든다 (spec이 마이그레이션 하나로 정함)
 - 1: 업로드 주소의 `expiresAt`은 서버 `Clock` + 10분, 서명 자체는 SDK가 실제 시각으로 한다 (테스트 시계로 서명하면 저장소가 이미 만료로 본다. 운영에서는 둘이 같다)
 - 1: 검사 실패 `details.fields`의 키는 본문 칸 이름, 키 헤더는 `Idempotency-Key` (spec에 없음)
+- 2: 같은 키로 다시 오면 사진 상태와 상관없이(이미 올렸거나 `replaced`여도) 새 업로드 주소를 준다 (spec "같은 키"가 상태를 가르지 않음)
+- 2: 업로드 주소에 서명된 임의 쿼리 값 `upload`를 넣는다. 같은 초에 다시 서명해도 주소가 달라야 해서(V5 "다른 uploadUrl"), 서명 시각은 실제 시각이라 테스트 시계로 바꿀 수 없다
 - 1: `.env.example`에 `S3_ENDPOINT`·`S3_REGION`을 더하지 않았다. 고칠 수 있는 곳 밖이라 기본값(`http://localhost:${S3_PORT}`, `us-east-1`)으로 둔다
 
 ## Changes
@@ -34,9 +36,17 @@ Reviewed: none
 | 서명한 Content-Length를 저장소가 지키는지 미확인 | Medium | kept | 단위 4 V2가 HEAD로 크기를 다시 본다 | 단위 1 |
 | JSON 본문 크기 상한 없음(clientOcr 검사 전 전체를 읽음) | Low | kept | 서버 공통 설정의 일이다. 사진 등록만의 문제가 아니다 | 단위 1 |
 | `StorageProperties.toString()`에 비밀 키 | Low | fixed | 비밀을 가리는 `toString` | 단위 1 |
+| 같은 키 동시 재전송이 50번째 자리면 진 쪽이 409 PHOTO_LIMIT_REACHED | Medium | fixed | 한도 409일 때도 같은 키를 다시 보고 200 | 단위 2 |
+| 같은 키 재전송이 올린·`replaced` 사진에도 PUT 주소를 줘 덮어쓰기·되살리기 가능 | Medium | kept | spec이 상태를 가르지 않는다. 자기 사진이고, 완료 통보는 `registered`만 받는다 | 단위 2 |
+| 모든 무결성 위반을 같은 키 아니면 409 INVALID_STATE로 바꿈 | Low | kept | 지금 스키마에서 걸릴 제약은 유일 인덱스 둘뿐이다 | 단위 2 |
+| 서명한 `upload` 쿼리를 실제 S3가 받는지 미확인 | Low | kept | SeaweedFS에서 V1 PUT으로 확인. S3도 서명된 임의 쿼리를 허용한다 | 단위 2 |
+| 같은 키 동시 처리가 READ COMMITTED와 세션 잠금 순서에 기댐 | Medium | kept | V7이 10회 × 5로 확인. 격리 수준을 바꾸지 않는다 | 단위 2 |
 
 ## Not tested
 
 - 1: V1은 같은 크기 PUT만 본다(틀린 크기 거절은 V2)
 - 1: V3는 413일 때 사진 행·`photoCount`를 보지 않는다
+- 2: V5는 시계를 1분 움직여 서명이 달라지므로 `upload` 쿼리 없이도 통과한다. 새 주소로 실제 PUT은 보지 않는다
+- 2: 한도에 걸린 세션에 같은 키 재전송(순차·동시), 같은 키로 다른 세션 경로(422)는 보지 않는다
+- 2: V8은 끝낸 뒤 세션 상태·사진 행을 보지 않는다
 - 1: V4는 검사 실패 때 `photoCount`가 0인지 보지 않는다

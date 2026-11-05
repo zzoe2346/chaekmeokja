@@ -9,6 +9,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import com.chaekmeokja.common.config.PolicyProperties;
@@ -22,6 +23,7 @@ import com.chaekmeokja.photo.domain.PageImageRepository;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -77,22 +79,57 @@ public class PhotoService {
 
 	/**
 	 * 사진을 등록하고 업로드 주소를 준다(CAP-01). 세션 행을 잠근 트랜잭션에서 세션의 사진 수를 늘리고 사진 행을 넣는다.
+	 * <p>
+	 * 같은 키로 이미 등록한 사진이 있으면(ADR 0010) 세션 검사보다 먼저 본다. 지문이 같으면 그 사진에 새 업로드 주소를 붙여 200,
+	 * 다르면 422 IDEMPOTENCY_KEY_REUSED. 같은 키가 동시에 오면 유일 인덱스가 하나만 넣고, 진 쪽은 되돌린 뒤 이긴 사진을 읽는다.
 	 *
-	 * @throws BusinessException 검사에 어긋나면 422 VALIDATION_FAILED, 크면 413 PHOTO_TOO_LARGE, 없거나 남의 세션이면 404
+	 * @throws BusinessException 검사에 어긋나면 422 VALIDATION_FAILED, 크면 413 PHOTO_TOO_LARGE, 없거나 남의 세션이면 404,
+	 * 50장이면 409 PHOTO_LIMIT_REACHED, 같은 자리에 살아 있는 사진이 있으면 409 INVALID_STATE
 	 */
 	public RegisteredPhoto register(String userPublicId, String sessionPublicId, String idempotencyKey,
 			RegisterPhoto request) {
 		String clientOcr = validate(idempotencyKey, request);
 		long userId = userId(userPublicId);
 		String requestHash = fingerprint(sessionPublicId, request, clientOcr);
-		PageImage image = tx.execute(status -> {
-			Instant now = clock.instant();
-			long sessionId = sessions.addPhoto(userId, sessionPublicId, false);
-			return images.saveAndFlush(PageImage.register(ids.generate(IdPrefix.PHOTO), userId, sessionId,
-					request.shotOrder(), request.pageNumber(), request.contentType(), request.byteSize(),
-					request.blurScore(), clientOcr, idempotencyKey, requestHash, now));
-		});
+		Optional<RegisteredPhoto> again = sameKey(userId, idempotencyKey, requestHash, sessionPublicId);
+		if (again.isPresent()) {
+			return again.get();
+		}
+		PageImage image;
+		try {
+			image = tx.execute(status -> {
+				Instant now = clock.instant();
+				long sessionId = sessions.addPhoto(userId, sessionPublicId, false);
+				return images.saveAndFlush(PageImage.register(ids.generate(IdPrefix.PHOTO), userId, sessionId,
+						request.shotOrder(), request.pageNumber(), request.contentType(), request.byteSize(),
+						request.blurScore(), clientOcr, idempotencyKey, requestHash, now));
+			});
+		}
+		catch (BusinessException e) {
+			// 같은 키가 동시에 와서 이긴 쪽이 50번째 자리를 채웠으면, 진 쪽은 한도보다 같은 키가 먼저다(CAP-05)
+			if (e.errorCode() != ErrorCode.PHOTO_LIMIT_REACHED) {
+				throw e;
+			}
+			return sameKey(userId, idempotencyKey, requestHash, sessionPublicId).orElseThrow(() -> e);
+		}
+		catch (DataIntegrityViolationException e) {
+			// 트랜잭션은 되돌아갔다(사진 수도). 같은 키가 이겼으면 그 사진, 아니면 같은 자리에 살아 있는 사진이 있다
+			return sameKey(userId, idempotencyKey, requestHash, sessionPublicId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.INVALID_STATE));
+		}
 		return withUploadUrl(image, sessionPublicId, true);
+	}
+
+	/** 같은 키로 이미 등록한 사진이 있으면 새 업로드 주소와 함께(200). 지문이 다르면 422 IDEMPOTENCY_KEY_REUSED */
+	private Optional<RegisteredPhoto> sameKey(long userId, String idempotencyKey, String requestHash,
+			String sessionPublicId) {
+		return images.findByUserIdAndIdempotencyKey(userId, idempotencyKey).map(existing -> {
+			if (!existing.requestHash().equals(requestHash)) {
+				throw new BusinessException(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+			}
+			// 지문에 세션 ID가 들어 있으므로 경로의 세션이 그 사진의 세션이다
+			return withUploadUrl(existing, sessionPublicId, false);
+		});
 	}
 
 	private RegisteredPhoto withUploadUrl(PageImage image, String sessionPublicId, boolean created) {
