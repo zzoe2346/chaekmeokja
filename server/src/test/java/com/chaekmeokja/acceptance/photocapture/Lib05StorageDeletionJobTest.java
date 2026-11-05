@@ -13,10 +13,11 @@ import com.chaekmeokja.acceptance.support.PhotoStorageContainer;
 import com.chaekmeokja.acceptance.support.TestUser;
 
 import org.awaitility.Awaitility;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
@@ -26,12 +27,14 @@ import tools.jackson.databind.JsonNode;
  * <p>
  * 짧은 주기(1초)는 이 클래스에만 준다. DB는 모든 스프링 컨텍스트가 함께 쓰므로, 1초 작업이 다른 테스트 동안 살아 있으면
  * "키가 storage_deletions에 있음"을 보는 테스트(REV-08 V16, LIB-05 V29)의 줄을 먼저 지워 버린다. 그래서
- * {@code AcceptanceTest}에 넣지 않고, 이 클래스가 끝나면 {@link DirtiesContext}로 컨텍스트(와 예약 작업)를 닫는다.
+ * {@code AcceptanceTest}에 넣지 않고, 테스트가 끝나면 이 컨텍스트의 예약 작업만 멈춘다
+ * ({@link ScheduledAnnotationBeanPostProcessor#destroy()}). 컨텍스트를 닫지는 않는다({@code @DirtiesContext}로 닫으면
+ * 함께 쓰는 PostgreSQL 컨테이너 빈도 내려가 다른 컨텍스트가 모두 끊긴다). 이 설정을 쓰는 클래스는 이것뿐이라 다른 클래스가
+ * 이 컨텍스트를 다시 쓰지 않는다.
  * <p>
  * 파일이 지워졌는지는 API로 볼 수 없어 {@link PhotoStorageContainer#exists}로 저장소에 직접 HEAD한다.
  */
 @TestPropertySource(properties = "chaekmeokja.policies.storage-deletion-interval=1s")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class Lib05StorageDeletionJobTest extends AcceptanceTest {
 
 	private static final long BYTE_SIZE = 812345;
@@ -41,6 +44,15 @@ class Lib05StorageDeletionJobTest extends AcceptanceTest {
 
 	@Autowired
 	private DataSource dataSource;
+
+	@Autowired
+	private ScheduledAnnotationBeanPostProcessor scheduling;
+
+	/** 1초 주기 작업이 다른 테스트 동안 돌지 않게 이 컨텍스트의 예약 작업을 멈춘다(클래스 주석) */
+	@AfterEach
+	void stopScheduledJobs() {
+		scheduling.destroy();
+	}
 
 	@Test
 	@DisplayName("LIB-05 V30 파일 지우기 예약 작업이 돈 뒤(테스트 설정은 짧은 주기) → 저장소에 두 파일 없음, storage_deletions 빔 / 없는 키 줄 → 그래도 지워짐")
