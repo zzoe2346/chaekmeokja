@@ -5,7 +5,7 @@
 ```
 /design <하려는 일>   질문 대화로 intent.md, 묻지 않고 spec.md   브랜치 work/<폴더>/docs에 커밋 = 설계 대기열
                       사람은 intent와 위험 결정 한 라운드만 정한다. Verify와 depends는 verify-reviewer가 다시 본다
-/queue                대기열에서 depends가 모두 머지된 설계를 하나씩 꺼내 아래를 돌린다
+/queue                대기열에서 depends가 모두 머지된 설계를 순서대로 하나씩 꺼내, 폴더마다 새 세션에서 아래를 돌린다
   /slice <폴더>       단위로 나눠 plan.md. 묻지 않고, spec에 없어 정한 것은 report.md에
   /build <폴더>       Units마다 테스트(서브에이전트) → 구현 → 확인 → 리뷰 두 갈래 → 층 하나, 끝나면 스택 PR로
                       정한 것, 바꾼 것, 위험 판단(fixed/kept), 확인 안 한 것을 층마다 report.md에 더한다
@@ -18,7 +18,7 @@
 - **스킬은 묻지 않는다.** 모호하면 가정하고 report.md에 적은 뒤 이어 간다. `/ship` 검사에 걸리면 `/ship`이 두 번까지 고쳐 보고, 그래도 안 되면 `Stopped:`를 남기고 `/queue`는 다음 폴더로 간다. 되돌리기 어려운 것(머지된 마이그레이션, 채점 파일, 실패한 테스트)은 `/ship`의 기계 검사가 잡는다.
 - **기계로 볼 수 있는 것은 스크립트가 본다.** 대기열 상태는 `scripts/queue_status.py`, 몰아 보기는 `scripts/review_digest.py`, 머지 검사는 `scripts/ship_check.py`·`red_check.py`(main의 것을 돌린다). 스킬은 돌리고 결과를 보여 준다. 멈춘 스킬은 report.md `Stopped:`에 적어 다음 `/queue`가 다시 꺼내지 않게 한다.
 - **사람이 보는 곳은 intent, 위험 결정, 몰아 보기다.** spec의 Verify가 그대로 테스트되고 통과하면 머지한다. Verify는 사람 대신 쓴 쪽의 대화를 모르는 `verify-reviewer`가 빠진 시나리오를 본다. 위험 라운드에서 빠져 묻지 않고 정한 위험 결정은 `/slice`가 Read first로 올린다. 테스트는 구현을 모르는 서브에이전트가 쓰고, 구현은 테스트 커밋의 판정 줄을 고칠 수 없다([`dev/testing.md`](../dev/testing.md) "Changing tests after the test commit", `/ship`이 diff로 검사).
-- **구현은 한 번에 하나다.** 설계는 몇 개든 쌓아도 되지만, 마이그레이션 번호와 공통 코드가 겹치므로 `/queue`는 하나를 머지한 뒤 다음을 꺼낸다. 폴더 하나만 바로 하려면 `/slice <폴더>`를 부른다(뒤는 이어서 돈다).
+- **구현은 한 번에 하나, 폴더마다 새 세션이다.** 설계는 몇 개든 쌓아도 되지만, 마이그레이션 번호와 공통 코드가 겹치므로 `/queue`는 하나를 머지하거나 멈춘 뒤 다음을 꺼낸다. 순서는 `queue_status.py`가 정한다: depends가 모두 머지된 것 중 spec `roadmap:` 번호 → 폴더 날짜. `/queue`를 부른 세션은 지휘만 하고, 폴더 하나는 새 세션 하나가 `/slice`부터 `/ship`까지 맡는다. 서브에이전트에 맡기지 않는 것은 그 안에서 `/build`가 `test-writer`와 리뷰어를 다시 불러야 하기 때문이다. 폴더 하나만 바로 하려면 `/slice <폴더>`를 부른다(뒤는 이어서 돈다).
 - **찾은 문제는 PR에 묻히지 않게 [`dev/lessons.md`](../dev/lessons.md)에 쌓는다.**
 - **기능 버그는 묶음 끝에 몰아 찾는다.** 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝나면 여러 기능을 잇는 시나리오 테스트, 부하 측정, (앱이 생기면) QA를 한다. 이때 묶음에 든 폴더들의 report.md(Assumptions, Not tested)부터 본다. 찾은 문제는 `fix/…` PR로 고치고 lessons.md에 한 줄 더한다.
 

@@ -62,7 +62,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - plan의 App-only, Deferred, report.md Read first
 - 이 기능으로 로드맵에서 함께 써 볼 수 있는 기능 묶음이 끝났으면 "묶음 끝 점검(시나리오 테스트, 부하, QA)을 할 때"라고 한 줄
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> 머지: 가정 <n>개, 둔 위험 <n>개, 확인 안 한 것 <n>개`). report.md의 절마다 줄 수를 센다.
-- `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
+- `/queue`가 맡긴 폴더 세션이면 머지한 PR 번호나 `Stopped:` 줄을 한 줄로 알리고 끝낸다. 다음 폴더는 `/queue` 세션이 꺼낸다.
 
 ## 걸렸을 때
 
@@ -97,7 +97,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - 남은 FAIL 줄(층, 검사 번호, 파일·줄)과 고쳐 본 것을 report.md Read first에 적는다.
 - report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않고, 사람은 몰아 보기에서 본다(`docs/work/README.md` "몰아 보기").
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /ship 멈춤: PR #<번호> 검사 <번호>`).
-- `/queue`에서 불렸으면 `/queue`의 다음 차례로 돌아간다.
+- `/queue`가 맡긴 폴더 세션이면 머지한 PR 번호나 `Stopped:` 줄을 한 줄로 알리고 끝낸다. 다음 폴더는 `/queue` 세션이 꺼낸다.
 
 ## 하지 않는 것
 
