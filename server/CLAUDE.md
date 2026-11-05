@@ -80,15 +80,8 @@ src/main/java/com/chaekmeokja/
 
 ## 테스트
 
-- 기능 명세의 **완료 기준이 곧 테스트**다. `@DisplayName`에 기능 ID(정책을 확인하면 정책 ID도)를 넣고, spec Verify에 ID가 있으면 그것도 넣는다. 형식은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. `/ship`이 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다.
-  예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
-- **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): spec의 완료 기준을 HTTP 요청·응답 수준으로 확인한다. 구현 클래스를 import하지 않는다(`ArchitectureRulesTest`가 막는다). 폴더(패키지) 이름은 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
-- **테스트를 먼저 쓰고, 구현 전에 실패하는지 본다.** 구현 없이 통과하는 테스트는 아무것도 확인하지 않으니 고친다.
-- **기대값은 intent·spec에서 가져온 고정값으로 쓴다.** 코드를 돌려 얻은 값이나 코드와 같은 계산으로 만든 값을 기대값으로 쓰지 않는다.
-- **테스트마다 두 가지를 떠올린다.** 코드를 틀리게 바꾸면(409를 200으로, 한 번 저장을 두 번으로) 실패하나? 결과는 그대로 두고 내부만 바꾸면 통과하나? 둘 중 하나라도 아니면 테스트를 고친다.
-- **위험 테스트는 대조군과 짝으로 쓴다.** 막히는 경우만 보면 엉뚱한 이유로 통과할 수 있다(책이 아예 없어서 404). 같은 테스트에서 되는 경우도 확인한다: 주인은 200 / 남은 404, 동시 두 번이면 201 하나와 409 하나 그리고 행 1개, `limit=50`은 50개 / `limit=51`은 422.
-- 목(`@MockitoBean`)은 바깥 경계(애플 로그인, 객체 저장소, LLM)에만 쓴다. 우리 서비스·리포지토리를 목으로 바꾸면 테스트가 구현을 따라 하게 된다.
-- 단위 테스트: 도메인 규칙, 서비스 분기
-- 통합 테스트: Testcontainers의 실제 PostgreSQL로. H2를 쓰지 않는다.
-- 동시성 규칙(세션 1개, 제안 3개 등)은 스레드를 여러 개 띄운 테스트로 확인한다.
+쓰는 법, 커밋 뒤 고치기, 기계 검사, 알려진 함정은 [`docs/dev/testing.md`](../docs/dev/testing.md). 여기는 서버에서만 필요한 것.
+
+- 인수 테스트: `src/test/java/com/chaekmeokja/acceptance/<기능>/`, 도우미는 `acceptance/support/`.
+- 목은 `@MockitoBean`(Boot 4, 위 "Spring Boot 4 주의"), 통합 테스트는 Testcontainers PostgreSQL.
 - 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.
