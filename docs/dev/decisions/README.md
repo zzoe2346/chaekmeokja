@@ -39,6 +39,7 @@
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 채택 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 채택 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
+| [0025](0025-embedding-voyage.md) | 문장 임베딩은 Voyage `voyage-3.5-lite`, 1024차원 | 채택 |
 
 0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. iOS 결정을 다시 하면 0019부터 씁니다.
 
@@ -68,5 +69,5 @@
 | D18 | 복습 푸시에 `highlightId` | `work/2026-10-30-reminder/spec.md` |
 | D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-10-30-highlights/spec.md` |
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-10-30-review/spec.md`, REV-14, 시안 S08 |
-| D21 | 임베딩 모델은 개인화 단계에서 정함 | `open-questions.md` |
+| D21 | 임베딩 모델은 개인화 단계에서 정함 | [0025](0025-embedding-voyage.md)(2026-11-05 정함) |
 
