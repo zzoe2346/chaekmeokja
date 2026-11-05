@@ -215,5 +215,5 @@ erDiagram
   * 썸네일은 저장하지 않습니다. 앱이 만듭니다(D11).
   * 다시 찍기: 이전 사진은 `PAGE_IMAGES.status = replaced`와 `replaced_by`로 남기고, 그 사진의 `PAGE_SENTENCES`·`REVIEW_DRAFTS`는 지웁니다(D12).
   * 문장 삭제는 `HIGHLIGHTS.deleted_at`(소프트 삭제)이고, 계정 삭제 때 실제로 지웁니다(D17).
-  * 해보기 제안: `READING_SESSIONS.suggestion_status`와 `ACTION_ITEMS.slot` + `(session_id, slot) WHERE status = 'proposed'` 부분 유니크 인덱스([ADR 0014](../dev/decisions/0014-action-suggestion-concurrency.md), 잠정). 제안과 해보기는 같은 행이라 공개 ID도 하나(`ac_`)입니다(D15).
+  * 해보기 제안: `READING_SESSIONS.suggestion_status`와 `ACTION_ITEMS.slot` + `(session_id, slot) WHERE status = 'proposed'` 부분 유니크 인덱스([ADR 0014](../dev/decisions/0014-action-suggestion-concurrency.md)). 제안과 해보기는 같은 행이라 공개 ID도 하나(`ac_`)입니다(D15).
   * 이벤트 발행 기록 표(`event_publication`)는 Spring Modulith가 쓰는 표로, 되짚어 보기 완료 이벤트에 씁니다([ADR 0013](../dev/decisions/0013-review-complete-transaction.md)).
