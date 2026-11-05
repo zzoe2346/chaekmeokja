@@ -54,7 +54,7 @@
 | **판정 줄**: 단언(`assert…`, `expect…`, `isEqualTo`, `status()`), `@Test`, `@DisplayName`, 요청 입력, 기대값 리터럴 | 아니요. 더하는 것만 된다 |
 | **준비 줄**: 로그인, 시계, 데이터 넣기, 도우미, 주석 | 구현이 맞는데 준비 때문에 실패할 때만 된다. 커밋은 따로 `test(<모듈>): … 준비 고침` |
 
-- 절차는 `/build` "준비 고치기"에 있고, 검사는 `/ship` 검사 2가 한다.
+- 절차는 `/build` "준비 고치기"에 있고, 검사는 `/ship` 검사 2가 한다. 아래 층에서 머지된 테스트의 판정 줄도 지우거나 고치지 않는다(검사 2가 아래 층과도 비교한다).
 - 기대값이 틀려 보이면 고치지 않는다. `/build` "막혔을 때"대로 한다.
 
 ## Machine checks
@@ -68,6 +68,7 @@
 - `ArchitectureRulesTest`가 그 밖에 막는 것: 엔티티 public setter 등
 - `ModularityTest`: 모듈 경계(Spring Modulith)
 - `ErrorCodeDocTest`: `ErrorCode` enum과 `conventions.md` 에러 표
+- 이 파일들과 `TestcontainersConfiguration`은 작업 폴더 흐름에서 고치지 않는다. `acceptance/support/`는 더하기만 된다(새 도우미·새 메서드). 있던 코드를 바꾸려면 폴더 없는 PR로(`/ship` 검사 3)
 
 ## Known pitfalls
 
