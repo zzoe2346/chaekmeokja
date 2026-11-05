@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -15,6 +16,7 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.domain.ReadingSession;
@@ -22,6 +24,7 @@ import com.chaekmeokja.session.domain.SessionRepository;
 import com.chaekmeokja.session.domain.SessionStatus;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,6 +124,24 @@ public class SessionService implements Sessions {
 		closeExpired(userId);
 		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
 			.map(open -> new OpenSession(open.publicId(), books.publicId(open.bookId()), open.startedAt(), 0));
+	}
+
+	@Override
+	@Transactional
+	public List<EndedSession> recentEnded(long userId, long bookId, int limit) {
+		closeExpired(userId);
+		return sessions
+			.findByUserIdAndBookIdAndStatusNotOrderByStartedAtDesc(userId, bookId, SessionStatus.OPEN, Limit.of(limit))
+			.stream()
+			.map(s -> new EndedSession(s.publicId(), s.startedAt(), s.endedAt(), s.readSeconds()))
+			.toList();
+	}
+
+	@Override
+	@Transactional
+	public long endedCount(long userId, long bookId) {
+		closeExpired(userId);
+		return sessions.countByUserIdAndBookIdAndStatusNot(userId, bookId, SessionStatus.OPEN);
 	}
 
 	/**

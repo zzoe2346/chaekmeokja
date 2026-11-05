@@ -15,12 +15,15 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 - start-and-end-session: 같은 세션의 끝내기는 세션 행 `FOR UPDATE`로 줄 세운다. 먼저 끝낸 값이 남는다 (위험: 동시성)
 - auto-end-session: 만료 세션 닫기는 엔티티 메서드가 아니라 조건부 UPDATE 한 문장이다(spec 그대로). `ended_at`은 DB에서 `started_at + 6h`로 계산한다. `end` 입구에서는 `endedAt` 형식 검사 뒤, 세션 잠금 앞에서 부른다 (위험: 시간)
 - library-open-session: `SessionService`가 `Sessions`를 직접 구현한다. 만료 닫기를 같은 곳에 둔다
+- book-detail-sessions: PATCH 본문 읽기(`ChangeBookRequest`)는 엔드포인트와 함께 library api로 옮겼고, `BookChange`는 book 최상위 패키지로 올려 공개했다. book의 `BookService.change`는 내부 사용자 ID를 받는다
+- book-detail-sessions: 책 상세의 세션 목록과 수는 같은 트랜잭션에서 따로 읽는다(READ COMMITTED). 그 사이에 세션이 끝나면 한 개 어긋날 수 있다
 
 ## Changes
 
 - start-and-end-session: 정책 `session-auto-end-after`(6h)를 단위 2가 아니라 여기서 더했다. SES-03의 `endedAt` 자르기(`startedAt + 6h`)에 필요하다
 - start-and-end-session: `Books.find`는 단위 4에서 더한다. 이 층은 `startReading`, `publicId`와 record `BookRef`만 더했다
 - library-open-session: `LibraryService.find`를 읽기 전용에서 쓰기 트랜잭션으로 바꿨다(slice 가정대로)
+- book-detail-sessions: Touches 밖은 없다. `Books.find`·`change`, record `OwnedBook`, `BookChange` 이동이 plan Shape의 "상세용·쓰기 메서드"다
 
 ## Not tested
 
@@ -30,6 +33,9 @@ plan: [plan.md](plan.md) · 스택: #70~#71
 
 - auto-end-session: 만료 UPDATE의 `user_id` 조건. 지워서 남의 만료 세션까지 닫아도 결과 값(`started_at + 6h`, auto)이 같아 HTTP로는 가려지지 않는다
 - auto-end-session: 정확히 6시간인 경계(`<=`), 만료 세션이 있을 때 시작을 동시에 여러 번
+
+- book-detail-sessions: V24(모듈 방향)는 구현 전부터 통과했다. library → session 의존은 단위 3이 만들었다. 이 층에서는 회귀 검사다
+- book-detail-sessions: PATCH 응답의 `sessions`·`sessionTotal`(Lib06 기존 테스트는 책 칸만 본다)
 
 ## Left over
 

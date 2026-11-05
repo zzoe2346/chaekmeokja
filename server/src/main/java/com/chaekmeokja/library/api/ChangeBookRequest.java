@@ -1,9 +1,9 @@
-package com.chaekmeokja.book.api;
+package com.chaekmeokja.library.api;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.chaekmeokja.book.application.BookChange;
+import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 

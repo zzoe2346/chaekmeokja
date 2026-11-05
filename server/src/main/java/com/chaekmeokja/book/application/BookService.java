@@ -7,8 +7,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookDeleted;
 import com.chaekmeokja.book.BookSummary;
+import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookKey;
 import com.chaekmeokja.book.domain.BookRepository;
@@ -29,7 +31,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 책 추가·조회·고치기·지우기({@code POST /books}, {@code GET /books}, {@code GET·PATCH·DELETE /books/{bookId}},
+ * 책 추가·조회·고치기·지우기({@code POST /books}, {@code GET /books}, {@code DELETE /books/{bookId}}, 고치기는
+ * {@link com.chaekmeokja.book.Books#change}로 library의 {@code PATCH /books/{bookId}}가 부른다,
  * docs/work/2026-11-04-book-library/spec.md).
  * 남의 책과 없는 책은 같은 404 NOT_FOUND다(있는지 알려 주지 않는다).
  */
@@ -119,7 +122,7 @@ public class BookService {
 	 * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
 	 */
 	@Transactional
-	public BookSummary change(String userPublicId, String bookPublicId, BookChange change) {
+	public OwnedBook change(long userId, String bookPublicId, BookChange change) {
 		Map<String, String> invalid = new LinkedHashMap<>();
 		String title = change.titleSent() ? BookText.title(change.title(), policies.bookTitleMaxLength(), invalid) : null;
 		String author = change.authorSent() ? BookText.author(change.author(), policies.bookAuthorMaxLength(), invalid)
@@ -131,7 +134,6 @@ public class BookService {
 		if (!invalid.isEmpty()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
 		}
-		long userId = userId(userPublicId);
 		Book book = books.findOwnedForUpdate(bookPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		if (change.titleSent() || change.authorSent()) {
@@ -143,7 +145,7 @@ public class BookService {
 		else if (status == BookStatus.READING) {
 			book.resume(clock.instant());
 		}
-		return BookSummary.from(book);
+		return new OwnedBook(book.id(), BookSummary.from(book));
 	}
 
 	/** 다른 책과 같아지면 409. 동시에 같은 키로 바꾸는 요청은 유일 인덱스가 막는다(그때는 어느 책인지 알려 주지 않는다) */
@@ -176,12 +178,6 @@ public class BookService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		events.publishEvent(new BookDeleted(book.id()));
 		books.delete(book);
-	}
-
-	/** @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND */
-	@Transactional(readOnly = true)
-	public BookSummary get(String userPublicId, String bookPublicId) {
-		return BookSummary.from(owned(bookPublicId, userId(userPublicId)));
 	}
 
 	private Book owned(String bookPublicId, long userId) {

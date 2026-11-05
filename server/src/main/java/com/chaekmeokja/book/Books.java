@@ -17,6 +17,21 @@ public interface Books {
 	 */
 	BookRef startReading(long userId, String bookPublicId, Instant at);
 
+	/**
+	 * 사용자의 책 한 권(LIB-04).
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 책이면 404 NOT_FOUND
+	 */
+	OwnedBook find(long userId, String bookPublicId);
+
+	/**
+	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 책 행을 잠그고 고친다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 칸이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND,
+	 * 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
+	 */
+	OwnedBook change(long userId, String bookPublicId, BookChange change);
+
 	/** 내부 ID의 공개 ID(bk_…). 없는 책이면 {@code IllegalStateException}(다른 모듈 표의 {@code book_id}는 늘 있는 책이다) */
 	String publicId(long bookId);
 
