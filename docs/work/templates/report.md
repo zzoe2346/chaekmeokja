@@ -4,6 +4,9 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
+Stopped: none
+<!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
+
 ## Read first
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지: 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
@@ -16,8 +19,9 @@ plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
 
-| Risk | Decision | Why | PR |
-| --- | --- | --- | --- |
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

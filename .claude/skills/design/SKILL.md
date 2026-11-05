@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 - **이렇게 이해했습니다**: 사람이 풀려는 문제와 바라는 결과를 네 말로 한두 문장.
 - **폴더 이름**: `docs/work/<오늘 날짜>-<도메인>-<짧은 이름>/`. 도메인은 `server/CLAUDE.md` "패키지 구조"의 모듈 이름이나 `ios`, `worker`. 여러 도메인에 걸치면 주된 하나.
-- **읽으려는 것**: 파일마다 한 줄 근거. 같은 도메인의 이전 작업 폴더가 있으면 넣는다(`ls docs/work | grep <도메인>`).
+- **읽으려는 것**: 파일마다 한 줄 근거. 같은 도메인의 이전 작업 폴더가 있으면 넣는다(`ls docs/work | grep <도메인>`). 그 폴더의 `report.md` Changes·Assumptions도 넣는다. 구현하며 spec과 달라진 동작은 거기에만 있다.
 - **읽지 않으려는 것**: 관련 있어 보이지만 빼는 것과 이유.
 
 사람이 확인하거나 목록을 고치면 그때 읽는다. 대화 중에 더 읽어야 할 것이 생기면 같은 방식으로 근거를 대고 묻는다.
@@ -62,6 +62,12 @@ disable-model-invocation: true
 - 이 기능이 쓰는 테이블, 모듈, 이벤트를 만드는 작업 폴더가 아직 머지되지 않았으면 적는다. 머지 안 된 설계 목록을 찾는 명령은 `/queue` "1. 대기열 보기".
 - 로드맵(`docs/dev/roadmap.md`)의 순서와 "시작 전에" 칸도 본다. 아직 채택되지 않은 ADR처럼 폴더가 아닌 조건이면 depends가 아니라 Deferred나 질문으로 다룬다.
 - 폴더마다 이유를 괄호에 한 줄. 이미 머지된 폴더는 적지 않는다. 없으면 `none`.
+- 옛 형식 폴더(`2026-10-30-*`)는 적지 않는다. 그 기능이 아직 구현되지 않았으면 depends가 아니라 Deferred나 질문으로 다룬다(`queue_status`가 `invalid`로 본다).
+- `roadmap:`에 `docs/dev/roadmap.md` 표의 순서 번호를 적는다. `/queue`가 이 번호 순서로 꺼낸다.
+
+### Dependencies 쓰기
+
+새 라이브러리가 필요하면 Decisions에 `- Dependencies: <group:artifact> (이유), …` 한 줄로 적고 사람에게 승인받는다(고르는 기준은 `server/CLAUDE.md` "라이브러리 고르기"). `/ship`은 `build.gradle.kts`에 더한 의존성이 이 줄에 있을 때만 통과시킨다. 없으면 `Dependencies: none`.
 
 ## 4. 남기기
 
@@ -96,6 +102,7 @@ disable-model-invocation: true
 
 intent: [intent.md](intent.md) · previous: <이어받는 작업 폴더, 없으면 none>
 depends: <먼저 머지돼야 하는 작업 폴더 (이유), 여럿이면 쉼표로. 없으면 none>
+roadmap: <docs/dev/roadmap.md의 순서 번호>
 
 ## Design
 <!-- API(요청·응답·에러), 데이터 변경.
@@ -103,6 +110,7 @@ depends: <먼저 머지돼야 하는 작업 폴더 (이유), 여럿이면 쉼표
 
 ## Decisions
 <!-- 정한 것과 이유. 위험에 걸린 결정은 고른 선택지와 버린 선택지 -->
+- Dependencies: <group:artifact (이유), 없으면 none>
 
 ## Verify
 <!-- 기능이면 위 "Verify 쓰기"대로 한 줄씩: V1 (<기능 ID>) <상황> → <기대>. 위험 시나리오는 대조군과 짝으로.

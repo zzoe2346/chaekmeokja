@@ -134,6 +134,39 @@ class ArchitectureRulesTest {
 	}
 
 	@Test
+	@DisplayName("인수 테스트 메서드는 최상위 클래스나 @Nested 클래스에 있다(그 밖의 안쪽 클래스는 JUnit이 돌리지 않는다)")
+	void acceptanceTestsAreDiscoverable() {
+		methods().that().areDeclaredInClassesThat().resideInAPackage(ACCEPTANCE)
+			.and(TEST_METHOD)
+			.should(beDeclaredInTopLevelOrNestedClass())
+			.check(TESTS);
+	}
+
+	@Test
+	@DisplayName("인수 테스트는 확장·목·설정 바꾸기를 쓰지 않는다(@ExtendWith·@RegisterExtension·@MockitoBean·@TestConfiguration·@Primary)")
+	void acceptanceTestsDoNotReplaceTheServer() {
+		noClasses().that().resideInAPackage(ACCEPTANCE).and().resideOutsideOfPackage(ACCEPTANCE_SUPPORT)
+			.should().dependOnClassesThat().areAssignableTo(org.junit.jupiter.api.extension.ExtendWith.class)
+			.orShould().dependOnClassesThat().areAssignableTo(org.junit.jupiter.api.extension.RegisterExtension.class)
+			.orShould().dependOnClassesThat().resideInAPackage("org.springframework.test.context.bean.override..")
+			.orShould().dependOnClassesThat().areAssignableTo(org.springframework.boot.test.context.TestConfiguration.class)
+			.orShould().dependOnClassesThat().areAssignableTo(org.springframework.context.annotation.Primary.class)
+			.because("판정을 끄는 확장이나 서버 일부를 바꾸는 목은 HTTP 수준 명세를 깬다. 바깥 경계 흉내는 support에 둔다")
+			.check(TESTS);
+	}
+
+	@Test
+	@DisplayName("인수 테스트 클래스는 AcceptanceTest를 상속한다(실제 서버로 부른다)")
+	void acceptanceTestsExtendAcceptanceTest() {
+		com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes()
+			.that().resideInAPackage(ACCEPTANCE).and().resideOutsideOfPackage(ACCEPTANCE_SUPPORT)
+			.and(DescribedPredicate.describe("테스트 메서드가 있는 클래스",
+					(JavaClass c) -> c.getMethods().stream().anyMatch(TEST_METHOD)))
+			.should().beAssignableTo(com.chaekmeokja.acceptance.support.AcceptanceTest.class)
+			.check(TESTS);
+	}
+
+	@Test
 	@DisplayName("단언 규칙 자체: 시작만 하고 끝내지 않은 단언은 단언으로 치지 않는다")
 	void assertionRuleRecognizesTerminalAssertionsOnly() {
 		JavaClass fixtures = new ClassFileImporter().importClasses(AssertionFixtures.class).get(AssertionFixtures.class);
@@ -212,6 +245,21 @@ class ArchitectureRulesTest {
 			}
 		}
 		return false;
+	}
+
+	private static ArchCondition<JavaMethod> beDeclaredInTopLevelOrNestedClass() {
+		return new ArchCondition<>("최상위 클래스나 @Nested 클래스에 있다") {
+			@Override
+			public void check(JavaMethod method, ConditionEvents events) {
+				JavaClass owner = method.getOwner();
+				boolean ok = owner.isTopLevelClass() || (owner.isNestedClass() && !owner.getModifiers().contains(JavaModifier.STATIC)
+						&& owner.isAnnotatedWith(org.junit.jupiter.api.Nested.class));
+				if (!ok) {
+					events.add(SimpleConditionEvent.violated(method,
+							method.getFullName() + " 는 JUnit이 찾지 못하는 클래스에 있다 (" + method.getSourceCodeLocation() + ")"));
+				}
+			}
+		};
 	}
 
 	private static ArchCondition<JavaMethod> notBePublicSetter() {
