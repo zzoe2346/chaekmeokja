@@ -44,6 +44,10 @@ public class ReadingSession {
 	@Convert(converter = EndedReasonConverter.class)
 	private EndedReason endedReason;
 
+	/** 살아 있는(다시 찍기로 바뀌지 않은) 사진 수. 아직 안 올라간 사진도 센다(CAP-01) */
+	@Column(nullable = false)
+	private int photoCount;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -75,6 +79,16 @@ public class ReadingSession {
 		this.endedAt = at;
 		this.endedReason = EndedReason.USER;
 		this.updatedAt = now;
+	}
+
+	/** 사진 한 장이 이 세션에 들어왔다(CAP-01). 세션 행을 잠근 트랜잭션에서 부른다 */
+	public void addPhoto(Instant now) {
+		this.photoCount++;
+		this.updatedAt = now;
+	}
+
+	public int photoCount() {
+		return photoCount;
 	}
 
 	/** 읽은 시간(초, 내림). 열려 있으면 {@code null}(앱이 {@code startedAt}으로 센다) */

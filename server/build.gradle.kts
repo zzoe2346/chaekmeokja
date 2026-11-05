@@ -31,6 +31,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.springframework.modulith:spring-modulith-starter-core")
+	// 사진 업로드 주소 서명(presigner 포함), 업로드 확인(HEAD), 파일 지우기. Spring Boot가 관리하지 않아 공식 SDK를 쓴다
+	implementation("software.amazon.awssdk:s3:2.54.0")
 	runtimeOnly("org.postgresql:postgresql")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")

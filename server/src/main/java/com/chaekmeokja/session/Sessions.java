@@ -10,6 +10,16 @@ import java.util.Optional;
  */
 public interface Sessions {
 
+	/**
+	 * 사진 한 장을 이 세션에 넣을 자리를 잡는다(photo의 사진 등록, CAP-01). 부른 쪽 트랜잭션에서 세션 행을 잠그고({@code FOR UPDATE})
+	 * 만료 세션을 먼저 닫는다(SES-04). 새 사진이면 {@code photoCount}를 1 늘리고, 다시 찍기({@code replacing})면 세지 않는다.
+	 * 사진 행을 넣는 쪽이 실패하면 함께 되돌아간다.
+	 *
+	 * @return 세션의 내부 ID(사진 행의 {@code session_id})
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND
+	 */
+	long addPhoto(long userId, String sessionPublicId, boolean replacing);
+
 	/** 열린 세션. 없거나 시작 후 {@code session-auto-end-after}가 지났으면 빈 값 */
 	Optional<OpenSession> openSession(long userId);
 
