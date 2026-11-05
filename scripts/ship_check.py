@@ -403,7 +403,7 @@ def check_paths(res, layer, folder, base, head, bottom, spec_text):
 
 def check_build_file(res, layer, base, head, spec_text):
     removed, added = diff_lines(base, head, BUILD_FILE)
-    approved = spec_dependencies(spec_text)
+    listed = spec_dependencies(spec_text)
     for l in removed:
         if l.strip():
             res.add("FAIL", layer, "3", "build.gradle.kts의 있던 줄을 바꿨다: %s" % l.strip()[:80])
@@ -415,8 +415,8 @@ def check_build_file(res, layer, base, head, spec_text):
             res.add("FAIL", layer, "3", "build.gradle.kts에 의존성이 아닌 줄을 더했다: %s" % l.strip()[:80])
             continue
         coord = "%s:%s" % (m.group(2), m.group(3))
-        if coord in approved:
-            res.add("NOTE", layer, "3", "spec Dependencies로 승인된 의존성을 더했다: %s" % coord)
+        if coord in listed:
+            res.add("NOTE", layer, "3", "spec Dependencies에 적힌 의존성을 더했다: %s" % coord)
         else:
             res.add("FAIL", layer, "3", "spec Dependencies에 없는 의존성: %s" % coord)
 
@@ -671,7 +671,7 @@ def main():
             print("work/%s/* PR이 없다" % a.folder, file=sys.stderr)
             return 2
         top = layers[-1]["head"]
-        # 승인된 spec은 맨 아래 docs 층의 것이다. 위 층이 spec을 고치면 검사 3이 막는다
+        # 기준 spec은 맨 아래 docs 층의 것이다. 위 층이 spec을 고치면 검사 3이 막는다
         spec_text = show(layers[0]["head"], "docs/work/%s/spec.md" % a.folder) or ""
         ids = verify_ids(spec_text)
         if not ids:

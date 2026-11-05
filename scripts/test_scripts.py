@@ -283,7 +283,7 @@ class ShipCheckTest(unittest.TestCase):
         self.r.commit("feat(book): s3")
         p = self.r.ship(self.r.standard())
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("승인된 의존성", p.stdout)
+        self.assertIn("적힌 의존성", p.stdout)
         self.r.edit("server/build.gradle.kts", "}\n", '\timplementation("org.projectlombok:lombok")\n}\n')
         self.r.commit("feat(book): lombok")
         self.assertFails(self.r.ship(self.r.standard()), "org.projectlombok:lombok")

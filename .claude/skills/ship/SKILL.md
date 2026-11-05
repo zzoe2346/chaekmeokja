@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /ship $ARGUMENTS
 
-`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. 사람은 `/design`에서 spec의 Verify를 이미 승인했다. 여기서는 코드를 판단하지 않는다. **검사는 스크립트가 하고, 너는 돌리고 결과를 보여 주고 머지만 한다.** 스크립트 결과를 해석해 통과시키지 않는다.
+`work/$ARGUMENTS/*` 스택을 검사하고 머지한다. Verify는 `/design`이 정하고 `verify-reviewer`가 봤다. 여기서는 코드를 판단하지 않는다. **검사는 스크립트가 하고, 너는 돌리고 결과를 보여 주고 머지만 한다.** 스크립트 결과를 해석해 통과시키지 않는다.
 
 ## 0. 시작 조건
 

@@ -1,6 +1,6 @@
 ---
 name: queue
-description: 설계 대기열(/design으로 승인됐지만 아직 머지되지 않은 작업 폴더)을 순서대로 꺼내 /slice → /build → /ship으로 머지까지 돌린다. 멈추면 알리고, 기대지 않는 다음 설계로 넘어간다. 대기열이 비면 끝난다.
+description: 설계 대기열(/design으로 만들었지만 아직 머지되지 않은 작업 폴더)을 순서대로 꺼내 /slice → /build → /ship으로 머지까지 돌린다. 멈추면 알리고, 기대지 않는 다음 설계로 넘어간다. 대기열이 비면 끝난다.
 disable-model-invocation: true
 ---
 
