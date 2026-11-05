@@ -7,7 +7,7 @@
 | session\_started / session\_ended | 세션 시작·종료 | `ended_reason`(user·auto), 읽은 시간, 사진 수 | 서버 | SES-01, SES-03, SES-04 |
 | photo\_captured | 셔터 | `blur_warning`, `retaken` | 클라이언트 | CAP-01\~03 |
 | photo\_uploaded | 서버 수신 | 촬영\~수신 시간, 재시도 여부 | 서버 | CAP-04, CAP-05 |
-| job\_finished | 분석 작업 종료 | `status`, `duration_ms`, `retry_count`, `ocr_confidence`, 감지한 표시 수 | 서버 | P-JOB-01\~03 |
+| job\_finished | 분석 작업 종료 | `status`, `duration_ms`, `attempts`, `ocr_confidence`, 감지한 표시 수 | 서버 | P-JOB-01\~03 |
 | llm\_called | LLM 호출 | `purpose`(추천·AI 교정·액션), 모델, 프롬프트 버전, 토큰, 비용, 지연, 성공 여부 | 서버 | REV-06, ACT-01 |
 | review\_photo\_viewed | 되짚어 보기에서 사진 한 장을 봄 | `shot_order`, 머문 시간 | 클라이언트 | REV-01, REV-12 |
 | highlight\_saved | 되짚어 보기 완료 | `detected_by`, `mark_type`, 문장 수, 미리 선택 여부 | 서버(`HIGHLIGHTS`) | REV-02\~03 |

@@ -96,7 +96,7 @@ erDiagram
     bigint image_id FK "analyze_photo일 때"
     bigint highlight_id FK "embed_highlight일 때"
     string status
-    int retry_count
+    int attempts "가져갈 때 1 오름, 시도 번호"
     timestamp run_after
     timestamp locked_until
     text last_error
