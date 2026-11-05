@@ -58,7 +58,7 @@ public class ReadingSession {
 	}
 
 	/**
-	 * 사용자가 독서를 끝냈다(SES-03). 앱이 보낸 시각을 [{@code startedAt}, min({@code now}, {@code startedAt + autoEndAfter})]로
+	 * 사용자가 독서를 끝냈다(SES-03). 사진이 있으면 {@code reviewing}, 없으면 {@code done}. 앱이 보낸 시각을 [{@code startedAt}, min({@code now}, {@code startedAt + autoEndAfter})]로
 	 * 잘라 맞춘다(거절하지 않는다). 이미 끝난 세션이면 아무것도 바꾸지 않는다(멱등).
 	 *
 	 * @param requested 앱이 독서 끝을 누른 시각. 없으면 {@code now}
@@ -75,14 +75,20 @@ public class ReadingSession {
 		if (at.isBefore(startedAt)) {
 			at = startedAt;
 		}
-		this.status = SessionStatus.DONE;
+		this.status = photoCount > 0 ? SessionStatus.REVIEWING : SessionStatus.DONE;
 		this.endedAt = at;
 		this.endedReason = EndedReason.USER;
 		this.updatedAt = now;
 	}
 
-	/** 사진 한 장이 이 세션에 들어왔다(CAP-01). 세션 행을 잠근 트랜잭션에서 부른다 */
+	/**
+	 * 사진 한 장이 이 세션에 들어왔다(CAP-01). 세션 행을 잠근 트랜잭션에서 부른다. 사진 없이 끝난 세션({@code done})에 늦게 온
+	 * 사진이면 되짚어 보기로 돌린다(CAP-05). 끝난 시각과 이유는 그대로 둔다
+	 */
 	public void addPhoto(Instant now) {
+		if (status == SessionStatus.DONE && photoCount == 0) {
+			this.status = SessionStatus.REVIEWING;
+		}
 		this.photoCount++;
 		this.updatedAt = now;
 	}

@@ -7,7 +7,7 @@ import java.time.Instant;
  *
  * @param id 세션의 공개 ID(se_…)
  * @param bookId 책의 공개 ID(bk_…)
- * @param photoCount CAP이 채울 때까지 0
+ * @param photoCount 살아 있는 사진 수(다시 찍기로 바뀐 사진은 세지 않는다)
  */
 public record OpenSession(String id, String bookId, Instant startedAt, int photoCount) {
 }

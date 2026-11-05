@@ -1,11 +1,13 @@
 package com.chaekmeokja.session.domain;
 
 /**
- * 세션 상태(conventions.md "상태 값"). API와 DB에는 {@link #value()}(소문자)로 나간다. {@code reviewing}은 CAP이 더한다.
+ * 세션 상태(conventions.md "상태 값"). API와 DB에는 {@link #value()}(소문자)로 나간다.
  */
 public enum SessionStatus {
 
 	OPEN("open"),
+	/** 사진이 있는 세션이 끝났다. 되짚어 보기로 간다(SES-03·04, CAP-05) */
+	REVIEWING("reviewing"),
 	DONE("done");
 
 	private final String value;

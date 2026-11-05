@@ -140,7 +140,7 @@ public class SessionService implements Sessions {
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
 		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
-			.map(open -> new OpenSession(open.publicId(), openBookId(open), open.startedAt(), 0));
+			.map(open -> new OpenSession(open.publicId(), openBookId(open), open.startedAt(), open.photoCount()));
 	}
 
 	@Override
