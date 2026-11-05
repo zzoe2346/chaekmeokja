@@ -24,11 +24,11 @@ disable-model-invocation: true
 | # | 검사 | 어떻게 | 걸리면 |
 | --- | --- | --- | --- |
 | 1 | CI가 다 초록 | `gh pr checks <PR> --required --watch`로 끝날 때까지 기다린 뒤 본다 | 실패면 멈춘다 |
-| 2 | 테스트 커밋 뒤에 테스트의 판정을 고치거나 지우지 않았다 | 이 층의 첫 `test(` 커밋을 `<T>`라 하고 `git diff -U0 <T> <층> -- server/src/test \| grep -E '^-[^-]'`로 지운 줄을 본다. 테스트 커밋이 없는 층(docs, 정리)은 `<아래>`부터 같은 검사. 지운 줄에 단언(`assert`, `expect`, `isEqualTo`, `status()` 같은 확인), `@DisplayName`, `@Test`, 요청 입력·기대값 리터럴이 있으면 걸린다. 준비 줄(로그인, 시계, 데이터 넣기, 주석)만 지웠으면 통과하고 끝에 "Changed setup"으로 보여 준다 | 지운 줄을 보여 주고 멈춘다 |
+| 2 | 테스트 커밋 뒤에 테스트의 판정을 고치거나 지우지 않았다 | 이 층의 첫 `test(` 커밋을 `<T>`라 하고 `git diff -U0 <T> <층> -- server/src/test \| grep -E '^-[^-]'`로 지운 줄을 본다. 테스트 커밋이 없는 층(docs, 정리)은 `<아래>`부터 같은 검사. 지운 줄에 단언(`assert`, `expect`, `isEqualTo`, `status()` 같은 확인), `@DisplayName`, `@Test`, 요청 입력·기대값 리터럴이 있으면 걸린다. 준비 줄(로그인, 시계, 데이터 넣기, 도우미, 주석, `docs/dev/testing.md` "Changing tests after the test commit")만 지웠으면 통과하고 끝에 "Changed setup"으로 보여 준다 | 지운 줄을 보여 주고 멈춘다 |
 | 3 | 채점하는 쪽을 건드리지 않았다 | `git diff --name-only <아래> <층>`에 `.github/`, `.claude/`, `server/build.gradle.kts`, `server/settings.gradle.kts`가 없다 | 그 파일의 diff를 보여 주고 멈춘다 |
 | 4 | CI가 없는 곳을 건드리지 않았다 | 같은 목록에 `worker/`, `ios/`가 없다 | 멈춘다 |
 | 5 | 머지된 마이그레이션을 고치지 않았다 | `git diff --name-only --diff-filter=MDR <아래> <층> -- server/src/main/resources/db/migration`이 비어 있다 | 멈춘다 |
-| 6 | 고치지 않은 "높음"이 없다 | PR 본문 Review focus에 고치지 않은 "높음"이 없고, Changed expectations가 none이다(`Changed setup:`은 된다). 위험 판단(report.md Risk decisions)으로는 멈추지 않는다 | 그 줄을 그대로 보여 주고 멈춘다 |
+| 6 | 고치지 않은 "높음"이 없다 | PR 본문 Review focus에 `Reversible`·`Risk decisions`·`Changed expectations`(`Changed setup:` 포함) 말고 다른 불릿이 없고(그 불릿이 고치지 않은 "높음"이다), Changed expectations가 none이다(`Changed setup:`은 된다). 위험 판단(report.md Risk decisions)으로는 멈추지 않는다 | 그 줄을 그대로 보여 주고 멈춘다 |
 
 ## 2. 스택 전체 검사
 
@@ -66,5 +66,5 @@ disable-model-invocation: true
 ## 하지 않는 것
 
 - 검사를 통과시키려고 코드, 테스트, PR 본문을 고치지 않는다. `/ship`은 읽고 머지만 한다.
-- CI가 실패하거나 끝나지 않은 PR을 머지하지 않는다. GitHub 자동 머지를 켜지 않는다.
-- 이 스택 밖의 PR을 머지하지 않는다. `main`에 직접 푸시하지 않는다.
+- CI가 실패하거나 끝나지 않은 PR을 머지하지 않는다.
+- 이 스택 밖의 PR을 머지하지 않는다. 그 밖의 푸시·머지 규칙은 `docs/dev/git.md` "PR".

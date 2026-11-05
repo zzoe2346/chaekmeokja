@@ -11,7 +11,7 @@
 
 ## Acceptance tests
 
-- 자리: `server/src/test/java/com/chaekmeokja/acceptance/<기능>/`. 패키지 이름은 기능 이름에서 `-`를 뺀 것(`session-capture` → `sessioncapture`).
+- 자리: `server/src/test/java/com/chaekmeokja/acceptance/<패키지>/`. 패키지는 작업 폴더 이름에서 날짜를 빼고 `-`를 지운 것(`2026-11-05-session-reading` → `sessionreading`). 같은 기능의 패키지가 이미 있으면 그것을 쓴다(`user-settings` → `settings`).
 - HTTP 요청·응답과 DB로만 확인한다. `acceptance.support` 밖의 서버 클래스를 import하지 않는다.
 - 바탕 클래스와 도우미는 `acceptance/support/`:
   - `AcceptanceTest`: 서버, 가입, 시계

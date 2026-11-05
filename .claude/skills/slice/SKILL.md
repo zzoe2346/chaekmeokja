@@ -12,7 +12,7 @@ disable-model-invocation: true
 ## 1. 확인부터
 
 - 폴더에 `intent.md`와 `spec.md`가 있는지, 브랜치 `work/$ARGUMENTS/docs`가 있는지 본다. 없으면 무엇이 없는지 말하고 멈춘다(`/design`이 먼저다).
-- spec의 `depends:` 폴더가 모두 `main`에 머지됐는지 본다(`git fetch origin && git cat-file -e origin/main:docs/work/<폴더>/spec.md`). 아니면 무엇을 기다리는지 말하고 멈춘다. `depends:` 줄이 없는 spec은 none으로 본다.
+- spec의 `depends:` 폴더가 모두 `main`에 머지됐는지 본다(확인 명령은 `/queue` "1. 대기열 보기"). 아니면 무엇을 기다리는지 말하고 멈춘다. `depends:` 줄이 없는 spec은 none으로 본다.
 - 그 브랜치로 옮긴다.
 - intent·spec을 읽은 뒤, 더 읽을 것을 한 줄 근거와 함께 적고 읽는다(묻지 않는다). 보통은 spec의 "previous" 폴더, spec이 가리키는 공통 문서, `docs/dev/risk.md`, 바꿀 모듈의 코드다.
 
@@ -43,7 +43,7 @@ disable-model-invocation: true
 
 ## 5. 남기기
 
-- `docs/work/$ARGUMENTS/plan.md`와 아래 틀의 `report.md`(4에서 적은 줄과 함께)를 저장하고 같은 브랜치에 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> plan`. 푸시와 PR은 하지 않는다.
+- `docs/work/$ARGUMENTS/plan.md`와 `docs/work/templates/report.md`로 만든 `report.md`(4에서 적은 줄과 함께)를 저장하고 같은 브랜치에 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> plan`. 푸시와 PR은 하지 않는다.
 - 단위 목록(번호, 제목, Risk), Deferred, report.md에 적은 줄을 짧게 보여 준다.
 - 이어서 `.claude/skills/build/SKILL.md`를 읽고 `$ARGUMENTS` 자리에 이 폴더 이름을 넣어 그대로 한다. 사람의 말을 기다리지 않는다.
 
@@ -84,33 +84,9 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 <!-- 이번에 안 하는 것, 아직 못 정한 것. 없으면 none -->
 ```
 
-## report.md 틀
+## report.md
 
-`/slice`가 만들고 `/build`가 층마다 줄을 더한다. 사람은 머지된 뒤 Read first부터 보고 뒤집을 것을 고른다. 절 제목·표 머리·값은 영어, 내용은 한국어. 줄은 `- <slice 또는 단위>: <무엇> (이유)`.
-
-```markdown
-# Report: <한 줄 제목>
-
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
-
-## Read first
-<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지: 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
-
-## Assumptions
-<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
-
-## Changes
-<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
-
-## Risk decisions
-<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
-
-| Risk | Decision | Why | PR |
-| --- | --- | --- | --- |
-
-## Not tested
-<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
-```
+틀은 [`docs/work/templates/report.md`](../../../docs/work/templates/report.md). 작업 폴더에 복사하고 맨 위 안내 주석은 지운다.
 
 ## 하지 않는 것
 

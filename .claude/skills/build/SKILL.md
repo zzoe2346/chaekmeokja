@@ -1,6 +1,6 @@
 ---
 name: build
-description: /slice로 승인된 plan.md를 읽고, Units를 위에서부터 하나씩 구현한다. 단위마다 테스트 먼저 → 구현 → 확인 → 리뷰 두 갈래 → 커밋으로 스택 층 하나를 쌓고, 끝나면 스택 전체를 PR로 올린다. 테스트는 구현을 모르는 서브에이전트가 쓴다. 끝나면 /ship으로 이어 간다. 모호한 것은 가정하고 report.md에 적은 뒤 이어 간다.
+description: /slice가 쓴 plan.md를 읽고, Units를 위에서부터 하나씩 구현한다. 단위마다 테스트 먼저 → 구현 → 확인 → 리뷰 두 갈래 → 커밋으로 스택 층 하나를 쌓고, 끝나면 스택 전체를 PR로 올린다. 테스트는 구현을 모르는 서브에이전트가 쓴다. 끝나면 /ship으로 이어 간다. 모호한 것은 가정하고 report.md에 적은 뒤 이어 간다.
 argument-hint: "<작업 폴더 이름, 예: 2026-11-05-user-settings>"
 disable-model-invocation: true
 ---
@@ -37,8 +37,8 @@ disable-model-invocation: true
 4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 커밋에 있던 단언·`@Test`·`@DisplayName`·입력·기대값은 고치거나 지우지 않는다**(더하는 것은 된다). `/ship`이 diff로 검사한다. 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 새 서브에이전트 둘을 동시에 돌린다. 이 층의 diff만 넘기고, 이 대화의 맥락은 넘기지 않는다.
-7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test:` 커밋으로 따로 남긴다.
-8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `/slice` 스킬의 report.md 틀로 만든다. 이 층의 커밋에 넣는다.
+7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 고칠 수 없으면 PR 본문에 고치지 않은 "높음"으로 남긴다(`/ship` 검사 6이 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`fixed`/`kept`와 이유). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test(<모듈>): <무엇> (<ID>)` 커밋으로 따로 남긴다.
+8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `docs/work/templates/report.md`로 만든다. 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
 10. 다음 단위로.
 
@@ -48,7 +48,7 @@ disable-model-invocation: true
 
 - 넘길 것: intent, spec(특히 이 단위의 Verify 줄), plan의 이 단위, `docs/dev/testing.md`, `acceptance/support/`와 같은 기능의 기존 테스트
 - 넘기지 않을 것: 이 단위의 구현 계획을 넘는 설명, 구현 코드(아직 없다)
-  > 이 단위의 Verify 줄마다 테스트를 써라. 시계(`TestClock`)를 액세스 토큰 수명보다 많이 움직이면 토큰이 만료되니 `refreshed(user)`로 다시 로그인해라. 인수 테스트는 HTTP 입구로(`acceptance/<기능>/`), `@DisplayName`은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. 기대값은 Verify 줄의 고정값을 그대로 쓴다. 대조군과 짝인 줄은 한 테스트 안에서 둘 다 확인한다. 구현에 쓸 클래스를 지어내 import하지 말고 HTTP와 DB로만 확인해라. Verify 줄이 모호하거나 서로 어긋나면 쓰지 말고 그렇다고 답해라.
+  > 이 단위의 Verify 줄마다 테스트를 써라. 시계(`TestClock`)를 액세스 토큰 수명보다 많이 움직이면 토큰이 만료되니 `refreshed(user)`로 다시 로그인해라. 인수 테스트는 HTTP 입구로(`server/src/test/java/com/chaekmeokja/acceptance/<패키지>/`, 패키지는 작업 폴더 이름에서 날짜를 빼고 `-`를 지운 것: `2026-11-05-session-reading` → `sessionreading`. 같은 기능의 패키지가 이미 있으면 그것을 쓴다), `@DisplayName`은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. 기대값은 Verify 줄의 고정값을 그대로 쓴다. 대조군과 짝인 줄은 한 테스트 안에서 둘 다 확인한다. 구현에 쓸 클래스를 지어내 import하지 말고 HTTP와 DB로만 확인해라. Verify 줄이 모호하거나 서로 어긋나면 쓰지 말고 그렇다고 답해라.
 
 서브에이전트가 Verify가 모호하다고 답하면, 그 줄을 spec의 다른 부분과 가장 잘 맞게 읽은 해석을 정해 다시 맡기고 report.md Assumptions에 적는다. Verify ID가 없는 옛 형식 spec이면 plan의 Tests를 넘기고, `@DisplayName`은 `"<기능 ID> <상황> → <기대>"`로 쓴다.
 
@@ -64,7 +64,7 @@ disable-model-invocation: true
 
 ## 리뷰
 
-서브에이전트 둘. `model: sonnet`으로 띄운다. 서로의 결과를 보지 않는다. 둘 다 "스타일(이름 취향, 포맷, 주석 문장)은 빼라"고 시킨다. 찾으라고 하면 늘 무언가 찾아내므로, 확실한 것만 `높음·중간·낮음`과 `파일:줄`로 받는다.
+서브에이전트 둘. `model: sonnet`으로 띄운다. 서로의 결과를 보지 않는다. 둘 다 "스타일(이름 취향, 포맷, 주석 문장)은 빼라"고 시킨다. 찾으라고 하면 늘 무언가 찾아내므로, 확실한 것만 `높음·중간·낮음`과 `파일:줄`로 받는다. 기준도 지시문에 넣는다: 높음 = 남의 데이터가 보이거나 바뀜, 데이터 손상·유실, 500, 되돌릴 수 없는 변경 / 중간 = 경쟁·경계에서 틀릴 수 있음, Verify가 실제로 확인하지 않음 / 낮음 = 그 밖.
 
 - **① spec 대조** (넘길 것: 이 층의 diff, intent의 이 단위 Done when, spec, plan의 이 단위)
   > 이 diff가 이 단위의 완료 기준을 다 채웠나? 빠진 것, 시키지 않았는데 한 것, 했지만 잘못 만든 것만 적어라. 테스트가 완료 기준을 실제로 확인하나(코드를 틀리게 바꾸면 실패하나, 기대값이 명세에서 왔나, 대조군 짝이 다 들어갔나)도 봐라. 끝에 이 테스트들이 확인하지 않는 것(틀려도 통과할 것)을 한두 줄 적어라. 스타일은 빼라.
@@ -80,14 +80,10 @@ disable-model-invocation: true
 ## 4. 올리기
 
 - 회고가 끝나면 `gh stack submit --auto --open`으로 스택 전체를 올린다.
-- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`docs/dev/git.md` "커밋 메시지"). 본문은 `.github/pull_request_template.md`를 채우고, 안내 주석은 지운다. 40줄 안쪽.
-  - **Stack 줄**: 몇 번째 층인지, plan의 Units 번호, Done when의 ID
-  - **Why**: 이 단위가 무엇을 동작하게 하나, 이 방법을 고른 이유와 약점(plan의 Shape·Rejected에서)
-  - **What changed**: 1~3불릿이나 가장 작은 그림 하나. 파일별 목록은 쓰지 않는다
-  - **Evidence**: 테스트가 구현 전에 실패한 출력 → 통과한 출력, Verify 출력
-  - **Verify**: 이 층의 Verify ID마다 `V<번호> — 테스트 이름 — 넣은 것 / 확인한 것` 한 줄
-  - **Review focus**: Reversible(마이그레이션·API 계약·삭제가 있으면 no와 이유), Risk decisions(이 층의 `fixed`·`kept` 수와 report.md 링크, 없으면 none), Changed expectations(없어야 정상, 준비를 고쳤으면 `Changed setup:`), 고치지 않은 "높음". 가정, 위험 판단, 확인하지 않는 것은 report.md에 있으니 여기 다시 쓰지 않는다
-  - **Scope**: Not in this PR(다음 층, Deferred), Out of scope changes(Touches 밖을 고쳤으면 이유)
+- 층마다 PR 제목과 본문을 고친다(`gh pr edit`). 제목은 커밋 형식(`docs/dev/git.md` "커밋 메시지"). 본문은 `.github/pull_request_template.md`를 절마다 주석대로 채운다. 템플릿에 없는 것만 여기 적는다.
+  - **Why**의 재료는 plan의 Shape·Rejected
+  - **Evidence**는 2의 구현 전 실패 출력과 5의 통과 출력
+  - **Review focus**에 이 층에서 고치지 않은 "높음"이 있으면 그대로 적는다(`/ship` 검사 6)
 - 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent·spec과 Verify는 `/design`에서 승인됨, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸과 report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`). 스택이 머지되면 로드맵도 같이 맞게 된다.
 
@@ -115,4 +111,4 @@ disable-model-invocation: true
 - 모듈 경계 검사를 통과하려고 내부 타입을 공개로 옮기기만 하거나, 검사 규칙을 고치지 않는다.
 - intent, spec, plan을 고치지 않는다. 달라진 것은 report.md에 적는다.
 - 기존 테이블·칼럼을 바꾸거나 지우는 마이그레이션을 쓰지 않는다(더하는 것만). 필요하면 Read first에 적는다.
-- 머지하지 않는다(머지는 `/ship`). 자동 머지를 켜지 않는다. `main`에 직접 푸시하지 않는다.
+- 머지하지 않는다(머지는 `/ship`). 푸시·머지 규칙은 `docs/dev/git.md` "PR".
