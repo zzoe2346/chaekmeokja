@@ -49,7 +49,7 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 - **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 action(해보기 제안)과 reminder(복습 일정)가 받아서 처리한다. review는 action·reminder를 모른다.
 - `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다. `common`만 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 공개된다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
 - 순환 참조를 만들지 않는다.
-- 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄운다. 다른 모듈은 공개 인터페이스를 `@MockitoBean`으로 대신한다.
+- 모듈 하나의 테스트는 가능하면 `@ApplicationModuleTest`로 그 모듈만 띄운다. 다른 모듈은 목으로 바꾸지 않는다(목은 바깥 경계에만, `server/CLAUDE.md` "테스트").
 
 예: action이 문장을 읽어야 할 때
 

@@ -26,10 +26,10 @@ disable-model-invocation: true
 
 - **단위는 사용자 관점으로 자른다.** 단위 하나가 API부터 테스트까지 기능 하나를 끝까지 꿰뚫고, 혼자 테스트할 수 있어야 한다. 테이블만, API만 하는 단위로 자르지 않는다. 정리(prefactor)가 필요하면 맨 앞 단위로 둔다.
 - **intent의 완료 기준 ID는 모두** 어느 단위의 Done when이나 App-only에 들어간다.
-- **Tests는 spec Verify의 ID로** 쓴다(`V1, V4, V7`). spec의 Verify ID는 모두 어느 한 단위에 들어간다. 단위를 나누다 Verify에 없는 시나리오가 필요해 보이면 Tests에 지어 넣지 않고 report.md Left over에 적는다. spec에 Verify ID가 없는 옛 형식이면 지금처럼 어느 입구에서 무엇을 확인하나를 쓴다.
+- **Tests는 spec Verify의 ID로** 쓴다(`V1, V4, V7`). spec의 Verify ID는 모두 어느 한 단위에 들어간다. 단위를 나누다 Verify에 없는 시나리오가 필요해 보이면 Tests에 지어 넣지 않고 report.md Risk decisions에 `kept`로 적는다. spec에 Verify ID가 없는 옛 형식이면 지금처럼 어느 입구에서 무엇을 확인하나를 쓴다.
 - **Touches는 모듈과 계층까지만.** 파일 이름은 쓰지 않는다. 모듈 경계를 넘으면 적는다.
 - **Risk는 `docs/dev/risk.md` 표의 이름**으로. 없으면 none.
-- **Size가 L이면 쪼갠다.** 단위가 대여섯 개를 넘거나 서로 기다릴 필요 없는 묶음이 보이면, 그대로 진행하되 "폴더를 둘로 나눴어야 했다"를 report.md Left over에 적는다.
+- **Size가 L이면 쪼갠다.** 단위가 대여섯 개를 넘거나 서로 기다릴 필요 없는 묶음이 보이면, 그대로 진행하되 "폴더를 둘로 나눴어야 했다"를 report.md Read first에 적는다.
 - spec에 답이 없어 단위를 정할 수 없으면 spec에 가장 가까운 해석으로 정하고 report.md Assumptions에 적는다. 정할 수 없을 만큼 크면 Deferred로 뺀다.
 
 ## 4. 스스로 점검하고 적는다
@@ -37,7 +37,7 @@ disable-model-invocation: true
 초안을 아래로 점검한다. 묻지 않는다.
 
 - intent의 완료 기준 ID와 spec의 Verify ID가 모두 어느 단위(또는 App-only)에 들어갔다. 빠졌으면 넣는다.
-- spec에 답이 없어 정한 것은 report.md Assumptions에 `- slice: <무엇을 어떻게> (이유)`로 적는다. 위험(risk.md)에 걸린 결정이면 줄 끝에 `(위험: <이름>)`을 붙인다. 리뷰 ②가 "Verify 밖"으로 잡아 `/ship`이 멈춘다.
+- spec에 답이 없어 정한 것은 report.md Assumptions에 `- slice: <무엇을 어떻게> (이유)`로 적는다. 위험(risk.md)에 걸린 결정이면 줄 끝에 `(위험: <이름>)`을 붙인다. 리뷰 ②가 다시 보고 `/build`가 Risk decisions에 판단을 적는다.
 
 쪼갠 크기, 순서, Depends on은 네가 정한다.
 
@@ -55,7 +55,7 @@ disable-model-invocation: true
 intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 ## Current state
-<!-- 이 일과 관련해 이미 있는 코드와 진행 중인 PR. 2~3줄 -->
+<!-- 이 일과 관련해 이미 있는 코드와 진행 중인 PR. 2~3줄. 먼저 머지돼야 하는 PR이 있으면 "먼저 머지: #<번호>" (/build 시작 조건) -->
 
 ## Shape
 <!-- 새 테이블·칼럼, 주요 타입과 메서드 이름, 다른 모듈에 공개할 것. 몇 줄 -->
@@ -86,12 +86,15 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 
 ## report.md 틀
 
-`/slice`가 만들고 `/build`가 층마다 줄을 더한다. 사람은 머지된 뒤 이 파일을 본다. 줄은 `- <slice 또는 단위>: <무엇> (이유)`.
+`/slice`가 만들고 `/build`가 층마다 줄을 더한다. 사람은 머지된 뒤 Read first부터 보고 뒤집을 것을 고른다. 절 제목·표 머리·값은 영어, 내용은 한국어. 줄은 `- <slice 또는 단위>: <무엇> (이유)`.
 
 ```markdown
 # Report: <한 줄 제목>
 
-plan: [plan.md](plan.md) · 스택: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+
+## Read first
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지: 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
@@ -99,15 +102,18 @@ plan: [plan.md](plan.md) · 스택: #<첫 PR>~#<마지막 PR>
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
+## Risk decisions
+<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
+
+| Risk | Decision | Why | PR |
+| --- | --- | --- | --- |
+
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
-
-## Left over
-<!-- 고치지 않은 리뷰 지적, Verify에 없어 넣지 않은 시나리오, 실패한 채 올린 것과 시도한 것 -->
 ```
 
 ## 하지 않는 것
 
-- 코드를 고치지 않는다. intent와 spec도 고치지 않는다. 바꿔야 할 것 같으면 report.md Left over에 적는다.
+- 코드를 고치지 않는다. intent와 spec도 고치지 않는다. 바꿔야 할 것 같으면 report.md Read first에 적는다.
 - spec에 없는 것을 정했으면 빠짐없이 report.md에 적는다.
 - 진행 체크박스를 두지 않는다. 진행은 스택 PR이 보여 준다.

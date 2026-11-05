@@ -4,7 +4,7 @@
 
 ## 라이브러리 고르기
 
-사람에게 묻지 않고 아래 기준으로 고르고, PR "왜 이렇게, 다른 선택지"에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
+사람에게 묻지 않고 아래 기준으로 고르고, PR `Why`에 이름·버전·이유·비교한 대안을 적는다. 기준을 모두 만족하지 못하면 멈추고 묻는다.
 
 1. Spring Boot가 버전을 관리하는 공식 starter·모듈이 있으면 그것을 쓴다.
 2. 없으면 그 서비스의 공식 SDK(예: AWS SDK, Anthropic Java SDK)를 쓴다.
@@ -80,8 +80,8 @@ src/main/java/com/chaekmeokja/
 
 ## 테스트
 
-- 기능 명세의 **완료 기준이 곧 테스트**다. 테스트 이름이나 `@DisplayName`에 기능 ID를 넣고, spec Verify에 ID가 있으면 그것도 넣는다. `/ship`이 이 ID로 Verify가 다 테스트됐는지 본다.
-  예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 409 SESSION_ALREADY_OPEN")`
+- 기능 명세의 **완료 기준이 곧 테스트**다. `@DisplayName`에 기능 ID(정책을 확인하면 정책 ID도)를 넣고, spec Verify에 ID가 있으면 그것도 넣는다. 형식은 `"<기능 ID> <Verify ID> <상황> → <기대>"`. `/ship`이 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다.
+  예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
 - **인수 테스트**(`src/test/java/com/chaekmeokja/acceptance/<기능>/`): spec의 완료 기준을 HTTP 요청·응답 수준으로 확인한다. 구현 클래스를 import하지 않는다(`ArchitectureRulesTest`가 막는다). 폴더(패키지) 이름은 기능 이름에서 `-`를 뺀 것이다(`session-capture` → `sessioncapture`). 바탕 클래스와 단언 도우미는 `acceptance/support/`(`AcceptanceTest`, `ApiAssertions.expectError`).
 - **테스트를 먼저 쓰고, 구현 전에 실패하는지 본다.** 구현 없이 통과하는 테스트는 아무것도 확인하지 않으니 고친다.
 - **기대값은 intent·spec에서 가져온 고정값으로 쓴다.** 코드를 돌려 얻은 값이나 코드와 같은 계산으로 만든 값을 기대값으로 쓰지 않는다.

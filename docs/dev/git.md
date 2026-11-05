@@ -24,8 +24,8 @@
 - 왜 이렇게 했는지, 주의할 점 (필요할 때만)
 ```
 
-- 모듈: `server/CLAUDE.md`의 패키지 이름(auth, user, book, session, photo, job, review, highlight, action, reminder, event, common) 또는 `worker`, `ios`, `docs`, `tooling`.
-- 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. "~함", "~추가"처럼 짧게.
+- 모듈: `server/CLAUDE.md` "패키지 구조"의 패키지 이름 또는 `worker`, `ios`, `docs`, `tooling`.
+- 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. 아래 예처럼 "~하기"나 명사로 짧게 끝낸다.
 - 관련 기능·정책 ID(`SES-04`, `P-SES-02`)를 괄호에 넣는다. `git log --grep SES-04`로 기능의 변경 이력을 찾을 수 있다.
 
 예:
@@ -34,7 +34,7 @@
 feat(session): 시작 후 6시간 자동 종료 스케줄러 (SES-04, P-SES-02)
 fix(review): 늦게 올라온 사진이 찍은 순서 자리에 들어가지 않던 문제 (REV-15)
 docs(product): 화면 문구에서 중앙점 빼기
-chore: GitHub Actions에 테스트 작업 추가
+chore(tooling): GitHub Actions에 테스트 작업 추가
 ```
 
 ## PR
