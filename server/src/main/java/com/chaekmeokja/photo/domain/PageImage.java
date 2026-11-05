@@ -108,6 +108,20 @@ public class PageImage {
 		this.updatedAt = now;
 	}
 
+	/**
+	 * 다시 찍기로 이 사진이 바뀐다(REV-08). 새 사진을 넣기 전에 불러, 같은 자리의 살아 있는 사진이 하나로 남게 한다
+	 * (부분 유일 인덱스). 새 사진을 넣은 뒤 {@link #replacedBy}로 잇는다
+	 */
+	public void markReplaced(Instant now) {
+		this.status = PhotoStatus.REPLACED;
+		this.updatedAt = now;
+	}
+
+	/** 이 사진을 바꾼 새 사진(내부 ID) */
+	public void replacedBy(long newImageId) {
+		this.replacedBy = newImageId;
+	}
+
 	/** 쪽수를 고치거나({@code null}이면) 지운다(CAP-06) */
 	public void changePageNumber(Integer pageNumber, Instant now) {
 		this.pageNumber = pageNumber;
