@@ -56,5 +56,14 @@ public record PolicyProperties(
 		@NotNull Duration actionLlmTimeout, // ACT-04, 해보기 제안 LLM 제한 시간. 앱에 내려주지 않는다
 		@Positive int actionSourceInputMax, // LLM에 주는 문장 수. 앱에 내려주지 않는다
 		@Positive int actionLlmCallsMax, // P-ACT-04, 세션당 실제 LLM 호출 상한. 앱에 내려주지 않는다
-		@NotNull Duration actionGeneratingStaleAfter) { // 오래된 generating을 가져가는 시간. 앱에 내려주지 않는다
+		@NotNull Duration actionGeneratingStaleAfter, // 오래된 generating을 가져가는 시간. 앱에 내려주지 않는다
+		@Positive int highlightSearchMaxLength, // MY-02, 검색어 q 최대 글자 수. 앱에 내려주지 않는다
+		@Positive int highlightEditMaxLength, // MY-05, 고친 글 최대 글자 수
+		@Positive int similarMax, // P-MY-01, 연관 있는 문장 최대 수. 앱에 내려주지 않는다
+		@Positive double similarMinScore, // P-MY-01, 이 점수 미만은 뺀다. 앱에 내려주지 않는다
+		@Positive int aiCorrectionDailyLimit, // P-MY-03, 사용자당 하루(UTC) AI 교정 횟수. 앱에 내려주지 않는다
+		@Positive int aiCorrectionContextSentences, // AI 교정에 주는 앞뒤 맥락 문장 수. 앱에 내려주지 않는다
+		@Positive double aiCorrectionMaxChangeRatio, // P-MY-04, 길이 차이 상한 비율. 앱에 내려주지 않는다
+		@NotNull Duration aiCorrectionTimeout, // MY-05, AI 교정 LLM 제한 시간. 앱에 내려주지 않는다
+		@Positive int libraryRecentHighlightsLimit) { // LIB-01, 서재 recentHighlights 수. 앱에 내려주지 않는다
 }

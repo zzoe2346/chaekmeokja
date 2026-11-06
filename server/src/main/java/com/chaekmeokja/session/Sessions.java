@@ -60,6 +60,9 @@ public interface Sessions {
 	/** {@code reviewing} 세션 수(REV-13 {@code pendingTotal}) */
 	long reviewingCount(long userId);
 
+	/** 세션의 책 내부 ID(highlight가 문장의 {@code book_id}를 채운다). @throws com.chaekmeokja.common.error.BusinessException 없으면 404 */
+	long bookIdOf(long sessionId);
+
 	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
 	String publicIdOf(long sessionId);
 

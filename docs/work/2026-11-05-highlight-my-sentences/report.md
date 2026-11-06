@@ -23,6 +23,9 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- 1: plan Verify의 단위별 필터 `acceptance.highlight.*`는 실제 패키지와 다르다. 테스트 패키지는 testing.md 규칙대로 `acceptance.highlightmysentences`이고 그 이름으로 돌렸다
+- 1: book 공개에 `Books.names`(내부 ID별 공개 ID·제목, `BookName`)를 더했다. 목록 항목의 `book.id`가 필요한데 spec 모듈 표에 없다. `idsMatching`의 LIKE 이스케이프는 common `LikePattern`에 두고 highlight와 함께 쓴다
+- 1: `bookId`·`q`가 함께 오는 검색의 책 쪽은 spec의 `ANY(...)` 대신 `IN (...)`으로 붙였다(맞는 책이 없으면 없는 ID 하나). 뜻은 같다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -30,7 +33,17 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 커서가 가리킨 문장이 그 사이 사라지면 목록이 빈 쪽으로 조용히 끝남 | Medium | kept | 앱이 받은 커서를 그대로 돌려줄 때만 생기고, 처음부터 다시 부르면 된다. action 목록과 같은 방식 | highlight-list |
+| 검색이 `ILIKE … OR book_id IN`이라 trigram 인덱스를 못 탈 수 있음 | Medium | kept | `user_id`로 먼저 좁히고 `limit`·`q` 100자가 있다. 사용자당 수천 건 이하(ADR 0006) | highlight-list |
+| 책 이름이 없으면 항목 `book`이 null | Low | kept | 책을 지우면 문장도 cascade로 지워진다 | highlight-list |
+| `processing_jobs.image_id` null 허용 뒤 워커가 `job_type`을 가리지 않으면 null을 받음 | Low | kept | 워커가 아직 없고 `embed_highlight`는 단위 3부터. spec "워커가 지킬 것"이 종류로 가른다 | highlight-list |
+| `confirm` 호출 한 줄이 길다 | Low | fixed | 줄을 나눴다 | highlight-list |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 1: 검색이 실제로 인덱스를 타는지(EXPLAIN, 큰 데이터)
+- 1: `created_at`이 같은 문장끼리의 커서 경계(V6은 겹침·빠짐만 본다)
+- 1: 책 제목·저자에만 맞는 문장이 dismissed·지운 상태일 때(V4는 q 없이만)
+- 1: V12의 100자 q는 422가 아닌 것만 본다
+- 1: 그 사이 지운 책이면 `book`이 null인 경우

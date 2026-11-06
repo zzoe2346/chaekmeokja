@@ -217,6 +217,14 @@ public class SessionService implements Sessions {
 
 	@Override
 	@Transactional(readOnly = true)
+	public long bookIdOf(long sessionId) {
+		return sessions.findById(sessionId)
+			.map(ReadingSession::bookId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public String publicIdOf(long sessionId) {
 		return sessions.findById(sessionId)
 			.map(ReadingSession::publicId)

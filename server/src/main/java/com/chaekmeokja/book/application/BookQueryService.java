@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
+import com.chaekmeokja.book.BookName;
 import com.chaekmeokja.book.BookRef;
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.Books;
@@ -18,6 +19,7 @@ import com.chaekmeokja.book.domain.BookRepository;
 import com.chaekmeokja.book.domain.BookStatus;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.common.pagination.LikePattern;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,6 +84,20 @@ class BookQueryService implements Books {
 	@Transactional(readOnly = true)
 	public Map<Long, String> titles(Collection<Long> bookIds) {
 		return books.findAllById(bookIds).stream().collect(Collectors.toMap(Book::id, Book::title));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, BookName> names(Collection<Long> bookIds) {
+		return books.findAllById(bookIds)
+			.stream()
+			.collect(Collectors.toMap(Book::id, b -> new BookName(b.publicId(), b.title())));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<Long> idsMatching(long userId, String q) {
+		return books.findIdsMatching(userId, LikePattern.contains(q));
 	}
 
 }
