@@ -2,6 +2,7 @@ package com.chaekmeokja.highlight;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 다른 모듈이 내 문장을 만들고 읽는 공개 인터페이스. review가 되짚어 보기 완료에서 문장을 확정한다(REV-12).
@@ -17,6 +18,9 @@ public interface Highlights {
 
 	/** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 해보기 제안의 입력이다(ACT-01) */
 	List<HighlightText> confirmedOf(long sessionId);
+
+	/** 그 사용자가 처음 {@code confirmed} 문장을 만든 세션의 내부 ID(지운 문장도 센다, ACT-06). 없으면 빈 값 */
+	Optional<Long> firstConfirmedSessionId(long userId);
 
 	/** 내부 ID의 문장을 쪽수와 함께. 지운 문장도 준다(출처는 남는다). 없는 ID는 빠진다 */
 	List<HighlightRef> refs(Collection<Long> highlightIds);

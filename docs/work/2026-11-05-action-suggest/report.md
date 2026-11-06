@@ -28,6 +28,7 @@ Reviewed: none
 - 4: 마친 뒤 다시 보낸 finish는 201이다(spec·V30). ADR 0010 7번 글은 200이라 어긋나지만 spec을 따랐다
 - 5: 목록의 "같으면 `id` 내림차순"은 내부 ID로 읽었다. 커서는 (정렬 시각, 공개 ID)이고 다음 쪽은 공개 ID로 내부 ID를 찾아 비교한다
 - 5: PATCH 본문이 없거나 `{}`면 422 `VALIDATION_FAILED`
+- 7: V56은 spec이 "열 개 API"라 했지만 나열한 아홉 개를 확인한다
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
@@ -36,6 +37,7 @@ Reviewed: none
 - 1: highlight → photo 의존이 생겼다. `Highlights.refs`가 근거 문장의 쪽수를 `Photos.forSessions`에서 얻는다(공개 인터페이스, 모듈 경계 테스트 통과)
 - 1: 테스트 준비 두 가지를 이 층의 테스트 커밋에 넣었다(푸시 전이라 준비 고침 커밋을 따로 두지 않았다). ① 클래스패스의 Apache HttpClient가 503에 POST를 1초 뒤 다시 보내 V8·V9가 첫 응답을 못 봤다 → 새 도우미 `NoRetryApi`(JDK 클라이언트)로 제안 받기를 부른다. ② 설정이 다른 컨텍스트가 둘 늘어 테스트 DB 연결(100)이 모자랐다 → 두 테스트 바탕의 연결 풀을 작게(4·2). 처음엔 `TestcontainersConfiguration`·`AcceptanceTest`를 고쳤다가 채점 파일·있던 도우미라 되돌렸다
 - 5: 공개 `Actions`를 `ActionService`가 구현한다(따로 클래스를 두지 않음). library의 `BookDetail`에 `actionCount`를 더했다
+- 7: V39 준비 고침 커밋 — 열린 세션을 먼저 열어 사진 없이 끝낼 세션을 시작하지 못했다(사용자당 열린 세션 하나). 준비 순서만 바꿨다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -75,6 +77,10 @@ Reviewed: none
 | 지우기·되살리기가 `updated_at`을 바꿈 | Low | kept | 읽는 곳이 없다. 행이 바뀐 시각이라 맞다 | action-delete |
 | 마친 세션 응답에도 `regenerationsLeft`가 남은 수 | Low | kept | 응답 모양을 하나로 둔다. 앱은 `status: finished`면 다시 제안 버튼을 쓰지 않는다 | action-delete |
 | 지우기·되살리기·고치기가 겹치는 테스트 없음 | Low | kept | 세 경로 모두 행 잠금으로 읽는다 | action-delete |
+| 문장이 있는 `reviewing` 세션의 요약 200 테스트가 없음 | Medium | kept | 상태 검사는 `open`만 409로 거른다. 같은 코드 경로를 V36(마친 세션)·V39(사진 없이 끝낸 세션)가 지난다 | action-summary |
+| 요약이 여러 번 따로 읽어 동시 지우기와 어긋날 수 있음 | Low | kept | 한 트랜잭션 안의 읽기뿐이고 숫자 하나가 어긋날 뿐이다 | action-summary |
+| 지운 계정의 `notificationAsked`=true 분기 테스트 없음 | Low | kept | 로그인 단계가 지운 계정을 먼저 거른다. 묻지 않는 안전한 쪽 | action-summary |
+| `HighlightRepository` javadoc 순서가 엇갈림 | Low | fixed | 새 메서드를 기존 javadoc 위로 옮겼다 | action-summary |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -99,3 +105,6 @@ Reviewed: none
 - 6: 지운 `done`을 되살린 뒤의 `done` 목록 자리, 지우기와 고치기 동시성
 - 6: 테스트 작성 중 `Act04NoApiKeyTest`(V58)의 `GET /app-config`가 한 번 400이었다. 따로·다시 돌리면 통과했고 원인은 못 찾았다(흔들림)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 7: 문장 ID 순서와 확정 시각 순서가 어긋날 때 첫 세션 판정
+- 7: 두 사용자가 모두 문장을 가질 때 `firstConfirmedSessionId`의 사용자 거르기
+- 7: 지운 계정의 `notificationAsked`

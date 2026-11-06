@@ -23,6 +23,9 @@ public interface UserAccounts {
 	/** 액세스 토큰의 사용자 ID(us_…)로 찾는다. 없거나 지운 계정이면 빈 값 */
 	Optional<UserAccount> findByPublicId(String publicId);
 
+	/** 알림 시간을 이미 물었는지(ACT-06). 없거나 지운 계정이면 {@code true}(묻지 않게) */
+	boolean notificationAsked(long userId);
+
 	/** 살아 있는 계정인지. auth 보안 설정이 요청마다 액세스 토큰의 sub로 본다 */
 	boolean isActive(String publicId);
 
