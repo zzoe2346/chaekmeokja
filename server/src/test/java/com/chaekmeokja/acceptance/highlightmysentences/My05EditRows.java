@@ -1,9 +1,12 @@
 package com.chaekmeokja.acceptance.highlightmysentences;
 
 import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.concurrent.locks.LockSupport;
 
 import javax.sql.DataSource;
 
@@ -109,6 +112,30 @@ final class My05EditRows {
 				UPDATE highlights SET embedding = ?::vector, embedding_model = 'voyage-3.5-lite', embedded_text_version = ?
 				WHERE id = ? AND text_version = ? AND deleted_at IS NULL
 				""", vectorLiteral, readVersion, highlightId, readVersion);
+	}
+
+	/**
+	 * 되짚어 보기 완료가 넣은 이 세션(se_…) 확정 문장의 {@code embed_highlight} 작업을 기다렸다가 지운다. 완료 리스너는 커밋 뒤
+	 * 따로 돌아(spec "임베딩 작업") 언제 끝날지 모르니, 확정 문장 수만큼 작업이 생길 때까지 기다린다. 고치기 테스트가 "작업 없음"에서
+	 * 시작하도록 하는 준비다.
+	 */
+	void clearReviewEmbedJobs(String sessionPublicId) {
+		String highlightsOfSession = """
+				SELECT h.id FROM highlights h JOIN reading_sessions s ON s.id = h.session_id
+				WHERE s.public_id = ? AND h.review_status = 'confirmed'
+				""";
+		int confirmed = jdbc.queryForObject("SELECT count(*) FROM (" + highlightsOfSession + ") t", Integer.class,
+				sessionPublicId);
+		String jobsOfSession = "FROM processing_jobs WHERE job_type = 'embed_highlight' AND highlight_id IN ("
+				+ highlightsOfSession + ")";
+		Instant deadline = Instant.now().plus(Duration.ofSeconds(10));
+		while (jdbc.queryForObject("SELECT count(*) " + jobsOfSession, Integer.class, sessionPublicId) < confirmed) {
+			if (Instant.now().isAfter(deadline)) {
+				throw new IllegalStateException("준비: 완료가 넣는 임베딩 작업이 생기지 않았다");
+			}
+			LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+		}
+		jdbc.update("DELETE " + jobsOfSession, sessionPublicId);
 	}
 
 	/** 첫 칸만 1이고 나머지가 0인 1024차원 벡터 글({@code '[1,0,…]'}) */

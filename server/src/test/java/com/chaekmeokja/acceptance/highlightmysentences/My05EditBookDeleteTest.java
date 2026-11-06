@@ -38,7 +38,11 @@ class My05EditBookDeleteTest extends AcceptanceTest {
 		String bookA = MySentenceSetup.addBook(user, "지울 A책");
 		String bookB = MySentenceSetup.addBook(user, "남길 B책");
 		Completed a = MySentenceSetup.complete(user, worker, bookA, Page.of("A책 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(a.sessionId());
 		Completed b = MySentenceSetup.complete(user, worker, bookB, Page.of("B책 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(b.sessionId());
 		String aId = rows.confirmed(a.sessionId(), "A책 문장");
 		String bId = rows.confirmed(b.sessionId(), "B책 문장");
 		long aInternal = rows.internalId(aId);

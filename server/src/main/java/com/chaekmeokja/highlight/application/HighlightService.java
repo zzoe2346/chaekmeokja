@@ -2,8 +2,10 @@ package com.chaekmeokja.highlight.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +17,7 @@ import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.highlight.HighlightRef;
 import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
+import com.chaekmeokja.highlight.HighlightsConfirmed;
 import com.chaekmeokja.highlight.NewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.highlight.domain.Highlight;
@@ -23,6 +26,7 @@ import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.session.Sessions;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,8 +48,11 @@ public class HighlightService implements Highlights {
 
 	private final Sessions sessions;
 
+	private final ApplicationEventPublisher events;
+
 	HighlightService(HighlightRepository highlights, PublicIdGenerator ids, Clock clock, Photos photos,
-			Sessions sessions) {
+			Sessions sessions, ApplicationEventPublisher events) {
+		this.events = events;
 		this.photos = photos;
 		this.sessions = sessions;
 		this.highlights = highlights;
@@ -58,12 +65,28 @@ public class HighlightService implements Highlights {
 	public List<SavedHighlight> confirm(List<NewHighlight> rows) {
 		Instant now = clock.instant();
 		Map<Long, Long> bookIds = new HashMap<>();
-		return rows.stream()
+		List<SavedHighlight> saved = rows.stream()
 			.map(r -> highlights.save(Highlight.create(ids.generate(IdPrefix.HIGHLIGHT), r.userId(), r.sessionId(),
 					r.imageId(), bookIds.computeIfAbsent(r.sessionId(), sessions::bookIdOf), r.start(), r.end(),
 					r.sentenceCount(), r.text(), r.markType(), r.detectedBy(), r.reviewStatus(), now)))
 			.map(HighlightService::saved)
 			.toList();
+		publishConfirmed(rows, saved);
+		return saved;
+	}
+
+	/** 세션마다 확정한 문장으로 {@link HighlightsConfirmed}를 낸다(MY-04 임베딩 작업). 확정한 것이 없으면 내지 않는다 */
+	private void publishConfirmed(List<NewHighlight> rows, List<SavedHighlight> saved) {
+		Map<Long, List<Long>> bySession = new LinkedHashMap<>();
+		Map<Long, Long> users = new HashMap<>();
+		for (int i = 0; i < rows.size(); i++) {
+			if (saved.get(i).confirmed()) {
+				bySession.computeIfAbsent(rows.get(i).sessionId(), k -> new ArrayList<>()).add(saved.get(i).id());
+				users.put(rows.get(i).sessionId(), rows.get(i).userId());
+			}
+		}
+		bySession.forEach((sessionId, ids) -> events
+			.publishEvent(new HighlightsConfirmed(users.get(sessionId), sessionId, List.copyOf(ids))));
 	}
 
 	@Override
