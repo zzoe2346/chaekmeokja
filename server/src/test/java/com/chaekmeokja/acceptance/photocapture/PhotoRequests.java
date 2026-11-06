@@ -66,6 +66,17 @@ final class PhotoRequests {
 		return user.api().post().uri("/photos/{photoId}/uploaded", photoId).exchange();
 	}
 
+	/** {@code PATCH /photos/{photoId}}. 본문은 그대로 보낸다({@code pageNumber}가 없으면 {@code {}}) */
+	static RestTestClient.ResponseSpec patch(TestUser user, String photoId, Map<String, ?> body) {
+		return patch(user.api(), photoId, body);
+	}
+
+	/** {@code PATCH /photos/{photoId}}를 이 클라이언트로(토큰 없는 {@code api()}로 부를 때) */
+	static RestTestClient.ResponseSpec patch(RestTestClient client, String photoId, Map<String, ?> body) {
+		return client.patch().uri("/photos/{photoId}", photoId).contentType(MediaType.APPLICATION_JSON).body(body)
+			.exchange();
+	}
+
 	/**
 	 * 등록 응답의 {@code uploadUrl}로 저장소에 직접 PUT하고 저장소의 HTTP 상태를 돌려준다. 앱이 하는 그대로
 	 * {@code uploadHeaders}를 붙이고, Content-Length는 보낸 바이트 수다.

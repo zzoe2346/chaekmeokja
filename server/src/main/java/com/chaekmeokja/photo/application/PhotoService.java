@@ -30,10 +30,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 사진 등록({@code POST /sessions/{id}/photos})과 업로드 완료({@code POST /photos/{id}/uploaded}, docs/work/2026-11-05-photo-capture/spec.md). 남의 세션과 없는 세션은 같은
+ * 사진 등록({@code POST /sessions/{id}/photos}), 업로드 완료({@code POST /photos/{id}/uploaded}), 쪽수({@code PATCH /photos/{id}}, docs/work/2026-11-05-photo-capture/spec.md). 남의 세션과 없는 세션은 같은
  * 404 NOT_FOUND다.
  * <p>
  * DB 쓰기는 한 트랜잭션에서 하고, 업로드 주소는 커밋 뒤에 서명만 한다(저장소는 부르지 않는다).
@@ -172,6 +173,46 @@ public class PhotoService {
 			throw new BusinessException(ErrorCode.INVALID_STATE);
 		}
 		return view(queued);
+	}
+
+	/**
+	 * 쪽수를 고치거나 지운다(CAP-06). 본문에 {@code pageNumber}가 없으면 아무것도 바꾸지 않는다(PATCH 규칙). 세션 상태는 따지지 않는다.
+	 *
+	 * @param body 요청 본문 그대로. {@code pageNumber}가 {@code null}이면 지운다
+	 * @throws BusinessException 범위 밖이거나 숫자가 아니면 422 VALIDATION_FAILED, 없거나 남의 사진이면 404,
+	 * {@code replaced}면 409 INVALID_STATE
+	 */
+	public PhotoView changePageNumber(String userPublicId, String photoPublicId, JsonNode body) {
+		boolean present = body != null && body.isObject() && body.has("pageNumber");
+		Integer pageNumber = null;
+		if (present) {
+			JsonNode value = body.get("pageNumber");
+			if (!value.isNull()) {
+				if (!value.isIntegralNumber() || !value.canConvertToInt() || !inRange(value.intValue())) {
+					throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+							Map.of("fields", Map.of("pageNumber", "1~" + MAX_NUMBER + " 사이로 보내 주세요")));
+				}
+				pageNumber = value.intValue();
+			}
+		}
+		else if (body != null && !body.isObject() && !body.isNull()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("pageNumber", "객체로 보내 주세요")));
+		}
+		long userId = userId(userPublicId);
+		Integer changed = pageNumber;
+		PageImage image = tx.execute(status -> {
+			PageImage locked = images.findOwnedForUpdate(photoPublicId, userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+			if (locked.status() == PhotoStatus.REPLACED) {
+				throw new BusinessException(ErrorCode.INVALID_STATE);
+			}
+			if (present) {
+				locked.changePageNumber(changed, clock.instant());
+			}
+			return locked;
+		});
+		return view(image);
 	}
 
 	private PhotoView view(PageImage image) {
