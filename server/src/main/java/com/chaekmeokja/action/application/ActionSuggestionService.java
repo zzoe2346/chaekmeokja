@@ -314,6 +314,7 @@ public class ActionSuggestionService implements DisposableBean {
 	private SuggestionsView answer(SuggestionState state, long bookId) {
 		return switch (state.status()) {
 			case SuggestionState.GENERATED -> proposedView(state, bookId);
+			case SuggestionState.FINISHED -> finishedView(state, bookId);
 			case SuggestionState.GENERATING -> throw new BusinessException(ErrorCode.SUGGESTION_IN_PROGRESS);
 			// 그사이 다른 요청이 실패해 none으로 되돌렸다. 앱은 잠시 뒤 다시 부른다
 			case SuggestionState.NONE -> throw new BusinessException(ErrorCode.SUGGESTION_IN_PROGRESS);
@@ -324,6 +325,14 @@ public class ActionSuggestionService implements DisposableBean {
 	private SuggestionsView proposedView(SuggestionState state, long bookId) {
 		List<ActionItem> proposed = items.findBySessionIdAndStatusOrderBySlotAsc(state.sessionId(), ActionItem.PROPOSED);
 		return new SuggestionsView("proposed", suggestions(proposed, bookId, item -> null),
+				policies.maxRegenerations() - state.regenerationsUsed());
+	}
+
+	/** 마친 세션(ACT-07): 저장한 것과 넘긴 것, 제안마다 {@code result}. 지운 것은 뺀다 */
+	private SuggestionsView finishedView(SuggestionState state, long bookId) {
+		List<ActionItem> rows = items.findBySessionIdAndStatusInAndDeletedAtIsNullOrderBySlotAsc(state.sessionId(),
+				List.of(ActionItem.TODO, ActionItem.DONE, ActionItem.DISMISSED));
+		return new SuggestionsView("finished", suggestions(rows, bookId, ActionItem::status),
 				policies.maxRegenerations() - state.regenerationsUsed());
 	}
 

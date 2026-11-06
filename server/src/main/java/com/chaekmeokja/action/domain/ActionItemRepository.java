@@ -35,6 +35,14 @@ public interface ActionItemRepository extends JpaRepository<ActionItem, Long> {
 			""")
 	Optional<ActionItem> findSavedForUpdate(String publicId, Long userId);
 
+	/** 사용자의 저장한 해보기(todo·done) 하나, 지운 것도(지우기·되살리기). 잠가 읽는다 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			SELECT a FROM ActionItem a WHERE a.publicId = :publicId AND a.userId = :userId
+			  AND a.status IN ('todo', 'done')
+			""")
+	Optional<ActionItem> findSavedWithDeleted(String publicId, Long userId);
+
 	/**
 	 * 목록 한 쪽(MY-06): {@code todo}는 {@code saved_at}, {@code done}은 {@code done_at} 내림차순, 같으면 내부 ID 내림차순.
 	 * 커서가 있으면 그 항목(공개 ID) 뒤부터. 책을 주면 그 책만.

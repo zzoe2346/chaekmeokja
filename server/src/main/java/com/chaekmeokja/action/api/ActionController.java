@@ -9,11 +9,15 @@ import com.chaekmeokja.action.application.ActionView;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.PageRequest;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -42,6 +46,19 @@ class ActionController {
 	@GetMapping("/actions/{actionId}")
 	ActionView detail(Principal principal, @PathVariable String actionId) {
 		return actions.detail(principal.getName(), actionId);
+	}
+
+	/** 204. 이미 지웠어도 204 */
+	@DeleteMapping("/actions/{actionId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(Principal principal, @PathVariable String actionId) {
+		actions.delete(principal.getName(), actionId);
+	}
+
+	/** 200 + 상세. 10분이 지났으면 410 */
+	@PostMapping("/actions/{actionId}/restore")
+	ActionView restore(Principal principal, @PathVariable String actionId) {
+		return actions.restore(principal.getName(), actionId);
 	}
 
 	/** 보낸 칸만 바꾼다. 빈 본문은 422 */

@@ -134,6 +134,22 @@ public class ActionItem {
 		}
 	}
 
+	/** 지운다(MY-09). 이미 지웠으면 {@code deleted_at} 그대로 */
+	public void delete(Instant now) {
+		if (deletedAt == null) {
+			this.deletedAt = now;
+			this.updatedAt = now;
+		}
+	}
+
+	/** 되살린다. 지우지 않았으면 그대로 */
+	public void restore(Instant now) {
+		if (deletedAt != null) {
+			this.deletedAt = null;
+			this.updatedAt = now;
+		}
+	}
+
 	/** 고르지 않았다({@code dismissed}) */
 	public void dismiss(Instant now) {
 		this.status = DISMISSED;

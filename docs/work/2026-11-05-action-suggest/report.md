@@ -72,6 +72,9 @@ Reviewed: none
 | 남의 해보기 상세·PATCH 404 테스트가 이 단위에 없음 | Medium | kept | `findSaved`가 사용자 조건으로 찾는다. V55(단위 6)가 확인한다 | action-list |
 | 커서 서브쿼리에 사용자 조건이 없음 | Low | kept | 바깥 쿼리가 사용자로 거른다. 남의 ID를 넣어도 쪽 경계만 어긋나고 남의 데이터는 안 나온다 | action-list |
 | `content`에 문자열이 아닌 값이면 역직렬화 실패 응답 | Low | kept | 전역 처리대로(400). spec에 없는 경계 | action-list |
+| 지우기·되살리기가 `updated_at`을 바꿈 | Low | kept | 읽는 곳이 없다. 행이 바뀐 시각이라 맞다 | action-delete |
+| 마친 세션 응답에도 `regenerationsLeft`가 남은 수 | Low | kept | 응답 모양을 하나로 둔다. 앱은 `status: finished`면 다시 제안 버튼을 쓰지 않는다 | action-delete |
+| 지우기·되살리기·고치기가 겹치는 테스트 없음 | Low | kept | 세 경로 모두 행 잠금으로 읽는다 | action-delete |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -93,4 +96,6 @@ Reviewed: none
 - 4: 다른 사용자의 제안 ID로 finish
 - 4: V31의 `IDEMPOTENCY_IN_PROGRESS`, V33의 finish 409 분기가 실제로 나오는지(허용만 한다)
 - 5: 본문이 아예 없는 PATCH(`{}`만 본다), 변조된 커서·`done` 커서를 `todo`에 쓴 경우, 고치기 동시성
+- 6: 지운 `done`을 되살린 뒤의 `done` 목록 자리, 지우기와 고치기 동시성
+- 6: 테스트 작성 중 `Act04NoApiKeyTest`(V58)의 `GET /app-config`가 한 번 400이었다. 따로·다시 돌리면 통과했고 원인은 못 찾았다(흔들림)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
