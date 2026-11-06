@@ -2,17 +2,24 @@ package com.chaekmeokja.review.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.highlight.Highlights;
+import com.chaekmeokja.highlight.NewHighlight;
+import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
+import com.chaekmeokja.review.ReviewCompleted;
+import com.chaekmeokja.review.domain.ConfirmRules;
 import com.chaekmeokja.review.domain.PageSentence;
 import com.chaekmeokja.review.domain.PageSentenceRepository;
 import com.chaekmeokja.review.domain.PageSheet;
@@ -23,6 +30,7 @@ import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -33,6 +41,9 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 public class ReviewService {
+
+	private static final Pattern UUID_SHAPE = Pattern
+		.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
 	/** 분석이 끝난 사진 상태. 이 사진만 마칠 수 있고 {@code progress.ready}로 센다 */
 	static final Set<String> ANALYZED = Set.of("ready", "low_ocr", "failed");
@@ -56,8 +67,15 @@ public class ReviewService {
 
 	private final Clock clock;
 
+	private final Highlights highlights;
+
+	private final ApplicationEventPublisher events;
+
 	ReviewService(Sessions sessions, Photos photos, PageSentenceRepository pageSentences, UserAccounts userAccounts,
-			PolicyProperties policies, ReviewDraftRepository drafts, DraftCodec codec, Clock clock) {
+			PolicyProperties policies, ReviewDraftRepository drafts, DraftCodec codec, Clock clock,
+			Highlights highlights, ApplicationEventPublisher events) {
+		this.highlights = highlights;
+		this.events = events;
 		this.sessions = sessions;
 		this.photos = photos;
 		this.pageSentences = pageSentences;
@@ -137,6 +155,58 @@ public class ReviewService {
 			photos.changePageNumber(userId, photoPublicId, request.pageNumber());
 		}
 		return codec.view(draft);
+	}
+
+	/**
+	 * 되짚어 보기를 마친다(REV-12, ADR 0013). 한 트랜잭션에서 세션 행을 잠그고, 분석이 끝난 사진마다 문장을 확정·해제로 남긴 뒤
+	 * 세션을 {@code done}으로 하고 {@code ReviewCompleted}를 낸다. {@code registered} 사진은 막지 않고 확정에서 뺀다(R3).
+	 *
+	 * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, {@code reviewing}이
+	 * 아니면 409 INVALID_STATE, 분석 중인 사진이 있으면 409 REVIEW_NOT_READY
+	 */
+	@Transactional
+	public CompleteView complete(String userPublicId, String sessionPublicId, String idempotencyKey) {
+		if (idempotencyKey == null || !UUID_SHAPE.matcher(idempotencyKey).matches()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("Idempotency-Key", "요청마다 UUID 키를 보내 주세요")));
+		}
+		long userId = userId(userPublicId);
+		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
+		if (session.reviewCompleted() || !"reviewing".equals(session.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		List<PhotoRef> refs = photos.forSession(session.id());
+		if (refs.stream().anyMatch(r -> ANALYZING.contains(r.status()))) {
+			throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
+		}
+		List<PhotoRef> analyzed = refs.stream().filter(r -> ANALYZED.contains(r.status())).toList();
+		Map<Long, PageSheet> sheets = sheets(analyzed);
+		Map<Long, ReviewDraft> saved = analyzed.isEmpty() ? Map.of()
+				: drafts.findByImageIdIn(analyzed.stream().map(PhotoRef::id).toList())
+					.stream()
+					.collect(Collectors.toMap(ReviewDraft::imageId, d -> d));
+		List<NewHighlight> rows = new ArrayList<>();
+		for (PhotoRef photo : analyzed) {
+			ReviewDraft draft = saved.get(photo.id());
+			ConfirmRules.Choice choice = draft == null ? null
+					: new ConfirmRules.Choice(codec.readSelections(draft), codec.readTexts(draft), draft.skipped());
+			for (ConfirmRules.Row row : ConfirmRules.rows(sheets.get(photo.id()), choice)) {
+				rows.add(new NewHighlight(userId, session.id(), photo.id(),
+						row.range() == null ? null : row.range().start(), row.range() == null ? null : row.range().end(),
+						row.sentenceCount(), row.text(), row.markType(), row.detectedBy(),
+						row.confirmed() ? "confirmed" : "dismissed"));
+			}
+		}
+		List<SavedHighlight> confirmed = highlights.confirm(rows).stream().filter(SavedHighlight::confirmed).toList();
+		sessions.completeReview(session.id());
+		events.publishEvent(new ReviewCompleted(userId, session.id(), confirmed.stream().map(SavedHighlight::id).toList()));
+		return completeView(confirmed);
+	}
+
+	private static CompleteView completeView(List<SavedHighlight> confirmed) {
+		int sentenceCount = confirmed.stream().mapToInt(SavedHighlight::sentenceCount).sum();
+		return new CompleteView(confirmed.size(), sentenceCount, confirmed.stream().map(SavedHighlight::publicId).toList(),
+				confirmed.isEmpty() ? "summary" : "action");
 	}
 
 	/** 각 {@code 0 ≤ start ≤ end < sentenceCount}이고 서로 겹치지 않아야 한다. 바로 옆 범위는 합치지 않는다(사용자가 나눈 것) */

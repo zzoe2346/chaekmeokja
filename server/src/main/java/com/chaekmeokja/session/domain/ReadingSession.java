@@ -96,6 +96,13 @@ public class ReadingSession {
 		this.updatedAt = now;
 	}
 
+	/** 되짚어 보기를 마쳤다(REV-12). 세션 행을 잠근 트랜잭션에서 {@code reviewing}일 때만 부른다 */
+	public void completeReview(Instant now) {
+		this.status = SessionStatus.DONE;
+		this.reviewCompletedAt = now;
+		this.updatedAt = now;
+	}
+
 	public int photoCount() {
 		return photoCount;
 	}

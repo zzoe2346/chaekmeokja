@@ -1,0 +1,17 @@
+package com.chaekmeokja.highlight;
+
+import java.util.List;
+
+/**
+ * 다른 모듈이 내 문장을 만들고 읽는 공개 인터페이스. review가 되짚어 보기 완료에서 문장을 확정한다(REV-12).
+ * 부른 쪽 트랜잭션에 함께 묶인다.
+ */
+public interface Highlights {
+
+	/** 행을 순서대로 만든다. 돌려주는 목록은 넣은 순서와 같다 */
+	List<SavedHighlight> confirm(List<NewHighlight> highlights);
+
+	/** 그 세션의 {@code confirmed} 문장, 만든 순서(내부 ID 순). 마친 세션의 완료 응답을 다시 만들 때 쓴다 */
+	List<SavedHighlight> forSession(long sessionId);
+
+}
