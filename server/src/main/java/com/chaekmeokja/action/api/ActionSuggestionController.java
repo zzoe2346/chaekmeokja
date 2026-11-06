@@ -7,9 +7,12 @@ import com.chaekmeokja.action.application.AcceptedSuggestion;
 import com.chaekmeokja.action.application.ActionFinishService;
 import com.chaekmeokja.action.application.ActionSuggestionService;
 import com.chaekmeokja.action.application.FinishView;
+import com.chaekmeokja.action.application.SessionSummary;
+import com.chaekmeokja.action.application.SessionSummaryService;
 import com.chaekmeokja.action.application.SuggestionsView;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,9 +31,13 @@ class ActionSuggestionController {
 
 	private final ActionFinishService finishes;
 
-	ActionSuggestionController(ActionSuggestionService suggestions, ActionFinishService finishes) {
+	private final SessionSummaryService summaries;
+
+	ActionSuggestionController(ActionSuggestionService suggestions, ActionFinishService finishes,
+			SessionSummaryService summaries) {
 		this.suggestions = suggestions;
 		this.finishes = finishes;
+		this.summaries = summaries;
 	}
 
 	/** ACT-01·04·07. 200 + 제안(이미 있으면 그대로) */
@@ -53,6 +60,12 @@ class ActionSuggestionController {
 			@RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
 			@RequestBody FinishRequest body) {
 		return finishes.finish(principal.getName(), sessionId, idempotencyKey, body.accept());
+	}
+
+	/** ACT-05·06. 200 + 오늘의 독서 요약 */
+	@GetMapping("/sessions/{sessionId}/summary")
+	SessionSummary summary(Principal principal, @PathVariable String sessionId) {
+		return summaries.summary(principal.getName(), sessionId);
 	}
 
 	/** finish 본문. {@code accept}가 없으면 422(서비스가 본다) */

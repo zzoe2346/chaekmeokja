@@ -43,6 +43,12 @@ class UserAccountService implements UserAccounts {
 
 	@Override
 	@Transactional(readOnly = true)
+	public boolean notificationAsked(long userId) {
+		return users.findActiveById(userId).map(User::notificationAsked).orElse(true);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public UserAccount get(long userId) {
 		return users.findActiveById(userId).map(UserAccountService::toAccount)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));

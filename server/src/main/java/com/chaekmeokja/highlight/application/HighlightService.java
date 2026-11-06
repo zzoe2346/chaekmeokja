@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -74,6 +75,12 @@ public class HighlightService implements Highlights {
 			.stream()
 			.map(h -> new HighlightText(h.id(), h.publicId(), h.shownText()))
 			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<Long> firstConfirmedSessionId(long userId) {
+		return highlights.findFirstByUserIdAndReviewStatusOrderByIdAsc(userId, CONFIRMED).map(Highlight::sessionId);
 	}
 
 	@Override
