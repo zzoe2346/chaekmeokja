@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -277,6 +278,15 @@ public class PhotoService implements Photos {
 		images.findOwnedForUpdate(photoPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND))
 			.changePageNumber(pageNumber, clock.instant());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<PhotoRef> forSessions(Collection<Long> sessionIds) {
+		if (sessionIds.isEmpty()) {
+			return List.of();
+		}
+		return images.findBySessionIdInAndStatusNot(sessionIds, PhotoStatus.REPLACED).stream().map(PhotoService::ref).toList();
 	}
 
 	@Override

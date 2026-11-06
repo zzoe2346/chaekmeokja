@@ -122,6 +122,7 @@ erDiagram
     string llm_prompt_version
     string mark_type "highlighter·underline·null"
     int mark_group "이어 칠한 묶음 번호"
+    string mark_detected_by "opencv·llm·null"
   }
   REVIEW_DRAFTS {
     bigint image_id PK
@@ -132,6 +133,9 @@ erDiagram
   }
   HIGHLIGHTS {
     bigint id PK
+    string public_id "hl_"
+    bigint user_id FK
+    bigint session_id FK
     bigint image_id FK
     int sentence_start_idx
     int sentence_end_idx
@@ -181,6 +185,7 @@ erDiagram
     string status "processing·done"
     jsonb response
     timestamp expires_at
+    timestamp created_at
   }
   USER_AGREEMENTS {
     bigint id PK
@@ -219,6 +224,7 @@ erDiagram
 * **계정 삭제(2026-11-04)**: 요청 때 `USERS.deleted_at`을 찍고 `email`을 지우며, 그 계정의 `DEVICES`와 `AUTH_PROVIDERS`를 지우고 `REFRESH_TOKENS`를 모두 `account_deleted`로 폐기합니다(한 트랜잭션). `USERS` 행은 남고, 지운 계정은 `deleted_at`으로 찾습니다. `ACCOUNT_DELETION_REASONS`는 사용자 ID 없이 날짜(UTC)만 둡니다. `V5__account_deletion_reasons.sql`에서 만들었습니다.
 * **책(2026-11-04)**: 같은 책은 `title_key`·`author_key`(NFC → 앞뒤 공백 제거 → 소문자, 저자 없음은 `''`)로 가리고, `(user_id, title_key, author_key)` 유일 인덱스가 동시 추가에도 한 권만 남깁니다. `last_read_at`은 독서를 시작할 때 session(`work/2026-11-05-session-reading/spec.md`)이 채우고, 목록은 `coalesce(last_read_at, created_at)` 내림차순·`public_id` 내림차순입니다(`work/2026-11-04-book-library/spec.md`). `V6__book.sql`에서 `public_id`(`bk_`), `created_at`·`updated_at`과 함께 만들었습니다.
 * **독서 세션(2026-11-05)**: `READING_SESSIONS`는 `V7__reading_sessions.sql`에서 `public_id`(`se_`), `user_id`, `book_id`, `status`(open·done), `started_at`, `ended_at`, `ended_reason`(user·auto), `created_at`·`updated_at`으로 만들었습니다. 사용자당 열린 세션 하나는 부분 유일 인덱스 `(user_id) WHERE status = 'open'`이 지키고(P-SES-01), 책 상세는 `(book_id, started_at desc) WHERE status <> 'open'`을 씁니다. 시작 후 6시간이 지난 세션은 예약 작업 없이 다음 조회 때 `ended_at = started_at + 6h`, `auto`로 닫습니다(P-SES-02). `last_activity_at`, `review_completed_at`, `regenerations_used`, `suggestion_status`는 그 칸을 쓰는 기능(CAP, review, action)이 더합니다(`work/2026-11-05-session-reading/spec.md`).
+* **되짚어 보기(2026-11-06)**: `V9__review.sql`에서 `READING_SESSIONS.review_completed_at`과 `PAGE_SENTENCES`(`UNIQUE(image_id, idx)`, `mark_detected_by`)·`REVIEW_DRAFTS`·`HIGHLIGHTS`(`public_id` `hl_`, `user_id`, `session_id`, 인덱스 `(session_id)`)·`IDEMPOTENCY_KEYS`(`created_at`)를 만들었습니다. 세 테이블의 `image_id`는 `PAGE_IMAGES`에 `ON DELETE CASCADE`라 사진 행이 지워지면 함께 지워집니다. `embedding`은 내 문장 기능이 더합니다(`work/2026-11-05-review-look-back/spec.md`).
 * **사진 촬영(2026-11-06)**: `V8__photos_and_jobs.sql`에서 `PAGE_IMAGES`·`PROCESSING_JOBS`·`STORAGE_DELETIONS`를 만들고 `READING_SESSIONS.photo_count`를 더했습니다. 사진은 `public_id`(`ph_`)와 `user_id`를 두고, 같은 키는 `(user_id, idempotency_key)`, 한 자리에 살아 있는 사진 하나는 `(session_id, shot_order) WHERE status <> 'replaced'`가 지킵니다. 분석 작업은 사진당 하나(`(image_id) WHERE job_type = 'analyze_photo'`)입니다. 저장소 파일은 지우는 쪽 트랜잭션에서 `STORAGE_DELETIONS`에 넣고 서버 예약 작업이 지웁니다(다시 찍기, 책 삭제). `last_activity_at`은 만들지 않았습니다(`work/2026-11-05-photo-capture/spec.md`).
 * **결정 반영(2026-10-30)**
   * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).

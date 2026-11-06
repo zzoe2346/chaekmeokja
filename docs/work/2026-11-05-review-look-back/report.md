@@ -34,6 +34,8 @@ Reviewed: none
 - review-sentences-image: photo 공개에 `Photos.find(userId, photoPublicId)`를 더했다(다른 문장이 사진을 찾게). `PhotoStorage.presignGet`을 더했다
 - review-read: session 공개에 `findForReview(userId, sessionPublicId)`·`ReviewSession`을 더했다(조회가 세션 상태 검사 없이 내부 ID를 얻게). spec "세션 쪽 바뀌는 것"에 없던 읽기 메서드다
 - review-read: photo 공개 `Photos.forSession`이 `PhotoRef`(내부 ID·공개 ID·`shotOrder`·`pageNumber`·상태)를 준다
+- library-pending: session 공개에 `ReviewingSession`, photo 공개에 `Photos.forSessions`, book 공개에 `Books.titles(bookIds)`를 더했다(plan Touches에 book 없음). app-config에 `reviewManualTextsMax`를 더했다(spec 정책 표 "앱에 내려줌: 예")
+- library-pending: 옛 폴더 `2026-10-30-review`와 README 줄은 지우지 않고 줄에 "옮김"만 적었다(plan Deferred, 검사 3). `server/CLAUDE.md`는 `event/`·`highlight/` 설명이 맞아 그대로 뒀다. screens.md의 S07·S09 줄은 옛 폴더를 가리키지 않아 그대로다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -62,10 +64,15 @@ Reviewed: none
 | 작업유실: 서버가 죽으면 `processing` 줄이 24시간 남아 그 키는 409 | Medium | kept | 앱은 새 키로 다시 보내면 마친 세션 재응답이나 새 처리를 받는다. 청소 작업은 spec Deferred | review-idempotency |
 | 중복: `complete`가 0행 갱신을 보지 않음 | Medium | kept | 데이터는 세션 잠금으로 한 번만 생기고, 장부가 없으면 ADR 0010 7번 재응답이 같은 본문을 준다 | review-idempotency |
 | 부분실패: `release` 실패가 원래 응답을 가림 | Medium | fixed | `release` 예외를 원래 예외에 붙이고 원래 예외를 던진다 | review-idempotency |
+| 자원소모: 서재 홈 `pending` 크기 | Medium | kept | `library-pending-limit` 20줄, 세션·사진·임시 저장·제목을 IN 쿼리 한 번씩 | library-pending |
+| 동시성: `pending`과 `pendingTotal`을 따로 읽음 | Low | kept | `find`의 한 트랜잭션 안이고 READ COMMITTED라 한 줄 어긋나도 다시 열면 맞는다 | library-pending |
+| 책 제목이 없으면 `bookTitle` null | Low | kept | 책을 지우면 세션도 함께 지운다(`SessionsDeleting`) | library-pending |
+| `Photos` javadoc 자리 어긋남 | Low | fixed | 선언 순서를 고쳤다 | library-pending |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- library-pending: 만료로 닫힌 세션이 `pending`에 나오는 것, 다시 찍은 사진의 임시 저장이 남은 수에서 빠지는 것, 책 제목이 없을 때
 - review-idempotency: 지문이 다른 `processing` 요청의 409 우선, 5xx 때 줄 지움, 만료된 `processing` 줄 덮기와 정확히 24시간 경계
 - review-closed: 마친 세션에 다시 찍기, 재응답의 `sentenceCount`·`next`, 재응답이 이벤트를 다시 내지 않는 것, 자동 마감된 세션에 새 사진
 - review-complete: `failed` 사진이 섞인 완료, 완료 중간 예외 때 문장 롤백, 계정 삭제 때 `highlights.user_id` FK, V21이 잠금 없이도 통과하는 타이밍인지

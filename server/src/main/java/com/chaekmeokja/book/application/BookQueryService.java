@@ -1,8 +1,11 @@
 package com.chaekmeokja.book.application;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
@@ -73,6 +76,12 @@ class BookQueryService implements Books {
 	@Transactional(readOnly = true)
 	public Optional<String> publicId(long bookId) {
 		return books.findById(bookId).map(Book::publicId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, String> titles(Collection<Long> bookIds) {
+		return books.findAllById(bookIds).stream().collect(Collectors.toMap(Book::id, Book::title));
 	}
 
 }

@@ -39,7 +39,7 @@
 | S18 | 해보기 상세 | 해보기 | 해보기 문구(눌러서 고치기), 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기", 삭제 버튼(MY-07, MY-08) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
 
-되짚어 보기(S08)의 세부 규칙(문장 단위, 나누기, 글자를 못 읽은 사진)은 [`work/2026-10-30-review/spec.md`](../work/2026-10-30-review/spec.md)에 있습니다.
+되짚어 보기(S08)의 세부 규칙(문장 단위, 나누기, 글자를 못 읽은 사진)은 [`work/2026-11-05-review-look-back/spec.md`](../work/2026-11-05-review-look-back/spec.md)에 있습니다.
 
 ## 시안
 
@@ -52,7 +52,7 @@
 | S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-11-05-session-reading/spec.md` SES-01 |
 | S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
 | S06 촬영 | 찍은 직후 썸네일 | [`S06-capture`](../design/screens/S06-capture.png) | CAP-01~04 |
-| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `work/2026-10-30-review/spec.md` REV-01~06, REV-12 |
+| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `work/2026-11-05-review-look-back/spec.md` REV-01~06, REV-12 |
 | S08 되짚어 보기 | 표시 없는 사진(핵심 문장이 주인공) | [`S08-review-no-mark`](../design/screens/S08-review-no-mark.png) | REV-06 |
 | S08 되짚어 보기 | 이 페이지의 다른 문장 펼침(S09) | [`S08-review-more`](../design/screens/S08-review-more.png) | REV-14 |
 | S08 되짚어 보기 | 3문장 이상 묶음 나누기 | [`S08-review-split`](../design/screens/S08-review-split.png) | REV-04, REV-05 |

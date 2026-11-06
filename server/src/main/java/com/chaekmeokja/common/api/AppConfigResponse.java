@@ -16,7 +16,7 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 	public record Policies(int maxPhotosPerSession, double thumbnailSeconds, int maxActionSuggestions,
 			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
 			int reviewPollMs, int localPhotoCacheDays, int localPhotoCacheMB, int reviewTimeStepMinutes,
-			int deletionReasonMaxLength, int bookTitleMaxLength, int bookAuthorMaxLength) {
+			int deletionReasonMaxLength, int bookTitleMaxLength, int bookAuthorMaxLength, int reviewManualTextsMax) {
 	}
 
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p) {
@@ -25,7 +25,7 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
 						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb(),
 						p.reviewTimeStepMinutes(), p.deletionReasonMaxLength(), p.bookTitleMaxLength(),
-						p.bookAuthorMaxLength()));
+						p.bookAuthorMaxLength(), p.reviewManualTextsMax()));
 	}
 
 }

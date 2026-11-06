@@ -1,5 +1,8 @@
 package com.chaekmeokja.library.application;
 
+import java.util.List;
+import java.util.Map;
+
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
 import com.chaekmeokja.book.Books;
@@ -7,6 +10,8 @@ import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.review.Reviews;
+import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
@@ -16,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서재 홈({@code GET /library}, LIB-01)과 책 상세({@code GET·PATCH /books/{bookId}}, LIB-04). 다른 모듈의 공개
  * 인터페이스를 모아 응답을 만든다. 표가 없다.
- * book과 session을 부른다. 정리할 독서·오늘의 복습·최근 문장은 그 기능이 공개 인터페이스를 만들 때 더한다.
+ * book·session·review를 부른다. 오늘의 복습·최근 문장, 정리할 독서의 해보기 줄은 그 기능이 공개 인터페이스를 만들 때 더한다.
  */
 @Service
 public class LibraryService {
@@ -25,13 +30,16 @@ public class LibraryService {
 
 	private final Sessions sessions;
 
+	private final Reviews reviews;
+
 	private final UserAccounts userAccounts;
 
 	private final PolicyProperties policies;
 
-	LibraryService(Books books, Sessions sessions, UserAccounts userAccounts, PolicyProperties policies) {
+	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies) {
 		this.books = books;
 		this.sessions = sessions;
+		this.reviews = reviews;
 		this.userAccounts = userAccounts;
 		this.policies = policies;
 	}
@@ -44,7 +52,8 @@ public class LibraryService {
 	public Library find(String userPublicId) {
 		long userId = userId(userPublicId);
 		BookCounts counts = books.countByStatus(userId);
-		return new Library(sessions.openSession(userId).orElse(null), books.readingBooks(userId, policies.libraryReadingBooksLimit()), counts.reading(),
+		var openSession = sessions.openSession(userId).orElse(null);
+		return new Library(openSession, pending(userId), sessions.reviewingCount(userId), books.readingBooks(userId, policies.libraryReadingBooksLimit()), counts.reading(),
 				counts.finished());
 	}
 
@@ -68,6 +77,20 @@ public class LibraryService {
 	public BookDetail changeBook(String userPublicId, String bookPublicId, BookChange change) {
 		long userId = userId(userPublicId);
 		return detail(userId, books.change(userId, bookPublicId, change));
+	}
+
+	/** REV-13. 세션·임시 저장·책 제목을 한 번씩 모아 읽는다 */
+	private List<PendingReview> pending(long userId) {
+		List<ReviewingSession> reviewing = sessions.reviewing(userId, policies.libraryPendingLimit());
+		if (reviewing.isEmpty()) {
+			return List.of();
+		}
+		Map<Long, Integer> drafted = reviews.draftedPhotoCounts(reviewing.stream().map(ReviewingSession::id).toList());
+		Map<Long, String> titles = books.titles(reviewing.stream().map(ReviewingSession::bookId).distinct().toList());
+		return reviewing.stream()
+			.map(s -> new PendingReview(s.publicId(), titles.get(s.bookId()), s.photoCount(),
+					Math.max(0, s.photoCount() - drafted.getOrDefault(s.id(), 0)), s.endedAt()))
+			.toList();
 	}
 
 	private BookDetail detail(long userId, OwnedBook owned) {

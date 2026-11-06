@@ -1,7 +1,9 @@
 package com.chaekmeokja.book;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -37,6 +39,9 @@ public interface Books {
 	 * 내부 ID의 공개 ID(bk_…). 그 사이 지운 책이면 빈 값(다른 모듈이 행을 읽은 뒤 책 삭제가 커밋될 수 있다)
 	 */
 	Optional<String> publicId(long bookId);
+
+	/** 내부 ID별 책 제목(REV-13 서재의 정리할 독서). 그 사이 지운 책은 빠진다 */
+	Map<Long, String> titles(Collection<Long> bookIds);
 
 	/** 읽는 책을 {@code GET /books}와 같은 순서로 최대 {@code limit}권 */
 	List<BookSummary> readingBooks(long userId, int limit);

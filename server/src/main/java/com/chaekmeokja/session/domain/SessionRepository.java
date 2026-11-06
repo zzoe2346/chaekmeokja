@@ -30,6 +30,11 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	List<ReadingSession> findByUserIdAndBookIdAndStatusNotOrderByStartedAtDesc(Long userId, Long bookId,
 			SessionStatus status, Limit limit);
 
+	/** 서재 홈의 정리할 독서(REV-13), 끝난 시각 최근 순 */
+	List<ReadingSession> findByUserIdAndStatusOrderByEndedAtDescIdDesc(Long userId, SessionStatus status, Limit limit);
+
+	long countByUserIdAndStatus(Long userId, SessionStatus status);
+
 	long countByUserIdAndBookIdAndStatusNot(Long userId, Long bookId, SessionStatus status);
 
 	/**
