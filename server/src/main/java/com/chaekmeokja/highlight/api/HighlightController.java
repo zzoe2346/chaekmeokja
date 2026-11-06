@@ -5,10 +5,12 @@ import java.security.Principal;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
+import com.chaekmeokja.highlight.application.HighlightDetail;
 import com.chaekmeokja.highlight.application.HighlightItem;
 import com.chaekmeokja.highlight.application.HighlightQueryService;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,6 +35,12 @@ class HighlightController {
 			@RequestParam(required = false) String q, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) String limit) {
 		return queries.list(principal.getName(), bookId, q, PageRequest.of(cursor, limit, policies));
+	}
+
+	/** 상세. 남의 것·없는 것·dismissed·지운 것은 404 */
+	@GetMapping("/highlights/{highlightId}")
+	HighlightDetail detail(Principal principal, @PathVariable String highlightId) {
+		return queries.detail(principal.getName(), highlightId);
 	}
 
 }

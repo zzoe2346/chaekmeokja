@@ -16,6 +16,9 @@ import jakarta.persistence.Table;
 @Table(name = "highlights")
 public class Highlight {
 
+	/** 직접 입력한 문장의 {@code mark_type}. 원문이 따로 없다 */
+	public static final String MANUAL = "manual";
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;

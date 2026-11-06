@@ -38,6 +38,9 @@ Reviewed: none
 | 책 이름이 없으면 항목 `book`이 null | Low | kept | 책을 지우면 문장도 cascade로 지워진다 | highlight-list |
 | `processing_jobs.image_id` null 허용 뒤 워커가 `job_type`을 가리지 않으면 null을 받음 | Low | kept | 워커가 아직 없고 `embed_highlight`는 단위 3부터. spec "워커가 지킬 것"이 종류로 가른다 | highlight-list |
 | `confirm` 호출 한 줄이 길다 | Low | fixed | 줄을 나눴다 | highlight-list |
+| 다시 찍기로 바뀐 사진의 문장이면 상세 `photoId`가 null | Low | kept | 되짚어 보기를 마친 세션은 사진을 바꿀 수 없다(CAP-05 SESSION_CLOSED). 완료 전 바뀐 사진은 확정에서 빠진다 | highlight-detail |
+| V19가 네 경우를 한 테스트에 묶어 첫 단언이 깨지면 나머지를 못 봄 | Medium | kept | 테스트 모양이다. 판정은 같고 커밋한 테스트를 고치지 않는다 | highlight-detail |
+| 상세 `actions`의 `user_id` 조건을 보는 테스트가 없음 | Low | kept | 한 문장은 한 사용자 것이라 남의 해보기가 섞일 수 없다. 방어 조건으로 둔다 | highlight-detail |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -47,3 +50,5 @@ Reviewed: none
 - 1: 책 제목·저자에만 맞는 문장이 dismissed·지운 상태일 때(V4는 q 없이만)
 - 1: V12의 100자 q는 422가 아닌 것만 본다
 - 1: 그 사이 지운 책이면 `book`이 null인 경우
+- 2: 같은 `saved_at`인 해보기의 id 내림차순, `editMethod: ai`인 상세, `hl_` 접두사가 없는 ID
+- 2: 남의 해보기가 `actions`에 섞이지 않는지(`user_id` 조건)

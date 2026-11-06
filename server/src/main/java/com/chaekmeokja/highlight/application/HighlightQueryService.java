@@ -16,6 +16,7 @@ import com.chaekmeokja.common.pagination.Cursor;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.LikePattern;
 import com.chaekmeokja.common.pagination.PageRequest;
+import com.chaekmeokja.highlight.HighlightActions;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
 import com.chaekmeokja.photo.PhotoRef;
@@ -44,8 +45,11 @@ public class HighlightQueryService {
 
 	private final PolicyProperties policies;
 
+	private final HighlightActions actions;
+
 	HighlightQueryService(HighlightRepository highlights, Books books, Photos photos, UserAccounts userAccounts,
-			PolicyProperties policies) {
+			PolicyProperties policies, HighlightActions actions) {
+		this.actions = actions;
 		this.highlights = highlights;
 		this.books = books;
 		this.photos = photos;
@@ -78,6 +82,34 @@ public class HighlightQueryService {
 				h -> new Cursor(h.createdAt().toString(), h.publicId()));
 		List<HighlightItem> items = items(rows.items());
 		return new CursorPage<>(items, rows.nextCursor());
+	}
+
+	/** 상세(MY-03). @throws BusinessException 남의 것·없는 것·dismissed·지운 것은 모두 404 */
+	@Transactional(readOnly = true)
+	public HighlightDetail detail(String userPublicId, String highlightPublicId) {
+		long userId = userId(userPublicId);
+		Highlight h = target(userId, highlightPublicId);
+		return detail(userId, h);
+	}
+
+	/** 찾은 문장의 상세. 같은 트랜잭션에서 고친 뒤 응답에도 쓴다 */
+	HighlightDetail detail(long userId, Highlight h) {
+		HighlightItem item = items(List.of(h)).getFirst();
+		String photoId = photos.forSession(h.sessionId())
+			.stream()
+			.filter(p -> p.id() == h.imageId())
+			.map(PhotoRef::publicId)
+			.findFirst()
+			.orElse(null);
+		String originalText = Highlight.MANUAL.equals(h.markType()) ? null : h.text();
+		return HighlightDetail.of(item, originalText, h.editMethod(), photoId,
+				actions.forHighlight(userId, h.id()));
+	}
+
+	/** 내 문장 API의 대상(spec "대상 문장"). @throws BusinessException 없으면 404 */
+	Highlight target(long userId, String highlightPublicId) {
+		return highlights.findTarget(highlightPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
 	/** 책 이름표와 쪽수를 붙인다 */

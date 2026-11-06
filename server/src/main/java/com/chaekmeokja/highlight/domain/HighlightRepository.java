@@ -42,4 +42,11 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 	List<Highlight> findPage(Long userId, Long bookId, String pattern, Collection<Long> patternBookIds,
 			Instant afterTime, String afterId, int limit);
 
+	/** 그 사용자의 내 문장 API 대상 하나({@code confirmed}이고 지우지 않은 것, spec "대상 문장") */
+	@Query("""
+			SELECT h FROM Highlight h WHERE h.publicId = :publicId AND h.userId = :userId
+			  AND h.reviewStatus = 'confirmed' AND h.deletedAt IS NULL
+			""")
+	Optional<Highlight> findTarget(String publicId, Long userId);
+
 }
