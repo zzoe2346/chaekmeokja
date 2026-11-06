@@ -1,0 +1,36 @@
+# Report: 내 문장 목록·검색·상세·고치기·연관 있는 문장
+
+plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+
+Stopped: none
+<!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
+Reviewed: none
+<!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
+
+## Read first
+- design: 하루 AI 교정 횟수는 조건부 upsert 한 문장, 고침과 늦은 임베딩은 `text_version` 조건으로 가른다 (spec Decisions, 위험: 동시성)
+- design: 완료 뒤 임베딩 작업은 Modulith 이벤트 기록(`event_publication`)으로, 이 폴더가 처음 켠다 (spec Decisions, 위험: 작업유실)
+- design: 외 9개는 spec Decisions
+- slice: 단위가 여덟 개다. 목록·상세·고치기·지우기(1~3, 6~7)와 임베딩·연관·AI로 고치기(4·5·8)를 두 폴더로 나눴어야 했다
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
+
+## Assumptions
+- slice: V11 마이그레이션의 모든 표·칸·인덱스(`event_publication` 포함)를 단위 1에서 만든다 (spec "데이터"가 파일 하나로 적었다) (위험: 스키마변경)
+- slice: AI로 고치기의 가짜 LLM은 서버 `TextCorrector`를 구현한 빈이 아니라 가짜 Anthropic HTTP 서버로 둔다. spec Verify 머리말의 "테스트용 `TextCorrector`"를 이렇게 읽었다 (테스트 커밋이 구현 형 없이 컴파일돼야 한다, action-suggest report Changes)
+- slice: V29의 "리스너가 실패함(`JobQueue`가 예외)"은 테스트가 DB에 `embed_highlight` 넣기를 막는 트리거를 두어 만든다. `JobQueue`를 바꾼 빈은 새 메서드 때문에 구현 없이 컴파일되지 않는다
+- slice: V60의 임베딩 작업은 PATCH로 만들어 단위 3에 둔다 (SQL로 넣으면 V11의 cascade만으로 구현 전에도 통과한다)
+- slice: spec "같이 고칠 문서"의 옛 폴더 `docs/work/2026-10-30-highlights` 지우기는 스택 밖 PR로 둔다(다른 작업 폴더는 `/ship` 검사 3이 막는다). `work/README.md`의 옛 형식 표 줄은 스택에서 지운다
+<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
+
+## Changes
+<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+
+## Risk decisions
+<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
+
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+
+## Not tested
+<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
