@@ -43,6 +43,12 @@ public interface Sessions {
 	 */
 	void completeReview(long sessionId);
 
+	/** {@code reviewing} 세션을 {@code ended_at} 내림차순으로 최대 {@code limit}개(REV-13). 만료 세션을 먼저 닫는다 */
+	List<ReviewingSession> reviewing(long userId, int limit);
+
+	/** {@code reviewing} 세션 수(REV-13 {@code pendingTotal}) */
+	long reviewingCount(long userId);
+
 	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
 	String publicIdOf(long sessionId);
 

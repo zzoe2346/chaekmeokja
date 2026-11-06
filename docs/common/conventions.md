@@ -47,11 +47,11 @@
 | 사진 | POST | `/sessions/{sessionId}/photos` | 사진 등록 + 업로드 URL 발급(다시 찍기면 교체). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-01, CAP-04, CAP-06, REV-08 |
 | 사진 | POST | `/photos/{photoId}/uploaded` | 업로드 완료 통보 → 분석 작업 등록. 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-04, CAP-05 |
 | 사진 | PATCH | `/photos/{photoId}` | 쪽수 고치기. 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-06 |
-| 되짚어 보기 | GET | `/sessions/{sessionId}/review` | 사진별 표시한 문장·추천 문장·처리 상태 | REV-01\~03, REV-06, REV-08 |
-| 되짚어 보기 | GET | `/photos/{photoId}/sentences` | 이 페이지의 다른 문장(페이지 전체 문장) | REV-14 |
-| 되짚어 보기 | GET | `/photos/{photoId}/image` | 원본 사진 보기용 URL | REV-07, REV-10 |
-| 되짚어 보기 | PUT | `/sessions/{sessionId}/review/photos/{photoId}` | 사진 한 장의 선택·직접 입력·건너뛰기·쪽수 임시 저장 | REV-02\~05, REV-10, REV-13, CAP-06 |
-| 되짚어 보기 | POST | `/sessions/{sessionId}/review/complete` | 되짚어 보기 마침 → 문장 확정 | REV-12 |
+| 되짚어 보기 | GET | `/sessions/{sessionId}/review` | 사진별 표시한 문장·추천 문장·처리 상태. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-01\~03, REV-06, REV-08 |
+| 되짚어 보기 | GET | `/photos/{photoId}/sentences` | 이 페이지의 다른 문장(페이지 전체 문장). 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-14 |
+| 되짚어 보기 | GET | `/photos/{photoId}/image` | 원본 사진 보기용 URL. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-07, REV-10 |
+| 되짚어 보기 | PUT | `/sessions/{sessionId}/review/photos/{photoId}` | 사진 한 장의 선택·직접 입력·건너뛰기·쪽수 임시 저장. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-02\~05, REV-10, REV-13, CAP-06 |
+| 되짚어 보기 | POST | `/sessions/{sessionId}/review/complete` | 되짚어 보기 마침 → 문장 확정. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-12 |
 | 해보기 | POST | `/sessions/{sessionId}/action-suggestions` | 오늘 해볼 것 최대 3개 받기(이미 있으면 그대로) | ACT-01, ACT-04, ACT-07 |
 | 해보기 | POST | `/sessions/{sessionId}/action-suggestions/regenerate` | 다시 제안받기(고르지 않은 것만 교체) | ACT-02 |
 | 해보기 | POST | `/sessions/{sessionId}/action-suggestions/finish` | 고른 것 저장(문구 고쳐서 가능), 0개면 넘기기 | ACT-02, ACT-03 |
@@ -171,7 +171,7 @@ stateDiagram-v2
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
     "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
     "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
-    "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100
+    "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100, "reviewManualTextsMax": 10
   }
 }
 ```

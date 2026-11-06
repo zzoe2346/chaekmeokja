@@ -6,6 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
@@ -25,6 +26,7 @@ import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.review.ReviewCompleted;
+import com.chaekmeokja.review.Reviews;
 import com.chaekmeokja.review.domain.ConfirmRules;
 import com.chaekmeokja.review.domain.PageSentence;
 import com.chaekmeokja.review.domain.PageSentenceRepository;
@@ -49,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 문장 글은 로그에 남기지 않는다.
  */
 @Service
-public class ReviewService {
+public class ReviewService implements Reviews {
 
 	private static final Pattern UUID_SHAPE = Pattern
 		.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
@@ -321,6 +323,25 @@ public class ReviewService {
 		int other = sheet.sentenceCount() - sheet.markedSentenceCount() - recommended.size();
 		return new ReviewView.Photo(ref.publicId(), ref.shotOrder(), ref.pageNumber(), ref.status(),
 				sheet.sentenceCount(), other, marked, recommended, draft);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, Integer> draftedPhotoCounts(Collection<Long> sessionIds) {
+		if (sessionIds.isEmpty()) {
+			return Map.of();
+		}
+		List<PhotoRef> alive = photos.forSessions(sessionIds);
+		if (alive.isEmpty()) {
+			return Map.of();
+		}
+		Set<Long> drafted = drafts.findByImageIdIn(alive.stream().map(PhotoRef::id).toList())
+			.stream()
+			.map(ReviewDraft::imageId)
+			.collect(Collectors.toSet());
+		return alive.stream()
+			.filter(p -> drafted.contains(p.id()))
+			.collect(Collectors.groupingBy(PhotoRef::sessionId, Collectors.summingInt(p -> 1)));
 	}
 
 	/** 같은 키로 다시 온 완료가 같은 요청인지 가리는 지문: 세션 공개 ID의 해시 */

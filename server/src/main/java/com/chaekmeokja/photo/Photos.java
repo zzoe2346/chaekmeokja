@@ -1,5 +1,6 @@
 package com.chaekmeokja.photo;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,6 +11,9 @@ public interface Photos {
 
 	/** 그 세션의 살아 있는(다시 찍기로 바뀌지 않은) 사진을 {@code shotOrder} 순으로 */
 	List<PhotoRef> forSession(long sessionId);
+
+	/** 그 세션들의 살아 있는 사진 */
+	List<PhotoRef> forSessions(Collection<Long> sessionIds);
 
 	/** 그 사용자의 사진(ph_…). 없거나 남의 사진이면 빈 값. 다시 찍기로 바뀐 사진도 준다({@code status: replaced}) */
 	Optional<PhotoRef> find(long userId, String photoPublicId);

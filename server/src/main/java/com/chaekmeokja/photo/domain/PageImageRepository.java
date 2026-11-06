@@ -29,6 +29,9 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 	/** 그 세션의 사진 중 그 상태가 아닌 것({@code replaced}를 넘긴다), {@code shotOrder} 순 */
 	List<PageImage> findBySessionIdAndStatusNotOrderByShotOrderAsc(Long sessionId, PhotoStatus status);
 
+	/** 그 세션들의 사진 중 그 상태가 아닌 것({@code replaced}를 넘긴다) */
+	List<PageImage> findBySessionIdInAndStatusNot(Collection<Long> sessionIds, PhotoStatus status);
+
 	/** 그 세션들의 사진 전부(다시 찍기로 바뀐 것도). 세션 지우기에서 쓴다 */
 	List<PageImage> findAllBySessionIdIn(Collection<Long> sessionIds);
 
