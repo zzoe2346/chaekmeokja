@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #110~#118
 
-Stopped: ship: PR #111 검사 red
+Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -13,9 +13,6 @@ Reviewed: none
 - design: 외 5개는 spec Decisions
 - slice: 단위가 여덟 개다. 제안·다시 제안·저장(1~4)과 목록·삭제·요약·서재(5~8)를 두 폴더로 나눴어야 했다
 - 8: 서재 `pending`의 `type: action` 줄에는 `photoCount`·`remainingPhotoCount`가 없다(`NON_NULL`). 앱은 `type`으로 갈라 읽어야 한다
-- ship FAIL #111 red: 단위 1 테스트 커밋 fb7b876만으로는 컴파일되지 않는다. `acceptance/support/FakeActionSuggester`·`ActionLlmTest`가 구현의 `action.application` 형(제안기 인터페이스)을 쓴다. 고치려면 테스트 커밋을 구현 형 없이(예: 가짜 Anthropic HTTP 서버) 다시 써야 해 이력 재작성·강제 푸시가 필요하다
-- ship FAIL #118 red: V59가 구현 전에도 통과한다. Not tested에 이유를 적었지만 `V59는`처럼 한글 조사가 붙어 검사의 `\bV59\b`가 찾지 못한다(스크립트 의심: 한글이 \w라 경계가 없다)
-- ship: 검사 1은 멈출 때 CI(server-test)가 아직 돌고 있었다. 검사 2·3·5·6·V는 FAIL 없음
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
@@ -44,6 +41,8 @@ Reviewed: none
 - 7: V39 준비 고침 커밋 — 열린 세션을 먼저 열어 사진 없이 끝낼 세션을 시작하지 못했다(사용자당 열린 세션 하나). 준비 순서만 바꿨다
 - 8: 리스너 이름을 `ActionSessionsDeletingListener`로 했다. photo의 `SessionsDeletingListener`와 빈 이름이 겹쳐 컨텍스트가 뜨지 않았다
 - 8: plan Touches의 `.env.example`은 고치지 않았다(Assumptions 1, 고칠 수 있는 곳 밖)
+- 1: 가짜 LLM을 서버 인터페이스(`ActionSuggester`)를 구현한 빈에서 가짜 Anthropic HTTP 서버(`FakeActionSuggester`)로 바꿔 단위 1 테스트 커밋을 다시 썼다. 테스트 커밋이 구현 형 없이 컴파일되지 않아 /ship 검사 red가 돌지 못했다. 서버는 `chaekmeokja.llm.base-url`로 주소를 읽는다. 이력을 다시 써 사람 승인으로 강제 푸시했다
+- ship: 검사 1 V33 — 다시 제안이 상태 행을 잠그지 않고 읽어, 그사이 finish가 커밋하면 409 대신 422가 나갔다. finish처럼 `FOR UPDATE`로 읽게 고쳤다(action-finish 층 fix 커밋)
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -96,7 +95,7 @@ Reviewed: none
 
 ## Not tested
 - 1: `SuggestionRules`의 V7 밖 경우(근거 번호 중복 `S1,S1`, `s1`·`S0` 같은 모양, LLM이 3개보다 많이 줄 때 자르기)
-- 1: `AnthropicActionSuggester`(프롬프트, JSON 해석, 토큰 수만 남기는 로그). 테스트는 가짜로 바꾸고, 키 없는 경로(V58)만 실제 구현을 지난다
+- 1: 실제 Anthropic 응답의 모든 모양(가짜 서버는 SDK가 읽는 최소 모양만 준다). `AnthropicActionSuggester`의 프롬프트·응답 해석은 가짜 서버를 거쳐 모든 해보기 테스트가 지난다
 - 1: 저장 트랜잭션 실패와 되돌리기 실패
 - 1: `Highlight.shownText()`가 `edited_text`를 고르는 것(이 단위에서 `edited_text`를 쓰는 곳이 없다)
 - 1: 남의 세션으로 제안 받기 → 404(이 단위 Verify에 없다)
