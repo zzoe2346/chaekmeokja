@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -77,6 +78,9 @@ public final class FakeApns {
 	private final Map<String, Reply> replies = new ConcurrentHashMap<>();
 
 	private final Map<String, Hold> holds = new ConcurrentHashMap<>();
+
+	/** 답하지 않고 연결을 끊을 토큰({@link #disconnect(String)}) */
+	private final Set<String> disconnects = ConcurrentHashMap.newKeySet();
 
 	/** 받은 요청 하나. {@code headers}의 이름은 소문자 */
 	public record Request(String token, String path, Map<String, String> headers, String body, Jwt jwt) {
@@ -184,6 +188,7 @@ public final class FakeApns {
 		replies.clear();
 		holds.values().forEach(Hold::release);
 		holds.clear();
+		disconnects.clear();
 		requests.clear();
 	}
 
@@ -226,6 +231,15 @@ public final class FakeApns {
 		return hold;
 	}
 
+	/**
+	 * 이제부터 이 토큰으로 온 요청에 답하지 않고 연결을 바로 끊는다. 서버의 HTTP 클라이언트는 응답 줄을 하나도 받지 못한 채 연결이 닫힌
+	 * {@code IOException}을 받는다(연결 실패 흉내, spec V49 "가짜 서버를 닫음"). 가짜 서버 전체를 닫으면 같은 JVM의 다른 테스트가 함께 실패하므로
+	 * 토큰별로 끊는다. 요청은 기록된다
+	 */
+	public void disconnect(String token) {
+		disconnects.add(token);
+	}
+
 	// ---- APNs HTTP ----
 
 	private void push(HttpExchange ex) throws IOException {
@@ -243,6 +257,11 @@ public final class FakeApns {
 			String authorization = headers.get("authorization");
 			requests.add(new Request(token, path, headers, new String(bytes, StandardCharsets.UTF_8),
 					jwt(authorization)));
+
+			if (disconnects.contains(token)) {
+				// 응답 헤더를 보내지 않고 닫으면 JDK HttpServer가 연결을 끊는다
+				return;
+			}
 
 			Hold hold = holds.get(token);
 			if (hold != null) {
