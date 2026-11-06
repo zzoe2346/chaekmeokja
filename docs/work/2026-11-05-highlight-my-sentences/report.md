@@ -34,6 +34,7 @@ Reviewed: none
 - 1: `bookId`·`q`가 함께 오는 검색의 책 쪽은 spec의 `ANY(...)` 대신 `IN (...)`으로 붙였다(맞는 책이 없으면 없는 ID 하나). 뜻은 같다
 - 6: `Highlights.countByBook`·`countBySession`은 spec대로 내부 ID를 받는다. library는 공개 ID만 가져 book·session 공개에 `Books.idsOf`·`Sessions.idsOf`(공개 ID → 내부 ID)를 더했다(plan Touches 밖: session). `GET /books`가 수를 내도록 `BookService.list`가 `ListedBook`(책 + 문장 수)을 돌려준다
 - 7: V44의 "요약도 같은 규칙"은 요약 응답(`GET /sessions/{id}/summary`)에 출처 줄이 없어 해보기가 남아 있는지만 본다
+- 8: Anthropic 클라이언트를 `common/config/LlmClient` 하나로 두고 action과 highlight가 제한 시간만 달리해 쓴다. `LlmProperties`를 action infra에서 `common/config`로 옮기고 `correctionModel`을 더했다. `Retry-After`는 common `RateLimitedException`을 전역 처리기가 헤더로 붙인다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -56,6 +57,10 @@ Reviewed: none
 | 기록은 부른 쪽 트랜잭션 안에서만 됨 | Medium | kept | `confirm`이 `@Transactional`이고 `JobQueue`는 MANDATORY라 트랜잭션 밖 호출은 바로 실패한다 | highlight-embed-on-review |
 | `@EnableAsync`가 앱 전체에 켜짐 | Low | kept | 지금 비동기는 모듈 이벤트 리스너뿐이다 | highlight-embed-on-review |
 | 리스너가 그 사이 지운 문장에도 작업을 넣음 | Low | kept | 워커의 쓰기가 `deleted_at IS NULL`로 0행이 된다(spec "워커가 지킬 것") | highlight-embed-on-review |
+| 맥락 읽기가 실패하면 횟수가 롤백되고 500 | Medium | kept | LLM을 부르기 전이라 비용이 없다. spec "실패도 센다"는 LLM 실패다 | highlight-ai-correction |
+| LLM 호출 실행기에 전역 동시 상한이 없음 | Medium | kept | 사용자당 하루 50번, 제한 시간 10초, 재시도 0. 해보기 제안과 같은 방식이다 | highlight-ai-correction |
+| `sentenceEndIdx`만 null이면 NPE | Low | kept | 표시 문장은 시작·끝을 함께 쓴다 | highlight-ai-correction |
+| `ai_correction_usage`가 users를 FK로 참조 | Low | kept | 계정 삭제는 `users` 행을 남기는 soft delete다 | highlight-ai-correction |
 | 지운 문장을 PATCH로 고칠 수 있나 | Medium | kept | 이미 막혀 있다. `findTargetForUpdate`가 `deleted_at IS NULL`을 걸어 404다 | highlight-delete |
 | 같은 문장을 동시에 두 번 지우기 | Low | kept | `WHERE deleted_at IS NULL` 단일 UPDATE라 먼저 쓴 시각이 남는다 | highlight-delete |
 | highlight 쿼리가 `books`·`reading_sessions`를 JOIN(모듈 경계) | Medium | fixed | `Books.idsOf`·`Sessions.idsOf`로 공개 ID를 내부 ID로 바꾸고 `highlights`만 센다 | highlight-library |
@@ -77,6 +82,7 @@ Reviewed: none
 - 3: V38은 나중 PATCH가 남는지 보지 않는다
 - 3: V41은 워커 코드가 아니라 테스트 SQL로 쓰기 조건을 흉내 낸다
 - 3: 보충 문자(이모지)가 든 글의 길이 경계, 본문이 JSON 객체가 아닐 때의 422
+- 8: 실제 `AnthropicTextCorrector`(시스템 프롬프트, 줄 구성, 모델, 응답 읽기, SDK 제한 시간). 테스트는 가짜 HTTP 서버가 받은 입력만 본다. 429 본문 모양
 - 7: 남은 임베딩 작업이 그대로인지, 지운 문장에 PATCH·ai-correction이 404인지, 동시 두 번 지우기, 쪽수가 없는 지운 출처
 - 6: 남의 사용자 대조군(문장 수), `recentHighlights`의 고친 글, `GET /books` 2쪽 이후와 `status` 필터의 수, book만 띄웠을 때 0
 - 5: 반올림 경계(0.495), 대상의 `embedding_model`이 null, 책·쪽수가 없는 후보, 찾기와 행 읽기 사이의 삭제

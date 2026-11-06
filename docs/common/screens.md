@@ -30,8 +30,8 @@
 | S09 | 직접 선택 | 독서 세션 | S08 안 펼침 영역. 페이지 전체 텍스트에서 문장 탭으로 선택. 이어서 고른 문장은 자동으로 한 묶음, 사이의 나누기로 분리 | `GET /photos/{id}/sentences` |
 | S10 | 해보기 제안 | 독서 세션 | 해보기 제안 최대 3개와 각 출처 문장. 원하는 것을 골라 한 번에 저장, 고르지 않은 것만 다시 제안받기, 넘기기 | `POST /sessions/{id}/action-suggestions`, `…/regenerate`, `…/finish` |
 | S11 | 독서 완료 요약 | 독서 세션 | 읽은 시간, 찍은 사진 수, 먹은 문장 수, 저장한 해보기 | `GET /sessions/{id}/summary`, 알림 묻기 `PATCH /me/settings` |
-| S12 | 내 문장 | 문장 | 책별 목록, 검색 | `GET /highlights` |
-| S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 아래 "AI로 고치기"와 "직접 고치기" 버튼(MY-05). 쪽수 고치기와 삭제는 오른쪽 위 더 보기 메뉴 | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `POST …/ai-correction`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
+| S12 | 내 문장 | 문장 | 책별 목록, 검색. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights` |
+| S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 아래 "AI로 고치기"와 "직접 고치기" 버튼(MY-05). 쪽수 고치기와 삭제는 오른쪽 위 더 보기 메뉴. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `POST …/ai-correction`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
 | S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=` |
 | S16 | 복습 카드 | 알림 | 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
@@ -60,7 +60,7 @@
 | S08 되짚어 보기 | 아직 안 올라간 사진, 마치기 잠김 | [`S08-review-uploading`](../design/screens/S08-review-uploading.png) | REV-15, CAP-05 |
 | S08 직접 입력 시트 | 원본 보며 입력 | [`S08-manual-input`](../design/screens/S08-manual-input.png) | REV-10 |
 | S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `work/2026-11-05-action-suggest/spec.md` ACT-01~03 |
-| S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-10-30-highlights/spec.md` MY-03~05 |
+| S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-11-05-highlight-my-sentences/spec.md` MY-03~05 |
 | S13 AI로 고치기 시트 | 미리 보기와 적용 | [`S13-ai-fix`](../design/screens/S13-ai-fix.png) | MY-05, P-MY-02 |
 | S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-10-30-reminder/spec.md` RVW-03 |
@@ -76,7 +76,7 @@
 | S01 로그인 버튼 화면 | 소셜 로그인 버튼은 각 공급자 가이드를 따른다(AUTH-01) |
 | S04 책 추가 | 제목·저자 입력(LIB-03) |
 | S11 독서 완료 요약 | `work/2026-11-05-action-suggest/spec.md` ACT-05, 첫 문장 세션의 알림 묻기 ACT-06 |
-| S12 내 문장 | 책별 목록, 검색(MY-01, MY-02). 카드는 SentenceCard |
+| S12 내 문장 | `work/2026-11-05-highlight-my-sentences/spec.md` MY-01, MY-02. 카드는 SentenceCard |
 | S15 책 상세 | LIB-04~06 |
 | S17 설정 | SET-01~06 |
 | 빈 상태·로딩·에러 | 각 기능 명세의 완료 기준 문구 |

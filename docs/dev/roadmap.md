@@ -28,6 +28,7 @@
 - [ ] 칠해진 영역을 문장으로 바꾸는 규칙 정하기
 - [ ] 한국어 OCR 후보 비교: Apple Vision, CLOVA OCR 등을 같은 사진으로. 앱이 기기 OCR 결과(`clientOcr`)를 함께 보내는 하이브리드 포함. 기기 OCR PoC는 `poc/ios-ocr` 브랜치에 있다(main에는 없음)
 - [ ] 밑줄의 LLM 보조 판별 실험과 비용·정확도 비교
+- [ ] `embed_highlight` 작업(`2026-11-05-highlight-my-sentences` spec '워커가 지킬 것')
 
 ## iOS
 

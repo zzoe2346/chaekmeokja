@@ -17,4 +17,7 @@ public interface PageSentenceRepository extends JpaRepository<PageSentence, Long
 	@Query("delete from PageSentence s where s.imageId = :imageId")
 	int deleteByImage(Long imageId);
 
+	/** 그 사진의 {@code idx}가 {@code from}~{@code to}인 문장, {@code idx} 순(MY-05 맥락) */
+	List<PageSentence> findByImageIdAndIdxBetweenOrderByIdxAsc(Long imageId, int from, int to);
+
 }
