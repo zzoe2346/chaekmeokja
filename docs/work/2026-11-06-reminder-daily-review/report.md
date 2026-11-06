@@ -1,6 +1,6 @@
 # Report: 오늘의 복습 문장과 복습 푸시
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #133~#138
 
 Stopped: none
 Reviewed: none
