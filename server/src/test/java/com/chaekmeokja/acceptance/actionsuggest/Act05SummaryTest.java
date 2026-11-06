@@ -87,11 +87,12 @@ class Act05SummaryTest extends ActionLlmTest {
 	@DisplayName("ACT-05 V39 열린 세션 → 409 INVALID_STATE / 사진 없이 끝난 세션 → 200")
 	void openSessionIsRejectedAndPhotolessEndedIsAnswered() {
 		TestUser me = signUp();
+		// 사용자당 열린 세션은 하나라, 사진 없이 끝낸 세션을 먼저 만든 뒤 열린 세션을 시작한다
+		String photoless = SummaryRequests.endedWithoutPhotos(me, "사진 없이 읽은 책");
 
 		String open = SuggestSetup.startSession(me, "아직 읽는 책");
 		expectError(summary(me, open), 409, "INVALID_STATE");
 
-		String photoless = SummaryRequests.endedWithoutPhotos(me, "사진 없이 읽은 책");
 		JsonNode body = expectJson(summary(me, photoless), 200);
 		assertThat(body.get("photoCount").asInt()).isEqualTo(0);
 		assertThat(body.get("savedCount").asInt()).isEqualTo(0);
