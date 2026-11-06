@@ -26,6 +26,9 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 	/** 같은 사용자의 같은 {@code Idempotency-Key}로 등록한 사진(유일 인덱스 {@code ux_page_images_user_key}) */
 	Optional<PageImage> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
 
+	/** 그 세션의 사진 중 그 상태가 아닌 것({@code replaced}를 넘긴다), {@code shotOrder} 순 */
+	List<PageImage> findBySessionIdAndStatusNotOrderByShotOrderAsc(Long sessionId, PhotoStatus status);
+
 	/** 그 세션들의 사진 전부(다시 찍기로 바뀐 것도). 세션 지우기에서 쓴다 */
 	List<PageImage> findAllBySessionIdIn(Collection<Long> sessionIds);
 

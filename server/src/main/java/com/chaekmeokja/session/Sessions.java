@@ -21,6 +21,13 @@ public interface Sessions {
 	 */
 	long addPhoto(long userId, String sessionPublicId, boolean replacing);
 
+	/**
+	 * 되짚어 보기 조회가 읽는 세션. 만료 세션을 먼저 닫는다(SES-04). 세션 상태는 따지지 않는다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND
+	 */
+	ReviewSession findForReview(long userId, String sessionPublicId);
+
 	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
 	String publicIdOf(long sessionId);
 

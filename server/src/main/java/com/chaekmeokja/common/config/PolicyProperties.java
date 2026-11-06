@@ -47,5 +47,10 @@ public record PolicyProperties(
 		@NotNull Duration photoUploadUrlTtl, // CAP-01, 업로드 주소 유효 시간
 		@NotNull DataSize photoClientOcrMaxBytes, // CAP-01, clientOcr(실험)를 직렬화한 길이 상한
 		@NotNull Duration storageDeletionInterval, // 저장소 파일 지우기 예약 작업 주기
-		@Positive int storageDeletionBatch) { // 저장소 파일 지우기 한 번에 집는 줄 수
+		@Positive int storageDeletionBatch, // 저장소 파일 지우기 한 번에 집는 줄 수
+		@Positive int reviewRecommendedMax, // P-REV-02, 사진당 추천 문장 수. 앱에 내려주지 않는다
+		@Positive int reviewManualTextsMax, // P-REV-04, 사진 한 장의 직접 입력 수
+		@NotNull Duration photoViewUrlTtl, // REV-07, 원본 보기 주소 유효 시간. 앱에 내려주지 않는다
+		@NotNull Duration idempotencyTtl, // ADR 0010, 멱등성 장부 보관. 앱에 내려주지 않는다
+		@Positive int libraryPendingLimit) { // REV-13, 서재 홈 pending 최대 줄 수. 앱에 내려주지 않는다
 }
