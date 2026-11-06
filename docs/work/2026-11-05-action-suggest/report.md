@@ -24,6 +24,8 @@ Reviewed: none
 - 1: 선점을 놓친 요청이 다시 본 상태가 `none`(이긴 쪽이 그사이 실패)이면 409 `SUGGESTION_IN_PROGRESS`로 답한다. spec 상태 표에 이 경우가 없다 (위험: 동시성)
 - 3: 30초 넘게 멈춘 다시 제안(`generating`인데 `proposed`가 있음)은 다음 요청(제안 받기·다시 제안)이 저장된 제안 그대로 `generated`로 되돌린다. 첫 제안 선점이 가져가 제안을 또 넣지 않게 한다. spec에 다시 제안의 멈춤이 없다 (위험: 동시성)
 - 3: `keepIds`가 없거나 null이면 422 `VALIDATION_FAILED`. 본문 자체가 없거나 깨진 JSON은 전역 처리대로 400
+- 4: finish 지문의 본문 해시는 `accept`를 JSON으로 다시 쓴 것의 SHA-256이다(필드 순서는 record 순서로 고정). 본문 자체가 없으면 400, `accept`가 없으면 422
+- 4: 마친 뒤 다시 보낸 finish는 201이다(spec·V30). ADR 0010 7번 글은 200이라 어긋나지만 spec을 따랐다
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
@@ -58,6 +60,11 @@ Reviewed: none
 | 선점 0행 뒤 상한에 닿았으면 503 대신 409 | Medium | kept | 응답 코드만 다르고 LLM을 부르지 않는다 | action-regenerate |
 | `keepIds` 검증(A)과 저장(B) 사이에 남긴 제안이 바뀔 수 있나 | Medium | kept | 그 사이 `generating`이라 finish·다시 제안이 409다. V33은 finish 단위가 확인 | action-regenerate |
 | 본문 없는 다시 제안은 400 | Low | kept | Assumptions에 적었다 | action-regenerate |
+| 남의 세션 finish → 404 테스트가 이 단위에 없음 | Medium | kept | `Sessions.reviewed`가 사용자 조건으로 찾는다. V54(요약 단위)가 확인한다 | action-finish |
+| `begin` 뒤 서버가 죽으면 같은 키가 ttl 동안 409 `IDEMPOTENCY_IN_PROGRESS` | Medium | kept | review 완료와 같은 장부의 성질이다. 새 키는 `finished` 분기가 받아 데이터는 그대로 | action-finish |
+| finish와 다시 제안이 겹침 | Medium | kept | 상태 행 잠금과 조건부 선점으로 막힌다(V33) | action-finish |
+| `markFinished` 반환값을 보지 않음 | Low | kept | 같은 트랜잭션에서 잠근 뒤라 0행이 될 수 없다 | action-finish |
+| 지문을 `accept` 크기 검사보다 먼저 만듦 | Low | kept | 해시만 계산하고 422. 본문 크기는 서버 한도 | action-finish |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -75,4 +82,7 @@ Reviewed: none
 - 3: V60의 경계(호출 5에서는 다시 제안이 되는지)
 - 3: 다시 제안에서 LLM 제안이 모두 검증에 버려질 때
 - 3: V24는 LLM이 500ms 기다릴 때만 본다
+- 4: 마친 뒤 다시 만들 때 지운 것을 빼는지, `done` 행이 들어가는지(지우기·완료는 뒤 단위)
+- 4: 다른 사용자의 제안 ID로 finish
+- 4: V31의 `IDEMPOTENCY_IN_PROGRESS`, V33의 finish 409 분기가 실제로 나오는지(허용만 한다)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

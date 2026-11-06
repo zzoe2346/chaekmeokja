@@ -163,7 +163,10 @@ public class ActionSuggestionService implements DisposableBean {
 		Instant now = clock.instant();
 		states.insertIfAbsent(session.id(), userId, now);
 		states.releaseStaleRegenerate(session.id(), now.minus(policies.actionGeneratingStaleAfter()), now);
-		SuggestionState state = state(session.id());
+		// finish와 같이 상태 행을 잠가 읽는다. 잠그지 않으면 그사이 finish가 커밋해 남길 제안이 todo가 되고,
+		// 상태(409 INVALID_STATE)보다 keepIds 검사(422)가 먼저 걸린다(V33)
+		SuggestionState state = states.lockBySessionId(session.id())
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		checkRegenerable(state);
 		List<ActionItem> proposed = items.findBySessionIdAndStatusOrderBySlotAsc(session.id(), ActionItem.PROPOSED);
 		List<ActionItem> kept = kept(proposed, keepIds);

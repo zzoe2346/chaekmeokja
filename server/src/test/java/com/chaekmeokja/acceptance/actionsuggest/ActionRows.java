@@ -149,4 +149,33 @@ final class ActionRows {
 		}
 	}
 
+	/** 이 제안(ac_…)의 {@code saved_at}. 비어 있으면 null. 저장 시각은 API 응답({@code finish})에 나오지 않는다 */
+	java.time.Instant savedAt(String itemPublicId) {
+		List<Timestamp> rows = jdbc.query("SELECT saved_at FROM action_items WHERE public_id = ?",
+				(rs, i) -> rs.getTimestamp(1), itemPublicId);
+		if (rows.isEmpty()) {
+			throw new IllegalStateException("제안 행이 없다: " + itemPublicId);
+		}
+		return rows.get(0) == null ? null : rows.get(0).toInstant();
+	}
+
+	/**
+	 * {@link #insertItem}과 같고, 넣은 행의 {@code public_id}(ac_…)를 돌려준다. {@code generated} 세션에 {@code dismissed} 제안이 있는
+	 * 장면(V28)은 API로 만들 수 없다: {@code dismissed}는 finish가 쓰는데, finish를 마치면 세션은 {@code finished}가 된다.
+	 */
+	String insertItemAndGetId(String sessionPublicId, int slot, String status) {
+		String publicId = "ac_" + UUID.randomUUID().toString().replace("-", "");
+		Timestamp now = Timestamp.from(TestClock.START);
+		int inserted = jdbc.update("""
+				INSERT INTO action_items
+				    (public_id, user_id, session_id, book_id, slot, status, content, original_content, created_at, updated_at)
+				SELECT ?, s.user_id, s.id, s.book_id, ?, ?, '직접 넣은 제안', '직접 넣은 제안', ?, ?
+				FROM reading_sessions s WHERE s.public_id = ?
+				""", publicId, slot, status, now, now, sessionPublicId);
+		if (inserted != 1) {
+			throw new IllegalStateException("세션 행이 없다: " + sessionPublicId);
+		}
+		return publicId;
+	}
+
 }

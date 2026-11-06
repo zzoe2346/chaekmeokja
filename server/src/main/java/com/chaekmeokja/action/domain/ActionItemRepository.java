@@ -16,6 +16,9 @@ public interface ActionItemRepository extends JpaRepository<ActionItem, Long> {
 	/** 그 세션의 그 상태 행, 자리 순 */
 	List<ActionItem> findBySessionIdAndStatusOrderBySlotAsc(Long sessionId, String status);
 
+	/** 그 세션의 이 상태들인 지우지 않은 행, 자리 순 */
+	List<ActionItem> findBySessionIdAndStatusInAndDeletedAtIsNullOrderBySlotAsc(Long sessionId, Collection<String> statuses);
+
 	/**
 	 * 다시 제안: 남기지 않은 {@code proposed}를 {@code replaced}로. 새 제안을 넣기 전에 불러야 자리 유일 인덱스에 걸리지 않는다.
 	 * {@code keepIds}가 비지 않게 부르는 쪽이 없는 ID(-1)를 하나 넣는다.

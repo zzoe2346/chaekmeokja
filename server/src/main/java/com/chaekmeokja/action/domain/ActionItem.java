@@ -26,6 +26,12 @@ public class ActionItem {
 
 	public static final String PROPOSED = "proposed";
 
+	public static final String TODO = "todo";
+
+	public static final String DONE = "done";
+
+	public static final String DISMISSED = "dismissed";
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -92,6 +98,22 @@ public class ActionItem {
 			item.sources.add(new ActionSource(sourceHighlightIds.get(i), i));
 		}
 		return item;
+	}
+
+	/** 골라 저장한다({@code todo}). {@code content}가 오면 고친 문구로 바꾸고 LLM 문구({@code original_content})는 그대로 둔다 */
+	public void keep(String editedContent, Instant now) {
+		this.status = TODO;
+		if (editedContent != null) {
+			this.content = editedContent;
+		}
+		this.savedAt = now;
+		this.updatedAt = now;
+	}
+
+	/** 고르지 않았다({@code dismissed}) */
+	public void dismiss(Instant now) {
+		this.status = DISMISSED;
+		this.updatedAt = now;
 	}
 
 	public Long id() {
