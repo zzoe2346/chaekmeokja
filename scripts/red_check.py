@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_names  # noqa: E402
 
+SUPPORT = "server/src/test/java/com/chaekmeokja/acceptance/support/"
 GIT = ["git", "-c", "color.ui=never", "-c", "core.quotepath=off"]
 
 
@@ -42,6 +43,9 @@ def added_tests(commit):
             cur = line[6:]
         elif line.startswith("+") and cur:
             n = test_names.display_name(line)
+            # 공통 도우미의 자기 시험(가짜 서버 등)은 서버를 확인하지 않아 늘 통과한다. V 번호가 없으면 Verify 테스트가 아니니 뺀다
+            if n is not None and cur.startswith(SUPPORT) and not test_names.verify_ids(n):
+                continue
             if n is not None:
                 added.append((class_name(cur), n))
                 if class_name(cur) not in before:
@@ -81,7 +85,7 @@ def main():
     added, before = added_tests(a.commit)
     classes = {c for c, _ in added}
     if not added:
-        print("이 커밋이 더한 @DisplayName이 없다", file=sys.stderr)
+        print("이 커밋이 더한 @DisplayName이 없다(공통 도우미 밖)", file=sys.stderr)
         return 2
     work = Path(tempfile.mkdtemp(prefix="red-check-"))
     tree = work / "tree"

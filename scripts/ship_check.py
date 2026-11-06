@@ -380,7 +380,7 @@ def spec_dependencies(spec_text):
     return deps
 
 
-def check_paths(res, layer, folder, base, head, bottom, spec_text):
+def check_paths(res, layer, folder, base, head, bottom, spec_text, main_ref="main"):
     rows = name_status(base, head)
     for st, p in rows:
         ok, note = allowed_path(p, folder, bottom)
@@ -394,7 +394,10 @@ def check_paths(res, layer, folder, base, head, bottom, spec_text):
             elif st == "M":
                 removed, _ = diff_lines(base, head, p)
                 real = [l for l in removed if not is_comment_or_blank(l)]
-                if real:
+                if real and not git_ok("cat-file", "-e", "%s:%s" % (main_ref, p)):
+                    # main에 없는 도우미는 이 스택이 만든 것이다. 옛 테스트가 기대지 않으니 고쳐도 되고, 사람이 보게 남긴다
+                    res.add("NOTE", layer, "3", "이 스택이 만든 공통 도우미를 고쳤다(%s): %s" % (p, real[0].strip()[:80]))
+                elif real:
                     res.add("FAIL", layer, "3", "공통 도우미의 있던 코드를 바꿨다(%s): %s" % (p, real[0].strip()[:80]))
                 else:
                     res.add("NOTE", layer, "3", "공통 도우미에 더했다: %s" % p)
@@ -714,7 +717,7 @@ def main():
             if not a.skip_ci:
                 check_ci(res, name, L["number"])
             has_test = check_commits(res, name, base, head)
-            rows = check_paths(res, name, a.folder, base, head, i == 0, spec_text)
+            rows = check_paths(res, name, a.folder, base, head, i == 0, spec_text, a.main)
             check_migrations(res, name, rows, head, a.main)
             if i > 0:  # 맨 아래 docs 층 본문은 intent·spec·plan 요약이다(/build 4)
                 check_body(res, name, L["body"])
