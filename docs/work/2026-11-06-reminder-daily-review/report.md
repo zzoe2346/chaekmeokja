@@ -2,11 +2,15 @@
 
 plan: [plan.md](plan.md) · Stack: #133~#138
 
-Stopped: none
+Stopped: ship: PR #136 검사 red, PR #138 검사 3
 Reviewed: none
 
 ## Read first
 
+- ship: 머지하지 않음. 남은 FAIL 다섯 줄:
+  - #136 검사 red ×4: `FakeApnsTest`(support)의 가짜 APNs 자기 시험 넷이 구현 전에도 통과한다. 서버가 아니라 가짜를 확인하는 테스트라 늘 통과하고, 이름에 V 번호가 없어 Not tested로 넘길 수 없다. 단위 3의 테스트 커밋(a6f5491)에 있어 이력을 다시 쓰지 않으면 고칠 수 없다(강제 푸시 금지). 사람이 고를 것: 그 넷을 받아들이고 머지하거나, `ship_check.py`가 support 자기 시험을 red에서 빼게 하거나, 테스트 커밋을 다시 쓰기
+  - #138 검사 3: 공통 도우미 `ReminderSmallBatchTest`(단위 1에서 만듦)의 `extends AcceptanceTest`와 설정 메서드를 바꿨다. 되돌리면 컨텍스트가 다시 늘어 전체 실행이 힙(`OutOfMemoryError`)과 테스트 DB 연결 상한(100)에 걸린다(report Changes "5: 준비 고침 셋"). 테스트 힙은 `build.gradle.kts`라 작업 폴더 흐름이 못 고친다. red에서 이미 멈추므로 고쳐 보지 않았다
+  - 그 밖: CI 6층 초록, Verify 54개 중 54개 실행·통과, 다른 층 red는 모두 실패 확인
 - design: 1분마다 살아 있는 사용자 전부를 500명씩 훑는다. 시간대로 좁히는 최적화는 미룸 (spec Decisions, 위험: 자원소모)
 
 ## Assumptions
