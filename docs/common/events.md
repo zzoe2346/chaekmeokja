@@ -19,7 +19,7 @@
 | highlight\_edited | 문장 상세에서 글자 고침 | `edit_method`(manual·ai), AI 결과를 보고 적용했는지 | 서버(`HIGHLIGHTS`) | MY-05 |
 | ai\_correction\_shown | AI 교정 결과를 봄 | `changed`, 적용·취소 | 클라이언트 | MY-05, P-MY-02 |
 | notification\_permission | 처음 문장을 남긴 세션 완료 요약의 권한 응답 | `granted`, 고른 시간 | 클라이언트 | ACT-06 |
-| review\_push\_sent / review\_opened | 푸시 발송·복습 카드 또는 서재 복습 문장 열기 | `entry`(push·library), 문장 나이(일) | 서버 / 클라이언트 | RVW-01, RVW-03, RVW-04 |
+| review\_push\_sent / review\_opened | 푸시 발송·복습 카드 또는 서재 복습 문장 열기 | `entry`(push·library), 문장 나이(일) | 서버(`REVIEWS.push_sent_at`, 이벤트 표에 쓰지 않음) / 클라이언트(`review_opened`, 아직 수집하지 않음) | RVW-01, RVW-03, RVW-04 |
 | settings\_changed | 알림·미리보기 설정 변경 | 바뀐 항목, 이전·이후 값 | 서버 | SET-01, SET-02 |
 
 문장 본문은 이벤트에 넣지 않습니다. 이벤트에는 ID와 숫자만 남겨, 계정을 지울 때 같이 지우기 쉽게 합니다(P-DATA-01).

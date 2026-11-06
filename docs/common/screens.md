@@ -63,7 +63,7 @@
 | S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-11-05-highlight-my-sentences/spec.md` MY-03~05 |
 | S13 AI로 고치기 시트 | 미리 보기와 적용 | [`S13-ai-fix`](../design/screens/S13-ai-fix.png) | MY-05, P-MY-02 |
 | S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
-| S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-10-30-reminder/spec.md` RVW-03 |
+| S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
 | S18 해보기 상세 | 해볼 것 상태 | [`S18-action-detail`](../design/screens/S18-action-detail.png) | `work/2026-11-05-action-suggest/spec.md` MY-07, MY-08 |
 | S19 업데이트 필요 | 최소 버전보다 낮을 때 | [`S19-update-required`](../design/screens/S19-update-required.png) | 위 표 S19 |
 
