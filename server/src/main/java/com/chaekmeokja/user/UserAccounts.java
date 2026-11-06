@@ -1,5 +1,6 @@
 package com.chaekmeokja.user;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -28,5 +29,11 @@ public interface UserAccounts {
 
 	/** 살아 있는 계정인지. auth 보안 설정이 요청마다 액세스 토큰의 sub로 본다 */
 	boolean isActive(String publicId);
+
+	/**
+	 * 복습(reminder)이 차례로 훑는 살아 있는 계정의 설정. 내부 ID가 {@code afterUserId}보다 큰 것부터 내부 ID 순으로 최대 {@code limit}개.
+	 * 지운 계정은 빠진다
+	 */
+	List<ReminderProfile> reminderProfiles(long afterUserId, int limit);
 
 }

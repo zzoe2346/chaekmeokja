@@ -122,6 +122,23 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 			""", nativeQuery = true)
 	List<IdCount> countBySessionIds(long userId, Collection<Long> sessionIds);
 
+	/** 오늘의 복습 후보(P-RVW-03): {@code confirmed}이고 지우지 않았고 그 시각 전에 남긴 내 문장 */
+	@Query(value = """
+			SELECT h.id AS id, h.created_at AS createdAt FROM highlights h
+			WHERE h.user_id = :userId AND h.review_status = 'confirmed' AND h.deleted_at IS NULL
+			  AND h.created_at < :createdBefore
+			""", nativeQuery = true)
+	List<Candidate> reviewCandidates(long userId, Instant createdBefore);
+
+	/** 복습 후보 한 줄 */
+	interface Candidate {
+
+		Long getId();
+
+		Instant getCreatedAt();
+
+	}
+
 	/** 내부 ID별 수 한 줄 */
 	interface IdCount {
 

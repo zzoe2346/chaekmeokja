@@ -19,6 +19,7 @@ import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.HighlightsConfirmed;
 import com.chaekmeokja.highlight.NewHighlight;
+import com.chaekmeokja.highlight.ReviewCandidate;
 import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
@@ -155,6 +156,15 @@ public class HighlightService implements Highlights {
 	@Transactional(readOnly = true)
 	public Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds) {
 		return sessionIds.isEmpty() ? Map.of() : counts(highlights.countBySessionIds(userId, sessionIds));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ReviewCandidate> reviewCandidates(long userId, Instant createdBefore) {
+		return highlights.reviewCandidates(userId, createdBefore)
+			.stream()
+			.map(c -> new ReviewCandidate(c.getId(), c.getCreatedAt()))
+			.toList();
 	}
 
 	/** 내부 ID별 수를 맵으로 */

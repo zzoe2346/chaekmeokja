@@ -1,9 +1,11 @@
 package com.chaekmeokja.user.domain;
 
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +20,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
 	@Query("select u from User u where u.id = :id and u.deletedAt is null")
 	Optional<User> findActiveById(Long id);
+
+	/** 살아 있는 계정을 내부 ID 순으로, {@code afterId} 뒤부터(복습 예약 작업) */
+	@Query("select u from User u where u.id > :afterId and u.deletedAt is null order by u.id")
+	List<User> findActiveAfter(long afterId, Limit limit);
 
 	@Query("select count(u) > 0 from User u where u.publicId = :publicId and u.deletedAt is null")
 	boolean existsActiveByPublicId(String publicId);
