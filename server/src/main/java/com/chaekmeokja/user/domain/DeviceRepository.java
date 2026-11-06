@@ -30,6 +30,11 @@ public interface DeviceRepository extends JpaRepository<Device, String> {
 	@Query("delete from Device d where d.userId = :userId")
 	int deleteAllOwned(long userId);
 
+	/** 토큰이 그대로일 때만 지운다(무효 토큰 정리, 그 사이 다시 등록된 기기는 남긴다) */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("delete from Device d where d.id = :id and d.pushToken = :pushToken")
+	int deleteWithToken(String id, String pushToken);
+
 	/** 이 계정의 기기일 때만 지운다. 다른 계정의 기기면 0 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from Device d where d.id = :id and d.userId = :userId")

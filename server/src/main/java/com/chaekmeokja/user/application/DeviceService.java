@@ -63,6 +63,12 @@ public class DeviceService implements Devices {
 		return devices.findByUserId(userId).stream().map(d -> new PushTarget(d.id(), d.pushToken())).toList();
 	}
 
+	@Override
+	@Transactional
+	public void remove(String deviceId, String pushToken) {
+		devices.deleteWithToken(deviceId, pushToken);
+	}
+
 	/** 앱마다 대소문자가 달라도 같은 기기로 보게 소문자로 맞춘다(iOS identifierForVendor는 대문자) */
 	private static String normalize(String deviceId) {
 		if (!UUID_FORM.matcher(deviceId).matches()) {

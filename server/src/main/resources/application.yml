@@ -99,6 +99,7 @@ chaekmeokja:
     library-recent-highlights-limit: 5 # LIB-01 recentHighlights 수
     # 오늘의 복습(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 앱에 내려주지 않는다
     review-push-late-limit: 1h # P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다
+    review-push-max-attempts: 3 # P-RVW-05, 확실히 안 간 실패(연결 실패, 429, 500, 503)만 한 행에 모두 이만큼
   # 오늘의 복습 예약 작업(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 테스트는 tick-enabled=false로 끄고 직접 부른다
   reminder:
     tick-interval: 1m

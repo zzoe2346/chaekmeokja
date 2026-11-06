@@ -1,9 +1,12 @@
 package com.chaekmeokja.reminder.infra.apns;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.interfaces.ECPrivateKey;
@@ -16,6 +19,7 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.chaekmeokja.reminder.application.PushMessage;
 import com.chaekmeokja.reminder.application.PushSender;
@@ -26,8 +30,11 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -36,6 +43,11 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class ApnsPushSender implements PushSender {
+
+	private static final Logger log = LoggerFactory.getLogger(ApnsPushSender.class);
+
+	/** 400 중 기기 토큰이 무효라는 이유 */
+	private static final Set<String> INVALID_DEVICE_REASONS = Set.of("BadDeviceToken", "DeviceTokenNotForTopic");
 
 	private final ApnsProperties apns;
 
@@ -77,15 +89,65 @@ class ApnsPushSender implements PushSender {
 				.header("apns-collapse-id", message.reviewPublicId())
 				.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload(message))))
 				.build();
-			HttpResponse<Void> response = http.send(request, HttpResponse.BodyHandlers.discarding());
-			return response.statusCode() == 200 ? Outcome.SENT : Outcome.FAILED;
+			HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+			String reason = reason(response);
+			Outcome outcome = outcome(response.statusCode(), reason);
+			log.info("복습 푸시 응답 reviewId={} status={} reason={} outcome={}", message.reviewPublicId(),
+					response.statusCode(), reason, outcome);
+			return outcome;
+		}
+		catch (HttpConnectTimeoutException e) {
+			// 연결도 못 했으면 확실히 안 갔다
+			log.warn("복습 푸시 연결 실패 reviewId={} error={}", message.reviewPublicId(), e.getClass().getSimpleName());
+			return Outcome.RETRYABLE;
+		}
+		catch (HttpTimeoutException e) {
+			// 시간 초과는 안 갔다는 뜻이 아니다(risk.md [5]). 보낸 것으로 본다
+			log.warn("복습 푸시 시간 초과 reviewId={} error={}", message.reviewPublicId(), e.getClass().getSimpleName());
+			return Outcome.MAYBE_SENT;
+		}
+		catch (IOException e) {
+			log.warn("복습 푸시 연결 실패 reviewId={} error={}", message.reviewPublicId(), e.getClass().getSimpleName());
+			return Outcome.RETRYABLE;
 		}
 		catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
+			log.warn("복습 푸시 중단 reviewId={}", message.reviewPublicId());
 			return Outcome.FAILED;
 		}
-		catch (Exception e) {
+		catch (RuntimeException e) {
+			// 주소에 넣을 수 없는 토큰, 서명 실패 등. 예외 메시지에 토큰이 들 수 있어 종류만 남긴다
+			log.warn("복습 푸시 실패 reviewId={} error={}", message.reviewPublicId(), e.getClass().getSimpleName());
 			return Outcome.FAILED;
+		}
+	}
+
+	/** spec "푸시 보내기"의 결과 줄 */
+	static Outcome outcome(int status, String reason) {
+		if (status == 200) {
+			return Outcome.SENT;
+		}
+		if (status == 410 || (status == 400 && INVALID_DEVICE_REASONS.contains(reason))) {
+			return Outcome.INVALID_DEVICE;
+		}
+		if (status == 429 || status == 500 || status == 503) {
+			return Outcome.RETRYABLE;
+		}
+		return Outcome.FAILED;
+	}
+
+	/** 응답 본문의 {@code reason}만 읽는다. 본문 자체는 로그에 남기지 않는다 */
+	private String reason(HttpResponse<String> response) {
+		String body = response.body();
+		if (body == null || body.isBlank()) {
+			return null;
+		}
+		try {
+			JsonNode reason = json.readTree(body).get("reason");
+			return reason == null || !reason.isString() ? null : reason.asString();
+		}
+		catch (RuntimeException e) {
+			return null;
 		}
 	}
 

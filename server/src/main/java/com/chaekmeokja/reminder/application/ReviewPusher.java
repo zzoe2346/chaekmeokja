@@ -8,12 +8,16 @@ import java.util.Optional;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.ReviewHighlight;
+import com.chaekmeokja.reminder.application.PushSender.DeviceResult;
+import com.chaekmeokja.reminder.application.PushSender.Outcome;
 import com.chaekmeokja.reminder.domain.DailyReview;
 import com.chaekmeokja.reminder.domain.DailyReviewRepository;
 import com.chaekmeokja.user.Devices;
 import com.chaekmeokja.user.PushTarget;
 import com.chaekmeokja.user.ReminderProfile;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,6 +28,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Component
 class ReviewPusher {
+
+	private static final Logger log = LoggerFactory.getLogger(ReviewPusher.class);
 
 	static final String TITLE = "예전에 먹은 문장, 다시 꺼내 볼까요?";
 
@@ -75,9 +81,28 @@ class ReviewPusher {
 		}
 		PushMessage message = new PushMessage(row.publicId(), highlight.get().publicId(), TITLE, highlight.get().text(),
 				deadline);
-		List<PushSender.DeviceResult> results = sender.send(message, targets);
-		boolean anySent = results.stream().anyMatch(r -> r.outcome() == PushSender.Outcome.SENT);
-		finish(row, anySent ? DailyReview.SENT : DailyReview.FAILED, now);
+		List<DeviceResult> results = sender.send(message, targets);
+		String status = status(results, row.pushAttempts() + 1);
+		finish(row, status, now);
+		// 결과를 먼저 쓴다. 기기 지우기가 실패해도 행이 sending에 남지 않는다
+		for (int i = 0; i < targets.size(); i++) {
+			if (results.get(i).outcome() == Outcome.INVALID_DEVICE) {
+				devices.remove(targets.get(i).deviceId(), targets.get(i).pushToken());
+			}
+		}
+		log.info("복습 푸시 reviewId={} devices={} status={}", row.publicId(), targets.size(), status);
+	}
+
+	/**
+	 * 기기들의 결과를 모은다(spec "푸시 보내기"). 하나라도 갔거나 갔을 수 있으면 {@code sent}. 모두 확실히 안 갔고 다시 할 수가 남았으면
+	 * {@code pending}(다음 차례, P-RVW-05). 그 밖은 {@code failed}
+	 */
+	private String status(List<DeviceResult> results, int attempts) {
+		if (results.stream().anyMatch(r -> r.outcome() == Outcome.SENT || r.outcome() == Outcome.MAYBE_SENT)) {
+			return DailyReview.SENT;
+		}
+		boolean allRetryable = results.stream().allMatch(r -> r.outcome() == Outcome.RETRYABLE);
+		return allRetryable && attempts < policies.reviewPushMaxAttempts() ? DailyReview.PENDING : DailyReview.FAILED;
 	}
 
 	private Optional<ReviewHighlight> activeHighlight(long userId, long highlightId) {

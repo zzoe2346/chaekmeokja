@@ -14,11 +14,18 @@ public interface PushSender {
 	record DeviceResult(String deviceId, Outcome outcome) {
 	}
 
+	/** spec "푸시 보내기"의 결과 나누기 */
 	enum Outcome {
 
 		/** 애플이 받았다(200) */
 		SENT,
-		/** 그 밖 */
+		/** 시간 초과. 갔을 수도 있어 보낸 것으로 본다(최대 한 번) */
+		MAYBE_SENT,
+		/** 확실히 안 갔다(연결 실패, 429, 500, 503). 다시 보내도 된다(P-RVW-05) */
+		RETRYABLE,
+		/** 기기 토큰이 무효다(410 Unregistered, 400 BadDeviceToken·DeviceTokenNotForTopic). 기기 행을 지운다 */
+		INVALID_DEVICE,
+		/** 그 밖(403 인증 토큰 오류 등). 다시 보내지 않는다 */
 		FAILED
 
 	}
