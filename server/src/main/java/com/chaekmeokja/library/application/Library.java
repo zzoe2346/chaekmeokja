@@ -1,8 +1,10 @@
 package com.chaekmeokja.library.application;
 
 import java.util.List;
+import java.util.Map;
 
 import com.chaekmeokja.book.BookSummary;
+import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.session.OpenSession;
 
 /**
@@ -13,6 +15,9 @@ import com.chaekmeokja.session.OpenSession;
  * @param pendingTotal 두 가지를 합친 전체 수
  * @param readingBooks 읽는 책, 최대 {@code library-reading-books-limit}권
  * @param readingBookTotal 읽는 책 전체 수. 넘으면 앱이 {@code GET /books?status=reading}으로 모두 보여 준다
+ * @param recentHighlights 최근에 남긴 문장, 최대 {@code library-recent-highlights-limit}개
+ * @param highlightCounts 읽는 책의 공개 ID별 문장 수. 없는 책은 0
  */
-public record Library(OpenSession openSession, List<PendingLine> pending, long pendingTotal, List<BookSummary> readingBooks, long readingBookTotal, long finishedBookCount) {
+public record Library(OpenSession openSession, List<PendingLine> pending, long pendingTotal, List<BookSummary> readingBooks, long readingBookTotal, long finishedBookCount,
+		List<HighlightText> recentHighlights, Map<String, Integer> highlightCounts) {
 }

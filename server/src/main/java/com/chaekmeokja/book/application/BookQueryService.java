@@ -100,4 +100,15 @@ class BookQueryService implements Books {
 		return books.findIdsMatching(userId, LikePattern.contains(q));
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public Map<String, Long> idsOf(long userId, Collection<String> bookPublicIds) {
+		if (bookPublicIds.isEmpty()) {
+			return Map.of();
+		}
+		return books.findByUserIdAndPublicIdIn(userId, bookPublicIds)
+			.stream()
+			.collect(Collectors.toMap(Book::publicId, Book::id));
+	}
+
 }

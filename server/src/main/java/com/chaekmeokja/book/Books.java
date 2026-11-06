@@ -58,4 +58,7 @@ public interface Books {
 	 */
 	List<Long> idsMatching(long userId, String q);
 
+	/** 그 사용자의 책 공개 ID(bk_…)별 내부 ID. 없거나 남의 책은 빠진다 */
+	Map<String, Long> idsOf(long userId, Collection<String> bookPublicIds);
+
 }

@@ -2,6 +2,7 @@ package com.chaekmeokja.highlight;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -24,5 +25,14 @@ public interface Highlights {
 
 	/** 내부 ID의 문장을 쪽수와 함께. 지운 문장도 준다(출처는 남는다). 없는 ID는 빠진다 */
 	List<HighlightRef> refs(Collection<Long> highlightIds);
+
+	/** 그 사용자가 최근에 남긴 문장({@code confirmed}이고 지우지 않은 것) 최대 {@code limit}개, 최근 순(LIB-01 서재) */
+	List<HighlightText> recent(long userId, int limit);
+
+	/** 책 내부 ID별 문장 수({@code confirmed}이고 지우지 않은 것). 문장이 없는 책은 빠진다(LIB-01·04) */
+	Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds);
+
+	/** 세션 내부 ID별 문장 수. 규칙은 {@link #countByBook}과 같다(LIB-04 책 상세의 세션 줄) */
+	Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds);
 
 }

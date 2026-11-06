@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -96,6 +97,37 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 		Long getId();
 
 		BigDecimal getScore();
+
+	}
+
+	/** 최근에 남긴 내 문장({@code confirmed}이고 지우지 않은 것), {@code created_at} 내림차순, 같으면 내부 ID 내림차순(LIB-01) */
+	List<Highlight> findByUserIdAndReviewStatusAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(Long userId,
+			String reviewStatus, Limit limit);
+
+	/** 책 내부 ID별 문장 수({@code confirmed}이고 지우지 않은 것). 문장이 없는 책은 빠진다 */
+	@Query(value = """
+			SELECT h.book_id AS key, count(*) AS n FROM highlights h
+			WHERE h.user_id = :userId AND h.review_status = 'confirmed' AND h.deleted_at IS NULL
+			  AND h.book_id IN (:bookIds)
+			GROUP BY h.book_id
+			""", nativeQuery = true)
+	List<IdCount> countByBookIds(long userId, Collection<Long> bookIds);
+
+	/** 세션 내부 ID별 문장 수. 규칙은 {@link #countByBookIds}와 같다 */
+	@Query(value = """
+			SELECT h.session_id AS key, count(*) AS n FROM highlights h
+			WHERE h.user_id = :userId AND h.review_status = 'confirmed' AND h.deleted_at IS NULL
+			  AND h.session_id IN (:sessionIds)
+			GROUP BY h.session_id
+			""", nativeQuery = true)
+	List<IdCount> countBySessionIds(long userId, Collection<Long> sessionIds);
+
+	/** 내부 ID별 수 한 줄 */
+	interface IdCount {
+
+		Long getKey();
+
+		Long getN();
 
 	}
 
