@@ -16,7 +16,8 @@ public interface Sessions {
 	 * 사진 행을 넣는 쪽이 실패하면 함께 되돌아간다.
 	 *
 	 * @return 세션의 내부 ID(사진 행의 {@code session_id})
-	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 새 사진인데 이미
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 되짚어 보기를 마친 세션이면
+	 * 409 SESSION_CLOSED(CAP-05), 새 사진인데 이미
 	 * {@code max-photos-per-session}장이면 409 PHOTO_LIMIT_REACHED(P-CAP-04)
 	 */
 	long addPhoto(long userId, String sessionPublicId, boolean replacing);

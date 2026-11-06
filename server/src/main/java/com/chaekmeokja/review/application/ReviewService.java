@@ -160,6 +160,7 @@ public class ReviewService {
 	/**
 	 * 되짚어 보기를 마친다(REV-12, ADR 0013). 한 트랜잭션에서 세션 행을 잠그고, 분석이 끝난 사진마다 문장을 확정·해제로 남긴 뒤
 	 * 세션을 {@code done}으로 하고 {@code ReviewCompleted}를 낸다. {@code registered} 사진은 막지 않고 확정에서 뺀다(R3).
+	 * 이미 마친 세션이면 확정한 문장으로 같은 모양의 응답을 다시 만들어 준다(200, ADR 0010 7번).
 	 *
 	 * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, {@code reviewing}이
 	 * 아니면 409 INVALID_STATE, 분석 중인 사진이 있으면 409 REVIEW_NOT_READY
@@ -172,7 +173,11 @@ public class ReviewService {
 		}
 		long userId = userId(userPublicId);
 		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
-		if (session.reviewCompleted() || !"reviewing".equals(session.status())) {
+		if (session.reviewCompleted()) {
+			// 이미 마쳤으면 확정한 문장으로 같은 모양의 응답을 다시 만든다(ADR 0010 7번). 동시에 온 다른 키도 여기로 온다
+			return completeView(highlights.forSession(session.id()));
+		}
+		if (!"reviewing".equals(session.status())) {
 			throw new BusinessException(ErrorCode.INVALID_STATE);
 		}
 		List<PhotoRef> refs = photos.forSession(session.id());

@@ -54,10 +54,14 @@ Reviewed: none
 | 부분실패: 409로 롤백되면 만료 닫기도 되돌려진다 | Low | kept | 다음 호출이 다시 닫는다 | review-complete |
 | 권한: `completeReview`가 사용자·상태를 다시 보지 않음 | Low | kept | 내부 ID만 받고 잠근 트랜잭션의 호출처 하나다 | review-complete |
 | 완료가 빈 문장표의 범위를 방어하지 않음 | Low | kept | PUT이 분석 끝 사진의 범위를 문장 수로 막는다 | review-complete |
+| 중복: 다시 만든 응답의 `highlightIds` 순서(내부 ID 순) | Medium | kept | 확정 행을 응답 순서대로 넣으므로 ID 순이 같다. 사진 여러 장의 재응답 순서는 테스트 밖 | review-closed |
+| 마친 세션에 다시 찍기도 `SESSION_CLOSED` | Low | kept | spec대로다. 테스트는 새 사진만 | review-closed |
+| 완료 javadoc에 마친 세션 200이 없음 | Low | fixed | 주석을 고쳤다 | review-closed |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-closed: 마친 세션에 다시 찍기, 재응답의 `sentenceCount`·`next`, 재응답이 이벤트를 다시 내지 않는 것, 자동 마감된 세션에 새 사진
 - review-complete: `failed` 사진이 섞인 완료, 완료 중간 예외 때 문장 롤백, 계정 삭제 때 `highlights.user_id` FK, V21이 잠금 없이도 통과하는 타이밍인지
 - review-draft: 같은 사진 PUT 동시, PUT과 다시 찍기 동시, 422 때 쪽수 보존, 빈 `selections`·문자열 `pageNumber`·객체가 아닌 본문, 문장 0개 `low_ocr`·`failed` 사진의 선택 422, `updatedAt` 갱신
 - review-sentences-image: 서명 주소의 실제 유효 시간(`X-Amz-Expires`)과 만료 뒤 GET 실패, `low_ocr`·`failed`의 다른 문장 응답, 원본 보기가 세션 상태를 따지지 않는 것

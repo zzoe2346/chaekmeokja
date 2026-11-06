@@ -127,6 +127,10 @@ public class SessionService implements Sessions {
 		closeExpired(userId);
 		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		// 되짚어 보기를 마친 세션에는 사진이 들어가지 않는다(CAP-05). 사진 수 검사보다 먼저 본다
+		if (session.reviewCompletedAt() != null) {
+			throw new BusinessException(ErrorCode.SESSION_CLOSED);
+		}
 		if (!replacing) {
 			if (session.photoCount() >= policies.maxPhotosPerSession()) {
 				throw new BusinessException(ErrorCode.PHOTO_LIMIT_REACHED);
