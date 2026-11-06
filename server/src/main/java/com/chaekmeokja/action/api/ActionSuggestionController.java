@@ -1,12 +1,14 @@
 package com.chaekmeokja.action.api;
 
 import java.security.Principal;
+import java.util.List;
 
 import com.chaekmeokja.action.application.ActionSuggestionService;
 import com.chaekmeokja.action.application.SuggestionsView;
 
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -26,6 +28,17 @@ class ActionSuggestionController {
 	@PostMapping("/sessions/{sessionId}/action-suggestions")
 	SuggestionsView suggest(Principal principal, @PathVariable String sessionId) {
 		return suggestions.suggest(principal.getName(), sessionId);
+	}
+
+	/** ACT-02, P-ACT-02. 200 + 남긴 것과 새 제안 */
+	@PostMapping("/sessions/{sessionId}/action-suggestions/regenerate")
+	SuggestionsView regenerate(Principal principal, @PathVariable String sessionId,
+			@RequestBody RegenerateRequest body) {
+		return suggestions.regenerate(principal.getName(), sessionId, body.keepIds());
+	}
+
+	/** 다시 제안 본문. {@code keepIds}가 없으면 422(서비스가 본다) */
+	record RegenerateRequest(List<String> keepIds) {
 	}
 
 }
