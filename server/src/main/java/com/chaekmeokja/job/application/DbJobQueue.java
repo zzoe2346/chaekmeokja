@@ -31,6 +31,12 @@ class DbJobQueue implements JobQueue {
 
 	@Override
 	@Transactional(propagation = Propagation.MANDATORY)
+	public void enqueueEmbedHighlight(long highlightId) {
+		jobs.insertEmbedHighlight(highlightId, clock.instant());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
 	public void cancelFor(Collection<Long> imageIds) {
 		if (!imageIds.isEmpty()) {
 			jobs.deleteByImageIds(imageIds);

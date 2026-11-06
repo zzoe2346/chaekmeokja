@@ -14,6 +14,12 @@ public interface JobQueue {
 	 */
 	void enqueueAnalyzePhoto(long imageId);
 
+	/**
+	 * 그 문장의 {@code embed_highlight} 작업을 넣는다({@code queued}, {@code attempts = 0}, {@code run_after = 지금}). 그 문장에 이미
+	 * {@code queued} 작업이 있으면 아무것도 하지 않는다(부분 유일 인덱스, 문장당 기다리는 작업 하나). 문장은 내부 ID({@code highlights.id})
+	 */
+	void enqueueEmbedHighlight(long highlightId);
+
 	/** 그 사진들의 작업을 모두 지운다. 분석 중이었으면 워커의 쓰기가 0행으로 버려진다(ADR 0011) */
 	void cancelFor(Collection<Long> imageIds);
 
