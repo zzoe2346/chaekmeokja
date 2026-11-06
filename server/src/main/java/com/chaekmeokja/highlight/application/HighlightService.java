@@ -20,6 +20,7 @@ import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.HighlightsConfirmed;
 import com.chaekmeokja.highlight.NewHighlight;
 import com.chaekmeokja.highlight.ReviewCandidate;
+import com.chaekmeokja.highlight.ReviewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
@@ -122,11 +123,7 @@ public class HighlightService implements Highlights {
 			return List.of();
 		}
 		List<Highlight> rows = highlights.findAllById(highlightIds);
-		Map<Long, Integer> pages = photos
-			.forSessions(rows.stream().map(Highlight::sessionId).distinct().toList())
-			.stream()
-			.filter(p -> p.pageNumber() != null)
-			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
+		Map<Long, Integer> pages = pagesOf(rows);
 		return rows.stream()
 			.map(h -> new HighlightRef(h.id(), h.publicId(), h.shownText(), pages.get(h.imageId()), h.deleted()))
 			.toList();
@@ -165,6 +162,28 @@ public class HighlightService implements Highlights {
 			.stream()
 			.map(c -> new ReviewCandidate(c.getId(), c.getCreatedAt()))
 			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ReviewHighlight> forReview(long userId, Collection<Long> highlightIds) {
+		if (highlightIds.isEmpty()) {
+			return List.of();
+		}
+		List<Highlight> rows = highlights.findAllById(highlightIds).stream().filter(h -> h.userId() == userId).toList();
+		Map<Long, Integer> pages = pagesOf(rows);
+		return rows.stream()
+			.map(h -> new ReviewHighlight(h.id(), h.publicId(), h.shownText(), h.bookId(), pages.get(h.imageId()),
+					h.createdAt(), CONFIRMED.equals(h.reviewStatus()) && !h.deleted()))
+			.toList();
+	}
+
+	/** 사진 내부 ID별 쪽수. 쪽수가 없는 사진은 빠진다 */
+	private Map<Long, Integer> pagesOf(List<Highlight> rows) {
+		return photos.forSessions(rows.stream().map(Highlight::sessionId).distinct().toList())
+			.stream()
+			.filter(p -> p.pageNumber() != null)
+			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
 	}
 
 	/** 내부 ID별 수를 맵으로 */

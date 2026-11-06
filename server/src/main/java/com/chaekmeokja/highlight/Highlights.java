@@ -42,4 +42,10 @@ public interface Highlights {
 	 */
 	List<ReviewCandidate> reviewCandidates(long userId, Instant createdBefore);
 
+	/**
+	 * 오늘의 복습 카드·푸시의 문장(reminder·library). 그 사용자의 문장만 주고, 지웠거나 {@code confirmed}가 아닌 것은
+	 * {@code active = false}로 준다. 없거나 남의 문장은 빠진다
+	 */
+	List<ReviewHighlight> forReview(long userId, Collection<Long> highlightIds);
+
 }

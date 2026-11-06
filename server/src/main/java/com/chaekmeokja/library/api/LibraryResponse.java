@@ -8,21 +8,37 @@ import com.chaekmeokja.library.application.Library;
 import com.chaekmeokja.library.application.PendingLine;
 import com.chaekmeokja.library.application.PendingReview;
 import com.chaekmeokja.library.application.PendingSuggestion;
+import com.chaekmeokja.library.application.TodayReviewLine;
 import com.chaekmeokja.session.OpenSession;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * {@code GET /library}(spec "GET /library"). {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}·
- * 그 기능이 채울 때까지 비어 있다(키는 있어 나중에 모양이 바뀌지 않는다). {@code recentHighlights}는 highlight가 채운다.
+ * {@code GET /library}(spec "GET /library"). {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}는
+ * reminder가, {@code recentHighlights}는 highlight가 채운다.
  */
 record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,
-		long readingBookTotal, long finishedBookCount, Object todayReview, List<RecentHighlight> recentHighlights) {
+		long readingBookTotal, long finishedBookCount, TodayReviewItem todayReview, List<RecentHighlight> recentHighlights) {
 
 	static LibraryResponse from(Library library) {
 		return new LibraryResponse(OpenSessionItem.from(library.openSession()),
 				library.pending().stream().map(PendingItem::from).toList(), library.pendingTotal(), library.readingBooks().stream().map(b -> ReadingBook.from(b, library.highlightCounts().getOrDefault(b.id(), 0))).toList(),
-				library.readingBookTotal(), library.finishedBookCount(), null,
+				library.readingBookTotal(), library.finishedBookCount(), TodayReviewItem.from(library.todayReview()),
 				library.recentHighlights().stream().map(h -> new RecentHighlight(h.publicId(), h.text())).toList());
+	}
+
+	/** 오늘의 복습(RVW-04, docs/work/2026-11-06-reminder-daily-review/spec.md). 없으면 {@code null} */
+	record TodayReviewItem(String reviewId, ReviewHighlightItem highlight) {
+
+		static TodayReviewItem from(TodayReviewLine line) {
+			return line == null ? null
+					: new TodayReviewItem(line.reviewId(), new ReviewHighlightItem(line.highlightId(), line.text(),
+							line.bookTitle(), line.page(), line.savedAt()));
+		}
+
+	}
+
+	/** 오늘의 복습 문장. {@code text}는 보일 글이고 자르지 않는다 */
+	record ReviewHighlightItem(String id, String text, String bookTitle, Integer page, Instant savedAt) {
 	}
 
 	/** 최근에 남긴 문장 한 줄(LIB-01) */

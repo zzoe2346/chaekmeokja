@@ -36,4 +36,7 @@ public interface UserAccounts {
 	 */
 	List<ReminderProfile> reminderProfiles(long afterUserId, int limit);
 
+	/** 그 계정의 복습 설정. 없거나 지운 계정이면 빈 값 */
+	Optional<ReminderProfile> reminderProfile(long userId);
+
 }

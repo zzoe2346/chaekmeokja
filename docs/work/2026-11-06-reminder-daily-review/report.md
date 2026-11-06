@@ -21,6 +21,8 @@ Reviewed: none
 - 1: 인수 테스트 패키지는 `acceptance.reminderdailyreview`(testing.md 규칙: 폴더 이름에서 날짜와 `-`를 뺌). plan Verify의 `acceptance.reminder.*`는 `acceptance.reminderdailyreview.*`로 읽는다
 - 1: V2는 문장 A와 D만으로 쓴다. B·C가 있으면 11/5에 먼저 남긴 B가 나와 "D가 먼저 나옴"과 어긋난다(테스트가 정함)
 - 1: `AcceptanceTest`에 `chaekmeokja.reminder.tick-enabled=false`를 주는 `@DynamicPropertySource`를 더했다(더하기만)
+- 2: `UserAccounts.reminderProfile(userId)`를 더했다(plan Shape에 없음). `TodayReviews.today(userId)`가 한 사람의 시간대를 알아야 한다
+- 2: V14·V15 준비 고침: 10:00으로 옮긴 뒤 액세스 토큰이 정확히 1시간에 만료돼 401이 났다. 판정 줄은 그대로 두고 `refreshed(user)`만 더했다
 
 ## Risk decisions
 
@@ -33,6 +35,10 @@ Reviewed: none
 | 1: 후보 전부를 메모리로 읽고 1분마다 사용자 수만큼 조회 | Low | kept | MVP 사용자 수에서 충분(spec Decisions 사용자 훑기) | 1 |
 | 1: `ix_reviews_highlight_date`가 `lastPicked` 쿼리에 맞지 않음 | Low | kept | spec "데이터"의 인덱스 그대로. 그 쿼리는 유일 인덱스로 읽는다 | 1 |
 | 1: tick 시작 시각 하나를 모든 사용자에게 쓴다 | Low | kept | 자정 경계에서만 어긋나고 다음 tick이 오늘 행을 만든다 | 1 |
+| 2: 서재 한 번에 `forReview`를 두 번 부른다(reminder의 active 확인, library의 글·쪽) | Medium | kept | 결과는 같고 문장 하나라 읽기 부하만 조금 는다. `TodayReviews` 계약(spec "모듈")을 그대로 둔다 | 2 |
+| 2: 책 제목이 없으면 `bookTitle`이 null로 나간다 | Low | kept | 책을 지우면 문장이 먼저 없어져 닿지 않는다(V15) | 2 |
+| 2: 서재 조회 트랜잭션 안에서 오늘 행을 만든다 | Low | kept | spec "GET /library의 todayReview" 그대로. 충돌은 ON CONFLICT가 받는다(V7) | 2 |
+| 2: `dismissed`로 바뀐 오늘 문장(V53)을 이 층 테스트가 보지 않는다 | Medium | kept | V53은 plan대로 단위 3에 있다. 구현(`active`)은 이 층에 있다 | 2 |
 
 ## Not tested
 
@@ -41,3 +47,6 @@ Reviewed: none
 - 1: 서머타임 시간대의 현지 0시
 - 1: V3의 `todayReview: null` 단언은 단위 2 전에는 늘 통과한다(같은 테스트의 DB 단언이 실패를 맡는다)
 - 1: V6은 켠 사용자와 대조하지 않는다
+- 2: `forReview`의 `active`를 `confirmed`·`deleted` 각각으로 깨 보는 테스트는 삭제 쪽(V14)만 있다
+- 2: V7은 ON CONFLICT 대신 잠금으로 바꿔도 통과한다(결과가 같다)
+- 2: 서재 `savedAt`을 UTC 밖 시간대 사용자로 보지 않는다
