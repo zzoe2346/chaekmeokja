@@ -21,8 +21,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * <li>{@code chaekmeokja.push.apns.base-url}: 빈 값, {@code APNS_ENVIRONMENT}: {@code production}. 운영처럼 주소를 따로 주지 않아 서버가 환경
  * 변수 이름으로 고르게 한다(V39)</li>
  * <li>{@code chaekmeokja.reminder.batch-size}: 운영 500을 {@link ReminderSmallBatchTest#BATCH_SIZE}로. 사용자 5명으로 여러 묶음을 만든다(V42)</li>
- * <li>{@code spring.datasource.hikari.maximum-pool-size}: 작게. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 테스트 DB의 연결 수가 모자라지 않게
- * 한다({@link ActionLlmTest}와 같은 이유)</li>
+ * <li>{@code spring.datasource.hikari.maximum-pool-size}: 2. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 테스트 DB의 연결 상한(100)을 넘지 않게
+ * 한다({@link ActionLlmTest}와 같은 이유). 이 바탕의 테스트는 동시 요청을 보내지 않아 둘이면 된다</li>
  * </ul>
  * DB는 다른 테스트와 같이 쓰므로 한 번의 작업이 훑는 사용자는 그 테스트가 만든 사람보다 많다. 테스트는 자기가 만든 사용자만 확인한다.
  */
@@ -32,7 +32,7 @@ abstract class ReminderSharedSettings extends AcceptanceTest {
 	@DynamicPropertySource
 	static void reminderSettings(DynamicPropertyRegistry registry) {
 		registry.add("chaekmeokja.reminder.batch-size", () -> String.valueOf(ReminderSmallBatchTest.BATCH_SIZE));
-		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
+		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "2");
 	}
 
 	/** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
