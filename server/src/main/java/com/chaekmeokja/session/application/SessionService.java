@@ -145,6 +145,15 @@ public class SessionService implements Sessions {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
+	@Override
+	@Transactional
+	public ReviewSession lockForReview(long userId, String sessionPublicId) {
+		closeExpired(userId);
+		return sessions.findOwnedForUpdate(sessionPublicId, userId)
+			.map(SessionService::reviewSession)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
 	private static ReviewSession reviewSession(ReadingSession session) {
 		return new ReviewSession(session.id(), session.publicId(), session.status().value(),
 				session.reviewCompletedAt() != null);

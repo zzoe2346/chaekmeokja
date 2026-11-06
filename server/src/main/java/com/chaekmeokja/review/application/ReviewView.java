@@ -14,9 +14,12 @@ public record ReviewView(String sessionId, String status, Progress progress, Int
 	public record Progress(int total, int ready) {
 	}
 
-	/** @param pageNumber 없으면 {@code null} */
+	/**
+	 * @param pageNumber 없으면 {@code null}
+	 * @param draft 저장한 선택, 없으면 {@code null}
+	 */
 	public record Photo(String photoId, int shotOrder, Integer pageNumber, String status, int sentenceCount,
-			int otherSentenceCount, List<Marked> marked, List<Recommended> recommended) {
+			int otherSentenceCount, List<Marked> marked, List<Recommended> recommended, DraftView draft) {
 	}
 
 	public record Marked(int start, int end, String text, String markType) {

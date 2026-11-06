@@ -28,6 +28,14 @@ public interface Sessions {
 	 */
 	ReviewSession findForReview(long userId, String sessionPublicId);
 
+	/**
+	 * 되짚어 보기의 임시 저장·완료가 세션 행을 잠근다(R1, ADR 0013). 부른 쪽 트랜잭션에서 만료 세션을 먼저 닫고 세션 행을
+	 * {@code FOR UPDATE}로 읽는다. 상태 검사는 부른 쪽이 한다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND
+	 */
+	ReviewSession lockForReview(long userId, String sessionPublicId);
+
 	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
 	String publicIdOf(long sessionId);
 
