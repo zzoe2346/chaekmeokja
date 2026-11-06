@@ -11,6 +11,7 @@ Reviewed: none
 - design: 하루 AI 교정 횟수는 조건부 upsert 한 문장, 고침과 늦은 임베딩은 `text_version` 조건으로 가른다 (spec Decisions, 위험: 동시성)
 - design: 완료 뒤 임베딩 작업은 Modulith 이벤트 기록(`event_publication`)으로, 이 폴더가 처음 켠다 (spec Decisions, 위험: 작업유실)
 - design: 외 9개는 spec Decisions
+- 4: 완료 뒤 임베딩 작업은 spec의 `ReviewCompleted` 대신 highlight 자신의 `HighlightsConfirmed`로 받는다(모듈 순환을 피하려고). 기록·다시 보내기는 같다
 - slice: 단위가 여덟 개다. 목록·상세·고치기·지우기(1~3, 6~7)와 임베딩·연관·AI로 고치기(4·5·8)를 두 폴더로 나눴어야 했다
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
@@ -20,11 +21,15 @@ Reviewed: none
 - slice: V29의 "리스너가 실패함(`JobQueue`가 예외)"은 테스트가 DB에 `embed_highlight` 넣기를 막는 트리거를 두어 만든다. `JobQueue`를 바꾼 빈은 새 메서드 때문에 구현 없이 컴파일되지 않는다
 - slice: V60의 임베딩 작업은 PATCH로 만들어 단위 3에 둔다 (SQL로 넣으면 V11의 cascade만으로 구현 전에도 통과한다)
 - slice: spec "같이 고칠 문서"의 옛 폴더 `docs/work/2026-10-30-highlights` 지우기는 스택 밖 PR로 둔다(다른 작업 폴더는 `/ship` 검사 3이 막는다). `work/README.md`의 옛 형식 표 줄은 스택에서 지운다
+- 4: 완료 뒤 임베딩 작업은 review의 `ReviewCompleted`가 아니라 highlight가 `Highlights.confirm`(완료 트랜잭션 안)에서 내는 `HighlightsConfirmed`로 받는다. highlight가 `ReviewCompleted`를 받으면 highlight → review 의존이 생겨 순환(review → highlight)이고 V62·`ModularityTest`가 실패한다. 기록되는 이벤트·커밋 뒤·재시작 때 다시 보내기·중복 막기는 spec 그대로. V27~V30 테스트는 이 기록을 본다 (위험: 작업유실)
+- 4: `@EnableAsync`를 common에 켰다. `@ApplicationModuleListener`가 커밋 뒤 따로 돌아 리스너가 실패해도 완료 응답은 200이고 실패는 기록에 남는다(V29). 이 전에는 비동기 리스너가 없었다 (위험: 작업유실)
+- 8: V62의 허용 목록 "highlight → session·photo·book·job"에 user를 더해 읽는다. highlight는 로그인 사용자를 내부 ID로 바꾸려고 `UserAccounts`를 쓴다(action·review와 같다). 줄의 뜻은 방향(highlight는 action·review·library를 모른다)이다
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
 - 1: plan Verify의 단위별 필터 `acceptance.highlight.*`는 실제 패키지와 다르다. 테스트 패키지는 testing.md 규칙대로 `acceptance.highlightmysentences`이고 그 이름으로 돌렸다
 - 1: book 공개에 `Books.names`(내부 ID별 공개 ID·제목, `BookName`)를 더했다. 목록 항목의 `book.id`가 필요한데 spec 모듈 표에 없다. `idsMatching`의 LIKE 이스케이프는 common `LikePattern`에 두고 highlight와 함께 쓴다
+- 4: 단위 3 테스트(My05Edit*)에 준비 고침 커밋을 더했다. 완료가 이제 작업을 만들어 "PATCH 전 작업 0개"가 깨졌다. 완료가 만든 작업이 생기길 기다렸다 지우는 준비 줄만 더했다(판정 줄 그대로)
 - 3: `GET /app-config`에 `highlightEditMaxLength`를 더하며 conventions.md "앱 설정" 예시도 고쳤다(spec "같이 고칠 문서", `AppConfigApiTest`가 예시와 같은지 본다)
 - 1: `bookId`·`q`가 함께 오는 검색의 책 쪽은 spec의 `ANY(...)` 대신 `IN (...)`으로 붙였다(맞는 책이 없으면 없는 ID 하나). 뜻은 같다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -44,6 +49,11 @@ Reviewed: none
 | 상세 `actions`의 `user_id` 조건을 보는 테스트가 없음 | Low | kept | 한 문장은 한 사용자 것이라 남의 해보기가 섞일 수 없다. 방어 조건으로 둔다 | highlight-detail |
 | 고치기 본문 검사가 문장 조회보다 먼저라 남의 문장에 틀린 본문이면 422 | Low | kept | 문장이 있는지 알리지 않는다. spec에 순서가 없다 | highlight-edit |
 | 고치기의 `FOR UPDATE`를 지워도 V38이 통과할 수 있음 | Low | kept | 잠금은 "나중 것이 남는다" 순서를 지킨다. 버전은 한 UPDATE, 작업은 `ON CONFLICT`가 막는다 | highlight-edit |
+| spec은 `ReviewCompleted`를 받는다는데 구현은 `HighlightsConfirmed` | Medium | kept | 모듈 순환을 피하는 해석이다. Assumptions·Read first에 적었다. spec은 `/build`가 고치지 않는다 | highlight-embed-on-review |
+| 워커가 집었거나 끝낸 뒤 이벤트를 다시 보내면 작업이 하나 더 생김 | Medium | kept | 같은 글이면 임베딩 결과가 같다. 워커는 `embedded_text_version`으로 같은 결과를 덮어쓴다 | highlight-embed-on-review |
+| 기록은 부른 쪽 트랜잭션 안에서만 됨 | Medium | kept | `confirm`이 `@Transactional`이고 `JobQueue`는 MANDATORY라 트랜잭션 밖 호출은 바로 실패한다 | highlight-embed-on-review |
+| `@EnableAsync`가 앱 전체에 켜짐 | Low | kept | 지금 비동기는 모듈 이벤트 리스너뿐이다 | highlight-embed-on-review |
+| 리스너가 그 사이 지운 문장에도 작업을 넣음 | Low | kept | 워커의 쓰기가 `deleted_at IS NULL`로 0행이 된다(spec "워커가 지킬 것") | highlight-embed-on-review |
 | 고침과 워커 쓰기가 실제로 겹치는 경쟁 테스트가 없음 | Low | kept | 워커가 아직 없다. 버전을 같은 UPDATE에서 올려 워커의 옛 버전 쓰기는 0행이다(V41) | highlight-edit |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
@@ -59,4 +69,6 @@ Reviewed: none
 - 3: V38은 나중 PATCH가 남는지 보지 않는다
 - 3: V41은 워커 코드가 아니라 테스트 SQL로 쓰기 조건을 흉내 낸다
 - 3: 보충 문자(이모지)가 든 글의 길이 경계, 본문이 JSON 객체가 아닐 때의 422
+- 4: 재시작 때 자동 다시 보내기 설정(테스트는 resubmit을 직접 부른다), 여러 세션을 한 번에 confirm할 때 세션별로 나뉘는 것
+- 4: V28의 두 번째 처리에서 enqueue가 실제로 불렸는지(줄 완료만 본다)
 - 3: 고친 뒤 옛 임베딩이 남는 것(`embedded_text_version`이 뒤처짐). 연관 찾기는 그 임베딩을 계속 쓴다
