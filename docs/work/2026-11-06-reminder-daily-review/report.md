@@ -1,0 +1,26 @@
+# Report: 오늘의 복습 문장과 복습 푸시
+
+plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+
+Stopped: none
+Reviewed: none
+
+## Read first
+
+- design: 1분마다 살아 있는 사용자 전부를 500명씩 훑는다. 시간대로 좁히는 최적화는 미룸 (spec Decisions, 위험: 자원소모)
+
+## Assumptions
+
+- slice: 루트 `.env.example`의 `APNS_TEAM_ID=` 등 다섯 줄은 사람이 더한다. 작업 폴더 흐름이 고칠 수 있는 곳(`ship_check.py` 허용 목록) 밖이다. 키가 없으면 `LoggingPushSender`라 서버는 뜬다 (spec "설정")
+- slice: 옛 폴더 `docs/work/2026-10-30-reminder` 지우기는 사람이 한다. 다른 작업 폴더는 허용 목록 밖이다. `docs/work/README.md`의 옛 형식 줄은 단위 5가 지운다 (spec "같이 고칠 문서")
+- slice: V41의 "가짜 `Highlights`가 던짐"은 서버 형을 import하지 않는 방법(DB 값으로 한 사용자의 처리만 실패하게 하는 등)으로 바꿔 읽어도 된다. 테스트 커밋이 구현 없이 컴파일돼야 한다 (action-suggest 회고)
+- slice: 테스트에서 `tick-enabled=false`는 테스트 자바 코드 쪽에서 준다. `server/src/test/resources`는 허용 목록 밖이다
+
+## Changes
+
+## Risk decisions
+
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+
+## Not tested
