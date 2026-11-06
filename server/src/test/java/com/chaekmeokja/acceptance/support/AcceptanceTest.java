@@ -66,6 +66,21 @@ public abstract class AcceptanceTest {
 		registry.add("chaekmeokja.reminder.tick-enabled", () -> "false");
 	}
 
+	/**
+	 * 애플 푸시: 실제 APNs에 갈 수 없어 {@link FakeApns}(HTTP 서버)로 주소와 키를 돌린다
+	 * (docs/work/2026-11-06-reminder-daily-review/spec.md "APNs 연결", "설정"). 모든 컨텍스트가 같은 가짜를 쓴다.
+	 */
+	@DynamicPropertySource
+	static void fakeApns(DynamicPropertyRegistry registry) {
+		FakeApns.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
+	}
+
+	/** 가짜 APNs의 응답 모드와 기록을 테스트마다 지운다 */
+	@BeforeEach
+	void resetFakeApns() {
+		FakeApns.shared().reset();
+	}
+
 	@BeforeEach
 	void setUpClient() {
 		TestClock.shared().reset();
@@ -93,6 +108,11 @@ public abstract class AcceptanceTest {
 
 	protected final FakeProviders providers() {
 		return FakeProviders.shared();
+	}
+
+	/** 가짜 APNs. 판정은 그 테스트가 만든 기기 토큰({@link FakeApns#newToken()})으로 걸러서 한다 */
+	protected final FakeApns apns() {
+		return FakeApns.shared();
 	}
 
 	protected final TestClock clock() {

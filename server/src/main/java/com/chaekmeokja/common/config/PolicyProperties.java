@@ -65,5 +65,6 @@ public record PolicyProperties(
 		@Positive int aiCorrectionContextSentences, // AI 교정에 주는 앞뒤 맥락 문장 수. 앱에 내려주지 않는다
 		@Positive double aiCorrectionMaxChangeRatio, // P-MY-04, 길이 차이 상한 비율. 앱에 내려주지 않는다
 		@NotNull Duration aiCorrectionTimeout, // MY-05, AI 교정 LLM 제한 시간. 앱에 내려주지 않는다
-		@Positive int libraryRecentHighlightsLimit) { // LIB-01, 서재 recentHighlights 수. 앱에 내려주지 않는다
+		@Positive int libraryRecentHighlightsLimit, // LIB-01, 서재 recentHighlights 수. 앱에 내려주지 않는다
+		@NotNull Duration reviewPushLateLimit) { // P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다. 앱에 내려주지 않는다
 }

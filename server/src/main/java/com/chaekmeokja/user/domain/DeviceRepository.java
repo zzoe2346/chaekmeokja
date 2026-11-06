@@ -1,6 +1,7 @@
 package com.chaekmeokja.user.domain;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -20,6 +21,9 @@ public interface DeviceRepository extends JpaRepository<Device, String> {
 				push_token = excluded.push_token, app_version = excluded.app_version, updated_at = excluded.updated_at
 			""", nativeQuery = true)
 	void upsert(String id, long userId, String platform, String pushToken, String appVersion, Instant now);
+
+	/** 그 계정의 기기(복습 푸시) */
+	List<Device> findByUserId(Long userId);
 
 	/** 계정 삭제 때 그 계정의 기기를 모두 지운다 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)

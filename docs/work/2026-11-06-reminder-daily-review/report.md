@@ -23,6 +23,10 @@ Reviewed: none
 - 1: `AcceptanceTest`에 `chaekmeokja.reminder.tick-enabled=false`를 주는 `@DynamicPropertySource`를 더했다(더하기만)
 - 2: `UserAccounts.reminderProfile(userId)`를 더했다(plan Shape에 없음). `TodayReviews.today(userId)`가 한 사람의 시간대를 알아야 한다
 - 2: V14·V15 준비 고침: 10:00으로 옮긴 뒤 액세스 토큰이 정확히 1시간에 만료돼 401이 났다. 판정 줄은 그대로 두고 `refreshed(user)`만 더했다
+- 3: plan과 달리 V25·V26·V27·V31·V32·V35·V51을 단위 3에, V36을 단위 4에 두었다. 선점·기본 본문·200이면 sent는 보내기의 뼈대라 단위 3이 만들고, 그 테스트를 뒤 층에 두면 구현 전에도 통과한다(red 검사). 단위 4는 V28·V29·V30·V36·V49·V50·V52, 단위 5는 V33·V34·V38·V39
+- 3: 가짜 APNs(`FakeApns`, support)를 `AcceptanceTest`의 `@DynamicPropertySource`·`@BeforeEach`로 모든 컨텍스트에 붙였다(더하기만). 테스트 timeout은 2s
+- 3: V41은 가운데 사용자의 기기 토큰에 공백을 넣어 실패를 만든다(가짜 `Highlights`는 인수 테스트 규칙상 못 쓴다)
+- 3: 기기 목록은 선점 전에 읽는다(읽다 실패하면 행이 pending으로 남는다)
 
 ## Risk decisions
 
@@ -39,6 +43,14 @@ Reviewed: none
 | 2: 책 제목이 없으면 `bookTitle`이 null로 나간다 | Low | kept | 책을 지우면 문장이 먼저 없어져 닿지 않는다(V15) | 2 |
 | 2: 서재 조회 트랜잭션 안에서 오늘 행을 만든다 | Low | kept | spec "GET /library의 todayReview" 그대로. 충돌은 ON CONFLICT가 받는다(V7) | 2 |
 | 2: `dismissed`로 바뀐 오늘 문장(V53)을 이 층 테스트가 보지 않는다 | Medium | kept | V53은 plan대로 단위 3에 있다. 구현(`active`)은 이 층에 있다 | 2 |
+| 3: hide_preview·150자 자르기가 이 층에 없어 이 층만 나가면 본문이 실린다 | Medium | kept | 스택은 한꺼번에 머지된다. 단위 5가 한다(V33·V34) | 3 |
+| 3: 선점 뒤 예외·서버 죽음이면 행이 sending에 남아 그날 푸시가 빠진다 | Medium | kept | ADR 0026이 받아들인 최대 한 번의 대가. 기기 읽기는 선점 앞으로 옮겼다 | 3 |
+| 3: 기기를 하나씩 차례로 보내 느린 APNs면 tick이 길어진다 | Medium | kept | MVP 양에서 충분(하루 한 번, 사용자당 기기 1~2대). spec Deferred의 대상 좁히기와 함께 본다 | 3 |
+| 3: 이 층은 실패 원인을 로그에 남기지 않는다 | Low | kept | 단위 4가 상태·reason·예외 종류를 남긴다(V36) | 3 |
+| 3: 키가 비면 서명 실패로 행이 failed | Low | kept | 단위 5의 `LoggingPushSender`(V38) | 3 |
+| 3: 기기 토큰 형식을 보지 않고 경로에 붙인다 | Low | kept | 호스트는 설정값 고정이고, 이상한 토큰은 그 기기만 실패한다 | 3 |
+| 3: active 확인과 선점 사이에 문장이 지워지거나 알림을 끌 수 있다 | Low | kept | 창이 짧고 하루 한 번 | 3 |
+| 3: `PolicyProperties` 주석 중복 | Low | fixed | 지웠다 | 3 |
 
 ## Not tested
 
@@ -50,3 +62,8 @@ Reviewed: none
 - 2: `forReview`의 `active`를 `confirmed`·`deleted` 각각으로 깨 보는 테스트는 삭제 쪽(V14)만 있다
 - 2: V7은 ON CONFLICT 대신 잠금으로 바꿔도 통과한다(결과가 같다)
 - 2: 서재 `savedAt`을 UTC 밖 시간대 사용자로 보지 않는다
+- 3: V41은 `ReminderTicker`의 사용자별 catch를 지나지 않는다(보내기가 기기 실패를 잡아 FAILED로 돌린다). catch를 지워도 통과한다
+- 3: V20·V53의 대조는 같은 날이 아니라 다음 날 새 행으로 본다
+- 3: 선점의 조건부 UPDATE를 일반 UPDATE로 바꿔도 V25·V26이 통과할 수 있다(시점에 기댐). V27은 sending 행을 다시 보내지 않는 것을 본다
+- 3: 푸시 시각 사이에 시간대를 바꾼 경우의 정한 시각 계산
+- 3: `PushMessage`·`PushTarget`·`ApnsProperties`의 toString 가림

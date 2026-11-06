@@ -1,12 +1,15 @@
 package com.chaekmeokja.user.application;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.user.Devices;
+import com.chaekmeokja.user.PushTarget;
 import com.chaekmeokja.user.domain.DeviceRepository;
 import com.chaekmeokja.user.domain.User;
 import com.chaekmeokja.user.domain.UserRepository;
@@ -19,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 푸시를 보내는 것은 reminder다.
  */
 @Service
-public class DeviceService {
+public class DeviceService implements Devices {
 
 	/** 8-4-4-4-12 16진수. {@link java.util.UUID#fromString}은 {@code 1-1-1-1-1}도 받아서 쓰지 않는다 */
 	private static final Pattern UUID_FORM = Pattern
@@ -52,6 +55,12 @@ public class DeviceService {
 		if (devices.deleteOwned(normalize(deviceId), user(userPublicId).id()) == 0) {
 			throw new BusinessException(ErrorCode.NOT_FOUND);
 		}
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<PushTarget> pushTargets(long userId) {
+		return devices.findByUserId(userId).stream().map(d -> new PushTarget(d.id(), d.pushToken())).toList();
 	}
 
 	/** 앱마다 대소문자가 달라도 같은 기기로 보게 소문자로 맞춘다(iOS identifierForVendor는 대문자) */

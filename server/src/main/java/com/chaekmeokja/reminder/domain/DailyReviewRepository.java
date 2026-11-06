@@ -23,6 +23,26 @@ public interface DailyReviewRepository extends JpaRepository<DailyReview, Long> 
 			""", nativeQuery = true)
 	int insertIfAbsent(String publicId, long userId, Long highlightId, LocalDate reviewDate, Instant now);
 
+	/**
+	 * 보내기 전 선점(ADR 0026): {@code pending}일 때만 {@code sending}으로 바꾸고 시도 횟수를 올린다. 1이면 내 것이고, 커밋한 뒤
+	 * 보낸다. 0이면 다른 서버·다른 작업이 먼저 집었다
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			update reviews set push_status = 'sending', push_attempts = push_attempts + 1, push_claimed_at = :now,
+				updated_at = :now
+			where id = :id and push_status = 'pending'
+			""", nativeQuery = true)
+	int claimPush(long id, Instant now);
+
+	/** 보낸 결과를 쓴다. 선점한 행({@code sending})일 때만 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			update reviews set push_status = :status, push_sent_at = :sentAt, updated_at = :now
+			where id = :id and push_status = 'sending'
+			""", nativeQuery = true)
+	int finishPush(long id, String status, Instant sentAt, Instant now);
+
 	Optional<DailyReview> findByUserIdAndReviewDate(Long userId, LocalDate reviewDate);
 
 	/** 그 사용자의 문장별 마지막으로 뽑힌 날. 고를 때 쓴다(P-RVW-03) */
