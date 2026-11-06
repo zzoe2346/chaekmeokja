@@ -83,6 +83,7 @@ class Rvw04TodayReviewDeleteTest extends AcceptanceTest {
 			.containsExactly(tuple(NOV_4, a));
 
 		clock().set(kst("2026-11-04T10:00"));
+		user = refreshed(user);
 		ticks.tick();
 		assertThat(reviews.raw(user.id())).extracting(Raw::reviewDate, Raw::reviewId)
 			.containsExactly(tuple(NOV_4, reviewId));
@@ -117,6 +118,7 @@ class Rvw04TodayReviewDeleteTest extends AcceptanceTest {
 		assertThat(todayReview(user).isNull()).isTrue();
 
 		clock().set(kst("2026-11-04T10:00"));
+		user = refreshed(user);
 		ticks.tick();
 		assertThat(reviews.raw(user.id())).containsExactly(new Raw(NOV_4, reviewId, null));
 		assertThat(todayReview(user).isNull()).isTrue();
