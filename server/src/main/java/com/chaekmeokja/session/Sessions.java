@@ -36,6 +36,12 @@ public interface Sessions {
 	 */
 	ReviewSession lockForReview(long userId, String sessionPublicId);
 
+	/**
+	 * 되짚어 보기를 마친다(REV-12): {@code done}, {@code review_completed_at = 지금}. {@link #lockForReview}로 잠근 같은 트랜잭션에서
+	 * 부른다.
+	 */
+	void completeReview(long sessionId);
+
 	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
 	String publicIdOf(long sessionId);
 

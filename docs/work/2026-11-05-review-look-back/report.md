@@ -15,6 +15,8 @@ Reviewed: none
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
+- review-complete: 고른 범위가 추천 문장을 덮으면(한 문장이 아니어도) 그 추천은 고른 것으로 보고 `dismissed`로 남기지 않는다 (spec "고르지 않은 추천마다 하나")
+- review-complete: `ReviewCompleted.highlightIds`는 내부 ID, 응답 `highlightIds`는 `hl_` 공개 ID다
 - review-draft: PUT 본문의 `selections`·`manualTexts`가 없으면 빈 배열, `skipped`가 없으면 `false`로 본다. `skipped`와 고른 것이 함께 오면 422 `VALIDATION_FAILED`
 - review-draft: `ETag`는 응답 본문의 SHA-256(강한 ETag)이다. 304에도 조회 쿼리는 다 돈다(전송량만 준다) (위험: 자원소모)
 - review-sentences-image: `GET /photos/{id}/sentences`는 `ready` 사진만 문장을 주고 `low_ocr`·`failed`는 `[]`다 (조회의 "ready가 아닌 사진은 배열이 빈다"와 맞춤)
@@ -24,6 +26,8 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- review-complete: plan에서 단위 5였던 V19·V21·V43을 이 층으로 당겼다(완료 API가 여기서 생겨, 단위 5에 두면 구현 전에도 통과한다)
+- review-complete: 이 층에서는 이미 마친 세션에 완료를 다시 보내면 409 `INVALID_STATE`다. 같은 응답 다시 만들기는 단위 5(V32)
 - review-draft: `Photos.changePageNumber(userId, photoPublicId, pageNumber)`·이벤트 `PhotoReplaced`, `Sessions.lockForReview`를 더했다. `lockForReview`는 세션을 잠그고 돌려주기만 하고, 상태 검사는 PUT·완료가 각자 한다
 - review-sentences-image: photo 공개에 `Photos.find(userId, photoPublicId)`를 더했다(다른 문장이 사진을 찾게). `PhotoStorage.presignGet`을 더했다
 - review-read: session 공개에 `findForReview(userId, sessionPublicId)`·`ReviewSession`을 더했다(조회가 세션 상태 검사 없이 내부 ID를 얻게). spec "세션 쪽 바뀌는 것"에 없던 읽기 메서드다
@@ -46,10 +50,15 @@ Reviewed: none
 | 자원소모: `selections` 개수 상한이 파싱 전에 없음 | Medium | kept | 겹치지 않아야 하므로 문장 수를 넘으면 422다. 500이나 데이터 어긋남은 없다 | review-draft |
 | 자원소모: 304에도 조회를 다 만든다 | Medium | kept | spec은 전송량만 요구한다 | review-draft |
 | `manualTexts`에 공백만 있는 글 | Low | kept | spec은 1~500자뿐이다 | review-draft |
+| 중복: 이 층은 장부 없이 세션 잠금만, 재시도는 409 | Medium | kept | 문장은 한 번만 생긴다. 같은 응답은 단위 5·6이 같은 스택에서 맡는다 | review-complete |
+| 부분실패: 409로 롤백되면 만료 닫기도 되돌려진다 | Low | kept | 다음 호출이 다시 닫는다 | review-complete |
+| 권한: `completeReview`가 사용자·상태를 다시 보지 않음 | Low | kept | 내부 ID만 받고 잠근 트랜잭션의 호출처 하나다 | review-complete |
+| 완료가 빈 문장표의 범위를 방어하지 않음 | Low | kept | PUT이 분석 끝 사진의 범위를 문장 수로 막는다 | review-complete |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-complete: `failed` 사진이 섞인 완료, 완료 중간 예외 때 문장 롤백, 계정 삭제 때 `highlights.user_id` FK, V21이 잠금 없이도 통과하는 타이밍인지
 - review-draft: 같은 사진 PUT 동시, PUT과 다시 찍기 동시, 422 때 쪽수 보존, 빈 `selections`·문자열 `pageNumber`·객체가 아닌 본문, 문장 0개 `low_ocr`·`failed` 사진의 선택 422, `updatedAt` 갱신
 - review-sentences-image: 서명 주소의 실제 유효 시간(`X-Amz-Expires`)과 만료 뒤 GET 실패, `low_ocr`·`failed`의 다른 문장 응답, 원본 보기가 세션 상태를 따지지 않는 것
 - review-read: 서로 다른 `mark_group`이 `idx`상 바로 이어지는 경우, `mark_type`이 섞인 묶음의 `markType`(첫 문장 값)

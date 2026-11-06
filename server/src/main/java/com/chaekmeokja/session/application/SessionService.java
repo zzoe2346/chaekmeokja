@@ -154,6 +154,14 @@ public class SessionService implements Sessions {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
+	@Override
+	@Transactional
+	public void completeReview(long sessionId) {
+		sessions.findById(sessionId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND))
+			.completeReview(clock.instant());
+	}
+
 	private static ReviewSession reviewSession(ReadingSession session) {
 		return new ReviewSession(session.id(), session.publicId(), session.status().value(),
 				session.reviewCompletedAt() != null);

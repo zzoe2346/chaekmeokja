@@ -6,6 +6,7 @@ import java.security.Principal;
 import java.util.HexFormat;
 import java.util.Map;
 
+import com.chaekmeokja.review.application.CompleteView;
 import com.chaekmeokja.review.application.DraftView;
 import com.chaekmeokja.review.application.ReviewService;
 import com.chaekmeokja.review.application.ReviewView;
@@ -14,8 +15,10 @@ import com.chaekmeokja.review.application.SentencesView;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 import tools.jackson.databind.JsonNode;
@@ -53,6 +56,13 @@ class ReviewController {
 	Map<String, DraftView> saveDraft(Principal principal, @PathVariable String sessionId, @PathVariable String photoId,
 			@RequestBody(required = false) JsonNode body) {
 		return Map.of("draft", reviewService.saveDraft(principal.getName(), sessionId, photoId, body));
+	}
+
+	/** REV-12. 200 + 확정한 문장 수·ID와 다음 화면 */
+	@PostMapping("/sessions/{sessionId}/review/complete")
+	CompleteView complete(Principal principal, @PathVariable String sessionId,
+			@RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey) {
+		return reviewService.complete(principal.getName(), sessionId, idempotencyKey);
 	}
 
 	/** REV-14. 200 + 페이지 문장 전체 */
