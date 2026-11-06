@@ -1,5 +1,6 @@
 package com.chaekmeokja.session;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,6 +53,9 @@ public interface Sessions {
 
 	/** {@code reviewing} 세션을 {@code ended_at} 내림차순으로 최대 {@code limit}개(REV-13). 만료 세션을 먼저 닫는다 */
 	List<ReviewingSession> reviewing(long userId, int limit);
+
+	/** 그 세션들 중 끝난 것의 ID와 끝난 시각. 없거나 열린 세션은 빠진다 */
+	List<EndedRef> ended(Collection<Long> sessionIds);
 
 	/** {@code reviewing} 세션 수(REV-13 {@code pendingTotal}) */
 	long reviewingCount(long userId);

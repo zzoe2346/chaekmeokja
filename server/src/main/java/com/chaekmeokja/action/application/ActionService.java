@@ -4,13 +4,17 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.chaekmeokja.action.Actions;
+import com.chaekmeokja.action.PendingAction;
 import com.chaekmeokja.action.domain.ActionItem;
 import com.chaekmeokja.action.domain.ActionItemRepository;
+import com.chaekmeokja.action.domain.SuggestionState;
+import com.chaekmeokja.action.domain.SuggestionStateRepository;
 import com.chaekmeokja.book.Books;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
@@ -22,6 +26,7 @@ import com.chaekmeokja.highlight.HighlightRef;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,9 +48,12 @@ public class ActionService implements Actions {
 
 	private final Clock clock;
 
-	ActionService(ActionItemRepository items, Highlights highlights, Books books, UserAccounts userAccounts,
-			PolicyProperties policies, Clock clock) {
+	private final SuggestionStateRepository states;
+
+	ActionService(ActionItemRepository items, SuggestionStateRepository states, Highlights highlights, Books books,
+			UserAccounts userAccounts, PolicyProperties policies, Clock clock) {
 		this.items = items;
+		this.states = states;
 		this.highlights = highlights;
 		this.books = books;
 		this.userAccounts = userAccounts;
@@ -137,6 +145,29 @@ public class ActionService implements Actions {
 			items.flush();
 		}
 		return views(List.of(item)).getFirst();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<PendingAction> pending(long userId, int limit) {
+		List<SuggestionState> generated = states.findByUserIdAndStatusOrderByGeneratedAtDesc(userId,
+				SuggestionState.GENERATED, Limit.of(limit));
+		if (generated.isEmpty()) {
+			return List.of();
+		}
+		Map<Long, Integer> proposed = new HashMap<>();
+		for (Object[] row : items.countProposed(generated.stream().map(SuggestionState::sessionId).toList())) {
+			proposed.put((Long) row[0], ((Number) row[1]).intValue());
+		}
+		return generated.stream()
+			.map(s -> new PendingAction(s.sessionId(), proposed.getOrDefault(s.sessionId(), 0), s.generatedAt()))
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public long pendingCount(long userId) {
+		return states.countByUserIdAndStatus(userId, SuggestionState.GENERATED);
 	}
 
 	@Override

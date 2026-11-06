@@ -1,10 +1,13 @@
 package com.chaekmeokja.action.domain;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -108,5 +111,15 @@ public interface SuggestionStateRepository extends JpaRepository<SuggestionState
 			WHERE session_id = :sessionId AND status = 'generated'
 			""", nativeQuery = true)
 	int markFinished(long sessionId, Instant now);
+
+	/** 서재 pending: 그 사용자의 {@code generated} 상태, 처음 만든 시각 최근 순 */
+	List<SuggestionState> findByUserIdAndStatusOrderByGeneratedAtDesc(Long userId, String status, Limit limit);
+
+	long countByUserIdAndStatus(Long userId, String status);
+
+	/** 세션을 지울 때(LIB-05) 그 세션들의 상태 행을 지운다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "DELETE FROM action_suggestion_states WHERE session_id IN (:sessionIds)", nativeQuery = true)
+	int deleteBySessions(Collection<Long> sessionIds);
 
 }

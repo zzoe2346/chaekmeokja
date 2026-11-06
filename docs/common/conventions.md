@@ -52,14 +52,14 @@
 | 되짚어 보기 | GET | `/photos/{photoId}/image` | 원본 사진 보기용 URL. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-07, REV-10 |
 | 되짚어 보기 | PUT | `/sessions/{sessionId}/review/photos/{photoId}` | 사진 한 장의 선택·직접 입력·건너뛰기·쪽수 임시 저장. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-02\~05, REV-10, REV-13, CAP-06 |
 | 되짚어 보기 | POST | `/sessions/{sessionId}/review/complete` | 되짚어 보기 마침 → 문장 확정. 기준 [`review-look-back`](../work/2026-11-05-review-look-back/spec.md) | REV-12 |
-| 해보기 | POST | `/sessions/{sessionId}/action-suggestions` | 오늘 해볼 것 최대 3개 받기(이미 있으면 그대로) | ACT-01, ACT-04, ACT-07 |
-| 해보기 | POST | `/sessions/{sessionId}/action-suggestions/regenerate` | 다시 제안받기(고르지 않은 것만 교체) | ACT-02 |
-| 해보기 | POST | `/sessions/{sessionId}/action-suggestions/finish` | 고른 것 저장(문구 고쳐서 가능), 0개면 넘기기 | ACT-02, ACT-03 |
-| 해보기 | GET | `/sessions/{sessionId}/summary` | 완료 요약 | ACT-05 |
-| 해보기 | GET | `/actions` | 해볼 것 / 해본 것 목록(`?status=todo\|done`) | MY-06 |
-| 해보기 | GET | `/actions/{actionId}` | 해보기 상세와 출처 문장 | MY-07 |
-| 해보기 | PATCH | `/actions/{actionId}` | 문구 수정, 완료·되돌리기 | MY-06, MY-08 |
-| 해보기 | DELETE / POST | `/actions/{actionId}`, `/actions/{actionId}/restore` | 삭제와 실행 취소 | MY-09 |
+| 해보기 | POST | `/sessions/{sessionId}/action-suggestions` | 오늘 해볼 것 최대 3개 받기(이미 있으면 그대로). 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | ACT-01, ACT-04, ACT-07 |
+| 해보기 | POST | `/sessions/{sessionId}/action-suggestions/regenerate` | 다시 제안받기(고르지 않은 것만 교체). 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | ACT-02 |
+| 해보기 | POST | `/sessions/{sessionId}/action-suggestions/finish` | 고른 것 저장(문구 고쳐서 가능), 0개면 넘기기. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | ACT-02, ACT-03 |
+| 해보기 | GET | `/sessions/{sessionId}/summary` | 완료 요약. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | ACT-05, ACT-06 |
+| 해보기 | GET | `/actions` | 해볼 것 / 해본 것 목록(`?status=todo\|done`). 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-06 |
+| 해보기 | GET | `/actions/{actionId}` | 해보기 상세와 출처 문장. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-07 |
+| 해보기 | PATCH | `/actions/{actionId}` | 문구 수정, 완료·되돌리기. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-06, MY-08 |
+| 해보기 | DELETE / POST | `/actions/{actionId}`, `/actions/{actionId}/restore` | 삭제와 실행 취소. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-09 |
 | 문장 | GET | `/highlights` | 내 문장 목록·검색(`?bookId&q`) | MY-01, MY-02 |
 | 문장 | GET | `/highlights/{highlightId}` | 문장 상세 | MY-03 |
 | 문장 | GET | `/highlights/{highlightId}/similar` | 비슷한 문장 | MY-04 |
@@ -86,7 +86,7 @@ stateDiagram-v2
 ```
 
 - 세션 `done`에는 두 가지가 있다: 사진 없이 끝난 것(늦은 사진을 받으면 `reviewing`으로 돌아감)과 `review/complete`를 마친 것(사진을 더 받지 않음, `SESSION_CLOSED`). 둘은 `review_completed_at`으로 구분한다.
-- "이어서 하기"(`GET /library`의 `pending`)는 `reviewing` 세션과, `done`이지만 `proposed` 해보기가 남은 세션이다. 별도 상태는 두지 않는다.
+- "이어서 하기"(`GET /library`의 `pending`)는 `reviewing` 세션과, `done`이고 해보기 제안이 `generated`(만들었지만 마치지 않음)인 세션이다([`action-suggest`](../work/2026-11-05-action-suggest/spec.md)). 별도 상태는 두지 않는다.
 
 ```mermaid
 stateDiagram-v2
@@ -114,7 +114,7 @@ stateDiagram-v2
 |  | `dismissed` | 미리 선택됐지만 푼 것, 또는 보여 준 추천 중 고르지 않은 것. 화면에는 안 나오고 해제율·채택률 계산에만 쓴다 |
 | 문장 `detectedBy` | `opencv` · `llm` · `user` | 표시 감지 · LLM이 고름(핵심 문장 추천, 또는 애매한 밑줄의 LLM 보조 판별) · 다른 문장에서 고름이나 직접 입력. `llm`의 두 경우는 `markType`으로 가른다: 추천은 `none`, 표시 판별은 `underline` 등 표시 종류. 해제율·채택률은 이 조합으로 따로 센다 |
 | 문장 `markType` | `highlighter` · `underline` · `none` · `manual` | 형광펜 · 밑줄 · 표시 없음(추천·고름) · 직접 입력 |
-| 해보기 `status` | `proposed` → `todo` · `dismissed` · `replaced` | 제안 단계(세션당 최대 3개). finish에서 고른 것은 `todo`, 고르지 않은 것은 `dismissed`, regenerate로 바뀐 것은 `replaced` |
+| 해보기 `status` | `proposed` → `todo` · `dismissed` · `replaced` | 제안 단계(세션당 최대 3개). finish에서 고른 것은 `todo`, 고르지 않은 것은 `dismissed`, regenerate로 바뀐 것은 `replaced`. 세션의 제안 상태(`none`·`generating`·`generated`·`finished`)는 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) "제안 상태" 표 |
 |  | `todo` ↔ `done` | 해볼 것 / 해본 것 |
 |  | `deleted_at` | 상태와 별도인 소프트 삭제 시각. 10분 안에 restore 가능 |
 

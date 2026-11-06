@@ -59,12 +59,12 @@
 | S08 되짚어 보기 | 글자를 거의 못 읽은 사진 | [`S08-review-low-ocr`](../design/screens/S08-review-low-ocr.png) | REV-08 |
 | S08 되짚어 보기 | 아직 안 올라간 사진, 마치기 잠김 | [`S08-review-uploading`](../design/screens/S08-review-uploading.png) | REV-15, CAP-05 |
 | S08 직접 입력 시트 | 원본 보며 입력 | [`S08-manual-input`](../design/screens/S08-manual-input.png) | REV-10 |
-| S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `work/2026-10-30-action/spec.md` ACT-01~03 |
+| S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `work/2026-11-05-action-suggest/spec.md` ACT-01~03 |
 | S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-10-30-highlights/spec.md` MY-03~05 |
 | S13 AI로 고치기 시트 | 미리 보기와 적용 | [`S13-ai-fix`](../design/screens/S13-ai-fix.png) | MY-05, P-MY-02 |
-| S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | MY-06, MY-09 |
+| S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-10-30-reminder/spec.md` RVW-03 |
-| S18 해보기 상세 | 해볼 것 상태 | [`S18-action-detail`](../design/screens/S18-action-detail.png) | MY-07, MY-08 |
+| S18 해보기 상세 | 해볼 것 상태 | [`S18-action-detail`](../design/screens/S18-action-detail.png) | `work/2026-11-05-action-suggest/spec.md` MY-07, MY-08 |
 | S19 업데이트 필요 | 최소 버전보다 낮을 때 | [`S19-update-required`](../design/screens/S19-update-required.png) | 위 표 S19 |
 
 ### 시안이 없는 화면
@@ -75,7 +75,7 @@
 | --- | --- |
 | S01 로그인 버튼 화면 | 소셜 로그인 버튼은 각 공급자 가이드를 따른다(AUTH-01) |
 | S04 책 추가 | 제목·저자 입력(LIB-03) |
-| S11 독서 완료 요약 | ACT-05, 첫 문장 세션의 알림 묻기 ACT-06 |
+| S11 독서 완료 요약 | `work/2026-11-05-action-suggest/spec.md` ACT-05, 첫 문장 세션의 알림 묻기 ACT-06 |
 | S12 내 문장 | 책별 목록, 검색(MY-01, MY-02). 카드는 SentenceCard |
 | S15 책 상세 | LIB-04~06 |
 | S17 설정 | SET-01~06 |

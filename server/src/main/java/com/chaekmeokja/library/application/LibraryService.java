@@ -1,9 +1,13 @@
 package com.chaekmeokja.library.application;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.chaekmeokja.action.Actions;
+import com.chaekmeokja.action.PendingAction;
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
 import com.chaekmeokja.book.Books;
@@ -12,6 +16,7 @@ import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.review.Reviews;
+import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
@@ -58,7 +63,7 @@ public class LibraryService {
 		long userId = userId(userPublicId);
 		BookCounts counts = books.countByStatus(userId);
 		var openSession = sessions.openSession(userId).orElse(null);
-		return new Library(openSession, pending(userId), sessions.reviewingCount(userId), books.readingBooks(userId, policies.libraryReadingBooksLimit()), counts.reading(),
+		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), books.readingBooks(userId, policies.libraryReadingBooksLimit()), counts.reading(),
 				counts.finished());
 	}
 
@@ -84,8 +89,37 @@ public class LibraryService {
 		return detail(userId, books.change(userId, bookPublicId, change));
 	}
 
+	/** REV-13·ACT-07. 되짚어 보기 줄과 해보기 줄을 끝난 시각 최근 순으로 섞어 {@code library-pending-limit}개 */
+	private List<PendingLine> pending(long userId) {
+		int limit = policies.libraryPendingLimit();
+		List<PendingLine> lines = new ArrayList<>(pendingReviews(userId));
+		lines.addAll(pendingSuggestions(userId, limit));
+		lines.sort(Comparator.comparing(PendingLine::endedAt).reversed());
+		return List.copyOf(lines.subList(0, Math.min(limit, lines.size())));
+	}
+
+	/** ACT-07. 고르다 만 제안이 있는 세션과 그 책 제목 */
+	private List<PendingSuggestion> pendingSuggestions(long userId, int limit) {
+		List<PendingAction> pending = actions.pending(userId, limit);
+		if (pending.isEmpty()) {
+			return List.of();
+		}
+		Map<Long, EndedRef> ended = sessions.ended(pending.stream().map(PendingAction::sessionId).toList())
+			.stream()
+			.collect(Collectors.toMap(EndedRef::id, e -> e));
+		Map<Long, String> titles = books.titles(ended.values().stream().map(EndedRef::bookId).distinct().toList());
+		return pending.stream()
+			.filter(p -> ended.containsKey(p.sessionId()))
+			.map(p -> {
+				EndedRef session = ended.get(p.sessionId());
+				return new PendingSuggestion(session.publicId(), titles.get(session.bookId()), p.suggestionCount(),
+						session.endedAt());
+			})
+			.toList();
+	}
+
 	/** REV-13. 세션·임시 저장·책 제목을 한 번씩 모아 읽는다 */
-	private List<PendingReview> pending(long userId) {
+	private List<PendingReview> pendingReviews(long userId) {
 		List<ReviewingSession> reviewing = sessions.reviewing(userId, policies.libraryPendingLimit());
 		if (reviewing.isEmpty()) {
 			return List.of();

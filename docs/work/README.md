@@ -66,6 +66,6 @@ MVP 기획을 옮겨 둔 폴더다. intent는 링크뿐이고 요구사항과 �
 | [`2026-10-30-auth`](2026-10-30-auth/spec.md) | AUTH | 인증과 계정 연결. AUTH-01·02 구현됨. AUTH-04는 [`2026-11-04-user-settings`](2026-11-04-user-settings/spec.md)로 옮김 | `auth` |
 | [`2026-10-30-session-capture`](2026-10-30-session-capture/spec.md) | SES, CAP | 독서 세션과 촬영. SES는 [`2026-11-05-session-reading`](2026-11-05-session-reading/spec.md), CAP는 [`2026-11-05-photo-capture`](2026-11-05-photo-capture/spec.md)로 옮김. 모두 옮겼으니 폴더는 사람이 지운다 | `session`, `photo` |
 | [`2026-10-30-review`](2026-10-30-review/spec.md) | REV | 되짚어 보기. [`2026-11-05-review-look-back`](2026-11-05-review-look-back/spec.md)로 옮김. 폴더는 사람이 지운다 | `review` |
-| [`2026-10-30-action`](2026-10-30-action/spec.md) | ACT, MY-06~09 | 해보기 | `action` |
+| [`2026-10-30-action`](2026-10-30-action/spec.md) | ACT, MY-06~09 | 해보기. [`2026-11-05-action-suggest`](2026-11-05-action-suggest/spec.md)로 옮김. 폴더는 사람이 지운다 | `action` |
 | [`2026-10-30-highlights`](2026-10-30-highlights/spec.md) | MY-01~05 | 내 문장 | `highlight` |
 | [`2026-10-30-reminder`](2026-10-30-reminder/spec.md) | RVW | 복습 알림 | `reminder` |
