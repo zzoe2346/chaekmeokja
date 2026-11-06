@@ -1,6 +1,6 @@
 # Report: 사진 등록, 업로드, 분석 작업 등록
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #90~#97
 
 Stopped: none
 Reviewed: none
@@ -28,6 +28,7 @@ Reviewed: none
 ## Changes
 
 - 6: 준비 고침 한 번. V19가 같은 사용자의 두 번째 세션을 열 때 같은 제목의 책을 더해 409 BOOK_DUPLICATE가 났다. 두 번째 세션은 다른 제목의 책으로 연다(도우미 `startWithNewBook(user, title)`를 더함)
+- 7: 준비 고침 한 번. V30이 `@DirtiesContext`로 컨텍스트를 닫자 함께 쓰는 PostgreSQL 컨테이너 빈도 내려가 다른 테스트 114개가 연결 거부로 실패했다. 컨텍스트는 두고 테스트 뒤 그 컨텍스트의 예약 작업만 멈춘다(`ScheduledAnnotationBeanPostProcessor.destroy()`)
 
 ## Risk decisions
 
@@ -58,6 +59,13 @@ Reviewed: none
 | 다시 찍기 뒤 같은 키 재시도(INVALID_STATE → 200) 테스트 없음 | Medium | kept | 코드는 INVALID_STATE에서도 같은 키를 다시 본다. V5·V8과 같은 길 | 단위 6 |
 | 워커가 임대 중인 사진을 다시 찍기 | Medium | kept | 작업 행을 지우면 워커의 쓰기가 0행이 된다(ADR 0011). 워커 폴더가 확인한다 | 단위 6 |
 | 지운 뒤 이전 사진 주소로 늦게 올린 파일이 고아로 남음 | Low | kept | 용량 문제뿐이다. 주소는 10분이면 끝난다 | 단위 6 |
+| 계속 실패하는 줄이 배치 앞을 막아 뒤 줄을 못 지움 | Low | fixed | 시도 횟수, ID 순으로 집는다 | 단위 7 |
+| `work/README.md` 옛 폴더 줄과 폴더를 지우지 않음(spec "같이 고칠 문서"와 다름) | Medium | kept | 다른 작업 폴더를 고치면 `/ship` 검사 3이 막는다(Read first slice 줄). 줄 내용을 "모두 옮김, 사람이 지운다"로 바꿨다 | 단위 7 |
+| `server/CLAUDE.md` 패키지 구조 | Low | kept | 확인했다. `photo/`·`job/` 설명이 아직 맞아 고치지 않는다(파일 지우기는 `photo` 안의 일) | 단위 7 |
+| V29가 기본 5분 주기 작업과 겹치면 줄이 먼저 지워질 수 있음 | Low | kept | 삭제와 단언 사이 몇 ms다. REV-08 V16도 같다 | 단위 7 |
+| 파일 지우기 작업이 트랜잭션 안에서 저장소를 부름(연결·행 잠금을 오래 쥠) | Medium | kept | spec Decisions가 받아들였다. SDK 시간 제한(전체 10초, 시도 3초)이 쥐는 시간을 묶는다 | 단위 7 |
+| 책을 지운 뒤 아직 유효한 업로드 주소로 올린 파일이 고아로 남음 | Medium | kept | 주소는 10분이면 끝나고 용량 문제뿐이다 | 단위 7 |
+| 지우기가 계속 실패해도 로그·지표가 없음 | Low | kept | `attempts`·`last_error`가 DB에 남는다 | 단위 7 |
 
 ## Not tested
 
@@ -73,4 +81,5 @@ Reviewed: none
 - 4: V2는 작은 쪽(`byteSize - 1`)만 보고, 저장소가 틀린 크기를 거절했는지는 보지 않는다
 - 5: PATCH의 이상한 본문(객체·배열·소수·본문 없음·깨진 JSON), `registered` 밖 상태·끝난 세션에서 고치기, 동시 PATCH는 보지 않는다
 - 6: 이전 사진이 `processing`(임대 중)인 경우, 새 사진 키가 `storage_deletions`에 들어가지 않는지, 끝난 세션에서 다시 찍기, 다른 사용자의 사진 ID, 다시 찍기의 같은 키 재전송은 보지 않는다
+- 7: 저장소 실패와 재시도, 배치 한도, 여러 서버의 `SKIP LOCKED`, `processing` 작업 취소, 다시 찍기로 바뀐 사진(`replaced_by`)이 있는 책, 세션 여러 개·사진 없는 책 삭제는 보지 않는다
 - 1: V4는 검사 실패 때 `photoCount`가 0인지 보지 않는다

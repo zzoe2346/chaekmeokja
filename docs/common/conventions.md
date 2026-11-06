@@ -44,9 +44,9 @@
 | 세션 | POST | `/sessions` | 독서 시작 | SES-01 |
 | 세션 | GET | `/sessions/{sessionId}` | 세션 상태, 사진 수, 읽은 시간 | SES-02 |
 | 세션 | POST | `/sessions/{sessionId}/end` | 독서 끝 | SES-03 |
-| 사진 | POST | `/sessions/{sessionId}/photos` | 사진 등록 + 업로드 URL 발급(다시 찍기면 교체) | CAP-01, CAP-04, CAP-06, REV-08 |
-| 사진 | POST | `/photos/{photoId}/uploaded` | 업로드 완료 통보 → 분석 작업 등록 | CAP-04, CAP-05 |
-| 사진 | PATCH | `/photos/{photoId}` | 쪽수 고치기 | CAP-06 |
+| 사진 | POST | `/sessions/{sessionId}/photos` | 사진 등록 + 업로드 URL 발급(다시 찍기면 교체). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-01, CAP-04, CAP-06, REV-08 |
+| 사진 | POST | `/photos/{photoId}/uploaded` | 업로드 완료 통보 → 분석 작업 등록. 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-04, CAP-05 |
+| 사진 | PATCH | `/photos/{photoId}` | 쪽수 고치기. 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | CAP-06 |
 | 되짚어 보기 | GET | `/sessions/{sessionId}/review` | 사진별 표시한 문장·추천 문장·처리 상태 | REV-01\~03, REV-06, REV-08 |
 | 되짚어 보기 | GET | `/photos/{photoId}/sentences` | 이 페이지의 다른 문장(페이지 전체 문장) | REV-14 |
 | 되짚어 보기 | GET | `/photos/{photoId}/image` | 원본 사진 보기용 URL | REV-07, REV-10 |
@@ -99,6 +99,9 @@ stateDiagram-v2
     processing --> low_ocr: 신뢰도 미달(P-REV-03)
     processing --> queued: 실패 · 재시도 3회까지
     processing --> failed: 재시도 소진
+    registered --> replaced: 다시 찍기
+    queued --> replaced: 다시 찍기
+    processing --> replaced: 다시 찍기
     ready --> replaced: 다시 찍기
     low_ocr --> replaced: 다시 찍기
     failed --> replaced: 다시 찍기

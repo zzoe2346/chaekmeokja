@@ -50,4 +50,11 @@ final class SessionRequests {
 			.body(Map.of()).exchange();
 	}
 
+	/** 이 책(bk_…)으로 세션을 시작해 세션 ID(se_…)를 돌려준다. 책 ID가 따로 필요할 때(책 지우기) */
+	static String startId(TestUser user, String bookId) {
+		RestTestClient.ResponseSpec response = user.api().post().uri("/sessions")
+			.contentType(MediaType.APPLICATION_JSON).body(Map.of("bookId", bookId)).exchange();
+		return expectJson(response, 201).get("id").asString();
+	}
+
 }

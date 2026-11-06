@@ -15,7 +15,7 @@
 |  |  | 다른 공급자(카카오·구글·네이버), 계정 연결(AUTH-03) | 두 번째 공급자를 붙일 때 | |
 | 2 | `settings` | `PATCH /me/settings`, `DELETE /me`(애플 토큰 해지 포함), 기기 등록 | | 완료 #49 #50 #51 #53 #54 |
 | 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | | 완료 #57 #58 #59 #60 #61 #62 |
-| 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 | SES 완료 #70 #71 #73~#76, CAP 남음 |
+| 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 | SES 완료 #70 #71 #73~#76, CAP 완료 #90~#97 |
 | 5 | `review` | 워커 결과(페이지 문장, 표시)는 인수 테스트 지원 코드로 흉내 낸다 | ADR 0013 채택 | |
 | 6 | `action` | 해보기 제안·저장·목록 | ADR 0014 채택 | |
 | 7 | `highlights` | MY-04 비슷한 문장과 임베딩은 마지막에 | 임베딩 모델은 ADR 0025로 정함 | |

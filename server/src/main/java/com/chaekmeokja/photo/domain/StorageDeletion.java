@@ -42,6 +42,12 @@ public class StorageDeletion {
 		return deletion;
 	}
 
+	/** 저장소에서 지우지 못했다. 오류 종류(예외 이름)만 남긴다 */
+	public void failed(String errorKind) {
+		this.attempts++;
+		this.lastError = errorKind;
+	}
+
 	public Long id() {
 		return id;
 	}

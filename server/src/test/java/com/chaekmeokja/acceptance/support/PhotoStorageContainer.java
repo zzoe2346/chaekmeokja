@@ -1,11 +1,19 @@
 package com.chaekmeokja.acceptance.support;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.Map;
 
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 /**
  * 인수 테스트가 쓰는 실제 객체 저장소(S3 호환 SeaweedFS, ADR 0018). 사진 업로드는 앱이 받은 주소로 저장소에 직접 올리므로
@@ -53,6 +61,36 @@ public final class PhotoStorageContainer {
 
 	private static String endpoint() {
 		return "http://" + CONTAINER.getHost() + ":" + CONTAINER.getMappedPort(S3_PORT);
+	}
+
+	/**
+	 * 테스트 버킷에 이 키의 파일이 있는지 저장소에 직접 HEAD로 묻는다. 서버가 파일을 지웠는지는 API로 볼 수 없어
+	 * (docs/work/2026-11-05-photo-capture/spec.md "저장소 파일 지우기") 테스트가 저장소를 직접 본다.
+	 */
+	public static boolean exists(String key) {
+		serverProperties();
+		try (S3Client s3 = client()) {
+			s3.headObject(HeadObjectRequest.builder().bucket(BUCKET).key(key).build());
+			return true;
+		}
+		catch (NoSuchKeyException e) {
+			return false;
+		}
+		catch (S3Exception e) {
+			if (e.statusCode() == 404) {
+				return false;
+			}
+			throw e;
+		}
+	}
+
+	private static S3Client client() {
+		return S3Client.builder()
+			.endpointOverride(URI.create(endpoint()))
+			.region(Region.of(REGION))
+			.credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY)))
+			.forcePathStyle(true)
+			.build();
 	}
 
 }
