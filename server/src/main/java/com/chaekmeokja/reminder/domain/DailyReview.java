@@ -16,6 +16,14 @@ import jakarta.persistence.Table;
 @Table(name = "reviews")
 public class DailyReview {
 
+	public static final String PENDING = "pending";
+
+	public static final String SENT = "sent";
+
+	public static final String NO_DEVICE = "no_device";
+
+	public static final String FAILED = "failed";
+
 	@Id
 	private Long id;
 
