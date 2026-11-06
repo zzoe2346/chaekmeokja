@@ -639,6 +639,11 @@ def check_ci(res, layer, pr):
         res.add("FAIL", layer, "1", "%s가 모두 건너뜀이다" % kind)
 
 
+def mentions_verify(vid, text):
+    """글에 V<번호>가 있나. 뒤에 한글 조사가 붙어도(`V59는`) 찾고, 더 긴 번호(`V590`)나 낱말 속(`XV59`)은 뺀다"""
+    return re.search(r'(?<![A-Za-z0-9])V%s(?!\d)' % vid, text) is not None
+
+
 def red_check(res, layer, test_commit, report_text):
     """구현 전 실패 확인: T(아래 층 코드 + 이 층 테스트)에서 새 테스트가 실패해야 한다"""
     here = Path(__file__).resolve().parent
@@ -653,7 +658,7 @@ def red_check(res, layer, test_commit, report_text):
     not_tested = report_section(report_text, "Not tested")
     for name in data["green"]:
         vid = re.search(r'\bV(\d+)\b', name)
-        if vid and re.search(r'\bV%s\b' % vid.group(1), not_tested):
+        if vid and mentions_verify(vid.group(1), not_tested):
             res.add("NOTE", layer, "red", "구현 전에도 통과(report Not tested에 이유 있음): %s" % name[:80])
         else:
             res.add("FAIL", layer, "red", "구현 전에도 통과하는 테스트(아무것도 확인하지 않을 수 있다): %s" % name[:80])
