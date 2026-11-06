@@ -12,6 +12,7 @@ Reviewed: none
 - design: LLM 응답의 근거는 번호(`S1`…)로 받고 서버가 문구 길이·근거 범위를 검사, 어긋난 제안은 버림 (spec Decisions, 위험: 외부호출)
 - design: 외 5개는 spec Decisions
 - slice: 단위가 여덟 개다. 제안·다시 제안·저장(1~4)과 목록·삭제·요약·서재(5~8)를 두 폴더로 나눴어야 했다
+- 8: 서재 `pending`의 `type: action` 줄에는 `photoCount`·`remainingPhotoCount`가 없다(`NON_NULL`). 앱은 `type`으로 갈라 읽어야 한다
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
@@ -38,6 +39,8 @@ Reviewed: none
 - 1: 테스트 준비 두 가지를 이 층의 테스트 커밋에 넣었다(푸시 전이라 준비 고침 커밋을 따로 두지 않았다). ① 클래스패스의 Apache HttpClient가 503에 POST를 1초 뒤 다시 보내 V8·V9가 첫 응답을 못 봤다 → 새 도우미 `NoRetryApi`(JDK 클라이언트)로 제안 받기를 부른다. ② 설정이 다른 컨텍스트가 둘 늘어 테스트 DB 연결(100)이 모자랐다 → 두 테스트 바탕의 연결 풀을 작게(4·2). 처음엔 `TestcontainersConfiguration`·`AcceptanceTest`를 고쳤다가 채점 파일·있던 도우미라 되돌렸다
 - 5: 공개 `Actions`를 `ActionService`가 구현한다(따로 클래스를 두지 않음). library의 `BookDetail`에 `actionCount`를 더했다
 - 7: V39 준비 고침 커밋 — 열린 세션을 먼저 열어 사진 없이 끝낼 세션을 시작하지 못했다(사용자당 열린 세션 하나). 준비 순서만 바꿨다
+- 8: 리스너 이름을 `ActionSessionsDeletingListener`로 했다. photo의 `SessionsDeletingListener`와 빈 이름이 겹쳐 컨텍스트가 뜨지 않았다
+- 8: plan Touches의 `.env.example`은 고치지 않았다(Assumptions 1, 고칠 수 있는 곳 밖)
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -81,6 +84,11 @@ Reviewed: none
 | 요약이 여러 번 따로 읽어 동시 지우기와 어긋날 수 있음 | Low | kept | 한 트랜잭션 안의 읽기뿐이고 숫자 하나가 어긋날 뿐이다 | action-summary |
 | 지운 계정의 `notificationAsked`=true 분기 테스트 없음 | Low | kept | 로그인 단계가 지운 계정을 먼저 거른다. 묻지 않는 안전한 쪽 | action-summary |
 | `HighlightRepository` javadoc 순서가 엇갈림 | Low | fixed | 새 메서드를 기존 javadoc 위로 옮겼다 | action-summary |
+| `pending` 후보를 `generated_at`으로 20개 자른 뒤 `endedAt`으로 합쳐, 각 20개를 넘으면 빠지는 줄이 생길 수 있음 | Medium | kept | spec Decisions "`pending` 순서"가 정한 것. action이 세션 표를 읽지 않는다 | action-library |
+| `pendingTotal`(두 수의 합)과 줄(끝난 세션만)이 어긋날 수 있음 | Medium | kept | 제안은 되짚어 보기를 마친 세션에만 생겨 `reviewing`이면서 `generated`일 수 없고, 세션을 지우면 상태 행도 지운다. 정상 경로에서는 닿지 않는다 | action-library |
+| 책 제목이 없으면 `bookTitle`이 null | Low | kept | 책을 지우면 세션과 상태 행도 같은 트랜잭션에서 지운다 | action-library |
+| `countProposed`의 `(Long)` 형변환 | Low | kept | V50이 이 경로를 지난다 | action-library |
+| 리스너 실패 때 책 삭제 롤백 테스트 없음 | Low | kept | 같은 트랜잭션의 `@EventListener`라 함께 롤백된다 | action-library |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -108,3 +116,6 @@ Reviewed: none
 - 7: 문장 ID 순서와 확정 시각 순서가 어긋날 때 첫 세션 판정
 - 7: 두 사용자가 모두 문장을 가질 때 `firstConfirmedSessionId`의 사용자 거르기
 - 7: 지운 계정의 `notificationAsked`
+- 8: V59는 구현 전에도 통과한다. library → action 의존을 단위 5(LIB-04 `actionCount`)가 이미 만들었고, 다른 방향 단언도 앞 단위 코드에서 맞다. 이 단위가 잘못된 방향을 더하면 실패한다
+- 8: 각 종류가 20개를 넘고 `generated_at` 순서와 `endedAt` 순서가 다를 때의 잘림, review·action 줄이 섞여 20개를 넘을 때
+- 8: `proposed`가 0개인 `generated` 세션(`suggestionCount: 0`)

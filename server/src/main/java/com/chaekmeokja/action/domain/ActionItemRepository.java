@@ -66,6 +66,18 @@ public interface ActionItemRepository extends JpaRepository<ActionItem, Long> {
 			""")
 	long countSaved(Long userId, String status, Long bookId);
 
+	/** 세션마다 {@code proposed} 수: [session_id, count] */
+	@Query("""
+			SELECT a.sessionId, count(a) FROM ActionItem a WHERE a.sessionId IN :sessionIds AND a.status = 'proposed'
+			GROUP BY a.sessionId
+			""")
+	List<Object[]> countProposed(Collection<Long> sessionIds);
+
+	/** 세션을 지울 때(LIB-05) 그 세션들의 해보기를 지운다. 근거({@code action_sources})는 FK가 함께 지운다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "DELETE FROM action_items WHERE session_id IN (:sessionIds)", nativeQuery = true)
+	int deleteBySessions(Collection<Long> sessionIds);
+
 	/** 그 세션의 이 상태들인 지우지 않은 행, 자리 순 */
 	List<ActionItem> findBySessionIdAndStatusInAndDeletedAtIsNullOrderBySlotAsc(Long sessionId, Collection<String> statuses);
 

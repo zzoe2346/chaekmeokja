@@ -66,6 +66,10 @@ public class SuggestionState {
 		return generatingStartedAt;
 	}
 
+	public Instant generatedAt() {
+		return generatedAt;
+	}
+
 	public int regenerationsUsed() {
 		return regenerationsUsed;
 	}

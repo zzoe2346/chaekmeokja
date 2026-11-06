@@ -8,5 +8,6 @@ import java.time.Instant;
  * @param sessionId 세션의 공개 ID(se_…)
  * @param remainingPhotoCount 사진 수 − 임시 저장이 있는 살아 있는 사진 수
  */
-public record PendingReview(String sessionId, String bookTitle, int photoCount, int remainingPhotoCount, Instant endedAt) {
+public record PendingReview(String sessionId, String bookTitle, int photoCount, int remainingPhotoCount, Instant endedAt)
+		implements PendingLine {
 }

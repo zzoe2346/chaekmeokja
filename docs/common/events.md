@@ -8,14 +8,14 @@
 | photo\_captured | 셔터 | `blur_warning`, `retaken` | 클라이언트 | CAP-01\~03 |
 | photo\_uploaded | 서버 수신 | 촬영\~수신 시간, 재시도 여부 | 서버 | CAP-04, CAP-05 |
 | job\_finished | 분석 작업 종료 | `status`, `duration_ms`, `attempts`, `ocr_confidence`, 감지한 표시 수 | 서버 | P-JOB-01\~03 |
-| llm\_called | LLM 호출 | `purpose`(추천·AI 교정·액션), 모델, 프롬프트 버전, 토큰, 비용, 지연, 성공 여부 | 서버 | REV-06, ACT-01 |
+| llm\_called | LLM 호출 | `purpose`(추천·AI 교정·액션), 모델, 프롬프트 버전, 토큰, 비용, 지연, 성공 여부 | 서버. 액션 호출은 아직 기록하지 않음(`work/2026-11-05-action-suggest` Deferred) | REV-06, ACT-01 |
 | review\_photo\_viewed | 되짚어 보기에서 사진 한 장을 봄 | `shot_order`, 머문 시간 | 클라이언트 | REV-01, REV-12 |
 | highlight\_saved | 되짚어 보기 완료 | `detected_by`, `mark_type`, 문장 수, 미리 선택 여부 | 서버(`HIGHLIGHTS`) | REV-02\~03 |
 | preselect\_unchecked / recommendation\_accepted | 저장 시점 | — | 서버(`review_status`) | REV-02, REV-06 |
 | more\_sentences\_opened | 다른 문장 펼침 | 펼친 뒤 더한 개수 | 클라이언트 | REV-14 |
 | group\_split / group\_rejoined | 나누기·다시 합치기 | 묶음 문장 수, 나눈 조각 수 | 클라이언트 | REV-04, REV-05 |
 | low\_ocr\_resolved | 낮은 인식 사진에서 선택 | `choice`(retake·manual·skip) | 클라이언트 | REV-08, REV-10 |
-| action\_shown / saved / regenerated / skipped / completed | 액션 단계별 | `regenerate_count`(`READING_SESSIONS.regenerations_used`), 문구 수정 여부 | 서버(`ACTION_ITEMS`, `READING_SESSIONS`) | ACT-01\~04, MY-06 |
+| action\_shown / saved / regenerated / skipped / completed | 액션 단계별 | `regenerate_count`(`ACTION_SUGGESTION_STATES.regenerations_used`), 문구 수정 여부 | 서버(`ACTION_ITEMS`, `ACTION_SUGGESTION_STATES`). 아직 기록하지 않음(`work/2026-11-05-action-suggest` Deferred) | ACT-01\~04, MY-06 |
 | highlight\_edited | 문장 상세에서 글자 고침 | `edit_method`(manual·ai), AI 결과를 보고 적용했는지 | 서버(`HIGHLIGHTS`) | MY-05 |
 | ai\_correction\_shown | AI 교정 결과를 봄 | `changed`, 적용·취소 | 클라이언트 | MY-05, P-MY-02 |
 | notification\_permission | 처음 문장을 남긴 세션 완료 요약의 권한 응답 | `granted`, 고른 시간 | 클라이언트 | ACT-06 |

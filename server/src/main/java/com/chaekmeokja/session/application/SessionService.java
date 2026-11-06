@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
 import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.ReviewedSession;
+import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.domain.ReadingSession;
@@ -185,6 +187,19 @@ public class SessionService implements Sessions {
 		return sessions.findByUserIdAndStatusOrderByEndedAtDescIdDesc(userId, SessionStatus.REVIEWING, Limit.of(limit))
 			.stream()
 			.map(s -> new ReviewingSession(s.id(), s.publicId(), s.bookId(), s.photoCount(), s.endedAt()))
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<EndedRef> ended(Collection<Long> sessionIds) {
+		if (sessionIds.isEmpty()) {
+			return List.of();
+		}
+		return sessions.findAllById(sessionIds)
+			.stream()
+			.filter(s -> s.endedAt() != null)
+			.map(s -> new EndedRef(s.id(), s.publicId(), s.bookId(), s.endedAt()))
 			.toList();
 	}
 
