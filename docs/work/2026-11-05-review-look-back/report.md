@@ -1,6 +1,6 @@
 # Report: 되짚어 보기 조회·임시 저장·완료
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #100~#107
 
 Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
@@ -49,6 +49,7 @@ Reviewed: none
 | 스키마변경: `page_sentences`는 워커가 쓰는 표 | Low | kept | 새 표와 null 칼럼뿐. 워커 영향은 PR에 적는다 | review-read |
 | 권한: 다른 문장·원본 보기의 남의 사진 404 테스트가 이 층에 없음 | Medium | kept | 코드는 소유자 조건으로 막는다. 단위 3의 V48이 본다 | review-sentences-image |
 | 시간: `expiresAt`은 주입 시계, 서명은 SDK 시계 | Low | kept | 운영은 같은 시스템 시계다 | review-sentences-image |
+| 부분실패: 사진 삭제 쿼리의 `clearAutomatically`가 부른 쪽 엔티티를 떼어 냄 | Medium | fixed | 옵션을 뺐다 | review-draft |
 | 동시성: 같은 세션 PUT 겹침·PUT과 다시 찍기 겹침 | Medium | kept | 둘 다 세션 행 → 사진 행 순서로 잠근다. 겹침 테스트는 Verify 밖 | review-draft |
 | 부분실패: 422면 쪽수도 안 바뀌는지 | Medium | kept | 한 트랜잭션이고 쪽수 검사는 쓰기 전에 끝난다 | review-draft |
 | 자원소모: `selections` 개수 상한이 파싱 전에 없음 | Medium | kept | 겹치지 않아야 하므로 문장 수를 넘으면 422다. 500이나 데이터 어긋남은 없다 | review-draft |
