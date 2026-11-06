@@ -8,7 +8,7 @@
 - `@DisplayName`에 기능 ID(정책을 확인하면 정책 ID도)와 Verify ID를 넣는다. 형식은 `"<기능 ID> <Verify ID> <상황> → <기대>"`.
   예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
   spec의 Verify 줄에 기능 ID 대신 ADR 번호가 붙어 있으면(`V40 (ADR 0013)`) 그것을 앞에 둔다: `"ADR 0013 V40 <상황> → <기대>"`.
-- `/ship`은 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다. Verify ID가 없는 옛 형식 spec이면 `"<기능 ID> <상황> → <기대>"`.
+- `/ship`은 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다. 이름 글자 전체가 아니라 테스트 클래스와 첫머리의 V 번호로 맞추므로(`scripts/test_names.py`), 이스케이프(`\"`)나 문자열 이어 붙이기를 써도 된다. Verify ID가 없는 옛 형식 spec이면 `"<기능 ID> <상황> → <기대>"`.
 
 ## Acceptance tests
 

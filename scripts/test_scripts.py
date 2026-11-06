@@ -430,10 +430,7 @@ class NamesForTest(unittest.TestCase):
     """검사 V가 테스트 이름에서 Verify ID를 찾는 규칙."""
 
     def names_for(self, vid, names):
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import ship_check
-        sys.path.pop(0)
-        return ship_check.names_for(vid, names)
+        return load("ship_check").names_for(vid, names)
 
     def test_feature_id_prefix(self):
         self.assertEqual(self.names_for(12, ["REV-03 V12 남의 세션 → 404", "P-REV-01 V12 묶음"]),
@@ -444,6 +441,68 @@ class NamesForTest(unittest.TestCase):
 
     def test_other_prefix_or_other_id_not_counted(self):
         self.assertEqual(self.names_for(40, ["완료 V40 → 이벤트", "ADR V40 완료", "ADR 0013 V41 완료", "REV-03 V400"]), [])
+
+
+def load(module):
+    sys.path.insert(0, str(HERE))
+    try:
+        return __import__(module)
+    finally:
+        sys.path.pop(0)
+
+
+class TestNamesTest(unittest.TestCase):
+    """소스의 @DisplayName을 실행 결과 이름과 같게 풀어 읽는지. 첫 시험은 검사를 실제로 멈췄던 이름이다."""
+
+    def setUp(self):
+        self.t = load("test_names")
+
+    def test_escaped_quotes_are_unescaped(self):
+        line = r'    @DisplayName("MY-03 V17 직접 입력 문장 → markType: \"manual\", originalText: null")'
+        self.assertEqual(self.t.display_name(line), 'MY-03 V17 직접 입력 문장 → markType: "manual", originalText: null')
+
+    def test_other_escapes(self):
+        self.assertEqual(self.t.display_name(r'@DisplayName("A-1 V1 it\'s \\ é")'), "A-1 V1 it's \\ é")
+
+    def test_concatenated_literals(self):
+        self.assertEqual(self.t.display_name('@DisplayName("REV-03 V12 " + "남의 세션 → 404")'), "REV-03 V12 남의 세션 → 404")
+
+    def test_no_display_name(self):
+        self.assertIsNone(self.t.display_name("    @Test"))
+
+    def test_verify_ids(self):
+        v = self.t.verify_ids
+        self.assertEqual(v("ADR 0013 V40 완료 → 이벤트 1개"), {40})
+        self.assertEqual(v("REV-03 V12 V13 묶음"), {12, 13})
+        self.assertEqual(v("완료 V40 → 이벤트"), set())
+        self.assertEqual(v("REV-03 V400 묶음"), {400})
+
+
+class RedMatchTest(unittest.TestCase):
+    """검사 red가 더한 테스트를 실행 결과에서 찾는 규칙(이름이 같지 않으면 클래스 + Verify 번호)."""
+
+    def setUp(self):
+        self.match = load("red_check").match
+
+    def test_exact_name(self):
+        status = {("a.T", "MY-01 V1 x"): "red"}
+        self.assertEqual(self.match("a.T", "MY-01 V1 x", status, [("a.T", "MY-01 V1 x")], {}), "red")
+
+    def test_different_text_same_class_and_verify(self):
+        status = {("a.T", "MY-01 V1 다른 글자"): "red"}
+        self.assertEqual(self.match("a.T", "MY-01 V1 x", status, [("a.T", "MY-01 V1 x")], {}), "red")
+
+    def test_green_counts_as_green(self):
+        status = {("a.T", "MY-01 V1 다른 글자"): "green"}
+        self.assertEqual(self.match("a.T", "MY-01 V1 x", status, [("a.T", "MY-01 V1 x")], {}), "green")
+
+    def test_other_class_or_older_test_not_used(self):
+        status = {("b.T", "MY-01 V1 x2"): "red", ("a.T", "MY-01 V1 옛 테스트"): "green"}
+        self.assertIsNone(self.match("a.T", "MY-01 V1 x", status, [("a.T", "MY-01 V1 x")],
+                                     {"a.T": {"MY-01 V1 옛 테스트"}}))
+
+    def test_no_verify_id_not_found(self):
+        self.assertIsNone(self.match("a.T", "설명만", {("a.T", "설명"): "red"}, [("a.T", "설명만")], {}))
 
 
 class MentionsVerifyTest(unittest.TestCase):
