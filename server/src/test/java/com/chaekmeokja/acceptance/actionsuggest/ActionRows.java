@@ -104,4 +104,21 @@ final class ActionRows {
 		}
 	}
 
+	/**
+	 * 이 세션(se_…)의 상태 행을 {@code generating}인 채로 넣는다. 제안 받기 도중 서버가 죽어 되돌리지 못한 상태다. API로는 만들 수 없다:
+	 * 살아 있는 서버는 LLM 제한 시간이 지나면 늘 상태를 되돌리기 때문이다(spec "제안 상태"의 "실패"). 상태 행이 아직 없는 세션에만 쓴다.
+	 */
+	void insertStuckGenerating(String sessionPublicId, int attempt, java.time.Instant startedAt, int llmCallsUsed) {
+		Timestamp started = Timestamp.from(startedAt);
+		int inserted = jdbc.update("""
+				INSERT INTO action_suggestion_states
+				    (session_id, user_id, status, attempt, generating_started_at, llm_calls_used, created_at, updated_at)
+				SELECT s.id, s.user_id, 'generating', ?, ?, ?, ?, ?
+				FROM reading_sessions s WHERE s.public_id = ?
+				""", attempt, started, llmCallsUsed, started, started, sessionPublicId);
+		if (inserted != 1) {
+			throw new IllegalStateException("세션 행이 없다: " + sessionPublicId);
+		}
+	}
+
 }
