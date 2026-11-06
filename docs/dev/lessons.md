@@ -35,3 +35,10 @@
 | 2026-11-06 | 네이티브 쿼리가 다른 모듈의 표를 JOIN해 모듈 경계를 넘었다. ArchUnit·Modulith 검사는 SQL 문자열을 보지 않는다 | `/build` 2026-11-05-highlight-my-sentences 리뷰 (단위 6) | 공개 ID → 내부 ID를 공개 인터페이스로 받고 자기 표만 세게 고쳤다 (단위 6) |
 | 2026-11-06 | 두 번 읽기(찾기 → `findAllById`) 사이에 행이 사라지면 결과 짝이 어긋나 500이 날 수 있다 | `/build` 2026-11-05-highlight-my-sentences 리뷰 (단위 5) | 없는 행을 걸렀다 (단위 5) |
 | 2026-11-06 | 리뷰 서브에이전트가 같은 폴더에서 gradle을 돌려 전체 실행의 결과 파일이 깨졌다 | `/build` 2026-11-05-highlight-my-sentences 단위 1 (전체 실행) | 리뷰어에게 gradle을 돌리지 말라고 넘겼다 |
+| 2026-11-07 | 테스트 바탕의 하위 클래스가 `@DynamicPropertySource`로 같은 키를 다시 주어도 부모(`AcceptanceTest`)의 값을 덮지 못한다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (V38·V39) | 컨텍스트 초기화기 `OverridingProperties`로 맨 앞에 넣었다 (단위 5) |
+| 2026-11-07 | 설정이 다른 컨텍스트가 늘어 캐시된 컨텍스트가 테스트 JVM 힙(기본 512MB)을 넘어 `OutOfMemoryError`가 났고, 뒤 테스트가 DB 연결 거부로 함께 실패했다. 묶어 돌린 테스트만 보면 드러나지 않는다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (전체 실행) | 복습 바탕 셋의 설정을 `ReminderSharedSettings` 하나에 모아 컨텍스트 하나로 줄였다(준비 고침, 단위 5). 테스트 힙은 `build.gradle.kts`라 작업 폴더 흐름이 못 고친다 |
+| 2026-11-07 | `HttpConnectTimeoutException`은 `HttpTimeoutException`의 하위 형이라, 요청 시간 초과(갔을 수 있음)를 먼저 잡으면 연결 실패(확실히 안 감)도 같은 쪽으로 간다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 4) | 연결 시간 초과를 먼저 잡았다 (단위 4) |
+| 2026-11-07 | 외부 응답을 기다린 뒤 id만으로 행을 지우면, 그사이 같은 id로 다시 등록된 행까지 지운다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 4) | id와 토큰이 같을 때만 지운다 (단위 4) |
+| 2026-11-07 | 사용자 묶음을 읽는 쪽이 저장된 값(시간대 문자열) 하나를 못 읽으면 던져, 사용자별 try에 닿기 전에 묶음 전체가 빠진다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 1) | 못 읽는 시간대는 설정의 처음 값으로 본다 (단위 1) |
+| 2026-11-07 | 실패를 일으키는 테스트 준비(기기 토큰에 공백)가 안쪽에서 잡혀, 지키려던 바깥 catch(사용자별 try)를 지나지 않는다. catch를 지워도 통과한다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 3, V41) | report.md Not tested에 적었다 (단위 3) |
+| 2026-11-07 | plan이 Verify 줄을 "그 동작을 다듬는 단위"에 두었는데, 앞 단위의 뼈대(선점, 기본 본문, 200이면 sent)가 이미 그 동작을 해 구현 전에도 통과할 뻔했다. 같은 종류가 두 번째다 | `/build` 2026-11-06-reminder-daily-review 단위 3 | 뼈대를 만드는 단위 3으로 V를 옮겼다(report Changes) |

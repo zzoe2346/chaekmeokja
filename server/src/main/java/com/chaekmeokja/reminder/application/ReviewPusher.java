@@ -33,6 +33,9 @@ class ReviewPusher {
 
 	static final String TITLE = "예전에 먹은 문장, 다시 꺼내 볼까요?";
 
+	/** 미리보기 숨김(RVW-02). 문장 본문은 어디에도 싣지 않는다 */
+	static final String HIDDEN_TITLE = "오늘의 문장이 도착했어요";
+
 	private final DailyReviewRepository reviews;
 
 	private final Highlights highlights;
@@ -79,8 +82,10 @@ class ReviewPusher {
 			finish(row, DailyReview.NO_DEVICE, now);
 			return;
 		}
-		PushMessage message = new PushMessage(row.publicId(), highlight.get().publicId(), TITLE, highlight.get().text(),
-				deadline);
+		PushMessage message = profile.hidePreview()
+				? new PushMessage(row.publicId(), highlight.get().publicId(), HIDDEN_TITLE, null, deadline)
+				: new PushMessage(row.publicId(), highlight.get().publicId(), TITLE,
+						shorten(highlight.get().text(), policies.reviewPushBodyMaxChars()), deadline);
 		List<DeviceResult> results = sender.send(message, targets);
 		String status = status(results, row.pushAttempts() + 1);
 		finish(row, status, now);
@@ -103,6 +108,14 @@ class ReviewPusher {
 		}
 		boolean allRetryable = results.stream().allMatch(r -> r.outcome() == Outcome.RETRYABLE);
 		return allRetryable && attempts < policies.reviewPushMaxAttempts() ? DailyReview.PENDING : DailyReview.FAILED;
+	}
+
+	/** P-RVW-06. {@code max}자(코드 포인트로 센다)를 넘으면 그 길이까지 자르고 {@code …}를 붙인다 */
+	static String shorten(String text, int max) {
+		if (text.codePointCount(0, text.length()) <= max) {
+			return text;
+		}
+		return text.substring(0, text.offsetByCodePoints(0, max)) + "…";
 	}
 
 	private Optional<ReviewHighlight> activeHighlight(long userId, long highlightId) {

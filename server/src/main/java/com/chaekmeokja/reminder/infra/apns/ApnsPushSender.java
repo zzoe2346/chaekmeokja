@@ -35,13 +35,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * APNs HTTP/2 API로 보낸다(ADR 0026). {@link HttpClient} 하나를 재사용하고, ES256 인증 토큰은 {@code token-refresh}마다 새로 만든다.
- * 토큰·요청 본문·응답 본문은 로그에 남기지 않는다(spec "로그에 남기지 않는 것").
+ * 토큰·요청 본문·응답 본문은 로그에 남기지 않는다(spec "로그에 남기지 않는 것"). 빈은 {@link PushSenderConfig}가 만든다.
  */
-@Component
 class ApnsPushSender implements PushSender {
 
 	private static final Logger log = LoggerFactory.getLogger(ApnsPushSender.class);

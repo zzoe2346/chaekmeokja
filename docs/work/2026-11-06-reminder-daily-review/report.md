@@ -1,12 +1,13 @@
 # Report: 오늘의 복습 문장과 복습 푸시
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #133~#138
 
 Stopped: none
 Reviewed: none
 
 ## Read first
 
+- ship: 첫 검사에서 #136 red(support 자기 시험 `FakeApnsTest` 넷)와 #138 검사 3(이 스택이 만든 `ReminderSmallBatchTest` 고침)이 걸려 멈췄다. main #140이 두 검사를 고친 뒤 다시 검사했다
 - design: 1분마다 살아 있는 사용자 전부를 500명씩 훑는다. 시간대로 좁히는 최적화는 미룸 (spec Decisions, 위험: 자원소모)
 
 ## Assumptions
@@ -29,6 +30,10 @@ Reviewed: none
 - 3: 기기 목록은 선점 전에 읽는다(읽다 실패하면 행이 pending으로 남는다)
 - 4: `Devices.remove(deviceId)`를 `remove(deviceId, pushToken)`으로 했다(spec "모듈"과 다름). 토큰이 그대로일 때만 지워, 응답을 기다리는 사이 다시 등록된 기기를 남긴다
 - 4: V49의 연결 실패는 가짜 서버 전체를 닫지 않고 토큰별로 응답 없이 연결을 끊어 만든다(같은 JVM의 다른 테스트가 같은 가짜를 쓴다)
+- 5: 다른 환경 설정을 주는 테스트는 `@DynamicPropertySource` 대신 컨텍스트 초기화기(`OverridingProperties`, support)로 준다. 하위 클래스의 `@DynamicPropertySource`가 `AcceptanceTest`의 값을 덮지 못한다
+- 5: 준비 고침 셋: 설정이 다른 컨텍스트가 17개로 늘어 전체 실행에서 테스트 JVM 힙이 모자랐다(`OutOfMemoryError`, 뒤 테스트는 DB 연결 거부). `ReminderSmallBatchTest`·`ApnsKeylessTest`·`ApnsProductionTest`의 설정을 `ReminderSharedSettings` 하나에 모아 컨텍스트 하나를 쓰고, `ApnsOtherEnvironmentTest`는 `spring.main.lazy-initialization`을 켰다. 그다음 테스트 DB 연결 상한(100)에 걸려 두 바탕의 연결 풀을 2와 1로 줄였다. 판정 줄은 그대로
+- 5: `ApnsPushSender`는 `@Component`가 아니라 `PushSenderConfig`의 `@Bean`이 키 유무로 `LoggingPushSender`와 갈라 만든다
+- 5: 키 셋에 더해 `topic`이 비어도 키 없음으로 본다(spec "설정"은 키만 말함). 빈 `apns-topic`으로 보내 그날 푸시가 failed로 빠지는 것보다 낫다
 
 ## Risk decisions
 
@@ -58,6 +63,10 @@ Reviewed: none
 | 4: 503과 410이 섞이면 남은 기기도 다시 시도하지 않고 failed | Medium | kept | spec 문자 그대로(무효 기기는 실패로 센다, "모두 확실히 안 감"만 pending). 드문 조합 | 4 |
 | 4: 기기 지우기가 던지면 행이 sending에 남는다 | Low | fixed | 결과를 먼저 쓰고 기기를 지운다 | 4 |
 | 4: 응답을 읽다 끊긴 IOException도 다시 보내 두 번 갈 수 있다 | Low | kept | spec이 연결 실패를 다시 보내기로 정했고 JDK가 둘을 가르지 않는다. `apns-collapse-id`가 기기에서 하나로 합친다 | 4 |
+| 5: 운영에서 키가 빠지면 푸시가 안 가는데 `sent`로 기록된다 | Medium | kept | spec "설정"이 정한 로컬용 흉내. 시작 때 경고 한 줄을 남긴다. 운영 알림은 배포 점검 몫 | 5 |
+| 5: `topic`만 비면 빈 헤더로 보내 failed | Medium | fixed | `topic`도 키 없음 판정에 넣었다 | 5 |
+| 5: `APNS_ENVIRONMENT` 오타·대소문자면 sandbox로 가고 BadDeviceToken으로 기기가 지워질 수 있다 | Low | kept | spec "그 밖 → sandbox" 그대로. 안전한 쪽(운영 기기에 잘못 보내지 않음) | 5 |
+| 5: ERD에 `push_sent_at`이 없다는 지적 | Low | kept | 확인하니 ERD에 있다(오탐) | 5 |
 
 ## Not tested
 
@@ -77,3 +86,8 @@ Reviewed: none
 - 4: 연결 시간 초과, 503과 410이 섞인 행, `review-push-max-attempts`를 바꾼 값
 - 4: 같은 기기 ID로 다시 등록하는 동안의 지우기
 - 4: V36은 JDK HttpClient·Spring 쪽 로그와 연결 실패 로그 줄을 보지 않는다
+- 5: V39는 `baseUrl()` 값을 본다. 보내는 쪽이 그 주소로 요청하는지는 기존 가짜 APNs 테스트(base-url을 준 경우)가 맡는다
+- 5: V38은 키 셋이 다 빈 경우만, 키 일부·`topic`만 빈 경우와 시작 경고 줄은 보지 않는다
+- 5: V34는 한글만 쓴다. BMP 밖 문자(이모지) 경계는 보지 않는다
+- 5: V33의 숨김 끈 대조는 다음 날 행으로 본다
+- 5: V38의 "가짜 APNs 요청 0"은 V39와 컨텍스트를 함께 써 주소가 비어 있어 늘 참이다. 키 없이 보내려 하면 서명에 실패해 행이 failed가 되므로 "행 sent" 단언이 잡는다
