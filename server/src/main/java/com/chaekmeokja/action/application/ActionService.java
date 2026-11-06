@@ -111,6 +111,34 @@ public class ActionService implements Actions {
 		return views(List.of(item)).getFirst();
 	}
 
+	/** 지운다(MY-09). 이미 지웠으면 그대로. 출처 문장은 건드리지 않는다. @throws BusinessException 대상이 없으면 404 */
+	@Transactional
+	public void delete(String userPublicId, String actionPublicId) {
+		ActionItem item = savedWithDeleted(userId(userPublicId), actionPublicId);
+		item.delete(clock.instant());
+		items.flush();
+	}
+
+	/**
+	 * 지운 지 {@code action-restore-seconds}가 안 됐으면 되살린다(MY-09). 지우지 않았으면 그대로.
+	 *
+	 * @throws BusinessException 대상이 없으면 404, 너무 오래됐으면 410 RESTORE_EXPIRED
+	 */
+	@Transactional
+	public ActionView restore(String userPublicId, String actionPublicId) {
+		ActionItem item = savedWithDeleted(userId(userPublicId), actionPublicId);
+		Instant now = clock.instant();
+		if (item.deletedAt() != null) {
+			Instant oldest = now.minusSeconds(policies.actionRestoreSeconds());
+			if (!item.deletedAt().isAfter(oldest)) {
+				throw new BusinessException(ErrorCode.RESTORE_EXPIRED);
+			}
+			item.restore(now);
+			items.flush();
+		}
+		return views(List.of(item)).getFirst();
+	}
+
 	@Override
 	@Transactional(readOnly = true)
 	public int countForBook(long userId, long bookId) {
@@ -136,6 +164,11 @@ public class ActionService implements Actions {
 			throw invalid("content", "문구는 1자부터 " + policies.actionContentMaxLength() + "자까지예요");
 		}
 		return content;
+	}
+
+	private ActionItem savedWithDeleted(long userId, String actionPublicId) {
+		return items.findSavedWithDeleted(actionPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
 	private ActionItem saved(long userId, String actionPublicId) {
