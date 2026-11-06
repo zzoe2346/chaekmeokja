@@ -264,6 +264,29 @@ public class PhotoService implements Photos {
 			.toList();
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<PhotoRef> find(long userId, String photoPublicId) {
+		return images.findByPublicIdAndUserId(photoPublicId, userId).map(PhotoService::ref);
+	}
+
+	/**
+	 * 원본을 받을 서명 주소(REV-07). 서명만 하고 저장소는 부르지 않는다. 세션 상태는 따지지 않는다(문장 상세에서도 쓴다).
+	 *
+	 * @throws BusinessException 없거나 남의 사진이면 404, 아직 안 올라갔거나({@code registered}) 파일을 지웠으면({@code replaced})
+	 * 409 INVALID_STATE
+	 */
+	public PhotoImage image(String userPublicId, String photoPublicId) {
+		long userId = userId(userPublicId);
+		PageImage image = images.findByPublicIdAndUserId(photoPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (image.status() == PhotoStatus.REGISTERED || image.status() == PhotoStatus.REPLACED) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		return new PhotoImage(storage.presignGet(image.storageKey(), policies.photoViewUrlTtl()),
+				clock.instant().plus(policies.photoViewUrlTtl()));
+	}
+
 	static PhotoRef ref(PageImage image) {
 		return new PhotoRef(image.id(), image.publicId(), image.sessionId(), image.shotOrder(), image.pageNumber(),
 				image.status().value());

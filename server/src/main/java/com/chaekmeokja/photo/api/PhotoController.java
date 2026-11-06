@@ -2,12 +2,14 @@ package com.chaekmeokja.photo.api;
 
 import java.security.Principal;
 
+import com.chaekmeokja.photo.application.PhotoImage;
 import com.chaekmeokja.photo.application.PhotoService;
 import com.chaekmeokja.photo.application.RegisterPhoto;
 import com.chaekmeokja.photo.application.RegisteredPhoto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +36,12 @@ class PhotoController {
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	PhotoResponse uploaded(Principal principal, @PathVariable String photoId) {
 		return PhotoResponse.from(photoService.markUploaded(principal.getName(), photoId));
+	}
+
+	/** REV-07. 200 + 원본을 받을 서명 주소 */
+	@GetMapping("/photos/{photoId}/image")
+	PhotoImage image(Principal principal, @PathVariable String photoId) {
+		return photoService.image(principal.getName(), photoId);
 	}
 
 	/** CAP-06. 200 + 사진 한 장. 본문의 {@code pageNumber}가 없으면 그대로, {@code null}이면 지운다 */

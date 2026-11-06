@@ -25,6 +25,8 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
 
 /**
@@ -88,6 +90,13 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 			}
 		});
 		return new PresignedUpload(URI.create(presigned.url().toString()), headers);
+	}
+
+	@Override
+	public URI presignGet(String key, Duration ttl) {
+		PresignedGetObjectRequest presigned = presigner.presignGetObject(request -> request.signatureDuration(ttl)
+			.getObjectRequest(GetObjectRequest.builder().bucket(properties.bucket()).key(key).build()));
+		return URI.create(presigned.url().toString());
 	}
 
 	@Override
