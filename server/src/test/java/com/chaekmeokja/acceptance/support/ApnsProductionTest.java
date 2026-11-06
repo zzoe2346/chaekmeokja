@@ -1,0 +1,39 @@
+package com.chaekmeokja.acceptance.support;
+
+import java.util.Map;
+
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/**
+ * {@code APNS_ENVIRONMENT=production}으로 띄운 서버의 테스트 바탕(docs/work/2026-11-06-reminder-daily-review/spec.md "APNs 연결", V39).
+ * 나머지는 {@link AcceptanceTest}와 같다.
+ * <p>
+ * 설정을 바꾼다:
+ * <ul>
+ * <li>{@code chaekmeokja.push.apns.base-url}: 빈 값. 운영처럼 주소를 따로 주지 않아 서버가 {@code APNS_ENVIRONMENT}로 고르게 한다. 이 컨텍스트에서는
+ * 예약 작업을 돌리지 않는다(실제 애플 주소로 나가지 않게)</li>
+ * <li>{@code APNS_ENVIRONMENT}: 환경 변수 이름 그대로 넣는다. 서버 설정이 이 이름을 읽는지까지 본다</li>
+ * <li>{@code spring.datasource.hikari.maximum-pool-size}: 작게({@link ActionLlmTest}와 같은 이유)</li>
+ * </ul>
+ */
+@ContextConfiguration(initializers = ApnsProductionTest.ProductionApns.class)
+public abstract class ApnsProductionTest extends AcceptanceTest {
+
+	@DynamicPropertySource
+	static void smallPool(DynamicPropertyRegistry registry) {
+		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
+	}
+
+	/** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
+	static final class ProductionApns extends OverridingProperties {
+
+		@Override
+		Map<String, Object> properties() {
+			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", "production");
+		}
+
+	}
+
+}
