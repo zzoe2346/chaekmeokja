@@ -1,11 +1,16 @@
 package com.chaekmeokja.review.application;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -13,6 +18,7 @@ import java.util.stream.Collectors;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.event.Idempotency;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.NewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
@@ -32,8 +38,11 @@ import com.chaekmeokja.user.UserAccounts;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
@@ -44,6 +53,9 @@ public class ReviewService {
 
 	private static final Pattern UUID_SHAPE = Pattern
 		.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+
+	/** 장부의 엔드포인트 이름(spec "장부") */
+	static final String COMPLETE_ENDPOINT = "review-complete";
 
 	/** 분석이 끝난 사진 상태. 이 사진만 마칠 수 있고 {@code progress.ready}로 센다 */
 	static final Set<String> ANALYZED = Set.of("ready", "low_ocr", "failed");
@@ -71,9 +83,19 @@ public class ReviewService {
 
 	private final ApplicationEventPublisher events;
 
+	private final Idempotency idempotency;
+
+	private final JsonMapper json;
+
+	private final TransactionTemplate tx;
+
 	ReviewService(Sessions sessions, Photos photos, PageSentenceRepository pageSentences, UserAccounts userAccounts,
 			PolicyProperties policies, ReviewDraftRepository drafts, DraftCodec codec, Clock clock,
-			Highlights highlights, ApplicationEventPublisher events) {
+			Highlights highlights, ApplicationEventPublisher events, Idempotency idempotency, JsonMapper json,
+			PlatformTransactionManager transactions) {
+		this.idempotency = idempotency;
+		this.json = json;
+		this.tx = new TransactionTemplate(transactions);
 		this.highlights = highlights;
 		this.events = events;
 		this.sessions = sessions;
@@ -165,13 +187,39 @@ public class ReviewService {
 	 * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, {@code reviewing}이
 	 * 아니면 409 INVALID_STATE, 분석 중인 사진이 있으면 409 REVIEW_NOT_READY
 	 */
-	@Transactional
 	public CompleteView complete(String userPublicId, String sessionPublicId, String idempotencyKey) {
 		if (idempotencyKey == null || !UUID_SHAPE.matcher(idempotencyKey).matches()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
 					Map.of("fields", Map.of("Idempotency-Key", "요청마다 UUID 키를 보내 주세요")));
 		}
 		long userId = userId(userPublicId);
+		// 장부(ADR 0010): processing을 먼저 커밋하고, 확정과 같은 트랜잭션에서 done으로 바꾼다. 실패하면(4xx 포함) 줄을 지운다
+		Optional<String> replay = idempotency.begin(userId, COMPLETE_ENDPOINT, idempotencyKey,
+				fingerprint(sessionPublicId));
+		if (replay.isPresent()) {
+			return json.readValue(replay.get(), CompleteView.class);
+		}
+		try {
+			return tx.execute(status -> {
+				CompleteView view = completeLocked(userId, sessionPublicId);
+				idempotency.complete(userId, COMPLETE_ENDPOINT, idempotencyKey, json.writeValueAsString(view));
+				return view;
+			});
+		}
+		catch (RuntimeException e) {
+			try {
+				idempotency.release(userId, COMPLETE_ENDPOINT, idempotencyKey);
+			}
+			catch (RuntimeException releaseFailure) {
+				// 원래 응답(404, 409 등)을 가리지 않는다. 남은 processing 줄은 보관 기간이 지나면 덮인다
+				e.addSuppressed(releaseFailure);
+			}
+			throw e;
+		}
+	}
+
+	/** 완료의 처리 트랜잭션 본문. 부른 쪽 트랜잭션에서 돈다 */
+	private CompleteView completeLocked(long userId, String sessionPublicId) {
 		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
 		if (session.reviewCompleted()) {
 			// 이미 마쳤으면 확정한 문장으로 같은 모양의 응답을 다시 만든다(ADR 0010 7번). 동시에 온 다른 키도 여기로 온다
@@ -273,6 +321,18 @@ public class ReviewService {
 		int other = sheet.sentenceCount() - sheet.markedSentenceCount() - recommended.size();
 		return new ReviewView.Photo(ref.publicId(), ref.shotOrder(), ref.pageNumber(), ref.status(),
 				sheet.sentenceCount(), other, marked, recommended, draft);
+	}
+
+	/** 같은 키로 다시 온 완료가 같은 요청인지 가리는 지문: 세션 공개 ID의 해시 */
+	private static String fingerprint(String sessionPublicId) {
+		try {
+			return HexFormat.of()
+				.formatHex(MessageDigest.getInstance("SHA-256")
+					.digest(String.valueOf(sessionPublicId).getBytes(StandardCharsets.UTF_8)));
+		}
+		catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */

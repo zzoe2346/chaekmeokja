@@ -15,6 +15,8 @@ Reviewed: none
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
+- review-idempotency: 장부 줄이 `processing`이면 지문을 보기 전에 409 `IDEMPOTENCY_IN_PROGRESS`다. 지문 비교는 `done` 줄에서만 한다 (spec 장부 1번의 순서를 이렇게 읽었다) (위험: 중복)
+- review-idempotency: `begin` 뒤 줄이 그 사이 지워졌으면 409 `IDEMPOTENCY_IN_PROGRESS`(앱이 다시 보내면 처음부터) (위험: 중복)
 - review-complete: 고른 범위가 추천 문장을 덮으면(한 문장이 아니어도) 그 추천은 고른 것으로 보고 `dismissed`로 남기지 않는다 (spec "고르지 않은 추천마다 하나")
 - review-complete: `ReviewCompleted.highlightIds`는 내부 ID, 응답 `highlightIds`는 `hl_` 공개 ID다
 - review-draft: PUT 본문의 `selections`·`manualTexts`가 없으면 빈 배열, `skipped`가 없으면 `false`로 본다. `skipped`와 고른 것이 함께 오면 422 `VALIDATION_FAILED`
@@ -57,10 +59,14 @@ Reviewed: none
 | 중복: 다시 만든 응답의 `highlightIds` 순서(내부 ID 순) | Medium | kept | 확정 행을 응답 순서대로 넣으므로 ID 순이 같다. 사진 여러 장의 재응답 순서는 테스트 밖 | review-closed |
 | 마친 세션에 다시 찍기도 `SESSION_CLOSED` | Low | kept | spec대로다. 테스트는 새 사진만 | review-closed |
 | 완료 javadoc에 마친 세션 200이 없음 | Low | fixed | 주석을 고쳤다 | review-closed |
+| 작업유실: 서버가 죽으면 `processing` 줄이 24시간 남아 그 키는 409 | Medium | kept | 앱은 새 키로 다시 보내면 마친 세션 재응답이나 새 처리를 받는다. 청소 작업은 spec Deferred | review-idempotency |
+| 중복: `complete`가 0행 갱신을 보지 않음 | Medium | kept | 데이터는 세션 잠금으로 한 번만 생기고, 장부가 없으면 ADR 0010 7번 재응답이 같은 본문을 준다 | review-idempotency |
+| 부분실패: `release` 실패가 원래 응답을 가림 | Medium | fixed | `release` 예외를 원래 예외에 붙이고 원래 예외를 던진다 | review-idempotency |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-idempotency: 지문이 다른 `processing` 요청의 409 우선, 5xx 때 줄 지움, 만료된 `processing` 줄 덮기와 정확히 24시간 경계
 - review-closed: 마친 세션에 다시 찍기, 재응답의 `sentenceCount`·`next`, 재응답이 이벤트를 다시 내지 않는 것, 자동 마감된 세션에 새 사진
 - review-complete: `failed` 사진이 섞인 완료, 완료 중간 예외 때 문장 롤백, 계정 삭제 때 `highlights.user_id` FK, V21이 잠금 없이도 통과하는 타이밍인지
 - review-draft: 같은 사진 PUT 동시, PUT과 다시 찍기 동시, 422 때 쪽수 보존, 빈 `selections`·문자열 `pageNumber`·객체가 아닌 본문, 문장 0개 `low_ocr`·`failed` 사진의 선택 422, `updatedAt` 갱신
