@@ -13,15 +13,20 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * {@code GET /library}(spec "GET /library"). {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}·
- * {@code recentHighlights}는 그 기능이 채울 때까지 비어 있다(키는 있어 나중에 모양이 바뀌지 않는다).
+ * 그 기능이 채울 때까지 비어 있다(키는 있어 나중에 모양이 바뀌지 않는다). {@code recentHighlights}는 highlight가 채운다.
  */
 record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,
-		long readingBookTotal, long finishedBookCount, Object todayReview, List<Object> recentHighlights) {
+		long readingBookTotal, long finishedBookCount, Object todayReview, List<RecentHighlight> recentHighlights) {
 
 	static LibraryResponse from(Library library) {
 		return new LibraryResponse(OpenSessionItem.from(library.openSession()),
-				library.pending().stream().map(PendingItem::from).toList(), library.pendingTotal(), library.readingBooks().stream().map(ReadingBook::from).toList(),
-				library.readingBookTotal(), library.finishedBookCount(), null, List.of());
+				library.pending().stream().map(PendingItem::from).toList(), library.pendingTotal(), library.readingBooks().stream().map(b -> ReadingBook.from(b, library.highlightCounts().getOrDefault(b.id(), 0))).toList(),
+				library.readingBookTotal(), library.finishedBookCount(), null,
+				library.recentHighlights().stream().map(h -> new RecentHighlight(h.publicId(), h.text())).toList());
+	}
+
+	/** 최근에 남긴 문장 한 줄(LIB-01) */
+	record RecentHighlight(String id, String text) {
 	}
 
 	/** 열린 세션({@code docs/work/2026-11-05-session-reading/spec.md} "GET /library의 openSession"). 없으면 {@code null} */
@@ -53,12 +58,12 @@ record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, l
 
 	}
 
-	/** 책 한 권의 모양({@code GET /books}의 항목과 같다). {@code highlightCount}는 highlights가 채울 때까지 0 */
+	/** 책 한 권의 모양({@code GET /books}의 항목과 같다) */
 	record ReadingBook(String id, String title, String author, String status, int highlightCount, Instant lastReadAt,
 			Instant createdAt) {
 
-		static ReadingBook from(BookSummary book) {
-			return new ReadingBook(book.id(), book.title(), book.author(), book.status(), 0, book.lastReadAt(),
+		static ReadingBook from(BookSummary book, int highlightCount) {
+			return new ReadingBook(book.id(), book.title(), book.author(), book.status(), highlightCount, book.lastReadAt(),
 					book.createdAt());
 		}
 

@@ -1,6 +1,7 @@
 package com.chaekmeokja.session.domain;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -89,5 +90,8 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	@Modifying(flushAutomatically = true)
 	@Query("delete from ReadingSession s where s.bookId = :bookId")
 	int deleteAllByBook(Long bookId);
+
+	/** 그 사용자의 이 공개 ID들의 세션 */
+	List<ReadingSession> findByUserIdAndPublicIdIn(Long userId, Collection<String> publicIds);
 
 }

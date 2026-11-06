@@ -1,7 +1,9 @@
 package com.chaekmeokja.session;
 
 import java.util.Collection;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -74,5 +76,8 @@ public interface Sessions {
 
 	/** 그 책의 끝난 세션 전체 수(LIB-04 {@code sessionTotal}) */
 	long endedCount(long userId, long bookId);
+
+	/** 그 사용자의 세션 공개 ID(se_…)별 내부 ID. 없거나 남의 세션은 빠진다 */
+	Map<String, Long> idsOf(long userId, Collection<String> sessionPublicIds);
 
 }

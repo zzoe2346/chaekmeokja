@@ -27,6 +27,7 @@ import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.session.Sessions;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -132,6 +133,33 @@ public class HighlightService implements Highlights {
 
 	private static SavedHighlight saved(Highlight h) {
 		return new SavedHighlight(h.id(), h.publicId(), h.sentenceCount(), CONFIRMED.equals(h.reviewStatus()));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<HighlightText> recent(long userId, int limit) {
+		return highlights
+			.findByUserIdAndReviewStatusAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(userId, CONFIRMED, Limit.of(limit))
+			.stream()
+			.map(h -> new HighlightText(h.id(), h.publicId(), h.shownText()))
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds) {
+		return bookIds.isEmpty() ? Map.of() : counts(highlights.countByBookIds(userId, bookIds));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds) {
+		return sessionIds.isEmpty() ? Map.of() : counts(highlights.countBySessionIds(userId, sessionIds));
+	}
+
+	/** 내부 ID별 수를 맵으로 */
+	static Map<Long, Integer> counts(List<HighlightRepository.IdCount> rows) {
+		return rows.stream().collect(Collectors.toMap(HighlightRepository.IdCount::getKey, r -> r.getN().intValue()));
 	}
 
 }

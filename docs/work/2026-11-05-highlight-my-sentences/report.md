@@ -32,6 +32,7 @@ Reviewed: none
 - 4: 단위 3 테스트(My05Edit*)에 준비 고침 커밋을 더했다. 완료가 이제 작업을 만들어 "PATCH 전 작업 0개"가 깨졌다. 완료가 만든 작업이 생기길 기다렸다 지우는 준비 줄만 더했다(판정 줄 그대로)
 - 3: `GET /app-config`에 `highlightEditMaxLength`를 더하며 conventions.md "앱 설정" 예시도 고쳤다(spec "같이 고칠 문서", `AppConfigApiTest`가 예시와 같은지 본다)
 - 1: `bookId`·`q`가 함께 오는 검색의 책 쪽은 spec의 `ANY(...)` 대신 `IN (...)`으로 붙였다(맞는 책이 없으면 없는 ID 하나). 뜻은 같다
+- 6: `Highlights.countByBook`·`countBySession`은 spec대로 내부 ID를 받는다. library는 공개 ID만 가져 book·session 공개에 `Books.idsOf`·`Sessions.idsOf`(공개 ID → 내부 ID)를 더했다(plan Touches 밖: session). `GET /books`가 수를 내도록 `BookService.list`가 `ListedBook`(책 + 문장 수)을 돌려준다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -54,6 +55,8 @@ Reviewed: none
 | 기록은 부른 쪽 트랜잭션 안에서만 됨 | Medium | kept | `confirm`이 `@Transactional`이고 `JobQueue`는 MANDATORY라 트랜잭션 밖 호출은 바로 실패한다 | highlight-embed-on-review |
 | `@EnableAsync`가 앱 전체에 켜짐 | Low | kept | 지금 비동기는 모듈 이벤트 리스너뿐이다 | highlight-embed-on-review |
 | 리스너가 그 사이 지운 문장에도 작업을 넣음 | Low | kept | 워커의 쓰기가 `deleted_at IS NULL`로 0행이 된다(spec "워커가 지킬 것") | highlight-embed-on-review |
+| highlight 쿼리가 `books`·`reading_sessions`를 JOIN(모듈 경계) | Medium | fixed | `Books.idsOf`·`Sessions.idsOf`로 공개 ID를 내부 ID로 바꾸고 `highlights`만 센다 | highlight-library |
+| `BookHighlightCounts` 구현이 없으면 조용히 0 | Low | kept | spec "구현이 없으면 0". V59가 실제 값을 본다 | highlight-library |
 | 찾기와 행 읽기 사이에 후보가 하드 삭제되면 500 | Medium | fixed | 없는 행은 거른다 | highlight-similar |
 | 최소 점수를 반올림한 점수로 비교(0.495 → 0.50 들어옴) | Low | kept | spec "반올림 … 미만은 뺀다"를 반올림 값 기준으로 읽었다 | highlight-similar |
 | 고침과 워커 쓰기가 실제로 겹치는 경쟁 테스트가 없음 | Low | kept | 워커가 아직 없다. 버전을 같은 UPDATE에서 올려 워커의 옛 버전 쓰기는 0행이다(V41) | highlight-edit |
@@ -71,6 +74,7 @@ Reviewed: none
 - 3: V38은 나중 PATCH가 남는지 보지 않는다
 - 3: V41은 워커 코드가 아니라 테스트 SQL로 쓰기 조건을 흉내 낸다
 - 3: 보충 문자(이모지)가 든 글의 길이 경계, 본문이 JSON 객체가 아닐 때의 422
+- 6: 남의 사용자 대조군(문장 수), `recentHighlights`의 고친 글, `GET /books` 2쪽 이후와 `status` 필터의 수, book만 띄웠을 때 0
 - 5: 반올림 경계(0.495), 대상의 `embedding_model`이 null, 책·쪽수가 없는 후보, 찾기와 행 읽기 사이의 삭제
 - 4: 재시작 때 자동 다시 보내기 설정(테스트는 resubmit을 직접 부른다), 여러 세션을 한 번에 confirm할 때 세션별로 나뉘는 것
 - 4: V28의 두 번째 처리에서 enqueue가 실제로 불렸는지(줄 완료만 본다)

@@ -9,22 +9,28 @@ import com.chaekmeokja.session.EndedSession;
 
 /**
  * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}, {@code actionCount}.
- * {@code highlightCount}는 highlights가 채울 때까지 0이다. {@code actionCount}는 action이 센다.
+ * {@code highlightCount}는 highlight가, {@code actionCount}는 action이 센다.
  */
 record BookDetailResponse(String id, String title, String author, String status, int highlightCount,
 		Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal, int actionCount) {
 
 	static BookDetailResponse from(BookDetail detail) {
 		BookSummary book = detail.book();
-		return new BookDetailResponse(book.id(), book.title(), book.author(), book.status(), 0, book.lastReadAt(),
-				book.createdAt(), detail.sessions().stream().map(SessionItem::from).toList(), detail.sessionTotal(), detail.actionCount());
+		return new BookDetailResponse(book.id(), book.title(), book.author(), book.status(), detail.highlightCount(),
+				book.lastReadAt(), book.createdAt(),
+				detail.sessions()
+					.stream()
+					.map(s -> SessionItem.from(s, detail.sessionHighlightCounts().getOrDefault(s.id(), 0)))
+					.toList(),
+				detail.sessionTotal(), detail.actionCount());
 	}
 
-	/** 끝난 세션 한 줄. 날짜는 앱이 {@code startedAt}을 사용자 시간대로 바꿔 보인다. {@code highlightCount}는 highlights가 채운다 */
+	/** 끝난 세션 한 줄. 날짜는 앱이 {@code startedAt}을 사용자 시간대로 바꿔 보인다. {@code highlightCount}는 그 세션의 문장 수 */
 	record SessionItem(String id, Instant startedAt, Instant endedAt, long readSeconds, int highlightCount) {
 
-		static SessionItem from(EndedSession session) {
-			return new SessionItem(session.id(), session.startedAt(), session.endedAt(), session.readSeconds(), 0);
+		static SessionItem from(EndedSession session, int highlightCount) {
+			return new SessionItem(session.id(), session.startedAt(), session.endedAt(), session.readSeconds(),
+					highlightCount);
 		}
 
 	}

@@ -1,22 +1,27 @@
 package com.chaekmeokja.library.application;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.chaekmeokja.action.Actions;
 import com.chaekmeokja.action.PendingAction;
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
+import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.Books;
 import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.review.Reviews;
 import com.chaekmeokja.session.EndedRef;
+import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
@@ -27,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서재 홈({@code GET /library}, LIB-01)과 책 상세({@code GET·PATCH /books/{bookId}}, LIB-04). 다른 모듈의 공개
  * 인터페이스를 모아 응답을 만든다. 표가 없다.
- * book·session·review를 부른다. 오늘의 복습·최근 문장, 정리할 독서의 해보기 줄은 그 기능이 공개 인터페이스를 만들 때 더한다.
+ * book·session·review·action·highlight를 부른다. 오늘의 복습은 그 기능이 공개 인터페이스를 만들 때 더한다.
  */
 @Service
 public class LibraryService {
@@ -44,8 +49,11 @@ public class LibraryService {
 
 	private final Actions actions;
 
+	private final Highlights highlights;
+
 	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies,
-			Actions actions) {
+			Actions actions, Highlights highlights) {
+		this.highlights = highlights;
 		this.books = books;
 		this.sessions = sessions;
 		this.reviews = reviews;
@@ -63,8 +71,11 @@ public class LibraryService {
 		long userId = userId(userPublicId);
 		BookCounts counts = books.countByStatus(userId);
 		var openSession = sessions.openSession(userId).orElse(null);
-		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), books.readingBooks(userId, policies.libraryReadingBooksLimit()), counts.reading(),
-				counts.finished());
+		List<BookSummary> reading = books.readingBooks(userId, policies.libraryReadingBooksLimit());
+		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), reading, counts.reading(),
+				counts.finished(), highlights.recent(userId, policies.libraryRecentHighlightsLimit()),
+				byPublicId(books.idsOf(userId, reading.stream().map(BookSummary::id).toList()),
+						ids -> highlights.countByBook(userId, ids)));
 	}
 
 	/**
@@ -133,9 +144,21 @@ public class LibraryService {
 	}
 
 	private BookDetail detail(long userId, OwnedBook owned) {
-		return new BookDetail(owned.book(),
-				sessions.recentEnded(userId, owned.id(), policies.bookDetailSessionsLimit()),
-				sessions.endedCount(userId, owned.id()), actions.countForBook(userId, owned.id()));
+		List<EndedSession> ended = sessions.recentEnded(userId, owned.id(), policies.bookDetailSessionsLimit());
+		int highlightCount = highlights.countByBook(userId, List.of(owned.id())).getOrDefault(owned.id(), 0);
+		return new BookDetail(owned.book(), ended, sessions.endedCount(userId, owned.id()),
+				actions.countForBook(userId, owned.id()), highlightCount,
+				byPublicId(sessions.idsOf(userId, ended.stream().map(EndedSession::id).toList()),
+						ids -> highlights.countBySession(userId, ids)));
+	}
+
+	/** 내부 ID로 센 수를 공개 ID 열쇠로 바꾼다. 응답은 공개 ID만 안다 */
+	private static Map<String, Integer> byPublicId(Map<String, Long> ids,
+			Function<Collection<Long>, Map<Long, Integer>> count) {
+		Map<Long, Integer> counts = count.apply(ids.values());
+		return ids.entrySet()
+			.stream()
+			.collect(Collectors.toMap(Map.Entry::getKey, e -> counts.getOrDefault(e.getValue(), 0)));
 	}
 
 	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */

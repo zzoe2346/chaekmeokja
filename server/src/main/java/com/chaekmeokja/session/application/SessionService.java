@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.regex.Pattern;
 
 import com.chaekmeokja.book.BookRef;
@@ -221,6 +222,17 @@ public class SessionService implements Sessions {
 		return sessions.findById(sessionId)
 			.map(ReadingSession::bookId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<String, Long> idsOf(long userId, Collection<String> sessionPublicIds) {
+		if (sessionPublicIds.isEmpty()) {
+			return Map.of();
+		}
+		return sessions.findByUserIdAndPublicIdIn(userId, sessionPublicIds)
+			.stream()
+			.collect(Collectors.toMap(ReadingSession::publicId, ReadingSession::id));
 	}
 
 	@Override

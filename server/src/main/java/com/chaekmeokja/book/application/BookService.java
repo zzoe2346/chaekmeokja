@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookDeleted;
+import com.chaekmeokja.book.BookHighlightCounts;
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.book.domain.Book;
@@ -25,6 +26,7 @@ import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -51,8 +53,11 @@ public class BookService {
 
 	private final Clock clock;
 
+	private final ObjectProvider<BookHighlightCounts> highlightCounts;
+
 	BookService(BookRepository books, UserAccounts userAccounts, PublicIdGenerator ids, PolicyProperties policies,
-			ApplicationEventPublisher events, Clock clock) {
+			ApplicationEventPublisher events, Clock clock, ObjectProvider<BookHighlightCounts> highlightCounts) {
+		this.highlightCounts = highlightCounts;
 		this.books = books;
 		this.userAccounts = userAccounts;
 		this.ids = ids;
@@ -94,7 +99,7 @@ public class BookService {
 	 * @throws BusinessException status가 다른 값이면 422 VALIDATION_FAILED
 	 */
 	@Transactional(readOnly = true)
-	public CursorPage<BookSummary> list(String userPublicId, String status, PageRequest page) {
+	public CursorPage<ListedBook> list(String userPublicId, String status, PageRequest page) {
 		if (status != null && BookStatus.fromValue(status) == null) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
 					Map.of("fields", Map.of("status", "reading이나 finished로 보내 주세요")));
@@ -102,8 +107,16 @@ public class BookService {
 		long userId = userId(userPublicId);
 		List<Book> fetched = page.cursor() == null ? books.findPage(userId, status, page.fetchSize())
 				: books.findPageAfter(userId, status, sortedAt(page.cursor()), page.cursor().id(), page.fetchSize());
-		return CursorPage.of(fetched, page, book -> new Cursor(book.sortedAt().toString(), book.publicId()))
-			.map(BookSummary::from);
+		CursorPage<Book> rows = CursorPage.of(fetched, page,
+				book -> new Cursor(book.sortedAt().toString(), book.publicId()));
+		Map<Long, Integer> counts = highlightCounts(userId, rows.items().stream().map(Book::id).toList());
+		return rows.map(book -> new ListedBook(BookSummary.from(book), counts.getOrDefault(book.id(), 0)));
+	}
+
+	/** 문장 수. highlight가 없으면(book만 띄운 테스트) 빈 값이라 모두 0 */
+	private Map<Long, Integer> highlightCounts(long userId, List<Long> bookIds) {
+		BookHighlightCounts counter = highlightCounts.getIfAvailable();
+		return counter == null || bookIds.isEmpty() ? Map.of() : counter.countByBook(userId, bookIds);
 	}
 
 	private static Instant sortedAt(Cursor cursor) {

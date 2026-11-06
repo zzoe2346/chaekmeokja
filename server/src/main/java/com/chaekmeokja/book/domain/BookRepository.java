@@ -1,6 +1,7 @@
 package com.chaekmeokja.book.domain;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,5 +74,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 			  AND (b.title ILIKE :pattern ESCAPE '\\' OR b.author ILIKE :pattern ESCAPE '\\')
 			""", nativeQuery = true)
 	List<Long> findIdsMatching(Long userId, String pattern);
+
+	/** 그 사용자의 이 공개 ID들의 책 */
+	List<Book> findByUserIdAndPublicIdIn(Long userId, Collection<String> publicIds);
 
 }
