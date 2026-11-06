@@ -84,6 +84,12 @@ class UserAccountService implements UserAccounts {
 		return users.findActiveAfter(afterUserId, Limit.of(limit)).stream().map(this::profile).toList();
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<ReminderProfile> reminderProfile(long userId) {
+		return users.findActiveById(userId).map(this::profile);
+	}
+
 	/**
 	 * 비어 있는 시간대·알림 시각은 설정의 처음 값으로 본다. 저장된 시간대를 JDK가 모르면(설정 API가 막지만, JDK 갱신으로 빠진 값 등)
 	 * 처음 값으로 본다. 한 사람의 값 때문에 묶음 전체가 실패해 뒤의 사용자가 모두 빠지지 않게 한다

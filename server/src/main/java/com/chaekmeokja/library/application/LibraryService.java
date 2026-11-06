@@ -19,6 +19,8 @@ import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.highlight.Highlights;
+import com.chaekmeokja.highlight.ReviewHighlight;
+import com.chaekmeokja.reminder.TodayReviews;
 import com.chaekmeokja.review.Reviews;
 import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.EndedSession;
@@ -32,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서재 홈({@code GET /library}, LIB-01)과 책 상세({@code GET·PATCH /books/{bookId}}, LIB-04). 다른 모듈의 공개
  * 인터페이스를 모아 응답을 만든다. 표가 없다.
- * book·session·review·action·highlight를 부른다. 오늘의 복습은 그 기능이 공개 인터페이스를 만들 때 더한다.
+ * book·session·review·action·highlight·reminder(오늘의 복습)를 부른다.
  */
 @Service
 public class LibraryService {
@@ -51,8 +53,11 @@ public class LibraryService {
 
 	private final Highlights highlights;
 
+	private final TodayReviews todayReviews;
+
 	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies,
-			Actions actions, Highlights highlights) {
+			Actions actions, Highlights highlights, TodayReviews todayReviews) {
+		this.todayReviews = todayReviews;
 		this.highlights = highlights;
 		this.books = books;
 		this.sessions = sessions;
@@ -75,7 +80,20 @@ public class LibraryService {
 		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), reading, counts.reading(),
 				counts.finished(), highlights.recent(userId, policies.libraryRecentHighlightsLimit()),
 				byPublicId(books.idsOf(userId, reading.stream().map(BookSummary::id).toList()),
-						ids -> highlights.countByBook(userId, ids)));
+						ids -> highlights.countByBook(userId, ids)),
+				todayReview(userId));
+	}
+
+	/** RVW-04. 오늘 행이 없으면 reminder가 그 자리에서 만든다. 글·쪽·남긴 시각은 highlight, 책 제목은 book에서 붙인다 */
+	private TodayReviewLine todayReview(long userId) {
+		return todayReviews.today(userId)
+			.flatMap(today -> highlights.forReview(userId, List.of(today.highlightId()))
+				.stream()
+				.filter(ReviewHighlight::active)
+				.findFirst()
+				.map(h -> new TodayReviewLine(today.reviewPublicId(), h.publicId(), h.text(),
+						books.titles(List.of(h.bookId())).get(h.bookId()), h.page(), h.createdAt())))
+			.orElse(null);
 	}
 
 	/**
