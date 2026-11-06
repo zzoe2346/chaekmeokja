@@ -1,8 +1,12 @@
 package com.chaekmeokja.action.domain;
 
 import java.time.Instant;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -91,5 +95,18 @@ public interface SuggestionStateRepository extends JpaRepository<SuggestionState
 			  AND EXISTS (SELECT 1 FROM action_items a WHERE a.session_id = st.session_id AND a.status = 'proposed')
 			""", nativeQuery = true)
 	int releaseStaleRegenerate(long sessionId, Instant staleBefore, Instant now);
+
+	/** finish: 상태 행을 잠근다(다시 제안의 선점·저장과 겹치지 않게). 없으면 빈 값 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT s FROM SuggestionState s WHERE s.sessionId = :sessionId")
+	Optional<SuggestionState> lockBySessionId(Long sessionId);
+
+	/** finish 마침: {@code generated}일 때만 {@code finished}로 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE action_suggestion_states SET status = 'finished', updated_at = :now
+			WHERE session_id = :sessionId AND status = 'generated'
+			""", nativeQuery = true)
+	int markFinished(long sessionId, Instant now);
 
 }
