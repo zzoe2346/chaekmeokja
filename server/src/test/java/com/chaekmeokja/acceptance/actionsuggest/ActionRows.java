@@ -121,4 +121,32 @@ final class ActionRows {
 		}
 	}
 
+	/**
+	 * 이 세션(se_…)의 상태 행 {@code status}를 바꾼다. 다시 제안(단위 3)을 볼 때 {@code finished} 세션이 필요한데 finish API는 아직 없다.
+	 * 상태 행이 있는 세션에만 쓴다.
+	 */
+	void setSuggestionStatus(String sessionPublicId, String status) {
+		int updated = jdbc.update("""
+				UPDATE action_suggestion_states SET status = ?
+				WHERE session_id = (SELECT id FROM reading_sessions WHERE public_id = ?)
+				""", status, sessionPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("상태 행이 없다: " + sessionPublicId);
+		}
+	}
+
+	/**
+	 * 이 세션(se_…)의 상태 행 {@code regenerations_used}·{@code llm_calls_used}를 쓴다. 상한에 닿은 세션(V60)을 API로 만들려면
+	 * LLM 호출을 여섯 번 쌓아야 하고, 그 가운데 다시 제안 세 번과 실패를 정확히 섞어야 해서 값을 직접 쓴다. 상태 행이 있는 세션에만 쓴다.
+	 */
+	void setCounters(String sessionPublicId, int regenerationsUsed, int llmCallsUsed) {
+		int updated = jdbc.update("""
+				UPDATE action_suggestion_states SET regenerations_used = ?, llm_calls_used = ?
+				WHERE session_id = (SELECT id FROM reading_sessions WHERE public_id = ?)
+				""", regenerationsUsed, llmCallsUsed, sessionPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("상태 행이 없다: " + sessionPublicId);
+		}
+	}
+
 }
