@@ -47,6 +47,10 @@ Reviewed: none
 | 로그에 본문·키가 남는지 실제 Anthropic 구현에서는 확인 안 함 | Low | kept | ID·시도·지연·예외 이름·토큰 수만 남긴다. 키는 `toString`에서 뺐다 | action-suggest |
 | `MAX_TOKENS`·근거 3개가 코드 상수 | Low | kept | 호출·검증 모양이다. 근거 3개는 spec 고정 | action-suggest |
 | 타임아웃 뒤 LLM 호출이 끊기는지는 SDK에 달림 | Low | kept | SDK 자체 타임아웃도 같은 값으로 둔다 | action-suggest |
+| 다시 제안이 30초 넘게 멈추면 첫 제안 경로가 가져가 `proposed`를 또 넣음 | Medium | kept | 다시 제안이 아직 없어 닿지 않는다. 단위 3(다시 제안)에서 멈춘 다시 제안은 `generated`로 되돌리게 막는다 | action-stale-cap |
+| 여섯 번째 호출 중 서버가 죽으면 `generating`·`llm_calls_used=6`으로 세션이 영구히 503 | Medium | kept | 상한의 뜻 그대로다(사람이 정한 R2). 세션 하나의 제안만 막힌다 | action-stale-cap |
+| 상한 503 판정이 선점 UPDATE와 따로 다시 읽음 → 경계에서 409가 나갈 수 있음 | Medium | kept | 상한을 넘겨 부르는 일은 없다(UPDATE 조건이 원자적). 응답 코드만 409/503 사이로 흔들린다 | action-stale-cap |
+| 선점 뒤 `attempt`를 따로 읽음 | Low | kept | 같은 트랜잭션 안이고 행 잠금이 커밋까지 남아, 다른 요청이 그사이 바꿀 수 없다 | action-stale-cap |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -56,4 +60,8 @@ Reviewed: none
 - 1: `Highlight.shownText()`가 `edited_text`를 고르는 것(이 단위에서 `edited_text`를 쓰는 곳이 없다)
 - 1: 남의 세션으로 제안 받기 → 404(이 단위 Verify에 없다)
 - 1: 어떤 예외가 503이 되는지(V9는 실패 한 가지만)
+- 2: 오래된 `generating`인데 `llm_calls_used >= 6` → 503 경로
+- 2: 같은 오래된 `generating`을 진짜 동시에 가져가려는 경쟁(V14는 차례로 보낸다)
+- 2: 늦은 시도 1이 실패해 되돌릴 때 시도 2의 상태를 건드리지 않는지
+- 2: 가져가기가 `llm_calls_used`를 올리는지(V14·V15는 LLM 호출 수만 본다)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
