@@ -15,6 +15,8 @@ Reviewed: none
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
+- review-draft: PUT 본문의 `selections`·`manualTexts`가 없으면 빈 배열, `skipped`가 없으면 `false`로 본다. `skipped`와 고른 것이 함께 오면 422 `VALIDATION_FAILED`
+- review-draft: `ETag`는 응답 본문의 SHA-256(강한 ETag)이다. 304에도 조회 쿼리는 다 돈다(전송량만 준다) (위험: 자원소모)
 - review-sentences-image: `GET /photos/{id}/sentences`는 `ready` 사진만 문장을 주고 `low_ocr`·`failed`는 `[]`다 (조회의 "ready가 아닌 사진은 배열이 빈다"와 맞춤)
 - slice: 표 넷과 `review_completed_at`을 단위 1의 `V9__review.sql` 하나에 모두 둔다 (spec "데이터"가 마이그레이션 하나로 적었다)
 - slice: 완료 단위(4)는 `Idempotency-Key`의 형식만 검사하고, 장부는 단위 6에서 더한다. 그 사이에는 세션 잠금과 "이미 마쳤으면 다시 만들기"가 중복을 막는다 (위험: 중복)
@@ -22,6 +24,7 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- review-draft: `Photos.changePageNumber(userId, photoPublicId, pageNumber)`·이벤트 `PhotoReplaced`, `Sessions.lockForReview`를 더했다. `lockForReview`는 세션을 잠그고 돌려주기만 하고, 상태 검사는 PUT·완료가 각자 한다
 - review-sentences-image: photo 공개에 `Photos.find(userId, photoPublicId)`를 더했다(다른 문장이 사진을 찾게). `PhotoStorage.presignGet`을 더했다
 - review-read: session 공개에 `findForReview(userId, sessionPublicId)`·`ReviewSession`을 더했다(조회가 세션 상태 검사 없이 내부 ID를 얻게). spec "세션 쪽 바뀌는 것"에 없던 읽기 메서드다
 - review-read: photo 공개 `Photos.forSession`이 `PhotoRef`(내부 ID·공개 ID·`shotOrder`·`pageNumber`·상태)를 준다
@@ -38,10 +41,16 @@ Reviewed: none
 | 스키마변경: `page_sentences`는 워커가 쓰는 표 | Low | kept | 새 표와 null 칼럼뿐. 워커 영향은 PR에 적는다 | review-read |
 | 권한: 다른 문장·원본 보기의 남의 사진 404 테스트가 이 층에 없음 | Medium | kept | 코드는 소유자 조건으로 막는다. 단위 3의 V48이 본다 | review-sentences-image |
 | 시간: `expiresAt`은 주입 시계, 서명은 SDK 시계 | Low | kept | 운영은 같은 시스템 시계다 | review-sentences-image |
+| 동시성: 같은 세션 PUT 겹침·PUT과 다시 찍기 겹침 | Medium | kept | 둘 다 세션 행 → 사진 행 순서로 잠근다. 겹침 테스트는 Verify 밖 | review-draft |
+| 부분실패: 422면 쪽수도 안 바뀌는지 | Medium | kept | 한 트랜잭션이고 쪽수 검사는 쓰기 전에 끝난다 | review-draft |
+| 자원소모: `selections` 개수 상한이 파싱 전에 없음 | Medium | kept | 겹치지 않아야 하므로 문장 수를 넘으면 422다. 500이나 데이터 어긋남은 없다 | review-draft |
+| 자원소모: 304에도 조회를 다 만든다 | Medium | kept | spec은 전송량만 요구한다 | review-draft |
+| `manualTexts`에 공백만 있는 글 | Low | kept | spec은 1~500자뿐이다 | review-draft |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-draft: 같은 사진 PUT 동시, PUT과 다시 찍기 동시, 422 때 쪽수 보존, 빈 `selections`·문자열 `pageNumber`·객체가 아닌 본문, 문장 0개 `low_ocr`·`failed` 사진의 선택 422, `updatedAt` 갱신
 - review-sentences-image: 서명 주소의 실제 유효 시간(`X-Amz-Expires`)과 만료 뒤 GET 실패, `low_ocr`·`failed`의 다른 문장 응답, 원본 보기가 세션 상태를 따지지 않는 것
 - review-read: 서로 다른 `mark_group`이 `idx`상 바로 이어지는 경우, `mark_type`이 섞인 묶음의 `markType`(첫 문장 값)
 - review-read: `registered`·`queued` 사진의 `sentenceCount` 0(같은 길의 `processing`·`registered`만 본다), 추천 상한이 설정값을 따르는지(기본값 2만)

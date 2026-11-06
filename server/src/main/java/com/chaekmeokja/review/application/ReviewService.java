@@ -1,5 +1,8 @@
 package com.chaekmeokja.review.application;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,12 +16,16 @@ import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.review.domain.PageSentence;
 import com.chaekmeokja.review.domain.PageSentenceRepository;
 import com.chaekmeokja.review.domain.PageSheet;
+import com.chaekmeokja.review.domain.ReviewDraft;
+import com.chaekmeokja.review.domain.ReviewDraftRepository;
+import com.chaekmeokja.review.domain.SentenceRange;
 import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
@@ -43,13 +50,22 @@ public class ReviewService {
 
 	private final PolicyProperties policies;
 
+	private final ReviewDraftRepository drafts;
+
+	private final DraftCodec codec;
+
+	private final Clock clock;
+
 	ReviewService(Sessions sessions, Photos photos, PageSentenceRepository pageSentences, UserAccounts userAccounts,
-			PolicyProperties policies) {
+			PolicyProperties policies, ReviewDraftRepository drafts, DraftCodec codec, Clock clock) {
 		this.sessions = sessions;
 		this.photos = photos;
 		this.pageSentences = pageSentences;
 		this.userAccounts = userAccounts;
 		this.policies = policies;
+		this.drafts = drafts;
+		this.codec = codec;
+		this.clock = clock;
 	}
 
 	/**
@@ -64,11 +80,76 @@ public class ReviewService {
 		ReviewSession session = sessions.findForReview(userId, sessionPublicId);
 		List<PhotoRef> refs = photos.forSession(session.id());
 		Map<Long, PageSheet> sheets = sheets(refs);
-		List<ReviewView.Photo> items = refs.stream().map(ref -> photo(ref, sheets.get(ref.id()))).toList();
+		Map<Long, ReviewDraft> saved = refs.isEmpty() ? Map.of()
+				: drafts.findByImageIdIn(refs.stream().map(PhotoRef::id).toList())
+					.stream()
+					.collect(Collectors.toMap(ReviewDraft::imageId, d -> d));
+		List<ReviewView.Photo> items = refs.stream()
+			.map(ref -> photo(ref, sheets.get(ref.id()), saved.containsKey(ref.id()) ? codec.view(saved.get(ref.id())) : null))
+			.toList();
 		int ready = (int) refs.stream().filter(r -> ANALYZED.contains(r.status())).count();
 		boolean analyzing = refs.stream().anyMatch(r -> ANALYZING.contains(r.status()));
 		return new ReviewView(session.publicId(), session.status(), new ReviewView.Progress(refs.size(), ready),
 				analyzing ? policies.reviewPollMs() : null, items);
+	}
+
+	/**
+	 * 사진 한 장의 선택을 통째로 저장한다(REV-04·05·10·13, CAP-06). 한 트랜잭션에서 세션 행을 잠그고(R1) 검사한 뒤 바꾼다. 같은 내용을
+	 * 여러 번 보내도 결과가 같다.
+	 *
+	 * @param body 요청 본문 그대로
+	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code reviewing}이
+	 * 아니거나 사진이 {@code replaced}면 409 INVALID_STATE, 분석 전이면 409 REVIEW_NOT_READY, 범위가 틀리면 422 INVALID_SELECTION,
+	 * 그 밖의 칸이 틀리면 422 VALIDATION_FAILED
+	 */
+	@Transactional
+	public DraftView saveDraft(String userPublicId, String sessionPublicId, String photoPublicId, JsonNode body) {
+		long userId = userId(userPublicId);
+		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
+		if (session.reviewCompleted()) {
+			throw new BusinessException(ErrorCode.SESSION_CLOSED);
+		}
+		if (!"reviewing".equals(session.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		PhotoRef photo = photos.find(userId, photoPublicId)
+			.filter(p -> p.sessionId() == session.id())
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if ("replaced".equals(photo.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		if (!ANALYZED.contains(photo.status())) {
+			throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
+		}
+		DraftRequest request = codec.parse(body);
+		checkSelections(request.selections(), sheets(List.of(photo)).get(photo.id()).sentenceCount());
+		Instant now = clock.instant();
+		String selections = codec.writeSelections(request.selections());
+		String manualTexts = codec.writeTexts(request.manualTexts());
+		ReviewDraft draft = drafts.findById(photo.id()).orElse(null);
+		if (draft == null) {
+			draft = drafts.save(ReviewDraft.of(photo.id(), selections, manualTexts, request.skipped(), now));
+		}
+		else {
+			draft.replace(selections, manualTexts, request.skipped(), now);
+		}
+		if (request.pageNumberPresent()) {
+			photos.changePageNumber(userId, photoPublicId, request.pageNumber());
+		}
+		return codec.view(draft);
+	}
+
+	/** 각 {@code 0 ≤ start ≤ end < sentenceCount}이고 서로 겹치지 않아야 한다. 바로 옆 범위는 합치지 않는다(사용자가 나눈 것) */
+	private static void checkSelections(List<SentenceRange> selections, int sentenceCount) {
+		List<SentenceRange> sorted = selections.stream().sorted(Comparator.comparingInt(SentenceRange::start)).toList();
+		for (int i = 0; i < sorted.size(); i++) {
+			SentenceRange r = sorted.get(i);
+			boolean outside = r.start() < 0 || r.start() > r.end() || r.end() >= sentenceCount;
+			boolean overlaps = i > 0 && sorted.get(i - 1).end() >= r.start();
+			if (outside || overlaps) {
+				throw new BusinessException(ErrorCode.INVALID_SELECTION);
+			}
+		}
 	}
 
 	/**
@@ -105,7 +186,7 @@ public class ReviewService {
 							? PageSheet.of(byImage.get(r.id()), policies.reviewRecommendedMax()) : PageSheet.empty()));
 	}
 
-	private static ReviewView.Photo photo(PhotoRef ref, PageSheet sheet) {
+	private static ReviewView.Photo photo(PhotoRef ref, PageSheet sheet, DraftView draft) {
 		List<ReviewView.Marked> marked = sheet.marked()
 			.stream()
 			.map(g -> new ReviewView.Marked(g.range().start(), g.range().end(), sheet.text(g.range()), g.markType()))
@@ -116,7 +197,7 @@ public class ReviewService {
 			.toList();
 		int other = sheet.sentenceCount() - sheet.markedSentenceCount() - recommended.size();
 		return new ReviewView.Photo(ref.publicId(), ref.shotOrder(), ref.pageNumber(), ref.status(),
-				sheet.sentenceCount(), other, marked, recommended);
+				sheet.sentenceCount(), other, marked, recommended, draft);
 	}
 
 	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */

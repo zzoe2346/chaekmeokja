@@ -14,4 +14,11 @@ public interface Photos {
 	/** 그 사용자의 사진(ph_…). 없거나 남의 사진이면 빈 값. 다시 찍기로 바뀐 사진도 준다({@code status: replaced}) */
 	Optional<PhotoRef> find(long userId, String photoPublicId);
 
+	/**
+	 * 쪽수를 고치거나({@code null}이면) 지운다(CAP-06). 부른 쪽 트랜잭션에서 사진 행을 바꾼다. 범위 검사는 부른 쪽이 한다(1~9999).
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 사진이면 404 NOT_FOUND
+	 */
+	void changePageNumber(long userId, String photoPublicId, Integer pageNumber);
+
 }

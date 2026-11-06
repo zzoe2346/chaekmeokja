@@ -20,6 +20,7 @@ import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.photo.PhotoRef;
+import com.chaekmeokja.photo.PhotoReplaced;
 import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.photo.application.PhotoStorage.PresignedUpload;
 import com.chaekmeokja.photo.domain.PageImage;
@@ -31,6 +32,7 @@ import com.chaekmeokja.job.JobQueue;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -77,10 +79,12 @@ public class PhotoService implements Photos {
 
 	private final StorageDeletionRepository deletions;
 
+	private final ApplicationEventPublisher events;
+
 	PhotoService(PageImageRepository images, Sessions sessions, UserAccounts userAccounts, PhotoStorage storage,
 			PublicIdGenerator ids, PolicyProperties policies, JsonMapper json, Clock clock,
 			PlatformTransactionManager transactions, JobQueue jobs,
-			StorageDeletionRepository deletions) {
+			StorageDeletionRepository deletions, ApplicationEventPublisher events) {
 		this.images = images;
 		this.sessions = sessions;
 		this.userAccounts = userAccounts;
@@ -92,6 +96,7 @@ public class PhotoService implements Photos {
 		this.tx = new TransactionTemplate(transactions);
 		this.jobs = jobs;
 		this.deletions = deletions;
+		this.events = events;
 	}
 
 	/**
@@ -133,6 +138,8 @@ public class PhotoService implements Photos {
 					// 분석 중이었으면 워커의 쓰기가 0행으로 버려진다(ADR 0011). 원본은 예약 작업이 지운다
 					jobs.cancelFor(List.of(previous.id()));
 					deletions.save(StorageDeletion.of(previous.storageKey(), now));
+					// 이전 사진의 문장·임시 저장을 같은 트랜잭션에서 지운다(review가 받는다)
+					events.publishEvent(new PhotoReplaced(previous.id()));
 				}
 				return created;
 			});
@@ -262,6 +269,14 @@ public class PhotoService implements Photos {
 			.stream()
 			.map(PhotoService::ref)
 			.toList();
+	}
+
+	@Override
+	@Transactional
+	public void changePageNumber(long userId, String photoPublicId, Integer pageNumber) {
+		images.findOwnedForUpdate(photoPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND))
+			.changePageNumber(pageNumber, clock.instant());
 	}
 
 	@Override

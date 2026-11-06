@@ -1,14 +1,25 @@
 package com.chaekmeokja.review.api;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
+import java.util.HexFormat;
+import java.util.Map;
 
+import com.chaekmeokja.review.application.DraftView;
 import com.chaekmeokja.review.application.ReviewService;
 import com.chaekmeokja.review.application.ReviewView;
 import com.chaekmeokja.review.application.SentencesView;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의
@@ -19,20 +30,45 @@ class ReviewController {
 
 	private final ReviewService reviewService;
 
-	ReviewController(ReviewService reviewService) {
+	private final JsonMapper json;
+
+	ReviewController(ReviewService reviewService, JsonMapper json) {
 		this.reviewService = reviewService;
+		this.json = json;
 	}
 
-	/** REV-01. 200 + 사진별 표시 묶음·추천 */
+	/** REV-01. 200 + 사진별 표시 묶음·추천·임시 저장. {@code ETag}가 {@code If-None-Match}와 같으면 304, 본문 없음 */
 	@GetMapping("/sessions/{sessionId}/review")
-	ReviewView review(Principal principal, @PathVariable String sessionId) {
-		return reviewService.get(principal.getName(), sessionId);
+	ResponseEntity<ReviewView> review(Principal principal, @PathVariable String sessionId, WebRequest request) {
+		ReviewView view = reviewService.get(principal.getName(), sessionId);
+		String etag = etag(json.writeValueAsBytes(view));
+		if (request.checkNotModified(etag)) {
+			return null;
+		}
+		return ResponseEntity.ok().eTag(etag).body(view);
+	}
+
+	/** REV-04·05·10·13. 200 + 저장한 선택 */
+	@PutMapping("/sessions/{sessionId}/review/photos/{photoId}")
+	Map<String, DraftView> saveDraft(Principal principal, @PathVariable String sessionId, @PathVariable String photoId,
+			@RequestBody(required = false) JsonNode body) {
+		return Map.of("draft", reviewService.saveDraft(principal.getName(), sessionId, photoId, body));
 	}
 
 	/** REV-14. 200 + 페이지 문장 전체 */
 	@GetMapping("/photos/{photoId}/sentences")
 	SentencesView sentences(Principal principal, @PathVariable String photoId) {
 		return reviewService.sentences(principal.getName(), photoId);
+	}
+
+	/** 응답 본문의 해시(강한 ETag) */
+	private static String etag(byte[] body) {
+		try {
+			return "\"" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(body)) + "\"";
+		}
+		catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 }
