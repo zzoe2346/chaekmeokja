@@ -16,6 +16,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * 예약 작업을 돌리지 않는다(실제 애플 주소로 나가지 않게)</li>
  * <li>{@code APNS_ENVIRONMENT}: 환경 변수 이름 그대로 넣는다. 서버 설정이 이 이름을 읽는지까지 본다</li>
  * <li>{@code spring.datasource.hikari.maximum-pool-size}: 작게({@link ActionLlmTest}와 같은 이유)</li>
+ * <li>{@code spring.main.lazy-initialization}: 켬. 이 컨텍스트는 설정 빈 하나만 읽으므로 JPA 같은 빈을 만들지 않아, 컨텍스트 캐시가 테스트 JVM 힙을
+ * 넘지 않게 한다</li>
  * </ul>
  */
 @ContextConfiguration(initializers = ApnsProductionTest.ProductionApns.class)
@@ -31,7 +33,8 @@ public abstract class ApnsProductionTest extends AcceptanceTest {
 
 		@Override
 		Map<String, Object> properties() {
-			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", "production");
+			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", "production",
+					"spring.main.lazy-initialization", "true");
 		}
 
 	}

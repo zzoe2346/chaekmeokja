@@ -16,6 +16,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * <li>{@code APNS_ENVIRONMENT}: {@link #ENVIRONMENT}. spec은 "production이 아니면 sandbox"라서 {@code sandbox}도 {@code production}도 아닌
  * 값을 준다</li>
  * <li>{@code spring.datasource.hikari.maximum-pool-size}: 작게({@link ActionLlmTest}와 같은 이유)</li>
+ * <li>{@code spring.main.lazy-initialization}: 켬. 이 컨텍스트는 설정 빈 하나만 읽으므로 JPA 같은 빈을 만들지 않아, 컨텍스트 캐시가 테스트 JVM 힙을
+ * 넘지 않게 한다</li>
  * </ul>
  */
 @ContextConfiguration(initializers = ApnsOtherEnvironmentTest.OtherApnsEnvironment.class)
@@ -34,7 +36,8 @@ public abstract class ApnsOtherEnvironmentTest extends AcceptanceTest {
 
 		@Override
 		Map<String, Object> properties() {
-			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", ENVIRONMENT);
+			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", ENVIRONMENT,
+					"spring.main.lazy-initialization", "true");
 		}
 
 	}
