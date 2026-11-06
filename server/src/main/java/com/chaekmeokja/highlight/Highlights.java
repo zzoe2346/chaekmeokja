@@ -1,5 +1,6 @@
 package com.chaekmeokja.highlight;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -13,5 +14,11 @@ public interface Highlights {
 
 	/** 그 세션의 {@code confirmed} 문장, 만든 순서(내부 ID 순). 마친 세션의 완료 응답을 다시 만들 때 쓴다 */
 	List<SavedHighlight> forSession(long sessionId);
+
+	/** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 해보기 제안의 입력이다(ACT-01) */
+	List<HighlightText> confirmedOf(long sessionId);
+
+	/** 내부 ID의 문장을 쪽수와 함께. 지운 문장도 준다(출처는 남는다). 없는 ID는 빠진다 */
+	List<HighlightRef> refs(Collection<Long> highlightIds);
 
 }

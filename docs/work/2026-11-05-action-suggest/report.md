@@ -19,9 +19,16 @@ Reviewed: none
 - slice: 단위 1의 선점은 `none`일 때만 가져가고, 오래된 `generating` 가져가기·저장의 `attempt` 조건·호출 상한은 단위 2에서 더한다. 그 사이 죽은 요청의 `generating`은 남는다 (같은 스택 안이다) (위험: 동시성)
 - slice: 책 상세 `actionCount`(LIB-04)는 목록 단위(5)에 둔다 (V40·V52가 목록과 같은 쿼리를 본다)
 - slice: V35·V47·V55는 지우기 단위(6), V54·V56은 요약 단위(7)에 둔다 (그 API가 모두 생기는 단위에 둬야 구현 전에 실패한다)
+- 1: 사람이 루트 `.env.example`에 `ANTHROPIC_API_KEY=`를 더한다. 작업 폴더 흐름이 고칠 수 있는 곳 밖이다(`scripts/ship_check.py` 검사 3). 키가 없어도 서버는 뜨고 제안만 503이다(V58)
+- 1: LLM 모델은 설정 `chaekmeokja.llm.action-model`의 기본 `claude-haiku-5-5`, 응답 최대 토큰 1024는 코드 상수로 둔다(정책 값이 아니라 호출 모양)
+- 1: 선점을 놓친 요청이 다시 본 상태가 `none`(이긴 쪽이 그사이 실패)이면 409 `SUGGESTION_IN_PROGRESS`로 답한다. spec 상태 표에 이 경우가 없다 (위험: 동시성)
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- 1: 저장(markGenerated·revert)의 `attempt` 조건은 단위 2가 아니라 단위 1에 넣었다. 늦게 온 응답의 저장을 막는 같은 쿼리라 나누면 더 복잡하다. 오래된 `generating` 가져가기와 호출 상한은 단위 2 그대로
+- 1: highlight 공개 record `HighlightRef`에 `bookId`를 두지 않았다. 책 제목은 해보기 행의 `book_id`로 `Books.titles`에서 얻는다
+- 1: highlight → photo 의존이 생겼다. `Highlights.refs`가 근거 문장의 쪽수를 `Photos.forSessions`에서 얻는다(공개 인터페이스, 모듈 경계 테스트 통과)
+- 1: 테스트 준비 두 가지를 이 층의 테스트 커밋에 넣었다(푸시 전이라 준비 고침 커밋을 따로 두지 않았다). ① 클래스패스의 Apache HttpClient가 503에 POST를 1초 뒤 다시 보내 V8·V9가 첫 응답을 못 봤다 → 새 도우미 `NoRetryApi`(JDK 클라이언트)로 제안 받기를 부른다. ② 설정이 다른 컨텍스트가 둘 늘어 테스트 DB 연결(100)이 모자랐다 → 두 테스트 바탕의 연결 풀을 작게(4·2). 처음엔 `TestcontainersConfiguration`·`AcceptanceTest`를 고쳤다가 채점 파일·있던 도우미라 되돌렸다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -29,7 +36,24 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 저장 트랜잭션이 실패하면 `generating`이 남아 계속 409 | Medium | fixed | 저장 실패도 내 시도면 `none`으로 되돌리고 원래 오류를 낸다 | action-suggest |
+| 되돌리기 UPDATE가 실패하면 503이 500으로 바뀜 | Medium | fixed | 되돌리기 오류는 로그·suppressed로 두고 원래 응답을 지킨다 | action-suggest |
+| 세션당 LLM 호출 상한이 없음 | Medium | kept | 단위 2(V16)가 더한다. 같은 스택이라 함께 머지된다 | action-suggest |
+| 서버가 LLM을 기다리다 죽으면 `generating`이 풀리지 않음 | Medium | kept | 단위 2(V14) 오래된 생성 가져가기가 푼다. 같은 스택 | action-suggest |
+| 늦게 온 응답이 새 시도의 제안을 덮음 | Medium | kept | 이미 `attempt`·`generating` 조건과 부분 유일 인덱스로 막는다. 겹치는 상황은 단위 2부터 생기고 V15가 확인한다 | action-suggest |
+| 선점을 놓친 뒤 `none`을 보면 409 | Medium | kept | spec 표에 없는 경우. 앱은 잠시 뒤 다시 부른다(Assumptions) | action-suggest |
+| `finished`면 409 `INVALID_STATE`(spec은 200 `finished`) | Low | kept | 저장 단위(4)·지우기 단위(6, V35)가 바꾼다 | action-suggest |
+| 지운 문장이 근거로 계속 나옴(`refs`가 `deleted_at`을 거르지 않음) | Low | kept | 본인 데이터. "지운 문장" 표시는 spec Deferred | action-suggest |
+| 로그에 본문·키가 남는지 실제 Anthropic 구현에서는 확인 안 함 | Low | kept | ID·시도·지연·예외 이름·토큰 수만 남긴다. 키는 `toString`에서 뺐다 | action-suggest |
+| `MAX_TOKENS`·근거 3개가 코드 상수 | Low | kept | 호출·검증 모양이다. 근거 3개는 spec 고정 | action-suggest |
+| 타임아웃 뒤 LLM 호출이 끊기는지는 SDK에 달림 | Low | kept | SDK 자체 타임아웃도 같은 값으로 둔다 | action-suggest |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- 1: `SuggestionRules`의 V7 밖 경우(근거 번호 중복 `S1,S1`, `s1`·`S0` 같은 모양, LLM이 3개보다 많이 줄 때 자르기)
+- 1: `AnthropicActionSuggester`(프롬프트, JSON 해석, 토큰 수만 남기는 로그). 테스트는 가짜로 바꾸고, 키 없는 경로(V58)만 실제 구현을 지난다
+- 1: 저장 트랜잭션 실패와 되돌리기 실패
+- 1: `Highlight.shownText()`가 `edited_text`를 고르는 것(이 단위에서 `edited_text`를 쓰는 곳이 없다)
+- 1: 남의 세션으로 제안 받기 → 404(이 단위 Verify에 없다)
+- 1: 어떤 예외가 503이 되는지(V9는 실패 한 가지만)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

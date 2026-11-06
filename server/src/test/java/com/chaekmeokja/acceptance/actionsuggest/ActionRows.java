@@ -1,0 +1,107 @@
+package com.chaekmeokja.acceptance.actionsuggest;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.sql.DataSource;
+
+import com.chaekmeokja.acceptance.support.TestClock;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * 제안 상태와 제안 행을 DB에서 직접 본다(docs/work/2026-11-05-action-suggest/spec.md "데이터"). 상태({@code status}·
+ * {@code llm_calls_used})와 {@code slot}은 API에 나오지 않고, 제안이 실패했을 때 행이 남지 않았는지도 API로는 볼 수 없기 때문이다.
+ * <p>
+ * 쓰는 것도 둘 있다. 문장 지우기 API(MY-05)가 아직 없어 {@link #deleteHighlight}로 {@code deleted_at}을 쓰고,
+ * DB 안전망(부분 유일 인덱스, V17)은 API를 거치지 않고 행을 넣어야 보이므로 {@link #insertItem}으로 넣는다.
+ */
+final class ActionRows {
+
+	private final JdbcTemplate jdbc;
+
+	ActionRows(DataSource dataSource) {
+		this.jdbc = new JdbcTemplate(dataSource);
+	}
+
+	/** {@code action_items} 한 줄 */
+	record Item(String publicId, int slot, String status, String content, String originalContent) {
+	}
+
+	/** {@code action_suggestion_states} 한 줄 */
+	record State(String status, int attempt, int regenerationsUsed, int llmCallsUsed) {
+	}
+
+	/** 이 세션(se_…)의 {@code action_items}, {@code slot} → {@code id} 순 */
+	List<Item> items(String sessionPublicId) {
+		return jdbc.query("""
+				SELECT a.public_id, a.slot, a.status, a.content, a.original_content
+				FROM action_items a JOIN reading_sessions s ON s.id = a.session_id
+				WHERE s.public_id = ?
+				ORDER BY a.slot, a.id
+				""", (rs, i) -> new Item(rs.getString(1), rs.getInt(2), rs.getString(3), rs.getString(4),
+				rs.getString(5)), sessionPublicId);
+	}
+
+	/** 이 세션(se_…)의 이 상태인 {@code action_items}, {@code slot} 순 */
+	List<Item> items(String sessionPublicId, String status) {
+		return items(sessionPublicId).stream().filter(item -> item.status().equals(status)).toList();
+	}
+
+	/** 이 세션(se_…)의 상태 행. 없으면 null */
+	State state(String sessionPublicId) {
+		List<State> rows = jdbc.query("""
+				SELECT st.status, st.attempt, st.regenerations_used, st.llm_calls_used
+				FROM action_suggestion_states st JOIN reading_sessions s ON s.id = st.session_id
+				WHERE s.public_id = ?
+				""", (rs, i) -> new State(rs.getString(1), rs.getInt(2), rs.getInt(3), rs.getInt(4)), sessionPublicId);
+		return rows.isEmpty() ? null : rows.get(0);
+	}
+
+	/** 이 세션(se_…)의 제안 상태. 행이 없으면 {@code none}(spec "제안 상태": 행 없음과 {@code none}은 같은 뜻) */
+	String statusOrNone(String sessionPublicId) {
+		State state = state(sessionPublicId);
+		return state == null ? "none" : state.status();
+	}
+
+	/** 이 세션(se_…)의 {@code highlights} 행을 (public_id, text, review_status, deleted_at)으로, {@code id} 순 */
+	List<Map<String, Object>> highlights(String sessionPublicId) {
+		return jdbc.queryForList("""
+				SELECT h.public_id, h.text, h.edited_text, h.review_status, h.deleted_at
+				FROM highlights h JOIN reading_sessions s ON s.id = h.session_id
+				WHERE s.public_id = ?
+				ORDER BY h.id
+				""", sessionPublicId);
+	}
+
+	/** 이 문장(hl_…)을 지운 것으로({@code deleted_at = 지금}). 문장 지우기 API가 아직 없다 */
+	void deleteHighlight(String highlightPublicId) {
+		int updated = jdbc.update("UPDATE highlights SET deleted_at = ? WHERE public_id = ?",
+				Timestamp.from(TestClock.START), highlightPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("문장 행이 없다: " + highlightPublicId);
+		}
+	}
+
+	/** 이 세션(se_…)에 이 {@code slot}·{@code status}의 {@code action_items} 행을 API를 거치지 않고 넣는다 */
+	void insertItem(String sessionPublicId, int slot, String status) {
+		Timestamp now = Timestamp.from(TestClock.START);
+		jdbc.update("""
+				INSERT INTO action_items
+				    (public_id, user_id, session_id, book_id, slot, status, content, original_content, created_at, updated_at)
+				SELECT ?, s.user_id, s.id, s.book_id, ?, ?, '직접 넣은 제안', '직접 넣은 제안', ?, ?
+				FROM reading_sessions s WHERE s.public_id = ?
+				""", "ac_" + UUID.randomUUID().toString().replace("-", ""), slot, status, now, now, sessionPublicId);
+	}
+
+	/** 이 제안(ac_…)의 {@code status}를 바꾼다 */
+	void setItemStatus(String itemPublicId, String status) {
+		int updated = jdbc.update("UPDATE action_items SET status = ? WHERE public_id = ?", status, itemPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("제안 행이 없다: " + itemPublicId);
+		}
+	}
+
+}
