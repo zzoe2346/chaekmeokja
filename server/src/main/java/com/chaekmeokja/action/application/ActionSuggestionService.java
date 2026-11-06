@@ -2,7 +2,9 @@ package com.chaekmeokja.action.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -117,9 +119,10 @@ public class ActionSuggestionService implements DisposableBean {
 		Instant now = clock.instant();
 		states.insertIfAbsent(session.id(), userId, now);
 		Instant staleBefore = now.minus(policies.actionGeneratingStaleAfter());
+		states.releaseStaleRegenerate(session.id(), staleBefore, now);
 		if (states.claimFirst(session.id(), now, staleBefore, policies.actionLlmCallsMax()) == 1) {
-			List<HighlightText> input = confirmed.stream().limit(policies.actionSourceInputMax()).toList();
-			return new Prepared(null, new Claim(userId, session.id(), session.bookId(), state(session.id()).attempt(), input));
+			return new Prepared(null, Claim.first(userId, session, state(session.id()).attempt(), input(confirmed),
+					policies.maxActionSuggestions()));
 		}
 		// 선점하지 못했다: 다른 요청이 만드는 중이거나, 이미 만들었거나, 호출 상한에 닿았다
 		SuggestionState state = state(session.id());
@@ -133,10 +136,100 @@ public class ActionSuggestionService implements DisposableBean {
 		return new Prepared(answer(state, session.bookId()), null);
 	}
 
+	/**
+	 * 남긴 것 말고 다시 제안받는다(ACT-02, P-ACT-02). 남기지 않은 제안은 {@code replaced}가 되고 빈 자리에 새 제안이 들어간다.
+	 *
+	 * @param keepIds 남길 제안(ac_…). 지금 {@code proposed}인 이 세션의 제안이어야 한다
+	 * @throws BusinessException 세션 검사는 {@link #suggest}와 같다. 만드는 중이면 409 SUGGESTION_IN_PROGRESS, 제안이 없거나 마쳤으면
+	 * 409 INVALID_STATE, 세 번 다 썼으면 409 REGENERATE_LIMIT, {@code keepIds}가 어긋나면 422 VALIDATION_FAILED, 호출 상한이나
+	 * LLM 실패면 503 ACTION_UNAVAILABLE
+	 */
+	public SuggestionsView regenerate(String userPublicId, String sessionPublicId, List<String> keepIds) {
+		long userId = userId(userPublicId);
+		Claim claim = tx.execute(status -> prepareRegenerate(userId, sessionPublicId, keepIds));
+		return generate(claim);
+	}
+
+	/** 트랜잭션 A(다시 제안): spec의 검사 순서대로 보고 선점한다 */
+	private Claim prepareRegenerate(long userId, String sessionPublicId, List<String> keepIds) {
+		ReviewedSession session = sessions.reviewed(userId, sessionPublicId);
+		if (!session.reviewCompleted()) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		List<HighlightText> confirmed = highlights.confirmedOf(session.id());
+		if (confirmed.isEmpty()) {
+			throw new BusinessException(ErrorCode.NO_HIGHLIGHTS);
+		}
+		Instant now = clock.instant();
+		states.insertIfAbsent(session.id(), userId, now);
+		states.releaseStaleRegenerate(session.id(), now.minus(policies.actionGeneratingStaleAfter()), now);
+		SuggestionState state = state(session.id());
+		checkRegenerable(state);
+		List<ActionItem> proposed = items.findBySessionIdAndStatusOrderBySlotAsc(session.id(), ActionItem.PROPOSED);
+		List<ActionItem> kept = kept(proposed, keepIds);
+		if (state.llmCallsUsed() >= policies.actionLlmCallsMax()) {
+			log.warn("action suggestion call cap session={} calls={}", session.id(), state.llmCallsUsed());
+			throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
+		}
+		if (states.claimRegenerate(session.id(), now, policies.maxRegenerations(), policies.actionLlmCallsMax()) == 0) {
+			// 그사이 다른 요청이 선점했다
+			checkRegenerable(state(session.id()));
+			throw new BusinessException(ErrorCode.SUGGESTION_IN_PROGRESS);
+		}
+		List<Integer> keptSlots = kept.stream().map(ActionItem::slot).toList();
+		List<Integer> freeSlots = new ArrayList<>();
+		for (int slot = 1; slot <= policies.maxActionSuggestions(); slot++) {
+			if (!keptSlots.contains(slot)) {
+				freeSlots.add(slot);
+			}
+		}
+		return new Claim(userId, session.id(), session.bookId(), state(session.id()).attempt(), input(confirmed),
+				true, kept.stream().map(ActionItem::id).toList(), kept.stream().map(ActionItem::content).toList(),
+				freeSlots.size(), freeSlots, SuggestionState.GENERATED);
+	}
+
+	/** 다시 제안할 수 있는 상태인지(검사 2·3) */
+	private void checkRegenerable(SuggestionState state) {
+		switch (state.status()) {
+			case SuggestionState.GENERATING -> throw new BusinessException(ErrorCode.SUGGESTION_IN_PROGRESS);
+			case SuggestionState.GENERATED -> {
+			}
+			default -> throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		if (state.regenerationsUsed() >= policies.maxRegenerations()) {
+			throw new BusinessException(ErrorCode.REGENERATE_LIMIT);
+		}
+	}
+
+	/** 검사 4: 남길 제안은 지금 {@code proposed}이고 서로 다르며, 바꿀 제안이 하나는 남아야 한다 */
+	private static List<ActionItem> kept(List<ActionItem> proposed, List<String> keepIds) {
+		if (keepIds == null || keepIds.stream().anyMatch(id -> id == null)
+				|| new HashSet<>(keepIds).size() != keepIds.size()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED);
+		}
+		Map<String, ActionItem> byId = proposed.stream().collect(Collectors.toMap(ActionItem::publicId, i -> i));
+		List<ActionItem> kept = new ArrayList<>();
+		for (String id : keepIds) {
+			ActionItem item = byId.get(id);
+			if (item == null) {
+				throw new BusinessException(ErrorCode.VALIDATION_FAILED);
+			}
+			kept.add(item);
+		}
+		if (kept.size() >= proposed.size()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED);
+		}
+		return kept;
+	}
+
+	private List<HighlightText> input(List<HighlightText> confirmed) {
+		return confirmed.stream().limit(policies.actionSourceInputMax()).toList();
+	}
+
 	/** LLM을 부르고(트랜잭션 밖) 검증해 저장한다. 실패하면 상태를 되돌리고 503 */
 	private SuggestionsView generate(Claim claim) {
 		SuggestionRequest request = new SuggestionRequest(claim.input().stream().map(HighlightText::text).toList(),
-				List.of(), policies.maxActionSuggestions());
+				claim.keptContents(), claim.count());
 		long started = System.nanoTime();
 		List<Valid> valid;
 		try {
@@ -167,34 +260,44 @@ public class ActionSuggestionService implements DisposableBean {
 		}
 	}
 
-	/** 트랜잭션 B: 내 시도 번호가 아직 {@code generating}일 때만 제안을 쓴다. 늦었으면 지금 상태로 답한다 */
+	/**
+	 * 트랜잭션 B: 내 시도 번호가 아직 {@code generating}일 때만 제안을 쓴다. 늦었으면 지금 상태로 답한다. 다시 제안이면 남기지 않은
+	 * 제안을 {@code replaced}로 바꾼 뒤 빈 자리에 넣는다.
+	 */
 	private SuggestionsView save(Claim claim, List<Valid> valid) {
 		Instant now = clock.instant();
-		if (states.markGenerated(claim.sessionId(), claim.attempt(), now) == 0) {
+		int marked = claim.regenerate() ? states.markRegenerated(claim.sessionId(), claim.attempt(), now)
+				: states.markGenerated(claim.sessionId(), claim.attempt(), now);
+		if (marked == 0) {
 			log.info("action suggestion late session={} attempt={}", claim.sessionId(), claim.attempt());
 			return answer(state(claim.sessionId()), claim.bookId());
 		}
-		int slot = 1;
-		for (Valid v : valid) {
+		if (claim.regenerate()) {
+			List<Long> keep = new ArrayList<>(claim.keepIds());
+			keep.add(-1L);
+			items.replaceProposedExcept(claim.sessionId(), keep, now);
+		}
+		for (int i = 0; i < valid.size(); i++) {
+			Valid v = valid.get(i);
 			List<Long> sourceIds = v.positions().stream().map(p -> claim.input().get(p).id()).toList();
 			items.save(ActionItem.propose(ids.generate(IdPrefix.ACTION), claim.userId(), claim.sessionId(),
-					claim.bookId(), slot++, v.content(), sourceIds, now));
+					claim.bookId(), claim.freeSlots().get(i), v.content(), sourceIds, now));
 		}
 		items.flush();
 		return proposedView(state(claim.sessionId()), claim.bookId());
 	}
 
-	/** 실패: 내 시도 번호일 때만 {@code none}으로 되돌린다. 다시 제안 횟수는 줄지 않는다(D16) */
+	/** 실패: 내 시도 번호일 때만 되돌린다(첫 제안은 {@code none}, 다시 제안은 {@code generated}). 다시 제안 횟수는 줄지 않는다(D16) */
 	private BusinessException fail(Claim claim) {
 		BusinessException unavailable = new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
 		revert(claim, unavailable);
 		return unavailable;
 	}
 
-	/** 내 시도 번호일 때만 {@code none}으로. 되돌리기마저 실패하면 원래 오류에 붙여 두고 원래 응답을 지킨다 */
+	/** 내 시도 번호일 때만 되돌린다. 되돌리기마저 실패하면 원래 오류에 붙여 두고 원래 응답을 지킨다 */
 	private void revert(Claim claim, RuntimeException cause) {
 		try {
-			tx.executeWithoutResult(status -> states.revert(claim.sessionId(), claim.attempt(), SuggestionState.NONE,
+			tx.executeWithoutResult(status -> states.revert(claim.sessionId(), claim.attempt(), claim.back(),
 					clock.instant()));
 		}
 		catch (RuntimeException e) {
@@ -283,8 +386,28 @@ public class ActionSuggestionService implements DisposableBean {
 		llmCalls.shutdownNow();
 	}
 
-	/** 선점한 요청이 LLM을 부를 때 필요한 값 */
-	private record Claim(long userId, long sessionId, long bookId, int attempt, List<HighlightText> input) {
+	/**
+	 * 선점한 요청이 LLM을 부를 때 필요한 값.
+	 *
+	 * @param keepIds 다시 제안에서 남긴 제안의 내부 ID
+	 * @param keptContents LLM에 겹치지 말라고 줄 남긴 제안 문구
+	 * @param count LLM에 요청할 제안 수
+	 * @param freeSlots 새 제안을 넣을 자리, 차례대로
+	 * @param back 실패하면 되돌릴 상태
+	 */
+	private record Claim(long userId, long sessionId, long bookId, int attempt, List<HighlightText> input,
+			boolean regenerate, List<Long> keepIds, List<String> keptContents, int count, List<Integer> freeSlots,
+			String back) {
+
+		static Claim first(long userId, ReviewedSession session, int attempt, List<HighlightText> input, int count) {
+			List<Integer> slots = new ArrayList<>();
+			for (int slot = 1; slot <= count; slot++) {
+				slots.add(slot);
+			}
+			return new Claim(userId, session.id(), session.bookId(), attempt, input, false, List.of(), List.of(), count,
+					slots, SuggestionState.NONE);
+		}
+
 	}
 
 	/** 트랜잭션 A의 결과: 바로 줄 응답이거나 선점 */

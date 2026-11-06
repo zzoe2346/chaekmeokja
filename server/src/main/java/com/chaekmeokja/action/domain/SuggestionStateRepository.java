@@ -56,4 +56,40 @@ public interface SuggestionStateRepository extends JpaRepository<SuggestionState
 			""", nativeQuery = true)
 	int revert(long sessionId, int attempt, String back, Instant now);
 
+	/**
+	 * 다시 제안의 선점: {@code generated}이고 다시 제안 횟수와 LLM 호출 수가 상한 밑일 때만 {@code generating}으로 바꾼다.
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE action_suggestion_states
+			SET status = 'generating', attempt = attempt + 1, generating_started_at = :now,
+			    llm_calls_used = llm_calls_used + 1, updated_at = :now
+			WHERE session_id = :sessionId AND status = 'generated'
+			  AND regenerations_used < :regenerationsMax AND llm_calls_used < :callsMax
+			""", nativeQuery = true)
+	int claimRegenerate(long sessionId, Instant now, int regenerationsMax, int callsMax);
+
+	/** 다시 제안 저장: 내 시도 번호가 아직 {@code generating}일 때만 {@code generated}로, 다시 제안 횟수 +1 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE action_suggestion_states
+			SET status = 'generated', generating_started_at = NULL, regenerations_used = regenerations_used + 1,
+			    updated_at = :now
+			WHERE session_id = :sessionId AND attempt = :attempt AND status = 'generating'
+			""", nativeQuery = true)
+	int markRegenerated(long sessionId, int attempt, Instant now);
+
+	/**
+	 * 멈춘 다시 제안 풀기: 오래된 {@code generating}인데 {@code proposed} 제안이 있으면 다시 제안이 멈춘 것이다. 첫 제안 선점이
+	 * 가져가 제안을 또 넣지 않게, 저장된 제안 그대로 {@code generated}로 되돌린다.
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE action_suggestion_states st
+			SET status = 'generated', generating_started_at = NULL, updated_at = :now
+			WHERE st.session_id = :sessionId AND st.status = 'generating' AND st.generating_started_at <= :staleBefore
+			  AND EXISTS (SELECT 1 FROM action_items a WHERE a.session_id = st.session_id AND a.status = 'proposed')
+			""", nativeQuery = true)
+	int releaseStaleRegenerate(long sessionId, Instant staleBefore, Instant now);
+
 }

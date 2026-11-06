@@ -22,6 +22,8 @@ Reviewed: none
 - 1: 사람이 루트 `.env.example`에 `ANTHROPIC_API_KEY=`를 더한다. 작업 폴더 흐름이 고칠 수 있는 곳 밖이다(`scripts/ship_check.py` 검사 3). 키가 없어도 서버는 뜨고 제안만 503이다(V58)
 - 1: LLM 모델은 설정 `chaekmeokja.llm.action-model`의 기본 `claude-haiku-5-5`, 응답 최대 토큰 1024는 코드 상수로 둔다(정책 값이 아니라 호출 모양)
 - 1: 선점을 놓친 요청이 다시 본 상태가 `none`(이긴 쪽이 그사이 실패)이면 409 `SUGGESTION_IN_PROGRESS`로 답한다. spec 상태 표에 이 경우가 없다 (위험: 동시성)
+- 3: 30초 넘게 멈춘 다시 제안(`generating`인데 `proposed`가 있음)은 다음 요청(제안 받기·다시 제안)이 저장된 제안 그대로 `generated`로 되돌린다. 첫 제안 선점이 가져가 제안을 또 넣지 않게 한다. spec에 다시 제안의 멈춤이 없다 (위험: 동시성)
+- 3: `keepIds`가 없거나 null이면 422 `VALIDATION_FAILED`. 본문 자체가 없거나 깨진 JSON은 전역 처리대로 400
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
@@ -51,6 +53,11 @@ Reviewed: none
 | 여섯 번째 호출 중 서버가 죽으면 `generating`·`llm_calls_used=6`으로 세션이 영구히 503 | Medium | kept | 상한의 뜻 그대로다(사람이 정한 R2). 세션 하나의 제안만 막힌다 | action-stale-cap |
 | 상한 503 판정이 선점 UPDATE와 따로 다시 읽음 → 경계에서 409가 나갈 수 있음 | Medium | kept | 상한을 넘겨 부르는 일은 없다(UPDATE 조건이 원자적). 응답 코드만 409/503 사이로 흔들린다 | action-stale-cap |
 | 선점 뒤 `attempt`를 따로 읽음 | Low | kept | 같은 트랜잭션 안이고 행 잠금이 커밋까지 남아, 다른 요청이 그사이 바꿀 수 없다 | action-stale-cap |
+| 멈춘 다시 제안 풀기(`releaseStaleRegenerate`)와 그 경계를 확인하는 테스트가 없음 | Medium | kept | 테스트만 없다. 풀어도 `attempt`가 그대로라 옛 시도는 저장하지 못한다 | action-regenerate |
+| 다시 제안의 늦은 응답(`markRegenerated` 0행) 테스트가 없음 | Medium | kept | 테스트만 없다. 첫 제안과 같은 `attempt`·`generating` 조건 | action-regenerate |
+| 선점 0행 뒤 상한에 닿았으면 503 대신 409 | Medium | kept | 응답 코드만 다르고 LLM을 부르지 않는다 | action-regenerate |
+| `keepIds` 검증(A)과 저장(B) 사이에 남긴 제안이 바뀔 수 있나 | Medium | kept | 그 사이 `generating`이라 finish·다시 제안이 409다. V33은 finish 단위가 확인 | action-regenerate |
+| 본문 없는 다시 제안은 400 | Low | kept | Assumptions에 적었다 | action-regenerate |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -64,4 +71,8 @@ Reviewed: none
 - 2: 같은 오래된 `generating`을 진짜 동시에 가져가려는 경쟁(V14는 차례로 보낸다)
 - 2: 늦은 시도 1이 실패해 되돌릴 때 시도 2의 상태를 건드리지 않는지
 - 2: 가져가기가 `llm_calls_used`를 올리는지(V14·V15는 LLM 호출 수만 본다)
+- 3: 멈춘 다시 제안 풀기와 경계(30초 `<=`), 다시 제안의 늦은 저장
+- 3: V60의 경계(호출 5에서는 다시 제안이 되는지)
+- 3: 다시 제안에서 LLM 제안이 모두 검증에 버려질 때
+- 3: V24는 LLM이 500ms 기다릴 때만 본다
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
