@@ -57,6 +57,15 @@ public abstract class AcceptanceTest {
 		PhotoStorageContainer.serverProperties().forEach((key, value) -> registry.add(key, () -> value));
 	}
 
+	/**
+	 * 오늘의 복습 예약 작업({@code ReminderTicker})이 테스트 중에 저절로 돌지 않게 끈다
+	 * (docs/work/2026-11-06-reminder-daily-review/spec.md "예약 작업"). 테스트는 {@link ReminderTicks}로 직접 부른다.
+	 */
+	@DynamicPropertySource
+	static void reminderTickOff(DynamicPropertyRegistry registry) {
+		registry.add("chaekmeokja.reminder.tick-enabled", () -> "false");
+	}
+
 	@BeforeEach
 	void setUpClient() {
 		TestClock.shared().reset();
