@@ -25,6 +25,7 @@ Reviewed: none
 ## Changes
 - 1: plan Verify의 단위별 필터 `acceptance.highlight.*`는 실제 패키지와 다르다. 테스트 패키지는 testing.md 규칙대로 `acceptance.highlightmysentences`이고 그 이름으로 돌렸다
 - 1: book 공개에 `Books.names`(내부 ID별 공개 ID·제목, `BookName`)를 더했다. 목록 항목의 `book.id`가 필요한데 spec 모듈 표에 없다. `idsMatching`의 LIKE 이스케이프는 common `LikePattern`에 두고 highlight와 함께 쓴다
+- 3: `GET /app-config`에 `highlightEditMaxLength`를 더하며 conventions.md "앱 설정" 예시도 고쳤다(spec "같이 고칠 문서", `AppConfigApiTest`가 예시와 같은지 본다)
 - 1: `bookId`·`q`가 함께 오는 검색의 책 쪽은 spec의 `ANY(...)` 대신 `IN (...)`으로 붙였다(맞는 책이 없으면 없는 ID 하나). 뜻은 같다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
@@ -41,6 +42,9 @@ Reviewed: none
 | 다시 찍기로 바뀐 사진의 문장이면 상세 `photoId`가 null | Low | kept | 되짚어 보기를 마친 세션은 사진을 바꿀 수 없다(CAP-05 SESSION_CLOSED). 완료 전 바뀐 사진은 확정에서 빠진다 | highlight-detail |
 | V19가 네 경우를 한 테스트에 묶어 첫 단언이 깨지면 나머지를 못 봄 | Medium | kept | 테스트 모양이다. 판정은 같고 커밋한 테스트를 고치지 않는다 | highlight-detail |
 | 상세 `actions`의 `user_id` 조건을 보는 테스트가 없음 | Low | kept | 한 문장은 한 사용자 것이라 남의 해보기가 섞일 수 없다. 방어 조건으로 둔다 | highlight-detail |
+| 고치기 본문 검사가 문장 조회보다 먼저라 남의 문장에 틀린 본문이면 422 | Low | kept | 문장이 있는지 알리지 않는다. spec에 순서가 없다 | highlight-edit |
+| 고치기의 `FOR UPDATE`를 지워도 V38이 통과할 수 있음 | Low | kept | 잠금은 "나중 것이 남는다" 순서를 지킨다. 버전은 한 UPDATE, 작업은 `ON CONFLICT`가 막는다 | highlight-edit |
+| 고침과 워커 쓰기가 실제로 겹치는 경쟁 테스트가 없음 | Low | kept | 워커가 아직 없다. 버전을 같은 UPDATE에서 올려 워커의 옛 버전 쓰기는 0행이다(V41) | highlight-edit |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -52,3 +56,7 @@ Reviewed: none
 - 1: 그 사이 지운 책이면 `book`이 null인 경우
 - 2: 같은 `saved_at`인 해보기의 id 내림차순, `editMethod: ai`인 상세, `hl_` 접두사가 없는 ID
 - 2: 남의 해보기가 `actions`에 섞이지 않는지(`user_id` 조건)
+- 3: V38은 나중 PATCH가 남는지 보지 않는다
+- 3: V41은 워커 코드가 아니라 테스트 SQL로 쓰기 조건을 흉내 낸다
+- 3: 보충 문자(이모지)가 든 글의 길이 경계, 본문이 JSON 객체가 아닐 때의 422
+- 3: 고친 뒤 옛 임베딩이 남는 것(`embedded_text_version`이 뒤처짐). 연관 찾기는 그 임베딩을 계속 쓴다

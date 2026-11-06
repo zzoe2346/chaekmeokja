@@ -21,6 +21,18 @@ public interface ProcessingJobRepository extends JpaRepository<ProcessingJob, Lo
 			""", nativeQuery = true)
 	int insertAnalyzePhoto(long imageId, Instant now);
 
+	/**
+	 * 문장 임베딩 작업을 넣는다. 그 문장에 {@code queued} 작업이 이미 있으면 0행(부분 유일 인덱스 {@code ux_processing_jobs_embed_queued}).
+	 * 다른 트랜잭션이 넣은 것이 아직 커밋 전이면 그 결과를 기다린다.
+	 */
+	@Modifying
+	@Query(value = """
+			INSERT INTO processing_jobs (job_type, highlight_id, status, attempts, run_after, created_at, updated_at)
+			VALUES ('embed_highlight', :highlightId, 'queued', 0, :now, :now, :now)
+			ON CONFLICT (highlight_id) WHERE job_type = 'embed_highlight' AND status = 'queued' DO NOTHING
+			""", nativeQuery = true)
+	int insertEmbedHighlight(long highlightId, Instant now);
+
 	@Modifying(flushAutomatically = true)
 	@Query("delete from ProcessingJob j where j.imageId in :imageIds")
 	int deleteByImageIds(Collection<Long> imageIds);

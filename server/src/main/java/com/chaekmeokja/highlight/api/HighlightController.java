@@ -6,13 +6,18 @@ import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.highlight.application.HighlightDetail;
+import com.chaekmeokja.highlight.application.HighlightEditService;
 import com.chaekmeokja.highlight.application.HighlightItem;
 import com.chaekmeokja.highlight.application.HighlightQueryService;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import tools.jackson.databind.JsonNode;
 
 /**
  * 내 문장(MY-01~05, docs/work/2026-11-05-highlight-my-sentences/spec.md). 로그인이 필요하다.
@@ -24,8 +29,11 @@ class HighlightController {
 
 	private final PolicyProperties policies;
 
-	HighlightController(HighlightQueryService queries, PolicyProperties policies) {
+	private final HighlightEditService edits;
+
+	HighlightController(HighlightQueryService queries, HighlightEditService edits, PolicyProperties policies) {
 		this.queries = queries;
+		this.edits = edits;
 		this.policies = policies;
 	}
 
@@ -35,6 +43,13 @@ class HighlightController {
 			@RequestParam(required = false) String q, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) String limit) {
 		return queries.list(principal.getName(), bookId, q, PageRequest.of(cursor, limit, policies));
+	}
+
+	/** 고치기. 200 + 상세 */
+	@PatchMapping("/highlights/{highlightId}")
+	HighlightDetail edit(Principal principal, @PathVariable String highlightId,
+			@RequestBody(required = false) JsonNode body) {
+		return edits.edit(principal.getName(), highlightId, body);
 	}
 
 	/** 상세. 남의 것·없는 것·dismissed·지운 것은 404 */

@@ -1,0 +1,124 @@
+package com.chaekmeokja.acceptance.highlightmysentences;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
+
+import javax.sql.DataSource;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * 고치기가 남긴 {@code highlights} 칸과 {@code embed_highlight} 작업을 DB에서 읽고, API가 없는 쪽을 대신 쓴다
+ * (docs/work/2026-11-05-highlight-my-sentences/spec.md "PATCH", "임베딩 작업", "워커가 지킬 것", "데이터").
+ * <ul>
+ * <li>읽기: {@code text_version}·{@code edit_method}·원문 {@code text}와 작업 행은 응답에 나오지 않는다</li>
+ * <li>작업 완료·작업 넣기: 워커와 되짚어 보기 완료의 리스너(다음 단위)가 하는 일이라 API가 없다</li>
+ * <li>임베딩 쓰기: 워커가 아직 없어 spec "워커가 지킬 것"의 UPDATE를 그대로 한다</li>
+ * </ul>
+ * 문장은 내부 {@code id}로 가리킨다. 책을 지운 뒤에도 "행이 없다"를 물을 수 있게.
+ */
+final class My05EditRows {
+
+	static final int DIMENSIONS = 1024;
+
+	private final JdbcTemplate jdbc;
+
+	My05EditRows(DataSource dataSource) {
+		this.jdbc = new JdbcTemplate(dataSource);
+	}
+
+	int textVersion(long highlightId) {
+		return jdbc.queryForObject("SELECT text_version FROM highlights WHERE id = ?", Integer.class, highlightId);
+	}
+
+	String editedText(long highlightId) {
+		return jdbc.queryForObject("SELECT edited_text FROM highlights WHERE id = ?", String.class, highlightId);
+	}
+
+	String editMethod(long highlightId) {
+		return jdbc.queryForObject("SELECT edit_method FROM highlights WHERE id = ?", String.class, highlightId);
+	}
+
+	String originalText(long highlightId) {
+		return jdbc.queryForObject("SELECT text FROM highlights WHERE id = ?", String.class, highlightId);
+	}
+
+	boolean highlightExists(long highlightId) {
+		return jdbc.queryForObject("SELECT count(*) FROM highlights WHERE id = ?", Integer.class, highlightId) == 1;
+	}
+
+	boolean hasEmbedding(long highlightId) {
+		return jdbc.queryForObject("SELECT embedding IS NOT NULL FROM highlights WHERE id = ?", Boolean.class,
+				highlightId);
+	}
+
+	/** 이 문장의 {@code embed_highlight} 작업 중 {@code queued} 수 */
+	int queuedEmbedJobs(long highlightId) {
+		return jdbc.queryForObject("""
+				SELECT count(*) FROM processing_jobs
+				WHERE highlight_id = ? AND job_type = 'embed_highlight' AND status = 'queued'
+				""", Integer.class, highlightId);
+	}
+
+	/** 이 문장의 {@code embed_highlight} 작업 수(상태 무관) */
+	int embedJobs(long highlightId) {
+		return jdbc.queryForObject(
+				"SELECT count(*) FROM processing_jobs WHERE highlight_id = ? AND job_type = 'embed_highlight'",
+				Integer.class, highlightId);
+	}
+
+	/** 이 문장의 {@code embed_highlight} 작업 행들({@code id}·{@code status}·{@code image_id}·{@code attempts}·{@code run_after}) */
+	List<Map<String, Object>> embedJobRows(long highlightId) {
+		return jdbc.queryForList("""
+				SELECT id, status, image_id, attempts, run_after FROM processing_jobs
+				WHERE highlight_id = ? AND job_type = 'embed_highlight' ORDER BY id
+				""", highlightId);
+	}
+
+	/** 작업 행(내부 id)이 남아 있나 */
+	boolean jobExists(long jobId) {
+		return jdbc.queryForObject("SELECT count(*) FROM processing_jobs WHERE id = ?", Integer.class, jobId) == 1;
+	}
+
+	/** 워커가 이 문장의 {@code queued} 작업을 마친 것으로({@code done}). 워커가 아직 없어 대신한다 */
+	void finishEmbedJobs(long highlightId) {
+		jdbc.update("""
+				UPDATE processing_jobs SET status = 'done', updated_at = now()
+				WHERE highlight_id = ? AND job_type = 'embed_highlight' AND status = 'queued'
+				""", highlightId);
+	}
+
+	/**
+	 * 이 문장에 {@code queued} {@code embed_highlight} 작업 하나를 넣는다. 되짚어 보기 완료가 작업을 넣는 리스너는 다음 단위라,
+	 * "고치기 전에 이미 작업이 있다"는 사전 상태를 API로 만들 수 없다(spec "임베딩 작업"의 행 모양 그대로).
+	 */
+	void insertQueuedEmbedJob(long highlightId, Timestamp now) {
+		jdbc.update("""
+				INSERT INTO processing_jobs (job_type, highlight_id, status, attempts, run_after, created_at, updated_at)
+				VALUES ('embed_highlight', ?, 'queued', 0, ?, ?, ?)
+				""", highlightId, now, now, now);
+	}
+
+	/**
+	 * 워커 흉내(spec "워커가 지킬 것"): 읽은 버전이 그대로이고 지우지 않은 문장에만 임베딩을 쓴다. 바뀐 행 수를 돌려준다.
+	 */
+	int workerWritesEmbedding(long highlightId, int readVersion, String vectorLiteral) {
+		return jdbc.update("""
+				UPDATE highlights SET embedding = ?::vector, embedding_model = 'voyage-3.5-lite', embedded_text_version = ?
+				WHERE id = ? AND text_version = ? AND deleted_at IS NULL
+				""", vectorLiteral, readVersion, highlightId, readVersion);
+	}
+
+	/** 첫 칸만 1이고 나머지가 0인 1024차원 벡터 글({@code '[1,0,…]'}) */
+	static String unitVector() {
+		StringJoiner joiner = new StringJoiner(",", "[", "]");
+		joiner.add("1");
+		for (int i = 1; i < DIMENSIONS; i++) {
+			joiner.add("0");
+		}
+		return joiner.toString();
+	}
+
+}
