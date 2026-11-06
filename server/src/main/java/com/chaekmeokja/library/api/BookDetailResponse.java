@@ -9,7 +9,7 @@ import com.chaekmeokja.session.EndedSession;
 
 /**
  * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}, {@code actionCount}.
- * {@code highlightCount}는 highlights가, {@code actionCount}는 action이 채울 때까지 0이다.
+ * {@code highlightCount}는 highlights가 채울 때까지 0이다. {@code actionCount}는 action이 센다.
  */
 record BookDetailResponse(String id, String title, String author, String status, int highlightCount,
 		Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal, int actionCount) {
@@ -17,7 +17,7 @@ record BookDetailResponse(String id, String title, String author, String status,
 	static BookDetailResponse from(BookDetail detail) {
 		BookSummary book = detail.book();
 		return new BookDetailResponse(book.id(), book.title(), book.author(), book.status(), 0, book.lastReadAt(),
-				book.createdAt(), detail.sessions().stream().map(SessionItem::from).toList(), detail.sessionTotal(), 0);
+				book.createdAt(), detail.sessions().stream().map(SessionItem::from).toList(), detail.sessionTotal(), detail.actionCount());
 	}
 
 	/** 끝난 세션 한 줄. 날짜는 앱이 {@code startedAt}을 사용자 시간대로 바꿔 보인다. {@code highlightCount}는 highlights가 채운다 */

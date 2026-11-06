@@ -3,6 +3,7 @@ package com.chaekmeokja.library.application;
 import java.util.List;
 import java.util.Map;
 
+import com.chaekmeokja.action.Actions;
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
 import com.chaekmeokja.book.Books;
@@ -36,12 +37,16 @@ public class LibraryService {
 
 	private final PolicyProperties policies;
 
-	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies) {
+	private final Actions actions;
+
+	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies,
+			Actions actions) {
 		this.books = books;
 		this.sessions = sessions;
 		this.reviews = reviews;
 		this.userAccounts = userAccounts;
 		this.policies = policies;
+		this.actions = actions;
 	}
 
 	/**
@@ -96,7 +101,7 @@ public class LibraryService {
 	private BookDetail detail(long userId, OwnedBook owned) {
 		return new BookDetail(owned.book(),
 				sessions.recentEnded(userId, owned.id(), policies.bookDetailSessionsLimit()),
-				sessions.endedCount(userId, owned.id()));
+				sessions.endedCount(userId, owned.id()), actions.countForBook(userId, owned.id()));
 	}
 
 	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
