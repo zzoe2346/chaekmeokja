@@ -355,7 +355,7 @@ public class ActionSuggestionService implements DisposableBean {
 		return sourceIds.stream()
 			.map(refs::get)
 			.filter(r -> r != null)
-			.map(r -> new SuggestionsView.Source(r.publicId(), r.text(), bookTitle, r.page()))
+			.map(r -> SuggestionsView.Source.of(r, bookTitle))
 			.toList();
 	}
 

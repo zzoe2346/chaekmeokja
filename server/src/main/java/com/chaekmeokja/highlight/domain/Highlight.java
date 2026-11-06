@@ -68,7 +68,7 @@ public class Highlight {
 	@Column(nullable = false)
 	private String reviewStatus;
 
-	/** MY-05가 쓴다 */
+	/** MY-05 지우기가 {@link HighlightRepository#markDeleted}로 쓴다 */
 	@Column(insertable = false, updatable = false)
 	private Instant deletedAt;
 
@@ -100,6 +100,11 @@ public class Highlight {
 		h.createdAt = now;
 		h.updatedAt = now;
 		return h;
+	}
+
+	/** 지운 문장이면 참(MY-05) */
+	public boolean deleted() {
+		return deletedAt != null;
 	}
 
 	public Long id() {

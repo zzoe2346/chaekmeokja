@@ -2,6 +2,7 @@ package com.chaekmeokja.action.application;
 
 import java.util.List;
 
+import com.chaekmeokja.highlight.HighlightRef;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
@@ -19,7 +20,16 @@ public record SuggestionsView(String status, List<Suggestion> suggestions, int r
 	public record Suggestion(String suggestionId, String content, List<Source> sources, String result) {
 	}
 
-	public record Source(String highlightId, String text, String bookTitle, Integer page) {
+	/**
+	 * 출처 줄. 지운 문장(MY-05)이면 {@code highlightId}·{@code text}가 {@code null}이고 책 제목·쪽수는 남는다.
+	 */
+	public record Source(String highlightId, String text, String bookTitle, Integer page, boolean deleted) {
+
+		static Source of(HighlightRef ref, String bookTitle) {
+			return ref.deleted() ? new Source(null, null, bookTitle, ref.page(), true)
+					: new Source(ref.publicId(), ref.text(), bookTitle, ref.page(), false);
+		}
+
 	}
 
 }

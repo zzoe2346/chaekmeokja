@@ -127,7 +127,7 @@ public class HighlightService implements Highlights {
 			.filter(p -> p.pageNumber() != null)
 			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
 		return rows.stream()
-			.map(h -> new HighlightRef(h.id(), h.publicId(), h.shownText(), pages.get(h.imageId())))
+			.map(h -> new HighlightRef(h.id(), h.publicId(), h.shownText(), pages.get(h.imageId()), h.deleted()))
 			.toList();
 	}
 
