@@ -71,6 +71,27 @@ public class ReviewService {
 				analyzing ? policies.reviewPollMs() : null, items);
 	}
 
+	/**
+	 * 사진의 페이지 문장 전체를 {@code idx} 순으로, 표시·추천 꼬리표와 함께(REV-14). 분석 전이면 빈 목록.
+	 *
+	 * @throws BusinessException 없거나 남의 사진이면 404, 다시 찍기로 바뀌었으면({@code replaced}) 409 INVALID_STATE
+	 */
+	@Transactional(readOnly = true)
+	public SentencesView sentences(String userPublicId, String photoPublicId) {
+		long userId = userId(userPublicId);
+		PhotoRef photo = photos.find(userId, photoPublicId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if ("replaced".equals(photo.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		PageSheet sheet = sheets(List.of(photo)).get(photo.id());
+		return new SentencesView(sheet.sentences()
+			.stream()
+			.map(s -> new SentencesView.Sentence(s.idx(), s.rawText(), sheet.isMarked(s.idx()),
+					sheet.isRecommended(s.idx())))
+			.toList());
+	}
+
 	/** 문장을 보이는 사진({@code ready})의 문장표. 다른 사진은 빈 표 */
 	private Map<Long, PageSheet> sheets(List<PhotoRef> refs) {
 		List<Long> readyIds = refs.stream().filter(r -> "ready".equals(r.status())).map(PhotoRef::id).toList();

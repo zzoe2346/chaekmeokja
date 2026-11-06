@@ -15,12 +15,14 @@ Reviewed: none
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
+- review-sentences-image: `GET /photos/{id}/sentences`는 `ready` 사진만 문장을 주고 `low_ocr`·`failed`는 `[]`다 (조회의 "ready가 아닌 사진은 배열이 빈다"와 맞춤)
 - slice: 표 넷과 `review_completed_at`을 단위 1의 `V9__review.sql` 하나에 모두 둔다 (spec "데이터"가 마이그레이션 하나로 적었다)
 - slice: 완료 단위(4)는 `Idempotency-Key`의 형식만 검사하고, 장부는 단위 6에서 더한다. 그 사이에는 세션 잠금과 "이미 마쳤으면 다시 만들기"가 중복을 막는다 (위험: 중복)
 - slice: 권한 Verify(V47~V49)는 그 API가 모두 생기는 단위에 둔다(V48은 3, V47·V49는 4) (마지막 단위에 두면 구현 전에도 통과한다)
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- review-sentences-image: photo 공개에 `Photos.find(userId, photoPublicId)`를 더했다(다른 문장이 사진을 찾게). `PhotoStorage.presignGet`을 더했다
 - review-read: session 공개에 `findForReview(userId, sessionPublicId)`·`ReviewSession`을 더했다(조회가 세션 상태 검사 없이 내부 ID를 얻게). spec "세션 쪽 바뀌는 것"에 없던 읽기 메서드다
 - review-read: photo 공개 `Photos.forSession`이 `PhotoRef`(내부 ID·공개 ID·`shotOrder`·`pageNumber`·상태)를 준다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -34,10 +36,13 @@ Reviewed: none
 | 권한: 남의 세션 조회 404 테스트가 이 층에 없음 | Low | kept | 단위 4의 V47이 본다 | review-read |
 | 자원소모: 조회의 크기 | Low | kept | 사진 50장 상한, 문장은 IN 쿼리 한 번 | review-read |
 | 스키마변경: `page_sentences`는 워커가 쓰는 표 | Low | kept | 새 표와 null 칼럼뿐. 워커 영향은 PR에 적는다 | review-read |
+| 권한: 다른 문장·원본 보기의 남의 사진 404 테스트가 이 층에 없음 | Medium | kept | 코드는 소유자 조건으로 막는다. 단위 3의 V48이 본다 | review-sentences-image |
+| 시간: `expiresAt`은 주입 시계, 서명은 SDK 시계 | Low | kept | 운영은 같은 시스템 시계다 | review-sentences-image |
 | 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-sentences-image: 서명 주소의 실제 유효 시간(`X-Amz-Expires`)과 만료 뒤 GET 실패, `low_ocr`·`failed`의 다른 문장 응답, 원본 보기가 세션 상태를 따지지 않는 것
 - review-read: 서로 다른 `mark_group`이 `idx`상 바로 이어지는 경우, `mark_type`이 섞인 묶음의 `markType`(첫 문장 값)
 - review-read: `registered`·`queued` 사진의 `sentenceCount` 0(같은 길의 `processing`·`registered`만 본다), 추천 상한이 설정값을 따르는지(기본값 2만)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

@@ -4,6 +4,7 @@ import java.security.Principal;
 
 import com.chaekmeokja.review.application.ReviewService;
 import com.chaekmeokja.review.application.ReviewView;
+import com.chaekmeokja.review.application.SentencesView;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +27,12 @@ class ReviewController {
 	@GetMapping("/sessions/{sessionId}/review")
 	ReviewView review(Principal principal, @PathVariable String sessionId) {
 		return reviewService.get(principal.getName(), sessionId);
+	}
+
+	/** REV-14. 200 + 페이지 문장 전체 */
+	@GetMapping("/photos/{photoId}/sentences")
+	SentencesView sentences(Principal principal, @PathVariable String photoId) {
+		return reviewService.sentences(principal.getName(), photoId);
 	}
 
 }

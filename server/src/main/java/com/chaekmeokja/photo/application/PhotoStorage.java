@@ -18,6 +18,9 @@ public interface PhotoStorage {
 	 */
 	PresignedUpload presignPut(String key, String contentType, long byteSize, Duration ttl);
 
+	/** 이 키의 원본을 받을 GET 주소(REV-07). 서명만 하고 저장소는 부르지 않는다 */
+	URI presignGet(String key, Duration ttl);
+
 	/** 올라간 파일의 크기. 없으면 빈 값 */
 	OptionalLong size(String key);
 
