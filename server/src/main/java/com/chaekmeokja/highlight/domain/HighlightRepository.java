@@ -1,5 +1,6 @@
 package com.chaekmeokja.highlight.domain;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -71,5 +72,31 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 			  AND h.reviewStatus = 'confirmed' AND h.deletedAt IS NULL
 			""")
 	Optional<Highlight> findTarget(String publicId, Long userId);
+
+	/**
+	 * 연관 있는 문장(MY-04): 대상과 같은 사용자, {@code confirmed}이고 지우지 않은 다른 문장 중 임베딩 모델이 같은 것을 코사인 점수(소수
+	 * 둘째 자리 반올림) 내림차순, 같으면 내부 ID 내림차순으로. 대상 벡터는 SQL 안에서 읽는다. 대상에 임베딩이 없으면 빈 목록
+	 */
+	@Query(value = """
+			SELECT c.id AS id, round(cast(1 - (c.embedding <=> t.embedding) AS numeric), 2) AS score
+			FROM highlights t
+			JOIN highlights c ON c.user_id = t.user_id AND c.id <> t.id
+			WHERE t.id = :targetId AND t.embedding IS NOT NULL
+			  AND c.review_status = 'confirmed' AND c.deleted_at IS NULL
+			  AND c.embedding IS NOT NULL AND c.embedding_model = t.embedding_model
+			  AND round(cast(1 - (c.embedding <=> t.embedding) AS numeric), 2) >= :minScore
+			ORDER BY score DESC, c.id DESC
+			LIMIT :limit
+			""", nativeQuery = true)
+	List<SimilarRow> findSimilar(long targetId, double minScore, int limit);
+
+	/** {@link #findSimilar}의 한 줄 */
+	interface SimilarRow {
+
+		Long getId();
+
+		BigDecimal getScore();
+
+	}
 
 }

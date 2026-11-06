@@ -54,6 +54,8 @@ Reviewed: none
 | 기록은 부른 쪽 트랜잭션 안에서만 됨 | Medium | kept | `confirm`이 `@Transactional`이고 `JobQueue`는 MANDATORY라 트랜잭션 밖 호출은 바로 실패한다 | highlight-embed-on-review |
 | `@EnableAsync`가 앱 전체에 켜짐 | Low | kept | 지금 비동기는 모듈 이벤트 리스너뿐이다 | highlight-embed-on-review |
 | 리스너가 그 사이 지운 문장에도 작업을 넣음 | Low | kept | 워커의 쓰기가 `deleted_at IS NULL`로 0행이 된다(spec "워커가 지킬 것") | highlight-embed-on-review |
+| 찾기와 행 읽기 사이에 후보가 하드 삭제되면 500 | Medium | fixed | 없는 행은 거른다 | highlight-similar |
+| 최소 점수를 반올림한 점수로 비교(0.495 → 0.50 들어옴) | Low | kept | spec "반올림 … 미만은 뺀다"를 반올림 값 기준으로 읽었다 | highlight-similar |
 | 고침과 워커 쓰기가 실제로 겹치는 경쟁 테스트가 없음 | Low | kept | 워커가 아직 없다. 버전을 같은 UPDATE에서 올려 워커의 옛 버전 쓰기는 0행이다(V41) | highlight-edit |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
@@ -69,6 +71,7 @@ Reviewed: none
 - 3: V38은 나중 PATCH가 남는지 보지 않는다
 - 3: V41은 워커 코드가 아니라 테스트 SQL로 쓰기 조건을 흉내 낸다
 - 3: 보충 문자(이모지)가 든 글의 길이 경계, 본문이 JSON 객체가 아닐 때의 422
+- 5: 반올림 경계(0.495), 대상의 `embedding_model`이 null, 책·쪽수가 없는 후보, 찾기와 행 읽기 사이의 삭제
 - 4: 재시작 때 자동 다시 보내기 설정(테스트는 resubmit을 직접 부른다), 여러 세션을 한 번에 confirm할 때 세션별로 나뉘는 것
 - 4: V28의 두 번째 처리에서 enqueue가 실제로 불렸는지(줄 완료만 본다)
 - 3: 고친 뒤 옛 임베딩이 남는 것(`embedded_text_version`이 뒤처짐). 연관 찾기는 그 임베딩을 계속 쓴다
