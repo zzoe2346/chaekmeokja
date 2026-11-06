@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #122~#130
 
-Stopped: none
+Stopped: ship: 스크립트 의심 red_check.py가 @DisplayName의 \" 이스케이프를 풀지 않음
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -12,6 +12,7 @@ Reviewed: none
 - design: 완료 뒤 임베딩 작업은 Modulith 이벤트 기록(`event_publication`)으로, 이 폴더가 처음 켠다 (spec Decisions, 위험: 작업유실)
 - design: 외 9개는 spec Decisions
 - 4: 완료 뒤 임베딩 작업은 spec의 `ReviewCompleted` 대신 highlight 자신의 `HighlightsConfirmed`로 받는다(모듈 순환을 피하려고). 기록·다시 보내기는 같다
+- ship: 검사 red가 #123(V7·V8)·#124(V16·V17)·#125(V31·V32·V35)·#130(V46)에서 FAIL "구현 전 실행이 안 됐다". 모두 `@DisplayName`에 `\"`(따옴표)가 든 테스트다. `scripts/red_check.py`의 `added_display_names`가 자바 소스 문자열을 이스케이프를 풀지 않고 그대로 이름으로 써, JUnit XML의 이름(`"`)과 맞지 않는다. `/build` 때 이 테스트들은 구현 전에 실패했다(테스트 커밋에서 직접 돌림). 판정 줄·채점 파일은 고칠 수 없어 고치지 않고 멈췄다. 스크립트가 `\"`를 풀게 고치면 다시 `/ship`할 수 있다. 다른 검사(0·1·2·3·5·6·V)는 FAIL 없음
 - slice: 단위가 여덟 개다. 목록·상세·고치기·지우기(1~3, 6~7)와 임베딩·연관·AI로 고치기(4·5·8)를 두 폴더로 나눴어야 했다
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
