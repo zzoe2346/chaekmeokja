@@ -554,7 +554,10 @@ def names_for(vid, names):
     out = []
     for n in names:
         words = n.split()
-        if words and re.match(r'^(P-)?[A-Z]+-\d+$', words[0]) and ("V%d" % vid) in words[:5]:
+        # 첫머리는 기능·정책 ID(REV-03, P-REV-01) 또는 spec이 Verify 줄에 붙인 ADR 번호(ADR 0013)
+        feature_id = words and re.match(r'^(P-)?[A-Z]+-\d+$', words[0])
+        adr_id = len(words) > 1 and words[0] == "ADR" and re.match(r'^\d+$', words[1])
+        if (feature_id or adr_id) and ("V%d" % vid) in words[:5]:
             out.append(n)
     return out
 

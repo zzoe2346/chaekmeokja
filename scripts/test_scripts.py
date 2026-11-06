@@ -426,6 +426,26 @@ class CheckCiTest(unittest.TestCase):
         self.assertTrue(self.run_check([], [{"name": "server-test", "bucket": "skipping"}]).failed)
 
 
+class NamesForTest(unittest.TestCase):
+    """검사 V가 테스트 이름에서 Verify ID를 찾는 규칙."""
+
+    def names_for(self, vid, names):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ship_check
+        sys.path.pop(0)
+        return ship_check.names_for(vid, names)
+
+    def test_feature_id_prefix(self):
+        self.assertEqual(self.names_for(12, ["REV-03 V12 남의 세션 → 404", "P-REV-01 V12 묶음"]),
+                         ["REV-03 V12 남의 세션 → 404", "P-REV-01 V12 묶음"])
+
+    def test_adr_prefix(self):
+        self.assertEqual(self.names_for(40, ["ADR 0013 V40 완료 → 이벤트 1개"]), ["ADR 0013 V40 완료 → 이벤트 1개"])
+
+    def test_other_prefix_or_other_id_not_counted(self):
+        self.assertEqual(self.names_for(40, ["완료 V40 → 이벤트", "ADR V40 완료", "ADR 0013 V41 완료", "REV-03 V400"]), [])
+
+
 class QueueStatusTest(unittest.TestCase):
 
     def status(self, r, prs=()):
