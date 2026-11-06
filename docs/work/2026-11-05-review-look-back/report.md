@@ -21,6 +21,8 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- review-read: session 공개에 `findForReview(userId, sessionPublicId)`·`ReviewSession`을 더했다(조회가 세션 상태 검사 없이 내부 ID를 얻게). spec "세션 쪽 바뀌는 것"에 없던 읽기 메서드다
+- review-read: photo 공개 `Photos.forSession`이 `PhotoRef`(내부 ID·공개 ID·`shotOrder`·`pageNumber`·상태)를 준다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -28,7 +30,14 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 부분실패: 워커가 쓴 `idx`에 빈 곳이 있으면 조회가 500 | Medium | fixed | 범위의 글을 `idx`로 골라 잇는다 | review-read |
+| 권한: 남의 세션 조회 404 테스트가 이 층에 없음 | Low | kept | 단위 4의 V47이 본다 | review-read |
+| 자원소모: 조회의 크기 | Low | kept | 사진 50장 상한, 문장은 IN 쿼리 한 번 | review-read |
+| 스키마변경: `page_sentences`는 워커가 쓰는 표 | Low | kept | 새 표와 null 칼럼뿐. 워커 영향은 PR에 적는다 | review-read |
+| 추천 순위 동률을 `idx` 순으로 | Low | kept | spec에 없음, 워커는 순위를 겹치지 않게 쓴다 | review-read |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- review-read: 서로 다른 `mark_group`이 `idx`상 바로 이어지는 경우, `mark_type`이 섞인 묶음의 `markType`(첫 문장 값)
+- review-read: `registered`·`queued` 사진의 `sentenceCount` 0(같은 길의 `processing`·`registered`만 본다), 추천 상한이 설정값을 따르는지(기본값 2만)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

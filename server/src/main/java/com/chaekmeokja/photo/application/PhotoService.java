@@ -19,6 +19,8 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.photo.PhotoRef;
+import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.photo.application.PhotoStorage.PresignedUpload;
 import com.chaekmeokja.photo.domain.PageImage;
 import com.chaekmeokja.photo.domain.PageImageRepository;
@@ -32,6 +34,7 @@ import com.chaekmeokja.user.UserAccounts;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -43,7 +46,7 @@ import tools.jackson.databind.json.JsonMapper;
  * DB 쓰기는 한 트랜잭션에서 하고, 업로드 주소는 커밋 뒤에 서명만 한다(저장소는 부르지 않는다).
  */
 @Service
-public class PhotoService {
+public class PhotoService implements Photos {
 
 	private static final Pattern UUID_SHAPE = Pattern
 		.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
@@ -250,6 +253,20 @@ public class PhotoService {
 			return locked;
 		});
 		return view(image);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<PhotoRef> forSession(long sessionId) {
+		return images.findBySessionIdAndStatusNotOrderByShotOrderAsc(sessionId, PhotoStatus.REPLACED)
+			.stream()
+			.map(PhotoService::ref)
+			.toList();
+	}
+
+	static PhotoRef ref(PageImage image) {
+		return new PhotoRef(image.id(), image.publicId(), image.sessionId(), image.shotOrder(), image.pageNumber(),
+				image.status().value());
 	}
 
 	private PhotoView view(PageImage image) {

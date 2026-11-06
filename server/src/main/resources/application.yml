@@ -69,6 +69,12 @@ chaekmeokja:
     photo-client-ocr-max-bytes: 256KB # clientOcr(실험) 상한
     storage-deletion-interval: 5m # 저장소 파일 지우기 주기
     storage-deletion-batch: 100 # 한 번에 지우는 파일 수
+    # 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md "설정")
+    review-recommended-max: 2 # P-REV-02, 앱에 내려주지 않는다
+    review-manual-texts-max: 10 # P-REV-04, 사진 한 장의 직접 입력 수
+    photo-view-url-ttl: 5m # REV-07 원본 보기 주소, 앱에 내려주지 않는다
+    idempotency-ttl: 24h # ADR 0010 장부 보관, 앱에 내려주지 않는다
+    library-pending-limit: 20 # REV-13, 앱에 내려주지 않는다
   # 사진 저장소(S3 호환, ADR 0018). 로컬은 docker compose의 SeaweedFS, 값은 .env의 S3_*(.env.example)
   storage:
     endpoint: ${S3_ENDPOINT:http://localhost:${S3_PORT:8333}}

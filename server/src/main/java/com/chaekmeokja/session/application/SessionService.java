@@ -18,6 +18,7 @@ import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
+import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.domain.ReadingSession;
 import com.chaekmeokja.session.domain.SessionRepository;
@@ -133,6 +134,20 @@ public class SessionService implements Sessions {
 			session.addPhoto(clock.instant());
 		}
 		return session.id();
+	}
+
+	@Override
+	@Transactional
+	public ReviewSession findForReview(long userId, String sessionPublicId) {
+		closeExpired(userId);
+		return sessions.findByPublicIdAndUserId(sessionPublicId, userId)
+			.map(SessionService::reviewSession)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	private static ReviewSession reviewSession(ReadingSession session) {
+		return new ReviewSession(session.id(), session.publicId(), session.status().value(),
+				session.reviewCompletedAt() != null);
 	}
 
 	@Override

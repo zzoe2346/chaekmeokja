@@ -48,6 +48,9 @@ public class ReadingSession {
 	@Column(nullable = false)
 	private int photoCount;
 
+	/** 되짚어 보기를 마친 시각. 사진 없이 끝난 {@code done}이면 {@code null} */
+	private Instant reviewCompletedAt;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -124,6 +127,11 @@ public class ReadingSession {
 
 	public Instant startedAt() {
 		return startedAt;
+	}
+
+	/** 되짚어 보기를 마치지 않았으면 {@code null} */
+	public Instant reviewCompletedAt() {
+		return reviewCompletedAt;
 	}
 
 	/** 열려 있으면 {@code null} */
