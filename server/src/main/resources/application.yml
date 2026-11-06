@@ -78,6 +78,8 @@ chaekmeokja:
     # 해보기 제안(docs/work/2026-11-05-action-suggest/spec.md "설정"). 앱에 내려주지 않는다
     action-llm-timeout: 10s # ACT-04, 넘으면 503 ACTION_UNAVAILABLE
     action-source-input-max: 30 # LLM에 주는 문장 수
+    action-llm-calls-max: 6 # P-ACT-04, 세션당 실제 LLM 호출(실패 포함)
+    action-generating-stale-after: 30s # 이만큼 지난 generating은 다음 요청이 가져간다(ADR 0014)
   # 사진 저장소(S3 호환, ADR 0018). 로컬은 docker compose의 SeaweedFS, 값은 .env의 S3_*(.env.example)
   storage:
     endpoint: ${S3_ENDPOINT:http://localhost:${S3_PORT:8333}}

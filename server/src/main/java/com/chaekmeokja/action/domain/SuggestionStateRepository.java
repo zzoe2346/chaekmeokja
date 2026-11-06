@@ -29,9 +29,10 @@ public interface SuggestionStateRepository extends JpaRepository<SuggestionState
 			UPDATE action_suggestion_states
 			SET status = 'generating', attempt = attempt + 1, generating_started_at = :now,
 			    llm_calls_used = llm_calls_used + 1, updated_at = :now
-			WHERE session_id = :sessionId AND status = 'none'
+			WHERE session_id = :sessionId AND llm_calls_used < :callsMax
+			  AND (status = 'none' OR (status = 'generating' AND generating_started_at <= :staleBefore))
 			""", nativeQuery = true)
-	int claimFirst(long sessionId, Instant now);
+	int claimFirst(long sessionId, Instant now, Instant staleBefore, int callsMax);
 
 	/**
 	 * 저장: 내 시도 번호가 아직 {@code generating}일 때만 {@code generated}로.

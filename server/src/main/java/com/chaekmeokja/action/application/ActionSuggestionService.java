@@ -116,13 +116,21 @@ public class ActionSuggestionService implements DisposableBean {
 		}
 		Instant now = clock.instant();
 		states.insertIfAbsent(session.id(), userId, now);
-		SuggestionState state = state(session.id());
-		if (SuggestionState.NONE.equals(state.status()) && states.claimFirst(session.id(), now) == 1) {
+		Instant staleBefore = now.minus(policies.actionGeneratingStaleAfter());
+		if (states.claimFirst(session.id(), now, staleBefore, policies.actionLlmCallsMax()) == 1) {
 			List<HighlightText> input = confirmed.stream().limit(policies.actionSourceInputMax()).toList();
 			return new Prepared(null, new Claim(userId, session.id(), session.bookId(), state(session.id()).attempt(), input));
 		}
-		// 선점하지 못했다: 다른 요청이 만드는 중이거나 이미 만들었다
-		return new Prepared(answer(state(session.id()), session.bookId()), null);
+		// 선점하지 못했다: 다른 요청이 만드는 중이거나, 이미 만들었거나, 호출 상한에 닿았다
+		SuggestionState state = state(session.id());
+		boolean claimable = SuggestionState.NONE.equals(state.status())
+				|| (SuggestionState.GENERATING.equals(state.status()) && state.generatingStartedAt() != null
+						&& !state.generatingStartedAt().isAfter(staleBefore));
+		if (claimable && state.llmCallsUsed() >= policies.actionLlmCallsMax()) {
+			log.warn("action suggestion call cap session={} calls={}", session.id(), state.llmCallsUsed());
+			throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
+		}
+		return new Prepared(answer(state, session.bookId()), null);
 	}
 
 	/** LLM을 부르고(트랜잭션 밖) 검증해 저장한다. 실패하면 상태를 되돌리고 503 */
