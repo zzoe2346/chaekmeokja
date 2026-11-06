@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -41,5 +42,10 @@ public record PolicyProperties(
 		@Positive int pageMaxLimit, // 목록 limit 최대값, 앱에 내려주지 않는다
 		@Positive int libraryReadingBooksLimit, // LIB-01, 서재 홈의 읽는 책 최대 권수
 		@NotNull Duration sessionAutoEndAfter, // P-SES-02, 시작 후 이만큼 지나면 세션이 끝난다. 앱에 내려주지 않는다
-		@Positive int bookDetailSessionsLimit) { // LIB-04, 책 상세의 끝난 세션 최대 개수
+		@Positive int bookDetailSessionsLimit, // LIB-04, 책 상세의 끝난 세션 최대 개수
+		@NotNull DataSize photoMaxBytes, // CAP-01, 넘으면 413 PHOTO_TOO_LARGE. 앱에 내려주지 않는다
+		@NotNull Duration photoUploadUrlTtl, // CAP-01, 업로드 주소 유효 시간
+		@NotNull DataSize photoClientOcrMaxBytes, // CAP-01, clientOcr(실험)를 직렬화한 길이 상한
+		@NotNull Duration storageDeletionInterval, // 저장소 파일 지우기 예약 작업 주기
+		@Positive int storageDeletionBatch) { // 저장소 파일 지우기 한 번에 집는 줄 수
 }

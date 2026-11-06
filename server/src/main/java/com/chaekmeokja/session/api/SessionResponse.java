@@ -5,7 +5,7 @@ import java.time.Instant;
 import com.chaekmeokja.session.application.SessionView;
 
 /**
- * 세션 한 개의 모양(spec "세션 한 개의 모양"). {@code photoCount}는 CAP이 채울 때까지 0이다.
+ * 세션 한 개의 모양(spec "세션 한 개의 모양"). {@code photoCount}는 살아 있는 사진 수(CAP-01).
  */
 record SessionResponse(String id, String bookId, String status, Instant startedAt, Instant endedAt,
 		String endedReason, int photoCount, Long readSeconds) {

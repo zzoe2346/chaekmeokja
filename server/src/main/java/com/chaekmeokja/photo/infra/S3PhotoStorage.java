@@ -1,0 +1,125 @@
+package com.chaekmeokja.photo.infra;
+
+import java.net.URI;
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalLong;
+
+import com.chaekmeokja.photo.application.PhotoStorage;
+
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.stereotype.Component;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
+
+/**
+ * AWS SDK로 S3 호환 저장소를 부른다. 경로 방식 주소(SeaweedFS·MinIO)를 쓰고, SDK의 기본 체크섬은 꺼 둔다
+ * (서명한 업로드 주소에 앱이 모르는 체크섬 헤더가 붙지 않게).
+ */
+@Component
+class S3PhotoStorage implements PhotoStorage, DisposableBean {
+
+	/** 앱의 HTTP 클라이언트가 붙이는 헤더. 서명에는 들어가지만 앱에 알려 줄 필요는 없다 */
+	private static final List<String> CLIENT_HEADERS = List.of("host", "content-length");
+
+	private final StorageProperties properties;
+
+	private final S3Client client;
+
+	private final S3Presigner presigner;
+
+	S3PhotoStorage(StorageProperties properties) {
+		this.properties = properties;
+		StaticCredentialsProvider credentials = StaticCredentialsProvider
+			.create(AwsBasicCredentials.create(properties.accessKey(), properties.secretKey()));
+		S3Configuration pathStyle = S3Configuration.builder().pathStyleAccessEnabled(true).build();
+		this.client = S3Client.builder()
+			.endpointOverride(properties.endpoint())
+			.region(Region.of(properties.region()))
+			.credentialsProvider(credentials)
+			.serviceConfiguration(pathStyle)
+			.requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+			.responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
+			.build();
+		this.presigner = S3Presigner.builder()
+			.endpointOverride(properties.endpoint())
+			.region(Region.of(properties.region()))
+			.credentialsProvider(credentials)
+			.serviceConfiguration(pathStyle)
+			.build();
+	}
+
+	@Override
+	public PresignedUpload presignPut(String key, String contentType, long byteSize, Duration ttl) {
+		PresignedPutObjectRequest presigned = presigner.presignPutObject(request -> request.signatureDuration(ttl)
+			.putObjectRequest(PutObjectRequest.builder()
+				.bucket(properties.bucket())
+				.key(key)
+				.contentType(contentType)
+				.contentLength(byteSize)
+				.build()));
+		Map<String, String> headers = new LinkedHashMap<>();
+		presigned.signedHeaders().forEach((name, values) -> {
+			if (!CLIENT_HEADERS.contains(name.toLowerCase())) {
+				headers.put(canonical(name), String.join(",", values));
+			}
+		});
+		return new PresignedUpload(URI.create(presigned.url().toString()), headers);
+	}
+
+	@Override
+	public OptionalLong size(String key) {
+		try {
+			return OptionalLong.of(client.headObject(HeadObjectRequest.builder()
+				.bucket(properties.bucket())
+				.key(key)
+				.build()).contentLength());
+		}
+		catch (NoSuchKeyException e) {
+			return OptionalLong.empty();
+		}
+		catch (S3Exception e) {
+			if (e.statusCode() == 404) {
+				return OptionalLong.empty();
+			}
+			throw e;
+		}
+	}
+
+	@Override
+	public void delete(String key) {
+		client.deleteObject(DeleteObjectRequest.builder().bucket(properties.bucket()).key(key).build());
+	}
+
+	@Override
+	public void destroy() {
+		presigner.close();
+		client.close();
+	}
+
+	/** {@code content-type} → {@code Content-Type} */
+	private static String canonical(String name) {
+		StringBuilder out = new StringBuilder(name.length());
+		boolean upper = true;
+		for (char c : name.toCharArray()) {
+			out.append(upper ? Character.toUpperCase(c) : c);
+			upper = c == '-';
+		}
+		return out.toString();
+	}
+
+}

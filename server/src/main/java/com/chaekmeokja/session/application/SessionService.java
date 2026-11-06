@@ -122,6 +122,18 @@ public class SessionService implements Sessions {
 
 	@Override
 	@Transactional
+	public long addPhoto(long userId, String sessionPublicId, boolean replacing) {
+		closeExpired(userId);
+		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (!replacing) {
+			session.addPhoto(clock.instant());
+		}
+		return session.id();
+	}
+
+	@Override
+	@Transactional
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
 		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
@@ -188,7 +200,7 @@ public class SessionService implements Sessions {
 
 	private static SessionView view(ReadingSession session, String bookPublicId) {
 		return new SessionView(session.publicId(), bookPublicId, session.status().value(), session.startedAt(),
-				session.endedAt(), session.endedReason() == null ? null : session.endedReason().value(), 0,
+				session.endedAt(), session.endedReason() == null ? null : session.endedReason().value(), session.photoCount(),
 				session.readSeconds());
 	}
 

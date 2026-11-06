@@ -8,7 +8,7 @@ import java.time.Instant;
  * @param bookId 책의 공개 ID(bk_…)
  * @param endedAt 열려 있으면 {@code null}
  * @param endedReason {@code user}·{@code auto}, 열려 있으면 {@code null}
- * @param photoCount CAP이 채울 때까지 0
+ * @param photoCount 살아 있는 사진 수(다시 찍기로 바뀐 사진은 세지 않는다)
  * @param readSeconds 열려 있으면 {@code null}
  */
 public record SessionView(String id, String bookId, String status, Instant startedAt, Instant endedAt,

@@ -1,0 +1,154 @@
+package com.chaekmeokja.photo.domain;
+
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+/**
+ * 책 페이지 사진(PAGE_IMAGES). 사용자와 세션은 ID 값({@code userId}, {@code sessionId})으로만 가리킨다.
+ * 원본 파일은 저장소의 {@code storageKey}에 있고, 앱이 업로드 주소로 직접 올린다.
+ */
+@Entity
+@Table(name = "page_images")
+public class PageImage {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(nullable = false, updatable = false)
+	private String publicId;
+
+	@Column(nullable = false, updatable = false)
+	private Long userId;
+
+	@Column(nullable = false, updatable = false)
+	private Long sessionId;
+
+	@Column(nullable = false, updatable = false)
+	private int shotOrder;
+
+	private Integer pageNumber;
+
+	@Convert(converter = PhotoStatusConverter.class)
+	@Column(nullable = false)
+	private PhotoStatus status;
+
+	@Column(nullable = false, updatable = false)
+	private String storageKey;
+
+	@Column(nullable = false, updatable = false)
+	private String contentType;
+
+	@Column(nullable = false, updatable = false)
+	private long byteSize;
+
+	@Column(updatable = false)
+	private Double blurScore;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(updatable = false)
+	private String clientOcr;
+
+	private Long replacedBy;
+
+	@Column(nullable = false, updatable = false)
+	private String idempotencyKey;
+
+	@Column(nullable = false, updatable = false)
+	private String requestHash;
+
+	private Instant uploadedAt;
+
+	@Column(nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(nullable = false)
+	private Instant updatedAt;
+
+	protected PageImage() {
+	}
+
+	/** 막 등록한 사진({@code registered}). 파일은 아직 저장소에 없다 */
+	public static PageImage register(String publicId, long userId, long sessionId, int shotOrder, Integer pageNumber,
+			String contentType, long byteSize, Double blurScore, String clientOcr, String idempotencyKey,
+			String requestHash, Instant now) {
+		PageImage image = new PageImage();
+		image.publicId = publicId;
+		image.userId = userId;
+		image.sessionId = sessionId;
+		image.shotOrder = shotOrder;
+		image.pageNumber = pageNumber;
+		image.status = PhotoStatus.REGISTERED;
+		image.storageKey = storageKeyOf(publicId);
+		image.contentType = contentType;
+		image.byteSize = byteSize;
+		image.blurScore = blurScore;
+		image.clientOcr = clientOcr;
+		image.idempotencyKey = idempotencyKey;
+		image.requestHash = requestHash;
+		image.createdAt = now;
+		image.updatedAt = now;
+		return image;
+	}
+
+	/** 원본 파일의 저장소 키 */
+	public static String storageKeyOf(String publicId) {
+		return "photos/" + publicId + ".jpg";
+	}
+
+	public Long id() {
+		return id;
+	}
+
+	public String publicId() {
+		return publicId;
+	}
+
+	public Long userId() {
+		return userId;
+	}
+
+	public Long sessionId() {
+		return sessionId;
+	}
+
+	public int shotOrder() {
+		return shotOrder;
+	}
+
+	/** 없으면 {@code null} */
+	public Integer pageNumber() {
+		return pageNumber;
+	}
+
+	public PhotoStatus status() {
+		return status;
+	}
+
+	public String storageKey() {
+		return storageKey;
+	}
+
+	public String contentType() {
+		return contentType;
+	}
+
+	public long byteSize() {
+		return byteSize;
+	}
+
+	public String requestHash() {
+		return requestHash;
+	}
+
+}
