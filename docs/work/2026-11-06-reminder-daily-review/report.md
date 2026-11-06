@@ -27,6 +27,8 @@ Reviewed: none
 - 3: 가짜 APNs(`FakeApns`, support)를 `AcceptanceTest`의 `@DynamicPropertySource`·`@BeforeEach`로 모든 컨텍스트에 붙였다(더하기만). 테스트 timeout은 2s
 - 3: V41은 가운데 사용자의 기기 토큰에 공백을 넣어 실패를 만든다(가짜 `Highlights`는 인수 테스트 규칙상 못 쓴다)
 - 3: 기기 목록은 선점 전에 읽는다(읽다 실패하면 행이 pending으로 남는다)
+- 4: `Devices.remove(deviceId)`를 `remove(deviceId, pushToken)`으로 했다(spec "모듈"과 다름). 토큰이 그대로일 때만 지워, 응답을 기다리는 사이 다시 등록된 기기를 남긴다
+- 4: V49의 연결 실패는 가짜 서버 전체를 닫지 않고 토큰별로 응답 없이 연결을 끊어 만든다(같은 JVM의 다른 테스트가 같은 가짜를 쓴다)
 
 ## Risk decisions
 
@@ -51,6 +53,11 @@ Reviewed: none
 | 3: 기기 토큰 형식을 보지 않고 경로에 붙인다 | Low | kept | 호스트는 설정값 고정이고, 이상한 토큰은 그 기기만 실패한다 | 3 |
 | 3: active 확인과 선점 사이에 문장이 지워지거나 알림을 끌 수 있다 | Low | kept | 창이 짧고 하루 한 번 | 3 |
 | 3: `PolicyProperties` 주석 중복 | Low | fixed | 지웠다 | 3 |
+| 4: 무효 기기를 id만으로 지워 그 사이 다시 등록된 행까지 지울 수 있다 | Medium | fixed | id와 토큰이 같을 때만 지운다 | 4 |
+| 4: 연결 시간 초과가 요청 시간 초과와 함께 '보낸 것'으로 잡힌다 | Medium | fixed | `HttpConnectTimeoutException`을 먼저 잡아 다시 보내기로 | 4 |
+| 4: 503과 410이 섞이면 남은 기기도 다시 시도하지 않고 failed | Medium | kept | spec 문자 그대로(무효 기기는 실패로 센다, "모두 확실히 안 감"만 pending). 드문 조합 | 4 |
+| 4: 기기 지우기가 던지면 행이 sending에 남는다 | Low | fixed | 결과를 먼저 쓰고 기기를 지운다 | 4 |
+| 4: 응답을 읽다 끊긴 IOException도 다시 보내 두 번 갈 수 있다 | Low | kept | spec이 연결 실패를 다시 보내기로 정했고 JDK가 둘을 가르지 않는다. `apns-collapse-id`가 기기에서 하나로 합친다 | 4 |
 
 ## Not tested
 
@@ -67,3 +74,6 @@ Reviewed: none
 - 3: 선점의 조건부 UPDATE를 일반 UPDATE로 바꿔도 V25·V26이 통과할 수 있다(시점에 기댐). V27은 sending 행을 다시 보내지 않는 것을 본다
 - 3: 푸시 시각 사이에 시간대를 바꾼 경우의 정한 시각 계산
 - 3: `PushMessage`·`PushTarget`·`ApnsProperties`의 toString 가림
+- 4: 연결 시간 초과, 503과 410이 섞인 행, `review-push-max-attempts`를 바꾼 값
+- 4: 같은 기기 ID로 다시 등록하는 동안의 지우기
+- 4: V36은 JDK HttpClient·Spring 쪽 로그와 연결 실패 로그 줄을 보지 않는다
