@@ -48,6 +48,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		String bookId = MySentenceSetup.addBook(user, "고쳐 볼 책");
 		Completed c = MySentenceSetup.complete(user, worker, bookId, Page.of("글짜가 틀린 문장").highlighted());
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String id = rows.confirmed(c.sessionId(), "글짜가 틀린 문장");
 		long internal = rows.internalId(id);
 		assertThat(edits.textVersion(internal)).isEqualTo(1);
@@ -93,6 +95,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "AI로 고친 책"),
 				Page.of("인공지능이 고칠 문장", "직접 고칠 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String ai = rows.confirmed(c.sessionId(), "인공지능이 고칠 문장");
 		String manual = rows.confirmed(c.sessionId(), "직접 고칠 문장");
 
@@ -115,6 +119,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "되돌릴 책"),
 				Page.of("되돌릴 원문"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String id = rows.confirmed(c.sessionId(), "되돌릴 원문");
 		long internal = rows.internalId(id);
 		// 고친 상태: API로 고친 뒤 그 작업은 워커가 마친 것으로 둔다(되돌리기가 새 작업을 넣는지 보려고)
@@ -143,6 +149,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "원문 그대로인 책"),
 				Page.of("고치지 않은 원문", "고쳤다 돌아올 원문"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String untouched = rows.confirmed(c.sessionId(), "고치지 않은 원문");
 		String edited = rows.confirmed(c.sessionId(), "고쳤다 돌아올 원문");
 		expectJson(edit(user, edited, "잠시 고친 글", "manual"), 200);
@@ -172,6 +180,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "같은 글 책"),
 				Page.of("같은 글로 다시 보낼 원문"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String id = rows.confirmed(c.sessionId(), "같은 글로 다시 보낼 원문");
 		long internal = rows.internalId(id);
 		expectJson(edit(user, id, "한 번 고친 글", "manual"), 200);
@@ -199,6 +209,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "검사할 책"),
 				Page.of("검사할 원문"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String id = rows.confirmed(c.sessionId(), "검사할 원문");
 		long internal = rows.internalId(id);
 
@@ -240,6 +252,8 @@ class My05EditTest extends AcceptanceTest {
 		TestUser stranger = signUp();
 		Completed c = MySentenceSetup.complete(owner, worker, MySentenceSetup.addBook(owner, "주인 있는 책"),
 				Page.of("주인의 문장", "지운 문장", "내가 고칠 문장").withDismissed("고르지 않은 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String owned = rows.confirmed(c.sessionId(), "주인의 문장");
 		String deleted = rows.confirmed(c.sessionId(), "지운 문장");
 		String mine = rows.confirmed(c.sessionId(), "내가 고칠 문장");

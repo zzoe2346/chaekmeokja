@@ -43,6 +43,8 @@ class My05EditEmbedJobTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "작업 쌓일 책"),
 				Page.of("작업이 기다리는 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String id = rows.confirmed(c.sessionId(), "작업이 기다리는 문장");
 		long internal = rows.internalId(id);
 		// 되짚어 보기 완료가 넣은 작업(그 리스너는 다음 단위)이 아직 queued인 상태
@@ -72,6 +74,8 @@ class My05EditEmbedJobTest extends AcceptanceTest {
 		}
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "동시에 고칠 책"),
 				Page.of(originals));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 
 		for (int round = 0; round < ROUNDS; round++) {
 			String id = rows.confirmed(c.sessionId(), originals.get(round));
@@ -100,6 +104,8 @@ class My05EditEmbedJobTest extends AcceptanceTest {
 		TestUser user = signUp();
 		Completed c = MySentenceSetup.complete(user, worker, MySentenceSetup.addBook(user, "늦은 임베딩 책"),
 				Page.of("늦게 임베딩될 문장", "지울 문장", "남길 문장"));
+		// 준비: 되짚어 보기 완료가 넣은 임베딩 작업을 치워 "작업 없음"에서 시작한다
+		edits.clearReviewEmbedJobs(c.sessionId());
 		String edited = rows.confirmed(c.sessionId(), "늦게 임베딩될 문장");
 		long editedInternal = rows.internalId(edited);
 		String vector = My05EditRows.unitVector();
