@@ -20,7 +20,7 @@ Reviewed: none
 - slice: 단위 1의 선점은 `none`일 때만 가져가고, 오래된 `generating` 가져가기·저장의 `attempt` 조건·호출 상한은 단위 2에서 더한다. 그 사이 죽은 요청의 `generating`은 남는다 (같은 스택 안이다) (위험: 동시성)
 - slice: 책 상세 `actionCount`(LIB-04)는 목록 단위(5)에 둔다 (V40·V52가 목록과 같은 쿼리를 본다)
 - slice: V35·V47·V55는 지우기 단위(6), V54·V56은 요약 단위(7)에 둔다 (그 API가 모두 생기는 단위에 둬야 구현 전에 실패한다)
-- 1: 사람이 루트 `.env.example`에 `ANTHROPIC_API_KEY=`를 더한다. 작업 폴더 흐름이 고칠 수 있는 곳 밖이다(`scripts/ship_check.py` 검사 3). 키가 없어도 서버는 뜨고 제안만 503이다(V58)
+- 1: 루트 `.env.example`의 `ANTHROPIC_API_KEY=`는 스택 밖 PR(#121)로 더했다. 작업 폴더 흐름이 고칠 수 있는 곳 밖이다(`scripts/ship_check.py` 검사 3). 키가 없어도 서버는 뜨고 제안만 503이다(V58)
 - 1: LLM 모델은 설정 `chaekmeokja.llm.action-model`의 기본 `claude-haiku-5-5`, 응답 최대 토큰 1024는 코드 상수로 둔다(정책 값이 아니라 호출 모양)
 - 1: 선점을 놓친 요청이 다시 본 상태가 `none`(이긴 쪽이 그사이 실패)이면 409 `SUGGESTION_IN_PROGRESS`로 답한다. spec 상태 표에 이 경우가 없다 (위험: 동시성)
 - 3: 30초 넘게 멈춘 다시 제안(`generating`인데 `proposed`가 있음)은 다음 요청(제안 받기·다시 제안)이 저장된 제안 그대로 `generated`로 되돌린다. 첫 제안 선점이 가져가 제안을 또 넣지 않게 한다. spec에 다시 제안의 멈춤이 없다 (위험: 동시성)
