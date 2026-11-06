@@ -45,7 +45,8 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	int insertIfNoneOpen(String publicId, Long userId, Long bookId, Instant now);
 
 	/**
-	 * 그 사용자의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다(SES-04, P-SES-02).
+	 * 그 사용자의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다(SES-04, P-SES-02). 사진이 있으면
+	 * {@code reviewing}, 없으면 {@code done}.
 	 * {@code ended_at}은 시작 + {@code autoEndSeconds}다. 조건부라 동시에 여러 번 돌아도 결과가 같다(뒤에 온 쪽은 0행).
 	 * 영속성 컨텍스트를 비워, 뒤에 읽는 엔티티가 닫힌 값을 본다.
 	 *
@@ -54,7 +55,7 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query(value = """
 			UPDATE reading_sessions
-			SET status = 'done', ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
+			SET status = CASE WHEN photo_count > 0 THEN 'reviewing' ELSE 'done' END, ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
 			    updated_at = :now
 			WHERE user_id = :userId AND status = 'open' AND started_at <= :cutoff
 			""", nativeQuery = true)
@@ -67,7 +68,7 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 	@Modifying(flushAutomatically = true)
 	@Query(value = """
 			UPDATE reading_sessions
-			SET status = 'done', ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
+			SET status = CASE WHEN photo_count > 0 THEN 'reviewing' ELSE 'done' END, ended_at = started_at + :autoEndSeconds * interval '1 second', ended_reason = 'auto',
 			    updated_at = :now
 			WHERE book_id = :bookId AND status = 'open' AND started_at <= :cutoff
 			""", nativeQuery = true)
