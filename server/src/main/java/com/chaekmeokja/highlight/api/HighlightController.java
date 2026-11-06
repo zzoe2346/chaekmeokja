@@ -1,0 +1,38 @@
+package com.chaekmeokja.highlight.api;
+
+import java.security.Principal;
+
+import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.pagination.CursorPage;
+import com.chaekmeokja.common.pagination.PageRequest;
+import com.chaekmeokja.highlight.application.HighlightItem;
+import com.chaekmeokja.highlight.application.HighlightQueryService;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 내 문장(MY-01~05, docs/work/2026-11-05-highlight-my-sentences/spec.md). 로그인이 필요하다.
+ */
+@RestController
+class HighlightController {
+
+	private final HighlightQueryService queries;
+
+	private final PolicyProperties policies;
+
+	HighlightController(HighlightQueryService queries, PolicyProperties policies) {
+		this.queries = queries;
+		this.policies = policies;
+	}
+
+	/** 목록·검색 한 쪽 */
+	@GetMapping("/highlights")
+	CursorPage<HighlightItem> list(Principal principal, @RequestParam(required = false) String bookId,
+			@RequestParam(required = false) String q, @RequestParam(required = false) String cursor,
+			@RequestParam(required = false) String limit) {
+		return queries.list(principal.getName(), bookId, q, PageRequest.of(cursor, limit, policies));
+	}
+
+}

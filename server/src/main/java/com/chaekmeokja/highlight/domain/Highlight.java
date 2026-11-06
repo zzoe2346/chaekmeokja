@@ -32,6 +32,10 @@ public class Highlight {
 	@Column(nullable = false, updatable = false)
 	private Long imageId;
 
+	/** 세션의 책. 목록을 책으로 거르고 책 지우기가 함께 지운다 */
+	@Column(nullable = false, updatable = false)
+	private Long bookId;
+
 	@Column(updatable = false)
 	private Integer sentenceStartIdx;
 
@@ -47,6 +51,10 @@ public class Highlight {
 	/** MY-05가 쓴다. 있으면 보여 줄 글이다 */
 	@Column(insertable = false, updatable = false)
 	private String editedText;
+
+	/** {@code manual}·{@code ai}, 고치지 않았으면 {@code null}(MY-05) */
+	@Column(insertable = false, updatable = false)
+	private String editMethod;
 
 	@Column(nullable = false, updatable = false)
 	private String markType;
@@ -70,14 +78,15 @@ public class Highlight {
 	protected Highlight() {
 	}
 
-	public static Highlight create(String publicId, long userId, long sessionId, long imageId, Integer start,
-			Integer end, int sentenceCount, String text, String markType, String detectedBy, String reviewStatus,
+	public static Highlight create(String publicId, long userId, long sessionId, long imageId, long bookId,
+			Integer start, Integer end, int sentenceCount, String text, String markType, String detectedBy, String reviewStatus,
 			Instant now) {
 		Highlight h = new Highlight();
 		h.publicId = publicId;
 		h.userId = userId;
 		h.sessionId = sessionId;
 		h.imageId = imageId;
+		h.bookId = bookId;
 		h.sentenceStartIdx = start;
 		h.sentenceEndIdx = end;
 		h.sentenceCount = sentenceCount;
@@ -104,6 +113,39 @@ public class Highlight {
 
 	public long imageId() {
 		return imageId;
+	}
+
+	public long userId() {
+		return userId;
+	}
+
+	public long bookId() {
+		return bookId;
+	}
+
+	/** 뽑은 글(원문) */
+	public String text() {
+		return text;
+	}
+
+	public String editMethod() {
+		return editMethod;
+	}
+
+	public String markType() {
+		return markType;
+	}
+
+	public Integer sentenceStartIdx() {
+		return sentenceStartIdx;
+	}
+
+	public Integer sentenceEndIdx() {
+		return sentenceEndIdx;
+	}
+
+	public Instant createdAt() {
+		return createdAt;
 	}
 
 	/** 보여 줄 글: 고친 글이 있으면 그것 */

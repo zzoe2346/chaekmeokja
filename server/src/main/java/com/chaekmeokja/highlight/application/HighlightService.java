@@ -3,6 +3,7 @@ package com.chaekmeokja.highlight.application;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
+import com.chaekmeokja.session.Sessions;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,8 +42,12 @@ public class HighlightService implements Highlights {
 
 	private final Photos photos;
 
-	HighlightService(HighlightRepository highlights, PublicIdGenerator ids, Clock clock, Photos photos) {
+	private final Sessions sessions;
+
+	HighlightService(HighlightRepository highlights, PublicIdGenerator ids, Clock clock, Photos photos,
+			Sessions sessions) {
 		this.photos = photos;
+		this.sessions = sessions;
 		this.highlights = highlights;
 		this.ids = ids;
 		this.clock = clock;
@@ -51,10 +57,11 @@ public class HighlightService implements Highlights {
 	@Transactional
 	public List<SavedHighlight> confirm(List<NewHighlight> rows) {
 		Instant now = clock.instant();
+		Map<Long, Long> bookIds = new HashMap<>();
 		return rows.stream()
 			.map(r -> highlights.save(Highlight.create(ids.generate(IdPrefix.HIGHLIGHT), r.userId(), r.sessionId(),
-					r.imageId(), r.start(), r.end(), r.sentenceCount(), r.text(), r.markType(), r.detectedBy(),
-					r.reviewStatus(), now)))
+					r.imageId(), bookIds.computeIfAbsent(r.sessionId(), sessions::bookIdOf), r.start(), r.end(),
+					r.sentenceCount(), r.text(), r.markType(), r.detectedBy(), r.reviewStatus(), now)))
 			.map(HighlightService::saved)
 			.toList();
 	}

@@ -67,4 +67,11 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	int insertIfAbsent(String publicId, Long userId, String title, String author, String titleKey, String authorKey,
 			Instant now);
 
+	/** 제목이나 저자가 이 LIKE 무늬({@code \\}로 이스케이프한 것)에 맞는 그 사용자의 책 ID */
+	@Query(value = """
+			SELECT b.id FROM books b WHERE b.user_id = :userId
+			  AND (b.title ILIKE :pattern ESCAPE '\\' OR b.author ILIKE :pattern ESCAPE '\\')
+			""", nativeQuery = true)
+	List<Long> findIdsMatching(Long userId, String pattern);
+
 }

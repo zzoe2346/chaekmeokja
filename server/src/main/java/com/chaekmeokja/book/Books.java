@@ -49,4 +49,13 @@ public interface Books {
 	/** 상태별 책 수 */
 	BookCounts countByStatus(long userId);
 
+	/** 내부 ID별 공개 ID와 제목(MY-01 문장 목록). 그 사이 지운 책은 빠진다 */
+	Map<Long, BookName> names(Collection<Long> bookIds);
+
+	/**
+	 * 제목이나 저자에 {@code q}가 든 그 사용자의 책 내부 ID(MY-02). 대소문자를 가리지 않는 부분 일치이고, {@code %}·{@code _}·{@code \}는
+	 * 글자 그대로 찾는다.
+	 */
+	List<Long> idsMatching(long userId, String q);
+
 }
