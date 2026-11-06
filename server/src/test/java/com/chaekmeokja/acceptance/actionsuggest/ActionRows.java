@@ -178,4 +178,44 @@ final class ActionRows {
 		return publicId;
 	}
 
+	/** {@code action_items} 한 줄의 저장·완료·삭제 칸. 목록·상세 테스트(단위 5)가 행이 바뀌지 않았는지 본다 */
+	record Saved(long id, String status, String content, String originalContent, java.time.Instant savedAt,
+			java.time.Instant doneAt, java.time.Instant deletedAt) {
+	}
+
+	/** 이 해보기(ac_…)의 행. {@code done_at}·{@code deleted_at}·내부 {@code id}는 API로 다 보이지 않는다 */
+	Saved saved(String itemPublicId) {
+		List<Saved> rows = jdbc.query("""
+				SELECT id, status, content, original_content, saved_at, done_at, deleted_at
+				FROM action_items WHERE public_id = ?
+				""", (rs, i) -> new Saved(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
+				instant(rs.getTimestamp(5)), instant(rs.getTimestamp(6)), instant(rs.getTimestamp(7))), itemPublicId);
+		if (rows.isEmpty()) {
+			throw new IllegalStateException("제안 행이 없다: " + itemPublicId);
+		}
+		return rows.get(0);
+	}
+
+	/** 이 해보기(ac_…)를 지운 것으로({@code deleted_at = at}). 해보기 지우기 API(MY-09)는 다음 단위라 아직 없다 */
+	void deleteAction(String itemPublicId, java.time.Instant at) {
+		int updated = jdbc.update("UPDATE action_items SET deleted_at = ? WHERE public_id = ?", Timestamp.from(at),
+				itemPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("제안 행이 없다: " + itemPublicId);
+		}
+	}
+
+	/** 이 문장(hl_…)의 {@code edited_text}를 쓴다. 문장 고치기 API(MY-05)가 아직 없다 */
+	void editHighlight(String highlightPublicId, String editedText) {
+		int updated = jdbc.update("UPDATE highlights SET edited_text = ? WHERE public_id = ?", editedText,
+				highlightPublicId);
+		if (updated != 1) {
+			throw new IllegalStateException("문장 행이 없다: " + highlightPublicId);
+		}
+	}
+
+	private static java.time.Instant instant(Timestamp ts) {
+		return ts == null ? null : ts.toInstant();
+	}
+
 }
