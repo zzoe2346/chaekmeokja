@@ -92,4 +92,14 @@ public interface ActionItemRepository extends JpaRepository<ActionItem, Long> {
 			""")
 	int replaceProposedExcept(Long sessionId, Collection<Long> keepIds, Instant now);
 
+	/** 이 문장이 출처인 그 사용자의 저장한 해보기(todo·done, 지운 것 빼고), {@code saved_at} 내림차순, 같으면 내부 ID 내림차순(MY-03) */
+	@Query(value = """
+			SELECT a.* FROM action_items a
+			JOIN action_sources s ON s.action_id = a.id
+			WHERE s.highlight_id = :highlightId AND a.user_id = :userId
+			  AND a.status IN ('todo', 'done') AND a.deleted_at IS NULL
+			ORDER BY a.saved_at DESC, a.id DESC
+			""", nativeQuery = true)
+	List<ActionItem> findSavedBySource(Long userId, Long highlightId);
+
 }
