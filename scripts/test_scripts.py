@@ -273,6 +273,19 @@ class ShipCheckTest(unittest.TestCase):
         self.r.commit("test(book): 도우미 (LIB-01)")
         self.assertFails(self.r.ship(self.r.standard()), "공통 도우미의 있던 코드")
 
+    def test_changing_helper_made_in_this_stack_is_note(self):
+        # 단위 1이 만든 도우미를 단위 2가 고친다. main에 없던 것이라 옛 테스트가 기대지 않는다
+        helper = "server/src/test/java/com/chaekmeokja/acceptance/support/ShelfBase.java"
+        self.r.write(helper, "public abstract class ShelfBase extends AcceptanceTest {\n    int pool() { return 5; }\n}\n")
+        self.r.commit("test(book): 책장 바탕 (LIB-01)")
+        self.r.git("switch", "-q", "-c", "work/%s/shelf2" % FOLDER)
+        self.r.edit(helper, "return 5;", "return 2;")
+        self.r.commit("test(book): 책장 바탕 준비 고침 (LIB-01)")
+        layers = self.r.standard() + [("work/%s/shelf2" % FOLDER, GOOD_BODY)]
+        p = self.r.ship(layers)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("이 스택이 만든 공통 도우미를 고쳤다", p.stdout)
+
     def test_support_addition_is_note(self):
         self.r.edit(SUPPORT_FILE, "\n}\n", "\n    public static void expectOk(Object r) { check(r, 200, null); }\n}\n")
         self.r.commit("test(book): 도우미 더하기 (LIB-01)")
@@ -503,6 +516,26 @@ class RedMatchTest(unittest.TestCase):
 
     def test_no_verify_id_not_found(self):
         self.assertIsNone(self.match("a.T", "설명만", {("a.T", "설명"): "red"}, [("a.T", "설명만")], {}))
+
+
+class RedAddedTestsTest(unittest.TestCase):
+    """검사 red가 공통 도우미의 자기 시험(가짜 서버 등)은 빼고 본다. 그것은 서버를 확인하지 않아 늘 통과한다."""
+
+    def test_support_tests_skipped(self):
+        r = Repo()
+        r.write("server/src/test/java/com/chaekmeokja/acceptance/support/FakeApnsTest.java",
+                '    @DisplayName("가짜 APNs가 410을 돌려준다")\n    @DisplayName("RVW-01 V9 support에 둔 Verify")\n')
+        r.write("server/src/test/java/com/chaekmeokja/acceptance/bookshelf/PushTest.java",
+                '    @DisplayName("RVW-01 V3 정한 시각 → 푸시 1개")\n')
+        r.commit("test(reminder): 푸시 (RVW-01)")
+        red_check = load("red_check")
+        cwd = os.getcwd()
+        os.chdir(r.dir)
+        try:
+            added, _ = red_check.added_tests("HEAD")
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(sorted(n for _, n in added), ["RVW-01 V3 정한 시각 → 푸시 1개", "RVW-01 V9 support에 둔 Verify"])
 
 
 class MentionsVerifyTest(unittest.TestCase):
