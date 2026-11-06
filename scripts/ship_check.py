@@ -608,19 +608,32 @@ def download_junit(top_branch):
     return d
 
 
-def check_ci(res, layer, pr):
-    p = subprocess.run(["gh", "pr", "checks", str(pr), "--required", "--json", "name,bucket"],
-                       capture_output=True, text=True)
+def pr_checks(pr, required):
+    cmd = ["gh", "pr", "checks", str(pr), "--json", "name,bucket"]
+    if required:
+        cmd.append("--required")
+    p = subprocess.run(cmd, capture_output=True, text=True)
     try:
-        checks = json.loads(p.stdout or "[]")
+        return json.loads(p.stdout or "[]")
     except ValueError:
-        checks = []
+        return []
+
+
+def check_ci(res, layer, pr):
+    # 비공개 무료 저장소는 필수 검사를 정할 수 없다(브랜치 보호가 막힘). 그때는 PR에서 돈 검사 전부를 본다.
+    checks = pr_checks(pr, required=True)
+    kind = "필수 검사"
     if not checks:
-        res.add("FAIL", layer, "1", "필수 검사 결과가 없다")
+        checks = pr_checks(pr, required=False)
+        kind = "검사(필수 설정 없음, 전부)"
+    if not checks:
+        res.add("FAIL", layer, "1", "검사 결과가 없다")
         return
     bad = [c["name"] for c in checks if c["bucket"] not in ("pass", "skipping")]
     if bad:
-        res.add("FAIL", layer, "1", "필수 검사가 초록이 아니다: %s" % ", ".join(bad))
+        res.add("FAIL", layer, "1", "%s가 초록이 아니다: %s" % (kind, ", ".join(bad)))
+    elif all(c["bucket"] == "skipping" for c in checks):
+        res.add("FAIL", layer, "1", "%s가 모두 건너뜀이다" % kind)
 
 
 def red_check(res, layer, test_commit, report_text):

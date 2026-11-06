@@ -5,6 +5,7 @@ gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). r
 실행: python3 -I scripts/test_scripts.py -v
 """
 
+import contextlib
 import json
 import os
 import subprocess
@@ -384,6 +385,45 @@ class ShipCheckTest(unittest.TestCase):
         r.docs_layer(spec="# Spec\n\n## Verify\n\n- 로그인 된다\n")
         r.unit_layer()
         self.assertEqual(r.ship(r.standard()).returncode, 2)
+
+
+class CheckCiTest(unittest.TestCase):
+    """검사 1. gh 대신 pr_checks를 바꿔 끼운다."""
+
+    def run_check(self, required_list, everything):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ship_check
+        sys.path.pop(0)
+        original = ship_check.pr_checks
+        ship_check.pr_checks = lambda pr, required: required_list if required else everything
+        try:
+            res = ship_check.Result()
+            with open(os.devnull, "w") as null, contextlib.redirect_stdout(null):
+                ship_check.check_ci(res, "layer", 1)
+            return res
+        finally:
+            ship_check.pr_checks = original
+
+    def test_required_checks_green_passes(self):
+        res = self.run_check([{"name": "server-test", "bucket": "pass"}], [])
+        self.assertFalse(res.failed)
+
+    def test_no_required_uses_all_checks(self):
+        everything = [{"name": "changes", "bucket": "pass"}, {"name": "server-test", "bucket": "pass"},
+                      {"name": "scripts-test", "bucket": "skipping"}]
+        self.assertFalse(self.run_check([], everything).failed)
+
+    def test_no_required_and_one_pending_fails(self):
+        everything = [{"name": "changes", "bucket": "pass"}, {"name": "server-test", "bucket": "pending"}]
+        res = self.run_check([], everything)
+        self.assertTrue(res.failed)
+        self.assertIn("server-test", res.lines[0][3])
+
+    def test_no_checks_at_all_fails(self):
+        self.assertTrue(self.run_check([], []).failed)
+
+    def test_only_skipped_fails(self):
+        self.assertTrue(self.run_check([], [{"name": "server-test", "bucket": "skipping"}]).failed)
 
 
 class QueueStatusTest(unittest.TestCase):
