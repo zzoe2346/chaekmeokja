@@ -446,6 +446,29 @@ class NamesForTest(unittest.TestCase):
         self.assertEqual(self.names_for(40, ["완료 V40 → 이벤트", "ADR V40 완료", "ADR 0013 V41 완료", "REV-03 V400"]), [])
 
 
+class MentionsVerifyTest(unittest.TestCase):
+    """검사 red가 report Not tested에서 구현 전에도 통과한 V 번호의 이유를 찾는 규칙."""
+
+    def mentions(self, vid, text):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ship_check
+        sys.path.pop(0)
+        return ship_check.mentions_verify(vid, text)
+
+    def test_korean_particle_after_number(self):
+        self.assertTrue(self.mentions("59", "- 8: V59는 구현 전에도 통과한다"))
+        self.assertTrue(self.mentions("3", "- 1: V3을 못 봤다"))
+
+    def test_plain_forms(self):
+        self.assertTrue(self.mentions("59", "- 8: V59 — 이유"))
+        self.assertTrue(self.mentions("59", "(V59)"))
+
+    def test_other_number_or_inside_word_not_counted(self):
+        self.assertFalse(self.mentions("59", "- 8: V590 이유"))
+        self.assertFalse(self.mentions("5", "- 8: V59 이유"))
+        self.assertFalse(self.mentions("59", "XV59 이유"))
+
+
 class QueueStatusTest(unittest.TestCase):
 
     def status(self, r, prs=()):
