@@ -27,6 +27,8 @@ Reviewed: none
 
 ## Changes
 
+- 6: 준비 고침 한 번. V19가 같은 사용자의 두 번째 세션을 열 때 같은 제목의 책을 더해 409 BOOK_DUPLICATE가 났다. 두 번째 세션은 다른 제목의 책으로 연다(도우미 `startWithNewBook(user, title)`를 더함)
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
@@ -51,6 +53,11 @@ Reviewed: none
 | PATCH 값 검사(422)가 주인 확인(404)보다 앞 | Medium | kept | 남의 사진의 있음은 드러나지 않는다(422는 본문만 본다). 등록도 같은 순서다 | 단위 5 |
 | 동시 PATCH·PATCH와 uploaded 테스트 없음 | Medium | kept | 사진 행 잠금으로 줄 선다 | 단위 5 |
 | 이상한 PATCH 본문(배열·소수·큰 수) 테스트 없음 | Medium | kept | 코드는 422로 막는다. 틀려도 쪽수가 잘못 바뀌지 않는다 | 단위 5 |
+| 다시 찍기에서 요청 `shotOrder`가 범위 밖이면 422 | Low | fixed | spec "요청의 shotOrder는 쓰지 않는다"대로 다시 찍기면 검사하지 않는다 | 단위 6 |
+| 다른 사용자의 사진 ID로 다시 찍기 테스트 없음 | Medium | kept | `findOwnedForUpdate`가 사용자로 거른다. V19는 같은 사용자의 다른 세션으로 같은 길을 본다 | 단위 6 |
+| 다시 찍기 뒤 같은 키 재시도(INVALID_STATE → 200) 테스트 없음 | Medium | kept | 코드는 INVALID_STATE에서도 같은 키를 다시 본다. V5·V8과 같은 길 | 단위 6 |
+| 워커가 임대 중인 사진을 다시 찍기 | Medium | kept | 작업 행을 지우면 워커의 쓰기가 0행이 된다(ADR 0011). 워커 폴더가 확인한다 | 단위 6 |
+| 지운 뒤 이전 사진 주소로 늦게 올린 파일이 고아로 남음 | Low | kept | 용량 문제뿐이다. 주소는 10분이면 끝난다 | 단위 6 |
 
 ## Not tested
 
@@ -65,4 +72,5 @@ Reviewed: none
 - 4: `registered`가 아니면 저장소를 부르지 않는 것, `run_after`·`uploaded_at` 값, 완료 통보와 다시 찍기의 경주는 보지 않는다
 - 4: V2는 작은 쪽(`byteSize - 1`)만 보고, 저장소가 틀린 크기를 거절했는지는 보지 않는다
 - 5: PATCH의 이상한 본문(객체·배열·소수·본문 없음·깨진 JSON), `registered` 밖 상태·끝난 세션에서 고치기, 동시 PATCH는 보지 않는다
+- 6: 이전 사진이 `processing`(임대 중)인 경우, 새 사진 키가 `storage_deletions`에 들어가지 않는지, 끝난 세션에서 다시 찍기, 다른 사용자의 사진 ID, 다시 찍기의 같은 키 재전송은 보지 않는다
 - 1: V4는 검사 실패 때 `photoCount`가 0인지 보지 않는다

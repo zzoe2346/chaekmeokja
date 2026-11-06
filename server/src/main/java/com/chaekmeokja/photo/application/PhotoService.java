@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import com.chaekmeokja.photo.application.PhotoStorage.PresignedUpload;
 import com.chaekmeokja.photo.domain.PageImage;
 import com.chaekmeokja.photo.domain.PageImageRepository;
 import com.chaekmeokja.photo.domain.PhotoStatus;
+import com.chaekmeokja.photo.domain.StorageDeletion;
+import com.chaekmeokja.photo.domain.StorageDeletionRepository;
 import com.chaekmeokja.job.JobQueue;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
@@ -69,9 +72,12 @@ public class PhotoService {
 
 	private final JobQueue jobs;
 
+	private final StorageDeletionRepository deletions;
+
 	PhotoService(PageImageRepository images, Sessions sessions, UserAccounts userAccounts, PhotoStorage storage,
 			PublicIdGenerator ids, PolicyProperties policies, JsonMapper json, Clock clock,
-			PlatformTransactionManager transactions, JobQueue jobs) {
+			PlatformTransactionManager transactions, JobQueue jobs,
+			StorageDeletionRepository deletions) {
 		this.images = images;
 		this.sessions = sessions;
 		this.userAccounts = userAccounts;
@@ -82,6 +88,7 @@ public class PhotoService {
 		this.clock = clock;
 		this.tx = new TransactionTemplate(transactions);
 		this.jobs = jobs;
+		this.deletions = deletions;
 	}
 
 	/**
@@ -106,15 +113,30 @@ public class PhotoService {
 		try {
 			image = tx.execute(status -> {
 				Instant now = clock.instant();
-				long sessionId = sessions.addPhoto(userId, sessionPublicId, false);
-				return images.saveAndFlush(PageImage.register(ids.generate(IdPrefix.PHOTO), userId, sessionId,
-						request.shotOrder(), request.pageNumber(), request.contentType(), request.byteSize(),
+				boolean replacing = request.replacesPhotoId() != null;
+				// 세션 행 → 사진 행 순서로 잠근다(완료 통보는 사진 행만 잠근다)
+				long sessionId = sessions.addPhoto(userId, sessionPublicId, replacing);
+				PageImage previous = replacing ? lockPrevious(userId, sessionId, request.replacesPhotoId()) : null;
+				int shotOrder = previous == null ? request.shotOrder() : previous.shotOrder();
+				if (previous != null) {
+					previous.markReplaced(now);
+					images.flush();
+				}
+				PageImage created = images.saveAndFlush(PageImage.register(ids.generate(IdPrefix.PHOTO), userId,
+						sessionId, shotOrder, request.pageNumber(), request.contentType(), request.byteSize(),
 						request.blurScore(), clientOcr, idempotencyKey, requestHash, now));
+				if (previous != null) {
+					previous.replacedBy(created.id());
+					// 분석 중이었으면 워커의 쓰기가 0행으로 버려진다(ADR 0011). 원본은 예약 작업이 지운다
+					jobs.cancelFor(List.of(previous.id()));
+					deletions.save(StorageDeletion.of(previous.storageKey(), now));
+				}
+				return created;
 			});
 		}
 		catch (BusinessException e) {
-			// 같은 키가 동시에 와서 이긴 쪽이 50번째 자리를 채웠으면, 진 쪽은 한도보다 같은 키가 먼저다(CAP-05)
-			if (e.errorCode() != ErrorCode.PHOTO_LIMIT_REACHED) {
+			// 같은 키가 동시에 와서 이긴 쪽이 50번째 자리를 채웠거나 이전 사진을 이미 바꿨으면, 진 쪽은 같은 키가 먼저다(CAP-05)
+			if (e.errorCode() != ErrorCode.PHOTO_LIMIT_REACHED && e.errorCode() != ErrorCode.INVALID_STATE) {
 				throw e;
 			}
 			return sameKey(userId, idempotencyKey, requestHash, sessionPublicId).orElseThrow(() -> e);
@@ -125,6 +147,21 @@ public class PhotoService {
 				.orElseThrow(() -> new BusinessException(ErrorCode.INVALID_STATE));
 		}
 		return withUploadUrl(image, sessionPublicId, true);
+	}
+
+	/**
+	 * 다시 찍을 이전 사진을 잠근다(REV-08). 같은 이전 사진을 동시에 다시 찍어도 세션 행 잠금 뒤라 하나만 바꾼다.
+	 *
+	 * @throws BusinessException 이 세션의 사진이 아니면 404 NOT_FOUND, 이미 {@code replaced}면 409 INVALID_STATE
+	 */
+	private PageImage lockPrevious(long userId, long sessionId, String previousPublicId) {
+		PageImage previous = images.findOwnedForUpdate(previousPublicId, userId)
+			.filter(p -> p.sessionId() == sessionId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (previous.status() == PhotoStatus.REPLACED) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		return previous;
 	}
 
 	/** 같은 키로 이미 등록한 사진이 있으면 새 업로드 주소와 함께(200). 지문이 다르면 422 IDEMPOTENCY_KEY_REUSED */
@@ -237,7 +274,8 @@ public class PhotoService {
 		if (idempotencyKey == null || !UUID_SHAPE.matcher(idempotencyKey).matches()) {
 			fields.put("Idempotency-Key", "요청마다 UUID 키를 보내 주세요");
 		}
-		if (!inRange(request.shotOrder())) {
+		// 다시 찍기는 이전 사진의 자리를 이어받으므로 요청의 shotOrder는 보지 않는다
+		if (request.replacesPhotoId() == null && !inRange(request.shotOrder())) {
 			fields.put("shotOrder", "1~" + MAX_NUMBER + " 사이로 보내 주세요");
 		}
 		if (request.pageNumber() != null && !inRange(request.pageNumber())) {
