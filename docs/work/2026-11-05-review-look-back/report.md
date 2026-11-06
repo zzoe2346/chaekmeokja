@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #100~#107
 
-Stopped: ship: PR #104 검사 V
+Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -11,7 +11,6 @@ Reviewed: none
 - design: 직접 입력은 사진당 10개까지 (spec Decisions, 위험: 자원소모)
 - design: 조회의 `pollAfterMs`는 `queued`·`processing`일 때만, `ETag`·`304` (spec Decisions, 위험: 자원소모)
 - design: 외 2개는 spec Decisions
-- ship: 검사 V FAIL — V40 테스트(`review/ReviewCompletedEventTest`, PR #104 테스트 커밋 1cba146)의 `@DisplayName`이 `ADR 0013 V40 …`로 시작해 `<기능 ID> V<번호>` 형식에 맞지 않는다. CI에서는 실행·통과했다. 고치려면 테스트 커밋의 이름을 `REV-12 V40 …`로 다시 써야 해서(판정 줄, 검사 2) 사람이 정한다. 나머지 검사는 통과(Verify 49/50, 층마다 red)
 - slice: 단위가 일곱 개다. 완료·닫힌 세션·장부(4~6)와 조회·임시 저장(1~3)을 두 폴더로 나눴어야 했다
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
