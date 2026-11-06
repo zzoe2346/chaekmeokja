@@ -26,6 +26,8 @@ Reviewed: none
 - 3: `keepIds`가 없거나 null이면 422 `VALIDATION_FAILED`. 본문 자체가 없거나 깨진 JSON은 전역 처리대로 400
 - 4: finish 지문의 본문 해시는 `accept`를 JSON으로 다시 쓴 것의 SHA-256이다(필드 순서는 record 순서로 고정). 본문 자체가 없으면 400, `accept`가 없으면 422
 - 4: 마친 뒤 다시 보낸 finish는 201이다(spec·V30). ADR 0010 7번 글은 200이라 어긋나지만 spec을 따랐다
+- 5: 목록의 "같으면 `id` 내림차순"은 내부 ID로 읽었다. 커서는 (정렬 시각, 공개 ID)이고 다음 쪽은 공개 ID로 내부 ID를 찾아 비교한다
+- 5: PATCH 본문이 없거나 `{}`면 422 `VALIDATION_FAILED`
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
@@ -33,6 +35,7 @@ Reviewed: none
 - 1: highlight 공개 record `HighlightRef`에 `bookId`를 두지 않았다. 책 제목은 해보기 행의 `book_id`로 `Books.titles`에서 얻는다
 - 1: highlight → photo 의존이 생겼다. `Highlights.refs`가 근거 문장의 쪽수를 `Photos.forSessions`에서 얻는다(공개 인터페이스, 모듈 경계 테스트 통과)
 - 1: 테스트 준비 두 가지를 이 층의 테스트 커밋에 넣었다(푸시 전이라 준비 고침 커밋을 따로 두지 않았다). ① 클래스패스의 Apache HttpClient가 503에 POST를 1초 뒤 다시 보내 V8·V9가 첫 응답을 못 봤다 → 새 도우미 `NoRetryApi`(JDK 클라이언트)로 제안 받기를 부른다. ② 설정이 다른 컨텍스트가 둘 늘어 테스트 DB 연결(100)이 모자랐다 → 두 테스트 바탕의 연결 풀을 작게(4·2). 처음엔 `TestcontainersConfiguration`·`AcceptanceTest`를 고쳤다가 채점 파일·있던 도우미라 되돌렸다
+- 5: 공개 `Actions`를 `ActionService`가 구현한다(따로 클래스를 두지 않음). library의 `BookDetail`에 `actionCount`를 더했다
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -65,6 +68,10 @@ Reviewed: none
 | finish와 다시 제안이 겹침 | Medium | kept | 상태 행 잠금과 조건부 선점으로 막힌다(V33) | action-finish |
 | `markFinished` 반환값을 보지 않음 | Low | kept | 같은 트랜잭션에서 잠근 뒤라 0행이 될 수 없다 | action-finish |
 | 지문을 `accept` 크기 검사보다 먼저 만듦 | Low | kept | 해시만 계산하고 422. 본문 크기는 서버 한도 | action-finish |
+| PATCH 둘이 겹치면 한쪽 변경이 덮이고, 지우기 뒤 PATCH가 `deleted_at`을 되돌릴 수 있음 | Medium | fixed | 고치기(그리고 단위 6의 지우기·되살리기)는 행을 `FOR UPDATE`로 잠가 읽는다 | action-list |
+| 남의 해보기 상세·PATCH 404 테스트가 이 단위에 없음 | Medium | kept | `findSaved`가 사용자 조건으로 찾는다. V55(단위 6)가 확인한다 | action-list |
+| 커서 서브쿼리에 사용자 조건이 없음 | Low | kept | 바깥 쿼리가 사용자로 거른다. 남의 ID를 넣어도 쪽 경계만 어긋나고 남의 데이터는 안 나온다 | action-list |
+| `content`에 문자열이 아닌 값이면 역직렬화 실패 응답 | Low | kept | 전역 처리대로(400). spec에 없는 경계 | action-list |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -85,4 +92,5 @@ Reviewed: none
 - 4: 마친 뒤 다시 만들 때 지운 것을 빼는지, `done` 행이 들어가는지(지우기·완료는 뒤 단위)
 - 4: 다른 사용자의 제안 ID로 finish
 - 4: V31의 `IDEMPOTENCY_IN_PROGRESS`, V33의 finish 409 분기가 실제로 나오는지(허용만 한다)
+- 5: 본문이 아예 없는 PATCH(`{}`만 본다), 변조된 커서·`done` 커서를 `todo`에 쓴 경우, 고치기 동시성
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->

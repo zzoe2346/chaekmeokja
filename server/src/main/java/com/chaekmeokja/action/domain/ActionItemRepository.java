@@ -3,8 +3,12 @@ package com.chaekmeokja.action.domain;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -15,6 +19,44 @@ public interface ActionItemRepository extends JpaRepository<ActionItem, Long> {
 
 	/** 그 세션의 그 상태 행, 자리 순 */
 	List<ActionItem> findBySessionIdAndStatusOrderBySlotAsc(Long sessionId, String status);
+
+	/** 사용자의 저장한 해보기(todo·done) 하나. 지운 것은 없다 */
+	@Query("""
+			SELECT a FROM ActionItem a WHERE a.publicId = :publicId AND a.userId = :userId
+			  AND a.status IN ('todo', 'done') AND a.deletedAt IS NULL
+			""")
+	Optional<ActionItem> findSaved(String publicId, Long userId);
+
+	/** {@link #findSaved}를 잠가 읽는다({@code FOR UPDATE}). 고치기·지우기가 겹쳐도 한쪽이 덮지 않게 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			SELECT a FROM ActionItem a WHERE a.publicId = :publicId AND a.userId = :userId
+			  AND a.status IN ('todo', 'done') AND a.deletedAt IS NULL
+			""")
+	Optional<ActionItem> findSavedForUpdate(String publicId, Long userId);
+
+	/**
+	 * 목록 한 쪽(MY-06): {@code todo}는 {@code saved_at}, {@code done}은 {@code done_at} 내림차순, 같으면 내부 ID 내림차순.
+	 * 커서가 있으면 그 항목(공개 ID) 뒤부터. 책을 주면 그 책만.
+	 */
+	@Query(value = """
+			SELECT a.* FROM action_items a
+			WHERE a.user_id = :userId AND a.status = :status AND a.deleted_at IS NULL
+			  AND (cast(:bookId AS bigint) IS NULL OR a.book_id = :bookId)
+			  AND (cast(:afterId AS text) IS NULL
+			       OR (CASE WHEN :status = 'done' THEN a.done_at ELSE a.saved_at END, a.id)
+			          < (cast(:afterTime AS timestamptz), (SELECT c.id FROM action_items c WHERE c.public_id = :afterId)))
+			ORDER BY CASE WHEN :status = 'done' THEN a.done_at ELSE a.saved_at END DESC, a.id DESC
+			LIMIT :limit
+			""", nativeQuery = true)
+	List<ActionItem> findPage(Long userId, String status, Long bookId, Instant afterTime, String afterId, int limit);
+
+	/** 사용자(책을 주면 그 책)의 지우지 않은 해보기 수, 이 상태로 */
+	@Query("""
+			SELECT count(a) FROM ActionItem a WHERE a.userId = :userId AND a.status = :status AND a.deletedAt IS NULL
+			  AND (:bookId IS NULL OR a.bookId = :bookId)
+			""")
+	long countSaved(Long userId, String status, Long bookId);
 
 	/** 그 세션의 이 상태들인 지우지 않은 행, 자리 순 */
 	List<ActionItem> findBySessionIdAndStatusInAndDeletedAtIsNullOrderBySlotAsc(Long sessionId, Collection<String> statuses);

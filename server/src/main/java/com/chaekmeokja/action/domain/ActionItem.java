@@ -110,6 +110,30 @@ public class ActionItem {
 		this.updatedAt = now;
 	}
 
+	/** 저장한 해보기의 문구를 고친다(MY-08). LLM 문구는 그대로 */
+	public void edit(String newContent, Instant now) {
+		this.content = newContent;
+		this.updatedAt = now;
+	}
+
+	/** 해본 것으로({@code done_at = 지금}). 이미 {@code done}이면 그대로 */
+	public void markDone(Instant now) {
+		if (!DONE.equals(status)) {
+			this.status = DONE;
+			this.doneAt = now;
+			this.updatedAt = now;
+		}
+	}
+
+	/** 해볼 것으로 되돌린다({@code done_at = null}). 이미 {@code todo}면 그대로 */
+	public void markTodo(Instant now) {
+		if (!TODO.equals(status)) {
+			this.status = TODO;
+			this.doneAt = null;
+			this.updatedAt = now;
+		}
+	}
+
 	/** 고르지 않았다({@code dismissed}) */
 	public void dismiss(Instant now) {
 		this.status = DISMISSED;
