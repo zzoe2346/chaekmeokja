@@ -16,7 +16,7 @@
 | ID | 외부에 노출하는 ID는 문자열(`bk_8f3k...`처럼 종류 접두어 + 임의값). DB의 bigint는 드러내지 않는다 |
 | 시간 | ISO 8601, UTC(`2026-10-24T01:14:00Z`). 알림 시각처럼 사용자 현지 시각이 필요한 것만 `"21:00"` + `timeZone: "Asia/Seoul"` |
 | 부분 수정 | `PATCH`는 보낸 필드만 바꾼다 |
-| 요청 제한 | 사용자당 분당 120회. LLM을 부르는 요청(해보기 제안·다시 제안·AI 교정)은 따로 제한(P-ACT-02, P-MY-02). 넘으면 `429` + `Retry-After` |
+| 요청 제한 | 사용자당 분당 120회. LLM을 부르는 요청(해보기 제안·다시 제안·AI 교정)은 따로 제한(해보기 P-ACT-02, AI 교정 [P-MY-03](../work/2026-11-05-highlight-my-sentences/spec.md)). 넘으면 `429` + `Retry-After` |
 
 
 ## 엔드포인트 한눈에 보기
@@ -60,11 +60,11 @@
 | 해보기 | GET | `/actions/{actionId}` | 해보기 상세와 출처 문장. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-07 |
 | 해보기 | PATCH | `/actions/{actionId}` | 문구 수정, 완료·되돌리기. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-06, MY-08 |
 | 해보기 | DELETE / POST | `/actions/{actionId}`, `/actions/{actionId}/restore` | 삭제와 실행 취소. 기준 [`action-suggest`](../work/2026-11-05-action-suggest/spec.md) | MY-09 |
-| 문장 | GET | `/highlights` | 내 문장 목록·검색(`?bookId&q`) | MY-01, MY-02 |
-| 문장 | GET | `/highlights/{highlightId}` | 문장 상세 | MY-03 |
-| 문장 | GET | `/highlights/{highlightId}/similar` | 비슷한 문장 | MY-04 |
-| 문장 | PATCH / DELETE | `/highlights/{highlightId}` | 글자 고치기(직접·AI 적용), 삭제 | MY-05 |
-| 문장 | POST | `/highlights/{highlightId}/ai-correction` | AI 교정 결과 미리 받기(저장 안 함) | MY-05 |
+| 문장 | GET | `/highlights` | 내 문장 목록·검색(`?bookId&q`). 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | MY-01, MY-02 |
+| 문장 | GET | `/highlights/{highlightId}` | 문장 상세. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | MY-03 |
+| 문장 | GET | `/highlights/{highlightId}/similar` | 연관 있는 문장. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | MY-04 |
+| 문장 | PATCH / DELETE | `/highlights/{highlightId}` | 글자 고치기(직접·AI 적용), 삭제. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | MY-05 |
+| 문장 | POST | `/highlights/{highlightId}/ai-correction` | AI 교정 결과 미리 받기(저장 안 함). 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | MY-05 |
 | 이벤트 | POST | `/events` | 클라이언트 이벤트 묶음 전송 | [`events.md`](events.md) |
 | 앱 | GET | `/app-config` | 최소 지원 앱 버전과 정책 값(인증 없음) | 정책 표 전체 |
 

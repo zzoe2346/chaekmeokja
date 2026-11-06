@@ -14,6 +14,9 @@ erDiagram
   PAGE_IMAGES ||--o{ PAGE_SENTENCES : splits_into
   PAGE_IMAGES ||--o| REVIEW_DRAFTS : draft_of
   PAGE_IMAGES ||--o{ HIGHLIGHTS : yields
+  BOOKS ||--o{ HIGHLIGHTS : collects
+  HIGHLIGHTS ||--o{ PROCESSING_JOBS : embedded_by
+  USERS ||--o{ AI_CORRECTION_USAGE : counts
   READING_SESSIONS ||--o| ACTION_SUGGESTION_STATES : suggestion_of
   READING_SESSIONS ||--o{ ACTION_ITEMS : suggests
   ACTION_ITEMS ||--o{ ACTION_SOURCES : cites
@@ -97,8 +100,8 @@ erDiagram
   PROCESSING_JOBS {
     bigint id PK
     string job_type "analyze_photo·embed_highlight"
-    bigint image_id FK "analyze_photo일 때"
-    bigint highlight_id FK "embed_highlight일 때, 그 폴더가 더함"
+    bigint image_id FK "nullable, analyze_photo일 때만"
+    bigint highlight_id FK "nullable, embed_highlight일 때만"
     string status
     int attempts "가져갈 때 1 오름, 시도 번호"
     timestamp run_after
@@ -135,6 +138,7 @@ erDiagram
     string public_id "hl_"
     bigint user_id FK
     bigint session_id FK
+    bigint book_id FK
     bigint image_id FK
     int sentence_start_idx
     int sentence_end_idx
@@ -145,7 +149,10 @@ erDiagram
     string mark_type
     string detected_by
     string review_status "confirmed·dismissed"
-    vector embedding
+    int text_version "보이는 글이 바뀔 때마다 1 오름"
+    vector embedding "vector(1024), nullable"
+    string embedding_model "nullable"
+    int embedded_text_version "nullable"
     timestamp deleted_at
   }
   ACTION_SUGGESTION_STATES {
@@ -215,6 +222,23 @@ erDiagram
     text text
     date deleted_on
   }
+  AI_CORRECTION_USAGE {
+    bigint user_id PK "FK"
+    date usage_date PK "UTC"
+    int count
+    timestamp updated_at
+  }
+  EVENT_PUBLICATION {
+    uuid id PK
+    text listener_id
+    text event_type
+    text serialized_event
+    timestamp publication_date
+    timestamp completion_date
+    text status
+    int completion_attempts
+    timestamp last_resubmission_date
+  }
 ```
 
 - `PROCESSING_JOBS`를 분리해 두면 재처리 이력과 실패·재시도 횟수를 추적할 수 있습니다. 작업 종류(`job_type`)는 사진 분석과 문장 임베딩 두 가지이고, 임대 시각(`locked_until`)으로 멈춘 작업을 다시 가져갑니다([ADR 0011](../dev/decisions/0011-job-queue-lease.md), 잠정).
@@ -241,6 +265,7 @@ erDiagram
 * **되짚어 보기(2026-11-06)**: `V9__review.sql`에서 `READING_SESSIONS.review_completed_at`과 `PAGE_SENTENCES`(`UNIQUE(image_id, idx)`, `mark_detected_by`)·`REVIEW_DRAFTS`·`HIGHLIGHTS`(`public_id` `hl_`, `user_id`, `session_id`, 인덱스 `(session_id)`)·`IDEMPOTENCY_KEYS`(`created_at`)를 만들었습니다. 세 테이블의 `image_id`는 `PAGE_IMAGES`에 `ON DELETE CASCADE`라 사진 행이 지워지면 함께 지워집니다. `embedding`은 내 문장 기능이 더합니다(`work/2026-11-05-review-look-back/spec.md`).
 * **해보기(2026-11-06)**: `V10__action.sql`에서 `ACTION_SUGGESTION_STATES`(세션당 한 줄, 선점 `attempt`, `generating_started_at`, 처음 만든 시각 `generated_at`, `regenerations_used`, `llm_calls_used`, 인덱스 `(user_id, generated_at desc) WHERE status = 'generated'`)·`ACTION_ITEMS`(`public_id` `ac_`, `user_id`, `book_id`, `saved_at`, 인덱스 `(user_id, saved_at desc) WHERE status = 'todo' AND deleted_at IS NULL`·`(user_id, done_at desc) WHERE status = 'done' AND deleted_at IS NULL`·`(book_id)`·`(session_id)`)·`ACTION_SOURCES`(`position`, `action_id`·`highlight_id` 모두 `ON DELETE CASCADE`)를 만들었습니다. 책을 지우면 action이 그 세션들의 세 표 행을 지웁니다(`work/2026-11-05-action-suggest/spec.md`).
 * **사진 촬영(2026-11-06)**: `V8__photos_and_jobs.sql`에서 `PAGE_IMAGES`·`PROCESSING_JOBS`·`STORAGE_DELETIONS`를 만들고 `READING_SESSIONS.photo_count`를 더했습니다. 사진은 `public_id`(`ph_`)와 `user_id`를 두고, 같은 키는 `(user_id, idempotency_key)`, 한 자리에 살아 있는 사진 하나는 `(session_id, shot_order) WHERE status <> 'replaced'`가 지킵니다. 분석 작업은 사진당 하나(`(image_id) WHERE job_type = 'analyze_photo'`)입니다. 저장소 파일은 지우는 쪽 트랜잭션에서 `STORAGE_DELETIONS`에 넣고 서버 예약 작업이 지웁니다(다시 찍기, 책 삭제). `last_activity_at`은 만들지 않았습니다(`work/2026-11-05-photo-capture/spec.md`).
+* **내 문장(2026-11-06)**: `V11__highlight.sql`에서 `HIGHLIGHTS`에 `book_id`(`BOOKS`에 `ON DELETE CASCADE`, 세션의 책으로 채운 뒤 `NOT NULL`)·`text_version`(`NOT NULL DEFAULT 1`)·`embedding`(`vector(1024)`, [ADR 0025](../dev/decisions/0025-embedding-voyage.md))·`embedding_model`·`embedded_text_version`을 더했습니다. 워커는 읽은 `text_version`이 그대로일 때만 임베딩을 쓰고, 어느 버전으로 만들었는지 `embedded_text_version`에 남깁니다. 인덱스는 목록 `(user_id, created_at desc, id desc) WHERE review_status = 'confirmed' AND deleted_at IS NULL`, `(book_id)`, 검색용 `pg_trgm` GIN `(coalesce(edited_text, text))`입니다. `PROCESSING_JOBS`는 `highlight_id`(`HIGHLIGHTS`에 `ON DELETE CASCADE`)를 더하고 `image_id`를 null 가능으로 풀었으며, CHECK가 `analyze_photo`는 `image_id`만, `embed_highlight`는 `highlight_id`만 갖게 합니다. 문장마다 기다리는 임베딩 작업은 하나(`(highlight_id) WHERE job_type = 'embed_highlight' AND status = 'queued'`)입니다. `AI_CORRECTION_USAGE`는 AI로 고치기의 사용자별 하루(UTC) 횟수로 PK `(user_id, usage_date)`입니다(P-MY-03). `EVENT_PUBLICATION`은 Spring Modulith의 이벤트 기록 표로, `spring-modulith-events-jdbc` 2.1 스키마 그대로입니다(ADR 0013). 기준은 `work/2026-11-05-highlight-my-sentences/spec.md` "데이터"입니다.
 * **결정 반영(2026-10-30)**
   * 애플 로그인: 로그인 때 받은 코드를 바로 교환해 `AUTH_PROVIDERS.apple_refresh_token`(암호화)으로 저장하고, 계정 삭제 때 해지에 씁니다(D01). 계정 삭제를 요청하면 `AUTH_PROVIDERS` 행과 `USERS.email`은 바로 지웁니다(D02).
   * `USERS.review_enabled`의 처음 값은 `false`입니다(D04).

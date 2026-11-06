@@ -6,6 +6,8 @@ import java.util.List;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
+import com.chaekmeokja.highlight.application.AiCorrection;
+import com.chaekmeokja.highlight.application.AiCorrectionService;
 import com.chaekmeokja.highlight.application.HighlightDeleteService;
 import com.chaekmeokja.highlight.application.HighlightDetail;
 import com.chaekmeokja.highlight.application.HighlightEditService;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,8 +42,11 @@ class HighlightController {
 
 	private final HighlightDeleteService deletes;
 
+	private final AiCorrectionService corrections;
+
 	HighlightController(HighlightQueryService queries, HighlightEditService edits, HighlightDeleteService deletes,
-			PolicyProperties policies) {
+			AiCorrectionService corrections, PolicyProperties policies) {
+		this.corrections = corrections;
 		this.deletes = deletes;
 		this.queries = queries;
 		this.edits = edits;
@@ -82,6 +88,12 @@ class HighlightController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void delete(Principal principal, @PathVariable String highlightId) {
 		deletes.delete(principal.getName(), highlightId);
+	}
+
+	/** AI로 고치기 미리 보기. 저장하지 않는다. 하루 한도면 429, LLM이 안 되면 503 */
+	@PostMapping("/highlights/{highlightId}/ai-correction")
+	AiCorrection aiCorrection(Principal principal, @PathVariable String highlightId) {
+		return corrections.correct(principal.getName(), highlightId);
 	}
 
 }

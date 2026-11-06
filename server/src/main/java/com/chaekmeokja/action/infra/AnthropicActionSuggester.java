@@ -3,8 +3,6 @@ package com.chaekmeokja.action.infra;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
@@ -12,21 +10,22 @@ import com.anthropic.models.messages.TextBlock;
 import com.chaekmeokja.action.application.ActionSuggester;
 import com.chaekmeokja.action.application.SuggestedAction;
 import com.chaekmeokja.action.application.SuggestionRequest;
+import com.chaekmeokja.common.config.LlmClient;
+import com.chaekmeokja.common.config.LlmProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Anthropic 공식 Java SDK로 해보기 제안을 받는다(spec R1). SDK 재시도는 0번, SDK 제한 시간은 {@code action-llm-timeout}.
+ * Anthropic 공식 Java SDK로 해보기 제안을 받는다(spec R1). 클라이언트는 {@link LlmClient}(SDK 재시도 0번), 제한 시간은 {@code action-llm-timeout}.
  * 문장 글과 응답 글은 로그에 남기지 않고 토큰 수만 남긴다. 키가 비면 부르지 않고 실패한다.
  */
 @Component
-class AnthropicActionSuggester implements ActionSuggester, DisposableBean {
+class AnthropicActionSuggester implements ActionSuggester {
 
 	private static final Logger log = LoggerFactory.getLogger(AnthropicActionSuggester.class);
 
@@ -41,7 +40,7 @@ class AnthropicActionSuggester implements ActionSuggester, DisposableBean {
 			- 답은 JSON 배열 하나만 낸다: [{"content": "…", "sources": ["S1"]}]
 			""";
 
-	private final AnthropicClient client;
+	private final LlmClient client;
 
 	private final LlmProperties properties;
 
@@ -49,31 +48,24 @@ class AnthropicActionSuggester implements ActionSuggester, DisposableBean {
 
 	private final JsonMapper json;
 
-	AnthropicActionSuggester(LlmProperties properties, PolicyProperties policies, JsonMapper json) {
+	AnthropicActionSuggester(LlmClient client, LlmProperties properties, PolicyProperties policies, JsonMapper json) {
+		this.client = client;
 		this.properties = properties;
 		this.policies = policies;
 		this.json = json;
-		this.client = properties.apiKey().isBlank() ? null
-				: AnthropicOkHttpClient.builder()
-					.apiKey(properties.apiKey())
-					.baseUrl(properties.baseUrl())
-					.maxRetries(0)
-					.timeout(policies.actionLlmTimeout())
-					.build();
 	}
 
 	@Override
 	public List<SuggestedAction> suggest(SuggestionRequest request) {
-		if (client == null) {
-			throw new IllegalStateException("chaekmeokja.llm.api-key가 비어 있다");
-		}
+		var anthropic = client.withTimeout(policies.actionLlmTimeout())
+			.orElseThrow(() -> new IllegalStateException("chaekmeokja.llm.api-key가 비어 있다"));
 		MessageCreateParams params = MessageCreateParams.builder()
 			.model(properties.actionModel())
 			.maxTokens(MAX_TOKENS)
 			.system(SYSTEM.formatted(request.count(), policies.actionContentMaxLength()))
 			.addUserMessage(userMessage(request))
 			.build();
-		Message message = client.messages().create(params);
+		Message message = anthropic.messages().create(params);
 		log.info("action llm tokens input={} output={}", message.usage().inputTokens(), message.usage().outputTokens());
 		String text = String.join("", message.content()
 			.stream()
@@ -113,13 +105,6 @@ class AnthropicActionSuggester implements ActionSuggester, DisposableBean {
 			suggestions.add(new SuggestedAction(content.isString() ? content.asString() : null, sources));
 		}
 		return suggestions;
-	}
-
-	@Override
-	public void destroy() {
-		if (client != null) {
-			client.close();
-		}
 	}
 
 }
