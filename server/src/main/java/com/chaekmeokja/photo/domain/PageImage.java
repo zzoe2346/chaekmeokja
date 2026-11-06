@@ -101,6 +101,13 @@ public class PageImage {
 		return image;
 	}
 
+	/** 원본이 저장소에 올라갔다(CAP-04). 분석 작업과 같은 트랜잭션에서 부른다 */
+	public void markQueued(Instant now) {
+		this.status = PhotoStatus.QUEUED;
+		this.uploadedAt = now;
+		this.updatedAt = now;
+	}
+
 	/** 원본 파일의 저장소 키 */
 	public static String storageKeyOf(String publicId) {
 		return "photos/" + publicId + ".jpg";

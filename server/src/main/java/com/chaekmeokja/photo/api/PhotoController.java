@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -24,6 +25,13 @@ class PhotoController {
 
 	PhotoController(PhotoService photoService) {
 		this.photoService = photoService;
+	}
+
+	/** CAP-04. 202 + 사진 한 장 */
+	@PostMapping("/photos/{photoId}/uploaded")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	PhotoResponse uploaded(Principal principal, @PathVariable String photoId) {
+		return PhotoResponse.from(photoService.markUploaded(principal.getName(), photoId));
 	}
 
 	/** CAP-01. 처음이면 201, 같은 키로 다시 오면 200 + 새 업로드 주소 */

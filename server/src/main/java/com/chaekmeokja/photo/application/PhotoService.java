@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.regex.Pattern;
 
 import com.chaekmeokja.common.config.PolicyProperties;
@@ -20,6 +21,8 @@ import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.photo.application.PhotoStorage.PresignedUpload;
 import com.chaekmeokja.photo.domain.PageImage;
 import com.chaekmeokja.photo.domain.PageImageRepository;
+import com.chaekmeokja.photo.domain.PhotoStatus;
+import com.chaekmeokja.job.JobQueue;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
 
@@ -30,7 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 사진 등록({@code POST /sessions/{id}/photos}, docs/work/2026-11-05-photo-capture/spec.md). 남의 세션과 없는 세션은 같은
+ * 사진 등록({@code POST /sessions/{id}/photos})과 업로드 완료({@code POST /photos/{id}/uploaded}, docs/work/2026-11-05-photo-capture/spec.md). 남의 세션과 없는 세션은 같은
  * 404 NOT_FOUND다.
  * <p>
  * DB 쓰기는 한 트랜잭션에서 하고, 업로드 주소는 커밋 뒤에 서명만 한다(저장소는 부르지 않는다).
@@ -63,9 +66,11 @@ public class PhotoService {
 
 	private final TransactionTemplate tx;
 
+	private final JobQueue jobs;
+
 	PhotoService(PageImageRepository images, Sessions sessions, UserAccounts userAccounts, PhotoStorage storage,
 			PublicIdGenerator ids, PolicyProperties policies, JsonMapper json, Clock clock,
-			PlatformTransactionManager transactions) {
+			PlatformTransactionManager transactions, JobQueue jobs) {
 		this.images = images;
 		this.sessions = sessions;
 		this.userAccounts = userAccounts;
@@ -75,6 +80,7 @@ public class PhotoService {
 		this.json = json;
 		this.clock = clock;
 		this.tx = new TransactionTemplate(transactions);
+		this.jobs = jobs;
 	}
 
 	/**
@@ -130,6 +136,46 @@ public class PhotoService {
 			// 지문에 세션 ID가 들어 있으므로 경로의 세션이 그 사진의 세션이다
 			return withUploadUrl(existing, sessionPublicId, false);
 		});
+	}
+
+	/**
+	 * 올렸다고 알린다(CAP-04). {@code registered}이면 트랜잭션 밖에서 저장소에 파일이 있고 크기가 맞는지 본 뒤, 한 트랜잭션에서 사진을
+	 * {@code queued}로 바꾸고 분석 작업을 넣는다. 이미 {@code registered}가 아니면 아무것도 하지 않고 지금 상태를 준다(멱등).
+	 *
+	 * @throws BusinessException 없거나 남의 사진이면 404, {@code replaced}면 409 INVALID_STATE, 파일이 없거나 크기가 다르면
+	 * 409 UPLOAD_NOT_FOUND
+	 */
+	public PhotoView markUploaded(String userPublicId, String photoPublicId) {
+		long userId = userId(userPublicId);
+		PageImage image = images.findByPublicIdAndUserId(photoPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (image.status() == PhotoStatus.REPLACED) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		if (image.status() != PhotoStatus.REGISTERED) {
+			return view(image);
+		}
+		OptionalLong size = storage.size(image.storageKey());
+		if (size.isEmpty() || size.getAsLong() != image.byteSize()) {
+			throw new BusinessException(ErrorCode.UPLOAD_NOT_FOUND);
+		}
+		PageImage queued = tx.execute(status -> {
+			PageImage locked = images.findOwnedForUpdate(photoPublicId, userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+			if (locked.status() == PhotoStatus.REGISTERED) {
+				locked.markQueued(clock.instant());
+				jobs.enqueueAnalyzePhoto(locked.id());
+			}
+			return locked;
+		});
+		if (queued.status() == PhotoStatus.REPLACED) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		return view(queued);
+	}
+
+	private PhotoView view(PageImage image) {
+		return view(image, sessions.publicIdOf(image.sessionId()));
 	}
 
 	private RegisteredPhoto withUploadUrl(PageImage image, String sessionPublicId, boolean created) {

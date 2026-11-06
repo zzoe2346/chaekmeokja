@@ -44,6 +44,9 @@ Reviewed: none
 | 만료 닫기 UPDATE와 동시 등록이 엇갈리는 테스트 없음 | Medium | kept | UPDATE가 행 잠금 뒤 `photo_count`를 다시 보고, 등록은 닫기 뒤 잠근다. 결과가 같다 | 단위 3 |
 | V28이 `done` 분기에 거의 닿지 않음 | Medium | kept | 늦은 등록이 `reviewing`으로 돌리는 것이 spec(CAP-05)이라 그 분기는 원래 드물다. 끝+사진이 `done`이면 실패한다 | 단위 3 |
 | `V7` 주석에 reviewing 없음 | Low | kept | 적용된 마이그레이션은 고치지 않는다 | 단위 3 |
+| 저장소 오류·느림이 500, 시간 제한 없음 | Medium | fixed | SDK 호출 시간 제한(전체 10초, 시도 3초). 실패는 500이고 사진은 `registered` 그대로라 다시 부르면 이어진다 | 단위 4 |
+| 완료 통보는 길이만 보고 내용은 안 봄(같은 길이 덮어쓰기) | Medium | kept | spec이 정한 확인(있음·크기)이다. 자기 사진만 바뀐다 | 단위 4 |
+| `Sessions.publicIdOf`가 사용자 조건 없이 공개 ID를 줌 | Low | kept | 사진 행의 세션 ID에서만 부른다 | 단위 4 |
 
 ## Not tested
 
@@ -55,4 +58,6 @@ Reviewed: none
 - 3: V27의 "다시 찍기는 세지 않음"은 단위 6이 생긴 뒤에도 따로 테스트하지 않는다(V13이 `photoCount`로 본다)
 - 3: V28은 두 순서(끝 먼저·등록 먼저)가 모두 나오는지 보장하지 않는다
 - 3: V11은 `endedAt`을 직접 보지 않는다
+- 4: `registered`가 아니면 저장소를 부르지 않는 것, `run_after`·`uploaded_at` 값, 완료 통보와 다시 찍기의 경주는 보지 않는다
+- 4: V2는 작은 쪽(`byteSize - 1`)만 보고, 저장소가 틀린 크기를 거절했는지는 보지 않는다
 - 1: V4는 검사 실패 때 `photoCount`가 0인지 보지 않는다

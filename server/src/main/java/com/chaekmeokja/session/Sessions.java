@@ -21,6 +21,9 @@ public interface Sessions {
 	 */
 	long addPhoto(long userId, String sessionPublicId, boolean replacing);
 
+	/** 세션의 공개 ID(se_…). 사진이 가리키는 세션은 사진이 있는 동안 지워지지 않는다(FK) */
+	String publicIdOf(long sessionId);
+
 	/** 열린 세션. 없거나 시작 후 {@code session-auto-end-after}가 지났으면 빈 값 */
 	Optional<OpenSession> openSession(long userId);
 

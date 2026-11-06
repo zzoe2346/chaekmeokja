@@ -37,6 +37,10 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 	/** 앱의 HTTP 클라이언트가 붙이는 헤더. 서명에는 들어가지만 앱에 알려 줄 필요는 없다 */
 	private static final List<String> CLIENT_HEADERS = List.of("host", "content-length");
 
+	private static final Duration CALL_TIMEOUT = Duration.ofSeconds(10);
+
+	private static final Duration ATTEMPT_TIMEOUT = Duration.ofSeconds(3);
+
 	private final StorageProperties properties;
 
 	private final S3Client client;
@@ -55,6 +59,8 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 			.serviceConfiguration(pathStyle)
 			.requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
 			.responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
+			// 저장소가 느려도 요청 스레드를 오래 잡지 않게. 실패는 500이고 사진은 registered 그대로라 앱이 다시 부르면 이어진다
+			.overrideConfiguration(o -> o.apiCallTimeout(CALL_TIMEOUT).apiCallAttemptTimeout(ATTEMPT_TIMEOUT))
 			.build();
 		this.presigner = S3Presigner.builder()
 			.endpointOverride(properties.endpoint())
