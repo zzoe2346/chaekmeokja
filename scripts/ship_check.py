@@ -25,6 +25,10 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+# -I로 돌려도 옆 파일을 읽게 한다
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_names  # noqa: E402
+
 # ── 정책: 작업 폴더 흐름에서 고칠 수 있는 곳 ─────────────────────────────────────
 # 여기가 이 목록의 단일 출처다. docs/dev/testing.md "Machine checks"는 이곳을 가리킨다.
 
@@ -551,15 +555,8 @@ def read_junit(junit_dir):
 
 
 def names_for(vid, names):
-    out = []
-    for n in names:
-        words = n.split()
-        # 첫머리는 기능·정책 ID(REV-03, P-REV-01) 또는 spec이 Verify 줄에 붙인 ADR 번호(ADR 0013)
-        feature_id = words and re.match(r'^(P-)?[A-Z]+-\d+$', words[0])
-        adr_id = len(words) > 1 and words[0] == "ADR" and re.match(r'^\d+$', words[1])
-        if (feature_id or adr_id) and ("V%d" % vid) in words[:5]:
-            out.append(n)
-    return out
+    """이름 첫머리에 V<vid>가 있는 테스트 이름들(규칙은 test_names.verify_ids)"""
+    return [n for n in names if vid in test_names.verify_ids(n)]
 
 
 def check_verify(res, ids, cases, classes):
@@ -584,9 +581,9 @@ def check_verify_source(res, ids, base, top):
     _, added = diff_lines(base, top, "server/src/test")
     names = []
     for l in added:
-        m = re.search(r'@DisplayName\("(.*)"\)', l)
-        if m:
-            names.append(m.group(1))
+        n = test_names.display_name(l)
+        if n is not None:
+            names.append(n)
     for vid in ids:
         if not names_for(vid, names):
             res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName에 없다" % vid)
