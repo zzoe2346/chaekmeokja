@@ -127,6 +127,9 @@ public class SessionService implements Sessions {
 		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		if (!replacing) {
+			if (session.photoCount() >= policies.maxPhotosPerSession()) {
+				throw new BusinessException(ErrorCode.PHOTO_LIMIT_REACHED);
+			}
 			session.addPhoto(clock.instant());
 		}
 		return session.id();

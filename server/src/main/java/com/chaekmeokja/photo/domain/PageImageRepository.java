@@ -11,4 +11,7 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 
 	Optional<PageImage> findByPublicIdAndUserId(String publicId, Long userId);
 
+	/** 같은 사용자의 같은 {@code Idempotency-Key}로 등록한 사진(유일 인덱스 {@code ux_page_images_user_key}) */
+	Optional<PageImage> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
+
 }
