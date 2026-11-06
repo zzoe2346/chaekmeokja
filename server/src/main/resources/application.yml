@@ -97,6 +97,11 @@ chaekmeokja:
     ai-correction-max-change-ratio: 0.2 # P-MY-04, 길이 차이가 max(5자, 이 비율)를 넘으면 버린다
     ai-correction-timeout: 10s # 넘으면 503 AI_CORRECTION_UNAVAILABLE
     library-recent-highlights-limit: 5 # LIB-01 recentHighlights 수
+  # 오늘의 복습 예약 작업(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 테스트는 tick-enabled=false로 끄고 직접 부른다
+  reminder:
+    tick-interval: 1m
+    tick-enabled: true
+    batch-size: 500 # 한 번에 읽는 사용자 수
   # 사진 저장소(S3 호환, ADR 0018). 로컬은 docker compose의 SeaweedFS, 값은 .env의 S3_*(.env.example)
   storage:
     endpoint: ${S3_ENDPOINT:http://localhost:${S3_PORT:8333}}

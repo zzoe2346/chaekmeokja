@@ -1,6 +1,10 @@
 package com.chaekmeokja.user.application;
 
 import java.time.Clock;
+import java.time.DateTimeException;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 
 import com.chaekmeokja.common.config.PolicyProperties;
@@ -8,11 +12,13 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.user.ReminderProfile;
 import com.chaekmeokja.user.UserAccount;
 import com.chaekmeokja.user.UserAccounts;
 import com.chaekmeokja.user.domain.User;
 import com.chaekmeokja.user.domain.UserRepository;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +76,34 @@ class UserAccountService implements UserAccounts {
 	@Transactional(readOnly = true)
 	public boolean isActive(String publicId) {
 		return users.existsActiveByPublicId(publicId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ReminderProfile> reminderProfiles(long afterUserId, int limit) {
+		return users.findActiveAfter(afterUserId, Limit.of(limit)).stream().map(this::profile).toList();
+	}
+
+	/**
+	 * 비어 있는 시간대·알림 시각은 설정의 처음 값으로 본다. 저장된 시간대를 JDK가 모르면(설정 API가 막지만, JDK 갱신으로 빠진 값 등)
+	 * 처음 값으로 본다. 한 사람의 값 때문에 묶음 전체가 실패해 뒤의 사용자가 모두 빠지지 않게 한다
+	 */
+	private ReminderProfile profile(User user) {
+		ZoneId zone = zoneOrDefault(user.timeZone());
+		LocalTime notifyAt = user.reviewNotifyAt() == null ? policies.defaultReviewTime() : user.reviewNotifyAt();
+		return new ReminderProfile(user.id(), zone, user.reviewEnabled(), notifyAt, user.hidePreview());
+	}
+
+	private ZoneId zoneOrDefault(String timeZone) {
+		if (timeZone == null) {
+			return policies.defaultTimeZone();
+		}
+		try {
+			return ZoneId.of(timeZone);
+		}
+		catch (DateTimeException e) {
+			return policies.defaultTimeZone();
+		}
 	}
 
 	private static UserAccount toAccount(User user) {

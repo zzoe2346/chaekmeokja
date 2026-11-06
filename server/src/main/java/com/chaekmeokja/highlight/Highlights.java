@@ -1,5 +1,6 @@
 package com.chaekmeokja.highlight;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -34,5 +35,11 @@ public interface Highlights {
 
 	/** 세션 내부 ID별 문장 수. 규칙은 {@link #countByBook}과 같다(LIB-04 책 상세의 세션 줄) */
 	Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds);
+
+	/**
+	 * 오늘의 복습 후보(reminder, P-RVW-03): 그 사용자의 {@code confirmed}이고 지우지 않은 문장 중 {@code createdBefore} 전에 남긴 것.
+	 * 순서는 정하지 않는다(고르는 쪽이 정한다)
+	 */
+	List<ReviewCandidate> reviewCandidates(long userId, Instant createdBefore);
 
 }
