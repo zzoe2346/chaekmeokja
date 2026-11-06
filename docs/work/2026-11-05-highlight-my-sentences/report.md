@@ -1,6 +1,6 @@
 # Report: 내 문장 목록·검색·상세·고치기·연관 있는 문장
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #122~#130
 
 Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
