@@ -2,6 +2,7 @@ package com.chaekmeokja.highlight.application;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -104,6 +105,34 @@ public class HighlightQueryService {
 		String originalText = Highlight.MANUAL.equals(h.markType()) ? null : h.text();
 		return HighlightDetail.of(item, originalText, h.editMethod(), photoId,
 				actions.forHighlight(userId, h.id()));
+	}
+
+	/**
+	 * 연관 있는 문장(MY-04, P-MY-01). 대상의 임베딩이 없으면 빈 목록.
+	 *
+	 * @throws BusinessException 남의 것·없는 것·dismissed·지운 것은 404
+	 */
+	@Transactional(readOnly = true)
+	public List<SimilarHighlight> similar(String userPublicId, String highlightPublicId) {
+		long userId = userId(userPublicId);
+		Highlight target = target(userId, highlightPublicId);
+		List<HighlightRepository.SimilarRow> found = highlights.findSimilar(target.id(), policies.similarMinScore(),
+				policies.similarMax());
+		if (found.isEmpty()) {
+			return List.of();
+		}
+		Map<Long, Highlight> rows = highlights
+			.findAllById(found.stream().map(HighlightRepository.SimilarRow::getId).toList())
+			.stream()
+			.collect(Collectors.toMap(Highlight::id, h -> h));
+		// 두 조회 사이에 하드 삭제된 행(책 삭제)은 거른다
+		List<HighlightRepository.SimilarRow> kept = found.stream().filter(r -> rows.containsKey(r.getId())).toList();
+		List<HighlightItem> items = items(kept.stream().map(r -> rows.get(r.getId())).toList());
+		List<SimilarHighlight> result = new ArrayList<>();
+		for (int i = 0; i < items.size(); i++) {
+			result.add(SimilarHighlight.of(items.get(i), kept.get(i).getScore().doubleValue()));
+		}
+		return result;
 	}
 
 	/** 내 문장 API의 대상(spec "대상 문장"). @throws BusinessException 없으면 404 */

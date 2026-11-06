@@ -1,6 +1,7 @@
 package com.chaekmeokja.highlight.api;
 
 import java.security.Principal;
+import java.util.List;
 
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
@@ -9,6 +10,7 @@ import com.chaekmeokja.highlight.application.HighlightDetail;
 import com.chaekmeokja.highlight.application.HighlightEditService;
 import com.chaekmeokja.highlight.application.HighlightItem;
 import com.chaekmeokja.highlight.application.HighlightQueryService;
+import com.chaekmeokja.highlight.application.SimilarHighlight;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -56,6 +58,15 @@ class HighlightController {
 	@GetMapping("/highlights/{highlightId}")
 	HighlightDetail detail(Principal principal, @PathVariable String highlightId) {
 		return queries.detail(principal.getName(), highlightId);
+	}
+
+	/** 연관 있는 문장. 대상이 없으면 404 */
+	@GetMapping("/highlights/{highlightId}/similar")
+	SimilarResponse similar(Principal principal, @PathVariable String highlightId) {
+		return new SimilarResponse(queries.similar(principal.getName(), highlightId));
+	}
+
+	record SimilarResponse(List<SimilarHighlight> items) {
 	}
 
 }
