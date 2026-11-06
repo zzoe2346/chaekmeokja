@@ -6,17 +6,21 @@ import java.util.List;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
+import com.chaekmeokja.highlight.application.HighlightDeleteService;
 import com.chaekmeokja.highlight.application.HighlightDetail;
 import com.chaekmeokja.highlight.application.HighlightEditService;
 import com.chaekmeokja.highlight.application.HighlightItem;
 import com.chaekmeokja.highlight.application.HighlightQueryService;
 import com.chaekmeokja.highlight.application.SimilarHighlight;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import tools.jackson.databind.JsonNode;
@@ -33,7 +37,11 @@ class HighlightController {
 
 	private final HighlightEditService edits;
 
-	HighlightController(HighlightQueryService queries, HighlightEditService edits, PolicyProperties policies) {
+	private final HighlightDeleteService deletes;
+
+	HighlightController(HighlightQueryService queries, HighlightEditService edits, HighlightDeleteService deletes,
+			PolicyProperties policies) {
+		this.deletes = deletes;
 		this.queries = queries;
 		this.edits = edits;
 		this.policies = policies;
@@ -67,6 +75,13 @@ class HighlightController {
 	}
 
 	record SimilarResponse(List<SimilarHighlight> items) {
+	}
+
+	/** 지우기. 204. 이미 지웠어도 204 */
+	@DeleteMapping("/highlights/{highlightId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(Principal principal, @PathVariable String highlightId) {
+		deletes.delete(principal.getName(), highlightId);
 	}
 
 }

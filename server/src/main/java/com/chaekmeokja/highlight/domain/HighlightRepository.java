@@ -131,4 +131,15 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 
 	}
 
+	/** 지운 시각을 쓴다(MY-05). 이미 지웠으면 그대로 두고 0을 돌려준다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = """
+			UPDATE highlights SET deleted_at = :now, updated_at = :now
+			WHERE id = :id AND deleted_at IS NULL
+			""", nativeQuery = true)
+	int markDeleted(long id, Instant now);
+
+	/** 지운 것까지 포함한 그 사용자의 {@code confirmed} 문장 하나(MY-05 지우기의 대상, 지운 것은 다시 지워도 204) */
+	Optional<Highlight> findByPublicIdAndUserIdAndReviewStatus(String publicId, Long userId, String reviewStatus);
+
 }
