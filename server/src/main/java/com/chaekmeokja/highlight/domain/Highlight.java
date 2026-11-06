@@ -44,6 +44,10 @@ public class Highlight {
 	@Column(nullable = false, updatable = false)
 	private String text;
 
+	/** MY-05가 쓴다. 있으면 보여 줄 글이다 */
+	@Column(insertable = false, updatable = false)
+	private String editedText;
+
 	@Column(nullable = false, updatable = false)
 	private String markType;
 
@@ -52,6 +56,10 @@ public class Highlight {
 
 	@Column(nullable = false)
 	private String reviewStatus;
+
+	/** MY-05가 쓴다 */
+	@Column(insertable = false, updatable = false)
+	private Instant deletedAt;
 
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
@@ -88,6 +96,19 @@ public class Highlight {
 
 	public String publicId() {
 		return publicId;
+	}
+
+	public long sessionId() {
+		return sessionId;
+	}
+
+	public long imageId() {
+		return imageId;
+	}
+
+	/** 보여 줄 글: 고친 글이 있으면 그것 */
+	public String shownText() {
+		return editedText != null ? editedText : text;
 	}
 
 	public int sentenceCount() {

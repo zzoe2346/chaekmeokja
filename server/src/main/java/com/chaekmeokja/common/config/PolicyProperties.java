@@ -52,5 +52,7 @@ public record PolicyProperties(
 		@Positive int reviewManualTextsMax, // P-REV-04, 사진 한 장의 직접 입력 수
 		@NotNull Duration photoViewUrlTtl, // REV-07, 원본 보기 주소 유효 시간. 앱에 내려주지 않는다
 		@NotNull Duration idempotencyTtl, // ADR 0010, 멱등성 장부 보관. 앱에 내려주지 않는다
-		@Positive int libraryPendingLimit) { // REV-13, 서재 홈 pending 최대 줄 수. 앱에 내려주지 않는다
+		@Positive int libraryPendingLimit, // REV-13, 서재 홈 pending 최대 줄 수. 앱에 내려주지 않는다
+		@NotNull Duration actionLlmTimeout, // ACT-04, 해보기 제안 LLM 제한 시간. 앱에 내려주지 않는다
+		@Positive int actionSourceInputMax) { // LLM에 주는 문장 수. 앱에 내려주지 않는다
 }

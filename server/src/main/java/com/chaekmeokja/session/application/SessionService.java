@@ -19,6 +19,7 @@ import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
 import com.chaekmeokja.session.ReviewSession;
+import com.chaekmeokja.session.ReviewedSession;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.domain.ReadingSession;
@@ -156,6 +157,16 @@ public class SessionService implements Sessions {
 		closeExpired(userId);
 		return sessions.findOwnedForUpdate(sessionPublicId, userId)
 			.map(SessionService::reviewSession)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+	}
+
+	@Override
+	@Transactional
+	public ReviewedSession reviewed(long userId, String sessionPublicId) {
+		closeExpired(userId);
+		return sessions.findByPublicIdAndUserId(sessionPublicId, userId)
+			.map(s -> new ReviewedSession(s.id(), s.publicId(), s.bookId(), s.status().value(),
+					s.reviewCompletedAt() != null, s.readSeconds(), s.photoCount()))
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 

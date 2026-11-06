@@ -2,15 +2,23 @@ package com.chaekmeokja.highlight.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.highlight.HighlightRef;
+import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.NewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
+import com.chaekmeokja.photo.PhotoRef;
+import com.chaekmeokja.photo.Photos;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +37,10 @@ public class HighlightService implements Highlights {
 
 	private final Clock clock;
 
-	HighlightService(HighlightRepository highlights, PublicIdGenerator ids, Clock clock) {
+	private final Photos photos;
+
+	HighlightService(HighlightRepository highlights, PublicIdGenerator ids, Clock clock, Photos photos) {
+		this.photos = photos;
 		this.highlights = highlights;
 		this.ids = ids;
 		this.clock = clock;
@@ -53,6 +64,32 @@ public class HighlightService implements Highlights {
 		return highlights.findBySessionIdAndReviewStatusOrderByIdAsc(sessionId, CONFIRMED)
 			.stream()
 			.map(HighlightService::saved)
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<HighlightText> confirmedOf(long sessionId) {
+		return highlights.findBySessionIdAndReviewStatusAndDeletedAtIsNullOrderByIdAsc(sessionId, CONFIRMED)
+			.stream()
+			.map(h -> new HighlightText(h.id(), h.publicId(), h.shownText()))
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<HighlightRef> refs(Collection<Long> highlightIds) {
+		if (highlightIds.isEmpty()) {
+			return List.of();
+		}
+		List<Highlight> rows = highlights.findAllById(highlightIds);
+		Map<Long, Integer> pages = photos
+			.forSessions(rows.stream().map(Highlight::sessionId).distinct().toList())
+			.stream()
+			.filter(p -> p.pageNumber() != null)
+			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
+		return rows.stream()
+			.map(h -> new HighlightRef(h.id(), h.publicId(), h.shownText(), pages.get(h.imageId())))
 			.toList();
 	}
 

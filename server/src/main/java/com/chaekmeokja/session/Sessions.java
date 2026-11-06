@@ -43,6 +43,13 @@ public interface Sessions {
 	 */
 	void completeReview(long sessionId);
 
+	/**
+	 * 해보기 제안·완료 요약이 읽는 세션(action). 만료 세션을 먼저 닫는다(SES-04). 세션 상태는 따지지 않는다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND
+	 */
+	ReviewedSession reviewed(long userId, String sessionPublicId);
+
 	/** {@code reviewing} 세션을 {@code ended_at} 내림차순으로 최대 {@code limit}개(REV-13). 만료 세션을 먼저 닫는다 */
 	List<ReviewingSession> reviewing(long userId, int limit);
 
