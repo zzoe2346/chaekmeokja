@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #110~#118
 
-Stopped: none
+Stopped: ship: PR #111 검사 red
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -13,6 +13,9 @@ Reviewed: none
 - design: 외 5개는 spec Decisions
 - slice: 단위가 여덟 개다. 제안·다시 제안·저장(1~4)과 목록·삭제·요약·서재(5~8)를 두 폴더로 나눴어야 했다
 - 8: 서재 `pending`의 `type: action` 줄에는 `photoCount`·`remainingPhotoCount`가 없다(`NON_NULL`). 앱은 `type`으로 갈라 읽어야 한다
+- ship FAIL #111 red: 단위 1 테스트 커밋 fb7b876만으로는 컴파일되지 않는다. `acceptance/support/FakeActionSuggester`·`ActionLlmTest`가 구현의 `action.application` 형(제안기 인터페이스)을 쓴다. 고치려면 테스트 커밋을 구현 형 없이(예: 가짜 Anthropic HTTP 서버) 다시 써야 해 이력 재작성·강제 푸시가 필요하다
+- ship FAIL #118 red: V59가 구현 전에도 통과한다. Not tested에 이유를 적었지만 `V59는`처럼 한글 조사가 붙어 검사의 `\bV59\b`가 찾지 못한다(스크립트 의심: 한글이 \w라 경계가 없다)
+- ship: 검사 1은 멈출 때 CI(server-test)가 아직 돌고 있었다. 검사 2·3·5·6·V는 FAIL 없음
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 
 ## Assumptions
