@@ -24,9 +24,9 @@
 
 ## 몰아 보기
 
-사람이 머지된 일을 한 번에 보는 자리다. 묶음이 끝났을 때나 보고 싶을 때 채팅에 "몰아 보기"라고 한다.
+사람이 머지된 일을 한 번에 보는 자리다. 로드맵의 기능 묶음이 끝났을 때(보고 싶으면 아무 때나) 채팅에 "몰아 보기"라고 한다. 한 번에 30줄까지만 보인다.
 
-1. `python3 -I scripts/review_digest.py`가 두 곳을 모아 번호 붙인 한 목록으로 보인다: `origin/main`의 작업 폴더 중 `Reviewed:`가 없거나 none인 report.md의 Read first와 Risk decisions `kept`, 그리고 머지 전에 멈춘 폴더(로컬 `work/<폴더>/*` 브랜치의 report.md `Stopped:`)의 Stopped와 Read first.
+1. `python3 -I scripts/review_digest.py`가 두 곳을 모아 번호 붙인 한 목록으로 보인다(Read first는 폴더마다 다섯 줄, kept는 Low와 같은 스택의 뒤 단위가 다룬 것을 빼고, 모두 30줄까지. `--all`이면 다): `origin/main`의 작업 폴더 중 `Reviewed:`가 없거나 none인 report.md의 Read first와 Risk decisions `kept`, 그리고 머지 전에 멈춘 폴더(로컬 `work/<폴더>/*` 브랜치의 report.md `Stopped:`)의 Stopped와 Read first.
 2. 사람은 번호로 답한다: 괜찮음, 뒤집기(동작을 바꾸면 `/design`, 작으면 `fix/…` PR), 이어 가(머지 전에 멈춘 폴더면 채팅으로 "이어 가 <폴더>" → `/build` 이어 가기가 Stopped를 none으로 되돌리고 이어 간다).
 3. 머지된 폴더마다 report.md의 `Reviewed: none`을 날짜로 바꾸는(줄이 없으면 더하는) 폴더 없는 PR 하나를 올린다(`docs(work): 몰아 보기 <날짜>`). 다음 몰아 보기에는 그 뒤에 머지된 것만 나온다.
 

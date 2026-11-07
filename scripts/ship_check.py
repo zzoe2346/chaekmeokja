@@ -657,12 +657,23 @@ def red_check(res, layer, test_commit, report_text):
     data = json.loads(p.stdout)
     not_tested = report_section(report_text, "Not tested")
     for name in data["green"]:
-        vid = re.search(r'\bV(\d+)\b', name)
-        if vid and mentions_verify(vid.group(1), not_tested):
+        if explained_green(name, not_tested):
             res.add("NOTE", layer, "red", "구현 전에도 통과(report Not tested에 이유 있음): %s" % name[:80])
         else:
             res.add("FAIL", layer, "red", "구현 전에도 통과하는 테스트(아무것도 확인하지 않을 수 있다): %s" % name[:80])
+    for name in data.get("unknown", []):
+        res.add("NOTE", layer, "red", "판정 못 함(Verify 번호가 없고 결과에서 이름을 못 찾음): %s" % name[:80])
     res.add("NOTE", layer, "red", "구현 전 실패 %d개, 통과 %d개" % (len(data["red"]), len(data["green"])))
+
+
+def explained_green(name, not_tested):
+    """구현 전에도 통과한 테스트의 이유가 report Not tested에 있나. 이름 첫머리의 Verify 번호(여럿이면 하나라도)로 찾는다.
+    이름 속 번호 뒤에 한글이 붙어도(`V12는`) 번호를 읽는다(test_names.verify_ids)."""
+    vids = test_names.verify_ids(name)
+    if not vids:
+        m = re.search(r'(?<![A-Za-z0-9])V(\d+)(?!\d)', name)
+        vids = {int(m.group(1))} if m else set()
+    return any(mentions_verify(str(v), not_tested) for v in vids)
 
 
 def report_section(text, title):
