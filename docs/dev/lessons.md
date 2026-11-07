@@ -1,10 +1,10 @@
 # 찾은 문제
 
-같은 문제가 다시 날 수 있는 것을 쌓아 두는 곳이다. 어떻게 막을지(기계 검사, 스킬, 지침)는 아직 정하지 않는다. 줄이 쌓이면 이 파일을 보고 정한다(`ideas.md`).
+같은 문제가 다시 날 수 있는 것을 쌓아 두는 곳이다. 적을 때는 어떻게 막을지 정하지 않는다. 같은 종류가 두 줄이 되면 `/queue`가 막는 법(기계 검사, 스킬, 지침)으로 옮기는 PR을 올린다(`/queue` "승격").
 
 - **누가 적나**: `/build`가 끝에 회고하며 적는다. 그 밖에는 흔들리는 테스트를 고치는 PR, 기능 묶음 끝 점검의 `fix/…` PR, 사람이 같은 지적을 두 번째 할 때 그 세션.
 - **한 번뿐인 일은 적지 않는다.** 다시 날 수 있는 종류만 적는다.
-- 막는 법을 지침으로 정한 줄은 그때 한 일 칸에 옮긴 곳을 적는다(예: `testing.md` "Known pitfalls").
+- 막는 법으로 옮긴 줄은 그때 한 일 칸 끝에 `→ <옮긴 곳>`을 붙인다(예: `→ testing.md Known pitfalls`).
 
 ## 목록
 
@@ -14,31 +14,31 @@
 | 2026-11-05 | 시계를 액세스 토큰 수명(1시간)보다 많이 움직이는 인수 테스트는 같은 시계를 쓰는 JWT 검사에 막혀 401이 난다. 테스트를 쓰는 쪽이 이를 모른다 | `/build` 2026-11-05-session-reading 단위 1 (V8, V10) | 사람 승인으로 준비 줄만 고쳤다: `AcceptanceTest.refreshed` (단위 1) |
 | 2026-11-05 | 입구마다 먼저 하는 조건부 UPDATE(만료 세션 닫기)가 행 잠금 순서를 뒤집어, 다른 경로(책 행 → 세션 행)와 엇갈려 교착할 수 있다 | `/build` 2026-11-05-session-reading 리뷰 (단위 4) | 시작도 책 행을 먼저 잠그게 바꿨다 (단위 5) |
 | 2026-11-05 | 동시성 테스트가 버그를 일으킬 수 없는 조합(다른 책끼리)만 골라 옛 코드에서도 통과했다 | `/build` 2026-11-05-session-reading 리뷰 (단위 4) | 같은 책 조합을 더해 옛 순서에서 실패를 확인했다 (단위 5) |
-| 2026-11-06 | 테스트가 `@DirtiesContext`로 컨텍스트를 닫으면 static 컨테이너를 돌려주는 `@Bean`(`TestcontainersConfiguration`)도 내려가, 그 뒤의 모든 컨텍스트가 DB 연결 거부로 실패한다. 묶어 돌린 테스트만 보면 드러나지 않는다 | `/build` 2026-11-05-photo-capture 단위 7 (V30, 전체 114개 실패·58분) | 컨텍스트는 두고 예약 작업만 멈추게 준비 줄을 고쳤다 (단위 7) |
-| 2026-11-06 | 같은 사용자의 두 번째 세션을 여는 테스트가 같은 제목의 책을 다시 더해 409 BOOK_DUPLICATE로 준비에서 막힌다 | `/build` 2026-11-05-photo-capture 단위 6 (V19) | 다른 제목으로 여는 도우미 `startWithNewBook`을 더했다 (단위 6) |
-| 2026-11-06 | presigned URL 서명은 SDK가 실제 시각으로 해서 테스트 시계로 바꿀 수 없다. 같은 초에 다시 서명하면 주소가 같아진다 | `/build` 2026-11-05-photo-capture 단위 2 (V5) | 서명된 임의 쿼리 값 `upload`를 넣었다 (단위 2) |
-| 2026-11-06 | plan이 Verify 줄을 "그 동작을 만드는 단위"에 두었는데, 앞 단위가 같은 응답(404·409)을 이미 내서 구현 전에도 통과했다. 테스트를 쓰고 나서야 드러난다 | `/build` 2026-11-05-review-look-back 단위 5 (V19·V21·V43) | 그 API가 처음 생기는 단위 4로 옮겼다 (단위 4) |
+| 2026-11-06 | 테스트가 `@DirtiesContext`로 컨텍스트를 닫으면 static 컨테이너를 돌려주는 `@Bean`(`TestcontainersConfiguration`)도 내려가, 그 뒤의 모든 컨텍스트가 DB 연결 거부로 실패한다. 묶어 돌린 테스트만 보면 드러나지 않는다 | `/build` 2026-11-05-photo-capture 단위 7 (V30, 전체 114개 실패·58분) | 컨텍스트는 두고 예약 작업만 멈추게 준비 줄을 고쳤다 (단위 7) → `testing.md` Known pitfalls |
+| 2026-11-06 | 같은 사용자의 두 번째 세션을 여는 테스트가 같은 제목의 책을 다시 더해 409 BOOK_DUPLICATE로 준비에서 막힌다 | `/build` 2026-11-05-photo-capture 단위 6 (V19) | 다른 제목으로 여는 도우미 `startWithNewBook`을 더했다 (단위 6) → `testing.md` Known pitfalls |
+| 2026-11-06 | presigned URL 서명은 SDK가 실제 시각으로 해서 테스트 시계로 바꿀 수 없다. 같은 초에 다시 서명하면 주소가 같아진다 | `/build` 2026-11-05-photo-capture 단위 2 (V5) | 서명된 임의 쿼리 값 `upload`를 넣었다 (단위 2) → `testing.md` Known pitfalls |
+| 2026-11-06 | plan이 Verify 줄을 "그 동작을 만드는 단위"에 두었는데, 앞 단위가 같은 응답(404·409)을 이미 내서 구현 전에도 통과했다. 테스트를 쓰고 나서야 드러난다 | `/build` 2026-11-05-review-look-back 단위 5 (V19·V21·V43) | 그 API가 처음 생기는 단위 4로 옮겼다 (단위 4) → `/slice` |
 | 2026-11-06 | 워커가 쓰는 표의 번호(`idx`)를 배열 자리로 써서, 번호에 빈 곳이 있으면 500이 난다 | `/build` 2026-11-05-review-look-back 리뷰 (단위 1) | 번호로 골라 잇게 고쳤다 (단위 1) |
 | 2026-11-06 | 다른 모듈 트랜잭션 안에서 부르는 `@Modifying(clearAutomatically = true)` 삭제가 부른 쪽 엔티티를 떼어 내 변경이 사라진다 | `/build` 2026-11-05-review-look-back 리뷰 (단위 3) | `clearAutomatically`를 뺐다 (단위 3) |
 | 2026-11-06 | 실패를 정리하는 호출(장부 `release`)이 다시 실패하면 그 예외가 원래 응답을 가린다 | `/build` 2026-11-05-review-look-back 리뷰 (단위 6) | 정리 예외를 원래 예외에 `addSuppressed`로 붙였다 (단위 6) |
-| 2026-11-06 | 클래스패스의 Apache HttpClient(AWS SDK가 끌어옴)가 503 응답에 POST를 1초 뒤 다시 보내, 테스트가 첫 응답(503)을 못 보고 두 번째 요청의 결과를 본다 | `/build` 2026-11-05-action-suggest 단위 1 (V8, V9) | JDK 클라이언트 도우미 `NoRetryApi`로 그 요청만 보냈다 (단위 1) |
-| 2026-11-06 | 설정이 다른 테스트 바탕(가짜 빈, 프로퍼티)이 늘 때마다 컨텍스트가 하나씩 더 캐시돼, 연결 풀 합이 테스트 DB 연결 상한(100)을 넘어 뒤 테스트가 연결을 못 얻는다 | `/build` 2026-11-05-action-suggest 단위 1 (전체 실행) | 새 바탕의 연결 풀을 작게 뒀다 (단위 1) |
-| 2026-11-06 | 다른 모듈에 같은 단순 이름의 `@Component`(`SessionsDeletingListener`)를 두면 빈 이름이 겹쳐 컨텍스트가 뜨지 않는다. 모듈 경계 테스트는 이를 잡지 않는다 | `/build` 2026-11-05-action-suggest 단위 8 | 모듈 이름을 붙인 클래스 이름으로 바꿨다 (단위 8) |
-| 2026-11-06 | 테스트 준비가 열린 세션이 있는 채로 다음 세션을 시작해 409(사용자당 열린 세션 하나)로 막힌다 | `/build` 2026-11-05-action-suggest 단위 7 (V39) | 준비 순서를 바꿨다(준비 고침, 단위 7) |
-| 2026-11-06 | 모듈 방향 Verify(ADR 0008)를 마지막 단위에 두었는데, 앞 단위가 그 의존을 이미 만들어 구현 전에도 통과했다 | `/build` 2026-11-05-action-suggest 단위 8 (V59) | report.md Not tested에 적었다 (단위 8) |
+| 2026-11-06 | 클래스패스의 Apache HttpClient(AWS SDK가 끌어옴)가 503 응답에 POST를 1초 뒤 다시 보내, 테스트가 첫 응답(503)을 못 보고 두 번째 요청의 결과를 본다 | `/build` 2026-11-05-action-suggest 단위 1 (V8, V9) | JDK 클라이언트 도우미 `NoRetryApi`로 그 요청만 보냈다 (단위 1) → `testing.md` Known pitfalls |
+| 2026-11-06 | 설정이 다른 테스트 바탕(가짜 빈, 프로퍼티)이 늘 때마다 컨텍스트가 하나씩 더 캐시돼, 연결 풀 합이 테스트 DB 연결 상한(100)을 넘어 뒤 테스트가 연결을 못 얻는다 | `/build` 2026-11-05-action-suggest 단위 1 (전체 실행) | 새 바탕의 연결 풀을 작게 뒀다 (단위 1) → `testing.md` Known pitfalls |
+| 2026-11-06 | 다른 모듈에 같은 단순 이름의 `@Component`(`SessionsDeletingListener`)를 두면 빈 이름이 겹쳐 컨텍스트가 뜨지 않는다. 모듈 경계 테스트는 이를 잡지 않는다 | `/build` 2026-11-05-action-suggest 단위 8 | 모듈 이름을 붙인 클래스 이름으로 바꿨다 (단위 8) → `testing.md` Known pitfalls, `risk-reviewer` |
+| 2026-11-06 | 테스트 준비가 열린 세션이 있는 채로 다음 세션을 시작해 409(사용자당 열린 세션 하나)로 막힌다 | `/build` 2026-11-05-action-suggest 단위 7 (V39) | 준비 순서를 바꿨다(준비 고침, 단위 7) → `testing.md` Known pitfalls |
+| 2026-11-06 | 모듈 방향 Verify(ADR 0008)를 마지막 단위에 두었는데, 앞 단위가 그 의존을 이미 만들어 구현 전에도 통과했다 | `/build` 2026-11-05-action-suggest 단위 8 (V59) | report.md Not tested에 적었다 (단위 8) → `/slice` |
 | 2026-11-06 | 트랜잭션 밖에서 외부 호출을 하고 결과를 저장하는 흐름에서, 저장 트랜잭션이 실패하면 선점 상태(`generating`)가 풀리지 않고 남는다 | `/build` 2026-11-05-action-suggest 리뷰 (단위 1) | 저장 실패도 내 시도면 되돌리게 고쳤다 (단위 1) |
 | 2026-11-06 | 테스트 커밋의 가짜 빈이 구현에서 만들 인터페이스를 구현해, 테스트 커밋만으로는 컴파일되지 않아 `/ship` 구현 전 실패 검사가 돌지 못한다 | `/ship` 2026-11-05-action-suggest #111 | 가짜를 가짜 Anthropic HTTP 서버로 바꿔 테스트 커밋을 다시 썼다(사람 승인으로 강제 푸시) |
 | 2026-11-06 | report Not tested의 `V59는`처럼 V 번호 뒤에 한글 조사가 붙으면 `/ship` 검사의 `\bV59\b`가 찾지 못한다 | `/ship` 2026-11-05-action-suggest #118 | 검사가 뒤에 숫자가 아닌 `V<번호>`를 찾게 고쳤다 (#120) |
 | 2026-11-06 | 상태 검사와 입력 검사를 서로 다른 시점의 읽기로 해서, 그사이 다른 요청이 커밋하면 상태 오류(409) 대신 입력 오류(422)가 나간다. 동시성 테스트가 10번 중 한 번만 잡아 층마다 CI 결과가 달랐다 | `/ship` 2026-11-05-action-suggest CI (#116, #118, V33) | 상태 행을 잠가 읽게 고쳤다 (action-finish 층) |
-| 2026-11-06 | spec이 "highlight가 review의 이벤트를 받는다"고 적었는데, 이미 review → highlight 의존이 있어 받으면 모듈 순환이 된다. 설계 때 이벤트 방향과 기존 의존을 맞춰 보지 않았다 | `/build` 2026-11-05-highlight-my-sentences 단위 4 (V27~V30) | highlight가 자기 이벤트 `HighlightsConfirmed`를 내고 받게 했다 (단위 4) |
-| 2026-11-06 | 뒤 단위가 앞 단위 테스트의 준비 전제("작업 0개")를 깨, 앞 단위 테스트가 전체 실행에서 실패했다 | `/build` 2026-11-05-highlight-my-sentences 단위 4 (V36·V38·V39) | 앞 테스트에 준비 고침 커밋을 더했다 (단위 4) |
-| 2026-11-06 | 네이티브 쿼리가 다른 모듈의 표를 JOIN해 모듈 경계를 넘었다. ArchUnit·Modulith 검사는 SQL 문자열을 보지 않는다 | `/build` 2026-11-05-highlight-my-sentences 리뷰 (단위 6) | 공개 ID → 내부 ID를 공개 인터페이스로 받고 자기 표만 세게 고쳤다 (단위 6) |
+| 2026-11-06 | spec이 "highlight가 review의 이벤트를 받는다"고 적었는데, 이미 review → highlight 의존이 있어 받으면 모듈 순환이 된다. 설계 때 이벤트 방향과 기존 의존을 맞춰 보지 않았다 | `/build` 2026-11-05-highlight-my-sentences 단위 4 (V27~V30) | highlight가 자기 이벤트 `HighlightsConfirmed`를 내고 받게 했다 (단위 4) → `/design` |
+| 2026-11-06 | 뒤 단위가 앞 단위 테스트의 준비 전제("작업 0개")를 깨, 앞 단위 테스트가 전체 실행에서 실패했다 | `/build` 2026-11-05-highlight-my-sentences 단위 4 (V36·V38·V39) | 앞 테스트에 준비 고침 커밋을 더했다 (단위 4) → `testing.md` Known pitfalls |
+| 2026-11-06 | 네이티브 쿼리가 다른 모듈의 표를 JOIN해 모듈 경계를 넘었다. ArchUnit·Modulith 검사는 SQL 문자열을 보지 않는다 | `/build` 2026-11-05-highlight-my-sentences 리뷰 (단위 6) | 공개 ID → 내부 ID를 공개 인터페이스로 받고 자기 표만 세게 고쳤다 (단위 6) → `risk-reviewer` |
 | 2026-11-06 | 두 번 읽기(찾기 → `findAllById`) 사이에 행이 사라지면 결과 짝이 어긋나 500이 날 수 있다 | `/build` 2026-11-05-highlight-my-sentences 리뷰 (단위 5) | 없는 행을 걸렀다 (단위 5) |
-| 2026-11-06 | 리뷰 서브에이전트가 같은 폴더에서 gradle을 돌려 전체 실행의 결과 파일이 깨졌다 | `/build` 2026-11-05-highlight-my-sentences 단위 1 (전체 실행) | 리뷰어에게 gradle을 돌리지 말라고 넘겼다 |
-| 2026-11-07 | 테스트 바탕의 하위 클래스가 `@DynamicPropertySource`로 같은 키를 다시 주어도 부모(`AcceptanceTest`)의 값을 덮지 못한다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (V38·V39) | 컨텍스트 초기화기 `OverridingProperties`로 맨 앞에 넣었다 (단위 5) |
-| 2026-11-07 | 설정이 다른 컨텍스트가 늘어 캐시된 컨텍스트가 테스트 JVM 힙(기본 512MB)을 넘어 `OutOfMemoryError`가 났고, 뒤 테스트가 DB 연결 거부로 함께 실패했다. 묶어 돌린 테스트만 보면 드러나지 않는다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (전체 실행) | 복습 바탕 셋의 설정을 `ReminderSharedSettings` 하나에 모아 컨텍스트 하나로 줄였다(준비 고침, 단위 5). 테스트 힙은 `build.gradle.kts`라 작업 폴더 흐름이 못 고친다 |
+| 2026-11-06 | 리뷰 서브에이전트가 같은 폴더에서 gradle을 돌려 전체 실행의 결과 파일이 깨졌다 | `/build` 2026-11-05-highlight-my-sentences 단위 1 (전체 실행) | 리뷰어에게 gradle을 돌리지 말라고 넘겼다 → `spec-reviewer`, `risk-reviewer` |
+| 2026-11-07 | 테스트 바탕의 하위 클래스가 `@DynamicPropertySource`로 같은 키를 다시 주어도 부모(`AcceptanceTest`)의 값을 덮지 못한다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (V38·V39) | 컨텍스트 초기화기 `OverridingProperties`로 맨 앞에 넣었다 (단위 5) → `testing.md` Known pitfalls |
+| 2026-11-07 | 설정이 다른 컨텍스트가 늘어 캐시된 컨텍스트가 테스트 JVM 힙(기본 512MB)을 넘어 `OutOfMemoryError`가 났고, 뒤 테스트가 DB 연결 거부로 함께 실패했다. 묶어 돌린 테스트만 보면 드러나지 않는다 | `/build` 2026-11-06-reminder-daily-review 단위 5 (전체 실행) | 복습 바탕 셋의 설정을 `ReminderSharedSettings` 하나에 모아 컨텍스트 하나로 줄였다(준비 고침, 단위 5). 테스트 힙은 `build.gradle.kts`라 작업 폴더 흐름이 못 고친다 → `testing.md` Known pitfalls, 테스트 힙 PR |
 | 2026-11-07 | `HttpConnectTimeoutException`은 `HttpTimeoutException`의 하위 형이라, 요청 시간 초과(갔을 수 있음)를 먼저 잡으면 연결 실패(확실히 안 감)도 같은 쪽으로 간다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 4) | 연결 시간 초과를 먼저 잡았다 (단위 4) |
 | 2026-11-07 | 외부 응답을 기다린 뒤 id만으로 행을 지우면, 그사이 같은 id로 다시 등록된 행까지 지운다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 4) | id와 토큰이 같을 때만 지운다 (단위 4) |
 | 2026-11-07 | 사용자 묶음을 읽는 쪽이 저장된 값(시간대 문자열) 하나를 못 읽으면 던져, 사용자별 try에 닿기 전에 묶음 전체가 빠진다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 1) | 못 읽는 시간대는 설정의 처음 값으로 본다 (단위 1) |
-| 2026-11-07 | 실패를 일으키는 테스트 준비(기기 토큰에 공백)가 안쪽에서 잡혀, 지키려던 바깥 catch(사용자별 try)를 지나지 않는다. catch를 지워도 통과한다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 3, V41) | report.md Not tested에 적었다 (단위 3) |
-| 2026-11-07 | plan이 Verify 줄을 "그 동작을 다듬는 단위"에 두었는데, 앞 단위의 뼈대(선점, 기본 본문, 200이면 sent)가 이미 그 동작을 해 구현 전에도 통과할 뻔했다. 같은 종류가 두 번째다 | `/build` 2026-11-06-reminder-daily-review 단위 3 | 뼈대를 만드는 단위 3으로 V를 옮겼다(report Changes) |
+| 2026-11-07 | 실패를 일으키는 테스트 준비(기기 토큰에 공백)가 안쪽에서 잡혀, 지키려던 바깥 catch(사용자별 try)를 지나지 않는다. catch를 지워도 통과한다 | `/build` 2026-11-06-reminder-daily-review 리뷰 (단위 3, V41) | report.md Not tested에 적었다 (단위 3) → `testing.md` Known pitfalls |
+| 2026-11-07 | plan이 Verify 줄을 "그 동작을 다듬는 단위"에 두었는데, 앞 단위의 뼈대(선점, 기본 본문, 200이면 sent)가 이미 그 동작을 해 구현 전에도 통과할 뻔했다. 같은 종류가 두 번째다 | `/build` 2026-11-06-reminder-daily-review 단위 3 | 뼈대를 만드는 단위 3으로 V를 옮겼다(report Changes) → `/slice` |
