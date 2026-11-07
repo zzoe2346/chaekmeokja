@@ -49,6 +49,13 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
 - 기능 PR이 머지되면 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸에 PR 번호가 있어야 한다. 스택은 `/build`가 맨 위 층에 미리 적는다.
 
+## CI 러너
+
+- `server-ci.yml`의 러너는 저장소 변수 `RUNNER_LABELS`(JSON)로 고른다. 없으면 GitHub 서버(`ubuntu-latest`).
+- 개발 Mac을 셀프 호스티드 러너로 쓴다(`["self-hosted","macOS"]`). 러너는 `~/actions-runner`, launchd 서비스로 뜬다(`./svc.sh status`).
+- Mac이 꺼지거나 잠들면 CI가 대기열에서 기다린다. Docker(colima)가 떠 있어야 Testcontainers가 돈다. Docker 설정은 `~/actions-runner/.env`.
+- GitHub 서버로 되돌리려면 변수를 지운다.
+
 ## 하지 않는 것
 
 - 비밀 값(API 키, `.env`, 인증서 `.p8`·`.pem`)과 실제 사용자 사진을 커밋하지 않는다. 예시 값은 `.env.example`에.

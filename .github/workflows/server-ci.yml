@@ -20,9 +20,11 @@ concurrency:
   # PR은 새 푸시가 오면 이전 실행을 버린다. main 푸시는 커밋마다 끝까지 돌린다
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# 러너는 저장소 변수 RUNNER_LABELS(JSON)로 고른다. 없으면 GitHub 서버(ubuntu-latest).
+# 이 Mac에서 돌리려면 ["self-hosted","macOS"] (docs/dev/git.md "CI 러너")
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     outputs:
       server: ${{ steps.diff.outputs.server }}
       scripts: ${{ steps.diff.outputs.scripts }}
@@ -50,7 +52,7 @@ jobs:
   server-test:
     needs: changes
     if: needs.changes.outputs.server == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     defaults:
       run:
         working-directory: server
@@ -80,10 +82,12 @@ jobs:
   scripts-test:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v5
+      # macOS용 설치 스크립트가 /Users/runner를 고정으로 써서 셀프 호스티드 Mac에서는 실패한다. 거기서는 Mac의 python3를 쓴다
       - uses: actions/setup-python@v5
+        if: runner.environment == 'github-hosted'
         with:
           python-version: '3.12'
       - run: python3 -I scripts/test_scripts.py -v
