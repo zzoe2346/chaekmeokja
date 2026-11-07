@@ -66,9 +66,9 @@
 | D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) |
 | D15 | 제안과 해보기는 ID 하나(`ac_`) | `work/2026-10-30-action/spec.md` |
 | D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `work/2026-10-30-action/spec.md` |
-| D17 | 문장 삭제는 소프트 삭제 | `work/2026-10-30-highlights/spec.md`, ERD |
+| D17 | 문장 삭제는 소프트 삭제 | `work/2026-11-05-highlight-my-sentences/spec.md`, ERD |
 | D18 | 복습 푸시에 `highlightId` | `work/2026-11-06-reminder-daily-review/spec.md` |
-| D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-10-30-highlights/spec.md` |
+| D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-11-05-highlight-my-sentences/spec.md` |
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-10-30-review/spec.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | [0025](0025-embedding-voyage.md)(2026-11-05 정함) |
 
