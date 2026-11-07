@@ -85,10 +85,9 @@ jobs:
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v5
+      # macOS용 설치 스크립트가 /Users/runner를 고정으로 써서 셀프 호스티드 Mac에서는 실패한다. 거기서는 Mac의 python3를 쓴다
       - uses: actions/setup-python@v5
-        # 셀프 호스티드 Mac은 /Users/runner에 쓸 수 없어 러너의 도구 폴더에 설치한다(GitHub 서버에서도 같은 값)
-        env:
-          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
+        if: runner.environment == 'github-hosted'
         with:
           python-version: '3.12'
       - run: python3 -I scripts/test_scripts.py -v
