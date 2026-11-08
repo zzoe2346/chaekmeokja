@@ -7,12 +7,12 @@ import os
 from collections.abc import Callable
 
 import pytest
-from chaekmeokja_worker.worker import Worker
 from support.analyzers import RECORD_PATH_ENV
 from support.db import insert_analyze_job, insert_photo, job_row
 from support.storage import put_photo, s3_env
 
 from chaekmeokja_worker.jobs import JobQueue
+from chaekmeokja_worker.worker import Worker
 
 
 @pytest.mark.display("WRK-04 V16 분석기가 올린 바이트를 그대로 받음")

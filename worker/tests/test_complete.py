@@ -10,8 +10,6 @@ from collections.abc import Callable, Iterator
 
 import psycopg
 import pytest
-from chaekmeokja_worker.analyzer import AnalysisResult
-from chaekmeokja_worker.worker import Worker
 from support.analyzers import THREE_SENTENCES, TWO_SENTENCES
 from support.db import (
     all_rows,
@@ -27,7 +25,9 @@ from support.db import (
 )
 from support.storage import put_photo, s3_env
 
+from chaekmeokja_worker.analyzer import AnalysisResult
 from chaekmeokja_worker.jobs import JobQueue
+from chaekmeokja_worker.worker import Worker
 
 _keys = itertools.count(1)
 
