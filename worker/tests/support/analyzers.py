@@ -148,3 +148,14 @@ class ScenarioAnalyzer:
 
     def analyze(self, image: bytes) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.5, sentences=SCENARIOS[os.environ[SCENARIO_ENV]])
+
+
+# --- 단위 5(실행 반복) 시험용 분석기 ---
+
+
+class CountingConfidentAnalyzer:
+    """불릴 때마다 기록 파일에 한 줄(V22: 큐가 빈 동안 안 불렸는지 본다), `ocr_confidence: 0.9`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        _append_call()
+        return AnalysisResult(ocr_confidence=0.9)

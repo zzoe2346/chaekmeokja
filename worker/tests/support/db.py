@@ -306,3 +306,16 @@ def embed_job_rows(conn: psycopg.Connection, highlight_id: int) -> list[dict[str
             "SELECT * FROM processing_jobs WHERE job_type = 'embed_highlight' AND highlight_id = %s ORDER BY id",
             (highlight_id,),
         ).fetchall()
+
+
+# --- 단위 5(실행 반복) 도우미 ---
+
+
+def other_client_count(conn: psycopg.Connection) -> int:
+    """이 연결 말고 같은 DB에 붙은 클라이언트 수. 띄운 워커가 DB에 붙었는지(쉬는 중인지) 볼 때."""
+    return conn.execute(
+        """
+        SELECT count(*) FROM pg_stat_activity
+        WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type = 'client backend'
+        """
+    ).fetchone()[0]
