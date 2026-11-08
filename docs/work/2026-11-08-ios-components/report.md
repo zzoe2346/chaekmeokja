@@ -1,8 +1,8 @@
 # Report: iOS 디자인 시스템 컴포넌트 7종
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #161~#166
 
-Stopped: none
+Stopped: build: 사람이 컴포넌트 보기를 본 뒤 머지(지휘 세션 요청). 확인되면 none으로 되돌리고 /ship
 Reviewed: none
 
 ## Read first
@@ -16,6 +16,7 @@ Reviewed: none
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
 
 ## Changes
+- component-gallery: `docs/dev/roadmap.md`에 이 기능 줄(IOS, SEO-26)이 없어 로드맵 상태 칸을 고치지 않았다
 - component-gallery: 갤러리 오른쪽 위에 화면 모드(시스템, 라이트, 다크)와 가장 큰 글자 전환 메뉴를 더했다(spec에 없음, 사람 확인을 돕는 디버그 전용)
 - action-warning-card: WarningCard는 보조 동작 목록 대신 `onSecondary(Secondary)` 하나를 받는다. 어떤 보조 버튼이 있는지는 `kind`가 정한다(spec 표 "보조 동작 목록"과 다름, 화면이 버튼 묶음을 바꿀 수 없게)
 - review-parts: PhotoCell에 spec 표에 없는 `onTap`을 더했다(V23 "동작 1번"을 받을 곳)
