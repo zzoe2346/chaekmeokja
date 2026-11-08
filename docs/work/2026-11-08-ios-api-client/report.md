@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #176~#181 (먼저 머지: #175)
 
-Stopped: ship: PR #177 검사 3 (#175 머지 필요), 스크립트 의심 검사 red (여러 줄 `@Test(`)
+Stopped: none
 Reviewed: none
 
 ## Read first
@@ -19,6 +19,7 @@ Reviewed: none
 - slice: `KeychainTokenStore`(V16)는 `TokenStore`가 처음 생기는 단위 2에 둔다
 
 ## Changes
+- ship: 검사 3 #175(CI 플래그, `scripts/sync_openapi.sh`)와 #183(여러 줄 `@Test(` 읽기)이 main에 머지된 뒤 스택을 rebase했다. 스택의 같은 바이트 변경은 빠졌다
 - generated-client: `ios/Chaekmeokja.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`를 커밋한다. 세 패키지와 따라오는 패키지 버전을 고정한다 (plan Touches에 없던 파일)
 - generated-client: `APIError.network`의 값은 `URLError.Code`로 둔다. 원래 에러를 통째로 두면 `ClientError` 설명에 요청 헤더가 섞일 수 있다
 - auth-header: V16(키체인)은 패키지 테스트에서 `-34018`(키체인 권한 없음)이 나서 앱 테스트 타깃 `ios/ChaekmeokjaTests/KeychainTokenStoreTests.swift`로 옮겼다(spec Decisions). 테스트 커밋을 올리기 전에 고쳐 처음부터 그 자리에 둔다
