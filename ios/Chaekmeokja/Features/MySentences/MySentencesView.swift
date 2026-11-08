@@ -47,6 +47,10 @@ struct MySentencesView: View {
             self.model = model
             await model.onAppear()
         }
+        .onChange(of: appModel.lastHighlightChange) { _, event in
+            guard let event else { return }
+            model?.apply(event.change)
+        }
     }
 
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {

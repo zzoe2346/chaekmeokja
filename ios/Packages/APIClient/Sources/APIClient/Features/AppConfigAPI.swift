@@ -15,13 +15,21 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var agreements: Agreements
     public var bookTitleMaxLength: Int
     public var bookAuthorMaxLength: Int
+    /// 문장 고치기 글자 수(Character) 상한. 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
+    public var highlightEditMaxLength: Int?
 
-    public init(minSupportedVersion: String, agreements: Agreements, bookTitleMaxLength: Int, bookAuthorMaxLength: Int)
-    {
+    public init(
+        minSupportedVersion: String,
+        agreements: Agreements,
+        bookTitleMaxLength: Int,
+        bookAuthorMaxLength: Int,
+        highlightEditMaxLength: Int? = nil
+    ) {
         self.minSupportedVersion = minSupportedVersion
         self.agreements = agreements
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
+        self.highlightEditMaxLength = highlightEditMaxLength
     }
 }
 
@@ -49,7 +57,8 @@ extension APIService: AppConfigAPI {
                     privacyVersion: body.agreements.privacyVersion
                 ),
                 bookTitleMaxLength: Int(body.policies.bookTitleMaxLength),
-                bookAuthorMaxLength: Int(body.policies.bookAuthorMaxLength)
+                bookAuthorMaxLength: Int(body.policies.bookAuthorMaxLength),
+                highlightEditMaxLength: Int(body.policies.highlightEditMaxLength)
             )
         case .default(let statusCode, let response):
             guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
