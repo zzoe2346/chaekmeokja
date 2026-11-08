@@ -31,9 +31,15 @@ Reviewed: none
 | 가져간 사진을 상태 조건 없이 `processing`으로 덮어씀 | Medium | kept | 가져가는 작업은 `queued`·임대 끝난 `processing`뿐이고, 다시 찍기는 작업 행을 지워 가져가지 않음. 완료 쓰기의 시도 번호 조건(V7·V8)이 결과를 막음 | worker-claim |
 | DB 연결이 깨진 뒤 다시 연결하는 길이 이 층에 테스트 없음 | Medium | kept | 실행 반복 층의 V24가 확인함 | worker-claim |
 | `retry_delay(max_attempts)`가 `IndexError` | Low | kept | 실패 쓰기가 `attempts >= max`면 먼저 `failed`로 감. V11이 단위 3에서 확인 | worker-claim |
+| 분석·저장소 예외, 제한 시간, 큰 객체, 결과 검사가 이 층에 없음 | Medium | kept | plan대로 단위 3(worker-analyze-failure)이 V10~V19·V26·V30·V31·V35로 닫음. 이 층만 머지되는 일은 없음(스택은 한꺼번에 머지) | worker-analyze-complete |
+| `embed_highlight`를 가져가면 처리 없이 임대만 씀 | Medium | kept | 단위 4(worker-embed)가 닫음. 실행 반복(단위 5)이 그 뒤라 이 사이에 큐를 도는 프로세스가 없음 | worker-analyze-complete |
+| 완료 쓰기가 0행이어도 같은 로그 | Low | fixed | 로그에 `written=` 칸을 더함 | worker-analyze-complete |
+| `_PHOTO_READY`에 사진 상태 조건 없음 | Low | kept | 같은 트랜잭션의 작업 쓰기가 시도 번호로 먼저 막음. 결과가 같음 | worker-analyze-complete |
 
 ## Not tested
 
 - worker-claim: `locked_until = now()` 경계, `WORKER_MAX_ATTEMPTS`를 바꾼 가져가기 한계
 - worker-claim: 다 쓴 작업 끝내기와 가져가기가 동시에 일어나는 경우(V3는 같은 작업을 다투는 경우만)
+- worker-analyze-complete: `complete_analyze`의 반환값(0행이면 False), 문장 INSERT 중간 실패 때 옛 문장이 되돌아오는지(V9는 사진 UPDATE에만 주입)
+- worker-analyze-complete: 분석기가 실제로 자식 프로세스에서 도는지(같은 프로세스여도 V16 통과), 기본 `EmptyAnalyzer` 경로
 - worker-claim: 가져갈 때 문장이 지워졌거나 문장 행이 없는 `ClaimedJob`(단위 4 V39가 처리 쪽에서 봄)

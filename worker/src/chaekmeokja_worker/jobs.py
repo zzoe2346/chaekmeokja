@@ -13,7 +13,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 import psycopg
+from psycopg.types.json import Jsonb
 
+from chaekmeokja_worker.analyzer import AnalysisResult
 from chaekmeokja_worker.config import Settings
 
 ANALYZE_PHOTO = "analyze_photo"
@@ -88,6 +90,32 @@ SELECT coalesce(edited_text, text), text_version, deleted_at IS NOT NULL
 FROM highlights WHERE id = %(highlight_id)s
 """
 
+# 완료·실패 쓰기는 모두 시도 번호가 그대로일 때만(ADR 0011)
+_FINISH_JOB = """
+UPDATE processing_jobs SET status = 'done', locked_until = NULL, updated_at = now()
+WHERE id = %(id)s AND attempts = %(attempts)s AND status = 'processing'
+"""
+
+# 다시 처리해도 문장이 겹치지 않게 지우고 새로 넣는다(문장 수가 줄어도 옛 행이 남지 않는다)
+_DELETE_SENTENCES = "DELETE FROM page_sentences WHERE image_id = %(image_id)s"
+
+_INSERT_SENTENCE = """
+INSERT INTO page_sentences (image_id, idx, raw_text, bbox, llm_rank, llm_prompt_version,
+                            mark_type, mark_group, mark_detected_by, created_at)
+VALUES (%(image_id)s, %(idx)s, %(raw_text)s, %(bbox)s, %(llm_rank)s, %(llm_prompt_version)s,
+        %(mark_type)s, %(mark_group)s, %(mark_detected_by)s, now())
+"""
+
+# low_ocr 판정은 워커 분석 폴더. 이 폴더는 늘 ready
+_PHOTO_READY = """
+UPDATE page_images SET status = 'ready', ocr_confidence = %(ocr_confidence)s, updated_at = now()
+WHERE id = %(image_id)s
+"""
+
+
+class _NotMine(Exception):
+    """시도 번호 조건이 0행. 트랜잭션째 되돌리려고 낸다(에러가 아니다)."""
+
 
 class JobQueue:
     """워커 하나의 큐. 연결 하나를 들고 쓰고, 끊기면 다음 호출에서 다시 연결한다."""
@@ -149,3 +177,41 @@ class JobQueue:
                 text_version=version,
                 deleted=deleted,
             )
+
+    def complete_analyze(self, job: ClaimedJob, result: AnalysisResult) -> bool:
+        """작업 done, 그 사진의 문장을 새 결과로 바꾸고, 사진 ready·ocr_confidence를 한 트랜잭션으로 쓴다.
+
+        시도 번호가 내 것이 아니면(다른 워커가 다시 가져갔거나 작업 행이 지워짐) 아무것도 쓰지 않고 False.
+        DB 예외는 되돌린 뒤 그대로 낸다.
+        """
+        try:
+            self._complete_analyze(job, result)
+        except _NotMine:
+            return False
+        return True
+
+    def _complete_analyze(self, job: ClaimedJob, result: AnalysisResult) -> None:
+        with self._transaction() as conn:
+            if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
+                raise _NotMine
+            conn.execute(_DELETE_SENTENCES, {"image_id": job.image_id})
+            if result.sentences:
+                with conn.cursor() as cur:
+                    cur.executemany(
+                        _INSERT_SENTENCE,
+                        [
+                            {
+                                "image_id": job.image_id,
+                                "idx": idx,
+                                "raw_text": s.raw_text,
+                                "bbox": Jsonb(s.bbox) if s.bbox is not None else None,
+                                "llm_rank": s.llm_rank,
+                                "llm_prompt_version": s.llm_prompt_version,
+                                "mark_type": s.mark_type,
+                                "mark_group": s.mark_group,
+                                "mark_detected_by": s.mark_detected_by,
+                            }
+                            for idx, s in enumerate(result.sentences)
+                        ],
+                    )
+            conn.execute(_PHOTO_READY, {"image_id": job.image_id, "ocr_confidence": result.ocr_confidence})

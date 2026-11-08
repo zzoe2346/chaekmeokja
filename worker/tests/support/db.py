@@ -238,3 +238,18 @@ def all_rows(conn: psycopg.Connection, table: str) -> list[dict[str, Any]]:
 def seconds_from_now(conn: psycopg.Connection, at: datetime) -> float:
     """DB now() 기준으로 `at`이 몇 초 뒤인가(지났으면 음수)."""
     return conn.execute("SELECT extract(epoch FROM (%s::timestamptz - now()))::float8", (at,)).fetchone()[0]
+
+
+def insert_page_sentences(conn: psycopg.Connection, image_id: int, texts: list[str]) -> None:
+    """그 사진의 페이지 문장(`idx`는 0부터 순서대로)."""
+    for idx, text in enumerate(texts):
+        conn.execute(
+            "INSERT INTO page_sentences (image_id, idx, raw_text, created_at) VALUES (%s, %s, %s, now())",
+            (image_id, idx, text),
+        )
+
+
+def page_sentence_rows(conn: psycopg.Connection, image_id: int) -> list[dict[str, Any]]:
+    """그 사진의 페이지 문장을 `idx` 순으로."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute("SELECT * FROM page_sentences WHERE image_id = %s ORDER BY idx", (image_id,)).fetchall()
