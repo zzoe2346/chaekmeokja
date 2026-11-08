@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""ship_check.py·queue_status.py·review_digest.py·check_docs.py·xcresult_junit.py·ios-ci.yml 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
-gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). red_check.py는 Gradle이 필요해 여기서 돌리지 않는다.
+"""ship_check.py·queue_status.py·review_digest.py·check_docs.py·xcresult_junit.py·ios-ci.yml·worker-ci.yml 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
+gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). red_check.py는 Gradle·uv가 필요해 여기서 돌리지 않고 조각만 본다.
 
 실행: python3 -I scripts/test_scripts.py -v
 """
@@ -13,6 +13,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,7 @@ DOCS = HERE / "check_docs.py"
 DIGEST = HERE / "review_digest.py"
 XCRESULT = HERE / "xcresult_junit.py"
 IOS_CI = HERE.parent / ".github" / "workflows" / "ios-ci.yml"
+WORKER_CI = HERE.parent / ".github" / "workflows" / "worker-ci.yml"
 FOLDER = "2026-12-01-book-shelf"
 TEST_FILE = "server/src/test/java/com/chaekmeokja/acceptance/bookshelf/ShelfTest.java"
 SUPPORT_FILE = "server/src/test/java/com/chaekmeokja/acceptance/support/ApiAssertions.java"
@@ -675,9 +677,9 @@ class QueueStatusTest(unittest.TestCase):
         rows = self.status(r, [{"number": 9, "headRefName": "work/2026-12-07-book-g/docs"}])
         self.assertEqual(rows["2026-12-01-book-a"]["state"], "ready")
         self.assertEqual(rows["2026-12-02-book-b"]["state"], "waiting")
-        # ios는 ios-ci가 있어 서버처럼 꺼낸다. worker만 CI가 없다
+        # ios는 ios-ci, worker는 worker-ci가 있어 서버처럼 꺼낸다
         self.assertEqual(rows["2026-12-03-ios-c"]["state"], "ready")
-        self.assertEqual(rows["2026-12-08-worker-h"]["state"], "skipped")
+        self.assertEqual(rows["2026-12-08-worker-h"]["state"], "ready")
         self.assertEqual(rows["2026-12-04-book-d"]["state"], "invalid")
         self.assertEqual(rows["2026-12-05-book-e"]["state"], "started")
         self.assertIn("Docker 없음", rows["2026-12-05-book-e"]["why"])
@@ -1072,9 +1074,9 @@ class XcresultJunitTest(unittest.TestCase):
         self.assertEqual([r[2] for r in rows], ["skipped", "error"])
 
 
-def changes_snippet():
-    """ios-ci.yml changes 잡의 id: diff 단계 run 조각. YAML 해석기 없이 들여쓰기로 꺼낸다"""
-    lines = IOS_CI.read_text().splitlines()
+def changes_snippet(workflow=IOS_CI):
+    """ci 파일 changes 잡의 id: diff 단계 run 조각. YAML 해석기 없이 들여쓰기로 꺼낸다"""
+    lines = workflow.read_text().splitlines()
     start = next(i for i, l in enumerate(lines) if l.strip() == "- id: diff")
     run_at = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
     indent = len(lines[run_at + 1]) - len(lines[run_at + 1].lstrip())
@@ -1113,6 +1115,289 @@ class IosCiChangesTest(unittest.TestCase):
 
     def test_no_app_project_yet_skips_ios_test(self):
         self.assertEqual(self.outputs(["ios/CLAUDE.md"], with_project=False), {"ios": "false"})
+
+
+WORKER_SPEC = textwrap.dedent("""\
+    # Spec: 워커 기반
+
+    intent: [intent.md](intent.md) · previous: none
+    depends: none
+
+    ## Decisions
+
+    - Dependencies: `psycopg[binary]` (드라이버. 비교: asyncpg), `httpx` (HTTP. 비교: `voyageai` SDK), 개발 그룹 `pytest`
+
+    ## Verify
+
+    - V1 (WRK-01) 가져가기 → processing
+
+    ## Deferred
+
+    none
+    """)
+
+WORKER_OLD_PATH = "worker/tests/test_config.py"
+WORKER_NEW_PATH = "worker/tests/test_jobs.py"
+WORKER_OLD_TEST = textwrap.dedent("""\
+    import pytest
+
+
+    @pytest.mark.display("WRK-05 V7 설정 없음 → 종료 코드 2")
+    def test_missing_setting():
+        code = run_without_settings()
+        assert code == 2
+    """)
+WORKER_NEW_TEST = textwrap.dedent("""\
+    import pytest
+
+    from chaekmeokja_worker.jobs import JobQueue
+
+
+    @pytest.mark.display("WRK-01 V1 가져가기 → processing")
+    def test_claim(db):
+        assert JobQueue(db).claim().status == "processing"
+    """)
+PYPROJECT = textwrap.dedent("""\
+    [project]
+    name = "chaekmeokja-worker"
+    requires-python = ">=3.12"
+    dependencies = [
+        "psycopg[binary]>=3.2",  # 드라이버
+    ]
+
+    [dependency-groups]
+    dev = ["pytest>=8"]
+
+    [tool.ruff]
+    line-length = 120
+    """)
+
+
+class WorkerShipCheckTest(unittest.TestCase):
+    """worker 작업 폴더도 서버처럼 검사 2·3·V를 받는다(worker-foundation spec "도구 PR이 쓸 것")."""
+
+    def setUp(self):
+        r = self.r = Repo()
+        r.write(WORKER_OLD_PATH, WORKER_OLD_TEST)
+        r.commit("chore: worker 바탕")
+        r.docs_layer(spec=WORKER_SPEC)
+        r.git("switch", "-q", "-c", "work/%s/shelf" % FOLDER)
+        r.write(WORKER_NEW_PATH, WORKER_NEW_TEST)
+        # 첫 워커 폴더가 만드는 채점 파일. main에 없으니 NOTE다
+        r.write("worker/tests/conftest.py", "import pytest\n")
+        r.commit("test(worker): 가져가기 (WRK-01)")
+        r.write("worker/pyproject.toml", PYPROJECT)
+        r.write("worker/uv.lock", "version = 1\n")
+        r.write("worker/.python-version", "3.12\n")
+        r.write("worker/src/chaekmeokja_worker/jobs.py", "class JobQueue:\n    pass\n")
+        r.commit("feat(worker): 가져가기 (WRK-01)")
+
+    def assertFails(self, p, needle):
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn(needle, p.stdout)
+
+    def assertPasses(self, p):
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_clean_worker_stack_passes_with_source_names(self):
+        p = self.r.ship(self.r.standard())
+        self.assertPasses(p)
+        self.assertIn("main에 없던 채점 파일을 만들었다(A): worker/tests/conftest.py", p.stdout)
+        self.assertIn("spec Dependencies에 적힌 파이썬 패키지를 더했다: psycopg", p.stdout)
+
+    def test_unlisted_python_package_fails(self):
+        # 괄호 안에 비교 대안으로만 적은 voyageai는 적힌 것이 아니다
+        self.r.edit("worker/pyproject.toml", '    "psycopg[binary]>=3.2",  # 드라이버\n',
+                    '    "psycopg[binary]>=3.2",  # 드라이버\n    "voyageai>=0.3",\n')
+        self.r.commit("feat(worker): SDK")
+        self.assertFails(self.r.ship(self.r.standard()), "spec Dependencies에 없는 파이썬 패키지: voyageai")
+
+    def test_unlisted_dev_group_package_fails(self):
+        self.r.edit("worker/pyproject.toml", 'dev = ["pytest>=8"]', 'dev = ["pytest>=8", "pytest-mock"]')
+        self.r.commit("feat(worker): 목")
+        self.assertFails(self.r.ship(self.r.standard()), "파이썬 패키지: pytest-mock")
+
+    def test_tool_settings_in_pyproject_are_free(self):
+        self.r.edit("worker/pyproject.toml", "line-length = 120", "line-length = 100")
+        self.r.commit("chore(worker): ruff")
+        self.assertPasses(self.r.ship(self.r.standard()))
+
+    def test_scoring_file_on_main_fails(self):
+        self.r.git("switch", "-q", "main")
+        self.r.write("worker/tests/test_boundaries.py", "def test_x():\n    assert True\n")
+        self.r.commit("chore: 경계 시험")
+        self.r.git("switch", "-q", "work/%s/docs" % FOLDER)
+        self.r.git("rebase", "-q", "main")
+        self.r.git("switch", "-q", "work/%s/shelf" % FOLDER)
+        self.r.git("rebase", "-q", "work/%s/docs" % FOLDER)
+        self.r.write("worker/tests/test_boundaries.py", "def test_x():\n    pass\n")
+        self.r.commit("test(worker): 준비 고침 (WRK-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "고칠 수 없는 곳을 바꿨다(M): worker/tests/test_boundaries.py")
+
+    def test_outside_worker_allowed_paths_fails(self):
+        self.r.write("worker/Dockerfile", "FROM python:3.12\n")
+        self.r.commit("feat(worker): 이미지")
+        self.assertFails(self.r.ship(self.r.standard()), "고칠 수 없는 곳을 바꿨다(A): worker/Dockerfile")
+
+    def test_env_example_is_note(self):
+        self.r.write(".env.example", "VOYAGE_API_KEY=\n")
+        self.r.commit("docs(worker): 예시 설정")
+        p = self.r.ship(self.r.standard())
+        self.assertPasses(p)
+        self.assertIn("지침 파일을 바꿨다(A): .env.example", p.stdout)
+
+    def test_neutralizing_existing_python_test_fails(self):
+        for old, new in [('@pytest.mark.display("WRK-05 V7', '@pytest.mark.skip\n@pytest.mark.display("WRK-05 V7'),
+                         ("    code = run_without_settings()\n",
+                          "    try:\n        code = run_without_settings()\n    except Exception:\n        code = 2\n"),
+                         ("def test_missing_setting():\n", "def test_missing_setting():\n    return\n")]:
+            with self.subTest(new=new.strip()):
+                self.r.git("switch", "-q", "work/%s/shelf" % FOLDER)
+                head = self.r.git("rev-parse", "HEAD").strip()
+                self.r.edit(WORKER_OLD_PATH, old, new)
+                self.r.commit("test(worker): 준비 고침 (WRK-05)")
+                self.assertFails(self.r.ship(self.r.standard()), "판정을 끌 수 있는 줄")
+                self.r.git("reset", "-q", "--hard", head)
+
+    def test_wrapping_assert_in_comment_or_string_fails(self):
+        for new in ["    # assert code == 2\n", '    """\n    assert code == 2\n    """\n']:
+            with self.subTest(new=new.strip()):
+                head = self.r.git("rev-parse", "HEAD").strip()
+                self.r.edit(WORKER_OLD_PATH, "    assert code == 2\n", new)
+                self.r.commit("test(worker): 준비 고침 (WRK-05)")
+                self.assertFails(self.r.ship(self.r.standard()), "판정 줄")
+                self.r.git("reset", "-q", "--hard", head)
+
+    def test_feat_commit_touching_existing_python_test_fails(self):
+        self.r.edit(WORKER_OLD_PATH, "== 2", "!= 0")
+        self.r.commit("feat(worker): 고침")
+        self.assertFails(self.r.ship(self.r.standard()), "구현 커밋")
+
+    def junit(self, cases):
+        d = self.r.dir.parent / (self.r.dir.name + "-junit")
+        d.mkdir(exist_ok=True)
+        (d / "TEST-worker.xml").write_text("<testsuites><testsuite>%s</testsuite></testsuites>" % "".join(
+            '<testcase classname="%s" name="%s"/>' % c for c in cases))
+        return ["--junit", str(d)]
+
+    def test_junit_module_and_class_in_changed_file_pass(self):
+        for cls in ["tests.test_jobs", "tests.test_jobs.TestClaim"]:
+            with self.subTest(cls=cls):
+                p = self.r.ship(self.r.standard(), self.junit([(cls, "WRK-01 V1 가져가기 → processing")]))
+                self.assertPasses(p)
+                self.assertIn("Verify 1개 중 1개가 실행·통과", p.stdout)
+
+    def test_junit_only_in_unchanged_module_fails(self):
+        p = self.r.ship(self.r.standard(), self.junit([("tests.test_config", "WRK-01 V1 가져가기")]))
+        self.assertFails(p, "V1 를 확인하는 테스트가 실행되지 않았다")
+
+
+class PytestNamesTest(unittest.TestCase):
+    """@pytest.mark.display("…")에서 이름을 읽는다(display_name처럼)."""
+
+    def setUp(self):
+        self.t = load("test_names")
+
+    def test_double_and_single_quotes(self):
+        self.assertEqual(self.t.pytest_display_name('@pytest.mark.display("WRK-01 V1 가져가기")'), "WRK-01 V1 가져가기")
+        self.assertEqual(self.t.pytest_display_name("    @pytest.mark.display('WRK-02 V3 \\'x\\'')"), "WRK-02 V3 'x'")
+        self.assertEqual(self.t.verify_ids(self.t.pytest_display_name('@pytest.mark.display("WRK-01 V12 a")')), {12})
+
+    def test_not_a_display_mark(self):
+        self.assertIsNone(self.t.pytest_display_name('@pytest.mark.parametrize("x", [1])'))
+        self.assertIsNone(self.t.pytest_display_name("def test_a():"))
+
+    def test_by_file_type(self):
+        self.assertEqual(self.t.test_name("worker/tests/test_a.py", '@pytest.mark.display("WRK-01 V1 x")'), "WRK-01 V1 x")
+        self.assertIsNone(self.t.test_name("worker/tests/test_a.py", '@DisplayName("WRK-01 V1 x")'))
+
+
+class RedWorkerTest(unittest.TestCase):
+    """red_check의 워커 조각. uv·Docker가 필요한 실제 실행은 여기서 하지 않는다."""
+
+    def test_missing_pyproject_counts_as_red(self):
+        red_check = load("red_check")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "worker" / "tests").mkdir(parents=True)
+            added = [("tests.test_jobs", "WRK-01 V1 가져가기")]
+            status, err = red_check.run_worker(Path(d), added)
+        self.assertIsNone(err)
+        self.assertEqual(status, {added[0]: "red"})
+
+    def test_collection_error_and_class_tests(self):
+        # pytest 8의 실제 모양: 모으기 실패는 classname이 비고 name이 모듈, 클래스 안 테스트는 classname이 모듈.클래스
+        red_check = load("red_check")
+        xml = ('<testsuites><testsuite>'
+               '<testcase classname="" name="tests.test_b"><error message="collection failure"/></testcase>'
+               '<testcase classname="tests.test_a" name="WRK-01 V1 통과"/>'
+               '<testcase classname="tests.test_a.TestX" name="WRK-01 V2 실패"><failure/></testcase>'
+               '</testsuite></testsuites>')
+        with tempfile.TemporaryDirectory() as d:
+            worker = Path(d) / "worker"
+            (worker / "tests").mkdir(parents=True)
+            (worker / "pyproject.toml").write_text(PYPROJECT)
+
+            def fake_run(cmd, cwd, **kw):
+                self.assertIn("--continue-on-collection-errors", cmd)
+                self.assertEqual(sorted(cmd[-2:]), ["tests/test_a.py", "tests/test_b.py"])
+                out = Path(cwd) / "build" / "test-results" / "TEST-red.xml"
+                out.parent.mkdir(parents=True)
+                out.write_text(xml)
+                return subprocess.CompletedProcess(cmd, 1, "", "")
+
+            added = [("tests.test_a", "WRK-01 V1 통과"), ("tests.test_a", "WRK-01 V2 실패"),
+                     ("tests.test_b", "WRK-01 V3 없는 코드")]
+            with unittest.mock.patch.object(red_check.subprocess, "run", fake_run), \
+                    unittest.mock.patch.object(red_check.shutil, "which", lambda _: "/usr/bin/uv"):
+                status, err = red_check.run_worker(Path(d), added)
+        self.assertIsNone(err)
+        self.assertEqual([status[k] for k in added], ["green", "red", "red"])
+
+    def test_added_worker_tests_and_support_skipped(self):
+        r = Repo()
+        r.write("worker/tests/support/test_fake_voyage.py", '@pytest.mark.display("가짜 Voyage가 벡터를 돌려준다")\n')
+        r.write("worker/tests/test_jobs.py", '@pytest.mark.display("WRK-01 V1 가져가기")\n')
+        r.commit("test(worker): 가져가기 (WRK-01)")
+        red_check = load("red_check")
+        cwd = os.getcwd()
+        os.chdir(r.dir)
+        try:
+            added, _ = red_check.added_tests("HEAD")
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(added, [("tests.test_jobs", "WRK-01 V1 가져가기")])
+
+
+class WorkerCiChangesTest(unittest.TestCase):
+    """worker-ci의 changes가 worker/·서버 마이그레이션 변경일 때만, 워커 프로젝트가 있을 때만 worker-test를 돌리게 하는지."""
+
+    def outputs(self, paths, with_project=True):
+        r = Repo()
+        if with_project:
+            r.write("worker/pyproject.toml", PYPROJECT)
+            r.commit("chore: 워커 프로젝트")
+        base = r.git("rev-parse", "HEAD").strip()
+        for p in paths:
+            r.write(p, "x\n")
+        r.commit("feat: 바꿈")
+        out = r.dir.parent / (r.dir.name + "-gh-output")
+        out.write_text("")
+        env = dict(os.environ, BASE=base, HEAD=r.git("rev-parse", "HEAD").strip(), GITHUB_OUTPUT=str(out),
+                   GITHUB_STEP_SUMMARY=os.devnull)
+        run(["bash", "-e", "-c", changes_snippet(WORKER_CI)], r.dir, env=env)
+        return dict(l.split("=", 1) for l in out.read_text().splitlines() if l)
+
+    def test_worker_change_runs_worker_test(self):
+        self.assertEqual(self.outputs(["worker/src/chaekmeokja_worker/jobs.py"]), {"worker": "true"})
+
+    def test_migration_change_runs_worker_test(self):
+        self.assertEqual(self.outputs(["server/src/main/resources/db/migration/V99__x.sql"]), {"worker": "true"})
+
+    def test_other_server_change_skips_worker_test(self):
+        self.assertEqual(self.outputs(["server/src/main/java/com/chaekmeokja/A.java", "docs/a.md"]), {"worker": "false"})
+
+    def test_no_worker_project_yet_skips_worker_test(self):
+        self.assertEqual(self.outputs([".github/workflows/worker-ci.yml"], with_project=False), {"worker": "false"})
 
 
 if __name__ == "__main__":

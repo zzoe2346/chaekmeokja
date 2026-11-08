@@ -9,7 +9,6 @@
     waiting   depends를 기다린다
     started   손댄 흔적이 있다. 사람의 답 없이는 다시 꺼내지 않는다. 이유: report.md의 Stopped 줄, 또는
               plan만 있음(/build 시작 전 멈춤) · 층은 있고 PR 없음(/build 중 끊김) · PR 열림(/ship 멈춤)
-    skipped   CI가 없는 도메인(worker)이라 /queue가 꺼내지 않는다. ios는 ios-ci가 있어 서버처럼 꺼낸다
     invalid   spec을 읽을 수 없거나 depends가 옛 형식 폴더(2026-10-30-*)를 가리킨다
 머지된 폴더는 보이지 않는다. 순서: spec의 `roadmap:` 번호 → 폴더 날짜.
 시험할 때는 환경 변수 QUEUE_STATUS_PRS에 PR 목록 JSON 파일을 준다(gh 대신).
@@ -98,7 +97,6 @@ def main():
             continue
         deps = depends_of(spec)
         row["depends"], row["roadmap"] = deps, roadmap_of(spec)
-        domain = folder[11:].split("-")[0]
         layers = sorted(b for b in branches if b.startswith("work/%s/" % folder) and not b.endswith("/docs"))
         my_prs = [p["number"] for p in prs if p["headRefName"].startswith("work/%s/" % folder)]
         has_plan = git("cat-file", "-e", "%s:docs/work/%s/plan.md" % (ref, folder)) is not None
@@ -112,8 +110,6 @@ def main():
         old = [d for d in deps if d.startswith(OLD_FORMAT)]
         if old:
             row.update(state="invalid", why="depends가 옛 형식 폴더를 가리킨다: %s" % ", ".join(old))
-        elif domain == "worker":
-            row.update(state="skipped", why="CI가 없는 도메인(%s)" % domain)
         elif stopped or has_plan or layers or my_prs:
             if stopped:
                 why = "멈춤: " + stopped

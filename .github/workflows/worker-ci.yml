@@ -1,0 +1,77 @@
+# 워커 린트와 테스트. 필수 검사: changes, worker-test.
+#
+# server-ci.yml과 같은 모양이다. 워크플로 단위 paths 필터를 쓰지 않고, changes 잡이 바뀐 경로를 보고
+# worker-test를 if로 건너뛴다(건너뛴 잡은 필수 검사에서 통과로 친다). 그래서 changes 자체도 필수 검사다.
+# 값의 출처는 docs/work/2026-11-05-worker-foundation/spec.md "도구 PR이 쓸 것".
+name: worker-ci
+
+on:
+  pull_request:
+    # edited: 스택 아래 층이 머지돼 기준 브랜치가 main으로 바뀌면 다시 돈다
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# 러너는 저장소 변수 RUNNER_LABELS(JSON)로 고른다. 없으면 GitHub 서버(ubuntu-latest). docs/dev/git.md "CI 러너"
+jobs:
+  changes:
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
+    outputs:
+      worker: ${{ steps.diff.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # scripts/test_scripts.py가 이 run 조각을 꺼내 시험한다. 고치면 시험도 같이 본다
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ ! -e worker/pyproject.toml ]; then
+            # 워커 프로젝트가 아직 없으면 돌릴 것이 없다
+            echo worker=false >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # 새 브랜치 첫 푸시 등 비교할 기준이 없으면 돌린다
+            echo worker=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE...$HEAD" > changed.txt
+          has() { grep -qE "$1" changed.txt && echo true || echo false; }
+          # 스키마의 기준은 서버 마이그레이션이다. 마이그레이션이 바뀌면 워커도 깨질 수 있어 같이 돌린다
+          echo "worker=$(has '^(worker/|server/src/main/resources/db/migration/|\.github/workflows/worker-ci\.yml)')" >> "$GITHUB_OUTPUT"
+          cat changed.txt >> "$GITHUB_STEP_SUMMARY"
+
+  worker-test:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v5
+      # Python 버전은 worker/.python-version을 uv가 읽는다
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: 린트·포맷 검사
+        run: uv run ruff check . && uv run ruff format --check .
+      # Testcontainers가 러너의 Docker로 PostgreSQL(pgvector)과 SeaweedFS를 띄운다. Voyage는 가짜 서버라 키가 필요 없다
+      - name: 테스트
+        run: uv run pytest --junitxml=build/test-results/TEST-worker.xml
+      # /ship이 받아 Verify ID마다 "실행됐고 통과했는지" 본다(scripts/ship_check.py --junit auto)
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worker-test-results
+          path: worker/build/test-results/TEST-*.xml
+          retention-days: 30
