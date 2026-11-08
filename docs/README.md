@@ -30,7 +30,7 @@ docs/
 │   ├── roadmap.md           개발 순서와 상태
 │   ├── experiments.md       OCR·검출 실험 기록
 │   └── ideas.md             작업 방식 아이디어 중 나중에 할 것
-├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰, 화면 시안 19장(PNG·HTML)
+├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰. 화면 시안은 claude.ai 캔버스(design/README.md)
 └── open-questions.md        아직 정하지 않은 것 (MVP 동안. 새 질문은 각 작업의 intent로)
 ```
 
@@ -40,22 +40,22 @@ docs/
 | 테이블을 만들 때 | `common/data-model.md` |
 | 구조·기술 선택이 궁금할 때 | `common/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |
-| 화면(iOS)을 만들 때 | `common/screens.md` → 시안 + 그 기능의 최신 `spec.md` + `design/design-system.md` |
+| 화면(iOS)을 만들 때 | `common/screens.md` → 캔버스 보드 + 그 기능의 최신 `spec.md` + `design/design-system.md` |
 
 우선순위: spec(요구사항과 API 설계) > 데이터 모델 > 나머지. 어긋나면 사람과 일할 때는 멈추고 묻고, 작업 폴더 흐름에서는 가정해 spec이나 report.md에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
 
 ## 시각 자료 (claude.ai 아티팩트)
 
-저장소에 넣지 않고 claude.ai에 둔 자료입니다. 링크는 비공개라 본인 계정에서만 열립니다.
+저장소에 넣지 않고 claude.ai에 둔 자료입니다. 화면 시안은 캔버스가 기준이고(`design/README.md`), 나머지는 기록용입니다. 링크는 비공개라 본인 계정에서만 열립니다.
 
 | 자료 | 내용 | 링크 |
 | --- | --- | --- |
-| 디자인 시스템 | 색·글자·간격 토큰, 컴포넌트, SwiftUI 대응 | https://claude.ai/artifact/DPMLTmthWJxxeQHC8McT7X |
-| 화면 시안 | 화면 19개 (서재, 책 고르기, 첫 가입 약관, 독서 중, 촬영, 되짚어 보기 6종, 직접 입력, 해보기 제안·목록·상세, 문장 상세, AI로 고치기, 복습 카드, 업데이트 필요) | https://claude.ai/artifact/WGA57qH2KkUeenfHqFR1Y2 |
+| 디자인 시스템 | 기록용. 기준은 `design/design-system.md`, `design/tokens.json` | https://claude.ai/artifact/DPMLTmthWJxxeQHC8McT7X |
+| 화면 시안 (기준) | "작업 중" 페이지가 화면 시안의 기준. 보드 지도는 `common/screens.md` "시안" | https://claude.ai/artifact/WGA57qH2KkUeenfHqFR1Y2 |
 | 화면 흐름 애니메이션 | 16장면, 먹는다·소화한다·영양이 된다 | https://claude.ai/artifact/GuCTGkVmXpNDTkU5e1ZnFG |
 | 백엔드 아키텍처 | 구성 요소와 업로드·복습 흐름 애니메이션 | https://claude.ai/artifact/Mp2Q5ZPs2xFQ3WgUBJykEH |
 | 15초 소개 영상 | 앱 소개 애니메이션 | https://claude.ai/artifact/6juALdt3CUZy7JuMaom1qh |
 
 원본 기획 문서(기록용, 더 이상 고치지 않음): [컨셉·화면 목록](https://claude.ai/artifact/2Hp9VucHAFE4w6tFYVsUJe) · [기능 명세와 정책](https://claude.ai/artifact/G3FdUWEMdkkdhrdHsZfZH5) · [API 명세](https://claude.ai/artifact/QtYTTZMHGKahVyXyKgh2Et) · [성공 지표](https://claude.ai/artifact/TSTSLhtK55se6NddU5uuY1) · [백엔드 계획·ERD](https://claude.ai/artifact/5xzDtRxkdvgdv8eoQx527k)
 
-디자인 시스템과 화면 시안은 `docs/design/`으로 옮겼습니다(2026-10-30). Claude Code는 claude.ai 링크를 열 수 없으므로 iOS 작업은 그 폴더를 기준으로 합니다.
+캔버스는 Artifact 도구가 있는 Claude Code 세션(데스크톱 앱)에서 읽습니다.

@@ -1,6 +1,6 @@
 # docs/CLAUDE.md — 문서 고치기
 
-루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙입니다. 이 폴더가 기준 문서이고, claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않습니다.
+루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙입니다. 이 폴더가 기준 문서이고, claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않습니다. 예외로 화면 시안은 claude.ai 캔버스가 기준입니다(`design/README.md`).
 
 ## 한 사실은 한 곳에
 
@@ -12,7 +12,8 @@
 | 공통 에러 코드, 상태 값, 앱 설정 | `common/conventions.md` |
 | 테이블과 칼럼 | `common/data-model.md` |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
-| 화면 목록, 탭, 화면별 API, 시안 지도 | `common/screens.md` |
+| 화면 목록, 탭, 화면별 API, 시안 지도(보드 이름) | `common/screens.md` |
+| 화면 시안 | claude.ai 캔버스 "작업 중" 페이지. 저장소에는 보드 이름만 |
 | 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
 | 이벤트 | `common/events.md` |
 | 테스트 쓰는 법, 커밋 뒤 고치기, 테스트 함정 | `dev/testing.md` |

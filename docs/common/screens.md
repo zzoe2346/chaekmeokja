@@ -3,7 +3,7 @@
 화면 ID는 S01~S19이지만, 그중 S02(온보딩)는 MVP에서 빠지고 S07(소화 중)·S09(직접 선택)는 S08(되짚어 보기) 안으로 합쳐져 **실제로 만드는 화면은 16개**입니다. 따로 들어가는 화면만 ID를 주고, 시트·펼침 영역은 부모 화면의 "주요 요소"에 적습니다. 독서 세션 흐름(S05~S11)이 핵심이고, 나머지는 쌓인 문장과 해보기를 다시 보는 화면입니다.
 
 - **모양은 시안, 동작은 기능 명세**(그 기능의 작업 폴더). 둘이 다르면 기능 명세를 따르고 시안을 고친다.
-- 시안은 한 상태만 그렸다. 빈 상태·로딩·에러는 기능 명세의 완료 기준과 [`../design/design-system.md`](../design/design-system.md)의 컴포넌트로 만든다.
+- 시안에 없는 빈 상태·로딩·에러는 기능 명세의 완료 기준과 [`../design/design-system.md`](../design/design-system.md)의 컴포넌트로 만든다.
 
 ## 탭과 흐름
 
@@ -43,40 +43,48 @@
 
 ## 시안
 
-이미지는 `../design/screens/*.png`(390×844pt를 2배로 찍음), 정확한 간격·크기·색 값은 같은 이름의 `.html`에 있습니다.
+시안은 [캔버스](https://claude.ai/artifact/WGA57qH2KkUeenfHqFR1Y2)(claude.ai, 비공개) "작업 중" 페이지에 있다. 아래 "보드"는 그 페이지의 보드 파일 이름이고, 정확한 간격·크기·색 값은 보드 HTML에 있다. 읽는 법과 바꾸는 순서는 [`../design/README.md`](../design/README.md).
 
-| 화면 | 상태 | 시안 | 동작 기준 |
+| 화면 | 상태 | 보드 | 동작 기준 |
 | --- | --- | --- | --- |
-| S01 로그인 | 첫 가입: 나이 확인과 약관 | [`S01-agreement`](../design/screens/S01-agreement.png) | `work/2026-10-30-auth/spec.md` AUTH-04 |
-| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | [`S03-library`](../design/screens/S03-library.png) | `work/2026-11-04-book-library/spec.md` LIB-01 |
-| S03 서재 | 독서 시작: 책 고르기 시트 | [`S03-book-picker`](../design/screens/S03-book-picker.png) | `work/2026-11-05-session-reading/spec.md` SES-01 |
-| S05 독서 중 | 타이머, 촬영 버튼 | [`S05-reading`](../design/screens/S05-reading.png) | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
-| S06 촬영 | 찍은 직후 썸네일 | [`S06-capture`](../design/screens/S06-capture.png) | CAP-01~04 |
-| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | [`S08-review`](../design/screens/S08-review.png) | `work/2026-11-05-review-look-back/spec.md` REV-01~06, REV-12 |
-| S08 되짚어 보기 | 표시 없는 사진(핵심 문장이 주인공) | [`S08-review-no-mark`](../design/screens/S08-review-no-mark.png) | REV-06 |
-| S08 되짚어 보기 | 이 페이지의 다른 문장 펼침(S09) | [`S08-review-more`](../design/screens/S08-review-more.png) | REV-14 |
-| S08 되짚어 보기 | 3문장 이상 묶음 나누기 | [`S08-review-split`](../design/screens/S08-review-split.png) | REV-04, REV-05 |
-| S08 되짚어 보기 | 글자를 거의 못 읽은 사진 | [`S08-review-low-ocr`](../design/screens/S08-review-low-ocr.png) | REV-08 |
-| S08 되짚어 보기 | 아직 안 올라간 사진, 마치기 잠김 | [`S08-review-uploading`](../design/screens/S08-review-uploading.png) | REV-15, CAP-05 |
-| S08 직접 입력 시트 | 원본 보며 입력 | [`S08-manual-input`](../design/screens/S08-manual-input.png) | REV-10 |
-| S10 해보기 제안 | 3개 중 2개 고름 | [`S10-action-suggestions`](../design/screens/S10-action-suggestions.png) | `work/2026-11-05-action-suggest/spec.md` ACT-01~03 |
-| S13 문장 상세 | 연관 있는 문장, 해보기 | [`S13-highlight-detail`](../design/screens/S13-highlight-detail.png) | `work/2026-11-05-highlight-my-sentences/spec.md` MY-03~05 |
-| S13 AI로 고치기 시트 | 미리 보기와 적용 | [`S13-ai-fix`](../design/screens/S13-ai-fix.png) | MY-05, P-MY-02 |
-| S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | [`S14-actions`](../design/screens/S14-actions.png) | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
-| S16 복습 카드 | 연관 있는 문장 1개, 확인 | [`S16-review-card`](../design/screens/S16-review-card.png) | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
-| S18 해보기 상세 | 해볼 것 상태 | [`S18-action-detail`](../design/screens/S18-action-detail.png) | `work/2026-11-05-action-suggest/spec.md` MY-07, MY-08 |
-| S19 업데이트 필요 | 최소 버전보다 낮을 때 | [`S19-update-required`](../design/screens/S19-update-required.png) | 위 표 S19 |
+| S01 로그인 | 첫 가입: 나이 확인과 약관 | `v2-Agreement` | `work/2026-10-30-auth/spec.md` AUTH-04 |
+| S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
+| S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
+| S05 독서 중 | 타이머, 촬영 버튼 | `v2-Reading` | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
+| S06 촬영 | 찍은 직후 썸네일 | `v2-Capture` | CAP-01~04 |
+| S06 촬영 | 흐린 사진 경고 | `v2-CaptureBlur` | `work/2026-11-05-photo-capture/spec.md` P-CAP-02 |
+| S08 되짚어 보기 | 표시한 문장 + 추천, 소화 중 | `v2-Review` | `work/2026-11-05-review-look-back/spec.md` REV-01~06, REV-12 |
+| S08 되짚어 보기 | 표시 없는 사진(핵심 문장이 주인공) | `v2-ReviewNoMark` | REV-06 |
+| S08 되짚어 보기 | 이 페이지의 다른 문장 펼침(S09) | `v2-ReviewMore` | REV-14 |
+| S08 되짚어 보기 | 3문장 이상 묶음 나누기 | `v2-ReviewSplit` | REV-04, REV-05 |
+| S08 되짚어 보기 | 글자를 거의 못 읽은 사진 | `v2-ReviewLowOCR` | REV-08 |
+| S08 되짚어 보기 | 아직 안 올라간 사진, 마치기 잠김 | `v2-ReviewUpload` | REV-15, CAP-05 |
+| S08 직접 입력 시트 | 원본 보며 입력 | `v2-ManualInput` | REV-10 |
+| S10 해보기 제안 | 3개 중 2개 고름 | `v2-Action` | `work/2026-11-05-action-suggest/spec.md` ACT-01~03 |
+| S11 독서 완료 요약 | 읽은 시간, 사진, 문장, 해보기 | `v2-Summary` | `work/2026-11-05-action-suggest/spec.md` ACT-05 |
+| S11 독서 완료 요약 | 첫 문장 세션의 알림 시간 묻기 시트 | `v2-SummaryNotify` | ACT-06 |
+| S12 내 문장 | 최근 순 목록, 검색 | `v2-MySentences` | `work/2026-11-05-highlight-my-sentences/spec.md` MY-01, MY-02 |
+| S12 내 문장 | 책 고르기 시트(채택, `GET /highlights?bookId=`) | `v2-MySentencesA` | MY-01 |
+| S13 문장 상세 | 연관 있는 문장, 해보기 | `v2-HighlightDetail` | `work/2026-11-05-highlight-my-sentences/spec.md` MY-03~05 |
+| S13 AI로 고치기 시트 | 미리 보기와 적용 | `v2-AIFix` | MY-05, P-MY-02 |
+| S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | `v2-MyActions` | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
+| S16 복습 카드 | 연관 있는 문장 1개, 확인 | `v2-ReviewCard` | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
+| S17 설정 | 복습 알림, 계정, 도움말, 계정 삭제 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
+| S17 설정 | 기기 알림 꺼짐, 올리는 중이라 로그아웃 막힘 | `v2-SettingsBlocked` | SET-01, SET-04 |
+| S17 계정 삭제 | 1단계 사유 고르기 | `v2-DeleteReason` | SET-05 |
+| S17 계정 삭제 | 2단계 마지막 확인 | `v2-DeleteConfirm` | SET-05 |
+| S18 해보기 상세 | 해볼 것 상태 | `v2-ActionDetail` | `work/2026-11-05-action-suggest/spec.md` MY-07, MY-08 |
+| S19 업데이트 필요 | 최소 버전보다 낮을 때 | `v2-UpdateRequired` | 위 표 S19 |
+
+`v2-MySentencesB`~`D`는 S12에서 보류한 대안이다. 따르지 않는다.
 
 ### 시안이 없는 화면
 
-기능 명세와 디자인 시스템의 컴포넌트로 만든다. 필요하면 만들기 전에 시안을 먼저 그린다.
+기능 명세와 디자인 시스템의 컴포넌트로 만든다. 필요하면 만들기 전에 캔버스에 시안을 먼저 그린다(SEO-31).
 
 | 화면 | 참고 |
 | --- | --- |
 | S01 로그인 버튼 화면 | 소셜 로그인 버튼은 각 공급자 가이드를 따른다(AUTH-01) |
 | S04 책 추가 | 제목·저자 입력(LIB-03) |
-| S11 독서 완료 요약 | `work/2026-11-05-action-suggest/spec.md` ACT-05, 첫 문장 세션의 알림 묻기 ACT-06 |
-| S12 내 문장 | `work/2026-11-05-highlight-my-sentences/spec.md` MY-01, MY-02. 카드는 SentenceCard |
 | S15 책 상세 | LIB-04~06 |
-| S17 설정 | SET-01~06 |
 | 빈 상태·로딩·에러 | 각 기능 명세의 완료 기준 문구 |

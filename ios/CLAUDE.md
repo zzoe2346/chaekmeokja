@@ -6,16 +6,16 @@
 
 | 무엇 | 문서 |
 | --- | --- |
-| 화면 목록, 탭 구성, 화면별 API, 상태별 시안 | `docs/common/screens.md` |
+| 화면 목록, 탭 구성, 화면별 API, 상태별 시안 보드 | `docs/common/screens.md` |
 | 화면 동작(완료 기준) | 그 기능의 가장 최근 작업 폴더 `intent.md`(옛 `2026-10-30-<기능>` 폴더는 `spec.md` 요구사항 절) |
 | 색·글자·간격·컴포넌트, 말투, 화면 표기 | `docs/design/design-system.md`, `docs/design/tokens.json` |
-| 시안 이미지와 정확한 값 | `docs/design/screens/*.png`, 같은 이름의 `.html` |
+| 시안 모양과 정확한 값 | claude.ai 캔버스 "작업 중" 페이지의 보드 HTML. Artifact 도구로 읽는다(`docs/design/README.md`). 작업 폴더 spec의 `screens:` 줄에 적힌 버전을 본다 |
 | 주고받는 데이터 | 같은 작업 폴더의 `spec.md`, `docs/common/conventions.md` |
 
 ## 화면 만들기
 
 - **모양은 시안, 동작은 기능 명세.** 둘이 다르면 기능 명세를 따르고, 시안을 고치자고 알린다.
-- 시안은 한 상태만 그렸다. 빈 상태·로딩·에러는 기능 명세의 완료 기준 문구와 컴포넌트로 만든다.
+- 시안에 없는 빈 상태·로딩·에러는 기능 명세의 완료 기준 문구와 컴포넌트로 만든다.
 - 화면보다 컴포넌트(`design-system.md` "컴포넌트")를 먼저 만들고 화면에서 쓴다.
 - 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 시안의 색 값을 하드코딩하지 않는다. 강조색은 AccentColor.
 - 화면 문구는 `design-system.md` "말투"와 "화면 표기"(중앙점 쓰지 않기)를 따른다. 화면에서는 "해보기", 코드에서는 `action`.

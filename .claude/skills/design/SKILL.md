@@ -77,6 +77,7 @@ spec을 다 쓰면 `verify-reviewer` 에이전트(`.claude/agents/verify-reviewe
 - 폴더마다 이유를 괄호에 한 줄. 이미 머지된 폴더는 적지 않는다. 없으면 `none`.
 - 옛 형식 폴더(`2026-10-30-*`)는 적지 않는다. 그 기능이 아직 구현되지 않았으면 depends가 아니라 Deferred에 적는다(`queue_status`가 `invalid`로 본다).
 - `roadmap:`에 `docs/dev/roadmap.md` 표의 순서 번호를 적는다. `/queue`가 이 번호 순서로 꺼낸다.
+- ios 폴더는 `screens:`에 따르는 시안을 적는다. 보드 이름은 `docs/common/screens.md` "시안"에서, 버전은 Artifact 도구로 캔버스를 읽어 그 결과의 버전을 적는다(`docs/design/README.md`). 시안이 없는 화면이면 `screens: none (시안 없음)`.
 
 ### Dependencies 쓰기
 
@@ -118,6 +119,7 @@ intent: [intent.md](intent.md) · previous: <이어받는 작업 폴더, 없으�
 depends: <먼저 머지돼야 하는 작업 폴더 (이유), 여럿이면 쉼표로. 없으면 none>
 roadmap: <docs/dev/roadmap.md의 순서 번호>
 linear: <SEO-<n>, Linear 도구가 없으면 none>
+screens: <ios만. 따르는 캔버스 보드 이름(v2-…)과 캔버스 버전, 다른 도메인은 이 줄을 지운다>
 
 ## Design
 <!-- API(요청·응답·에러), 데이터 변경.
