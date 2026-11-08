@@ -112,6 +112,21 @@ UPDATE page_images SET status = 'ready', ocr_confidence = %(ocr_confidence)s, up
 WHERE id = %(image_id)s
 """
 
+# 실패 쓰기. 횟수가 남았으면 간격 뒤 다시 대기, 다 썼으면 끝(P-JOB-02)
+_RETRY_JOB = """
+UPDATE processing_jobs
+SET status = 'queued', run_after = now() + make_interval(secs => %(delay)s), locked_until = NULL,
+    last_error = %(kind)s, updated_at = now()
+WHERE id = %(id)s AND attempts = %(attempts)s AND status = 'processing'
+"""
+
+_FAIL_JOB = """
+UPDATE processing_jobs SET status = 'failed', locked_until = NULL, last_error = %(kind)s, updated_at = now()
+WHERE id = %(id)s AND attempts = %(attempts)s AND status = 'processing'
+"""
+
+_PHOTO_STATUS = "UPDATE page_images SET status = %(status)s, updated_at = now() WHERE id = %(image_id)s"
+
 
 class _NotMine(Exception):
     """시도 번호 조건이 0행. 트랜잭션째 되돌리려고 낸다(에러가 아니다)."""
@@ -215,3 +230,28 @@ class JobQueue:
                         ],
                     )
             conn.execute(_PHOTO_READY, {"image_id": job.image_id, "ocr_confidence": result.ocr_confidence})
+
+    def fail(self, job: ClaimedJob, kind: str) -> bool:
+        """실패 쓰기. 횟수가 남았으면 작업(과 사진) queued, 다 썼으면 failed. `kind`는 정해진 실패 종류만.
+
+        시도 번호가 내 것이 아니면 아무것도 쓰지 않고 False. DB 예외는 되돌린 뒤 그대로 낸다.
+        """
+        try:
+            self._fail(job, kind)
+        except _NotMine:
+            return False
+        return True
+
+    def _fail(self, job: ClaimedJob, kind: str) -> None:
+        params = {"id": job.id, "attempts": job.attempts, "kind": kind}
+        retry = job.attempts < self._settings.max_attempts
+        with self._transaction() as conn:
+            if retry:
+                written = conn.execute(_RETRY_JOB, {**params, "delay": self._settings.retry_delay(job.attempts)})
+            else:
+                written = conn.execute(_FAIL_JOB, params)
+            if written.rowcount == 0:
+                raise _NotMine
+            if job.job_type == ANALYZE_PHOTO:
+                status = "queued" if retry else "failed"
+                conn.execute(_PHOTO_STATUS, {"status": status, "image_id": job.image_id})

@@ -35,6 +35,14 @@ Reviewed: none
 | `embed_highlight`를 가져가면 처리 없이 임대만 씀 | Medium | kept | 단위 4(worker-embed)가 닫음. 실행 반복(단위 5)이 그 뒤라 이 사이에 큐를 도는 프로세스가 없음 | worker-analyze-complete |
 | 완료 쓰기가 0행이어도 같은 로그 | Low | fixed | 로그에 `written=` 칸을 더함 | worker-analyze-complete |
 | `_PHOTO_READY`에 사진 상태 조건 없음 | Low | kept | 같은 트랜잭션의 작업 쓰기가 시도 번호로 먼저 막음. 결과가 같음 | worker-analyze-complete |
+| 파이프 값을 풀지 못하면(UnpicklingError 등) 실패 쓰기 없이 예외 | Medium | fixed | `invalid_result`로 실패 쓰기 | worker-analyze-failure |
+| 모양이 틀린 결과(순회 불가 sentences, 불리언 순위, 정수 아닌 묶음, NaN 신뢰도)가 예외 또는 통과 | Medium | fixed | 결과 검사가 예외 없이 거르고 `invalid_result`. spec 목록보다 넓힘 | worker-analyze-failure |
+| 자식 예외 표시가 일반 문자열 `"error"` | Low | fixed | 따로 둔 형(`_ChildError`)으로 바꿈 | worker-analyze-failure |
+| HEAD 응답에 크기가 없으면 KeyError | Low | fixed | `storage_error`로 바꿈 | worker-analyze-failure |
+| `poll` 뒤 `recv`에 제한 시간 없음(자식이 반쯤 쓰고 멈춤) | Medium | kept | 자식은 한 번 보내고 끝나고, 죽으면 EOF로 풀림. 멈춘 채 살아 있는 경우만 남아 드묾 | worker-analyze-failure |
+| V19가 GET이 없었는지 직접 보지 않음 | Medium | kept | 테스트 커밋 뒤라 판정 줄을 더할 수 없음. 구현은 HEAD로 먼저 거르고 GET도 상한+1까지만 읽음 | worker-analyze-failure |
+| 완료·실패 쓰기의 DB 예외가 `process_one` 밖으로 나감 | Low | kept | 실행 반복(단위 5, V24)이 잡고 다시 연결. 작업은 임대가 끝나면 다시 가져감 | worker-analyze-failure |
+| 사진 본문 읽기 전체 시간 상한 없음(소켓 읽기 제한만) | Low | kept | 천천히 흘려주는 저장소는 운영 S3·SeaweedFS에서 드묾. 임대 만료로 회복 | worker-analyze-failure |
 
 ## Not tested
 
@@ -42,4 +50,6 @@ Reviewed: none
 - worker-claim: 다 쓴 작업 끝내기와 가져가기가 동시에 일어나는 경우(V3는 같은 작업을 다투는 경우만)
 - worker-analyze-complete: `complete_analyze`의 반환값(0행이면 False), 문장 INSERT 중간 실패 때 옛 문장이 되돌아오는지(V9는 사진 UPDATE에만 주입)
 - worker-analyze-complete: 분석기가 실제로 자식 프로세스에서 도는지(같은 프로세스여도 V16 통과), 기본 `EmptyAnalyzer` 경로
+- worker-analyze-failure: V19의 "GET 요청 없음"(분석기가 안 불린 것과 대조로만 봄), 응답 없는 저장소(read timeout), 403·500 코드의 `storage_error`
+- worker-analyze-failure: 풀 수 없는 파이프 값, 모양이 틀린 결과(고친 검사지만 테스트 없음)
 - worker-claim: 가져갈 때 문장이 지워졌거나 문장 행이 없는 `ClaimedJob`(단위 4 V39가 처리 쪽에서 봄)
