@@ -700,6 +700,33 @@ class CheckDocsTest(unittest.TestCase):
             self.assertIn(needle, p.stdout)
         self.assertIn("어긋남 4개", p.stdout)
 
+    def docs_repo(self, d):
+        (d / "docs/dev").mkdir(parents=True)
+        (d / "docs/dev/testing.md").write_text("# 테스트\n\n## Acceptance tests\n")
+        (d / ".claude/skills/ship").mkdir(parents=True)
+        (d / ".claude/skills/ship/SKILL.md").write_text("# ship\n")
+        (d / "CLAUDE.md").write_text("- `testing.md` \"Acceptance tests\", `nested.md` \"절\"\n")
+        run(["git", "init", "-q"], d)
+
+    def test_repo_inside_worktrees_path_is_checked(self):
+        """SEO-44: .claude/worktrees/<이름>/ 안에서 돌려도 문서를 찾는다(절대 경로로 거르지 않는다)"""
+        d = Path(tempfile.mkdtemp(prefix="docs-test-")) / ".claude/worktrees/wt"
+        self.docs_repo(d)
+        (d / "docs/dev/nested.md").write_text("# 절\n")
+        p = run([sys.executable, "-I", str(DOCS)], d, check=False)
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertIn("어긋남 0개", p.stdout)
+
+    def test_nested_worktrees_in_repo_are_skipped(self):
+        d = Path(tempfile.mkdtemp(prefix="docs-test-"))
+        self.docs_repo(d)
+        (d / ".claude/worktrees/wt/docs/dev").mkdir(parents=True)
+        (d / ".claude/worktrees/wt/docs/dev/nested.md").write_text("# 절\n")
+        p = run([sys.executable, "-I", str(DOCS)], d, check=False)
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("가리킨 파일이 없다: nested.md", p.stdout)
+        self.assertIn("어긋남 1개", p.stdout)
+
 
 class ReviewDigestTest(unittest.TestCase):
 
