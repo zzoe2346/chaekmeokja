@@ -64,15 +64,12 @@ public struct SelectRow: View {
     public var body: some View {
         let parts = parts
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s3) {
+            HStack(alignment: .top, spacing: DSSpacing.s3) {
                 Image(systemName: parts.checkSymbol)
                     .font(.title3)
                     .foregroundStyle(isSelected ? DSColor.action : DSColor.controlOff)
-                Text(parts.text)
-                    .sentenceStyle(parts.style)
-                    .foregroundStyle(isSelected ? DSColor.ink : DSColor.inkSecondary)
+                SentenceText(parts.text, style: parts.style, color: isSelected ? .ink : .inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             if let bundleLabel = parts.bundleLabel, let split = parts.splitButton {
                 HStack {

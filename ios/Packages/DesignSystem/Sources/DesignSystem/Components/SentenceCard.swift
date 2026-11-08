@@ -105,11 +105,7 @@ public struct SentenceCard: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Text(parts.quotedText)
-                .sentenceStyle(parts.style)
-                .foregroundStyle(DSColor.ink)
-                .lineLimit(parts.lineLimit)
-                .fixedSize(horizontal: false, vertical: true)
+            SentenceText(parts.quotedText, style: parts.style, color: .ink, lineLimit: parts.lineLimit)
             if let showAll = parts.showAll {
                 Button(showAll.title, action: showAll.perform)
                     .font(.subheadline.weight(.semibold))

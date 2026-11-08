@@ -54,14 +54,8 @@ public struct ActionCard: View {
                 Text(parts.header)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.brand)
-                Text(parts.phrase)
-                    .font(.headline)
-                    .foregroundStyle(DSColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(parts.quotedSource)
-                    .font(.caption)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                SentenceText(parts.phrase, textStyle: .headline, weight: .semibold, color: .ink)
+                SentenceText(parts.quotedSource, textStyle: .caption1, color: .inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

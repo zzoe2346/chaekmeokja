@@ -1,12 +1,12 @@
 # Report: iOS 디자인 시스템 컴포넌트 7종
 
-plan: [plan.md](plan.md) · Stack: #161~#166
+plan: [plan.md](plan.md) · Stack: #161~#166, #173
 
-Stopped: build: 사람이 컴포넌트 보기를 본 뒤 머지(지휘 세션 요청). 확인되면 none으로 되돌리고 /ship
+Stopped: none
 Reviewed: none
 
 ## Read first
-- slice: 이번 스택은 사람이 시뮬레이터 컴포넌트 보기에서 모양을 본 뒤 머지한다(지휘 세션 요청). `/ship` 머지를 하지 않고 멈춘다.
+- slice: 이번 스택은 사람이 시뮬레이터 컴포넌트 보기에서 모양을 본 뒤 머지했다(지휘 세션 요청). 사람이 본 뒤 한글 줄바꿈과 긴 문장 예시를 고치는 층(korean-line-break)을 더했다.
 
 ## Assumptions
 - button-sentence-card: 보조 버튼은 `.borderedProminent`에 `surface` 틴트와 `ink` 글자로 만든다 (`.bordered`는 면이 틴트 옅은 색이라 design-system.md와 다름)
@@ -16,6 +16,9 @@ Reviewed: none
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
 
 ## Changes
+- korean-line-break: 문장 글자를 단어 단위로 끊으려고 `SentenceText`(`UILabel`, `lineBreakStrategy = .hangulWordPriority`, `UIViewRepresentable`)를 더하고 SentenceCard 본문, SelectRow 문장, ActionCard 문구와 출처를 이것으로 그린다. 단어 사이에 U+2060(단어 이음)을 넣는 방법은 실제 앱에서 여전히 "시 / 작하게"로 끊겨 버렸다. spec "한글 줄바꿈" 줄을 이 방식으로 고쳤다(사람 승인 "고치고 머지")
+- korean-line-break: `UILabel`은 SwiftUI 첫 줄 기준선을 주지 않아 SelectRow 줄 맞춤을 `.firstTextBaseline`에서 `.top`으로 바꿨다
+- korean-line-break: 컴포넌트 보기 긴 문장 예시를 지어낸 113자 문장으로 바꿨다(41~90자 칸에 들던 85자 문장). 테스트가 읽도록 `ComponentGallery.Sample`을 `public`으로 열었다(`#if DEBUG` 안)
 - component-gallery: `docs/dev/roadmap.md`에 이 기능 줄(IOS, SEO-26)이 없어 로드맵 상태 칸을 고치지 않았다
 - component-gallery: 갤러리 오른쪽 위에 화면 모드(시스템, 라이트, 다크)와 가장 큰 글자 전환 메뉴를 더했다(spec에 없음, 사람 확인을 돕는 디버그 전용)
 - action-warning-card: WarningCard는 보조 동작 목록 대신 `onSecondary(Secondary)` 하나를 받는다. 어떤 보조 버튼이 있는지는 `kind`가 정한다(spec 표 "보조 동작 목록"과 다름, 화면이 버튼 묶음을 바꿀 수 없게)
@@ -48,13 +51,21 @@ Reviewed: none
 | component-gallery: "가장 큰 글자"를 끄면 글자 크기가 기본으로 고정됨 | Low | fixed | 끄면 시스템 글자 크기를 따름 | component-gallery |
 | component-gallery: 갤러리 테스트가 Release 구성에서 컴파일되지 않음 | Low | kept | 테스트 계획은 디버그로 돎(spec Decisions) | component-gallery |
 | component-gallery: 갤러리 칸이 눌러도 상태가 바뀌지 않음 | Low | kept | 칸은 상태별 고정 예시. 누르기는 각 컴포넌트 테스트가 봄 | component-gallery |
+| korean-line-break: spec은 `UILabel`로 감싸지 않는다고 했는데 감쌈 | Medium | fixed | 사람이 본 뒤 단어 단위 줄바꿈을 요청. spec 줄을 고침 | korean-line-break |
+| korean-line-break: 제안 너비가 무한이면 무한 너비를 돌려줌 | Medium | fixed | 유한 값일 때만 제안 너비를 씀 | korean-line-break |
+| korean-line-break: 4줄 제한과 말줄임이 `UILabel`에서 실제로 되는지 테스트가 안 봄 | Medium | kept | 실제 앱 화면을 찍어 4줄과 "…", "전체 보기"를 봄. 사람 확인 | korean-line-break |
+| korean-line-break: 가장 큰 글자와 굵기가 SwiftUI `Text` 때와 같은지 장담 못 함 | Medium | kept | `\.dynamicTypeSize`를 따라 글꼴을 다시 만듦. 사람 확인 | korean-line-break |
+| korean-line-break: 다크와 대비 증가 색이 `UILabel`에 닿는지 테스트가 안 봄 | Medium | kept | 동적 `UIColor`를 씀. 사람 확인 | korean-line-break |
+| korean-line-break: SelectRow 체크 아이콘과 첫 줄 세로 위치가 달라질 수 있음 | Low | kept | 실제 앱 화면에서 맞음. 큰 글자는 사람 확인 | korean-line-break |
+| korean-line-break: 그릴 때마다 `attributedText`를 다시 만듦 | Low | kept | 지금 쓰는 곳은 짧은 목록 | korean-line-break |
 
 ## Not tested
+- korean-line-break: 사람 확인. 한글 단어 단위 줄바꿈은 실제 앱 화면을 찍어 봤을 뿐 테스트가 없다(긴 문장이 단어 사이에서 끊기고, 서재 카드가 4줄과 "…"와 "전체 보기"). 다크, 대비 증가, 가장 큰 글자에서 `SentenceText`의 글자 크기와 색, VoiceOver 읽기는 보지 못했다
 - component-gallery: V20은 칸 이름만 본다. 칸 안의 뷰가 이름대로의 상태인지는 사람이 본다
 - component-gallery: App-only 출시 빌드 확인. Release 시뮬레이터 빌드 실행 파일에 `nm`으로 `ComponentGallery` 기호 0개(대조: `SelectRow` 기호 110개), `strings`로 "컴포넌트 보기" 0개. 테스트가 아니라 한 번 돌린 명령이다
 - component-gallery: 사람 확인 필요. 시뮬레이터 패널 접근이 허락되지 않아 컴포넌트 보기 화면을 찍지 못했다. 앱을 띄워 첫 화면에 "컴포넌트 보기" 버튼이 있는 것만 봤다. 볼 것: 라이트, 다크, 대비 증가, 투명도 줄이기, 가장 큰 글자(갤러리 오른쪽 위 메뉴에 화면 모드와 가장 큰 글자 전환), 버튼 글자 잘림, 한글 줄바꿈, 선택 행의 "나누기"와 행 누르기
 - action-warning-card: WarningCard 제목과 설명 문구, "직접 입력하기"와 "그대로 쓰기"가 맞는 동작을 부르는지, 목록용 카드가 실제 뷰에서 눌리지 않는지
 - review-parts: 실제 뷰 누르기(행과 나누기 버튼 겹침, 셀 전체 누르기), VoiceOver 사용자 지정 동작, 색과 글자 스타일, 진행 막대의 실제 비율과 4pt 높이. 사람이 컴포넌트 보기에서 본다
 - button-sentence-card: 버튼 면과 글자 색, 캡슐이 실제로 그려지는지, 보조와 유리 버튼의 가장 큰 글자 크기, `Parts`가 뷰에 이어지는지(줄 수, 큰따옴표, 전체 보기, 출처 한 줄과 두 줄 전환). 사람이 컴포넌트 보기에서 본다
-- button-sentence-card: 한글 단어 단위 줄바꿈. SwiftUI `Text`에 그 설정이 없어(iOS 26 SDK에서 찾음) 시스템 기본으로 두었다. 사람 확인 필요
+- button-sentence-card: 한글 단어 단위 줄바꿈. SwiftUI `Text`에 그 설정이 없어(iOS 26 SDK에서 찾음) 시스템 기본으로 두었다. korean-line-break 층에서 고쳤다
 - tokens: `SentenceStyle`의 글꼴·줄 간격 값, 시스템 색 9개 매핑, `AccentColor`와 `brand`가 같은지(지금은 같은 파일)
