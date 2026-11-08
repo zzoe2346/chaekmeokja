@@ -144,7 +144,7 @@ put ─ POST /photos/{id}/uploaded ─→ uploaded(캐시로 남음)
   - 413·422 → 앱 버그다. 큐에서 지우고 에러 코드만 로그에 남긴다.
   - 연결 실패·5xx → `captured`에 머문다.
 - PUT 실패(연결, 주소 만료 403) → 같은 키로 다시 등록해 새 주소를 받는다(서버가 같은 `photoId`를 준다, ADR 0010).
-- 완료 통보: 202 → `uploaded`. 409 `UPLOAD_NOT_FOUND` → 다시 등록부터. 409 `INVALID_STATE`(바뀐 사진) → 큐에서 지운다.
+- 완료 통보: 202 → `uploaded`. 409 `UPLOAD_NOT_FOUND` → 다시 등록부터. 409 `INVALID_STATE`(바뀐 사진)·404(책을 지워 사진이 없어짐) → 큐에서 지운다.
 - 보이는 값: `pendingCount(sessionId:)`·`pendingCount`(`uploaded`가 아닌 수), `unregisteredCount(sessionId:)`, `localImage(photoId:)`. ⑤의 로그아웃 막기(SET-04)와 계정 삭제 확인은 `pendingCount`를 본다.
 - 지우기 입구: `removeAll()`(지금 사용자 폴더 전체, 사용자가 한 로그아웃과 ⑤의 계정 삭제 202 뒤). 지운 책의 사진은 등록·완료 통보가 404를 받아 큐에서 빠진다(위 등록 응답 처리).
 
@@ -343,7 +343,7 @@ put ─ POST /photos/{id}/uploaded ─→ uploaded(캐시로 남음)
   - V66 (SES-02) 시계 `startedAt` + 10분에 `ReadingModel`을 새로 만듦 → "10:00". 앱이 뒤로 갔다가 + 25분에 앞으로 옴 → "25:00". 대조군: 모델을 + 5분에 만들고 시계 + 10분 → "10:00"(모델 만든 시각이 아니라 `startedAt` 기준)
   - V67 (CAP-04) `put` 단계에서 `UploadQueue`를 새로 만든 뒤 가짜 백그라운드 전송이 끝을 알림 → `uploaded` 호출 1번, `state` `uploaded`. 대조군: 실패를 알림 → `uploaded` 0번, 같은 키로 등록 1번
   - V68 (CAP-05) 독서 끝(200 `done`) 뒤 큐의 `captured` 1장 → 등록 경로의 `sessionId`가 그 세션, 201 → `registered`
-  - V69 (CAP-05) 완료 통보 409 `INVALID_STATE` → 큐에서 지워짐, 폴더 없음, 다시 시도 0번. 대조군: 409 `UPLOAD_NOT_FOUND` → 같은 키로 등록 1번
+  - V69 (CAP-05) 완료 통보 409 `INVALID_STATE` / 404 → 큐에서 지워짐, 폴더 없음, 다시 시도 0번. 대조군: 409 `UPLOAD_NOT_FOUND` → 같은 키로 등록 1번
   - V70 (CAP-05) 등록이 500, 트리거 1번 → 그 사진 등록 시도 1번(되풀이 없음). 대조군: 연결 복구 알림 → 1번 더
   - V71 (CAP-04) 연결 없음에서 셔터와 확정 → 썸네일 카드, 큐 1장(`captured`), S05 사진 수 1 늘어남. 대조군: 연결 복구 알림 → 등록 1번
   - V72 (P-CAP-01) `thumbnailSeconds`를 4로 받음 → 3.9초 큐 0장 / 4.0초 큐 1장
