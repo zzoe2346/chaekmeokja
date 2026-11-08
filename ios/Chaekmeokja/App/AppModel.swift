@@ -32,6 +32,8 @@ final class AppModel {
     let highlightsAPI: any HighlightsAPI
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
+    /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
+    let photoLoader: PhotoImageLoader
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -51,7 +53,9 @@ final class AppModel {
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
-        appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer())
+        appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer()),
+        photosAPI: any PhotosAPI = NoPhotosAPI(),
+        imageFetcher: any ImageDataFetching = EphemeralImageFetcher()
     ) {
         self.appVersion = appVersion
         self.tokenStore = tokenStore
@@ -67,6 +71,7 @@ final class AppModel {
         self.highlightsAPI = highlightsAPI
         self.allBooksAPI = allBooksAPI
         self.highlightDetailAPI = highlightDetailAPI
+        self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }
@@ -177,6 +182,7 @@ final class AppModel {
         configStore.clearUserID()
         userID = nil
         libraryCache.clear()
+        photoLoader.clear()
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
@@ -186,6 +192,7 @@ final class AppModel {
             if configStore.loadUserID() != me.id {
                 // 앞 사용자의 정리가 빠졌어도(강제 종료 등) 그 문장 본문을 남기지 않는다.
                 libraryCache.clear()
+                photoLoader.clear()
             }
             userID = me.id
             configStore.saveUserID(me.id)
