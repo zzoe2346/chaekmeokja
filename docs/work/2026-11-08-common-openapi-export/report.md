@@ -10,6 +10,11 @@ Reviewed: none
 - design: springdoc은 testImplementation만, 운영에 문서 주소 없음. 로컬 프로필 켜기·Swagger UI는 버림 (spec Decisions, 위험: 노출, 묻지 않음)
 
 ## Assumptions
+- 1: V20의 "springdoc과 swagger 이름의 jar"는 "문서 주소를 만드는 jar"(`org.springdoc:*`, `io.swagger.core.v3:swagger-core*`, `swagger-ui`)로 읽는다. main에서도 `anthropic-java`가 `swagger-annotations`·`jsonschema-module-swagger-2`를 끌어와 글자 그대로면 늘 실패한다. 주석·스키마 모듈은 문서 주소를 만들지 않는다 (위험: 데이터노출)
+- 1: operationId는 `<컨트롤러 이름><메서드 이름>`(`actionList`). springdoc 기본값은 `list_1`처럼 번호가 붙어 컨트롤러를 더하면 iOS 생성 코드의 이름이 밀린다
+- 1: 안쪽 record의 스키마 이름은 바깥 타입 이름을 붙인다(`MeResponseAgreements`). 기본값은 `MeResponse.Agreements`와 `AppConfigResponse.Agreements`를 한 스키마로 합쳐 앱 설정 응답 모양이 틀린다
+- 1: 응답 media type은 `application/json`(`springdoc.default-produces-media-type`). 기본값은 `*/*`
+- 1: 쿼리 `limit`은 문서에 `string`이다. 컨트롤러가 `String`으로 받아 직접 검사하므로 코드 그대로 둔다
 - slice: 대표 응답 검증(V8~V15)은 spec의 `common/openapi/`가 아니라 `acceptance/commonopenapiexport/`에 둔다. 책·세션·문장·해보기를 만드는 도우미가 `acceptance/support`에 있고, testing.md "Acceptance tests"의 자리 규칙을 따른다. 문서 만들기·파일 검사(V1~V7, V16~V21)는 spec대로 `common/openapi/`
 - slice: 테스트 안에서 문서는 springdoc 엔드포인트를 문서 테스트에서만 켜서 받는다(`OpenApiResource` 직접 호출보다 springdoc 버전에 덜 묶인다). `server/src/test/resources/`는 고칠 수 없어(`/ship` 검사 3) 기본값 `springdoc.api-docs.enabled: false`를 `src/main/resources/application.yml`에 둔다. 다른 테스트와 V21 운영 쪽은 문서 주소가 없다(404) (위험: 데이터노출)
 - slice: 다시 만드는 명령은 spec의 `-Dopenapi.write=true` 대신 `OPENAPI_WRITE=true ./gradlew test --tests '*OpenApiExportTest' --rerun`. Gradle `-D`는 테스트 JVM에 가지 않고, 넘기려면 `build.gradle.kts`에 의존성이 아닌 줄이 필요한데 `/ship` 검사 3이 막는다. 환경 변수는 테스트 JVM까지 간다
@@ -18,10 +23,24 @@ Reviewed: none
 - slice: spec의 위험 이름 "노출"은 risk.md의 `데이터노출`로 읽는다
 
 ## Changes
+- 1: V17 준비 고침. 두 번째 빌드(`SecondBuild`)가 설정 값 하나를 더해 컨텍스트를 하나 더 띄우던 것을 같은 컨텍스트로 바꿨다. 전체 실행에서 테스트 JVM 힙(512MB)이 넘쳐 `OutOfMemoryError`와 뒤 테스트의 DB 연결 거부가 났다(lessons.md 2026-11-07과 같음). 대신 `springdoc.cache.disabled: true`로 요청마다 문서를 처음부터 다시 만든다
+- 1: springdoc 만들기 설정을 `src/main/resources/application.yml`의 `springdoc`에 뒀다(`server/src/test/resources/`는 `/ship` 검사 3이 막는다). 운영 classpath에 springdoc이 없어 효력은 테스트에만 있다
 
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 계약: operationId에 `_N` 번호가 붙어 컨트롤러를 더하면 iOS 메서드 이름이 바뀐다(리뷰 ①) | Medium | fixed | `OperationCustomizer`로 `<컨트롤러><메서드>` | 1 |
+| 계약: 응답 media type이 `*/*`(리뷰 ①) | Medium | fixed | `default-produces-media-type: application/json` | 1 |
+| 계약: 안쪽 record 이름이 겹쳐 `AppConfigResponse.Agreements`가 `MeResponse.Agreements`로 덮인다(구현 중 찾음) | Medium | fixed | 스키마 이름에 바깥 타입 이름을 붙인다 | 1 |
+| 계약: 쿼리 `limit`이 `string`(리뷰 ①) | Low | kept | 코드가 `String`으로 받는다. 문서는 코드 그대로 | 1 |
+| 데이터노출: 이 층 파일에 `security`·`ErrorResponse`가 없다(리뷰 ②) | Medium | kept | 단위 2(V3·V4·V6·V7)가 채운다. 스택은 한꺼번에 머지된다 | 1 |
+| 계약: 대표 응답 스키마 검증이 이 층에 없다(리뷰 ②) | Medium | kept | 단위 3(V9~V15)이 채운다 | 1 |
+| V20 하위 프로세스 gradle이 바깥 실행과 겹치면 느리다(리뷰 ①②) | Low | kept | 5분 제한이 있고 CI는 한 번만 돈다 | 1 |
+| 운영 쪽 V21이 401·404를 가리지 않는다(리뷰 ②) | Low | kept | 2xx가 아니면 문서 주소가 없다는 spec 그대로 | 1 |
 
 ## Not tested
+- 1: 쿼리·경로 파라미터 타입과 `required`, `operationId`의 유일성·안정성은 테스트가 보지 않는다
+- 1: `OPENAPI_WRITE=true`가 실제로 Gradle 테스트 JVM까지 가는지는 테스트가 보지 않는다(V19는 임시 파일로 흉내 낸다). 손으로 돌려 파일이 만들어지는 것은 봤다
+- 1: V16 대조는 첫 줄만 바꾼 사본이다
+- 1: `docs/common/openapi.yaml`은 Gradle 테스트 입력이 아니라, 이 파일만 고치면 로컬 `./gradlew test`가 UP-TO-DATE로 건너뛸 수 있다. CI는 처음부터 돈다

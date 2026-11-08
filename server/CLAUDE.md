@@ -35,6 +35,14 @@ docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(Seaw
 ./gradlew bootRun           # 로컬 실행. API는 /v1 아래(예: /v1/app-config)
 ```
 
+- **OpenAPI 문서**: `docs/common/openapi.yaml`은 서버 코드로 만든다. 손으로 고치지 않는다. API(컨트롤러, 요청·응답 record)를 바꿨으면 같은 PR에서 다시 만든다. 다르면 `OpenApiExportTest`가 실패한다.
+
+  ```bash
+  OPENAPI_WRITE=true ./gradlew test --tests '*OpenApiExportTest' --rerun
+  ```
+
+  - 만들기 설정은 `src/test/java/.../common/openapi/OpenApiConfig`와 `application.yml`의 `springdoc`. springdoc은 테스트 classpath에만 있다(운영에 문서 주소 없음).
+
 ## 패키지 구조 (기능별)
 
 아래는 목표 구조다. 패키지는 그 기능을 작업할 때 만든다.
