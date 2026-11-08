@@ -1,11 +1,14 @@
 # Report: iOS API 클라이언트 생성과 인증
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #176~#181 (먼저 머지: #175)
 
 Stopped: none
 Reviewed: none
 
 ## Read first
+- ship: `FAIL #177(generated-client) 3 고칠 수 없는 곳을 바꿨다(M): .github/workflows/ios-ci.yml`, `(A): scripts/sync_openapi.sh`. #175가 같은 바이트를 담는다. #175 머지 → `gh stack rebase` → 다시 `/ship`이면 빠진다
+- ship: 스크립트 의심 검사 red. `FAIL #181(login-logout) red 구현 전 실행이 안 됐다: 이 커밋이 더한 @DisplayName·@Test("…")가 없다(공통 도우미 밖)`. 다른 층도 센 수가 모자란다(#178 2/4, #179 1/8, #180 1/3). `scripts/test_names.py`가 `@Test("…")`를 한 줄에서만 읽는데, 긴 이름은 swift-format이 `@Test(` 다음 줄로 감싼다. 같은 테스트는 CI JUnit에서 이름대로 돌았다(`PASS stack V Verify 22개 중 22개`), 각 층 테스트 커밋에서 이 Mac의 `xcodebuild test`는 모두 실패했다(`/build` 기록)
+- build: `.github/workflows/ios-ci.yml`(`-skipPackagePluginValidation`)과 `scripts/sync_openapi.sh`는 `/ship` 검사 3이 작업 폴더에서 막는 곳이라 폴더 없는 PR #175로 나눴다. 스택의 같은 변경은 #175와 바이트가 같아 rebase하면 빠진다. #175가 머지되기 전에는 `/ship`이 검사 3에서 걸린다. spec "놓는 곳"·Decisions가 이 두 곳을 스택에 두라고 한 것과 다르다
 - design: 토큰을 키체인 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`로 둔다 (spec Decisions, 위험: 인증)
 - design: 갱신 응답이 끊기면 거듭 시도하지 않고 다음 401 때 다시 갱신한다. 서버가 이미 토큰을 바꿨으면 로그아웃될 수 있다 (spec Decisions, 위험: 인증)
 - design: 동시 갱신 막기는 `TokenRefresher` actor 하나. 앱 확장이 생기면 다시 본다 (spec Decisions, 위험: 동시성)
@@ -16,10 +19,12 @@ Reviewed: none
 - slice: `KeychainTokenStore`(V16)는 `TokenStore`가 처음 생기는 단위 2에 둔다
 
 ## Changes
+- ship: 검사 3 #175(CI 플래그, `scripts/sync_openapi.sh`)와 #183(여러 줄 `@Test(` 읽기)이 main에 머지된 뒤 스택을 rebase했다. 스택의 같은 바이트 변경은 빠졌다
 - generated-client: `ios/Chaekmeokja.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`를 커밋한다. 세 패키지와 따라오는 패키지 버전을 고정한다 (plan Touches에 없던 파일)
 - generated-client: `APIError.network`의 값은 `URLError.Code`로 둔다. 원래 에러를 통째로 두면 `ClientError` 설명에 요청 헤더가 섞일 수 있다
 - auth-header: V16(키체인)은 패키지 테스트에서 `-34018`(키체인 권한 없음)이 나서 앱 테스트 타깃 `ios/ChaekmeokjaTests/KeychainTokenStoreTests.swift`로 옮겼다(spec Decisions). 테스트 커밋을 올리기 전에 고쳐 처음부터 그 자리에 둔다
 - token-refresh: V19는 `POST /books` 대신 `photoRegister`(`POST /sessions/{sessionId}/photos`)로 확인한다. openapi.yaml의 `bookAdd`에는 `Idempotency-Key` 헤더가 없다. 재전송 코드는 operation과 상관없이 같다
+- login-logout: `login(appleIdentityToken:)`은 값을 돌려주지 않는다(spec이 반환을 정하지 않음). S01 화면이 `isNewUser`가 필요하면 그 폴더에서 더한다
 
 ## Risk decisions
 
@@ -40,6 +45,9 @@ Reviewed: none
 | `UNAUTHORIZED`가 아닌 401은 갱신하지 않는 분기에 테스트가 없다 | Low | kept | spec 동작과 같고 Verify에 없다 | token-refresh |
 | 갱신이 `REFRESH_TOKEN_INVALID`가 아닌 401·5xx면 저장소를 두고 다음 401에 다시 갱신한다 | Medium | kept | spec은 그 코드만 로그아웃으로 정했다. 다른 코드에 지우면 서버 일시 장애로 로그아웃된다 | refresh-logged-out |
 | 갱신 401 본문이 `ErrorResponse`가 아니면 저장소를 두고 `APIError.from`으로 끝난다 | Low | kept | 같은 이유 | refresh-logged-out |
+| `logout()` 중에 `login()`이 끝나면 새 토큰이 지워질 수 있다 | Medium | kept | 두 호출을 겹쳐 부르는 화면이 아직 없다. 로그인 화면 폴더에서 직렬화를 정한다 | login-logout |
+| 갱신 거절 경로의 `logout()`이 `.loggedOut`을 한 번 더 낼 수 있다 | Low | kept | 저장소는 어차피 비고, 이벤트는 로그인 화면으로 보내는 신호일 뿐이다 | login-logout |
+| `KeychainTokenStore.save` 실패를 `login`이 모른다 | Low | kept | auth-header의 같은 줄과 같은 판단 | login-logout |
 
 ## Not tested
 - generated-client: V13은 `.network`의 `URLError` 코드까지는 보지 않는다(케이스만)
@@ -53,3 +61,5 @@ Reviewed: none
 - token-refresh: 갱신 200의 본문 디코딩 실패, 동시 5개 중 갱신 network 실패 때 대기자 모두 같은 에러
 - refresh-logged-out: 갱신이 `REFRESH_TOKEN_INVALID` 아닌 401로 실패할 때 저장소·이벤트가 그대로인지(코드 비교를 빼도 V9·V10·V21은 통과)
 - refresh-logged-out: 이벤트 수는 200ms 동안 모은 것만 센다
+- login-logout: 다시 보낸 로그아웃도 401일 때, 갱신 거절 중 `logout()`의 이벤트
+- login-logout: V17은 `APIError`·`AuthEvent`만 본다. `Tokens` 출력은 보지 않는다

@@ -48,8 +48,9 @@ struct AuthMiddleware: ClientMiddleware {
         case .failed(let error):
             throw error
         case .refreshed(let fresh):
+            let retryBody = try Self.retryBody(operationID: operationID, original: bodyData, tokens: fresh)
             // 다시 보낸 요청이 또 401이어도 더 갱신하지 않는다.
-            return try await next(authorized(request, with: fresh.accessToken), bodyData.map { HTTPBody($0) }, baseURL)
+            return try await next(authorized(request, with: fresh.accessToken), retryBody.map { HTTPBody($0) }, baseURL)
         }
     }
 
@@ -57,6 +58,15 @@ struct AuthMiddleware: ClientMiddleware {
         var request = request
         request.headerFields[.authorization] = "Bearer \(accessToken)"
         return request
+    }
+
+    /// 다시 보낼 본문. 첫 요청 그대로 보내되, 로그아웃은 갱신으로 받은 새 리프레시 토큰으로 바꾼다.
+    /// 옛 값은 갱신으로 이미 폐기돼 다시 쓰면 탈취로 보인다(spec Decisions).
+    private static func retryBody(operationID: String, original: Data?, tokens: Tokens) throws -> Data? {
+        guard operationID == Operations.authLogout.id else {
+            return original
+        }
+        return try JSONEncoder().encode(Components.Schemas.RefreshTokenRequest(refreshToken: tokens.refreshToken))
     }
 
     private static func errorCode(in data: Data?) -> String? {
