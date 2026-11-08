@@ -1,6 +1,6 @@
 # Report: 워커 기반, 작업 큐 가져가기와 결과 저장 뼈대
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #192~#197
 
 Stopped: none
 Reviewed: none
@@ -23,6 +23,7 @@ Reviewed: none
 
 ## Changes
 
+- slice: 원격의 옛 `work/2026-11-05-worker-foundation/docs` 브랜치는 #160 머지 때 이미 지워져 있어 강제 푸시 없이 올림(Assumptions의 `--force-with-lease`는 필요 없었음). 로컬 추적 정보만 `git fetch --prune`으로 정리
 - worker-claim: 테스트 작성자가 쓰는 동안 같은 작업 트리에 구현 초안을 먼저 둬, 구현 전 실패는 초안을 치운 뒤 따로 돌려 봄(모듈 없음으로 모으기 실패, V25 실패). 테스트는 초안의 생성자 인자 수(`JobQueue(conninfo, settings)`)만 따름
 
 ## Risk decisions

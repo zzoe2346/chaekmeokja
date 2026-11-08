@@ -18,14 +18,14 @@
 | 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 | SES 완료 #70 #71 #73~#76, CAP 완료 #90~#97 |
 | 5 | `review` | 워커 결과(페이지 문장, 표시)는 인수 테스트 지원 코드로 흉내 낸다 | ADR 0013 채택 | 완료 #100~#107 |
 | 6 | `action` | 해보기 제안·저장·목록 | ADR 0014 채택 | 완료 #110~#118 |
-| 7 | `highlights` | MY-04 비슷한 문장과 임베딩은 마지막에 | 임베딩 모델은 ADR 0025로 정함 | 완료 #122~#130 (워커 `embed_highlight` 남음) |
+| 7 | `highlights` | MY-04 비슷한 문장과 임베딩은 마지막에 | 임베딩 모델은 ADR 0025로 정함 | 완료 #122~#130 (워커 `embed_highlight`는 #196) |
 | 8 | `reminder` | 오늘의 복습, 푸시 | | 완료 #133~#138 |
 
 ## 워커
 
 서버와 따로 간다. 실험 결과는 `docs/dev/experiments.md`에 적는다.
 
-- [ ] 기반(큐 가져가기·결과 저장 뼈대, `embed_highlight`): `2026-11-05-worker-foundation`
+- [x] 기반(큐 가져가기·결과 저장 뼈대, `embed_highlight`): `2026-11-05-worker-foundation` 완료 #192~#197
 
 - [ ] 칠해진 영역을 문장으로 바꾸는 규칙 정하기
 - [ ] 한국어 OCR 후보 비교: Apple Vision, CLOVA OCR 등을 같은 사진으로. 앱이 기기 OCR 결과(`clientOcr`)를 함께 보내는 하이브리드 포함. 기기 OCR PoC는 `poc/ios-ocr` 브랜치에 있다(main에는 없음)
