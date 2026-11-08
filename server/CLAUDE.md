@@ -42,6 +42,7 @@ docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(Seaw
   ```
 
   - 만들기 설정은 `src/test/java/.../common/openapi/OpenApiConfig`와 `application.yml`의 `springdoc`. springdoc은 테스트 classpath에만 있다(운영에 문서 주소 없음).
+  - 응답 record의 칸은 모두 필수다. `null`이 될 수 있는 칸은 `org.jspecify.annotations.Nullable`을 붙인다(문서에서 `type: [<타입>, "null"]`). `@JsonInclude(NON_NULL)` 안의 `@Nullable` 칸은 필수가 아니다.
 
 ## 패키지 구조 (기능별)
 

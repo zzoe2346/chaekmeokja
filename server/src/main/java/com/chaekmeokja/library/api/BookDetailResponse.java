@@ -7,12 +7,14 @@ import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.library.application.BookDetail;
 import com.chaekmeokja.session.EndedSession;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}, {@code actionCount}.
  * {@code highlightCount}는 highlight가, {@code actionCount}는 action이 센다.
  */
-record BookDetailResponse(String id, String title, String author, String status, int highlightCount,
-		Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal, int actionCount) {
+record BookDetailResponse(String id, String title, @Nullable String author, String status, int highlightCount,
+		@Nullable Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal, int actionCount) {
 
 	static BookDetailResponse from(BookDetail detail) {
 		BookSummary book = detail.book();

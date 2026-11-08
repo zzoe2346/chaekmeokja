@@ -12,12 +12,14 @@ import com.chaekmeokja.library.application.TodayReviewLine;
 import com.chaekmeokja.session.OpenSession;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * {@code GET /library}(spec "GET /library"). {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}는
  * reminder가, {@code recentHighlights}는 highlight가 채운다.
  */
-record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,
-		long readingBookTotal, long finishedBookCount, TodayReviewItem todayReview, List<RecentHighlight> recentHighlights) {
+record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,
+		long readingBookTotal, long finishedBookCount, @Nullable TodayReviewItem todayReview, List<RecentHighlight> recentHighlights) {
 
 	static LibraryResponse from(Library library) {
 		return new LibraryResponse(OpenSessionItem.from(library.openSession()),
@@ -38,7 +40,7 @@ record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, l
 	}
 
 	/** 오늘의 복습 문장. {@code text}는 보일 글이고 자르지 않는다 */
-	record ReviewHighlightItem(String id, String text, String bookTitle, Integer page, Instant savedAt) {
+	record ReviewHighlightItem(String id, String text, String bookTitle, @Nullable Integer page, Instant savedAt) {
 	}
 
 	/** 최근에 남긴 문장 한 줄(LIB-01) */
@@ -60,8 +62,8 @@ record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, l
 	 * 제안 수({@code docs/work/2026-11-05-action-suggest/spec.md})를 갖는다. 그 줄에 없는 칸은 내보내지 않는다.
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
-	record PendingItem(String type, String sessionId, String bookTitle, Integer photoCount, Integer remainingPhotoCount,
-			Integer suggestionCount, Instant endedAt) {
+	record PendingItem(String type, String sessionId, String bookTitle, @Nullable Integer photoCount, @Nullable Integer remainingPhotoCount,
+			@Nullable Integer suggestionCount, Instant endedAt) {
 
 		static PendingItem from(PendingLine line) {
 			return switch (line) {
@@ -75,7 +77,7 @@ record LibraryResponse(OpenSessionItem openSession, List<PendingItem> pending, l
 	}
 
 	/** 책 한 권의 모양({@code GET /books}의 항목과 같다) */
-	record ReadingBook(String id, String title, String author, String status, int highlightCount, Instant lastReadAt,
+	record ReadingBook(String id, String title, @Nullable String author, String status, int highlightCount, @Nullable Instant lastReadAt,
 			Instant createdAt) {
 
 		static ReadingBook from(BookSummary book, int highlightCount) {

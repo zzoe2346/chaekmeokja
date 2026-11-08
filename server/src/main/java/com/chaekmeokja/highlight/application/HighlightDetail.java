@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.chaekmeokja.highlight.HighlightActions.HighlightAction;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 문장 하나(MY-03, spec "GET /highlights/{highlightId}"). 목록 항목 모양에 더한다.
  *
@@ -13,8 +15,8 @@ import com.chaekmeokja.highlight.HighlightActions.HighlightAction;
  * @param photoId 사진의 공개 ID(ph_…)
  * @param actions 이 문장이 출처인 저장한 해보기
  */
-public record HighlightDetail(String id, String text, int sentenceCount, HighlightItem.BookLabel book, Integer page,
-		String markType, Instant savedAt, String originalText, String editMethod, String photoId,
+public record HighlightDetail(String id, String text, int sentenceCount, HighlightItem.@Nullable BookLabel book, @Nullable Integer page,
+		String markType, Instant savedAt, @Nullable String originalText, @Nullable String editMethod, @Nullable String photoId,
 		List<HighlightAction> actions) {
 
 	static HighlightDetail of(HighlightItem item, String originalText, String editMethod, String photoId,

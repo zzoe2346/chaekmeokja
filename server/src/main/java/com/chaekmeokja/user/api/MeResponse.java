@@ -6,18 +6,20 @@ import java.util.List;
 
 import com.chaekmeokja.user.application.Me;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * {@code GET /me} 응답. 값이 없는 칸도 키는 내려준다({@code emailMasked}, {@code agreements}가 {@code null}).
  *
  * @param agreements 나이 확인·약관 고지 기록. {@code null}이면 아직 거치지 않았다(AUTH-04)
  */
-public record MeResponse(String id, List<String> providers, String emailMasked, Settings settings,
-		Onboarding onboarding, Agreements agreements) {
+public record MeResponse(String id, List<String> providers, @Nullable String emailMasked, Settings settings,
+		Onboarding onboarding, @Nullable Agreements agreements) {
 
 	private static final DateTimeFormatter REVIEW_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
 	/** @param reviewTime 사용자 현지 시각 {@code "21:00"}. 정하지 않았으면 {@code null} */
-	public record Settings(boolean reviewEnabled, String reviewTime, String timeZone, boolean hidePreview) {
+	public record Settings(boolean reviewEnabled, @Nullable String reviewTime, @Nullable String timeZone, boolean hidePreview) {
 	}
 
 	public record Onboarding(boolean notificationAsked) {
