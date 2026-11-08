@@ -12,7 +12,10 @@ model: sonnet
 ## 볼 것
 
 - risk.md의 의심 신호에 걸린 줄마다 "물어볼 질문"에 답하고, 그 답을 확인하는 Verify ID와 테스트 이름을 댄다. Verify에 없는 위험이면 `Verify 밖`이라고 적는다.
-- CLAUDE.md 규칙과 모듈 경계를 어긴 곳.
+- CLAUDE.md 규칙과 모듈 경계를 어긴 곳. `ModularityTest`·`ArchitectureRulesTest`가 못 보는 것은 직접 본다.
+  - 네이티브 쿼리·JPQL 문자열이 다른 모듈의 표를 읽거나 JOIN한다
+  - 새 `@Component`·`@Service`의 단순 이름이 다른 모듈의 빈과 같다(빈 이름이 겹쳐 컨텍스트가 뜨지 않는다)
+- gradle을 돌리지 않는다. 만든 쪽이 같은 폴더에서 전체 테스트를 돌리고 있어 결과 파일이 깨진다.
 
 ## 답하는 꼴
 

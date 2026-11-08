@@ -86,7 +86,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - 검사 V(Verify 테스트 없음): 지금 더하면 구현 전 실패(red)를 확인하지 못한다. 실패면 1처럼 고친다.
 - 검사 red(구현 전에도 통과): red 판정은 층의 첫 `test(` 커밋만 보므로 뒤에 더한 테스트로 고칠 수 없다.
 - 맨 위 층 report.md `Stopped:`가 이미 none이 아니다(`/build`가 통과시킬 수 없다고 남긴 것).
-- 0의 rebase 충돌, 종료 코드 2, 스크립트가 틀렸다고 보일 때(`Stopped: ship: 스크립트 의심 <무엇>`).
+- 0의 rebase 충돌, 종료 코드 2, 스크립트가 틀렸다고 보일 때(`Stopped: ship: 스크립트 의심 검사 <번호> <무엇>`). 스크립트 의심이면 Read first에 FAIL 줄 그대로와, 왜 틀렸다고 보는지(실제로 돈 테스트 이름, CI 결과 등 근거)를 적는다. `/queue`가 이것으로 스크립트를 고친다.
 
 - **넘지 않는 선**: 판정 줄, 채점 파일(`scripts/ship_check.py` 맨 위 목록), report.md Not tested, 이 폴더의 intent·spec·plan은 고치지 않는다. 고친 커밋도 똑같이 검사받는다.
 - 고친 것은 **맨 위 층** report.md Changes에 `- ship: 검사 <번호> <무엇을 고쳤나>`로 한 줄씩 더한다(아래 층 report를 고치면 rebase가 부딪힌다).

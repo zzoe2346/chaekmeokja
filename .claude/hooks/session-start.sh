@@ -3,7 +3,8 @@
 # - main 브랜치에 있으면 경고 (main에 직접 커밋하지 않는다)
 # - Docker가 안 떠 있으면 Testcontainers 테스트를 돌릴 수 없다고 알림
 # macOS에는 timeout 명령이 없을 수 있어 있을 때만 쓴다.
-root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+# 세션이 열린 폴더(worktree면 그 worktree)의 브랜치를 본다. CLAUDE_PROJECT_DIR는 본 체크아웃을 가리킬 수 있다.
+root=$(git rev-parse --show-toplevel 2>/dev/null || echo "${CLAUDE_PROJECT_DIR:-$(pwd)}")
 
 branch=$(git -C "$root" branch --show-current 2>/dev/null)
 if [ "$branch" = "main" ]; then
