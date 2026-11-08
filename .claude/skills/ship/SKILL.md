@@ -53,6 +53,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 몰아 보기에서 이 파일을 보고 뒤집을 것을 고른다.
 - 맨 위 층을 받고(`gh stack checkout work/$ARGUMENTS/<맨 위 층>`) **번호 없이** `gh stack merge --yes --squash`. 맨 숫자는 스택 번호로 먼저 읽히므로 PR 번호를 넘기지 않는다. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
+- Linear 도구가 있고 spec에 `linear:` 이슈가 있으면 Done인지 본다. 아니면 Done으로 바꾼다. report.md에 Read first나 `kept`가 있으면 `몰아 보기` 라벨을 붙이고, 줄 수를 댓글 한 줄로 남긴다(`Read first <n>, kept <n>`).
 
 ## 3. 끝
 
@@ -97,6 +98,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - 남은 FAIL 줄(층, 검사 번호, 파일·줄)과 고쳐 본 것을 report.md Read first에 적는다.
 - report.md 맨 위 `Stopped:` 줄을 `ship: PR #<번호> 검사 <번호>`로 바꿔 맨 위 층에 커밋하고 푸시한다. `/queue`가 이 줄을 보고 다시 꺼내지 않고, 사람은 몰아 보기에서 본다(`docs/work/README.md` "몰아 보기").
 - `PushNotification` 도구가 있으면 한 줄로 알린다(`<폴더> /ship 멈춤: PR #<번호> 검사 <번호>`).
+- Linear 도구가 있고 spec에 `linear:` 이슈가 있으면 `결정 필요` 라벨을 붙이고 `Stopped:` 줄을 댓글로 남긴다. 상태는 In Review 그대로 둔다.
 - `/queue`가 맡긴 폴더 세션이면 머지한 PR 번호나 `Stopped:` 줄을 한 줄로 알리고 끝낸다. 다음 폴더는 `/queue` 세션이 꺼낸다.
 
 ## 하지 않는 것

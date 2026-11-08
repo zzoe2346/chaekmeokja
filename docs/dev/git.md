@@ -41,6 +41,7 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 
 - 작업 하나는 스택 하나(`gh stack`)로 작게 쌓는다. 층 하나는 한 문장으로 설명되는 관심사 하나다.
 - 폴더 없이 하는 것(목록은 [`work/README.md`](../work/README.md) "폴더")은 `종류/이름` 브랜치로 바로 PR을 낸다.
+- Linear 이슈가 있는 일이면 PR 본문 `Linear:` 줄에 `Fixes SEO-<n>`을 적는다(`work/README.md` "Linear").
 - 설명은 `.github/pull_request_template.md`를 채운다.
 - 머지는 **Squash merge**다. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
   - 작업 폴더의 스택: `/ship`이 CI, Verify마다 테스트, 테스트 커밋 뒤 테스트를 고치지 않았는지 등을 검사하고 통과하면 머지한다. 걸리면 `/ship`이 고칠 수 있는 것은 고치고, 안 되면 Stopped를 남긴다. 사람이 보는 곳은 PR이 아니라 `/design`의 intent·위험 결정과 몰아 보기다(`docs/work/README.md`).

@@ -82,9 +82,11 @@ disable-model-invocation: true
   - **Why**의 재료는 plan의 Shape·Rejected
   - **Evidence**는 2의 구현 전 실패 출력과 5의 통과 출력
   - **Review focus**에 이 층에서 고치지 않은 "높음"이 있으면 그대로 적는다(`/ship` 검사 6)
+  - **Linear** 줄은 spec의 `linear:`에서: 맨 위 층은 `Fixes SEO-<n>`, 아래 층은 `Part of SEO-<n>`. `none`이면 줄을 지운다
 - 맨 아래 docs 층 PR 본문은 "intent·spec·plan. intent와 위험 결정은 `/design`에서 사람이, 나머지 spec과 Verify는 `/design`, plan은 `/slice`"과 plan의 Units 목록.
 - PR 번호가 생겼으니 맨 위 층에 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸을 `완료 #<첫 PR>~#<마지막 PR>`로(스택은 한꺼번에 머지되므로 머지 전에 "완료"로 적는다. 기능의 일부만 했으면 `<ID 묶음> 완료 #…, <남은 것> 남음`), report.md의 스택 줄을 고쳐 커밋하고 푸시한다(`docs(<도메인>): 로드맵에 #<번호> 반영`).
 - 층마다 리뷰 두 갈래의 답을 PR 댓글로 남긴다(7).
+- Linear 도구가 있고 spec에 `linear:` 이슈가 있으면 상태를 In Review로 바꾼다.
 
 ## 5. 끝
 

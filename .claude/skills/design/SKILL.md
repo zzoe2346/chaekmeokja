@@ -17,6 +17,7 @@ disable-model-invocation: true
 - **폴더 이름**: `docs/work/<오늘 날짜>-<도메인>-<짧은 이름>/`. 도메인은 `server/CLAUDE.md` "패키지 구조"의 모듈 이름이나 `ios`, `worker`. 여러 도메인에 걸치면 주된 하나.
 - **읽으려는 것**: 파일마다 한 줄 근거. 같은 도메인의 이전 작업 폴더가 있으면 넣는다(`ls docs/work | grep <도메인>`). 그 폴더의 `report.md` Changes·Assumptions도 넣는다. 구현하며 spec과 달라진 동작은 거기에만 있다.
 - **읽지 않으려는 것**: 관련 있어 보이지만 빼는 것과 이유.
+- **Linear 이슈**: 인자에 `SEO-<n>`이 있으면 그 이슈. 없으면 Linear 도구로 같은 일을 하는 열린 이슈를 찾아 보이고, 없으면 4에서 새로 만든다고 적는다. Linear 도구가 없으면 `linear: none`.
 - **먼저 정할 것**: `docs/dev/roadmap.md`에서 이 일의 줄 "시작 전에" 칸과, 그 칸이 가리키는 ADR 중 아직 "잠정"인 것. 있으면 2의 첫 라운드에서 채택할지 묻는다.
 
 사람이 확인하거나 목록을 고치면 그때 읽는다. intent를 확인받기 전에 더 읽어야 할 것이 생기면 같은 방식으로 근거를 대고 묻는다. intent를 확인받은 뒤(3)에는 묻지 않고, spec Decisions 아래 주석에 `읽음: <파일> (근거)`를 남기고 읽는다.
@@ -84,6 +85,7 @@ spec을 다 쓰면 `verify-reviewer` 에이전트(`.claude/agents/verify-reviewe
 
 - 새 폴더를 만든다. 머지된 작업 폴더는 고치지 않는다.
 - 브랜치 `work/<폴더>/docs`를 `main`에서 만들고 두 파일을 커밋한다. 커밋 메시지: `docs(<도메인>): <무엇> intent·spec`. 푸시와 PR은 하지 않는다.
+- Linear 도구가 있으면 이슈를 잇는다(`docs/work/README.md` "Linear"). 1에서 고른 이슈가 없으면 도메인의 프로젝트에 만든다: 제목은 intent 제목에 기능 ID, 설명은 폴더 경로와 Outcome 한 줄. 상태는 Todo. 이미 있던 이슈면 `설계` 라벨을 뗀다. spec의 `linear:` 줄에 번호를 적는다.
 - 이 브랜치가 곧 설계 대기열의 한 칸이다. `/queue`가 돌고 있으면 다음 차례에 가져간다.
 - 끝으로 세 가지만 보여 준다: 만든 폴더와 두 파일 요약(depends, 위험 라운드 답 포함), 남긴 것, 다음에 할 말 "`/queue`"(이 폴더 하나만 바로 하려면 "`/slice <폴더 이름>`", `docs/work/` 없이).
 
@@ -114,6 +116,7 @@ spec을 다 쓰면 `verify-reviewer` 에이전트(`.claude/agents/verify-reviewe
 intent: [intent.md](intent.md) · previous: <이어받는 작업 폴더, 없으면 none>
 depends: <먼저 머지돼야 하는 작업 폴더 (이유), 여럿이면 쉼표로. 없으면 none>
 roadmap: <docs/dev/roadmap.md의 순서 번호>
+linear: <SEO-<n>, Linear 도구가 없으면 none>
 
 ## Design
 <!-- API(요청·응답·에러), 데이터 변경.

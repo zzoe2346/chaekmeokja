@@ -28,7 +28,16 @@
 
 1. `python3 -I scripts/review_digest.py`가 두 곳을 모아 번호 붙인 한 목록으로 보인다: `origin/main`의 작업 폴더 중 `Reviewed:`가 없거나 none인 report.md의 Read first와 Risk decisions `kept`, 그리고 머지 전에 멈춘 폴더(로컬 `work/<폴더>/*` 브랜치의 report.md `Stopped:`)의 Stopped와 Read first.
 2. 사람은 번호로 답한다: 괜찮음, 뒤집기(동작을 바꾸면 `/design`, 작으면 `fix/…` PR), 이어 가(머지 전에 멈춘 폴더면 채팅으로 "이어 가 <폴더>" → `/build` 이어 가기가 Stopped를 none으로 되돌리고 이어 간다).
-3. 머지된 폴더마다 report.md의 `Reviewed: none`을 날짜로 바꾸는(줄이 없으면 더하는) 폴더 없는 PR 하나를 올린다(`docs(work): 몰아 보기 <날짜>`). 다음 몰아 보기에는 그 뒤에 머지된 것만 나온다.
+3. 머지된 폴더마다 report.md의 `Reviewed: none`을 날짜로 바꾸는(줄이 없으면 더하는) 폴더 없는 PR 하나를 올린다(`docs(work): 몰아 보기 <날짜>`). 다음 몰아 보기에는 그 뒤에 머지된 것만 나온다. Linear에 열린 `몰아 보기` 이슈가 있으면 이 PR 본문에 `Fixes SEO-<n>`, 뒤집기로 넘긴 것은 각각 `설계` 또는 `정리` 라벨 이슈로 만든다.
+
+## Linear
+
+할 일과 상태는 Linear 팀 `SEO`(https://linear.app/seonghun95)에서 본다. 명세와 결정은 작업 폴더에만 쓰고, 이슈에는 폴더 경로만 적는다.
+
+- 작업 폴더 하나 = 이슈 하나. spec 머리의 `linear:` 줄이 그 이슈다. 프로젝트는 도메인으로 고른다: 서버 모듈 → `책먹자 서버`, `worker` → `책먹자 워커`, `ios` → `책먹자 iOS`. 시안은 `책먹자 디자인`, 폴더 없는 도구 일은 `책먹자 개발 도구`.
+- 라벨: `설계`(`/design` 할 일), `실험`, `결정 필요`(사람이 정하거나 승인해야 가는 일), `몰아 보기`, `정리`.
+- PR 본문의 `Linear:` 줄이 이슈와 잇는다. 스택은 맨 위 층만 `Fixes SEO-<n>`, 아래 층은 `Part of SEO-<n>`. GitHub 연동이 켜져 있으면 머지 때 이슈가 Done이 된다.
+- 스킬은 Linear 도구가 있을 때만 이슈를 만들고 고친다. 없으면 건너뛰고 `linear: none`으로 둔다. Linear가 없다고 멈추지 않는다.
 
 ## 폴더
 

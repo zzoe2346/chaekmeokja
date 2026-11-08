@@ -1,5 +1,6 @@
 <!-- 본문은 squash 커밋 본문이 된다. 40줄 안쪽으로 쓰고, 이 안내 주석들은 지우고 올린다. Stack 줄만 남긴다 -->
 <!-- Stack: <n>/<전체> · Plan: docs/work/<폴더>/plan.md Units <번호> · IDs: <Done when> -->
+Linear: Fixes SEO-<n> <!-- 스택의 아래 층은 Part of SEO-<n>. 이슈가 없으면 이 줄을 지운다 -->
 
 ## Why
 
