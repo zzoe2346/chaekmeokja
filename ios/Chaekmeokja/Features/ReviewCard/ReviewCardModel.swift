@@ -1,0 +1,157 @@
+import APIClient
+import Foundation
+import Observation
+
+/// 복습 카드로 가는 길. 푸시와 서재가 만든다.
+struct ReviewCardRoute: Equatable, Sendable {
+    let highlightId: String
+    let reviewId: String?
+
+    init(highlightId: String, reviewId: String?) {
+        self.highlightId = highlightId
+        self.reviewId = reviewId
+    }
+
+    /// 푸시 `userInfo`. `highlightId`가 `hl_` 문자열일 때만 만든다. `reviewId`는 `rv_` 문자열이면 담는다. (위험: 권한)
+    init?(userInfo: [AnyHashable: Any]) {
+        guard let highlightId = userInfo["highlightId"] as? String, highlightId.hasPrefix("hl_") else { return nil }
+        self.highlightId = highlightId
+        if let reviewId = userInfo["reviewId"] as? String, reviewId.hasPrefix("rv_") {
+            self.reviewId = reviewId
+        } else {
+            self.reviewId = nil
+        }
+    }
+}
+
+/// 복습 카드(S16) 화면 모델. 모양은 `v2-ReviewCard` 보드.
+@MainActor
+@Observable
+final class ReviewCardModel: Identifiable {
+    enum Phase: Equatable {
+        case loading
+        case loaded
+        case deleted
+        case failed
+    }
+
+    struct SimilarRow: Equatable, Identifiable {
+        let id: String
+        let text: String
+    }
+
+    let highlightId: String
+    let reviewId: String?
+    let header = "오늘의 복습"
+    private(set) var phase: Phase = .loading
+    private(set) var detail: HighlightDetail?
+    private var similarItems: [SimilarHighlight] = []
+    /// 카드 안 스택. 연관 있는 문장이 S13을 쌓는다.
+    var path: [HighlightRoute] = []
+
+    private let detailAPI: any HighlightDetailAPI
+    private let now: @Sendable () -> Date
+    private let timeZone: TimeZone
+    private let onClose: @MainActor () -> Void
+    private var isLoading = false
+
+    /// 같은 문장을 다시 열어도 새 카드로 보이게 인스턴스로 가린다.
+    nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+
+    init(
+        highlightId: String,
+        reviewId: String?,
+        detailAPI: any HighlightDetailAPI,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        onClose: @escaping @MainActor () -> Void = {}
+    ) {
+        self.highlightId = highlightId
+        self.reviewId = reviewId
+        self.detailAPI = detailAPI
+        self.now = now
+        self.timeZone = timeZone
+        self.onClose = onClose
+    }
+
+    /// 문장을 큰따옴표로 감싼다.
+    var quotedText: String? {
+        detail.map { "\u{201C}\($0.text)\u{201D}" }
+    }
+
+    /// "책 제목 132쪽". 쪽수가 없으면 제목만.
+    var sourceLine: String? {
+        guard let detail else { return nil }
+        let title = detail.book?.title ?? "지운 책"
+        guard let page = detail.page else { return title }
+        return "\(title) \(page)쪽"
+    }
+
+    /// "오늘 먹음", "어제 먹음", "3일 전에 먹음", "11월 1일에 먹음".
+    var eatenLine: String? {
+        guard let detail else { return nil }
+        let text = RelativeDay.text(for: detail.savedAt, now: now(), timeZone: timeZone)
+        switch text {
+        case "오늘", "어제": return "\(text) 먹음"
+        default: return "\(text)에 먹음"
+        }
+    }
+
+    /// 연관 있는 문장은 첫 하나만.
+    var similar: SimilarRow? {
+        similarItems.first.map { SimilarRow(id: $0.id, text: $0.text) }
+    }
+
+    var statusMessage: String? {
+        switch phase {
+        case .deleted: "이 문장은 지워졌어요"
+        case .failed: "문장을 불러오지 못했어요"
+        case .loading, .loaded: nil
+        }
+    }
+
+    /// 상세와 연관 있는 문장을 함께 부른다. 서재 값을 미리 그리지 않는다.
+    func load() async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        phase = .loading
+        let detailAPI = detailAPI
+        let id = highlightId
+        let task = Task {
+            async let detail = Result { try await detailAPI.detail(id: id) }
+            async let similar = Result { try await detailAPI.similar(id: id) }
+            return await (detail, similar)
+        }
+        let (detailResult, similarResult) = await task.value
+        switch detailResult {
+        case .success(let detail):
+            self.detail = detail
+            similarItems = (try? similarResult.get()) ?? []
+            phase = .loaded
+        case .failure(APIError.server(status: 404, _, _)):
+            detail = nil
+            similarItems = []
+            phase = .deleted
+        case .failure:
+            detail = nil
+            similarItems = []
+            phase = .failed
+        }
+    }
+
+    func retry() async {
+        await load()
+    }
+
+    /// 연관 있는 문장 누르기. 카드 안 스택에 S13.
+    func selectSimilar() {
+        guard let similar else { return }
+        path.append(HighlightRoute(highlightId: similar.id))
+    }
+
+    /// "확인"과 닫기.
+    func close() {
+        onClose()
+    }
+}

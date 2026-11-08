@@ -4,6 +4,7 @@ import SwiftUI
 
 @main
 struct ChaekmeokjaApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var appModel: AppModel
     private let service: APIService
 
@@ -40,7 +41,10 @@ struct ChaekmeokjaApp: App {
         WindowGroup {
             RootView()
                 .environment(appModel)
-                .task { await appModel.start() }
+                .task {
+                    appDelegate.appModel = appModel
+                    await appModel.start()
+                }
                 .task {
                     for await event in service.events {
                         appModel.handle(event)

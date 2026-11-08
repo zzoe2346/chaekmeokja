@@ -78,12 +78,17 @@ struct LibraryView: View {
             readingSection
             if let review = model.todayReview {
                 Section("오늘의 복습 문장") {
-                    SentenceCard(
-                        text: review.highlight.text,
-                        source: model.todayReviewSourceText ?? "",
-                        timeText: model.relativeText(for: review.highlight.savedAt),
-                        placement: .library
-                    )
+                    Button {
+                        model.openTodayReview()
+                    } label: {
+                        SentenceCard(
+                            text: review.highlight.text,
+                            source: model.todayReviewSourceText ?? "",
+                            timeText: model.relativeText(for: review.highlight.savedAt),
+                            placement: .library
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             if !model.recentHighlights.isEmpty {

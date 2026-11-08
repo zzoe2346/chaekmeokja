@@ -28,6 +28,7 @@ final class LibraryModel {
     private let isSignedIn: @MainActor () -> Bool
     private let booksAPI: any BooksAPI
     private let bookAddAPI: any BookAddAPI
+    private let openReviewCard: @MainActor (String, String?) -> Void
     private let bookTitleMaxLength: Int?
     private let bookAuthorMaxLength: Int?
 
@@ -57,7 +58,8 @@ final class LibraryModel {
         booksAPI: any BooksAPI = NoBooksAPI(),
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         bookTitleMaxLength: Int? = nil,
-        bookAuthorMaxLength: Int? = nil
+        bookAuthorMaxLength: Int? = nil,
+        openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in }
     ) {
         self.libraryAPI = libraryAPI
         self.cache = cache
@@ -67,6 +69,7 @@ final class LibraryModel {
         self.bookAddAPI = bookAddAPI
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
+        self.openReviewCard = openReviewCard
     }
 
     // MARK: 불러오기
@@ -84,6 +87,12 @@ final class LibraryModel {
     /// S13이 문장을 고치거나 지웠다. 최근 문장·오늘의 복습이 바뀔 수 있어 `GET /library`를 한 번 다시 부른다.
     func apply(_ change: HighlightChange) async {
         await load()
+    }
+
+    /// "오늘의 복습 문장" 카드 누르기. 복습 카드(S16)를 연다.
+    func openTodayReview() {
+        guard let todayReview else { return }
+        openReviewCard(todayReview.highlight.id, todayReview.reviewId)
     }
 
     /// "최근에 먹은 문장" 줄 누르기. 서재 스택에 그 문장의 S13.
