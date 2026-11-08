@@ -111,22 +111,36 @@ def main():
         subprocess.run(GIT + ["worktree", "remove", "--force", str(tree)], capture_output=True)
         shutil.rmtree(work, ignore_errors=True)
 
-    got = [(n, match(c, n, status, added, before)) for c, n in added]
-    red = [n for n, st in got if st == "red"]
-    green = [n for n, st in got if st == "green"]
-    missing = [n for n, st in got if st not in ("red", "green")]
+    red, green, unknown, missing = classify([(n, match(c, n, status, added, before)) for c, n in added])
     if missing:
         print("돌지 않았거나 건너뛴 테스트: " + "; ".join(missing[:3]), file=sys.stderr)
         return 2
     if a.json:
-        print(json.dumps({"commit": a.commit, "red": red, "green": green}, ensure_ascii=False))
+        print(json.dumps({"commit": a.commit, "red": red, "green": green, "unknown": unknown}, ensure_ascii=False))
     else:
         for n in red:
             print("RED   " + n)
         for n in green:
             print("GREEN " + n)
-        print("\n구현 전 실패 %d개, 통과 %d개" % (len(red), len(green)))
+        for n in unknown:
+            print("?     " + n)
+        print("\n구현 전 실패 %d개, 통과 %d개, 판정 못 함 %d개" % (len(red), len(green), len(unknown)))
     return 1 if green else 0
+
+
+def classify(got):
+    """[(이름, match 결과)] → (red, green, unknown, missing).
+
+    결과에서 못 찾은 테스트 중 Verify 번호가 없는 것(단위 테스트 등)은 클래스 + 번호로 다시 찾을 길이 없다.
+    이름 글자만 다를 수 있으니 실패로 치지 않고 unknown(판정 못 함)으로 둔다. Verify 번호가 있는데 못 찾으면
+    그 Verify 테스트가 돌지 않은 것이라 missing(돌리지 못함)이다.
+    """
+    red = [n for n, st in got if st == "red"]
+    green = [n for n, st in got if st == "green"]
+    rest = [n for n, st in got if st not in ("red", "green")]
+    unknown = [n for n, st in got if st is None and not test_names.verify_ids(n)]
+    missing = [n for n in rest if n not in unknown]
+    return red, green, unknown, missing
 
 
 if __name__ == "__main__":

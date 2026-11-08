@@ -12,7 +12,8 @@ _DISPLAY_NAME = re.compile(r'@DisplayName\(\s*(%s(?:\s*\+\s*%s)*)\s*\)' % (_LITE
 _ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "s": " ", "0": "\0",
             "'": "'", '"': '"', "\\": "\\"}
 _FEATURE_ID = re.compile(r'^(P-)?[A-Z]+-\d+$')
-_VERIFY = re.compile(r'^V(\d+)$')
+# 낱말 안의 V 번호. 뒤에 한글 조사나 가운뎃점이 붙어도(`V12는`, `V12·V13`) 읽고, 더 긴 낱말 속(`XV12`)은 뺀다
+_VERIFY = re.compile(r'(?<![A-Za-z0-9])V(\d+)(?!\d)')
 
 
 def java_string(body):
@@ -59,4 +60,4 @@ def verify_ids(name):
     adr = len(words) > 1 and words[0] == "ADR" and re.match(r'^\d+$', words[1])
     if not (feature or adr):
         return set()
-    return {int(m.group(1)) for m in map(_VERIFY.match, words[:5]) if m}
+    return {int(v) for w in words[:5] if w.startswith("V") for v in _VERIFY.findall(w)}

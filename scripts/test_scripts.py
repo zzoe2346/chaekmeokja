@@ -490,6 +490,13 @@ class TestNamesTest(unittest.TestCase):
         self.assertEqual(v("완료 V40 → 이벤트"), set())
         self.assertEqual(v("REV-03 V400 묶음"), {400})
 
+    def test_verify_ids_with_particle_or_middle_dot(self):
+        # 이름 속 번호 뒤에 한글 조사·가운뎃점이 붙어도 읽는다(#120과 같은 종류). 낱말 속 V는 뺀다
+        v = self.t.verify_ids
+        self.assertEqual(v("REV-03 V12는 남의 세션 → 404"), {12})
+        self.assertEqual(v("REV-03 V12·V13 묶음"), {12, 13})
+        self.assertEqual(v("REV-03 XV12 묶음"), set())
+
 
 class RedMatchTest(unittest.TestCase):
     """검사 red가 더한 테스트를 실행 결과에서 찾는 규칙(이름이 같지 않으면 클래스 + Verify 번호)."""
@@ -516,6 +523,37 @@ class RedMatchTest(unittest.TestCase):
 
     def test_no_verify_id_not_found(self):
         self.assertIsNone(self.match("a.T", "설명만", {("a.T", "설명"): "red"}, [("a.T", "설명만")], {}))
+
+
+class RedClassifyTest(unittest.TestCase):
+    """결과에서 못 찾은 테스트: Verify 번호가 없으면 판정 못 함(unknown), 있으면 돌지 않은 것(missing)."""
+
+    def test_no_verify_id_unknown_not_missing(self):
+        classify = load("red_check").classify
+        red, green, unknown, missing = classify([("MY-01 V1 x", "red"), ("도메인 규칙 → 거절", None),
+                                                 ("MY-01 V2 y", None), ("MY-01 V3 z", "skipped")])
+        self.assertEqual((red, green), (["MY-01 V1 x"], []))
+        self.assertEqual(unknown, ["도메인 규칙 → 거절"])
+        self.assertEqual(missing, ["MY-01 V2 y", "MY-01 V3 z"])
+
+
+class ExplainedGreenTest(unittest.TestCase):
+    """구현 전에도 통과한 테스트의 이유를 Not tested에서 찾을 때, 이름 속 번호를 test_names로 읽는다."""
+
+    def explained(self, name, text):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ship_check
+        sys.path.pop(0)
+        return ship_check.explained_green(name, text)
+
+    def test_particle_in_test_name(self):
+        self.assertTrue(self.explained("REV-03 V12는 앞 단위가 이미 404", "- 3: V12 앞 단위가 같은 응답"))
+
+    def test_any_of_several_ids(self):
+        self.assertTrue(self.explained("REV-03 V12·V13 묶음", "- 3: V13 이유"))
+
+    def test_not_mentioned(self):
+        self.assertFalse(self.explained("REV-03 V12 x", "- 3: V120 이유"))
 
 
 class RedAddedTestsTest(unittest.TestCase):
@@ -693,6 +731,41 @@ class ReviewDigestTest(unittest.TestCase):
         items = self.digest(r)["2026-12-03-book-c"]
         self.assertEqual(items[0], {"kind": "Stopped", "text": "ship: PR #9 검사 2 (work/2026-12-03-book-c/unit)"})
         self.assertEqual(items[1], {"kind": "Read first", "text": "검사 2 남음"})
+
+    def report(self, rf, kept):
+        rows = "".join("| %s | %s | kept | %s | #1 |\n" % (r, sev, why) for r, sev, why in kept)
+        return ("# Report\n\nReviewed: none\n\n## Read first\n" + "".join("- %s\n" % b for b in rf)
+                + "\n## Risk decisions\n\n| Risk | Severity | Decision | Why | PR |\n| --- | --- | --- | --- | --- |\n" + rows)
+
+    def test_low_and_later_in_stack_hidden(self):
+        r = Repo()
+        r.write("docs/work/2026-12-01-book-a/report.md", self.report([], [
+            ("상한 없음", "Medium", "단위 2(V16)가 더한다. 같은 스택이라 함께 머지된다"),
+            ("크기 미확인", "Medium", "단위 4 V2가 HEAD로 크기를 다시 본다"),
+            ("상수", "Low", "spec 고정"),
+            ("영구 503", "Medium", "상한의 뜻 그대로다")]))
+        r.commit("docs: report")
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        texts = [i["text"] for i in self.digest(r)["2026-12-01-book-a"]]
+        self.assertEqual(texts, ["영구 503 · Medium · 상한의 뜻 그대로다 · #1"])
+        p = run([sys.executable, "-I", str(DIGEST), "--json", "--all"], r.dir)
+        self.assertEqual(len(json.loads(p.stdout)[0]["items"]), 4)
+
+    def test_read_first_five_and_total_thirty(self):
+        r = Repo()
+        for i in range(7):
+            r.write("docs/work/2026-12-0%d-book-%d/report.md" % (i + 1, i),
+                    self.report(["%d번째 %d" % (i, j) for j in range(7)], [("위험 %d" % i, "High", "이유")]))
+        r.commit("docs: reports")
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        p = run([sys.executable, "-I", str(DIGEST), "--json"], r.dir)
+        rows = json.loads(p.stdout)
+        self.assertEqual(sum(len(x["items"]) for x in rows), 30)
+        first = [i["text"] for i in rows[0]["items"]]
+        self.assertEqual(first, ["0번째 %d" % j for j in range(5)])
+        # Read first(폴더마다 다섯 줄 + "외 2줄" × 7 = 42)가 30줄을 넘어 High는 남지 않고, 폴더를 돌아가며 남긴 뒤 뺀 수가 적힌다
+        self.assertEqual([len(x["items"]) for x in rows], [5, 5, 4, 4, 4, 4, 4])
+        self.assertTrue(all(x["hidden"] > 0 for x in rows[-2:]))
 
 
 if __name__ == "__main__":
