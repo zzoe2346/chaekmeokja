@@ -82,6 +82,8 @@ private struct HighlightDetailContent: View {
                         .sentenceStyle(SentenceLength.tier(detail.text).style)
                         .textSelection(.enabled)
                     Button("직접 고치기", systemImage: "pencil") { model.startEdit() }
+                    Button("AI로 고치기", systemImage: "sparkles") { Task { await model.startAIFix() } }
+                        .disabled(model.aiFixState == .loading)
                 }
                 Section {
                     Button {
@@ -97,6 +99,9 @@ private struct HighlightDetailContent: View {
         }
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
+        }
+        .sheet(isPresented: $model.isAIFixSheetPresented, onDismiss: { model.cancelAIFix() }) {
+            AIFixSheet(model: model)
         }
         .fullScreenCover(isPresented: $model.isPhotoViewerPresented) {
             PhotoViewer(model: model)
