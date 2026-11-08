@@ -1,0 +1,70 @@
+import SwiftUI
+
+/// 버튼 세 갈래(`design-system.md` "Button"). 모두 캡슐 모양이다.
+public enum DSButtonKind: Equatable, Sendable {
+    /// 본문 주요 버튼. `action` 면, `on-action` 글자, 높이 50pt.
+    case primary
+    /// 본문 보조 버튼. `surface` 면, `ink` 글자.
+    case secondary
+    /// 본문 위에 떠 있는 유리 버튼. `prominent`면 강조색 틴트(화면당 하나).
+    case glass(prominent: Bool)
+
+    public var borderShape: ButtonBorderShape { .capsule }
+
+    /// 주요 버튼만 높이 50pt. 나머지는 누를 수 있는 최소 크기.
+    public var minHeight: CGFloat {
+        switch self {
+        case .primary: 50
+        case .secondary, .glass: DSSpacing.tapMin
+        }
+    }
+}
+
+private struct DSButtonModifier: ViewModifier {
+    let kind: DSButtonKind
+
+    func body(content: Content) -> some View {
+        styled(content)
+            .font(.headline)
+            .buttonBorderShape(kind.borderShape)
+            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
+    }
+
+    @ViewBuilder
+    private func styled(_ content: Content) -> some View {
+        switch kind {
+        case .primary:
+            content
+                .buttonStyle(.borderedProminent)
+                .tint(DSColor.action)
+                .foregroundStyle(DSColor.onAction)
+                .controlSize(.large)
+                .frame(minHeight: kind.minHeight)
+        case .secondary:
+            content
+                .buttonStyle(.borderedProminent)
+                .tint(DSColor.surface)
+                .foregroundStyle(DSColor.ink)
+                .controlSize(.large)
+        case .glass(let prominent):
+            if prominent {
+                content.buttonStyle(.glassProminent).controlSize(.large)
+            } else {
+                content.buttonStyle(.glass).controlSize(.large)
+            }
+        }
+    }
+}
+
+extension View {
+    /// 본문 주요 버튼. 화면당 하나.
+    public func dsPrimary() -> some View { modifier(DSButtonModifier(kind: .primary)) }
+
+    /// 본문 보조 버튼.
+    public func dsSecondary() -> some View { modifier(DSButtonModifier(kind: .secondary)) }
+
+    /// 떠 있는 유리 버튼. 색 입힌 유리(`prominent: true`)는 화면당 하나.
+    public func dsGlass(prominent: Bool = false) -> some View {
+        modifier(DSButtonModifier(kind: .glass(prominent: prominent)))
+    }
+}
