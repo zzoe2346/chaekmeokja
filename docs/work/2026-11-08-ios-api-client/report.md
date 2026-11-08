@@ -18,6 +18,7 @@ Reviewed: none
 ## Changes
 - generated-client: `ios/Chaekmeokja.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`를 커밋한다. 세 패키지와 따라오는 패키지 버전을 고정한다 (plan Touches에 없던 파일)
 - generated-client: `APIError.network`의 값은 `URLError.Code`로 둔다. 원래 에러를 통째로 두면 `ClientError` 설명에 요청 헤더가 섞일 수 있다
+- auth-header: V16(키체인)은 패키지 테스트에서 `-34018`(키체인 권한 없음)이 나서 앱 테스트 타깃 `ios/ChaekmeokjaTests/KeychainTokenStoreTests.swift`로 옮겼다(spec Decisions). 테스트 커밋을 올리기 전에 고쳐 처음부터 그 자리에 둔다
 
 ## Risk decisions
 
@@ -27,8 +28,15 @@ Reviewed: none
 | 취소(`CancellationError`)가 `.network(.unknown)`이 된다 | Low | kept | spec의 `APIError` 네 케이스에 취소가 없다. 화면이 취소를 따로 다뤄야 하면 화면 폴더에서 더한다 | generated-client |
 | 200인데 디코딩 실패면 `.unexpected(status: 200)` | Low | kept | 계약과 다른 응답이라는 뜻은 맞고 토큰·본문을 담지 않는다 | generated-client |
 | `OpenAPIDocument.compare`의 파일 못 읽음 분기에 테스트가 없다 | Low | kept | 사본이 없으면 빌드 플러그인이 먼저 실패한다 | generated-client |
+| `KeychainTokenStore.save`가 쓰기 실패를 버린다. 갱신한 리프레시 토큰을 못 쓰면 다음 갱신이 옛 토큰을 써 탈취로 보일 수 있다 | Medium | kept | spec의 `TokenStore`는 던지지 않는다. `AfterFirstUnlockThisDeviceOnly`라 앱이 도는 동안 쓰기 실패는 드물다 | auth-header |
+| `KeychainTokenStore.load`가 읽기 실패(첫 잠금 해제 전 등)도 nil로 돌려 `APIError.loggedOut`이 된다 | Medium | kept | 미들웨어는 이때 저장소를 지우거나 `.loggedOut` 이벤트를 내지 않는다. 지우는 것은 갱신이 `REFRESH_TOKEN_INVALID`일 때뿐이라 토큰은 남는다 | auth-header |
+| `dump`·`Mirror`로는 `Tokens` 필드가 보인다 | Low | kept | `description`은 가린다. 로그에 `Tokens`를 넘기는 코드가 없다 | auth-header |
+| `APIService`의 `tokenStore`·`eventContinuation`을 아직 쓰지 않는다 | Low | kept | 단위 3~5가 쓴다 | auth-header |
 
 ## Not tested
 - generated-client: V13은 `.network`의 `URLError` 코드까지는 보지 않는다(케이스만)
 - generated-client: 미들웨어가 던진 `APIError`를 `ClientError`에서 벗기는 경로는 단위 2 이후 V5·V12가 본다
 - generated-client: V2는 `GET /me`만 본다. 다른 operation은 컴파일로만 확인한다
+- auth-header: `authLogin`에 헤더가 안 붙는 것은 V3 집합 비교로만 본다
+- auth-header: 같은 키체인 항목에 두 번 `save()`하는 경로와 서비스 이름별 격리
+- auth-header: 키체인 항목이 손상됐을 때 `load()`가 nil
