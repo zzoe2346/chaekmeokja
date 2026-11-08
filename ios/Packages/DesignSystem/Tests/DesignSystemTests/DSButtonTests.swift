@@ -53,6 +53,6 @@ struct DSButtonTests {
     /// 너비 390pt를 제안해 크기를 잰다.
     private func measure(_ view: some View) -> CGSize {
         UIHostingController(rootView: view)
-            .sizeThatFits(in: CGSize(width: 390, height: .greatestFiniteMagnitude))
+            .sizeThatFits(in: CGSize(width: 390, height: CGFloat.greatestFiniteMagnitude))
     }
 }
