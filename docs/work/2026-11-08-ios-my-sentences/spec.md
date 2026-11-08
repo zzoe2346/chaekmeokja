@@ -144,6 +144,16 @@ S16 ──연관 문장──▶ S13 (카드 안 스택)   S16 ──확인, 닫
 - "최근에 먹은 문장" 줄 → 서재 스택에 그 `id`의 S13.
 - "오늘의 복습 문장" 카드 → `openReviewCard(highlightId: todayReview.highlight.id, reviewId: todayReview.reviewId)`.
 
+### 다른 폴더가 쓰는 것
+
+②·③·⑤(`2026-11-09-ios-actions-books`, `2026-11-09-ios-settings`)가 이 이름에 기댄다. 이름을 바꾸면 그 폴더에 알린다.
+
+- `DeviceIdentity.deviceId`: 이 기기의 `deviceId` 읽기(설정의 로그아웃 때 `DELETE /me/devices/{deviceId}`).
+- `PushRegistrar.registerIfAuthorized()`: 권한을 받은 뒤 부른다(③, 설정에서 알림을 켤 때).
+- `NotificationAuthorizing`(권한 상태 읽기, 권한 묻기)과 `RemoteNotificationRegistering`(`registerForRemoteNotifications`·`unregisterForRemoteNotifications`): 시스템을 감싼 프로토콜. 이 폴더는 권한 묻기와 해제를 부르지 않고 자리만 둔다.
+- `HighlightDetailView(id:)`: S13 진입. 해보기 줄은 `onSelectAction: ((String) -> Void)?`(해보기 `id`)를 받는다. nil이면 누를 수 없다(이 폴더는 nil). ⑤가 S18로 잇는다.
+- `MySentencesView(bookId:)`: 한 책으로 거른 채 연다(칩이 그 책). `bookId`가 nil이면 모든 책. 문장 탭은 nil로 연다.
+
 ### 로그
 
 - 문장 글, 서명 주소, 푸시 토큰, 푸시 `userInfo` 전체를 로그에 남기지 않는다. 화면 모델 상태와 에러 값의 설명(`String(describing:)`)에도 서명 주소·토큰을 넣지 않는다.
@@ -193,6 +203,7 @@ S16 ──연관 문장──▶ S13 (카드 안 스택)   S16 ──확인, 닫
   - V8 (MY-01) 모든 책, 검색어 없음, 빈 첫 쪽 → "아직 남긴 문장이 없어요" / 한 책 빈 첫 쪽 → "이 책에 남긴 문장이 없어요"
   - V9 (MY-01) 첫 쪽 연결 실패 / 500 → "문장을 불러오지 못했어요", 다시 해 보기에 200 → 목록. 대조군: 책 목록만 실패 → 목록은 보이고 머리 "최근에 남긴 순"(개수 없음)
   - V10 (MY-01) 당겨서 새로 고침, 책 A·검색어 "기억" 상태 → `bookId=A&q=기억` 커서 없이 1번
+  - V67 (MY-01) `MySentencesView(bookId: A)`로 엶 → 첫 요청 `bookId=A`, 칩 글자 A 제목. 대조군: `bookId` nil → `bookId` 없이 첫 쪽
   - V60 (위험: 동시성) 책 A 첫 쪽 요청이 도는 중 책 B를 고름 → A 응답이 나중에 와도 화면과 칩은 B 결과. 대조군: A 응답이 먼저 오고 B를 고름 → B 결과
 - 검색 (MY-02)
   - V11 (MY-02) "기" 입력, 0.1초 뒤 "기억" 입력, 0.3초 지남 → `q=기억` 1번, `q=기` 0번
@@ -202,6 +213,7 @@ S16 ──연관 문장──▶ S13 (카드 안 스택)   S16 ──확인, 닫
 - 상세 (MY-03)
   - V15 (MY-03) S12 줄 누름 → 그 `id`로 `GET /highlights/{id}`·`/similar` 각 1번. 상세의 문장·제목·"132쪽, 10월 24일에 먹음"(고정 시계 2026-11-08, Asia/Seoul) / `page` null → "10월 24일에 먹음" / `savedAt` 2025년 → "2025년 10월 24일에 먹음"
   - V16 (MY-03) `actions` todo 1·done 1 → 해보기 칸 2줄, done 줄만 체크 표시 / `actions` [] → 칸 없음
+  - V68 (MY-03) `onSelectAction` nil → 해보기 줄 누를 수 없음 / 받는 클로저를 줌 → 줄을 누르면 그 해보기 `id`로 1번
   - V17 (MY-03) `photoId` 있음 → "원본"과 쪽수 고치기 메뉴 있음 / `photoId` null → "원본" 없음, 메뉴에 "문장 지우기"만
   - V18 (MY-03) 상세 404 → "지운 문장이에요" / 500 → "문장을 불러오지 못했어요". 대조군: `similar`만 500 → 상세는 보이고 연관 영역 없음
   - V19 (MY-03) 서재 "최근에 먹은 문장" 줄 누름 → 서재 스택에 그 `id`의 S13
