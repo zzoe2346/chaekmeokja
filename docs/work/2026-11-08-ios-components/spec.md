@@ -47,7 +47,7 @@ ios/Chaekmeokja/App/     RootView에 디버그 전용 들어가는 길
 | `WarningCard` | `kind`(`.blurry`·`.unreadable`), `onPrimary`, 보조 동작 목록 | 문구와 아이콘은 `kind`가 정한다 |
 
 - 접근성 문구는 뷰 밖의 순수 함수로 만든다(`SelectRow.accessibilityText(...)`처럼). 테스트가 이 함수를 본다.
-- 한글 줄바꿈: SwiftUI `Text`에 단어 단위 줄바꿈 설정이 있으면 쓴다. 없으면 `UILabel`로 감싸지 않고 시스템 기본으로 둔 뒤, 컴포넌트 보기에서 사람이 확인하도록 report.md에 적는다.
+- 한글 줄바꿈: 문장 글자(SentenceCard, SelectRow, ActionCard)는 단어 단위로 끊는다(`design-system.md`). SwiftUI `Text`에 그 설정이 없어 `lineBreakStrategy = .hangulWordPriority`인 `UILabel`을 감싼 `SentenceText`로 그린다(사람이 컴포넌트 보기에서 본 뒤 정함). 줄바꿈 모양은 사람이 확인한다.
 
 ### 컴포넌트 보기 (IOS-10)
 
