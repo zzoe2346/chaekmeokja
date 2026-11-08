@@ -43,6 +43,10 @@ Reviewed: none
 | V19가 GET이 없었는지 직접 보지 않음 | Medium | kept | 테스트 커밋 뒤라 판정 줄을 더할 수 없음. 구현은 HEAD로 먼저 거르고 GET도 상한+1까지만 읽음 | worker-analyze-failure |
 | 완료·실패 쓰기의 DB 예외가 `process_one` 밖으로 나감 | Low | kept | 실행 반복(단위 5, V24)이 잡고 다시 연결. 작업은 임대가 끝나면 다시 가져감 | worker-analyze-failure |
 | 사진 본문 읽기 전체 시간 상한 없음(소켓 읽기 제한만) | Low | kept | 천천히 흘려주는 저장소는 운영 S3·SeaweedFS에서 드묾. 임대 만료로 회복 | worker-analyze-failure |
+| `httpx.InvalidURL` 등 `HTTPError`가 아닌 예외면 실패 쓰기 없이 작업이 남음 | Low | fixed | `embedding_error`로 바꿈 | worker-embed |
+| Voyage 응답 전체 시간 상한 없음(단계별 제한만) | Low | kept | spec "HTTP 연결·읽기 제한 시간" 그대로. 임대 만료로 회복 | worker-embed |
+| 재시도 0행의 두 까닭(기다리는 작업, 남의 시도)을 같은 길로 처리 | Low | kept | 남의 시도면 done 쓰기도 0행이라 False. 데이터가 같음 | worker-embed |
+| 4xx도 최대 횟수까지 Voyage를 다시 부름 | Low | kept | spec Decisions(위험: 외부호출) 그대로. 4번으로 막힘 | worker-embed |
 
 ## Not tested
 
@@ -52,4 +56,5 @@ Reviewed: none
 - worker-analyze-complete: 분석기가 실제로 자식 프로세스에서 도는지(같은 프로세스여도 V16 통과), 기본 `EmptyAnalyzer` 경로
 - worker-analyze-failure: V19의 "GET 요청 없음"(분석기가 안 불린 것과 대조로만 봄), 응답 없는 저장소(read timeout), 403·500 코드의 `storage_error`
 - worker-analyze-failure: 풀 수 없는 파이프 값, 모양이 틀린 결과(고친 검사지만 테스트 없음)
+- worker-embed: NOT EXISTS와 서버 INSERT의 경합은 V49의 트리거 한 경로로만, 응답 벡터에 NaN·불리언이 섞인 경우, 느리게 흘리는 응답
 - worker-claim: 가져갈 때 문장이 지워졌거나 문장 행이 없는 `ClaimedJob`(단위 4 V39가 처리 쪽에서 봄)

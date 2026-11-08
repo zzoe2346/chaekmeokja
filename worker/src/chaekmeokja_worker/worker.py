@@ -7,7 +7,8 @@ import time
 
 from chaekmeokja_worker.analyzer import AnalysisFailed, run_in_child
 from chaekmeokja_worker.config import Settings
-from chaekmeokja_worker.jobs import ANALYZE_PHOTO, ClaimedJob, JobQueue
+from chaekmeokja_worker.embedder import Embedder, EmbedFailed
+from chaekmeokja_worker.jobs import ANALYZE_PHOTO, EMBED_HIGHLIGHT, ClaimedJob, JobQueue
 from chaekmeokja_worker.storage import PhotoStorage, StorageFailed
 
 # 작업 ID, 종류, 사진·문장 ID, 시도 번호, 실패 종류, 걸린 ms만 남긴다. 사진 바이트·문장 글·예외 메시지는 남기지 않는다
@@ -19,6 +20,7 @@ class Worker:
         self._settings = settings
         self._queue = queue
         self._storage = PhotoStorage(settings)
+        self._embedder = Embedder(settings)
 
     def process_one(self) -> bool:
         """가져갈 작업이 있으면 하나 처리하고 True, 없으면 False."""
@@ -27,20 +29,23 @@ class Worker:
             return False
         started = time.monotonic()
         written, error = False, None
-        if job.job_type == ANALYZE_PHOTO:
-            try:
+        try:
+            if job.job_type == ANALYZE_PHOTO:
                 written = self._analyze(job)
-            except (AnalysisFailed, StorageFailed) as failure:
-                # 실패 종류만 쓴다. 예외 메시지는 쓰지도 남기지도 않는다(위험: 데이터노출)
-                error = failure.kind
-                written = self._queue.fail(job, error)
+            elif job.job_type == EMBED_HIGHLIGHT:
+                written = self._embed(job)
+        except (AnalysisFailed, StorageFailed, EmbedFailed) as failure:
+            # 실패 종류만 쓴다. 예외 메시지는 쓰지도 남기지도 않는다(위험: 데이터노출)
+            error = failure.kind
+            written = self._queue.fail(job, error)
         # written=False: 다른 워커가 다시 가져갔거나 작업 행이 지워져 아무것도 쓰지 않음
         log.info(
-            "job finished id=%s type=%s attempts=%s image_id=%s error=%s written=%s ms=%d",
+            "job finished id=%s type=%s attempts=%s image_id=%s highlight_id=%s error=%s written=%s ms=%d",
             job.id,
             job.job_type,
             job.attempts,
             job.image_id,
+            job.highlight_id,
             error,
             written,
             (time.monotonic() - started) * 1000,
@@ -51,3 +56,10 @@ class Worker:
         image = self._storage.get(job.storage_key)
         result = run_in_child(self._settings.analyzer, image, self._settings.analyze_timeout_seconds)
         return self._queue.complete_analyze(job, result)
+
+    def _embed(self, job: ClaimedJob) -> bool:
+        # 가져갈 때 지워져 있었으면 부르지 않는다. 지운 문장의 글이 밖으로 나가지 않게
+        if job.deleted or job.text is None:
+            return self._queue.complete_embed(job, None)
+        vector = self._embedder.embed(job.text)
+        return self._queue.complete_embed(job, vector, self._embedder.model)
