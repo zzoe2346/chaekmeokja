@@ -77,8 +77,9 @@ final class HighlightDetailModel {
     private(set) var aiFixState: AIFixState = .idle
     /// "적용" 실패 문구.
     private(set) var aiFixApplyError: String?
-    private var isApplyingAIFix = false
-    private var aiFixNumber = 0
+    private(set) var isApplyingAIFix = false
+    /// ai-correction이 도는 중. 시트를 닫아도 요청은 돌고 하루 횟수를 센다.
+    private var isRequestingAIFix = false
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
@@ -222,18 +223,20 @@ final class HighlightDetailModel {
 
     /// "AI로 고치기". 시트를 열고 ai-correction을 한 번 부른다. 도는 중에는 다시 부르지 않는다(위험: 중복).
     func startAIFix() async {
-        guard let detail, aiFixState != .loading else { return }
+        guard let detail else { return }
         isAIFixSheetPresented = true
         aiFixState = .loading
         aiFixApplyError = nil
+        // 도는 중이면(시트를 닫았다 다시 연 경우 포함) 새로 부르지 않고 그 결과를 기다린다(위험: 중복).
+        guard !isRequestingAIFix else { return }
+        isRequestingAIFix = true
+        defer { isRequestingAIFix = false }
         let editAPI = editAPI
         let id = id
-        aiFixNumber += 1
-        let number = aiFixNumber
         let task = Task { try await editAPI.aiCorrection(id: id) }
         let result = await task.result
-        // 도는 중 시트를 닫았으면 늦은 결과를 버린다.
-        guard number == aiFixNumber, isAIFixSheetPresented else { return }
+        // 시트를 닫은 채면 늦은 결과를 버린다.
+        guard isAIFixSheetPresented else { return }
         switch result {
         case .success(let correction) where correction.changed:
             aiFixState = .suggestion(TextDiff.compare(detail.text, correction.suggestedText), correction.suggestedText)
@@ -259,13 +262,13 @@ final class HighlightDetailModel {
         }
     }
 
-    /// "취소"와 "닫기". 저장하지 않는다.
+    /// "취소"와 "닫기". 저장하지 않는다. "적용"이 도는 중에는 닫지 않는다(결과를 알 수 없게 되므로).
     func cancelAIFix() {
+        guard !isApplyingAIFix else { return }
         closeAIFix()
     }
 
     private func closeAIFix() {
-        aiFixNumber += 1
         isAIFixSheetPresented = false
         aiFixState = .idle
         aiFixApplyError = nil

@@ -26,6 +26,8 @@ Reviewed: none
 - highlight-photo: 앱의 `PhotoImageLoader`는 실제 시계로 만료를 본다. 두 손가락 확대만 만들었다(더블 탭·이동은 spec에 없음)
 - highlight-edit: `highlightEditMaxLength`가 없는 옛 설정 캐시면 앱은 길이를 막지 않고 서버 422 `message`를 보인다
 - highlight-edit: 바뀐 문장은 `AppModel.publish`가 번호 붙은 `lastHighlightChange`로 내보내고 문장 탭·서재 뷰가 `onChange`로 받는다
+- highlight-ai-fix: 429·503·연결 실패 밖의 ai-correction 오류는 "AI로 고치지 못했어요. 잠시 뒤에 다시 해 주세요". spec에 문구가 없다
+- highlight-ai-fix: 로딩 중 시트를 닫았다 다시 열면 새로 부르지 않고 도는 결과를 보인다
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
@@ -69,6 +71,9 @@ Reviewed: none
 | 검색·책으로 거른 목록에서 고친 글이 조건을 벗어나도 줄이 남음 | Low | kept | 그 줄만 고치고 다시 부르지 않는다(V37). 새로 고침에서 맞춰진다 | highlight-edit |
 | 바뀜 뒤 서재 `load()`가 진행 중 불러오기와 겹침 | Low | kept | 다음 불러오기에서 맞춰진다 | highlight-edit |
 | 시간 초과인데 서버에 반영된 고치기를 다시 저장 | Low | kept | 같은 글이라 결과가 같다 | highlight-edit |
+| 로딩 중 시트를 닫고 다시 누르면 ai-correction이 두 번(하루 횟수 두 번) | Medium | fixed | 요청이 끝날 때까지 새 호출을 막고 다시 연 시트가 그 결과를 받는다 | highlight-ai-fix |
+| 적용 PATCH 중 시트를 닫으면 저장되거나 실패가 사라짐 | Medium | fixed | 적용 중에는 닫기와 취소를 막는다 | highlight-ai-fix |
+| TextDiff가 O(n·m) 표를 메인 액터에서 만든다 | Low | kept | 글은 `highlightEditMaxLength`(2000자) 안이다 | highlight-ai-fix |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
@@ -77,3 +82,4 @@ Reviewed: none
 - highlight-detail: SwiftUI 뷰 연결(줄 누르기 push, `\.openHighlight`, 해보기 줄 `Button`), 날짜 줄의 자정 경계·다른 시간대, `/`·`?`가 든 id의 경로 인코딩, `sendNoContent`가 204 아닌 2xx도 성공으로 치는 것
 - highlight-photo: 뷰 연결(작은 그림, 사진 보기, 확대 제스처, 닫기), 기본 `makeConfiguration()` 설정, 새 화면 모델 사이의 로더 캐시 재사용, 받는 중 `clear()`
 - highlight-edit: `publish`→`onChange` 뷰 연결, 같은 바뀜 연속, 뷰가 `editMaxLength`를 넘기는 것, 시트 버튼·안내 문구
+- highlight-ai-fix: 뷰(시트, 취소선·강조, 닫기 막기), 로딩 중 닫고 다시 누르기, 적용 중 닫기, 적용 422, TextDiff 이모지·긴 글

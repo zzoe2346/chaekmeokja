@@ -83,7 +83,6 @@ private struct HighlightDetailContent: View {
                         .textSelection(.enabled)
                     Button("직접 고치기", systemImage: "pencil") { model.startEdit() }
                     Button("AI로 고치기", systemImage: "sparkles") { Task { await model.startAIFix() } }
-                        .disabled(model.aiFixState == .loading)
                 }
                 Section {
                     Button {

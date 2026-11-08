@@ -13,6 +13,7 @@ struct AIFixSheet: View {
                 .toolbar { toolbar }
         }
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(model.isApplyingAIFix)
     }
 
     private var title: String {
@@ -63,9 +64,11 @@ struct AIFixSheet: View {
         if case .suggestion = model.aiFixState {
             ToolbarItem(placement: .cancellationAction) {
                 Button("취소") { model.cancelAIFix() }
+                    .disabled(model.isApplyingAIFix)
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("적용") { Task { await model.applyAIFix() } }
+                    .disabled(model.isApplyingAIFix)
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
