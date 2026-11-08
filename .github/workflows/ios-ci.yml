@@ -66,7 +66,7 @@ jobs:
         run: |
           rm -rf build/test.xcresult
           xcodebuild test -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -testPlan Chaekmeokja \
-            -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult
+            -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult -skipPackagePluginValidation
       # /ship이 받아 Verify ID마다 "실행됐고 통과했는지" 본다(scripts/ship_check.py --junit auto)
       - name: JUnit으로 바꾸기
         if: always()
