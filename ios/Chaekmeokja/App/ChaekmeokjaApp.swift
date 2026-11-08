@@ -1,10 +1,40 @@
+import APIClient
+import Foundation
 import SwiftUI
 
 @main
 struct ChaekmeokjaApp: App {
+    @State private var appModel: AppModel
+    private let service: APIService
+
+    init() {
+        let tokenStore = KeychainTokenStore(service: "com.chaekmeokja.app.tokens")
+        let baseURL = AppLinks.url(forInfoKey: "APIBaseURL") ?? URL(string: "https://api.chaekmeokja.app/v1")!
+        let service = APIService.live(baseURL: baseURL, tokenStore: tokenStore)
+        self.service = service
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        _appModel = State(
+            initialValue: AppModel(
+                appVersion: version,
+                tokenStore: tokenStore,
+                appConfigAPI: service,
+                meAPI: service,
+                configStore: AppConfigStore(defaults: .standard),
+                urlOpener: SystemURLOpener()
+            )
+        )
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(appModel)
+                .task { await appModel.start() }
+                .task {
+                    for await event in service.events {
+                        appModel.handle(event)
+                    }
+                }
         }
     }
 }
