@@ -2,11 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #155~#158
 
-Stopped: ship: 스크립트 의심 검사 2 @TestPropertySource를 판정 줄로 봄
+Stopped: none
 Reviewed: none
 
 ## Read first
-- ship: 스크립트 의심 검사 2. FAIL 줄 그대로: `FAIL #156(openapi-file) 2 16667cf 판정 줄을 지우거나 고치거나 주석으로 감쌌다(server/src/test/java/com/chaekmeokja/common/openapi/OpenApiDocumentTest.java): @TestPropertySource(properties = "chaekmeokja-test.openapi.build=second")`. 근거: `ship_check.py`의 `JUDGMENT`에 `@Test`가 단어 경계 없이 있어 `@TestPropertySource`에도 맞는다. 지운 줄은 테스트 컨텍스트 설정(준비 줄)이고 단언·`@Test`·입력이 아니다(`docs/dev/testing.md` 판정 줄 표). 커밋 16667cf는 `준비 고침` 커밋이다. 고치려면 `JUDGMENT`의 `@Test`를 `@Test\b`로. 같은 실행의 다른 결과: 검사 0 FAIL(main에 #160이 더해짐, rebase로 고칠 수 있음), V 21/21 PASS, red NOTE만, CI 4층 모두 초록
+- ship: 스크립트 의심 검사 2. FAIL 줄 그대로: `FAIL #156(openapi-file) 2 16667cf 판정 줄을 지우거나 고치거나 주석으로 감쌌다(server/src/test/java/com/chaekmeokja/common/openapi/OpenApiDocumentTest.java): @TestPropertySource(properties = "chaekmeokja-test.openapi.build=second")`. 근거: `ship_check.py`의 `JUDGMENT`에 `@Test`가 단어 경계 없이 있어 `@TestPropertySource`에도 맞는다. 지운 줄은 테스트 컨텍스트 설정(준비 줄)이고 단언·`@Test`·입력이 아니다(`docs/dev/testing.md` 판정 줄 표). 커밋 16667cf는 `준비 고침` 커밋이다. 고치려면 `JUDGMENT`의 `@Test`를 `@Test\b`로. 같은 실행의 다른 결과: 검사 0 FAIL(main에 #160이 더해짐, rebase로 고칠 수 있음), V 21/21 PASS, red NOTE만, CI 4층 모두 초록. → 오탐 고침 #171(`@Test\b`)이 main에 머지돼 Stopped를 none으로 되돌리고 스택을 main 위에 다시 쌓았다
 - ship: 검사 1 FAIL — PR #156·#157 `server-test` 실패(run 42464077315, 42464079635). 원인은 `java.lang.OutOfMemoryError`(테스트 JVM 힙 512MB, 문서 테스트 컨텍스트 1개 더). 구현만 고쳐서는 줄일 수 없다(V21이 문서 없는 컨텍스트를 따로 요구). 힙을 올리는 `build.gradle.kts` 줄은 검사 3이 막아 고쳐 보지 않았다. PR #154(테스트 힙 1GB)를 사람이 "머지해"로 머지한 뒤 스택을 rebase하고 `/ship`을 다시 돌린다. → 사람이 채팅에서 "머지해"로 #154를 머지했다. Stopped를 none으로 되돌리고 스택을 main 위에 다시 쌓았다
 - build: 전체 `./gradlew test`가 테스트 JVM 힙 512MB를 넘는다(문서 테스트 컨텍스트 1개). 힙 1GB 폴더 없는 PR #154를 열었다. 사람이 "머지해"로 머지해야 이 스택의 CI가 초록이 된다(`build.gradle.kts`는 `/ship` 검사 3이 막는다)
 - 3: `@Nullable`은 대표 응답 5개 밖(`/me`, 로그인, 세션, 사진, 문장)도 코드를 읽고 붙였다. 실제 응답으로 확인한 것은 5개뿐이다
