@@ -1,0 +1,2496 @@
+openapi: 3.1.0
+info:
+  title: 책먹자 API
+  version: v1
+servers:
+- url: https://api.chaekmeokja.app/v1
+paths:
+  /actions:
+    get:
+      operationId: actionList
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: bookId
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionPage"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-controller
+  /actions/{actionId}:
+    delete:
+      operationId: actionDelete
+      parameters:
+      - in: path
+        name: actionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-controller
+    get:
+      operationId: actionDetail
+      parameters:
+      - in: path
+        name: actionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-controller
+    patch:
+      operationId: actionChange
+      parameters:
+      - in: path
+        name: actionId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActionChange"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-controller
+  /actions/{actionId}/restore:
+    post:
+      operationId: actionRestore
+      parameters:
+      - in: path
+        name: actionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-controller
+  /app-config:
+    get:
+      operationId: appConfigGet
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfigResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security: []
+      tags:
+      - app-config-controller
+  /auth/logout:
+    post:
+      operationId: authLogout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - auth-controller
+  /auth/refresh:
+    post:
+      operationId: authRefresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefreshResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security: []
+      tags:
+      - auth-controller
+  /auth/{provider}/login:
+    post:
+      operationId: authLogin
+      parameters:
+      - in: path
+        name: provider
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security: []
+      tags:
+      - auth-controller
+  /books:
+    get:
+      operationId: bookList
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CursorPageBookResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - book-controller
+    post:
+      operationId: bookAdd
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddBookRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookResponse"
+          description: Created
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - book-controller
+  /books/{bookId}:
+    delete:
+      operationId: bookDelete
+      parameters:
+      - in: path
+        name: bookId
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - book-controller
+    get:
+      operationId: bookDetailGet
+      parameters:
+      - in: path
+        name: bookId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDetailResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - book-detail-controller
+    patch:
+      operationId: bookDetailChange
+      parameters:
+      - in: path
+        name: bookId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDetailResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - book-detail-controller
+  /highlights:
+    get:
+      operationId: highlightList
+      parameters:
+      - in: query
+        name: bookId
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CursorPageHighlightItem"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+  /highlights/{highlightId}:
+    delete:
+      operationId: highlightDelete
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+    get:
+      operationId: highlightDetail
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HighlightDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+    patch:
+      operationId: highlightEdit
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HighlightDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+  /highlights/{highlightId}/ai-correction:
+    post:
+      operationId: highlightAiCorrection
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiCorrection"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+  /highlights/{highlightId}/similar:
+    get:
+      operationId: highlightSimilar
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HighlightControllerSimilarResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
+  /library:
+    get:
+      operationId: libraryGet
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - library-controller
+  /me:
+    delete:
+      operationId: meDelete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAccountRequest"
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - me-controller
+    get:
+      operationId: meMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - me-controller
+  /me/agreements:
+    post:
+      operationId: agreementConfirm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgreementRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponseAgreements"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - agreement-controller
+  /me/devices/{deviceId}:
+    delete:
+      operationId: deviceUnregister
+      parameters:
+      - in: path
+        name: deviceId
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - device-controller
+    put:
+      operationId: deviceRegister
+      parameters:
+      - in: path
+        name: deviceId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - device-controller
+  /me/settings:
+    patch:
+      operationId: meChangeSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - me-controller
+  /photos/{photoId}:
+    patch:
+      operationId: photoChangePageNumber
+      parameters:
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - photo-controller
+  /photos/{photoId}/image:
+    get:
+      operationId: photoImage
+      parameters:
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoImage"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - photo-controller
+  /photos/{photoId}/sentences:
+    get:
+      operationId: reviewSentences
+      parameters:
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentencesView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - review-controller
+  /photos/{photoId}/uploaded:
+    post:
+      operationId: photoUploaded
+      parameters:
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoResponse"
+          description: Accepted
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - photo-controller
+  /sessions:
+    post:
+      operationId: sessionStart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSessionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+          description: Created
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - session-controller
+  /sessions/{sessionId}:
+    get:
+      operationId: sessionGet
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - session-controller
+  /sessions/{sessionId}/action-suggestions:
+    post:
+      operationId: actionSuggestionSuggest
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionsView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-suggestion-controller
+  /sessions/{sessionId}/action-suggestions/finish:
+    post:
+      operationId: actionSuggestionFinish
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActionSuggestionControllerFinishRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinishView"
+          description: Created
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-suggestion-controller
+  /sessions/{sessionId}/action-suggestions/regenerate:
+    post:
+      operationId: actionSuggestionRegenerate
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActionSuggestionControllerRegenerateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionsView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-suggestion-controller
+  /sessions/{sessionId}/end:
+    post:
+      operationId: sessionEnd
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EndSessionRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - session-controller
+  /sessions/{sessionId}/photos:
+    post:
+      operationId: photoRegister
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterPhoto"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterPhotoResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - photo-controller
+  /sessions/{sessionId}/review:
+    get:
+      operationId: reviewReview
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - review-controller
+  /sessions/{sessionId}/review/complete:
+    post:
+      operationId: reviewComplete
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompleteView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - review-controller
+  /sessions/{sessionId}/review/photos/{photoId}:
+    put:
+      operationId: reviewSaveDraft
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/DraftView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - review-controller
+  /sessions/{sessionId}/summary:
+    get:
+      operationId: actionSuggestionSummary
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionSummary"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: 에러(conventions.md "에러 응답")
+      security:
+      - bearerAuth: []
+      tags:
+      - action-suggestion-controller
+components:
+  schemas:
+    AcceptedSuggestion:
+      type: object
+      properties:
+        content:
+          type: string
+        suggestionId:
+          type: string
+    ActionChange:
+      type: object
+      properties:
+        content:
+          type: string
+        status:
+          type: string
+    ActionPage:
+      type: object
+      properties:
+        counts:
+          $ref: "#/components/schemas/ActionPageCounts"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionView"
+        nextCursor:
+          type:
+          - string
+          - "null"
+      required:
+      - counts
+      - items
+      - nextCursor
+    ActionPageCounts:
+      type: object
+      properties:
+        done:
+          type: integer
+          format: int64
+        todo:
+          type: integer
+          format: int64
+      required:
+      - done
+      - todo
+    ActionSuggestionControllerFinishRequest:
+      type: object
+      properties:
+        accept:
+          type: array
+          items:
+            $ref: "#/components/schemas/AcceptedSuggestion"
+    ActionSuggestionControllerRegenerateRequest:
+      type: object
+      properties:
+        keepIds:
+          type: array
+          items:
+            type: string
+    ActionView:
+      type: object
+      properties:
+        content:
+          type: string
+        doneAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        id:
+          type: string
+        savedAt:
+          type: string
+          format: date-time
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestionsViewSource"
+        status:
+          type: string
+      required:
+      - content
+      - doneAt
+      - id
+      - savedAt
+      - sources
+      - status
+    AddBookRequest:
+      type: object
+      properties:
+        author:
+          type: string
+        title:
+          type: string
+    AgreementRequest:
+      type: object
+      properties:
+        ageConfirmed:
+          type: boolean
+        privacyVersion:
+          type: string
+        termsVersion:
+          type: string
+    AiCorrection:
+      type: object
+      properties:
+        changed:
+          type: boolean
+        promptVersion:
+          type: string
+        suggestedText:
+          type: string
+      required:
+      - changed
+      - promptVersion
+      - suggestedText
+    AppConfigResponse:
+      type: object
+      properties:
+        agreements:
+          $ref: "#/components/schemas/AppConfigResponseAgreements"
+        latestVersion:
+          type: string
+        minSupportedVersion:
+          type: string
+        policies:
+          $ref: "#/components/schemas/AppConfigResponsePolicies"
+        updateMessage:
+          type:
+          - string
+          - "null"
+      required:
+      - agreements
+      - latestVersion
+      - minSupportedVersion
+      - policies
+      - updateMessage
+    AppConfigResponseAgreements:
+      type: object
+      properties:
+        privacyVersion:
+          type: string
+        termsVersion:
+          type: string
+      required:
+      - privacyVersion
+      - termsVersion
+    AppConfigResponsePolicies:
+      type: object
+      properties:
+        actionContentMaxLength:
+          type: integer
+          format: int32
+        actionRestoreSeconds:
+          type: integer
+          format: int32
+        bookAuthorMaxLength:
+          type: integer
+          format: int32
+        bookTitleMaxLength:
+          type: integer
+          format: int32
+        deletionReasonMaxLength:
+          type: integer
+          format: int32
+        highlightEditMaxLength:
+          type: integer
+          format: int32
+        localPhotoCacheDays:
+          type: integer
+          format: int32
+        localPhotoCacheMB:
+          type: integer
+          format: int32
+        manualTextMaxLength:
+          type: integer
+          format: int32
+        maxActionSuggestions:
+          type: integer
+          format: int32
+        maxPhotosPerSession:
+          type: integer
+          format: int32
+        maxRegenerations:
+          type: integer
+          format: int32
+        reviewManualTextsMax:
+          type: integer
+          format: int32
+        reviewPollMs:
+          type: integer
+          format: int32
+        reviewTimeStepMinutes:
+          type: integer
+          format: int32
+        thumbnailSeconds:
+          type: number
+          format: double
+      required:
+      - actionContentMaxLength
+      - actionRestoreSeconds
+      - bookAuthorMaxLength
+      - bookTitleMaxLength
+      - deletionReasonMaxLength
+      - highlightEditMaxLength
+      - localPhotoCacheDays
+      - localPhotoCacheMB
+      - manualTextMaxLength
+      - maxActionSuggestions
+      - maxPhotosPerSession
+      - maxRegenerations
+      - reviewManualTextsMax
+      - reviewPollMs
+      - reviewTimeStepMinutes
+      - thumbnailSeconds
+    BookDetailResponse:
+      type: object
+      properties:
+        actionCount:
+          type: integer
+          format: int32
+        author:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+        highlightCount:
+          type: integer
+          format: int32
+        id:
+          type: string
+        lastReadAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        sessionTotal:
+          type: integer
+          format: int64
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookDetailResponseSessionItem"
+        status:
+          type: string
+        title:
+          type: string
+      required:
+      - actionCount
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - sessionTotal
+      - sessions
+      - status
+      - title
+    BookDetailResponseSessionItem:
+      type: object
+      properties:
+        endedAt:
+          type: string
+          format: date-time
+        highlightCount:
+          type: integer
+          format: int32
+        id:
+          type: string
+        readSeconds:
+          type: integer
+          format: int64
+        startedAt:
+          type: string
+          format: date-time
+      required:
+      - endedAt
+      - highlightCount
+      - id
+      - readSeconds
+      - startedAt
+    BookResponse:
+      type: object
+      properties:
+        author:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+        highlightCount:
+          type: integer
+          format: int32
+        id:
+          type: string
+        lastReadAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        status:
+          type: string
+        title:
+          type: string
+      required:
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - status
+      - title
+    CompleteView:
+      type: object
+      properties:
+        highlightIds:
+          type: array
+          items:
+            type: string
+        next:
+          type: string
+        savedCount:
+          type: integer
+          format: int32
+        sentenceCount:
+          type: integer
+          format: int32
+      required:
+      - highlightIds
+      - next
+      - savedCount
+      - sentenceCount
+    CursorPageBookResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookResponse"
+        nextCursor:
+          type:
+          - string
+          - "null"
+      required:
+      - items
+      - nextCursor
+    CursorPageHighlightItem:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HighlightItem"
+        nextCursor:
+          type:
+          - string
+          - "null"
+      required:
+      - items
+      - nextCursor
+    DeleteAccountRequest:
+      type: object
+      properties:
+        confirm:
+          type: string
+        reason:
+          $ref: "#/components/schemas/DeleteAccountRequestReason"
+    DeleteAccountRequestReason:
+      type: object
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+    DeviceRequest:
+      type: object
+      properties:
+        appVersion:
+          type: string
+          minLength: 1
+        platform:
+          type: string
+          minLength: 1
+          pattern: ios
+        pushToken:
+          type: string
+          minLength: 1
+      required:
+      - appVersion
+      - platform
+      - pushToken
+    DraftView:
+      type: object
+      properties:
+        manualTexts:
+          type: array
+          items:
+            type: string
+        selections:
+          type: array
+          items:
+            $ref: "#/components/schemas/DraftViewRange"
+        skipped:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - manualTexts
+      - selections
+      - skipped
+      - updatedAt
+    DraftViewRange:
+      type: object
+      properties:
+        end:
+          type: integer
+          format: int32
+        start:
+          type: integer
+          format: int32
+      required:
+      - end
+      - start
+    EndSessionRequest:
+      type: object
+      properties:
+        endedAt:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        details:
+          type:
+          - object
+          - "null"
+        message:
+          type: string
+      required:
+      - code
+      - message
+    FinishView:
+      type: object
+      properties:
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinishViewSavedAction"
+      required:
+      - actions
+    FinishViewSavedAction:
+      type: object
+      properties:
+        content:
+          type: string
+        id:
+          type: string
+        status:
+          type: string
+      required:
+      - content
+      - id
+      - status
+    HighlightActionsHighlightAction:
+      type: object
+      properties:
+        content:
+          type: string
+        id:
+          type: string
+        status:
+          type: string
+      required:
+      - content
+      - id
+      - status
+    HighlightControllerSimilarResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SimilarHighlight"
+      required:
+      - items
+    HighlightDetail:
+      type: object
+      properties:
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/HighlightActionsHighlightAction"
+        book:
+          anyOf:
+          - $ref: "#/components/schemas/HighlightItemBookLabel"
+          - type: "null"
+        editMethod:
+          type:
+          - string
+          - "null"
+        id:
+          type: string
+        markType:
+          type: string
+        originalText:
+          type:
+          - string
+          - "null"
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
+        photoId:
+          type:
+          - string
+          - "null"
+        savedAt:
+          type: string
+          format: date-time
+        sentenceCount:
+          type: integer
+          format: int32
+        text:
+          type: string
+      required:
+      - actions
+      - book
+      - editMethod
+      - id
+      - markType
+      - originalText
+      - page
+      - photoId
+      - savedAt
+      - sentenceCount
+      - text
+    HighlightItem:
+      type: object
+      properties:
+        book:
+          anyOf:
+          - $ref: "#/components/schemas/HighlightItemBookLabel"
+          - type: "null"
+        id:
+          type: string
+        markType:
+          type: string
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
+        savedAt:
+          type: string
+          format: date-time
+        sentenceCount:
+          type: integer
+          format: int32
+        text:
+          type: string
+      required:
+      - book
+      - id
+      - markType
+      - page
+      - savedAt
+      - sentenceCount
+      - text
+    HighlightItemBookLabel:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+      required:
+      - id
+      - title
+    JsonNode:
+      type: object
+      properties:
+        array:
+          type: boolean
+        bigDecimal:
+          type: boolean
+        bigInteger:
+          type: boolean
+        binary:
+          type: boolean
+        boolean:
+          type: boolean
+        container:
+          type: boolean
+        double:
+          type: boolean
+        embeddedValue:
+          type: boolean
+        empty:
+          type: boolean
+        float:
+          type: boolean
+        floatingPointNumber:
+          type: boolean
+        int:
+          type: boolean
+        integralNumber:
+          type: boolean
+        long:
+          type: boolean
+        missingNode:
+          type: boolean
+        nodeType:
+          type: string
+          enum:
+          - ARRAY
+          - BINARY
+          - BOOLEAN
+          - MISSING
+          - "NULL"
+          - NUMBER
+          - OBJECT
+          - POJO
+          - STRING
+        "null":
+          type: boolean
+        number:
+          type: boolean
+        object:
+          type: boolean
+        pojo:
+          type: boolean
+        short:
+          type: boolean
+        string:
+          type: boolean
+        textual:
+          type: boolean
+          deprecated: true
+        valueNode:
+          type: boolean
+    LibraryResponse:
+      type: object
+      properties:
+        finishedBookCount:
+          type: integer
+          format: int64
+        openSession:
+          anyOf:
+          - $ref: "#/components/schemas/LibraryResponseOpenSessionItem"
+          - type: "null"
+        pending:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryResponsePendingItem"
+        pendingTotal:
+          type: integer
+          format: int64
+        readingBookTotal:
+          type: integer
+          format: int64
+        readingBooks:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryResponseReadingBook"
+        recentHighlights:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryResponseRecentHighlight"
+        todayReview:
+          anyOf:
+          - $ref: "#/components/schemas/LibraryResponseTodayReviewItem"
+          - type: "null"
+      required:
+      - finishedBookCount
+      - openSession
+      - pending
+      - pendingTotal
+      - readingBookTotal
+      - readingBooks
+      - recentHighlights
+      - todayReview
+    LibraryResponseOpenSessionItem:
+      type: object
+      properties:
+        bookId:
+          type: string
+        id:
+          type: string
+        photoCount:
+          type: integer
+          format: int32
+        startedAt:
+          type: string
+          format: date-time
+      required:
+      - bookId
+      - id
+      - photoCount
+      - startedAt
+    LibraryResponsePendingItem:
+      type: object
+      properties:
+        bookTitle:
+          type: string
+        endedAt:
+          type: string
+          format: date-time
+        photoCount:
+          type: integer
+          format: int32
+        remainingPhotoCount:
+          type: integer
+          format: int32
+        sessionId:
+          type: string
+        suggestionCount:
+          type: integer
+          format: int32
+        type:
+          type: string
+      required:
+      - bookTitle
+      - endedAt
+      - sessionId
+      - type
+    LibraryResponseReadingBook:
+      type: object
+      properties:
+        author:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+        highlightCount:
+          type: integer
+          format: int32
+        id:
+          type: string
+        lastReadAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        status:
+          type: string
+        title:
+          type: string
+      required:
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - status
+      - title
+    LibraryResponseRecentHighlight:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+      required:
+      - id
+      - text
+    LibraryResponseReviewHighlightItem:
+      type: object
+      properties:
+        bookTitle:
+          type: string
+        id:
+          type: string
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
+        savedAt:
+          type: string
+          format: date-time
+        text:
+          type: string
+      required:
+      - bookTitle
+      - id
+      - page
+      - savedAt
+      - text
+    LibraryResponseTodayReviewItem:
+      type: object
+      properties:
+        highlight:
+          $ref: "#/components/schemas/LibraryResponseReviewHighlightItem"
+        reviewId:
+          type: string
+      required:
+      - highlight
+      - reviewId
+    LoginRequest:
+      type: object
+      properties:
+        authorizationCode:
+          type: string
+        nonce:
+          type: string
+        token:
+          type: string
+          minLength: 1
+      required:
+      - token
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        isNewUser:
+          type: boolean
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/LoginResponseUser"
+      required:
+      - accessToken
+      - expiresIn
+      - isNewUser
+      - refreshToken
+      - user
+    LoginResponseUser:
+      type: object
+      properties:
+        emailMasked:
+          type:
+          - string
+          - "null"
+        id:
+          type: string
+        providers:
+          type: array
+          items:
+            type: string
+      required:
+      - emailMasked
+      - id
+      - providers
+    MeResponse:
+      type: object
+      properties:
+        agreements:
+          anyOf:
+          - $ref: "#/components/schemas/MeResponseAgreements"
+          - type: "null"
+        emailMasked:
+          type:
+          - string
+          - "null"
+        id:
+          type: string
+        onboarding:
+          $ref: "#/components/schemas/MeResponseOnboarding"
+        providers:
+          type: array
+          items:
+            type: string
+        settings:
+          $ref: "#/components/schemas/MeResponseSettings"
+      required:
+      - agreements
+      - emailMasked
+      - id
+      - onboarding
+      - providers
+      - settings
+    MeResponseAgreements:
+      type: object
+      properties:
+        ageConfirmedAt:
+          type: string
+          format: date-time
+        privacyVersion:
+          type: string
+        termsVersion:
+          type: string
+      required:
+      - ageConfirmedAt
+      - privacyVersion
+      - termsVersion
+    MeResponseOnboarding:
+      type: object
+      properties:
+        notificationAsked:
+          type: boolean
+      required:
+      - notificationAsked
+    MeResponseSettings:
+      type: object
+      properties:
+        hidePreview:
+          type: boolean
+        reviewEnabled:
+          type: boolean
+        reviewTime:
+          type:
+          - string
+          - "null"
+        timeZone:
+          type:
+          - string
+          - "null"
+      required:
+      - hidePreview
+      - reviewEnabled
+      - reviewTime
+      - timeZone
+    PhotoImage:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        url:
+          type: string
+          format: uri
+      required:
+      - expiresAt
+      - url
+    PhotoResponse:
+      type: object
+      properties:
+        pageNumber:
+          type:
+          - integer
+          - "null"
+          format: int32
+        photoId:
+          type: string
+        sessionId:
+          type: string
+        shotOrder:
+          type: integer
+          format: int32
+        status:
+          type: string
+      required:
+      - pageNumber
+      - photoId
+      - sessionId
+      - shotOrder
+      - status
+    RefreshResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        refreshToken:
+          type: string
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+      required:
+      - refreshToken
+    RegisterPhoto:
+      type: object
+      properties:
+        blurScore:
+          type: number
+          format: double
+        byteSize:
+          type: integer
+          format: int64
+        clientOcr:
+          $ref: "#/components/schemas/JsonNode"
+        contentType:
+          type: string
+        pageNumber:
+          type: integer
+          format: int32
+        replacesPhotoId:
+          type: string
+        shotOrder:
+          type: integer
+          format: int32
+    RegisterPhotoResponse:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        photo:
+          $ref: "#/components/schemas/PhotoResponse"
+        photoId:
+          type: string
+        uploadHeaders:
+          type: object
+          additionalProperties:
+            type: string
+        uploadUrl:
+          type: string
+      required:
+      - expiresAt
+      - photo
+      - photoId
+      - uploadHeaders
+      - uploadUrl
+    ReviewView:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewViewPhoto"
+        pollAfterMs:
+          type:
+          - integer
+          - "null"
+          format: int32
+        progress:
+          $ref: "#/components/schemas/ReviewViewProgress"
+        sessionId:
+          type: string
+        status:
+          type: string
+      required:
+      - photos
+      - pollAfterMs
+      - progress
+      - sessionId
+      - status
+    ReviewViewMarked:
+      type: object
+      properties:
+        end:
+          type: integer
+          format: int32
+        markType:
+          type: string
+        start:
+          type: integer
+          format: int32
+        text:
+          type: string
+      required:
+      - end
+      - markType
+      - start
+      - text
+    ReviewViewPhoto:
+      type: object
+      properties:
+        draft:
+          anyOf:
+          - $ref: "#/components/schemas/DraftView"
+          - type: "null"
+        marked:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewViewMarked"
+        otherSentenceCount:
+          type: integer
+          format: int32
+        pageNumber:
+          type:
+          - integer
+          - "null"
+          format: int32
+        photoId:
+          type: string
+        recommended:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewViewRecommended"
+        sentenceCount:
+          type: integer
+          format: int32
+        shotOrder:
+          type: integer
+          format: int32
+        status:
+          type: string
+      required:
+      - draft
+      - marked
+      - otherSentenceCount
+      - pageNumber
+      - photoId
+      - recommended
+      - sentenceCount
+      - shotOrder
+      - status
+    ReviewViewProgress:
+      type: object
+      properties:
+        ready:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+      required:
+      - ready
+      - total
+    ReviewViewRecommended:
+      type: object
+      properties:
+        end:
+          type: integer
+          format: int32
+        start:
+          type: integer
+          format: int32
+        text:
+          type: string
+      required:
+      - end
+      - start
+      - text
+    SentencesView:
+      type: object
+      properties:
+        sentences:
+          type: array
+          items:
+            $ref: "#/components/schemas/SentencesViewSentence"
+      required:
+      - sentences
+    SentencesViewSentence:
+      type: object
+      properties:
+        idx:
+          type: integer
+          format: int32
+        marked:
+          type: boolean
+        recommended:
+          type: boolean
+        text:
+          type: string
+      required:
+      - idx
+      - marked
+      - recommended
+      - text
+    SessionResponse:
+      type: object
+      properties:
+        bookId:
+          type: string
+        endedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        endedReason:
+          type:
+          - string
+          - "null"
+        id:
+          type: string
+        photoCount:
+          type: integer
+          format: int32
+        readSeconds:
+          type:
+          - integer
+          - "null"
+          format: int64
+        startedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+      required:
+      - bookId
+      - endedAt
+      - endedReason
+      - id
+      - photoCount
+      - readSeconds
+      - startedAt
+      - status
+    SessionSummary:
+      type: object
+      properties:
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionSummaryItem"
+        askNotification:
+          type: boolean
+        photoCount:
+          type: integer
+          format: int32
+        readSeconds:
+          type: integer
+          format: int64
+        savedCount:
+          type: integer
+          format: int32
+      required:
+      - actions
+      - askNotification
+      - photoCount
+      - readSeconds
+      - savedCount
+    SessionSummaryItem:
+      type: object
+      properties:
+        content:
+          type: string
+        id:
+          type: string
+      required:
+      - content
+      - id
+    SimilarHighlight:
+      type: object
+      properties:
+        bookId:
+          type:
+          - string
+          - "null"
+        bookTitle:
+          type:
+          - string
+          - "null"
+        id:
+          type: string
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
+        score:
+          type: number
+          format: double
+        text:
+          type: string
+      required:
+      - bookId
+      - bookTitle
+      - id
+      - page
+      - score
+      - text
+    StartSessionRequest:
+      type: object
+      properties:
+        bookId:
+          type: string
+    SuggestionsView:
+      type: object
+      properties:
+        regenerationsLeft:
+          type: integer
+          format: int32
+        status:
+          type: string
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestionsViewSuggestion"
+      required:
+      - regenerationsLeft
+      - status
+      - suggestions
+    SuggestionsViewSource:
+      type: object
+      properties:
+        bookTitle:
+          type: string
+        deleted:
+          type: boolean
+        highlightId:
+          type:
+          - string
+          - "null"
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
+        text:
+          type:
+          - string
+          - "null"
+      required:
+      - bookTitle
+      - deleted
+      - highlightId
+      - page
+      - text
+    SuggestionsViewSuggestion:
+      type: object
+      properties:
+        content:
+          type: string
+        result:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestionsViewSource"
+        suggestionId:
+          type: string
+      required:
+      - content
+      - sources
+      - suggestionId
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
