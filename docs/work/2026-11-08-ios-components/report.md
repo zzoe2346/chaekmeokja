@@ -14,10 +14,16 @@ Reviewed: none
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
 
 ## Changes
+- tokens: spec Decisions대로 앱 `AccentColor`를 `brand`와 같은 4값으로 맞췄다(Touches 밖, 앱 Resources)
 
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| tokens: V1이 `DSColor` 값이 같은 이름의 토큰에서 나왔는지 보지 않음 | Medium | kept | 테스트만 없는 것. `DSColor`는 한 줄씩 `DSColorToken.x.color`로 이어 결과가 같음 | tokens |
+| tokens: 시스템 색 9개 매핑을 값으로 보지 않음 | Medium | kept | spec V2 범위가 커스텀 6개. 매핑은 design-system.md 색 표와 리뷰가 대조함 | tokens |
+| tokens: 에셋이 없으면 `.label`로 조용히 대체 | Low | kept | V2가 에셋 누락을 잡음 | tokens |
+| tokens: `sentenceMuted` 색을 쓰는 쪽이 입힘 | Low | kept | 단위 3 SelectRow에서 `inkSecondary`를 입힘 | tokens |
 
 ## Not tested
+- tokens: `SentenceStyle`의 글꼴·줄 간격 값, 시스템 색 9개 매핑, `AccentColor`와 `brand`가 같은지(지금은 같은 파일)
