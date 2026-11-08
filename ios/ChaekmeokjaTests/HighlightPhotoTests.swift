@@ -60,7 +60,8 @@ struct HighlightPhotoTests {
         PhotoStubURLProtocol.register(url, .data(bytes))
         defer { PhotoStubURLProtocol.unregister(url) }
         let configuration = PhotoStubURLProtocol.configuration()
-        let photosAPI = FakePhotosAPI(.success(PhotoFixtures.fresh(url)))
+        // AppModel의 로더는 실제 시계를 쓰므로 지금부터 10분 뒤에 끝나는 주소를 준다.
+        let photosAPI = FakePhotosAPI(.success(PhotoImageURL(url: url, expiresAt: Date.now.addingTimeInterval(600))))
         let harness = PhotoSignedInHarness(
             defaults: storage.defaults,
             directory: directory.url,
