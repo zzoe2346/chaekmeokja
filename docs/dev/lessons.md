@@ -49,3 +49,6 @@
 | 2026-11-08 | 서버 테스트 커밋은 아래 층 의존성으로 컴파일돼야 한다(`red_check.py`는 Java 컴파일 실패를 종료 2로 본다). 다음 층 테스트가 쓸 라이브러리는 앞 층 구현 커밋에서 미리 더해야 한다 | `/slice` 2026-11-08-common-openapi-export | 검증기 의존성을 단위 1에서 더했다 |
 | 2026-11-08 | 같은 Gradle 프로젝트에서 테스트를 두 개 겹쳐 돌리면 결과 파일과 `build/classes`가 서로 지워져, 테스트 실패가 아닌 빌드 실패·클래스 읽기 실패가 난다 | `/build` 2026-11-08-common-openapi-export (서브에이전트와 겹침) | 서브에이전트에게 전체 실행 중에는 Gradle을 돌리지 말라고 했다 |
 | 2026-11-08 | springdoc 기본 스키마 이름은 짧은 이름이라 다른 응답의 같은 이름 안쪽 record(`MeResponse.Agreements`, `AppConfigResponse.Agreements`)가 한 스키마로 합쳐진다. 기본 operationId는 `_1`이 붙어 컨트롤러를 더하면 밀린다 | `/build` 2026-11-08-common-openapi-export 단위 1 | 이름에 바깥 타입을, operationId에 컨트롤러 이름을 붙였다 |
+| 2026-11-08 | iOS 컴포넌트의 누르기와 접근성 동작을 뷰 탐색 라이브러리 없이 `Parts` 값의 클로저로만 확인해, 뷰가 그 값을 버튼에 잇지 않아도 통과한다. 다섯 층 리뷰에서 매번 지적됐다 | `/build` 2026-11-08-ios-components 리뷰 (단위 2~5) | report.md Not tested와 사람 확인(컴포넌트 보기)에 맡겼다 |
+| 2026-11-08 | `test-writer` 지침이 서버(HTTP·DB) 기준이라, iOS 단위에서는 테스트가 쓸 공개 이름을 부르는 쪽이 넘겨야 했다. Swift 테스트의 `CGSize(height: .greatestFiniteMagnitude)`는 CGFloat·Double 모호로 컴파일되지 않아 준비 고침이 한 번 필요했다 | `/build` 2026-11-08-ios-components 단위 2 | `CGFloat.`을 붙이는 준비 고침 커밋 (단위 2) |
+| 2026-11-08 | 시뮬레이터 패널 접근이 허락되지 않으면 화면을 눌러 들어가야 하는 디버그 화면은 찍을 수 없다. `simctl`로는 실행과 첫 화면 찍기까지만 된다 | `/build` 2026-11-08-ios-components 단위 5 | report.md Not tested에 사람 확인 필요로 적었다 |
