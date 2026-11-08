@@ -2,10 +2,12 @@
 
 plan: [plan.md](plan.md) · Stack: #176~#181 (먼저 머지: #175)
 
-Stopped: build: #175 머지 필요 (ios-ci 플래그, scripts/sync_openapi.sh)
+Stopped: ship: PR #177 검사 3 (#175 머지 필요), 스크립트 의심 검사 red (여러 줄 `@Test(`)
 Reviewed: none
 
 ## Read first
+- ship: `FAIL #177(generated-client) 3 고칠 수 없는 곳을 바꿨다(M): .github/workflows/ios-ci.yml`, `(A): scripts/sync_openapi.sh`. #175가 같은 바이트를 담는다. #175 머지 → `gh stack rebase` → 다시 `/ship`이면 빠진다
+- ship: 스크립트 의심 검사 red. `FAIL #181(login-logout) red 구현 전 실행이 안 됐다: 이 커밋이 더한 @DisplayName·@Test("…")가 없다(공통 도우미 밖)`. 다른 층도 센 수가 모자란다(#178 2/4, #179 1/8, #180 1/3). `scripts/test_names.py`가 `@Test("…")`를 한 줄에서만 읽는데, 긴 이름은 swift-format이 `@Test(` 다음 줄로 감싼다. 같은 테스트는 CI JUnit에서 이름대로 돌았다(`PASS stack V Verify 22개 중 22개`), 각 층 테스트 커밋에서 이 Mac의 `xcodebuild test`는 모두 실패했다(`/build` 기록)
 - build: `.github/workflows/ios-ci.yml`(`-skipPackagePluginValidation`)과 `scripts/sync_openapi.sh`는 `/ship` 검사 3이 작업 폴더에서 막는 곳이라 폴더 없는 PR #175로 나눴다. 스택의 같은 변경은 #175와 바이트가 같아 rebase하면 빠진다. #175가 머지되기 전에는 `/ship`이 검사 3에서 걸린다. spec "놓는 곳"·Decisions가 이 두 곳을 스택에 두라고 한 것과 다르다
 - design: 토큰을 키체인 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`로 둔다 (spec Decisions, 위험: 인증)
 - design: 갱신 응답이 끊기면 거듭 시도하지 않고 다음 401 때 다시 갱신한다. 서버가 이미 토큰을 바꿨으면 로그아웃될 수 있다 (spec Decisions, 위험: 인증)
