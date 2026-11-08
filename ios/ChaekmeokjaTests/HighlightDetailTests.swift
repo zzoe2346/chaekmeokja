@@ -185,7 +185,7 @@ struct HighlightDetailTests {
 
     @Test("MY-04 V61 items 4개 → 화면 3개(앞 3개). 대조군: 3개 → 3개")
     func showsAtMostThreeSimilar() async throws {
-        let four = (1...4).map { number in
+        let four = (1...4).map { (number: Int) in
             Fixtures.similar("hl_2\(number)", bookId: "bk_A", bookTitle: "아주 작은 습관의 힘", page: number)
         }
         let harness = HighlightDetailHarness(
