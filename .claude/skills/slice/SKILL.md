@@ -14,7 +14,7 @@ disable-model-invocation: true
 - 브랜치 `work/$ARGUMENTS/docs`로 옮기고 `git rebase origin/main`으로 최신 main 위에 올린다(낡은 코드를 보고 plan을 쓰지 않게). 브랜치가 없거나 그 브랜치에 `intent.md`·`spec.md`가 없으면 무엇이 없는지 말하고 멈춘다(`/design`이 먼저다).
 - 이미 `plan.md`가 있으면 다시 쓰지 않고 5의 끝(`/build`로 이어 가기)으로 간다.
 - spec의 `depends:` 폴더가 모두 `main`에 머지됐는지 본다(`python3 -I scripts/queue_status.py`). 아니면 무엇을 기다리는지 말하고 멈춘다. `depends:` 줄이 없는 spec은 none으로 본다.
-- intent·spec을 읽은 뒤, 더 읽을 것을 한 줄 근거와 함께 적고 읽는다(묻지 않는다). 보통은 spec의 "previous" 폴더, spec이 가리키는 공통 문서, `docs/dev/risk.md`, 바꿀 모듈의 코드다.
+- intent·spec을 읽은 뒤, 더 읽을 것을 한 줄 근거와 함께 적고 읽는다(묻지 않는다). 보통은 spec의 "previous" 폴더, spec이 가리키는 공통 문서, `docs/dev/risk.md`, 바꿀 모듈의 코드다. spec에 `screens:` 줄이 있으면 그 보드를 Artifact 도구로 캔버스에서 읽는다(적힌 버전과 지금 버전이 다르면 report.md Read first에 적는다).
 
 ## 2. 지금 코드를 본다
 
