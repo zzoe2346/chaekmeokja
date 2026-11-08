@@ -27,6 +27,10 @@ Reviewed: none
 - apple-sign-in: Apple 요청 범위는 이메일만(`requestedScopes = [.email]`). 이름은 쓰지 않는다
 - apple-sign-in: `AppModel.signIn()`은 `.signIn` 상태에서만 돈다. 로그인 뒤 `/me`가 실패하면 문구 없이 시작 분기 결과(`.launchFailed` 등)로 간다
 - agreement: 422면 다시 받은 뒤 "약관이 바뀌었어요. 확인하고 다시 시작하기를 눌러 주세요"를 보인다. 연결 실패는 "인터넷에 연결되어 있지 않아요", 그 밖은 "확인하지 못했어요. 다시 해 주세요". spec은 422 뒤 문구를 정하지 않았다
+- library: 사용자 ID를 `UserDefaults`(`AppConfigStore`)에 둔다. 오프라인으로 열 때 그 사용자의 캐시를 찾는 데 쓴다. 서버의 불투명 ID라 비밀 값이 아니다
+- library: 캐시는 `Application Support/LibraryCache/library-<userID>.json`, 기기 백업에서 뺀다. `GET /me` id가 둔 값과 다르면 캐시를 비운다
+- library: 읽는 책 카드는 "문장 N개"만 보인다. 보드의 "지난번 132쪽"은 `/library` 응답에 없다
+- library: "서재를 불러오지 못했어요"는 `v2-LoadError` 모양(문장 탭 보드)을 서재 문구로 쓴다
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -35,6 +39,10 @@ Reviewed: none
 - apple-sign-in: 패키지에 `AuthAPI` 프로토콜(`login(apple:)`, `logout()`)을 두고 `APIService`가 따른다. `AppModel`의 새 init 인자(`authAPI`, `appleSignIn`)는 기본값이 있다(`NoAuthAPI`)
 - apple-sign-in: 권한 파일은 `ios/Config/Chaekmeokja.entitlements`(`CODE_SIGN_ENTITLEMENTS`)
 - agreement: 약관 확인은 `MeAPI`가 아닌 별도 프로토콜 `AgreementAPI`(`confirmAgreements(_:)`)다. `MeAPI`에 더하면 단위 1 가짜가 컴파일되지 않는다
+- library: V26 테스트를 준비 고침 커밋으로 고쳤다. 시뮬레이터의 `attributesOfItem`은 `.protectionKey`를 비워 줘 `URLResourceValues`로 읽는다(판정 줄 그대로)
+- library: `RawJSON` 날짜 디코딩을 `ISO8601DateFormatter`(소수초 있음, 없음)로 바꿨다. 서재 날짜에 소수초가 온다
+- library: `RootView.LibraryPlaceholder`를 지우고 DEBUG 컴포넌트 보기 링크를 서재 툴바로 옮겼다
+- library: "독서 시작" 버튼은 자리만 둔다. 동작은 book-add
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -57,6 +65,15 @@ Reviewed: none
 | 422에 사용자 안내가 없다 | Medium | fixed | "약관이 바뀌었어요…" 문구 | agreement |
 | `confirmAgreements` 가드가 조건이 안 맞으면 조용히 끝난다 | Low | kept | 약관 화면에서만 부른다 | agreement |
 | `NoAgreementAPI` 기본값이 조용히 쓰일 수 있다 | Low | kept | 앱은 `service`를 넘긴다. 기본값은 테스트·미리 보기용 | agreement |
+| 로그아웃 뒤 도착한 `GET /library` 응답이 캐시를 다시 만든다 | Medium | fixed | 저장 전에 아직 `.main`인지 본다 | library |
+| `userID`가 없으면 사용자 구분 없는 캐시 하나를 모두가 쓴다 | Medium | fixed | 빈 ID는 캐시를 읽지도 쓰지도 않는다 | library |
+| 사용자가 바뀌어도(강제 종료 등) 앞 사용자 캐시가 남는다 | Medium | fixed | `GET /me` id가 바뀌면 캐시를 비운다 | library |
+| 첫 응답 전 탭 전환으로 `.task`가 취소되면 실패 화면에 머문다 | Medium | fixed | 취소는 실패로 보지 않고 다음에 보일 때 다시 부른다 | library |
+| 겹친 불러오기에서 옛 응답이 새 응답을 덮는다 | Low | fixed | 불러오기 번호로 마지막 것만 반영 | library |
+| 캐시 폴더가 기기 백업 대상 | Low | fixed | `isExcludedFromBackup` | library |
+| 내용이 있을 때 새로 고침 500이면 표시 없이 이전 내용을 보인다 | Low | kept | V25는 처음 불러오기만 정한다 | library |
+| 캐시 쓰기 실패를 삼킨다 | Low | kept | 캐시는 덤이고 다음 응답에 다시 쓴다 | library |
+| `pendingTotal`을 쓰지 않는다 | Low | kept | spec이 받은 개수 − 2로 정함 | library |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -67,3 +84,7 @@ Reviewed: none
 - apple-sign-in: 실제 `SystemAppleAuthorizer`(`ASAuthorizationController` 수명, 취소 매핑, `request.nonce`)와 권한 파일. plan App-only
 - apple-sign-in: 연결 실패 문구 "인터넷에 연결되어 있지 않아요", 로그아웃 중 로그인 무시(반대 방향), nonce가 32바이트인지
 - agreement: 422 뒤 다시 받기 실패, 오류 문구들, 시작하기 연타, `AgreementView`의 토글·버튼 연결
+- library: 탭 전환 취소와 겹친 응답 처리
+- library: `LibraryView` 렌더링과 `.refreshable`·`scenePhase` 연결(모델 값만 본다)
+- library: 실제 기기의 파일 보호 값(시뮬레이터에서 `URLResourceValues`로 읽음)
+- library: 오프라인 시작에서 저장한 userID로 캐시를 찾는 `AppModel`→`MainTabView` 연결

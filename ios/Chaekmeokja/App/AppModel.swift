@@ -10,6 +10,8 @@ final class AppModel {
     var selectedTab: MainTab = .library
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
     private(set) var config: AppConfig?
+    /// 로그인한 사용자 ID(`GET /me`, 연결이 없으면 기기에 둔 값). 서재 캐시 이름에 쓴다.
+    private(set) var userID: String?
 
     /// `start()`가 도는 중이면 true. 겹친 호출은 무시한다.
     private var isStarting = false
@@ -23,6 +25,8 @@ final class AppModel {
     private let configStore: AppConfigStore
     let urlOpener: any URLOpening
     private let agreementAPI: any AgreementAPI
+    let libraryCache: LibraryCache
+    let libraryAPI: any LibraryAPI
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -34,6 +38,8 @@ final class AppModel {
         configStore: AppConfigStore,
         urlOpener: any URLOpening,
         agreementAPI: any AgreementAPI = NoAgreementAPI(),
+        libraryCache: LibraryCache = LibraryCache(),
+        libraryAPI: any LibraryAPI = NoLibraryAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer())
     ) {
@@ -44,6 +50,8 @@ final class AppModel {
         self.configStore = configStore
         self.urlOpener = urlOpener
         self.agreementAPI = agreementAPI
+        self.libraryCache = libraryCache
+        self.libraryAPI = libraryAPI
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }
@@ -151,12 +159,21 @@ final class AppModel {
     /// 로그아웃 때 기기에서 지우는 것.
     private func clearSignedInData() {
         configStore.clearConfirmedAgreements()
+        configStore.clearUserID()
+        userID = nil
+        libraryCache.clear()
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
     private func routeSignedIn(config: AppConfig) async {
         do {
             let me = try await meAPI.me()
+            if configStore.loadUserID() != me.id {
+                // 앞 사용자의 정리가 빠졌어도(강제 종료 등) 그 문장 본문을 남기지 않는다.
+                libraryCache.clear()
+            }
+            userID = me.id
+            configStore.saveUserID(me.id)
             if let agreements = me.agreements {
                 configStore.saveConfirmedAgreements(agreements)
             } else {
@@ -167,6 +184,7 @@ final class AppModel {
             state = .signIn
         } catch APIError.network {
             // 이미 지금 버전을 확인한 사용자만 오프라인 서재로 간다.
+            userID = configStore.loadUserID()
             enter(configStore.loadConfirmedAgreements() == config.agreements ? .main : .launchFailed)
         } catch {
             state = .launchFailed
@@ -194,6 +212,13 @@ enum AgreementError: Error {
 /// 약관 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
 struct NoAgreementAPI: AgreementAPI {
     func confirmAgreements(_ agreements: Agreements) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+/// 서재 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
+struct NoLibraryAPI: LibraryAPI {
+    func library() async throws -> Library {
         throw APIError.unexpected(status: 0)
     }
 }

@@ -1,0 +1,152 @@
+import APIClient
+import DesignSystem
+import SwiftUI
+
+/// 서재(S03). 모양은 `v2-Main`, `v2-LibraryEmpty`, `v2-Loading`, `v2-Offline`, `v2-LoadError` 보드.
+struct LibraryView: View {
+    @State private var model: LibraryModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(model: LibraryModel) {
+        _model = State(initialValue: model)
+    }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .navigationTitle("서재")
+                .safeAreaInset(edge: .bottom) { startReadingBar }
+                #if DEBUG
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            NavigationLink("컴포넌트 보기") { ComponentGallery() }
+                        }
+                    }
+                #endif
+        }
+        .task { await model.onAppear() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await model.sceneBecameActive() }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.phase {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+            ContentUnavailableView {
+                Label("서재를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text("잠시 뒤에 다시 해 주세요")
+            } actions: {
+                Button("다시 해 보기") { Task { await model.retry() } }
+                    .dsPrimary()
+            }
+        case .loaded:
+            sections
+        }
+    }
+
+    private var sections: some View {
+        List {
+            if let banner = model.offlineBanner {
+                Label(banner, systemImage: "wifi.slash")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            pendingSection
+            readingSection
+            if let review = model.todayReview {
+                Section("오늘의 복습 문장") {
+                    SentenceCard(
+                        text: review.highlight.text,
+                        source: model.todayReviewSourceText ?? "",
+                        timeText: model.relativeText(for: review.highlight.savedAt),
+                        placement: .library
+                    )
+                }
+            }
+            if !model.recentHighlights.isEmpty {
+                Section("최근에 먹은 문장") {
+                    ForEach(model.recentHighlights, id: \.id) { highlight in
+                        Text(highlight.text).lineLimit(2)
+                    }
+                }
+            }
+            if let finished = model.finishedBooksText {
+                Section { Text(finished) }
+            }
+        }
+        .refreshable { await model.refresh() }
+    }
+
+    @ViewBuilder
+    private var pendingSection: some View {
+        if !model.visiblePending.isEmpty {
+            Section("이어서 하기") {
+                ForEach(model.visiblePending, id: \.sessionId) { item in
+                    HStack {
+                        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                            Text(model.titleText(for: item)).font(.headline)
+                            Text("\(model.relativeText(for: item.endedAt))  \(item.bookTitle)")
+                                .font(.subheadline)
+                                .foregroundStyle(DSColor.inkSecondary)
+                        }
+                        Spacer()
+                        Text(model.chipText(for: item))
+                            .font(.footnote.weight(.semibold))
+                            .padding(.horizontal, DSSpacing.s2)
+                            .padding(.vertical, DSSpacing.s1)
+                            .background(DSColor.brandTint, in: .capsule)
+                    }
+                }
+                if let more = model.morePendingText {
+                    Button(more) { model.expandPending() }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var readingSection: some View {
+        if model.isEmptyLibrary {
+            Section {
+                ContentUnavailableView(
+                    "아직 읽는 책이 없어요",
+                    systemImage: "books.vertical",
+                    description: Text("독서 시작을 누르고 읽을 책을 추가해 보세요")
+                )
+            }
+        } else {
+            Section("읽고 있는 책") {
+                ForEach(model.readingBooks, id: \.id) { book in
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        Text(book.title).font(.headline)
+                        Text("문장 \(book.highlightCount)개")
+                            .font(.subheadline)
+                            .foregroundStyle(DSColor.inkSecondary)
+                    }
+                }
+            }
+        }
+    }
+
+    private var startReadingBar: some View {
+        VStack(spacing: DSSpacing.s2) {
+            if let hint = model.startReadingHint {
+                Text(hint)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            Button("독서 시작") {}
+                .dsPrimary()
+                .disabled(!model.canStartReading)
+        }
+        .padding(DSSpacing.s4)
+    }
+}
