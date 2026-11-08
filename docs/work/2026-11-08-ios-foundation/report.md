@@ -18,6 +18,8 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- 1: 결정 README의 "iOS 결정은 0019부터" 줄을 0027부터로 고쳤다 (spec Decisions의 번호 규칙과 맞춤)
+- 1: `ios/CLAUDE.md`에 "테스트 명령은 `build/test.xcresult`가 있으면 실패" 줄을 더했다 (xcodebuild가 있는 결과 묶음을 덮지 않음)
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 
 ## Risk decisions
@@ -25,7 +27,15 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 앱 테스트 타깃이 패키지를 직접 링크하지 않고 `import`한다 | Medium | fixed | 호스트 앱이 링크한 모듈로 풀린다. 이 Mac의 `xcodebuild test`에서 V2·V3 통과로 확인했다 | 1 |
+| 테스트 계획의 패키지 타깃이 못 풀리면 소리 없이 빠진다 | Low | kept | V4·V5와 검사 V가 잡는다. 채점 파일이라 이 층에서 고치지 않는다 | 1 |
+| ADR 0028 "바뀌지 않는다"가 spec의 "거의"와 어긋남 | Low | fixed | 문구를 "거의 바뀌지 않는다"로 | 1 |
+| ADR 0031의 근거 없는 요금 배수 | Low | fixed | "훨씬 비싸다"로 | 1 |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
+- 1: V1은 앱의 `MinimumOSVersion`만 본다. 패키지 `platforms`가 어긋나도 통과한다
+- 1: V2~V5는 상수 비교다. 패키지 동작은 보지 않는다(이번 단위 의도)
+- 1: 빈 앱이 시뮬레이터에서 뜨고 제목 "책먹자"가 보이는 것은 테스트가 없다. 손으로 띄워 확인했다(App-only)
+- 1: 포맷 검사가 규칙을 어긴 파일에서 실패하는지는 확인하지 않았다(App-only, ios-ci 첫 실행)
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
