@@ -145,7 +145,8 @@ put ─ POST /photos/{id}/uploaded ─→ uploaded(캐시로 남음)
   - 연결 실패·5xx → `captured`에 머문다.
 - PUT 실패(연결, 주소 만료 403) → 같은 키로 다시 등록해 새 주소를 받는다(서버가 같은 `photoId`를 준다, ADR 0010).
 - 완료 통보: 202 → `uploaded`. 409 `UPLOAD_NOT_FOUND` → 다시 등록부터. 409 `INVALID_STATE`(바뀐 사진) → 큐에서 지운다.
-- 보이는 값: `pendingCount(sessionId:)`·`pendingCount`(`uploaded`가 아닌 수), `unregisteredCount(sessionId:)`, `localImage(photoId:)`. ⑤의 로그아웃 막기(SET-04)는 `pendingCount`를 본다.
+- 보이는 값: `pendingCount(sessionId:)`·`pendingCount`(`uploaded`가 아닌 수), `unregisteredCount(sessionId:)`, `localImage(photoId:)`. ⑤의 로그아웃 막기(SET-04)와 계정 삭제 확인은 `pendingCount`를 본다.
+- 지우기 입구: `removeAll()`(지금 사용자 폴더 전체, 사용자가 한 로그아웃과 ⑤의 계정 삭제 202 뒤). 지운 책의 사진은 등록·완료 통보가 404를 받아 큐에서 빠진다(위 등록 응답 처리).
 
 **지우기** (P-CAP-06)
 
@@ -314,7 +315,7 @@ put ─ POST /photos/{id}/uploaded ─→ uploaded(캐시로 남음)
   - V40 (P-CAP-06) `localPhotoCacheMB` 1, `uploaded` 600KB 두 장(오래된 것 A) → A만 지워짐. 대조군: 500KB 두 장 → 둘 다 남음
   - V41 (P-CAP-06) 다시 찍기로 넣은 사진이 등록 201 → `replacesPhotoId` 사진의 캐시 파일 없음. 대조군: 등록 전 → 그대로
   - V42 (CAP-05) 사용자 A의 큐 `captured` 1장·`uploaded` 1장에서 `AuthEvent.loggedOut` → `captured` 남음, `uploaded` 지워짐. 사용자 B로 로그인 → 큐 0장, A 폴더 그대로, 등록 0번. 다시 A로 로그인 → 등록 1번
-  - V43 (CAP-05) 사용자가 한 로그아웃(큐 빔) → A 폴더 없음
+  - V43 (CAP-05) 사용자가 한 로그아웃(큐 빔) → A 폴더 없음. `removeAll()`을 `captured` 1장이 있을 때 부름 → A 폴더 없음, `pendingCount` 0, 등록 0번
   - V44 (CAP-05) `pendingCount` → `captured`·`registered`·`put` 수, `uploaded`는 세지 않음
 - S08 불러오기 (REV-01·15)
   - V45 (REV-01) 사진 4장(`ready`, `low_ocr`, `processing`, `registered`), 이 세션 큐 빔 → 넘겨 볼 사진 3장(`shotOrder` 순), "1 / 3", "소화 중" "3장 중 2장", 업로드 띠 없음, 마치기 꺼짐("소화가 끝나면 마칠 수 있어요"). 대조군: 다시 부른 응답에서 `processing`이 `ready` → "소화 중" 띠 없음, 마치기 켜짐
