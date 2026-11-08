@@ -52,3 +52,6 @@
 | 2026-11-08 | iOS 컴포넌트의 누르기와 접근성 동작을 뷰 탐색 라이브러리 없이 `Parts` 값의 클로저로만 확인해, 뷰가 그 값을 버튼에 잇지 않아도 통과한다. 다섯 층 리뷰에서 매번 지적됐다 | `/build` 2026-11-08-ios-components 리뷰 (단위 2~5) | report.md Not tested와 사람 확인(컴포넌트 보기)에 맡겼다 |
 | 2026-11-08 | `test-writer` 지침이 서버(HTTP·DB) 기준이라, iOS 단위에서는 테스트가 쓸 공개 이름을 부르는 쪽이 넘겨야 했다. Swift 테스트의 `CGSize(height: .greatestFiniteMagnitude)`는 CGFloat·Double 모호로 컴파일되지 않아 준비 고침이 한 번 필요했다 | `/build` 2026-11-08-ios-components 단위 2 | `CGFloat.`을 붙이는 준비 고침 커밋 (단위 2) |
 | 2026-11-08 | 시뮬레이터 패널 접근이 허락되지 않으면 화면을 눌러 들어가야 하는 디버그 화면은 찍을 수 없다. `simctl`로는 실행과 첫 화면 찍기까지만 된다 | `/build` 2026-11-08-ios-components 단위 5 | report.md Not tested에 사람 확인 필요로 적었다 |
+| 2026-11-08 | spec이 고치라고 한 `.github/workflows/`·`scripts/` 파일을 `/ship` 검사 3이 작업 폴더 스택에서 막는다. `/design`·`verify-reviewer`가 이를 모르고 "채점 파일이 아니다"라고 적었다 | `/build` 2026-11-08-ios-api-client 단위 1 | 같은 바이트의 폴더 없는 PR #175로 나누고 report.md `Stopped:`에 남겼다 |
+| 2026-11-08 | SwiftPM 패키지 테스트는 호스트 앱이 없어 키체인이 `-34018`을 낸다 | `/build` 2026-11-08-ios-api-client 단위 2 (V16) | spec Decisions대로 테스트를 `ChaekmeokjaTests`로 옮겼다 |
+| 2026-11-08 | 서브에이전트가 패키지 폴더에서 `swift build`를 돌려 `.build/`와 패키지 `Package.resolved`가 생기고, `git add -A`에 300개 파일이 들어갔다 | `/build` 2026-11-08-ios-api-client 단위 5 | 스테이징에서 빼고 #175에서 `.gitignore`에 `ios/**/.build/`를 더했다 |
