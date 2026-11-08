@@ -51,6 +51,16 @@ final class HighlightDetailModel {
         case failed
     }
 
+    /// AI로 고치기 시트 상태.
+    enum AIFixState: Equatable {
+        case idle
+        case loading
+        /// 바뀐 곳과 AI가 고친 글.
+        case suggestion(TextDiff.Result, String)
+        case noChange
+        case failed(String)
+    }
+
     let id: String
     private(set) var phase: Phase = .loading
     private(set) var photoState: PhotoState = .idle
@@ -62,6 +72,14 @@ final class HighlightDetailModel {
     /// 저장 실패 문구. 입력 아래에 보인다.
     private(set) var editError: String?
     private var isSavingEdit = false
+    /// "AI로 고치기" 시트.
+    var isAIFixSheetPresented = false
+    private(set) var aiFixState: AIFixState = .idle
+    /// "적용" 실패 문구.
+    private(set) var aiFixApplyError: String?
+    private(set) var isApplyingAIFix = false
+    /// ai-correction이 도는 중. 시트를 닫아도 요청은 돌고 하루 횟수를 센다.
+    private var isRequestingAIFix = false
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
@@ -195,6 +213,75 @@ final class HighlightDetailModel {
     /// 불러오지 못함의 "다시 해 보기".
     func retry() async {
         await load()
+    }
+
+    /// 결과 시트의 칩. 고칠 결과가 있을 때만.
+    var aiFixChangeText: String? {
+        guard case .suggestion(let diff, _) = aiFixState else { return nil }
+        return "\(diff.changeCount)곳 바뀜"
+    }
+
+    /// "AI로 고치기". 시트를 열고 ai-correction을 한 번 부른다. 도는 중에는 다시 부르지 않는다(위험: 중복).
+    func startAIFix() async {
+        guard let detail else { return }
+        isAIFixSheetPresented = true
+        aiFixState = .loading
+        aiFixApplyError = nil
+        // 도는 중이면(시트를 닫았다 다시 연 경우 포함) 새로 부르지 않고 그 결과를 기다린다(위험: 중복).
+        guard !isRequestingAIFix else { return }
+        isRequestingAIFix = true
+        defer { isRequestingAIFix = false }
+        let editAPI = editAPI
+        let id = id
+        let task = Task { try await editAPI.aiCorrection(id: id) }
+        let result = await task.result
+        // 시트를 닫은 채면 늦은 결과를 버린다.
+        guard isAIFixSheetPresented else { return }
+        switch result {
+        case .success(let correction) where correction.changed:
+            aiFixState = .suggestion(TextDiff.compare(detail.text, correction.suggestedText), correction.suggestedText)
+        case .success:
+            aiFixState = .noChange
+        case .failure(let error):
+            aiFixState = .failed(Self.aiFixErrorMessage(error))
+        }
+    }
+
+    /// 결과 시트 "적용". 직접 고치기와 같이 처리하되 `editMethod`는 "ai".
+    func applyAIFix() async {
+        guard case .suggestion(_, let suggestedText) = aiFixState, !isApplyingAIFix else { return }
+        isApplyingAIFix = true
+        defer { isApplyingAIFix = false }
+        aiFixApplyError = nil
+        do {
+            let updated = try await edit(text: suggestedText, method: .ai)
+            applyEdited(updated)
+            closeAIFix()
+        } catch {
+            aiFixApplyError = Self.saveErrorMessage(error)
+        }
+    }
+
+    /// "취소"와 "닫기". 저장하지 않는다. "적용"이 도는 중에는 닫지 않는다(결과를 알 수 없게 되므로).
+    func cancelAIFix() {
+        guard !isApplyingAIFix else { return }
+        closeAIFix()
+    }
+
+    private func closeAIFix() {
+        isAIFixSheetPresented = false
+        aiFixState = .idle
+        aiFixApplyError = nil
+    }
+
+    /// ai-correction 실패 문구. 서버 `message`가 아니라 spec 문구.
+    static func aiFixErrorMessage(_ error: any Error) -> String {
+        switch error {
+        case APIError.server(status: 429, _, _): "오늘은 AI로 고치기를 다 썼어요. 내일 다시 해 주세요"
+        case APIError.server(status: 503, _, _): "지금은 AI로 고칠 수 없어요. 잠시 뒤에 다시 해 주세요"
+        case APIError.network: "인터넷에 연결되어 있지 않아요"
+        default: "AI로 고치지 못했어요. 잠시 뒤에 다시 해 주세요"
+        }
     }
 
     /// "직접 고치기". 지금 글을 넣고 시트를 연다.
