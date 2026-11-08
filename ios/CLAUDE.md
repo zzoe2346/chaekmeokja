@@ -43,6 +43,7 @@
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다(SEO-15 뒤 붙인다) | ADR 0030 |
 | 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
 | 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |
+| 루트 상태 | 앱 루트 `AppModel`(`App/`)이 시작 분기와 로그인 상태를 갖고 `.environment`로 내린다. `APIService.events`를 듣고 `login`·`logout`을 부르는 곳은 여기 하나 | `2026-11-08-ios-start-library` spec |
 | CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
 
 - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 작업 폴더 spec `Dependencies:`에 적은 것만 `/ship`이 허용한다.
@@ -69,7 +70,7 @@
 
 ## 아직 정하지 않은 것
 
-- 화면끼리 공유하는 상태(로그인, 업로드 큐)를 어디에 둘지
+- 화면끼리 공유하는 업로드 큐를 어디에 둘지
 - 업로드 큐 설계
 
 그 화면을 만들 때 정한다. 정하기 전에 쓰게 되면 먼저 묻는다.

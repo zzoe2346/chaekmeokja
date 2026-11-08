@@ -12,22 +12,40 @@ Reviewed: none
 - design: 서재 캐시(문장 본문)를 사용자별 파일, `completeUntilFirstUserAuthentication`, 로그아웃에 지움 (spec Decisions)
 - design: 외 1개는 spec Decisions(책 추가 버튼 요청 중 꺼짐)
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
+- launch-gate: `swift-openapi-generator`가 `anyOf: [$ref, null]` 속성(`MeResponse.agreements`, `LibraryResponse.todayReview`·`openSession`)을 생성 타입에서 소리 없이 뺀다. 그 응답은 `RawJSON.getJSON`으로 같은 인증 미들웨어를 거쳐 직접 읽는다. 서버 OpenAPI 내보내기(nullable 표기)를 고치는 폴더가 필요하다
 
 ## Assumptions
 - slice: 있던 `SessionTestSupport`의 `login(appleIdentityToken:)` 호출은 단위 2의 `준비 고침` 커밋으로 `login(apple:)`로 바꾼다. 판정 줄이 없는 도우미라 `/ship` 검사 2가 NOTE로 본다 (테스트 커밋은 있던 줄을 지울 수 없음)
 - slice: V15(로그아웃 이벤트에 캐시·둔 agreements 지우기)는 `LibraryCache`가 처음 생기는 단위 4에 둔다. 상태 바꾸기만은 단위 1부터 있다 (위험: 인증)
 - slice: V34(비밀 값이 상태 문자열에 없음)는 V7·V15·V25가 모두 있는 단위 4에 둔다 (위험: 데이터노출)
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
+- launch-gate: `/app-config`가 연결 실패가 아닌 이유(500, 디코딩)로 실패해도 둔 값으로 진행한다. spec 그림의 "실패"를 모든 실패로 읽었다 (위험: 인증)
+- launch-gate: `GET /me`가 `loggedOut`·연결 실패가 아닌 오류(500 등)면 `.launchFailed` (spec에 없음)
+- launch-gate: S19에 있을 때 `AuthEvent.loggedOut`이 와도 S19에 남는다. spec "어느 상태든 .signIn"보다 S19 "여기서 멈춤"을 우선했다 (위험: 인증)
+- launch-gate: API 기본 주소는 Info.plist `APIBaseURL`(빌드 설정 `API_BASE_URL` = conventions.md 기본 주소). `AppStoreURL`·`TermsURL`·`PrivacyURL`은 자리 값(spec Deferred)
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- launch-gate: 패키지에 `RawJSON.swift`(`getJSON`)와 `APIService.live(baseURL:tokenStore:)`를 더했다. 앱이 `OpenAPIURLSession`을 직접 가져오지 않게 한다
+- launch-gate: Info.plist 키는 `ios/Config/Info.plist`(동기화 폴더 밖)에 두고 `INFOPLIST_FILE`로 합친다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
 
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
-<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+| `start()`가 겹쳐 불리면 늦게 끝난 쪽이 상태를 덮는다 | Medium | fixed | 도는 중이면 겹친 호출을 무시한다 | launch-gate |
+| `GET /me`를 기다리는 동안 `loggedOut`이 오면 `start()`가 `.signIn`을 `.main`으로 덮는다 | Medium | fixed | 상태를 바꾸기 전에 저장한 토큰이 있는지 다시 본다 | launch-gate |
+| `/app-config`·`/me`가 둘 다 실패하면 둔 설정의 낡은 약관 버전끼리 비교한다 | Medium | kept | 이미 확인한 사용자만 들어가고 다음 온라인 시작에서 바로잡힌다(spec Decisions 오프라인 서재) | launch-gate |
+| 서버 오류로 실패해도 "인터넷에 연결되어 있지 않아요"를 보인다 | Low | kept | 다시 해 보기로 같은 길을 탄다. 문구만 다르다 | launch-gate |
+| `AppStoreURL`이 잘못되면 S19 버튼이 아무것도 안 한다 | Low | kept | 자리 값은 spec Deferred, 출시 전 채운다 | launch-gate |
+| `CFBundleShortVersionString`이 없으면 "0"으로 본다 | Low | kept | 빌드 설정이 늘 값을 넣는다 | launch-gate |
+| `RootView`의 쓰지 않는 `RootModel` | Low | fixed | 지웠다 | launch-gate |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- launch-gate: V18은 탭 모델만 본다. `MainTabView`가 탭 3개와 "곧 볼 수 있어요"를 그리는지는 보지 않는다
+- launch-gate: V5는 `openAppStore()`만 본다. S19 버튼이 그것에 이어졌는지는 보지 않는다
+- launch-gate: `ChaekmeokjaApp`이 `service.events`를 `appModel.handle`로 잇는 것
+- launch-gate: `/me` 500 → `.launchFailed`. V6의 로그인 호출 수(로그인 API가 아직 없어 토큰이 그대로인지로 본다)
