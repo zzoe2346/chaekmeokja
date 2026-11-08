@@ -38,9 +38,14 @@ Reviewed: none
 | 계약: 대표 응답 스키마 검증이 이 층에 없다(리뷰 ②) | Medium | kept | 단위 3(V9~V15)이 채운다 | 1 |
 | V20 하위 프로세스 gradle이 바깥 실행과 겹치면 느리다(리뷰 ①②) | Low | kept | 5분 제한이 있고 CI는 한 번만 돈다 | 1 |
 | 운영 쪽 V21이 401·404를 가리지 않는다(리뷰 ②) | Low | kept | 2xx가 아니면 문서 주소가 없다는 spec 그대로 | 1 |
+| V6은 공개 엔드포인트 수만 비교한다(리뷰 ①②) | Low | kept | 어느 곳이 공개인지는 V3이 이름으로 본다. 문서와 서버가 같은 `@PublicApi`로 정한다 | 2 |
+| 401·403 같은 구체 에러 응답이 없고 `default` 하나(리뷰 ①②) | Low | kept | 엔드포인트별 에러 코드 목록은 spec Deferred | 2 |
+| `default` 응답을 덮어쓴다(리뷰 ②) | Low | kept | 지금 컨트롤러가 단 `default`가 없다. V7이 모두 `ErrorResponse`인지 본다 | 2 |
 
 ## Not tested
 - 1: 쿼리·경로 파라미터 타입과 `required`, `operationId`의 유일성·안정성은 테스트가 보지 않는다
 - 1: `OPENAPI_WRITE=true`가 실제로 Gradle 테스트 JVM까지 가는지는 테스트가 보지 않는다(V19는 임시 파일로 흉내 낸다). 손으로 돌려 파일이 만들어지는 것은 봤다
 - 1: V16 대조는 첫 줄만 바꾼 사본이다
 - 1: `docs/common/openapi.yaml`은 Gradle 테스트 입력이 아니라, 이 파일만 고치면 로컬 `./gradlew test`가 UP-TO-DATE로 건너뛸 수 있다. CI는 처음부터 돈다
+- 2: `GET /me`·`GET /library` 밖의 로그인 엔드포인트가 `bearerAuth`인지는 하나씩 보지 않는다(V6은 공개 수만)
+- 2: 에러 본문 검증(V8)은 404 하나다. 400(`details`가 객체)·401 본문은 보지 않는다
