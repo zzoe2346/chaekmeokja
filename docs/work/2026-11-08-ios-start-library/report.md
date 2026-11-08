@@ -33,6 +33,9 @@ Reviewed: none
 - library: "서재를 불러오지 못했어요"는 `v2-LoadError` 모양(문장 탭 보드)을 서재 문구로 쓴다
 - library-book-lists: 쪽 크기 20은 `conventions.md` "페이지네이션" 기본값이라 설정이 아닌 상수로 둔다. 읽는 책 모두 보기는 `limit`을 넣지 않는다(서버 기본값)
 - library-book-lists: 다 읽은 책 펼침은 표준 `DisclosureGroup`, 끝 닿음은 마지막 행의 `onAppear`
+- book-add: 길이 상한은 `AppConfig`에서 넘긴다. 설정이 없으면(nil) 앱은 막지 않고 서버 422 문구를 보인다
+- book-add: plan의 `BooksAPI`(list, add)를 `BooksAPI`(목록)와 `BookAddAPI`(추가) 둘로 나눴다. 목록 가짜가 추가를 몰라도 되게
+- book-add: 그 밖의 실패 문구는 "추가하지 못했어요. 다시 해 주세요"
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -81,6 +84,12 @@ Reviewed: none
 | 새로 고침 뒤 펼친 목록이 옛 값으로 남는다 | Medium | fixed | 새로 받으면 읽는 책 펼침을 지우고 다 읽은 책 첫 쪽을 다시 받는다 | library-book-lists |
 | 책 목록 실패를 삼켜 표시도 다시 시도도 없다 | Medium | kept | V23·V24가 실패 동작을 정하지 않는다. 다시 펼치면 다시 부른다 | library-book-lists |
 | 쪽 사이에 같은 책이 겹쳐 `ForEach` id가 겹친다 | Low | fixed | 이미 있는 id는 거른다 | library-book-lists |
+| 다른 코드의 409도 중복 문구를 보인다 | Medium | fixed | `BOOK_DUPLICATE`만 잡는다 | book-add |
+| 201 뒤 시트가 내려가기 전 다시 누르면 두 번 보낸다 | Medium | fixed | 끝난 뒤 추가를 끈다 | book-add |
+| 연결 실패 뒤 서버가 이미 만들었으면 다시 누를 때 중복 문구가 뜬다 | Medium | kept | 데이터는 중복되지 않고 새로 고치면 보인다. "그 책으로 독서 시작"은 다음 폴더 | book-add |
+| V28이 버튼과 `.sheet` 연결을 보지 않는다 | Medium | kept | 뷰 테스트 도구가 없다 | book-add |
+| 빈 422 message면 문구가 없다 | Low | fixed | 일반 문구 | book-add |
+| 상한이 nil이면 앱이 막지 않는다 | Low | kept | 정책 숫자를 박지 않는다. 서버가 422로 막는다 | book-add |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -96,3 +105,4 @@ Reviewed: none
 - library: 실제 기기의 파일 보호 값(시뮬레이터에서 `URLResourceValues`로 읽음)
 - library: 오프라인 시작에서 저장한 userID로 캐시를 찾는 `AppModel`→`MainTabView` 연결
 - library-book-lists: 뷰 연결(모두 보기 누르기, 펼침, 끝 닿음), 실패 경로, 새로 고침 뒤 다시 받기
+- book-add: `BookAddView`와 `.sheet` 연결, 201 직후 다시 누름, 설정 상한 전달

@@ -28,6 +28,7 @@ final class AppModel {
     let libraryCache: LibraryCache
     let libraryAPI: any LibraryAPI
     let booksAPI: any BooksAPI
+    let bookAddAPI: any BookAddAPI
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -42,6 +43,7 @@ final class AppModel {
         libraryCache: LibraryCache = LibraryCache(),
         libraryAPI: any LibraryAPI = NoLibraryAPI(),
         booksAPI: any BooksAPI = NoBooksAPI(),
+        bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer())
     ) {
@@ -55,6 +57,7 @@ final class AppModel {
         self.libraryCache = libraryCache
         self.libraryAPI = libraryAPI
         self.booksAPI = booksAPI
+        self.bookAddAPI = bookAddAPI
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }

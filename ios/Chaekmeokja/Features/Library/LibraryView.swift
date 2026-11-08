@@ -25,6 +25,11 @@ struct LibraryView: View {
                     }
                 #endif
         }
+        .sheet(isPresented: $model.isBookAddPresented) {
+            if let bookAdd = model.bookAdd {
+                BookAddView(model: bookAdd)
+            }
+        }
         .task { await model.onAppear() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -178,7 +183,7 @@ struct LibraryView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Button("독서 시작") {}
+            Button("독서 시작") { model.startReading() }
                 .dsPrimary()
                 .disabled(!model.canStartReading)
         }

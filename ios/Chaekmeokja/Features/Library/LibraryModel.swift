@@ -27,6 +27,13 @@ final class LibraryModel {
     private let userID: String
     private let isSignedIn: @MainActor () -> Bool
     private let booksAPI: any BooksAPI
+    private let bookAddAPI: any BookAddAPI
+    private let bookTitleMaxLength: Int?
+    private let bookAuthorMaxLength: Int?
+
+    /// "독서 시작"으로 연 책 추가 시트.
+    var isBookAddPresented = false
+    private(set) var bookAdd: BookAddModel?
 
     /// "읽는 책 N권 모두 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
     private(set) var allReadingBooks: [Book]?
@@ -44,13 +51,19 @@ final class LibraryModel {
         cache: LibraryCache,
         userID: String,
         isSignedIn: @escaping @MainActor () -> Bool = { true },
-        booksAPI: any BooksAPI = NoBooksAPI()
+        booksAPI: any BooksAPI = NoBooksAPI(),
+        bookAddAPI: any BookAddAPI = NoBookAddAPI(),
+        bookTitleMaxLength: Int? = nil,
+        bookAuthorMaxLength: Int? = nil
     ) {
         self.libraryAPI = libraryAPI
         self.cache = cache
         self.userID = userID
         self.isSignedIn = isSignedIn
         self.booksAPI = booksAPI
+        self.bookAddAPI = bookAddAPI
+        self.bookTitleMaxLength = bookTitleMaxLength
+        self.bookAuthorMaxLength = bookAuthorMaxLength
     }
 
     // MARK: 불러오기
@@ -210,6 +223,24 @@ final class LibraryModel {
         finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
     }
 
+    /// "독서 시작". 책 고르기는 다음 폴더가 더하고, 지금은 책 추가 시트를 연다.
+    func startReading() {
+        guard canStartReading else { return }
+        bookAdd = BookAddModel(
+            bookAddAPI: bookAddAPI,
+            titleMaxLength: bookTitleMaxLength,
+            authorMaxLength: bookAuthorMaxLength,
+            onAdded: { [weak self] in self?.bookAdded() }
+        )
+        isBookAddPresented = true
+    }
+
+    /// 201 뒤: 시트를 닫고 서재를 다시 불러온다.
+    private func bookAdded() {
+        isBookAddPresented = false
+        Task { await load() }
+    }
+
     /// 목록 한 쪽 크기(`conventions.md` "페이지네이션" 기본값).
     private static let pageSize = 20
 
@@ -234,6 +265,13 @@ final class LibraryModel {
 
     func relativeText(for date: Date, now: Date = .now) -> String {
         RelativeDay.text(for: date, now: now, timeZone: .current)
+    }
+}
+
+/// 책 추가 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).
+struct NoBookAddAPI: BookAddAPI {
+    func addBook(title: String, author: String?) async throws -> Book {
+        throw APIError.unexpected(status: 0)
     }
 }
 
