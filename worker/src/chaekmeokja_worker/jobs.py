@@ -125,6 +125,25 @@ UPDATE processing_jobs SET status = 'failed', locked_until = NULL, last_error = 
 WHERE id = %(id)s AND attempts = %(attempts)s AND status = 'processing'
 """
 
+# 임베딩 결과. 읽은 글 버전이 그대로이고 지우지 않은 문장에만 쓴다. 0행이어도 작업은 done(새 글은 새 작업이 맡는다)
+_WRITE_EMBEDDING = """
+UPDATE highlights
+SET embedding = %(vector)s::vector, embedding_model = %(model)s, embedded_text_version = %(text_version)s
+WHERE id = %(highlight_id)s AND text_version = %(text_version)s AND deleted_at IS NULL
+"""
+
+# 임베딩 재시도: 같은 문장에 기다리는 queued 작업이 있으면 되돌리지 않는다(ux_processing_jobs_embed_queued)
+_RETRY_EMBED_JOB = """
+UPDATE processing_jobs j
+SET status = 'queued', run_after = now() + make_interval(secs => %(delay)s), locked_until = NULL,
+    last_error = %(kind)s, updated_at = now()
+WHERE j.id = %(id)s AND j.attempts = %(attempts)s AND j.status = 'processing'
+  AND NOT EXISTS (
+      SELECT 1 FROM processing_jobs w
+      WHERE w.highlight_id = j.highlight_id AND w.job_type = 'embed_highlight' AND w.status = 'queued'
+  )
+"""
+
 _PHOTO_STATUS = "UPDATE page_images SET status = %(status)s, updated_at = now() WHERE id = %(image_id)s"
 
 
@@ -245,6 +264,9 @@ class JobQueue:
     def _fail(self, job: ClaimedJob, kind: str) -> None:
         params = {"id": job.id, "attempts": job.attempts, "kind": kind}
         retry = job.attempts < self._settings.max_attempts
+        if retry and job.job_type == EMBED_HIGHLIGHT:
+            self._fail_embed_retry(job, kind)
+            return
         with self._transaction() as conn:
             if retry:
                 written = conn.execute(_RETRY_JOB, {**params, "delay": self._settings.retry_delay(job.attempts)})
@@ -255,3 +277,53 @@ class JobQueue:
             if job.job_type == ANALYZE_PHOTO:
                 status = "queued" if retry else "failed"
                 conn.execute(_PHOTO_STATUS, {"status": status, "image_id": job.image_id})
+
+    def complete_embed(self, job: ClaimedJob, vector: list[float] | None, model: str | None = None) -> bool:
+        """작업 done과 문장 임베딩을 한 트랜잭션으로 쓴다. `vector`가 None이면(지운 문장) 작업만 done.
+
+        시도 번호가 내 것이 아니면 아무것도 쓰지 않고 False. DB 예외는 되돌린 뒤 그대로 낸다.
+        """
+        try:
+            with self._transaction() as conn:
+                if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
+                    raise _NotMine
+                if vector is not None:
+                    conn.execute(
+                        _WRITE_EMBEDDING,
+                        {
+                            "vector": _vector_literal(vector),
+                            "model": model or self._settings.embed_model,
+                            "text_version": job.text_version,
+                            "highlight_id": job.highlight_id,
+                        },
+                    )
+        except _NotMine:
+            return False
+        return True
+
+    def _fail_embed_retry(self, job: ClaimedJob, kind: str) -> None:
+        """임베딩 재시도. 같은 문장에 기다리는 작업이 있으면 내 작업을 done으로 끝낸다.
+
+        기다리는 작업은 재시도 조건으로 0행이 되거나, 조건을 본 뒤 서버가 넣어 유니크 위반으로 드러난다.
+        """
+        params = {
+            "id": job.id,
+            "attempts": job.attempts,
+            "kind": kind,
+            "delay": self._settings.retry_delay(job.attempts),
+        }
+        try:
+            with self._transaction() as conn:
+                if conn.execute(_RETRY_EMBED_JOB, params).rowcount == 1:
+                    return
+        except psycopg.errors.UniqueViolation:
+            # 조건을 본 뒤 서버가 같은 문장의 queued 작업을 넣었다(23505). 되돌린 뒤 done으로
+            pass
+        with self._transaction() as conn:
+            if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
+                raise _NotMine
+
+
+def _vector_literal(vector: list[float]) -> str:
+    """pgvector 글 표기 `[x,y,…]`."""
+    return "[" + ",".join(repr(float(v)) for v in vector) + "]"
