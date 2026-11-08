@@ -23,11 +23,16 @@ Reviewed: none
 - launch-gate: `GET /me`가 `loggedOut`·연결 실패가 아닌 오류(500 등)면 `.launchFailed` (spec에 없음)
 - launch-gate: S19에 있을 때 `AuthEvent.loggedOut`이 와도 S19에 남는다. spec "어느 상태든 .signIn"보다 S19 "여기서 멈춤"을 우선했다 (위험: 인증)
 - launch-gate: API 기본 주소는 Info.plist `APIBaseURL`(빌드 설정 `API_BASE_URL` = conventions.md 기본 주소). `AppStoreURL`·`TermsURL`·`PrivacyURL`은 자리 값(spec Deferred)
+- apple-sign-in: 원래 nonce는 32바이트 난수의 소문자 16진수(64자)다. spec은 바이트 수만 정했다 (위험: 인증)
+- apple-sign-in: Apple 요청 범위는 이메일만(`requestedScopes = [.email]`). 이름은 쓰지 않는다
+- apple-sign-in: `AppModel.signIn()`은 `.signIn` 상태에서만 돈다. 로그인 뒤 `/me`가 실패하면 문구 없이 시작 분기 결과(`.launchFailed` 등)로 간다
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 - launch-gate: 패키지에 `RawJSON.swift`(`getJSON`)와 `APIService.live(baseURL:tokenStore:)`를 더했다. 앱이 `OpenAPIURLSession`을 직접 가져오지 않게 한다
 - launch-gate: Info.plist 키는 `ios/Config/Info.plist`(동기화 폴더 밖)에 두고 `INFOPLIST_FILE`로 합친다
+- apple-sign-in: 패키지에 `AuthAPI` 프로토콜(`login(apple:)`, `logout()`)을 두고 `APIService`가 따른다. `AppModel`의 새 init 인자(`authAPI`, `appleSignIn`)는 기본값이 있다(`NoAuthAPI`)
+- apple-sign-in: 권한 파일은 `ios/Config/Chaekmeokja.entitlements`(`CODE_SIGN_ENTITLEMENTS`)
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -42,6 +47,10 @@ Reviewed: none
 | `AppStoreURL`이 잘못되면 S19 버튼이 아무것도 안 한다 | Low | kept | 자리 값은 spec Deferred, 출시 전 채운다 | launch-gate |
 | `CFBundleShortVersionString`이 없으면 "0"으로 본다 | Low | kept | 빌드 설정이 늘 값을 넣는다 | launch-gate |
 | `RootView`의 쓰지 않는 `RootModel` | Low | fixed | 지웠다 | launch-gate |
+| `ASAuthorizationController`가 지역 변수라 해제되면 콜백이 오지 않아 로그인이 영영 안 끝난다 | Medium | fixed | 세션이 콜백까지 컨트롤러를 붙든다 | apple-sign-in |
+| `AppleAuthorization`의 `description`이 토큰을 보인다 | Low | fixed | 가렸다 | apple-sign-in |
+| 로그인 도중 `AuthEvent.loggedOut`이 오면 로그인이 이어진다 | Low | kept | 새 토큰으로 정상 로그인이 끝난다. 데이터 손상 없음 | apple-sign-in |
+| 로그인 뒤 `/me` 실패에 오류 문구가 없다 | Low | kept | 시작 분기 화면(`.launchFailed`의 다시 해 보기)이 같은 길을 연다 | apple-sign-in |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -49,3 +58,5 @@ Reviewed: none
 - launch-gate: V5는 `openAppStore()`만 본다. S19 버튼이 그것에 이어졌는지는 보지 않는다
 - launch-gate: `ChaekmeokjaApp`이 `service.events`를 `appModel.handle`로 잇는 것
 - launch-gate: `/me` 500 → `.launchFailed`. V6의 로그인 호출 수(로그인 API가 아직 없어 토큰이 그대로인지로 본다)
+- apple-sign-in: 실제 `SystemAppleAuthorizer`(`ASAuthorizationController` 수명, 취소 매핑, `request.nonce`)와 권한 파일. plan App-only
+- apple-sign-in: 연결 실패 문구 "인터넷에 연결되어 있지 않아요", 로그아웃 중 로그인 무시(반대 방향), nonce가 32바이트인지
