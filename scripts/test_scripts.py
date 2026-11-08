@@ -527,6 +527,21 @@ class RedMatchTest(unittest.TestCase):
         self.assertIsNone(self.match("a.T", "설명만", {("a.T", "설명"): "red"}, [("a.T", "설명만")], {}))
 
 
+class RedIosNoProjectTest(unittest.TestCase):
+    """첫 iOS 층의 테스트 커밋에는 앱 프로젝트가 없다. 빌드할 수 없으니 빌드 실패처럼 더한 테스트를 모두 red로 친다.
+    멈췄던 입력: PR #151 검사 red "xcodebuild: error: 'Chaekmeokja.xcodeproj' does not exist." """
+
+    def test_missing_project_counts_as_red(self):
+        red_check = load("red_check")
+        with tempfile.TemporaryDirectory() as d:
+            tree = Path(d)
+            (tree / "ios" / "ChaekmeokjaTests").mkdir(parents=True)
+            added = [("RootModelTests", "IOS-01 V7 루트 화면 제목은 책먹자다")]
+            status, err = red_check.run_ios(tree, added)
+        self.assertIsNone(err)
+        self.assertEqual(status, {added[0]: "red"})
+
+
 class RedClassifyTest(unittest.TestCase):
     """결과에서 못 찾은 테스트: Verify 번호가 없으면 판정 못 함(unknown), 있으면 돌지 않은 것(missing)."""
 
