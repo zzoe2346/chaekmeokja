@@ -1,0 +1,47 @@
+"""작업 하나 처리: 가져가기 → 종류별 처리(트랜잭션 밖) → 완료 쓰기(worker-foundation spec "한 작업의 흐름")."""
+
+from __future__ import annotations
+
+import logging
+import time
+
+from chaekmeokja_worker.analyzer import run_in_child
+from chaekmeokja_worker.config import Settings
+from chaekmeokja_worker.jobs import ANALYZE_PHOTO, ClaimedJob, JobQueue
+from chaekmeokja_worker.storage import PhotoStorage
+
+# 작업 ID, 종류, 사진·문장 ID, 시도 번호, 실패 종류, 걸린 ms만 남긴다. 사진 바이트·문장 글·예외 메시지는 남기지 않는다
+log = logging.getLogger("chaekmeokja_worker")
+
+
+class Worker:
+    def __init__(self, settings: Settings, queue: JobQueue):
+        self._settings = settings
+        self._queue = queue
+        self._storage = PhotoStorage(settings)
+
+    def process_one(self) -> bool:
+        """가져갈 작업이 있으면 하나 처리하고 True, 없으면 False."""
+        job = self._queue.claim()
+        if job is None:
+            return False
+        started = time.monotonic()
+        written = False
+        if job.job_type == ANALYZE_PHOTO:
+            written = self._analyze(job)
+        # written=False: 다른 워커가 다시 가져갔거나 작업 행이 지워져 아무것도 쓰지 않음
+        log.info(
+            "job finished id=%s type=%s attempts=%s image_id=%s written=%s ms=%d",
+            job.id,
+            job.job_type,
+            job.attempts,
+            job.image_id,
+            written,
+            (time.monotonic() - started) * 1000,
+        )
+        return True
+
+    def _analyze(self, job: ClaimedJob) -> bool:
+        image = self._storage.get(job.storage_key)
+        result = run_in_child(self._settings.analyzer, image)
+        return self._queue.complete_analyze(job, result)
