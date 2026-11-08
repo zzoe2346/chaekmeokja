@@ -32,6 +32,8 @@ Reviewed: none
 - highlight-page-delete: 더 보기 메뉴는 상세 오른쪽 위 `ellipsis.circle`
 - review-card: `.launching`·`.agreement`·`.launchFailed`에서 누른 푸시는 미뤄 두고, `.signIn`·`.updateRequired`에서 누른 푸시는 버린다
 - review-card: 카드 문장 글자 모양은 `SentenceLength` 단계(상세와 같음). 출처의 책이 지워졌으면 "지운 책"
+- device-register: `.main` 전에 받은 토큰은 들고 있다가 `.main`이 되면 보낸다. 보낸 토큰은 두지 않아, 다시 `.main`이 되어 시스템이 준 토큰은 또 보낸다
+- device-register: `PushRegistrar`는 `AppModel`이 상태가 바뀔 때 넣는 `isMain`으로 `.main`을 안다
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
@@ -84,6 +86,9 @@ Reviewed: none
 | 꺼진 앱을 푸시로 열면 탭이 버려짐 | Medium | fixed | AppDelegate가 들고 있다가 `appModel`을 넣을 때 넘긴다 | review-card |
 | 카드를 바꿀 때 바인딩 setter nil이 새 카드를 닫을 수 있음 | Low | kept | 실기기 확인(Not tested) | review-card |
 | 카드를 바꾸거나 로그아웃할 때 진행 중 `load()`를 취소하지 않음 | Low | kept | 버려진 카드 인스턴스에만 쓴다 | review-card |
+| 로그아웃 뒤 기기 해제가 없어 앞 계정 복습 푸시가 이 기기로 올 수 있음 | Medium | kept | 기기 해제는 ⑤(SET-04)의 몫(spec 기기 등록 절) | device-register |
+| PUT 실패 한 번이면 그 토큰은 이번 실행에서 다시 안 보냄(계정이 바뀌어도) | Medium | kept | spec "이번 실행에서는 다시 보내지 않는다"(V54). 다음 실행·다음 토큰에 보낸다 | device-register |
+| `.main` 전 받은 토큰을 로그아웃에 지우지 않음 | Low | kept | 기기 토큰이라 계정 값이 아니다 | device-register |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
@@ -95,3 +100,4 @@ Reviewed: none
 - highlight-ai-fix: 뷰(시트, 취소선·강조, 닫기 막기), 로딩 중 닫고 다시 누르기, 적용 중 닫기, 적용 422, TextDiff 이모지·긴 글
 - highlight-page-delete: 알림·메뉴 뷰 연결, `dismiss()`로 닫힘, 숫자 아닌 쪽수, 쪽수 저장 연결 실패 문구
 - review-card: AppDelegate `didReceive`·`willPresent` 실제 호출, 꺼진 앱 푸시, fullScreenCover 바인딩(밀어 닫기, 카드 바꾸기), 카드 뷰, 서재 카드 누르기, `.signIn`에서 누른 푸시
+- device-register: V59가 클래스 설명만 봐 속에 든 토큰을 못 잡음, `ChaekmeokjaApp`의 `appVersion` 연결, `.ephemeral` 권한, 시스템 권한·등록 자리와 AppDelegate 콜백, `aps-environment`가 빌드에 들어간 것, 로그아웃과 PUT이 겹치는 경우
