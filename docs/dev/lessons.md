@@ -74,3 +74,4 @@
 | 2026-11-09 | plan이 뒤 단위에 둔 Verify(V34·V69 갈 곳 없는 사진 지우기, V25 다시 찍기 한도)가 앞 단위 구현만으로 통과할 수 있었다. `/slice`는 단위마다 "구현 없이 빨강인가"를 보지 않는다 | `/build` 2026-11-09-ios-reading-session 단위 4·12 | 처음 빨강이 되는 층으로 테스트를 옮기거나, 새 화면 모델 이름을 거치게 interface를 짰다 (report Changes) |
 | 2026-11-09 | Swift 6에서 MainActor 화면 모델을 nonisolated async 기다림 도우미의 클로저로 넘겨 sending 오류로 테스트가 컴파일되지 않았다 | `/build` 2026-11-09-ios-reading-session 단위 8 (V35) | 테스트 파일 안에 `@MainActor` 기다림 도우미를 두고 test 커밋을 고쳤다 (단위 8) |
 | 2026-11-09 | 다시 부르기가 실패하면 마지막 받은 시각을 고치지 않아, 틱마다 다시 요청하는 폭주가 생겼다. 테스트는 성공 경로만 보았다 | `/build` 2026-11-09-ios-reading-session 리뷰 (단위 9) | 실패해도 시각을 적게 고쳤다 (단위 9) |
+| 2026-11-08 | 검사 2가 준비 고침 커밋의 `@TestPropertySource` 줄을 판정 줄로 봤다. `JUDGMENT`의 `@Test`에 단어 경계가 없었다 | `/ship` 2026-11-08-common-openapi-export (#156) | 오탐 고침 #171: `@Test\b`로 바꾸고 회귀 시험을 넣었다 |
