@@ -89,6 +89,26 @@ final class HighlightDetailModel {
     private let editAPI: any HighlightEditAPI
     private let editMaxLength: Int?
     private let onChange: @MainActor (HighlightChange) -> Void
+    private let photosAPI: any PhotosAPI
+    private let onDismiss: @MainActor () -> Void
+
+    /// 쪽수 고치기 알림과 입력.
+    var isPageAlertPresented = false
+    var pageText = ""
+    /// 쪽수 저장 실패 알림.
+    var isPageErrorPresented = false
+    private(set) var pageError: String?
+    private var isSavingPage = false
+
+    /// 지우기 확인 알림.
+    var isDeleteConfirmPresented = false
+    /// 지우기 실패 알림.
+    var isDeleteErrorPresented = false
+    private(set) var deleteError: String?
+    private(set) var isDeleting = false
+
+    static let deleteConfirmTitle = "이 문장을 지울까요?"
+    static let deleteConfirmMessage = "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요."
     private let openHighlight: @MainActor (HighlightRoute) -> Void
     private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
@@ -110,7 +130,9 @@ final class HighlightDetailModel {
         photoLoader: PhotoImageLoader? = nil,
         editAPI: any HighlightEditAPI = NoHighlightEditAPI(),
         editMaxLength: Int? = nil,
-        onChange: @escaping @MainActor (HighlightChange) -> Void = { _ in }
+        onChange: @escaping @MainActor (HighlightChange) -> Void = { _ in },
+        photosAPI: any PhotosAPI = NoPhotosAPI(),
+        onDismiss: @escaping @MainActor () -> Void = {}
     ) {
         self.id = id
         self.detailAPI = detailAPI
@@ -118,6 +140,8 @@ final class HighlightDetailModel {
         self.editAPI = editAPI
         self.editMaxLength = editMaxLength
         self.onChange = onChange
+        self.photosAPI = photosAPI
+        self.onDismiss = onDismiss
         self.openHighlight = openHighlight
         self.onSelectAction = onSelectAction
         self.now = now
@@ -367,6 +391,88 @@ final class HighlightDetailModel {
             photoState = .loaded(data)
         } catch {
             photoState = .failed
+        }
+    }
+
+    // MARK: 쪽수 고치기
+
+    /// 메뉴 "쪽수 고치기". 지금 쪽수를 넣고 알림을 연다.
+    func startPageEdit() {
+        guard let detail, detail.photoId != nil else { return }
+        pageText = detail.page.map(String.init) ?? ""
+        isPageAlertPresented = true
+    }
+
+    /// 알림 "저장". 비우면 쪽수를 지운다. 범위 검사는 서버가 한다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    func savePage() async {
+        guard !isSavingPage, let detail, let photoId = detail.photoId else { return }
+        let text = pageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let page: Int?
+        if text.isEmpty {
+            page = nil
+        } else if let number = Int(text) {
+            page = number
+        } else {
+            showPageError("쪽수는 숫자로 적어 주세요")
+            return
+        }
+        isSavingPage = true
+        defer { isSavingPage = false }
+        let photosAPI = photosAPI
+        let result = await Task { try await photosAPI.changePageNumber(photoId: photoId, page: page) }.result
+        switch result {
+        case .success(let saved):
+            guard var current = self.detail else { return }
+            current.page = saved
+            self.detail = current
+            onChange(.edited(id: current.id, text: current.text, page: saved))
+        case .failure(let error):
+            showPageError(Self.pageErrorMessage(error))
+        }
+    }
+
+    private func showPageError(_ message: String) {
+        pageError = message
+        isPageErrorPresented = true
+    }
+
+    static func pageErrorMessage(_ error: any Error) -> String {
+        switch error {
+        case APIError.server(status: 422, _, let message): message
+        case APIError.server(status: 409, _, _): "지금은 쪽수를 고칠 수 없어요"
+        case APIError.network: "인터넷에 연결되어 있지 않아요"
+        default: "저장하지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    // MARK: 지우기
+
+    /// 메뉴 "문장 지우기". 확인 알림을 연다.
+    func startDelete() {
+        guard detail != nil else { return }
+        isDeleteConfirmPresented = true
+    }
+
+    func cancelDelete() {
+        isDeleteConfirmPresented = false
+    }
+
+    /// 확인 알림 "지우기". 204·404면 목록에 알리고 S13을 닫는다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    func confirmDelete() async {
+        guard !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        isDeleteConfirmPresented = false
+        let editAPI = editAPI
+        let id = id
+        let result = await Task { try await editAPI.delete(id: id) }.result
+        switch result {
+        case .success, .failure(APIError.server(status: 404, _, _)):
+            onChange(.deleted(id: id))
+            onDismiss()
+        case .failure:
+            deleteError = "지우지 못했어요"
+            isDeleteErrorPresented = true
         }
     }
 

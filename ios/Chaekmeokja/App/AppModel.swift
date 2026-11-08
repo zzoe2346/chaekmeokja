@@ -37,6 +37,7 @@ final class AppModel {
     private(set) var lastHighlightChange: HighlightChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
     let photoLoader: PhotoImageLoader
+    let photosAPI: any PhotosAPI
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -77,6 +78,7 @@ final class AppModel {
         self.highlightDetailAPI = highlightDetailAPI
         self.highlightEditAPI = highlightEditAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
+        self.photosAPI = photosAPI
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }
