@@ -57,4 +57,6 @@ dependencyManagement {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// 설정이 다른 테스트 컨텍스트는 캐시에 남는다(testing.md). 기본 512MB면 컨텍스트가 늘 때 OutOfMemoryError가 난다(lessons.md 2026-11-07)
+	maxHeapSize = "1g"
 }
