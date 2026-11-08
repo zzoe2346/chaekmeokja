@@ -612,6 +612,25 @@ class RedAddedTestsTest(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(sorted(n for _, n in added), ["RVW-01 V3 정한 시각 → 푸시 1개", "RVW-01 V9 support에 둔 Verify"])
 
+    def test_wrapped_swift_test_name(self):
+        """오탐 고침(#181 검사 red): swift-format이 `@Test(` 다음 줄로 감싼 이름도 더한 테스트로 센다."""
+        r = Repo()
+        path = "ios/Packages/APIClient/Tests/APIClientTests/AuthHeaderTests.swift"
+        r.write(path, '    @Test("IOS-12 V3 한 줄")\n    func a() {}\n')
+        r.commit("test(ios): 한 줄 (IOS-12)")
+        r.write(path, '    @Test("IOS-12 V3 한 줄")\n    func a() {}\n'
+                      '    @Test(\n        "IOS-12 V4 감싼 이름"\n    )\n    func b() {}\n')
+        r.commit("test(ios): 감싼 이름 (IOS-12)")
+        red_check = load("red_check")
+        cwd = os.getcwd()
+        os.chdir(r.dir)
+        try:
+            added, before = red_check.added_tests("HEAD")
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(added, [("AuthHeaderTests", "IOS-12 V4 감싼 이름")])
+        self.assertEqual(before, {"AuthHeaderTests": {"IOS-12 V3 한 줄"}})
+
 
 class MentionsVerifyTest(unittest.TestCase):
     """검사 red가 report Not tested에서 구현 전에도 통과한 V 번호의 이유를 찾는 규칙."""
@@ -1027,6 +1046,15 @@ class SwiftTestNamesTest(unittest.TestCase):
         self.assertIsNone(self.t.swift_test_name("  @Test func a() {"))
         self.assertEqual(self.t.test_name("a/FooTests.swift", '@Test("IOS-01 V1 x")'), "IOS-01 V1 x")
         self.assertIsNone(self.t.test_name("a/FooTest.java", '@Test("IOS-01 V1 x")'))
+
+    def test_wrapped_name_is_joined(self):
+        """swift-format은 긴 이름을 `@Test(` 다음 줄로 감싼다(#177~#181). 이어 붙여 한 줄로 읽는다."""
+        lines = ["    @Test(", '        "IOS-12 V4 긴 이름"', "    )", "    func a() {}"]
+        joined = self.t.join_wrapped(lines)
+        self.assertEqual([n for n in map(self.t.swift_test_name, joined) if n], ["IOS-12 V4 긴 이름"])
+        # 감싸지 않은 줄과 이름 없는 @Test는 그대로
+        self.assertEqual(self.t.join_wrapped(['@Test("IOS-01 V1 x")', "@Test func b()"]),
+                         ['@Test("IOS-01 V1 x")', "@Test func b()"])
 
 
 XCRESULT_SAMPLE = {
