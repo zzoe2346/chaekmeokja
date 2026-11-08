@@ -258,3 +258,51 @@ def page_sentence_rows(conn: psycopg.Connection, image_id: int) -> list[dict[str
 def restart_ids(conn: psycopg.Connection, table: str, start: int) -> None:
     """그 표의 다음 id를 `start`로. 로그에 id가 있는지 숫자로 찾을 때 흔한 숫자(1, 2)와 겹치지 않게."""
     conn.execute(f"ALTER TABLE {table} ALTER COLUMN id RESTART WITH {int(start)}")
+
+
+# --- 단위 4(임베딩) 도우미 ---
+
+
+def _parse_vector(text: str | None) -> list[float] | None:
+    """pgvector 글 모양(`[0.1,0.2,…]`)을 숫자 목록으로."""
+    if text is None:
+        return None
+    return [float(part) for part in text.strip("[]").split(",")]
+
+
+def highlight_row(conn: psycopg.Connection, highlight_id: int) -> dict[str, Any]:
+    """문장 행. `embedding`은 `embedding::text`를 읽어 숫자 목록(없으면 None)으로 바꾼 값."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        row = cur.execute(
+            """
+            SELECT id, text, edited_text, text_version, deleted_at, embedding::text AS embedding,
+                   embedding_model, embedded_text_version
+            FROM highlights WHERE id = %s
+            """,
+            (highlight_id,),
+        ).fetchone()
+    assert row is not None, f"문장 {highlight_id} 행이 없다"
+    row["embedding"] = _parse_vector(row["embedding"])
+    return row
+
+
+def edit_highlight(conn: psycopg.Connection, highlight_id: int, edited_text: str) -> None:
+    """서버의 문장 고치기 흉내: 보이는 글을 바꾸고 `text_version` + 1."""
+    conn.execute(
+        "UPDATE highlights SET edited_text = %s, text_version = text_version + 1, updated_at = now() WHERE id = %s",
+        (edited_text, highlight_id),
+    )
+
+
+def delete_highlight(conn: psycopg.Connection, highlight_id: int) -> None:
+    """서버의 문장 지우기 흉내: `deleted_at = now()`."""
+    conn.execute("UPDATE highlights SET deleted_at = now(), updated_at = now() WHERE id = %s", (highlight_id,))
+
+
+def embed_job_rows(conn: psycopg.Connection, highlight_id: int) -> list[dict[str, Any]]:
+    """그 문장의 `embed_highlight` 작업을 id 순으로."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            "SELECT * FROM processing_jobs WHERE job_type = 'embed_highlight' AND highlight_id = %s ORDER BY id",
+            (highlight_id,),
+        ).fetchall()
