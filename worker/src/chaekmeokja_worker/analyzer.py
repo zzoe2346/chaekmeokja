@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import math
 import multiprocessing
+import signal
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -62,6 +63,8 @@ class _ChildError:
 
 def _child(analyzer_path: str, image: bytes, conn) -> None:
     """자식 프로세스: 분석하고 결과를 파이프로 보낸다. 예외면 종류 표시만 보낸다(메시지는 보내지 않는다)."""
+    # 터미널의 Ctrl-C는 프로세스 묶음 전체로 간다. 멈춤은 부모가 정하므로 자식은 SIGINT를 무시한다
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     try:
         result = load_analyzer(analyzer_path).analyze(image)
     except BaseException:
