@@ -30,6 +30,8 @@ Reviewed: none
 - highlight-ai-fix: 로딩 중 시트를 닫았다 다시 열면 새로 부르지 않고 도는 결과를 보인다
 - highlight-page-delete: 쪽수에 숫자가 아닌 글을 넣으면 보내지 않고 "쪽수는 숫자로 적어 주세요". 쪽수 저장 연결 실패는 "인터넷에 연결되어 있지 않아요", 그 밖은 "저장하지 못했어요. 다시 해 주세요". spec에 문구가 없다
 - highlight-page-delete: 더 보기 메뉴는 상세 오른쪽 위 `ellipsis.circle`
+- review-card: `.launching`·`.agreement`·`.launchFailed`에서 누른 푸시는 미뤄 두고, `.signIn`·`.updateRequired`에서 누른 푸시는 버린다
+- review-card: 카드 문장 글자 모양은 `SentenceLength` 단계(상세와 같음). 출처의 책이 지워졌으면 "지운 책"
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
@@ -78,6 +80,10 @@ Reviewed: none
 | TextDiff가 O(n·m) 표를 메인 액터에서 만든다 | Low | kept | 글은 `highlightEditMaxLength`(2000자) 안이다 | highlight-ai-fix |
 | 쪽수는 사진 단위인데 `.edited`는 이 문장에만 나가 같은 사진의 다른 문장이 옛 쪽수로 남음 | Medium | kept | 다른 문장 id를 모른다. 새로 고침에서 맞춰진다 | highlight-page-delete |
 | 복습 카드 안 S13에서 카드 문장을 지우면 카드 루트가 남음 | Low | kept | 카드를 닫으면 사라지고 다시 열면 404 문구 | highlight-page-delete |
+| 이미 `.signIn`일 때 누른 앞 계정 푸시가 다음 로그인에서 열림 | Medium | fixed | `.signIn`·`.updateRequired`면 미뤄 두지 않는다 | review-card |
+| 꺼진 앱을 푸시로 열면 탭이 버려짐 | Medium | fixed | AppDelegate가 들고 있다가 `appModel`을 넣을 때 넘긴다 | review-card |
+| 카드를 바꿀 때 바인딩 setter nil이 새 카드를 닫을 수 있음 | Low | kept | 실기기 확인(Not tested) | review-card |
+| 카드를 바꾸거나 로그아웃할 때 진행 중 `load()`를 취소하지 않음 | Low | kept | 버려진 카드 인스턴스에만 쓴다 | review-card |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
@@ -88,3 +94,4 @@ Reviewed: none
 - highlight-edit: `publish`→`onChange` 뷰 연결, 같은 바뀜 연속, 뷰가 `editMaxLength`를 넘기는 것, 시트 버튼·안내 문구
 - highlight-ai-fix: 뷰(시트, 취소선·강조, 닫기 막기), 로딩 중 닫고 다시 누르기, 적용 중 닫기, 적용 422, TextDiff 이모지·긴 글
 - highlight-page-delete: 알림·메뉴 뷰 연결, `dismiss()`로 닫힘, 숫자 아닌 쪽수, 쪽수 저장 연결 실패 문구
+- review-card: AppDelegate `didReceive`·`willPresent` 실제 호출, 꺼진 앱 푸시, fullScreenCover 바인딩(밀어 닫기, 카드 바꾸기), 카드 뷰, 서재 카드 누르기, `.signIn`에서 누른 푸시

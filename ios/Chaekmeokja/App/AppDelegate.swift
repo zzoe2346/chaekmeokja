@@ -6,8 +6,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// 앱이 앞에 있을 때 온 푸시를 보이는 방식. 카드를 저절로 열지 않는다.
     nonisolated static let foregroundPresentation: UNNotificationPresentationOptions = [.banner, .list, .sound]
 
-    /// `ChaekmeokjaApp`이 만든 뒤 넣는다.
-    @MainActor weak var appModel: AppModel?
+    /// `ChaekmeokjaApp`이 만든 뒤 넣는다. 그 전에 온 탭(꺼진 앱을 푸시로 연 경우)은 넣을 때 넘긴다.
+    @MainActor weak var appModel: AppModel? {
+        didSet {
+            guard let appModel, let route = pendingRoute else { return }
+            pendingRoute = nil
+            appModel.openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
+        }
+    }
+    @MainActor private var pendingRoute: ReviewCardRoute?
 
     func application(
         _ application: UIApplication,
@@ -32,7 +39,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let route = ReviewCardRoute(userInfo: userInfo)
         await MainActor.run {
             guard let route else { return }
-            appModel?.openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
+            guard let appModel else {
+                pendingRoute = route
+                return
+            }
+            appModel.openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
         }
     }
 }

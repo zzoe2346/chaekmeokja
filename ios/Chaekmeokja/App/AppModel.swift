@@ -188,8 +188,15 @@ final class AppModel {
     /// 푸시·서재가 복습 카드를 연다. `.main`이 아니면 미뤄 둔다.
     func openReviewCard(highlightId: String, reviewId: String?) {
         let route = ReviewCardRoute(highlightId: highlightId, reviewId: reviewId)
-        guard state == .main else {
+        switch state {
+        case .main:
+            break
+        case .launching, .agreement, .launchFailed:
+            // 로그인한 사용자의 시작 분기 중. `.main`이 되면 연다.
             pendingReviewCard = route
+            return
+        case .signIn, .updateRequired:
+            // 로그인 전에 누른 푸시는 두지 않는다. 다음 계정이 앞 계정 문장을 부르지 않게. (위험: 권한)
             return
         }
         pendingReviewCard = nil
