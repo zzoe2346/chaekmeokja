@@ -1,6 +1,6 @@
 # Report: 내 문장, 문장 상세, 복습 카드 화면
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #199~#208
 
 Stopped: none
 Reviewed: none
