@@ -1,0 +1,38 @@
+import UIKit
+import UserNotifications
+
+/// 알림 대리자. 누른 푸시를 `AppModel`로 넘긴다. `userInfo` 전체를 로그에 남기지 않는다.
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    /// 앱이 앞에 있을 때 온 푸시를 보이는 방식. 카드를 저절로 열지 않는다.
+    nonisolated static let foregroundPresentation: UNNotificationPresentationOptions = [.banner, .list, .sound]
+
+    /// `ChaekmeokjaApp`이 만든 뒤 넣는다.
+    @MainActor weak var appModel: AppModel?
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        Self.foregroundPresentation
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let userInfo = response.notification.request.content.userInfo
+        let route = ReviewCardRoute(userInfo: userInfo)
+        await MainActor.run {
+            guard let route else { return }
+            appModel?.openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
+        }
+    }
+}

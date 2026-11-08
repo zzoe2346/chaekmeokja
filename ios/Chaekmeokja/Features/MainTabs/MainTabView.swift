@@ -13,6 +13,19 @@ struct MainTabView: View {
                 }
             }
         }
+        .fullScreenCover(item: reviewCardBinding) { card in
+            ReviewCardView(model: card)
+        }
+    }
+
+    /// 카드를 아래로 밀어 닫아도 "확인"과 같이 서재로.
+    private var reviewCardBinding: Binding<ReviewCardModel?> {
+        Binding(
+            get: { appModel.reviewCard },
+            set: { card in
+                if card == nil { appModel.closeReviewCard() }
+            }
+        )
     }
 
     @ViewBuilder
@@ -28,7 +41,8 @@ struct MainTabView: View {
                     booksAPI: appModel.booksAPI,
                     bookAddAPI: appModel.bookAddAPI,
                     bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
-                    bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength
+                    bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,
+                    openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) }
                 )
             )
         case .highlights:

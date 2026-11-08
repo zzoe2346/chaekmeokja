@@ -6,7 +6,13 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var state: AppState = .launching
+    private(set) var state: AppState = .launching {
+        didSet { stateDidChange(from: oldValue) }
+    }
+    /// 떠 있는 복습 카드(S16).
+    private(set) var reviewCard: ReviewCardModel?
+    /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
+    private(set) var pendingReviewCard: ReviewCardRoute?
     var selectedTab: MainTab = .library
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
     private(set) var config: AppConfig?
@@ -177,6 +183,58 @@ final class AppModel {
         }
     }
 
+    // MARK: 복습 카드
+
+    /// 푸시·서재가 복습 카드를 연다. `.main`이 아니면 미뤄 둔다.
+    func openReviewCard(highlightId: String, reviewId: String?) {
+        let route = ReviewCardRoute(highlightId: highlightId, reviewId: reviewId)
+        guard state == .main else {
+            pendingReviewCard = route
+            return
+        }
+        pendingReviewCard = nil
+        show(route)
+    }
+
+    /// 알림 누르기(`didReceive`). `hl_`가 아닌 값은 무시한다. (위험: 권한)
+    func handleNotificationTap(userInfo: [AnyHashable: Any]) {
+        guard let route = ReviewCardRoute(userInfo: userInfo) else { return }
+        openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
+    }
+
+    /// 카드의 "확인"과 닫기. 서재로 돌아간다.
+    func closeReviewCard() {
+        reviewCard = nil
+        selectedTab = .library
+    }
+
+    private func show(_ route: ReviewCardRoute) {
+        let card = ReviewCardModel(
+            highlightId: route.highlightId,
+            reviewId: route.reviewId,
+            detailAPI: highlightDetailAPI,
+            onClose: { [weak self] in self?.closeReviewCard() }
+        )
+        reviewCard = card
+        Task { await card.load() }
+    }
+
+    private func stateDidChange(from old: AppState) {
+        switch state {
+        case .signIn:
+            // 다음 계정이 앞 계정 문장을 보지 않는다.
+            pendingReviewCard = nil
+            reviewCard = nil
+        case .main where old != .main:
+            if let route = pendingReviewCard {
+                pendingReviewCard = nil
+                show(route)
+            }
+        default:
+            break
+        }
+    }
+
     /// S13이 문장을 고치거나 지웠을 때.
     func publish(_ change: HighlightChange) {
         lastHighlightChange = HighlightChangeEvent(number: (lastHighlightChange?.number ?? 0) + 1, change: change)
@@ -190,6 +248,8 @@ final class AppModel {
 
     /// 로그아웃 때 기기에서 지우는 것.
     private func clearSignedInData() {
+        pendingReviewCard = nil
+        reviewCard = nil
         configStore.clearConfirmedAgreements()
         configStore.clearUserID()
         userID = nil
