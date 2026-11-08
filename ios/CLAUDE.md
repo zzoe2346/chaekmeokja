@@ -57,7 +57,7 @@
 | 무엇 | 명령 |
 | --- | --- |
 | 빌드 | `xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -destination 'platform=iOS Simulator,name=iPhone 17'` |
-| 테스트 | `xcodebuild test -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -testPlan Chaekmeokja -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult` |
+| 테스트 | `xcodebuild test -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -testPlan Chaekmeokja -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult -skipPackagePluginValidation` |
 | 포맷 검사 | `swift format lint --strict --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages` |
 | 포맷 고치기 | `swift format --in-place --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages` |
 

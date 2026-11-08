@@ -33,6 +33,7 @@ ios/**/xcuserdata/
 ios/**/DerivedData/
 *.xcuserstate
 ios/**/build/
+ios/**/.build/
 Pods/
 
 # Node (도구용)
