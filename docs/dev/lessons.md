@@ -58,3 +58,6 @@
 | 2026-11-09 | swift-openapi-generator가 `anyOf: [$ref, null]` 속성(`MeResponse.agreements`, `LibraryResponse.todayReview`)을 오류 없이 빼, 생성 타입으로는 그 값을 읽을 수 없다 | `/build` 2026-11-08-ios-start-library 단위 1 | 같은 인증 미들웨어를 타는 원시 JSON 읽기 `RawJSON.getJSON`을 더했다 (단위 1) |
 | 2026-11-09 | 시뮬레이터의 `FileManager.attributesOfItem`은 파일 보호(`.protectionKey`)를 비워 줘, 보호 등급을 보는 테스트가 구현과 상관없이 실패한다. `URLResourceValues.fileProtection`은 값을 준다 | `/build` 2026-11-08-ios-start-library 단위 4 (V26) | 준비 고침으로 읽는 줄만 바꿨다 (단위 4) |
 | 2026-11-09 | 다음 단위 test-writer가 미리 쓴 테스트 파일(추적 안 됨)이 작업 트리에 있으면, 동기화 폴더라 앞 단위 빌드에 들어가 테스트가 컴파일되지 않는다 | `/build` 2026-11-08-ios-start-library 단위 1~6 | 앞 단위를 돌리는 동안 스크래치 폴더로 옮겨 두었다 |
+| 2026-11-09 | `test-writer`가 쓰는 동안 같은 작업 트리에 구현 초안을 두면, 테스트가 초안의 모양(인자 수)을 따르고 "모듈이 없어 실패"를 볼 수 없게 된다 | `/build` 2026-11-05-worker-foundation 단위 1 | 초안을 치우고 구현 전 실패를 따로 돌려 봤다. 뒤 단위는 테스트가 끝날 때까지 구현을 두지 않았다 |
+| 2026-11-09 | `test-writer` 지침이 서버(HTTP·DB) 기준이라, 워커 단위에서도 테스트가 쓸 공개 이름(생성자, 메서드, 돌려받는 속성)을 부르는 쪽이 넘겨야 했다(iOS에 이어 두 번째) | `/build` 2026-11-05-worker-foundation 단위 1~5 | 단위마다 브리프에 공개 이름과 "있던 support 줄은 바꾸지 않고 덧붙이기만"을 적었다 |
+| 2026-11-09 | 구현 내부를 몽키패치하지 않고 "쓰기 중 예외"·"검사 뒤 끼어든 INSERT"를 만들려면 DB 트리거(유니크 위반은 `dblink`로 다른 트랜잭션에서 넣기)가 필요했다 | `/build` 2026-11-05-worker-foundation 단위 2·3·4 (V9, V30, V47, V49) | 테스트 안에서 트리거를 만들고 `finally`에서 지웠다 |
