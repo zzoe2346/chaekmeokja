@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #150~#151
 
-Stopped: ship: 스크립트 의심 검사 red 프로젝트 없는 첫 iOS 층
+Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -19,6 +19,7 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
 ## Changes
+- ship: 검사 red 오탐을 #153으로 고쳤다(프로젝트 없는 첫 iOS 층을 빌드 실패로 침). 스택은 그 위로 rebase
 - 1: 결정 README의 "iOS 결정은 0019부터" 줄을 0027부터로 고쳤다 (spec Decisions의 번호 규칙과 맞춤)
 - 1: `ios/CLAUDE.md`에 "테스트 명령은 `build/test.xcresult`가 있으면 실패" 줄을 더했다 (xcodebuild가 있는 결과 묶음을 덮지 않음)
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
