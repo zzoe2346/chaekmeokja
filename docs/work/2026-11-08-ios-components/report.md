@@ -16,6 +16,7 @@ Reviewed: none
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
 
 ## Changes
+- action-warning-card: WarningCard는 보조 동작 목록 대신 `onSecondary(Secondary)` 하나를 받는다. 어떤 보조 버튼이 있는지는 `kind`가 정한다(spec 표 "보조 동작 목록"과 다름, 화면이 버튼 묶음을 바꿀 수 없게)
 - review-parts: PhotoCell에 spec 표에 없는 `onTap`을 더했다(V23 "동작 1번"을 받을 곳)
 - tokens: spec Decisions대로 앱 `AccentColor`를 `brand`와 같은 4값으로 맞췄다(Touches 밖, 앱 Resources)
 
@@ -37,8 +38,13 @@ Reviewed: none
 | review-parts: VoiceOver 사용자 지정 동작이 뷰에 붙는지 테스트가 안 봄 | Medium | kept | `Parts.accessibilityActions`를 뷰가 그대로 씀. 사람 확인 | review-parts |
 | review-parts: 선택된 묶음만 가로 여백이 달라 글자가 움직임 | Low | fixed | 묶음이면 늘 같은 여백 | review-parts |
 | review-parts: PhotoCell 접근성 라벨에 안내 문구까지 넣음 | Low | kept | 동작 같음 | review-parts |
+| action-warning-card: `warning` 글자와 `warning-tint` 면 대비를 재지 않음 | Medium | kept | tokens.json 값으로 잼: 5.43, 8.13, 7.04, 8.51(라이트, 다크, 각 대비 증가) | action-warning-card |
+| action-warning-card: `brand` 머리말과 `brand-tint` 면 대비를 재지 않음 | Medium | kept | tokens.json 값으로 잼: 5.40, 6.15, 6.63, 6.37 | action-warning-card |
+| action-warning-card: 고르는 해보기 카드 VoiceOver 라벨에 출처 문장이 빠짐 | Medium | fixed | 라벨에 머리말, 문구, 출처, 선택 상태를 넣음 | action-warning-card |
+| action-warning-card: 테스트가 `body`와 `Parts`의 연결을 안 봄 | Low | kept | plan의 `Parts` 방식. 사람이 컴포넌트 보기에서 눌러 봄 | action-warning-card |
 
 ## Not tested
+- action-warning-card: WarningCard 제목과 설명 문구, "직접 입력하기"와 "그대로 쓰기"가 맞는 동작을 부르는지, 목록용 카드가 실제 뷰에서 눌리지 않는지
 - review-parts: 실제 뷰 누르기(행과 나누기 버튼 겹침, 셀 전체 누르기), VoiceOver 사용자 지정 동작, 색과 글자 스타일, 진행 막대의 실제 비율과 4pt 높이. 사람이 컴포넌트 보기에서 본다
 - button-sentence-card: 버튼 면과 글자 색, 캡슐이 실제로 그려지는지, 보조와 유리 버튼의 가장 큰 글자 크기, `Parts`가 뷰에 이어지는지(줄 수, 큰따옴표, 전체 보기, 출처 한 줄과 두 줄 전환). 사람이 컴포넌트 보기에서 본다
 - button-sentence-card: 한글 단어 단위 줄바꿈. SwiftUI `Text`에 그 설정이 없어(iOS 26 SDK에서 찾음) 시스템 기본으로 두었다. 사람 확인 필요
