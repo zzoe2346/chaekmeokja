@@ -18,7 +18,8 @@ public final class APIService: Sendable {
         self.tokenStore = tokenStore
         let refresher = TokenRefresher(
             tokenStore: tokenStore,
-            refreshClient: Client(serverURL: baseURL, transport: transport)
+            refreshClient: Client(serverURL: baseURL, transport: transport),
+            onLoggedOut: { continuation.yield(.loggedOut) }
         )
         self.client = Client(
             serverURL: baseURL,
