@@ -1,6 +1,6 @@
 # Report: 서버 OpenAPI 문서 내보내기
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #155~#158
 
 Stopped: none
 Reviewed: none
