@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 탭 3개. 문장과 해보기는 그 화면 폴더가 채울 때까지 빈 상태다.
+/// 탭 3개. 서재는 `LibraryView`, 문장과 해보기는 그 화면 폴더가 채울 때까지 빈 상태다.
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
 
@@ -19,7 +19,14 @@ struct MainTabView: View {
     private func content(for tab: MainTab) -> some View {
         switch tab {
         case .library:
-            RootView.LibraryPlaceholder()
+            LibraryView(
+                model: LibraryModel(
+                    libraryAPI: appModel.libraryAPI,
+                    cache: appModel.libraryCache,
+                    userID: appModel.userID ?? "",
+                    isSignedIn: { [appModel] in appModel.state == .main }
+                )
+            )
         case .highlights, .actions:
             ComingSoonView(title: tab.title)
         }
