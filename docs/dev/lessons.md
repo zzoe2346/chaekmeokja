@@ -55,3 +55,6 @@
 | 2026-11-08 | spec이 고치라고 한 `.github/workflows/`·`scripts/` 파일을 `/ship` 검사 3이 작업 폴더 스택에서 막는다. `/design`·`verify-reviewer`가 이를 모르고 "채점 파일이 아니다"라고 적었다 | `/build` 2026-11-08-ios-api-client 단위 1 | 같은 바이트의 폴더 없는 PR #175로 나누고 report.md `Stopped:`에 남겼다 |
 | 2026-11-08 | SwiftPM 패키지 테스트는 호스트 앱이 없어 키체인이 `-34018`을 낸다 | `/build` 2026-11-08-ios-api-client 단위 2 (V16) | spec Decisions대로 테스트를 `ChaekmeokjaTests`로 옮겼다 |
 | 2026-11-08 | 서브에이전트가 패키지 폴더에서 `swift build`를 돌려 `.build/`와 패키지 `Package.resolved`가 생기고, `git add -A`에 300개 파일이 들어갔다 | `/build` 2026-11-08-ios-api-client 단위 5 | 스테이징에서 빼고 #175에서 `.gitignore`에 `ios/**/.build/`를 더했다 |
+| 2026-11-09 | swift-openapi-generator가 `anyOf: [$ref, null]` 속성(`MeResponse.agreements`, `LibraryResponse.todayReview`)을 오류 없이 빼, 생성 타입으로는 그 값을 읽을 수 없다 | `/build` 2026-11-08-ios-start-library 단위 1 | 같은 인증 미들웨어를 타는 원시 JSON 읽기 `RawJSON.getJSON`을 더했다 (단위 1) |
+| 2026-11-09 | 시뮬레이터의 `FileManager.attributesOfItem`은 파일 보호(`.protectionKey`)를 비워 줘, 보호 등급을 보는 테스트가 구현과 상관없이 실패한다. `URLResourceValues.fileProtection`은 값을 준다 | `/build` 2026-11-08-ios-start-library 단위 4 (V26) | 준비 고침으로 읽는 줄만 바꿨다 (단위 4) |
+| 2026-11-09 | 다음 단위 test-writer가 미리 쓴 테스트 파일(추적 안 됨)이 작업 트리에 있으면, 동기화 폴더라 앞 단위 빌드에 들어가 테스트가 컴파일되지 않는다 | `/build` 2026-11-08-ios-start-library 단위 1~6 | 앞 단위를 돌리는 동안 스크래치 폴더로 옮겨 두었다 |
