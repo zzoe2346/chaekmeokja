@@ -21,9 +21,19 @@ Reviewed: none
 
 ## Changes
 
+- worker-claim: 테스트 작성자가 쓰는 동안 같은 작업 트리에 구현 초안을 먼저 둬, 구현 전 실패는 초안을 치운 뒤 따로 돌려 봄(모듈 없음으로 모으기 실패, V25 실패). 테스트는 초안의 생성자 인자 수(`JobQueue(conninfo, settings)`)만 따름
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 설정 값 범위(음수 간격, 0초 제한 시간·쉬기, 0바이트 상한)가 시작 검사를 통과 | Low | fixed | 바쁜 반복·즉시 시간 초과를 막는 검사 한 줄씩이라 바로 고침. 변수 이름만 오류에 담음 | worker-claim |
+| 가져간 사진을 상태 조건 없이 `processing`으로 덮어씀 | Medium | kept | 가져가는 작업은 `queued`·임대 끝난 `processing`뿐이고, 다시 찍기는 작업 행을 지워 가져가지 않음. 완료 쓰기의 시도 번호 조건(V7·V8)이 결과를 막음 | worker-claim |
+| DB 연결이 깨진 뒤 다시 연결하는 길이 이 층에 테스트 없음 | Medium | kept | 실행 반복 층의 V24가 확인함 | worker-claim |
+| `retry_delay(max_attempts)`가 `IndexError` | Low | kept | 실패 쓰기가 `attempts >= max`면 먼저 `failed`로 감. V11이 단위 3에서 확인 | worker-claim |
 
 ## Not tested
+
+- worker-claim: `locked_until = now()` 경계, `WORKER_MAX_ATTEMPTS`를 바꾼 가져가기 한계
+- worker-claim: 다 쓴 작업 끝내기와 가져가기가 동시에 일어나는 경우(V3는 같은 작업을 다투는 경우만)
+- worker-claim: 가져갈 때 문장이 지워졌거나 문장 행이 없는 `ClaimedJob`(단위 4 V39가 처리 쪽에서 봄)

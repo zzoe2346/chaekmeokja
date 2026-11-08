@@ -1,0 +1,151 @@
+"""작업 큐. 워커의 SQL은 이 파일에만 둔다(ADR 0011·0012, worker-foundation spec "가져가기"·"완료 쓰기"·"실패 쓰기").
+
+- 시각은 모두 DB now()로 정하고 비교한다. 워커 시계를 SQL 인자로 넘기지 않는다(위험: 시간).
+- 가져갈 때 받은 attempts가 내 시도 번호다. 완료·실패 쓰기는 그 번호가 그대로일 때만 쓴다.
+  0행이면 다른 워커가 다시 가져갔거나 작업 행이 지워진 것이라 트랜잭션째 되돌린다(에러가 아니다).
+- 서버의 JobQueue(ADR 0004)와 같은 일을 하는 워커 쪽 짝이다. 서로 코드를 가져다 쓰지 않는다.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+import psycopg
+
+from chaekmeokja_worker.config import Settings
+
+ANALYZE_PHOTO = "analyze_photo"
+EMBED_HIGHLIGHT = "embed_highlight"
+
+Connect = Callable[[], psycopg.Connection]
+
+
+@dataclass(frozen=True)
+class ClaimedJob:
+    id: int
+    job_type: str
+    attempts: int
+    # analyze_photo
+    image_id: int | None = None
+    storage_key: str | None = None
+    # embed_highlight
+    highlight_id: int | None = None
+    text: str | None = None
+    text_version: int | None = None
+    deleted: bool = False
+
+
+# 1. 임대가 끝났는데 횟수를 다 쓴 작업을 끝낸다(ADR 0011 "감시 배치는 따로 없다")
+_EXPIRE_EXHAUSTED = """
+WITH expired AS (
+    SELECT id FROM processing_jobs
+    WHERE status = 'processing' AND locked_until <= now() AND attempts >= %(max_attempts)s
+    FOR UPDATE SKIP LOCKED
+), failed AS (
+    UPDATE processing_jobs j
+    SET status = 'failed', last_error = 'lease_expired', locked_until = NULL, updated_at = now()
+    FROM expired e
+    WHERE j.id = e.id
+    RETURNING j.job_type, j.image_id
+)
+UPDATE page_images p
+SET status = 'failed', updated_at = now()
+FROM failed f
+WHERE f.job_type = 'analyze_photo' AND p.id = f.image_id
+"""
+
+# 2·3. 가져갈 수 있는 것 하나를 집어 임대한다. 두 종류는 같은 순서(run_after, id)로 섞어 가져간다
+_CLAIM_ONE = """
+WITH next AS (
+    SELECT id FROM processing_jobs
+    WHERE job_type IN ('analyze_photo', 'embed_highlight')
+      AND ((status = 'queued' AND run_after <= now())
+        OR (status = 'processing' AND locked_until <= now() AND attempts < %(max_attempts)s))
+    ORDER BY run_after, id
+    LIMIT 1
+    FOR UPDATE SKIP LOCKED
+)
+UPDATE processing_jobs j
+SET status = 'processing',
+    attempts = j.attempts + 1,
+    locked_until = now() + make_interval(secs => %(lease)s),
+    updated_at = now()
+FROM next
+WHERE j.id = next.id
+RETURNING j.id, j.job_type, j.attempts, j.image_id, j.highlight_id
+"""
+
+_START_PHOTO = """
+UPDATE page_images SET status = 'processing', updated_at = now()
+WHERE id = %(image_id)s
+RETURNING storage_key
+"""
+
+_READ_HIGHLIGHT = """
+SELECT coalesce(edited_text, text), text_version, deleted_at IS NOT NULL
+FROM highlights WHERE id = %(highlight_id)s
+"""
+
+
+class JobQueue:
+    """워커 하나의 큐. 연결 하나를 들고 쓰고, 끊기면 다음 호출에서 다시 연결한다."""
+
+    def __init__(self, connect: Connect | str, settings: Settings):
+        if callable(connect):
+            self._connect = connect
+        else:
+            conninfo = connect
+            self._connect = lambda: psycopg.connect(conninfo, autocommit=True)
+        self._settings = settings
+        self._conn: psycopg.Connection | None = None
+
+    def close(self) -> None:
+        if self._conn is not None:
+            conn, self._conn = self._conn, None
+            conn.close()
+
+    @contextmanager
+    def _transaction(self) -> Iterator[psycopg.Connection]:
+        """한 트랜잭션. 예외가 나면 되돌리고, 연결이 깨졌으면 버려 다음에 새로 연결한다."""
+        if self._conn is None or self._conn.closed:
+            self._conn = self._connect()
+            self._conn.autocommit = True
+        conn = self._conn
+        try:
+            with conn.transaction():
+                yield conn
+        except psycopg.OperationalError:
+            self.close()
+            raise
+
+    def claim(self) -> ClaimedJob | None:
+        """가져갈 작업 하나를 임대로 가져간다. 없으면 None. 한 트랜잭션에서 하고 커밋한다."""
+        params = {"max_attempts": self._settings.max_attempts, "lease": self._settings.job_lease_seconds}
+        with self._transaction() as conn:
+            conn.execute(_EXPIRE_EXHAUSTED, params)
+            row = conn.execute(_CLAIM_ONE, params).fetchone()
+            if row is None:
+                return None
+            job_id, job_type, attempts, image_id, highlight_id = row
+            if job_type == ANALYZE_PHOTO:
+                photo = conn.execute(_START_PHOTO, {"image_id": image_id}).fetchone()
+                return ClaimedJob(
+                    id=job_id,
+                    job_type=job_type,
+                    attempts=attempts,
+                    image_id=image_id,
+                    storage_key=photo[0] if photo else None,
+                )
+            highlight = conn.execute(_READ_HIGHLIGHT, {"highlight_id": highlight_id}).fetchone()
+            text, version, deleted = highlight if highlight else (None, None, True)
+            return ClaimedJob(
+                id=job_id,
+                job_type=job_type,
+                attempts=attempts,
+                highlight_id=highlight_id,
+                text=text,
+                text_version=version,
+                deleted=deleted,
+            )

@@ -1,0 +1,34 @@
+[project]
+name = "chaekmeokja-worker"
+version = "0.1.0"
+description = "책먹자 분석 워커: 작업 큐 가져가기와 결과 저장"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "testcontainers[postgres]>=4.9",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+junit_family = "xunit2"
+markers = [
+    "display(name): JUnit testcase 이름. 첫 단어 기능 ID, 다섯 단어 안에 V번호",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
