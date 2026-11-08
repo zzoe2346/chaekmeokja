@@ -24,13 +24,15 @@
             }
         }
 
-        private enum Sample {
-            static let short = "질문은 오래 남는다."
-            static let medium = "기록은 기억을 대신하지 않지만, 생각을 다시 시작하게 하는 작은 실마리가 된다."
-            static let long =
+        /// 컴포넌트 보기의 예시 문장. 지어낸 문장이다.
+        public enum Sample {
+            public static let short = "질문은 오래 남는다."
+            public static let medium = "기록은 기억을 대신하지 않지만, 생각을 다시 시작하게 하는 작은 실마리가 된다."
+            /// 90자를 넘어 서재 카드에서 4줄과 "전체 보기"가 보인다.
+            public static let long =
                 "책을 덮은 뒤에도 마음에 남은 문장을 하루에 한 번 꺼내 보면, 처음 읽을 때는 보이지 않던 뜻이 천천히 드러나고, "
-                + "그 뜻이 다음 날의 작은 행동으로 이어진다."
-            static let source = "지어낸 책 132쪽"
+                + "그 뜻이 다음 날의 작은 행동으로 이어지며, 그렇게 쌓인 하루들이 조금씩 나를 바꾼다."
+            public static let source = "지어낸 책 132쪽"
         }
 
         public static var sections: [Section] {
