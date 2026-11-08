@@ -39,7 +39,10 @@ struct HighlightDetailView: View {
                     detailAPI: appModel.highlightDetailAPI,
                     openHighlight: openHighlight,
                     onSelectAction: onSelectAction,
-                    photoLoader: appModel.photoLoader
+                    photoLoader: appModel.photoLoader,
+                    editAPI: appModel.highlightEditAPI,
+                    editMaxLength: appModel.config?.highlightEditMaxLength,
+                    onChange: { appModel.publish($0) }
                 )
             self.model = model
             await model.onAppear()
@@ -78,6 +81,7 @@ private struct HighlightDetailContent: View {
                     Text(detail.text)
                         .sentenceStyle(SentenceLength.tier(detail.text).style)
                         .textSelection(.enabled)
+                    Button("직접 고치기", systemImage: "pencil") { model.startEdit() }
                 }
                 Section {
                     Button {
@@ -90,6 +94,9 @@ private struct HighlightDetailContent: View {
                 }
             }
             sections
+        }
+        .sheet(isPresented: $model.isEditSheetPresented) {
+            HighlightEditSheet(model: model)
         }
         .fullScreenCover(isPresented: $model.isPhotoViewerPresented) {
             PhotoViewer(model: model)

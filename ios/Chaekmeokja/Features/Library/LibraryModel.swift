@@ -81,6 +81,11 @@ final class LibraryModel {
     /// 당겨서 새로 고침.
     func refresh() async { await load() }
 
+    /// S13이 문장을 고치거나 지웠다. 최근 문장·오늘의 복습이 바뀔 수 있어 `GET /library`를 한 번 다시 부른다.
+    func apply(_ change: HighlightChange) async {
+        await load()
+    }
+
     /// "최근에 먹은 문장" 줄 누르기. 서재 스택에 그 문장의 S13.
     func openRecentHighlight(id: String) {
         path.append(HighlightRoute(highlightId: id))

@@ -6,6 +6,7 @@ import SwiftUI
 struct LibraryView: View {
     @State private var model: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppModel.self) private var appModel
     @State private var isFinishedExpanded = false
 
     init(model: LibraryModel) {
@@ -35,6 +36,10 @@ struct LibraryView: View {
             }
         }
         .task { await model.onAppear() }
+        .onChange(of: appModel.lastHighlightChange) { _, event in
+            guard let event else { return }
+            Task { await model.apply(event.change) }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await model.sceneBecameActive() }

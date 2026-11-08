@@ -32,6 +32,9 @@ final class AppModel {
     let highlightsAPI: any HighlightsAPI
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
+    let highlightEditAPI: any HighlightEditAPI
+    /// 마지막으로 S13이 알린 문장 바뀜. 목록과 서재가 `onChange`로 받는다.
+    private(set) var lastHighlightChange: HighlightChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
     let photoLoader: PhotoImageLoader
     private let authAPI: any AuthAPI
@@ -52,6 +55,7 @@ final class AppModel {
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
+        highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer()),
         photosAPI: any PhotosAPI = NoPhotosAPI(),
@@ -71,6 +75,7 @@ final class AppModel {
         self.highlightsAPI = highlightsAPI
         self.allBooksAPI = allBooksAPI
         self.highlightDetailAPI = highlightDetailAPI
+        self.highlightEditAPI = highlightEditAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
@@ -170,6 +175,11 @@ final class AppModel {
         }
     }
 
+    /// S13이 문장을 고치거나 지웠을 때.
+    func publish(_ change: HighlightChange) {
+        lastHighlightChange = HighlightChangeEvent(number: (lastHighlightChange?.number ?? 0) + 1, change: change)
+    }
+
     /// S19 "앱 스토어에서 업데이트".
     func openAppStore() {
         guard let url = AppLinks.url(forInfoKey: "AppStoreURL") else { return }
@@ -224,6 +234,12 @@ final class AppModel {
         }
         state = next
     }
+}
+
+/// 문장 바뀜 하나. 같은 바뀜이 두 번 와도 `onChange`가 받도록 번호를 붙인다.
+struct HighlightChangeEvent: Equatable {
+    let number: Int
+    let change: HighlightChange
 }
 
 enum AgreementError: Error {

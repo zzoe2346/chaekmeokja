@@ -24,6 +24,8 @@ Reviewed: none
 - highlight-detail: 문장 탭(`MySentencesView()`)은 제 `NavigationStack`을 갖고, 한 책으로 연 `MySentencesView(bookId:)`는 부른 쪽 스택의 `\.openHighlight`와 S13 목적지를 쓴다. 서재 스택이 둘 다 넣는다
 - highlight-photo: 작은 그림은 상세를 열 때 원본을 받아 줄인다(ios/CLAUDE.md D11). "원본"은 같은 받은 그림을 크게 연다
 - highlight-photo: 앱의 `PhotoImageLoader`는 실제 시계로 만료를 본다. 두 손가락 확대만 만들었다(더블 탭·이동은 spec에 없음)
+- highlight-edit: `highlightEditMaxLength`가 없는 옛 설정 캐시면 앱은 길이를 막지 않고 서버 422 `message`를 보인다
+- highlight-edit: 바뀐 문장은 `AppModel.publish`가 번호 붙은 `lastHighlightChange`로 내보내고 문장 탭·서재 뷰가 `onChange`로 받는다
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
@@ -64,6 +66,9 @@ Reviewed: none
 | 상세를 열면 원본을 바로 받는다 | Medium | kept | 썸네일을 앱이 원본에서 만든다(D11) | highlight-photo |
 | 로그아웃 뒤 열린 화면 모델에 그림이 남음 | Medium | kept | 로그아웃이 탭 화면을 내려 모델이 사라진다 | highlight-photo |
 | 비운 뒤 끝난 받기를 기다리던 옛 화면이 그림을 받음 | Low | kept | 캐시에는 넣지 않는다(번호 검사) | highlight-photo |
+| 검색·책으로 거른 목록에서 고친 글이 조건을 벗어나도 줄이 남음 | Low | kept | 그 줄만 고치고 다시 부르지 않는다(V37). 새로 고침에서 맞춰진다 | highlight-edit |
+| 바뀜 뒤 서재 `load()`가 진행 중 불러오기와 겹침 | Low | kept | 다음 불러오기에서 맞춰진다 | highlight-edit |
+| 시간 초과인데 서버에 반영된 고치기를 다시 저장 | Low | kept | 같은 글이라 결과가 같다 | highlight-edit |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
@@ -71,3 +76,4 @@ Reviewed: none
 - my-sentences-filter-search: 뷰 연결(검색 칸, 칩→시트, `MySentencesView(bookId:)`→모델, 422 문구 위치), 책과 검색어를 함께 고른 다음 쪽(`q`·`cursor`), 404 뒤 지워진 책이 시트에 남는 것
 - highlight-detail: SwiftUI 뷰 연결(줄 누르기 push, `\.openHighlight`, 해보기 줄 `Button`), 날짜 줄의 자정 경계·다른 시간대, `/`·`?`가 든 id의 경로 인코딩, `sendNoContent`가 204 아닌 2xx도 성공으로 치는 것
 - highlight-photo: 뷰 연결(작은 그림, 사진 보기, 확대 제스처, 닫기), 기본 `makeConfiguration()` 설정, 새 화면 모델 사이의 로더 캐시 재사용, 받는 중 `clear()`
+- highlight-edit: `publish`→`onChange` 뷰 연결, 같은 바뀜 연속, 뷰가 `editMaxLength`를 넘기는 것, 시트 버튼·안내 문구

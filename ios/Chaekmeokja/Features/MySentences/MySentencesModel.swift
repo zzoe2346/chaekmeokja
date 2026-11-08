@@ -185,6 +185,18 @@ final class MySentencesModel {
         await task.value
     }
 
+    /// S13이 문장을 고치거나 지웠다. 그 줄만 고치거나 빼고 다시 부르지 않는다(목록 위치를 잃지 않게).
+    func apply(_ change: HighlightChange) {
+        switch change {
+        case .edited(let id, let text, let page):
+            guard let index = highlights.firstIndex(where: { $0.id == id }) else { return }
+            highlights[index].text = text
+            highlights[index].page = page
+        case .deleted(let id):
+            highlights.removeAll { $0.id == id }
+        }
+    }
+
     /// 줄 누르기. 문장 탭 스택에 그 문장의 S13.
     func openHighlight(id: String) {
         path.append(HighlightRoute(highlightId: id))

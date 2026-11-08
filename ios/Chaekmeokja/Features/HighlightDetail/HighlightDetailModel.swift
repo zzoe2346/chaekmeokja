@@ -2,6 +2,12 @@ import APIClient
 import Foundation
 import Observation
 
+/// S13이 문장을 고치거나 지웠다. 목록과 서재가 받아 맞춘다.
+enum HighlightChange: Equatable, Sendable {
+    case edited(id: String, text: String, page: Int?)
+    case deleted(id: String)
+}
+
 /// 문장 상세로 가는 길. 문장 탭·서재·복습 카드의 `NavigationStack`이 쌓는다.
 struct HighlightRoute: Hashable {
     let highlightId: String
@@ -50,12 +56,21 @@ final class HighlightDetailModel {
     private(set) var photoState: PhotoState = .idle
     /// "원본"으로 연 사진 보기.
     var isPhotoViewerPresented = false
+    /// "직접 고치기" 시트와 입력.
+    var isEditSheetPresented = false
+    var editText = ""
+    /// 저장 실패 문구. 입력 아래에 보인다.
+    private(set) var editError: String?
+    private var isSavingEdit = false
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
 
     private let detailAPI: any HighlightDetailAPI
     private let photoLoader: PhotoImageLoader?
+    private let editAPI: any HighlightEditAPI
+    private let editMaxLength: Int?
+    private let onChange: @MainActor (HighlightChange) -> Void
     private let openHighlight: @MainActor (HighlightRoute) -> Void
     private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
@@ -74,11 +89,17 @@ final class HighlightDetailModel {
         onSelectAction: (@MainActor (String) -> Void)? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
-        photoLoader: PhotoImageLoader? = nil
+        photoLoader: PhotoImageLoader? = nil,
+        editAPI: any HighlightEditAPI = NoHighlightEditAPI(),
+        editMaxLength: Int? = nil,
+        onChange: @escaping @MainActor (HighlightChange) -> Void = { _ in }
     ) {
         self.id = id
         self.detailAPI = detailAPI
         self.photoLoader = photoLoader
+        self.editAPI = editAPI
+        self.editMaxLength = editMaxLength
+        self.onChange = onChange
         self.openHighlight = openHighlight
         self.onSelectAction = onSelectAction
         self.now = now
@@ -124,6 +145,15 @@ final class HighlightDetailModel {
 
     var canSelectAction: Bool { onSelectAction != nil }
 
+    /// "저장"이 켜지는지. 앞뒤 공백을 지운 글이 1자 이상, 상한(Character) 이하, 지금 글과 다르고 요청 중이 아닐 때.
+    var canSaveEdit: Bool {
+        guard !isSavingEdit, let current = detail?.text else { return false }
+        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text != current else { return false }
+        if let editMaxLength, text.count > editMaxLength { return false }
+        return true
+    }
+
     /// 사진을 받지 못했을 때 사진 보기 문구.
     var photoErrorMessage: String? {
         photoState == .failed ? "사진을 불러오지 못했어요" : nil
@@ -165,6 +195,51 @@ final class HighlightDetailModel {
     /// 불러오지 못함의 "다시 해 보기".
     func retry() async {
         await load()
+    }
+
+    /// "직접 고치기". 지금 글을 넣고 시트를 연다.
+    func startEdit() {
+        guard let detail else { return }
+        editText = detail.text
+        editError = nil
+        isEditSheetPresented = true
+    }
+
+    /// 직접 고치기 "저장". 요청 중에는 다시 보내지 않는다(위험: 중복).
+    func saveEdit() async {
+        guard canSaveEdit else { return }
+        isSavingEdit = true
+        defer { isSavingEdit = false }
+        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        editError = nil
+        do {
+            let updated = try await edit(text: text, method: .manual)
+            applyEdited(updated)
+            isEditSheetPresented = false
+        } catch {
+            editError = Self.saveErrorMessage(error)
+        }
+    }
+
+    /// 화면의 `.task`가 취소돼도 보낸 고치기는 끝까지 받는다.
+    private func edit(text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
+        let editAPI = editAPI
+        let id = id
+        return try await Task { try await editAPI.edit(id: id, text: text, method: method) }.value
+    }
+
+    private func applyEdited(_ updated: HighlightDetail) {
+        detail = updated
+        onChange(.edited(id: updated.id, text: updated.text, page: updated.page))
+    }
+
+    /// 고치기 저장 실패 문구. 422는 서버 `message`.
+    static func saveErrorMessage(_ error: any Error) -> String {
+        switch error {
+        case APIError.server(status: 422, _, let message): message
+        case APIError.network: "인터넷에 연결되어 있지 않아요"
+        default: "저장하지 못했어요. 다시 해 주세요"
+        }
     }
 
     /// "원본" 누름. 사진 보기를 열고 그림을 받는다(받은 그림은 메모리 캐시에서).
@@ -252,6 +327,21 @@ extension Result where Failure == any Error {
         } catch {
             self = .failure(error)
         }
+    }
+}
+
+/// 고치기 API가 없는 자리(미리 보기, 읽기만 보는 테스트).
+struct NoHighlightEditAPI: HighlightEditAPI {
+    func edit(id: String, text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func aiCorrection(id: String) async throws -> AICorrection {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func delete(id: String) async throws {
+        throw APIError.unexpected(status: 0)
     }
 }
 
