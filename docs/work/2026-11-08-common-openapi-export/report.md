@@ -2,11 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #155~#158
 
-Stopped: ship: PR #156 검사 1 (테스트 힙, #154 머지 필요)
+Stopped: none
 Reviewed: none
 
 ## Read first
-- ship: 검사 1 FAIL — PR #156·#157 `server-test` 실패(run 42464077315, 42464079635). 원인은 `java.lang.OutOfMemoryError`(테스트 JVM 힙 512MB, 문서 테스트 컨텍스트 1개 더). 구현만 고쳐서는 줄일 수 없다(V21이 문서 없는 컨텍스트를 따로 요구). 힙을 올리는 `build.gradle.kts` 줄은 검사 3이 막아 고쳐 보지 않았다. PR #154(테스트 힙 1GB)를 사람이 "머지해"로 머지한 뒤 스택을 rebase하고 `/ship`을 다시 돌린다
+- ship: 검사 1 FAIL — PR #156·#157 `server-test` 실패(run 42464077315, 42464079635). 원인은 `java.lang.OutOfMemoryError`(테스트 JVM 힙 512MB, 문서 테스트 컨텍스트 1개 더). 구현만 고쳐서는 줄일 수 없다(V21이 문서 없는 컨텍스트를 따로 요구). 힙을 올리는 `build.gradle.kts` 줄은 검사 3이 막아 고쳐 보지 않았다. PR #154(테스트 힙 1GB)를 사람이 "머지해"로 머지한 뒤 스택을 rebase하고 `/ship`을 다시 돌린다. → 사람이 채팅에서 "머지해"로 #154를 머지했다. Stopped를 none으로 되돌리고 스택을 main 위에 다시 쌓았다
 - build: 전체 `./gradlew test`가 테스트 JVM 힙 512MB를 넘는다(문서 테스트 컨텍스트 1개). 힙 1GB 폴더 없는 PR #154를 열었다. 사람이 "머지해"로 머지해야 이 스택의 CI가 초록이 된다(`build.gradle.kts`는 `/ship` 검사 3이 막는다)
 - 3: `@Nullable`은 대표 응답 5개 밖(`/me`, 로그인, 세션, 사진, 문장)도 코드를 읽고 붙였다. 실제 응답으로 확인한 것은 5개뿐이다
 - slice: 다시 만드는 명령이 spec의 `-Dopenapi.write=true`가 아니라 `OPENAPI_WRITE=true ./gradlew test --tests '*OpenApiExportTest' --rerun`이다(`build.gradle.kts`에 의존성 밖 줄을 못 더함)
