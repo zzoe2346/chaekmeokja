@@ -34,10 +34,12 @@ Reviewed: none
 | `dump`·`Mirror`로는 `Tokens` 필드가 보인다 | Low | kept | `description`은 가린다. 로그에 `Tokens`를 넘기는 코드가 없다 | auth-header |
 | `APIService`의 `tokenStore`·`eventContinuation`을 아직 쓰지 않는다 | Low | kept | 단위 3~5가 쓴다 | auth-header |
 | 로그아웃 재전송이 옛 리프레시 토큰을 보낼 자리(`retryBody`) | Medium | fixed | 죽은 도우미를 지웠다. 본문 교체는 단위 5(V22)가 더한다 | token-refresh |
-| `REFRESH_TOKEN_INVALID`면 저장소를 비우지 않는다 | Medium | kept | 단위 4(V9·V10·V21)의 몫 | token-refresh |
+| `REFRESH_TOKEN_INVALID`면 저장소를 비우지 않는다 | Medium | fixed | 단위 4가 비우고 `.loggedOut`을 한 번 낸다(V9·V10·V21) | refresh-logged-out |
 | `inFlight`를 첫 호출자가 `await` 뒤에 비워, 그 사이 온 호출이 끝난 결과를 받는다 | Medium | fixed | 갱신 `Task` 안에서 끝나는 순간 비운다 | token-refresh |
 | 요청·응답 본문을 메모리에 전부 받는다 | Low | kept | 이 클라이언트는 JSON만 보낸다. 사진은 presigned URL | token-refresh |
 | `UNAUTHORIZED`가 아닌 401은 갱신하지 않는 분기에 테스트가 없다 | Low | kept | spec 동작과 같고 Verify에 없다 | token-refresh |
+| 갱신이 `REFRESH_TOKEN_INVALID`가 아닌 401·5xx면 저장소를 두고 다음 401에 다시 갱신한다 | Medium | kept | spec은 그 코드만 로그아웃으로 정했다. 다른 코드에 지우면 서버 일시 장애로 로그아웃된다 | refresh-logged-out |
+| 갱신 401 본문이 `ErrorResponse`가 아니면 저장소를 두고 `APIError.from`으로 끝난다 | Low | kept | 같은 이유 | refresh-logged-out |
 
 ## Not tested
 - generated-client: V13은 `.network`의 `URLError` 코드까지는 보지 않는다(케이스만)
@@ -49,3 +51,5 @@ Reviewed: none
 - token-refresh: V8은 구현 전에도 통과한다(갱신 0번을 보는 부정 테스트). 401 아닌 응답을 그대로 두는 동작은 앞 단위에도 있었다
 - token-refresh: 401이지만 `code`가 `UNAUTHORIZED`가 아니거나 본문이 JSON이 아닌 경우
 - token-refresh: 갱신 200의 본문 디코딩 실패, 동시 5개 중 갱신 network 실패 때 대기자 모두 같은 에러
+- refresh-logged-out: 갱신이 `REFRESH_TOKEN_INVALID` 아닌 401로 실패할 때 저장소·이벤트가 그대로인지(코드 비교를 빼도 V9·V10·V21은 통과)
+- refresh-logged-out: 이벤트 수는 200ms 동안 모은 것만 센다

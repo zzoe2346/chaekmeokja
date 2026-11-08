@@ -16,11 +16,14 @@ actor TokenRefresher {
     private let tokenStore: any TokenStore
     /// 인증 미들웨어 없이 `/auth/refresh`를 부르는 클라이언트.
     private let refreshClient: Client
+    /// 갱신이 거절돼 저장소를 비웠을 때 한 번 부른다.
+    private let onLoggedOut: @Sendable () -> Void
     private var inFlight: Task<Outcome, Never>?
 
-    init(tokenStore: any TokenStore, refreshClient: Client) {
+    init(tokenStore: any TokenStore, refreshClient: Client, onLoggedOut: @escaping @Sendable () -> Void) {
         self.tokenStore = tokenStore
         self.refreshClient = refreshClient
+        self.onLoggedOut = onLoggedOut
     }
 
     /// `rejectedAccessToken`으로 보낸 요청이 401을 받았을 때 부른다.
@@ -55,7 +58,14 @@ actor TokenRefresher {
                 tokenStore.save(tokens)
                 return .refreshed(tokens)
             case .default(let statusCode, let response):
-                return .failed(APIError.from(statusCode: statusCode, body: try response.body.json))
+                let body = try response.body.json
+                if statusCode == 401 && body.code == "REFRESH_TOKEN_INVALID" {
+                    // 갱신 하나만 여기에 오므로 동시에 401을 받은 요청이 여럿이어도 알림은 한 번이다.
+                    tokenStore.clear()
+                    onLoggedOut()
+                    return .failed(.loggedOut)
+                }
+                return .failed(APIError.from(statusCode: statusCode, body: body))
             }
         } catch {
             // 연결 실패: 토큰은 그대로 두고 거듭 시도하지 않는다(spec Decisions).
