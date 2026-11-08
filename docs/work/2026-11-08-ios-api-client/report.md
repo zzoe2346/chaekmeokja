@@ -1,6 +1,6 @@
 # Report: iOS API 클라이언트 생성과 인증
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #176~#181 (먼저 머지: #175)
 
 Stopped: build: #175 머지 필요 (ios-ci 플래그, scripts/sync_openapi.sh)
 Reviewed: none
