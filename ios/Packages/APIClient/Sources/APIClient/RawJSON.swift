@@ -68,6 +68,13 @@ extension RawJSON {
         return path + "?" + items.joined(separator: "&")
     }
 
+    /// 경로 한 마디(`/highlights/{id}`의 id). `/`·`?`·`#`도 인코딩한다.
+    static func pathSegment(_ value: String) -> String {
+        var allowed = CharacterSet.urlPathAllowed
+        allowed.remove(charactersIn: "/?#")
+        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
+    }
+
     private static let queryValueAllowed: CharacterSet = {
         var allowed = CharacterSet.urlQueryAllowed
         allowed.remove(charactersIn: "&+=?#")

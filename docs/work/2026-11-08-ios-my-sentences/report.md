@@ -20,8 +20,14 @@ Reviewed: none
 - my-sentences-filter-search: 검색 칸 글자는 바로 바꾸고 0.3초 기다림만 따로 돈다. 새 입력이 오면 앞 기다림과 앞 요청을 그때 바로 취소한다
 - my-sentences-filter-search: `MySentencesView(bookId:)`로 연 칩은 책 목록에 그 책이 있어야 제목이 보인다. 목록을 못 받으면 "모든 책"으로 보인다
 - my-sentences-filter-search: 검색이 422면 빈 결과 문구를 숨기고 서버 `message`만 보인다
+- highlight-detail: 연관 있는 문장의 `bookTitle`이 null이면 출처를 "지운 책"으로 보인다. spec에 문구가 없다
+- highlight-detail: 문장 탭(`MySentencesView()`)은 제 `NavigationStack`을 갖고, 한 책으로 연 `MySentencesView(bookId:)`는 부른 쪽 스택의 `\.openHighlight`와 S13 목적지를 쓴다. 서재 스택이 둘 다 넣는다
+- highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
+- highlight-detail: 패키지 API를 plan Shape의 `HighlightsAPI` 하나가 아니라 `HighlightDetailAPI`(detail, similar)·`HighlightEditAPI`(edit, aiCorrection, delete)·`PhotosAPI`·`DevicesAPI`로 나눴다. 뒤 단위가 메서드를 더해도 앞 단위의 테스트 가짜가 깨지지 않게
+- highlight-detail: `JsonNode` 본문(`PATCH`)과 `anyOf` 응답을 위해 `RawJSONSend.swift`(`sendJSON`, `sendNoContent`)와 `RawJSON.pathSegment`를 더했다
+- highlight-detail: 연관 문장 id 클로저 인자 타입이 `Int?`로 추론되던 준비 고침 커밋(`(number: Int) in`, 판정 줄 그대로)
 - my-sentences-list: plan의 "`BooksAPI.books`의 `status`를 선택으로"를 따로 둔 `AllBooksAPI.allBooks(cursor:)`로 바꿨다. 있던 테스트 가짜(`BookListFakes`)가 `status` 필수 시그니처에 맞춰져 있다
 - my-sentences-list: 패키지 `HighlightsAPI.list`는 `RawJSON.getJSON`으로 읽는다. 생성 코드가 `HighlightItem.book`(`anyOf: [$ref, null]`)을 뺀다. 쿼리 퍼센트 인코딩 도우미 `RawJSON.path`를 더했다
 - my-sentences-list: 테스트 가짜의 `forEach`를 `for`로 바꾸는 포맷 준비 고침 커밋(판정 줄 그대로)
@@ -44,8 +50,15 @@ Reviewed: none
 | 검색 칸 바인딩이 비동기로 글자를 바꿔 한글 조합이 되돌려질 수 있다 | Low | fixed | 글자는 바로 바꾸고 기다림만 Task로 | my-sentences-filter-search |
 | 칩이 책 목록이 없으면 "모든 책"으로 보인다 | Low | kept | 거르기는 맞게 된다(Assumptions) | my-sentences-filter-search |
 | 공백만 다른 입력·책 고르기와 입력 대기가 겹치면 같은 요청이 한 번 더 간다 | Low | kept | 최종 상태는 같고 요청만 는다 | my-sentences-filter-search |
+| 한 책으로 연 S12에서 부른 쪽이 `\.openHighlight`를 안 넣으면 줄을 눌러도 무반응 | Medium | kept | 지금 부르는 쪽(⑤ S15)은 서재 스택 안이라 서재가 넣는다. spec "다른 폴더가 쓰는 것"과 같다 | highlight-detail |
+| 줄 누르기→S13 뷰 연결은 모델 `path`만 테스트한다 | Medium | kept | 뷰 탐색 테스트 도구가 없다(lessons의 iOS 컴포넌트 줄과 같은 종류). Not tested와 사람 확인 | highlight-detail |
+| 서재 스택 안의 `MySentencesView(bookId:)`가 S13 목적지를 두 번 등록한다 | Low | fixed | 목적지는 스택을 가진 쪽만 등록한다 | highlight-detail |
+| 상세 `load`에 중복 방지가 없다 | Low | kept | 다시 해 보기 버튼이 로딩 중 사라진다 | highlight-detail |
+| `similar` 실패(401 포함)를 빈 목록으로 삼킨다 | Low | kept | spec "similar만 실패하면 연관 영역을 숨긴다" | highlight-detail |
+| `pathSegment`가 `..` id를 그대로 붙인다 | Low | kept | 이 층의 id는 서버 응답에서만 온다. 푸시 id는 `hl_` 검사(V46)가 막는다 | highlight-detail |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
 - my-sentences-list: 뷰 연결(문장 탭의 `MySentencesView`, 줄 `.task`의 `rowDidAppear`, 4줄 자르기, 다시 해 보기 버튼)
 - my-sentences-filter-search: 뷰 연결(검색 칸, 칩→시트, `MySentencesView(bookId:)`→모델, 422 문구 위치), 책과 검색어를 함께 고른 다음 쪽(`q`·`cursor`), 404 뒤 지워진 책이 시트에 남는 것
+- highlight-detail: SwiftUI 뷰 연결(줄 누르기 push, `\.openHighlight`, 해보기 줄 `Button`), 날짜 줄의 자정 경계·다른 시간대, `/`·`?`가 든 id의 경로 인코딩, `sendNoContent`가 204 아닌 2xx도 성공으로 치는 것
