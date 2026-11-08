@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import os
+import signal
+import time
 from pathlib import Path
 
 from chaekmeokja_worker.analyzer import AnalysisResult, Sentence
@@ -55,3 +57,94 @@ class RecordingAnalyzer:
     def analyze(self, image: bytes) -> AnalysisResult:
         Path(os.environ[RECORD_PATH_ENV]).write_text(hashlib.sha256(image).hexdigest(), encoding="utf-8")
         return AnalysisResult(ocr_confidence=0.5)
+
+
+# --- 단위 3(실패·재시도) 시험용 분석기. 동작 값은 환경 변수로 받는다(자식은 부모 환경을 물려받는다) ---
+
+# 자식이 자기 pid를 쓰는 파일(V14·V31: 처리 뒤 그 pid가 살아 있지 않은지 본다)
+PID_PATH_ENV = "CHAEKMEOKJA_TEST_PID_PATH"
+# 자는 분석기가 잘 초(소수 가능)
+SLEEP_SECONDS_ENV = "CHAEKMEOKJA_TEST_SLEEP_SECONDS"
+# `CrashOrConfidentAnalyzer`: "1"이면 `os._exit(1)`
+CRASH_ENV = "CHAEKMEOKJA_TEST_CRASH"
+# `ScenarioAnalyzer`: `SCENARIOS`의 키
+SCENARIO_ENV = "CHAEKMEOKJA_TEST_SCENARIO"
+
+# V26: 예외 메시지. 로그·`last_error`에 실리면 안 된다
+SECRET_MESSAGE = "SECRET-BODY-123"
+
+
+def _append_call() -> None:
+    """불린 횟수를 남긴다: `RECORD_PATH_ENV` 파일에 한 줄 덧붙인다(그 변수가 있을 때만)."""
+    path = os.environ.get(RECORD_PATH_ENV)
+    if path:
+        with open(path, "a", encoding="utf-8") as file:
+            file.write("called\n")
+
+
+def _write_pid() -> None:
+    path = os.environ.get(PID_PATH_ENV)
+    if path:
+        Path(path).write_text(str(os.getpid()), encoding="utf-8")
+
+
+class FailingAnalyzer:
+    """늘 `SECRET_MESSAGE` 메시지의 예외를 낸다. 불릴 때마다 기록 파일에 한 줄."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        _append_call()
+        raise RuntimeError(SECRET_MESSAGE)
+
+
+class SleepingAnalyzer:
+    """pid를 남기고 `SLEEP_SECONDS_ENV`초 잔 뒤 `ocr_confidence: 0.6`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        _write_pid()
+        time.sleep(float(os.environ[SLEEP_SECONDS_ENV]))
+        return AnalysisResult(ocr_confidence=0.6)
+
+
+class SigtermIgnoringSleepingAnalyzer:
+    """`SIGTERM`을 무시하고, pid를 남기고 `SLEEP_SECONDS_ENV`초 잔 뒤 `ocr_confidence: 0.6`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        _write_pid()
+        time.sleep(float(os.environ[SLEEP_SECONDS_ENV]))
+        return AnalysisResult(ocr_confidence=0.6)
+
+
+class CrashOrConfidentAnalyzer:
+    """`CRASH_ENV`가 "1"이면 결과 없이 `os._exit(1)`, 아니면 `ocr_confidence: 0.9`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        if os.environ.get(CRASH_ENV) == "1":
+            os._exit(1)
+        return AnalysisResult(ocr_confidence=0.9)
+
+
+# V35: 결과 검사를 어기는 결과 각각과, 지키는 결과
+SCENARIOS: dict[str, tuple[Sentence, ...]] = {
+    "rank_5": (Sentence(raw_text="문장", llm_rank=5),),
+    "rank_1_twice": (Sentence(raw_text="문장 하나", llm_rank=1), Sentence(raw_text="문장 둘", llm_rank=1)),
+    "mark_type_circle": (Sentence(raw_text="문장", mark_type="circle", mark_group=1, mark_detected_by="opencv"),),
+    "detected_by_foo": (Sentence(raw_text="문장", mark_type="highlighter", mark_group=1, mark_detected_by="foo"),),
+    "mark_type_only": (Sentence(raw_text="문장", mark_type="underline"),),
+    "mark_group_only": (Sentence(raw_text="문장", mark_group=1),),
+    "empty_raw_text": (Sentence(raw_text=""),),
+    "ranks_1_to_4": (
+        Sentence(raw_text="문장 하나", llm_rank=1),
+        Sentence(raw_text="문장 둘", llm_rank=2),
+        Sentence(raw_text="문장 셋", llm_rank=3),
+        Sentence(raw_text="문장 넷", llm_rank=4),
+    ),
+    "three_sentences": THREE_SENTENCES,
+}
+
+
+class ScenarioAnalyzer:
+    """`SCENARIO_ENV`로 고른 `SCENARIOS`의 문장들, `ocr_confidence: 0.5`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        return AnalysisResult(ocr_confidence=0.5, sentences=SCENARIOS[os.environ[SCENARIO_ENV]])
