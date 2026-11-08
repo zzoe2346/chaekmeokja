@@ -41,8 +41,13 @@
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
 | [0025](0025-embedding-voyage.md) | 문장 임베딩은 Voyage `voyage-3.5-lite`, 1024차원 | 채택 |
 | [0026](0026-review-push-apns.md) | 복습 푸시는 APNs를 JDK HttpClient로 직접, 보내기 전 선점으로 최대 한 번 | 채택 |
+| [0027](0027-ios-minimum-26.md) | 최소 iOS는 26.0 | 채택 |
+| [0028](0028-ios-project-and-packages.md) | iOS 프로젝트는 기본 .xcodeproj와 동기화 폴더, 로컬 패키지 DesignSystem·APIClient | 채택 |
+| [0029](0029-ios-observable-screen-model.md) | 화면 상태는 화면마다 @Observable 화면 모델 | 채택 |
+| [0030](0030-ios-openapi-client.md) | API 클라이언트는 OpenAPI에서 swift-openapi-generator로 만든다 | 채택 |
+| [0031](0031-ios-ci-self-hosted.md) | iOS CI는 개발 Mac 셀프 호스티드 러너, ios 작업 폴더도 자동 머지 | 채택 |
 
-0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. iOS 결정을 다시 하면 0019부터 씁니다.
+0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. 번호는 다시 쓰지 않으므로 iOS 결정은 0027부터 썼습니다.
 
 ## 결정 목록 D01~D21 (2026-10-30)
 

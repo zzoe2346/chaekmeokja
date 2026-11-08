@@ -1,6 +1,6 @@
 # ios/CLAUDE.md — SwiftUI 앱
 
-루트 `CLAUDE.md`에 더해, `ios/`에서 일할 때 지키는 규칙입니다. 아직 코드가 없습니다.
+루트 `CLAUDE.md`에 더해, `ios/`에서 일할 때 지키는 규칙입니다.
 
 ## 볼 문서
 
@@ -32,10 +32,44 @@
 - 안 올라간 사진이 있으면 되짚어 보기 "마치기"와 로그아웃을 막는다(REV-15, SET-04).
 - 사진 썸네일은 앱이 만든다. 기기에 있는 사진을 줄여 쓰고, 없으면 `GET /photos/{photoId}/image`로 원본을 받아 줄여 캐시한다. 서버는 썸네일을 만들지 않는다(결정 D11).
 
+## 정한 것
+
+| 무엇 | 정한 것 | 근거 |
+| --- | --- | --- |
+| 최소 iOS | 26.0. Liquid Glass를 `if #available` 없이 쓴다 | ADR 0027 |
+| 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자" | ADR 0028 |
+| 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
+| 상태 관리 | 화면마다 `@MainActor @Observable` 화면 모델. 화면 모델은 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029 |
+| API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다(SEO-15 뒤 붙인다) | ADR 0030 |
+| 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
+| 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |
+| CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
+
+- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 작업 폴더 spec `Dependencies:`에 적은 것만 `/ship`이 허용한다.
+- 새 로컬 패키지는 프로젝트의 패키지 참조와 `Packages` 그룹(파일 목록) 둘 다에 넣는다. 파일 목록에 없으면 테스트 계획이 그 패키지 테스트를 소리 없이 건너뛴다.
+- `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 작업 폴더에서 고치지 않고 폴더 없는 PR로 고친다(`docs/dev/testing.md` "Worker and iOS").
+- 테스트 쓰는 법(스위트 이름, `@Test("<기능 ID> V<번호> …")`)은 `docs/dev/testing.md` "Worker and iOS".
+
+## 명령
+
+`ios/`에서 돈다. 시뮬레이터 이름을 바꾸면 `.github/workflows/ios-ci.yml`도 같이 고친다.
+
+| 무엇 | 명령 |
+| --- | --- |
+| 빌드 | `xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -destination 'platform=iOS Simulator,name=iPhone 17'` |
+| 테스트 | `xcodebuild test -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -testPlan Chaekmeokja -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult` |
+| 포맷 검사 | `swift format lint --strict --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages` |
+| 포맷 고치기 | `swift format --in-place --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages` |
+
+- 테스트 명령은 `build/test.xcresult`가 이미 있으면 실패한다. 다시 돌리기 전에 `rm -rf build/test.xcresult`.
+
 ## 빌드
 
 - 빌드와 실행은 Mac의 Xcode에서만 된다. Linux 클라우드 세션에서는 코드를 고칠 수만 있고 빌드는 확인할 수 없다. 그럴 때는 빌드를 확인하지 못했다고 말한다.
 
 ## 아직 정하지 않은 것
 
-iOS 쪽 미정 항목(최소 iOS 버전, 프로젝트 관리 방식, API 클라이언트, 포맷 도구)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.
+- 화면끼리 공유하는 상태(로그인, 업로드 큐)를 어디에 둘지
+- 업로드 큐 설계
+
+그 화면을 만들 때 정한다. 정하기 전에 쓰게 되면 먼저 묻는다.
