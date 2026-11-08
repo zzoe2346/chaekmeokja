@@ -97,6 +97,7 @@
 - **동시 요청 순서**: 위 Concurrency.
 - **컨텍스트는 설정마다 하나씩 캐시된다.** 가짜 빈이나 프로퍼티가 다른 테스트 바탕은 Spring 컨텍스트를 하나 더 띄우고, 테스트가 끝나도 들고 있다. 전체 실행에서만 드러난다.
   - 새 바탕을 만들기 전에 있는 바탕(`AcceptanceTest`, `ReminderSharedSettings` 등)을 쓴다. 비슷한 바탕이 여럿이면 설정을 한 클래스에 모아 컨텍스트 하나로 줄인다.
+  - 캐시된 컨텍스트는 테스트 JVM 힙(`build.gradle.kts`의 `maxHeapSize`, 1GB)을 함께 쓴다. 넘치면 `OutOfMemoryError` 뒤로 다른 테스트가 DB 연결 거부로 줄줄이 실패한다.
   - 새 바탕을 만들면 `spring.datasource.hikari.maximum-pool-size`를 작게(1~4) 둔다. 컨텍스트마다 잡은 연결 풀의 합이 테스트 DB의 연결 상한(100)을 넘으면 뒤 테스트가 연결을 못 얻는다.
   - `@DirtiesContext`를 쓰지 않는다. 닫힌 컨텍스트가 static 컨테이너를 돌려주는 `@Bean`(`TestcontainersConfiguration`)까지 내려, 뒤의 모든 테스트가 DB 연결 거부로 실패한다. 예약 작업을 멈춰야 하면 컨텍스트는 두고 그 작업만 멈춘다.
   - 하위 바탕의 `@DynamicPropertySource`는 부모(`AcceptanceTest`)가 준 같은 키를 덮지 못한다. 덮어야 하면 `OverridingProperties`를 쓴다.
