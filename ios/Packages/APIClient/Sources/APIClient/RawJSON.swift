@@ -57,3 +57,24 @@ enum RawJSON {
         return decoder
     }()
 }
+extension RawJSON {
+    /// 쿼리 값이 nil이면 빼고 경로에 붙인다. 값은 퍼센트 인코딩한다(`&`, `+`, `=`, 한글 포함).
+    static func path(_ path: String, query: [(String, String?)]) -> String {
+        let items = query.compactMap { name, value -> String? in
+            guard let value else { return nil }
+            return "\(name)=\(encode(value))"
+        }
+        guard !items.isEmpty else { return path }
+        return path + "?" + items.joined(separator: "&")
+    }
+
+    private static let queryValueAllowed: CharacterSet = {
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.remove(charactersIn: "&+=?#")
+        return allowed
+    }()
+
+    private static func encode(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? value
+    }
+}

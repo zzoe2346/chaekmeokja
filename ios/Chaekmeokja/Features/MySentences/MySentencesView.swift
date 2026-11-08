@@ -1,0 +1,116 @@
+import APIClient
+import DesignSystem
+import SwiftUI
+
+/// 내 문장(S12). 모양은 `v2-MySentences`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
+///
+/// 다른 폴더가 `MySentencesView(bookId:)`로 한 책으로 거른 채 연다. 문장 탭은 nil로 연다.
+struct MySentencesView: View {
+    let bookId: String?
+    @Environment(AppModel.self) private var appModel
+    @State private var model: MySentencesModel?
+
+    init(bookId: String? = nil) {
+        self.bookId = bookId
+    }
+
+    var body: some View {
+        Group {
+            if let model {
+                MySentencesContent(model: model)
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle("내 문장")
+        .task {
+            let model =
+                self.model
+                ?? MySentencesModel(
+                    highlightsAPI: appModel.highlightsAPI,
+                    booksAPI: appModel.allBooksAPI,
+                    bookId: bookId
+                )
+            self.model = model
+            await model.onAppear()
+        }
+    }
+}
+
+private struct MySentencesContent: View {
+    @Bindable var model: MySentencesModel
+
+    var body: some View {
+        switch model.phase {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+            if let failure = model.failure {
+                ContentUnavailableView {
+                    Label(failure.title, systemImage: "exclamationmark.triangle")
+                } description: {
+                    if let detail = failure.detail { Text(detail) }
+                } actions: {
+                    Button("다시 해 보기") { Task { await model.retry() } }
+                        .dsPrimary()
+                }
+            }
+        case .loaded:
+            list
+        }
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                if let empty = model.emptyState {
+                    ContentUnavailableView(
+                        empty.title,
+                        systemImage: "quote.opening",
+                        description: empty.detail.map { Text($0) }
+                    )
+                }
+                ForEach(model.rows) { row in
+                    MySentenceRow(row: row)
+                        .task { await model.rowDidAppear(id: row.id) }
+                }
+                if let message = model.loadMoreMessage {
+                    HStack {
+                        Text(message).foregroundStyle(DSColor.inkSecondary)
+                        Spacer()
+                        Button("다시 해 보기") { Task { await model.retryMore() } }
+                    }
+                    .font(.subheadline)
+                }
+            } header: {
+                Text(model.header)
+            }
+        }
+        .listStyle(.plain)
+        .refreshable { await model.refresh() }
+    }
+}
+
+/// 목록 줄. 문장 최대 4줄, 아래 출처와 남긴 날.
+struct MySentenceRow: View {
+    let row: MySentencesModel.Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(row.text)
+                .sentenceStyle(.sentence)
+                .lineLimit(4)
+            HStack {
+                if let source = row.source {
+                    Text(source)
+                }
+                Spacer()
+                Text(row.savedText)
+            }
+            .font(.footnote)
+            .foregroundStyle(DSColor.inkSecondary)
+        }
+        .padding(.vertical, DSSpacing.s1)
+    }
+}
