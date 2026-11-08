@@ -32,7 +32,11 @@ struct ChaekmeokjaApp: App {
                 highlightEditAPI: service,
                 authAPI: service,
                 appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer()),
-                photosAPI: service
+                photosAPI: service,
+                notificationAuthorizer: SystemNotificationAuthorizer(),
+                remoteRegisterer: SystemRemoteNotificationRegisterer(),
+                devicesAPI: service,
+                deviceIdentity: DeviceIdentity(defaults: .standard)
             )
         )
     }

@@ -44,6 +44,8 @@ final class AppModel {
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
     let photoLoader: PhotoImageLoader
     let photosAPI: any PhotosAPI
+    /// 푸시 토큰 등록. ③·⑤가 `registerIfAuthorized()`를 부른다.
+    let pushRegistrar: PushRegistrar
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -66,7 +68,11 @@ final class AppModel {
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer()),
         photosAPI: any PhotosAPI = NoPhotosAPI(),
-        imageFetcher: any ImageDataFetching = EphemeralImageFetcher()
+        imageFetcher: any ImageDataFetching = EphemeralImageFetcher(),
+        notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        remoteRegisterer: any RemoteNotificationRegistering = NoRemoteNotificationRegisterer(),
+        devicesAPI: any DevicesAPI = NoDevicesAPI(),
+        deviceIdentity: DeviceIdentity = DeviceIdentity()
     ) {
         self.appVersion = appVersion
         self.tokenStore = tokenStore
@@ -85,6 +91,13 @@ final class AppModel {
         self.highlightEditAPI = highlightEditAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.photosAPI = photosAPI
+        self.pushRegistrar = PushRegistrar(
+            authorizer: notificationAuthorizer,
+            registerer: remoteRegisterer,
+            devicesAPI: devicesAPI,
+            deviceIdentity: deviceIdentity,
+            appVersion: appVersion
+        )
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }
@@ -183,6 +196,18 @@ final class AppModel {
         }
     }
 
+    // MARK: 푸시
+
+    /// `didRegisterForRemoteNotificationsWithDeviceToken`.
+    func didRegisterForRemoteNotifications(deviceToken: Data) async {
+        await pushRegistrar.didRegister(deviceToken: deviceToken)
+    }
+
+    /// `didFailToRegisterForRemoteNotificationsWithError`. 무시한다.
+    func didFailToRegisterForRemoteNotifications() {
+        pushRegistrar.didFailToRegister()
+    }
+
     // MARK: 복습 카드
 
     /// 푸시·서재가 복습 카드를 연다. `.main`이 아니면 미뤄 둔다.
@@ -227,6 +252,12 @@ final class AppModel {
     }
 
     private func stateDidChange(from old: AppState) {
+        pushRegistrar.isMain = state == .main
+        if state == .main, old != .main {
+            // `.main`이 될 때마다 원격 등록(RVW-01).
+            let pushRegistrar = pushRegistrar
+            Task { await pushRegistrar.enteredMain() }
+        }
         switch state {
         case .signIn:
             // 다음 계정이 앞 계정 문장을 보지 않는다.
