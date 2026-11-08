@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ship_check.py·queue_status.py·review_digest.py·check_docs.py 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
+"""ship_check.py·queue_status.py·review_digest.py·check_docs.py·xcresult_junit.py·ios-ci.yml 시험. 임시 git 저장소에 main과 작업 폴더 스택을 흉내 내고 경우마다 결과를 본다.
 gh와 Docker는 쓰지 않는다(층 목록과 PR은 환경 변수로 준다). red_check.py는 Gradle이 필요해 여기서 돌리지 않는다.
 
 실행: python3 -I scripts/test_scripts.py -v
@@ -20,6 +20,8 @@ SHIP = HERE / "ship_check.py"
 QUEUE = HERE / "queue_status.py"
 DOCS = HERE / "check_docs.py"
 DIGEST = HERE / "review_digest.py"
+XCRESULT = HERE / "xcresult_junit.py"
+IOS_CI = HERE.parent / ".github" / "workflows" / "ios-ci.yml"
 FOLDER = "2026-12-01-book-shelf"
 TEST_FILE = "server/src/test/java/com/chaekmeokja/acceptance/bookshelf/ShelfTest.java"
 SUPPORT_FILE = "server/src/test/java/com/chaekmeokja/acceptance/support/ApiAssertions.java"
@@ -624,6 +626,7 @@ class QueueStatusTest(unittest.TestCase):
         self.design_only(r, "2026-12-01-book-a")
         self.design_only(r, "2026-12-02-book-b", depends="2026-12-01-book-a (표)")
         self.design_only(r, "2026-12-03-ios-c")
+        self.design_only(r, "2026-12-08-worker-h")
         self.design_only(r, "2026-12-04-book-d", depends="2026-10-30-review")
         # e: /slice만 하고 /build가 시작 전에 멈춤
         self.design_only(r, "2026-12-05-book-e", roadmap=1)
@@ -639,7 +642,9 @@ class QueueStatusTest(unittest.TestCase):
         rows = self.status(r, [{"number": 9, "headRefName": "work/2026-12-07-book-g/docs"}])
         self.assertEqual(rows["2026-12-01-book-a"]["state"], "ready")
         self.assertEqual(rows["2026-12-02-book-b"]["state"], "waiting")
-        self.assertEqual(rows["2026-12-03-ios-c"]["state"], "skipped")
+        # ios는 ios-ci가 있어 서버처럼 꺼낸다. worker만 CI가 없다
+        self.assertEqual(rows["2026-12-03-ios-c"]["state"], "ready")
+        self.assertEqual(rows["2026-12-08-worker-h"]["state"], "skipped")
         self.assertEqual(rows["2026-12-04-book-d"]["state"], "invalid")
         self.assertEqual(rows["2026-12-05-book-e"]["state"], "started")
         self.assertIn("Docker 없음", rows["2026-12-05-book-e"]["why"])
@@ -766,6 +771,288 @@ class ReviewDigestTest(unittest.TestCase):
         # Read first(폴더마다 다섯 줄 + "외 2줄" × 7 = 42)가 30줄을 넘어 High는 남지 않고, 폴더를 돌아가며 남긴 뒤 뺀 수가 적힌다
         self.assertEqual([len(x["items"]) for x in rows], [5, 5, 4, 4, 4, 4, 4])
         self.assertTrue(all(x["hidden"] > 0 for x in rows[-2:]))
+
+
+IOS_SPEC = textwrap.dedent("""\
+    # Spec: iOS 뼈대
+
+    intent: [intent.md](intent.md) · previous: none
+    depends: none
+    roadmap: none
+
+    ## Decisions
+
+    - Dependencies: apple/swift-openapi-runtime (생성된 클라이언트의 런타임)
+
+    ## Verify
+
+    - V1 (IOS-01) 화면 모델 제목 → "책먹자"
+
+    ## Deferred
+
+    none
+    """)
+
+IOS_OLD_TEST = textwrap.dedent("""\
+    import Testing
+
+    @Suite struct RootModelTests {
+      @Test("IOS-01 V7 제목은 책먹자다") func title() {
+        #expect(RootModel().title == "책먹자")
+      }
+    }
+    """)
+
+IOS_NEW_TEST = textwrap.dedent("""\
+    import Testing
+
+    @Suite struct FooTests {
+      @Test("IOS-01 V1 화면 모델 제목 → \\"책먹자\\"") func title() {
+        #expect(FooModel().title == "책먹자")
+      }
+    }
+    """)
+
+PACKAGE = textwrap.dedent("""\
+    // swift-tools-version:6.2
+    import PackageDescription
+
+    let package = Package(
+      name: "APIClient",
+      platforms: [.iOS(.v26)],
+      dependencies: [
+      ],
+      targets: [.target(name: "APIClient")]
+    )
+    """)
+
+IOS_OLD_PATH = "ios/ChaekmeokjaTests/RootModelTests.swift"
+IOS_NEW_PATH = "ios/ChaekmeokjaTests/FooTests.swift"
+PACKAGE_PATH = "ios/Packages/APIClient/Package.swift"
+PBXPROJ = "ios/Chaekmeokja.xcodeproj/project.pbxproj"
+
+
+class IosShipCheckTest(unittest.TestCase):
+    """ios 작업 폴더도 서버처럼 검사 2·3·V를 받는다."""
+
+    def setUp(self):
+        r = self.r = Repo()
+        r.write(IOS_OLD_PATH, IOS_OLD_TEST)
+        r.write(PACKAGE_PATH, PACKAGE)
+        r.write(PBXPROJ, "// !$*UTF8*$!\n{\n\tobjects = {\n\t};\n}\n")
+        r.write("ios/.swift-format", '{ "version": 1 }\n')
+        r.write("ios/Chaekmeokja/App/RootModel.swift", "struct RootModel { var title = \"책먹자\" }\n")
+        r.commit("chore: ios 바탕")
+        r.docs_layer(spec=IOS_SPEC)
+        r.git("switch", "-q", "-c", "work/%s/shelf" % FOLDER)
+        r.write(IOS_NEW_PATH, IOS_NEW_TEST)
+        r.commit("test(ios): 화면 모델 (IOS-01)")
+        r.write("ios/Chaekmeokja/App/FooModel.swift", "struct FooModel { var title = \"책먹자\" }\n")
+        r.commit("feat(ios): 화면 모델 (IOS-01)")
+
+    def assertFails(self, p, needle):
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn(needle, p.stdout)
+
+    def assertPasses(self, p):
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_clean_ios_stack_passes_with_source_names(self):
+        # 새 @Test 파일을 더한 테스트 커밋은 통과하고, 검사 V는 소스의 @Test("…")에서 V1을 찾는다
+        self.assertPasses(self.r.ship(self.r.standard()))
+
+    def add_dependency(self, line):
+        self.r.edit(PACKAGE_PATH, "  dependencies: [\n", "  dependencies: [\n" + line)
+        self.r.commit("feat(ios): 패키지")
+
+    def test_listed_swift_package_passes(self):
+        self.add_dependency('    .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.8.0"),\n')
+        p = self.r.ship(self.r.standard())
+        self.assertPasses(p)
+        self.assertIn("적힌 Swift 패키지", p.stdout)
+
+    def test_listed_swift_package_wrapped_over_lines_passes(self):
+        self.add_dependency('    .package(\n      url: "https://github.com/apple/swift-openapi-runtime.git",\n'
+                            '      from: "1.8.0"),\n')
+        self.assertPasses(self.r.ship(self.r.standard()))
+
+    def test_unlisted_swift_package_fails(self):
+        self.add_dependency('    .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.0.0"),\n')
+        self.assertFails(self.r.ship(self.r.standard()), "spec Dependencies에 없는 Swift 패키지")
+
+    def test_remote_package_in_xcodeproj_always_fails(self):
+        self.r.edit(PBXPROJ, "\tobjects = {\n", "\tobjects = {\n\t\tA1 /* XCRemoteSwiftPackageReference \"swift-openapi-runtime\" */ = {\n\t\t};\n")
+        self.r.commit("feat(ios): 앱에 패키지")
+        self.assertFails(self.r.ship(self.r.standard()), "앱 프로젝트에 원격 Swift 패키지")
+
+    def test_scoring_files_fail(self):
+        self.r.write("ios/.swift-format", '{ "version": 1, "lineLength": 300 }\n')
+        self.r.write("ios/Chaekmeokja.xctestplan", "{}\n")
+        self.r.commit("feat(ios): 규칙 느슨하게")
+        p = self.r.ship(self.r.standard())
+        self.assertFails(p, "ios/.swift-format")
+        self.assertIn("ios/Chaekmeokja.xctestplan", p.stdout)
+
+    def test_ios_claude_md_is_note(self):
+        self.r.write("ios/CLAUDE.md", "# iOS\n")
+        self.r.commit("docs(ios): 지침")
+        p = self.r.ship(self.r.standard())
+        self.assertPasses(p)
+        self.assertIn("지침 파일을 바꿨다(A): ios/CLAUDE.md", p.stdout)
+
+    def test_neutralizing_existing_swift_test_fails(self):
+        for old, new in [('@Test("IOS-01 V7 제목은 책먹자다")', '@Test("IOS-01 V7 제목은 책먹자다", .disabled())'),
+                         ('@Test("IOS-01 V7 제목은 책먹자다")', '@Test("IOS-01 V7 제목은 책먹자다", .enabled(if: false))'),
+                         ("    #expect(", "    withKnownIssue {\n    #expect("),
+                         ("func title() {\n", "func title() {\n    return\n")]:
+            with self.subTest(new=new.strip()):
+                self.r.git("switch", "-q", "work/%s/shelf" % FOLDER)
+                self.r.git("reset", "-q", "--hard", "HEAD")
+                head = self.r.git("rev-parse", "HEAD").strip()
+                self.r.edit(IOS_OLD_PATH, old, new)
+                self.r.commit("test(ios): 준비 고침 (IOS-01)")
+                self.assertFails(self.r.ship(self.r.standard()), "판정을 끌 수 있는 줄")
+                self.r.git("reset", "-q", "--hard", head)
+
+    def test_feat_commit_touching_existing_swift_test_fails(self):
+        self.r.edit(IOS_OLD_PATH, '== "책먹자"', '!= ""')
+        self.r.commit("feat(ios): 고침")
+        self.assertFails(self.r.ship(self.r.standard()), "구현 커밋")
+
+    def test_removing_expect_in_test_commit_fails(self):
+        self.r.edit(IOS_OLD_PATH, '    #expect(RootModel().title == "책먹자")\n', "")
+        self.r.commit("test(ios): 준비 고침 (IOS-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "판정 줄")
+
+    def junit(self, cases):
+        d = self.r.dir.parent / (self.r.dir.name + "-junit")
+        d.mkdir(exist_ok=True)
+        (d / "TEST-ios.xml").write_text("<testsuite>%s</testsuite>" % "".join(
+            '<testcase classname="%s" name="%s"/>' % c for c in cases))
+        return ["--junit", str(d)]
+
+    def test_junit_suite_from_changed_file_passes(self):
+        p = self.r.ship(self.r.standard(), self.junit([("FooTests", "IOS-01 V1 화면 모델 제목 → &quot;책먹자&quot;")]))
+        self.assertPasses(p)
+        self.assertIn("Verify 1개 중 1개가 실행·통과", p.stdout)
+
+    def test_junit_only_in_other_suite_fails(self):
+        # 이 스택이 바꾸지 않은 스위트(RootModelTests)의 같은 V 번호는 치지 않는다
+        p = self.r.ship(self.r.standard(), self.junit([("RootModelTests", "IOS-01 V1 화면 모델 제목")]))
+        self.assertFails(p, "V1 를 확인하는 테스트가 실행되지 않았다")
+
+
+class SwiftTestNamesTest(unittest.TestCase):
+    """@Test("…")에서 이름을 읽는다(display_name처럼)."""
+
+    def setUp(self):
+        self.t = load("test_names")
+
+    def test_feature_and_verify_id(self):
+        name = self.t.swift_test_name('  @Test("IOS-01 V1 설명") func a() {')
+        self.assertEqual(name, "IOS-01 V1 설명")
+        self.assertEqual(name.split()[0], "IOS-01")
+        self.assertEqual(self.t.verify_ids(name), {1})
+
+    def test_description_only_has_no_verify_id(self):
+        self.assertEqual(self.t.verify_ids(self.t.swift_test_name('@Test("설명만") func a()')), set())
+
+    def test_escapes_and_traits(self):
+        self.assertEqual(self.t.swift_test_name(r'@Test("IOS-01 V2 \"따옴\" \u{e9}", .tags(.x)) func a()'),
+                         'IOS-01 V2 "따옴" é')
+
+    def test_unnamed_test(self):
+        self.assertIsNone(self.t.swift_test_name("  @Test func a() {"))
+        self.assertEqual(self.t.test_name("a/FooTests.swift", '@Test("IOS-01 V1 x")'), "IOS-01 V1 x")
+        self.assertIsNone(self.t.test_name("a/FooTest.java", '@Test("IOS-01 V1 x")'))
+
+
+XCRESULT_SAMPLE = {
+    "devices": [{"platform": "iOS Simulator", "deviceName": "iPhone 17"}],
+    "testNodes": [{
+        "name": "Chaekmeokja", "nodeType": "Test Plan", "result": "Failed", "children": [{
+            "name": "ChaekmeokjaTests", "nodeType": "Unit test bundle", "result": "Failed", "children": [{
+                "name": "FooTests", "nodeType": "Test Suite", "result": "Failed", "children": [
+                    {"name": "IOS-01 V1 통과", "nodeIdentifier": "FooTests/pass()", "nodeType": "Test Case",
+                     "result": "Passed"},
+                    {"name": "IOS-01 V2 실패", "nodeIdentifier": "FooTests/fail()", "nodeType": "Test Case",
+                     "result": "Failed", "children": [
+                         {"name": "Expectation failed: x == 2", "nodeType": "Failure Message"}]},
+                    {"name": "Inner", "nodeType": "Test Suite", "result": "Skipped", "children": [
+                        {"name": "IOS-01 V3 건너뜀", "nodeIdentifier": "FooTests/Inner/skip()", "nodeType": "Test Case",
+                         "result": "Skipped", "children": [{"name": "Test skipped: 이유", "nodeType": "Skip Message"}]}]},
+                ]}]}]}],
+}
+
+
+class XcresultJunitTest(unittest.TestCase):
+    """xcresulttool get test-results tests의 JSON(Xcode 27.2에서 본 모양) → JUnit XML."""
+
+    def test_pass_fail_skip(self):
+        import xml.etree.ElementTree as ET
+        d = Path(tempfile.mkdtemp(prefix="xcresult-test-"))
+        (d / "tests.json").write_text(json.dumps(XCRESULT_SAMPLE))
+        run([sys.executable, "-I", str(XCRESULT), str(d / "tests.json"), str(d / "junit/TEST-ios.xml")], d)
+        root = ET.parse(d / "junit/TEST-ios.xml").getroot()
+        self.assertEqual((root.get("tests"), root.get("failures"), root.get("skipped")), ("3", "1", "1"))
+        cases = {tc.get("name"): tc for tc in root.iter("testcase")}
+        self.assertEqual({tc.get("classname") for tc in cases.values()}, {"FooTests"})
+        self.assertIsNotNone(cases["IOS-01 V2 실패"].find("failure"))
+        self.assertIsNotNone(cases["IOS-01 V3 건너뜀"].find("skipped"))
+        self.assertEqual(list(cases["IOS-01 V1 통과"]), [])
+        # ship_check가 읽는 모양과 맞는다
+        got = load("ship_check").read_junit(d / "junit")
+        self.assertEqual(got[("FooTests", "IOS-01 V1 통과")], "passed")
+
+    def test_unknown_result_is_not_passed(self):
+        x = load("xcresult_junit")
+        rows = x.cases({"testNodes": [{"nodeType": "Test Suite", "name": "FooTests", "children": [
+            {"nodeType": "Test Case", "name": "IOS-01 V1 x", "result": "Expected Failure"},
+            {"nodeType": "Test Case", "name": "IOS-01 V2 y"}]}]})
+        self.assertEqual([r[2] for r in rows], ["skipped", "error"])
+
+
+def changes_snippet():
+    """ios-ci.yml changes 잡의 id: diff 단계 run 조각. YAML 해석기 없이 들여쓰기로 꺼낸다"""
+    lines = IOS_CI.read_text().splitlines()
+    start = next(i for i, l in enumerate(lines) if l.strip() == "- id: diff")
+    run_at = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
+    indent = len(lines[run_at + 1]) - len(lines[run_at + 1].lstrip())
+    body = []
+    for l in lines[run_at + 1:]:
+        if l.strip() and len(l) - len(l.lstrip()) < indent:
+            break
+        body.append(l[indent:])
+    return "\n".join(body) + "\n"
+
+
+class IosCiChangesTest(unittest.TestCase):
+    """ios-ci의 changes가 ios/ 변경일 때만 ios-test를 돌리게 하는지."""
+
+    def outputs(self, paths, with_project=True):
+        r = Repo()
+        if with_project:
+            r.write("ios/Chaekmeokja.xcodeproj/project.pbxproj", "{}\n")
+            r.commit("chore: 앱 프로젝트")
+        base = r.git("rev-parse", "HEAD").strip()
+        for p in paths:
+            r.write(p, "x\n")
+        r.commit("feat: 바꿈")
+        out = r.dir.parent / (r.dir.name + "-gh-output")
+        out.write_text("")
+        env = dict(os.environ, BASE=base, HEAD=r.git("rev-parse", "HEAD").strip(), GITHUB_OUTPUT=str(out),
+                   GITHUB_STEP_SUMMARY=os.devnull)
+        run(["bash", "-e", "-c", changes_snippet()], r.dir, env=env)
+        return dict(l.split("=", 1) for l in out.read_text().splitlines() if l)
+
+    def test_ios_change_runs_ios_test(self):
+        self.assertEqual(self.outputs(["ios/Chaekmeokja/App/A.swift"]), {"ios": "true"})
+
+    def test_docs_change_skips_ios_test(self):
+        self.assertEqual(self.outputs(["docs/a.md"]), {"ios": "false"})
+
+    def test_no_app_project_yet_skips_ios_test(self):
+        self.assertEqual(self.outputs(["ios/CLAUDE.md"], with_project=False), {"ios": "false"})
 
 
 if __name__ == "__main__":

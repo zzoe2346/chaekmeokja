@@ -56,11 +56,11 @@ intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 테스
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
 - 구현하다 plan과 달라지면 그 단위의 층에서 report.md Changes에 한 줄 더한다. plan은 고치지 않는다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
-- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전, 몰아 보기의 `Reviewed:` 줄. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다.
+- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전, 몰아 보기의 `Reviewed:` 줄. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버·iOS 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다. ios 폴더는 서버처럼 `/queue` → `/ship`으로 머지하고(`ios-ci`), worker 폴더는 아직 `/queue`가 꺼내지 않는다.
 
 ## 기능 ID 읽는 법
 
-- **ID**: `영역-번호`. AUTH(계정), LIB(서재·책), SES(독서 세션), CAP(촬영), REV(되짚어 보기), ACT(해보기), MY(내 문장·내 해보기), RVW(복습), SET(설정). 정책은 `P-` 접두어(`P-SES-02`).
+- **ID**: `영역-번호`. AUTH(계정), LIB(서재·책), SES(독서 세션), CAP(촬영), REV(되짚어 보기), ACT(해보기), MY(내 문장·내 해보기), RVW(복습), SET(설정), IOS(앱 기반: 어느 기능에도 속하지 않는 iOS 뼈대. 화면 기능은 그 기능의 ID). 정책은 `P-` 접두어(`P-SES-02`).
 - **사용자 스토리**: "사용자는 \~할 수 있다" 한 문장. 화면 ID(S01\~S19)는 [`common/screens.md`](../common/screens.md)와 같다.
 - **완료 기준**: 그대로 테스트 케이스가 될 수 있게, 확인 가능한 동작으로 쓴다. 숫자는 정책 ID로 가리킨다.
 - **결번**: 지운 ID는 다시 쓰지 않는다. 테스트 이름에 ID가 들어가기 때문이다.

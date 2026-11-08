@@ -46,7 +46,7 @@ jobs:
           git diff --name-only "$BASE...$HEAD" > changed.txt
           has() { grep -qE "$1" changed.txt && echo true || echo false; }
           echo "server=$(has '^(server/|\.github/workflows/server-ci\.yml)')" >> "$GITHUB_OUTPUT"
-          echo "scripts=$(has '^(scripts/|\.claude/|docs/|.*CLAUDE\.md|\.github/workflows/server-ci\.yml)')" >> "$GITHUB_OUTPUT"
+          echo "scripts=$(has '^(scripts/|\.claude/|docs/|.*CLAUDE\.md|\.github/workflows/(server|ios)-ci\.yml)')" >> "$GITHUB_OUTPUT"
           cat changed.txt >> "$GITHUB_STEP_SUMMARY"
 
   server-test:

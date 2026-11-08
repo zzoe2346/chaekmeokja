@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 - `docs/work/$ARGUMENTS/`에 `intent.md`, `spec.md`, `plan.md`가 있다. 브랜치 `work/$ARGUMENTS/docs`에 커밋돼 있다.
 - 작업 트리가 깨끗하다. `main`이 최신이고, docs 브랜치가 `main` 위에 있다(아니면 `git rebase origin/main`).
-- `cd server && ./gradlew test`가 Docker와 함께 통과한다.
+- `cd server && ./gradlew test`가 Docker와 함께 통과한다. ios 폴더면 `ios/CLAUDE.md`의 명령 절의 테스트 명령이 이 Mac에서 통과한다(Xcode, 시뮬레이터).
 - plan의 Current state에 적은 "먼저 머지돼야 하는 PR"이 머지됐다.
 
 ## 1. 읽기
@@ -36,9 +36,9 @@ disable-model-invocation: true
 
 1. **층 만들기**: `gh stack add work/$ARGUMENTS/<plan의 Branch>`.
 2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 `test-writer`에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 그 V 번호와 이유를 report.md Not tested에 적고 이어 간다(`/ship`의 구현 전 실패 검사가 이 줄을 본다).
-3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이고, `server/src/test/` 밖은 넣지 않는다. 이 뒤 구현 커밋은 있던 테스트 파일을 건드리지 않는다(`/ship` 검사 2, 새 테스트 파일은 된다).
+3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이고, 테스트 폴더 밖은 넣지 않는다(`server/src/test/`, iOS는 `ios/ChaekmeokjaTests/`와 `ios/Packages/*/Tests/`). 테스트 타깃을 프로젝트에 붙이는 것(`project.pbxproj`)은 구현 커밋에 넣는다. 그 전에는 빌드가 안 되고, 구현 전 실패 검사는 그것도 실패로 친다. 이 뒤 구현 커밋은 있던 테스트 파일을 건드리지 않는다(`/ship` 검사 2, 새 테스트 파일은 된다).
 4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 파일은 고치지 않는다.** 판정 줄을 바꾸지 않고 준비만 고칠 길은 아래 "준비 고치기" 하나다(`/ship` 검사 2). 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
-5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. 출력을 남긴다.
+5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. ios 폴더면 `ios/CLAUDE.md`의 명령 절의 포맷 검사와 테스트 명령. 출력을 남긴다.
 6. **리뷰 두 갈래**: 아래 "리뷰"대로 `spec-reviewer`와 `risk-reviewer`를 동시에 돌린다.
 7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 다시 하는 리뷰는 한 번뿐이다. 그 리뷰에서 나온 새 지적은 고치지 않고 아래 기준대로 report.md에 적는다. 고칠 수 없는 "높음"은 PR 본문 `- Unfixed high:`에 적는다(`/ship` 검사 6이 고치지 않고 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`Severity`는 리뷰 등급 `High`·`Medium`·`Low`, `fixed`/`kept`와 이유). `High`를 `kept`로 적으면 `/ship`이 멈춘다. 리뷰 두 갈래의 답은 원문 그대로 PR 댓글로 남긴다(`gh pr comment`, 올린 뒤 4에서). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test(<모듈>): <무엇> (<ID>)` 커밋으로 따로 남긴다.
 8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `docs/work/templates/report.md`로 만든다. 이 층의 커밋에 넣는다.
@@ -52,7 +52,7 @@ disable-model-invocation: true
 - 넘길 것: 작업 폴더 이름, intent, spec(특히 이 단위의 Verify 줄), plan의 이 단위, 같은 기능의 기존 테스트 경로
 - 넘기지 않을 것: 이 단위의 구현 계획을 넘는 설명
 - Verify 줄이 모호하다고 답하면, 그 줄을 spec의 다른 부분과 가장 잘 맞게 읽은 해석을 정해 다시 맡기고 report.md Assumptions에 적는다.
-- Verify ID가 없는 옛 형식 spec이면 plan의 Tests를 넘기고, `@DisplayName`은 `"<기능 ID> <상황> → <기대>"`로 쓰게 한다.
+- Verify ID가 없는 옛 형식 spec이면 plan의 Tests를 넘기고, `@DisplayName`(Swift는 `@Test("…")`)은 `"<기능 ID> <상황> → <기대>"`로 쓰게 한다.
 
 ## 준비 고치기
 
