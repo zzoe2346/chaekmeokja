@@ -2,7 +2,7 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 내 문장(S12). 모양은 `v2-MySentences`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
+/// 내 문장(S12). 모양은 `v2-MySentences`, `v2-MySentencesA`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
 ///
 /// 다른 폴더가 `MySentencesView(bookId:)`로 한 책으로 거른 채 연다. 문장 탭은 nil로 연다.
 struct MySentencesView: View {
@@ -41,6 +41,15 @@ private struct MySentencesContent: View {
     @Bindable var model: MySentencesModel
 
     var body: some View {
+        content
+            .searchable(text: searchBinding, prompt: "문장, 책 제목, 저자 검색")
+            .sheet(isPresented: $model.isBookSheetPresented) {
+                BookFilterSheet(model: model)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch model.phase {
         case .loading:
             ProgressView()
@@ -61,9 +70,21 @@ private struct MySentencesContent: View {
         }
     }
 
+    private var searchBinding: Binding<String> {
+        Binding(
+            get: { model.searchText },
+            set: { model.updateSearchText($0) }
+        )
+    }
+
     private var list: some View {
         List {
             Section {
+                if let searchError = model.searchError {
+                    Text(searchError)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
                 if let empty = model.emptyState {
                     ContentUnavailableView(
                         empty.title,
@@ -84,7 +105,18 @@ private struct MySentencesContent: View {
                     .font(.subheadline)
                 }
             } header: {
-                Text(model.header)
+                HStack {
+                    Text(model.header)
+                    Spacer()
+                    Button {
+                        model.isBookSheetPresented = true
+                    } label: {
+                        Label(model.chipTitle, systemImage: "chevron.down")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
             }
         }
         .listStyle(.plain)
