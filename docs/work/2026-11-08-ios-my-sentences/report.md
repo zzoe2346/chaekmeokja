@@ -37,6 +37,7 @@ Reviewed: none
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
+- rebase: main을 따라잡을 때 맨 위 층 회고 커밋의 `docs/dev/lessons.md` 덧붙인 줄이 main이 같은 자리에 더한 줄과 부딪혀, 두 쪽 줄을 모두 남겼다(뜻이 바뀌지 않는 덧붙임 표)
 - highlight-detail: 패키지 API를 plan Shape의 `HighlightsAPI` 하나가 아니라 `HighlightDetailAPI`(detail, similar)·`HighlightEditAPI`(edit, aiCorrection, delete)·`PhotosAPI`·`DevicesAPI`로 나눴다. 뒤 단위가 메서드를 더해도 앞 단위의 테스트 가짜가 깨지지 않게
 - highlight-detail: `JsonNode` 본문(`PATCH`)과 `anyOf` 응답을 위해 `RawJSONSend.swift`(`sendJSON`, `sendNoContent`)와 `RawJSON.pathSegment`를 더했다
 - highlight-detail: 연관 문장 id 클로저 인자 타입이 `Int?`로 추론되던 준비 고침 커밋(`(number: Int) in`, 판정 줄 그대로)
