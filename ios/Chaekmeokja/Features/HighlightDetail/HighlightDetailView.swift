@@ -38,7 +38,8 @@ struct HighlightDetailView: View {
                     id: id,
                     detailAPI: appModel.highlightDetailAPI,
                     openHighlight: openHighlight,
-                    onSelectAction: onSelectAction
+                    onSelectAction: onSelectAction,
+                    photoLoader: appModel.photoLoader
                 )
             self.model = model
             await model.onAppear()
@@ -79,52 +80,69 @@ private struct HighlightDetailContent: View {
                         .textSelection(.enabled)
                 }
                 Section {
-                    HStack(spacing: DSSpacing.s3) {
-                        if model.hasPhoto {
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(DSColor.surfaceSunken)
-                                .frame(width: 40, height: 52)
-                        }
+                    Button {
+                        Task { await model.openPhoto() }
+                    } label: {
+                        bookLine
+                    }
+                    .disabled(!model.hasPhoto)
+                    .foregroundStyle(DSColor.ink)
+                }
+            }
+            sections
+        }
+        .fullScreenCover(isPresented: $model.isPhotoViewerPresented) {
+            PhotoViewer(model: model)
+        }
+    }
+
+    private var bookLine: some View {
+        HStack(spacing: DSSpacing.s3) {
+            if model.hasPhoto {
+                PhotoThumbnail(state: model.photoState)
+                    .task { await model.loadThumbnail() }
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                if let title = model.bookTitle {
+                    Text(title).font(.subheadline.weight(.semibold))
+                }
+                if let line = model.dateLine {
+                    Text(line)
+                        .font(.footnote)
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
+            }
+            Spacer()
+            if model.hasPhoto {
+                Text("원본")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sections: some View {
+        if !model.actions.isEmpty {
+            Section("이 문장에서 나온 해보기") {
+                ForEach(model.actions) { action in
+                    actionRow(action)
+                }
+            }
+        }
+        if !model.similar.isEmpty {
+            Section("연관 있는 문장") {
+                ForEach(model.similar) { item in
+                    Button {
+                        model.selectSimilar(id: item.id)
+                    } label: {
                         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                            if let title = model.bookTitle {
-                                Text(title).font(.subheadline.weight(.semibold))
-                            }
-                            if let line = model.dateLine {
-                                Text(line)
-                                    .font(.footnote)
-                                    .foregroundStyle(DSColor.inkSecondary)
-                            }
-                        }
-                        Spacer()
-                        if model.hasPhoto {
-                            Text("원본")
+                            Text(item.text)
+                                .sentenceStyle(.sentenceMuted)
+                                .foregroundStyle(DSColor.ink)
+                            Text(item.source)
                                 .font(.footnote)
                                 .foregroundStyle(DSColor.inkSecondary)
-                        }
-                    }
-                }
-            }
-            if !model.actions.isEmpty {
-                Section("이 문장에서 나온 해보기") {
-                    ForEach(model.actions) { action in
-                        actionRow(action)
-                    }
-                }
-            }
-            if !model.similar.isEmpty {
-                Section("연관 있는 문장") {
-                    ForEach(model.similar) { item in
-                        Button {
-                            model.selectSimilar(id: item.id)
-                        } label: {
-                            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                                Text(item.text)
-                                    .sentenceStyle(.sentenceMuted)
-                                    .foregroundStyle(DSColor.ink)
-                                Text(item.source)
-                                    .font(.footnote)
-                                    .foregroundStyle(DSColor.inkSecondary)
-                            }
                         }
                     }
                 }

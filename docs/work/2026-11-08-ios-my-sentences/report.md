@@ -22,12 +22,15 @@ Reviewed: none
 - my-sentences-filter-search: 검색이 422면 빈 결과 문구를 숨기고 서버 `message`만 보인다
 - highlight-detail: 연관 있는 문장의 `bookTitle`이 null이면 출처를 "지운 책"으로 보인다. spec에 문구가 없다
 - highlight-detail: 문장 탭(`MySentencesView()`)은 제 `NavigationStack`을 갖고, 한 책으로 연 `MySentencesView(bookId:)`는 부른 쪽 스택의 `\.openHighlight`와 S13 목적지를 쓴다. 서재 스택이 둘 다 넣는다
+- highlight-photo: 작은 그림은 상세를 열 때 원본을 받아 줄인다(ios/CLAUDE.md D11). "원본"은 같은 받은 그림을 크게 연다
+- highlight-photo: 앱의 `PhotoImageLoader`는 실제 시계로 만료를 본다. 두 손가락 확대만 만들었다(더블 탭·이동은 spec에 없음)
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
 - highlight-detail: 패키지 API를 plan Shape의 `HighlightsAPI` 하나가 아니라 `HighlightDetailAPI`(detail, similar)·`HighlightEditAPI`(edit, aiCorrection, delete)·`PhotosAPI`·`DevicesAPI`로 나눴다. 뒤 단위가 메서드를 더해도 앞 단위의 테스트 가짜가 깨지지 않게
 - highlight-detail: `JsonNode` 본문(`PATCH`)과 `anyOf` 응답을 위해 `RawJSONSend.swift`(`sendJSON`, `sendNoContent`)와 `RawJSON.pathSegment`를 더했다
 - highlight-detail: 연관 문장 id 클로저 인자 타입이 `Int?`로 추론되던 준비 고침 커밋(`(number: Int) in`, 판정 줄 그대로)
+- highlight-photo: V21 테스트의 서명 주소 만료를 고정 시계가 아닌 실제 시계 기준으로 준비하는 준비 고침 커밋(판정 줄 그대로)
 - my-sentences-list: plan의 "`BooksAPI.books`의 `status`를 선택으로"를 따로 둔 `AllBooksAPI.allBooks(cursor:)`로 바꿨다. 있던 테스트 가짜(`BookListFakes`)가 `status` 필수 시그니처에 맞춰져 있다
 - my-sentences-list: 패키지 `HighlightsAPI.list`는 `RawJSON.getJSON`으로 읽는다. 생성 코드가 `HighlightItem.book`(`anyOf: [$ref, null]`)을 뺀다. 쿼리 퍼센트 인코딩 도우미 `RawJSON.path`를 더했다
 - my-sentences-list: 테스트 가짜의 `forEach`를 `for`로 바꾸는 포맷 준비 고침 커밋(판정 줄 그대로)
@@ -56,9 +59,15 @@ Reviewed: none
 | 상세 `load`에 중복 방지가 없다 | Low | kept | 다시 해 보기 버튼이 로딩 중 사라진다 | highlight-detail |
 | `similar` 실패(401 포함)를 빈 목록으로 삼킨다 | Low | kept | spec "similar만 실패하면 연관 영역을 숨긴다" | highlight-detail |
 | `pathSegment`가 `..` id를 그대로 붙인다 | Low | kept | 이 층의 id는 서버 응답에서만 온다. 푸시 id는 `hl_` 검사(V46)가 막는다 | highlight-detail |
+| 상세 화면이 사진 로더를 받지 않아 사진이 안 보임 | High | fixed | 뷰가 `appModel.photoLoader`를 넘긴다. 로더가 없으면 실패 문구 | highlight-photo |
+| 다른 사용자로 로그인할 때 사진 캐시가 남음 | Medium | fixed | 사용자 id가 바뀌면 서재 캐시와 함께 비운다 | highlight-photo |
+| 상세를 열면 원본을 바로 받는다 | Medium | kept | 썸네일을 앱이 원본에서 만든다(D11) | highlight-photo |
+| 로그아웃 뒤 열린 화면 모델에 그림이 남음 | Medium | kept | 로그아웃이 탭 화면을 내려 모델이 사라진다 | highlight-photo |
+| 비운 뒤 끝난 받기를 기다리던 옛 화면이 그림을 받음 | Low | kept | 캐시에는 넣지 않는다(번호 검사) | highlight-photo |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
 - my-sentences-list: 뷰 연결(문장 탭의 `MySentencesView`, 줄 `.task`의 `rowDidAppear`, 4줄 자르기, 다시 해 보기 버튼)
 - my-sentences-filter-search: 뷰 연결(검색 칸, 칩→시트, `MySentencesView(bookId:)`→모델, 422 문구 위치), 책과 검색어를 함께 고른 다음 쪽(`q`·`cursor`), 404 뒤 지워진 책이 시트에 남는 것
 - highlight-detail: SwiftUI 뷰 연결(줄 누르기 push, `\.openHighlight`, 해보기 줄 `Button`), 날짜 줄의 자정 경계·다른 시간대, `/`·`?`가 든 id의 경로 인코딩, `sendNoContent`가 204 아닌 2xx도 성공으로 치는 것
+- highlight-photo: 뷰 연결(작은 그림, 사진 보기, 확대 제스처, 닫기), 기본 `makeConfiguration()` 설정, 새 화면 모델 사이의 로더 캐시 재사용, 받는 중 `clear()`

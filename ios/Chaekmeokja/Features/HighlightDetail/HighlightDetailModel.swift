@@ -37,13 +37,25 @@ final class HighlightDetailModel {
         let source: String
     }
 
+    /// 원본 사진 받기 상태. 작은 그림과 사진 보기가 같이 쓴다.
+    enum PhotoState: Equatable {
+        case idle
+        case loading
+        case loaded(Data)
+        case failed
+    }
+
     let id: String
     private(set) var phase: Phase = .loading
+    private(set) var photoState: PhotoState = .idle
+    /// "원본"으로 연 사진 보기.
+    var isPhotoViewerPresented = false
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
 
     private let detailAPI: any HighlightDetailAPI
+    private let photoLoader: PhotoImageLoader?
     private let openHighlight: @MainActor (HighlightRoute) -> Void
     private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
@@ -61,10 +73,12 @@ final class HighlightDetailModel {
         openHighlight: @escaping @MainActor (HighlightRoute) -> Void = { _ in },
         onSelectAction: (@MainActor (String) -> Void)? = nil,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        photoLoader: PhotoImageLoader? = nil
     ) {
         self.id = id
         self.detailAPI = detailAPI
+        self.photoLoader = photoLoader
         self.openHighlight = openHighlight
         self.onSelectAction = onSelectAction
         self.now = now
@@ -110,6 +124,11 @@ final class HighlightDetailModel {
 
     var canSelectAction: Bool { onSelectAction != nil }
 
+    /// 사진을 받지 못했을 때 사진 보기 문구.
+    var photoErrorMessage: String? {
+        photoState == .failed ? "사진을 불러오지 못했어요" : nil
+    }
+
     static func similarSource(_ item: SimilarHighlight, currentBookId: String?) -> String {
         let book: String
         if let bookId = item.bookId, bookId == currentBookId {
@@ -146,6 +165,47 @@ final class HighlightDetailModel {
     /// 불러오지 못함의 "다시 해 보기".
     func retry() async {
         await load()
+    }
+
+    /// "원본" 누름. 사진 보기를 열고 그림을 받는다(받은 그림은 메모리 캐시에서).
+    func openPhoto() async {
+        guard hasPhoto else { return }
+        isPhotoViewerPresented = true
+        await loadPhoto()
+    }
+
+    func closePhoto() {
+        isPhotoViewerPresented = false
+    }
+
+    /// 사진 보기의 "다시 해 보기".
+    func retryPhoto() async {
+        await loadPhoto()
+    }
+
+    /// 책 줄의 작은 그림.
+    func loadThumbnail() async {
+        await loadPhoto()
+    }
+
+    private func loadPhoto() async {
+        guard let photoId = detail?.photoId else { return }
+        guard let photoLoader else {
+            photoState = .failed
+            return
+        }
+        switch photoState {
+        case .loading, .loaded: return
+        case .idle, .failed: break
+        }
+        photoState = .loading
+        do {
+            // 화면의 `.task`가 취소돼도 받던 그림은 끝까지 받는다.
+            let data = try await Task { try await photoLoader.image(photoId: photoId) }.value
+            photoState = .loaded(data)
+        } catch {
+            photoState = .failed
+        }
     }
 
     func selectAction(id: String) {
