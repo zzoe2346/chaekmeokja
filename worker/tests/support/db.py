@@ -253,3 +253,8 @@ def page_sentence_rows(conn: psycopg.Connection, image_id: int) -> list[dict[str
     """그 사진의 페이지 문장을 `idx` 순으로."""
     with conn.cursor(row_factory=dict_row) as cur:
         return cur.execute("SELECT * FROM page_sentences WHERE image_id = %s ORDER BY idx", (image_id,)).fetchall()
+
+
+def restart_ids(conn: psycopg.Connection, table: str, start: int) -> None:
+    """그 표의 다음 id를 `start`로. 로그에 id가 있는지 숫자로 찾을 때 흔한 숫자(1, 2)와 겹치지 않게."""
+    conn.execute(f"ALTER TABLE {table} ALTER COLUMN id RESTART WITH {int(start)}")
