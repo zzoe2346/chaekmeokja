@@ -28,6 +28,8 @@ Reviewed: none
 - highlight-edit: 바뀐 문장은 `AppModel.publish`가 번호 붙은 `lastHighlightChange`로 내보내고 문장 탭·서재 뷰가 `onChange`로 받는다
 - highlight-ai-fix: 429·503·연결 실패 밖의 ai-correction 오류는 "AI로 고치지 못했어요. 잠시 뒤에 다시 해 주세요". spec에 문구가 없다
 - highlight-ai-fix: 로딩 중 시트를 닫았다 다시 열면 새로 부르지 않고 도는 결과를 보인다
+- highlight-page-delete: 쪽수에 숫자가 아닌 글을 넣으면 보내지 않고 "쪽수는 숫자로 적어 주세요". 쪽수 저장 연결 실패는 "인터넷에 연결되어 있지 않아요", 그 밖은 "저장하지 못했어요. 다시 해 주세요". spec에 문구가 없다
+- highlight-page-delete: 더 보기 메뉴는 상세 오른쪽 위 `ellipsis.circle`
 - highlight-detail: 상세 날짜 줄은 상대 날짜가 아니라 "10월 24일에 먹음"(해가 다르면 연도)이다. 사용자 기기 시간대로 센다
 
 ## Changes
@@ -74,6 +76,8 @@ Reviewed: none
 | 로딩 중 시트를 닫고 다시 누르면 ai-correction이 두 번(하루 횟수 두 번) | Medium | fixed | 요청이 끝날 때까지 새 호출을 막고 다시 연 시트가 그 결과를 받는다 | highlight-ai-fix |
 | 적용 PATCH 중 시트를 닫으면 저장되거나 실패가 사라짐 | Medium | fixed | 적용 중에는 닫기와 취소를 막는다 | highlight-ai-fix |
 | TextDiff가 O(n·m) 표를 메인 액터에서 만든다 | Low | kept | 글은 `highlightEditMaxLength`(2000자) 안이다 | highlight-ai-fix |
+| 쪽수는 사진 단위인데 `.edited`는 이 문장에만 나가 같은 사진의 다른 문장이 옛 쪽수로 남음 | Medium | kept | 다른 문장 id를 모른다. 새로 고침에서 맞춰진다 | highlight-page-delete |
+| 복습 카드 안 S13에서 카드 문장을 지우면 카드 루트가 남음 | Low | kept | 카드를 닫으면 사라지고 다시 열면 404 문구 | highlight-page-delete |
 
 ## Not tested
 - my-sentences-list: 취소된 호출(탭 전환, 줄 사라짐, 새로 고침 취소), 책 목록 `nextCursor` 이어 받기(V4, 단위 2), `retryMore`가 다시 실패하는 경우
@@ -83,3 +87,4 @@ Reviewed: none
 - highlight-photo: 뷰 연결(작은 그림, 사진 보기, 확대 제스처, 닫기), 기본 `makeConfiguration()` 설정, 새 화면 모델 사이의 로더 캐시 재사용, 받는 중 `clear()`
 - highlight-edit: `publish`→`onChange` 뷰 연결, 같은 바뀜 연속, 뷰가 `editMaxLength`를 넘기는 것, 시트 버튼·안내 문구
 - highlight-ai-fix: 뷰(시트, 취소선·강조, 닫기 막기), 로딩 중 닫고 다시 누르기, 적용 중 닫기, 적용 422, TextDiff 이모지·긴 글
+- highlight-page-delete: 알림·메뉴 뷰 연결, `dismiss()`로 닫힘, 숫자 아닌 쪽수, 쪽수 저장 연결 실패 문구

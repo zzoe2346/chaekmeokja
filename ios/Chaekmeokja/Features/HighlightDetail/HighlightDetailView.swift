@@ -15,6 +15,7 @@ struct HighlightDetailView: View {
     let onSelectAction: (@MainActor (String) -> Void)?
     @Environment(AppModel.self) private var appModel
     @Environment(\.openHighlight) private var openHighlight
+    @Environment(\.dismiss) private var dismiss
     @State private var model: HighlightDetailModel?
 
     init(id: String, onSelectAction: (@MainActor (String) -> Void)? = nil) {
@@ -31,6 +32,13 @@ struct HighlightDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let model, model.phase == .loaded {
+                ToolbarItem(placement: .topBarTrailing) {
+                    HighlightMenu(model: model)
+                }
+            }
+        }
         .task {
             let model =
                 self.model
@@ -42,10 +50,33 @@ struct HighlightDetailView: View {
                     photoLoader: appModel.photoLoader,
                     editAPI: appModel.highlightEditAPI,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
-                    onChange: { appModel.publish($0) }
+                    onChange: { appModel.publish($0) },
+                    photosAPI: appModel.photosAPI,
+                    onDismiss: { dismiss() }
                 )
             self.model = model
             await model.onAppear()
+        }
+    }
+}
+
+/// 더 보기 메뉴. 모양은 `v2-HighlightMenu` 보드.
+private struct HighlightMenu: View {
+    let model: HighlightDetailModel
+
+    var body: some View {
+        Menu {
+            ForEach(model.menuItems, id: \.self) { item in
+                switch item {
+                case .changePage:
+                    Button("쪽수 고치기", systemImage: "number") { model.startPageEdit() }
+                case .delete:
+                    Button("문장 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .accessibilityLabel("더 보기")
         }
     }
 }
@@ -95,6 +126,25 @@ private struct HighlightDetailContent: View {
                 }
             }
             sections
+        }
+        .alert("쪽수 고치기", isPresented: $model.isPageAlertPresented) {
+            TextField("쪽수", text: $model.pageText)
+                .keyboardType(.numberPad)
+            Button("취소", role: .cancel) {}
+            Button("저장") { Task { await model.savePage() } }
+        }
+        .alert(model.pageError ?? "", isPresented: $model.isPageErrorPresented) {
+            Button("확인", role: .cancel) {}
+        }
+        .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
+            Button("취소", role: .cancel) { model.cancelDelete() }
+            Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
+                .disabled(model.isDeleting)
+        } message: {
+            Text(HighlightDetailModel.deleteConfirmMessage)
+        }
+        .alert(model.deleteError ?? "", isPresented: $model.isDeleteErrorPresented) {
+            Button("확인", role: .cancel) {}
         }
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
