@@ -1,0 +1,42 @@
+{
+  "configurations" : [
+    {
+      "id" : "8D5E2C51-4F0A-4B7E-9C3D-1A2B3C4D5E6F",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Chaekmeokja.xcodeproj",
+      "identifier" : "CA0000000000000000000001",
+      "name" : "Chaekmeokja"
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Chaekmeokja.xcodeproj",
+        "identifier" : "CA0000000000000000000002",
+        "name" : "ChaekmeokjaTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/DesignSystem",
+        "identifier" : "DesignSystemTests",
+        "name" : "DesignSystemTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/APIClient",
+        "identifier" : "APIClientTests",
+        "name" : "APIClientTests"
+      }
+    }
+  ],
+  "version" : 1
+}
