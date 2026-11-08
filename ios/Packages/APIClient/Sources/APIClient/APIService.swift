@@ -8,7 +8,7 @@ public final class APIService: Sendable {
     /// 로그아웃 같은 인증 변화.
     public let events: AsyncStream<AuthEvent>
 
-    private let tokenStore: any TokenStore
+    let tokenStore: any TokenStore
     private let eventContinuation: AsyncStream<AuthEvent>.Continuation
 
     public init(baseURL: URL, tokenStore: any TokenStore, transport: any ClientTransport) {
