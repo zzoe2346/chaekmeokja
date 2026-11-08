@@ -26,7 +26,7 @@ struct LibraryCacheTests {
         #expect(fileURL.lastPathComponent.contains(LibraryFixtures.userA))
         #expect(fileURL.resolvingSymlinksInPath().path.hasPrefix(directory.url.resolvingSymlinksInPath().path))
         #expect(FileManager.default.fileExists(atPath: fileURL.path))
-        let attributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+        let attributes = try TestDirectory.protectionAttributes(of: fileURL)
         #expect(attributes[.protectionKey] as? FileProtectionType == .completeUntilFirstUserAuthentication)
         #expect(userA.cache.load(userID: LibraryFixtures.userA) == library)
 

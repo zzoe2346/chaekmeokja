@@ -68,6 +68,22 @@ struct TestDirectory {
     func tearDown() {
         try? FileManager.default.removeItem(at: url)
     }
+
+    /// 파일 보호 등급을 `attributesOfItem` 모양으로 읽는다.
+    ///
+    /// 시뮬레이터의 `attributesOfItem`은 `.protectionKey`를 비워 주므로 `URLResourceValues`로 읽는다.
+    static func protectionAttributes(of url: URL) throws -> [FileAttributeKey: Any] {
+        let mapping: [URLFileProtection: FileProtectionType] = [
+            .none: .none,
+            .complete: .complete,
+            .completeUnlessOpen: .completeUnlessOpen,
+            .completeUntilFirstUserAuthentication: .completeUntilFirstUserAuthentication,
+        ]
+        guard let protection = try url.resourceValues(forKeys: [.fileProtectionKey]).fileProtection,
+            let type = mapping[protection]
+        else { return [:] }
+        return [.protectionKey: type]
+    }
 }
 
 enum LibraryFixtures {
