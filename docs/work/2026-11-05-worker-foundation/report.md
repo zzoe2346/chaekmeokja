@@ -26,6 +26,7 @@ Reviewed: none
 - slice: 원격의 옛 `work/2026-11-05-worker-foundation/docs` 브랜치는 #160 머지 때 이미 지워져 있어 강제 푸시 없이 올림(Assumptions의 `--force-with-lease`는 필요 없었음). 로컬 추적 정보만 `git fetch --prune`으로 정리
 - worker-claim: 테스트 작성자가 쓰는 동안 같은 작업 트리에 구현 초안을 먼저 둬, 구현 전 실패는 초안을 치운 뒤 따로 돌려 봄(모듈 없음으로 모으기 실패, V25 실패). 테스트는 초안의 생성자 인자 수(`JobQueue(conninfo, settings)`)만 따름
 - ship: CI worker-test 린트 `test_complete.py`·`test_storage.py` import 순서를 worker-analyze-complete 층에서 ruff `--fix`로 고침(로컬 ruff 캐시가 오류를 가림). 테스트 내용은 그대로
+- ship: 0 main을 따라잡는 rebase에서 `docs/dev/lessons.md` 표 끝 충돌(iOS 스택 회고 줄과 이 폴더 회고 줄). 두 쪽 줄을 모두 남김. 판단할 내용이 없는 덧붙이기 충돌이라 멈추지 않음
 
 ## Risk decisions
 
