@@ -32,7 +32,7 @@ struct MainTabView: View {
                 )
             )
         case .highlights:
-            NavigationStack { MySentencesView() }
+            MySentencesView()
         case .actions:
             ComingSoonView(title: tab.title)
         }

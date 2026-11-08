@@ -55,6 +55,9 @@ final class MySentencesModel {
     /// 지금 목록을 부른 검색어(앞뒤 공백을 지움). nil이면 검색하지 않음.
     private var query: String?
 
+    /// 문장 탭 스택. 줄을 누르면 S13을 쌓는다.
+    var path: [HighlightRoute] = []
+
     /// 책 고르기 시트.
     var isBookSheetPresented = false
     /// 시트의 "책 제목 찾기". 받은 목록을 거르기만 한다.
@@ -180,6 +183,11 @@ final class MySentencesModel {
             _ = await (first, books)
         }
         await task.value
+    }
+
+    /// 줄 누르기. 문장 탭 스택에 그 문장의 S13.
+    func openHighlight(id: String) {
+        path.append(HighlightRoute(highlightId: id))
     }
 
     /// 불러오지 못함의 "다시 해 보기".

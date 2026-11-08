@@ -31,6 +31,9 @@ final class LibraryModel {
     private let bookTitleMaxLength: Int?
     private let bookAuthorMaxLength: Int?
 
+    /// 서재 스택. "최근에 먹은 문장"이 S13을 쌓는다.
+    var path: [HighlightRoute] = []
+
     /// "독서 시작"으로 연 책 추가 시트.
     var isBookAddPresented = false
     private(set) var bookAdd: BookAddModel?
@@ -77,6 +80,11 @@ final class LibraryModel {
 
     /// 당겨서 새로 고침.
     func refresh() async { await load() }
+
+    /// "최근에 먹은 문장" 줄 누르기. 서재 스택에 그 문장의 S13.
+    func openRecentHighlight(id: String) {
+        path.append(HighlightRoute(highlightId: id))
+    }
 
     /// 앱이 앞으로 왔을 때.
     func sceneBecameActive() async { await load() }

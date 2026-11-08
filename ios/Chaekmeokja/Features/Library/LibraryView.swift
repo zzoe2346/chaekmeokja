@@ -13,7 +13,7 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $model.path) {
             content
                 .navigationTitle("서재")
                 .safeAreaInset(edge: .bottom) { startReadingBar }
@@ -24,7 +24,11 @@ struct LibraryView: View {
                         }
                     }
                 #endif
+                .navigationDestination(for: HighlightRoute.self) { route in
+                    HighlightDetailView(id: route.highlightId)
+                }
         }
+        .environment(\.openHighlight) { model.path.append($0) }
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
@@ -80,7 +84,12 @@ struct LibraryView: View {
             if !model.recentHighlights.isEmpty {
                 Section("최근에 먹은 문장") {
                     ForEach(model.recentHighlights, id: \.id) { highlight in
-                        Text(highlight.text).lineLimit(2)
+                        Button {
+                            model.openRecentHighlight(id: highlight.id)
+                        } label: {
+                            Text(highlight.text).lineLimit(2)
+                        }
+                        .foregroundStyle(DSColor.ink)
                     }
                 }
             }
