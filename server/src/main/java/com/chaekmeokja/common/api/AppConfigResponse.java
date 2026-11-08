@@ -3,10 +3,12 @@ package com.chaekmeokja.common.api;
 import com.chaekmeokja.common.config.AppVersionProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * {@code GET /app-config} 응답. 설정 record를 그대로 내보내지 않고 옮겨 담아, 설정 이름을 바꿔도 API가 흔들리지 않게 한다.
  */
-public record AppConfigResponse(String minSupportedVersion, String latestVersion, String updateMessage,
+public record AppConfigResponse(String minSupportedVersion, String latestVersion, @Nullable String updateMessage,
 		Agreements agreements, Policies policies) {
 
 	/** 지금 약관·개인정보 처리방침 버전. 앱은 {@code GET /me}의 agreements와 다르면 확인 화면을 다시 띄운다(AUTH-04) */

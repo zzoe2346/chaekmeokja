@@ -1187,7 +1187,13 @@ components:
           items:
             $ref: "#/components/schemas/ActionView"
         nextCursor:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - counts
+      - items
+      - nextCursor
     ActionPageCounts:
       type: object
       properties:
@@ -1197,6 +1203,9 @@ components:
         todo:
           type: integer
           format: int64
+      required:
+      - done
+      - todo
     ActionSuggestionControllerFinishRequest:
       type: object
       properties:
@@ -1217,7 +1226,9 @@ components:
         content:
           type: string
         doneAt:
-          type: string
+          type:
+          - string
+          - "null"
           format: date-time
         id:
           type: string
@@ -1230,6 +1241,13 @@ components:
             $ref: "#/components/schemas/SuggestionsViewSource"
         status:
           type: string
+      required:
+      - content
+      - doneAt
+      - id
+      - savedAt
+      - sources
+      - status
     AddBookRequest:
       type: object
       properties:
@@ -1255,6 +1273,10 @@ components:
           type: string
         suggestedText:
           type: string
+      required:
+      - changed
+      - promptVersion
+      - suggestedText
     AppConfigResponse:
       type: object
       properties:
@@ -1267,7 +1289,15 @@ components:
         policies:
           $ref: "#/components/schemas/AppConfigResponsePolicies"
         updateMessage:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - agreements
+      - latestVersion
+      - minSupportedVersion
+      - policies
+      - updateMessage
     AppConfigResponseAgreements:
       type: object
       properties:
@@ -1275,6 +1305,9 @@ components:
           type: string
         termsVersion:
           type: string
+      required:
+      - privacyVersion
+      - termsVersion
     AppConfigResponsePolicies:
       type: object
       properties:
@@ -1326,6 +1359,23 @@ components:
         thumbnailSeconds:
           type: number
           format: double
+      required:
+      - actionContentMaxLength
+      - actionRestoreSeconds
+      - bookAuthorMaxLength
+      - bookTitleMaxLength
+      - deletionReasonMaxLength
+      - highlightEditMaxLength
+      - localPhotoCacheDays
+      - localPhotoCacheMB
+      - manualTextMaxLength
+      - maxActionSuggestions
+      - maxPhotosPerSession
+      - maxRegenerations
+      - reviewManualTextsMax
+      - reviewPollMs
+      - reviewTimeStepMinutes
+      - thumbnailSeconds
     BookDetailResponse:
       type: object
       properties:
@@ -1333,7 +1383,9 @@ components:
           type: integer
           format: int32
         author:
-          type: string
+          type:
+          - string
+          - "null"
         createdAt:
           type: string
           format: date-time
@@ -1343,7 +1395,9 @@ components:
         id:
           type: string
         lastReadAt:
-          type: string
+          type:
+          - string
+          - "null"
           format: date-time
         sessionTotal:
           type: integer
@@ -1356,6 +1410,17 @@ components:
           type: string
         title:
           type: string
+      required:
+      - actionCount
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - sessionTotal
+      - sessions
+      - status
+      - title
     BookDetailResponseSessionItem:
       type: object
       properties:
@@ -1373,11 +1438,19 @@ components:
         startedAt:
           type: string
           format: date-time
+      required:
+      - endedAt
+      - highlightCount
+      - id
+      - readSeconds
+      - startedAt
     BookResponse:
       type: object
       properties:
         author:
-          type: string
+          type:
+          - string
+          - "null"
         createdAt:
           type: string
           format: date-time
@@ -1387,12 +1460,22 @@ components:
         id:
           type: string
         lastReadAt:
-          type: string
+          type:
+          - string
+          - "null"
           format: date-time
         status:
           type: string
         title:
           type: string
+      required:
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - status
+      - title
     CompleteView:
       type: object
       properties:
@@ -1408,6 +1491,11 @@ components:
         sentenceCount:
           type: integer
           format: int32
+      required:
+      - highlightIds
+      - next
+      - savedCount
+      - sentenceCount
     CursorPageBookResponse:
       type: object
       properties:
@@ -1416,7 +1504,12 @@ components:
           items:
             $ref: "#/components/schemas/BookResponse"
         nextCursor:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - items
+      - nextCursor
     CursorPageHighlightItem:
       type: object
       properties:
@@ -1425,7 +1518,12 @@ components:
           items:
             $ref: "#/components/schemas/HighlightItem"
         nextCursor:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - items
+      - nextCursor
     DeleteAccountRequest:
       type: object
       properties:
@@ -1473,6 +1571,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+      required:
+      - manualTexts
+      - selections
+      - skipped
+      - updatedAt
     DraftViewRange:
       type: object
       properties:
@@ -1482,6 +1585,9 @@ components:
         start:
           type: integer
           format: int32
+      required:
+      - end
+      - start
     EndSessionRequest:
       type: object
       properties:
@@ -1508,6 +1614,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FinishViewSavedAction"
+      required:
+      - actions
     FinishViewSavedAction:
       type: object
       properties:
@@ -1517,6 +1625,10 @@ components:
           type: string
         status:
           type: string
+      required:
+      - content
+      - id
+      - status
     HighlightActionsHighlightAction:
       type: object
       properties:
@@ -1526,6 +1638,10 @@ components:
           type: string
         status:
           type: string
+      required:
+      - content
+      - id
+      - status
     HighlightControllerSimilarResponse:
       type: object
       properties:
@@ -1533,6 +1649,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SimilarHighlight"
+      required:
+      - items
     HighlightDetail:
       type: object
       properties:
@@ -1541,20 +1659,30 @@ components:
           items:
             $ref: "#/components/schemas/HighlightActionsHighlightAction"
         book:
-          $ref: "#/components/schemas/HighlightItemBookLabel"
+          anyOf:
+          - $ref: "#/components/schemas/HighlightItemBookLabel"
+          - type: "null"
         editMethod:
-          type: string
+          type:
+          - string
+          - "null"
         id:
           type: string
         markType:
           type: string
         originalText:
-          type: string
+          type:
+          - string
+          - "null"
         page:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         photoId:
-          type: string
+          type:
+          - string
+          - "null"
         savedAt:
           type: string
           format: date-time
@@ -1563,17 +1691,33 @@ components:
           format: int32
         text:
           type: string
+      required:
+      - actions
+      - book
+      - editMethod
+      - id
+      - markType
+      - originalText
+      - page
+      - photoId
+      - savedAt
+      - sentenceCount
+      - text
     HighlightItem:
       type: object
       properties:
         book:
-          $ref: "#/components/schemas/HighlightItemBookLabel"
+          anyOf:
+          - $ref: "#/components/schemas/HighlightItemBookLabel"
+          - type: "null"
         id:
           type: string
         markType:
           type: string
         page:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         savedAt:
           type: string
@@ -1583,6 +1727,14 @@ components:
           format: int32
         text:
           type: string
+      required:
+      - book
+      - id
+      - markType
+      - page
+      - savedAt
+      - sentenceCount
+      - text
     HighlightItemBookLabel:
       type: object
       properties:
@@ -1590,6 +1742,9 @@ components:
           type: string
         title:
           type: string
+      required:
+      - id
+      - title
     JsonNode:
       type: object
       properties:
@@ -1659,7 +1814,9 @@ components:
           type: integer
           format: int64
         openSession:
-          $ref: "#/components/schemas/LibraryResponseOpenSessionItem"
+          anyOf:
+          - $ref: "#/components/schemas/LibraryResponseOpenSessionItem"
+          - type: "null"
         pending:
           type: array
           items:
@@ -1679,7 +1836,18 @@ components:
           items:
             $ref: "#/components/schemas/LibraryResponseRecentHighlight"
         todayReview:
-          $ref: "#/components/schemas/LibraryResponseTodayReviewItem"
+          anyOf:
+          - $ref: "#/components/schemas/LibraryResponseTodayReviewItem"
+          - type: "null"
+      required:
+      - finishedBookCount
+      - openSession
+      - pending
+      - pendingTotal
+      - readingBookTotal
+      - readingBooks
+      - recentHighlights
+      - todayReview
     LibraryResponseOpenSessionItem:
       type: object
       properties:
@@ -1693,6 +1861,11 @@ components:
         startedAt:
           type: string
           format: date-time
+      required:
+      - bookId
+      - id
+      - photoCount
+      - startedAt
     LibraryResponsePendingItem:
       type: object
       properties:
@@ -1714,11 +1887,18 @@ components:
           format: int32
         type:
           type: string
+      required:
+      - bookTitle
+      - endedAt
+      - sessionId
+      - type
     LibraryResponseReadingBook:
       type: object
       properties:
         author:
-          type: string
+          type:
+          - string
+          - "null"
         createdAt:
           type: string
           format: date-time
@@ -1728,12 +1908,22 @@ components:
         id:
           type: string
         lastReadAt:
-          type: string
+          type:
+          - string
+          - "null"
           format: date-time
         status:
           type: string
         title:
           type: string
+      required:
+      - author
+      - createdAt
+      - highlightCount
+      - id
+      - lastReadAt
+      - status
+      - title
     LibraryResponseRecentHighlight:
       type: object
       properties:
@@ -1741,6 +1931,9 @@ components:
           type: string
         text:
           type: string
+      required:
+      - id
+      - text
     LibraryResponseReviewHighlightItem:
       type: object
       properties:
@@ -1749,13 +1942,21 @@ components:
         id:
           type: string
         page:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         savedAt:
           type: string
           format: date-time
         text:
           type: string
+      required:
+      - bookTitle
+      - id
+      - page
+      - savedAt
+      - text
     LibraryResponseTodayReviewItem:
       type: object
       properties:
@@ -1763,6 +1964,9 @@ components:
           $ref: "#/components/schemas/LibraryResponseReviewHighlightItem"
         reviewId:
           type: string
+      required:
+      - highlight
+      - reviewId
     LoginRequest:
       type: object
       properties:
@@ -1789,24 +1993,40 @@ components:
           type: string
         user:
           $ref: "#/components/schemas/LoginResponseUser"
+      required:
+      - accessToken
+      - expiresIn
+      - isNewUser
+      - refreshToken
+      - user
     LoginResponseUser:
       type: object
       properties:
         emailMasked:
-          type: string
+          type:
+          - string
+          - "null"
         id:
           type: string
         providers:
           type: array
           items:
             type: string
+      required:
+      - emailMasked
+      - id
+      - providers
     MeResponse:
       type: object
       properties:
         agreements:
-          $ref: "#/components/schemas/MeResponseAgreements"
+          anyOf:
+          - $ref: "#/components/schemas/MeResponseAgreements"
+          - type: "null"
         emailMasked:
-          type: string
+          type:
+          - string
+          - "null"
         id:
           type: string
         onboarding:
@@ -1817,6 +2037,13 @@ components:
             type: string
         settings:
           $ref: "#/components/schemas/MeResponseSettings"
+      required:
+      - agreements
+      - emailMasked
+      - id
+      - onboarding
+      - providers
+      - settings
     MeResponseAgreements:
       type: object
       properties:
@@ -1827,11 +2054,17 @@ components:
           type: string
         termsVersion:
           type: string
+      required:
+      - ageConfirmedAt
+      - privacyVersion
+      - termsVersion
     MeResponseOnboarding:
       type: object
       properties:
         notificationAsked:
           type: boolean
+      required:
+      - notificationAsked
     MeResponseSettings:
       type: object
       properties:
@@ -1840,9 +2073,18 @@ components:
         reviewEnabled:
           type: boolean
         reviewTime:
-          type: string
+          type:
+          - string
+          - "null"
         timeZone:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - hidePreview
+      - reviewEnabled
+      - reviewTime
+      - timeZone
     PhotoImage:
       type: object
       properties:
@@ -1852,11 +2094,16 @@ components:
         url:
           type: string
           format: uri
+      required:
+      - expiresAt
+      - url
     PhotoResponse:
       type: object
       properties:
         pageNumber:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         photoId:
           type: string
@@ -1867,6 +2114,12 @@ components:
           format: int32
         status:
           type: string
+      required:
+      - pageNumber
+      - photoId
+      - sessionId
+      - shotOrder
+      - status
     RefreshResponse:
       type: object
       properties:
@@ -1877,6 +2130,10 @@ components:
           format: int64
         refreshToken:
           type: string
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
     RefreshTokenRequest:
       type: object
       properties:
@@ -1922,6 +2179,12 @@ components:
             type: string
         uploadUrl:
           type: string
+      required:
+      - expiresAt
+      - photo
+      - photoId
+      - uploadHeaders
+      - uploadUrl
     ReviewView:
       type: object
       properties:
@@ -1930,7 +2193,9 @@ components:
           items:
             $ref: "#/components/schemas/ReviewViewPhoto"
         pollAfterMs:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         progress:
           $ref: "#/components/schemas/ReviewViewProgress"
@@ -1938,6 +2203,12 @@ components:
           type: string
         status:
           type: string
+      required:
+      - photos
+      - pollAfterMs
+      - progress
+      - sessionId
+      - status
     ReviewViewMarked:
       type: object
       properties:
@@ -1951,11 +2222,18 @@ components:
           format: int32
         text:
           type: string
+      required:
+      - end
+      - markType
+      - start
+      - text
     ReviewViewPhoto:
       type: object
       properties:
         draft:
-          $ref: "#/components/schemas/DraftView"
+          anyOf:
+          - $ref: "#/components/schemas/DraftView"
+          - type: "null"
         marked:
           type: array
           items:
@@ -1964,7 +2242,9 @@ components:
           type: integer
           format: int32
         pageNumber:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         photoId:
           type: string
@@ -1980,6 +2260,16 @@ components:
           format: int32
         status:
           type: string
+      required:
+      - draft
+      - marked
+      - otherSentenceCount
+      - pageNumber
+      - photoId
+      - recommended
+      - sentenceCount
+      - shotOrder
+      - status
     ReviewViewProgress:
       type: object
       properties:
@@ -1989,6 +2279,9 @@ components:
         total:
           type: integer
           format: int32
+      required:
+      - ready
+      - total
     ReviewViewRecommended:
       type: object
       properties:
@@ -2000,6 +2293,10 @@ components:
           format: int32
         text:
           type: string
+      required:
+      - end
+      - start
+      - text
     SentencesView:
       type: object
       properties:
@@ -2007,6 +2304,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SentencesViewSentence"
+      required:
+      - sentences
     SentencesViewSentence:
       type: object
       properties:
@@ -2019,29 +2318,49 @@ components:
           type: boolean
         text:
           type: string
+      required:
+      - idx
+      - marked
+      - recommended
+      - text
     SessionResponse:
       type: object
       properties:
         bookId:
           type: string
         endedAt:
-          type: string
+          type:
+          - string
+          - "null"
           format: date-time
         endedReason:
-          type: string
+          type:
+          - string
+          - "null"
         id:
           type: string
         photoCount:
           type: integer
           format: int32
         readSeconds:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int64
         startedAt:
           type: string
           format: date-time
         status:
           type: string
+      required:
+      - bookId
+      - endedAt
+      - endedReason
+      - id
+      - photoCount
+      - readSeconds
+      - startedAt
+      - status
     SessionSummary:
       type: object
       properties:
@@ -2060,6 +2379,12 @@ components:
         savedCount:
           type: integer
           format: int32
+      required:
+      - actions
+      - askNotification
+      - photoCount
+      - readSeconds
+      - savedCount
     SessionSummaryItem:
       type: object
       properties:
@@ -2067,23 +2392,39 @@ components:
           type: string
         id:
           type: string
+      required:
+      - content
+      - id
     SimilarHighlight:
       type: object
       properties:
         bookId:
-          type: string
+          type:
+          - string
+          - "null"
         bookTitle:
-          type: string
+          type:
+          - string
+          - "null"
         id:
           type: string
         page:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         score:
           type: number
           format: double
         text:
           type: string
+      required:
+      - bookId
+      - bookTitle
+      - id
+      - page
+      - score
+      - text
     StartSessionRequest:
       type: object
       properties:
@@ -2101,6 +2442,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SuggestionsViewSuggestion"
+      required:
+      - regenerationsLeft
+      - status
+      - suggestions
     SuggestionsViewSource:
       type: object
       properties:
@@ -2109,12 +2454,24 @@ components:
         deleted:
           type: boolean
         highlightId:
-          type: string
+          type:
+          - string
+          - "null"
         page:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int32
         text:
-          type: string
+          type:
+          - string
+          - "null"
+      required:
+      - bookTitle
+      - deleted
+      - highlightId
+      - page
+      - text
     SuggestionsViewSuggestion:
       type: object
       properties:
@@ -2128,6 +2485,10 @@ components:
             $ref: "#/components/schemas/SuggestionsViewSource"
         suggestionId:
           type: string
+      required:
+      - content
+      - sources
+      - suggestionId
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

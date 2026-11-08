@@ -3,10 +3,12 @@ package com.chaekmeokja.common.pagination;
 import java.util.List;
 import java.util.function.Function;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 목록 응답 {@code { "items": [...], "nextCursor": "..." }}. 마지막 페이지면 {@code nextCursor}가 {@code null}이다.
  */
-public record CursorPage<T>(List<T> items, String nextCursor) {
+public record CursorPage<T>(List<T> items, @Nullable String nextCursor) {
 
 	/**
 	 * {@link PageRequest#fetchSize()}개까지 읽은 것으로 페이지를 만든다. {@code limit}보다 많으면 다음이 있다.
