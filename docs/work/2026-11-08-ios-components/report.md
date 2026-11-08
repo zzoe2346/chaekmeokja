@@ -16,6 +16,7 @@ Reviewed: none
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
 
 ## Changes
+- component-gallery: 갤러리 오른쪽 위에 화면 모드(시스템, 라이트, 다크)와 가장 큰 글자 전환 메뉴를 더했다(spec에 없음, 사람 확인을 돕는 디버그 전용)
 - action-warning-card: WarningCard는 보조 동작 목록 대신 `onSecondary(Secondary)` 하나를 받는다. 어떤 보조 버튼이 있는지는 `kind`가 정한다(spec 표 "보조 동작 목록"과 다름, 화면이 버튼 묶음을 바꿀 수 없게)
 - review-parts: PhotoCell에 spec 표에 없는 `onTap`을 더했다(V23 "동작 1번"을 받을 곳)
 - tokens: spec Decisions대로 앱 `AccentColor`를 `brand`와 같은 4값으로 맞췄다(Touches 밖, 앱 Resources)
@@ -42,8 +43,15 @@ Reviewed: none
 | action-warning-card: `brand` 머리말과 `brand-tint` 면 대비를 재지 않음 | Medium | kept | tokens.json 값으로 잼: 5.40, 6.15, 6.63, 6.37 | action-warning-card |
 | action-warning-card: 고르는 해보기 카드 VoiceOver 라벨에 출처 문장이 빠짐 | Medium | fixed | 라벨에 머리말, 문구, 출처, 선택 상태를 넣음 | action-warning-card |
 | action-warning-card: 테스트가 `body`와 `Parts`의 연결을 안 봄 | Low | kept | plan의 `Parts` 방식. 사람이 컴포넌트 보기에서 눌러 봄 | action-warning-card |
+| component-gallery: 갤러리의 쓰지 않는 상태 | Low | fixed | 지움 | component-gallery |
+| component-gallery: "가장 큰 글자"를 끄면 글자 크기가 기본으로 고정됨 | Low | fixed | 끄면 시스템 글자 크기를 따름 | component-gallery |
+| component-gallery: 갤러리 테스트가 Release 구성에서 컴파일되지 않음 | Low | kept | 테스트 계획은 디버그로 돎(spec Decisions) | component-gallery |
+| component-gallery: 갤러리 칸이 눌러도 상태가 바뀌지 않음 | Low | kept | 칸은 상태별 고정 예시. 누르기는 각 컴포넌트 테스트가 봄 | component-gallery |
 
 ## Not tested
+- component-gallery: V20은 칸 이름만 본다. 칸 안의 뷰가 이름대로의 상태인지는 사람이 본다
+- component-gallery: App-only 출시 빌드 확인. Release 시뮬레이터 빌드 실행 파일에 `nm`으로 `ComponentGallery` 기호 0개(대조: `SelectRow` 기호 110개), `strings`로 "컴포넌트 보기" 0개. 테스트가 아니라 한 번 돌린 명령이다
+- component-gallery: 사람 확인 필요. 시뮬레이터 패널 접근이 허락되지 않아 컴포넌트 보기 화면을 찍지 못했다. 앱을 띄워 첫 화면에 "컴포넌트 보기" 버튼이 있는 것만 봤다. 볼 것: 라이트, 다크, 대비 증가, 투명도 줄이기, 가장 큰 글자(갤러리 오른쪽 위 메뉴에 화면 모드와 가장 큰 글자 전환), 버튼 글자 잘림, 한글 줄바꿈, 선택 행의 "나누기"와 행 누르기
 - action-warning-card: WarningCard 제목과 설명 문구, "직접 입력하기"와 "그대로 쓰기"가 맞는 동작을 부르는지, 목록용 카드가 실제 뷰에서 눌리지 않는지
 - review-parts: 실제 뷰 누르기(행과 나누기 버튼 겹침, 셀 전체 누르기), VoiceOver 사용자 지정 동작, 색과 글자 스타일, 진행 막대의 실제 비율과 4pt 높이. 사람이 컴포넌트 보기에서 본다
 - button-sentence-card: 버튼 면과 글자 색, 캡슐이 실제로 그려지는지, 보조와 유리 버튼의 가장 큰 글자 크기, `Parts`가 뷰에 이어지는지(줄 수, 큰따옴표, 전체 보기, 출처 한 줄과 두 줄 전환). 사람이 컴포넌트 보기에서 본다
