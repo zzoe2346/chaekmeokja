@@ -13,10 +13,18 @@
 """
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path.cwd()
+
+def repo_root():
+    """저장소 루트. git 저장소가 아니면 지금 폴더"""
+    p = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    return Path(p.stdout.strip()).resolve() if p.returncode == 0 else Path.cwd().resolve()
+
+
+ROOT = repo_root()
 FILES = (["CLAUDE.md", "docs/README.md", "docs/work/README.md", "docs/open-questions.md"]
          + [str(p) for p in ROOT.glob("*/CLAUDE.md")]
          + [str(p) for p in ROOT.glob(".claude/skills/*/*.md")]
@@ -42,12 +50,21 @@ def headings(path):
     return out
 
 
+def in_nested_worktree(path):
+    """저장소 안에 중첩된 .claude/worktrees/ 아래인가. 루트 기준 상대 경로로 본다"""
+    try:
+        rel = path.resolve().relative_to(ROOT)
+    except ValueError:
+        return False
+    return rel.parts[:2] == (".claude", "worktrees")
+
+
 def find_md(name, near):
     """짧은 이름(testing.md)을 실제 파일로. 가까운 곳부터"""
     cand = [near.parent / name, ROOT / name]
     cand += sorted(ROOT.glob("docs/**/" + Path(name).name)) + sorted(ROOT.glob("*/" + Path(name).name))
     for c in cand:
-        if c.exists() and ".claude/worktrees" not in str(c):
+        if c.exists() and not in_nested_worktree(c):
             if "/" in name and not str(c).endswith(name):
                 continue
             return c
