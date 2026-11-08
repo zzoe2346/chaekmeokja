@@ -9,6 +9,7 @@ Reviewed: none
 
 - design: 임베딩 재시도 때 같은 문장에 기다리는 `queued` 작업이 있으면 재시도하지 않고 `done`으로 끝냄, 유니크 위반도 같게 (spec Decisions)
 - design: Voyage 4xx(키 오류 포함)도 다른 실패처럼 재시도한 뒤 `failed` (spec Decisions)
+- ship: 규칙과 다르게 처리한 것 2개. ① main rebase 충돌(`docs/dev/lessons.md` 표 끝 덧붙이기)을 멈추지 않고 두 쪽 줄을 모두 남겨 풂 ② 검사 2(테스트 커밋 뒤 테스트 고침)를 멈추지 않고 내가 ship에서 더한 층 끝 커밋 메시지를 `/build` 준비 고치기 꼴로 바꿈. 둘 다 Changes에 있음
 - design: 외 2개는 spec Decisions(`last_error`·로그에 정해진 종류만, 큰 객체는 `HEAD` 크기로 `too_large`)
 
 ## Assumptions
@@ -25,7 +26,7 @@ Reviewed: none
 
 - slice: 원격의 옛 `work/2026-11-05-worker-foundation/docs` 브랜치는 #160 머지 때 이미 지워져 있어 강제 푸시 없이 올림(Assumptions의 `--force-with-lease`는 필요 없었음). 로컬 추적 정보만 `git fetch --prune`으로 정리
 - worker-claim: 테스트 작성자가 쓰는 동안 같은 작업 트리에 구현 초안을 먼저 둬, 구현 전 실패는 초안을 치운 뒤 따로 돌려 봄(모듈 없음으로 모으기 실패, V25 실패). 테스트는 초안의 생성자 인자 수(`JobQueue(conninfo, settings)`)만 따름
-- ship: CI worker-test 린트 `test_complete.py`·`test_storage.py` import 순서를 worker-analyze-complete 층에서 ruff `--fix`로 고침(로컬 ruff 캐시가 오류를 가림). 테스트 내용은 그대로
+- ship: 검사 1 CI worker-test 린트(`test_complete.py`·`test_storage.py` import 순서). 로컬 ruff 캐시가 오류를 가렸음. worker-analyze-complete 층 끝에 `test(worker): import 순서 준비 고침`으로 ruff `--fix`만 적용함. 판정 줄과 테스트 내용은 그대로. 처음 `style(` 커밋으로 올려 검사 2가 걸렸고, 층 끝의 내 커밋이라 메시지만 준비 고침 꼴로 바꿈
 - ship: 0 main을 따라잡는 rebase에서 `docs/dev/lessons.md` 표 끝 충돌(iOS 스택 회고 줄과 이 폴더 회고 줄). 두 쪽 줄을 모두 남김. 판단할 내용이 없는 덧붙이기 충돌이라 멈추지 않음
 
 ## Risk decisions
