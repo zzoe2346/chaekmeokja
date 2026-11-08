@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Observation
 
-/// 내 문장(S12) 화면 모델. 모양은 `v2-MySentences`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
+/// 내 문장(S12) 화면 모델. 모양은 `v2-MySentences`, `v2-MySentencesA`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
 @MainActor
 @Observable
 final class MySentencesModel {
@@ -27,6 +27,16 @@ final class MySentencesModel {
         let detail: String?
     }
 
+    /// 책 고르기 시트의 줄. `id`가 nil이면 "모든 책".
+    struct BookOption: Equatable, Identifiable {
+        let bookId: String?
+        let title: String
+        /// "N개"
+        let countText: String
+
+        var id: String { bookId ?? "" }
+    }
+
     private(set) var phase: Phase = .loading
     /// 받은 문장, 받은 순서(최근 순).
     private var highlights: [Highlight] = []
@@ -35,33 +45,51 @@ final class MySentencesModel {
     private var books: [Book]?
     /// 다음 쪽을 못 받았으면 "더 불러오지 못했어요".
     private(set) var loadMoreMessage: String?
+    /// 검색이 422면 서버 `message`. 검색 칸 아래에 보인다.
+    private(set) var searchError: String?
 
     /// 지금 거르는 책. nil이면 모든 책.
     private(set) var bookId: String?
+    /// 검색 칸 글자(앞뒤 공백 그대로).
+    private(set) var searchText = ""
+    /// 지금 목록을 부른 검색어(앞뒤 공백을 지움). nil이면 검색하지 않음.
+    private var query: String?
+
+    /// 책 고르기 시트.
+    var isBookSheetPresented = false
+    /// 시트의 "책 제목 찾기". 받은 목록을 거르기만 한다.
+    var bookSearchText = ""
 
     private var hasAppeared = false
     private var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
+    private var firstPageTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
 
     private let highlightsAPI: any HighlightsAPI
     private let booksAPI: any AllBooksAPI
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
+    private let searchDelay: Duration
 
-    /// - Parameter bookId: 한 책으로 거른 채 연다. nil이면 모든 책.
+    /// - Parameters:
+    ///   - bookId: 한 책으로 거른 채 연다. nil이면 모든 책.
+    ///   - searchDelay: 입력이 멈추고 검색을 부르기까지.
     init(
         highlightsAPI: any HighlightsAPI,
         booksAPI: any AllBooksAPI,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        searchDelay: Duration = .milliseconds(300)
     ) {
         self.highlightsAPI = highlightsAPI
         self.booksAPI = booksAPI
         self.bookId = bookId
         self.now = now
         self.timeZone = timeZone
+        self.searchDelay = searchDelay
     }
 
     // MARK: 보이는 값
@@ -78,21 +106,45 @@ final class MySentencesModel {
         }
     }
 
-    /// 머리 줄 왼쪽. 책 목록을 못 받았으면 개수를 뺀다.
+    /// 머리 줄 왼쪽. 검색 중에는 "검색 결과", 책 목록을 못 받았으면 개수를 뺀다.
     var header: String {
+        if query != nil { return "검색 결과" }
         guard let books else { return "최근에 남긴 순" }
         let count: Int
         if let bookId {
             count = books.first { $0.id == bookId }?.highlightCount ?? 0
         } else {
-            count = books.reduce(0) { $0 + $1.highlightCount }
+            count = Self.total(books)
         }
         return "최근에 남긴 순, \(count)개"
     }
 
+    /// 머리 줄 오른쪽 칩. 모든 책이면 "모든 책", 한 책이면 그 제목.
+    var chipTitle: String {
+        guard let bookId else { return "모든 책" }
+        return books?.first { $0.id == bookId }?.title ?? "모든 책"
+    }
+
+    /// 시트 맨 위 "모든 책"과 합 개수.
+    var allBooksOption: BookOption {
+        BookOption(bookId: nil, title: "모든 책", countText: "\(Self.total(books ?? []))개")
+    }
+
+    /// 시트의 책들. 문장이 1개 이상인 책만 `GET /books` 순서대로, "책 제목 찾기"로 거른다.
+    var bookOptions: [BookOption] {
+        let search = bookSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (books ?? [])
+            .filter { $0.highlightCount > 0 }
+            .filter { search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) }
+            .map { BookOption(bookId: $0.id, title: $0.title, countText: "\($0.highlightCount)개") }
+    }
+
     /// 첫 쪽이 비었을 때만.
     var emptyState: Message? {
-        guard phase == .loaded, highlights.isEmpty else { return nil }
+        guard phase == .loaded, highlights.isEmpty, searchError == nil else { return nil }
+        if query != nil {
+            return Message(title: "찾는 문장이 없어요", detail: "다른 낱말로 찾아 보세요")
+        }
         if bookId != nil {
             return Message(title: "이 책에 남긴 문장이 없어요", detail: nil)
         }
@@ -111,6 +163,10 @@ final class MySentencesModel {
         return "\(book.title), \(page)쪽"
     }
 
+    private static func total(_ books: [Book]) -> Int {
+        books.reduce(0) { $0 + $1.highlightCount }
+    }
+
     // MARK: 불러오기
 
     /// 처음 보일 때. 탭을 오가도 다시 부르지 않는다.
@@ -119,7 +175,7 @@ final class MySentencesModel {
         hasAppeared = true
         // 화면의 `.task`가 취소돼도(탭 전환) 받던 것을 끝까지 받는다. 취소를 실패로 보이지 않게.
         let task = Task {
-            async let first: Void = loadFirstPageWork()
+            async let first: Void = loadFirstPage()
             async let books: Void = loadBooks()
             _ = await (first, books)
         }
@@ -131,7 +187,7 @@ final class MySentencesModel {
         await loadFirstPage()
     }
 
-    /// 당겨서 새로 고침. 지금 조건으로 첫 쪽부터.
+    /// 당겨서 새로 고침. 지금 조건(책, 검색어)으로 첫 쪽부터.
     func refresh() async {
         await loadFirstPage()
     }
@@ -148,45 +204,124 @@ final class MySentencesModel {
         await loadMore()
     }
 
-    /// 화면의 `.task`·새로 고침이 취소돼도 요청은 끝까지 받는다(취소를 실패로 보이지 않게).
-    private func loadFirstPage() async {
-        await Task { await loadFirstPageWork() }.value
+    /// 시트에서 책을 고른다. nil이면 모든 책. 시트를 닫고 첫 쪽부터.
+    func selectBook(_ bookId: String?) async {
+        isBookSheetPresented = false
+        bookSearchText = ""
+        self.bookId = bookId
+        await loadFirstPage()
     }
 
-    private func loadFirstPageWork() async {
+    /// 검색 칸 바인딩. 글자를 바로 바꾸고 기다림은 따로 돈다(한글 조합 입력이 되돌려지지 않게).
+    func updateSearchText(_ text: String) {
+        searchText = text
+        Task { await searchTextChanged(text) }
+    }
+
+    /// 검색 칸이 바뀔 때. 입력이 `searchDelay` 동안 멈추면 첫 쪽부터 부른다.
+    ///
+    /// 새 입력이 오면 앞의 기다림을 취소한다(앞 요청은 다음 첫 쪽 불러오기가 취소한다).
+    /// 그 검색이 끝나거나 밀려나면 돌아온다.
+    func searchTextChanged(_ text: String) async {
+        searchText = text
+        searchTask?.cancel()
+        // 앞 요청을 바로 취소하고, 늦게 온 앞 응답은 버린다.
+        firstPageTask?.cancel()
         loadNumber += 1
+        let delay = searchDelay
+        let task = Task {
+            do {
+                try await Task.sleep(for: delay)
+            } catch {
+                return
+            }
+            // 기다림이 끝난 순간 새 입력이 왔으면 앞 검색어로 부르지 않는다.
+            guard !Task.isCancelled else { return }
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            query = trimmed.isEmpty ? nil : trimmed
+            await loadFirstPage()
+        }
+        searchTask = task
+        await task.value
+    }
+
+    /// 앞 첫 쪽 요청을 취소하고 지금 조건으로 다시 부른다. 늦게 온 앞 응답은 버린다.
+    ///
+    /// 요청은 화면 모델이 가진 Task에서 돈다. 화면의 `.task`·새로 고침이 취소돼도 끝까지 받는다.
+    private func loadFirstPage() async {
+        firstPageTask?.cancel()
+        loadNumber += 1
+        // 앞 조건의 다음 쪽 요청이 돌고 있어도 새 목록의 다음 쪽을 막지 않는다(그 응답은 번호로 버린다).
+        isLoadingMore = false
         let number = loadNumber
+        let bookId = bookId
+        let query = query
         if highlights.isEmpty {
             phase = .loading
         }
+        let task = Task { await loadFirstPageWork(number: number, bookId: bookId, query: query) }
+        firstPageTask = task
+        await task.value
+    }
+
+    private func loadFirstPageWork(number: Int, bookId: String?, query: String?) async {
         do {
-            let page = try await highlightsAPI.list(bookId: bookId, query: nil, cursor: nil)
+            let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: nil)
             guard number == loadNumber else { return }
             highlights = page.items
             nextCursor = page.nextCursor
             loadMoreMessage = nil
+            searchError = nil
             phase = .loaded
         } catch {
-            guard number == loadNumber else { return }
+            guard number == loadNumber, !Self.isCancellation(error) else { return }
+            await firstPageFailed(error, bookId: bookId, query: query)
+        }
+    }
+
+    private func firstPageFailed(_ error: any Error, bookId: String?, query: String?) async {
+        switch error {
+        case APIError.server(status: 404, _, _) where bookId != nil:
+            // 고른 책이 지워졌다. 모든 책으로 돌아간다.
+            self.bookId = nil
+            await loadFirstPage()
+        case APIError.server(status: 422, _, let message) where query != nil:
+            searchError = message
             highlights = []
             nextCursor = nil
             loadMoreMessage = nil
+            phase = .loaded
+        default:
+            highlights = []
+            nextCursor = nil
+            loadMoreMessage = nil
+            searchError = nil
             phase = .failed
         }
+    }
+
+    private static func isCancellation(_ error: any Error) -> Bool {
+        if error is CancellationError { return true }
+        if case APIError.network(.cancelled) = error { return true }
+        return false
     }
 
     private func loadMore() async {
         guard phase == .loaded, !isLoadingMore, let cursor = nextCursor else { return }
         isLoadingMore = true
         let number = loadNumber
+        let bookId = bookId
+        let query = query
         // 줄이 화면을 벗어나 `.task`가 취소돼도 다음 쪽은 끝까지 받는다.
-        await Task { await loadMoreWork(cursor: cursor, number: number) }.value
-        isLoadingMore = false
+        await Task { await loadMoreWork(cursor: cursor, number: number, bookId: bookId, query: query) }.value
+        if number == loadNumber {
+            isLoadingMore = false
+        }
     }
 
-    private func loadMoreWork(cursor: String, number: Int) async {
+    private func loadMoreWork(cursor: String, number: Int, bookId: String?, query: String?) async {
         do {
-            let page = try await highlightsAPI.list(bookId: bookId, query: nil, cursor: cursor)
+            let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: cursor)
             guard number == loadNumber else { return }
             highlights.append(contentsOf: page.items)
             nextCursor = page.nextCursor

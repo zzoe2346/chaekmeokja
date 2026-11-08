@@ -1,0 +1,49 @@
+import DesignSystem
+import SwiftUI
+
+/// 책 고르기 시트("책으로 보기"). 모양은 `v2-MySentencesA` 보드.
+struct BookFilterSheet: View {
+    @Bindable var model: MySentencesModel
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    row(model.allBooksOption)
+                }
+                Section("최근 읽은 순") {
+                    ForEach(model.bookOptions) { option in
+                        row(option)
+                    }
+                }
+            }
+            .searchable(text: $model.bookSearchText, prompt: "책 제목 찾기")
+            .navigationTitle("책으로 보기")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("닫기") { model.isBookSheetPresented = false }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ option: MySentencesModel.BookOption) -> some View {
+        Button {
+            Task { await model.selectBook(option.bookId) }
+        } label: {
+            HStack {
+                Text(option.title)
+                    .foregroundStyle(DSColor.ink)
+                Spacer()
+                Text(option.countText)
+                    .foregroundStyle(DSColor.inkSecondary)
+                if option.bookId == model.bookId {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                }
+            }
+        }
+    }
+}
