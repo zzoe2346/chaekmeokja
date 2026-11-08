@@ -57,7 +57,7 @@ flowchart TD
     S17 -.->|로그아웃, 계정 삭제| S01
 ```
 
-- 앱 열기: S19는 `GET /app-config`의 최소 버전, 열린 세션은 `GET /library`의 `openSession`(book-library), 인증 갱신에 실패하면 S01(AUTH-02).
+- 앱 열기: S19는 `GET /app-config`의 최소 버전, 열린 세션은 `GET /library`의 `openSession`(book-library), 인증 갱신에 실패하면 S01(AUTH-02). 처음 가입했거나 약관이 바뀐 사용자(`GET /me`의 `agreements`가 `null`이거나 버전이 `/app-config`와 다름)는 약관 화면(`v2-Agreement`)을 거친다(AUTH-04).
 - S01 → S03: 첫 가입은 같은 S01에서 나이 확인과 약관(AUTH-04, `v2-Agreement`)을 거친다. 계정 연결을 거절하면 S01에 남는다(AUTH-03).
 - S04 → 독서 세션: 책이 하나도 없을 때 독서 시작을 누르면 S04로 가고, 추가하면 곧바로 시작한다(SES-01).
 - 서재 → S15는 "다 읽은 책 N"을 펼쳐 누를 때(LIB-01). S14 → S18, S18 → S13은 MY-07. S16의 두 이동은 RVW-03.

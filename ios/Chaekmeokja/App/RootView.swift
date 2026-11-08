@@ -20,8 +20,7 @@ struct RootView: View {
             case .signIn:
                 SignInView(appModel: appModel)
             case .agreement:
-                // 단위 3이 약관 화면으로 바꾼다.
-                ProgressView()
+                AgreementView(appModel: appModel, urlOpener: appModel.urlOpener)
             case .main:
                 MainTabView()
             }
