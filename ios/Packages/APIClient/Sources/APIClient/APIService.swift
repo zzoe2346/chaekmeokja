@@ -16,10 +16,14 @@ public final class APIService: Sendable {
         self.events = events
         self.eventContinuation = continuation
         self.tokenStore = tokenStore
+        let refresher = TokenRefresher(
+            tokenStore: tokenStore,
+            refreshClient: Client(serverURL: baseURL, transport: transport)
+        )
         self.client = Client(
             serverURL: baseURL,
             transport: transport,
-            middlewares: [AuthMiddleware(tokenStore: tokenStore)]
+            middlewares: [AuthMiddleware(tokenStore: tokenStore, refresher: refresher)]
         )
     }
 }

@@ -19,6 +19,7 @@ Reviewed: none
 - generated-client: `ios/Chaekmeokja.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`를 커밋한다. 세 패키지와 따라오는 패키지 버전을 고정한다 (plan Touches에 없던 파일)
 - generated-client: `APIError.network`의 값은 `URLError.Code`로 둔다. 원래 에러를 통째로 두면 `ClientError` 설명에 요청 헤더가 섞일 수 있다
 - auth-header: V16(키체인)은 패키지 테스트에서 `-34018`(키체인 권한 없음)이 나서 앱 테스트 타깃 `ios/ChaekmeokjaTests/KeychainTokenStoreTests.swift`로 옮겼다(spec Decisions). 테스트 커밋을 올리기 전에 고쳐 처음부터 그 자리에 둔다
+- token-refresh: V19는 `POST /books` 대신 `photoRegister`(`POST /sessions/{sessionId}/photos`)로 확인한다. openapi.yaml의 `bookAdd`에는 `Idempotency-Key` 헤더가 없다. 재전송 코드는 operation과 상관없이 같다
 
 ## Risk decisions
 
@@ -32,6 +33,11 @@ Reviewed: none
 | `KeychainTokenStore.load`가 읽기 실패(첫 잠금 해제 전 등)도 nil로 돌려 `APIError.loggedOut`이 된다 | Medium | kept | 미들웨어는 이때 저장소를 지우거나 `.loggedOut` 이벤트를 내지 않는다. 지우는 것은 갱신이 `REFRESH_TOKEN_INVALID`일 때뿐이라 토큰은 남는다 | auth-header |
 | `dump`·`Mirror`로는 `Tokens` 필드가 보인다 | Low | kept | `description`은 가린다. 로그에 `Tokens`를 넘기는 코드가 없다 | auth-header |
 | `APIService`의 `tokenStore`·`eventContinuation`을 아직 쓰지 않는다 | Low | kept | 단위 3~5가 쓴다 | auth-header |
+| 로그아웃 재전송이 옛 리프레시 토큰을 보낼 자리(`retryBody`) | Medium | fixed | 죽은 도우미를 지웠다. 본문 교체는 단위 5(V22)가 더한다 | token-refresh |
+| `REFRESH_TOKEN_INVALID`면 저장소를 비우지 않는다 | Medium | kept | 단위 4(V9·V10·V21)의 몫 | token-refresh |
+| `inFlight`를 첫 호출자가 `await` 뒤에 비워, 그 사이 온 호출이 끝난 결과를 받는다 | Medium | fixed | 갱신 `Task` 안에서 끝나는 순간 비운다 | token-refresh |
+| 요청·응답 본문을 메모리에 전부 받는다 | Low | kept | 이 클라이언트는 JSON만 보낸다. 사진은 presigned URL | token-refresh |
+| `UNAUTHORIZED`가 아닌 401은 갱신하지 않는 분기에 테스트가 없다 | Low | kept | spec 동작과 같고 Verify에 없다 | token-refresh |
 
 ## Not tested
 - generated-client: V13은 `.network`의 `URLError` 코드까지는 보지 않는다(케이스만)
@@ -40,3 +46,6 @@ Reviewed: none
 - auth-header: `authLogin`에 헤더가 안 붙는 것은 V3 집합 비교로만 본다
 - auth-header: 같은 키체인 항목에 두 번 `save()`하는 경로와 서비스 이름별 격리
 - auth-header: 키체인 항목이 손상됐을 때 `load()`가 nil
+- token-refresh: V8은 구현 전에도 통과한다(갱신 0번을 보는 부정 테스트). 401 아닌 응답을 그대로 두는 동작은 앞 단위에도 있었다
+- token-refresh: 401이지만 `code`가 `UNAUTHORIZED`가 아니거나 본문이 JSON이 아닌 경우
+- token-refresh: 갱신 200의 본문 디코딩 실패, 동시 5개 중 갱신 network 실패 때 대기자 모두 같은 에러
