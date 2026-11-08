@@ -24,7 +24,8 @@ struct MainTabView: View {
                     libraryAPI: appModel.libraryAPI,
                     cache: appModel.libraryCache,
                     userID: appModel.userID ?? "",
-                    isSignedIn: { [appModel] in appModel.state == .main }
+                    isSignedIn: { [appModel] in appModel.state == .main },
+                    booksAPI: appModel.booksAPI
                 )
             )
         case .highlights, .actions:

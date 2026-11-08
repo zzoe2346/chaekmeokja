@@ -26,6 +26,15 @@ final class LibraryModel {
     private let cache: LibraryCache
     private let userID: String
     private let isSignedIn: @MainActor () -> Bool
+    private let booksAPI: any BooksAPI
+
+    /// "읽는 책 N권 모두 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
+    private(set) var allReadingBooks: [Book]?
+    /// 펼친 다 읽은 책.
+    private(set) var finishedBooks: [Book] = []
+    private var finishedNextCursor: String?
+    private var isLoadingReading = false
+    private var isLoadingFinished = false
 
     /// - Parameters:
     ///   - userID: 캐시 이름. 비어 있으면 캐시를 읽지도 쓰지도 않는다(사용자를 가를 수 없다).
@@ -34,12 +43,14 @@ final class LibraryModel {
         libraryAPI: any LibraryAPI,
         cache: LibraryCache,
         userID: String,
-        isSignedIn: @escaping @MainActor () -> Bool = { true }
+        isSignedIn: @escaping @MainActor () -> Bool = { true },
+        booksAPI: any BooksAPI = NoBooksAPI()
     ) {
         self.libraryAPI = libraryAPI
         self.cache = cache
         self.userID = userID
         self.isSignedIn = isSignedIn
+        self.booksAPI = booksAPI
     }
 
     // MARK: 불러오기
@@ -81,6 +92,11 @@ final class LibraryModel {
         switch result {
         case .success(let fresh):
             library = fresh
+            // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
+            allReadingBooks = nil
+            if !finishedBooks.isEmpty {
+                Task { await expandFinishedBooks() }
+            }
             isOffline = false
             phase = .loaded
             if !userID.isEmpty, isSignedIn() {
@@ -145,6 +161,58 @@ final class LibraryModel {
 
     var readingBooks: [Library.ReadingBook] { library?.readingBooks ?? [] }
 
+    var allReadingBooksText: String? {
+        guard let library, allReadingBooks == nil, library.readingBookTotal > library.readingBooks.count else {
+            return nil
+        }
+        return "읽는 책 \(library.readingBookTotal)권 모두 보기"
+    }
+
+    /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
+    func showAllReadingBooks() async {
+        guard !isLoadingReading else { return }
+        isLoadingReading = true
+        defer { isLoadingReading = false }
+        var books: [Book] = []
+        var cursor: String?
+        var seen: Set<String> = []
+        repeat {
+            guard let page = try? await booksAPI.books(status: .reading, cursor: cursor, limit: nil) else { return }
+            books += page.items
+            cursor = page.nextCursor
+            // 같은 커서가 다시 오면 끝없이 돌지 않게 멈춘다.
+            if let next = cursor, !seen.insert(next).inserted { break }
+        } while cursor != nil
+        allReadingBooks = books
+    }
+
+    /// "다 읽은 책" 펼침. 첫 쪽만 받는다.
+    func expandFinishedBooks() async {
+        guard !isLoadingFinished else { return }
+        isLoadingFinished = true
+        defer { isLoadingFinished = false }
+        guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize) else { return }
+        finishedBooks = page.items
+        finishedNextCursor = page.nextCursor
+    }
+
+    /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.
+    func loadMoreFinishedBooks() async {
+        guard !isLoadingFinished, let cursor = finishedNextCursor else { return }
+        isLoadingFinished = true
+        defer { isLoadingFinished = false }
+        guard let page = try? await booksAPI.books(status: .finished, cursor: cursor, limit: Self.pageSize) else {
+            return
+        }
+        // 쪽 사이에 목록이 바뀌어 같은 책이 다시 오면 거른다.
+        let known = Set(finishedBooks.map(\.id))
+        finishedBooks += page.items.filter { !known.contains($0.id) }
+        finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
+    }
+
+    /// 목록 한 쪽 크기(`conventions.md` "페이지네이션" 기본값).
+    private static let pageSize = 20
+
     var todayReview: Library.TodayReview? { library?.todayReview }
 
     var todayReviewSourceText: String? {
@@ -166,6 +234,13 @@ final class LibraryModel {
 
     func relativeText(for date: Date, now: Date = .now) -> String {
         RelativeDay.text(for: date, now: now, timeZone: .current)
+    }
+}
+
+/// 책 목록 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).
+struct NoBooksAPI: BooksAPI {
+    func books(status: BookStatus, cursor: String?, limit: Int?) async throws -> BookPage {
+        throw APIError.unexpected(status: 0)
     }
 }
 

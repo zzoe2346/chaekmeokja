@@ -31,6 +31,8 @@ Reviewed: none
 - library: 캐시는 `Application Support/LibraryCache/library-<userID>.json`, 기기 백업에서 뺀다. `GET /me` id가 둔 값과 다르면 캐시를 비운다
 - library: 읽는 책 카드는 "문장 N개"만 보인다. 보드의 "지난번 132쪽"은 `/library` 응답에 없다
 - library: "서재를 불러오지 못했어요"는 `v2-LoadError` 모양(문장 탭 보드)을 서재 문구로 쓴다
+- library-book-lists: 쪽 크기 20은 `conventions.md` "페이지네이션" 기본값이라 설정이 아닌 상수로 둔다. 읽는 책 모두 보기는 `limit`을 넣지 않는다(서버 기본값)
+- library-book-lists: 다 읽은 책 펼침은 표준 `DisclosureGroup`, 끝 닿음은 마지막 행의 `onAppear`
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -74,6 +76,11 @@ Reviewed: none
 | 내용이 있을 때 새로 고침 500이면 표시 없이 이전 내용을 보인다 | Low | kept | V25는 처음 불러오기만 정한다 | library |
 | 캐시 쓰기 실패를 삼킨다 | Low | kept | 캐시는 덤이고 다음 응답에 다시 쓴다 | library |
 | `pendingTotal`을 쓰지 않는다 | Low | kept | spec이 받은 개수 − 2로 정함 | library |
+| 같은 `nextCursor`가 계속 오면 요청이 끝없이 나간다 | Medium | fixed | 본 커서가 다시 오면 멈춘다 | library-book-lists |
+| 읽는 책과 다 읽은 책이 불러오기 표시를 같이 써서 펼침이 버려진다 | Medium | fixed | 둘을 나눴다 | library-book-lists |
+| 새로 고침 뒤 펼친 목록이 옛 값으로 남는다 | Medium | fixed | 새로 받으면 읽는 책 펼침을 지우고 다 읽은 책 첫 쪽을 다시 받는다 | library-book-lists |
+| 책 목록 실패를 삼켜 표시도 다시 시도도 없다 | Medium | kept | V23·V24가 실패 동작을 정하지 않는다. 다시 펼치면 다시 부른다 | library-book-lists |
+| 쪽 사이에 같은 책이 겹쳐 `ForEach` id가 겹친다 | Low | fixed | 이미 있는 id는 거른다 | library-book-lists |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -88,3 +95,4 @@ Reviewed: none
 - library: `LibraryView` 렌더링과 `.refreshable`·`scenePhase` 연결(모델 값만 본다)
 - library: 실제 기기의 파일 보호 값(시뮬레이터에서 `URLResourceValues`로 읽음)
 - library: 오프라인 시작에서 저장한 userID로 캐시를 찾는 `AppModel`→`MainTabView` 연결
+- library-book-lists: 뷰 연결(모두 보기 누르기, 펼침, 끝 닿음), 실패 경로, 새로 고침 뒤 다시 받기

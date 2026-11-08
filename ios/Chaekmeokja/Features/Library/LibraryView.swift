@@ -6,6 +6,7 @@ import SwiftUI
 struct LibraryView: View {
     @State private var model: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var isFinishedExpanded = false
 
     init(model: LibraryModel) {
         _model = State(initialValue: model)
@@ -78,9 +79,7 @@ struct LibraryView: View {
                     }
                 }
             }
-            if let finished = model.finishedBooksText {
-                Section { Text(finished) }
-            }
+            finishedSection
         }
         .refreshable { await model.refresh() }
     }
@@ -124,15 +123,51 @@ struct LibraryView: View {
             }
         } else {
             Section("읽고 있는 책") {
-                ForEach(model.readingBooks, id: \.id) { book in
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        Text(book.title).font(.headline)
-                        Text("문장 \(book.highlightCount)개")
-                            .font(.subheadline)
-                            .foregroundStyle(DSColor.inkSecondary)
+                if let all = model.allReadingBooks {
+                    ForEach(all, id: \.id) { book in
+                        bookRow(title: book.title, highlightCount: book.highlightCount)
+                    }
+                } else {
+                    ForEach(model.readingBooks, id: \.id) { book in
+                        bookRow(title: book.title, highlightCount: book.highlightCount)
+                    }
+                }
+                if let showAll = model.allReadingBooksText {
+                    Button(showAll) { Task { await model.showAllReadingBooks() } }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var finishedSection: some View {
+        if let finished = model.finishedBooksText {
+            Section {
+                DisclosureGroup(finished, isExpanded: $isFinishedExpanded) {
+                    ForEach(model.finishedBooks, id: \.id) { book in
+                        bookRow(title: book.title, highlightCount: book.highlightCount)
+                            .onAppear {
+                                if book.id == model.finishedBooks.last?.id {
+                                    Task { await model.loadMoreFinishedBooks() }
+                                }
+                            }
+                    }
+                }
+                .onChange(of: isFinishedExpanded) { _, expanded in
+                    if expanded, model.finishedBooks.isEmpty {
+                        Task { await model.expandFinishedBooks() }
                     }
                 }
             }
+        }
+    }
+
+    private func bookRow(title: String, highlightCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(title).font(.headline)
+            Text("문장 \(highlightCount)개")
+                .font(.subheadline)
+                .foregroundStyle(DSColor.inkSecondary)
         }
     }
 
