@@ -49,7 +49,9 @@ final class FakeHighlightListAPI: HighlightsAPI, Sendable {
             state.held = []
             return held
         }
-        held.forEach { $0.resume() }
+        for continuation in held {
+            continuation.resume()
+        }
     }
 
     func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage {
