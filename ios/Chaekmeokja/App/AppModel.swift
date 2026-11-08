@@ -13,6 +13,8 @@ final class AppModel {
 
     /// `start()`가 도는 중이면 true. 겹친 호출은 무시한다.
     private var isStarting = false
+    /// 로그인이나 로그아웃이 도는 중이면 true. 하나가 도는 동안 다른 것은 무시한다(spec Decisions).
+    private var isAuthenticating = false
 
     private let appVersion: String
     private let tokenStore: any TokenStore
@@ -20,6 +22,8 @@ final class AppModel {
     private let meAPI: any MeAPI
     private let configStore: AppConfigStore
     private let urlOpener: any URLOpening
+    private let authAPI: any AuthAPI
+    private let appleSignIn: AppleSignIn
 
     init(
         appVersion: String,
@@ -27,7 +31,9 @@ final class AppModel {
         appConfigAPI: any AppConfigAPI,
         meAPI: any MeAPI,
         configStore: AppConfigStore,
-        urlOpener: any URLOpening
+        urlOpener: any URLOpening,
+        authAPI: any AuthAPI = NoAuthAPI(),
+        appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer())
     ) {
         self.appVersion = appVersion
         self.tokenStore = tokenStore
@@ -35,6 +41,8 @@ final class AppModel {
         self.meAPI = meAPI
         self.configStore = configStore
         self.urlOpener = urlOpener
+        self.authAPI = authAPI
+        self.appleSignIn = appleSignIn
     }
 
     /// 앱을 열 때와 "다시 해 보기"에 부른다.
@@ -66,11 +74,40 @@ final class AppModel {
         await routeSignedIn(config: config)
     }
 
+    /// S01 "Apple로 계속하기". 로그인한 뒤 약관 확인 또는 탭으로 간다.
+    ///
+    /// 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다.
+    /// - Throws: Apple 창의 오류(취소 포함) 또는 `APIError`. 상태는 `.signIn`에 남는다.
+    func signIn() async throws {
+        guard !isAuthenticating, state == .signIn else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+        let credential = try await appleSignIn.credential()
+        try await authAPI.login(apple: credential)
+        guard let config else {
+            await start()
+            return
+        }
+        await routeSignedIn(config: config)
+    }
+
+    /// 로그아웃. 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다.
+    func logout() async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+        await authAPI.logout()
+        clearSignedInData()
+        if state != .updateRequired {
+            state = .signIn
+        }
+    }
+
     /// 화면 밖에서 온 인증 변화.
     func handle(_ event: AuthEvent) {
         switch event {
         case .loggedOut:
-            configStore.clearConfirmedAgreements()
+            clearSignedInData()
             // S19는 로그인과 상관없이 그대로 둔다.
             if state != .updateRequired {
                 state = .signIn
@@ -82,6 +119,11 @@ final class AppModel {
     func openAppStore() {
         guard let url = AppLinks.url(forInfoKey: "AppStoreURL") else { return }
         urlOpener.open(url)
+    }
+
+    /// 로그아웃 때 기기에서 지우는 것.
+    private func clearSignedInData() {
+        configStore.clearConfirmedAgreements()
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
@@ -115,4 +157,13 @@ final class AppModel {
         }
         state = next
     }
+}
+
+/// 로그인 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
+struct NoAuthAPI: AuthAPI {
+    func login(apple credential: AppleCredential) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func logout() async {}
 }

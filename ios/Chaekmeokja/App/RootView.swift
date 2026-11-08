@@ -17,8 +17,10 @@ struct RootView: View {
                 UpdateRequiredView(onUpdate: appModel.openAppStore)
             case .launchFailed:
                 LaunchFailedView(onRetry: { Task { await appModel.start() } })
-            case .signIn, .agreement:
-                // 단위 2·3이 로그인과 약관 화면으로 바꾼다.
+            case .signIn:
+                SignInView(appModel: appModel)
+            case .agreement:
+                // 단위 3이 약관 화면으로 바꾼다.
                 ProgressView()
             case .main:
                 MainTabView()

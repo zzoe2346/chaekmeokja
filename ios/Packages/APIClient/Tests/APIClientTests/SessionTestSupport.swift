@@ -3,10 +3,16 @@ import Foundation
 
 /// 로그인·로그아웃 테스트가 쓰는 도우미.
 
-/// `login(appleIdentityToken:)`을 부르고 던진 에러를 `APIError`로 돌려준다. 성공하면 nil.
+/// `login(apple:)`을 identity token과 고정 authorizationCode·nonce로 부르고 던진 에러를 `APIError`로 돌려준다. 성공하면 nil.
 func loginError(_ service: APIService, appleIdentityToken: String) async -> APIError? {
     do {
-        try await service.login(appleIdentityToken: appleIdentityToken)
+        try await service.login(
+            apple: AppleCredential(
+                identityToken: appleIdentityToken,
+                authorizationCode: "apple-auth-code-session",
+                nonce: "raw-nonce-session"
+            )
+        )
         return nil
     } catch {
         return APIError.from(error)

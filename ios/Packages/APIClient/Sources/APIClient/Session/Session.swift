@@ -1,14 +1,45 @@
+/// Apple 로그인 창이 준 값과 그 시도의 원래 nonce. 서버 본문 `{ token, authorizationCode, nonce }`.
+public struct AppleCredential: Sendable {
+    public let identityToken: String
+    public let authorizationCode: String
+    /// Apple 요청에 해시로 넣은 원래 값.
+    public let nonce: String
+
+    public init(identityToken: String, authorizationCode: String, nonce: String) {
+        self.identityToken = identityToken
+        self.authorizationCode = authorizationCode
+        self.nonce = nonce
+    }
+}
+
+extension AppleCredential: CustomStringConvertible {
+    /// 토큰과 nonce를 담지 않는다.
+    public var description: String { "AppleCredential(…)" }
+}
+
+/// 로그인과 로그아웃. 앱 루트만 부른다.
+public protocol AuthAPI: Sendable {
+    /// - Throws: `APIError`
+    func login(apple credential: AppleCredential) async throws
+    func logout() async
+}
+
 /// 로그인과 로그아웃. 받은 토큰은 `TokenStore`에 둔다.
-extension APIService {
-    /// Apple 로그인 창이 준 identity token으로 로그인하고 받은 토큰을 저장한다.
+extension APIService: AuthAPI {
+    /// Apple 로그인 창이 준 값으로 로그인하고 받은 토큰을 저장한다.
     ///
     /// - Throws: `APIError`. 서버가 거절하면 `.server`, 저장소는 그대로다.
-    public func login(appleIdentityToken: String) async throws {
+    public func login(apple credential: AppleCredential) async throws {
         let output: Operations.authLogin.Output
         do {
             output = try await client.authLogin(
                 path: .init(provider: "apple"),
-                body: .json(.init(token: appleIdentityToken))
+                body: .json(
+                    .init(
+                        authorizationCode: credential.authorizationCode,
+                        nonce: credential.nonce,
+                        token: credential.identityToken
+                    ))
             )
         } catch {
             throw APIError.from(error)
