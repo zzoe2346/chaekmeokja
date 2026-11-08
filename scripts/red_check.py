@@ -97,6 +97,9 @@ def build_failed(output):
 def run_ios(tree, added_ios):
     """iOS 테스트 계획 전체를 돌린다. 빌드가 안 되면 더한 테스트를 모두 실패(red)로 친다"""
     ios = tree / "ios"
+    if not (ios / "Chaekmeokja.xcodeproj").exists():
+        # 첫 iOS 층의 테스트 커밋에는 앱 프로젝트가 아직 없다. 테스트를 빌드할 수 없으니 빌드 실패와 같다
+        return {key: "red" for key in added_ios}, None
     if shutil.which("xcodebuild") is None:
         return None, "xcodebuild가 없다(Xcode 필요)"
     p = subprocess.run(IOS_TEST_CMD, cwd=ios, capture_output=True, text=True)
