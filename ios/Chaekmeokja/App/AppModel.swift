@@ -21,7 +21,8 @@ final class AppModel {
     private let appConfigAPI: any AppConfigAPI
     private let meAPI: any MeAPI
     private let configStore: AppConfigStore
-    private let urlOpener: any URLOpening
+    let urlOpener: any URLOpening
+    private let agreementAPI: any AgreementAPI
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
 
@@ -32,6 +33,7 @@ final class AppModel {
         meAPI: any MeAPI,
         configStore: AppConfigStore,
         urlOpener: any URLOpening,
+        agreementAPI: any AgreementAPI = NoAgreementAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer())
     ) {
@@ -41,6 +43,7 @@ final class AppModel {
         self.meAPI = meAPI
         self.configStore = configStore
         self.urlOpener = urlOpener
+        self.agreementAPI = agreementAPI
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
     }
@@ -89,6 +92,30 @@ final class AppModel {
             return
         }
         await routeSignedIn(config: config)
+    }
+
+    /// 약관 화면 "시작하기". 지금 `/app-config` 버전으로 확인한다.
+    ///
+    /// 200이면 탭으로 간다. 422(버전이 바뀜)면 `/app-config`를 다시 받아 버전을 바꾸고 약관 화면에 남는다.
+    /// 저절로 다시 보내지 않는다.
+    /// - Throws: 422면 다시 받은 뒤 `AgreementError.versionChanged`, 다시 받기에 실패하거나 그 밖이면 `APIError`
+    func confirmAgreements() async throws {
+        guard state == .agreement, let config else { return }
+        do {
+            try await agreementAPI.confirmAgreements(config.agreements)
+        } catch APIError.server(status: 422, _, _) {
+            let fresh: AppConfig
+            do {
+                fresh = try await appConfigAPI.appConfig()
+            } catch {
+                throw APIError.from(error)
+            }
+            configStore.saveConfig(fresh)
+            self.config = fresh
+            throw AgreementError.versionChanged
+        }
+        configStore.saveConfirmedAgreements(config.agreements)
+        enter(.main)
     }
 
     /// 로그아웃. 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다.
@@ -156,6 +183,18 @@ final class AppModel {
             selectedTab = .library
         }
         state = next
+    }
+}
+
+enum AgreementError: Error {
+    /// 확인하는 동안 약관 버전이 바뀌었다. 새 버전을 받아 두었다.
+    case versionChanged
+}
+
+/// 약관 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
+struct NoAgreementAPI: AgreementAPI {
+    func confirmAgreements(_ agreements: Agreements) async throws {
+        throw APIError.unexpected(status: 0)
     }
 }
 

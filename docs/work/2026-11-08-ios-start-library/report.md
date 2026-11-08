@@ -26,6 +26,7 @@ Reviewed: none
 - apple-sign-in: 원래 nonce는 32바이트 난수의 소문자 16진수(64자)다. spec은 바이트 수만 정했다 (위험: 인증)
 - apple-sign-in: Apple 요청 범위는 이메일만(`requestedScopes = [.email]`). 이름은 쓰지 않는다
 - apple-sign-in: `AppModel.signIn()`은 `.signIn` 상태에서만 돈다. 로그인 뒤 `/me`가 실패하면 문구 없이 시작 분기 결과(`.launchFailed` 등)로 간다
+- agreement: 422면 다시 받은 뒤 "약관이 바뀌었어요. 확인하고 다시 시작하기를 눌러 주세요"를 보인다. 연결 실패는 "인터넷에 연결되어 있지 않아요", 그 밖은 "확인하지 못했어요. 다시 해 주세요". spec은 422 뒤 문구를 정하지 않았다
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
@@ -33,6 +34,7 @@ Reviewed: none
 - launch-gate: Info.plist 키는 `ios/Config/Info.plist`(동기화 폴더 밖)에 두고 `INFOPLIST_FILE`로 합친다
 - apple-sign-in: 패키지에 `AuthAPI` 프로토콜(`login(apple:)`, `logout()`)을 두고 `APIService`가 따른다. `AppModel`의 새 init 인자(`authAPI`, `appleSignIn`)는 기본값이 있다(`NoAuthAPI`)
 - apple-sign-in: 권한 파일은 `ios/Config/Chaekmeokja.entitlements`(`CODE_SIGN_ENTITLEMENTS`)
+- agreement: 약관 확인은 `MeAPI`가 아닌 별도 프로토콜 `AgreementAPI`(`confirmAgreements(_:)`)다. `MeAPI`에 더하면 단위 1 가짜가 컴파일되지 않는다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -51,6 +53,10 @@ Reviewed: none
 | `AppleAuthorization`의 `description`이 토큰을 보인다 | Low | fixed | 가렸다 | apple-sign-in |
 | 로그인 도중 `AuthEvent.loggedOut`이 오면 로그인이 이어진다 | Low | kept | 새 토큰으로 정상 로그인이 끝난다. 데이터 손상 없음 | apple-sign-in |
 | 로그인 뒤 `/me` 실패에 오류 문구가 없다 | Low | kept | 시작 분기 화면(`.launchFailed`의 다시 해 보기)이 같은 길을 연다 | apple-sign-in |
+| 422 뒤 `/app-config` 다시 받기가 실패하면 안내 없이 옛 버전으로 남는다 | Medium | fixed | 다시 받기 실패는 그 오류로 던져 문구를 보인다 | agreement |
+| 422에 사용자 안내가 없다 | Medium | fixed | "약관이 바뀌었어요…" 문구 | agreement |
+| `confirmAgreements` 가드가 조건이 안 맞으면 조용히 끝난다 | Low | kept | 약관 화면에서만 부른다 | agreement |
+| `NoAgreementAPI` 기본값이 조용히 쓰일 수 있다 | Low | kept | 앱은 `service`를 넘긴다. 기본값은 테스트·미리 보기용 | agreement |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -60,3 +66,4 @@ Reviewed: none
 - launch-gate: `/me` 500 → `.launchFailed`. V6의 로그인 호출 수(로그인 API가 아직 없어 토큰이 그대로인지로 본다)
 - apple-sign-in: 실제 `SystemAppleAuthorizer`(`ASAuthorizationController` 수명, 취소 매핑, `request.nonce`)와 권한 파일. plan App-only
 - apple-sign-in: 연결 실패 문구 "인터넷에 연결되어 있지 않아요", 로그아웃 중 로그인 무시(반대 방향), nonce가 32바이트인지
+- agreement: 422 뒤 다시 받기 실패, 오류 문구들, 시작하기 연타, `AgreementView`의 토글·버튼 연결

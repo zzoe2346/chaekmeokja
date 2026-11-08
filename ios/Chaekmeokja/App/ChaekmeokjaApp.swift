@@ -21,6 +21,7 @@ struct ChaekmeokjaApp: App {
                 meAPI: service,
                 configStore: AppConfigStore(defaults: .standard),
                 urlOpener: SystemURLOpener(),
+                agreementAPI: service,
                 authAPI: service,
                 appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer())
             )
