@@ -44,7 +44,21 @@ SCORING_FILES = {
     TEST_ROOT + "TestcontainersConfiguration.java",
     TEST_ROOT + "ApplicationStartupTest.java",
     TEST_ROOT + "common/error/ErrorCodeDocTest.java",
+    "ios/.swift-format",
+    "ios/Chaekmeokja.xctestplan",
 }
+
+# iOS 테스트 파일: 앱 테스트 타깃과 로컬 패키지의 Tests/. 파일 하나에 @Suite 하나, 이름은 파일 이름과 같다
+IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/)')
+IOS_SUITE_FILE = re.compile(r'^ios/.*/([A-Za-z0-9_]+Tests)\.swift$')
+PACKAGE_SWIFT = re.compile(r'^ios/(.+/)?Package\.swift$')
+# Package.swift의 의존성 줄. url이 있으면 저장소, path면 저장소 안 로컬 패키지
+SWIFT_DEP_LINE = re.compile(r'\.package\(\s*(?:name:\s*"[^"]*",\s*)?(url|path):\s*"([^"]+)"')
+
+
+def is_test_path(p):
+    return p.startswith("server/src/test/") or IOS_TEST.match(p) is not None
+
 
 # 고쳐도 되지만 사람이 볼 수 있게 NOTE로 남기는 곳
 NOTE_PATHS = [r"^(.+/)?CLAUDE\.md$", r"^docs/dev/testing\.md$"]
@@ -56,12 +70,15 @@ DEP_LINE = re.compile(
 # 판정 줄로 보는 것. 준비 고침 커밋이 이런 줄을 지우면 막는다. 시계 이동 값(advance)은 시간 시나리오의 입력이다
 JUDGMENT = re.compile(
     r'assert|expect|isEqualTo|isOk|isCreated|isNoContent|isNotFound|status\(|hasSize|contains|isEmpty|isTrue|isFalse'
-    r'|jsonPath|\.value\(|@Test|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\(')
+    r'|jsonPath|\.value\(|@Test|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
+    r'|#expect|#require|@Suite')
 
 # 더하기만으로 판정을 끄는 모양. 있던 테스트 파일(support 밖)에 더한 줄에 있으면 막는다.
 # 주석으로 감싸는 것(/* */)은 code_lines가 판정 줄이 사라진 것으로 잡는다
 NEUTRALIZE = re.compile(r'\bcatch\s*\(|@Disabled|\breturn\s*;|System\.exit|@ExtendWith|@RegisterExtension'
                         r'|\bif\s*\(.*\)\s*\w+\s*=')
+# Swift Testing에서 판정을 끄는 모양: 끄기·조건부 켜기 특성, 알려진 실패로 감싸기, 함수 중간의 빈 return
+NEUTRALIZE_SWIFT = re.compile(r'\.disabled\b|\.enabled\(\s*if:|\bwithKnownIssue\b|^\s*return\s*$')
 
 MIGRATION_DANGER = re.compile(
     r'\bDROP\s+(TABLE|COLUMN|INDEX|CONSTRAINT|SCHEMA|VIEW|TYPE)\b|\bRENAME\b|\bTRUNCATE\b|\bDELETE\s+FROM\b'
@@ -212,12 +229,12 @@ def check_commits(res, layer, base, head):
         subject = git("log", "-1", "--format=%s", c).strip()
         short = c[:7]
         rows = commit_name_status(c)
-        tests = [(st, p) for st, p in rows if p.startswith("server/src/test/")]
+        tests = [(st, p) for st, p in rows if is_test_path(p)]
         is_test = subject.startswith("test(")
         is_setup = is_test and "준비 고침" in subject
         if is_test and not seen_test:
             seen_test = True
-            outside = [p for _, p in rows if not p.startswith("server/src/test/")]
+            outside = [p for _, p in rows if not is_test_path(p)]
             if outside:
                 res.add("FAIL", layer, "2", "%s 테스트 커밋이 테스트 밖 파일을 바꿨다: %s" % (short, ", ".join(outside)))
         if not is_test:
@@ -238,7 +255,11 @@ def check_commits(res, layer, base, head):
             # 판정 줄은 주석을 걷어 낸 코드에 그대로 남아 있어야 한다(/* */로 감싸 끄는 것도 잡힌다)
             lost = multiset_missing([l for l in old_code if JUDGMENT.search(l)], new_code)
             removed, added = diff_lines(parent, c, p)
-            if not p.startswith(SUPPORT):
+            if p.endswith(".swift"):
+                bad_added = [l.strip() for l in added if NEUTRALIZE_SWIFT.search(l)]
+                if bad_added:
+                    res.add("FAIL", layer, "2", "%s %s 에 판정을 끌 수 있는 줄을 더했다: %s" % (short, p, bad_added[0][:100]))
+            elif not p.startswith(SUPPORT):
                 bad_added = [l.strip() for l in added if NEUTRALIZE.search(l)]
                 shadow = support_static_names(c)
                 for l in added:
@@ -367,6 +388,8 @@ def allowed_path(path, folder, bottom):
         return True, False
     if path == BUILD_FILE:
         return True, False  # 내용은 check_build_file이 본다
+    if path.startswith("ios/"):
+        return True, False  # Package.swift·project.pbxproj의 의존성은 check_ios_dependencies가 본다
     return False, False
 
 
@@ -378,6 +401,53 @@ def spec_dependencies(spec_text):
         if m:
             deps.update(re.findall(r'([A-Za-z0-9_.\-]+:[A-Za-z0-9_.\-]+)', m.group(1)))
     return deps
+
+
+def spec_dependency_text(spec_text):
+    """spec의 `Dependencies:` 줄들의 글(Swift 패키지는 저장소 주소나 `owner/repo`로 적는다)"""
+    out = []
+    for line in spec_text.splitlines():
+        m = re.match(r'^\s*[-*]?\s*\**Dependencies\**\s*:(.*)$', line)
+        if m:
+            out.append(m.group(1))
+    return " ".join(out)
+
+
+def swift_package_listed(url, listed_text):
+    """원격 Swift 패키지 url이 Dependencies 글에 있나. `owner/repo`(대소문자 무시, .git 무시)로 맞춘다"""
+    parts = [x for x in re.sub(r'\.git$', '', url.strip().rstrip("/")).split("/") if x]
+    if len(parts) < 2:
+        return False
+    ident = ("%s/%s" % (parts[-2], parts[-1])).lower()
+    found = {("%s/%s" % (a, b)).lower() for a, b in
+             re.findall(r'([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+?)(?:\.git)?(?=[\s,;)`]|$)', listed_text)}
+    return ident in found
+
+
+def check_ios_dependencies(res, layer, base, head, path, spec_text):
+    """검사 3: ios의 원격 패키지는 로컬 패키지 Package.swift에만, spec Dependencies에 적은 것만"""
+    _, added = diff_lines(base, head, path)
+    if PACKAGE_SWIFT.match(path):
+        listed = spec_dependency_text(spec_text)
+        # swift-format이 긴 줄을 감쌀 수 있어, 더한 줄을 이어 붙인 글에서 .package( 마다 읽는다
+        text = "\n".join(l for l in added if not l.strip().startswith("//"))
+        for start in [m.start() for m in re.finditer(r'\.package\(', text)]:
+            m = SWIFT_DEP_LINE.match(text, start)
+            if not m:
+                res.add("FAIL", layer, "3", "Package.swift의 .package( 를 읽을 수 없다(첫 인자가 url: 또는 path:가 아니다): %s"
+                        % " ".join(text[start:start + 80].split()))
+            elif m.group(1) == "path":
+                res.add("NOTE", layer, "3", "Package.swift에 로컬 패키지를 이었다: %s" % m.group(2))
+            elif swift_package_listed(m.group(2), listed):
+                res.add("NOTE", layer, "3", "spec Dependencies에 적힌 Swift 패키지를 더했다: %s" % m.group(2))
+            else:
+                res.add("FAIL", layer, "3", "spec Dependencies에 없는 Swift 패키지: %s" % m.group(2))
+    elif path.endswith(".pbxproj"):
+        for l in added:
+            if "XCRemoteSwiftPackageReference" in l:
+                res.add("FAIL", layer, "3", "앱 프로젝트에 원격 Swift 패키지를 붙였다(로컬 패키지 Package.swift에만 둔다): %s"
+                        % path)
+                break
 
 
 def check_paths(res, layer, folder, base, head, bottom, spec_text, main_ref="main"):
@@ -405,6 +475,8 @@ def check_paths(res, layer, folder, base, head, bottom, spec_text, main_ref="mai
                 res.add("NOTE", layer, "3", "공통 도우미를 새로 만들었다: %s" % p)
         if p == BUILD_FILE and st == "M":
             check_build_file(res, layer, base, head, spec_text)
+        if p.startswith("ios/") and st in "AM" and (PACKAGE_SWIFT.match(p) or p.endswith(".pbxproj")):
+            check_ios_dependencies(res, layer, base, head, p, spec_text)
     return rows
 
 
@@ -533,11 +605,14 @@ def verify_ids(spec_text):
 
 
 def test_classes(paths):
-    """바뀐 테스트 파일 → JUnit classname"""
+    """바뀐 테스트 파일 → JUnit classname. Java는 패키지까지 붙인 클래스, Swift는 파일 이름 = 스위트 이름"""
     out = set()
     for p in paths:
         if p.startswith("server/src/test/java/") and p.endswith(".java"):
             out.add(p[len("server/src/test/java/"):-5].replace("/", "."))
+        m = IOS_SUITE_FILE.match(p)
+        if m:
+            out.add(m.group(1))
     return out
 
 
@@ -580,34 +655,45 @@ def check_verify(res, ids, cases, classes):
 
 
 def check_verify_source(res, ids, base, top):
-    """JUnit 결과가 없을 때: 더한 @DisplayName 문자열에서만 찾는다(실행 여부는 모른다)"""
-    _, added = diff_lines(base, top, "server/src/test")
+    """JUnit 결과가 없을 때: 더한 @DisplayName·@Test("…") 문자열에서만 찾는다(실행 여부는 모른다)"""
     names = []
-    for l in added:
-        n = test_names.display_name(l)
-        if n is not None:
-            names.append(n)
+    for root, read in [("server/src/test", test_names.display_name), ("ios", test_names.swift_test_name)]:
+        _, added = diff_lines(base, top, root)
+        names += [n for n in map(read, added) if n is not None]
     for vid in ids:
         if not names_for(vid, names):
-            res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName에 없다" % vid)
+            res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName·@Test(\"…\")에 없다" % vid)
     res.add("NOTE", "stack", "V", "JUnit 결과 없이 소스만 봤다. 실행·통과는 확인하지 않았다(--junit)")
 
 
-def download_junit(top_branch):
+# (워크플로, 아티팩트, 그 결과가 있어야 하는 경로). 바뀐 경로가 없는 쪽은 잡이 건너뛰어 아티팩트가 없다
+JUNIT_SOURCES = [("server-ci.yml", "server-test-results", "server/"), ("ios-ci.yml", "ios-junit", "ios/")]
+
+
+def download_junit(top_branch, paths):
+    """맨 위 층의 CI 결과를 받는다. 이 스택이 바꾼 쪽(server/·ios/)의 결과는 반드시 있어야 한다"""
     branch = top_branch.replace("origin/", "", 1)
-    p = subprocess.run(["gh", "run", "list", "--workflow", "server-ci.yml", "--branch", branch, "--limit", "1",
-                        "--json", "databaseId,headSha,conclusion"], capture_output=True, text=True)
-    runs = json.loads(p.stdout or "[]")
-    if not runs:
-        raise RuntimeError("%s 의 server-ci 실행이 없다" % branch)
     head_sha = git("rev-parse", top_branch).strip()
-    if runs[0]["headSha"] != head_sha:
-        raise RuntimeError("마지막 server-ci 실행이 지금 맨 위 커밋(%s)의 것이 아니다" % head_sha[:7])
     d = tempfile.mkdtemp(prefix="ship-junit-")
-    p = subprocess.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-n", "server-test-results", "-D", d],
-                       capture_output=True, text=True)
-    if p.returncode != 0:
-        raise RuntimeError("테스트 결과 받기 실패: " + p.stderr.strip())
+    got = 0
+    for workflow, artifact, prefix in JUNIT_SOURCES:
+        needed = any(p.startswith(prefix) for p in paths)
+        p = subprocess.run(["gh", "run", "list", "--workflow", workflow, "--branch", branch, "--limit", "1",
+                            "--json", "databaseId,headSha,conclusion"], capture_output=True, text=True)
+        runs = json.loads(p.stdout or "[]")
+        if not runs or runs[0]["headSha"] != head_sha:
+            if needed:
+                raise RuntimeError("지금 맨 위 커밋(%s)의 %s 실행이 없다" % (head_sha[:7], workflow))
+            continue
+        p = subprocess.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-n", artifact,
+                            "-D", str(Path(d) / artifact)], capture_output=True, text=True)
+        if p.returncode != 0:
+            if needed:
+                raise RuntimeError("%s 테스트 결과(%s) 받기 실패: %s" % (workflow, artifact, p.stderr.strip()))
+            continue
+        got += 1
+    if not got:
+        raise RuntimeError("받은 테스트 결과가 없다(server-ci·ios-ci)")
     return d
 
 
@@ -740,7 +826,7 @@ def main():
 
         check_report(res, top, a.folder)
         if a.junit:
-            junit_dir = download_junit(top) if a.junit == "auto" else a.junit
+            junit_dir = download_junit(top, all_paths) if a.junit == "auto" else a.junit
             check_verify(res, ids, read_junit(junit_dir), test_classes(all_paths))
         else:
             check_verify_source(res, ids, stack_base, top)

@@ -107,4 +107,10 @@
 
 ## Worker and iOS
 
-- 아직 테스트 규칙과 CI가 없다. `/ship`은 `worker/`·`ios/` 변경이 있으면 멈춘다. 각 폴더 `CLAUDE.md`의 명령을 따른다.
+- **worker**: 아직 테스트 규칙과 CI가 없다. `/queue`가 꺼내지 않고, `/ship`은 `worker/` 변경이 있으면 멈춘다. `worker/CLAUDE.md`의 명령을 따른다.
+- **iOS**: 서버처럼 `/queue` → `/ship`으로 머지한다. CI는 `ios-ci`(개발 Mac의 셀프 호스티드 러너), 명령은 `ios/CLAUDE.md`의 명령 절.
+  - Swift Testing만 쓴다. 테스트 파일 하나에 `@Suite` 구조체 하나, 이름은 파일 이름과 같다(`RootModelTests.swift` → `struct RootModelTests`). 검사 V가 파일 이름을 스위트 이름으로 본다.
+  - 이름은 `@Test("<기능 ID> V<번호> <설명>")`. 예: `@Test("IOS-01 V1 앱 최소 iOS는 26.0이다")`.
+  - 판정 줄: `#expect`, `#require`, `@Test`, `@Suite`, 기대값 리터럴. 있던 테스트 파일에 판정을 끄는 줄(`.disabled`, `.enabled(if:`, `withKnownIssue`, `return` 한 줄)을 더하지 않는다.
+  - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. spec `Dependencies:`에 저장소를 `owner/repo`나 주소로 적는다(예: `apple/swift-openapi-runtime`). 앱 프로젝트(`.xcodeproj`)에 직접 붙이지 않는다.
+  - 채점 파일: ios 폴더의 `.swift-format`, `Chaekmeokja.xctestplan`(목록은 `scripts/ship_check.py` 맨 위).

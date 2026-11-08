@@ -1,5 +1,6 @@
 """테스트 이름 읽기와 Verify 번호 찾기. ship_check.py와 red_check.py가 같이 쓴다.
 
+Java는 @DisplayName("…"), Swift는 @Test("…")에서 이름을 읽는다.
 소스의 @DisplayName 글자와 JUnit 결과(XML)의 이름은 늘 같지 않다(이스케이프 `\\'`, 이어 붙인 문자열 등).
 그래서 이름 전체를 맞대지 않고, Java 문자열을 풀어서 읽고 "테스트 클래스 + Verify 번호"로 맞춘다.
 """
@@ -47,6 +48,45 @@ def display_name(line):
     if not m:
         return None
     return "".join(java_string(lit[1:-1]) for lit in re.findall(_LITERAL, m.group(1)))
+
+
+# @Test("…") 또는 @Test("…", .tags(…), arguments: …). 첫 인자가 문자열일 때만 이름이다
+_SWIFT_TEST = re.compile(r'@Test\(\s*(%s)' % _LITERAL)
+_SWIFT_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", "'": "'", '"': '"', "\\": "\\"}
+
+
+def swift_string(body):
+    """따옴표 안 글자의 Swift 이스케이프를 푼다(`\\"` → `"`, `\\u{e9}` → `é`). 보간 `\\(x)`는 그대로 둔다."""
+    out, i = [], 0
+    while i < len(body):
+        c = body[i]
+        if c == "\\" and i + 1 < len(body):
+            nxt = body[i + 1]
+            m = re.match(r'u\{([0-9a-fA-F]{1,8})\}', body[i + 1:])
+            if m:
+                out.append(chr(int(m.group(1), 16)))
+                i += 1 + m.end()
+                continue
+            if nxt in _SWIFT_ESCAPES:
+                out.append(_SWIFT_ESCAPES[nxt])
+                i += 2
+                continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def swift_test_name(line):
+    """줄에 이름을 단 @Test("…")가 있으면 풀어 읽은 이름, 없으면 None(@Test만 있으면 함수 이름이 결과 이름이다)."""
+    m = _SWIFT_TEST.search(line)
+    if not m:
+        return None
+    return swift_string(m.group(1)[1:-1])
+
+
+def test_name(path, line):
+    """파일 종류에 맞게 읽은 테스트 이름. .swift는 @Test, 나머지는 @DisplayName"""
+    return swift_test_name(line) if path.endswith(".swift") else display_name(line)
 
 
 def verify_ids(name):

@@ -78,7 +78,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 - Size: <S·M·L>
 
 ## App-only
-<!-- 서버 테스트로 확인할 수 없는 완료 기준. 없으면 none -->
+<!-- 자동 테스트(서버 인수 테스트, iOS 테스트 계획)로 확인할 수 없는 완료 기준. 없으면 none -->
 
 ## Rejected
 <!-- 버린 선택지와 이유 -->

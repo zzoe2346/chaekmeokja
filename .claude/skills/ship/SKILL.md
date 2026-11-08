@@ -25,6 +25,8 @@ disable-model-invocation: true
 T=$(mktemp -d)
 git show origin/main:scripts/ship_check.py > "$T/ship_check.py"
 git show origin/main:scripts/red_check.py > "$T/red_check.py"
+git show origin/main:scripts/test_names.py > "$T/test_names.py"         # 두 스크립트가 import한다
+git show origin/main:scripts/xcresult_junit.py > "$T/xcresult_junit.py"
 gh pr checks <맨 위 PR> --required --watch    # CI가 끝날 때까지
 python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 ```
@@ -36,14 +38,14 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 | --- | --- |
 | 0 | 스택이 최신 main 위에, 층마다 아래 층 위에 있다. 초안이 아니다 |
 | 1 | 필수 CI가 초록 |
-| 2 | 테스트 커밋(층의 첫 `test(`)이 채점 기준이다. 그 커밋은 테스트만 바꾼다. 구현 커밋은 있던 테스트 파일을 고치지 않는다. 뒤의 `test(` 커밋은 판정 줄을 지우거나 주석으로 감싸지 않고, 판정을 끄는 줄을 더하지 않는다. `준비 고침` 커밋은 준비 줄만 바꾼다(NOTE Changed setup). 판정 줄은 [`docs/dev/testing.md`](../../../docs/dev/testing.md) "Changing tests after the test commit" |
-| 3 | 고칠 수 있는 곳만 바꿨다(허용 목록은 `scripts/ship_check.py` 맨 위). 채점 파일, `server/src/test/resources/`, `.github/`, `.claude/`, `scripts/`, `worker/`, `ios/`, 다른 작업 폴더, 위 층의 intent·spec·plan은 안 된다. 공통 도우미는 더하기만. `build.gradle.kts`는 spec `Dependencies:`에 적은 의존성 줄만 |
+| 2 | 테스트 커밋(층의 첫 `test(`)이 채점 기준이다. 그 커밋은 테스트만 바꾼다. 구현 커밋은 있던 테스트 파일을 고치지 않는다. 뒤의 `test(` 커밋은 판정 줄을 지우거나 주석으로 감싸지 않고, 판정을 끄는 줄을 더하지 않는다. `준비 고침` 커밋은 준비 줄만 바꾼다(NOTE Changed setup). 판정 줄은 [`docs/dev/testing.md`](../../../docs/dev/testing.md) "Changing tests after the test commit"(Swift는 "Worker and iOS") |
+| 3 | 고칠 수 있는 곳만 바꿨다(허용 목록은 `scripts/ship_check.py` 맨 위). 채점 파일(ios의 `.swift-format`, `Chaekmeokja.xctestplan` 포함), `server/src/test/resources/`, `.github/`, `.claude/`, `scripts/`, `worker/`, 다른 작업 폴더, 위 층의 intent·spec·plan은 안 된다. 공통 도우미는 더하기만. `build.gradle.kts`와 `ios/**/Package.swift`의 `.package(`는 spec `Dependencies:`에 적은 의존성만. `.xcodeproj`에 원격 Swift 패키지(`XCRemoteSwiftPackageReference`)는 늘 안 된다 |
 | 5 | 있던 마이그레이션을 고치지 않았다. 새 마이그레이션은 main의 마지막보다 큰 번호이고, 지우거나 바꾸는 문장(DROP, RENAME, ALTER … TYPE 등)이 없다 |
 | 6 | PR 본문 Review focus가 정해진 네 불릿뿐이고 `Changed expectations: none`, `Unfixed high: none`이다. report.md Risk decisions에 `High` + `kept`가 없다 |
-| V | spec Verify ID마다, 이 스택이 바꾼 테스트 클래스에서 `<기능 ID> V<번호> …` 이름의 테스트가 CI에서 실행됐고 통과했다(건너뜀은 실패) |
-| red | 층마다 테스트 커밋을 그대로 받아(아래 층 코드 + 이 층 테스트) 새 테스트가 실패한다. 구현 전에도 통과한 테스트는 report.md Not tested에 그 V 번호와 이유가 있으면 NOTE |
+| V | spec Verify ID마다, 이 스택이 바꾼 테스트 클래스(Swift는 파일 이름 = 스위트)에서 `<기능 ID> V<번호> …` 이름의 테스트가 CI(`server-ci`의 `server-test-results`, `ios-ci`의 `ios-junit`)에서 실행됐고 통과했다(건너뜀·`withKnownIssue`는 실패) |
+| red | 층마다 테스트 커밋을 그대로 받아(아래 층 코드 + 이 층 테스트) 새 테스트가 실패한다. iOS 테스트는 이 Mac에서 `xcodebuild test`로 돌리고, 빌드가 안 되는 것도 실패로 친다. 구현 전에도 통과한 테스트는 report.md Not tested에 그 V 번호와 이유가 있으면 NOTE |
 
-- plan의 App-only(서버 테스트로 확인할 수 없는 것)는 검사하지 않는다. 끝에 목록으로만 보여 준다.
+- plan의 App-only(자동 테스트로 확인할 수 없는 것)는 검사하지 않는다. 끝에 목록으로만 보여 준다.
 
 ## 2. 머지
 
@@ -80,7 +82,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 **고치지 않고 바로 "멈출 때"로**
 
 - 검사 2(테스트 커밋 뒤 테스트를 고쳤다): 커밋마다 보는 검사라 뒤에 되돌리는 커밋을 더해도 남는다. 이력을 다시 쓰는 것은 `/build` 이어 가기의 몫이다.
-- 검사 3 중 경로가 `worker/`·`ios/`인 것: CI가 없어 고쳐도 확인할 길이 없다.
+- 검사 3 중 경로가 `worker/`인 것: CI가 없어 고쳐도 확인할 길이 없다.
 - 검사 5(마이그레이션): spec의 데이터 변경을 바꾸는 판단이라 `/design`의 몫이다.
 - 검사 6의 값: `Unfixed high`나 `Changed expectations`가 none이 아니거나, report.md에 `High` + `kept`가 있다.
 - 검사 V(Verify 테스트 없음): 지금 더하면 구현 전 실패(red)를 확인하지 못한다. 실패면 1처럼 고친다.
