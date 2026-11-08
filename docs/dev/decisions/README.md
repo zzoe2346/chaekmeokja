@@ -64,16 +64,16 @@
 | D07 | 멱등성 장부 | [0010](0010-idempotency.md) |
 | D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) |
 | D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) |
-| D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `work/2026-10-30-review/spec.md`, ERD |
-| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `work/2026-10-30-review/spec.md`, `ios/CLAUDE.md`, ERD |
-| D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `work/2026-10-30-session-capture/spec.md`, P-CAP-04 |
+| D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `work/2026-11-05-review-look-back/spec.md`, ERD |
+| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `work/2026-11-05-photo-capture/spec.md`, `work/2026-11-05-highlight-my-sentences/spec.md`, `ios/CLAUDE.md`, ERD |
+| D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `work/2026-11-05-photo-capture/spec.md`, P-CAP-04 |
 | D13 | 되짚어 보기 완료 트랜잭션 | [0013](0013-review-complete-transaction.md) |
 | D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) |
-| D15 | 제안과 해보기는 ID 하나(`ac_`) | `work/2026-10-30-action/spec.md` |
-| D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `work/2026-10-30-action/spec.md` |
+| D15 | 제안과 해보기는 ID 하나(`ac_`) | `work/2026-11-05-action-suggest/spec.md` |
+| D16 | 제안 실패 뒤 다시 받는 길은 없음. 다시 제안이 실패하면 횟수를 깎지 않음 | `work/2026-11-05-action-suggest/spec.md` |
 | D17 | 문장 삭제는 소프트 삭제 | `work/2026-11-05-highlight-my-sentences/spec.md`, ERD |
 | D18 | 복습 푸시에 `highlightId` | `work/2026-11-06-reminder-daily-review/spec.md` |
 | D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-11-05-highlight-my-sentences/spec.md` |
-| D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-10-30-review/spec.md`, REV-14, 시안 S08 |
+| D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-11-05-review-look-back/spec.md`, REV-14, 시안 S08 |
 | D21 | 임베딩 모델은 개인화 단계에서 정함 | [0025](0025-embedding-voyage.md)(2026-11-05 정함) |
 
