@@ -70,7 +70,7 @@ DEP_LINE = re.compile(
 # 판정 줄로 보는 것. 준비 고침 커밋이 이런 줄을 지우면 막는다. 시계 이동 값(advance)은 시간 시나리오의 입력이다
 JUDGMENT = re.compile(
     r'assert|expect|isEqualTo|isOk|isCreated|isNoContent|isNotFound|status\(|hasSize|contains|isEmpty|isTrue|isFalse'
-    r'|jsonPath|\.value\(|@Test|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
+    r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
     r'|#expect|#require|@Suite')
 
 # 더하기만으로 판정을 끄는 모양. 있던 테스트 파일(support 밖)에 더한 줄에 있으면 막는다.

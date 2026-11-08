@@ -235,6 +235,24 @@ class ShipCheckTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("Changed setup", p.stdout)
 
+    def test_setup_fix_changing_test_property_source_is_note(self):
+        # #156에서 멈춘 입력: @TestPropertySource는 준비 줄이다. @Test로 잘못 보면 안 된다
+        self.r.edit(TEST_FILE, "class ShelfTest extends AcceptanceTest {\n",
+                    '@TestPropertySource(properties = "chaekmeokja-test.openapi.build=first")\n'
+                    "class ShelfTest extends AcceptanceTest {\n")
+        self.r.commit("test(book): 테스트 더하기 (LIB-01)")
+        self.r.edit(TEST_FILE, "openapi.build=first", "openapi.build=second")
+        self.r.commit("test(book): 문서 설정 준비 고침 (LIB-01)")
+        p = self.r.ship(self.r.standard())
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("Changed setup", p.stdout)
+
+    def test_setup_fix_removing_test_annotation_still_fails(self):
+        # 대조군: @Test 자체를 지우는 것은 그대로 판정 줄이다
+        self.r.edit(TEST_FILE, "    @Test\n", "")
+        self.r.commit("test(book): 준비 고침 (LIB-01)")
+        self.assertFails(self.r.ship(self.r.standard()), "판정 줄")
+
     def test_setup_fix_changing_expectation_fails(self):
         self.r.edit(TEST_FILE, '404, "NOT_FOUND"', '200, "OK"')
         self.r.commit("test(book): 준비 고침 (LIB-01)")
