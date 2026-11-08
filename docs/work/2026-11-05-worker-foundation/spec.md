@@ -3,6 +3,7 @@
 intent: [intent.md](intent.md) · previous: none
 depends: 2026-11-05-photo-capture (`page_images`, `processing_jobs`를 만드는 `V8__photos_and_jobs.sql`, 큐에 `analyze_photo`를 넣는 쪽), 2026-11-05-review-look-back (`page_sentences`를 만드는 `V9__review.sql`), 2026-11-05-highlight-my-sentences (`highlights.embedding`·`text_version`, `processing_jobs.highlight_id`를 만드는 `V11__highlight.sql`, 큐에 `embed_highlight`를 넣는 쪽, "워커가 지킬 것")
 roadmap: 워커 (로드맵 워커 절에는 번호가 없다. `queue_status`는 999로 본다)
+linear: SEO-18
 
 큐 계약은 ADR [0011](../../dev/decisions/0011-job-queue-lease.md)·[0012](../../dev/decisions/0012-worker-writes-db.md), 테이블 모양은 [`photo-capture` spec](../2026-11-05-photo-capture/spec.md) "데이터", [`review-look-back` spec](../2026-11-05-review-look-back/spec.md) `page_sentences`, [`highlight-my-sentences` spec](../2026-11-05-highlight-my-sentences/spec.md) "데이터"·"워커가 지킬 것"을 따른다. 임베딩 모델은 ADR [0025](../../dev/decisions/0025-embedding-voyage.md).
 
