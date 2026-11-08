@@ -46,6 +46,10 @@ dependencies {
 	// ApplicationModules.verify()와 관계도. ArchUnit도 여기서 함께 들어온다(ArchitectureRulesTest가 쓴다)
 	testImplementation("org.springframework.modulith:spring-modulith-starter-test")
 	testImplementation("org.springframework.modulith:spring-modulith-docs")
+	// OpenAPI 문서 만들기(docs/common/openapi.yaml). 테스트에서만 쓴다: 운영 jar에 문서 주소가 생기지 않게(위험: 노출)
+	testImplementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0")
+	// 대표 응답을 문서 스키마(JSON Schema 2020-12)로 검증한다
+	testImplementation("com.networknt:json-schema-validator:3.0.9")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

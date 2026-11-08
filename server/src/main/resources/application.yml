@@ -143,3 +143,16 @@ chaekmeokja:
       jwks-uri: https://appleid.apple.com/auth/keys
       token-uri: https://appleid.apple.com/auth/token
       revoke-uri: https://appleid.apple.com/auth/revoke # 계정 삭제 때 토큰 해지(D01)
+
+# OpenAPI 문서(docs/common/openapi.yaml). springdoc은 테스트 classpath에만 있다(운영 jar에 문서 주소가 없다).
+# 문서 테스트(common.openapi)만 api-docs를 켠다. 아래는 그때의 만들기 설정이다
+springdoc:
+  api-docs:
+    enabled: false
+    version: openapi_3_1
+  writer-with-order-by-keys: true # 같은 코드면 같은 바이트(경로·스키마·속성 이름순)
+  paths-to-exclude: /error, /v1/error
+  show-actuator: false
+  default-produces-media-type: application/json # 응답은 JSON뿐이다(기본값 */*)
+  cache:
+    disabled: true # 요청마다 문서를 새로 만든다(V17: 두 번 만든 바이트가 같은지)
