@@ -11,7 +11,6 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.core.MethodParameter;
@@ -172,10 +171,10 @@ class OpenApiDocumentTest extends OpenApiDocs {
 	}
 
 	/**
-	 * V17의 두 번째 빌드: 문서 켬 설정에 아무 데도 쓰지 않는 값 하나를 더해 컨텍스트를 따로 띄운다.
+	 * V17의 두 번째 빌드: {@link OpenApiDocs}와 같은 설정이라 캐시된 같은 컨텍스트를 쓴다(컨텍스트를 더 띄우면 테스트 JVM 힙이 넘친다).
+	 * 문서 주소는 캐시를 꺼 두어(springdoc.cache.disabled) 요청마다 문서를 처음부터 다시 만든다. 그렇게 캐시를 끈 문서 주소가 다시 만든 문서다.
 	 * 테스트 메서드가 없어 JUnit이 돌리지 않는다. {@link #contextOf(Class)}로만 쓴다.
 	 */
-	@TestPropertySource(properties = "chaekmeokja-test.openapi.build=second")
 	static class SecondBuild extends OpenApiDocs {
 	}
 
