@@ -9,6 +9,8 @@ Reviewed: none
 - slice: 이번 스택은 사람이 시뮬레이터 컴포넌트 보기에서 모양을 본 뒤 머지한다(지휘 세션 요청). `/ship` 머지를 하지 않고 멈춘다.
 
 ## Assumptions
+- button-sentence-card: 보조 버튼은 `.borderedProminent`에 `surface` 틴트와 `ink` 글자로 만든다 (`.bordered`는 면이 틴트 옅은 색이라 design-system.md와 다름)
+- button-sentence-card: SentenceCard에 spec 표에 없는 `header`(머리말, 선택)를 더했다 (design-system.md "SentenceCard" 머리말)
 - slice: 누르는 동작(V12, V23, V24, V25)은 뷰 탐색 라이브러리 없이 컴포넌트의 `Parts` 순수 값에 담긴 동작 클로저를 불러 확인한다 (spec `Dependencies: none`, 접근성 문구를 순수 함수로 두는 spec 방식을 넓힘)
 - slice: 캔버스 v2-CaptureBlur의 흐린 사진 안내는 카메라 위 어두운 유리 카드지만, WarningCard는 `design-system.md`대로 `warning-tint` 면으로 만든다 (보드와 다르면 design-system.md를 따름)
 - slice: WarningCard 문구는 보드에서 가져온다. 흐림 "흐리게 찍혔어요" / "다시 찍을까요?", 인식 실패 "글자를 잘 읽지 못했어요" / "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?" (spec에 문구 없음)
@@ -24,6 +26,13 @@ Reviewed: none
 | tokens: 시스템 색 9개 매핑을 값으로 보지 않음 | Medium | kept | spec V2 범위가 커스텀 6개. 매핑은 design-system.md 색 표와 리뷰가 대조함 | tokens |
 | tokens: 에셋이 없으면 `.label`로 조용히 대체 | Low | kept | V2가 에셋 누락을 잡음 | tokens |
 | tokens: `sentenceMuted` 색을 쓰는 쪽이 입힘 | Low | kept | 단위 3 SelectRow에서 `inkSecondary`를 입힘 | tokens |
+| button-sentence-card: 보조 버튼 면이 `surface`가 아니라 `ink` 옅은 색 | Medium | fixed | design-system.md "Button" 보조 버튼은 `surface` 면 | button-sentence-card |
+| button-sentence-card: V22가 모양 값만 보고 뷰에 적용되는지 보지 않음 | Medium | kept | 테스트만 없는 것. 모양은 컴포넌트 보기에서 사람이 봄 | button-sentence-card |
+| button-sentence-card: 가장 큰 글자에서 버튼 접힘을 시스템 버튼에 맡김 | Medium | kept | V6가 높이와 너비를 잼. 잘림은 사람 확인(App-only) | button-sentence-card |
+| button-sentence-card: 뷰가 `Parts`의 줄 수와 전체 보기를 그리는지 테스트가 안 봄 | Medium | kept | plan의 `Parts` 방식. 뷰는 `Parts` 값만 그림 | button-sentence-card |
+| button-sentence-card: `DSPartAction`이 `Sendable`이 아님 | Low | kept | `@MainActor` 안에서만 씀 | button-sentence-card |
 
 ## Not tested
+- button-sentence-card: 버튼 면과 글자 색, 캡슐이 실제로 그려지는지, 보조와 유리 버튼의 가장 큰 글자 크기, `Parts`가 뷰에 이어지는지(줄 수, 큰따옴표, 전체 보기, 출처 한 줄과 두 줄 전환). 사람이 컴포넌트 보기에서 본다
+- button-sentence-card: 한글 단어 단위 줄바꿈. SwiftUI `Text`에 그 설정이 없어(iOS 26 SDK에서 찾음) 시스템 기본으로 두었다. 사람 확인 필요
 - tokens: `SentenceStyle`의 글꼴·줄 간격 값, 시스템 색 9개 매핑, `AccentColor`와 `brand`가 같은지(지금은 같은 파일)
