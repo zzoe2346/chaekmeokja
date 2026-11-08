@@ -1,6 +1,6 @@
 # Report: iOS 디자인 시스템 컴포넌트 7종
 
-plan: [plan.md](plan.md) · Stack: #161~#167
+plan: [plan.md](plan.md) · Stack: #161~#166, #173
 
 Stopped: none
 Reviewed: none
