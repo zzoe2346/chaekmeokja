@@ -103,6 +103,24 @@ def pytest_display_name(line):
     return value if isinstance(value, str) else None
 
 
+# 이름 인자를 다음 줄로 감싼 시작 줄. swift-format은 긴 `@Test("…")`를 `@Test(` / `"…"` / `)`로 쓴다
+_WRAPPED_OPEN = re.compile(r'@(?:Test|DisplayName|pytest\.mark\.display)\(\s*$')
+
+
+def join_wrapped(lines):
+    """`@Test(`처럼 여는 괄호에서 끝난 줄을 다음 줄과 이어 붙인다. 나머지 줄은 그대로 둔다."""
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if _WRAPPED_OPEN.search(line) and i + 1 < len(lines):
+            out.append(line.rstrip() + lines[i + 1].strip())
+            i += 2
+            continue
+        out.append(line)
+        i += 1
+    return out
+
+
 def test_name(path, line):
     """파일 종류에 맞게 읽은 테스트 이름. .swift는 @Test, .py는 @pytest.mark.display, 나머지는 @DisplayName"""
     if path.endswith(".swift"):

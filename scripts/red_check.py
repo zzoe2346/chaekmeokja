@@ -62,11 +62,18 @@ def is_test_file(path):
 def added_tests(commit):
     """T가 더한 테스트 [(클래스, 이름)]와, 그 파일들에 T 전부터 있던 이름 {클래스: 이름 집합}"""
     out = git("diff", "--no-ext-diff", "-U0", commit + "^", commit, "--", "server/src/test/java", "ios", "worker/tests")
-    added, before, cur = [], {}, None
+    # 파일별로 더한 줄을 모은다. 감싼 `@Test(` 다음 줄의 이름을 이어 읽으려면 한 파일의 줄이 함께 있어야 한다
+    files, cur = [], None
     for line in out.splitlines():
         if line.startswith("+++ "):
             cur = line[6:] if line.startswith("+++ b/") and is_test_file(line[6:]) else None
+            if cur:
+                files.append((cur, []))
         elif line.startswith("+") and cur:
+            files[-1][1].append(line[1:])
+    added, before = [], {}
+    for cur, lines in files:
+        for line in test_names.join_wrapped(lines):
             n = test_names.test_name(cur, line)
             # 공통 도우미의 자기 시험(가짜 서버 등)은 서버를 확인하지 않아 늘 통과한다. V 번호가 없으면 Verify 테스트가 아니니 뺀다
             if n is not None and cur.startswith((SUPPORT, WORKER_SUPPORT)) and not test_names.verify_ids(n):
@@ -76,7 +83,8 @@ def added_tests(commit):
                 if class_name(cur) not in before:
                     p = subprocess.run(GIT + ["show", "%s^:%s" % (commit, cur)], capture_output=True, text=True)
                     old = p.stdout.splitlines() if p.returncode == 0 else []
-                    before[class_name(cur)] = {x for x in (test_names.test_name(cur, o) for o in old) if x is not None}
+                    names = (test_names.test_name(cur, o) for o in test_names.join_wrapped(old))
+                    before[class_name(cur)] = {x for x in names if x is not None}
     return added, before
 
 

@@ -768,7 +768,7 @@ def check_verify_source(res, ids, base, top):
     for root, read in [("server/src/test", test_names.display_name), ("ios", test_names.swift_test_name),
                        (WORKER_TEST_ROOT, test_names.pytest_display_name)]:
         _, added = diff_lines(base, top, root)
-        names += [n for n in map(read, added) if n is not None]
+        names += [n for n in map(read, test_names.join_wrapped(added)) if n is not None]
     for vid in ids:
         if not names_for(vid, names):
             res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName·@Test(\"…\")·@pytest.mark.display에 없다" % vid)
