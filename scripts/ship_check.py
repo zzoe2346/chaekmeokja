@@ -46,7 +46,16 @@ SCORING_FILES = {
     TEST_ROOT + "common/error/ErrorCodeDocTest.java",
     "ios/.swift-format",
     "ios/Chaekmeokja.xctestplan",
+    "worker/tests/conftest.py",
+    "worker/tests/test_boundaries.py",
 }
+
+# 워커(docs/work/2026-11-05-worker-foundation/spec.md "도구 PR이 쓸 것")
+WORKER_TEST_ROOT = "worker/tests/"
+WORKER_SUPPORT = WORKER_TEST_ROOT + "support/"
+WORKER_PYPROJECT = "worker/pyproject.toml"
+# 작업 폴더 흐름에서 고칠 수 있는 워커 파일. pyproject.toml의 의존성은 check_pyproject가 본다
+WORKER_ALLOWED = re.compile(r'^worker/(src/|tests/|pyproject\.toml$|uv\.lock$|\.python-version$)')
 
 # iOS 테스트 파일: 앱 테스트 타깃과 로컬 패키지의 Tests/. 파일 하나에 @Suite 하나, 이름은 파일 이름과 같다
 IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/)')
@@ -57,11 +66,16 @@ SWIFT_DEP_LINE = re.compile(r'\.package\(\s*(?:name:\s*"[^"]*",\s*)?(url|path):\
 
 
 def is_test_path(p):
-    return p.startswith("server/src/test/") or IOS_TEST.match(p) is not None
+    return p.startswith("server/src/test/") or IOS_TEST.match(p) is not None or p.startswith(WORKER_TEST_ROOT)
 
 
-# 고쳐도 되지만 사람이 볼 수 있게 NOTE로 남기는 곳
-NOTE_PATHS = [r"^(.+/)?CLAUDE\.md$", r"^docs/dev/testing\.md$"]
+def is_support(p):
+    """준비 고치기 자리(공통 도우미). 서버는 acceptance/support, 워커는 tests/support"""
+    return p.startswith(SUPPORT) or p.startswith(WORKER_SUPPORT)
+
+
+# 고쳐도 되지만 사람이 볼 수 있게 NOTE로 남기는 곳. .env.example은 새 설정의 빈 줄을 더할 때 고친다
+NOTE_PATHS = [r"^(.+/)?CLAUDE\.md$", r"^docs/dev/testing\.md$", r"^\.env\.example$"]
 
 DEP_LINE = re.compile(
     r'^\s*(implementation|testImplementation|runtimeOnly|testRuntimeOnly|compileOnly|annotationProcessor|developmentOnly)'
@@ -71,7 +85,8 @@ DEP_LINE = re.compile(
 JUDGMENT = re.compile(
     r'assert|expect|isEqualTo|isOk|isCreated|isNoContent|isNotFound|status\(|hasSize|contains|isEmpty|isTrue|isFalse'
     r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
-    r'|#expect|#require|@Suite')
+    r'|#expect|#require|@Suite'
+    r'|\braises\(|@pytest\.mark\.|\bdef test_')
 
 # 더하기만으로 판정을 끄는 모양. 있던 테스트 파일(support 밖)에 더한 줄에 있으면 막는다.
 # 주석으로 감싸는 것(/* */)은 code_lines가 판정 줄이 사라진 것으로 잡는다
@@ -79,6 +94,9 @@ NEUTRALIZE = re.compile(r'\bcatch\s*\(|@Disabled|\breturn\s*;|System\.exit|@Exte
                         r'|\bif\s*\(.*\)\s*\w+\s*=')
 # Swift Testing에서 판정을 끄는 모양: 끄기·조건부 켜기 특성, 알려진 실패로 감싸기, 함수 중간의 빈 return
 NEUTRALIZE_SWIFT = re.compile(r'\.disabled\b|\.enabled\(\s*if:|\bwithKnownIssue\b|^\s*return\s*$')
+# pytest에서 판정을 끄는 모양: 건너뛰기·알려진 실패 표시, 예외 삼키기, 함수 중간의 빈 return, 프로세스 끝내기
+NEUTRALIZE_PY = re.compile(r'\bpytest\.(mark\.)?(skip|skipif|xfail|importorskip)\b|\bexcept\b|\bsuppress\('
+                           r'|^\s*return\s*$|\bsys\.exit\(|\bos\._exit\(')
 
 MIGRATION_DANGER = re.compile(
     r'\bDROP\s+(TABLE|COLUMN|INDEX|CONSTRAINT|SCHEMA|VIEW|TYPE)\b|\bRENAME\b|\bTRUNCATE\b|\bDELETE\s+FROM\b'
@@ -250,15 +268,19 @@ def check_commits(res, layer, base, head):
                 continue
             if st != "M":
                 continue  # 새 파일은 ArchitectureRulesTest와 구현 전 실패(--red)가 본다
-            old_code = code_lines(show(parent, p) or "")
-            new_code = code_lines(show(c, p) or "")
-            # 판정 줄은 주석을 걷어 낸 코드에 그대로 남아 있어야 한다(/* */로 감싸 끄는 것도 잡힌다)
+            read_code = py_code_lines if p.endswith(".py") else code_lines
+            old_code = read_code(show(parent, p) or "")
+            new_code = read_code(show(c, p) or "")
+            # 판정 줄은 주석을 걷어 낸 코드에 그대로 남아 있어야 한다(/* */, 파이썬 문자열로 감싸 끄는 것도 잡힌다)
             lost = multiset_missing([l for l in old_code if JUDGMENT.search(l)], new_code)
             removed, added = diff_lines(parent, c, p)
-            if p.endswith(".swift"):
-                bad_added = [l.strip() for l in added if NEUTRALIZE_SWIFT.search(l)]
+            if p.endswith(".swift") or (p.endswith(".py") and not is_support(p)):
+                pattern = NEUTRALIZE_SWIFT if p.endswith(".swift") else NEUTRALIZE_PY
+                bad_added = [l.strip() for l in added if pattern.search(l)]
                 if bad_added:
                     res.add("FAIL", layer, "2", "%s %s 에 판정을 끌 수 있는 줄을 더했다: %s" % (short, p, bad_added[0][:100]))
+            elif p.endswith(".py"):
+                pass  # 워커 공통 도우미는 서버 support처럼 판정 줄만 지킨다
             elif not p.startswith(SUPPORT):
                 bad_added = [l.strip() for l in added if NEUTRALIZE.search(l)]
                 shadow = support_static_names(c)
@@ -356,6 +378,23 @@ def code_lines(java):
     return out
 
 
+def py_code_lines(source):
+    """주석(#)을 걷어 낸 파이썬 코드 줄(낱말 사이 공백 하나). 여러 줄 문자열은 한 줄로 친다.
+    그래서 판정 줄을 주석이나 세 따옴표 문자열로 감싸면 그 줄이 사라진 것으로 잡힌다. 읽지 못하면 줄 그대로"""
+    import io
+    import tokenize
+    skip = {tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT,
+            tokenize.ENCODING, tokenize.ENDMARKER}
+    rows = {}
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+            if tok.type not in skip:
+                rows.setdefault(tok.start[0], []).append(tok.string)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return [" ".join(l.split()) for l in source.splitlines() if l.strip()]
+    return [" ".join(" ".join(rows[n]).split()) for n in sorted(rows)]
+
+
 def multiset_missing(needed, have):
     pool = {}
     for l in have:
@@ -390,6 +429,8 @@ def allowed_path(path, folder, bottom):
         return True, False  # 내용은 check_build_file이 본다
     if path.startswith("ios/"):
         return True, False  # Package.swift·project.pbxproj의 의존성은 check_ios_dependencies가 본다
+    if WORKER_ALLOWED.match(path):
+        return True, False
     return False, False
 
 
@@ -454,11 +495,16 @@ def check_paths(res, layer, folder, base, head, bottom, spec_text, main_ref="mai
     rows = name_status(base, head)
     for st, p in rows:
         ok, note = allowed_path(p, folder, bottom)
-        if not ok:
+        if p in SCORING_FILES and st != "D" and not git_ok("cat-file", "-e", "%s:%s" % (main_ref, p)):
+            # main에 아직 없는 채점 파일은 그 도메인의 첫 폴더가 만든다(워커 conftest.py 등). 사람이 보게 남긴다
+            res.add("NOTE", layer, "3", "main에 없던 채점 파일을 만들었다(%s): %s" % (st, p))
+        elif not ok:
             res.add("FAIL", layer, "3", "고칠 수 없는 곳을 바꿨다(%s): %s" % (st, p))
         elif note:
             res.add("NOTE", layer, "3", "지침 파일을 바꿨다(%s): %s" % (st, p))
-        if p.startswith(SUPPORT):
+        if p == WORKER_PYPROJECT and st in "AM":
+            check_pyproject(res, layer, base, head, spec_text)
+        if is_support(p):
             if st in "DR":
                 res.add("FAIL", layer, "3", "공통 도우미를 지우거나 옮겼다: %s" % p)
             elif st == "M":
@@ -498,6 +544,60 @@ def check_build_file(res, layer, base, head, spec_text):
             res.add("NOTE", layer, "3", "spec Dependencies에 적힌 의존성을 더했다: %s" % coord)
         else:
             res.add("FAIL", layer, "3", "spec Dependencies에 없는 의존성: %s" % coord)
+
+
+def py_package(requirement):
+    """`psycopg[binary]>=3.2` → `psycopg`. 이름은 PEP 503처럼 소문자, `_`·`.`은 `-`로"""
+    m = re.match(r'\s*([A-Za-z0-9][A-Za-z0-9._\-]*)', requirement)
+    return re.sub(r'[-_.]+', '-', m.group(1)).lower() if m else None
+
+
+def pyproject_dependencies(text):
+    """[project] dependencies와 [dependency-groups]의 패키지 이름 집합. Python 3.9에 tomllib이 없어 줄로 읽는다.
+    배열은 `이름 = [` 로 시작해 `]` 로 끝나는 줄들이다(uv가 쓰는 모양)."""
+    names, table, in_array = set(), None, False
+    for raw in (text or "").splitlines():
+        # 따옴표 밖의 # 뒤는 주석이다
+        line = re.sub(r'("[^"]*"|\'[^\']*\')|#.*$', lambda m: m.group(1) or "", raw).strip()
+        if not in_array:
+            h = re.match(r'^\[([^\[\]]+)\]$', line)
+            if h:
+                table = h.group(1).strip()
+                continue
+            a = re.match(r'^([A-Za-z0-9_\-"]+)\s*=\s*\[(.*)$', line)
+            if not a:
+                continue
+            key = a.group(1).strip('"')
+            if not ((table == "project" and key == "dependencies") or table == "dependency-groups"):
+                continue
+            in_array, line = True, a.group(2)
+        for s in re.findall(r'"([^"]+)"|\'([^\']+)\'', line):
+            name = py_package(s[0] or s[1])
+            if name:
+                names.add(name)
+        if "]" in re.sub(r'"[^"]*"|\'[^\']*\'', '', line):
+            in_array = False
+    return names
+
+
+def spec_py_packages(spec_text):
+    """spec `Dependencies:` 줄에 백틱으로 적은 파이썬 패키지. 괄호 안(비교한 대안)은 치지 않는다"""
+    text = re.sub(r'\([^)]*\)', '', spec_dependency_text(spec_text))
+    return {n for n in (py_package(x) for x in re.findall(r'`([^`]+)`', text)) if n}
+
+
+def check_pyproject(res, layer, base, head, spec_text):
+    """검사 3: worker/pyproject.toml에 더한 의존성은 spec Dependencies에 적은 것만. 설정(ruff·pytest) 줄은 자유"""
+    before = pyproject_dependencies(show(base, WORKER_PYPROJECT))
+    after = pyproject_dependencies(show(head, WORKER_PYPROJECT))
+    listed = spec_py_packages(spec_text)
+    for name in sorted(after - before):
+        if name in listed:
+            res.add("NOTE", layer, "3", "spec Dependencies에 적힌 파이썬 패키지를 더했다: %s" % name)
+        else:
+            res.add("FAIL", layer, "3", "spec Dependencies에 없는 파이썬 패키지: %s" % name)
+    for name in sorted(before - after):
+        res.add("NOTE", layer, "3", "파이썬 패키지를 뺐다: %s" % name)
 
 
 def migration_version(path):
@@ -613,7 +713,15 @@ def test_classes(paths):
         m = IOS_SUITE_FILE.match(p)
         if m:
             out.add(m.group(1))
+        if p.startswith(WORKER_TEST_ROOT) and p.endswith(".py"):
+            # pytest JUnit의 classname은 worker/ 기준 모듈 이름이다(tests.test_jobs, 클래스 안이면 tests.test_jobs.TestX)
+            out.add(p[len("worker/"):-3].replace("/", "."))
     return out
+
+
+def in_classes(cls, classes):
+    """JUnit classname이 바뀐 테스트 클래스(또는 파이썬 모듈 안의 클래스)인가"""
+    return cls in classes or any(cls.startswith(c + ".") for c in classes if c.startswith("tests."))
 
 
 def read_junit(junit_dir):
@@ -628,7 +736,7 @@ def read_junit(junit_dir):
                 status = "skipped"
             else:
                 status = "passed"
-            cases[(tc.get("classname").split("$")[0], tc.get("name"))] = status
+            cases[((tc.get("classname") or "").split("$")[0], tc.get("name"))] = status
     return cases
 
 
@@ -638,7 +746,7 @@ def names_for(vid, names):
 
 
 def check_verify(res, ids, cases, classes):
-    mine = {name: st for (cls, name), st in cases.items() if cls in classes}
+    mine = {name: st for (cls, name), st in cases.items() if in_classes(cls, classes)}
     missing = 0
     for vid in ids:
         hits = names_for(vid, mine)
@@ -657,21 +765,23 @@ def check_verify(res, ids, cases, classes):
 def check_verify_source(res, ids, base, top):
     """JUnit 결과가 없을 때: 더한 @DisplayName·@Test("…") 문자열에서만 찾는다(실행 여부는 모른다)"""
     names = []
-    for root, read in [("server/src/test", test_names.display_name), ("ios", test_names.swift_test_name)]:
+    for root, read in [("server/src/test", test_names.display_name), ("ios", test_names.swift_test_name),
+                       (WORKER_TEST_ROOT, test_names.pytest_display_name)]:
         _, added = diff_lines(base, top, root)
         names += [n for n in map(read, added) if n is not None]
     for vid in ids:
         if not names_for(vid, names):
-            res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName·@Test(\"…\")에 없다" % vid)
+            res.add("FAIL", "stack", "V", "V%d 가 더한 @DisplayName·@Test(\"…\")·@pytest.mark.display에 없다" % vid)
     res.add("NOTE", "stack", "V", "JUnit 결과 없이 소스만 봤다. 실행·통과는 확인하지 않았다(--junit)")
 
 
 # (워크플로, 아티팩트, 그 결과가 있어야 하는 경로). 바뀐 경로가 없는 쪽은 잡이 건너뛰어 아티팩트가 없다
-JUNIT_SOURCES = [("server-ci.yml", "server-test-results", "server/"), ("ios-ci.yml", "ios-junit", "ios/")]
+JUNIT_SOURCES = [("server-ci.yml", "server-test-results", "server/"), ("ios-ci.yml", "ios-junit", "ios/"),
+                 ("worker-ci.yml", "worker-test-results", "worker/")]
 
 
 def download_junit(top_branch, paths):
-    """맨 위 층의 CI 결과를 받는다. 이 스택이 바꾼 쪽(server/·ios/)의 결과는 반드시 있어야 한다"""
+    """맨 위 층의 CI 결과를 받는다. 이 스택이 바꾼 쪽(server/·ios/·worker/)의 결과는 반드시 있어야 한다"""
     branch = top_branch.replace("origin/", "", 1)
     head_sha = git("rev-parse", top_branch).strip()
     d = tempfile.mkdtemp(prefix="ship-junit-")
@@ -693,7 +803,7 @@ def download_junit(top_branch, paths):
             continue
         got += 1
     if not got:
-        raise RuntimeError("받은 테스트 결과가 없다(server-ci·ios-ci)")
+        raise RuntimeError("받은 테스트 결과가 없다(server-ci·ios-ci·worker-ci)")
     return d
 
 

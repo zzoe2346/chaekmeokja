@@ -56,7 +56,7 @@ intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 테스
 - 같은 기능을 다시 바꾸면 새 폴더를 만든다. 머지된 폴더는 기록으로 두고, 새 spec 맨 위에 `previous:`로 이어받는 폴더를 적는다.
 - **스택**: 맨 아래가 문서 층(`work/<폴더>/docs`: intent, spec, plan)이고, 그 위로 plan의 단위 하나가 PR 하나(`work/<폴더>/<단위 이름>`)다. 단위가 하나뿐이면 문서 PR과 구현 PR 둘이다.
 - 구현하다 plan과 달라지면 그 단위의 층에서 report.md Changes에 한 줄 더한다. plan은 고치지 않는다. 진행 체크는 하지 않는다. 진행은 스택 PR이 보여 준다.
-- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전, 몰아 보기의 `Reviewed:` 줄. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버·iOS 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다. ios 폴더는 서버처럼 `/queue` → `/ship`으로 머지하고(`ios-ci`), worker 폴더는 아직 `/queue`가 꺼내지 않는다.
+- 폴더 없이 하는 것: 문서 오타, 주석, CI·도구 손질(`.claude/`, `.github/`, `scripts/`), 채점 파일(`testing.md` "Machine checks"), 의존성 패치 버전, 몰아 보기의 `Reviewed:` 줄. `/ship`이 이런 변경에서 멈추고, Verify ID가 서버·iOS·워커 테스트에 없으면 멈추므로 작업 폴더로 하지 않는다. ios·worker 폴더도 서버처럼 `/queue` → `/ship`으로 머지한다(`ios-ci`, `worker-ci`).
 
 ## 기능 ID 읽는 법
 

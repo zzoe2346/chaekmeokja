@@ -1,10 +1,11 @@
 """테스트 이름 읽기와 Verify 번호 찾기. ship_check.py와 red_check.py가 같이 쓴다.
 
-Java는 @DisplayName("…"), Swift는 @Test("…")에서 이름을 읽는다.
+Java는 @DisplayName("…"), Swift는 @Test("…"), Python(워커)은 @pytest.mark.display("…")에서 이름을 읽는다.
 소스의 @DisplayName 글자와 JUnit 결과(XML)의 이름은 늘 같지 않다(이스케이프 `\\'`, 이어 붙인 문자열 등).
 그래서 이름 전체를 맞대지 않고, Java 문자열을 풀어서 읽고 "테스트 클래스 + Verify 번호"로 맞춘다.
 """
 
+import ast
 import re
 
 _LITERAL = r'"(?:[^"\\]|\\.)*"'
@@ -84,9 +85,31 @@ def swift_test_name(line):
     return swift_string(m.group(1)[1:-1])
 
 
+# @pytest.mark.display("…") 또는 '…'. 접두어(r·u)가 붙어도 읽고, 한 줄 안의 문자열 하나만 본다
+_PY_LITERAL = r'[rRuU]?(?:"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\')'
+_PYTEST_DISPLAY = re.compile(r'@pytest\.mark\.display\(\s*(%s)\s*\)' % _PY_LITERAL)
+
+
+def pytest_display_name(line):
+    """줄에 @pytest.mark.display("…")가 있으면 풀어 읽은 이름, 없으면 None.
+    워커 conftest.py가 이 글을 JUnit testcase 이름으로 바꾼다(worker-foundation spec "테스트")."""
+    m = _PYTEST_DISPLAY.search(line)
+    if not m:
+        return None
+    try:
+        value = ast.literal_eval(m.group(1))
+    except (ValueError, SyntaxError):
+        return None
+    return value if isinstance(value, str) else None
+
+
 def test_name(path, line):
-    """파일 종류에 맞게 읽은 테스트 이름. .swift는 @Test, 나머지는 @DisplayName"""
-    return swift_test_name(line) if path.endswith(".swift") else display_name(line)
+    """파일 종류에 맞게 읽은 테스트 이름. .swift는 @Test, .py는 @pytest.mark.display, 나머지는 @DisplayName"""
+    if path.endswith(".swift"):
+        return swift_test_name(line)
+    if path.endswith(".py"):
+        return pytest_display_name(line)
+    return display_name(line)
 
 
 def verify_ids(name):

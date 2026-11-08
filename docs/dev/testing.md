@@ -108,7 +108,12 @@
 
 ## Worker and iOS
 
-- **worker**: 아직 테스트 규칙과 CI가 없다. `/queue`가 꺼내지 않고, `/ship`은 `worker/` 변경이 있으면 멈춘다. `worker/CLAUDE.md`의 명령을 따른다.
+- **worker**: 서버처럼 `/queue` → `/ship`으로 머지한다. CI는 `worker-ci`(ruff, pytest + Testcontainers), 도구와 명령은 [`worker-foundation` spec](../work/2026-11-05-worker-foundation/spec.md) "도구 PR이 쓸 것".
+  - 이름은 `@pytest.mark.display("<기능 ID> V<번호> <설명>")`. `conftest.py`가 이것을 JUnit 이름으로 바꾼다. 검사 V는 `worker/` 기준 모듈 이름(`tests.test_jobs`)을 테스트 클래스로 본다.
+  - 테스트 커밋은 `worker/tests/`만 바꾼다. 첫 층의 테스트 커밋에는 `pyproject.toml`이 없어 돌릴 수 없으므로, 구현 전 실패 검사는 그것을 실패로 친다. 불러올 코드가 없어 모으기에서 실패한 파일도 같다.
+  - 판정 줄: `assert`, `raises(`, `@pytest.mark.…`, `def test_`. 있던 테스트 파일에 판정을 끄는 줄(`pytest.skip`·`skipif`·`xfail`, `except`, `suppress(`, `return` 한 줄, `sys.exit(`)을 더하지 않는다. 주석이나 세 따옴표 문자열로 감싸도 판정 줄이 사라진 것으로 본다.
+  - 의존성: `pyproject.toml`의 `[project] dependencies`와 `[dependency-groups]`에 더한 패키지는 spec `Dependencies:`에 백틱으로 적은 것만(괄호 안 비교 대안은 치지 않는다). ruff·pytest 설정 줄은 자유.
+  - 채점 파일: 워커 `tests/`의 `conftest.py`, `test_boundaries.py`. main에 아직 없으면 첫 폴더가 만들 수 있다(NOTE).
 - **iOS**: 서버처럼 `/queue` → `/ship`으로 머지한다. CI는 `ios-ci`(개발 Mac의 셀프 호스티드 러너), 명령은 `ios/CLAUDE.md`의 명령 절.
   - Swift Testing만 쓴다. 테스트 파일 하나에 `@Suite` 구조체 하나, 이름은 파일 이름과 같다(`RootModelTests.swift` → `struct RootModelTests`). 검사 V가 파일 이름을 스위트 이름으로 본다.
   - 이름은 `@Test("<기능 ID> V<번호> <설명>")`. 예: `@Test("IOS-01 V1 앱 최소 iOS는 26.0이다")`.

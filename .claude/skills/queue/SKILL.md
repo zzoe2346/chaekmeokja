@@ -19,7 +19,7 @@ python3 -I scripts/queue_status.py
 
 - `ready`만 꺼낸다. 스크립트가 보인 순서(spec의 `roadmap:` 번호 → 폴더 날짜) 그대로.
 - `started`는 손댄 흔적이 있는 폴더다(plan만 있음, 층은 있고 PR 없음, PR 열림, `Stopped:`). 사람의 답 없이 다시 꺼내지 않고 끝에 이유와 함께 보여 준다. 사람이 "이어 가"라고 하면 `/build <폴더>`(이어 가기)를 부른다.
-- `waiting`은 depends를 기다리고, `skipped`(worker)와 `invalid`는 끝에 목록으로만 보인다.
+- `waiting`은 depends를 기다리고, `invalid`는 끝에 목록으로만 보인다.
 
 ## 2. 하나 꺼내서 돌리기
 
