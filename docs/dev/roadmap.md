@@ -32,7 +32,7 @@
 
 ## iOS
 
-서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 범위와 기반 결정(최소 iOS 버전, 상태 관리, 프로젝트 구성, API 클라이언트)은 iOS를 시작할 때 `/design`으로 정한다. 옛 초안은 닫은 #21(브랜치 `docs/ios-decisions`)에 참고용으로 있다.
+서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 기반 결정(최소 iOS 버전, 상태 관리, 프로젝트 구성, API 클라이언트)과 빈 앱 뼈대: 완료 #150~#151 (`docs/work/2026-11-08-ios-foundation/`, ADR 0027~0031).
 
 ## MVP 밖
 
