@@ -1,0 +1,85 @@
+import Foundation
+
+/// 문장이 나온 책. 책이 지워졌으면 문장의 `book`이 nil이다.
+public struct HighlightBookLabel: Sendable, Equatable, Codable {
+    public var id: String
+    public var title: String
+
+    public init(id: String, title: String) {
+        self.id = id
+        self.title = title
+    }
+}
+
+/// 내 문장 목록의 문장 하나.
+public struct Highlight: Sendable, Equatable, Codable {
+    public var id: String
+    public var text: String
+    public var page: Int?
+    public var savedAt: Date
+    public var book: HighlightBookLabel?
+
+    public init(id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?) {
+        self.id = id
+        self.text = text
+        self.page = page
+        self.savedAt = savedAt
+        self.book = book
+    }
+}
+
+/// 문장 커서 한 쪽.
+public struct HighlightPage: Sendable, Equatable, Codable {
+    public var items: [Highlight]
+    /// 마지막 쪽이면 nil. 불투명 값이라 받은 그대로 돌려준다.
+    public var nextCursor: String?
+
+    public init(items: [Highlight], nextCursor: String?) {
+        self.items = items
+        self.nextCursor = nextCursor
+    }
+}
+
+/// 내 문장 목록(S12).
+public protocol HighlightsAPI: Sendable {
+    /// `GET /highlights`. nil인 값은 쿼리에 넣지 않는다. `limit`은 보내지 않는다(서버 기본).
+    /// - Throws: `APIError`
+    func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage
+}
+
+/// 상태를 가리지 않은 책 목록. 내 문장의 책 고르기가 쓴다.
+public protocol AllBooksAPI: Sendable {
+    /// `GET /books`, `status` 없이.
+    /// - Throws: `APIError`
+    func allBooks(cursor: String?) async throws -> BookPage
+}
+
+extension APIService: HighlightsAPI {
+    public func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage {
+        // 생성 코드가 `book`(`anyOf: [$ref, null]`)을 빼므로 직접 읽는다(RawJSON).
+        let path = RawJSON.path(
+            "/highlights",
+            query: [("bookId", bookId), ("q", query), ("cursor", cursor)]
+        )
+        return try await getJSON(HighlightPage.self, path: path, operationID: "highlightList")
+    }
+}
+
+extension APIService: AllBooksAPI {
+    public func allBooks(cursor: String?) async throws -> BookPage {
+        let output: Operations.bookList.Output
+        do {
+            output = try await client.bookList(query: .init(status: nil, cursor: cursor, limit: nil))
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
+            return BookPage(items: body.items.map(Book.init(response:)), nextCursor: body.nextCursor)
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+}

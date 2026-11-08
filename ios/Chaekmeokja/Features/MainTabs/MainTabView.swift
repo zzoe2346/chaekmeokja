@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 탭 3개. 서재는 `LibraryView`, 문장과 해보기는 그 화면 폴더가 채울 때까지 빈 상태다.
+/// 탭 3개. 서재는 `LibraryView`, 문장은 `MySentencesView`, 해보기는 그 화면 폴더가 채울 때까지 빈 상태다.
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
 
@@ -31,7 +31,9 @@ struct MainTabView: View {
                     bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength
                 )
             )
-        case .highlights, .actions:
+        case .highlights:
+            NavigationStack { MySentencesView() }
+        case .actions:
             ComingSoonView(title: tab.title)
         }
     }
