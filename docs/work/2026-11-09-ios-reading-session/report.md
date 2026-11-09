@@ -2,10 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build: 통과시킬 수 없음 book-picker (먼저 머지: #218)
 Reviewed: none
 
 ## Read first
+- 2: 머지된 LIB-03 V28·V29·V31·V32·V33이 "책 있는 서재(읽는 책 1, 다 읽은 책 4)에서 독서 시작 → 책 추가 시트"를 판정해 이 층에서 실패함. spec SES-01은 같은 입력에 책 고르기 시트. 판정 줄은 그대로 두고 서재 준비만 책 없는 서재로 바꾸는 폴더 없는 PR #218을 올림. 머지 뒤 `/build`를 다시 부르면 단위 3부터 이어 감 (spec과 부딪힘)
 - design: 갈 곳 없는 사진(세션 없어짐, 마친 세션, 한도, 413·422)은 큐에서 지움 (spec Decisions, 위험: 작업유실)
 - design: 큐의 같은 사진은 한 번에 한 단계만 돌아 PUT이 둘 뜨지 않게 함 (spec Decisions, 위험: 동시성)
 - design: 외 4개는 spec Decisions (마치기 키, 사진 키 만드는 때, 다시 부르기 간격, 흐림 기준 칸)
@@ -18,6 +19,9 @@ Reviewed: none
 - slice: V41(바뀐 사진 캐시 지우기)은 단위 5에서 큐에 `replacesPhotoId`로 바로 넣어 확인함 (다시 찍기 화면은 단위 12)
 - slice: V65(로그에 본문·서명 주소 없음)는 V29·V34·V58 시나리오가 모두 생기는 단위 11에 둠
 - slice: V73(깨진 세션 json)은 마치기 키가 생기는 단위 11에 둠 (`nextShotOrder` 부분은 단위 6에서도 생기지만 한 줄은 한 단위에)
+- 2: 책 고르기의 404 뒤에는 읽는 책 첫 쪽만 다시 부름. 펼친 다 읽은 책 목록은 그대로 (spec "목록을 다시 불러온다"에 범위 없음)
+- 2: 404·연결 실패가 아닌 세션 시작 에러(5xx, 다른 4xx)는 모두 "잠시 뒤에 다시 해 주세요" (spec은 5xx만 적음)
+- 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
 - 1: `/app-config`의 `blurWarnBelow`를 문서에서 필수가 아닌 칸으로 둠(`Policies`에 `@JsonInclude(NON_NULL)`, `@Nullable Double`). 값은 늘 내려감. 이미 머지된 `AuthHeaderTests`(IOS-12 V4)가 이 칸 없는 JSON을 생성 클라이언트로 읽어, 필수면 디코딩이 깨짐
@@ -31,8 +35,17 @@ Reviewed: none
 | --- | --- | --- | --- | --- |
 | 계약: spec 본문이 `blurWarnBelow` 필수 여부를 적지 않음 | Medium | kept | spec은 고치지 않음. Read first와 Changes에 적음 | 1 |
 | `Policies` 전체 `@JsonInclude(NON_NULL)`이 앞으로 더할 `@Nullable` 칸을 조용히 뺌 | Low | kept | 지금 nullable 칸은 하나뿐이고 주석에 이유를 적음 | 1 |
+| 시작 요청 중 "새 책 추가"를 누르면 책 추가 시트와 세션 화면이 겹침 | Medium | fixed | 요청 중에는 "새 책 추가"를 무시함 | 2 |
+| `.addAndStart` 모드를 아무도 읽지 않아 201 뒤 시작이 안 감 | Medium | kept | 단위 3(V7)이 붙임 | 2 |
+| 책 고르기 시트가 닫히는 동안 책 추가 시트를 열면 SwiftUI가 버릴 수 있음 | Medium | fixed | "새 책 추가"는 시트의 `onDismiss` 뒤에 엶 | 2 |
+| 책 고르기 시트가 닫히는 동안 세션 전체 화면을 띄움(201 뒤) | Medium | kept | V3이 시작 직후 `presentSession`을 판정함. 실제 표시는 App-only로 확인 | 2 |
+| 첫 읽는 책 목록 실패를 삼켜 빈 시트만 남음 | Medium | fixed | "책을 불러오지 못했어요. 당겨서 다시 해 주세요"와 당겨서 새로 고침 | 2 |
+| 다 읽은 책 첫 요청 실패 뒤 다시 펼칠 수 없음 | Low | fixed | 실패하면 접어 둠 | 2 |
+| 로그아웃 뒤 늦은 시작 응답이 세션 화면을 띄울 수 있음 | Low | kept | 서재 모델은 `[weak self]`이고 로그인 화면으로 가면 세션 화면을 닫음 | 2 |
+| 404 뒤 다시 부르기와 다음 쪽 부르기가 겹치면 커서가 어긋남 | Low | kept | 같은 책은 `known`으로 거름 | 2 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
+- 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
 - 1: openapi의 `blurWarnBelow`가 `required`에 없다는 것, iOS `AppConfig.blurWarnBelow` 디코딩

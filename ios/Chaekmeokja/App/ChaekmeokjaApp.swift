@@ -39,7 +39,8 @@ struct ChaekmeokjaApp: App {
                 notificationAuthorizer: SystemNotificationAuthorizer(),
                 remoteRegisterer: SystemRemoteNotificationRegisterer(),
                 devicesAPI: service,
-                deviceIdentity: DeviceIdentity(defaults: .standard)
+                deviceIdentity: DeviceIdentity(defaults: .standard),
+                sessionStartAPI: service
             )
         )
     }
