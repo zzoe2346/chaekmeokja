@@ -1,0 +1,20 @@
+import APIClient
+import Foundation
+
+/// 사진 큐를 쓰지 않는 곳(테스트, 미리 보기)의 빈 구현.
+struct NoPhotoUploadAPI: PhotoUploadAPI {
+    func registerPhoto(sessionId: String, idempotencyKey: String, request: PhotoRegisterRequest) async throws
+        -> PhotoRegistration
+    {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func markUploaded(photoId: String) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+struct NoBackgroundUploader: BackgroundUploader {
+    func startUpload(file: URL, to url: URL, headers: [String: String], key: String) async {}
+    func isUploading(key: String) async -> Bool { false }
+}
