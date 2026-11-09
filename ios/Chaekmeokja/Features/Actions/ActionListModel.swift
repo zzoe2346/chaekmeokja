@@ -43,8 +43,13 @@ final class ActionListModel {
     private var doneCursor: String?
     private var counts = ActionCounts(todo: 0, done: 0)
     private(set) var isDoneExpanded = false
-    /// 아래 띠. 체크 실패 등.
+    /// 탭 바 위 띠. 지운 뒤, 체크·지우기·되살리기 실패 뒤.
     private(set) var bannerText: String?
+    /// 띠에 "실행 취소"가 있는지. 마지막에 지운 해보기 하나만 되살린다.
+    var canUndo: Bool { undoTarget != nil }
+    /// 실행 취소로 되살릴 해보기 `id`.
+    private var undoTarget: String?
+    private var bannerTask: Task<Void, Never>?
 
     /// 요청 중인 줄. 그 줄의 체크를 다시 받지 않는다.
     private var pendingIDs: Set<String> = []
@@ -56,18 +61,28 @@ final class ActionListModel {
     let bookId: String?
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
+    private let clock: any Clock<Duration>
 
-    /// - Parameter bookId: 한 책의 해보기만. nil이면 모두.
+    /// 실행 취소 띠를 보이는 시간. 화면 표시 시간이라 정책 값이 아니다(spec Decisions).
+    static let undoBannerDuration: Duration = .seconds(4)
+    /// 실패 띠를 보이는 시간.
+    static let failureBannerDuration: Duration = .seconds(2)
+
+    /// - Parameters:
+    ///   - bookId: 한 책의 해보기만. nil이면 모두.
+    ///   - clock: 띠를 숨기는 시간을 잰다.
     init(
         actionsAPI: any ActionsAPI,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.actionsAPI = actionsAPI
         self.bookId = bookId
         self.now = now
         self.timeZone = timeZone
+        self.clock = clock
     }
 
     // MARK: 보이는 값
@@ -187,7 +202,7 @@ final class ActionListModel {
             guard number == loadNumber else { return }
             // 접어 두어 다시 펼치면 다시 부르게 한다.
             isDoneExpanded = false
-            bannerText = "해보기를 불러오지 못했어요"
+            showBanner("해보기를 불러오지 못했어요", undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -202,10 +217,93 @@ final class ActionListModel {
         do {
             let updated = try await actionsAPI.update(id: id, content: nil, status: target)
             setStatus(id: id, status: updated.status)
-            bannerText = nil
         } catch {
-            bannerText = "바꾸지 못했어요. 다시 해 주세요"
+            showBanner("바꾸지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
         }
+    }
+
+    // MARK: 지우기와 실행 취소
+
+    /// 밀어서 "삭제". 줄을 먼저 빼고, 실패하면 제자리로 돌린다.
+    func delete(id: String) async {
+        guard !pendingIDs.contains(id) else { return }
+        let removed: Removed
+        if let index = todoItems.firstIndex(where: { $0.id == id }) {
+            removed = .todo(index, todoItems.remove(at: index))
+            counts.todo = max(0, counts.todo - 1)
+        } else if let index = doneItems.firstIndex(where: { $0.id == id }) {
+            removed = .done(index, doneItems.remove(at: index))
+            counts.done = max(0, counts.done - 1)
+        } else {
+            return
+        }
+        pendingIDs.insert(id)
+        defer { pendingIDs.remove(id) }
+        do {
+            try await actionsAPI.deleteAction(id: id)
+            showBanner("해보기를 지웠어요", undo: id, for: Self.undoBannerDuration)
+        } catch APIError.server(status: 404, _, _) {
+            // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
+        } catch {
+            putBack(removed)
+            showBanner("지우지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
+        }
+    }
+
+    /// 띠의 "실행 취소". 되살리면 첫 쪽을 다시 불러 순서를 서버에 맡긴다.
+    func undo() async {
+        guard let id = undoTarget else { return }
+        hideBanner()
+        do {
+            _ = try await actionsAPI.restoreAction(id: id)
+            await reload()
+        } catch {
+            showBanner("되살리지 못했어요", undo: nil, for: Self.failureBannerDuration)
+        }
+    }
+
+    private enum Removed {
+        case todo(Int, Action)
+        case done(Int, Action)
+    }
+
+    /// 지우기 실패. 그 사이 다시 불러온 목록에 이미 있으면 넣지 않는다.
+    private func putBack(_ removed: Removed) {
+        switch removed {
+        case .todo(let index, let action):
+            guard !todoItems.contains(where: { $0.id == action.id }) else { return }
+            todoItems.insert(action, at: min(index, todoItems.count))
+            counts.todo += 1
+        case .done(let index, let action):
+            guard !doneItems.contains(where: { $0.id == action.id }) else { return }
+            doneItems.insert(action, at: min(index, doneItems.count))
+            counts.done += 1
+        }
+    }
+
+    /// 띠를 하나만 둔다. 새 띠가 앞 띠와 그 실행 취소를 바꾼다.
+    private func showBanner(_ text: String, undo: String?, for duration: Duration) {
+        bannerTask?.cancel()
+        bannerText = text
+        undoTarget = undo
+        let clock = clock
+        bannerTask = Task { [weak self] in
+            do {
+                try await clock.sleep(for: duration)
+            } catch {
+                return
+            }
+            // 잠이 끝난 뒤 새 띠가 이 작업을 취소했으면 새 띠를 지우지 않는다.
+            guard !Task.isCancelled else { return }
+            self?.hideBanner()
+        }
+    }
+
+    private func hideBanner() {
+        bannerTask?.cancel()
+        bannerTask = nil
+        bannerText = nil
+        undoTarget = nil
     }
 
     private func action(id: String) -> Action? {
@@ -247,6 +345,14 @@ struct NoActionsAPI: ActionsAPI {
     }
 
     func update(id: String, content: String?, status: ActionStatus?) async throws -> Action {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func deleteAction(id: String) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func restoreAction(id: String) async throws -> Action {
         throw APIError.unexpected(status: 0)
     }
 }

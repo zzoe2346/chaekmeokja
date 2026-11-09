@@ -78,6 +78,14 @@ public protocol ActionsAPI: Sendable {
     /// `PATCH /actions/{id}`. nil인 값은 본문에 넣지 않는다.
     /// - Throws: `APIError`. 문구가 규칙에 맞지 않으면 422
     func update(id: String, content: String?, status: ActionStatus?) async throws -> Action
+
+    /// `DELETE /actions/{id}`. 204면 끝난다.
+    /// - Throws: `APIError`. 없거나 이미 지운 해보기면 404
+    func deleteAction(id: String) async throws
+
+    /// `POST /actions/{id}/restore`. 지운 해보기를 되살린다.
+    /// - Throws: `APIError`. 되살리는 시간이 지났으면 410 `RESTORE_EXPIRED`
+    func restoreAction(id: String) async throws -> Action
 }
 
 extension APIService: ActionsAPI {
@@ -98,5 +106,16 @@ extension APIService: ActionsAPI {
             Action.self, method: .patch, path: "/actions/\(RawJSON.pathSegment(id))",
             body: try JSONEncoder().encode(body), operationID: "actionChange"
         )
+    }
+
+    public func deleteAction(id: String) async throws {
+        try await sendNoContent(
+            method: .delete, path: "/actions/\(RawJSON.pathSegment(id))", body: nil, operationID: "actionDelete")
+    }
+
+    public func restoreAction(id: String) async throws -> Action {
+        try await sendJSON(
+            Action.self, method: .post, path: "/actions/\(RawJSON.pathSegment(id))/restore", body: nil,
+            operationID: "actionRestore")
     }
 }

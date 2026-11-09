@@ -55,6 +55,7 @@ struct ActionListView: View {
                 ForEach(model.todoRows) { row in
                     ActionRow(row: row) { Task { await model.toggle(id: row.id) } }
                         .task { await model.rowDidAppear(id: row.id) }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
             }
             Section {
@@ -81,24 +82,25 @@ struct ActionListView: View {
                 ForEach(model.doneRows) { row in
                     ActionRow(row: row) { Task { await model.toggle(id: row.id) } }
                         .task { await model.rowDidAppear(id: row.id) }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
             }
         }
         .refreshable { await model.refresh() }
     }
 
+    private func deleteButton(_ id: String) -> some View {
+        Button(role: .destructive) {
+            Task { await model.delete(id: id) }
+        } label: {
+            Label("삭제", systemImage: "trash")
+        }
+    }
+
     @ViewBuilder
     private var banner: some View {
         if let text = model.bannerText {
-            Text(text)
-                .font(.subheadline)
-                .foregroundStyle(DSColor.ink)
-                .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .background(.regularMaterial, in: Capsule())
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-                .accessibilityAddTraits(.updatesFrequently)
+            UndoBanner(text: text, canUndo: model.canUndo) { Task { await model.undo() } }
         }
     }
 }
@@ -138,5 +140,34 @@ struct ActionRow: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// 탭 바 위 띠(`v2-MyActionsUndo`). 지운 뒤에는 "실행 취소"가 붙는다.
+struct UndoBanner: View {
+    let text: String
+    let canUndo: Bool
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(DSColor.ink)
+            Spacer()
+            if canUndo {
+                Button("실행 취소", action: onUndo)
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+            }
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 8)
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .background(.regularMaterial, in: Capsule())
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .accessibilityElement(children: .contain)
     }
 }
