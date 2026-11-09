@@ -43,6 +43,12 @@ final class BookDetailModel {
         let statusText: String
     }
 
+    /// 지우기가 409 `BOOK_HAS_OPEN_SESSION`일 때의 알림.
+    struct Alert: Equatable {
+        let title: String
+        let message: String
+    }
+
     nonisolated static let previewCount = 3
 
     let id: String
@@ -52,28 +58,69 @@ final class BookDetailModel {
     private var todoActions: [Action] = []
     private var doneActions: [Action] = []
 
+    /// 고치기 시트.
+    var isEditSheetPresented = false
+    var editTitle = ""
+    var editAuthor = ""
+    private(set) var isSaving = false
+    /// 409 `BOOK_DUPLICATE`면 제목 아래 "이미 서재에 있는 책이에요".
+    private(set) var editTitleError: String?
+    /// 422면 서버 `message`, 그 밖의 실패는 다시 하라는 문구.
+    private(set) var editError: String?
+
+    private var isChangingStatus = false
+    /// 상태 바꾸기 실패.
+    private(set) var statusError: String?
+
+    var isDeleteConfirmPresented = false
+    private var isDeleting = false
+    /// 409 `BOOK_HAS_OPEN_SESSION`. 화면은 "확인"을 누르면 `dismissAlert()`를 부른다.
+    private(set) var openSessionAlert: Alert?
+    /// 지우기 실패(연결 등). 책은 그대로다.
+    private(set) var deleteError: String?
+
     private let bookDetailAPI: any BookDetailAPI
     private let highlightsAPI: any HighlightsAPI
     private let actionsAPI: any ActionsAPI
+    private let bookEditAPI: any BookEditAPI
+    private let titleMaxLength: Int?
+    private let authorMaxLength: Int?
     private let openRoute: @MainActor (AppRoute) -> Void
+    private let onBookChanged: @MainActor () -> Void
+    private let onDeleted: @MainActor () -> Void
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
 
-    /// - Parameter openRoute: 문장·해보기 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
+    /// - Parameters:
+    ///   - titleMaxLength: app-config `bookTitleMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
+    ///   - authorMaxLength: app-config `bookAuthorMaxLength`. 같음.
+    ///   - openRoute: 문장·해보기 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
+    ///   - onBookChanged: 고치기·상태 바꾸기·지우기가 성공한 뒤. 서재가 다음에 보일 때 다시 부르게 한다.
+    ///   - onDeleted: 지우기가 204 또는 404일 때. 부르는 쪽이 서재로 돌아간다.
     init(
         id: String,
         bookDetailAPI: any BookDetailAPI,
+        bookEditAPI: any BookEditAPI = NoBookEditAPI(),
         highlightsAPI: any HighlightsAPI,
         actionsAPI: any ActionsAPI,
+        titleMaxLength: Int? = nil,
+        authorMaxLength: Int? = nil,
         openRoute: @escaping @MainActor (AppRoute) -> Void,
+        onBookChanged: @escaping @MainActor () -> Void = {},
+        onDeleted: @escaping @MainActor () -> Void = {},
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current
     ) {
         self.id = id
         self.bookDetailAPI = bookDetailAPI
+        self.bookEditAPI = bookEditAPI
         self.highlightsAPI = highlightsAPI
         self.actionsAPI = actionsAPI
+        self.titleMaxLength = titleMaxLength
+        self.authorMaxLength = authorMaxLength
         self.openRoute = openRoute
+        self.onBookChanged = onBookChanged
+        self.onDeleted = onDeleted
         self.now = now
         self.timeZone = timeZone
     }
@@ -220,6 +267,124 @@ final class BookDetailModel {
         }
     }
 
+    // MARK: 더 보기 메뉴
+
+    var menuStatusTitle: String { book?.status == .finished ? "다시 읽는 중으로" : "다 읽음으로 표시" }
+
+    /// 요청 중에는 메뉴의 고치기·상태·지우기를 끈다(두 요청이 겹치지 않게).
+    var isMenuEnabled: Bool { phase == .loaded && !isBusy }
+
+    private var isBusy: Bool { isSaving || isChangingStatus || isDeleting }
+
+    /// "다 읽음으로 표시" 또는 "다시 읽는 중으로". `PATCH {status}`.
+    func toggleBookStatus() async {
+        guard let book, !isBusy else { return }
+        isChangingStatus = true
+        statusError = nil
+        deleteError = nil
+        defer { isChangingStatus = false }
+        let target: BookStatus = book.status == .finished ? .reading : .finished
+        do {
+            self.book = try await bookEditAPI.updateBook(id: id, title: nil, author: .keep, status: target)
+            onBookChanged()
+        } catch {
+            statusError = "바꾸지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    // MARK: 고치기 시트
+
+    private var trimmedEditTitle: String { editTitle.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var trimmedEditAuthor: String { editAuthor.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// 책 추가 시트와 같은 규칙: 제목은 앞뒤 공백을 지우고 1자 이상, 두 칸 모두 상한 이하.
+    var canSaveEdit: Bool {
+        guard isEditSheetPresented, !isBusy, !trimmedEditTitle.isEmpty else { return false }
+        if let titleMaxLength, trimmedEditTitle.count > titleMaxLength { return false }
+        if let authorMaxLength, trimmedEditAuthor.count > authorMaxLength { return false }
+        return true
+    }
+
+    func startEditing() {
+        guard let book, phase == .loaded else { return }
+        editTitle = book.title
+        editAuthor = book.author ?? ""
+        editTitleError = nil
+        editError = nil
+        isEditSheetPresented = true
+    }
+
+    func cancelEditing() {
+        isEditSheetPresented = false
+    }
+
+    /// `PATCH {title, author}`. 저자가 비면 `author: null`로 지운다.
+    func saveEdit() async {
+        guard canSaveEdit else { return }
+        let author: BookAuthorChange = trimmedEditAuthor.isEmpty ? .clear : .set(trimmedEditAuthor)
+        isSaving = true
+        editTitleError = nil
+        editError = nil
+        defer { isSaving = false }
+        do {
+            book = try await bookEditAPI.updateBook(id: id, title: trimmedEditTitle, author: author, status: nil)
+            isEditSheetPresented = false
+            statusError = nil
+            deleteError = nil
+            onBookChanged()
+        } catch APIError.server(status: 409, code: "BOOK_DUPLICATE", _) {
+            editTitleError = "이미 서재에 있는 책이에요"
+        } catch APIError.server(status: 422, _, let message) {
+            editError = message
+        } catch APIError.network {
+            editError = "인터넷에 연결되어 있지 않아요"
+        } catch {
+            editError = "고치지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    // MARK: 지우기
+
+    let deleteConfirmTitle = "이 책을 지울까요?"
+    let deleteConfirmMessage = "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요."
+
+    func startDelete() {
+        guard phase == .loaded, !isBusy else { return }
+        deleteError = nil
+        statusError = nil
+        isDeleteConfirmPresented = true
+    }
+
+    func cancelDelete() {
+        isDeleteConfirmPresented = false
+    }
+
+    /// 확인의 "지우기". 요청 중에 다시 불러도 `DELETE`는 한 번만 간다.
+    func confirmDelete() async {
+        isDeleteConfirmPresented = false
+        // 저장·상태 바꾸기·지우기 중이면 보내지 않는다. 겹친 지우기도 여기서 한 번으로 막힌다.
+        guard !isBusy else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            try await bookEditAPI.deleteBook(id: id)
+            onBookChanged()
+            onDeleted()
+        } catch APIError.server(status: 404, _, _) {
+            // 이미 없는 책. 서재로 돌아가 서재를 다시 부른다.
+            onBookChanged()
+            onDeleted()
+        } catch APIError.server(status: 409, code: "BOOK_HAS_OPEN_SESSION", _) {
+            openSessionAlert = Alert(title: "읽고 있는 세션이 있어요", message: "독서를 끝낸 뒤에 지울 수 있어요")
+        } catch {
+            deleteError = "지우지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    func dismissAlert() {
+        openSessionAlert = nil
+    }
+
     // MARK: 이동
 
     func selectHighlight(id: String) {
@@ -234,6 +399,19 @@ final class BookDetailModel {
 /// 책 상세 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
 struct NoBookDetailAPI: BookDetailAPI {
     func bookDetail(id: String) async throws -> BookDetail {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+/// 책 고치기 API가 없는 자리(미리 보기, 보기만 하는 테스트).
+struct NoBookEditAPI: BookEditAPI {
+    func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
+        -> BookDetail
+    {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func deleteBook(id: String) async throws {
         throw APIError.unexpected(status: 0)
     }
 }

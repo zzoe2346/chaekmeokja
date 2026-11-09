@@ -27,13 +27,17 @@ struct LibraryView: View {
                 #endif
                 .appRouteDestinations()
         }
-        .appRouteEnvironment(path: $model.path)
+        .appRouteEnvironment(path: $model.path, onBookChanged: { model.bookDidChange() })
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
             }
         }
         .task { await model.onAppear() }
+        // 책 상세에서 바꾸고 돌아오면(`bookDidChange`) 다시 부른다. 바뀐 것이 없으면 `onAppear`가 그냥 끝난다.
+        .onChange(of: model.path.isEmpty) { _, isEmpty in
+            if isEmpty { Task { await model.onAppear() } }
+        }
         .onChange(of: appModel.lastHighlightChange) { _, event in
             guard let event else { return }
             Task { await model.apply(event.change) }

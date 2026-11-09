@@ -12,6 +12,9 @@ Reviewed: none
 - 3: S18에서 지운 뒤 "실행 취소" 띠는 해보기 탭 목록에서 연 경우에만 뜸. 서재·문장 탭·복습 카드·책 상세에서 연 S18은 지우면 상세만 닫힘 (spec "그 화면에 같은 띠", 띠는 목록 화면에만 있음)
 
 ## Assumptions
+- 5: 상태 바꾸기·지우기의 연결 실패는 머리 아래 "바꾸지 못했어요. 다시 해 주세요" / "지우지 못했어요. 다시 해 주세요" (spec에 규칙 없음, S18과 같음)
+- 5: 지우기 404도 `onBookChanged`를 불러 서재가 다시 부름 (책이 이미 없음)
+- 5: S15는 서재 스택에서만 `onBookChanged`를 이음. 다른 스택에서 연 S15는 지우면 그 S15부터 닫기만 함
 - slice: 탭 스택 경로를 `HighlightRoute`에서 `AppRoute`(`.book`, `.action`, `.highlight`)로 바꾸고, 문장 탭과 복습 카드의 S13 해보기 줄도 `.action`으로 붙임 (spec 경로 표에 문장 탭이 없지만 MY-07은 S13의 해보기를 누르면 S18)
 - slice: V33은 해보기 탭 스택(S18 → S13 → 해보기 줄)에서 확인함 (S13이 처음 같은 스택에 쌓이는 곳)
 - slice: V30(S18 다녀온 뒤 다시 부르기)은 S18이 생긴 뒤인 단위 4에 둠
@@ -54,8 +57,14 @@ Reviewed: none
 | 책 상세의 문장·해보기 요청 실패가 조용히 칸을 숨김 | Medium | kept | spec에 부분 실패 규칙 없음. 책 요청 실패만 LoadError | 4 |
 | 모두 보기에서 돌아와도 해보기를 다시 부름 | Low | kept | 요청 2개가 더 갈 뿐 화면은 맞음 | 4 |
 | 서재 스택에서 연 해보기 목록에서 지우면 띠 없음 | Low | kept | 단위 3의 "띠는 해보기 탭 목록에만"과 같음 | 4 |
+| 지운 뒤 경로 되감기와 서재 다시 부르기가 뷰 연결에만 있음 | Medium | kept | `bookDeleted`가 `.book(id)`부터 지우고, 서재는 경로가 비면 `onAppear`. 모델 테스트가 닿지 않아 Not tested에 적음 | 5 |
+| 지우기가 저장·상태 바꾸기 중에도 갈 수 있음 | Medium | fixed | `confirmDelete`도 `isBusy`로 막음 | 5 |
+| 지우기 실패 문구가 다른 성공 뒤에도 남음 | Low | fixed | 고치기·상태 바꾸기·지우기 시작에서 두 오류를 지움 | 5 |
+| PATCH 404(다른 곳에서 지운 책)가 일반 실패 문구 | Low | kept | spec에 규칙 없음. 다시 열면 "이 책을 찾을 수 없어요" | 5 |
+| 길이를 `String.count`로 셈 | Low | kept | 책 추가 시트와 같음. 어긋나면 서버 422 `message`를 보임 | 5 |
 
 ## Not tested
+- 5: 뷰 연결(메뉴, 확인의 취소·지우기, 알림 "확인", 시트 닫기, `bookDeleted`의 경로 되감기, 서재의 `path.isEmpty` 다시 부르기), 길이 상한으로 저장 꺼짐, 요청 중 메뉴 꺼짐, 상태·지우기 연결 실패 문구
 - 4: 뷰 연결("모두 보기" `NavigationLink`가 `MySentencesView(bookId:)`·`BookActionListView`를 여는지, 탭 바 숨김, `AppRouteDestination`의 `.book` 매핑, `hasAppeared` 복귀). 연결이 틀려도 V23, V24는 통과함
 - 3: 뷰 연결(`actionDeleted` 환경값 → `ActionDetailView` → 모델, `ActionRow` 누르기, `AppRouteDestination`의 `.action` 매핑, S13 `onSelectAction`), 스택에서 돌아올 때 다시 부르기, 고친 뒤 취소, 서버 422 `message`에 문구가 섞여 오는 경우
 - 1: 뷰 연결(`.onAppear`의 탭 복귀, `.refreshable`, 접기·펼치기, 띠)은 모델 메서드를 직접 불러 확인함. 뷰가 잘못 이어도 통과함

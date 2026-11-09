@@ -32,6 +32,7 @@ struct ChaekmeokjaApp: App {
                 highlightEditAPI: service,
                 actionsAPI: service,
                 bookDetailAPI: service,
+                bookEditAPI: service,
                 authAPI: service,
                 appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer()),
                 photosAPI: service,
