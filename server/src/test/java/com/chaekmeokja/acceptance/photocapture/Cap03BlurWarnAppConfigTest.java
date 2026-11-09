@@ -53,7 +53,9 @@ class Cap03BlurWarnAppConfigTest extends AcceptanceTest {
 
 	@Nested
 	@NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
-	@TestPropertySource(properties = { KEY + "=0.42", "spring.datasource.hikari.maximum-pool-size=2" })
+	// 컨텍스트가 하나 더 떠도 테스트 DB 연결(상한 100)을 쥐고 있지 않게, 쉬는 연결을 남기지 않는다
+	@TestPropertySource(properties = { KEY + "=0.42", "spring.datasource.hikari.maximum-pool-size=1",
+			"spring.datasource.hikari.minimum-idle=0", "spring.datasource.hikari.idle-timeout=10000" })
 	class Configured extends AcceptanceTest {
 
 		@Autowired
