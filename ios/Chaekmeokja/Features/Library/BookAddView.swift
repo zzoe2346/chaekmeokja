@@ -21,6 +21,10 @@ struct BookAddView: View {
                         Button("책 보기") { model.openDuplicate() }
                             .font(.footnote.weight(.semibold))
                     }
+                    if model.showsStartDuplicate {
+                        Button("그 책으로 독서 시작") { Task { await model.startDuplicate() } }
+                            .font(.footnote.weight(.semibold))
+                    }
                 } header: {
                     Text("제목")
                 }

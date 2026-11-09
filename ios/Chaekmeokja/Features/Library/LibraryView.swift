@@ -120,26 +120,36 @@ struct LibraryView: View {
         if !model.visiblePending.isEmpty {
             Section("이어서 하기") {
                 ForEach(model.visiblePending, id: \.sessionId) { item in
-                    HStack {
-                        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                            Text(model.titleText(for: item)).font(.headline)
-                            Text("\(model.relativeText(for: item.endedAt))  \(item.bookTitle)")
-                                .font(.subheadline)
-                                .foregroundStyle(DSColor.inkSecondary)
-                        }
-                        Spacer()
-                        Text(model.chipText(for: item))
-                            .font(.footnote.weight(.semibold))
-                            .padding(.horizontal, DSSpacing.s2)
-                            .padding(.vertical, DSSpacing.s1)
-                            .background(DSColor.brandTint, in: .capsule)
+                    Button {
+                        model.openPending(item)
+                    } label: {
+                        pendingRow(item)
                     }
+                    .buttonStyle(.plain)
                 }
                 if let more = model.morePendingText {
                     Button(more) { model.expandPending() }
                 }
             }
         }
+    }
+
+    private func pendingRow(_ item: Library.Pending) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(model.titleText(for: item)).font(.headline)
+                Text("\(model.relativeText(for: item.endedAt))  \(item.bookTitle)")
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            Spacer()
+            Text(model.chipText(for: item))
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, DSSpacing.s2)
+                .padding(.vertical, DSSpacing.s1)
+                .background(DSColor.brandTint, in: .capsule)
+        }
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

@@ -157,6 +157,11 @@ final class LibraryModel {
             if !userID.isEmpty, isSignedIn() {
                 cache.save(fresh, userID: userID)
             }
+            // 열린 세션이 있으면 독서 중 화면으로 간다. 캐시(연결 실패)로는 가지 않는다(서버에서 이미 끝났을 수 있다).
+            // 세션 화면이 이미 떠 있으면 `presentSession`이 무시한다.
+            if let openSession = fresh.openSession {
+                presentSession(.reading(sessionId: openSession.id))
+            }
         case .failure(APIError.network):
             if library == nil, !userID.isEmpty, let cached = cache.load(userID: userID) {
                 library = cached
@@ -178,8 +183,12 @@ final class LibraryModel {
     var canStartReading: Bool { phase == .loaded && !isOffline }
 
     var startReadingHint: String? {
-        isOffline ? "연결되면 독서를 시작할 수 있어요" : nil
+        if let startFailure { return startFailure }
+        return isOffline ? "연결되면 독서를 시작할 수 있어요" : nil
     }
+
+    /// 책 추가 시트가 닫힌 뒤 세션 시작이 실패한 문구. 독서 시작을 다시 누르면 지운다.
+    private(set) var startFailure: String?
 
     // MARK: 칸
 
@@ -268,6 +277,7 @@ final class LibraryModel {
     /// "독서 시작". 책이 하나도 없으면 책 추가 시트(시작 모드), 있으면 책 고르기 시트를 연다.
     func startReading() {
         guard canStartReading, let library else { return }
+        startFailure = nil
         if library.readingBookTotal == 0, library.finishedBookCount == 0 {
             openBookAdd(mode: .addAndStart)
             return
@@ -289,7 +299,10 @@ final class LibraryModel {
             authorMaxLength: bookAuthorMaxLength,
             onAdded: { [weak self] in self?.bookAdded() },
             onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
-            mode: mode
+            mode: mode,
+            sessionStartAPI: sessionStartAPI,
+            onStarted: { [weak self] id in self?.bookAddStarted(id: id) },
+            onStartFailed: { [weak self] text in self?.startFailure = text }
         )
         isBookAddPresented = true
     }
@@ -298,6 +311,23 @@ final class LibraryModel {
     private func sessionStarted(id: String) {
         isBookPickerPresented = false
         presentSession(.reading(sessionId: id))
+    }
+
+    /// 책 추가 시트의 시작(시작 모드 201 뒤, 또는 같은 책 안내의 "그 책으로 독서 시작"). 시트를 닫고 세션 화면을 띄운다.
+    private func bookAddStarted(id: String) {
+        isBookAddPresented = false
+        presentSession(.reading(sessionId: id))
+    }
+
+    /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로 간다.
+    /// 해보기 줄이 갈 화면(S10)은 아직 없어 아무것도 하지 않는다.
+    func openPending(_ item: Library.Pending) {
+        switch item.kind {
+        case .review:
+            presentSession(.review(sessionId: item.sessionId))
+        case .action, .unknown:
+            break
+        }
     }
 
     /// 책 고르기의 "새 책 추가". 고르기 시트를 닫고, 닫힌 뒤(`bookPickerDidDismiss`) 책 추가 시트를 시작 모드로 연다.

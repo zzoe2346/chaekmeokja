@@ -9,6 +9,8 @@ public struct Library: Sendable, Equatable, Codable {
     public var todayReview: TodayReview?
     public var recentHighlights: [RecentHighlight]
     public var finishedBookCount: Int
+    /// 열린(`open`) 세션. 없으면 nil. 앱을 열면 이 세션의 독서 중 화면으로 간다(SES-01).
+    public var openSession: OpenSession?
 
     public init(
         pending: [Pending],
@@ -17,7 +19,8 @@ public struct Library: Sendable, Equatable, Codable {
         readingBookTotal: Int,
         todayReview: TodayReview?,
         recentHighlights: [RecentHighlight],
-        finishedBookCount: Int
+        finishedBookCount: Int,
+        openSession: OpenSession? = nil
     ) {
         self.pending = pending
         self.pendingTotal = pendingTotal
@@ -26,6 +29,7 @@ public struct Library: Sendable, Equatable, Codable {
         self.todayReview = todayReview
         self.recentHighlights = recentHighlights
         self.finishedBookCount = finishedBookCount
+        self.openSession = openSession
     }
 
     /// 이어서 하기 한 줄.
@@ -124,6 +128,21 @@ public struct Library: Sendable, Equatable, Codable {
             self.id = id
             self.text = text
         }
+    }
+}
+
+/// `GET /library`의 `openSession`.
+public struct OpenSession: Sendable, Equatable, Codable {
+    public var id: String
+    public var bookId: String
+    public var startedAt: Date
+    public var photoCount: Int
+
+    public init(id: String, bookId: String, startedAt: Date, photoCount: Int) {
+        self.id = id
+        self.bookId = bookId
+        self.startedAt = startedAt
+        self.photoCount = photoCount
     }
 }
 
