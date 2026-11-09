@@ -81,6 +81,11 @@ final class LibraryModel {
         await load()
     }
 
+    /// 책 상세(S15)에서 책을 고치거나, 상태를 바꾸거나, 지웠다. 서재가 다음에 보일 때 `GET /library`를 다시 부른다.
+    func bookDidChange() {
+        hasAppeared = false
+    }
+
     /// 당겨서 새로 고침.
     func refresh() async { await load() }
 

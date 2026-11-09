@@ -25,11 +25,20 @@ extension View {
 
     /// `NavigationStack` 바깥에 붙인다. 쌓인 화면들이 `openHighlight`로 경로에 더하고,
     /// S18의 삭제 뒤에는 `onActionDeleted`를 부른다. 없으면 상세만 닫는다(실행 취소 띠는 해보기 목록만 띄운다).
+    /// S15에서 책을 바꾸면 `onBookChanged`를 부르고, 지우면 그 S15부터 위를 모두 닫는다.
     func appRouteEnvironment(
-        path: Binding<[AppRoute]>, onActionDeleted: (@MainActor (String) -> Void)? = nil
+        path: Binding<[AppRoute]>,
+        onActionDeleted: (@MainActor (String) -> Void)? = nil,
+        onBookChanged: @escaping @MainActor () -> Void = {}
     ) -> some View {
         self
             .environment(\.openHighlight) { path.wrappedValue.append($0) }
+            .environment(\.bookChanged, onBookChanged)
+            .environment(\.bookDeleted) { id in
+                if let index = path.wrappedValue.firstIndex(of: .book(id)) {
+                    path.wrappedValue.removeSubrange(index...)
+                }
+            }
             .environment(\.actionDeleted) { id in
                 if let onActionDeleted {
                     onActionDeleted(id)

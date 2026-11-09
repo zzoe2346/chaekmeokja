@@ -57,3 +57,47 @@ extension APIService: BookDetailAPI {
         try await getJSON(BookDetail.self, path: "/books/\(RawJSON.pathSegment(id))", operationID: "bookDetailGet")
     }
 }
+
+/// `PATCH /books/{id}`의 `author`. 키를 빼는 것과 null을 보내는 것이 다르다.
+public enum BookAuthorChange: Sendable, Equatable {
+    /// 키를 보내지 않는다(그대로 둠).
+    case keep
+    /// `"author": null`(저자를 지움).
+    case clear
+    case set(String)
+}
+
+/// 책 고치기·상태 바꾸기·지우기(S15 더 보기 메뉴).
+public protocol BookEditAPI: Sendable {
+    /// `PATCH /books/{id}`. nil인 `title`·`status`와 `.keep`인 `author`는 본문에 넣지 않는다.
+    /// - Throws: `APIError`. 409 `BOOK_DUPLICATE`, 422, 404
+    func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
+        -> BookDetail
+    /// `DELETE /books/{id}`. 204.
+    /// - Throws: `APIError`. 409 `BOOK_HAS_OPEN_SESSION`, 404
+    func deleteBook(id: String) async throws
+}
+
+extension APIService: BookEditAPI {
+    public func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
+        -> BookDetail
+    {
+        var body: [String: Any] = [:]
+        if let title { body["title"] = title }
+        switch author {
+        case .keep: break
+        case .clear: body["author"] = NSNull()
+        case .set(let value): body["author"] = value
+        }
+        if let status { body["status"] = status.rawValue }
+        // 생성 코드는 `author: null`을 보내지 못해 직접 만든다(RawJSON).
+        return try await sendJSON(
+            BookDetail.self, method: .patch, path: "/books/\(RawJSON.pathSegment(id))",
+            body: try JSONSerialization.data(withJSONObject: body), operationID: "bookDetailChange")
+    }
+
+    public func deleteBook(id: String) async throws {
+        try await sendNoContent(
+            method: .delete, path: "/books/\(RawJSON.pathSegment(id))", body: nil, operationID: "bookDelete")
+    }
+}

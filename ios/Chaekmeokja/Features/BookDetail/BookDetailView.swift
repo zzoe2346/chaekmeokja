@@ -2,11 +2,20 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
+extension EnvironmentValues {
+    /// S15에서 책을 고치거나, 상태를 바꾸거나, 지웠을 때. 서재 스택이 넣는다(서재가 다음에 보일 때 다시 부른다).
+    @Entry var bookChanged: @MainActor () -> Void = {}
+    /// S15의 지우기가 204 또는 404일 때. 스택을 가진 앞 화면이 넣는다(그 책 상세부터 닫는다).
+    @Entry var bookDeleted: @MainActor (String) -> Void = { _ in }
+}
+
 /// 책 상세(S15). 모양은 `v2-BookDetail`, `v2-LoadError` 보드. 서재 스택에 쌓인다.
 struct BookDetailView: View {
     let id: String
     @Environment(AppModel.self) private var appModel
     @Environment(\.openHighlight) private var openRoute
+    @Environment(\.bookChanged) private var bookChanged
+    @Environment(\.bookDeleted) private var bookDeleted
     @State private var model: BookDetailModel?
     /// 처음 보인 뒤 다시 보이면(S18 등에서 돌아옴) 해보기 칸을 다시 부른다.
     @State private var hasAppeared = false
@@ -26,9 +35,14 @@ struct BookDetailView: View {
                 ?? BookDetailModel(
                     id: id,
                     bookDetailAPI: appModel.bookDetailAPI,
+                    bookEditAPI: appModel.bookEditAPI,
                     highlightsAPI: appModel.highlightsAPI,
                     actionsAPI: appModel.actionsAPI,
-                    openRoute: openRoute
+                    titleMaxLength: appModel.config?.bookTitleMaxLength,
+                    authorMaxLength: appModel.config?.bookAuthorMaxLength,
+                    openRoute: openRoute,
+                    onBookChanged: bookChanged,
+                    onDeleted: { [id, bookDeleted] in bookDeleted(id) }
                 )
             self.model = model
             await model.onAppear()
@@ -43,10 +57,57 @@ struct BookDetailView: View {
 }
 
 private struct BookDetailContent: View {
-    let model: BookDetailModel
+    @Bindable var model: BookDetailModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        phaseContent
+            .toolbar {
+                if model.phase == .loaded {
+                    ToolbarItem(placement: .topBarTrailing) { menu }
+                }
+            }
+            .sheet(isPresented: $model.isEditSheetPresented) {
+                BookEditSheet(model: model)
+            }
+            .confirmationDialog(
+                model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented, titleVisibility: .visible
+            ) {
+                Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
+                Button("취소", role: .cancel) { model.cancelDelete() }
+            } message: {
+                Text(model.deleteConfirmMessage)
+            }
+            .alert(
+                model.openSessionAlert?.title ?? "",
+                isPresented: Binding(
+                    get: { model.openSessionAlert != nil },
+                    set: { if !$0 { model.dismissAlert() } }
+                ),
+                presenting: model.openSessionAlert
+            ) { _ in
+                Button("확인") { model.dismissAlert() }
+            } message: { alert in
+                Text(alert.message)
+            }
+    }
+
+    /// 더 보기 메뉴(`v2-BookMenu`).
+    private var menu: some View {
+        Menu {
+            Button("제목과 저자 고치기", systemImage: "pencil") { model.startEditing() }
+            Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
+                Task { await model.toggleBookStatus() }
+            }
+            Button("책 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
+        } label: {
+            Label("더 보기", systemImage: "ellipsis")
+        }
+        .disabled(!model.isMenuEnabled)
+    }
+
+    @ViewBuilder
+    private var phaseContent: some View {
         switch model.phase {
         case .loading:
             ProgressView()
@@ -141,6 +202,17 @@ private struct BookDetailContent: View {
     }
 
     private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            headerRow
+            if let error = model.statusError ?? model.deleteError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.warning)
+            }
+        }
+    }
+
+    private var headerRow: some View {
         HStack(alignment: .bottom, spacing: 14) {
             // 표지 API가 없어 회색 자리로 둔다.
             RoundedRectangle(cornerRadius: 4)

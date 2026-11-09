@@ -41,6 +41,7 @@ final class AppModel {
     let highlightEditAPI: any HighlightEditAPI
     let actionsAPI: any ActionsAPI
     let bookDetailAPI: any BookDetailAPI
+    let bookEditAPI: any BookEditAPI
     /// 마지막으로 S13이 알린 문장 바뀜. 목록과 서재가 `onChange`로 받는다.
     private(set) var lastHighlightChange: HighlightChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
@@ -69,6 +70,7 @@ final class AppModel {
         highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI(),
         actionsAPI: any ActionsAPI = NoActionsAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
+        bookEditAPI: any BookEditAPI = NoBookEditAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
         appleSignIn: AppleSignIn = AppleSignIn(authorizer: SystemAppleAuthorizer()),
         photosAPI: any PhotosAPI = NoPhotosAPI(),
@@ -95,6 +97,7 @@ final class AppModel {
         self.highlightEditAPI = highlightEditAPI
         self.actionsAPI = actionsAPI
         self.bookDetailAPI = bookDetailAPI
+        self.bookEditAPI = bookEditAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.photosAPI = photosAPI
         self.pushRegistrar = PushRegistrar(
