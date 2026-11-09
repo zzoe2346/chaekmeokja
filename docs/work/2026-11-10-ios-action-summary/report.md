@@ -39,6 +39,8 @@ Reviewed: none
 | 다시 제안 응답이 `finished`인데 S10에 머묾 | Medium | fixed | 요약으로 감 | action-regenerate |
 | 응답에서 빠진 고른 카드를 앞에 붙여 순서가 어긋날 수 있음 | Medium | kept | 서버가 남긴 것을 늘 돌려줌. 고른 것을 잃지 않게 둔 방어 코드 | action-regenerate |
 | `maxRegenerations` 디코딩 테스트 없음 | Low | kept | 옵셔널이라 옛 캐시와 호환, 키 이름은 서버와 같음 | action-regenerate |
+| `.task` 취소가 요약 실패로 남아 다시 뜬 화면이 불러오지 않음 | Medium | fixed | 취소면 실패로 두지 않고 다시 뜰 때 다시 부름 | summary |
+| 책 제목을 받지 못해도 요약은 그림 | Low | kept | 제목 줄만 빠짐. 재시도는 요약만 다시 받음 | summary |
 
 ## Not tested
 
@@ -50,6 +52,8 @@ Reviewed: none
 - action-finish: finish 409 `INVALID_STATE`·`IDEMPOTENCY_KEY_REUSED`가 저장 실패 띠로 가는 것은 확인하지 않음
 - action-regenerate: V20b의 "고른 것 0개"는 새 모델이라 늘 참
 - action-regenerate: regenerate 404·409 `SUGGESTION_IN_PROGRESS` 분기와 둘 이상 고른 경우의 순서는 테스트 없음
+- summary: `SummaryView`가 제목 줄·해보기 묶음을 모델 값대로 그리는지와 `SessionFlowView`의 `.summary` 연결은 테스트 없음
+- summary: `.task` 취소 뒤 다시 부르는 것은 테스트 없음
 
 - settings-share: `ReviewTimeWheel`이 S17에서 `pickTime`으로 이어지는지는 머지된 `SettingsTimePickerTests`에 기댐
 - settings-share: `requestAuthorization`이 던질 때 `NotificationPermission.granted`가 false인지는 테스트 없음
