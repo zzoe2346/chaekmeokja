@@ -47,9 +47,14 @@ struct LibraryView: View {
             guard let event else { return }
             Task { await model.apply(event.change) }
         }
+        .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
+            if isClosed, !wasClosed { Task { await model.sessionDidClose() } }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await model.sceneBecameActive() }
+            } else if phase == .background {
+                appModel.clearLibraryNotice()
             }
         }
     }
@@ -76,6 +81,11 @@ struct LibraryView: View {
 
     private var sections: some View {
         List {
+            if let notice = appModel.libraryNotice {
+                Label(notice, systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
             if let banner = model.offlineBanner {
                 Label(banner, systemImage: "wifi.slash")
                     .font(.footnote)
@@ -231,9 +241,12 @@ struct LibraryView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Button("독서 시작") { model.startReading() }
-                .dsPrimary()
-                .disabled(!model.canStartReading)
+            Button("독서 시작") {
+                appModel.clearLibraryNotice()
+                model.startReading()
+            }
+            .dsPrimary()
+            .disabled(!model.canStartReading)
         }
         .padding(DSSpacing.s4)
     }

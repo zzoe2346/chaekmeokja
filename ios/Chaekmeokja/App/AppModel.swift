@@ -11,6 +11,8 @@ final class AppModel {
     }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
+    /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
+    private(set) var libraryNotice: String?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -49,6 +51,7 @@ final class AppModel {
     let bookDetailAPI: any BookDetailAPI
     let bookEditAPI: any BookEditAPI
     let sessionStartAPI: any SessionStartAPI
+    let sessionReadingAPI: any SessionReadingAPI
     private let photoUploadAPI: any PhotoUploadAPI
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
@@ -91,10 +94,12 @@ final class AppModel {
         devicesAPI: any DevicesAPI = NoDevicesAPI(),
         deviceIdentity: DeviceIdentity = DeviceIdentity(),
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        sessionReadingAPI: any SessionReadingAPI = NoSessionReadingAPI(),
         photoUploadAPI: any PhotoUploadAPI = NoPhotoUploadAPI(),
         backgroundUploader: any BackgroundUploader = NoBackgroundUploader(),
         photoRootDirectory: URL? = nil
     ) {
+        self.sessionReadingAPI = sessionReadingAPI
         self.photoUploadAPI = photoUploadAPI
         self.backgroundUploader = backgroundUploader
         self.photoRootDirectory = photoRootDirectory
@@ -283,6 +288,16 @@ final class AppModel {
     /// 세션 화면을 닫는다.
     func dismissSession() {
         presentedSession = nil
+    }
+
+    /// 세션 화면을 닫고, 문구가 있으면 서재에 띄운다.
+    func closeSession(notice: String?) {
+        presentedSession = nil
+        libraryNotice = notice
+    }
+
+    func clearLibraryNotice() {
+        libraryNotice = nil
     }
 
     /// 카드의 "확인"과 닫기. 서재로 돌아간다.

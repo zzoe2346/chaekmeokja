@@ -515,4 +515,75 @@ actor UploadQueue {
         values.isExcludedFromBackup = true
         try? item.setResourceValues(values)
     }
+
+    // MARK: 세션 파일 (`sessions/<sessionId>.json`)
+
+    /// S05에 들어올 때. max(파일 값, 서버 `photoCount` + 1)로 맞춰 쓰고 돌려준다.
+    /// 큐에 든 이 세션 사진 다음 자리도 넘지 않게 한다(파일을 잃어도 자리가 겹치지 않게).
+    func alignShotOrder(sessionId: String, serverPhotoCount: Int) -> Int {
+        let read = readSessionFile(sessionId: sessionId)
+        var file = read.file ?? SessionFile()
+        file.nextShotOrder = max(file.nextShotOrder ?? 0, serverPhotoCount + 1, queuedNextShotOrder(sessionId))
+        if read.canWrite { writeSessionFile(file, sessionId: sessionId) }
+        return file.nextShotOrder ?? serverPhotoCount + 1
+    }
+
+    /// 다음 사진의 `shotOrder`를 꺼내고 하나 올린다. 파일이 없으면 1부터(큐에 든 사진 다음 자리보다 작지 않게).
+    func takeShotOrder(sessionId: String) -> Int {
+        let read = readSessionFile(sessionId: sessionId)
+        var file = read.file ?? SessionFile()
+        let order = max(file.nextShotOrder ?? 1, queuedNextShotOrder(sessionId))
+        file.nextShotOrder = order + 1
+        if read.canWrite { writeSessionFile(file, sessionId: sessionId) }
+        return order
+    }
+
+    /// 처음 누른 "독서 끝" 시각. 없으면 `proposed`를 적고 돌려준다. 앱이 죽었다 다시 열어도 같은 값(SES-03).
+    func firstEndedAt(sessionId: String, proposed: Date) -> Date {
+        let read = readSessionFile(sessionId: sessionId)
+        if let endedAt = read.file?.endedAt { return endedAt }
+        guard read.canWrite else { return proposed }
+        var file = read.file ?? SessionFile()
+        file.endedAt = proposed
+        writeSessionFile(file, sessionId: sessionId)
+        return proposed
+    }
+
+    private func queuedNextShotOrder(_ sessionId: String) -> Int {
+        (metas.values.filter { $0.sessionId == sessionId }.map(\.shotOrder).max() ?? 0) + 1
+    }
+
+    private func sessionFileURL(sessionId: String) -> URL {
+        userDirectory.appending(path: Self.sessionsFolder, directoryHint: .isDirectory)
+            .appending(path: "\(sessionId).json")
+    }
+
+    /// 깨진 JSON(쓰다 만 파일)은 없는 것으로 보고 지운다(spec "업로드 큐").
+    /// 첫 잠금 해제 전처럼 읽지 못한 것은 지우지도 덮어쓰지도 않는다(`canWrite` false).
+    private func readSessionFile(sessionId: String) -> (file: SessionFile?, canWrite: Bool) {
+        let url = sessionFileURL(sessionId: sessionId)
+        guard FileManager.default.fileExists(atPath: url.path) else { return (nil, true) }
+        guard let data = try? Data(contentsOf: url) else { return (nil, false) }
+        guard let file = try? Self.decoder.decode(SessionFile.self, from: data) else {
+            try? FileManager.default.removeItem(at: url)
+            return (nil, true)
+        }
+        return (file, true)
+    }
+
+    private func writeSessionFile(_ file: SessionFile, sessionId: String) {
+        guard !isStopped else { return }
+        let url = sessionFileURL(sessionId: sessionId)
+        Self.prepareDirectory(userDirectory)
+        Self.prepareDirectory(url.deletingLastPathComponent())
+        guard let data = try? Self.encoder.encode(file) else { return }
+        try? Self.writeReplacing(data, to: url)
+    }
+}
+
+/// 세션 파일. 마치기 키(단위 11)도 여기 둔다.
+struct SessionFile: Codable, Equatable, Sendable {
+    var nextShotOrder: Int?
+    /// 처음 누른 "독서 끝" 시각.
+    var endedAt: Date?
 }
