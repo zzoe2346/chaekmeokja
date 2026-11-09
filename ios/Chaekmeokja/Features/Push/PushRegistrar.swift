@@ -25,6 +25,11 @@ struct DeviceIdentity {
         self.defaults = defaults
     }
 
+    /// 저장된 값. 아직 만든 적이 없으면 nil(만들지 않는다).
+    var savedDeviceId: String? {
+        defaults.string(forKey: Self.key)
+    }
+
     var deviceId: String {
         if let saved = defaults.string(forKey: Self.key) {
             return saved
@@ -74,6 +79,14 @@ final class PushRegistrar {
         @unknown default:
             break
         }
+    }
+
+    /// 이 기기의 `deviceId`(만들지 않고 읽기). 로그아웃이 기기를 해제할 때 쓴다.
+    var savedDeviceId: String? { deviceIdentity.savedDeviceId }
+
+    /// 로그아웃·토큰 끊김. 이 기기의 푸시 토큰을 무효로 만든다(서버 응답과 상관없이). (위험: 데이터노출)
+    func unregisterRemote() {
+        registerer.unregisterForRemoteNotifications()
     }
 
     /// 설정 화면이 권한을 받은 뒤. 권한을 다시 읽지 않고 원격 등록을 한다.
@@ -152,6 +165,12 @@ struct NoRemoteNotificationRegisterer: RemoteNotificationRegistering {
 
 struct NoDevicesAPI: DevicesAPI {
     func register(deviceId: String, pushToken: String, appVersion: String) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+struct NoDeviceUnregisterAPI: DeviceUnregisterAPI {
+    func unregisterDevice(id: String) async throws {
         throw APIError.unexpected(status: 0)
     }
 }

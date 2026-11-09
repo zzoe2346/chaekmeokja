@@ -34,6 +34,11 @@ final class SettingsModel {
     /// 휠을 편 뒤 사용자가 고른 적이 있는지.
     @ObservationIgnored private var didPickTime = false
 
+    /// 로그아웃 확인 시트.
+    private(set) var isLogoutConfirmPresented = false
+    /// 로그아웃이 막힌 사진 수. nil이면 알림이 없다.
+    private(set) var logoutBlockedCount: Int?
+
     static let permissionBannerText = "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요"
 
     private let meAPI: any MeAPI
@@ -45,6 +50,7 @@ final class SettingsModel {
     private let registerPush: @MainActor () -> Void
     /// app-config `reviewTimeStepMinutes`. 없으면 1분 단위(코드에 정책 숫자를 두지 않는다).
     private let reviewTimeStepMinutes: Int?
+    private let logout: @MainActor () async -> LogoutResult
 
     /// 서버가 마지막으로 확인한 값. 실패하면 화면을 이 값으로 되돌린다.
     @ObservationIgnored private var confirmed = UserSettings()
@@ -60,8 +66,10 @@ final class SettingsModel {
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
         registerPush: @escaping @MainActor () -> Void = {},
-        reviewTimeStepMinutes: Int? = nil
+        reviewTimeStepMinutes: Int? = nil,
+        logout: @escaping @MainActor () async -> LogoutResult = { .done }
     ) {
+        self.logout = logout
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.notificationAuthorizer = notificationAuthorizer
         self.registerPush = registerPush
@@ -290,6 +298,33 @@ final class SettingsModel {
             return message
         }
         return "바꾸지 못했어요. 다시 해 주세요"
+    }
+
+    // MARK: 로그아웃
+
+    /// "로그아웃" 줄.
+    func requestLogout() {
+        isLogoutConfirmPresented = true
+    }
+
+    func cancelLogout() {
+        isLogoutConfirmPresented = false
+    }
+
+    /// 시트의 빨간 "로그아웃".
+    func confirmLogout() async {
+        isLogoutConfirmPresented = false
+        if case .blocked(let count) = await logout() {
+            logoutBlockedCount = count
+        }
+    }
+
+    var logoutBlockedMessage: String {
+        "사진 \(logoutBlockedCount ?? 0)장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요."
+    }
+
+    func dismissLogoutBlocked() {
+        logoutBlockedCount = nil
     }
 
     // MARK: 도움말

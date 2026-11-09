@@ -56,6 +56,7 @@ final class AppModel {
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
     let settingsAPI: any SettingsAPI
+    private let deviceUnregisterAPI: any DeviceUnregisterAPI
     private let photoUploadAPI: any PhotoUploadAPI
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
@@ -107,9 +108,11 @@ final class AppModel {
         reviewAPI: any ReviewAPI = NoReviewAPI(),
         reviewSentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
         reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
-        settingsAPI: any SettingsAPI = NoSettingsAPI()
+        settingsAPI: any SettingsAPI = NoSettingsAPI(),
+        deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI()
     ) {
         self.settingsAPI = settingsAPI
+        self.deviceUnregisterAPI = deviceUnregisterAPI
         self.sessionReadingAPI = sessionReadingAPI
         self.reviewAPI = reviewAPI
         self.reviewSentencesAPI = reviewSentencesAPI
@@ -220,24 +223,51 @@ final class AppModel {
         enter(.main)
     }
 
-    /// 로그아웃. 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다.
-    func logout() async {
-        guard !isAuthenticating else { return }
+    /// 로그아웃(SET-04). 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다(`.ignored`).
+    ///
+    /// 안 올라간 사진이 있으면 서버를 부르지 않고 `.blocked`(spec Decisions, 막기는 여기 하나).
+    /// 그 밖에는 이 기기 해제 → 원격 알림 해제 → `POST /auth/logout` → 정리. 해제가 실패해도 이어 간다.
+    @discardableResult
+    func logout() async -> LogoutResult {
+        guard !isAuthenticating else { return .ignored }
         isAuthenticating = true
         defer { isAuthenticating = false }
+        if let uploadQueue {
+            let pending = await uploadQueue.pendingCount()
+            if pending > 0 {
+                return .blocked(count: pending)
+            }
+        }
+        // 토큰을 지우기 전에 보낸다. 204·404·연결 실패·5xx 모두 다음으로.
+        if let deviceId = pushRegistrar.savedDeviceId {
+            let api = deviceUnregisterAPI
+            _ = await Task { try await api.unregisterDevice(id: deviceId) }.result
+        }
+        // 해제가 서버에 닿지 않아도 이 기기에 문장 미리보기 푸시가 오지 않게. (위험: 데이터노출)
+        pushRegistrar.unregisterRemote()
         await authAPI.logout()
         // 사용자가 한 로그아웃은 그 사용자 사진 폴더를 지운다(spec "지우기").
-        await uploadQueue?.removeAll()
+        // 서버를 기다리는 동안 새 사진이 들어왔으면 올라간 것만 지우고 남긴다(다시 로그인하면 이어 올린다).
+        if let uploadQueue {
+            if await uploadQueue.pendingCount() > 0 {
+                await uploadQueue.removeUploaded()
+            } else {
+                await uploadQueue.removeAll()
+            }
+        }
         clearSignedInData()
         if state != .updateRequired {
             state = .signIn
         }
+        return .done
     }
 
     /// 화면 밖에서 온 인증 변화.
     func handle(_ event: AuthEvent) {
         switch event {
         case .loggedOut:
+            // 토큰이 없어 기기 해제는 못 하지만 이 기기의 푸시는 끈다(spec Decisions). (위험: 데이터노출)
+            pushRegistrar.unregisterRemote()
             // 토큰이 끊긴 것. 올라간 캐시만 지우고 안 올라간 사진은 같은 사용자가 다시 로그인하면 이어 올린다(R3).
             if let queue = uploadQueue {
                 Task { await queue.removeUploaded() }
@@ -480,6 +510,15 @@ struct HighlightChangeEvent: Equatable {
     let change: HighlightChange
 }
 
+/// `AppModel.logout()`의 결과.
+enum LogoutResult: Equatable {
+    case done
+    /// 안 올라간 사진이 있어 멈췄다.
+    case blocked(count: Int)
+    /// 로그인이나 로그아웃이 이미 도는 중이다.
+    case ignored
+}
+
 enum AgreementError: Error {
     /// 확인하는 동안 약관 버전이 바뀌었다. 새 버전을 받아 두었다.
     case versionChanged
@@ -519,7 +558,8 @@ extension AppModel {
             settingsAPI: settingsAPI,
             notificationAuthorizer: notificationAuthorizer,
             registerPush: { [pushRegistrar] in pushRegistrar.registerAfterPermission() },
-            reviewTimeStepMinutes: config?.reviewTimeStepMinutes
+            reviewTimeStepMinutes: config?.reviewTimeStepMinutes,
+            logout: { [weak self] in await self?.logout() ?? .ignored }
         )
     }
 }
