@@ -2,10 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #219~#221, #223~#232
 
-Stopped: none
+Stopped: ship: 스크립트 의심 검사 V server-ci 결과를 맨 위 층에서만 받음
 Reviewed: none
 
 ## Read first
+- ship: 스크립트 의심 검사 V. `ship_check.py`가 종료 코드 2로 끝남: `server-ci.yml 테스트 결과(server-test-results) 받기 실패: no valid artifacts found to download`. 그 밖의 FAIL은 없음(검사 0~6 통과, red 13층 모두 구현 전 실패). `download_junit`은 맨 위 층(#232, run 42618049790)의 server-ci에서만 결과를 받는데, server-ci의 `changes`는 PR 기준 층 대비 `server/` 변경만 보고 server-test를 건너뜀. 이 스택의 서버 변경은 #220(단위 1)뿐이고, #220의 server-ci(run 42618058012, 7731a37)는 success이며 `server-test-results`에 V60 두 테스트가 있고 실패 0개. 스크립트가 서버를 바꾼 층의 결과를 받게 고쳐야 함
 - 2: 머지된 LIB-03 V28·V29·V31·V32·V33이 "책 있는 서재(읽는 책 1, 다 읽은 책 4)에서 독서 시작 → 책 추가 시트"를 판정해 이 층에서 실패함. spec SES-01은 같은 입력에 책 고르기 시트. 판정 줄은 그대로 두고 서재 준비만 책 없는 서재로 바꾸는 폴더 없는 PR #218을 올림. #218 머지 뒤 단위 3부터 이어 감 (spec과 부딪힘)
 - design: 갈 곳 없는 사진(세션 없어짐, 마친 세션, 한도, 413·422)은 큐에서 지움 (spec Decisions, 위험: 작업유실)
 - design: 큐의 같은 사진은 한 번에 한 단계만 돌아 PUT이 둘 뜨지 않게 함 (spec Decisions, 위험: 동시성)
