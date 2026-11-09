@@ -45,6 +45,17 @@ public protocol HighlightsAPI: Sendable {
     /// `GET /highlights`. nil인 값은 쿼리에 넣지 않는다. `limit`은 보내지 않는다(서버 기본).
     /// - Throws: `APIError`
     func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage
+
+    /// `GET /highlights`에 `limit`을 붙인다(책 상세의 3줄). nil이면 쿼리에 넣지 않는다.
+    /// - Throws: `APIError`
+    func list(bookId: String?, query: String?, cursor: String?, limit: Int?) async throws -> HighlightPage
+}
+
+extension HighlightsAPI {
+    /// `limit`을 다루지 않는 쪽(테스트 가짜 등)은 서버 기본 수로 받는다.
+    public func list(bookId: String?, query: String?, cursor: String?, limit: Int?) async throws -> HighlightPage {
+        try await list(bookId: bookId, query: query, cursor: cursor)
+    }
 }
 
 /// 상태를 가리지 않은 책 목록. 내 문장의 책 고르기가 쓴다.
@@ -56,10 +67,14 @@ public protocol AllBooksAPI: Sendable {
 
 extension APIService: HighlightsAPI {
     public func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage {
+        try await list(bookId: bookId, query: query, cursor: cursor, limit: nil)
+    }
+
+    public func list(bookId: String?, query: String?, cursor: String?, limit: Int?) async throws -> HighlightPage {
         // 생성 코드가 `book`(`anyOf: [$ref, null]`)을 빼므로 직접 읽는다(RawJSON).
         let path = RawJSON.path(
             "/highlights",
-            query: [("bookId", bookId), ("q", query), ("cursor", cursor)]
+            query: [("bookId", bookId), ("q", query), ("cursor", cursor), ("limit", limit.map(String.init))]
         )
         return try await getJSON(HighlightPage.self, path: path, operationID: "highlightList")
     }

@@ -100,6 +100,11 @@ final class LibraryModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
+    /// 읽는 책 카드, 모두 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
+    func openBook(id: String) {
+        path.append(.book(id))
+    }
+
     /// 앱이 앞으로 왔을 때.
     func sceneBecameActive() async { await load() }
 

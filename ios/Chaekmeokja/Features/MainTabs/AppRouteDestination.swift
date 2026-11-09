@@ -12,7 +12,7 @@ struct AppRouteDestination: View {
         case .action:
             ActionDetailView(id: route.id)
         case .book:
-            ContentUnavailableView("책", systemImage: "book.closed", description: Text("곧 볼 수 있어요"))
+            BookDetailView(id: route.id)
         }
     }
 }
