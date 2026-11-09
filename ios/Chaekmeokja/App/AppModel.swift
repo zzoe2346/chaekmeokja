@@ -52,6 +52,7 @@ final class AppModel {
     let bookEditAPI: any BookEditAPI
     let sessionStartAPI: any SessionStartAPI
     let sessionReadingAPI: any SessionReadingAPI
+    let reviewAPI: any ReviewAPI
     private let photoUploadAPI: any PhotoUploadAPI
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
@@ -97,9 +98,11 @@ final class AppModel {
         sessionReadingAPI: any SessionReadingAPI = NoSessionReadingAPI(),
         photoUploadAPI: any PhotoUploadAPI = NoPhotoUploadAPI(),
         backgroundUploader: any BackgroundUploader = NoBackgroundUploader(),
-        photoRootDirectory: URL? = nil
+        photoRootDirectory: URL? = nil,
+        reviewAPI: any ReviewAPI = NoReviewAPI()
     ) {
         self.sessionReadingAPI = sessionReadingAPI
+        self.reviewAPI = reviewAPI
         self.photoUploadAPI = photoUploadAPI
         self.backgroundUploader = backgroundUploader
         self.photoRootDirectory = photoRootDirectory

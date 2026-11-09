@@ -28,3 +28,10 @@ struct NoSessionReadingAPI: SessionReadingAPI {
         throw APIError.unexpected(status: 0)
     }
 }
+
+/// 되짚어 보기 API가 없는 자리(미리 보기, 다른 화면만 보는 테스트).
+struct NoReviewAPI: ReviewAPI {
+    func review(sessionId: String, ifNoneMatch: String?) async throws -> ReviewFetch {
+        throw APIError.unexpected(status: 0)
+    }
+}

@@ -1,0 +1,267 @@
+import Foundation
+import HTTPTypes
+
+/// 문장 범위 `[start, end]`(문장 `idx`, 양끝 포함).
+public struct ReviewRange: Sendable, Equatable, Hashable, Codable {
+    public var start: Int
+    public var end: Int
+
+    public init(start: Int, end: Int) {
+        self.start = start
+        self.end = end
+    }
+}
+
+/// 되짚어 보기 사진 상태(`conventions.md` "상태 값").
+public enum ReviewPhotoStatus: String, Sendable, Equatable {
+    case registered
+    case queued
+    case processing
+    case ready
+    case lowOcr = "low_ocr"
+    case failed
+    /// 모르는 값.
+    case unknown
+}
+
+/// 표시한 문장 묶음.
+public struct ReviewMarked: Sendable, Equatable {
+    public var start: Int
+    public var end: Int
+    public var text: String
+    public var markType: String
+
+    public init(start: Int, end: Int, text: String, markType: String) {
+        self.start = start
+        self.end = end
+        self.text = text
+        self.markType = markType
+    }
+}
+
+/// 추천 문장.
+public struct ReviewRecommended: Sendable, Equatable {
+    public var start: Int
+    public var end: Int
+    public var text: String
+
+    public init(start: Int, end: Int, text: String) {
+        self.start = start
+        self.end = end
+        self.text = text
+    }
+}
+
+/// 저장해 둔 고르기.
+public struct ReviewDraft: Sendable, Equatable {
+    public var selections: [ReviewRange]
+    public var manualTexts: [String]
+    public var skipped: Bool
+    public var updatedAt: Date
+
+    public init(selections: [ReviewRange], manualTexts: [String], skipped: Bool, updatedAt: Date) {
+        self.selections = selections
+        self.manualTexts = manualTexts
+        self.skipped = skipped
+        self.updatedAt = updatedAt
+    }
+}
+
+/// 되짚어 보기 사진 한 장.
+public struct ReviewPhoto: Sendable, Equatable {
+    public var photoId: String
+    public var shotOrder: Int
+    public var status: ReviewPhotoStatus
+    public var pageNumber: Int?
+    public var sentenceCount: Int
+    public var otherSentenceCount: Int
+    public var marked: [ReviewMarked]
+    public var recommended: [ReviewRecommended]
+    public var draft: ReviewDraft?
+
+    public init(
+        photoId: String,
+        shotOrder: Int,
+        status: ReviewPhotoStatus,
+        pageNumber: Int? = nil,
+        sentenceCount: Int = 0,
+        otherSentenceCount: Int = 0,
+        marked: [ReviewMarked] = [],
+        recommended: [ReviewRecommended] = [],
+        draft: ReviewDraft? = nil
+    ) {
+        self.photoId = photoId
+        self.shotOrder = shotOrder
+        self.status = status
+        self.pageNumber = pageNumber
+        self.sentenceCount = sentenceCount
+        self.otherSentenceCount = otherSentenceCount
+        self.marked = marked
+        self.recommended = recommended
+        self.draft = draft
+    }
+}
+
+public struct ReviewProgress: Sendable, Equatable {
+    public var ready: Int
+    public var total: Int
+
+    public init(ready: Int, total: Int) {
+        self.ready = ready
+        self.total = total
+    }
+}
+
+/// `GET /sessions/{id}/review` 응답.
+public struct SessionReview: Sendable, Equatable {
+    public var sessionId: String
+    public var status: String
+    public var photos: [ReviewPhoto]
+    public var progress: ReviewProgress
+    public var pollAfterMs: Int?
+
+    public init(
+        sessionId: String, status: String, photos: [ReviewPhoto], progress: ReviewProgress, pollAfterMs: Int?
+    ) {
+        self.sessionId = sessionId
+        self.status = status
+        self.photos = photos
+        self.progress = progress
+        self.pollAfterMs = pollAfterMs
+    }
+}
+
+public enum ReviewFetch: Sendable, Equatable {
+    case fresh(SessionReview, etag: String?)
+    /// 304. 받은 것 그대로.
+    case notModified
+}
+
+/// 되짚어 보기 불러오기(S08).
+public protocol ReviewAPI: Sendable {
+    /// `GET /sessions/{id}/review`. `ifNoneMatch`가 있으면 `If-None-Match`. 304 → `.notModified`.
+    /// - Throws: `APIError`
+    func review(sessionId: String, ifNoneMatch: String?) async throws -> ReviewFetch
+}
+
+extension APIService: ReviewAPI {
+    public func review(sessionId: String, ifNoneMatch: String?) async throws -> ReviewFetch {
+        var headers: [HTTPField.Name: String] = [:]
+        if let ifNoneMatch { headers[.ifNoneMatch] = ifNoneMatch }
+        // 생성 클라이언트는 304와 ETag를 모른다(문서는 200만). 원시 요청으로 읽는다.
+        let (status, fields, data) = try await rawExchange(
+            method: .get, path: "/sessions/\(sessionId)/review", headers: headers, body: nil,
+            operationID: "reviewReview"
+        )
+        if status == 304 { return .notModified }
+        guard status == 200 else { throw Self.error(status: status, data: data) }
+        let body: ReviewBody
+        do {
+            body = try RawJSON.decoder.decode(ReviewBody.self, from: data)
+        } catch {
+            throw APIError.unexpected(status: status)
+        }
+        return .fresh(body.review, etag: fields[.eTag])
+    }
+}
+
+private struct ReviewBody: Decodable {
+    struct Range: Decodable {
+        var start: Int
+        var end: Int
+    }
+    struct Marked: Decodable {
+        var start: Int
+        var end: Int
+        var text: String
+        var markType: String
+    }
+    struct Recommended: Decodable {
+        var start: Int
+        var end: Int
+        var text: String
+    }
+    struct Draft: Decodable {
+        var selections: [Range]
+        var manualTexts: [String]
+        var skipped: Bool
+        var updatedAt: Date
+    }
+    struct Photo: Decodable {
+        var photoId: String
+        var shotOrder: Int
+        var status: String
+        var pageNumber: Int?
+        var sentenceCount: Int
+        var otherSentenceCount: Int
+        var marked: [Marked]
+        var recommended: [Recommended]
+        var draft: Draft?
+    }
+    struct Progress: Decodable {
+        var ready: Int
+        var total: Int
+    }
+    var sessionId: String
+    var status: String
+    var photos: [Photo]
+    var progress: Progress
+    var pollAfterMs: Int?
+
+    var review: SessionReview {
+        SessionReview(
+            sessionId: sessionId,
+            status: status,
+            photos: photos.map { photo in
+                ReviewPhoto(
+                    photoId: photo.photoId,
+                    shotOrder: photo.shotOrder,
+                    status: ReviewPhotoStatus(rawValue: photo.status) ?? .unknown,
+                    pageNumber: photo.pageNumber,
+                    sentenceCount: photo.sentenceCount,
+                    otherSentenceCount: photo.otherSentenceCount,
+                    marked: photo.marked.map {
+                        ReviewMarked(start: $0.start, end: $0.end, text: $0.text, markType: $0.markType)
+                    },
+                    recommended: photo.recommended.map {
+                        ReviewRecommended(start: $0.start, end: $0.end, text: $0.text)
+                    },
+                    draft: photo.draft.map { draft in
+                        ReviewDraft(
+                            selections: draft.selections.map { ReviewRange(start: $0.start, end: $0.end) },
+                            manualTexts: draft.manualTexts,
+                            skipped: draft.skipped,
+                            updatedAt: draft.updatedAt
+                        )
+                    }
+                )
+            },
+            progress: ReviewProgress(ready: progress.ready, total: progress.total),
+            pollAfterMs: pollAfterMs
+        )
+    }
+}
+
+extension SessionReview: CustomStringConvertible {
+    /// 문장 본문을 담지 않는다.
+    public var description: String { "SessionReview(sessionId: \(sessionId), photos: \(photos.count))" }
+}
+
+extension ReviewMarked: CustomStringConvertible {
+    public var description: String { "ReviewMarked(\(start)...\(end))" }
+}
+
+extension ReviewRecommended: CustomStringConvertible {
+    public var description: String { "ReviewRecommended(\(start)...\(end))" }
+}
+
+extension ReviewDraft: CustomStringConvertible {
+    /// 직접 입력 글을 담지 않는다.
+    public var description: String {
+        "ReviewDraft(selections: \(selections.count), manualTexts: \(manualTexts.count), skipped: \(skipped))"
+    }
+}
+
+extension ReviewPhoto: CustomStringConvertible {
+    public var description: String { "ReviewPhoto(photoId: \(photoId), status: \(status.rawValue))" }
+}

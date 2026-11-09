@@ -23,8 +23,20 @@ struct SessionFlowView: View {
                 )
             )
             .id(sessionId)
-        case .review, .action, .summary:
-            // 되짚어 보기(S08)는 단위 9가 붙인다. `.action`·`.summary`는 ③이 바꾸는 임시 화면.
+        case .review(let sessionId):
+            ReviewView(
+                model: ReviewModel(
+                    sessionId: sessionId,
+                    reviewAPI: appModel.reviewAPI,
+                    photosAPI: appModel.photosAPI,
+                    imageLoader: appModel.photoLoader,
+                    uploadQueue: appModel.uploadQueue,
+                    onClose: { [appModel] in appModel.closeSession(notice: nil) }
+                )
+            )
+            .id(sessionId)
+        case .action, .summary:
+            // `.action`·`.summary`는 ③이 바꾸는 임시 화면.
             SessionPlaceholderView(onClose: { appModel.closeSession(notice: nil) })
         }
     }
