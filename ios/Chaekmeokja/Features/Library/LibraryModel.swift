@@ -123,6 +123,9 @@ final class LibraryModel {
     /// 앱이 앞으로 왔을 때.
     func sceneBecameActive() async { await load() }
 
+    /// 세션 화면이 닫힌 뒤. 세션이 서재를 바꿨으니(이어서 하기, 읽는 책) 다시 부른다.
+    func sessionDidClose() async { await load() }
+
     /// "다시 해 보기".
     func retry() async { await load() }
 

@@ -8,8 +8,21 @@ struct SessionFlowView: View {
 
     var body: some View {
         switch route {
-        case .reading, .review, .action, .summary:
-            SessionPlaceholderView(onClose: { appModel.dismissSession() })
+        case .reading(let sessionId):
+            ReadingView(
+                model: ReadingModel(
+                    sessionId: sessionId,
+                    sessionAPI: appModel.sessionReadingAPI,
+                    bookDetailAPI: appModel.bookDetailAPI,
+                    uploadQueue: appModel.uploadQueue,
+                    onRoute: { [appModel] next in appModel.routeSession(next) },
+                    onNotFound: { [appModel] in appModel.closeSession(notice: "독서를 찾지 못했어요") }
+                )
+            )
+            .id(sessionId)
+        case .review, .action, .summary:
+            // 되짚어 보기(S08)는 단위 9가 붙인다. `.action`·`.summary`는 ③이 바꾸는 임시 화면.
+            SessionPlaceholderView(onClose: { appModel.closeSession(notice: nil) })
         }
     }
 }

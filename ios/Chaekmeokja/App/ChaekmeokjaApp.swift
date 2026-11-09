@@ -41,6 +41,7 @@ struct ChaekmeokjaApp: App {
             devicesAPI: service,
             deviceIdentity: DeviceIdentity(defaults: .standard),
             sessionStartAPI: service,
+            sessionReadingAPI: service,
             photoUploadAPI: service,
             backgroundUploader: BackgroundURLSessionUploader.shared,
             photoRootDirectory: URL.applicationSupportDirectory

@@ -66,6 +66,55 @@ extension APIService: SessionStartAPI {
     }
 }
 
+/// 독서 중 화면(S05)의 세션 읽기와 독서 끝.
+public protocol SessionReadingAPI: Sendable {
+    /// `GET /sessions/{id}`.
+    /// - Throws: `APIError`
+    func session(id: String) async throws -> ReadingSession
+    /// `POST /sessions/{id}/end { endedAt }`. 이미 끝난 세션도 지금 값을 200으로 준다(멱등).
+    /// - Throws: `APIError`
+    func endSession(id: String, endedAt: Date) async throws -> ReadingSession
+}
+
+extension APIService: SessionReadingAPI {
+    public func session(id: String) async throws -> ReadingSession {
+        let output: Operations.sessionGet.Output
+        do {
+            output = try await client.sessionGet(path: .init(sessionId: id))
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
+            return try ReadingSession(response: body, status: 200)
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+
+    public func endSession(id: String, endedAt: Date) async throws -> ReadingSession {
+        let output: Operations.sessionEnd.Output
+        do {
+            output = try await client.sessionEnd(
+                path: .init(sessionId: id),
+                body: .json(.init(endedAt: endedAt.formatted(.iso8601)))
+            )
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
+            return try ReadingSession(response: body, status: 200)
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+}
+
 extension ReadingSession {
     init(response: Components.Schemas.SessionResponse, status code: Int) throws {
         guard let status = SessionStatus(rawValue: response.status) else { throw APIError.unexpected(status: code) }

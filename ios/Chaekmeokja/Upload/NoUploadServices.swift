@@ -18,3 +18,13 @@ struct NoBackgroundUploader: BackgroundUploader {
     func startUpload(file: URL, to url: URL, headers: [String: String], key: String) async {}
     func isUploading(key: String) async -> Bool { false }
 }
+
+struct NoSessionReadingAPI: SessionReadingAPI {
+    func session(id: String) async throws -> ReadingSession {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func endSession(id: String, endedAt: Date) async throws -> ReadingSession {
+        throw APIError.unexpected(status: 0)
+    }
+}
