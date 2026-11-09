@@ -19,6 +19,8 @@ Reviewed: none
 
 ## Changes
 
+- action-regenerate: spec에 없는 방어로, 다시 제안 응답이 `finished`면 요약으로 가고 응답에서 빠진 고른 카드는 잃지 않게 앞에 둠
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
@@ -34,6 +36,9 @@ Reviewed: none
 | `actionContentMaxLength`를 모를 때 길이 초과 422가 다시 불러오기로 감 | Medium | kept | 옛 캐시에서만 생김. 앱이 길이를 알면 자름 | action-finish |
 | V38이 화면 모델의 누설을 거의 확인하지 못함 | Medium | kept | 모델에 로그 호출이 없고 띠는 고정 문구. 앱 로그와 오류 값은 확인함 | action-finish |
 | 저장 성공 뒤 화면이 바뀌기 전 다시 누르면 finish 한 번 더 | Low | fixed | 201 뒤에는 finish를 다시 보내지 않음 | action-finish |
+| 다시 제안 응답이 `finished`인데 S10에 머묾 | Medium | fixed | 요약으로 감 | action-regenerate |
+| 응답에서 빠진 고른 카드를 앞에 붙여 순서가 어긋날 수 있음 | Medium | kept | 서버가 남긴 것을 늘 돌려줌. 고른 것을 잃지 않게 둔 방어 코드 | action-regenerate |
+| `maxRegenerations` 디코딩 테스트 없음 | Low | kept | 옵셔널이라 옛 캐시와 호환, 키 이름은 서버와 같음 | action-regenerate |
 
 ## Not tested
 
@@ -43,6 +48,8 @@ Reviewed: none
 - action-finish: V38의 `String(describing: model)`은 타입 이름만 찍어 화면 모델 값의 누설은 확인하지 못함
 - action-finish: 422로 다시 불러온 뒤 새 카드로 바뀌었는지, 그 뒤 저장이 새 키를 쓰는지는 확인하지 않음
 - action-finish: finish 409 `INVALID_STATE`·`IDEMPOTENCY_KEY_REUSED`가 저장 실패 띠로 가는 것은 확인하지 않음
+- action-regenerate: V20b의 "고른 것 0개"는 새 모델이라 늘 참
+- action-regenerate: regenerate 404·409 `SUGGESTION_IN_PROGRESS` 분기와 둘 이상 고른 경우의 순서는 테스트 없음
 
 - settings-share: `ReviewTimeWheel`이 S17에서 `pickTime`으로 이어지는지는 머지된 `SettingsTimePickerTests`에 기댐
 - settings-share: `requestAuthorization`이 던질 때 `NotificationPermission.granted`가 false인지는 테스트 없음

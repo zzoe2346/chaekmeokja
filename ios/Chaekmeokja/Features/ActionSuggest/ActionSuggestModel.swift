@@ -33,6 +33,8 @@ final class ActionSuggestModel {
     private(set) var cards: [Card] = []
     /// "58분 읽고 문장 3개". 요약을 받지 못하면 nil.
     private(set) var headerText: String?
+    /// 다시 제안받기 남은 횟수(`regenerationsLeft`).
+    private(set) var regenerationsLeft = 0
     /// 화면 아래 띠(저장·다시 제안 실패).
     private(set) var banner: String?
     /// 요청 하나(제안·저장·넘기기)가 도는 중. 그동안 고르기·고치기·버튼을 끈다. (위험: 중복)
@@ -97,6 +99,20 @@ final class ActionSuggestModel {
 
     private var contentMaxLength: Int? { config()?.actionContentMaxLength }
 
+    /// 다시 제안받기 아래 안내. 다 쓰면 한도 안내(`v2-ActionRegenUsed`).
+    var regenerationText: String {
+        if regenerationsLeft > 0 {
+            return "다시 제안받기 \(regenerationsLeft)번 남았어요. 고르지 않은 것만 바뀌어요"
+        }
+        guard let max = config()?.maxRegenerations else { return "다시 제안을 다 썼어요" }
+        return "다시 제안은 한 번 독서에 \(max)번까지예요"
+    }
+
+    /// 남은 횟수가 있고, 바꿀(고르지 않은) 카드가 있고, 도는 요청이 없을 때.
+    var isRegenerateEnabled: Bool {
+        phase == .proposed && regenerationsLeft > 0 && selectedCount < cards.count && !isBusy
+    }
+
     /// "5 / 200". 최대를 받지 못했으면 글자 수만.
     var editCounterText: String {
         guard let max = contentMaxLength else { return "\(editText.count)" }
@@ -154,6 +170,7 @@ final class ActionSuggestModel {
         originalContents = Dictionary(
             result.suggestions.map { ($0.suggestionId, $0.content) }, uniquingKeysWith: { first, _ in first })
         lastFinish = nil
+        regenerationsLeft = result.regenerationsLeft
         cards = result.suggestions.map { suggestion in
             Card(
                 id: suggestion.suggestionId, content: suggestion.content,
@@ -266,6 +283,77 @@ final class ActionSuggestModel {
 
     static let saveFailedBanner = "저장하지 못했어요. 다시 해 주세요"
     static let inProgressBanner = "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
+
+    // MARK: 다시 제안
+
+    /// "다시 제안받기". 고른 카드는 남기고(고친 문구 그대로) 고르지 않은 카드만 응답으로 바꾼다.
+    func regenerate() async {
+        // 두 번 누른 다시 제안이 LLM을 두 번 부르지 않게 한다. (위험: 자원소모)
+        guard isRegenerateEnabled else { return }
+        isBusy = true
+        defer { isBusy = false }
+        banner = nil
+        let kept = cards.filter(\.isSelected)
+        let keepIds = kept.map(\.id)
+        do {
+            let result = try await suggestionAPI.regenerate(sessionId: sessionId, keepIds: keepIds)
+            guard result.status == .proposed else {
+                // 다른 기기에서 이미 마친 세션.
+                onRoute(.summary(sessionId: sessionId))
+                return
+            }
+            replaceUnselected(kept: kept, with: result)
+        } catch {
+            await handleRegenerateError(APIError.from(error))
+        }
+    }
+
+    /// 응답에서 남긴 것을 뺀 새 제안으로 고르지 않은 자리를 채운다. 순서는 응답(slot) 순.
+    private func replaceUnselected(kept: [Card], with result: ActionSuggestions) {
+        let keptById = Dictionary(kept.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for suggestion in result.suggestions where originalContents[suggestion.suggestionId] == nil {
+            originalContents[suggestion.suggestionId] = suggestion.content
+        }
+        var next: [Card] = result.suggestions.map { suggestion in
+            keptById[suggestion.suggestionId]
+                ?? Card(
+                    id: suggestion.suggestionId, content: suggestion.content,
+                    sourceTexts: suggestion.sources.compactMap(\.text), isSelected: false)
+        }
+        // 응답에 남긴 것이 빠져 있으면 앞에 그대로 둔다.
+        let returned = Set(result.suggestions.map(\.suggestionId))
+        let missing = kept.filter { !returned.contains($0.id) }
+        if !missing.isEmpty {
+            next = missing + next
+        }
+        cards = next
+        regenerationsLeft = result.regenerationsLeft
+        lastFinish = nil
+    }
+
+    private func handleRegenerateError(_ error: APIError) async {
+        guard case .server(let status, let code, _) = error else {
+            banner = Self.regenerateFailedBanner
+            return
+        }
+        switch (status, code) {
+        case (404, _):
+            onClose(Self.notFoundNotice)
+        case (409, "REGENERATE_LIMIT"):
+            regenerationsLeft = 0
+        case (409, "SUGGESTION_IN_PROGRESS"):
+            banner = Self.inProgressBanner
+        case (422, "VALIDATION_FAILED"):
+            isBusy = false
+            await loadSuggestions()
+        case (503, "ACTION_UNAVAILABLE"):
+            banner = "다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요"
+        default:
+            banner = Self.regenerateFailedBanner
+        }
+    }
+
+    static let regenerateFailedBanner = "다시 제안하지 못했어요. 다시 해 주세요"
 
     // MARK: 고치기
 

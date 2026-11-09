@@ -37,6 +37,8 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var reviewTimeStepMinutes: Int?
     /// 계정 삭제 "기타 사유" 글자 수(Character) 상한(SET-05). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
     public var deletionReasonMaxLength: Int?
+    /// 한 독서에서 다시 제안받을 수 있는 횟수(P-ACT-02). 옛 캐시에 없으면 nil이고, 그때는 다 쓴 안내에 숫자를 빼고 보인다.
+    public var maxRegenerations: Int?
 
     public init(
         minSupportedVersion: String,
@@ -53,8 +55,10 @@ public struct AppConfig: Sendable, Equatable, Codable {
         manualTextMaxLength: Int? = nil,
         reviewManualTextsMax: Int? = nil,
         reviewTimeStepMinutes: Int? = nil,
-        deletionReasonMaxLength: Int? = nil
+        deletionReasonMaxLength: Int? = nil,
+        maxRegenerations: Int? = nil
     ) {
+        self.maxRegenerations = maxRegenerations
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.deletionReasonMaxLength = deletionReasonMaxLength
         self.minSupportedVersion = minSupportedVersion
@@ -100,7 +104,8 @@ extension APIService: AppConfigAPI {
             manualTextMaxLength: policies.manualTextMaxLength,
             reviewManualTextsMax: policies.reviewManualTextsMax,
             reviewTimeStepMinutes: policies.reviewTimeStepMinutes,
-            deletionReasonMaxLength: policies.deletionReasonMaxLength
+            deletionReasonMaxLength: policies.deletionReasonMaxLength,
+            maxRegenerations: policies.maxRegenerations
         )
     }
 }
@@ -121,6 +126,7 @@ private struct AppConfigBody: Decodable, Sendable {
         var reviewManualTextsMax: Int?
         var reviewTimeStepMinutes: Int?
         var deletionReasonMaxLength: Int?
+        var maxRegenerations: Int?
     }
 
     var minSupportedVersion: String
