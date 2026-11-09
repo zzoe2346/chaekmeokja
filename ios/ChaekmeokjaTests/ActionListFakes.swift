@@ -28,6 +28,7 @@ struct ActionUpdateCall: Sendable, Equatable {
 /// - `holdUpdates`면 `update`는 `releaseUpdates()`를 부를 때까지 끝나지 않는다.
 /// - `deleteAction`·`restoreAction`: 넣은 결과를 차례로 돌려준다(하나 남으면 계속). 넣은 것이 없으면
 ///   지우기는 성공(204), 되살리기는 그 id의 해볼 것을 돌려준다.
+/// - `actionDetail`: 넣은 결과를 차례로 돌려준다(하나 남으면 계속). 넣은 것이 없으면 500.
 final class FakeActionsAPI: ActionsAPI, Sendable {
     private struct State {
         var todoResults: [Result<ActionPage, APIError>]
@@ -39,6 +40,8 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
         var restoreResults: [Result<Action, APIError>] = []
         var deleteCalls: [String] = []
         var restoreCalls: [String] = []
+        var detailResults: [Result<Action, APIError>] = []
+        var detailCalls: [String] = []
         var released = false
         var held: [CheckedContinuation<Void, Never>] = []
     }
@@ -52,6 +55,7 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
         updates: [Result<Action, APIError>] = [],
         deletes: [Result<Void, APIError>] = [],
         restores: [Result<Action, APIError>] = [],
+        details: [Result<Action, APIError>] = [],
         holdUpdates: Bool = false
     ) {
         self.holdUpdates = holdUpdates
@@ -59,6 +63,7 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
         state.withLock { state in
             state.deleteResults = deletes
             state.restoreResults = restores
+            state.detailResults = details
         }
     }
 
@@ -86,6 +91,20 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
             state.restoreCalls.append(id)
             if state.restoreResults.isEmpty { return .success(ActionListFixtures.todo(id)) }
             return state.restoreResults.count > 1 ? state.restoreResults.removeFirst() : state.restoreResults[0]
+        }
+        return try result.get()
+    }
+
+    /// 받은 `GET /actions/{id}`의 id, 받은 순서대로.
+    var detailCalls: [String] {
+        state.withLock { $0.detailCalls }
+    }
+
+    func actionDetail(id: String) async throws -> Action {
+        let result: Result<Action, APIError> = state.withLock { state in
+            state.detailCalls.append(id)
+            if state.detailResults.isEmpty { return .failure(ActionListFixtures.noReply) }
+            return state.detailResults.count > 1 ? state.detailResults.removeFirst() : state.detailResults[0]
         }
         return try result.get()
     }
