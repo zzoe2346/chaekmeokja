@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 탭 3개. 서재는 `LibraryView`, 문장은 `MySentencesView`, 해보기는 그 화면 폴더가 채울 때까지 빈 상태다.
+/// 탭 3개. 서재는 `LibraryView`, 문장은 `MySentencesView`, 해보기는 `ActionListView`.
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
 
@@ -48,19 +48,9 @@ struct MainTabView: View {
         case .highlights:
             MySentencesView()
         case .actions:
-            ComingSoonView(title: tab.title)
-        }
-    }
-}
-
-/// 아직 채우지 않은 탭.
-struct ComingSoonView: View {
-    let title: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(title, systemImage: "hourglass", description: Text("곧 볼 수 있어요"))
-                .navigationTitle(title)
+            NavigationStack {
+                ActionListView(model: ActionListModel(actionsAPI: appModel.actionsAPI))
+            }
         }
     }
 }
