@@ -118,10 +118,17 @@ struct ActionSuggestView: View {
                     .dsPrimary()
                     .disabled(!model.isSaveEnabled)
                 HStack(spacing: DSSpacing.s2) {
+                    Button("다시 제안받기") { Task { await model.regenerate() } }
+                        .dsSecondary()
+                        .disabled(!model.isRegenerateEnabled)
                     Button("넘기기") { Task { await model.skip() } }
                         .dsSecondary()
                         .disabled(model.isBusy)
                 }
+                Text(model.regenerationText)
+                    .font(.caption)
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .multilineTextAlignment(.center)
             }
             .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
