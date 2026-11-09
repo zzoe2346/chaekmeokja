@@ -113,6 +113,19 @@ private struct SettingsContent: View {
                         Text(email).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
+                Button("로그아웃") { model.requestLogout() }
+                    .foregroundStyle(.primary)
+                    .confirmationDialog(
+                        "로그아웃할까요?",
+                        isPresented: Binding(
+                            get: { model.isLogoutConfirmPresented },
+                            set: { if !$0 { model.cancelLogout() } }
+                        ),
+                        titleVisibility: .visible
+                    ) {
+                        Button("로그아웃", role: .destructive) { Task { await model.confirmLogout() } }
+                        Button("취소", role: .cancel) { model.cancelLogout() }
+                    }
             }
 
             Section("도움말") {
@@ -131,6 +144,17 @@ private struct SettingsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .alert(
+            "올리는 중인 사진이 있어요",
+            isPresented: Binding(
+                get: { model.logoutBlockedCount != nil },
+                set: { if !$0 { model.dismissLogoutBlocked() } }
+            )
+        ) {
+            Button("확인") { model.dismissLogoutBlocked() }
+        } message: {
+            Text(model.logoutBlockedMessage)
+        }
         .safeAreaInset(edge: .bottom) {
             if let banner = model.banner {
                 Text(banner)

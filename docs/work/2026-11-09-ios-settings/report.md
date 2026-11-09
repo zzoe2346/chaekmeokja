@@ -27,6 +27,8 @@ Reviewed: none
 - 4: `reviewTimeStepMinutes`가 없으면(옛 캐시) 1분 단위로 고르게 하고 서버 422를 띠로 보인다 (코드에 30을 두지 않는다)
 - 4: "바뀐 경우에만"은 휠에서 고른 적이 있고 서버 값과 다를 때로 읽었다. 단위에 맞춰 보인 값만으로는 보내지 않는다
 - 4: 휠은 보드처럼 시간 줄 아래에 펴고, 줄을 다시 누르거나 화면을 떠나면 닫는다
+- 5: 로그아웃 결과에 `.ignored`(이미 도는 중)를 더했다. 설정 화면은 이때 아무것도 띄우지 않는다
+- 5: 로그아웃이 서버를 기다리는 동안 새 사진이 들어왔으면 올라간 사진만 지우고 남긴다 (작업유실)
 
 ## Changes
 - 2: V8을 단위 3으로 옮겼다. "등록·해제 0번"을 확인할 이름(권한·등록 자리)이 단위 3에서 생긴다
@@ -56,11 +58,18 @@ Reviewed: none
 | 시간 PATCH 실패 되돌림 테스트 없음 | Medium | kept | 같은 `send` 줄이 V10처럼 되돌린다 | 단위 4 |
 | 단위를 모델을 만들 때 한 번만 받음 | Low | kept | 화면을 열 때마다 새로 만든다 | 단위 4 |
 | 60의 약수가 아닌 단위 | Low | kept | 서버가 정한다 | 단위 4 |
+| 로그아웃이 서버를 기다리는 동안 들어온 사진을 지움 | Medium | fixed | 지우기 전에 다시 세어 남은 것이 있으면 올라간 것만 지운다 | 단위 5 |
+| 기기 해제 실패 시 서버 행이 남고 원격 해제만으로 토큰 무효가 확정되지 않음 | Medium | kept | spec Decisions·Deferred가 받아들였다. 서버 정리는 reminder 쪽 | 단위 5 |
+| 로그아웃 중 `.loggedOut` 이벤트가 겹침 | Medium | kept | 해제가 두 번 불려도 결과가 같고 `removeAll`이 마지막에 정리 | 단위 5 |
+| 기기 해제에 시간 초과가 따로 없음 | Low | kept | URLSession 기본값. 진행 표시는 다음에 | 단위 5 |
+| 시트·알림 제목 문구 테스트 없음 | Low | kept | View 몫, App-only | 단위 5 |
 | 같은 문구 띠의 타이머가 다시 시작하지 않음 | Low | kept | 값이 틀리지 않고 일찍 사라질 뿐 | 단위 2 |
 | 실제 422 매핑 패키지 테스트 없음 | Low | kept | 공통 `sendJSON` 오류 매핑을 쓴다 | 단위 2 |
 
 ## Not tested
 - 1: 서재 툴바 설정 버튼 모양, `AppRouteDestination` → `SettingsView` 연결과 탭 바 숨김, 뼈대·실패 화면, 이메일 줄 숨김, 도움말 줄과 메서드 연결 (모델만 확인)
+- 5: V20b는 머지된 코드(AUTH-02 V15)가 이미 만족해 구현 전에도 통과했을 수 있다(`.loggedOut` → `.signIn`, 서재 캐시 지움)
+- 5: 확인 시트·막힘 알림 Binding, `confirmLogout` 두 번 겹침, 실제 `APIService`의 401과 DELETE, 로그아웃 중 새 사진
 - 4: 휠 세 칸 → `pickTime` 연결, 줄 누르기·`onDisappear` 닫기, `AppModel`의 단위 넘기기, 단위 nil → 1분, 단위에 맞는 값이 그대로 열림, 시간 PATCH 실패 되돌림
 - 3: 띠가 켜진 채 끄기, provisional·ephemeral, 등록·PATCH 순서, View 띠와 "설정 열기", scenePhase 연결, 묻는 동안 앞으로 옴, 허락 뒤 PATCH 실패
 - 2: 끄기 본문의 `timeZone` 없음(V8, 단위 3), `reviewEnabled` 줄 세우기, 첫 성공·둘째 실패 되돌림, 줄 중 `load()` 겹침, 토글 바인딩
