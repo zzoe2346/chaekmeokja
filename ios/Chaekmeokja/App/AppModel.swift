@@ -69,6 +69,8 @@ final class AppModel {
     let pushRegistrar: PushRegistrar
     private let authAPI: any AuthAPI
     private let appleSignIn: AppleSignIn
+    /// 알림 권한 자리. 설정 화면이 묻는다.
+    let notificationAuthorizer: any NotificationAuthorizing
 
     init(
         appVersion: String,
@@ -145,6 +147,7 @@ final class AppModel {
         )
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
+        self.notificationAuthorizer = notificationAuthorizer
     }
 
     /// 앱을 열 때와 "다시 해 보기"에 부른다.
@@ -510,6 +513,12 @@ struct NoAuthAPI: AuthAPI {
 extension AppModel {
     /// 설정(S17) 화면 모델.
     func makeSettingsModel() -> SettingsModel {
-        SettingsModel(meAPI: meAPI, urlOpener: urlOpener, settingsAPI: settingsAPI)
+        SettingsModel(
+            meAPI: meAPI,
+            urlOpener: urlOpener,
+            settingsAPI: settingsAPI,
+            notificationAuthorizer: notificationAuthorizer,
+            registerPush: { [pushRegistrar] in pushRegistrar.registerAfterPermission() }
+        )
     }
 }

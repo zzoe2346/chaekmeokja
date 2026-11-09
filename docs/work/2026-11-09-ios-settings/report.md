@@ -21,6 +21,8 @@ Reviewed: none
 - 1: 문의 주소 자리 값 `SUPPORT_URL = https://chaekmeokja.app/support` (spec Deferred, `TERMS_URL`과 같은 방식)
 
 - 2: 설정 바꾸기 실패 띠는 4초 뒤나 누르면 사라진다 (spec에 띠 시간이 없다)
+- 3: ④ 등록은 `PushRegistrar.registerAfterPermission()`(권한을 다시 읽지 않는 원격 등록)을 더해 부른다. ④에 권한을 받은 뒤 부를 이름이 없었다
+- 3: V8b "등록 가짜가 실패"는 등록 뒤 기기 PUT이 실패하는 상황으로 읽었다. 모델은 등록 결과를 받지 않는다
 
 ## Changes
 - 2: V8을 단위 3으로 옮겼다. "등록·해제 0번"을 확인할 이름(권한·등록 자리)이 단위 3에서 생긴다
@@ -39,10 +41,17 @@ Reviewed: none
 | V11·V11b가 마지막 응답·줄 중간 값을 확인하지 못함 | Medium | fixed | `SettingsChangeOrderTests` 더함 | 단위 2 |
 | 화면을 닫으면 줄에 선 변경이 버려짐(`[weak self]`) | Low | fixed | 줄의 Task가 모델을 붙잡는다 | 단위 2 |
 | 켜기가 단위 3 전까지 권한 없이 PATCH | Low | kept | 같은 스택에서 단위 3이 바꾼다 | 단위 2 |
+| 끌 때 권한 띠가 남음 | Medium | fixed | 끄면 띠를 지운다 | 단위 3 |
+| 권한을 묻는 동안 끄면 켜기 PATCH가 뒤에 나감 | Medium | fixed | 묻기 뒤 토글이 꺼져 있으면 멈춘다 | 단위 3 |
+| V8b가 등록 실패를 흉내 내지 못함 | Medium | kept | 등록은 결과가 없는 부르기라 모델이 실패를 알 길이 없다 | 단위 3 |
+| `registerAfterPermission()` 실제 연결 테스트 없음 | Medium | kept | 시스템 등록이라 App-only | 단위 3 |
+| V6이 등록·PATCH 순서, V8이 해제 0번을 확인하지 않음 | Low | kept | 해제는 단위 5에서 생긴다 | 단위 3 |
+| 묻기가 throw하면 거절로 본다 | Low | kept | 띠로 같은 안내를 한다 | 단위 3 |
 | 같은 문구 띠의 타이머가 다시 시작하지 않음 | Low | kept | 값이 틀리지 않고 일찍 사라질 뿐 | 단위 2 |
 | 실제 422 매핑 패키지 테스트 없음 | Low | kept | 공통 `sendJSON` 오류 매핑을 쓴다 | 단위 2 |
 
 ## Not tested
 - 1: 서재 툴바 설정 버튼 모양, `AppRouteDestination` → `SettingsView` 연결과 탭 바 숨김, 뼈대·실패 화면, 이메일 줄 숨김, 도움말 줄과 메서드 연결 (모델만 확인)
+- 3: 띠가 켜진 채 끄기, provisional·ephemeral, 등록·PATCH 순서, View 띠와 "설정 열기", scenePhase 연결, 묻는 동안 앞으로 옴, 허락 뒤 PATCH 실패
 - 2: 끄기 본문의 `timeZone` 없음(V8, 단위 3), `reviewEnabled` 줄 세우기, 첫 성공·둘째 실패 되돌림, 줄 중 `load()` 겹침, 토글 바인딩
 - 1: V4는 `Bundle.main` 값과 맞대므로 주소가 실제 페이지인지는 보지 않는다
