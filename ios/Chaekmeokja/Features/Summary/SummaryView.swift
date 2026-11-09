@@ -1,0 +1,111 @@
+import DesignSystem
+import SwiftUI
+
+/// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "확인"이 나가는 길이다.
+struct SummaryView: View {
+    @State private var model: SummaryModel
+
+    init(model: SummaryModel) {
+        _model = State(initialValue: model)
+    }
+
+    var body: some View {
+        VStack(spacing: DSSpacing.s3) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                    content
+                }
+                .padding(.top, DSSpacing.s8)
+            }
+            Button("확인") { model.confirm() }
+                .dsPrimary()
+                .padding(.bottom, DSSpacing.s6)
+        }
+        .padding(.horizontal, DSSpacing.s4)
+        .background(DSColor.bg)
+        .task { await model.onAppear() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.phase {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(DSSpacing.s8)
+        case .failed:
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                Text(model.statusTitle ?? "").font(.headline)
+                Button("다시 해 보기") { Task { await model.retry() } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(DSColor.action)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(DSSpacing.s4)
+            .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+        case .loaded:
+            loaded
+        }
+    }
+
+    @ViewBuilder
+    private var loaded: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            if let title = model.bookTitle {
+                Text(title).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+            }
+            Text(model.titleText)
+                .font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
+        }
+        .padding(.horizontal, DSSpacing.s1)
+        .padding(.bottom, DSSpacing.s3)
+        HStack(spacing: 0) {
+            stat(value: model.readTimeText, label: "읽은 시간")
+            Divider()
+            stat(value: model.photoCountText, label: "찍은 사진")
+            Divider()
+            stat(value: model.savedCountText, label: "남긴 문장")
+        }
+        .padding(.vertical, DSSpacing.s4)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+        if model.showsActions {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("저장한 해보기")
+                    Spacer()
+                    Text(model.actionCountText)
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSColor.inkSecondary)
+                .padding(.bottom, DSSpacing.s1)
+                ForEach(model.actions, id: \.id) { action in
+                    HStack(alignment: .top, spacing: DSSpacing.s3) {
+                        Image(systemName: "circle")
+                            .foregroundStyle(DSColor.inkTertiary)
+                            .accessibilityHidden(true)
+                        Text(action.content).font(.headline)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, DSSpacing.s3)
+                }
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.top, DSSpacing.s3)
+            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+            Text(SummaryModel.actionsFootnote)
+                .font(.footnote)
+                .foregroundStyle(DSColor.inkSecondary)
+                .padding(.horizontal, DSSpacing.s1)
+        }
+    }
+
+    private func stat(value: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.title.bold()).monospacedDigit()
+            Text(label).font(.footnote).foregroundStyle(DSColor.inkSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
