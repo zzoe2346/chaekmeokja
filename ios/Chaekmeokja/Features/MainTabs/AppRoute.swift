@@ -9,6 +9,8 @@ struct AppRoute: Hashable {
         case action
         /// 책 상세(S15)
         case book
+        /// 설정(S17). `id`는 비어 있다.
+        case settings
     }
 
     let screen: Screen
@@ -17,6 +19,7 @@ struct AppRoute: Hashable {
     static func highlight(_ id: String) -> AppRoute { AppRoute(screen: .highlight, id: id) }
     static func action(_ id: String) -> AppRoute { AppRoute(screen: .action, id: id) }
     static func book(_ id: String) -> AppRoute { AppRoute(screen: .book, id: id) }
+    static let settings = AppRoute(screen: .settings, id: "")
 }
 
 /// 문장 상세로 가는 길. `AppRoute`의 옛 이름.

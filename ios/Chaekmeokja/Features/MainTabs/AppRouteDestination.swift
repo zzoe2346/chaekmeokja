@@ -13,6 +13,8 @@ struct AppRouteDestination: View {
             ActionDetailView(id: route.id)
         case .book:
             BookDetailView(id: route.id)
+        case .settings:
+            SettingsView()
         }
     }
 }

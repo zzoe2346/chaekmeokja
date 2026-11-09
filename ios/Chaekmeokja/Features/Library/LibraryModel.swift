@@ -115,6 +115,11 @@ final class LibraryModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
+    /// 머리 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다.
+    func openSettings() {
+        path.append(.settings)
+    }
+
     /// 읽는 책 카드, 모두 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
     func openBook(id: String) {
         path.append(.book(id))

@@ -35,7 +35,7 @@ final class AppModel {
     private let appVersion: String
     private let tokenStore: any TokenStore
     private let appConfigAPI: any AppConfigAPI
-    private let meAPI: any MeAPI
+    let meAPI: any MeAPI
     private let configStore: AppConfigStore
     let urlOpener: any URLOpening
     private let agreementAPI: any AgreementAPI
@@ -500,4 +500,13 @@ struct NoAuthAPI: AuthAPI {
     }
 
     func logout() async {}
+}
+
+// MARK: 설정
+
+extension AppModel {
+    /// 설정(S17) 화면 모델.
+    func makeSettingsModel() -> SettingsModel {
+        SettingsModel(meAPI: meAPI, urlOpener: urlOpener)
+    }
 }

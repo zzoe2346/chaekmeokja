@@ -297,6 +297,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORT_URL = "https:/$()/chaekmeokja.app/support";
 				TERMS_URL = "https:/$()/chaekmeokja.app/terms";
 			};
 			name = Debug;
@@ -329,6 +330,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORT_URL = "https:/$()/chaekmeokja.app/support";
 				TERMS_URL = "https:/$()/chaekmeokja.app/terms";
 			};
 			name = Release;
