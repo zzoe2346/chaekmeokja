@@ -68,6 +68,8 @@ Reviewed: none
 - 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 그래서 plan이 단위 5에 둔 V34, V69 테스트를 단위 4 테스트 커밋(`UploadDeadEndTests`)으로 옮김. 단위 5에 두면 구현 없이 통과함
 - 7: V26 테스트에 세로로 긴 모서리 경우를 더함. 4:3 사진은 보정하든 안 하든 2048×1536이라 보정이 쓰였는지 보지 못함
 
+- ship: 검사 1 #220 server-test가 전체 실행에서 `too many clients already`(AUTH-04, RVW-01)로 실패. 0.42 컨텍스트를 풀 1개, 쉬는 연결 0개로 두는 `준비 고침` 커밋을 단위 1 층에 더함(판정 줄 그대로)
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
