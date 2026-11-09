@@ -518,7 +518,8 @@ extension AppModel {
             urlOpener: urlOpener,
             settingsAPI: settingsAPI,
             notificationAuthorizer: notificationAuthorizer,
-            registerPush: { [pushRegistrar] in pushRegistrar.registerAfterPermission() }
+            registerPush: { [pushRegistrar] in pushRegistrar.registerAfterPermission() },
+            reviewTimeStepMinutes: config?.reviewTimeStepMinutes
         )
     }
 }

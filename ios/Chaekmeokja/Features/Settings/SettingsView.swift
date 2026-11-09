@@ -23,6 +23,9 @@ struct SettingsView: View {
             self.model = model
             await model.load()
         }
+        .onDisappear {
+            if let model { Task { await model.closeTimePicker() } }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, let model {
                 Task { await model.sceneBecameActive() }
@@ -74,8 +77,20 @@ private struct SettingsContent: View {
                     Toggle("복습 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
                         .labelsHidden()
                 }
-                LabeledContent("알림 시간", value: model.reviewTimeText)
-                    .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
+                Button {
+                    if model.isTimePickerOpen {
+                        Task { await model.closeTimePicker() }
+                    } else {
+                        model.openTimePicker()
+                    }
+                } label: {
+                    LabeledContent("알림 시간", value: model.reviewTimeText)
+                }
+                .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
+                .disabled(!model.isTimeRowEnabled)
+                if model.isTimePickerOpen {
+                    ReviewTimePicker(model: model)
+                }
                 LabeledContent("알림에서 문장 숨기기") {
                     Toggle("알림에서 문장 숨기기", isOn: binding(model.hidePreview) { await model.setHidePreview($0) })
                         .labelsHidden()
@@ -83,7 +98,12 @@ private struct SettingsContent: View {
             } header: {
                 Text("복습 알림")
             } footer: {
-                Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
+                VStack(alignment: .leading, spacing: 4) {
+                    if model.isTimePickerOpen {
+                        Text(model.timeStepText)
+                    }
+                    Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
+                }
             }
 
             Section("계정") {
