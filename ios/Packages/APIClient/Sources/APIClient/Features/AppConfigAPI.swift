@@ -19,6 +19,20 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var highlightEditMaxLength: Int?
     /// 해보기 문구 글자 수(Character) 상한. 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
     public var actionContentMaxLength: Int?
+    /// 흐림 경고 기준(P-CAP-02). `blurScore`가 이 값 미만이면 흐림 카드를 띄운다. 옛 캐시에 없으면 nil이고, 그때는 경고하지 않는다.
+    public var blurWarnBelow: Double?
+    /// 촬영 뒤 썸네일이 떠 있는 초(P-CAP-01). 옛 캐시에 없으면 nil.
+    public var thumbnailSeconds: Double?
+    /// 세션당 사진 한도(P-CAP-04). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 409를 보인다.
+    public var maxPhotosPerSession: Int?
+    /// 올라간 사진을 기기에 두는 날 수(P-CAP-06). 옛 캐시에 없으면 nil이고, 그때는 지우지 않는다.
+    public var localPhotoCacheDays: Int?
+    /// 올라간 사진을 기기에 두는 합계 MB(P-CAP-06). 옛 캐시에 없으면 nil이고, 그때는 지우지 않는다.
+    public var localPhotoCacheMB: Int?
+    /// 직접 입력 글자 수(Character) 상한(REV-10). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
+    public var manualTextMaxLength: Int?
+    /// 사진 한 장의 직접 입력 개수 상한(REV-10). 옛 캐시에 없으면 nil.
+    public var reviewManualTextsMax: Int?
 
     public init(
         minSupportedVersion: String,
@@ -26,7 +40,14 @@ public struct AppConfig: Sendable, Equatable, Codable {
         bookTitleMaxLength: Int,
         bookAuthorMaxLength: Int,
         highlightEditMaxLength: Int? = nil,
-        actionContentMaxLength: Int? = nil
+        actionContentMaxLength: Int? = nil,
+        blurWarnBelow: Double? = nil,
+        thumbnailSeconds: Double? = nil,
+        maxPhotosPerSession: Int? = nil,
+        localPhotoCacheDays: Int? = nil,
+        localPhotoCacheMB: Int? = nil,
+        manualTextMaxLength: Int? = nil,
+        reviewManualTextsMax: Int? = nil
     ) {
         self.minSupportedVersion = minSupportedVersion
         self.agreements = agreements
@@ -34,6 +55,13 @@ public struct AppConfig: Sendable, Equatable, Codable {
         self.bookAuthorMaxLength = bookAuthorMaxLength
         self.highlightEditMaxLength = highlightEditMaxLength
         self.actionContentMaxLength = actionContentMaxLength
+        self.blurWarnBelow = blurWarnBelow
+        self.thumbnailSeconds = thumbnailSeconds
+        self.maxPhotosPerSession = maxPhotosPerSession
+        self.localPhotoCacheDays = localPhotoCacheDays
+        self.localPhotoCacheMB = localPhotoCacheMB
+        self.manualTextMaxLength = manualTextMaxLength
+        self.reviewManualTextsMax = reviewManualTextsMax
     }
 }
 
@@ -45,29 +73,45 @@ public protocol AppConfigAPI: Sendable {
 
 extension APIService: AppConfigAPI {
     public func appConfig() async throws -> AppConfig {
-        let output: Operations.appConfigGet.Output
-        do {
-            output = try await client.appConfigGet()
-        } catch {
-            throw APIError.from(error)
-        }
-        switch output {
-        case .ok(let ok):
-            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
-            return AppConfig(
-                minSupportedVersion: body.minSupportedVersion,
-                agreements: Agreements(
-                    termsVersion: body.agreements.termsVersion,
-                    privacyVersion: body.agreements.privacyVersion
-                ),
-                bookTitleMaxLength: Int(body.policies.bookTitleMaxLength),
-                bookAuthorMaxLength: Int(body.policies.bookAuthorMaxLength),
-                highlightEditMaxLength: Int(body.policies.highlightEditMaxLength),
-                actionContentMaxLength: Int(body.policies.actionContentMaxLength)
-            )
-        case .default(let statusCode, let response):
-            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
-            throw APIError.from(statusCode: statusCode, body: body)
-        }
+        // 생성 타입은 정책 칸이 모두 필수라, 칸을 더한 서버와 옛 서버를 함께 읽으려고 원시 JSON으로 읽는다.
+        // 앱이 쓰지 않는 칸이 빠져도 실패하지 않고, 새 칸이 없으면 nil이다.
+        let body = try await getJSON(AppConfigBody.self, path: "/app-config", operationID: "appConfigGet")
+        let policies = body.policies
+        return AppConfig(
+            minSupportedVersion: body.minSupportedVersion,
+            agreements: body.agreements,
+            bookTitleMaxLength: policies.bookTitleMaxLength,
+            bookAuthorMaxLength: policies.bookAuthorMaxLength,
+            highlightEditMaxLength: policies.highlightEditMaxLength,
+            actionContentMaxLength: policies.actionContentMaxLength,
+            blurWarnBelow: policies.blurWarnBelow,
+            thumbnailSeconds: policies.thumbnailSeconds,
+            maxPhotosPerSession: policies.maxPhotosPerSession,
+            localPhotoCacheDays: policies.localPhotoCacheDays,
+            localPhotoCacheMB: policies.localPhotoCacheMB,
+            manualTextMaxLength: policies.manualTextMaxLength,
+            reviewManualTextsMax: policies.reviewManualTextsMax
+        )
     }
+}
+
+/// `GET /app-config` 본문 중 앱이 읽는 칸.
+private struct AppConfigBody: Decodable, Sendable {
+    struct Policies: Decodable, Sendable {
+        var bookTitleMaxLength: Int
+        var bookAuthorMaxLength: Int
+        var highlightEditMaxLength: Int?
+        var actionContentMaxLength: Int?
+        var blurWarnBelow: Double?
+        var thumbnailSeconds: Double?
+        var maxPhotosPerSession: Int?
+        var localPhotoCacheDays: Int?
+        var localPhotoCacheMB: Int?
+        var manualTextMaxLength: Int?
+        var reviewManualTextsMax: Int?
+    }
+
+    var minSupportedVersion: String
+    var agreements: Agreements
+    var policies: Policies
 }
