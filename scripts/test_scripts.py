@@ -621,6 +621,35 @@ class RedIosNoProjectTest(unittest.TestCase):
         self.assertEqual(status, {added[0]: "red"})
 
 
+class RedIosCommandTest(unittest.TestCase):
+    """red_check의 iOS 테스트 명령. 임시 worktree 안에 빌드 결과를 두고, 멈추면 끊는다."""
+
+    def load(self):
+        sys.path.insert(0, str(HERE))
+        import red_check
+        sys.path.pop(0)
+        return red_check
+
+    def test_derived_data_stays_in_temp_tree(self):
+        cmd = self.load().IOS_TEST_CMD
+        self.assertIn("-derivedDataPath", cmd)
+        self.assertFalse(cmd[cmd.index("-derivedDataPath") + 1].startswith("/"))
+
+    def test_hung_run_is_reported_not_waited(self):
+        rc = self.load()
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ios" / "Chaekmeokja.xcodeproj").mkdir(parents=True)
+
+            def hang(cmd, **kw):
+                raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+
+            with unittest.mock.patch.object(rc.shutil, "which", lambda _: "/usr/bin/xcodebuild"), \
+                    unittest.mock.patch.object(rc.subprocess, "run", hang):
+                got, why = rc.run_ios(Path(d), [("S", "IOS-01 V1 x")])
+        self.assertIsNone(got)
+        self.assertIn("끝나지 않았다", why)
+
+
 class RedClassifyTest(unittest.TestCase):
     """결과에서 못 찾은 테스트: Verify 번호가 없으면 판정 못 함(unknown), 있으면 돌지 않은 것(missing)."""
 
