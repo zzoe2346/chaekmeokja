@@ -1317,6 +1317,9 @@ components:
         actionRestoreSeconds:
           type: integer
           format: int32
+        blurWarnBelow:
+          type: number
+          format: double
         bookAuthorMaxLength:
           type: integer
           format: int32

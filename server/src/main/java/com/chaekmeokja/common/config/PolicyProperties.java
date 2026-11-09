@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 public record PolicyProperties(
 		@Positive int maxPhotosPerSession, // P-CAP-04
 		@Positive double thumbnailSeconds,
+		@Positive double blurWarnBelow, // P-CAP-02, 앱이 흐림 점수가 이 값 미만이면 다시 찍기를 권한다(CAP-03). 처음 값은 임시
 		@Positive int maxActionSuggestions,
 		@Positive int maxRegenerations, // P-ACT-02
 		@Positive int manualTextMaxLength,

@@ -45,6 +45,7 @@ chaekmeokja:
   policies:
     max-photos-per-session: 50
     thumbnail-seconds: 2.5
+    blur-warn-below: 0.3 # P-CAP-02, 임시 값. 시험 촬영으로 다시 정한다
     max-action-suggestions: 3
     max-regenerations: 3
     manual-text-max-length: 500
