@@ -1,6 +1,6 @@
 # Report: 독서 세션 화면 (책 고르기, 독서 중, 촬영·업로드, 되짚어 보기)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #219~#221 (단위 2까지, 멈춤)
 
 Stopped: build: 통과시킬 수 없음 book-picker (먼저 머지: #218)
 Reviewed: none
