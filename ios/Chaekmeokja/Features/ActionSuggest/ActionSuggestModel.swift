@@ -33,6 +33,13 @@ final class ActionSuggestModel {
     private(set) var cards: [Card] = []
     /// "58분 읽고 문장 3개". 요약을 받지 못하면 nil.
     private(set) var headerText: String?
+    /// 화면 아래 띠(저장·다시 제안 실패).
+    private(set) var banner: String?
+    /// 요청 하나(제안·저장·넘기기)가 도는 중. 그동안 고르기·고치기·버튼을 끈다. (위험: 중복)
+    private(set) var isBusy = false
+    /// 고치기 시트가 열린 카드.
+    private(set) var editingCardId: String?
+    private(set) var editText = ""
 
     @ObservationIgnored private let sessionId: String
     @ObservationIgnored private let suggestionAPI: any ActionSuggestionAPI
@@ -40,8 +47,12 @@ final class ActionSuggestModel {
     @ObservationIgnored private let onRoute: @MainActor (SessionRoute) -> Void
     @ObservationIgnored private let onClose: @MainActor (_ notice: String?) -> Void
     @ObservationIgnored private let config: @MainActor () -> AppConfig?
-    /// 제안 요청이 도는 중. 두 번 누른 "다시 해 보기"가 LLM을 두 번 부르지 않게 한다. (위험: 자원소모)
-    @ObservationIgnored private var isRequesting = false
+    /// 카드마다 LLM이 준 문구. 고친 문구가 이것과 같으면 finish에 `content`를 보내지 않는다.
+    @ObservationIgnored private var originalContents: [String: String] = [:]
+    /// 마지막으로 보낸 finish 본문과 그 키. 같은 본문 다시 보내기는 같은 키, 바뀌면 새 키. (위험: 중복)
+    @ObservationIgnored private var lastFinish: (accept: [ActionAccept], key: String)?
+    /// finish가 201을 받았다.
+    @ObservationIgnored private var didFinish = false
     /// 화면이 다시 나타나도(`.task`가 다시 돌아도) 다시 부르지 않는다. 고른 것을 잃지 않게 한다.
     @ObservationIgnored private var didAppear = false
 
@@ -79,7 +90,22 @@ final class ActionSuggestModel {
 
     var selectedCount: Int { cards.filter(\.isSelected).count }
 
-    var isSaveEnabled: Bool { phase == .proposed && selectedCount > 0 }
+    var isSaveEnabled: Bool { phase == .proposed && selectedCount > 0 && !isBusy }
+
+    /// "2개 저장". 0개면 "저장"(꺼짐).
+    var saveTitle: String { selectedCount > 0 ? "\(selectedCount)개 저장" : "저장" }
+
+    private var contentMaxLength: Int? { config()?.actionContentMaxLength }
+
+    /// "5 / 200". 최대를 받지 못했으면 글자 수만.
+    var editCounterText: String {
+        guard let max = contentMaxLength else { return "\(editText.count)" }
+        return "\(editText.count) / \(max)"
+    }
+
+    var isEditDoneEnabled: Bool {
+        !editText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     // MARK: 불러오기
 
@@ -103,10 +129,12 @@ final class ActionSuggestModel {
     }
 
     private func loadSuggestions() async {
-        guard !isRequesting else { return }
-        isRequesting = true
-        defer { isRequesting = false }
+        // 두 번 누른 "다시 해 보기"가 LLM을 두 번 부르지 않게 한다. (위험: 자원소모)
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
         phase = .loading
+        banner = nil
         do {
             let result = try await suggestionAPI.suggestions(sessionId: sessionId)
             switch result.status {
@@ -123,6 +151,9 @@ final class ActionSuggestModel {
     }
 
     private func show(_ result: ActionSuggestions) {
+        originalContents = Dictionary(
+            result.suggestions.map { ($0.suggestionId, $0.content) }, uniquingKeysWith: { first, _ in first })
+        lastFinish = nil
         cards = result.suggestions.map { suggestion in
             Card(
                 id: suggestion.suggestionId, content: suggestion.content,
@@ -160,9 +191,112 @@ final class ActionSuggestModel {
     }
 
     /// "넘기기". 첫 제안을 만들지 못했으면 finish 없이 요약으로 간다(상태가 `none`이라 finish는 409).
+    /// 제안이 있으면 `finish {accept: []}`.
     func skip() async {
-        guard phase == .unavailable else { return }
-        onRoute(.summary(sessionId: sessionId))
+        switch phase {
+        case .unavailable:
+            onRoute(.summary(sessionId: sessionId))
+        case .proposed:
+            await finish(accept: [])
+        case .loading, .inProgress, .failed:
+            break
+        }
+    }
+
+    // MARK: 고르기와 저장
+
+    /// 카드 누름. 고름과 풂이 바뀐다.
+    func toggle(_ cardId: String) {
+        guard !isBusy, let index = cards.firstIndex(where: { $0.id == cardId }) else { return }
+        cards[index].isSelected.toggle()
+    }
+
+    /// "N개 저장". 고른 것을 카드 순(slot 순)으로, 고친 문구만 `content`로 보낸다.
+    func save() async {
+        guard isSaveEnabled else { return }
+        let accept = cards.filter(\.isSelected).map { card in
+            ActionAccept(
+                suggestionId: card.id, content: card.content == originalContents[card.id] ? nil : card.content)
+        }
+        await finish(accept: accept)
+    }
+
+    private func finish(accept: [ActionAccept]) async {
+        guard phase == .proposed, !isBusy, !didFinish else { return }
+        isBusy = true
+        defer { isBusy = false }
+        banner = nil
+        let key = finishKey(for: accept)
+        do {
+            _ = try await suggestionAPI.finish(sessionId: sessionId, accept: accept, idempotencyKey: key)
+            // 화면이 바뀌기 전에 다시 눌러도 finish를 또 보내지 않는다.
+            didFinish = true
+            onRoute(.summary(sessionId: sessionId))
+        } catch {
+            await handleFinishError(APIError.from(error))
+        }
+    }
+
+    /// 같은 본문이면 지난 키, 바뀌었으면 새 키.
+    private func finishKey(for accept: [ActionAccept]) -> String {
+        if let lastFinish, lastFinish.accept == accept { return lastFinish.key }
+        let key = UUID().uuidString.lowercased()
+        lastFinish = (accept, key)
+        return key
+    }
+
+    private func handleFinishError(_ error: APIError) async {
+        guard case .server(let status, let code, _) = error else {
+            banner = Self.saveFailedBanner
+            return
+        }
+        switch (status, code) {
+        case (404, _):
+            onClose(Self.notFoundNotice)
+        case (422, "VALIDATION_FAILED"):
+            // 다른 기기에서 바뀐 제안 등. 제안을 다시 불러오고 고름은 지운다.
+            isBusy = false
+            await loadSuggestions()
+        case (409, "SUGGESTION_IN_PROGRESS"):
+            banner = Self.inProgressBanner
+        default:
+            banner = Self.saveFailedBanner
+        }
+    }
+
+    static let saveFailedBanner = "저장하지 못했어요. 다시 해 주세요"
+    static let inProgressBanner = "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
+
+    // MARK: 고치기
+
+    /// 카드의 "고치기". 처음 값은 지금 문구.
+    func startEdit(_ cardId: String) {
+        guard !isBusy, let card = cards.first(where: { $0.id == cardId }) else { return }
+        editText = card.content
+        editingCardId = cardId
+    }
+
+    /// 입력. 최대 글자 수를 넘는 것은 자른다.
+    func setEditText(_ text: String) {
+        guard let max = contentMaxLength, text.count > max else {
+            editText = text
+            return
+        }
+        editText = String(text.prefix(max))
+    }
+
+    /// "완료". 앞뒤 공백을 지운 글로 카드 문구를 바꾸고 그 카드를 고른다. 문구는 기기에만 둔다.
+    func finishEdit() {
+        guard !isBusy, isEditDoneEnabled, let cardId = editingCardId,
+            let index = cards.firstIndex(where: { $0.id == cardId })
+        else { return }
+        cards[index].content = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        cards[index].isSelected = true
+        editingCardId = nil
+    }
+
+    func cancelEdit() {
+        editingCardId = nil
     }
 }
 

@@ -26,6 +26,12 @@ struct ActionSuggestView: View {
         .padding(.horizontal, DSSpacing.s4)
         .background(DSColor.bg)
         .task { await model.onAppear() }
+        .sheet(
+            isPresented: Binding(
+                get: { model.editingCardId != nil }, set: { if !$0 { model.cancelEdit() } })
+        ) {
+            ActionEditSheet(model: model)
+        }
     }
 
     private var header: some View {
@@ -59,8 +65,17 @@ struct ActionSuggestView: View {
             }
             .padding(DSSpacing.s4)
         case .proposed:
+            Text("해볼 것을 골라 주세요. 여러 개 골라도 돼요")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSColor.brand)
+                .padding(.horizontal, DSSpacing.s1)
             ForEach(model.cards) { card in
-                ActionSuggestCardView(card: card)
+                ActionSuggestCardView(
+                    card: card,
+                    onToggle: { model.toggle(card.id) },
+                    onEdit: { model.startEdit(card.id) }
+                )
+                .disabled(model.isBusy)
             }
         case .inProgress, .failed, .unavailable:
             statusCard
@@ -90,7 +105,26 @@ struct ActionSuggestView: View {
 
     @ViewBuilder
     private var bottom: some View {
-        if model.phase == .unavailable {
+        if let banner = model.banner {
+            Text(banner)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity)
+                .padding(DSSpacing.s3)
+                .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
+        }
+        if model.phase == .proposed {
+            VStack(spacing: DSSpacing.s2) {
+                Button(model.saveTitle) { Task { await model.save() } }
+                    .dsPrimary()
+                    .disabled(!model.isSaveEnabled)
+                HStack(spacing: DSSpacing.s2) {
+                    Button("넘기기") { Task { await model.skip() } }
+                        .dsSecondary()
+                        .disabled(model.isBusy)
+                }
+            }
+            .padding(.bottom, DSSpacing.s6)
+        } else if model.phase == .unavailable {
             Button("넘기기") { Task { await model.skip() } }
                 .dsSecondary()
                 .padding(.bottom, DSSpacing.s6)
@@ -101,8 +135,26 @@ struct ActionSuggestView: View {
 /// 제안 카드 하나. 문구 아래 근거 문장.
 struct ActionSuggestCardView: View {
     let card: ActionSuggestModel.Card
+    let onToggle: () -> Void
+    let onEdit: () -> Void
 
     var body: some View {
+        HStack(alignment: .top, spacing: DSSpacing.s2) {
+            Button(action: onToggle) { cardBody }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(card.isSelected ? [.isSelected] : [])
+            Button(action: onEdit) {
+                Image(systemName: "pencil")
+                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+            }
+            .accessibilityLabel("문구 고치기")
+        }
+        .padding(.trailing, DSSpacing.s1)
+        .background(
+            card.isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+    }
+
+    private var cardBody: some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
             Image(systemName: card.isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
@@ -117,10 +169,7 @@ struct ActionSuggestCardView: View {
             Spacer(minLength: 0)
         }
         .padding(DSSpacing.s4)
-        .background(
-            card.isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg)
-        )
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(card.isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

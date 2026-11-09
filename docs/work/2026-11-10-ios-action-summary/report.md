@@ -30,12 +30,19 @@ Reviewed: none
 | `ACTION_UNAVAILABLE`이 아닌 503도 만들지 못함 화면 | Medium | fixed | 그 코드만 만들지 못함 화면, 다른 503은 불러오지 못함 화면 | action-load |
 | 카드 순서를 서버 응답 순서에 기댐 | Medium | kept | 응답에 `slot`이 없고 서버가 slot 순으로 줌(action-suggest spec) | action-load |
 | 새 API 디코딩의 APIClient 테스트 없음 | Low | kept | Verify가 화면 모델 층만 봄 | action-load |
+| 중복: 응답 없던 finish 뒤 고름을 바꿔 새 키로 다시 저장 | Medium | kept | 서버가 마친 세션의 finish에 저장된 결과로 201을 줌(spec Decisions) | action-finish |
+| `actionContentMaxLength`를 모를 때 길이 초과 422가 다시 불러오기로 감 | Medium | kept | 옛 캐시에서만 생김. 앱이 길이를 알면 자름 | action-finish |
+| V38이 화면 모델의 누설을 거의 확인하지 못함 | Medium | kept | 모델에 로그 호출이 없고 띠는 고정 문구. 앱 로그와 오류 값은 확인함 | action-finish |
+| 저장 성공 뒤 화면이 바뀌기 전 다시 누르면 finish 한 번 더 | Low | fixed | 201 뒤에는 finish를 다시 보내지 않음 | action-finish |
 
 ## Not tested
 
 - action-load: 응답 전 "다시 해 보기" 두 번은 테스트 없음(가드를 지워도 통과)
 - action-load: 뷰와 `SessionFlowView`의 `.action` 연결은 테스트 없음
 - action-load: 새 API의 JSON 디코딩(`sources` 없음, `text` null)은 테스트 없음
+- action-finish: V38의 `String(describing: model)`은 타입 이름만 찍어 화면 모델 값의 누설은 확인하지 못함
+- action-finish: 422로 다시 불러온 뒤 새 카드로 바뀌었는지, 그 뒤 저장이 새 키를 쓰는지는 확인하지 않음
+- action-finish: finish 409 `INVALID_STATE`·`IDEMPOTENCY_KEY_REUSED`가 저장 실패 띠로 가는 것은 확인하지 않음
 
 - settings-share: `ReviewTimeWheel`이 S17에서 `pickTime`으로 이어지는지는 머지된 `SettingsTimePickerTests`에 기댐
 - settings-share: `requestAuthorization`이 던질 때 `NotificationPermission.granted`가 false인지는 테스트 없음
