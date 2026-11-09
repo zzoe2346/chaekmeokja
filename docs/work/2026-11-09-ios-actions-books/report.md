@@ -1,6 +1,6 @@
 # Report: 해보기 목록·상세와 책 상세 화면
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #210~#216
 
 Stopped: none
 Reviewed: none
@@ -29,6 +29,8 @@ Reviewed: none
 - 3: S13에서 연 해보기 줄은 같은 스택에 `.action`을 쌓음. 문장 탭과 복습 카드 스택도 같은 목적지를 씀
 
 ## Changes
+- ship: 검사 2·V — #212·#213 테스트 커밋의 가짜 init에 인자를 끝 쉼표로 잇지 않고 `holdUpdates` 앞에 끼우고 상태는 `withLock`으로 더함(있던 줄 그대로), V29·V34 이름 첫머리를 `LIB-05`·`MY-06`으로. 테스트 커밋 이력을 다시 써 스택 브랜치만 강제 푸시(사람 승인)
+- 6: 패키지는 409 `BOOK_DUPLICATE`에 `details.bookId`(문자열)가 있을 때만 `BookAddError.duplicate`를 던지고, `details`가 없거나 깨졌으면 전처럼 `APIError.server`를 던짐. 있던 ① V31(`details: null` → `APIError.server`)과 V32 대조군("`existingBookId` nil")이 같은 입력에 반대라, V32 대조군은 앱 쪽("책 보기" 없음)에서 확인함 (spec V32 대조군, LIB-03 줄)
 - 4: `HighlightsAPI`에 `list(bookId:query:cursor:limit:)`를 더하고 기본 구현은 `limit`을 버림. 책 상세는 앱에서도 3줄로 자름
 - 1: 해보기 패키지 메서드는 `APIService`의 `HighlightEditAPI.delete(id:)`·`HighlightDetailAPI.detail(id:)`와 이름이 겹치지 않게 뒤 단위에서 `actionDetail`·`deleteAction`·`restoreAction`으로 이름 붙임 (spec 놓는 곳의 `detail(id:)`, `delete(id:)`, `restore(id:)`)
 
@@ -62,8 +64,11 @@ Reviewed: none
 | 지우기 실패 문구가 다른 성공 뒤에도 남음 | Low | fixed | 고치기·상태 바꾸기·지우기 시작에서 두 오류를 지움 | 5 |
 | PATCH 404(다른 곳에서 지운 책)가 일반 실패 문구 | Low | kept | spec에 규칙 없음. 다시 열면 "이 책을 찾을 수 없어요" | 5 |
 | 길이를 `String.count`로 셈 | Low | kept | 책 추가 시트와 같음. 어긋나면 서버 422 `message`를 보임 | 5 |
+| `details.bookId`로 남의 책 ID가 앱에 닿나 | Low | kept | 서버가 내 책에서만 찾아 싣고, 남의 ID는 `GET /books/{id}`가 404 | 6 |
+| 옮겨진 주석(`bookAdded`) | Low | fixed | 제자리로 옮김 | 6 |
 
 ## Not tested
+- 6: "책 보기" 버튼이 시트에 그려지는지, 시트 닫힘과 경로 쌓기가 겹칠 때의 화면, 제목을 고친 뒤 `duplicateBookId`가 지워지는지
 - 5: 뷰 연결(메뉴, 확인의 취소·지우기, 알림 "확인", 시트 닫기, `bookDeleted`의 경로 되감기, 서재의 `path.isEmpty` 다시 부르기), 길이 상한으로 저장 꺼짐, 요청 중 메뉴 꺼짐, 상태·지우기 연결 실패 문구
 - 4: 뷰 연결("모두 보기" `NavigationLink`가 `MySentencesView(bookId:)`·`BookActionListView`를 여는지, 탭 바 숨김, `AppRouteDestination`의 `.book` 매핑, `hasAppeared` 복귀). 연결이 틀려도 V23, V24는 통과함
 - 3: 뷰 연결(`actionDeleted` 환경값 → `ActionDetailView` → 모델, `ActionRow` 누르기, `AppRouteDestination`의 `.action` 매핑, S13 `onSelectAction`), 스택에서 돌아올 때 다시 부르기, 고친 뒤 취소, 서버 422 `message`에 문구가 섞여 오는 경우
