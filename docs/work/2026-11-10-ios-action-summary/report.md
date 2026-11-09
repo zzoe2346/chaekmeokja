@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build: 먼저 머지할 PR #243
 Reviewed: none
 
 ## Read first
@@ -10,6 +10,7 @@ Reviewed: none
 - design: finish `Idempotency-Key`는 본문마다 하나, 화면 모델에만 둠 (spec Decisions, 위험: 중복)
 - design: 409 `SUGGESTION_IN_PROGRESS`에 저절로 다시 부르지 않음 (spec Decisions, 위험: 동시성)
 - design: 외 3개는 spec Decisions
+- build: 머지된 `PendingOpenTests` V12 대조군을 `.unknown` 줄로 바꾸는 #243이 먼저 머지돼야 함. 머지되면 Stopped를 none으로 두고 `/build` 이어 가기
 
 ## Assumptions
 
