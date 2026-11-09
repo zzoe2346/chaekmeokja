@@ -35,6 +35,8 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var reviewManualTextsMax: Int?
     /// 복습 알림 시각 단위(분, SET-01). 옛 캐시에 없으면 nil이고, 그때는 분을 1분씩 고르고 서버 422를 보인다.
     public var reviewTimeStepMinutes: Int?
+    /// 계정 삭제 "기타 사유" 글자 수(Character) 상한(SET-05). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
+    public var deletionReasonMaxLength: Int?
 
     public init(
         minSupportedVersion: String,
@@ -50,9 +52,11 @@ public struct AppConfig: Sendable, Equatable, Codable {
         localPhotoCacheMB: Int? = nil,
         manualTextMaxLength: Int? = nil,
         reviewManualTextsMax: Int? = nil,
-        reviewTimeStepMinutes: Int? = nil
+        reviewTimeStepMinutes: Int? = nil,
+        deletionReasonMaxLength: Int? = nil
     ) {
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
+        self.deletionReasonMaxLength = deletionReasonMaxLength
         self.minSupportedVersion = minSupportedVersion
         self.agreements = agreements
         self.bookTitleMaxLength = bookTitleMaxLength
@@ -95,7 +99,8 @@ extension APIService: AppConfigAPI {
             localPhotoCacheMB: policies.localPhotoCacheMB,
             manualTextMaxLength: policies.manualTextMaxLength,
             reviewManualTextsMax: policies.reviewManualTextsMax,
-            reviewTimeStepMinutes: policies.reviewTimeStepMinutes
+            reviewTimeStepMinutes: policies.reviewTimeStepMinutes,
+            deletionReasonMaxLength: policies.deletionReasonMaxLength
         )
     }
 }
@@ -115,6 +120,7 @@ private struct AppConfigBody: Decodable, Sendable {
         var manualTextMaxLength: Int?
         var reviewManualTextsMax: Int?
         var reviewTimeStepMinutes: Int?
+        var deletionReasonMaxLength: Int?
     }
 
     var minSupportedVersion: String

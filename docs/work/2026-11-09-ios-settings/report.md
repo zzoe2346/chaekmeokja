@@ -11,6 +11,7 @@ Reviewed: none
 - design: 삭제 사유 글을 로그·이벤트·오류 설명에 남기지 않는다 (spec Decisions, 위험: 데이터노출, 묻지 않음)
 - build: 머지된 MY-02 V12(`MySentencesFilterTests`)가 전체 실행에서 두 번 흔들렸다(따로 돌리면 통과). 이 폴더는 고치지 않았다
 - slice: 캔버스 버전이 spec의 1794114384-b0db가 아니라 1794233538-7783이다. 다섯 보드 문구는 spec과 같다
+- build: `DELETE /me`의 `APIError.loggedOut`을 spec대로 지운 것으로 보고 안 올라간 사진까지 지운다. 앱은 "이미 지운 계정"과 "리프레시 토큰이 폐기된 계정"을 가르지 못해, 세션이 끊긴 채 삭제를 누르면 계정은 남고 사진만 지워질 수 있다. 바꾸려면 spec 5절·V28을 고쳐야 한다
 
 ## Assumptions
 - slice: 새 API는 기존 `MeAPI`·`DevicesAPI`·`AuthAPI`에 요구를 더하지 않고 `SettingsAPI`·`DeviceUnregisterAPI`·`AccountDeleteAPI` 새 프로토콜로 둔다 (머지된 테스트 가짜가 기존 프로토콜을 따라 컴파일이 깨짐)
@@ -27,12 +28,17 @@ Reviewed: none
 - 4: `reviewTimeStepMinutes`가 없으면(옛 캐시) 1분 단위로 고르게 하고 서버 422를 띠로 보인다 (코드에 30을 두지 않는다)
 - 4: "바뀐 경우에만"은 휠에서 고른 적이 있고 서버 값과 다를 때로 읽었다. 단위에 맞춰 보인 값만으로는 보내지 않는다
 - 4: 휠은 보드처럼 시간 줄 아래에 펴고, 줄을 다시 누르거나 화면을 떠나면 닫는다
+- 6: `AccountDeleteModel`은 만들 때의 업로드 큐를 잡아 두고 삭제 뒤 그 큐를 비운다. 실제 앱에서 `DELETE /me`의 갱신 실패가 `AuthEvent.loggedOut`을 먼저 내 큐를 내려도 지운 계정의 사진을 남기지 않으려고 (작업유실·데이터노출)
+- 6: 확인은 알림(`alert`)으로 띄운다. 도는 동안 사유 화면 전체를 끄고 뒤로 가기를 숨긴다
+- 6: `deletionReasonMaxLength`가 없으면(옛 캐시) 글을 막지 않고 카운터를 숨긴 채 서버 422를 띠로 보인다
+- 6: "기타" 글은 다른 사유로 바꿔도 화면에 남기지만 보내지 않는다
 - 5: 로그아웃 결과에 `.ignored`(이미 도는 중)를 더했다. 설정 화면은 이때 아무것도 띄우지 않는다
 - 5: 로그아웃이 서버를 기다리는 동안 새 사진이 들어왔으면 올라간 사진만 지우고 남긴다 (작업유실)
 
 ## Changes
 - 2: V8을 단위 3으로 옮겼다. "등록·해제 0번"을 확인할 이름(권한·등록 자리)이 단위 3에서 생긴다
 - 2: 리뷰가 V11·V11b의 최종 값 판정이 약하다고 해 `SettingsChangeOrderTests`를 더했다(줄 중간 화면 값, 마지막 응답이 다른 값)
+- 6: 리뷰가 V28이 실제 이벤트 순서(갱신 실패 이벤트가 먼저 큐를 내림)를 보지 않는다고 해 `AccountDeleteEventOrderTests`를 더했다
 - 1: DEBUG "컴포넌트 보기" 버튼을 서재 툴바 왼쪽으로 옮겼다 (오른쪽은 설정 버튼)
 
 ## Risk decisions
@@ -65,8 +71,18 @@ Reviewed: none
 | 시트·알림 제목 문구 테스트 없음 | Low | kept | View 몫, App-only | 단위 5 |
 | 같은 문구 띠의 타이머가 다시 시작하지 않음 | Low | kept | 값이 틀리지 않고 일찍 사라질 뿐 | 단위 2 |
 | 실제 422 매핑 패키지 테스트 없음 | Low | kept | 공통 `sendJSON` 오류 매핑을 쓴다 | 단위 2 |
+| `loggedOut`을 삭제로 보아 세션만 끊긴 계정의 사진을 지움 | Medium | kept | spec 5절·Decisions·V28이 정했다. Read first에 적었다 | 단위 6 |
+| 이벤트가 먼저 큐를 내리는 실제 순서를 테스트가 보지 않음 | Medium | fixed | `AccountDeleteEventOrderTests` 더함 | 단위 6 |
+| `removeAll` 때 도는 업로드 단계가 지운 계정으로 이어 감 | Medium | kept | 로그아웃과 같은 큐 한계. 큐는 멈추고 폴더는 지운다 | 단위 6 |
+| 가장자리 밀기로 삭제 중 화면을 떠남 | Medium | fixed | 효과 없는 `interactiveDismissDisabled`를 빼고 뒤로 가기 숨김(밀기도 꺼짐)만 둔다 | 단위 6 |
+| V30이 고정 오류 값만 봐 실제 오류 경로의 새는 것을 못 잡음 | Medium | kept | 패키지 V30이 실제 `APIService` 오류 설명을 본다 | 단위 6 |
+| 큐를 모델을 만들 때 한 번 잡음 | Low | kept | 설정은 `.main`에서만 열려 큐가 이미 있다 | 단위 6 |
+| 카운터가 앞뒤 공백까지 셈 | Low | kept | 입력 칸 글자 수를 보인다. 보낼 때 지운다 | 단위 6 |
+| `handle(.loggedOut)`과 정리가 두 번 돔, `logout()`과 겹침 | Low | kept | 같은 정리로 끝나고 삭제 중 화면을 끈다 | 단위 6 |
+| 422 띠가 서버 문구를 그대로 보임 | Low | kept | 서버가 사유 글을 되돌리지 않는다 | 단위 6 |
 
 ## Not tested
+- 6: 사유 화면·확인 알림·띠·가장자리 밀기(View), "기타" 칸 연결, `deletionReasonMaxLength` nil, 정리 중 `removeAll` 실패, 도는 업로드 단계와 삭제 겹침
 - 1: 서재 툴바 설정 버튼 모양, `AppRouteDestination` → `SettingsView` 연결과 탭 바 숨김, 뼈대·실패 화면, 이메일 줄 숨김, 도움말 줄과 메서드 연결 (모델만 확인)
 - 5: V20b는 머지된 코드(AUTH-02 V15)가 이미 만족해 구현 전에도 통과했을 수 있다(`.loggedOut` → `.signIn`, 서재 캐시 지움)
 - 5: 확인 시트·막힘 알림 Binding, `confirmLogout` 두 번 겹침, 실제 `APIService`의 401과 DELETE, 로그아웃 중 새 사진

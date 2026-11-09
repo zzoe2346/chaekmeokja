@@ -57,6 +57,7 @@ final class AppModel {
     let reviewSaveAPI: any ReviewSaveAPI
     let settingsAPI: any SettingsAPI
     private let deviceUnregisterAPI: any DeviceUnregisterAPI
+    private let accountDeleteAPI: any AccountDeleteAPI
     private let photoUploadAPI: any PhotoUploadAPI
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
@@ -109,8 +110,10 @@ final class AppModel {
         reviewSentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
         reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
-        deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI()
+        deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI(),
+        accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI()
     ) {
+        self.accountDeleteAPI = accountDeleteAPI
         self.settingsAPI = settingsAPI
         self.deviceUnregisterAPI = deviceUnregisterAPI
         self.sessionReadingAPI = sessionReadingAPI
@@ -260,6 +263,22 @@ final class AppModel {
             state = .signIn
         }
         return .done
+    }
+
+    /// 계정 삭제 202 또는 `loggedOut` 뒤(SET-05). 서버를 더 부르지 않는다.
+    ///
+    /// `POST /auth/logout`과 기기 해제는 보내지 않는다(서버가 이미 지웠다).
+    /// `queue`는 삭제를 시작할 때의 큐. 그사이 `loggedOut` 이벤트가 큐를 내려도 그 사용자 사진을 지운다. (위험: 작업유실·데이터노출)
+    func finishAccountDeletion(queue: UploadQueue? = nil) async {
+        accountDeleteAPI.discardTokens()
+        pushRegistrar.unregisterRemote()
+        if let queue = queue ?? uploadQueue {
+            await queue.removeAll()
+        }
+        clearSignedInData()
+        if state != .updateRequired {
+            state = .signIn
+        }
     }
 
     /// 화면 밖에서 온 인증 변화.
@@ -562,4 +581,24 @@ extension AppModel {
             logout: { [weak self] in await self?.logout() ?? .ignored }
         )
     }
+
+    /// 계정 삭제 사유 화면 모델.
+    func makeAccountDeleteModel() -> AccountDeleteModel {
+        let queue = uploadQueue
+        return AccountDeleteModel(
+            accountDeleteAPI: accountDeleteAPI,
+            pendingPhotoCount: { await queue?.pendingCount() ?? 0 },
+            otherTextMaxLength: config?.deletionReasonMaxLength,
+            onDeleted: { [weak self] in await self?.finishAccountDeletion(queue: queue) }
+        )
+    }
+}
+
+/// 계정 삭제 API가 없는 자리(미리 보기, 다른 테스트).
+struct NoAccountDeleteAPI: AccountDeleteAPI {
+    func deleteAccount(reason: DeletionReason?) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func discardTokens() {}
 }

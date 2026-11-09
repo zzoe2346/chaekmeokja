@@ -36,6 +36,7 @@ struct SettingsView: View {
 
 private struct SettingsContent: View {
     let model: SettingsModel
+    @Environment(\.openHighlight) private var openRoute
 
     var body: some View {
         switch model.phase {
@@ -136,6 +137,8 @@ private struct SettingsContent: View {
             .foregroundStyle(.primary)
 
             Section {
+                Button("계정 삭제", role: .destructive) { openRoute(.accountDelete) }
+                    .frame(maxWidth: .infinity)
                 Text(model.versionText)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

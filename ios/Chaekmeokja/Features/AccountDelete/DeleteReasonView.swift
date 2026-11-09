@@ -1,0 +1,117 @@
+import DesignSystem
+import SwiftUI
+
+/// 계정 삭제 사유(`v2-DeleteReason`)와 확인(`v2-DeleteConfirm`). 설정(S17) 위에 쌓인다.
+struct DeleteReasonView: View {
+    @Environment(AppModel.self) private var appModel
+    @State private var model: AccountDeleteModel?
+
+    var body: some View {
+        Group {
+            if let model {
+                DeleteReasonContent(model: model)
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle("계정 삭제")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .task {
+            if model == nil {
+                model = appModel.makeAccountDeleteModel()
+            }
+        }
+    }
+}
+
+private struct DeleteReasonContent: View {
+    let model: AccountDeleteModel
+    @Environment(\.dismiss) private var dismiss
+
+    private var otherText: Binding<String> {
+        Binding(get: { model.otherText }, set: { model.setOtherText($0) })
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요.")
+            }
+            Section {
+                ForEach(AccountDeleteModel.Reason.allCases) { reason in
+                    Button {
+                        model.select(reason)
+                    } label: {
+                        HStack {
+                            Text(reason.title).foregroundStyle(.primary)
+                            Spacer()
+                            if model.reason == reason {
+                                Image(systemName: "checkmark").foregroundStyle(.tint)
+                            }
+                        }
+                    }
+                    .accessibilityAddTraits(model.reason == reason ? .isSelected : [])
+                }
+                if model.reason == .other {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        TextField("기타 사유", text: otherText, axis: .vertical)
+                            .lineLimit(3...6)
+                        if let counter = model.otherTextCounter {
+                            Text(counter).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                Text("떠나는 이유를 알려 주시겠어요? (선택)")
+            } footer: {
+                Text("사유는 계정과 연결하지 않고 남겨요")
+            }
+            Section {
+                Button("계속") { Task { await model.requestDelete() } }
+                    .dsPrimary()
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                Button("취소") { dismiss() }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .disabled(model.isDeleting)
+        // 뒤로 가기 단추를 숨기면 스택의 가장자리 밀기도 꺼진다.
+        .navigationBarBackButtonHidden(model.isDeleting)
+        .overlay {
+            if model.isDeleting {
+                ProgressView()
+            }
+        }
+        .alert(
+            "계정을 지울까요?",
+            isPresented: Binding(
+                get: { model.isConfirmPresented && !model.isDeleting },
+                set: { if !$0 && !model.isDeleting { model.cancelDelete() } }
+            )
+        ) {
+            Button("취소", role: .cancel) { model.cancelDelete() }
+            Button("삭제", role: .destructive) { Task { await model.confirmDelete() } }
+        } message: {
+            Text(model.confirmMessage)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if let banner = model.banner {
+                Text(banner)
+                    .font(.subheadline)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 16))
+                    .padding()
+                    .onTapGesture { model.dismissBanner() }
+                    .task(id: banner) {
+                        try? await Task.sleep(for: .seconds(4))
+                        model.dismissBanner()
+                    }
+            }
+        }
+    }
+}

@@ -11,6 +11,8 @@ struct AppRoute: Hashable {
         case book
         /// 설정(S17). `id`는 비어 있다.
         case settings
+        /// 계정 삭제 사유(SET-05). `id`는 비어 있다.
+        case accountDelete
     }
 
     let screen: Screen
@@ -20,6 +22,7 @@ struct AppRoute: Hashable {
     static func action(_ id: String) -> AppRoute { AppRoute(screen: .action, id: id) }
     static func book(_ id: String) -> AppRoute { AppRoute(screen: .book, id: id) }
     static let settings = AppRoute(screen: .settings, id: "")
+    static let accountDelete = AppRoute(screen: .accountDelete, id: "")
 }
 
 /// 문장 상세로 가는 길. `AppRoute`의 옛 이름.
