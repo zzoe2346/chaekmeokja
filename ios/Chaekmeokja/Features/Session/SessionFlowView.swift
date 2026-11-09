@@ -31,7 +31,9 @@ struct SessionFlowView: View {
                     photosAPI: appModel.photosAPI,
                     imageLoader: appModel.photoLoader,
                     uploadQueue: appModel.uploadQueue,
-                    onClose: { [appModel] in appModel.closeSession(notice: nil) }
+                    onClose: { [appModel] in appModel.closeSession(notice: nil) },
+                    sentencesAPI: appModel.reviewSentencesAPI,
+                    config: { [appModel] in appModel.config }
                 )
             )
             .id(sessionId)

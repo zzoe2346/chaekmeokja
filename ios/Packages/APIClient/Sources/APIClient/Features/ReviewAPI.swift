@@ -265,3 +265,51 @@ extension ReviewDraft: CustomStringConvertible {
 extension ReviewPhoto: CustomStringConvertible {
     public var description: String { "ReviewPhoto(photoId: \(photoId), status: \(status.rawValue))" }
 }
+
+/// 페이지 문장 한 개(S09 다른 문장).
+public struct ReviewSentence: Sendable, Equatable {
+    public var idx: Int
+    public var text: String
+    public var marked: Bool
+    public var recommended: Bool
+
+    public init(idx: Int, text: String, marked: Bool, recommended: Bool) {
+        self.idx = idx
+        self.text = text
+        self.marked = marked
+        self.recommended = recommended
+    }
+}
+
+extension ReviewSentence: CustomStringConvertible {
+    /// 문장 본문을 담지 않는다.
+    public var description: String { "ReviewSentence(idx: \(idx))" }
+}
+
+/// 다른 문장 펼치기.
+public protocol ReviewSentencesAPI: Sendable {
+    /// `GET /photos/{photoId}/sentences`. `idx` 순.
+    /// - Throws: `APIError`
+    func sentences(photoId: String) async throws -> [ReviewSentence]
+}
+
+extension APIService: ReviewSentencesAPI {
+    public func sentences(photoId: String) async throws -> [ReviewSentence] {
+        let output: Operations.reviewSentences.Output
+        do {
+            output = try await client.reviewSentences(path: .init(photoId: photoId))
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
+            return body.sentences
+                .map { ReviewSentence(idx: Int($0.idx), text: $0.text, marked: $0.marked, recommended: $0.recommended) }
+                .sorted { $0.idx < $1.idx }
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+}

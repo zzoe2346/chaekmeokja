@@ -35,3 +35,10 @@ struct NoReviewAPI: ReviewAPI {
         throw APIError.unexpected(status: 0)
     }
 }
+
+/// 다른 문장 API가 없는 자리.
+struct NoReviewSentencesAPI: ReviewSentencesAPI {
+    func sentences(photoId: String) async throws -> [ReviewSentence] {
+        throw APIError.unexpected(status: 0)
+    }
+}

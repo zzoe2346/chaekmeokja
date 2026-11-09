@@ -33,6 +33,76 @@ struct PhotoSelection: Equatable {
 
     /// 남길 개수 = 선택 범위 수 + 직접 입력 수(P-REV-06).
     var keepCount: Int { ranges.count + manualTexts.count }
+
+    /// 줄 체크: 범위 전체가 들어가거나 빠진다.
+    mutating func toggle(_ range: ReviewRange) {
+        if let found = ranges.firstIndex(of: range) {
+            ranges.remove(at: found)
+        } else if !ranges.contains(where: { $0.start <= range.end && range.start <= $0.end }) {
+            ranges.append(range)
+            normalize()
+        }
+    }
+
+    /// 나누기. `after`는 왼쪽 조각의 마지막 idx들. 나뉜 범위는 모두 선택된 채.
+    mutating func split(_ range: ReviewRange, after points: [Int]) -> Bool {
+        let cuts = Set(points.filter { $0 >= range.start && $0 < range.end }).sorted()
+        guard !cuts.isEmpty, let found = ranges.firstIndex(of: range) else { return false }
+        ranges.remove(at: found)
+        var start = range.start
+        for cut in cuts {
+            ranges.append(ReviewRange(start: start, end: cut))
+            start = cut + 1
+        }
+        ranges.append(ReviewRange(start: start, end: range.end))
+        normalize()
+        return true
+    }
+
+    /// 다시 합치기: 원래 범위와 겹치는 조각을 모두 빼고 원래 범위 하나로(겹치는 범위가 남지 않게).
+    mutating func merge(_ original: ReviewRange) {
+        ranges.removeAll { $0.start <= original.end && original.start <= $0.end }
+        ranges.append(original)
+        normalize()
+    }
+
+    /// 다른 문장 누르기(REV-14). 든 범위가 있으면 그 범위를 빼고, 없으면 한 문장 범위를 넣고 바로 옆 범위와 합친다.
+    mutating func tap(_ idx: Int) {
+        if let found = ranges.firstIndex(where: { $0.start <= idx && idx <= $0.end }) {
+            ranges.remove(at: found)
+            return
+        }
+        var merged = ReviewRange(start: idx, end: idx)
+        if let left = ranges.firstIndex(where: { $0.end == idx - 1 }) {
+            merged.start = ranges[left].start
+            ranges.remove(at: left)
+        }
+        if let right = ranges.firstIndex(where: { $0.start == idx + 1 }) {
+            merged.end = ranges[right].end
+            ranges.remove(at: right)
+        }
+        ranges.append(merged)
+        normalize()
+    }
+
+    private mutating func normalize() {
+        ranges.sort { $0.start < $1.start }
+    }
+}
+
+/// 되짚어 보기 화면의 문장 줄 하나.
+struct ReviewRow: Identifiable, Equatable {
+    enum Kind: Equatable {
+        case marked
+        case recommended
+        case other
+    }
+
+    var range: ReviewRange
+    var text: String
+    var isSelected: Bool
+    var kind: Kind
+    var id: String { "\(range.start)-\(range.end)" }
 }
 
 /// 되짚어 보기(S08) 화면 모델.
@@ -63,6 +133,14 @@ final class ReviewModel {
     private var isVisible = true
     private var isForeground = true
     private var isFetching = false
+    private let sentencesAPI: any ReviewSentencesAPI
+    private let config: @MainActor () -> AppConfig?
+    /// 이 사진에서 나눈 원래 범위(사진 ID별). 사진을 떠나면 비운다(REV-05).
+    private var splitRecords: [String: [ReviewRange]] = [:]
+    private var sentencesByPhoto: [String: [ReviewSentence]] = [:]
+    /// 이 사진에서 나누기·다른 문장으로 생긴 범위. 체크를 풀어도 줄로 남게(사진을 떠나면 비움).
+    private var pieces: [String: [ReviewRange]] = [:]
+    private(set) var isShowingOtherSentences = false
 
     init(
         sessionId: String,
@@ -71,7 +149,9 @@ final class ReviewModel {
         imageLoader: PhotoImageLoader,
         uploadQueue: UploadQueue?,
         now: @escaping @MainActor () -> Date = { Date() },
-        onClose: @escaping @MainActor () -> Void
+        onClose: @escaping @MainActor () -> Void,
+        sentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
+        config: @escaping @MainActor () -> AppConfig? = { nil }
     ) {
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
@@ -80,6 +160,8 @@ final class ReviewModel {
         self.uploadQueue = uploadQueue
         self.now = now
         self.onClose = onClose
+        self.sentencesAPI = sentencesAPI
+        self.config = config
     }
 
     // MARK: 보이는 값
@@ -237,11 +319,165 @@ final class ReviewModel {
     // MARK: 넘기기(저장은 단위 11)
 
     func showNext() {
-        if index < photos.count - 1 { index += 1 }
+        guard index < photos.count - 1 else { return }
+        leaveCurrent()
+        index += 1
     }
 
     func showPrevious() {
-        if index > 0 { index -= 1 }
+        guard index > 0 else { return }
+        leaveCurrent()
+        index -= 1
+    }
+
+    /// 사진을 떠날 때. 나눈 기록은 버리고 범위만 남긴다(REV-05).
+    private func leaveCurrent() {
+        if let photoId = current?.photoId {
+            splitRecords[photoId] = nil
+            pieces[photoId] = nil
+        }
+        isShowingOtherSentences = false
+    }
+
+    // MARK: 고르기(REV-02~06·10·14)
+
+    private func changeCurrent(_ change: (inout PhotoSelection) -> Void) {
+        guard let photoId = current?.photoId, var selection = selections[photoId] else { return }
+        change(&selection)
+        selections[photoId] = selection
+        for range in selection.ranges where !(pieces[photoId] ?? []).contains(range) {
+            pieces[photoId, default: []].append(range)
+        }
+    }
+
+    func toggle(_ range: ReviewRange) {
+        changeCurrent { $0.toggle(range) }
+    }
+
+    func split(_ range: ReviewRange, after points: [Int]) {
+        guard let photoId = current?.photoId else { return }
+        var didSplit = false
+        changeCurrent { didSplit = $0.split(range, after: points) }
+        if didSplit, !(splitRecords[photoId] ?? []).contains(range) {
+            splitRecords[photoId, default: []].append(range)
+        }
+    }
+
+    func splitOriginals(photoId: String) -> [ReviewRange] {
+        splitRecords[photoId] ?? []
+    }
+
+    func merge(_ original: ReviewRange) {
+        guard let photoId = current?.photoId, (splitRecords[photoId] ?? []).contains(original) else { return }
+        changeCurrent { $0.merge(original) }
+        // 합친 범위와 겹치는 다른 나눈 기록도 버린다(합친 뒤 또 합쳐 겹치지 않게).
+        splitRecords[photoId]?.removeAll { $0.start <= original.end && original.start <= $0.end }
+    }
+
+    var otherSentences: [ReviewSentence] {
+        current.flatMap { sentencesByPhoto[$0.photoId] } ?? []
+    }
+
+    func showOtherSentences() async {
+        guard let photoId = current?.photoId else { return }
+        if sentencesByPhoto[photoId] == nil {
+            do {
+                sentencesByPhoto[photoId] = try await sentencesAPI.sentences(photoId: photoId)
+                message = nil
+            } catch APIError.network {
+                message = "인터넷에 연결되어 있지 않아요"
+                return
+            } catch {
+                message = "잠시 뒤에 다시 해 주세요"
+                return
+            }
+        }
+        guard current?.photoId == photoId else { return }
+        isShowingOtherSentences = true
+    }
+
+    func hideOtherSentences() {
+        isShowingOtherSentences = false
+    }
+
+    func tapSentence(idx: Int) {
+        changeCurrent { $0.tap(idx) }
+    }
+
+    /// 지금 사진 문장(나누기 자리 고르기, 나뉜 줄 글). 받은 적 없으면 받는다.
+    @discardableResult
+    func loadSentences() async -> Bool {
+        guard let photoId = current?.photoId else { return false }
+        if sentencesByPhoto[photoId] != nil { return true }
+        do {
+            sentencesByPhoto[photoId] = try await sentencesAPI.sentences(photoId: photoId)
+            return true
+        } catch APIError.network {
+            message = "인터넷에 연결되어 있지 않아요"
+        } catch {
+            message = "잠시 뒤에 다시 해 주세요"
+        }
+        return false
+    }
+
+    func sentences(in range: ReviewRange) -> [ReviewSentence] {
+        otherSentences.filter { $0.idx >= range.start && $0.idx <= range.end }
+    }
+
+    /// 화면 줄: 선택 범위와, 그와 겹치지 않는 표시·추천 묶음. `start` 순.
+    var rows: [ReviewRow] {
+        guard let photo = current, let selection = selections[photo.photoId] else { return [] }
+        let known: [(ReviewRange, String, ReviewRow.Kind)] =
+            photo.marked.map { (ReviewRange(start: $0.start, end: $0.end), $0.text, .marked) }
+            + photo.recommended.map { (ReviewRange(start: $0.start, end: $0.end), $0.text, .recommended) }
+        func text(for range: ReviewRange) -> String {
+            if let match = known.first(where: { $0.0 == range }) { return match.1 }
+            let parts = sentences(in: range).map(\.text)
+            return parts.isEmpty ? "" : parts.joined(separator: " ")
+        }
+        func kind(for range: ReviewRange) -> ReviewRow.Kind {
+            known.first { $0.0.start <= range.end && range.start <= $0.0.end }?.2 ?? .other
+        }
+        var rows = selection.ranges.map {
+            ReviewRow(range: $0, text: text(for: $0), isSelected: true, kind: kind(for: $0))
+        }
+        func overlapsShown(_ range: ReviewRange) -> Bool {
+            rows.contains { $0.range.start <= range.end && range.start <= $0.range.end }
+        }
+        // 이 사진에서 생긴 조각이 먼저, 그다음 표시·추천 묶음. 이미 보이는 줄과 겹치면 뺀다.
+        for range in pieces[photo.photoId] ?? [] where !overlapsShown(range) {
+            rows.append(ReviewRow(range: range, text: text(for: range), isSelected: false, kind: kind(for: range)))
+        }
+        for (range, text, kind) in known where !overlapsShown(range) {
+            rows.append(ReviewRow(range: range, text: text, isSelected: false, kind: kind))
+        }
+        return rows.sorted { $0.range.start < $1.range.start }
+    }
+
+    func canSaveManualText(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let limit = config()?.manualTextMaxLength else { return false }
+        return trimmed.count <= limit
+    }
+
+    var canAddManualText: Bool {
+        guard let photoId = current?.photoId, let selection = selections[photoId],
+            let limit = config()?.reviewManualTextsMax
+        else { return false }
+        return selection.manualTexts.count < limit
+    }
+
+    func addManualText(_ text: String) {
+        guard canSaveManualText(text), canAddManualText else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        changeCurrent { $0.manualTexts.append(trimmed) }
+    }
+
+    func removeManualText(at index: Int) {
+        changeCurrent { selection in
+            guard selection.manualTexts.indices.contains(index) else { return }
+            selection.manualTexts.remove(at: index)
+        }
     }
 
     // MARK: 사진 카드
