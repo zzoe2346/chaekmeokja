@@ -461,6 +461,65 @@ class CheckCiTest(unittest.TestCase):
         self.assertTrue(self.run_check([], [{"name": "server-test", "bucket": "skipping"}]).failed)
 
 
+class DownloadJunitTest(unittest.TestCase):
+    """검사 V --junit auto. 2026-11-09 ios-reading-session(#219~#232)에서 멈춘 입력:
+    서버를 바꾼 층은 #220뿐이고 맨 위 층 #232는 server-test를 건너뛰어 server-test-results가 없었다."""
+
+    LAYERS = [("origin/work/f/docs", {"docs/work/f/spec.md"}),
+              ("origin/work/f/blur-config", {"server/src/main/App.java", "ios/A.swift"}),
+              ("origin/work/f/capture", {"ios/B.swift"}),
+              ("origin/work/f/review-retake", {"ios/C.swift", "docs/work/f/report.md"})]
+
+    def load(self):
+        sys.path.insert(0, str(HERE))
+        import ship_check
+        sys.path.pop(0)
+        return ship_check
+
+    def test_layer_is_last_one_touching_that_side(self):
+        sc = self.load()
+        self.assertEqual(sc.junit_layer(self.LAYERS, "server/"), "origin/work/f/blur-config")
+        self.assertEqual(sc.junit_layer(self.LAYERS, "ios/"), "origin/work/f/review-retake")
+        self.assertEqual(sc.junit_layer(self.LAYERS, "worker/"), "origin/work/f/review-retake")
+
+    def test_server_results_come_from_server_layer(self):
+        sc = self.load()
+        asked = []
+
+        def fake_run(cmd, **kw):
+            if cmd[:3] == ["gh", "run", "list"]:
+                branch = cmd[cmd.index("--branch") + 1]
+                out = json.dumps([{"databaseId": branch, "headSha": "sha-" + branch, "conclusion": "success"}])
+                return subprocess.CompletedProcess(cmd, 0, out, "")
+            run_id, artifact = cmd[3], cmd[5]
+            asked.append((run_id, artifact))
+            # 서버를 안 바꾼 층에는 server-test 잡이 건너뛰어 아티팩트가 없다
+            ok = artifact != "server-test-results" or run_id == "work/f/blur-config"
+            return subprocess.CompletedProcess(cmd, 0 if ok else 1, "", "" if ok else "no artifact")
+
+        paths = set().union(*(p for _, p in self.LAYERS))
+        with unittest.mock.patch.object(sc, "git", lambda *a: "sha-" + a[-1].replace("origin/", "", 1)), \
+                unittest.mock.patch.object(sc.subprocess, "run", fake_run):
+            sc.download_junit(self.LAYERS, paths)
+        self.assertIn(("work/f/blur-config", "server-test-results"), asked)
+        self.assertIn(("work/f/review-retake", "ios-junit"), asked)
+
+    def test_missing_results_on_server_layer_still_stops(self):
+        sc = self.load()
+
+        def fake_run(cmd, **kw):
+            if cmd[:3] == ["gh", "run", "list"]:
+                branch = cmd[cmd.index("--branch") + 1]
+                return subprocess.CompletedProcess(cmd, 0, json.dumps([{"databaseId": 1, "headSha": "sha-" + branch}]), "")
+            return subprocess.CompletedProcess(cmd, 1 if cmd[5] == "server-test-results" else 0, "", "no artifact")
+
+        paths = set().union(*(p for _, p in self.LAYERS))
+        with unittest.mock.patch.object(sc, "git", lambda *a: "sha-" + a[-1].replace("origin/", "", 1)), \
+                unittest.mock.patch.object(sc.subprocess, "run", fake_run):
+            with self.assertRaises(RuntimeError):
+                sc.download_junit(self.LAYERS, paths)
+
+
 class NamesForTest(unittest.TestCase):
     """검사 V가 테스트 이름에서 Verify ID를 찾는 규칙."""
 
