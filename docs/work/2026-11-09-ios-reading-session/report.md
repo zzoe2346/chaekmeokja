@@ -2,10 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #219~#221, #223~#232
 
-Stopped: none
+Stopped: ship: PR #219~#232 검사 1
 Reviewed: none
 
 ## Read first
+- ship: 검사 1 FAIL. 2026-11-09 10:58 UTC부터 저장소의 모든 Actions 실행이 `startup_failure`(워크플로 `BuildFailed`, 잡 0개)로 시작되지 않음. GitHub "Incident with Webhooks and Actions"가 11:52에 풀린 뒤에도 12:02까지 같음. 스택 브랜치는 .github를 바꾸지 않음. #220 server-test(`too many clients already`)는 `준비 고침`으로 고쳐 로컬 `./gradlew test` 통과, CI 확인 전. red 검사는 13층 모두 구현 전 실패. CI가 돌면 `/ship 2026-11-09-ios-reading-session`을 다시 부를 것
 - 2: 머지된 LIB-03 V28·V29·V31·V32·V33이 "책 있는 서재(읽는 책 1, 다 읽은 책 4)에서 독서 시작 → 책 추가 시트"를 판정해 이 층에서 실패함. spec SES-01은 같은 입력에 책 고르기 시트. 판정 줄은 그대로 두고 서재 준비만 책 없는 서재로 바꾸는 폴더 없는 PR #218을 올림. #218 머지 뒤 단위 3부터 이어 감 (spec과 부딪힘)
 - design: 갈 곳 없는 사진(세션 없어짐, 마친 세션, 한도, 413·422)은 큐에서 지움 (spec Decisions, 위험: 작업유실)
 - design: 큐의 같은 사진은 한 번에 한 단계만 돌아 PUT이 둘 뜨지 않게 함 (spec Decisions, 위험: 동시성)
