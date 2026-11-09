@@ -26,7 +26,8 @@ struct ReviewView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("닫기") { model.close() }
+                        Button("닫기") { Task { await model.closeReview() } }
+                            .disabled(model.isSaving || model.isCompleting)
                     }
                     ToolbarItem(placement: .primaryAction) {
                         Text(model.positionText)
@@ -120,7 +121,7 @@ struct ReviewView: View {
             }
             .gesture(
                 DragGesture(minimumDistance: 40).onEnded { value in
-                    if value.translation.width > 80 { model.showPrevious() }
+                    if value.translation.width > 80 { Task { await model.previous() } }
                 }
             )
             bottom
@@ -202,6 +203,8 @@ struct ReviewView: View {
                     Label("글자를 잘 읽지 못했어요", systemImage: "exclamationmark.triangle")
                         .font(.subheadline.weight(.semibold))
                     manualInputButton
+                    Button("건너뛰기") { Task { await model.skip() } }
+                        .font(.subheadline)
                 }
                 .padding(DSSpacing.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -346,9 +349,15 @@ struct ReviewView: View {
                     .foregroundStyle(DSColor.inkSecondary)
                     .multilineTextAlignment(.center)
             }
-            Button(model.nextButtonText) { model.showNext() }
+            if model.showsCloseWithoutSaving {
+                Button("저장하지 않고 닫기") { model.closeWithoutSaving() }
+                    .dsSecondary()
+            }
+            Button(model.nextButtonText) { Task { await model.next() } }
                 .dsPrimary()
-                .disabled(model.index >= model.photos.count - 1 && !model.canComplete)
+                .disabled(
+                    model.isSaving || model.isCompleting
+                        || (model.index >= model.photos.count - 1 && !model.canComplete))
         }
         .padding(DSSpacing.s4)
     }

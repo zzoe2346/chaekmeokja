@@ -571,11 +571,35 @@ actor UploadQueue {
         return proposed
     }
 
+    /// 마치기 키. 있으면 그것, 없으면 새로 만들어 적는다.
+    func completeKey(sessionId: String) -> String {
+        let read = readSessionFile(sessionId: sessionId)
+        if let key = read.file?.completeKey { return key }
+        let key = UUID().uuidString.lowercased()
+        guard read.canWrite else { return key }
+        var file = read.file ?? SessionFile()
+        file.completeKey = key
+        writeSessionFile(file, sessionId: sessionId)
+        return key
+    }
+
+    /// 마치기 200 뒤.
+    func clearCompleteKey(sessionId: String) {
+        let read = readSessionFile(sessionId: sessionId)
+        guard read.canWrite, var file = read.file, file.completeKey != nil else { return }
+        file.completeKey = nil
+        writeSessionFile(file, sessionId: sessionId)
+    }
+
+    func storedCompleteKey(sessionId: String) -> String? {
+        readSessionFile(sessionId: sessionId).file?.completeKey
+    }
+
     private func queuedNextShotOrder(_ sessionId: String) -> Int {
         (metas.values.filter { $0.sessionId == sessionId }.map(\.shotOrder).max() ?? 0) + 1
     }
 
-    private func sessionFileURL(sessionId: String) -> URL {
+    nonisolated func sessionFileURL(sessionId: String) -> URL {
         userDirectory.appending(path: Self.sessionsFolder, directoryHint: .isDirectory)
             .appending(path: "\(sessionId).json")
     }
@@ -608,4 +632,6 @@ struct SessionFile: Codable, Equatable, Sendable {
     var nextShotOrder: Int?
     /// 처음 누른 "독서 끝" 시각.
     var endedAt: Date?
+    /// 마치기 `Idempotency-Key`. 200을 받을 때까지 같은 키(REV-12).
+    var completeKey: String?
 }

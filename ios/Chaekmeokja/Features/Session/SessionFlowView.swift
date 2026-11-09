@@ -33,7 +33,9 @@ struct SessionFlowView: View {
                     uploadQueue: appModel.uploadQueue,
                     onClose: { [appModel] in appModel.closeSession(notice: nil) },
                     sentencesAPI: appModel.reviewSentencesAPI,
-                    config: { [appModel] in appModel.config }
+                    config: { [appModel] in appModel.config },
+                    saveAPI: appModel.reviewSaveAPI,
+                    onRoute: { [appModel] next in appModel.routeSession(next) }
                 )
             )
             .id(sessionId)

@@ -42,3 +42,14 @@ struct NoReviewSentencesAPI: ReviewSentencesAPI {
         throw APIError.unexpected(status: 0)
     }
 }
+
+/// 되짚어 보기 저장 API가 없는 자리.
+struct NoReviewSaveAPI: ReviewSaveAPI {
+    func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+
+    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
+        throw APIError.unexpected(status: 0)
+    }
+}

@@ -313,3 +313,71 @@ extension APIService: ReviewSentencesAPI {
         }
     }
 }
+
+/// 사진을 떠날 때 저장하는 고르기. `pageNumber`는 보내지 않는다(쪽수는 PATCH로 따로).
+public struct ReviewDraftRequest: Sendable, Equatable {
+    public var selections: [ReviewRange]
+    public var manualTexts: [String]
+    public var skipped: Bool
+
+    public init(selections: [ReviewRange], manualTexts: [String], skipped: Bool) {
+        self.selections = selections
+        self.manualTexts = manualTexts
+        self.skipped = skipped
+    }
+}
+
+extension ReviewDraftRequest: CustomStringConvertible {
+    /// 직접 입력 글을 담지 않는다.
+    public var description: String {
+        "ReviewDraftRequest(selections: \(selections.count), manualTexts: \(manualTexts.count), skipped: \(skipped))"
+    }
+}
+
+/// 마치기 뒤 갈 곳.
+public enum ReviewNext: String, Sendable, Equatable {
+    case action
+    case summary
+}
+
+/// 되짚어 보기 저장과 마치기.
+public protocol ReviewSaveAPI: Sendable {
+    /// `PUT /sessions/{sessionId}/review/photos/{photoId}`.
+    /// - Throws: `APIError`
+    func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws
+    /// `POST /sessions/{sessionId}/review/complete`, 헤더 `Idempotency-Key`.
+    /// - Throws: `APIError`
+    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext
+}
+
+extension APIService: ReviewSaveAPI {
+    public func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {
+        struct Body: Encodable {
+            var selections: [ReviewRange]
+            var manualTexts: [String]
+            var skipped: Bool
+        }
+        // 생성 타입은 본문이 `JsonNode`라 원시 요청으로 보낸다.
+        let body = try JSONEncoder().encode(
+            Body(selections: draft.selections, manualTexts: draft.manualTexts, skipped: draft.skipped))
+        try await sendNoContent(
+            method: .put, path: "/sessions/\(sessionId)/review/photos/\(photoId)", body: body,
+            operationID: "reviewSaveDraft")
+    }
+
+    public func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
+        struct Body: Decodable {
+            var next: String
+        }
+        // 사진 등록과 같이 원시 요청으로 `Idempotency-Key`를 붙인다.
+        let (status, data) = try await rawSend(
+            method: .post, path: "/sessions/\(sessionId)/review/complete",
+            headers: [HTTPField.Name("Idempotency-Key")!: idempotencyKey], body: nil,
+            operationID: "reviewComplete")
+        guard status == 200 else { throw Self.error(status: status, data: data) }
+        guard let body = try? RawJSON.decoder.decode(Body.self, from: data) else {
+            throw APIError.unexpected(status: status)
+        }
+        return ReviewNext(rawValue: body.next) ?? .summary
+    }
+}
