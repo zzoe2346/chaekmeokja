@@ -27,6 +27,9 @@ Reviewed: none
 - 4: 한 번 돌기에서 사진은 단계를 이어서 감(등록 201 → 같은 돌기에서 PUT 맡기기). PUT 끝은 백그라운드 전송의 끝 알림을 기다리고, 큐를 다시 만들 때 시스템에 그 PUT이 없으면 완료 통보를 부름 (spec "트리거마다 단계 한 번"을 단계별로 읽음)
 - 4: PUT 실패와 완료 통보 409 `UPLOAD_NOT_FOUND` 뒤 곧바로 같은 키로 다시 등록하는 것은 트리거마다 사진 하나에 한 번. 또 실패하면 다음 트리거까지 `captured`에 머묾
 - 4: "연결 복구 알림"은 `NWPathMonitor`가 끊김 뒤 연결됨을 볼 때. 테스트는 `trigger()` 호출로 봄
+- 5: 앞으로 올 때 기기 사진 지우기는 `localPhotoCacheDays`·`localPhotoCacheMB`가 둘 다 있을 때만. 설정이 없으면 지우지 않음(못 지우는 쪽으로만 틀림)
+- 5: 1MB는 1024 × 1024바이트, 크기는 `photo.jpg` 파일 크기. 날수로 먼저 지우고 남은 것으로 크기를 셈
+- 5: 다시 찍기로 바뀐 사진은 `uploaded`일 때만 지움(올라가는 중인 사진의 폴더는 지우지 않음)
 - 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
@@ -37,7 +40,7 @@ Reviewed: none
 
 - 4: `meta.json`에 spec 표에 없는 `uploadUrl`·`uploadHeaders`를 둠. `registered`에서 앱을 다시 열어도 PUT을 띄우려고. 파일 보호·백업 제외 안이고 `description`에서 뺌
 - 4: 사진 등록은 생성 클라이언트가 201을 몰라(문서는 200만) 원시 요청(`rawSend`)으로 보냄. `rawSend`에 헤더 인자를 더하고 내부 공개로 바꿈
-- 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 판정은 단위 5(V34, V69)
+- 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 그래서 plan이 단위 5에 둔 V34, V69 테스트를 단위 4 테스트 커밋(`UploadDeadEndTests`)으로 옮김. 단위 5에 두면 구현 없이 통과함
 
 ## Risk decisions
 
@@ -64,11 +67,16 @@ Reviewed: none
 | 사용자가 바뀐 뒤 앞 큐가 새 토큰으로 404를 받아 앞 사용자 사진을 지움 | Medium | fixed | 앞 큐를 `stop()`. 멈춘 큐는 서버를 새로 부르지 않고 폴더를 지우지 않음 | 4 |
 | 앞으로 옴·연결 복구·사용자 바뀜·백그라운드 깨움 연결을 보는 테스트 없음 | Medium | kept | 테스트는 큐를 직접 부름. 실제 연결은 App-only(CAP-04) | 4 |
 | 404·422를 받으면 사진을 되돌릴 수 없게 지움 | Low | kept | spec Decisions(갈 곳 없는 사진) | 4 |
+| 로그아웃 `removeAll()`과 큐 멈춤 사이에 넣은 사진이 지운 폴더를 되살림 | Medium | fixed | `removeAll()`이 큐를 멈추고, 멈춘 큐는 넣기를 거절 | 5 |
+| 다시 찍기 등록이 올라가는 중인 옛 사진 폴더를 지움 | Low | fixed | `uploaded`일 때만 지움 | 5 |
+| `.loggedOut` 뒤 바로 같은 사용자로 다시 로그인하면 새 큐가 지워지는 중인 `uploaded` 항목을 읽을 수 있음 | Medium | kept | `uploaded` 항목만 겹치고, `localImage`는 파일이 있는지 보고 지우기는 없는 파일을 건너뜀. 안 올라간 사진은 그대로 | 5 |
+| 사용자가 한 `logout()`이 안 올라간 사진이 있어도 폴더를 지움 | Medium | kept | 큐가 비어야 로그아웃되게 막는 것은 ⑤(SET-04). 지금 화면에서 부르는 곳이 없음 | 5 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
 - 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
+- 5: 날수와 크기가 한 번에 걸리는 경우, `removeAll()` 뒤 다시 넣기, 로그아웃 중 도는 단계, `.loggedOut` 직후 다시 로그인 경주, 설정이 없거나 한쪽만 있을 때
 - 4: 실제 `BackgroundURLSessionUploader`(작업 이름, `isUploading`, 끝 알림 순서), 앞으로 옴·연결 복구·사용자 바뀜 연결, 못 읽은 `meta.json` 다시 읽기, 폴더 안 남은 임시 파일 지우기, `meta.json` 쓰기 실패, 사진 폴더·사용자 폴더의 보호 속성
 - 3: 시트 안 409 `SESSION_ALREADY_OPEN`, 보통 모드의 "그 책으로 독서 시작", 시작 실패 뒤 서재 문구, `unknown` 이어서 하기 줄, 뷰 버튼 연결(`openPending`, `startDuplicate`)
 - 1: openapi의 `blurWarnBelow`가 `required`에 없다는 것, iOS `AppConfig.blurWarnBelow` 디코딩

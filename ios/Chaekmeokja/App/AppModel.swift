@@ -206,6 +206,8 @@ final class AppModel {
         isAuthenticating = true
         defer { isAuthenticating = false }
         await authAPI.logout()
+        // 사용자가 한 로그아웃은 그 사용자 사진 폴더를 지운다(spec "지우기").
+        await uploadQueue?.removeAll()
         clearSignedInData()
         if state != .updateRequired {
             state = .signIn
@@ -216,6 +218,10 @@ final class AppModel {
     func handle(_ event: AuthEvent) {
         switch event {
         case .loggedOut:
+            // 토큰이 끊긴 것. 올라간 캐시만 지우고 안 올라간 사진은 같은 사용자가 다시 로그인하면 이어 올린다(R3).
+            if let queue = uploadQueue {
+                Task { await queue.removeUploaded() }
+            }
             clearSignedInData()
             // S19는 로그인과 상관없이 그대로 둔다.
             if state != .updateRequired {
@@ -356,7 +362,14 @@ final class AppModel {
     /// 앞으로 옴, 연결 복구. 큐를 한 번 돌린다.
     func triggerUploads() {
         guard let uploadQueue else { return }
-        Task { await uploadQueue.trigger() }
+        let days = config?.localPhotoCacheDays
+        let megabytes = config?.localPhotoCacheMB
+        Task {
+            if let days, let megabytes {
+                await uploadQueue.pruneCache(maxAgeDays: days, maxMegabytes: megabytes)
+            }
+            await uploadQueue.trigger()
+        }
     }
 
     /// 백그라운드 PUT의 끝(`BackgroundURLSessionUploader`).
