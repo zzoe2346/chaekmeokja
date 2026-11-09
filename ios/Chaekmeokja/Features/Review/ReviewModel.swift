@@ -141,6 +141,13 @@ final class ReviewModel {
     /// 이 사진에서 나누기·다른 문장으로 생긴 범위. 체크를 풀어도 줄로 남게(사진을 떠나면 비움).
     private var pieces: [String: [ReviewRange]] = [:]
     private(set) var isShowingOtherSentences = false
+    private let saveAPI: any ReviewSaveAPI
+    private let onRoute: @MainActor (SessionRoute) -> Void
+    /// 처음 받은 고르기. 바뀐 것이 있을 때만 저장한다.
+    private var savedSelections: [String: PhotoSelection] = [:]
+    private(set) var isSaving = false
+    private(set) var isCompleting = false
+    private(set) var showsCloseWithoutSaving = false
 
     init(
         sessionId: String,
@@ -151,7 +158,9 @@ final class ReviewModel {
         now: @escaping @MainActor () -> Date = { Date() },
         onClose: @escaping @MainActor () -> Void,
         sentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
-        config: @escaping @MainActor () -> AppConfig? = { nil }
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        saveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
+        onRoute: @escaping @MainActor (SessionRoute) -> Void = { _ in }
     ) {
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
@@ -162,6 +171,8 @@ final class ReviewModel {
         self.onClose = onClose
         self.sentencesAPI = sentencesAPI
         self.config = config
+        self.saveAPI = saveAPI
+        self.onRoute = onRoute
     }
 
     // MARK: 보이는 값
@@ -195,7 +206,7 @@ final class ReviewModel {
     }
 
     var canComplete: Bool {
-        loadState == .loaded && pendingUploads == 0 && !hasDigesting
+        loadState == .loaded && pendingUploads == 0 && !hasDigesting && !isCompleting && !isSaving
     }
 
     var completeHint: String? {
@@ -303,7 +314,9 @@ final class ReviewModel {
         pollAfterMs = review.pollAfterMs
         // 처음 받은 사진만 처음 선택을 만든다. 이미 고르던 것은 그대로.
         for photo in photos where selections[photo.photoId] == nil && Self.isSelectable(photo) {
-            selections[photo.photoId] = PhotoSelection(photo: photo)
+            let selection = PhotoSelection(photo: photo)
+            selections[photo.photoId] = selection
+            savedSelections[photo.photoId] = selection
         }
         if let currentId, let found = photos.firstIndex(where: { $0.photoId == currentId }) {
             index = found
@@ -344,6 +357,8 @@ final class ReviewModel {
     private func changeCurrent(_ change: (inout PhotoSelection) -> Void) {
         guard let photoId = current?.photoId, var selection = selections[photoId] else { return }
         change(&selection)
+        // 건너뛴 사진에서 다시 고르면 건너뛰기를 푼다.
+        selection.skipped = false
         selections[photoId] = selection
         for range in selection.ranges where !(pieces[photoId] ?? []).contains(range) {
             pieces[photoId, default: []].append(range)
@@ -521,6 +536,128 @@ final class ReviewModel {
 
     func close() {
         onClose()
+    }
+
+    // MARK: 저장과 마치기(REV-12·13)
+
+    private enum SaveResult {
+        case saved
+        /// 409·422 뒤 다시 불러옴. 머문다.
+        case reloaded
+        /// 연결 실패·5xx. 머물고 문구.
+        case failed
+        case sessionClosed
+    }
+
+    /// 지금 사진을 떠나기 전 저장. 바뀐 것이 없으면 부르지 않는다.
+    private func saveCurrent(overriding override: PhotoSelection? = nil) async -> SaveResult {
+        guard let photo = current, Self.isSelectable(photo), var selection = selections[photo.photoId] else {
+            return .saved
+        }
+        if let override { selection = override }
+        guard selection != savedSelections[photo.photoId] else { return .saved }
+        isSaving = true
+        defer { isSaving = false }
+        let draft = ReviewDraftRequest(
+            selections: selection.ranges, manualTexts: selection.manualTexts, skipped: selection.skipped)
+        do {
+            try await saveAPI.saveDraft(sessionId: sessionId, photoId: photo.photoId, draft: draft)
+            // 보내는 동안 바꾼 고르기는 덮어쓰지 않는다. 건너뛰기만 보낸 값을 그대로 둔다.
+            if override != nil { selections[photo.photoId] = selection }
+            savedSelections[photo.photoId] = selection
+            message = nil
+            return .saved
+        } catch APIError.server(409, "SESSION_CLOSED", _) {
+            onClose()
+            return .sessionClosed
+        } catch APIError.server(409, "REVIEW_NOT_READY", _), APIError.server(409, "INVALID_STATE", _),
+            APIError.server(422, _, _)
+        {
+            await fetch(conditional: false)
+            return .reloaded
+        } catch {
+            message = "저장하지 못했어요. 다시 해 주세요"
+            return .failed
+        }
+    }
+
+    func next() async {
+        guard !isSaving, !isCompleting else { return }
+        if index >= photos.count - 1 {
+            await complete()
+            return
+        }
+        guard await saveCurrent() == .saved else { return }
+        showNext()
+    }
+
+    func previous() async {
+        guard !isSaving, !isCompleting, index > 0 else { return }
+        guard await saveCurrent() == .saved else { return }
+        showPrevious()
+    }
+
+    func skip() async {
+        guard !isSaving, !isCompleting, let photo = current, photo.status == .lowOcr || photo.status == .failed,
+            var selection = selections[photo.photoId]
+        else { return }
+        selection.skipped = true
+        selection.ranges = []
+        selection.manualTexts = []
+        guard await saveCurrent(overriding: selection) == .saved else { return }
+        showNext()
+    }
+
+    func closeReview() async {
+        guard !isSaving, !isCompleting else { return }
+        switch await saveCurrent() {
+        case .saved:
+            showsCloseWithoutSaving = false
+            onClose()
+        case .failed:
+            showsCloseWithoutSaving = true
+        case .reloaded:
+            showsCloseWithoutSaving = false
+        case .sessionClosed:
+            break
+        }
+    }
+
+    func closeWithoutSaving() {
+        showsCloseWithoutSaving = false
+        onClose()
+    }
+
+    func complete() async {
+        guard canComplete else { return }
+        isCompleting = true
+        defer { isCompleting = false }
+        let saved = await saveCurrentWhileCompleting()
+        guard saved else { return }
+        let key = await uploadQueue?.completeKey(sessionId: sessionId) ?? UUID().uuidString.lowercased()
+        do {
+            let next = try await saveAPI.completeReview(sessionId: sessionId, idempotencyKey: key)
+            await uploadQueue?.clearCompleteKey(sessionId: sessionId)
+            message = nil
+            onRoute(next == .action ? .action(sessionId: sessionId) : .summary(sessionId: sessionId))
+        } catch APIError.network {
+            message = "인터넷에 연결되어 있지 않아요"
+        } catch APIError.server(409, "IDEMPOTENCY_IN_PROGRESS", _) {
+            message = "잠시 뒤에 다시 해 주세요"
+        } catch APIError.server(409, "REVIEW_NOT_READY", _), APIError.server(409, "INVALID_STATE", _) {
+            await fetch(conditional: false)
+        } catch APIError.server(409, "SESSION_CLOSED", _) {
+            // 다른 기기에서 마쳤다. 이 세션 키는 더 쓰지 않는다.
+            await uploadQueue?.clearCompleteKey(sessionId: sessionId)
+            onClose()
+        } catch {
+            message = "잠시 뒤에 다시 해 주세요"
+        }
+    }
+
+    /// 마치기 안의 저장. `isCompleting` 동안이라 `isSaving` 막기를 따로 둔다.
+    private func saveCurrentWhileCompleting() async -> Bool {
+        await saveCurrent() == .saved
     }
 }
 

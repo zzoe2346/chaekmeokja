@@ -46,7 +46,8 @@ struct ChaekmeokjaApp: App {
             backgroundUploader: BackgroundURLSessionUploader.shared,
             photoRootDirectory: URL.applicationSupportDirectory,
             reviewAPI: service,
-            reviewSentencesAPI: service
+            reviewSentencesAPI: service,
+            reviewSaveAPI: service
         )
         _appModel = State(initialValue: model)
         // 화면 없이 백그라운드로 깨어나도 PUT 끝 알림을 받게 앱을 만들 때 넣는다.
