@@ -40,6 +40,10 @@ Reviewed: none
 - 8: 확정 뒤 큐 돌기는 `AppModel.triggerUploads()`로 부름(spec "새 사진을 넣을 때")
 - 8: 다시 찍기 모드(`CaptureMode.retake`)는 모델에만 둠. 여는 곳은 단위 12
 - 8: 큐 한도 알림은 구독 중일 때만 받음. S05가 안 보이면 알림을 버리고 사진 수만 줄어 있음
+- 9: "소화 중" 띠는 기기에서 셈(registered 뺀 사진 중 ready·low_ocr·failed가 아닌 것이 있으면). 서버 `progress.total`은 registered도 세어 spec 문구 "`progress.ready` < `progress.total`"대로 하면 V45 대조군(띠 없음)과 어긋남
+- 9: ETag는 받은 그대로(따옴표 포함) `If-None-Match`에 보냄. 304 뒤에도 같은 값. 간격은 지난 불러오기(성공·304·실패) 시각부터 잼
+- 9: 쪽수 범위 1~9999는 계약 값(서버 검증과 같음)으로 앱에 둠
+- 9: 생성 클라이언트가 304와 ETag를 몰라 되짚어 보기 불러오기는 원시 요청(`rawExchange`, 응답 헤더 포함)으로 읽음
 - 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
@@ -99,11 +103,21 @@ Reviewed: none
 | 미리 보기 문서 인식 알림 자리를 메인과 카메라 큐가 함께 만짐 | Low | fixed | 카메라 큐에서만 바꿈 | 8 |
 | 확정 실패 때 `takeShotOrder`로 꺼낸 자리가 비어 남음 | Low | kept | 자리는 겹치지만 않으면 됨(spec) | 8 |
 | 설정에서 권한을 바꾸고 돌아와도 거절 화면이 남음 | Low | kept | spec에 없음. 촬영을 닫았다 열면 다시 봄 | 8 |
+| 다시 부르기가 실패하면 시각을 갱신하지 않아 250ms마다 요청 | High | fixed | 실패해도 지난 시도 시각을 적어 `pollAfterMs` 뒤에 다시 | 9 |
+| 서버 `pollAfterMs`가 아주 작아도 앱 하한이 없음 | Medium | kept | 간격은 서버 정책 값. 뷰 틱(250ms)보다 자주 부르지 않음 | 9 |
+| 썸네일이 원본 전체를 풀어 메모리를 씀 | Medium | fixed | `CGImageSourceCreateThumbnailAtIndex`로 줄여 품 | 9 |
+| 화면이 열린 동안 업로드가 끝나도 "올리는 중" 띠와 마치기가 그대로 | Medium | fixed | 다시 부르기 틱마다 이 세션 큐를 다시 셈 | 9 |
+| 쪽수 고치기 실패 문구를 그리지 않음 | Medium | fixed | 아래 버튼 위에 그림 | 9 |
+| 표시·추천·저장 고르기 값의 기본 출력에 문장 본문이 담김 | Low | fixed | `description`에서 뺌 | 9 |
+| 다시 나타난 화면에서 다시 부르기가 멈춘 채 | Low | fixed | 나타날 때마다 보이는 상태로 둠 | 9 |
+| 다시 해 보기가 불러오는 중이면 로딩에서 멈춤 | Low | fixed | 불러오는 중이면 무시 | 9 |
+| 원본 보기 실패 안내 없음 | Low | kept | 메뉴를 다시 누르면 다시 받음 | 9 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
 - 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
+- 9: 다시 부르기 실패 뒤 간격, 틱마다 큐 다시 세기, 쪽수 고치기 실패 문구, `ReviewView` 그리기(띠, 큰 카드와 칸, 다시 해 보기), `.review` 연결과 앱 주입, 모르는 상태 값
 - 8: 실제 카메라(`CameraController`), 미리 보기 테두리와 "페이지를 찾았어요", 권한 `notDetermined`·`restricted`, 흐림 카드 닫기, 진행 막대, 전처리·저장 실패 문구, 촬영 화면 위 한도 알림, 실제 `NWPathMonitor`
 - 7: 실제 Vision 문서 인식(`VisionDocumentDetector`), EXIF 방향 5~8, 흐림 점수 경계값 근처, 모서리 하한 거절
 - 6: S05 닫기·뒤로 버튼 없음(V18 모양), 1초마다 다시 그리기, `SessionFlowView`·`LibraryView` 연결(닫으면 서재 다시 부르기, 404 문구), 앞으로 옴 연결, 세션 json 읽기 실패, 들어올 때 불러오기 실패 뒤 다시 해 보기

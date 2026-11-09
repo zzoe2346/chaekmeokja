@@ -30,6 +30,16 @@ extension APIService {
         method: HTTPRequest.Method, path: String, headers: [HTTPField.Name: String] = [:], body: Data?,
         operationID: String
     ) async throws -> (Int, Data) {
+        let (status, _, data) = try await rawExchange(
+            method: method, path: path, headers: headers, body: body, operationID: operationID)
+        return (status, data)
+    }
+
+    /// `rawSend`에 응답 헤더를 더한다(되짚어 보기 `ETag`).
+    func rawExchange(
+        method: HTTPRequest.Method, path: String, headers: [HTTPField.Name: String] = [:], body: Data?,
+        operationID: String
+    ) async throws -> (Int, HTTPFields, Data) {
         var fields: HTTPFields = [.accept: "application/json"]
         if body != nil {
             fields[.contentType] = "application/json"
@@ -47,7 +57,7 @@ extension APIService {
                 }
             )
             let data = if let responseBody { try await Data(collecting: responseBody, upTo: .max) } else { Data() }
-            return (head.status.code, data)
+            return (head.status.code, head.headerFields, data)
         } catch {
             throw APIError.from(error)
         }
