@@ -35,7 +35,9 @@ struct SessionFlowView: View {
                     sentencesAPI: appModel.reviewSentencesAPI,
                     config: { [appModel] in appModel.config },
                     saveAPI: appModel.reviewSaveAPI,
-                    onRoute: { [appModel] next in appModel.routeSession(next) }
+                    onRoute: { [appModel] next in appModel.routeSession(next) },
+                    openURL: { url in UIApplication.shared.open(url) },
+                    triggerUploads: { [appModel] in appModel.triggerUploads() }
                 )
             )
             .id(sessionId)

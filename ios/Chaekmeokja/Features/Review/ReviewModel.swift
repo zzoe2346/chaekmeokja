@@ -148,6 +148,19 @@ final class ReviewModel {
     private(set) var isSaving = false
     private(set) var isCompleting = false
     private(set) var showsCloseWithoutSaving = false
+    /// 떠 있는 다시 찍기(S06). 닫히면 nil.
+    private(set) var capture: CaptureModel?
+    /// 바꿀 사진이 아직 등록 전인 자리(바뀌는 photoId → 기기 사진 파일).
+    private var replacements: [String: URL] = [:]
+    /// 올라간 뒤 목록을 한 번 다시 받은 바꿀 사진(큐 key).
+    private var refetchedReplacementKeys: Set<String> = []
+    /// 늦게 끝난 낡은 refreshUploads가 덮어쓰지 않게.
+    private var refreshGeneration = 0
+    private let camera: any CameraAccess
+    private let processor: any PhotoProcessing
+    private let photoLibrary: any PhotoLibrarySaving
+    private let openURL: @MainActor (URL) -> Void
+    private let triggerUploads: @MainActor () -> Void
 
     init(
         sessionId: String,
@@ -160,7 +173,12 @@ final class ReviewModel {
         sentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
         config: @escaping @MainActor () -> AppConfig? = { nil },
         saveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
-        onRoute: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+        onRoute: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        camera: any CameraAccess = SystemCameraAccess(),
+        processor: any PhotoProcessing = PhotoProcessor(detector: VisionDocumentDetector()),
+        photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
+        openURL: @escaping @MainActor (URL) -> Void = { _ in },
+        triggerUploads: @escaping @MainActor () -> Void = {}
     ) {
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
@@ -173,6 +191,11 @@ final class ReviewModel {
         self.config = config
         self.saveAPI = saveAPI
         self.onRoute = onRoute
+        self.camera = camera
+        self.processor = processor
+        self.photoLibrary = photoLibrary
+        self.openURL = openURL
+        self.triggerUploads = triggerUploads
     }
 
     // MARK: 보이는 값
@@ -279,8 +302,64 @@ final class ReviewModel {
     }
 
     func refreshUploads() async {
-        pendingUploads = await uploadQueue?.pendingCount(sessionId: sessionId) ?? 0
-        uploadBannerText = pendingUploads > 0 ? "\(pendingUploads)장 올리는 중" : nil
+        refreshGeneration += 1
+        let generation = refreshGeneration
+        let pending = await uploadQueue?.pendingCount(sessionId: sessionId) ?? 0
+        // 옛 사진이 목록에 남아 있는 동안은 큐 단계와 상관없이 그 자리를 "올리는 중"으로 둔다.
+        let listed = Set(photos.map(\.photoId))
+        var found: [String: URL] = [:]
+        var refetch = false
+        if let uploadQueue {
+            for meta in await uploadQueue.items() where meta.sessionId == sessionId {
+                guard let replaced = meta.replacesPhotoId, listed.contains(replaced) else { continue }
+                found[replaced] = await uploadQueue.photoDirectory(key: meta.key)
+                    .appending(path: UploadQueue.photoFile)
+                if meta.state == .uploaded, !refetchedReplacementKeys.contains(meta.key) {
+                    refetchedReplacementKeys.insert(meta.key)
+                    refetch = true
+                }
+            }
+        }
+        guard generation == refreshGeneration else { return }
+        pendingUploads = pending
+        uploadBannerText = pending > 0 ? "\(pending)장 올리는 중" : nil
+        replacements = found
+        // 다 올라갔으면 pollAfterMs가 없어도 목록을 한 번 받아 새 사진으로 바꾼다.
+        if refetch, loadState == .loaded { await fetch(conditional: false) }
+    }
+
+    // MARK: 다시 찍기(REV-08)
+
+    /// low_ocr·failed 사진의 "다시 찍기". S06 다시 찍기 모드로 연다(한도를 보지 않음).
+    func retake() {
+        guard capture == nil, !isSaving, !isCompleting, let photo = current,
+            photo.status == .lowOcr || photo.status == .failed,
+            !isReplacing(photoId: photo.photoId)
+        else { return }
+        capture = CaptureModel(
+            sessionId: sessionId,
+            mode: .retake(replacesPhotoId: photo.photoId, shotOrder: photo.shotOrder),
+            camera: camera,
+            processor: processor,
+            photoLibrary: photoLibrary,
+            uploadQueue: uploadQueue,
+            config: config,
+            photoCount: { 0 },
+            now: now,
+            openURL: openURL,
+            triggerUploads: triggerUploads,
+            onConfirmed: { [weak self] in await self?.refreshUploads() },
+            onClose: { [weak self] in self?.capture = nil },
+            onEndReading: {}
+        )
+    }
+
+    func isReplacing(photoId: String) -> Bool {
+        replacements[photoId] != nil
+    }
+
+    func replacementImageURL(photoId: String) -> URL? {
+        replacements[photoId]
     }
 
     private func fetch(conditional: Bool) async {
@@ -312,6 +391,9 @@ final class ReviewModel {
         photos = review.photos.filter { $0.status != .registered }.sorted { $0.shotOrder < $1.shotOrder }
         progress = review.progress
         pollAfterMs = review.pollAfterMs
+        // 서버 목록에서 옛 사진이 빠졌으면 그 자리는 이제 서버 상태를 따른다.
+        let listed = Set(photos.map(\.photoId))
+        replacements = replacements.filter { listed.contains($0.key) }
         // 처음 받은 사진만 처음 선택을 만든다. 이미 고르던 것은 그대로.
         for photo in photos where selections[photo.photoId] == nil && Self.isSelectable(photo) {
             let selection = PhotoSelection(photo: photo)
