@@ -4,7 +4,7 @@ import SwiftUI
 
 /// 해보기(S14). 모양은 `v2-MyActions`, `v2-MyActionsEmpty`, `v2-LoadError` 보드.
 ///
-/// 해보기 탭은 이 화면을 제 `NavigationStack` 안에 둔다.
+/// 해보기 탭의 뿌리. 제 `NavigationStack`을 갖는다.
 struct ActionListView: View {
     @State private var model: ActionListModel
 
@@ -13,10 +13,18 @@ struct ActionListView: View {
     }
 
     var body: some View {
-        content
-            .navigationTitle("해보기")
-            .onAppear { Task { await model.appear() } }
-            .safeAreaInset(edge: .bottom) { banner }
+        NavigationStack(path: $model.path) {
+            content
+                .navigationTitle("해보기")
+                .appRouteDestinations()
+        }
+        .appRouteEnvironment(path: $model.path, onActionDeleted: { model.actionDeletedElsewhere(id: $0) })
+        .onAppear { Task { await model.appear() } }
+        // S18에서 고치고 돌아오면 다시 부른다(목록이 다시 보임).
+        .onChange(of: model.path.isEmpty) { _, isEmpty in
+            if isEmpty { Task { await model.appear() } }
+        }
+        .safeAreaInset(edge: .bottom) { banner }
     }
 
     @ViewBuilder
@@ -53,9 +61,11 @@ struct ActionListView: View {
         List {
             Section(model.todoHeader) {
                 ForEach(model.todoRows) { row in
-                    ActionRow(row: row) { Task { await model.toggle(id: row.id) } }
-                        .task { await model.rowDidAppear(id: row.id) }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
+                    ActionRow(row: row, onOpen: { model.open(id: row.id) }) {
+                        Task { await model.toggle(id: row.id) }
+                    }
+                    .task { await model.rowDidAppear(id: row.id) }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
             }
             Section {
@@ -80,9 +90,11 @@ struct ActionListView: View {
                 .accessibilityLabel(model.doneHeader)
                 .accessibilityValue(model.isDoneExpanded ? "펼침" : "접힘")
                 ForEach(model.doneRows) { row in
-                    ActionRow(row: row) { Task { await model.toggle(id: row.id) } }
-                        .task { await model.rowDidAppear(id: row.id) }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
+                    ActionRow(row: row, onOpen: { model.open(id: row.id) }) {
+                        Task { await model.toggle(id: row.id) }
+                    }
+                    .task { await model.rowDidAppear(id: row.id) }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
             }
         }
@@ -108,6 +120,8 @@ struct ActionListView: View {
 /// 해보기 줄 하나. 왼쪽 동그라미가 체크, 체크하면 취소선.
 struct ActionRow: View {
     let row: ActionListModel.Row
+    /// 줄을 누름. S18로 간다.
+    let onOpen: () -> Void
     let onToggle: () -> Void
 
     var body: some View {
@@ -138,6 +152,9 @@ struct ActionRow: View {
                 .font(.caption)
                 .foregroundStyle(DSColor.inkTertiary)
             }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onOpen)
+            .accessibilityAddTraits(.isButton)
         }
         .padding(.vertical, 4)
     }

@@ -15,11 +15,9 @@ struct ReviewCardView: View {
                         Button("닫기", systemImage: "xmark") { model.close() }
                     }
                 }
-                .navigationDestination(for: HighlightRoute.self) { route in
-                    HighlightDetailView(id: route.highlightId)
-                }
+                .appRouteDestinations()
         }
-        .environment(\.openHighlight) { model.path.append($0) }
+        .appRouteEnvironment(path: $model.path)
         .task { if model.phase == .loading { await model.load() } }
     }
 

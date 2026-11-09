@@ -25,11 +25,9 @@ struct LibraryView: View {
                         }
                     }
                 #endif
-                .navigationDestination(for: HighlightRoute.self) { route in
-                    HighlightDetailView(id: route.highlightId)
-                }
+                .appRouteDestinations()
         }
-        .environment(\.openHighlight) { model.path.append($0) }
+        .appRouteEnvironment(path: $model.path)
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)

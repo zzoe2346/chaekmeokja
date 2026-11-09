@@ -1,0 +1,222 @@
+import APIClient
+import Foundation
+import Observation
+
+/// 해보기 상세(S18) 화면 모델. 모양은 `v2-ActionDetail`, `v2-ActionDetailDeleted` 보드.
+@MainActor
+@Observable
+final class ActionDetailModel {
+    enum Phase: Equatable {
+        case loading
+        case loaded
+        /// 상세가 404. 지웠거나 없는 해보기다.
+        case notFound
+        case failed
+    }
+
+    /// "이 해보기가 나온 문장" 카드 하나.
+    struct SourceCard: Equatable, Identifiable {
+        let id: Int
+        /// 문장. 지운 문장이면 "지운 문장".
+        let text: String
+        /// "책 제목 132쪽", 쪽이 없으면 "책 제목".
+        let label: String
+        let isDeleted: Bool
+        /// 지운 문장이면 누를 수 없다.
+        var isSelectable: Bool { !isDeleted && highlightId != nil }
+        fileprivate let highlightId: String?
+    }
+
+    let id: String
+    private(set) var phase: Phase = .loading
+    private var action: Action?
+
+    /// 고치는 중이면 문구 자리가 글 입력이 된다.
+    private(set) var isEditing = false
+    var editText = ""
+    private(set) var isSaving = false
+    /// 422면 서버 `message`, 연결 실패면 "인터넷에 연결되어 있지 않아요".
+    private(set) var editError: String?
+
+    private var isChangingStatus = false
+    /// 상태 바꾸기 실패.
+    private(set) var statusError: String?
+    private(set) var isDeleting = false
+    /// 삭제 실패. 상세에 그대로 남는다.
+    private(set) var deleteError: String?
+
+    private let actionsAPI: any ActionsAPI
+    private let contentMaxLength: Int?
+    private let openRoute: @MainActor (AppRoute) -> Void
+    private let onDeleted: @MainActor (String) -> Void
+    private let now: @Sendable () -> Date
+    private let timeZone: TimeZone
+
+    /// - Parameters:
+    ///   - contentMaxLength: app-config `actionContentMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
+    ///   - openRoute: 출처 문장을 누를 때. 부르는 쪽 스택에 S13을 쌓는다.
+    ///   - onDeleted: 삭제가 204를 받았을 때. 앞 화면이 상세를 닫고 실행 취소 띠를 띄운다.
+    init(
+        id: String,
+        actionsAPI: any ActionsAPI,
+        contentMaxLength: Int?,
+        openRoute: @escaping @MainActor (AppRoute) -> Void,
+        onDeleted: @escaping @MainActor (String) -> Void,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current
+    ) {
+        self.id = id
+        self.actionsAPI = actionsAPI
+        self.contentMaxLength = contentMaxLength
+        self.openRoute = openRoute
+        self.onDeleted = onDeleted
+        self.now = now
+        self.timeZone = timeZone
+    }
+
+    // MARK: 보이는 값
+
+    var header: String { action?.status == .done ? "해본 것" : "해볼 것" }
+
+    var content: String { action?.content ?? "" }
+
+    var dateText: String {
+        guard let action else { return "" }
+        let now = now()
+        if action.status == .done, let doneAt = action.doneAt {
+            return "\(RelativeDay.dayText(for: doneAt, now: now, timeZone: timeZone))에 해봤어요"
+        }
+        return "\(RelativeDay.dayText(for: action.savedAt, now: now, timeZone: timeZone))에 저장했어요"
+    }
+
+    var sourceCards: [SourceCard] {
+        (action?.sources ?? []).enumerated().map { index, source in
+            let label = source.page.map { "\(source.bookTitle) \($0)쪽" } ?? source.bookTitle
+            return SourceCard(
+                id: index,
+                text: source.deleted ? "지운 문장" : (source.text ?? ""),
+                label: label,
+                isDeleted: source.deleted,
+                highlightId: source.deleted ? nil : source.highlightId
+            )
+        }
+    }
+
+    var statusButtonTitle: String { action?.status == .done ? "해볼 것으로 되돌리기" : "해봤어요" }
+
+    /// 요청 중과 고치는 중에는 꺼진다(두 PATCH가 겹치지 않게).
+    var isStatusButtonEnabled: Bool { phase == .loaded && !isChangingStatus && !isEditing }
+
+    /// 고치는 중에는 꺼진다(고친 글이 확인 없이 사라지지 않게).
+    var isDeleteEnabled: Bool { phase == .loaded && !isDeleting && !isEditing }
+
+    var notFoundMessage: String? { phase == .notFound ? "이 해보기를 찾을 수 없어요" : nil }
+
+    /// 앞뒤 공백을 지운 문구가 1자 이상이고 상한 이하일 때.
+    var canSaveEdit: Bool {
+        guard isEditing, !isSaving, !isChangingStatus else { return false }
+        let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if let contentMaxLength, trimmed.count > contentMaxLength { return false }
+        return true
+    }
+
+    // MARK: 불러오기
+
+    func onAppear() async {
+        guard action == nil else { return }
+        await load()
+    }
+
+    func retry() async {
+        await load()
+    }
+
+    private func load() async {
+        phase = .loading
+        do {
+            action = try await actionsAPI.actionDetail(id: id)
+            phase = .loaded
+        } catch APIError.server(status: 404, _, _) {
+            phase = .notFound
+        } catch {
+            phase = .failed
+        }
+    }
+
+    // MARK: 출처
+
+    func selectSource(at index: Int) {
+        let cards = sourceCards
+        guard cards.indices.contains(index), let highlightId = cards[index].highlightId else { return }
+        openRoute(.highlight(highlightId))
+    }
+
+    // MARK: 상태
+
+    /// "해봤어요" 또는 "해볼 것으로 되돌리기". 요청 중에는 꺼진다.
+    func toggleStatus() async {
+        guard let action, !isChangingStatus, !isEditing else { return }
+        isChangingStatus = true
+        statusError = nil
+        defer { isChangingStatus = false }
+        let target: ActionStatus = action.status == .done ? .todo : .done
+        do {
+            let updated = try await actionsAPI.update(id: id, content: nil, status: target)
+            self.action = updated
+        } catch {
+            statusError = "바꾸지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    // MARK: 고치기
+
+    func startEditing() {
+        guard phase == .loaded else { return }
+        editText = content
+        editError = nil
+        isEditing = true
+    }
+
+    func cancelEditing() {
+        isEditing = false
+        editError = nil
+    }
+
+    func saveEdit() async {
+        guard canSaveEdit else { return }
+        let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let updated = try await actionsAPI.update(id: id, content: trimmed, status: nil)
+            action = updated
+            isEditing = false
+            editError = nil
+        } catch APIError.server(status: 422, _, let message) {
+            editError = message
+        } catch APIError.network {
+            editError = "인터넷에 연결되어 있지 않아요"
+        } catch {
+            editError = "고치지 못했어요. 다시 해 주세요"
+        }
+    }
+
+    // MARK: 삭제
+
+    func delete() async {
+        guard !isDeleting, !isEditing else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        deleteError = nil
+        do {
+            try await actionsAPI.deleteAction(id: id)
+            onDeleted(id)
+        } catch APIError.server(status: 404, _, _) {
+            // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "찾을 수 없어요"만 보인다.
+            phase = .notFound
+        } catch {
+            deleteError = "지우지 못했어요. 다시 해 주세요"
+        }
+    }
+}

@@ -23,11 +23,9 @@ struct MySentencesView: View {
                     @Bindable var model = model
                     NavigationStack(path: $model.path) {
                         screen(model, open: { model.openHighlight(id: $0.highlightId) })
-                            .navigationDestination(for: HighlightRoute.self) { route in
-                                HighlightDetailView(id: route.highlightId)
-                            }
+                            .appRouteDestinations()
                     }
-                    .environment(\.openHighlight) { model.openHighlight(id: $0.highlightId) }
+                    .appRouteEnvironment(path: $model.path)
                 } else {
                     // 부른 쪽 스택(서재 등)이 S13 목적지와 `openHighlight`를 갖는다.
                     screen(model, open: openInParent)

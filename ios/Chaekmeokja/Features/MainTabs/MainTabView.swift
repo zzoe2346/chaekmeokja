@@ -48,9 +48,7 @@ struct MainTabView: View {
         case .highlights:
             MySentencesView()
         case .actions:
-            NavigationStack {
-                ActionListView(model: ActionListModel(actionsAPI: appModel.actionsAPI))
-            }
+            ActionListView(model: ActionListModel(actionsAPI: appModel.actionsAPI))
         }
     }
 }

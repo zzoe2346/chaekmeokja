@@ -14,14 +14,21 @@ enum RelativeDay {
         case 1: return "어제"
         case 2...6: return "\(days)일 전"
         default:
-            let parts = calendar.dateComponents([.year, .month, .day], from: date)
-            let nowYear = calendar.component(.year, from: now)
-            let month = parts.month ?? 0
-            let day = parts.day ?? 0
-            if parts.year == nowYear {
-                return "\(month)월 \(day)일"
-            }
-            return "\(parts.year ?? 0)년 \(month)월 \(day)일"
+            return dayText(for: date, now: now, timeZone: timeZone)
         }
+    }
+
+    /// 날짜 칸: "M월 d일", 해가 다르면 "yyyy년 M월 d일". 사용자 기기 시간대로 센다.
+    static func dayText(for date: Date, now: Date, timeZone: TimeZone) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let nowYear = calendar.component(.year, from: now)
+        let month = parts.month ?? 0
+        let day = parts.day ?? 0
+        if parts.year == nowYear {
+            return "\(month)월 \(day)일"
+        }
+        return "\(parts.year ?? 0)년 \(month)월 \(day)일"
     }
 }
