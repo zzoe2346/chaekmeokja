@@ -180,27 +180,18 @@ final class SettingsModel {
 
     // MARK: 알림 시간
 
-    private var timeStep: Int {
-        guard let step = reviewTimeStepMinutes, step > 0, step <= 60 else { return 1 }
-        return step
-    }
+    private var timeStep: ReviewTimeStep { ReviewTimeStep(minutes: reviewTimeStepMinutes) }
 
     /// 휠의 분 칸(0부터 단위씩).
-    var minuteOptions: [Int] {
-        Array(stride(from: 0, to: 60, by: timeStep))
-    }
+    var minuteOptions: [Int] { timeStep.minuteOptions }
 
-    var timeStepText: String {
-        "\(timeStep)분 단위로 고를 수 있어요"
-    }
+    var timeStepText: String { timeStep.text }
 
     /// 시간 줄 누르기. 알림이 꺼져 있으면 아무것도 하지 않는다.
     func openTimePicker() {
         guard isTimeRowEnabled else { return }
         let current = ReviewTime(serverValue: reviewTime) ?? pickerTime
-        // 단위에 맞지 않는 값은 그 시의 0분으로 보인다.
-        let minute = current.minute % timeStep == 0 ? current.minute : 0
-        pickerTime = ReviewTime(hour: current.hour, minute: minute)
+        pickerTime = timeStep.aligned(current)
         didPickTime = false
         isTimePickerOpen = true
     }
@@ -234,16 +225,7 @@ final class SettingsModel {
 
     /// 묻지 않은 권한이면 묻는다. 허락(provisional 포함)이면 true.
     private func permissionGranted() async -> Bool {
-        switch await notificationAuthorizer.authorizationStatus() {
-        case .authorized, .provisional, .ephemeral:
-            return true
-        case .notDetermined:
-            return (try? await notificationAuthorizer.requestAuthorization()) ?? false
-        case .denied:
-            return false
-        @unknown default:
-            return false
-        }
+        await NotificationPermission.granted(notificationAuthorizer)
     }
 
     /// 알림이 켜졌는데 기기 권한이 꺼져 있으면 띠를 보인다. 토글은 서버 값 그대로.

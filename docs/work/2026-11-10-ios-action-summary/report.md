@@ -23,5 +23,10 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 계약: `PATCH /me/settings` 본문에 `notificationAsked` | Low | kept | 값이 있을 때만 보내 기존 본문은 그대로, 서버는 이미 받음(V37) | settings-share |
+| 동작 변경: 권한 판단과 분 단위 계산을 꺼냄 | Low | kept | 분기와 계산이 옮기기 전과 같음. `ReviewTimeStep` 직접 테스트는 없고 V34가 단위 6에서 봄 | settings-share |
 
 ## Not tested
+
+- settings-share: `ReviewTimeWheel`이 S17에서 `pickTime`으로 이어지는지는 머지된 `SettingsTimePickerTests`에 기댐
+- settings-share: `requestAuthorization`이 던질 때 `NotificationPermission.granted`가 false인지는 테스트 없음

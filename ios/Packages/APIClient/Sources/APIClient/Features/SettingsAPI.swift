@@ -8,14 +8,18 @@ public struct SettingsChange: Sendable, Equatable {
     public var hidePreview: Bool?
     /// 기기 시간대(`Asia/Seoul`). 알림 켜기와 시간 바꾸기에만 보낸다.
     public var timeZone: String?
+    /// 처음 문장 세션의 알림 묻기를 마쳤다(S11, ACT-06).
+    public var notificationAsked: Bool?
 
     public init(
-        reviewEnabled: Bool? = nil, reviewTime: String? = nil, hidePreview: Bool? = nil, timeZone: String? = nil
+        reviewEnabled: Bool? = nil, reviewTime: String? = nil, hidePreview: Bool? = nil, timeZone: String? = nil,
+        notificationAsked: Bool? = nil
     ) {
         self.reviewEnabled = reviewEnabled
         self.reviewTime = reviewTime
         self.hidePreview = hidePreview
         self.timeZone = timeZone
+        self.notificationAsked = notificationAsked
     }
 }
 
@@ -51,7 +55,7 @@ private struct SettingsChangeBody: Encodable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case reviewEnabled, reviewTime, hidePreview, timeZone
+        case reviewEnabled, reviewTime, hidePreview, timeZone, notificationAsked
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -60,6 +64,7 @@ private struct SettingsChangeBody: Encodable {
         try container.encodeIfPresent(change.reviewTime, forKey: .reviewTime)
         try container.encodeIfPresent(change.hidePreview, forKey: .hidePreview)
         try container.encodeIfPresent(change.timeZone, forKey: .timeZone)
+        try container.encodeIfPresent(change.notificationAsked, forKey: .notificationAsked)
     }
 }
 
