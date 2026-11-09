@@ -20,7 +20,11 @@ Reviewed: none
 - 1: `GET /me`의 `reviewTime`이 null이면 "21:00"으로, `providers`·`settings`가 빠지면 빈 목록·기본 설정으로 읽는다 (openapi는 필수 칸이라 옛 서버 대비만. PATCH는 바꾼 칸만 보내 기본값이 저절로 나가지 않는다)
 - 1: 문의 주소 자리 값 `SUPPORT_URL = https://chaekmeokja.app/support` (spec Deferred, `TERMS_URL`과 같은 방식)
 
+- 2: 설정 바꾸기 실패 띠는 4초 뒤나 누르면 사라진다 (spec에 띠 시간이 없다)
+
 ## Changes
+- 2: V8을 단위 3으로 옮겼다. "등록·해제 0번"을 확인할 이름(권한·등록 자리)이 단위 3에서 생긴다
+- 2: 리뷰가 V11·V11b의 최종 값 판정이 약하다고 해 `SettingsChangeOrderTests`를 더했다(줄 중간 화면 값, 마지막 응답이 다른 값)
 - 1: DEBUG "컴포넌트 보기" 버튼을 서재 툴바 왼쪽으로 옮겼다 (오른쪽은 설정 버튼)
 
 ## Risk decisions
@@ -32,7 +36,13 @@ Reviewed: none
 | 토글이 `.constant`, 시간 줄 누르기 막기 없음 | Low | kept | 단위 2~4가 채운다 | 단위 1 |
 | 불러온 뒤 다시 실패하면 앞 값을 둔다 | Low | kept | spec이 다루지 않음. 낡은 값 표시는 다음에 | 단위 1 |
 | `SupportURL` 자리 값 | Low | kept | spec Deferred | 단위 1 |
+| V11·V11b가 마지막 응답·줄 중간 값을 확인하지 못함 | Medium | fixed | `SettingsChangeOrderTests` 더함 | 단위 2 |
+| 화면을 닫으면 줄에 선 변경이 버려짐(`[weak self]`) | Low | fixed | 줄의 Task가 모델을 붙잡는다 | 단위 2 |
+| 켜기가 단위 3 전까지 권한 없이 PATCH | Low | kept | 같은 스택에서 단위 3이 바꾼다 | 단위 2 |
+| 같은 문구 띠의 타이머가 다시 시작하지 않음 | Low | kept | 값이 틀리지 않고 일찍 사라질 뿐 | 단위 2 |
+| 실제 422 매핑 패키지 테스트 없음 | Low | kept | 공통 `sendJSON` 오류 매핑을 쓴다 | 단위 2 |
 
 ## Not tested
 - 1: 서재 툴바 설정 버튼 모양, `AppRouteDestination` → `SettingsView` 연결과 탭 바 숨김, 뼈대·실패 화면, 이메일 줄 숨김, 도움말 줄과 메서드 연결 (모델만 확인)
+- 2: 끄기 본문의 `timeZone` 없음(V8, 단위 3), `reviewEnabled` 줄 세우기, 첫 성공·둘째 실패 되돌림, 줄 중 `load()` 겹침, 토글 바인딩
 - 1: V4는 `Bundle.main` 값과 맞대므로 주소가 실제 페이지인지는 보지 않는다
