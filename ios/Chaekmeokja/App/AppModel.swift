@@ -9,6 +9,8 @@ final class AppModel {
     private(set) var state: AppState = .launching {
         didSet { stateDidChange(from: oldValue) }
     }
+    /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
+    private(set) var presentedSession: SessionRoute?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -42,6 +44,7 @@ final class AppModel {
     let actionsAPI: any ActionsAPI
     let bookDetailAPI: any BookDetailAPI
     let bookEditAPI: any BookEditAPI
+    let sessionStartAPI: any SessionStartAPI
     /// 마지막으로 S13이 알린 문장 바뀜. 목록과 서재가 `onChange`로 받는다.
     private(set) var lastHighlightChange: HighlightChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
@@ -78,7 +81,8 @@ final class AppModel {
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
         remoteRegisterer: any RemoteNotificationRegistering = NoRemoteNotificationRegisterer(),
         devicesAPI: any DevicesAPI = NoDevicesAPI(),
-        deviceIdentity: DeviceIdentity = DeviceIdentity()
+        deviceIdentity: DeviceIdentity = DeviceIdentity(),
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI()
     ) {
         self.appVersion = appVersion
         self.tokenStore = tokenStore
@@ -98,6 +102,7 @@ final class AppModel {
         self.actionsAPI = actionsAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
+        self.sessionStartAPI = sessionStartAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.photosAPI = photosAPI
         self.pushRegistrar = PushRegistrar(
@@ -243,6 +248,23 @@ final class AppModel {
         openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
     }
 
+    /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다(spec "흐름").
+    func presentSession(_ route: SessionRoute) {
+        guard presentedSession == nil else { return }
+        presentedSession = route
+    }
+
+    /// 세션 화면 안에서 경로를 바꾼다(독서 끝 → 되짚어 보기 등). 떠 있지 않으면 무시한다.
+    func routeSession(_ route: SessionRoute) {
+        guard presentedSession != nil else { return }
+        presentedSession = route
+    }
+
+    /// 세션 화면을 닫는다.
+    func dismissSession() {
+        presentedSession = nil
+    }
+
     /// 카드의 "확인"과 닫기. 서재로 돌아간다.
     func closeReviewCard() {
         reviewCard = nil
@@ -272,6 +294,7 @@ final class AppModel {
             // 다음 계정이 앞 계정 문장을 보지 않는다.
             pendingReviewCard = nil
             reviewCard = nil
+            presentedSession = nil
         case .main where old != .main:
             if let route = pendingReviewCard {
                 pendingReviewCard = nil

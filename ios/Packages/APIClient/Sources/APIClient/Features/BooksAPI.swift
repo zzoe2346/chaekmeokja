@@ -12,12 +12,15 @@ public struct Book: Sendable, Equatable {
     public var title: String
     public var author: String?
     public var highlightCount: Int
+    /// 마지막으로 읽은 때. 읽은 적이 없으면 nil.
+    public var lastReadAt: Date?
 
-    public init(id: String, title: String, author: String?, highlightCount: Int) {
+    public init(id: String, title: String, author: String?, highlightCount: Int, lastReadAt: Date? = nil) {
         self.id = id
         self.title = title
         self.author = author
         self.highlightCount = highlightCount
+        self.lastReadAt = lastReadAt
     }
 }
 
@@ -67,7 +70,8 @@ extension Book {
             id: response.id,
             title: response.title,
             author: response.author,
-            highlightCount: Int(response.highlightCount)
+            highlightCount: Int(response.highlightCount),
+            lastReadAt: response.lastReadAt
         )
     }
 }

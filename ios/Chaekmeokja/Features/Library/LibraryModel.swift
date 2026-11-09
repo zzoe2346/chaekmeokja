@@ -31,6 +31,8 @@ final class LibraryModel {
     private let openReviewCard: @MainActor (String, String?) -> Void
     private let bookTitleMaxLength: Int?
     private let bookAuthorMaxLength: Int?
+    private let sessionStartAPI: any SessionStartAPI
+    private let presentSession: @MainActor (SessionRoute) -> Void
 
     /// 서재 스택. "최근에 먹은 문장"이 S13을 쌓는다.
     var path: [HighlightRoute] = []
@@ -38,6 +40,10 @@ final class LibraryModel {
     /// "독서 시작"으로 연 책 추가 시트.
     var isBookAddPresented = false
     private(set) var bookAdd: BookAddModel?
+    /// "독서 시작"으로 연 책 고르기 시트.
+    var isBookPickerPresented = false
+    private(set) var bookPicker: BookPickerModel?
+    private var opensBookAddAfterPicker = false
 
     /// "읽는 책 N권 모두 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
     private(set) var allReadingBooks: [Book]?
@@ -59,8 +65,12 @@ final class LibraryModel {
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         bookTitleMaxLength: Int? = nil,
         bookAuthorMaxLength: Int? = nil,
-        openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in }
+        openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
     ) {
+        self.sessionStartAPI = sessionStartAPI
+        self.presentSession = presentSession
         self.libraryAPI = libraryAPI
         self.cache = cache
         self.userID = userID
@@ -255,17 +265,53 @@ final class LibraryModel {
         finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
     }
 
-    /// "독서 시작". 책 고르기는 다음 폴더가 더하고, 지금은 책 추가 시트를 연다.
+    /// "독서 시작". 책이 하나도 없으면 책 추가 시트(시작 모드), 있으면 책 고르기 시트를 연다.
     func startReading() {
-        guard canStartReading else { return }
+        guard canStartReading, let library else { return }
+        if library.readingBookTotal == 0, library.finishedBookCount == 0 {
+            openBookAdd(mode: .addAndStart)
+            return
+        }
+        bookPicker = BookPickerModel(
+            booksAPI: booksAPI,
+            sessionStartAPI: sessionStartAPI,
+            finishedBookCount: library.finishedBookCount,
+            onStarted: { [weak self] id in self?.sessionStarted(id: id) },
+            onAddBook: { [weak self] in self?.pickerAddBook() }
+        )
+        isBookPickerPresented = true
+    }
+
+    private func openBookAdd(mode: BookAddModel.Mode) {
         bookAdd = BookAddModel(
             bookAddAPI: bookAddAPI,
             titleMaxLength: bookTitleMaxLength,
             authorMaxLength: bookAuthorMaxLength,
             onAdded: { [weak self] in self?.bookAdded() },
-            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) }
+            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
+            mode: mode
         )
         isBookAddPresented = true
+    }
+
+    /// 책 고르기의 시작(201) 또는 이미 열린 세션(409). 시트를 닫고 세션 화면을 띄운다.
+    private func sessionStarted(id: String) {
+        isBookPickerPresented = false
+        presentSession(.reading(sessionId: id))
+    }
+
+    /// 책 고르기의 "새 책 추가". 고르기 시트를 닫고, 닫힌 뒤(`bookPickerDidDismiss`) 책 추가 시트를 시작 모드로 연다.
+    /// 닫히는 시트가 있는 동안 연 시트는 SwiftUI가 버릴 수 있다.
+    private func pickerAddBook() {
+        opensBookAddAfterPicker = true
+        isBookPickerPresented = false
+    }
+
+    /// 책 고르기 시트가 다 닫혔을 때(뷰의 `onDismiss`).
+    func bookPickerDidDismiss() {
+        guard opensBookAddAfterPicker else { return }
+        opensBookAddAfterPicker = false
+        openBookAdd(mode: .addAndStart)
     }
 
     /// 같은 책 안내의 "책 보기". 시트를 닫고 서재 스택에 그 책 상세를 쌓는다.

@@ -16,6 +16,19 @@ struct MainTabView: View {
         .fullScreenCover(item: reviewCardBinding) { card in
             ReviewCardView(model: card)
         }
+        .fullScreenCover(item: sessionBinding) { route in
+            SessionFlowView(route: appModel.presentedSession ?? route)
+        }
+    }
+
+    /// 세션 화면은 시스템 손짓으로 닫지 않는다. 닫는 것은 세션 화면 안의 버튼뿐이다(SES-03).
+    private var sessionBinding: Binding<SessionRoute?> {
+        Binding(
+            get: { appModel.presentedSession },
+            set: { route in
+                if route == nil { appModel.dismissSession() }
+            }
+        )
     }
 
     /// 카드를 아래로 밀어 닫아도 "확인"과 같이 서재로.
@@ -42,7 +55,9 @@ struct MainTabView: View {
                     bookAddAPI: appModel.bookAddAPI,
                     bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
                     bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,
-                    openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) }
+                    openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) },
+                    sessionStartAPI: appModel.sessionStartAPI,
+                    presentSession: { [appModel] in appModel.presentSession($0) }
                 )
             )
         case .highlights:

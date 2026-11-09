@@ -6,6 +6,13 @@ import Observation
 @MainActor
 @Observable
 final class BookAddModel {
+    /// `.add`는 서재에 넣기만, `.addAndStart`는 넣고 곧바로 독서를 시작한다(SES-01). 버튼 이름은 둘 다 "추가".
+    enum Mode: Equatable {
+        case add
+        case addAndStart
+    }
+
+    let mode: Mode
     var title = "" {
         didSet { clearRejection() }
     }
@@ -37,8 +44,10 @@ final class BookAddModel {
         titleMaxLength: Int?,
         authorMaxLength: Int?,
         onAdded: @escaping @MainActor () -> Void = {},
-        onOpenBook: @escaping @MainActor (String) -> Void = { _ in }
+        onOpenBook: @escaping @MainActor (String) -> Void = { _ in },
+        mode: Mode = .add
     ) {
+        self.mode = mode
         self.bookAddAPI = bookAddAPI
         self.titleMaxLength = titleMaxLength
         self.authorMaxLength = authorMaxLength

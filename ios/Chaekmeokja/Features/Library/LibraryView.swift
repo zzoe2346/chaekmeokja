@@ -28,6 +28,11 @@ struct LibraryView: View {
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { model.bookDidChange() })
+        .sheet(isPresented: $model.isBookPickerPresented, onDismiss: { model.bookPickerDidDismiss() }) {
+            if let bookPicker = model.bookPicker {
+                BookPickerSheet(model: bookPicker)
+            }
+        }
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
