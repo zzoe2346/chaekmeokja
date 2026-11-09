@@ -77,6 +77,11 @@ struct ReviewView: View {
                 splitting = nil
             }
         }
+        .fullScreenCover(
+            item: Binding(get: { model.capture.map(RetakePresentation.init) }, set: { _ in })
+        ) { presentation in
+            CaptureView(model: presentation.model)
+        }
         .sheet(item: $original) { item in
             ReviewOriginalViewer(image: item.image)
         }
@@ -187,6 +192,18 @@ struct ReviewView: View {
 
     @ViewBuilder
     private func sentences(_ photo: ReviewPhoto) -> some View {
+        if model.isReplacing(photoId: photo.photoId) {
+            // 다시 찍은 사진이 등록될 때까지(REV-08).
+            Text("올리는 중")
+                .font(.subheadline)
+                .foregroundStyle(DSColor.inkSecondary)
+        } else {
+            photoSentences(photo)
+        }
+    }
+
+    @ViewBuilder
+    private func photoSentences(_ photo: ReviewPhoto) -> some View {
         switch photo.status {
         case .queued, .processing, .registered, .unknown:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
@@ -202,6 +219,8 @@ struct ReviewView: View {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     Label("글자를 잘 읽지 못했어요", systemImage: "exclamationmark.triangle")
                         .font(.subheadline.weight(.semibold))
+                    Button("다시 찍기") { model.retake() }
+                        .dsPrimary()
                     manualInputButton
                     Button("건너뛰기") { Task { await model.skip() } }
                         .font(.subheadline)
@@ -376,9 +395,11 @@ private struct ReviewThumbnail: View {
                 Image(uiImage: image).resizable().scaledToFill()
             }
         }
-        .task(id: photoId) {
-            // 원본을 그대로 풀지 않고 작게 줄여 푼다(메모리).
-            if let url = await model.localImageURL(photoId: photoId) {
+        .task(id: "\(photoId)-\(model.isReplacing(photoId: photoId))") {
+            // 원본을 그대로 풀지 않고 작게 줄여 푼다(메모리). 다시 찍은 사진이 있으면 그것.
+            var url = model.replacementImageURL(photoId: photoId)
+            if url == nil { url = await model.localImageURL(photoId: photoId) }
+            if let url {
                 image = Self.thumbnail(CGImageSourceCreateWithURL(url as CFURL, nil))
             } else if let data = await model.originalImage(photoId: photoId) {
                 image = Self.thumbnail(CGImageSourceCreateWithData(data as CFData, nil))
@@ -522,4 +543,10 @@ private struct ManualInputSheet: View {
             image = UIImage(data: data)
         }
     }
+}
+
+/// 떠 있는 다시 찍기 화면 하나.
+private struct RetakePresentation: Identifiable {
+    let model: CaptureModel
+    var id: ObjectIdentifier { ObjectIdentifier(model) }
 }

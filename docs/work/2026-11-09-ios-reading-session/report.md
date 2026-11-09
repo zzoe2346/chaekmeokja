@@ -1,12 +1,12 @@
 # Report: 독서 세션 화면 (책 고르기, 독서 중, 촬영·업로드, 되짚어 보기)
 
-plan: [plan.md](plan.md) · Stack: #219~#221 (단위 2까지, 멈춤)
+plan: [plan.md](plan.md) · Stack: #219~#221, #223~#232
 
 Stopped: none
 Reviewed: none
 
 ## Read first
-- 2: 머지된 LIB-03 V28·V29·V31·V32·V33이 "책 있는 서재(읽는 책 1, 다 읽은 책 4)에서 독서 시작 → 책 추가 시트"를 판정해 이 층에서 실패함. spec SES-01은 같은 입력에 책 고르기 시트. 판정 줄은 그대로 두고 서재 준비만 책 없는 서재로 바꾸는 폴더 없는 PR #218을 올림. 머지 뒤 `/build`를 다시 부르면 단위 3부터 이어 감 (spec과 부딪힘)
+- 2: 머지된 LIB-03 V28·V29·V31·V32·V33이 "책 있는 서재(읽는 책 1, 다 읽은 책 4)에서 독서 시작 → 책 추가 시트"를 판정해 이 층에서 실패함. spec SES-01은 같은 입력에 책 고르기 시트. 판정 줄은 그대로 두고 서재 준비만 책 없는 서재로 바꾸는 폴더 없는 PR #218을 올림. #218 머지 뒤 단위 3부터 이어 감 (spec과 부딪힘)
 - design: 갈 곳 없는 사진(세션 없어짐, 마친 세션, 한도, 413·422)은 큐에서 지움 (spec Decisions, 위험: 작업유실)
 - design: 큐의 같은 사진은 한 번에 한 단계만 돌아 PUT이 둘 뜨지 않게 함 (spec Decisions, 위험: 동시성)
 - design: 외 4개는 spec Decisions (마치기 키, 사진 키 만드는 때, 다시 부르기 간격, 흐림 기준 칸)
@@ -51,6 +51,9 @@ Reviewed: none
 - 11: 건너뛰기는 `selections`와 `manualTexts`를 비우고 `skipped: true`. 그 사진에서 다시 고르면 `skipped`는 false. 마지막 사진의 건너뛰기는 저장만 하고 머묾
 - 11: 마치기 409 `REVIEW_NOT_READY`·`INVALID_STATE` 뒤에도 키를 그대로 둠(spec은 200에서만 지움). 409 `SESSION_CLOSED`면 키를 지우고 닫음
 - 11: 사진 저장과 마치기는 생성 클라이언트가 본문(`JsonNode`)과 헤더 이름을 다루기 어려워 원시 요청으로 보냄
+- 12: 다시 찍기는 `ReviewModel.retake()`가 `CaptureModel`을 retake 모드로 만들어 S08 위에 띄움. `photoCount`는 0을 넘김(retake 모드는 한도를 보지 않음)
+- 12: "올리는 중" 자리는 큐 단계와 상관없이 옛 사진이 서버 목록에 남아 있는 동안 둠. 바꿀 사진이 `uploaded`가 되면 `pollAfterMs`가 없어도 목록을 한 번 다시 받음
+- 12: 바뀌는 중인 자리에서는 "다시 찍기"·직접 입력·건너뛰기를 숨김(spec에 없음, 같은 자리를 두 번 처리하지 않게)
 - 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
@@ -59,10 +62,13 @@ Reviewed: none
 - 1: 앱 `AppConfigAPI.appConfig()`를 생성 타입 대신 원시 JSON(`getJSON`)으로 읽게 바꿈. 새 정책 칸이 없는 응답·옛 캐시는 nil
 - 1: 앱 `AppConfig`에 뒤 단위가 쓸 사진·되짚어 보기 정책 칸(`thumbnailSeconds`, `maxPhotosPerSession`, `localPhotoCacheDays`·`MB`, `manualTextMaxLength`, `reviewManualTextsMax`)을 함께 더함 (plan은 단위 5)
 
+- 12: `docs/common/screens.md`의 S08 → S06 다시 찍기를 실선으로 바꾸고 "확실하지 않은 이동" 줄을 지움. S05 줄에 "닫기 없음"을 더함(spec 문서 수정 요구)
 - 4: `meta.json`에 spec 표에 없는 `uploadUrl`·`uploadHeaders`를 둠. `registered`에서 앱을 다시 열어도 PUT을 띄우려고. 파일 보호·백업 제외 안이고 `description`에서 뺌
 - 4: 사진 등록은 생성 클라이언트가 201을 몰라(문서는 200만) 원시 요청(`rawSend`)으로 보냄. `rawSend`에 헤더 인자를 더하고 내부 공개로 바꿈
 - 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 그래서 plan이 단위 5에 둔 V34, V69 테스트를 단위 4 테스트 커밋(`UploadDeadEndTests`)으로 옮김. 단위 5에 두면 구현 없이 통과함
 - 7: V26 테스트에 세로로 긴 모서리 경우를 더함. 4:3 사진은 보정하든 안 하든 2048×1536이라 보정이 쓰였는지 보지 못함
+
+- ship: 검사 1 #220 server-test가 전체 실행에서 `too many clients already`(AUTH-04, RVW-01)로 실패. 0.42 컨텍스트를 풀 1개, 쉬는 연결 0개로 두는 `준비 고침` 커밋을 단위 1 층에 더함(판정 줄 그대로)
 
 ## Risk decisions
 
@@ -130,9 +136,15 @@ Reviewed: none
 | 마치기 409 뒤 같은 키로 다시 보냄 | Medium | kept | spec은 200에서만 키를 지움. 서버가 실패 응답을 키에 묶지 않음(Idempotency는 성공 응답 재생) | 11 |
 | 큐가 없거나 세션 파일을 쓸 수 없으면 누를 때마다 새 키 | Medium | kept | 로그인 상태에서는 큐가 늘 있음. 쓸 수 없는 것은 첫 잠금 해제 전뿐 | 11 |
 | 409·422 저장 거절 뒤 문구 없이 다시 불러오기만 함 | Low | kept | spec대로. 다시 불러온 화면이 바뀐 상태를 보임 | 11 |
+| 등록 뒤 옛 `low_ocr` 사진과 "다시 찍기"가 다시 보여 같은 자리를 또 찍거나 PUT함 | Medium | fixed | 옛 사진이 목록에 있는 동안 자리를 유지하고, 올라가면 목록을 한 번 다시 받음 | 12 |
+| 늦게 끝난 큐 다시 세기가 새 값을 덮어씀 | Low | fixed | 세대 번호로 낡은 결과를 버림 | 12 |
+| 저장·마치기 중이거나 이미 바뀌는 자리에서 다시 찍기 | Low | fixed | `retake()` 가드 | 12 |
+| `fullScreenCover` setter가 비어 시스템이 닫으면 상태가 어긋날 수 있음 | Low | kept | `CaptureView`는 늘 `close()`로 닫음. 스와이프로 닫지 못하는 전체 화면 | 12 |
+| 큐 없는 모델에서 찍은 사진이 조용히 사라짐 | Low | kept | 테스트 기본값에서만 생김. `SessionFlowView`는 큐를 넘김 | 12 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
+- 12: 등록 이후(`registered`·`put`·`uploaded`) 자리 유지와 다시 받기, 같은 사진 연달아 다시 찍기, `failed` 사진 다시 찍기, 썸네일 시간 확정 경로, 뷰(버튼 노출, "올리는 중", 썸네일 교체, `CaptureView` 띄우기)
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
 - 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
 - 11: 저장 5xx, 닫기의 409 `SESSION_CLOSED`, 마치기 안 저장 실패, 마치기 5xx·`INVALID_STATE`·`SESSION_CLOSED`, `previous()` 저장, 건너뛴 뒤 다시 고르기, 뷰 연결
