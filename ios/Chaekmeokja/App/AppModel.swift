@@ -19,7 +19,11 @@ final class AppModel {
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
     private(set) var config: AppConfig?
     /// 로그인한 사용자 ID(`GET /me`, 연결이 없으면 기기에 둔 값). 서재 캐시 이름에 쓴다.
-    private(set) var userID: String?
+    private(set) var userID: String? {
+        didSet { userDidChange() }
+    }
+    /// 이 사용자의 사진 업로드 큐(spec "업로드 큐"). 화면은 보기만 한다. 사진 폴더가 없으면(테스트) nil.
+    private(set) var uploadQueue: UploadQueue?
 
     /// `start()`가 도는 중이면 true. 겹친 호출은 무시한다.
     private var isStarting = false
@@ -45,6 +49,10 @@ final class AppModel {
     let bookDetailAPI: any BookDetailAPI
     let bookEditAPI: any BookEditAPI
     let sessionStartAPI: any SessionStartAPI
+    private let photoUploadAPI: any PhotoUploadAPI
+    private let backgroundUploader: any BackgroundUploader
+    /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
+    private let photoRootDirectory: URL?
     /// 마지막으로 S13이 알린 문장 바뀜. 목록과 서재가 `onChange`로 받는다.
     private(set) var lastHighlightChange: HighlightChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
@@ -82,8 +90,14 @@ final class AppModel {
         remoteRegisterer: any RemoteNotificationRegistering = NoRemoteNotificationRegisterer(),
         devicesAPI: any DevicesAPI = NoDevicesAPI(),
         deviceIdentity: DeviceIdentity = DeviceIdentity(),
-        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI()
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        photoUploadAPI: any PhotoUploadAPI = NoPhotoUploadAPI(),
+        backgroundUploader: any BackgroundUploader = NoBackgroundUploader(),
+        photoRootDirectory: URL? = nil
     ) {
+        self.photoUploadAPI = photoUploadAPI
+        self.backgroundUploader = backgroundUploader
+        self.photoRootDirectory = photoRootDirectory
         self.appVersion = appVersion
         self.tokenStore = tokenStore
         self.appConfigAPI = appConfigAPI
@@ -303,6 +317,55 @@ final class AppModel {
         default:
             break
         }
+    }
+
+    // MARK: 업로드 큐
+
+    /// 사용자가 바뀌면 그 사용자 폴더의 큐로 바꾼다. 앞 사용자 폴더는 읽지 않는다(spec Decisions R3).
+    private func userDidChange() {
+        guard uploadQueueUserID != userID || uploadQueue == nil else { return }
+        if let old = uploadQueue {
+            Task { await old.stop() }
+        }
+        guard let userID, let photoRootDirectory else {
+            uploadQueue = nil
+            uploadQueueUserID = nil
+            return
+        }
+        uploadQueueUserID = userID
+        let queue = UploadQueue(
+            rootDirectory: photoRootDirectory,
+            userId: userID,
+            api: photoUploadAPI,
+            uploader: backgroundUploader
+        )
+        uploadQueue = queue
+        let early = unreportedUploads
+        unreportedUploads = []
+        Task {
+            for event in early {
+                await queue.uploadFinished(key: event.key, succeeded: event.succeeded)
+            }
+            await queue.trigger()
+        }
+    }
+    /// 큐가 생기기 전에 온 PUT 끝 알림(시스템이 앱을 깨운 직후). 큐를 만들면 넘긴다.
+    @ObservationIgnored private var unreportedUploads: [(key: String, succeeded: Bool)] = []
+    @ObservationIgnored private var uploadQueueUserID: String?
+
+    /// 앞으로 옴, 연결 복구. 큐를 한 번 돌린다.
+    func triggerUploads() {
+        guard let uploadQueue else { return }
+        Task { await uploadQueue.trigger() }
+    }
+
+    /// 백그라운드 PUT의 끝(`BackgroundURLSessionUploader`).
+    func uploadFinished(key: String, succeeded: Bool) async {
+        guard let uploadQueue else {
+            unreportedUploads.append((key, succeeded))
+            return
+        }
+        await uploadQueue.uploadFinished(key: key, succeeded: succeeded)
     }
 
     /// S13이 문장을 고치거나 지웠을 때.

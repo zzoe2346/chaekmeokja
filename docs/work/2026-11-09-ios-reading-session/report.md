@@ -24,6 +24,9 @@ Reviewed: none
 - 3: 시작 모드 201 뒤에는 시트를 먼저 닫고 서재를 다시 부른 다음 세션을 시작함. 머지된 LIB-03 V29가 시작 모드 201 → 시트 닫힘을 판정함
 - 3: 시트가 닫힌 뒤 세션 시작이 실패하면 서재 "독서 시작" 위에 문구를 보임("인터넷에 연결되어 있지 않아요" 또는 "잠시 뒤에 다시 해 주세요"). 독서 시작을 다시 누르면 지움 (spec에 없음)
 - 3: 이어서 하기의 해보기 줄은 눌러도 아무 일 없음. 갈 화면(S10)은 이 폴더 밖
+- 4: 한 번 돌기에서 사진은 단계를 이어서 감(등록 201 → 같은 돌기에서 PUT 맡기기). PUT 끝은 백그라운드 전송의 끝 알림을 기다리고, 큐를 다시 만들 때 시스템에 그 PUT이 없으면 완료 통보를 부름 (spec "트리거마다 단계 한 번"을 단계별로 읽음)
+- 4: PUT 실패와 완료 통보 409 `UPLOAD_NOT_FOUND` 뒤 곧바로 같은 키로 다시 등록하는 것은 트리거마다 사진 하나에 한 번. 또 실패하면 다음 트리거까지 `captured`에 머묾
+- 4: "연결 복구 알림"은 `NWPathMonitor`가 끊김 뒤 연결됨을 볼 때. 테스트는 `trigger()` 호출로 봄
 - 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
@@ -31,6 +34,10 @@ Reviewed: none
 - 1: 위 이유로 V60 테스트의 "openapi `required`에 있다" 판정을 푸시 전에 test-writer가 빼고 다시 커밋함. spec V60은 "칸이 있다"만 요구함
 - 1: 앱 `AppConfigAPI.appConfig()`를 생성 타입 대신 원시 JSON(`getJSON`)으로 읽게 바꿈. 새 정책 칸이 없는 응답·옛 캐시는 nil
 - 1: 앱 `AppConfig`에 뒤 단위가 쓸 사진·되짚어 보기 정책 칸(`thumbnailSeconds`, `maxPhotosPerSession`, `localPhotoCacheDays`·`MB`, `manualTextMaxLength`, `reviewManualTextsMax`)을 함께 더함 (plan은 단위 5)
+
+- 4: `meta.json`에 spec 표에 없는 `uploadUrl`·`uploadHeaders`를 둠. `registered`에서 앱을 다시 열어도 PUT을 띄우려고. 파일 보호·백업 제외 안이고 `description`에서 뺌
+- 4: 사진 등록은 생성 클라이언트가 201을 몰라(문서는 200만) 원시 요청(`rawSend`)으로 보냄. `rawSend`에 헤더 인자를 더하고 내부 공개로 바꿈
+- 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 판정은 단위 5(V34, V69)
 
 ## Risk decisions
 
@@ -49,10 +56,19 @@ Reviewed: none
 | 시작 모드 201 뒤 세션 시작이 실패하면 닫힌 시트에만 문구가 남아 안 보임 | Medium | fixed | 서재 독서 시작 위에 문구를 보임 | 3 |
 | 독서 끝 직전에 보낸 `GET /library`가 늦게 오면 끝난 세션의 `.reading`을 다시 띄울 수 있음 | Medium | kept | 세션 끝이 생기는 단위 6에서 막음. 지금은 S05 자리 화면에 닫기가 있음 | 3 |
 | 해보기 줄은 버튼이지만 눌러도 반응 없음 | Low | kept | S10은 이 폴더 밖 | 3 |
+| 첫 잠금 해제 전에 깨어나 `meta.json`을 못 읽으면 사진 폴더를 지움 | High | fixed | 파일이 없을 때만 지우고, 못 읽은 것은 남겨 다음 트리거에 다시 읽음 | 4 |
+| PUT이 계속 403이거나 `UPLOAD_NOT_FOUND`가 계속 오면 트리거 없이 등록·PUT을 되풀이 | Medium | fixed | 곧바로 다시 하기는 트리거마다 한 번 | 4 |
+| 단계가 도는 중이거나 `put`을 적기 전에 온 PUT 끝 알림을 버림 | Medium | fixed | `put`을 먼저 적고 PUT을 맡김. 도는 중에 온 알림은 그 단계 뒤에 넘김 | 4 |
+| 큐가 생기기 전(백그라운드 깨움 직후)에 온 PUT 끝 알림이 사라짐 | Medium | fixed | `AppModel`이 모아 두었다가 큐를 만들 때 넘김. 끝 알림 처리는 앱을 만들 때 넣음 | 4 |
+| 시스템 완료 처리를 끝 알림을 넘기기 전에 부르거나, 순서가 바뀌면 영영 안 부름 | Medium | fixed | 넘기는 중인 알림을 기다린 뒤 한 번 부름. 어느 쪽이 먼저 와도 부름 | 4 |
+| 사용자가 바뀐 뒤 앞 큐가 새 토큰으로 404를 받아 앞 사용자 사진을 지움 | Medium | fixed | 앞 큐를 `stop()`. 멈춘 큐는 서버를 새로 부르지 않고 폴더를 지우지 않음 | 4 |
+| 앞으로 옴·연결 복구·사용자 바뀜·백그라운드 깨움 연결을 보는 테스트 없음 | Medium | kept | 테스트는 큐를 직접 부름. 실제 연결은 App-only(CAP-04) | 4 |
+| 404·422를 받으면 사진을 되돌릴 수 없게 지움 | Low | kept | spec Decisions(갈 곳 없는 사진) | 4 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
 - 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
+- 4: 실제 `BackgroundURLSessionUploader`(작업 이름, `isUploading`, 끝 알림 순서), 앞으로 옴·연결 복구·사용자 바뀜 연결, 못 읽은 `meta.json` 다시 읽기, 폴더 안 남은 임시 파일 지우기, `meta.json` 쓰기 실패, 사진 폴더·사용자 폴더의 보호 속성
 - 3: 시트 안 409 `SESSION_ALREADY_OPEN`, 보통 모드의 "그 책으로 독서 시작", 시작 실패 뒤 서재 문구, `unknown` 이어서 하기 줄, 뷰 버튼 연결(`openPending`, `startDuplicate`)
 - 1: openapi의 `blurWarnBelow`가 `required`에 없다는 것, iOS `AppConfig.blurWarnBelow` 디코딩

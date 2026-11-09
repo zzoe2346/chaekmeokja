@@ -24,6 +24,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    /// 백그라운드 PUT이 끝나 시스템이 앱을 깨움(CAP-04). 끝 알림은 `BackgroundURLSessionUploader`가 받는다.
+    func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void
+    ) {
+        guard identifier == BackgroundURLSessionUploader.identifier else {
+            completionHandler()
+            return
+        }
+        nonisolated(unsafe) let completion = completionHandler
+        BackgroundURLSessionUploader.shared.setSystemCompletion { completion() }
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Task { @MainActor in await appModel?.didRegisterForRemoteNotifications(deviceToken: deviceToken) }
     }

@@ -25,12 +25,17 @@ extension APIService {
         guard (200..<300).contains(status) else { throw Self.error(status: status, data: data) }
     }
 
-    private func rawSend(
-        method: HTTPRequest.Method, path: String, body: Data?, operationID: String
+    /// 상태와 본문을 그대로 돌려준다. 문서에 없는 성공 상태(사진 등록 201)를 읽을 때 쓴다.
+    func rawSend(
+        method: HTTPRequest.Method, path: String, headers: [HTTPField.Name: String] = [:], body: Data?,
+        operationID: String
     ) async throws -> (Int, Data) {
         var fields: HTTPFields = [.accept: "application/json"]
         if body != nil {
             fields[.contentType] = "application/json"
+        }
+        for (name, value) in headers {
+            fields[name] = value
         }
         let request = HTTPRequest(method: method, scheme: nil, authority: nil, path: path, headerFields: fields)
         let requestBody = body.map { HTTPBody($0) }
@@ -48,7 +53,7 @@ extension APIService {
         }
     }
 
-    private static func error(status: Int, data: Data) -> APIError {
+    static func error(status: Int, data: Data) -> APIError {
         guard let body = try? JSONDecoder().decode(Components.Schemas.ErrorResponse.self, from: data) else {
             return APIError.unexpected(status: status)
         }

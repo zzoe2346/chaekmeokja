@@ -6,6 +6,7 @@ import SwiftUI
 struct ChaekmeokjaApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var appModel: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     private let service: APIService
 
     init() {
@@ -14,35 +15,41 @@ struct ChaekmeokjaApp: App {
         let service = APIService.live(baseURL: baseURL, tokenStore: tokenStore)
         self.service = service
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        _appModel = State(
-            initialValue: AppModel(
-                appVersion: version,
-                tokenStore: tokenStore,
-                appConfigAPI: service,
-                meAPI: service,
-                configStore: AppConfigStore(defaults: .standard),
-                urlOpener: SystemURLOpener(),
-                agreementAPI: service,
-                libraryAPI: service,
-                booksAPI: service,
-                bookAddAPI: service,
-                highlightsAPI: service,
-                allBooksAPI: service,
-                highlightDetailAPI: service,
-                highlightEditAPI: service,
-                actionsAPI: service,
-                bookDetailAPI: service,
-                bookEditAPI: service,
-                authAPI: service,
-                appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer()),
-                photosAPI: service,
-                notificationAuthorizer: SystemNotificationAuthorizer(),
-                remoteRegisterer: SystemRemoteNotificationRegisterer(),
-                devicesAPI: service,
-                deviceIdentity: DeviceIdentity(defaults: .standard),
-                sessionStartAPI: service
-            )
+        let model = AppModel(
+            appVersion: version,
+            tokenStore: tokenStore,
+            appConfigAPI: service,
+            meAPI: service,
+            configStore: AppConfigStore(defaults: .standard),
+            urlOpener: SystemURLOpener(),
+            agreementAPI: service,
+            libraryAPI: service,
+            booksAPI: service,
+            bookAddAPI: service,
+            highlightsAPI: service,
+            allBooksAPI: service,
+            highlightDetailAPI: service,
+            highlightEditAPI: service,
+            actionsAPI: service,
+            bookDetailAPI: service,
+            bookEditAPI: service,
+            authAPI: service,
+            appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer()),
+            photosAPI: service,
+            notificationAuthorizer: SystemNotificationAuthorizer(),
+            remoteRegisterer: SystemRemoteNotificationRegisterer(),
+            devicesAPI: service,
+            deviceIdentity: DeviceIdentity(defaults: .standard),
+            sessionStartAPI: service,
+            photoUploadAPI: service,
+            backgroundUploader: BackgroundURLSessionUploader.shared,
+            photoRootDirectory: URL.applicationSupportDirectory
         )
+        _appModel = State(initialValue: model)
+        // 화면 없이 백그라운드로 깨어나도 PUT 끝 알림을 받게 앱을 만들 때 넣는다.
+        BackgroundURLSessionUploader.shared.setOnFinish { key, succeeded in
+            await model.uploadFinished(key: key, succeeded: succeeded)
+        }
     }
 
     var body: some Scene {
@@ -52,6 +59,14 @@ struct ChaekmeokjaApp: App {
                 .task {
                     appDelegate.appModel = appModel
                     await appModel.start()
+                }
+                .task {
+                    for await _ in ConnectivityWatcher.restorations() {
+                        appModel.triggerUploads()
+                    }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { appModel.triggerUploads() }
                 }
                 .task {
                     for await event in service.events {
