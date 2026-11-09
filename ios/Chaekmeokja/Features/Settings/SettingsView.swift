@@ -46,16 +46,23 @@ private struct SettingsContent: View {
         }
     }
 
+    /// 토글 값은 모델이 갖고, 바꾸면 모델에 보낸다.
+    private func binding(_ value: Bool, set: @escaping @MainActor (Bool) async -> Void) -> Binding<Bool> {
+        Binding(get: { value }, set: { newValue in Task { await set(newValue) } })
+    }
+
     private var form: some View {
         List {
             Section {
                 LabeledContent("복습 알림 받기") {
-                    Toggle("복습 알림 받기", isOn: .constant(model.reviewEnabled)).labelsHidden()
+                    Toggle("복습 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
+                        .labelsHidden()
                 }
                 LabeledContent("알림 시간", value: model.reviewTimeText)
                     .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
                 LabeledContent("알림에서 문장 숨기기") {
-                    Toggle("알림에서 문장 숨기기", isOn: .constant(model.hidePreview)).labelsHidden()
+                    Toggle("알림에서 문장 숨기기", isOn: binding(model.hidePreview) { await model.setHidePreview($0) })
+                        .labelsHidden()
                 }
             } header: {
                 Text("복습 알림")
@@ -88,5 +95,20 @@ private struct SettingsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .bottom) {
+            if let banner = model.banner {
+                Text(banner)
+                    .font(.subheadline)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 16))
+                    .padding()
+                    .onTapGesture { model.dismissBanner() }
+                    .task(id: banner) {
+                        try? await Task.sleep(for: .seconds(4))
+                        model.dismissBanner()
+                    }
+            }
+        }
     }
 }

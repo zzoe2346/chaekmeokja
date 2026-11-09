@@ -55,6 +55,7 @@ final class AppModel {
     let reviewAPI: any ReviewAPI
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
+    let settingsAPI: any SettingsAPI
     private let photoUploadAPI: any PhotoUploadAPI
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
@@ -103,8 +104,10 @@ final class AppModel {
         photoRootDirectory: URL? = nil,
         reviewAPI: any ReviewAPI = NoReviewAPI(),
         reviewSentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
-        reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI()
+        reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
+        settingsAPI: any SettingsAPI = NoSettingsAPI()
     ) {
+        self.settingsAPI = settingsAPI
         self.sessionReadingAPI = sessionReadingAPI
         self.reviewAPI = reviewAPI
         self.reviewSentencesAPI = reviewSentencesAPI
@@ -507,6 +510,6 @@ struct NoAuthAPI: AuthAPI {
 extension AppModel {
     /// 설정(S17) 화면 모델.
     func makeSettingsModel() -> SettingsModel {
-        SettingsModel(meAPI: meAPI, urlOpener: urlOpener)
+        SettingsModel(meAPI: meAPI, urlOpener: urlOpener, settingsAPI: settingsAPI)
     }
 }
