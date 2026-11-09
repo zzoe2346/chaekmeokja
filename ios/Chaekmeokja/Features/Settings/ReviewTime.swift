@@ -12,6 +12,12 @@ struct ReviewTime: Equatable {
         self.minute = minute
     }
 
+    /// 휠의 오전·오후, 시(1~12), 분.
+    init(isAfternoon: Bool, hour12: Int, minute: Int) {
+        let base = hour12 % 12
+        self.init(hour: isAfternoon ? base + 12 : base, minute: minute)
+    }
+
     /// `"21:00"` 같은 값. 읽지 못하면 nil.
     init?(serverValue: String) {
         let parts = serverValue.split(separator: ":")

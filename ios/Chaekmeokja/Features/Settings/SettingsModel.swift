@@ -27,6 +27,13 @@ final class SettingsModel {
     /// 기기 알림이 꺼져 있다는 띠(`v2-SettingsBlocked` 위쪽).
     private(set) var showsPermissionBanner = false
 
+    /// 알림 시간 휠이 펴져 있는지.
+    private(set) var isTimePickerOpen = false
+    /// 휠에서 고른 값.
+    private(set) var pickerTime = ReviewTime(hour: 21, minute: 0)
+    /// 휠을 편 뒤 사용자가 고른 적이 있는지.
+    @ObservationIgnored private var didPickTime = false
+
     static let permissionBannerText = "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요"
 
     private let meAPI: any MeAPI
@@ -36,6 +43,8 @@ final class SettingsModel {
     private let notificationAuthorizer: any NotificationAuthorizing
     /// ④의 원격 알림 등록. 권한이 허락됐을 때만 부른다.
     private let registerPush: @MainActor () -> Void
+    /// app-config `reviewTimeStepMinutes`. 없으면 1분 단위(코드에 정책 숫자를 두지 않는다).
+    private let reviewTimeStepMinutes: Int?
 
     /// 서버가 마지막으로 확인한 값. 실패하면 화면을 이 값으로 되돌린다.
     @ObservationIgnored private var confirmed = UserSettings()
@@ -50,8 +59,10 @@ final class SettingsModel {
         bundle: Bundle = .main,
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
-        registerPush: @escaping @MainActor () -> Void = {}
+        registerPush: @escaping @MainActor () -> Void = {},
+        reviewTimeStepMinutes: Int? = nil
     ) {
+        self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.notificationAuthorizer = notificationAuthorizer
         self.registerPush = registerPush
         self.meAPI = meAPI
@@ -139,6 +150,8 @@ final class SettingsModel {
             reviewEnabled = false
             // 띠는 "켜졌는데 권한이 꺼짐"일 때만 보인다.
             showsPermissionBanner = false
+            // 끈 알림의 시간은 저장하지 않고 휠을 접는다.
+            isTimePickerOpen = false
             await send(SettingsChange(reviewEnabled: false))
             return
         }
@@ -155,6 +168,49 @@ final class SettingsModel {
         // 등록이 실패해도 PATCH는 보낸다. 다시 시도는 ④의 규칙(토큰이 오면 등록).
         registerPush()
         await send(SettingsChange(reviewEnabled: true, timeZone: TimeZone.current.identifier))
+    }
+
+    // MARK: 알림 시간
+
+    private var timeStep: Int {
+        guard let step = reviewTimeStepMinutes, step > 0, step <= 60 else { return 1 }
+        return step
+    }
+
+    /// 휠의 분 칸(0부터 단위씩).
+    var minuteOptions: [Int] {
+        Array(stride(from: 0, to: 60, by: timeStep))
+    }
+
+    var timeStepText: String {
+        "\(timeStep)분 단위로 고를 수 있어요"
+    }
+
+    /// 시간 줄 누르기. 알림이 꺼져 있으면 아무것도 하지 않는다.
+    func openTimePicker() {
+        guard isTimeRowEnabled else { return }
+        let current = ReviewTime(serverValue: reviewTime) ?? pickerTime
+        // 단위에 맞지 않는 값은 그 시의 0분으로 보인다.
+        let minute = current.minute % timeStep == 0 ? current.minute : 0
+        pickerTime = ReviewTime(hour: current.hour, minute: minute)
+        didPickTime = false
+        isTimePickerOpen = true
+    }
+
+    func pickTime(_ time: ReviewTime) {
+        pickerTime = time
+        didPickTime = true
+    }
+
+    /// 휠 닫기(뒤로). 바뀐 경우에만 `PATCH {reviewTime, timeZone}`.
+    func closeTimePicker() async {
+        guard isTimePickerOpen else { return }
+        isTimePickerOpen = false
+        // 고르지 않았거나 서버 값과 같으면 보내지 않는다. 단위에 맞춰 보인 값만으로는 바꾸지 않는다.
+        let value = pickerTime.serverValue
+        guard didPickTime, value != reviewTime else { return }
+        reviewTime = value
+        await send(SettingsChange(reviewTime: value, timeZone: TimeZone.current.identifier))
     }
 
     /// 앱이 앞으로 올 때.

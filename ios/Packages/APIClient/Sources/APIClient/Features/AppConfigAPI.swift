@@ -33,6 +33,8 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var manualTextMaxLength: Int?
     /// 사진 한 장의 직접 입력 개수 상한(REV-10). 옛 캐시에 없으면 nil.
     public var reviewManualTextsMax: Int?
+    /// 복습 알림 시각 단위(분, SET-01). 옛 캐시에 없으면 nil이고, 그때는 분을 1분씩 고르고 서버 422를 보인다.
+    public var reviewTimeStepMinutes: Int?
 
     public init(
         minSupportedVersion: String,
@@ -47,8 +49,10 @@ public struct AppConfig: Sendable, Equatable, Codable {
         localPhotoCacheDays: Int? = nil,
         localPhotoCacheMB: Int? = nil,
         manualTextMaxLength: Int? = nil,
-        reviewManualTextsMax: Int? = nil
+        reviewManualTextsMax: Int? = nil,
+        reviewTimeStepMinutes: Int? = nil
     ) {
+        self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.minSupportedVersion = minSupportedVersion
         self.agreements = agreements
         self.bookTitleMaxLength = bookTitleMaxLength
@@ -90,7 +94,8 @@ extension APIService: AppConfigAPI {
             localPhotoCacheDays: policies.localPhotoCacheDays,
             localPhotoCacheMB: policies.localPhotoCacheMB,
             manualTextMaxLength: policies.manualTextMaxLength,
-            reviewManualTextsMax: policies.reviewManualTextsMax
+            reviewManualTextsMax: policies.reviewManualTextsMax,
+            reviewTimeStepMinutes: policies.reviewTimeStepMinutes
         )
     }
 }
@@ -109,6 +114,7 @@ private struct AppConfigBody: Decodable, Sendable {
         var localPhotoCacheMB: Int?
         var manualTextMaxLength: Int?
         var reviewManualTextsMax: Int?
+        var reviewTimeStepMinutes: Int?
     }
 
     var minSupportedVersion: String
