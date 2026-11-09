@@ -66,6 +66,8 @@ actor UploadQueue {
     private var unreadableKeys: Set<String> = []
     /// 사용자가 바뀌어 더 쓰지 않는 큐. 서버를 부르지 않고 폴더를 지우지 않는다.
     private var isStopped = false
+    /// `photoLimitReached()` 구독. 등록이 409 `PHOTO_LIMIT_REACHED`를 받으면 그 사진의 sessionId를 보낸다.
+    private var limitListeners: [UUID: AsyncStream<String>.Continuation] = [:]
 
     private static let log = Logger(subsystem: "com.chaekmeokja.app", category: "upload")
     private static let encoder: JSONEncoder = {
@@ -399,6 +401,23 @@ actor UploadQueue {
         metas[key] = nil
     }
 
+    // MARK: 알림
+
+    /// 한도로 지운 사진의 sessionId(spec "등록 응답 처리" 409 `PHOTO_LIMIT_REACHED`). 부를 때마다 새 스트림.
+    func photoLimitReached() -> AsyncStream<String> {
+        let (stream, continuation) = AsyncStream<String>.makeStream()
+        let id = UUID()
+        limitListeners[id] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.stopListening(id) }
+        }
+        return stream
+    }
+
+    private func stopListening(_ id: UUID) {
+        limitListeners[id] = nil
+    }
+
     // MARK: 디스크
 
     private func update(_ key: String, _ change: (inout PhotoMeta) -> Void) {
@@ -419,6 +438,9 @@ actor UploadQueue {
         guard !isStopped else { return }
         if case .server(let status, let code, _) = reason {
             Self.log.notice("photo dropped: \(status, privacy: .public) \(code, privacy: .public)")
+            if code == "PHOTO_LIMIT_REACHED", let sessionId = metas[key]?.sessionId {
+                for listener in limitListeners.values { listener.yield(sessionId) }
+            }
         }
         try? FileManager.default.removeItem(at: photoDirectory(key: key))
         metas[key] = nil
