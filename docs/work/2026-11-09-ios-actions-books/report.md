@@ -26,6 +26,7 @@ Reviewed: none
 - 3: S13에서 연 해보기 줄은 같은 스택에 `.action`을 쌓음. 문장 탭과 복습 카드 스택도 같은 목적지를 씀
 
 ## Changes
+- 4: `HighlightsAPI`에 `list(bookId:query:cursor:limit:)`를 더하고 기본 구현은 `limit`을 버림. 책 상세는 앱에서도 3줄로 자름
 - 1: 해보기 패키지 메서드는 `APIService`의 `HighlightEditAPI.delete(id:)`·`HighlightDetailAPI.detail(id:)`와 이름이 겹치지 않게 뒤 단위에서 `actionDetail`·`deleteAction`·`restoreAction`으로 이름 붙임 (spec 놓는 곳의 `detail(id:)`, `delete(id:)`, `restore(id:)`)
 
 ## Risk decisions
@@ -49,8 +50,13 @@ Reviewed: none
 | S18에서 돌아와도 S14가 옛 문구·상태 | Medium | fixed | 경로가 비면 다시 부름 | 3 |
 | 다른 탭 스택에서 S18 삭제 뒤 되살릴 길 없음 | Medium | kept | 띠는 해보기 목록에만 있음. Read first에 올림 | 3 |
 | `highlightId`가 어느 화면이든 `id`를 돌려줌 | Low | kept | 옛 이름 호환. 새 코드는 `screen`·`id`를 씀 | 3 |
+| S18·S13에서 돌아와도 책 개수와 문장 3줄은 옛 값 | Medium | kept | V30은 해보기 두 요청만 다시 가는 것을 판정함. 책 상세를 다시 열면 맞춰짐 | 4 |
+| 책 상세의 문장·해보기 요청 실패가 조용히 칸을 숨김 | Medium | kept | spec에 부분 실패 규칙 없음. 책 요청 실패만 LoadError | 4 |
+| 모두 보기에서 돌아와도 해보기를 다시 부름 | Low | kept | 요청 2개가 더 갈 뿐 화면은 맞음 | 4 |
+| 서재 스택에서 연 해보기 목록에서 지우면 띠 없음 | Low | kept | 단위 3의 "띠는 해보기 탭 목록에만"과 같음 | 4 |
 
 ## Not tested
+- 4: 뷰 연결("모두 보기" `NavigationLink`가 `MySentencesView(bookId:)`·`BookActionListView`를 여는지, 탭 바 숨김, `AppRouteDestination`의 `.book` 매핑, `hasAppeared` 복귀). 연결이 틀려도 V23, V24는 통과함
 - 3: 뷰 연결(`actionDeleted` 환경값 → `ActionDetailView` → 모델, `ActionRow` 누르기, `AppRouteDestination`의 `.action` 매핑, S13 `onSelectAction`), 스택에서 돌아올 때 다시 부르기, 고친 뒤 취소, 서버 422 `message`에 문구가 섞여 오는 경우
 - 1: 뷰 연결(`.onAppear`의 탭 복귀, `.refreshable`, 접기·펼치기, 띠)은 모델 메서드를 직접 불러 확인함. 뷰가 잘못 이어도 통과함
 - 1: 다음 쪽과 새로 고침이 겹치는 경우, 해본 것 다음 쪽(done cursor), 체크 뒤 헤더 수가 그대로인 것

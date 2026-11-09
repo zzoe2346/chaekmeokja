@@ -4,27 +4,50 @@ import SwiftUI
 
 /// 해보기(S14). 모양은 `v2-MyActions`, `v2-MyActionsEmpty`, `v2-LoadError` 보드.
 ///
-/// 해보기 탭의 뿌리. 제 `NavigationStack`을 갖는다.
+/// 해보기 탭의 뿌리(`isRoot`)는 제 `NavigationStack`을 갖는다.
+/// 책 상세의 "해보기 N개 모두 보기"는 `bookId`로 거른 모델과 책 제목으로 부른 쪽 스택에 쌓는다.
 struct ActionListView: View {
     @State private var model: ActionListModel
+    let title: String
+    let isRoot: Bool
+    @Environment(\.openHighlight) private var openInParent
 
-    init(model: ActionListModel) {
+    init(model: ActionListModel, title: String = "해보기", isRoot: Bool = true) {
         _model = State(initialValue: model)
+        self.title = title
+        self.isRoot = isRoot
     }
 
     var body: some View {
-        NavigationStack(path: $model.path) {
-            content
-                .navigationTitle("해보기")
-                .appRouteDestinations()
+        if isRoot {
+            NavigationStack(path: $model.path) {
+                screen
+                    .appRouteDestinations()
+            }
+            .appRouteEnvironment(path: $model.path, onActionDeleted: { model.actionDeletedElsewhere(id: $0) })
+            // S18에서 고치고 돌아오면 다시 부른다(목록이 다시 보임).
+            .onChange(of: model.path.isEmpty) { _, isEmpty in
+                if isEmpty { Task { await model.appear() } }
+            }
+        } else {
+            // 부른 쪽 스택이 다시 보일 때마다 `onAppear`가 다시 불린다.
+            screen
         }
-        .appRouteEnvironment(path: $model.path, onActionDeleted: { model.actionDeletedElsewhere(id: $0) })
-        .onAppear { Task { await model.appear() } }
-        // S18에서 고치고 돌아오면 다시 부른다(목록이 다시 보임).
-        .onChange(of: model.path.isEmpty) { _, isEmpty in
-            if isEmpty { Task { await model.appear() } }
+    }
+
+    private var screen: some View {
+        content
+            .navigationTitle(title)
+            .onAppear { Task { await model.appear() } }
+            .safeAreaInset(edge: .bottom) { banner }
+    }
+
+    private func open(_ id: String) {
+        if isRoot {
+            model.open(id: id)
+        } else {
+            openInParent(.action(id))
         }
-        .safeAreaInset(edge: .bottom) { banner }
     }
 
     @ViewBuilder
@@ -61,7 +84,7 @@ struct ActionListView: View {
         List {
             Section(model.todoHeader) {
                 ForEach(model.todoRows) { row in
-                    ActionRow(row: row, onOpen: { model.open(id: row.id) }) {
+                    ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }
                     }
                     .task { await model.rowDidAppear(id: row.id) }
@@ -90,7 +113,7 @@ struct ActionListView: View {
                 .accessibilityLabel(model.doneHeader)
                 .accessibilityValue(model.isDoneExpanded ? "펼침" : "접힘")
                 ForEach(model.doneRows) { row in
-                    ActionRow(row: row, onOpen: { model.open(id: row.id) }) {
+                    ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }
                     }
                     .task { await model.rowDidAppear(id: row.id) }

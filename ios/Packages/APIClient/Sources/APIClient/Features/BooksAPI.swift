@@ -1,7 +1,7 @@
 import Foundation
 
 /// `GET /books`의 `status` 쿼리.
-public enum BookStatus: String, Sendable, Hashable {
+public enum BookStatus: String, Sendable, Hashable, Codable {
     case reading
     case finished
 }
