@@ -5,6 +5,7 @@ import SwiftUI
 /// 설정(S17). 모양은 `v2-Settings` 보드. 서재 탭 경로에 쌓이고 탭 바를 숨긴다.
 struct SettingsView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: SettingsModel?
 
     var body: some View {
@@ -21,6 +22,11 @@ struct SettingsView: View {
             let model = self.model ?? appModel.makeSettingsModel()
             self.model = model
             await model.load()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, let model {
+                Task { await model.sceneBecameActive() }
+            }
         }
     }
 }
@@ -53,6 +59,16 @@ private struct SettingsContent: View {
 
     private var form: some View {
         List {
+            if model.showsPermissionBanner {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
+                        Button("설정 열기") { model.openNotificationSettings() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
             Section {
                 LabeledContent("복습 알림 받기") {
                     Toggle("복습 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })

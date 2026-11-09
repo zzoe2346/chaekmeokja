@@ -1,6 +1,8 @@
 import APIClient
 import Foundation
 import Observation
+import UIKit
+import UserNotifications
 
 /// 설정(S17). 모양은 `v2-Settings` 보드.
 @MainActor
@@ -22,11 +24,18 @@ final class SettingsModel {
     private(set) var emailMasked: String?
     /// 바꾸기 실패 띠. "바꾸지 못했어요. 다시 해 주세요" 또는 422의 서버 문구.
     private(set) var banner: String?
+    /// 기기 알림이 꺼져 있다는 띠(`v2-SettingsBlocked` 위쪽).
+    private(set) var showsPermissionBanner = false
+
+    static let permissionBannerText = "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요"
 
     private let meAPI: any MeAPI
     private let urlOpener: any URLOpening
     private let bundle: Bundle
     private let settingsAPI: any SettingsAPI
+    private let notificationAuthorizer: any NotificationAuthorizing
+    /// ④의 원격 알림 등록. 권한이 허락됐을 때만 부른다.
+    private let registerPush: @MainActor () -> Void
 
     /// 서버가 마지막으로 확인한 값. 실패하면 화면을 이 값으로 되돌린다.
     @ObservationIgnored private var confirmed = UserSettings()
@@ -39,8 +48,12 @@ final class SettingsModel {
         meAPI: any MeAPI,
         urlOpener: any URLOpening,
         bundle: Bundle = .main,
-        settingsAPI: any SettingsAPI = NoSettingsAPI()
+        settingsAPI: any SettingsAPI = NoSettingsAPI(),
+        notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        registerPush: @escaping @MainActor () -> Void = {}
     ) {
+        self.notificationAuthorizer = notificationAuthorizer
+        self.registerPush = registerPush
         self.meAPI = meAPI
         self.urlOpener = urlOpener
         self.bundle = bundle
@@ -80,6 +93,7 @@ final class SettingsModel {
             let me = try await meAPI.me()
             apply(me)
             phase = .loaded
+            await refreshPermission()
         } catch {
             if phase != .loaded {
                 phase = .failed
@@ -118,10 +132,64 @@ final class SettingsModel {
         await send(SettingsChange(hidePreview: isOn))
     }
 
-    /// "복습 알림 받기".
+    /// "복습 알림 받기". 켤 때는 권한을 보고, 허락이면 ④ 등록 뒤 `PATCH {reviewEnabled: true, timeZone}`.
+    /// 권한이 없으면 켜지 않는다(서버가 닿지 않는 푸시를 보내지 않게, spec Decisions).
     func setReviewEnabled(_ isOn: Bool) async {
-        reviewEnabled = isOn
-        await send(SettingsChange(reviewEnabled: isOn))
+        guard isOn else {
+            reviewEnabled = false
+            // 띠는 "켜졌는데 권한이 꺼짐"일 때만 보인다.
+            showsPermissionBanner = false
+            await send(SettingsChange(reviewEnabled: false))
+            return
+        }
+        reviewEnabled = true
+        let granted = await permissionGranted()
+        // 묻는 동안 사용자가 다시 껐으면 그 선택을 따른다.
+        guard reviewEnabled else { return }
+        guard granted else {
+            reviewEnabled = false
+            showsPermissionBanner = true
+            return
+        }
+        showsPermissionBanner = false
+        // 등록이 실패해도 PATCH는 보낸다. 다시 시도는 ④의 규칙(토큰이 오면 등록).
+        registerPush()
+        await send(SettingsChange(reviewEnabled: true, timeZone: TimeZone.current.identifier))
+    }
+
+    /// 앱이 앞으로 올 때.
+    func sceneBecameActive() async {
+        await refreshPermission()
+    }
+
+    /// "설정 열기".
+    func openNotificationSettings() {
+        guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
+        urlOpener.open(url)
+    }
+
+    /// 묻지 않은 권한이면 묻는다. 허락(provisional 포함)이면 true.
+    private func permissionGranted() async -> Bool {
+        switch await notificationAuthorizer.authorizationStatus() {
+        case .authorized, .provisional, .ephemeral:
+            return true
+        case .notDetermined:
+            return (try? await notificationAuthorizer.requestAuthorization()) ?? false
+        case .denied:
+            return false
+        @unknown default:
+            return false
+        }
+    }
+
+    /// 알림이 켜졌는데 기기 권한이 꺼져 있으면 띠를 보인다. 토글은 서버 값 그대로.
+    private func refreshPermission() async {
+        guard reviewEnabled else {
+            showsPermissionBanner = false
+            return
+        }
+        let status = await notificationAuthorizer.authorizationStatus()
+        showsPermissionBanner = status == .denied
     }
 
     func dismissBanner() {

@@ -76,6 +76,11 @@ final class PushRegistrar {
         }
     }
 
+    /// 설정 화면이 권한을 받은 뒤. 권한을 다시 읽지 않고 원격 등록을 한다.
+    func registerAfterPermission() {
+        registerer.registerForRemoteNotifications()
+    }
+
     /// `.main`이 될 때마다. 원격 등록을 하고, 들고 있던 토큰을 보낸다.
     func enteredMain() async {
         if let token = heldToken {
