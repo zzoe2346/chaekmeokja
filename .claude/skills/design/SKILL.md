@@ -63,10 +63,11 @@ disable-model-invocation: true
   - 권한: `V4 (LIB-05) 주인이 지우면 → 204 / 남이 지우면 → 404 NOT_FOUND, 책은 남아 있음`
   - 동시성: `V7 (SES-01) 같은 사용자가 동시에 두 번 시작 → 하나는 201, 하나는 409 SESSION_ALREADY_OPEN, 열린 세션 1개`
   - 자원소모: `V9 (LIB-01) 책 51권에서 limit=50 → 50개 / limit=51 → 422 VALIDATION_FAILED`
+- **앞 폴더의 동작을 바꾸면 머지된 테스트를 찾는다.** 바꾸는 화면·API·에러의 이름과 그 기능 ID로 `git grep`(`server/src/test`, `ios/ChaekmeokjaTests`, `ios/Packages/*/Tests`, `worker/tests`)한다. 같은 입력에 새 Verify와 반대 결과를 판정하는 테스트가 있으면 Decisions에 `- 고칠 머지된 테스트: <파일> "<테스트 이름>" (새 동작: V<번호>)`로 적는다. `/build`는 머지된 테스트를 고칠 수 없어(`/ship` 검사 2), 이 줄은 스택보다 먼저 낼 폴더 없는 PR이 된다(`/slice` Current state).
 
 ### Verify 다시 보기
 
-spec을 다 쓰면 `verify-reviewer` 에이전트(`.claude/agents/verify-reviewer.md`)를 부른다. 넘길 것은 intent·spec 파일 경로뿐이다. 네 대화와 판단은 넘기지 않는다. `Missing`·`Weak`는 Verify에 더하거나 고치고, `Depends`는 `depends:`에 더한다. 받아들이지 않은 지적은 이유와 함께 Deferred에 적는다.
+spec을 다 쓰면 `verify-reviewer` 에이전트(`.claude/agents/verify-reviewer.md`)를 부른다. 넘길 것은 intent·spec 파일 경로뿐이다. 네 대화와 판단은 넘기지 않는다. `Missing`·`Weak`는 Verify에 더하거나 고치고, `Depends`는 `depends:`에 더하고, `Conflict`는 Decisions의 `고칠 머지된 테스트:` 줄로 적는다. 받아들이지 않은 지적은 이유와 함께 Deferred에 적는다.
 
 ### depends 쓰기
 

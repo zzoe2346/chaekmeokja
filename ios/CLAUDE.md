@@ -64,6 +64,8 @@
 | 포맷 고치기 | `swift format --in-place --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages` |
 
 - 테스트 명령은 `build/test.xcresult`가 이미 있으면 실패한다. 다시 돌리기 전에 `rm -rf build/test.xcresult`.
+- worktree에서는 빌드·테스트 명령에 `-derivedDataPath build/DerivedData`를 붙인다. 빌드 결과가 그 worktree 안에 남아 worktree와 함께 지워진다. 붙이지 않으면 worktree마다 `~/Library/Developer/Xcode/DerivedData`에 폴더가 쌓인다(2026-11-09에 108개).
+- 테스트는 `timeout 1800`을 앞에 붙여 돌린다. 전체(앱 약 190개와 패키지 테스트)는 보통 10분 안에 끝난다. 시간이 넘었거나 CPU 0%로 출력이 멈췄으면, 앞 실행이 남긴 `testmanagerd`가 시뮬레이터를 잡고 있는 것이다. `pkill -9 -x testmanagerd`, `xcrun simctl shutdown 'iPhone 17'`, `xcrun simctl boot 'iPhone 17'` 뒤 다시 돌린다.
 
 ## 빌드
 
