@@ -33,7 +33,7 @@
 
 ## iOS
 
-서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 기반 결정(최소 iOS 버전, 상태 관리, 프로젝트 구성, API 클라이언트)과 빈 앱 뼈대: 완료 #150~#151 (`docs/work/2026-11-08-ios-foundation/`, ADR 0027~0031). API 클라이언트 생성과 인증(IOS-11~16): 완료 #176~#181 (`docs/work/2026-11-08-ios-api-client/`, CI 플래그 #175). 앱 시작, 로그인, 약관, 서재, 책 추가(IOS-17·18, AUTH-01·02·04, LIB-01·03): 완료 #184~#190 (`docs/work/2026-11-08-ios-start-library/`). 해보기 목록·상세, 책 상세·고치기·지우기(MY-06~09, LIB-01·03~06): 완료 #210~#216 (`docs/work/2026-11-09-ios-actions-books/`). 독서 세션(SES-01~03, CAP-01~06, REV-01~15): 완료 #219~#232, #222는 스택 묶음 (`docs/work/2026-11-09-ios-reading-session/`).
+서버 API가 어느 정도 생긴 뒤 화면 16개(`docs/common/screens.md`)를 디자인 시스템과 시안대로 만든다. 기반 결정(최소 iOS 버전, 상태 관리, 프로젝트 구성, API 클라이언트)과 빈 앱 뼈대: 완료 #150~#151 (`docs/work/2026-11-08-ios-foundation/`, ADR 0027~0031). API 클라이언트 생성과 인증(IOS-11~16): 완료 #176~#181 (`docs/work/2026-11-08-ios-api-client/`, CI 플래그 #175). 앱 시작, 로그인, 약관, 서재, 책 추가(IOS-17·18, AUTH-01·02·04, LIB-01·03): 완료 #184~#190 (`docs/work/2026-11-08-ios-start-library/`). 해보기 목록·상세, 책 상세·고치기·지우기(MY-06~09, LIB-01·03~06): 완료 #210~#216 (`docs/work/2026-11-09-ios-actions-books/`). 독서 세션(SES-01~03, CAP-01~06, REV-01~15): 완료 #219~#232, #222는 스택 묶음 (`docs/work/2026-11-09-ios-reading-session/`). 설정, 로그아웃, 계정 삭제(SET-01~06): 완료 #235~#241 (`docs/work/2026-11-09-ios-settings/`).
 
 ## MVP 밖
 

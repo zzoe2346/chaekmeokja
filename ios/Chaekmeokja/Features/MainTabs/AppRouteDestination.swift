@@ -15,6 +15,8 @@ struct AppRouteDestination: View {
             BookDetailView(id: route.id)
         case .settings:
             SettingsView()
+        case .accountDelete:
+            DeleteReasonView()
         }
     }
 }

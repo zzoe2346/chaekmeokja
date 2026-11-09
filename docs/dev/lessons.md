@@ -84,3 +84,8 @@
 | 2026-11-09 | 폴더 세션이 "CI를 기다리는 중"이라고만 남기고 턴을 끝내, 기다리는 명령이 없어 두 번 다시 깨워야 했다 | `/ship` 2026-11-09-ios-reading-session | 지휘 세션이 CI 끝을 보고 메시지로 깨웠다 → `/ship` CI 기다리기 |
 | 2026-11-09 | 10:58 UTC부터 모든 Actions 실행이 잡 0개 `startup_failure`로 끝났다. 무료 분(2,000분)은 11-06에 다 썼고 결제가 실패한 상태였다. GitHub 상태 페이지는 정상이었다 | `/ship` 2026-11-09-ios-reading-session | 사용자가 결제 수단을 고치고, PR 본문을 다시 저장해 CI를 새로 띄웠다 → `git.md` CI 러너, `/ship` CI가 시작하지 못하면 |
 | 2026-11-09 | 검사 V가 서버 테스트 결과를 맨 위 층 CI에서만 받는데, 서버를 바꾼 층은 아래 층(#220)뿐이라 맨 위에서 server-test가 건너뛰어 종료 2로 멈췄다 | `/ship` 2026-11-09-ios-reading-session (#232) | 오탐 고침 #233: 쪽마다 그쪽을 마지막으로 바꾼 층의 결과를 받는다 |
+| 2026-11-09 | test-writer가 쓴 Swift 테스트 파일이 `swift format lint --strict`의 줄 길이에 걸렸다. 테스트 커밋을 올리기 전에 알아 고쳤다 | `/build` 2026-11-09-ios-settings 단위 3 | 푸시 전이라 테스트 커밋을 포맷해 고쳐 썼다 (단위 3) |
+| 2026-11-09 | 낙관적으로 바꾼 화면 값과 가짜 응답 값이 같아, 마지막 응답이 화면에 반영되는지 테스트가 가르지 못했다 | `/build` 2026-11-09-ios-settings 리뷰 (단위 2, V11·V11b) | 응답이 다른 값을 돌려주는 `SettingsChangeOrderTests`를 더했다 (단위 2) |
+| 2026-11-09 | 머지된 MY-02 V12(`MySentencesFilterTests`)가 전체 실행에서만 가끔 실패한다(따로 돌리면 통과) | `/build` 2026-11-09-ios-settings 전체 실행 | 고치지 않고 report Read first에 적었다 |
+| 2026-11-09 | plan이 Verify를 판정이 처음 생기는 단위에 두었는데, 테스트가 확인할 이름(권한·등록 자리)이 다음 단위에서야 생겨 그 단위에서 쓸 수 없었다 | `/build` 2026-11-09-ios-settings 단위 2 (V8) | V8을 단위 3으로 옮겼다 (단위 3) |
+| 2026-11-09 | 가짜 API가 실제 `APIService`처럼 `AuthEvent.loggedOut`을 내지 않아, 이벤트가 먼저 상태를 지우는 실제 순서를 테스트가 보지 못했다(잡아 둔 큐를 걷어내도 통과) | `/build` 2026-11-09-ios-settings 리뷰 (단위 6, V28) | 이벤트를 먼저 넣는 `AccountDeleteEventOrderTests`를 더했다 (단위 6) |
