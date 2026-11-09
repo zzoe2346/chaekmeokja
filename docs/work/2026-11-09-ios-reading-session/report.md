@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #219~#221 (단위 2까지, 멈춤)
 
-Stopped: build: 통과시킬 수 없음 book-picker (먼저 머지: #218)
+Stopped: none
 Reviewed: none
 
 ## Read first
