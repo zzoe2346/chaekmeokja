@@ -16,6 +16,11 @@ struct BookAddView: View {
                             .font(.footnote)
                             .foregroundStyle(DSColor.warning)
                     }
+                    // 시안에 없는 링크(spec Decisions). 그 책의 ID를 알 때만 보인다.
+                    if model.showsOpenDuplicate {
+                        Button("책 보기") { model.openDuplicate() }
+                            .font(.footnote.weight(.semibold))
+                    }
                 } header: {
                     Text("제목")
                 }

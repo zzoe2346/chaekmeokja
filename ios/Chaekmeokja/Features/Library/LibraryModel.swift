@@ -262,9 +262,16 @@ final class LibraryModel {
             bookAddAPI: bookAddAPI,
             titleMaxLength: bookTitleMaxLength,
             authorMaxLength: bookAuthorMaxLength,
-            onAdded: { [weak self] in self?.bookAdded() }
+            onAdded: { [weak self] in self?.bookAdded() },
+            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) }
         )
         isBookAddPresented = true
+    }
+
+    /// 같은 책 안내의 "책 보기". 시트를 닫고 서재 스택에 그 책 상세를 쌓는다.
+    private func openDuplicateBook(id: String) {
+        isBookAddPresented = false
+        openBook(id: id)
     }
 
     /// 201 뒤: 시트를 닫고 서재를 다시 불러온다.
