@@ -20,6 +20,17 @@ final class SummaryModel {
     private(set) var bookTitle: String?
     private(set) var summary: SessionSummary?
 
+    // 알림 시간 묻기(`v2-SummaryNotify`, ACT-06)
+    private(set) var isNotifyAskPresented = false
+    private(set) var notifyTime = ReviewTime(hour: 21, minute: 0)
+    /// 시간 줄을 누르면 휠을 편다.
+    private(set) var isNotifyWheelOpen = false
+    private(set) var notifyError: String?
+    /// 좋아요·나중에 요청이 도는 중. 그동안 둘 다 막는다. (위험: 동시성)
+    private(set) var isNotifySaving = false
+    /// 권한을 거절했을 때 요약 아래 안내.
+    private(set) var permissionNotice: String?
+
     @ObservationIgnored private let sessionId: String
     @ObservationIgnored private let summaryAPI: any SessionSummaryAPI
     @ObservationIgnored private let sessionAPI: any SessionReadingAPI
@@ -27,14 +38,31 @@ final class SummaryModel {
     @ObservationIgnored private let onClose: @MainActor (_ notice: String?) -> Void
     @ObservationIgnored private var didAppear = false
     @ObservationIgnored private var isLoading = false
+    @ObservationIgnored private let meAPI: any MeAPI
+    @ObservationIgnored private let settingsAPI: any SettingsAPI
+    @ObservationIgnored private let notificationAuthorizer: any NotificationAuthorizing
+    @ObservationIgnored private let registerPush: @MainActor () -> Void
+    @ObservationIgnored private let config: @MainActor () -> AppConfig?
+    /// 이 화면에서 알림 묻기를 한 번 시작했다. 다시 받은 요약으로 또 묻지 않는다.
+    @ObservationIgnored private var didStartNotifyAsk = false
 
     init(
         sessionId: String,
         summaryAPI: any SessionSummaryAPI,
         sessionAPI: any SessionReadingAPI,
         bookDetailAPI: any BookDetailAPI,
-        onClose: @escaping @MainActor (_ notice: String?) -> Void
+        onClose: @escaping @MainActor (_ notice: String?) -> Void,
+        meAPI: any MeAPI = NoMeAPI(),
+        settingsAPI: any SettingsAPI = NoSettingsAPI(),
+        notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        registerPush: @escaping @MainActor () -> Void = {},
+        config: @escaping @MainActor () -> AppConfig? = { nil }
     ) {
+        self.meAPI = meAPI
+        self.settingsAPI = settingsAPI
+        self.notificationAuthorizer = notificationAuthorizer
+        self.registerPush = registerPush
+        self.config = config
         self.sessionId = sessionId
         self.summaryAPI = summaryAPI
         self.sessionAPI = sessionAPI
@@ -100,8 +128,76 @@ final class SummaryModel {
         }
     }
 
-    /// 요약을 그린 뒤 할 일(알림 묻기 단위가 채운다).
-    private func summaryDidLoad() async {}
+    /// 요약을 그린 뒤. 처음 문장을 남긴 세션이면 알림 시간을 한 번 묻는다.
+    private func summaryDidLoad() async {
+        guard summary?.askNotification == true, !didStartNotifyAsk else { return }
+        didStartNotifyAsk = true
+        // 받지 못하면 켜져 있지 않은 것으로 보고 묻는다. 놓치면 다시 묻지 않으므로 묻는 쪽으로 틀린다.
+        let me = try? await meAPI.me()
+        if me?.settings.reviewEnabled == true {
+            // 켠 사람에게 켜겠냐고 묻지 않는다.
+            _ = try? await settingsAPI.updateSettings(SettingsChange(notificationAsked: true))
+            return
+        }
+        let time = me.flatMap { ReviewTime(serverValue: $0.settings.reviewTime) } ?? ReviewTime(hour: 21, minute: 0)
+        notifyTime = timeStep.aligned(time)
+        isNotifyAskPresented = true
+    }
+
+    // MARK: 알림 묻기
+
+    private var timeStep: ReviewTimeStep { ReviewTimeStep(minutes: config()?.reviewTimeStepMinutes) }
+
+    var notifyTimeText: String { notifyTime.displayText }
+    var notifyMinuteOptions: [Int] { timeStep.minuteOptions }
+    var notifyStepText: String { "\(timeStep.text). 설정에서 언제든 바꿔요" }
+
+    static let notifySaveFailed = "저장하지 못했어요. 다시 해 주세요"
+    static let permissionDeniedNotice = "기기에서 알림이 꺼져 있어요. 설정에서 켤 수 있어요"
+
+    func toggleNotifyWheel() {
+        isNotifyWheelOpen.toggle()
+    }
+
+    func pickNotifyTime(_ time: ReviewTime) {
+        notifyTime = time
+    }
+
+    /// "좋아요". S17 알림 켜기와 같은 권한 규칙. 허락이면 등록 뒤 시간과 함께 켠다.
+    func acceptNotify() async {
+        guard isNotifyAskPresented, !isNotifySaving else { return }
+        isNotifySaving = true
+        defer { isNotifySaving = false }
+        notifyError = nil
+        let granted = await NotificationPermission.granted(notificationAuthorizer)
+        guard granted else {
+            // 권한이 없으면 켜지 않는다(ios-settings와 같음). 물은 것만 남긴다.
+            isNotifyAskPresented = false
+            permissionNotice = Self.permissionDeniedNotice
+            _ = try? await settingsAPI.updateSettings(SettingsChange(notificationAsked: true))
+            return
+        }
+        registerPush()
+        let change = SettingsChange(
+            reviewEnabled: true, reviewTime: notifyTime.serverValue, timeZone: TimeZone.current.identifier,
+            notificationAsked: true)
+        do {
+            _ = try await settingsAPI.updateSettings(change)
+            isNotifyAskPresented = false
+        } catch {
+            // 켜려던 사용자만 다시 할 기회를 준다. (위험: 부분실패)
+            notifyError = Self.notifySaveFailed
+        }
+    }
+
+    /// "나중에"와 시트 내림. 물은 것만 한 번 보내고, 실패해도 다시 보내지 않는다.
+    func declineNotify() async {
+        guard isNotifyAskPresented, !isNotifySaving else { return }
+        isNotifyAskPresented = false
+        isNotifySaving = true
+        defer { isNotifySaving = false }
+        _ = try? await settingsAPI.updateSettings(SettingsChange(notificationAsked: true))
+    }
 
     private func loadBookTitle() async {
         guard let session = try? await sessionAPI.session(id: sessionId) else { return }

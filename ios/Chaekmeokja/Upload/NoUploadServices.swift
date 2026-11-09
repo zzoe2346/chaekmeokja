@@ -70,6 +70,12 @@ struct NoActionSuggestionAPI: ActionSuggestionAPI {
     }
 }
 
+struct NoMeAPI: MeAPI {
+    func me() async throws -> Me {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
 struct NoSessionSummaryAPI: SessionSummaryAPI {
     func summary(sessionId: String) async throws -> SessionSummary {
         throw APIError.unexpected(status: 0)

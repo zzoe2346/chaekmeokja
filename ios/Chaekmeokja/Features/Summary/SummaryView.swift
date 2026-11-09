@@ -24,6 +24,13 @@ struct SummaryView: View {
         .padding(.horizontal, DSSpacing.s4)
         .background(DSColor.bg)
         .task { await model.onAppear() }
+        .sheet(
+            isPresented: Binding(
+                get: { model.isNotifyAskPresented },
+                set: { if !$0 { Task { await model.declineNotify() } } })
+        ) {
+            NotifyAskSheet(model: model)
+        }
     }
 
     @ViewBuilder
@@ -94,6 +101,12 @@ struct SummaryView: View {
             .padding(.top, DSSpacing.s3)
             .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
             Text(SummaryModel.actionsFootnote)
+                .font(.footnote)
+                .foregroundStyle(DSColor.inkSecondary)
+                .padding(.horizontal, DSSpacing.s1)
+        }
+        if let notice = model.permissionNotice {
+            Text(notice)
                 .font(.footnote)
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.horizontal, DSSpacing.s1)
