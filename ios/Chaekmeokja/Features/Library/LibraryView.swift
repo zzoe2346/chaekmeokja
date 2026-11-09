@@ -18,9 +18,14 @@ struct LibraryView: View {
             content
                 .navigationTitle("서재")
                 .safeAreaInset(edge: .bottom) { startReadingBar }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("설정", systemImage: "gearshape") { model.openSettings() }
+                    }
+                }
                 #if DEBUG
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItem(placement: .topBarLeading) {
                             NavigationLink("컴포넌트 보기") { ComponentGallery() }
                         }
                     }

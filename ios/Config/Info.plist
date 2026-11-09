@@ -8,6 +8,8 @@
 	<string>$(TERMS_URL)</string>
 	<key>PrivacyURL</key>
 	<string>$(PRIVACY_URL)</string>
+	<key>SupportURL</key>
+	<string>$(SUPPORT_URL)</string>
 	<key>APIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
 	<key>NSCameraUsageDescription</key>

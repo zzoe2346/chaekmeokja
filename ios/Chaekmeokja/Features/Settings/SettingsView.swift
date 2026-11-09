@@ -1,0 +1,92 @@
+import APIClient
+import DesignSystem
+import SwiftUI
+
+/// 설정(S17). 모양은 `v2-Settings` 보드. 서재 탭 경로에 쌓이고 탭 바를 숨긴다.
+struct SettingsView: View {
+    @Environment(AppModel.self) private var appModel
+    @State private var model: SettingsModel?
+
+    var body: some View {
+        Group {
+            if let model {
+                SettingsContent(model: model)
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle("설정")
+        .toolbar(.hidden, for: .tabBar)
+        .task {
+            let model = self.model ?? appModel.makeSettingsModel()
+            self.model = model
+            await model.load()
+        }
+    }
+}
+
+private struct SettingsContent: View {
+    let model: SettingsModel
+
+    var body: some View {
+        switch model.phase {
+        case .failed:
+            ContentUnavailableView {
+                Label("설정을 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text("잠시 뒤에 다시 해 주세요")
+            } actions: {
+                Button("다시 해 보기") { Task { await model.retry() } }
+                    .dsPrimary()
+            }
+        case .loading:
+            form.redacted(reason: .placeholder).disabled(true)
+        case .loaded:
+            form
+        }
+    }
+
+    private var form: some View {
+        List {
+            Section {
+                LabeledContent("복습 알림 받기") {
+                    Toggle("복습 알림 받기", isOn: .constant(model.reviewEnabled)).labelsHidden()
+                }
+                LabeledContent("알림 시간", value: model.reviewTimeText)
+                    .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
+                LabeledContent("알림에서 문장 숨기기") {
+                    Toggle("알림에서 문장 숨기기", isOn: .constant(model.hidePreview)).labelsHidden()
+                }
+            } header: {
+                Text("복습 알림")
+            } footer: {
+                Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
+            }
+
+            Section("계정") {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.providerText)
+                    if let email = model.emailMasked {
+                        Text(email).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Section("도움말") {
+                Button("이용약관") { model.openTerms() }
+                Button("개인정보 처리방침") { model.openPrivacy() }
+                Button("문의하기") { model.openSupport() }
+            }
+            .foregroundStyle(.primary)
+
+            Section {
+                Text(model.versionText)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+}
