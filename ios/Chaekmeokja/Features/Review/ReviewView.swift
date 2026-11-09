@@ -10,6 +10,10 @@ struct ReviewView: View {
     @State private var editingPage: ReviewPhoto?
     @State private var pageText = ""
     @State private var original: OriginalImage?
+    @State private var isEnteringManual = false
+    @State private var manualText = ""
+    @State private var splitting: ReviewRange?
+    @State private var splitPoints: Set<Int> = []
 
     init(model: ReviewModel) {
         _model = State(initialValue: model)
@@ -61,6 +65,16 @@ struct ReviewView: View {
             }
             .disabled(!ReviewModel.isValidPageNumber(pageText))
             Button("취소", role: .cancel) { editingPage = nil }
+        }
+        .sheet(isPresented: $isEnteringManual) {
+            ManualInputSheet(model: model, text: $manualText) { isEnteringManual = false }
+        }
+        .sheet(item: Binding(get: { splitting.map(SplitTarget.init) }, set: { if $0 == nil { splitting = nil } })) {
+            target in
+            SplitSheet(sentences: model.sentences(in: target.range), points: $splitPoints) {
+                model.split(target.range, after: Array(splitPoints))
+                splitting = nil
+            }
         }
         .sheet(item: $original) { item in
             ReviewOriginalViewer(image: item.image)
@@ -183,55 +197,140 @@ struct ReviewView: View {
                 }
             }
         case .lowOcr, .failed:
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Label("글자를 잘 읽지 못했어요", systemImage: "exclamationmark.triangle")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .padding(DSSpacing.s3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
-        case .ready:
-            let selected = Set(model.selection(photoId: photo.photoId)?.ranges ?? [])
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                if model.showsKeySentences {
-                    Text("이 페이지의 핵심 문장").font(.headline)
-                    ForEach(photo.recommended, id: \.start) { item in
-                        sentenceRow(item.text, range: ReviewRange(start: item.start, end: item.end), selected: selected)
-                            .font(.title3)
-                    }
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Label("글자를 잘 읽지 못했어요", systemImage: "exclamationmark.triangle")
+                        .font(.subheadline.weight(.semibold))
+                    manualInputButton
+                }
+                .padding(DSSpacing.s3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
+                manualRows(photo)
+            }
+        case .ready:
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                if model.isShowingOtherSentences {
+                    otherSentenceList
                 } else {
-                    Text("표시한 문장").font(.headline)
-                    ForEach(photo.marked, id: \.start) { item in
-                        sentenceRow(item.text, range: ReviewRange(start: item.start, end: item.end), selected: selected)
+                    Text(model.showsKeySentences ? "이 페이지의 핵심 문장" : "표시한 문장").font(.headline)
+                    ForEach(model.rows) { row in
+                        rowView(row)
                     }
-                    if !photo.recommended.isEmpty {
-                        Text("추천 문장").font(.headline)
-                        ForEach(photo.recommended, id: \.start) { item in
-                            sentenceRow(
-                                item.text, range: ReviewRange(start: item.start, end: item.end), selected: selected)
+                    if photo.otherSentenceCount > 0 {
+                        Button("이 페이지의 다른 문장 보기 \(photo.otherSentenceCount)") {
+                            Task { await model.showOtherSentences() }
                         }
+                        .font(.subheadline)
                     }
                 }
-                if photo.otherSentenceCount > 0 {
-                    Text("이 페이지의 다른 문장 보기 \(photo.otherSentenceCount)")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
+                manualRows(photo)
+                manualInputButton
             }
         }
     }
 
-    private func sentenceRow(_ text: String, range: ReviewRange, selected: Set<ReviewRange>) -> some View {
+    private var manualInputButton: some View {
+        Button("직접 입력하기") {
+            manualText = ""
+            isEnteringManual = true
+        }
+        .font(.subheadline)
+        .disabled(!model.canAddManualText)
+    }
+
+    @ViewBuilder
+    private func manualRows(_ photo: ReviewPhoto) -> some View {
+        let texts = model.selection(photoId: photo.photoId)?.manualTexts ?? []
+        ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
+            Button {
+                model.removeManualText(at: offset)
+            } label: {
+                rowLabel(text, isSelected: true, tag: "직접 입력")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private func rowView(_ row: ReviewRow) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Button {
+                model.toggle(row.range)
+            } label: {
+                rowLabel(row.text, isSelected: row.isSelected, tag: row.kind == .recommended ? "추천" : nil)
+                    .font(model.showsKeySentences ? .title3 : .body)
+            }
+            .buttonStyle(.plain)
+            if row.isSelected, row.range.end > row.range.start {
+                Button(row.range.end - row.range.start == 1 ? "나누기" : "여기서 나누기") {
+                    Task {
+                        // 문장을 받아야 나뉜 줄에 글이 보인다.
+                        guard await model.loadSentences() else { return }
+                        if row.range.end - row.range.start == 1 {
+                            model.split(row.range, after: [row.range.start])
+                        } else {
+                            splitting = row.range
+                            splitPoints = []
+                        }
+                    }
+                }
+                .font(.footnote)
+            }
+        }
+        if let photoId = model.current?.photoId,
+            let original = model.splitOriginals(photoId: photoId).first(where: {
+                $0.start == row.range.start
+            })
+        {
+            HStack {
+                Text("나눴어요").font(.footnote).foregroundStyle(DSColor.inkSecondary)
+                Button("다시 합치기") { model.merge(original) }
+                    .font(.footnote)
+            }
+        }
+    }
+
+    private func rowLabel(_ text: String, isSelected: Bool, tag: String?) -> some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
-            Image(systemName: selected.contains(range) ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(selected.contains(range) ? DSColor.brand : DSColor.inkTertiary)
-            // 문장은 끝까지 보인다(REV-11).
-            Text(text)
-                .fixedSize(horizontal: false, vertical: true)
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                if let tag {
+                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                }
+                // 문장은 끝까지 보인다(REV-11).
+                Text(text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
         }
         .padding(DSSpacing.s3)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+    }
+
+    /// 다른 문장(S09, `v2-ReviewMore`).
+    private var otherSentenceList: some View {
+        let selected = model.current.flatMap { model.selection(photoId: $0.photoId) }?.ranges ?? []
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            HStack {
+                Text("이 페이지의 문장").font(.headline)
+                Spacer()
+                Button("접기") { model.hideOtherSentences() }
+                    .font(.subheadline)
+            }
+            ForEach(model.otherSentences, id: \.idx) { sentence in
+                let isSelected = selected.contains { $0.start <= sentence.idx && sentence.idx <= $0.end }
+                Button {
+                    model.tapSentence(idx: sentence.idx)
+                } label: {
+                    rowLabel(
+                        sentence.text, isSelected: isSelected,
+                        tag: sentence.marked ? "표시한 문장" : (sentence.recommended ? "추천" : nil))
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private var bottom: some View {
@@ -325,6 +424,93 @@ private struct ReviewOriginalViewer: View {
                         Button("닫기") { dismiss() }
                     }
                 }
+        }
+    }
+}
+
+private struct SplitTarget: Identifiable {
+    let range: ReviewRange
+    var id: String { "\(range.start)-\(range.end)" }
+}
+
+/// 3문장 이상 범위 나누기(REV-04). 문장 사이마다 "여기서 나누기".
+private struct SplitSheet: View {
+    let sentences: [ReviewSentence]
+    @Binding var points: Set<Int>
+    let onDone: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    ForEach(Array(sentences.enumerated()), id: \.element.idx) { offset, sentence in
+                        Text(sentence.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if offset < sentences.count - 1 {
+                            Button(points.contains(sentence.idx) ? "여기서 나눠요" : "여기서 나누기") {
+                                if points.contains(sentence.idx) {
+                                    points.remove(sentence.idx)
+                                } else {
+                                    points.insert(sentence.idx)
+                                }
+                            }
+                            .font(.footnote)
+                        }
+                    }
+                }
+                .padding(DSSpacing.s4)
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("완료", action: onDone).disabled(points.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+/// 직접 입력(REV-10, `v2-ManualInput`). 위는 원본, 아래는 여러 줄 입력.
+private struct ManualInputSheet: View {
+    let model: ReviewModel
+    @Binding var text: String
+    let onDone: () -> Void
+    @State private var image: UIImage?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: DSSpacing.s3) {
+                if let image {
+                    ScrollView([.horizontal, .vertical]) {
+                        Image(uiImage: image).resizable().scaledToFit()
+                    }
+                    .frame(maxHeight: 280)
+                }
+                TextEditor(text: $text)
+                    .frame(minHeight: 120)
+                    .padding(DSSpacing.s2)
+                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+            }
+            .padding(DSSpacing.s4)
+            .navigationTitle("직접 입력")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소", action: onDone)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장") {
+                        model.addManualText(text)
+                        onDone()
+                    }
+                    .disabled(!model.canSaveManualText(text))
+                }
+            }
+        }
+        .task {
+            guard let photoId = model.current?.photoId,
+                let data = await model.originalImage(photoId: photoId)
+            else { return }
+            image = UIImage(data: data)
         }
     }
 }
