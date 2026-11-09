@@ -59,7 +59,12 @@ struct SessionFlowView: View {
                     summaryAPI: appModel.sessionSummaryAPI,
                     sessionAPI: appModel.sessionReadingAPI,
                     bookDetailAPI: appModel.bookDetailAPI,
-                    onClose: { [appModel] notice in appModel.closeSession(notice: notice) }
+                    onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
+                    meAPI: appModel.meAPI,
+                    settingsAPI: appModel.settingsAPI,
+                    notificationAuthorizer: appModel.notificationAuthorizer,
+                    registerPush: { [appModel] in appModel.pushRegistrar.registerAfterPermission() },
+                    config: { [appModel] in appModel.config }
                 )
             )
             .id(sessionId)

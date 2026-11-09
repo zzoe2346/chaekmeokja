@@ -41,6 +41,8 @@ Reviewed: none
 | `maxRegenerations` 디코딩 테스트 없음 | Low | kept | 옵셔널이라 옛 캐시와 호환, 키 이름은 서버와 같음 | action-regenerate |
 | `.task` 취소가 요약 실패로 남아 다시 뜬 화면이 불러오지 않음 | Medium | fixed | 취소면 실패로 두지 않고 다시 뜰 때 다시 부름 | summary |
 | 책 제목을 받지 못해도 요약은 그림 | Low | kept | 제목 줄만 빠짐. 재시도는 요약만 다시 받음 | summary |
+| 부분실패: 권한 거절·이미 켬일 때 `{notificationAsked: true}` 실패를 삼킴 | Low | kept | 다음 세션에 한 번 더 묻는 정도. 묻기를 놓치는 쪽보다 낫다 | summary-notify |
+| 대체 알림 시간 21:00을 코드에 둠 | Low | kept | `GET /me`를 받지 못할 때만 쓰는 화면 기본값, S17과 같음(V29b) | summary-notify |
 
 ## Not tested
 
@@ -54,6 +56,8 @@ Reviewed: none
 - action-regenerate: regenerate 404·409 `SUGGESTION_IN_PROGRESS` 분기와 둘 이상 고른 경우의 순서는 테스트 없음
 - summary: `SummaryView`가 제목 줄·해보기 묶음을 모델 값대로 그리는지와 `SessionFlowView`의 `.summary` 연결은 테스트 없음
 - summary: `.task` 취소 뒤 다시 부르는 것은 테스트 없음
+- summary-notify: 시트 내림 바인딩이 `declineNotify`로 이어지는지와 시트 UI(휠 열기, 버튼 비활성)는 테스트 없음
+- summary-notify: config가 없을 때 기본 단위, `GET /me` 대기 중 떠나기, 권한 대화상자 중 나중에는 테스트 없음
 
 - settings-share: `ReviewTimeWheel`이 S17에서 `pickTime`으로 이어지는지는 머지된 `SettingsTimePickerTests`에 기댐
 - settings-share: `requestAuthorization`이 던질 때 `NotificationPermission.granted`가 false인지는 테스트 없음
