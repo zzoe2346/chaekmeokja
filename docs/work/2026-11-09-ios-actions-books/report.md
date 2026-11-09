@@ -9,6 +9,7 @@ Reviewed: none
 - design: 지운 책의 사진이 ②의 업로드 큐에 남아도 이 폴더는 건드리지 않고, 올리기 404면 ②가 버린다고 봄 (spec Decisions, 위험: 데이터정합)
 - design: 두 번 누르기는 요청 중 버튼을 끄고, 줄 체크는 그 줄만 막음 (spec Decisions, 위험: 중복)
 - design: 로그와 오류 설명에 해보기 문구·문장 본문을 넣지 않음 (spec Decisions, 위험: 데이터노출)
+- 3: S18에서 지운 뒤 "실행 취소" 띠는 해보기 탭 목록에서 연 경우에만 뜸. 서재·문장 탭·복습 카드·책 상세에서 연 S18은 지우면 상세만 닫힘 (spec "그 화면에 같은 띠", 띠는 목록 화면에만 있음)
 
 ## Assumptions
 - slice: 탭 스택 경로를 `HighlightRoute`에서 `AppRoute`(`.book`, `.action`, `.highlight`)로 바꾸고, 문장 탭과 복습 카드의 S13 해보기 줄도 `.action`으로 붙임 (spec 경로 표에 문장 탭이 없지만 MY-07은 S13의 해보기를 누르면 S18)
@@ -19,6 +20,10 @@ Reviewed: none
 - 1: 이미 보이는 목록의 새로 고침이 실패하면 옛 목록을 그대로 둠. LoadError는 처음 불러오기 실패에만 (서재와 같은 모양)
 - 2: 실패 띠(체크, 지우기, 해본 것 불러오기, 되살리기)는 모두 2초 뒤 숨김 (spec은 되살리기 실패만 2초를 적음)
 - 2: 지우기 실패 띠가 앞서 지운 해보기의 "실행 취소"를 덮음. 띠는 하나만 둠 (spec Decisions "띠는 하나만")
+- 3: 경로 값 `AppRoute`는 enum이 아니라 `screen`·`id`를 가진 구조체로 두고 `HighlightRoute`를 그 별칭으로 둠. 있던 테스트가 `[HighlightRoute]`와 `HighlightRoute(highlightId:)`로 경로를 비교해서 (spec 놓는 곳의 `.book(id)` 등은 정적 함수로)
+- 3: S18 상태 바꾸기 실패는 "바꾸지 못했어요. 다시 해 주세요"를 버튼 위에 보임. 고치는 중에는 상태 버튼과 삭제를 끔 (spec에 규칙 없음)
+- 3: S18 삭제가 404면 상세를 "이 해보기를 찾을 수 없어요"로 바꾸고 띠는 없음 (목록의 404 규칙을 따름)
+- 3: S13에서 연 해보기 줄은 같은 스택에 `.action`을 쌓음. 문장 탭과 복습 카드 스택도 같은 목적지를 씀
 
 ## Changes
 - 1: 해보기 패키지 메서드는 `APIService`의 `HighlightEditAPI.delete(id:)`·`HighlightDetailAPI.detail(id:)`와 이름이 겹치지 않게 뒤 단위에서 `actionDetail`·`deleteAction`·`restoreAction`으로 이름 붙임 (spec 놓는 곳의 `detail(id:)`, `delete(id:)`, `restore(id:)`)
@@ -38,8 +43,15 @@ Reviewed: none
 | 지우는 중 다시 불러온 응답에 지운 줄이 남음 | Low | kept | 다음 불러오기에 서버 상태로 맞춰짐 | 2 |
 | 되살린 뒤 다시 불러오기 실패가 조용함 | Low | kept | 다음에 탭이 보일 때 맞춰짐 | 2 |
 | 체크 중인 줄의 밀어서 삭제를 말없이 무시 | Low | kept | 체크 응답이 곧 끝남 | 2 |
+| S18 상태 바꾸기 실패가 조용함 | Medium | fixed | 실패 문구를 보임 | 3 |
+| S18 문구 저장과 상태 바꾸기 PATCH가 겹침 | Medium | fixed | 고치는 중 상태 버튼을 끄고, 상태 요청 중 저장을 끔 | 3 |
+| 고치는 중 삭제·상태 버튼이 입력을 버림 | Medium | fixed | 고치는 중 둘 다 끔 | 3 |
+| S18에서 돌아와도 S14가 옛 문구·상태 | Medium | fixed | 경로가 비면 다시 부름 | 3 |
+| 다른 탭 스택에서 S18 삭제 뒤 되살릴 길 없음 | Medium | kept | 띠는 해보기 목록에만 있음. Read first에 올림 | 3 |
+| `highlightId`가 어느 화면이든 `id`를 돌려줌 | Low | kept | 옛 이름 호환. 새 코드는 `screen`·`id`를 씀 | 3 |
 
 ## Not tested
+- 3: 뷰 연결(`actionDeleted` 환경값 → `ActionDetailView` → 모델, `ActionRow` 누르기, `AppRouteDestination`의 `.action` 매핑, S13 `onSelectAction`), 스택에서 돌아올 때 다시 부르기, 고친 뒤 취소, 서버 422 `message`에 문구가 섞여 오는 경우
 - 1: 뷰 연결(`.onAppear`의 탭 복귀, `.refreshable`, 접기·펼치기, 띠)은 모델 메서드를 직접 불러 확인함. 뷰가 잘못 이어도 통과함
 - 1: 다음 쪽과 새로 고침이 겹치는 경우, 해본 것 다음 쪽(done cursor), 체크 뒤 헤더 수가 그대로인 것
 - 2: 새 띠가 4초를 다시 세는지(V12는 문구와 restore 대상만 봄), 스와이프·"실행 취소" 버튼의 뷰 연결, 해본 것을 되살린 뒤 해본 것 다시 부르기, 되살린 뒤 띠 없음

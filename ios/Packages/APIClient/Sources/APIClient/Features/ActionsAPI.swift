@@ -75,6 +75,10 @@ public protocol ActionsAPI: Sendable {
     /// - Throws: `APIError`
     func list(status: ActionStatus, bookId: String?, cursor: String?, limit: Int) async throws -> ActionPage
 
+    /// `GET /actions/{id}`.
+    /// - Throws: `APIError`. 없거나 지운 해보기면 404
+    func actionDetail(id: String) async throws -> Action
+
     /// `PATCH /actions/{id}`. nil인 값은 본문에 넣지 않는다.
     /// - Throws: `APIError`. 문구가 규칙에 맞지 않으면 422
     func update(id: String, content: String?, status: ActionStatus?) async throws -> Action
@@ -96,6 +100,10 @@ extension APIService: ActionsAPI {
             query: [("status", status.rawValue), ("bookId", bookId), ("cursor", cursor), ("limit", String(limit))]
         )
         return try await getJSON(ActionPage.self, path: path, operationID: "actionList")
+    }
+
+    public func actionDetail(id: String) async throws -> Action {
+        try await getJSON(Action.self, path: "/actions/\(RawJSON.pathSegment(id))", operationID: "actionDetail")
     }
 
     public func update(id: String, content: String?, status: ActionStatus?) async throws -> Action {

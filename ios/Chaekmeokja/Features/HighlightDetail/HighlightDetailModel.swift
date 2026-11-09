@@ -8,11 +8,6 @@ enum HighlightChange: Equatable, Sendable {
     case deleted(id: String)
 }
 
-/// 문장 상세로 가는 길. 문장 탭·서재·복습 카드의 `NavigationStack`이 쌓는다.
-struct HighlightRoute: Hashable {
-    let highlightId: String
-}
-
 /// 문장 상세(S13) 화면 모델. 모양은 `v2-HighlightDetail`, `v2-HighlightMenu` 보드.
 @MainActor
 @Observable

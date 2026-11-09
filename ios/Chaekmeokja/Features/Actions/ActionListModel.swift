@@ -43,6 +43,8 @@ final class ActionListModel {
     private var doneCursor: String?
     private var counts = ActionCounts(todo: 0, done: 0)
     private(set) var isDoneExpanded = false
+    /// 이 화면이 놓인 스택. 해보기 탭은 제 스택을 갖는다.
+    var path: [AppRoute] = []
     /// 탭 바 위 띠. 지운 뒤, 체크·지우기·되살리기 실패 뒤.
     private(set) var bannerText: String?
     /// 띠에 "실행 취소"가 있는지. 마지막에 지운 해보기 하나만 되살린다.
@@ -222,6 +224,28 @@ final class ActionListModel {
         }
     }
 
+    // MARK: 이동
+
+    /// 줄을 누름. S18을 쌓는다.
+    func open(id: String) {
+        path.append(.action(id))
+    }
+
+    /// S18의 삭제가 204를 받았다. 상세를 닫고 그 줄을 뺀 뒤 실행 취소 띠를 띄운다(DELETE는 상세가 이미 불렀다).
+    func actionDeletedElsewhere(id: String) {
+        if path.last == .action(id) {
+            path.removeLast()
+        }
+        if let index = todoItems.firstIndex(where: { $0.id == id }) {
+            todoItems.remove(at: index)
+            counts.todo = max(0, counts.todo - 1)
+        } else if let index = doneItems.firstIndex(where: { $0.id == id }) {
+            doneItems.remove(at: index)
+            counts.done = max(0, counts.done - 1)
+        }
+        showBanner("해보기를 지웠어요", undo: id, for: Self.undoBannerDuration)
+    }
+
     // MARK: 지우기와 실행 취소
 
     /// 밀어서 "삭제". 줄을 먼저 빼고, 실패하면 제자리로 돌린다.
@@ -340,6 +364,10 @@ final class ActionListModel {
 
 /// 해보기 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
 struct NoActionsAPI: ActionsAPI {
+    func actionDetail(id: String) async throws -> Action {
+        throw APIError.unexpected(status: 0)
+    }
+
     func list(status: ActionStatus, bookId: String?, cursor: String?, limit: Int) async throws -> ActionPage {
         throw APIError.unexpected(status: 0)
     }
