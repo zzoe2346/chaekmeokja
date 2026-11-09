@@ -1,6 +1,6 @@
 # Report: 설정 화면과 로그아웃·계정 삭제
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #235~#241
 
 Stopped: none
 Reviewed: none
