@@ -26,6 +26,8 @@ struct ActionUpdateCall: Sendable, Equatable {
 /// - `list`: 상태마다 넣은 결과를 차례로 돌려주고(하나 남으면 계속), 받은 호출을 남긴다.
 /// - `update`: 넣은 결과를 차례로 돌려준다(하나 남으면 계속). 넣은 것이 없으면 받은 상태로 바꾼 해보기를 돌려준다.
 /// - `holdUpdates`면 `update`는 `releaseUpdates()`를 부를 때까지 끝나지 않는다.
+/// - `deleteAction`·`restoreAction`: 넣은 결과를 차례로 돌려준다(하나 남으면 계속). 넣은 것이 없으면
+///   지우기는 성공(204), 되살리기는 그 id의 해볼 것을 돌려준다.
 final class FakeActionsAPI: ActionsAPI, Sendable {
     private struct State {
         var todoResults: [Result<ActionPage, APIError>]
@@ -33,6 +35,10 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
         var updateResults: [Result<Action, APIError>]
         var listCalls: [ActionListCall] = []
         var updateCalls: [ActionUpdateCall] = []
+        var deleteResults: [Result<Void, APIError>] = []
+        var restoreResults: [Result<Action, APIError>] = []
+        var deleteCalls: [String] = []
+        var restoreCalls: [String] = []
         var released = false
         var held: [CheckedContinuation<Void, Never>] = []
     }
@@ -44,10 +50,44 @@ final class FakeActionsAPI: ActionsAPI, Sendable {
         todo: [Result<ActionPage, APIError>],
         done: [Result<ActionPage, APIError>] = [],
         updates: [Result<Action, APIError>] = [],
+        deletes: [Result<Void, APIError>] = [],
+        restores: [Result<Action, APIError>] = [],
         holdUpdates: Bool = false
     ) {
         self.holdUpdates = holdUpdates
         self.state = Mutex(State(todoResults: todo, doneResults: done, updateResults: updates))
+        state.withLock { state in
+            state.deleteResults = deletes
+            state.restoreResults = restores
+        }
+    }
+
+    /// 받은 `DELETE /actions/{id}`의 id, 받은 순서대로.
+    var deleteCalls: [String] {
+        state.withLock { $0.deleteCalls }
+    }
+
+    /// 받은 `POST /actions/{id}/restore`의 id, 받은 순서대로.
+    var restoreCalls: [String] {
+        state.withLock { $0.restoreCalls }
+    }
+
+    func deleteAction(id: String) async throws {
+        let result: Result<Void, APIError> = state.withLock { state in
+            state.deleteCalls.append(id)
+            if state.deleteResults.isEmpty { return .success(()) }
+            return state.deleteResults.count > 1 ? state.deleteResults.removeFirst() : state.deleteResults[0]
+        }
+        try result.get()
+    }
+
+    func restoreAction(id: String) async throws -> Action {
+        let result: Result<Action, APIError> = state.withLock { state in
+            state.restoreCalls.append(id)
+            if state.restoreResults.isEmpty { return .success(ActionListFixtures.todo(id)) }
+            return state.restoreResults.count > 1 ? state.restoreResults.removeFirst() : state.restoreResults[0]
+        }
+        return try result.get()
     }
 
     /// 받은 `GET /actions`, 받은 순서대로.
