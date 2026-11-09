@@ -40,7 +40,13 @@ struct ReadingView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            // 촬영 버튼(S06)은 단위 8이 붙인다.
+            Button {
+                model.openCamera()
+            } label: {
+                Label("찍기", systemImage: "camera.fill")
+            }
+            .dsSecondary()
+            .disabled(model.session == nil || model.isEnding)
             Button(model.message == nil ? "독서 끝" : "다시 해 보기") {
                 Task {
                     // 들어올 때 불러오지 못했으면 다시 불러온다.
@@ -53,8 +59,30 @@ struct ReadingView: View {
         .padding(DSSpacing.s4)
         .interactiveDismissDisabled()
         .task { await model.onAppear() }
+        .task { await model.watchUploads() }
+        .fullScreenCover(
+            item: Binding(get: { model.capture.map(CapturePresentation.init) }, set: { _ in })
+        ) { presentation in
+            CaptureView(model: presentation.model)
+        }
+        .alert(
+            model.photoLimitText,
+            isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
+        ) {
+            Button("닫기", role: .cancel) { model.dismissPhotoLimit() }
+            Button("독서 끝") {
+                model.dismissPhotoLimit()
+                Task { await model.endReading() }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.sceneBecameActive() } }
         }
     }
+}
+
+/// 떠 있는 촬영 화면 하나.
+private struct CapturePresentation: Identifiable {
+    let model: CaptureModel
+    var id: ObjectIdentifier { ObjectIdentifier(model) }
 }

@@ -10,5 +10,7 @@
 	<string>$(PRIVACY_URL)</string>
 	<key>APIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>책에서 표시한 쪽을 찍으려고 카메라를 써요.</string>
 </dict>
 </plist>

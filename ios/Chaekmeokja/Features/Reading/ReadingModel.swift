@@ -12,6 +12,12 @@ final class ReadingModel {
     private(set) var photoCountText: String?
     private(set) var isEnding = false
     private(set) var message: String?
+    /// `photoCountText`의 숫자.
+    private(set) var photoCount: Int?
+    /// 떠 있는 촬영(S06). 닫히면 nil.
+    private(set) var capture: CaptureModel?
+    /// S05 위 `v2-PhotoLimit`(등록이 409 `PHOTO_LIMIT_REACHED`를 받음).
+    private(set) var showsPhotoLimit = false
 
     let sessionId: String
     private let sessionAPI: any SessionReadingAPI
@@ -20,6 +26,12 @@ final class ReadingModel {
     private let now: @MainActor () -> Date
     private let onRoute: @MainActor (SessionRoute) -> Void
     private let onNotFound: @MainActor () -> Void
+    private let camera: any CameraAccess
+    private let processor: any PhotoProcessing
+    private let photoLibrary: any PhotoLibrarySaving
+    private let config: @MainActor () -> AppConfig?
+    private let openURL: @MainActor (URL) -> Void
+    private let triggerUploads: @MainActor () -> Void
     /// 처음 누른 "독서 끝" 시각. 다시 보낼 때도 이 값(SES-03).
     private var endedAt: Date?
 
@@ -30,7 +42,13 @@ final class ReadingModel {
         uploadQueue: UploadQueue?,
         now: @escaping @MainActor () -> Date = { Date() },
         onRoute: @escaping @MainActor (SessionRoute) -> Void,
-        onNotFound: @escaping @MainActor () -> Void
+        onNotFound: @escaping @MainActor () -> Void,
+        camera: any CameraAccess = SystemCameraAccess(),
+        processor: any PhotoProcessing = PhotoProcessor(detector: VisionDocumentDetector()),
+        photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        openURL: @escaping @MainActor (URL) -> Void = { _ in },
+        triggerUploads: @escaping @MainActor () -> Void = {}
     ) {
         self.sessionId = sessionId
         self.sessionAPI = sessionAPI
@@ -39,6 +57,12 @@ final class ReadingModel {
         self.now = now
         self.onRoute = onRoute
         self.onNotFound = onNotFound
+        self.camera = camera
+        self.processor = processor
+        self.photoLibrary = photoLibrary
+        self.config = config
+        self.openURL = openURL
+        self.triggerUploads = triggerUploads
     }
 
     /// 들어올 때. 열린 세션이 아니면 갈 곳으로 보낸다.
@@ -80,9 +104,49 @@ final class ReadingModel {
         await recountPhotos()
     }
 
-    /// 촬영 확정 뒤(단위 8).
+    /// 촬영 확정 뒤.
     func photoAdded() async {
         await recountPhotos()
+    }
+
+    /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
+    var photoLimitText: String { CaptureModel.photoLimitText(config()) }
+
+    /// 촬영 버튼. 보통 모드 S06을 띄운다.
+    func openCamera() {
+        guard capture == nil, session != nil else { return }
+        capture = CaptureModel(
+            sessionId: sessionId,
+            camera: camera,
+            processor: processor,
+            photoLibrary: photoLibrary,
+            uploadQueue: uploadQueue,
+            config: config,
+            photoCount: { [weak self] in self?.photoCount ?? 0 },
+            now: now,
+            openURL: openURL,
+            triggerUploads: triggerUploads,
+            onConfirmed: { [weak self] in await self?.photoAdded() },
+            onClose: { [weak self] in self?.capture = nil },
+            onEndReading: { [weak self] in await self?.endReading() }
+        )
+    }
+
+    /// 큐가 한도로 사진을 지우면 `v2-PhotoLimit`. 뷰의 `.task`가 부르고, 화면이 사라지면 끝난다.
+    func watchUploads() async {
+        guard let uploadQueue else { return }
+        for await droppedSessionId in await uploadQueue.photoLimitReached() where droppedSessionId == sessionId {
+            await recountPhotos()
+            if let capture {
+                capture.showPhotoLimit()
+            } else {
+                showsPhotoLimit = true
+            }
+        }
+    }
+
+    func dismissPhotoLimit() {
+        showsPhotoLimit = false
     }
 
     /// `startedAt`부터 지금까지. 1시간 미만 `mm:ss`, 넘으면 `h:mm:ss`.
@@ -134,7 +198,9 @@ final class ReadingModel {
     private func recountPhotos() async {
         guard let session else { return }
         let unregistered = await uploadQueue?.unregisteredCount(sessionId: sessionId) ?? 0
-        photoCountText = "사진 \(session.photoCount + unregistered)장"
+        let count = session.photoCount + unregistered
+        photoCount = count
+        photoCountText = "사진 \(count)장"
     }
 }
 
