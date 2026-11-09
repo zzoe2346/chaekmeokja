@@ -41,8 +41,20 @@ struct SessionFlowView: View {
                 )
             )
             .id(sessionId)
-        case .action, .summary:
-            // `.action`·`.summary`는 ③이 바꾸는 임시 화면.
+        case .action(let sessionId):
+            ActionSuggestView(
+                model: ActionSuggestModel(
+                    sessionId: sessionId,
+                    suggestionAPI: appModel.actionSuggestionAPI,
+                    summaryAPI: appModel.sessionSummaryAPI,
+                    onRoute: { [appModel] next in appModel.routeSession(next) },
+                    onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
+                    config: { [appModel] in appModel.config }
+                )
+            )
+            .id(sessionId)
+        case .summary:
+            // `.summary`는 S11 단위가 바꾸는 임시 화면.
             SessionPlaceholderView(onClose: { appModel.closeSession(notice: nil) })
         }
     }

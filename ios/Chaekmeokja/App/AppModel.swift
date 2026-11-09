@@ -55,6 +55,8 @@ final class AppModel {
     let reviewAPI: any ReviewAPI
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
+    let actionSuggestionAPI: any ActionSuggestionAPI
+    let sessionSummaryAPI: any SessionSummaryAPI
     let settingsAPI: any SettingsAPI
     private let deviceUnregisterAPI: any DeviceUnregisterAPI
     private let accountDeleteAPI: any AccountDeleteAPI
@@ -111,8 +113,12 @@ final class AppModel {
         reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI(),
-        accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI()
+        accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
+        actionSuggestionAPI: any ActionSuggestionAPI = NoActionSuggestionAPI(),
+        sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI()
     ) {
+        self.actionSuggestionAPI = actionSuggestionAPI
+        self.sessionSummaryAPI = sessionSummaryAPI
         self.accountDeleteAPI = accountDeleteAPI
         self.settingsAPI = settingsAPI
         self.deviceUnregisterAPI = deviceUnregisterAPI
