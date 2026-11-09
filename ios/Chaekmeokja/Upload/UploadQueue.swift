@@ -110,8 +110,10 @@ actor UploadQueue {
         blurScore: Double,
         replacesPhotoId: String? = nil
     ) throws -> PhotoMeta {
+        guard !isStopped else { throw CocoaError(.fileWriteNoPermission) }
         let key = UUID().uuidString.lowercased()
         let directory = photoDirectory(key: key)
+        Self.prepareDirectory(userDirectory)
         Self.prepareDirectory(directory)
         let meta = PhotoMeta(
             key: key,
@@ -243,6 +245,14 @@ actor UploadQueue {
                 $0.uploadUrl = registration.uploadUrl
                 $0.uploadHeaders = registration.uploadHeaders
             }
+            // 다시 찍기로 바뀐 사진의 캐시는 새 사진이 등록되면 지운다(P-CAP-06).
+            if let replaced = meta.replacesPhotoId,
+                let old = metas.values.first(where: {
+                    $0.photoId == replaced && $0.key != key && $0.state == .uploaded
+                })
+            {
+                deleteFolder(key: old.key)
+            }
             return metas[key]?.state == .registered
         } catch let error as APIError {
             if Self.isDeadEndOnRegister(error) {
@@ -340,11 +350,53 @@ actor UploadQueue {
         userDirectory.appending(path: key, directoryHint: .isDirectory)
     }
 
-    /// 이 사용자 폴더 전체.
+    /// 이 사용자 폴더 전체(사용자가 한 로그아웃, 계정 삭제). 폴더를 다시 만들지 않는다.
+    /// 지운 뒤 이 큐는 멈춘다(로그아웃 중에 넣은 사진이 폴더를 되살리지 않게).
     func removeAll() {
+        isStopped = true
         try? FileManager.default.removeItem(at: userDirectory)
         metas = [:]
-        Self.prepareDirectory(userDirectory)
+        unreadableKeys = []
+    }
+
+    // MARK: 지우기 (P-CAP-06)
+
+    /// 앞으로 올 때. 오래된 `uploaded` 캐시(정확히 그 날수는 남김), 그다음 크기 합을 넘는 만큼 오래된 것부터 지운다.
+    /// `uploaded`가 아닌 것은 지우지 않는다.
+    func pruneCache(maxAgeDays: Int, maxMegabytes: Int) {
+        let current = now()
+        let maxAge = TimeInterval(maxAgeDays) * 24 * 60 * 60
+        var uploaded = metas.values
+            .filter { $0.state == .uploaded }
+            .sorted { ($0.uploadedAt ?? .distantPast, $0.key) < ($1.uploadedAt ?? .distantPast, $1.key) }
+        for meta in uploaded where current.timeIntervalSince(meta.uploadedAt ?? .distantPast) > maxAge {
+            deleteFolder(key: meta.key)
+        }
+        uploaded.removeAll { metas[$0.key] == nil }
+        let limit = Int64(maxMegabytes) * 1024 * 1024
+        var total = uploaded.reduce(Int64(0)) { $0 + fileSize(key: $1.key) }
+        for meta in uploaded where total > limit {
+            total -= fileSize(key: meta.key)
+            deleteFolder(key: meta.key)
+        }
+    }
+
+    /// `AuthEvent.loggedOut`. `uploaded` 캐시만 지운다. 안 올라간 사진은 같은 사용자가 다시 로그인하면 이어 올린다.
+    func removeUploaded() {
+        for meta in metas.values where meta.state == .uploaded {
+            deleteFolder(key: meta.key)
+        }
+    }
+
+    private func fileSize(key: String) -> Int64 {
+        let file = photoDirectory(key: key).appending(path: Self.photoFile)
+        let size = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.int64Value
+        return size ?? 0
+    }
+
+    private func deleteFolder(key: String) {
+        try? FileManager.default.removeItem(at: photoDirectory(key: key))
+        metas[key] = nil
     }
 
     // MARK: 디스크
