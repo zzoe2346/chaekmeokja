@@ -29,6 +29,7 @@ Reviewed: none
 - 3: S13에서 연 해보기 줄은 같은 스택에 `.action`을 쌓음. 문장 탭과 복습 카드 스택도 같은 목적지를 씀
 
 ## Changes
+- ship: 검사 2·V — #212·#213 테스트 커밋의 가짜 init에 인자를 끝 쉼표로 잇지 않고 `holdUpdates` 앞에 끼우고 상태는 `withLock`으로 더함(있던 줄 그대로), V29·V34 이름 첫머리를 `LIB-05`·`MY-06`으로. 테스트 커밋 이력을 다시 써 스택 브랜치만 강제 푸시(사람 승인)
 - 6: 패키지는 409 `BOOK_DUPLICATE`에 `details.bookId`(문자열)가 있을 때만 `BookAddError.duplicate`를 던지고, `details`가 없거나 깨졌으면 전처럼 `APIError.server`를 던짐. 있던 ① V31(`details: null` → `APIError.server`)과 V32 대조군("`existingBookId` nil")이 같은 입력에 반대라, V32 대조군은 앱 쪽("책 보기" 없음)에서 확인함 (spec V32 대조군, LIB-03 줄)
 - 4: `HighlightsAPI`에 `list(bookId:query:cursor:limit:)`를 더하고 기본 구현은 `limit`을 버림. 책 상세는 앱에서도 3줄로 자름
 - 1: 해보기 패키지 메서드는 `APIService`의 `HighlightEditAPI.delete(id:)`·`HighlightDetailAPI.detail(id:)`와 이름이 겹치지 않게 뒤 단위에서 `actionDetail`·`deleteAction`·`restoreAction`으로 이름 붙임 (spec 놓는 곳의 `detail(id:)`, `delete(id:)`, `restore(id:)`)
