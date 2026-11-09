@@ -1,6 +1,6 @@
 # Report: 해보기 제안과 독서 완료 요약 화면
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #244~#250
 
 Stopped: none
 Reviewed: none
