@@ -35,6 +35,7 @@ Reviewed: none
 - 6: 다음 사진 자리는 max(세션 json, 서버 `photoCount` + 1, 큐에 든 이 세션 사진 다음 자리)
 - 6: 서재 문구("독서를 찾지 못했어요")는 독서 시작을 누르거나 앱이 뒤로 가면 지움
 - 6: 들어올 때 세션을 불러오지 못하면 문구와 "다시 해 보기"(다시 불러오기)
+- 7: 문서 영역은 긴 변 1024로 줄인 이미지에서 찾음(모서리는 정규화 좌표). 넓이가 사진의 5% 미만이거나 짧은 변이 긴 변의 20% 미만이면 보정하지 않고 원본을 씀 (spec은 "못 찾으면 원본"만 적음)
 - 2: 로그인 화면으로 바뀌면 떠 있는 세션 화면을 닫음. 세션 화면 안 경로 바꾸기는 `AppModel.routeSession(_:)` (spec "띄우는 곳은 하나"를 지키려고 띄우기와 나눔)
 
 ## Changes
@@ -46,6 +47,7 @@ Reviewed: none
 - 4: `meta.json`에 spec 표에 없는 `uploadUrl`·`uploadHeaders`를 둠. `registered`에서 앱을 다시 열어도 PUT을 띄우려고. 파일 보호·백업 제외 안이고 `description`에서 뺌
 - 4: 사진 등록은 생성 클라이언트가 201을 몰라(문서는 200만) 원시 요청(`rawSend`)으로 보냄. `rawSend`에 헤더 인자를 더하고 내부 공개로 바꿈
 - 4: 갈 곳 없는 사진 지우기(409 `SESSION_CLOSED` 등)를 이 층에 넣음. 그래서 plan이 단위 5에 둔 V34, V69 테스트를 단위 4 테스트 커밋(`UploadDeadEndTests`)으로 옮김. 단위 5에 두면 구현 없이 통과함
+- 7: V26 테스트에 세로로 긴 모서리 경우를 더함. 4:3 사진은 보정하든 안 하든 2048×1536이라 보정이 쓰였는지 보지 못함
 
 ## Risk decisions
 
@@ -81,11 +83,16 @@ Reviewed: none
 | 서재 문구를 행이 사라질 때 지워 일찍 사라지거나 늦게 다시 보임 | Low | fixed | 독서 시작이나 앱이 뒤로 갈 때 지움 | 6 |
 | 세션 화면을 닫은 직후 늦은 `GET /library`가 끝난 세션을 다시 띄울 수 있음(단위 3) | Medium | kept | 닫은 뒤 서재가 다시 불러 앞 응답은 버려짐. 남은 틈에 떠도 S05가 `GET /sessions`로 `.review`·`.summary`로 보냄 | 6 |
 | 닫기 버튼 없음, "서재로 돌아가기"·404 문구 연결은 뷰라 테스트가 안 봄 | Medium | kept | 모델 호출까지만 테스트. 화면은 App-only | 6 |
+| 잘못 찾은 모서리로 한 줄짜리 이미지가 나와 PUT까지 감 | Medium | fixed | 넓이·비율 하한 아래면 원본 | 7 |
+| 원본 크기 비트맵을 문서 인식용으로 한 번 더 만들어 메모리가 커짐 | Medium | fixed | 긴 변 1024로 줄여 넘김 | 7 |
+| EXIF 방향 5~8(좌우 뒤집힘) 테스트 없음 | Low | kept | `applyOrientationProperty`가 처리. 기기 사진은 App-only | 7 |
+| `CIContext`를 사진마다 만듦 | Low | kept | 사진은 한 장씩 찍어 부담이 작음 | 7 |
 | iOS `appConfig()`를 원시 JSON으로 바꾼 것을 보는 새 테스트 없음 | Low | kept | 있던 패키지 테스트(IOS-17 V4, MY-05 V62, MY-08 V17)가 같은 경로를 지나 통과함 | 1 |
 
 ## Not tested
 - 1: 다른 프로파일 yml이 기본 0.3을 덮어쓰는 경우, `@Positive`로 0 이하에서 기동 실패
 - 2: V4 대조군의 연결 실패 문구, 404 뒤 다시 받은 목록이 줄에 반영되는지, 시트의 상대 날짜·다음 쪽·요청 중 꺼짐(뷰), `fullScreenCover` 연결과 앱의 `SessionStartAPI` 배선
+- 7: 실제 Vision 문서 인식(`VisionDocumentDetector`), EXIF 방향 5~8, 흐림 점수 경계값 근처, 모서리 하한 거절
 - 6: S05 닫기·뒤로 버튼 없음(V18 모양), 1초마다 다시 그리기, `SessionFlowView`·`LibraryView` 연결(닫으면 서재 다시 부르기, 404 문구), 앞으로 옴 연결, 세션 json 읽기 실패, 들어올 때 불러오기 실패 뒤 다시 해 보기
 - 5: 날수와 크기가 한 번에 걸리는 경우, `removeAll()` 뒤 다시 넣기, 로그아웃 중 도는 단계, `.loggedOut` 직후 다시 로그인 경주, 설정이 없거나 한쪽만 있을 때
 - 4: 실제 `BackgroundURLSessionUploader`(작업 이름, `isUploading`, 끝 알림 순서), 앞으로 옴·연결 복구·사용자 바뀜 연결, 못 읽은 `meta.json` 다시 읽기, 폴더 안 남은 임시 파일 지우기, `meta.json` 쓰기 실패, 사진 폴더·사용자 폴더의 보호 속성
