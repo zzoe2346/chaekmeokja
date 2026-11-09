@@ -333,7 +333,10 @@ final class LibraryModel {
         switch item.kind {
         case .review:
             presentSession(.review(sessionId: item.sessionId))
-        case .action, .unknown:
+        case .action:
+            // 그 세션의 S10. 서버가 같은 제안과 남은 횟수를 준다(ACT-07).
+            presentSession(.action(sessionId: item.sessionId))
+        case .unknown:
             break
         }
     }
