@@ -1,8 +1,21 @@
 import SwiftUI
 
-/// 알림 시간 휠(`v2-TimePicker`). 오전·오후, 시(1~12), 분(app-config 단위).
+/// S17의 알림 시간 휠. 고르면 `SettingsModel.pickTime`.
 struct ReviewTimePicker: View {
     let model: SettingsModel
+
+    var body: some View {
+        ReviewTimeWheel(
+            time: Binding(get: { model.pickerTime }, set: { model.pickTime($0) }),
+            minuteOptions: model.minuteOptions
+        )
+    }
+}
+
+/// 알림 시간 휠(`v2-TimePicker`). 오전·오후, 시(1~12), 분(app-config 단위). S17과 S11 알림 묻기가 같이 쓴다.
+struct ReviewTimeWheel: View {
+    @Binding var time: ReviewTime
+    let minuteOptions: [Int]
 
     var body: some View {
         HStack(spacing: 0) {
@@ -14,21 +27,21 @@ struct ReviewTimePicker: View {
                 ForEach(1...12, id: \.self) { Text("\($0)").tag($0) }
             }
             Picker("분", selection: binding(\.minute)) {
-                ForEach(model.minuteOptions, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
+                ForEach(minuteOptions, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
             }
         }
         .pickerStyle(.wheel)
         .frame(height: 160)
     }
 
-    /// 칸 하나를 바꾸면 나머지 칸과 합쳐 `pickTime`.
+    /// 칸 하나를 바꾸면 나머지 칸과 합쳐 `time`에 쓴다.
     private func binding<Value>(_ part: WritableKeyPath<Parts, Value>) -> Binding<Value> {
         Binding(
-            get: { Parts(model.pickerTime)[keyPath: part] },
+            get: { Parts(time)[keyPath: part] },
             set: { newValue in
-                var parts = Parts(model.pickerTime)
+                var parts = Parts(time)
                 parts[keyPath: part] = newValue
-                model.pickTime(parts.time)
+                time = parts.time
             }
         )
     }
