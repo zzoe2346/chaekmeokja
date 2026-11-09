@@ -780,20 +780,34 @@ JUNIT_SOURCES = [("server-ci.yml", "server-test-results", "server/"), ("ios-ci.y
                  ("worker-ci.yml", "worker-test-results", "worker/")]
 
 
-def download_junit(top_branch, paths):
-    """맨 위 층의 CI 결과를 받는다. 이 스택이 바꾼 쪽(server/·ios/·worker/)의 결과는 반드시 있어야 한다"""
-    branch = top_branch.replace("origin/", "", 1)
-    head_sha = git("rev-parse", top_branch).strip()
+def junit_layer(layer_paths, prefix):
+    """prefix 쪽 결과를 받을 층의 브랜치. 그쪽을 마지막으로 바꾼 층이다.
+
+    CI는 그 층 diff가 건드린 쪽의 테스트만 돌린다. 그 위 층들은 prefix 아래를 바꾸지 않았으니
+    마지막으로 바꾼 층의 prefix 아래 코드는 맨 위 층과 같다. 아무 층도 안 바꿨으면 맨 위 층이다.
+    """
+    touched = [head for head, paths in layer_paths if any(p.startswith(prefix) for p in paths)]
+    return touched[-1] if touched else layer_paths[-1][0]
+
+
+def download_junit(layer_paths, paths):
+    """쪽마다 그쪽을 마지막으로 바꾼 층의 CI 결과를 받는다. 이 스택이 바꾼 쪽(server/·ios/·worker/)의 결과는 반드시 있어야 한다.
+
+    layer_paths: 아래 층부터 [(층 브랜치, 그 층이 바꾼 경로 집합)]
+    """
     d = tempfile.mkdtemp(prefix="ship-junit-")
     got = 0
     for workflow, artifact, prefix in JUNIT_SOURCES:
         needed = any(p.startswith(prefix) for p in paths)
+        layer = junit_layer(layer_paths, prefix)
+        branch = layer.replace("origin/", "", 1)
+        head_sha = git("rev-parse", layer).strip()
         p = subprocess.run(["gh", "run", "list", "--workflow", workflow, "--branch", branch, "--limit", "1",
                             "--json", "databaseId,headSha,conclusion"], capture_output=True, text=True)
         runs = json.loads(p.stdout or "[]")
         if not runs or runs[0]["headSha"] != head_sha:
             if needed:
-                raise RuntimeError("지금 맨 위 커밋(%s)의 %s 실행이 없다" % (head_sha[:7], workflow))
+                raise RuntimeError("%s 층 커밋(%s)의 %s 실행이 없다" % (branch, head_sha[:7], workflow))
             continue
         p = subprocess.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-n", artifact,
                             "-D", str(Path(d) / artifact)], capture_output=True, text=True)
@@ -882,7 +896,7 @@ def report_section(text, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
-    ap.add_argument("--junit", help="JUnit XML 폴더, 또는 auto(맨 위 층의 CI 결과를 받는다)")
+    ap.add_argument("--junit", help="JUnit XML 폴더, 또는 auto(쪽마다 그쪽을 마지막으로 바꾼 층의 CI 결과를 받는다)")
     ap.add_argument("--red", action="store_true", help="층마다 구현 전 실패를 돌려 본다(Docker, 층마다 1~2분)")
     ap.add_argument("--state", default="open", choices=["open", "all"])
     ap.add_argument("--skip-ci", action="store_true")
@@ -912,6 +926,7 @@ def main():
             res.add("FAIL", "stack", "0", "스택이 최신 main 위에 있지 않다: gh stack rebase → push → 다시 검사")
 
         all_paths = set()
+        layer_paths = []
         for i, L in enumerate(layers):
             name = "#%d(%s)" % (L["number"], L["head"].split("/")[-1])
             base = stack_base if i == 0 else layers[i - 1]["head"]
@@ -929,6 +944,7 @@ def main():
             if i > 0:  # 맨 아래 docs 층 본문은 intent·spec·plan 요약이다(/build 4)
                 check_body(res, name, L["body"])
             all_paths.update(p for _, p in rows)
+            layer_paths.append((head, {p for _, p in rows}))
             if a.red and has_test:
                 commits = git("rev-list", "--reverse", "%s..%s" % (base, head)).split()
                 t = next(c for c in commits if git("log", "-1", "--format=%s", c).startswith("test("))
@@ -936,7 +952,7 @@ def main():
 
         check_report(res, top, a.folder)
         if a.junit:
-            junit_dir = download_junit(top, all_paths) if a.junit == "auto" else a.junit
+            junit_dir = download_junit(layer_paths or [(top, set())], all_paths) if a.junit == "auto" else a.junit
             check_verify(res, ids, read_junit(junit_dir), test_classes(all_paths))
         else:
             check_verify_source(res, ids, stack_base, top)
