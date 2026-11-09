@@ -35,10 +35,13 @@ WORKER_TEST_CMD = ["uv", "run", "pytest", "--continue-on-collection-errors",
                    "--junitxml=build/test-results/TEST-red.xml"]
 GIT = ["git", "-c", "color.ui=never", "-c", "core.quotepath=off"]
 IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/).*\.swift$')
-# ios/CLAUDE.md "명령"의 테스트 명령과 같다
+# ios/CLAUDE.md "명령"의 테스트 명령과 같다. 빌드 결과는 임시 worktree 안에 두어 끝나면 같이 지운다
+# (없으면 층마다 ~/Library/Developer/Xcode/DerivedData에 폴더가 하나씩 쌓인다)
 IOS_TEST_CMD = ["xcodebuild", "test", "-project", "Chaekmeokja.xcodeproj", "-scheme", "Chaekmeokja",
                 "-testPlan", "Chaekmeokja", "-destination", "platform=iOS Simulator,name=iPhone 17",
-                "-resultBundlePath", "build/test.xcresult"]
+                "-resultBundlePath", "build/test.xcresult", "-derivedDataPath", "build/DerivedData"]
+# 전체 iOS 테스트는 보통 10분 안에 끝난다. 남은 testmanagerd가 시뮬레이터를 잡으면 끝나지 않는다(ios/CLAUDE.md)
+IOS_TEST_TIMEOUT = 1800
 
 
 def git(*args):
@@ -120,7 +123,10 @@ def run_ios(tree, added_ios):
         return {key: "red" for key in added_ios}, None
     if shutil.which("xcodebuild") is None:
         return None, "xcodebuild가 없다(Xcode 필요)"
-    p = subprocess.run(IOS_TEST_CMD, cwd=ios, capture_output=True, text=True)
+    try:
+        p = subprocess.run(IOS_TEST_CMD, cwd=ios, capture_output=True, text=True, timeout=IOS_TEST_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return None, "iOS 테스트가 %d초 안에 끝나지 않았다(멈춤, ios/CLAUDE.md 명령 절)" % IOS_TEST_TIMEOUT
     output = p.stdout + p.stderr
     rows = []
     bundle = ios / "build" / "test.xcresult"

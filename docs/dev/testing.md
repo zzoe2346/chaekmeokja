@@ -8,6 +8,7 @@
 - `@DisplayName`에 기능 ID(정책을 확인하면 정책 ID도)와 Verify ID를 넣는다. 형식은 `"<기능 ID> <Verify ID> <상황> → <기대>"`.
   예: `@DisplayName("SES-01 V7 이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
   spec의 Verify 줄에 기능 ID 대신 ADR 번호가 붙어 있으면(`V40 (ADR 0013)`) 그것을 앞에 둔다: `"ADR 0013 V40 <상황> → <기대>"`.
+- 이름의 첫 낱말은 기능 ID 하나다. `LIB-05·06 V29`처럼 묶으면 첫 낱말이 ID 꼴이 아니라 검사 V가 세지 않는다.
 - `/ship`은 `@DisplayName`의 ` V<번호> `로 Verify가 다 테스트됐는지 본다. 이름 글자 전체가 아니라 테스트 클래스와 첫머리의 V 번호로 맞추므로(`scripts/test_names.py`), 이스케이프(`\"`)나 문자열 이어 붙이기를 써도 된다. Verify ID가 없는 옛 형식 spec이면 `"<기능 ID> <상황> → <기대>"`.
 
 ## Acceptance tests
@@ -117,6 +118,7 @@
 - **iOS**: 서버처럼 `/queue` → `/ship`으로 머지한다. CI는 `ios-ci`(개발 Mac의 셀프 호스티드 러너), 명령은 `ios/CLAUDE.md`의 명령 절.
   - Swift Testing만 쓴다. 테스트 파일 하나에 `@Suite` 구조체 하나, 이름은 파일 이름과 같다(`RootModelTests.swift` → `struct RootModelTests`). 검사 V가 파일 이름을 스위트 이름으로 본다.
   - 이름은 `@Test("<기능 ID> V<번호> <설명>")`. 예: `@Test("IOS-01 V1 앱 최소 iOS는 26.0이다")`.
+  - 테스트 커밋 뒤에는 있던 테스트 파일의 줄을 바꾸지 않는다. 마지막 인자 뒤 쉼표 하나를 더해도 바뀐 줄이라 검사 2에 걸린다. 새 항목은 새 도우미나 새 파일로 더한다.
   - 판정 줄: `#expect`, `#require`, `@Test`, `@Suite`, 기대값 리터럴. 있던 테스트 파일에 판정을 끄는 줄(`.disabled`, `.enabled(if:`, `withKnownIssue`, `return` 한 줄)을 더하지 않는다.
   - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. spec `Dependencies:`에 저장소를 `owner/repo`나 주소로 적는다(예: `apple/swift-openapi-runtime`). 앱 프로젝트(`.xcodeproj`)에 직접 붙이지 않는다.
   - 채점 파일: ios 폴더의 `.swift-format`, `Chaekmeokja.xctestplan`(목록은 `scripts/ship_check.py` 맨 위).

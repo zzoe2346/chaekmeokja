@@ -27,10 +27,12 @@ git show origin/main:scripts/ship_check.py > "$T/ship_check.py"
 git show origin/main:scripts/red_check.py > "$T/red_check.py"
 git show origin/main:scripts/test_names.py > "$T/test_names.py"         # 두 스크립트가 import한다
 git show origin/main:scripts/xcresult_junit.py > "$T/xcresult_junit.py"
-gh pr checks <맨 위 PR> --required --watch    # CI가 끝날 때까지
+gh pr checks <맨 위 PR> --required --watch    # CI가 끝날 때까지. 아래 "CI 기다리기"
 python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 ```
 
+- **CI 기다리기**: 층마다 `gh pr checks <PR> --watch`를 백그라운드로 띄우고, 모든 층이 끝났다는 알림을 받을 때까지 기다린다. 기다리는 명령 없이 "CI를 기다리는 중"이라고만 남기고 턴을 끝내지 않는다. 그러면 아무도 깨우지 않는다.
+- **CI가 시작하지 못하면**: 실행이 잡 0개 `startup_failure`로 끝나고 다시 띄워도 같으면 워크플로가 아니라 계정 쪽이다(`docs/dev/git.md` "CI 러너"). `Stopped: ship: CI가 시작하지 못함(startup_failure)`을 남기고 멈춘다.
 - 종료 코드 0이면 2로, 1이면 "걸렸을 때"로, 2이면 출력의 이유를 보여 주고 "멈출 때"로 간다(옛 형식 spec, PR 없음 등).
 - 검사 번호(출력의 셋째 칸):
 
@@ -55,6 +57,7 @@ python3 -I "$T/ship_check.py" $ARGUMENTS --junit auto --red
 - 그 아래 스크립트의 NOTE 줄과 `docs/work/$ARGUMENTS/report.md`의 Read first·Risk decisions를 보여 준다. 이것 때문에 멈추지는 않는다. 사람은 몰아 보기에서 이 파일을 보고 뒤집을 것을 고른다.
 - 맨 위 층을 받고(`gh stack checkout work/$ARGUMENTS/<맨 위 층>`) **번호 없이** `gh stack merge --yes --squash`. 맨 숫자는 스택 번호로 먼저 읽히므로 PR 번호를 넘기지 않는다. 스택 전체가 한 번에 머지되거나 하나도 머지되지 않는다.
 - `git switch main && git pull`로 받고, PR이 모두 merged인지 `gh pr view <PR> --json state`로 확인한다.
+- main에 들어간 squash 커밋 제목을 PR 제목과 맞대 본다(`git log --format=%s -<층 수>`, 끝의 `(#<번호>)`로 짝짓기). 한 층씩 밀려 있으면 main은 고치지 않고(강제 푸시 금지) 맨 위 PR에 댓글로 맞는 짝을 적고, 끝 보고에 적는다.
 - Linear 도구가 있고 spec에 `linear:` 이슈가 있으면 Done인지 본다. 아니면 Done으로 바꾼다. report.md에 Read first나 `kept`가 있으면 `몰아 보기` 라벨을 붙이고, 줄 수를 댓글 한 줄로 남긴다(`Read first <n>, kept <n>`).
 
 ## 3. 끝
