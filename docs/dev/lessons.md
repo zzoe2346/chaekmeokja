@@ -89,3 +89,5 @@
 | 2026-11-09 | 머지된 MY-02 V12(`MySentencesFilterTests`)가 전체 실행에서만 가끔 실패한다(따로 돌리면 통과) | `/build` 2026-11-09-ios-settings 전체 실행 | 고치지 않고 report Read first에 적었다 |
 | 2026-11-09 | plan이 Verify를 판정이 처음 생기는 단위에 두었는데, 테스트가 확인할 이름(권한·등록 자리)이 다음 단위에서야 생겨 그 단위에서 쓸 수 없었다 | `/build` 2026-11-09-ios-settings 단위 2 (V8) | V8을 단위 3으로 옮겼다 (단위 3) |
 | 2026-11-09 | 가짜 API가 실제 `APIService`처럼 `AuthEvent.loggedOut`을 내지 않아, 이벤트가 먼저 상태를 지우는 실제 순서를 테스트가 보지 못했다(잡아 둔 큐를 걷어내도 통과) | `/build` 2026-11-09-ios-settings 리뷰 (단위 6, V28) | 이벤트를 먼저 넣는 `AccountDeleteEventOrderTests`를 더했다 (단위 6) |
+| 2026-11-10 | test-writer가 쓴 `@Test` 이름이 120자를 넘어 `swift format lint --strict`에 걸렸다. 11-09에 이어 다시 생겼다 | `/build` 2026-11-10-ios-action-summary 단위 1·2 | 푸시 전이라 이름을 줄여 테스트 커밋을 고쳐 썼고, 뒤 단위 지시에 "lint 통과"를 넣었다 → `test-writer`에 lint 확인을 넣을 것 |
+| 2026-11-10 | 화면 모델이 `.task` 취소를 실패로 처리하고 한 번만 부르는 가드 때문에 다시 뜬 화면이 불러오지 않을 수 있었다 | `/build` 2026-11-10-ios-action-summary 리뷰 (단위 5) | 취소면 실패로 두지 않고 가드를 되돌렸다 (단위 5) |
