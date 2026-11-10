@@ -1,9 +1,11 @@
+import AuthenticationServices
 import DesignSystem
 import SwiftUI
 
 /// S01 로그인(`v2-Login`).
 struct SignInView: View {
     @State private var model: SignInModel
+    @Environment(\.colorScheme) private var colorScheme
 
     init(appModel: AppModel) {
         _model = State(initialValue: SignInModel(appModel: appModel))
@@ -30,13 +32,7 @@ struct SignInView: View {
                     .foregroundStyle(DSColor.warning)
                     .frame(maxWidth: .infinity)
             }
-            Button {
-                Task { await model.signIn() }
-            } label: {
-                Label("Apple로 계속하기", systemImage: "apple.logo")
-            }
-            .dsPrimary()
-            .disabled(model.isSigningIn)
+            appleButton
             #if DEBUG
                 Button("개발용 로그인") {
                     Task { await model.signInForDevelopment() }
@@ -48,5 +44,29 @@ struct SignInView: View {
         .padding(.horizontal, DSSpacing.s6)
         .padding(.bottom, DSSpacing.s6)
         .background(DSColor.bg)
+    }
+
+    /// Apple이 주는 버튼 모양(H-14, QA1-11). 누르면 기존 흐름(`AppModel.signIn`)이 nonce를 만들고 Apple 창을 띄운다.
+    ///
+    /// `SignInWithAppleButton`의 요청과 결과 콜백은 쓰지 않는다. nonce와 서버 로그인이 `AppleSignIn`, `AppModel` 안에 있어서다.
+    private var appleButton: some View {
+        SignInWithAppleButton(.continue, onRequest: { _ in }, onCompletion: { _ in })
+            .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .clipShape(.capsule)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay {
+                Button {
+                    Task { await model.signIn() }
+                } label: {
+                    Color.clear.contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Apple로 계속하기")
+            }
+            .opacity(model.isSigningIn ? 0.5 : 1)
+            .disabled(model.isSigningIn)
     }
 }

@@ -30,8 +30,8 @@ struct ReviewTimeWheel: View {
                 ForEach(minuteOptions, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
             }
         }
+        // 높이를 고정하지 않는다. 큰 글자에서 휠 글자가 잘리지 않게 한다(H-12).
         .pickerStyle(.wheel)
-        .frame(height: 160)
     }
 
     /// 칸 하나를 바꾸면 나머지 칸과 합쳐 `time`에 쓴다.

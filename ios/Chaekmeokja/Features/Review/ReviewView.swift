@@ -14,6 +14,7 @@ struct ReviewView: View {
     @State private var manualText = ""
     @State private var splitting: ReviewRange?
     @State private var splitPoints: Set<Int> = []
+    @State private var removingManualIndex: Int?
 
     init(model: ReviewModel) {
         _model = State(initialValue: model)
@@ -23,16 +24,12 @@ struct ReviewView: View {
         NavigationStack {
             content
                 .navigationTitle("되짚어 보기")
+                .navigationSubtitle(model.positionText)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("닫기") { Task { await model.closeReview() } }
+                        Button(role: .close) { Task { await model.closeReview() } }
                             .disabled(model.isSaving || model.isCompleting)
-                    }
-                    ToolbarItem(placement: .primaryAction) {
-                        Text(model.positionText)
-                            .font(.subheadline)
-                            .foregroundStyle(DSColor.inkSecondary)
                     }
                 }
         }
@@ -72,10 +69,13 @@ struct ReviewView: View {
         }
         .sheet(item: Binding(get: { splitting.map(SplitTarget.init) }, set: { if $0 == nil { splitting = nil } })) {
             target in
-            SplitSheet(sentences: model.sentences(in: target.range), points: $splitPoints) {
-                model.split(target.range, after: Array(splitPoints))
-                splitting = nil
-            }
+            SplitSheet(
+                sentences: model.sentences(in: target.range), points: $splitPoints,
+                onCancel: { splitting = nil },
+                onDone: {
+                    model.split(target.range, after: Array(splitPoints))
+                    splitting = nil
+                })
         }
         .fullScreenCover(
             item: Binding(get: { model.capture.map(RetakePresentation.init) }, set: { _ in })
@@ -129,7 +129,20 @@ struct ReviewView: View {
                     if value.translation.width > 80 { Task { await model.previous() } }
                 }
             )
+            .accessibilityAction(named: "이전 사진") { Task { await model.previous() } }
             bottom
+        }
+        .confirmationDialog(
+            "직접 쓴 문장을 지울까요?",
+            isPresented: Binding(
+                get: { removingManualIndex != nil }, set: { if !$0 { removingManualIndex = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("지우기", role: .destructive) {
+                if let index = removingManualIndex { model.removeManualText(at: index) }
+                removingManualIndex = nil
+            }
+            Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
         }
     }
 
@@ -224,6 +237,7 @@ struct ReviewView: View {
                     manualInputButton
                     Button("건너뛰기") { Task { await model.skip() } }
                         .font(.subheadline)
+                        .buttonStyle(TextButtonStyle())
                 }
                 .padding(DSSpacing.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -244,6 +258,7 @@ struct ReviewView: View {
                             Task { await model.showOtherSentences() }
                         }
                         .font(.subheadline)
+                        .buttonStyle(TextButtonStyle())
                     }
                 }
                 manualRows(photo)
@@ -258,6 +273,7 @@ struct ReviewView: View {
             isEnteringManual = true
         }
         .font(.subheadline)
+        .buttonStyle(TextButtonStyle())
         .disabled(!model.canAddManualText)
     }
 
@@ -265,12 +281,15 @@ struct ReviewView: View {
     private func manualRows(_ photo: ReviewPhoto) -> some View {
         let texts = model.selection(photoId: photo.photoId)?.manualTexts ?? []
         ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
+            // 직접 쓴 문장은 고르기를 끌 수 없어 탭하면 지운다. 쓴 글을 잃으니 먼저 묻는다.
             Button {
-                model.removeManualText(at: offset)
+                removingManualIndex = offset
             } label: {
                 rowLabel(text, isSelected: true, tag: "직접 입력")
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(.isSelected)
+            .accessibilityHint("탭하면 지울지 물어요")
         }
     }
 
@@ -284,6 +303,7 @@ struct ReviewView: View {
                     .font(model.showsKeySentences ? .title3 : .body)
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(row.isSelected ? .isSelected : [])
             if row.isSelected, row.range.end > row.range.start {
                 Button(row.range.end - row.range.start == 1 ? "나누기" : "여기서 나누기") {
                     Task {
@@ -298,6 +318,7 @@ struct ReviewView: View {
                     }
                 }
                 .font(.footnote)
+                .buttonStyle(TextButtonStyle())
             }
         }
         if let photoId = model.current?.photoId,
@@ -309,6 +330,7 @@ struct ReviewView: View {
                 Text("나눴어요").font(.footnote).foregroundStyle(DSColor.inkSecondary)
                 Button("다시 합치기") { model.merge(original) }
                     .font(.footnote)
+                    .buttonStyle(TextButtonStyle())
             }
         }
     }
@@ -317,6 +339,7 @@ struct ReviewView: View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 if let tag {
                     Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
@@ -340,6 +363,7 @@ struct ReviewView: View {
                 Spacer()
                 Button("접기") { model.hideOtherSentences() }
                     .font(.subheadline)
+                    .buttonStyle(TextButtonStyle())
             }
             ForEach(model.otherSentences, id: \.idx) { sentence in
                 let isSelected = selected.contains { $0.start <= sentence.idx && sentence.idx <= $0.end }
@@ -351,6 +375,7 @@ struct ReviewView: View {
                         tag: sentence.marked ? "표시한 문장" : (sentence.recommended ? "추천" : nil))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
@@ -372,11 +397,23 @@ struct ReviewView: View {
                 Button("저장하지 않고 닫기") { model.closeWithoutSaving() }
                     .dsSecondary()
             }
-            Button(model.nextButtonText) { Task { await model.next() } }
+            HStack(spacing: DSSpacing.s2) {
+                // 밀어 넘기기만으로는 앞 사진을 찾기 어렵다. 보이는 버튼도 둔다.
+                if model.index > 0 {
+                    Button("이전") { Task { await model.previous() } }
+                        .dsSecondary()
+                        .disabled(model.isSaving || model.isCompleting)
+                }
+                Button {
+                    Task { await model.next() }
+                } label: {
+                    Text(model.nextButtonText).frame(maxWidth: .infinity)
+                }
                 .dsPrimary()
                 .disabled(
                     model.isSaving || model.isCompleting
                         || (model.index >= model.photos.count - 1 && !model.canComplete))
+            }
         }
         .padding(DSSpacing.s4)
     }
@@ -451,7 +488,7 @@ private struct ReviewOriginalViewer: View {
                 .background(.black)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("닫기") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                 }
         }
@@ -467,6 +504,8 @@ private struct SplitTarget: Identifiable {
 private struct SplitSheet: View {
     let sentences: [ReviewSentence]
     @Binding var points: Set<Int>
+    /// 나누기는 완료를 눌러야 들어가므로, 취소는 아무것도 바꾸지 않고 닫는다.
+    let onCancel: () -> Void
     let onDone: () -> Void
 
     var body: some View {
@@ -485,12 +524,18 @@ private struct SplitSheet: View {
                                 }
                             }
                             .font(.footnote)
+                            .buttonStyle(TextButtonStyle())
                         }
                     }
                 }
                 .padding(DSSpacing.s4)
             }
+            .navigationTitle("묶음 나누기")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소", action: onCancel)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("완료", action: onDone).disabled(points.isEmpty)
                 }
@@ -505,6 +550,11 @@ private struct ManualInputSheet: View {
     @Binding var text: String
     let onDone: () -> Void
     @State private var image: UIImage?
+    @State private var initialText: String?
+    @State private var isConfirmingDiscard = false
+
+    /// 열 때와 글이 달라졌으면 그냥 닫히지 않게 한다.
+    private var isDirty: Bool { initialText.map { $0 != text } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -525,7 +575,13 @@ private struct ManualInputSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소", action: onDone)
+                    Button("취소") {
+                        if isDirty { isConfirmingDiscard = true } else { onDone() }
+                    }
+                    .confirmationDialog("고친 글을 버릴까요?", isPresented: $isConfirmingDiscard) {
+                        Button("변경 사항 버리기", role: .destructive, action: onDone)
+                        Button("계속 고치기", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") {
@@ -536,12 +592,27 @@ private struct ManualInputSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isDirty)
+        .onAppear { if initialText == nil { initialText = text } }
         .task {
             guard let photoId = model.current?.photoId,
                 let data = await model.originalImage(photoId: photoId)
             else { return }
             image = UIImage(data: data)
         }
+    }
+}
+
+/// 글자만 있는 작은 버튼. 보이는 크기는 그대로 두고 누르는 높이만 44pt로 넓힌다.
+private struct TextButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(DSColor.inkTertiary))
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .frame(minHeight: DSSpacing.tapMin)
+            .contentShape(.rect)
     }
 }
 

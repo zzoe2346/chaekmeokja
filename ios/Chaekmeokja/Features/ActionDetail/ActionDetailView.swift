@@ -44,6 +44,7 @@ struct ActionDetailView: View {
 private struct ActionDetailContent: View {
     @Bindable var model: ActionDetailModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isConfirmingDelete = false
 
     var body: some View {
         switch model.phase {
@@ -177,8 +178,11 @@ private struct ActionDetailContent: View {
             Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
                 .dsPrimary()
                 .disabled(!model.isStatusButtonEnabled)
-            Button("삭제", role: .destructive) { Task { await model.delete() } }
+            Button("삭제", role: .destructive) { isConfirmingDelete = true }
                 .disabled(!model.isDeleteEnabled)
+                .confirmationDialog("이 해보기를 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                    Button("삭제", role: .destructive) { Task { await model.delete() } }
+                }
         }
         .padding(16)
     }

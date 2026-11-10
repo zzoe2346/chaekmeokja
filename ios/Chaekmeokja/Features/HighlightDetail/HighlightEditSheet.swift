@@ -4,6 +4,16 @@ import SwiftUI
 /// 직접 고치기 시트. 모양은 `v2-HighlightEdit` 보드.
 struct HighlightEditSheet: View {
     @Bindable var model: HighlightDetailModel
+    /// 시트를 열 때의 글. 고쳤는지 이것과 견준다.
+    @State private var initialText: String
+    @State private var isConfirmingDiscard = false
+
+    init(model: HighlightDetailModel) {
+        self.model = model
+        _initialText = State(initialValue: model.editText)
+    }
+
+    private var isDirty: Bool { model.editText != initialText }
 
     var body: some View {
         NavigationStack {
@@ -24,7 +34,13 @@ struct HighlightEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { model.isEditSheetPresented = false }
+                    Button("취소") {
+                        if isDirty { isConfirmingDiscard = true } else { model.isEditSheetPresented = false }
+                    }
+                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
+                        Button("변경 사항 버리기", role: .destructive) { model.isEditSheetPresented = false }
+                        Button("계속 고치기", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await model.saveEdit() } }
@@ -32,5 +48,6 @@ struct HighlightEditSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isDirty)
     }
 }

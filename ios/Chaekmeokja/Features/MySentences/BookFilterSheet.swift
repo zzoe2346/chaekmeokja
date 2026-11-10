@@ -22,7 +22,8 @@ struct BookFilterSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("닫기") { model.isBookSheetPresented = false }
+                    Button(role: .close) { model.isBookSheetPresented = false }
+                        .accessibilityLabel("닫기")
                 }
             }
         }

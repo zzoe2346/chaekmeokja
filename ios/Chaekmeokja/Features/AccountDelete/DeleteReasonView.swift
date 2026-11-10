@@ -28,6 +28,7 @@ struct DeleteReasonView: View {
 private struct DeleteReasonContent: View {
     let model: AccountDeleteModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     private var otherText: Binding<String> {
         Binding(get: { model.otherText }, set: { model.setOtherText($0) })
@@ -108,6 +109,9 @@ private struct DeleteReasonContent: View {
                     .padding()
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
+                        // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
+                        AccessibilityNotification.Announcement(banner).post()
+                        guard !voiceOverEnabled else { return }
                         try? await Task.sleep(for: .seconds(4))
                         model.dismissBanner()
                     }

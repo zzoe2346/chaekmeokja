@@ -143,6 +143,9 @@ struct CaptureView: View {
                     }
                     Button("다시 찍기") { model.retake() }
                         .font(.footnote)
+                        // 글자만 있는 단추도 누르는 높이 44pt는 지킨다(H-05).
+                        .frame(minHeight: DSSpacing.tapMin)
+                        .contentShape(.rect)
                 case .blur:
                     Text("흐리게 찍혔어요").font(.subheadline.weight(.semibold))
                     Text("다시 찍을까요?").font(.footnote).foregroundStyle(DSColor.inkSecondary)
