@@ -16,7 +16,6 @@ struct DeleteReasonView: View {
         }
         .navigationTitle("계정 삭제")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
         .task {
             if model == nil {
                 model = appModel.makeAccountDeleteModel()

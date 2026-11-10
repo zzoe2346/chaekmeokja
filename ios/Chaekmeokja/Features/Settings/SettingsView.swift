@@ -2,7 +2,7 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 설정(S17). 모양은 `v2-Settings` 보드. 서재 탭 경로에 쌓이고 탭 바를 숨긴다.
+/// 설정(S17). 모양은 `v2-Settings` 보드. 서재 탭 경로에 쌓이고 탭 바는 남긴다(IOS-23).
 struct SettingsView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.scenePhase) private var scenePhase
@@ -17,7 +17,6 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("설정")
-        .toolbar(.hidden, for: .tabBar)
         .task {
             let model = self.model ?? appModel.makeSettingsModel()
             self.model = model
