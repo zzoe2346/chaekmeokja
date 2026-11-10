@@ -2,12 +2,13 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 서재(S03). 모양은 `v2-Main`, `v2-LibraryEmpty`, `v2-Loading`, `v2-Offline`, `v2-LoadError` 보드.
+/// 서재(S03). 모양은 `D-Merged`(분위기 시안 캔버스), `v2-Main`, `v2-LibraryEmpty`, `v2-Loading`, `v2-Offline`, `v2-LoadError` 보드.
 struct LibraryView: View {
     @State private var model: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppModel.self) private var appModel
     @State private var isFinishedExpanded = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: LibraryModel) {
         _model = State(initialValue: model)
@@ -96,38 +97,78 @@ struct LibraryView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            pendingSection
-            readingSection
-            if let review = model.todayReview {
-                Section("오늘의 복습 문장") {
-                    Button {
-                        model.openTodayReview()
-                    } label: {
-                        SentenceCard(
-                            text: review.highlight.text,
-                            source: model.todayReviewSourceText ?? "",
-                            timeText: model.relativeText(for: review.highlight.savedAt),
-                            placement: .library
-                        )
-                    }
-                    .buttonStyle(.plain)
+            ForEach(model.sections, id: \.self) { section in
+                switch section {
+                case .pending: pendingSection
+                case .todayReview: todaySection
+                case .reading, .emptyLibrary: readingSection
+                case .recentHighlights: recentSection
+                case .finished: finishedSection
                 }
             }
-            if !model.recentHighlights.isEmpty {
-                Section("최근에 먹은 문장") {
-                    ForEach(model.recentHighlights, id: \.id) { highlight in
-                        Button {
-                            model.openRecentHighlight(id: highlight.id)
-                        } label: {
-                            Text(highlight.text).lineLimit(2)
-                        }
-                        .foregroundStyle(DSColor.ink)
-                    }
-                }
-            }
-            finishedSection
         }
         .refreshable { await model.refresh() }
+    }
+
+    /// 오늘의 문장. 카드 전체가 버튼 하나다(모양은 `D-Merged` 보드).
+    @ViewBuilder
+    private var todaySection: some View {
+        if let card = model.todayCard {
+            Section {
+                Button {
+                    model.openTodayReview()
+                } label: {
+                    VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                        Text(card.title)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(DSColor.brand)
+                        Text(card.quotedText)
+                            .sentenceStyle(SentenceLength.tier(card.quotedText).style)
+                            .foregroundStyle(DSColor.ink)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(
+                                SentenceLength.lineLimit(
+                                    placement: .library,
+                                    tier: SentenceLength.tier(card.quotedText),
+                                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+                                )
+                            )
+                        HStack {
+                            Text(card.source)
+                            Spacer(minLength: DSSpacing.s2)
+                            Image(systemName: "chevron.right")
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(DSColor.brand)
+                    }
+                    .padding(DSSpacing.s4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(DSColor.brandTint, in: .rect(cornerRadius: 20))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(card.accessibilityLabel)
+                .accessibilityHint(card.accessibilityHint)
+                .accessibilityAddTraits(.isButton)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recentSection: some View {
+        Section("최근 문장") {
+            ForEach(model.recentHighlights, id: \.id) { highlight in
+                Button {
+                    model.openRecentHighlight(id: highlight.id)
+                } label: {
+                    Text(highlight.text).lineLimit(2)
+                }
+                .foregroundStyle(DSColor.ink)
+            }
+        }
     }
 
     @ViewBuilder
