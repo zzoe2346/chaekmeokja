@@ -144,6 +144,9 @@ chaekmeokja:
       jwks-uri: https://appleid.apple.com/auth/keys
       token-uri: https://appleid.apple.com/auth/token
       revoke-uri: https://appleid.apple.com/auth/revoke # 계정 삭제 때 토큰 해지(D01)
+    # 개발용 로그인(POST /auth/dev/login, DevTokenVerifier). 애플 계정 없이 실제 기기에서 볼 때만 .env에서 켠다. 운영에서는 켜지 않는다
+    dev-login:
+      enabled: ${AUTH_DEV_LOGIN:false}
 
 # OpenAPI 문서(docs/common/openapi.yaml). springdoc은 테스트 classpath에만 있다(운영 jar에 문서 주소가 없다).
 # 문서 테스트(common.openapi)만 api-docs를 켠다. 아래는 그때의 만들기 설정이다

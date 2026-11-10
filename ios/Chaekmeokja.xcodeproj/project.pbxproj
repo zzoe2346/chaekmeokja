@@ -274,11 +274,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Config/Chaekmeokja.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/ChaekmeokjaDebug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
-				API_BASE_URL = "https:/$()/api.chaekmeokja.app/v1";
+				API_BASE_URL = "http:/$()/$(DEV_API_HOST)/v1";
+				DEV_API_HOST = "jeongseonghun-ui-MacBookAir-9.local:8080";
 				APP_STORE_URL = "https:/$()/apps.apple.com/app/id0000000000";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;

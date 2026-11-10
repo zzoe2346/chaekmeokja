@@ -29,4 +29,20 @@ final class SignInModel {
             errorMessage = "로그인하지 못했어요. 다시 해 주세요"
         }
     }
+
+    #if DEBUG
+        /// 개발용 로그인(Debug 빌드만). 서버가 꺼져 있으면 404라 주소와 `AUTH_DEV_LOGIN`을 알려 준다.
+        func signInForDevelopment() async {
+            isSigningIn = true
+            defer { isSigningIn = false }
+            do {
+                try await appModel.signInForDevelopment(name: "tester")
+                errorMessage = nil
+            } catch APIError.network {
+                errorMessage = "서버에 닿지 못했어요. Mac과 같은 와이파이인지 봐 주세요"
+            } catch {
+                errorMessage = "개발용 로그인이 꺼져 있어요. 서버 .env의 AUTH_DEV_LOGIN을 봐 주세요"
+            }
+        }
+    #endif
 }
