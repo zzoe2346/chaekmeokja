@@ -16,6 +16,10 @@ Reviewed: none
 ## Assumptions
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 
+- book-covers: 시안에 없는 표지 색 2개는 `#6b3f5e`(자두), `#3d5f66`(청록 회색). 다크는 조금 밝게, 대비 증가는 조금 어둡게. 6색 모든 변형이 흰 글자 대비 5.1 이상 (spec Deferred)
+- book-covers: 표지 색 에셋은 DesignSystem `Colors.xcassets`에 `book-cover-1`~`6`으로 둠 (spec은 "앱 asset"이라 했지만 토큰과 에셋은 DesignSystem이 맡음)
+- book-covers: `BookCover`는 컴포넌트 보기(갤러리)에 넣지 않음 (갤러리 테스트의 7종 목록 밖, 서재에서만 씀)
+
 - slice: 보이는 "모두 보기"는 새 이름 `showsAllReadingButton`, `allReadingBooksText`("읽는 책 N권 모두 보기")는 그대로 두고 VoiceOver 라벨로 씀 (머지된 LIB-01 V23이 그 문구를 판정)
 - slice: 오늘의 문장 카드 값은 `LibraryModel.todayCard`로 모음 (V4가 뷰 없이 칸 이름과 따옴표 문장을 확인하려면 모델 이름이 필요)
 - slice: 대비 계산 함수를 DesignSystem에 공개로 둠 (V6 대조군이 계산 함수를 부름)
@@ -32,6 +36,12 @@ Reviewed: none
 | 서재 모델 주석에 옛 칸 이름 "최근에 먹은 문장" | Low | fixed | 주석만 "최근 문장"으로 | library-today |
 | 오늘의 문장 칸 이름이 Section 머리가 아니라 카드 안 | Low | kept | 시안 D-Merged가 카드 안에 둠, VoiceOver 버튼 하나와 맞음 | library-today |
 | 접근성 라벨에 문장 본문 | Low | kept | 화면과 VoiceOver에만, 로그 없음(데이터노출 아님) | library-today |
+| 표지 누름과 VoiceOver 묶음을 확인하는 테스트 없음 | Medium | kept | 결과가 틀려도 데이터는 같음, 기기에서 볼 것에 있음 | book-covers |
+| 모두 보기 쪽 사이 같은 책이 두 번 오면 ForEach id 겹침 | Low | fixed | 받은 책 안에서도 겹침을 거름 | book-covers |
+| 모두 보기 누르는 폭이 44pt 미만일 수 있음 | Low | fixed | 최소 폭·높이 44pt와 contentShape | book-covers |
+| 모두 보기 실패 때 조용히 끝남 | Low | kept | 이 층 전부터 있던 동작, 다시 누를 수 있음 | book-covers |
+| 표지 색 에셋이 없으면 darkGray로 넘어감 | Low | kept | DSColor 토큰과 같은 방식, 에셋은 이 층에서 6개 모두 넣음 | book-covers |
+| 목록 칸 머리 안 버튼이 눌리는지 테스트 없음 | Low | kept | 기기에서 볼 것 | book-covers |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -41,3 +51,5 @@ Reviewed: none
 - slice: V11, V13, V14의 회귀 부분은 머지된 테스트라 구현 전에도 통과
 - library-today: V1~V4는 모델만 확인함. 뷰가 `sections` 순서대로 그리는지, 카드 누름이 `openTodayReview()`에 이어졌는지, VoiceOver, 글자 크기별 줄 제한은 기기에서 봄
 - library-today: `.pending`이 `visiblePending` 기준으로 빠지는 경계(펼침 전후)는 테스트 없음
+- book-covers: 뷰가 가로 줄을 그리는지, `dynamicTypeSize`가 `coverLayout`으로 이어지는지, 표지 누름이 S15로 가는지 확인 안 함. V8은 정적 함수만
+- book-covers: 팔레트 색이 시안 값과 같은지는 확인 안 함(V6은 대비만). 받은 2권의 "문장 N"도 확인 안 함

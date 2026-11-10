@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -232,6 +233,47 @@ final class LibraryModel {
     }
 
     var readingBooks: [Library.ReadingBook] { library?.readingBooks ?? [] }
+
+    /// 읽는 책 색 표지 하나.
+    struct CoverBook: Equatable, Identifiable {
+        let id: String
+        let title: String
+        /// "문장 N"
+        let captionText: String
+        let paletteIndex: Int
+        let highlightCount: Int
+    }
+
+    /// 표지를 가로로 넘길지, 큰 글자에서 세로 줄로 그릴지.
+    enum CoverLayout: Equatable {
+        case carousel
+        case list
+    }
+
+    /// 고정 크기 표지 안에서 큰 제목이 잘리므로 손쉬운 사용 글자 크기에서는 세로 줄로 그린다.
+    static func coverLayout(isAccessibilitySize: Bool) -> CoverLayout {
+        isAccessibilitySize ? .list : .carousel
+    }
+
+    /// 받은 읽는 책, "모두 보기" 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
+    var coverBooks: [CoverBook] {
+        var books = readingBooks.map { (id: $0.id, title: $0.title, count: $0.highlightCount) }
+        if let all = allReadingBooks {
+            // 쪽 사이에 목록이 밀려 같은 책이 두 번 와도 표지는 하나만 둔다.
+            var known = Set(books.map(\.id))
+            for book in all where known.insert(book.id).inserted {
+                books.append((id: book.id, title: book.title, count: book.highlightCount))
+            }
+        }
+        return books.map {
+            CoverBook(
+                id: $0.id, title: $0.title, captionText: "문장 \($0.count)",
+                paletteIndex: BookCoverPalette.index(for: $0.id), highlightCount: $0.count)
+        }
+    }
+
+    /// 칸 머리 오른쪽 "모두 보기". 받은 책보다 전체가 많고 아직 펼치지 않았을 때만.
+    var showsAllReadingButton: Bool { allReadingBooksText != nil }
 
     var allReadingBooksText: String? {
         guard let library, allReadingBooks == nil, library.readingBookTotal > library.readingBooks.count else {
