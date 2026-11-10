@@ -91,3 +91,6 @@
 | 2026-11-09 | 가짜 API가 실제 `APIService`처럼 `AuthEvent.loggedOut`을 내지 않아, 이벤트가 먼저 상태를 지우는 실제 순서를 테스트가 보지 못했다(잡아 둔 큐를 걷어내도 통과) | `/build` 2026-11-09-ios-settings 리뷰 (단위 6, V28) | 이벤트를 먼저 넣는 `AccountDeleteEventOrderTests`를 더했다 (단위 6) |
 | 2026-11-10 | test-writer가 쓴 `@Test` 이름이 120자를 넘어 `swift format lint --strict`에 걸렸다. 11-09에 이어 다시 생겼다 | `/build` 2026-11-10-ios-action-summary 단위 1·2 | 푸시 전이라 이름을 줄여 테스트 커밋을 고쳐 썼고, 뒤 단위 지시에 "lint 통과"를 넣었다 → `test-writer`에 lint 확인을 넣을 것 |
 | 2026-11-10 | 화면 모델이 `.task` 취소를 실패로 처리하고 한 번만 부르는 가드 때문에 다시 뜬 화면이 불러오지 않을 수 있었다 | `/build` 2026-11-10-ios-action-summary 리뷰 (단위 5) | 취소면 실패로 두지 않고 가드를 되돌렸다 (단위 5) |
+| 2026-11-10 | spec의 "고칠 머지된 테스트"가 준비 줄이 아니라 판정 줄(머리 문구 `header == "오늘의 복습"`)과 부딪혔다. `/build`는 준비만 고치는 폴더 없는 PR을 열 수 있어, 판정 줄을 지우는 #255는 사람 확인을 기다렸다 | `/build` 2026-11-10-ios-library-refresh 시작 조건 | 판정 두 줄을 지우고 새 값은 이 폴더 V9가 판정하게 했다(사람 "진행해"로 머지) |
+| 2026-11-10 | spec이 화면에 쓸 컴포넌트로 DesignSystem 안에서만 보이는 타입(`SentenceText`, internal)을 적어, 앱에서 부를 수 없었다 | `/build` 2026-11-10-ios-library-refresh 단위 1·3 | 같은 글자 규칙의 공개 `.sentenceStyle`을 쓰고 report Assumptions에 적었다 |
+| 2026-11-10 | `git grep` 0줄을 판정하는 Verify(V16)가 main에서도 이미 0줄이라, 구현 전 실패는 같은 테스트 파일의 다른 테스트가 컴파일되지 않는 것에만 기댔다 | `/build` 2026-11-10-ios-library-refresh 단위 3 | 새 이름을 부르는 테스트와 한 파일에 두고 report Not tested에 적었다 |
