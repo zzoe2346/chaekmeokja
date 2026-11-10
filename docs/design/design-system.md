@@ -105,7 +105,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 모양: 오른쪽 위 모서리를 크게 한 입 베어 문 딥 그린 책, 크림 바탕. 캔버스 "책먹자 앱 아이콘 시안"의 A2안.
 - 원본: `ios/Chaekmeokja/Resources/AppIcon.icon`(Icon Composer). 전경은 책만 오려 낸 투명 PNG 한 장, 바탕은 크림 단색 fill이다.
 - 유리 효과와 다크·투명·틴트 모양은 시스템이 만든다. 이미지에 유리·그림자를 그려 넣지 않는다.
-- 전경 PNG는 Gemini로 만든 시안 `ios/Artwork/AppIcon/source-a2.png`에서 `cutout.py`로 배경을 떼어 만든다. 배경에 있던 Gemini 표시는 이때 함께 지워진다.
+- 전경 PNG는 Gemini로 만든 시안 `ios/Artwork/AppIcon/source-a2.png`에서 `cutout.py`로 배경을 떼고(Gemini 표시도 함께 지워진다), `retouch.py`로 손봐 만든다. 손보는 것: 오른쪽 책장 띠를 종이색으로 채움, 민트 쐐기와 연두빛 삼각형을 종이색으로, 초록과 종이 경계의 흰 줄 지우기.
 
 ## 말투
 
