@@ -29,6 +29,9 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 서재 모델 주석에 옛 칸 이름 "최근에 먹은 문장" | Low | fixed | 주석만 "최근 문장"으로 | library-today |
+| 오늘의 문장 칸 이름이 Section 머리가 아니라 카드 안 | Low | kept | 시안 D-Merged가 카드 안에 둠, VoiceOver 버튼 하나와 맞음 | library-today |
+| 접근성 라벨에 문장 본문 | Low | kept | 화면과 VoiceOver에만, 로그 없음(데이터노출 아님) | library-today |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -36,3 +39,5 @@ Reviewed: none
 
 - slice: V16의 두 `git grep`은 main에서도 이미 0줄 (지금 서재에 "다시 보기", 문장 탭에 "“" 글자가 없음). 되돌아오는 것만 막음
 - slice: V11, V13, V14의 회귀 부분은 머지된 테스트라 구현 전에도 통과
+- library-today: V1~V4는 모델만 확인함. 뷰가 `sections` 순서대로 그리는지, 카드 누름이 `openTodayReview()`에 이어졌는지, VoiceOver, 글자 크기별 줄 제한은 기기에서 봄
+- library-today: `.pending`이 `visiblePending` 기준으로 빠지는 경계(펼침 전후)는 테스트 없음

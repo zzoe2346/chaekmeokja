@@ -34,7 +34,7 @@ final class LibraryModel {
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
 
-    /// 서재 스택. "최근에 먹은 문장"이 S13을 쌓는다.
+    /// 서재 스택. "최근 문장"이 S13을 쌓는다.
     var path: [HighlightRoute] = []
 
     /// "독서 시작"으로 연 책 추가 시트.
@@ -99,18 +99,18 @@ final class LibraryModel {
     /// 당겨서 새로 고침.
     func refresh() async { await load() }
 
-    /// S13이 문장을 고치거나 지웠다. 최근 문장·오늘의 복습이 바뀔 수 있어 `GET /library`를 한 번 다시 부른다.
+    /// S13이 문장을 고치거나 지웠다. 최근 문장·오늘의 문장이 바뀔 수 있어 `GET /library`를 한 번 다시 부른다.
     func apply(_ change: HighlightChange) async {
         await load()
     }
 
-    /// "오늘의 복습 문장" 카드 누르기. 복습 카드(S16)를 연다.
+    /// "오늘의 문장" 카드 누르기. 복습 카드(S16)를 연다.
     func openTodayReview() {
         guard let todayReview else { return }
         openReviewCard(todayReview.highlight.id, todayReview.reviewId)
     }
 
-    /// "최근에 먹은 문장" 줄 누르기. 서재 스택에 그 문장의 S13.
+    /// "최근 문장" 줄 누르기. 서재 스택에 그 문장의 S13.
     func openRecentHighlight(id: String) {
         path.append(HighlightRoute(highlightId: id))
     }
@@ -380,6 +380,37 @@ final class LibraryModel {
         return highlight.bookTitle
     }
 
+    /// 오늘의 문장 카드(S03 맨 위 칸). 복습할 문장이 없으면 nil.
+    struct TodayCard: Equatable {
+        let title: String
+        let quotedText: String
+        let source: String
+        let accessibilityLabel: String
+        let accessibilityHint: String
+    }
+
+    var todayCard: TodayCard? {
+        guard let highlight = todayReview?.highlight else { return nil }
+        return TodayCard(
+            title: "오늘의 문장",
+            quotedText: "\u{201C}\(highlight.text)\u{201D}",
+            source: todayReviewSourceText ?? "",
+            accessibilityLabel: "오늘의 문장, \(highlight.text)",
+            accessibilityHint: "복습 카드를 열어요"
+        )
+    }
+
+    /// 그릴 칸과 순서. 빈 칸은 넣지 않는다.
+    var sections: [LibrarySection] {
+        var sections: [LibrarySection] = []
+        if !visiblePending.isEmpty { sections.append(.pending) }
+        if todayReview != nil { sections.append(.todayReview) }
+        sections.append(isEmptyLibrary ? .emptyLibrary : .reading)
+        if !recentHighlights.isEmpty { sections.append(.recentHighlights) }
+        if finishedBooksText != nil { sections.append(.finished) }
+        return sections
+    }
+
     var recentHighlights: [Library.RecentHighlight] { library?.recentHighlights ?? [] }
 
     var finishedBooksText: String? {
@@ -392,6 +423,16 @@ final class LibraryModel {
     func relativeText(for date: Date, now: Date = .now) -> String {
         RelativeDay.text(for: date, now: now, timeZone: .current)
     }
+}
+
+/// 서재(S03)의 칸. `LibraryModel.sections`가 순서를 정한다.
+enum LibrarySection: Equatable {
+    case pending
+    case todayReview
+    case reading
+    case emptyLibrary
+    case recentHighlights
+    case finished
 }
 
 /// 책 추가 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).
