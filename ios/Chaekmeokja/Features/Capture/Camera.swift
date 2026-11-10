@@ -27,22 +27,40 @@ final class CameraController: NSObject, @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.chaekmeokja.app.camera")
     private var photoContinuation: CheckedContinuation<Data?, Never>?
     private var lastDetection = Date.distantPast
-    /// 미리 보기에서 문서를 찾았는지. `queue`에서만 읽고 쓴다.
-    private var onDocumentFound: (@MainActor (Bool) -> Void)?
+    /// 미리 보기에서 찾은 문서의 네 모서리. `queue`에서만 읽고 쓴다.
+    private var onDocument: (@MainActor (DocumentQuad?) -> Void)?
+    private var device: AVCaptureDevice?
 
-    /// 문서 찾음 알림. 메인 스레드에서 부른다.
-    func setOnDocumentFound(_ handler: @escaping @MainActor (Bool) -> Void) {
-        queue.async { [self] in onDocumentFound = handler }
+    /// 문서 찾음 알림. 못 찾으면 nil. 메인 스레드에서 부른다.
+    func setOnDocument(_ handler: @escaping @MainActor (DocumentQuad?) -> Void) {
+        queue.async { [self] in onDocument = handler }
+    }
+
+    /// 뒤 카메라에 손전등이 있는지.
+    var hasTorch: Bool {
+        AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)?.hasTorch ?? false
+    }
+
+    /// 손전등 켜기, 끄기. 기기가 없거나 잠글 수 없으면 아무것도 하지 않는다.
+    func setTorch(_ on: Bool) {
+        queue.async { [self] in
+            guard let device, device.hasTorch, (try? device.lockForConfiguration()) != nil else { return }
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+        }
     }
 
     func start() {
         queue.async { [self] in
             if session.inputs.isEmpty { configure() }
+            // 카메라가 없으면(시뮬레이터) 켜지 않는다. 빈 세션을 켜면 실패하며 미리 보기 연결이 메인 스레드를 오래 막는다.
+            guard !session.inputs.isEmpty else { return }
             if !session.isRunning { session.startRunning() }
         }
     }
 
     func stop() {
+        setTorch(false)
         queue.async { [self] in
             if session.isRunning { session.stopRunning() }
         }
@@ -76,6 +94,7 @@ final class CameraController: NSObject, @unchecked Sendable {
             session.canAddInput(input), session.canAddOutput(photoOutput)
         else { return }
         session.addInput(input)
+        self.device = device
         session.addOutput(photoOutput)
         videoOutput.alwaysDiscardsLateVideoFrames = true
         videoOutput.setSampleBufferDelegate(self, queue: queue)
@@ -104,10 +123,33 @@ extension CameraController: AVCaptureVideoDataOutputSampleBufferDelegate {
         else { return }
         lastDetection = now
         let request = VNDetectDocumentSegmentationRequest()
-        let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .right)
+        // 센서 방향 그대로 찾는다. 그래야 모서리를 캡처 장치 좌표로 바로 옮겨 미리 보기 위에 그릴 수 있다.
+        let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up)
         try? handler.perform([request])
-        let found = (request.results?.first?.confidence ?? 0) > 0.5
-        let report = onDocumentFound
-        Task { @MainActor in report?(found) }
+        let quad = request.results?.first.flatMap { observation in
+            observation.confidence > 0.5 ? DocumentQuad(observation) : nil
+        }
+        let report = onDocument
+        Task { @MainActor in report?(quad) }
     }
+}
+
+/// 찾은 문서의 네 모서리. 캡처 장치 좌표(센서 방향, 0~1, 왼쪽 위가 원점)다.
+/// 미리 보기 레이어의 `layerPointConverted(fromCaptureDevicePoint:)`로 화면 좌표가 된다.
+struct DocumentQuad: Equatable, Sendable {
+    var topLeft: CGPoint
+    var topRight: CGPoint
+    var bottomRight: CGPoint
+    var bottomLeft: CGPoint
+
+    /// Vision 좌표(왼쪽 아래가 원점)를 캡처 장치 좌표(왼쪽 위가 원점)로 뒤집는다.
+    init(_ observation: VNRectangleObservation) {
+        func flip(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x, y: 1 - point.y) }
+        topLeft = flip(observation.topLeft)
+        topRight = flip(observation.topRight)
+        bottomRight = flip(observation.bottomRight)
+        bottomLeft = flip(observation.bottomLeft)
+    }
+
+    var points: [CGPoint] { [topLeft, topRight, bottomRight, bottomLeft] }
 }

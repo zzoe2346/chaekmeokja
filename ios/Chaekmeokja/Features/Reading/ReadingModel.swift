@@ -117,6 +117,7 @@ final class ReadingModel {
         guard capture == nil, session != nil else { return }
         capture = CaptureModel(
             sessionId: sessionId,
+            bookTitle: bookTitle,
             camera: camera,
             processor: processor,
             photoLibrary: photoLibrary,
