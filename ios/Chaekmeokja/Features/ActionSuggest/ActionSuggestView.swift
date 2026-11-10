@@ -103,23 +103,38 @@ struct ActionSuggestView: View {
                 .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
         }
         if model.phase == .proposed {
+            // 저장은 가로 가득, 아래 두 버튼은 같은 너비로 한 축에 맞춘다(HIG Layout, QA4-05).
             VStack(spacing: DSSpacing.s2) {
-                Button(model.saveTitle) { Task { await model.save() } }
-                    .dsPrimary()
-                    .disabled(!model.isSaveEnabled)
+                Button {
+                    Task { await model.save() }
+                } label: {
+                    Text(model.saveTitle).frame(maxWidth: .infinity)
+                }
+                .dsPrimary()
+                .disabled(!model.isSaveEnabled)
                 HStack(spacing: DSSpacing.s2) {
-                    Button("다시 제안받기") { Task { await model.regenerate() } }
-                        .dsSecondary()
-                        .disabled(!model.isRegenerateEnabled)
-                    Button("넘기기") { Task { await model.skip() } }
-                        .dsSecondary()
-                        .disabled(model.isBusy)
+                    Button {
+                        Task { await model.regenerate() }
+                    } label: {
+                        Text("다시 제안받기").frame(maxWidth: .infinity)
+                    }
+                    .dsSecondary()
+                    .disabled(!model.isRegenerateEnabled)
+                    Button {
+                        Task { await model.skip() }
+                    } label: {
+                        Text("넘기기").frame(maxWidth: .infinity)
+                    }
+                    .dsSecondary()
+                    .disabled(model.isBusy)
                 }
                 Text(model.regenerationText)
                     .font(.caption)
                     .foregroundStyle(DSColor.inkSecondary)
                     .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity)
             .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
             Button("넘기기") { Task { await model.skip() } }
@@ -160,7 +175,7 @@ struct ActionSuggestCardView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(card.content).font(.headline)
                 ForEach(Array(card.sourceTexts.enumerated()), id: \.offset) { _, text in
-                    Text("“\(text)”").font(.footnote).foregroundStyle(DSColor.inkSecondary)
+                    Text("“\(text)”").sentenceStyle(.footnote).foregroundStyle(DSColor.inkSecondary)
                 }
             }
             Spacer(minLength: 0)

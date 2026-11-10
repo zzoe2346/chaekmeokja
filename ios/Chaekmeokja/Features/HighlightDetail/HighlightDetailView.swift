@@ -75,7 +75,7 @@ private struct HighlightMenu: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Image(systemName: "ellipsis")
                 .accessibilityLabel("더 보기")
         }
     }

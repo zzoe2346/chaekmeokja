@@ -167,7 +167,7 @@ private struct BookDetailContent: View {
                         Button {
                             model.selectHighlight(id: row.id)
                         } label: {
-                            twoLineRow(row.text, row.pageText)
+                            twoLineRow(row.text, row.pageText, isSentence: true)
                         }
                         .buttonStyle(.plain)
                     }
@@ -213,10 +213,8 @@ private struct BookDetailContent: View {
 
     private var headerRow: some View {
         HStack(alignment: .bottom, spacing: 14) {
-            // 표지 API가 없어 회색 자리로 둔다.
-            RoundedRectangle(cornerRadius: 4)
-                .fill(DSColor.surfaceSunken)
-                .frame(width: 64, height: 88)
+            // 서재와 같은 색 표지. 색은 책 ID로 늘 같다(QA4-08).
+            BookCover(title: model.title, paletteIndex: BookCoverPalette.index(for: model.id))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.statusChipText)
@@ -238,11 +236,18 @@ private struct BookDetailContent: View {
         .padding(.vertical, 8)
     }
 
-    private func twoLineRow(_ title: String, _ detail: String?) -> some View {
+    private func twoLineRow(_ title: String, _ detail: String?, isSentence: Bool = false) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .foregroundStyle(DSColor.ink)
+                // 이 책의 문장은 본명조(QA4-04).
+                Group {
+                    if isSentence {
+                        Text(title).sentenceStyle(.body)
+                    } else {
+                        Text(title)
+                    }
+                }
+                .foregroundStyle(DSColor.ink)
                 if let detail {
                     Text(detail)
                         .font(.footnote)

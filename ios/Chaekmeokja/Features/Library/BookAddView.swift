@@ -10,7 +10,7 @@ struct BookAddView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("[책 제목]", text: $model.title)
+                    TextField("책 제목", text: $model.title)
                     if let message = model.message {
                         Text(message)
                             .font(.footnote)
