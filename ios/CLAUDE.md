@@ -55,7 +55,7 @@
 
 ## 명령
 
-`ios/`에서 돈다. 시뮬레이터 이름을 바꾸면 `.github/workflows/ios-ci.yml`도 같이 고친다.
+`ios/`에서 돈다. 사람과 에이전트는 "iPhone 17"을 쓰고, CI(`.github/workflows/ios-ci.yml`)는 따로 만든 "iPhone 17 CI"를 쓴다. 같은 시뮬레이터를 쓰면 CI가 테스트 앱을 깔며 QA 중인 앱을 끈다(QA4-14).
 
 | 무엇 | 명령 |
 | --- | --- |
