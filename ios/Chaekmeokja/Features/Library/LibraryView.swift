@@ -219,21 +219,54 @@ struct LibraryView: View {
                 )
             }
         } else {
-            Section("읽고 있는 책") {
-                if let all = model.allReadingBooks {
-                    ForEach(all, id: \.id) { book in
-                        bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
+            Section {
+                switch LibraryModel.coverLayout(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize) {
+                case .carousel:
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: DSSpacing.s3) {
+                            ForEach(model.coverBooks) { book in
+                                coverCell(book)
+                            }
+                        }
+                        .padding(.horizontal, DSSpacing.s4)
                     }
-                } else {
-                    ForEach(model.readingBooks, id: \.id) { book in
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                case .list:
+                    ForEach(model.coverBooks) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
                     }
                 }
-                if let showAll = model.allReadingBooksText {
-                    Button(showAll) { Task { await model.showAllReadingBooks() } }
+            } header: {
+                HStack {
+                    Text("읽고 있는 책")
+                    Spacer()
+                    if model.showsAllReadingButton {
+                        Button("모두 보기") { Task { await model.showAllReadingBooks() } }
+                            .font(.subheadline)
+                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
+                            .contentShape(Rectangle())
+                            .accessibilityLabel(model.allReadingBooksText ?? "모두 보기")
+                    }
                 }
             }
         }
+    }
+
+    /// 색 표지와 "문장 N". 누르면 S15.
+    private func coverCell(_ book: LibraryModel.CoverBook) -> some View {
+        Button {
+            model.openBook(id: book.id)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                BookCover(title: book.title, paletteIndex: book.paletteIndex)
+                Text(book.captionText)
+                    .font(.caption)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
