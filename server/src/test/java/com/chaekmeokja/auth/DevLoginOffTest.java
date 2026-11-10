@@ -9,7 +9,7 @@ import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** 개발용 로그인(DevTokenVerifier)은 기본으로 꺼져 있어 다른 없는 공급자처럼 404다. 켠 경우는 {@link DevLoginOnTest} */
+/** 개발용 로그인(DevTokenVerifier)은 기본으로 꺼져 있어 다른 없는 공급자처럼 404다. 켠 경우의 검증은 DevTokenVerifierTest */
 class DevLoginOffTest extends AcceptanceTest {
 
 	@Test
