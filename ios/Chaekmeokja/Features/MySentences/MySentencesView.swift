@@ -112,6 +112,8 @@ private struct MySentencesContent: View {
                         systemImage: "quote.opening",
                         description: empty.detail.map { Text($0) }
                     )
+                    // 빈 상태는 목록 줄이 아니다. 줄 구분선을 그리지 않는다(QA1-09).
+                    .listRowSeparator(.hidden)
                 }
                 ForEach(model.rows) { row in
                     Button {

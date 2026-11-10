@@ -29,6 +29,7 @@ docs/
 │   ├── lessons.md           찾은 문제 수집함
 │   ├── roadmap.md           개발 순서와 상태
 │   ├── experiments.md       OCR·검출 실험 기록
+│   ├── qa/                  앱을 돌려 본 QA 기록, 고친 것의 AS-IS·TO-BE
 │   └── ideas.md             작업 방식 아이디어 중 나중에 할 것
 ├── design/                  디자인 시스템(말투·화면 표기 포함), 토큰. 화면 시안은 claude.ai 캔버스(design/README.md)
 └── open-questions.md        아직 정하지 않은 것 (MVP 동안. 새 질문은 각 작업의 intent로)
