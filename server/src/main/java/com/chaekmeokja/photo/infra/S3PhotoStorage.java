@@ -1,9 +1,11 @@
 package com.chaekmeokja.photo.infra;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -54,8 +56,9 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 		StaticCredentialsProvider credentials = StaticCredentialsProvider
 			.create(AwsBasicCredentials.create(properties.accessKey(), properties.secretKey()));
 		S3Configuration pathStyle = S3Configuration.builder().pathStyleAccessEnabled(true).build();
+		URI endpoint = lowercaseHost(properties.endpoint());
 		this.client = S3Client.builder()
-			.endpointOverride(properties.endpoint())
+			.endpointOverride(endpoint)
 			.region(Region.of(properties.region()))
 			.credentialsProvider(credentials)
 			.serviceConfiguration(pathStyle)
@@ -65,7 +68,7 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 			.overrideConfiguration(o -> o.apiCallTimeout(CALL_TIMEOUT).apiCallAttemptTimeout(ATTEMPT_TIMEOUT))
 			.build();
 		this.presigner = S3Presigner.builder()
-			.endpointOverride(properties.endpoint())
+			.endpointOverride(endpoint)
 			.region(Region.of(properties.region()))
 			.credentialsProvider(credentials)
 			.serviceConfiguration(pathStyle)
@@ -127,6 +130,24 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 	public void destroy() {
 		presigner.close();
 		client.close();
+	}
+
+	/**
+	 * 주소의 호스트를 소문자로. SDK는 호스트를 받은 그대로 서명하는데, iOS의 URLSession은 Host 헤더를 소문자로 보낸다.
+	 * 대문자가 섞인 호스트(예: 맥 이름 {@code …-MacBookAir.local})로 서명하면 저장소가 403 SignatureDoesNotMatch로 막는다(QA3-01).
+	 * 호스트는 대소문자를 가리지 않으므로(RFC 3986 3.2.2) 소문자로 바꿔도 가는 곳은 같다.
+	 */
+	static URI lowercaseHost(URI endpoint) {
+		if (endpoint.getHost() == null) {
+			return endpoint;
+		}
+		try {
+			return new URI(endpoint.getScheme(), endpoint.getUserInfo(), endpoint.getHost().toLowerCase(Locale.ROOT),
+					endpoint.getPort(), endpoint.getPath(), endpoint.getQuery(), endpoint.getFragment());
+		}
+		catch (URISyntaxException e) {
+			throw new IllegalArgumentException("저장소 주소를 읽지 못했다: " + endpoint, e);
+		}
 	}
 
 	/** {@code content-type} → {@code Content-Type} */

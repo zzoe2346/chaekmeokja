@@ -28,11 +28,11 @@ public final class PhotoStorageContainer {
 
 	public static final String BUCKET = "chaekmeokja-test";
 
-	static final String ACCESS_KEY = "test-access";
+	public static final String ACCESS_KEY = "test-access";
 
-	static final String SECRET_KEY = "test-secret";
+	public static final String SECRET_KEY = "test-secret";
 
-	static final String REGION = "us-east-1";
+	public static final String REGION = "us-east-1";
 
 	private static final int S3_PORT = 8333;
 
@@ -57,6 +57,12 @@ public final class PhotoStorageContainer {
 		return Map.of("chaekmeokja.storage.endpoint", endpoint(), "chaekmeokja.storage.region", REGION,
 				"chaekmeokja.storage.bucket", BUCKET, "chaekmeokja.storage.access-key", ACCESS_KEY,
 				"chaekmeokja.storage.secret-key", SECRET_KEY);
+	}
+
+	/** 컨테이너를 (처음이면) 띄우고 저장소 주소를 돌려준다. 저장소 구현을 직접 시험하는 테스트가 쓴다 */
+	public static synchronized URI endpointUri() {
+		serverProperties();
+		return URI.create(endpoint());
 	}
 
 	private static String endpoint() {
