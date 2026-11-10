@@ -8,6 +8,8 @@ struct LibraryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppModel.self) private var appModel
     @State private var isFinishedExpanded = false
+    /// 표지에서 책 상세로 커지는 전환(`BookZoom`).
+    @Namespace private var bookZoom
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: LibraryModel) {
@@ -37,6 +39,7 @@ struct LibraryView: View {
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { model.bookDidChange() })
+        .environment(\.bookZoomNamespace, bookZoom)
         .sheet(isPresented: $model.isBookPickerPresented, onDismiss: { model.bookPickerDidDismiss() }) {
             if let bookPicker = model.bookPicker {
                 BookPickerSheet(model: bookPicker)
@@ -270,6 +273,7 @@ struct LibraryView: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 BookCover(title: book.title, paletteIndex: book.paletteIndex)
+                    .matchedTransitionSource(id: BookZoom.sourceID(book.id), in: bookZoom)
                 Text(book.captionText)
                     .font(.caption)
                     .foregroundStyle(DSColor.inkSecondary)

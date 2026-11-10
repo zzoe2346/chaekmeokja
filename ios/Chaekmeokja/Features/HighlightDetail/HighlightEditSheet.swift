@@ -43,7 +43,7 @@ struct HighlightEditSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { Task { await model.saveEdit() } }
+                    Button("저장", role: .confirm) { Task { await model.saveEdit() } }
                         .disabled(!model.canSaveEdit)
                 }
             }

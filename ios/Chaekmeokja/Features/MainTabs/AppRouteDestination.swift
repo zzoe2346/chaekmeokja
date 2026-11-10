@@ -4,6 +4,7 @@ import SwiftUI
 struct AppRouteDestination: View {
     let route: AppRoute
     @Environment(\.openHighlight) private var openRoute
+    @Environment(\.bookZoomNamespace) private var bookZoomNamespace
 
     var body: some View {
         switch route.screen {
@@ -12,7 +13,13 @@ struct AppRouteDestination: View {
         case .action:
             ActionDetailView(id: route.id)
         case .book:
-            BookDetailView(id: route.id)
+            if let bookZoomNamespace {
+                // 서재 표지를 누르면 그 표지에서 책 상세가 커지며 열린다(iOS 26 확대 전환).
+                BookDetailView(id: route.id)
+                    .navigationTransition(.zoom(sourceID: BookZoom.sourceID(route.id), in: bookZoomNamespace))
+            } else {
+                BookDetailView(id: route.id)
+            }
         case .settings:
             SettingsView()
         case .accountDelete:
@@ -51,4 +58,13 @@ extension View {
                 }
             }
     }
+}
+
+/// 책 표지에서 책 상세로 커지는 전환의 이름 공간. 표지가 있는 서재 스택만 넣는다.
+enum BookZoom {
+    static func sourceID(_ bookId: String) -> String { "book-\(bookId)" }
+}
+
+extension EnvironmentValues {
+    @Entry var bookZoomNamespace: Namespace.ID?
 }

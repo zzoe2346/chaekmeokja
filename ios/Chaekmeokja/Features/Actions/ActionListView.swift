@@ -156,11 +156,15 @@ struct ActionRow: View {
             Button(action: onToggle) {
                 Image(systemName: row.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
+                    // 체크하면 동그라미가 체크로 바뀌며 튄다(SF Symbols 효과).
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: row.isDone)
                     .foregroundStyle(row.isDone ? Color.accentColor : DSColor.inkSecondary)
                     .frame(minWidth: 44, minHeight: 44, alignment: .topLeading)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .sensoryFeedback(.success, trigger: row.isDone) { _, new in new }
             .accessibilityLabel(row.isDone ? "해본 것으로 표시됨" : "해본 것으로 표시")
             VStack(alignment: .leading, spacing: 3) {
                 Text(row.content)

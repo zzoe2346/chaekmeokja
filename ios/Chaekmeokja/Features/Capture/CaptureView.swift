@@ -80,6 +80,13 @@ struct CaptureView: View {
 
     /// 위 띠: 닫기, 책 제목과 사진 수, 손전등.
     private var topBar: some View {
+        // 가까운 유리 버튼은 한 컨테이너로 묶어 같이 그린다(HIG Materials, design-system.md Liquid Glass).
+        GlassEffectContainer {
+            topBarContent
+        }
+    }
+
+    private var topBarContent: some View {
         HStack(spacing: DSSpacing.s3) {
             // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
             Button {
@@ -166,6 +173,8 @@ struct CaptureView: View {
                 .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 4).padding(-6))
         }
         .accessibilityLabel("찍기")
+        // 찍힌 순간을 손으로 느끼게 한다.
+        .sensoryFeedback(.impact(weight: .medium), trigger: isCapturing) { _, new in new }
         .disabled(!model.isShutterEnabled || isCapturing)
         .opacity(model.isShutterEnabled && !isCapturing ? 1 : 0.4)
         .frame(maxWidth: .infinity)
