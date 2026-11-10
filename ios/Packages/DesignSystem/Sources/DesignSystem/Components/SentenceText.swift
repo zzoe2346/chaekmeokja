@@ -13,6 +13,8 @@ struct SentenceText: UIViewRepresentable {
     let lineSpacing: CGFloat
     let color: DSColorToken
     let lineLimit: Int?
+    /// 문장 본문이면 본명조(`DSFont.Serif`), 아니면 nil(시스템 글꼴).
+    let serif: DSFont.Serif?
 
     init(
         _ text: String,
@@ -20,7 +22,8 @@ struct SentenceText: UIViewRepresentable {
         weight: UIFont.Weight = .regular,
         lineSpacing: CGFloat = 0,
         color: DSColorToken,
-        lineLimit: Int? = nil
+        lineLimit: Int? = nil,
+        serif: DSFont.Serif? = nil
     ) {
         self.text = text
         self.textStyle = textStyle
@@ -28,21 +31,24 @@ struct SentenceText: UIViewRepresentable {
         self.lineSpacing = lineSpacing
         self.color = color
         self.lineLimit = lineLimit
+        self.serif = serif
     }
 
-    /// 문장 스타일 그대로 그린다.
+    /// 문장 스타일 그대로 그린다. 문장 본문이라 본명조.
     init(_ text: String, style: SentenceStyle, color: DSColorToken, lineLimit: Int? = nil) {
         switch style {
         case .quoteHero:
             self.init(
-                text, textStyle: .title2, weight: .bold, lineSpacing: style.lineSpacing, color: color,
-                lineLimit: lineLimit)
+                text, textStyle: .title2, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
+                lineLimit: lineLimit, serif: style.serif)
         case .sentence:
             self.init(
                 text, textStyle: .body, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
-                lineLimit: lineLimit)
+                lineLimit: lineLimit, serif: style.serif)
         case .sentenceMuted, .body:
-            self.init(text, textStyle: .body, lineSpacing: style.lineSpacing, color: color, lineLimit: lineLimit)
+            self.init(
+                text, textStyle: .body, lineSpacing: style.lineSpacing, color: color, lineLimit: lineLimit,
+                serif: style.serif)
         }
     }
 
@@ -69,7 +75,12 @@ struct SentenceText: UIViewRepresentable {
     private func configure(_ label: UILabel, environment: EnvironmentValues) {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(environment.dynamicTypeSize))
         let base = UIFont.preferredFont(forTextStyle: textStyle, compatibleWith: traits)
-        let font = weight == .regular ? base : UIFont.systemFont(ofSize: base.pointSize, weight: weight)
+        let font: UIFont
+        if let serif {
+            font = DSFont.serifUIFont(serif, pointSize: base.pointSize)
+        } else {
+            font = weight == .regular ? base : UIFont.systemFont(ofSize: base.pointSize, weight: weight)
+        }
 
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = lineSpacing
