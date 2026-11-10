@@ -13,8 +13,11 @@ struct MainTabView: View {
                 }
             }
         }
-        .fullScreenCover(item: reviewCardBinding) { card in
+        // 카드 한 장 보고 돌아가는 짧은 화면이라 큰 시트로 띄운다(HIG Modality, QA2-10).
+        .sheet(item: Self.reviewCardBinding(appModel)) { card in
             ReviewCardView(model: card)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: sessionBinding) { route in
             SessionFlowView(route: appModel.presentedSession ?? route)
@@ -31,8 +34,8 @@ struct MainTabView: View {
         )
     }
 
-    /// 카드를 아래로 밀어 닫아도 "확인"과 같이 서재로.
-    private var reviewCardBinding: Binding<ReviewCardModel?> {
+    /// 카드를 아래로 밀어 닫아도 X, "확인"과 같이 서재로.
+    static func reviewCardBinding(_ appModel: AppModel) -> Binding<ReviewCardModel?> {
         Binding(
             get: { appModel.reviewCard },
             set: { card in

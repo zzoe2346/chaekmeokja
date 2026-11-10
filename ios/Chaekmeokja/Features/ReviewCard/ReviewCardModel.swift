@@ -42,7 +42,7 @@ final class ReviewCardModel: Identifiable {
 
     let highlightId: String
     let reviewId: String?
-    let header = "오늘의 복습"
+    let header = "오늘의 문장"
     private(set) var phase: Phase = .loading
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
