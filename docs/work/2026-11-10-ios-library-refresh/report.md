@@ -45,6 +45,8 @@ Reviewed: none
 | 목록 칸 머리 안 버튼이 눌리는지 테스트 없음 | Low | kept | 기기에서 볼 것 | book-covers |
 | 카드 여백 20/18, 줄 위아래 5가 토큰 밖 숫자 | Low | kept | 시안 D-Merged 값, 정책 숫자 아님, 맞는 간격 토큰 없음 | sentence-cards |
 | 카드 누름 강조가 plain 스타일로 사라짐, 누름 테스트 없음 | Low | kept | 기기에서 볼 것 | sentence-cards |
+| 로그아웃 때 시트에 앞 사용자 카드가 남나(권한) | Low | kept | `reviewCard`를 비우면 시트가 닫힘, V14가 확인 | review-sheet |
+| X와 확인이 같은 `close()`라 테스트가 둘을 가르지 못함 | Low | kept | 두 버튼 모두 뷰에서 `close()`를 부름, 결과가 같음 | review-sheet |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -58,3 +60,4 @@ Reviewed: none
 - book-covers: 팔레트 색이 시안 값과 같은지는 확인 안 함(V6은 대비만). 받은 2권의 "문장 N"도 확인 안 함
 - sentence-cards: 카드 모양(여백, 모서리, 배경, 4줄, 구분선 숨김, 다크·대비 증가·큰 글자)과 카드 누름으로 S13 열기는 확인 안 함
 - sentence-cards: V16은 리터럴 `"“"`만 잡음. `\u{201C}`로 넣은 따옴표는 못 잡음
+- review-sheet: `.sheet`를 `.fullScreenCover`로 되돌려도 테스트는 통과함. 큰 시트, 드래그 표시, 실제 밀어 닫기 손짓, 시트 안 push는 기기에서 봄
