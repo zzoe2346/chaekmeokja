@@ -63,6 +63,8 @@ final class CaptureModel {
 
     let sessionId: String
     let mode: CaptureMode
+    /// 위 띠 가운데에 보일 책 제목. 모르면 nil.
+    let bookTitle: String?
     private let camera: any CameraAccess
     private let processor: any PhotoProcessing
     private let photoLibrary: any PhotoLibrarySaving
@@ -82,6 +84,7 @@ final class CaptureModel {
     init(
         sessionId: String,
         mode: CaptureMode = .normal,
+        bookTitle: String? = nil,
         camera: any CameraAccess,
         processor: any PhotoProcessing,
         photoLibrary: any PhotoLibrarySaving,
@@ -97,6 +100,7 @@ final class CaptureModel {
     ) {
         self.sessionId = sessionId
         self.mode = mode
+        self.bookTitle = bookTitle
         self.camera = camera
         self.processor = processor
         self.photoLibrary = photoLibrary
@@ -109,6 +113,14 @@ final class CaptureModel {
         self.onConfirmed = onConfirmed
         self.onClose = onClose
         self.onEndReading = onEndReading
+    }
+
+    /// 위 띠 가운데 아래 줄. 보통 모드는 이번 독서에서 찍은 사진 수, 다시 찍기 모드는 하는 일.
+    var headerDetail: String {
+        switch mode {
+        case .normal: "이번 독서 사진 \(photoCount())장"
+        case .retake: "이 쪽을 다시 찍어요"
+        }
     }
 
     var isShutterEnabled: Bool {
