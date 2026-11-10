@@ -18,6 +18,11 @@ public enum DSFont {
             ?? Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Fonts")
     }
 
+    /// 문장 글꼴의 라이선스 고지 전문(SIL OFL 1.1). 설정의 오픈소스 라이선스 화면이 보여 준다(QA4-11).
+    public static var licenseText: String? {
+        resourceURL("OFL", "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+
     private static let registration: Void = {
         for face in Serif.allCases {
             guard let url = resourceURL(face.rawValue, "otf") else { continue }

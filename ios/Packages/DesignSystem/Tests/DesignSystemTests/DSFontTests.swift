@@ -28,4 +28,10 @@ struct DSFontTests {
     func licenseIsBundled() {
         #expect(DSFont.resourceURL("OFL", "txt") != nil)
     }
+
+    @Test("설정에 보여 줄 라이선스 고지 전문을 읽는다")
+    func licenseTextReads() {
+        let text = DSFont.licenseText ?? ""
+        #expect(text.contains("SIL Open Font License"))
+    }
 }

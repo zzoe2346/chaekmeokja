@@ -135,6 +135,8 @@ private struct SettingsContent: View {
                     Button("이용약관") { model.openTerms() }
                     Button("개인정보 처리방침") { model.openPrivacy() }
                     Button("문의하기") { model.openSupport() }
+                    // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
+                    NavigationLink("오픈소스 라이선스") { OpenSourceLicensesView() }
                 }
                 .foregroundStyle(.primary)
             }

@@ -137,17 +137,24 @@ private struct ActionDetailContent: View {
             Text("이 해보기가 나온 문장")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.inkSecondary)
-                .padding(.horizontal, 8)
+                // 카드 안쪽 글자와 같은 선(QA4-10).
+                .padding(.horizontal, 16)
             ForEach(model.sourceCards) { card in
                 Button {
                     model.selectSource(at: card.id)
                 } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(card.text)
-                                .font(.body.weight(card.isDeleted ? .regular : .semibold))
-                                .foregroundStyle(card.isDeleted ? DSColor.inkTertiary : DSColor.ink)
-                                .multilineTextAlignment(.leading)
+                            // 문장 본문은 본명조, 지운 문장 안내는 시스템 글꼴(QA4-04).
+                            Group {
+                                if card.isDeleted {
+                                    Text(card.text).font(.body)
+                                } else {
+                                    Text(card.text).sentenceStyle(.sentence)
+                                }
+                            }
+                            .foregroundStyle(card.isDeleted ? DSColor.inkTertiary : DSColor.ink)
+                            .multilineTextAlignment(.leading)
                             Text(card.label)
                                 .font(.caption)
                                 .foregroundStyle(DSColor.inkTertiary)

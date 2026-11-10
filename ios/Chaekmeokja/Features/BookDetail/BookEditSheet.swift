@@ -21,7 +21,7 @@ struct BookEditSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("[책 제목]", text: $model.editTitle)
+                    TextField("책 제목", text: $model.editTitle)
                     if let message = model.editTitleError {
                         Text(message)
                             .font(.footnote)

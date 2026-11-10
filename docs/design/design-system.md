@@ -66,7 +66,7 @@
 | `.caption2` | 11/13 | Regular | 최소 크기. 이보다 작게 쓰지 않는다 |
 
 - Light, Thin, Ultralight 굵기는 쓰지 않는다(HIG).
-- **문장 스타일**은 본명조를 iOS 스타일 크기에 맞추고 한글 줄 간격을 더한다: `quote-hero`(본명조 SemiBold, .title2 크기 + 줄 간격 4), `sentence`(본명조 SemiBold, .body 크기 + 3), `sentence-muted`(본명조 Regular, .body 크기 + 3). 문장 본문이 아닌 글자(해보기 문구, 출처, 제목)에는 쓰지 않는다.
+- **문장 스타일**은 본명조를 iOS 스타일 크기에 맞추고 한글 줄 간격을 더한다: `quote-hero`(본명조 SemiBold, .title2 크기 + 줄 간격 4), `sentence`(본명조 SemiBold, .body 크기 + 3), `sentence-muted`(본명조 Regular, .body 크기 + 3), `sentence-footnote`(본명조 Regular, .footnote 크기 + 2, 해보기 카드에 붙는 출처 문장). 문장 본문이 아닌 글자(해보기 문구, 출처, 제목)에는 쓰지 않는다.
 - 본명조 파일은 SIL Open Font License 1.1이다. 앱에 `OFL.txt`를 같이 넣고, 글꼴 파일을 고치거나 잘라 쓰지 않는다.
 - 글자 크기를 키웠을 때 문장은 잘리지 않고 여러 줄로 줄바꿈되게 한다(`.lineLimit(nil)`).
 - 타이머는 48pt를 `@ScaledMetric(relativeTo: .largeTitle)`로 지정해 글자 크기 설정을 따르게 하고, 숫자는 `.monospacedDigit()`.
