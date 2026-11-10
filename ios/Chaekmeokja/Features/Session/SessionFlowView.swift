@@ -6,6 +6,17 @@ struct SessionFlowView: View {
     let route: SessionRoute
 
     var body: some View {
+        // 단계가 바뀌면 다음 화면이 옆에서 밀려 들어온다. 흐름은 앞으로만 가서 뒤로 가기는 없다.
+        ZStack {
+            step
+                .id(route)
+                .transition(.push(from: .trailing))
+        }
+        .animation(.smooth, value: route)
+    }
+
+    @ViewBuilder
+    private var step: some View {
         switch route {
         case .reading(let sessionId):
             ReadingView(

@@ -24,6 +24,7 @@ struct ActionSuggestView: View {
                 }
                 bottom
             }
+            .animation(.smooth, value: model.phase)
             .padding(.horizontal, DSSpacing.s4)
             .background(DSColor.bg)
             .navigationTitle("해보기")

@@ -12,16 +12,25 @@ struct SummaryView: View {
 
     var body: some View {
         VStack(spacing: DSSpacing.s3) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                    content
+            if model.phase == .loading {
+                // 불러오는 동안은 가운데 로딩만. 확인은 내용과 함께 나타난다.
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                        content
+                    }
+                    .padding(.top, DSSpacing.s8)
                 }
-                .padding(.top, DSSpacing.s8)
+                .transition(.opacity)
+                Button("확인") { model.confirm() }
+                    .dsPrimary()
+                    .padding(.bottom, DSSpacing.s6)
+                    .transition(.opacity)
             }
-            Button("확인") { model.confirm() }
-                .dsPrimary()
-                .padding(.bottom, DSSpacing.s6)
         }
+        .animation(.smooth, value: model.phase)
         .padding(.horizontal, DSSpacing.s4)
         .background(DSColor.bg)
         .task { await model.onAppear() }
@@ -38,9 +47,8 @@ struct SummaryView: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .padding(DSSpacing.s8)
+            // 로딩은 body가 가운데에 따로 그린다.
+            EmptyView()
         case .failed:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 Text(model.statusTitle ?? "").font(.headline)
