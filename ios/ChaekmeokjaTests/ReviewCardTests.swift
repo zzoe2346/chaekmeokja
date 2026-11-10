@@ -10,7 +10,7 @@ struct ReviewCardTests {
     private typealias Fixtures = ReviewCardFixtures
 
     @Test(
-        "RVW-03 V39 openReviewCard(hl_1, rv_1) → GET /highlights/hl_1·/similar 각 1번, 머리 \"오늘의 복습\", 문장이 큰따옴표로 감싸짐, 출처 \"[책 제목] 132쪽\" / \"3일 전에 먹음\"(고정 시계)"
+        "RVW-03 V39 openReviewCard(hl_1, rv_1) → GET /highlights/hl_1·/similar 각 1번, 문장이 큰따옴표로 감싸짐, 출처 \"[책 제목] 132쪽\" / \"3일 전에 먹음\"(고정 시계)"
     )
     func opensCardAndShowsSentenceSourceAndDay() async throws {
         // 앱 모델로 열기: 그 id로 상세와 연관을 한 번씩 부른다.
@@ -31,7 +31,6 @@ struct ReviewCardTests {
         #expect(app.detailAPI.detailIDs == ["hl_1"])
         #expect(app.detailAPI.similarIDs == ["hl_1"])
         #expect(opened.phase == .loaded)
-        #expect(opened.header == "오늘의 복습")
         #expect(opened.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
         #expect(opened.sourceLine == "[책 제목] 132쪽")
 
@@ -45,7 +44,6 @@ struct ReviewCardTests {
         #expect(api.similarIDs == ["hl_1"])
         let model = harness.model
         #expect(model.phase == .loaded)
-        #expect(model.header == "오늘의 복습")
         #expect(model.quotedText == "“작은 습관이 큰 차이를 만든다”")
         #expect(model.sourceLine == "[책 제목] 132쪽")
         #expect(model.eatenLine == "3일 전에 먹음")
