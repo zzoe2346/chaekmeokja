@@ -174,7 +174,6 @@ private struct BookDetailContent: View {
                     if let all = model.allHighlightsText {
                         NavigationLink(all) {
                             MySentencesView(bookId: model.id)
-                                .toolbar(.hidden, for: .tabBar)
                         }
                         .foregroundStyle(Color.accentColor)
                     }
@@ -256,7 +255,7 @@ private struct BookDetailContent: View {
     }
 }
 
-/// "해보기 N개 모두 보기": S14 목록 화면을 이 책으로 거른 것. 머리는 책 제목, 탭 바 없음.
+/// "해보기 N개 모두 보기": S14 목록 화면을 이 책으로 거른 것. 머리는 책 제목, 탭 바는 남긴다(IOS-23).
 struct BookActionListView: View {
     let bookId: String
     let title: String
@@ -268,6 +267,5 @@ struct BookActionListView: View {
             title: title,
             isRoot: false
         )
-        .toolbar(.hidden, for: .tabBar)
     }
 }

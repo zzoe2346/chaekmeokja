@@ -49,8 +49,8 @@ flowchart TD
     S16 -->|확인| S03
     S16 -->|연관 있는 문장| S13[S13 문장 상세]
     S12 -->|문장 누르기| S13
-    S03 -->|최근에 먹은 문장| S13
-    S03 -->|오늘의 복습 문장| S16
+    S03 -->|최근 문장| S13
+    S03 -->|오늘의 문장| S16
     S14 -->|해보기 누르기| S18[S18 해보기 상세]
     S18 -->|출처 문장| S13
     S13 -.->|이 문장의 해보기| S18
@@ -105,7 +105,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 나이 확인·약관 고지(AUTH-04) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
 | S02 | 온보딩 | 시작 | MVP 제외. 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
-| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), 읽는 중인 책, 오늘의 복습 문장, 최근 문장, 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
+| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장", 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 닫기 없음. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
 | S06 | 촬영 | 독서 세션 | 카메라, 찍으면 썸네일이 잠깐(P-CAP-01) 떠 있다가 자동으로 S05로 복귀(그동안 다시 찍기 가능). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
@@ -118,7 +118,7 @@ flowchart LR
 | S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 아래 "AI로 고치기"와 "직접 고치기" 버튼(MY-05). 쪽수 고치기와 삭제는 오른쪽 위 더 보기 메뉴. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `POST …/ai-correction`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
 | S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=` |
-| S16 | 복습 카드 | 알림 | 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
+| S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
 | S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 삭제(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구(눌러서 고치기), 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기", 삭제 버튼(MY-07, MY-08) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
@@ -135,6 +135,7 @@ flowchart LR
 | S01 로그인 | Apple 로그인 버튼 하나 | `v2-Login` | `work/2026-10-30-auth/spec.md` AUTH-01 |
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
+| S03 서재·S12 내 문장 | 오늘의 문장 카드와 색 표지, 문장 카드(2026-11-10 새 모양) | `D-Merged`, `Quote-Mark` 1안 ([분위기 시안 캔버스](https://claude.ai/artifact/8xpAtRpFEheq53GFh1Wkny)) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-19~IOS-21 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
 | S03 서재 | 읽는 책이 없을 때 | `v2-LibraryEmpty` | LIB-01 |
 | S04 책 추가 | 제목과 저자 시트 | `v2-BookAdd` | `work/2026-11-04-book-library/spec.md` LIB-03 |
@@ -171,6 +172,8 @@ flowchart LR
 | S15 책 상세 | 더 보기 메뉴(고치기, 다 읽음, 지우기) | `v2-BookMenu` | LIB-05, LIB-06 |
 | S15 책 상세 | 책 지우기 확인 | `v2-BookDelete` | LIB-05, P-DATA-02 |
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | `v2-ReviewCard` | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
+| S16 복습 카드 | 큰 시트로 띄우기 | `Decide-Sheet` (분위기 시안 캔버스) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-22 |
+| 공통 | 탭 안 아래 화면(S15, S17, 계정 삭제)에서도 탭 바 남김 | `Decide-TabBar` (분위기 시안 캔버스) | IOS-23 |
 | S17 설정 | 복습 알림, 계정, 도움말, 계정 삭제 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
 | S17 설정 | 기기 알림 꺼짐, 올리는 중이라 로그아웃 막힘 | `v2-SettingsBlocked` | SET-01, SET-04 |
 | S17 설정 | 알림 시간 고르기(30분 단위) | `v2-TimePicker` | SET-01 |

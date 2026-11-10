@@ -47,6 +47,8 @@ Reviewed: none
 | 카드 누름 강조가 plain 스타일로 사라짐, 누름 테스트 없음 | Low | kept | 기기에서 볼 것 | sentence-cards |
 | 로그아웃 때 시트에 앞 사용자 카드가 남나(권한) | Low | kept | `reviewCard`를 비우면 시트가 닫힘, V14가 확인 | review-sheet |
 | X와 확인이 같은 `close()`라 테스트가 둘을 가르지 못함 | Low | kept | 두 버튼 모두 뷰에서 `close()`를 부름, 결과가 같음 | review-sheet |
+| V15 글자 검사가 `toolbarVisibility`나 다른 공백 꼴을 못 잡음 | Low | kept | spec이 `git grep` 글자 일치로 정함, 지금 다른 꼴 없음 | tab-bar |
+| 계정 삭제 흐름 중 탭 바로 다른 탭에 나갈 수 있음 | Low | kept | 시안 Decide-TabBar 결정, 삭제는 마지막 확인 단계에서만 | tab-bar |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -61,3 +63,4 @@ Reviewed: none
 - sentence-cards: 카드 모양(여백, 모서리, 배경, 4줄, 구분선 숨김, 다크·대비 증가·큰 글자)과 카드 누름으로 S13 열기는 확인 안 함
 - sentence-cards: V16은 리터럴 `"“"`만 잡음. `\u{201C}`로 넣은 따옴표는 못 잡음
 - review-sheet: `.sheet`를 `.fullScreenCover`로 되돌려도 테스트는 통과함. 큰 시트, 드래그 표시, 실제 밀어 닫기 손짓, 시트 안 push는 기기에서 봄
+- tab-bar: S15·S17·계정 삭제에서 탭 바가 실제로 보이는지, 목록 끝을 가리지 않는지, screens.md 문구는 테스트 없음
