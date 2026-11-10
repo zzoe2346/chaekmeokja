@@ -32,6 +32,8 @@ struct MySentencesView: View {
                 }
             } else {
                 ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(DSColor.bg)
             }
         }
         .task {
@@ -63,6 +65,9 @@ private struct MySentencesContent: View {
 
     var body: some View {
         content
+            // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(DSColor.bg)
             .searchable(text: searchBinding, prompt: "문장, 책 제목, 저자 검색")
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
@@ -125,7 +130,8 @@ private struct MySentencesContent: View {
                     .buttonStyle(.plain)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 5, leading: DSSpacing.s4, bottom: 5, trailing: DSSpacing.s4))
+                    // 목록 칸이 이미 좌우 16pt를 띄운다. 줄 여백을 더하면 카드가 검색창보다 안쪽에 선다(QA3-03).
+                    .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
                     .task { await model.rowDidAppear(id: row.id) }
                 }
                 if let message = model.loadMoreMessage {

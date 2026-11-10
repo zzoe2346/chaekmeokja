@@ -17,6 +17,9 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $model.path) {
             content
+                // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(DSColor.bg)
                 .navigationTitle("서재")
                 .safeAreaInset(edge: .bottom) { startReadingBar }
                 .toolbar {
@@ -193,14 +196,19 @@ struct LibraryView: View {
     }
 
     private func pendingRow(_ item: Library.Pending) -> some View {
-        HStack {
+        // 큰 글자에서는 배지를 아래로 내려 제목이 눌리지 않게 한다(QA3-02).
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s2))
+            : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(model.titleText(for: item)).font(.headline)
                 Text("\(model.relativeText(for: item.endedAt))  \(item.bookTitle)")
                     .font(.subheadline)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(model.chipText(for: item))
                 .font(.footnote.weight(.semibold))
                 .padding(.horizontal, DSSpacing.s2)
