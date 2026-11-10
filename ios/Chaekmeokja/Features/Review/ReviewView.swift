@@ -23,6 +23,7 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             content
+                .animation(.smooth, value: model.loadState)
                 .navigationTitle("되짚어 보기")
                 .navigationSubtitle(model.positionText)
                 .navigationBarTitleDisplayMode(.inline)
