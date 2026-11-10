@@ -2,7 +2,7 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 내 문장(S12). 모양은 `v2-MySentences`, `v2-MySentencesA`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
+/// 내 문장(S12). 모양은 `D-Merged`·`Quote-Mark` 1안(분위기 시안 캔버스), `v2-MySentences`, `v2-MySentencesA`, `v2-MySentencesEmpty`, `v2-LoadError` 보드.
 ///
 /// 다른 폴더가 `MySentencesView(bookId:)`로 한 책으로 거른 채 연다. 문장 탭은 nil로 연다.
 /// 문장 탭(`bookId` nil)은 제 `NavigationStack`을 갖고, 한 책으로 연 것은 부른 쪽 스택에 S13을 쌓는다.
@@ -120,9 +120,12 @@ private struct MySentencesContent: View {
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
-                        MySentenceRow(row: row)
+                        MySentenceCard(row: row)
                     }
-                    .foregroundStyle(DSColor.ink)
+                    .buttonStyle(.plain)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 5, leading: DSSpacing.s4, bottom: 5, trailing: DSSpacing.s4))
                     .task { await model.rowDidAppear(id: row.id) }
                 }
                 if let message = model.loadMoreMessage {
@@ -152,25 +155,25 @@ private struct MySentencesContent: View {
     }
 }
 
-/// 목록 줄. 문장 최대 4줄, 아래 출처와 남긴 날.
-struct MySentenceRow: View {
+/// 문장 카드. 문장 최대 4줄, 아래 출처와 남긴 날 한 줄. 장식 따옴표와 색 막대는 두지 않는다(`D-Merged`, `Quote-Mark` 1안).
+struct MySentenceCard: View {
     let row: MySentencesModel.Row
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(row.text)
                 .sentenceStyle(.sentence)
+                .foregroundStyle(DSColor.ink)
+                .multilineTextAlignment(.leading)
                 .lineLimit(4)
-            HStack {
-                if let source = row.source {
-                    Text(source)
-                }
-                Spacer()
-                Text(row.savedText)
-            }
-            .font(.footnote)
-            .foregroundStyle(DSColor.inkSecondary)
+            Text(row.footerText)
+                .font(.caption)
+                .foregroundStyle(DSColor.inkSecondary)
         }
-        .padding(.vertical, DSSpacing.s1)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .contentShape(Rectangle())
     }
 }

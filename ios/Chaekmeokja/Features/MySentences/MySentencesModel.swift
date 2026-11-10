@@ -19,6 +19,12 @@ final class MySentencesModel {
         /// "책 제목, 132쪽", 쪽수가 없으면 "책 제목", 책이 없으면 nil.
         let source: String?
         let savedText: String
+
+        /// 카드 아래 한 줄. "책 제목, 132쪽, 3일 전", 책이 없으면 "3일 전".
+        var footerText: String {
+            guard let source else { return savedText }
+            return "\(source), \(savedText)"
+        }
     }
 
     /// 빈 상태와 불러오지 못함의 문구.
