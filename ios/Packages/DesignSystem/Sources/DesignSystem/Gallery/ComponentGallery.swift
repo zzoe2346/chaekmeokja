@@ -44,6 +44,7 @@
                         Cell("보조") { Button("다시 제안받기") {}.dsSecondary() },
                         Cell("유리") { Button("닫기") {}.dsGlass() },
                         Cell("강조 유리") { Button("촬영") {}.dsGlass(prominent: true) },
+                        Cell("강조 유리, 비활성") { Button("촬영") {}.dsGlass(prominent: true).disabled(true) },
                     ]
                 ),
                 Section(

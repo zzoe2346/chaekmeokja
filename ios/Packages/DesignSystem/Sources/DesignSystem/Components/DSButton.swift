@@ -22,6 +22,7 @@ public enum DSButtonKind: Equatable, Sendable {
 
 private struct DSButtonModifier: ViewModifier {
     let kind: DSButtonKind
+    @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
         styled(content)
@@ -49,7 +50,9 @@ private struct DSButtonModifier: ViewModifier {
         case .glass(let prominent):
             if prominent {
                 // 다크 모드 강조색은 밝아서 흰 글자가 묻힌다. on-brand 글자로 4.5:1을 지킨다(QA4-02).
-                content.buttonStyle(.glassProminent).controlSize(.large).foregroundStyle(DSColor.onBrand)
+                // 비활성이면 바탕이 회색이 되므로 글자도 시스템 비활성 색에 맡긴다(QA5-01).
+                content.buttonStyle(.glassProminent).controlSize(.large)
+                    .foregroundStyle(isEnabled ? AnyShapeStyle(DSColor.onBrand) : AnyShapeStyle(.secondary))
             } else {
                 content.buttonStyle(.glass).controlSize(.large)
             }
