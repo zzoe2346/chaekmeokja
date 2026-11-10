@@ -21,7 +21,19 @@ extension AppleCredential: CustomStringConvertible {
 public protocol AuthAPI: Sendable {
     /// - Throws: `APIError`
     func login(apple credential: AppleCredential) async throws
+    /// 개발용 로그인(`POST /auth/dev/login`). 서버가 `AUTH_DEV_LOGIN=true`일 때만 있다. 앱은 Debug 빌드에서만 부른다.
+    ///
+    /// - Parameter name: 영문 소문자, 숫자, `-`, 1~40자. 같은 이름이면 같은 계정이다.
+    /// - Throws: `APIError`. 서버에서 꺼져 있으면 404.
+    func login(dev name: String) async throws
     func logout() async
+}
+
+extension AuthAPI {
+    /// 개발용 로그인을 쓰지 않는 구현(테스트 가짜 등)의 기본값.
+    public func login(dev name: String) async throws {
+        throw APIError.unexpected(status: 404)
+    }
 }
 
 /// 로그인과 로그아웃. 받은 토큰은 `TokenStore`에 둔다.
@@ -30,17 +42,24 @@ extension APIService: AuthAPI {
     ///
     /// - Throws: `APIError`. 서버가 거절하면 `.server`, 저장소는 그대로다.
     public func login(apple credential: AppleCredential) async throws {
+        try await login(
+            provider: "apple",
+            body: .init(
+                authorizationCode: credential.authorizationCode,
+                nonce: credential.nonce,
+                token: credential.identityToken
+            )
+        )
+    }
+
+    public func login(dev name: String) async throws {
+        try await login(provider: "dev", body: .init(token: name))
+    }
+
+    private func login(provider: String, body: Components.Schemas.LoginRequest) async throws {
         let output: Operations.authLogin.Output
         do {
-            output = try await client.authLogin(
-                path: .init(provider: "apple"),
-                body: .json(
-                    .init(
-                        authorizationCode: credential.authorizationCode,
-                        nonce: credential.nonce,
-                        token: credential.identityToken
-                    ))
-            )
+            output = try await client.authLogin(path: .init(provider: provider), body: .json(body))
         } catch {
             throw APIError.from(error)
         }

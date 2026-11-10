@@ -37,6 +37,13 @@ struct SignInView: View {
             }
             .dsPrimary()
             .disabled(model.isSigningIn)
+            #if DEBUG
+                Button("개발용 로그인") {
+                    Task { await model.signInForDevelopment() }
+                }
+                .frame(maxWidth: .infinity)
+                .disabled(model.isSigningIn)
+            #endif
         }
         .padding(.horizontal, DSSpacing.s6)
         .padding(.bottom, DSSpacing.s6)

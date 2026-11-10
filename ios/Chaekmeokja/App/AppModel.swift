@@ -208,6 +208,21 @@ final class AppModel {
         await routeSignedIn(config: config)
     }
 
+    #if DEBUG
+        /// 개발용 로그인(Debug 빌드만). Apple 로그인 없이 `name` 계정으로 들어간다. 서버에서 `AUTH_DEV_LOGIN=true`여야 한다.
+        func signInForDevelopment(name: String) async throws {
+            guard !isAuthenticating, state == .signIn else { return }
+            isAuthenticating = true
+            defer { isAuthenticating = false }
+            try await authAPI.login(dev: name)
+            guard let config else {
+                await start()
+                return
+            }
+            await routeSignedIn(config: config)
+        }
+    #endif
+
     /// 약관 화면 "시작하기". 지금 `/app-config` 버전으로 확인한다.
     ///
     /// 200이면 탭으로 간다. 422(버전이 바뀜)면 `/app-config`를 다시 받아 버전을 바꾸고 약관 화면에 남는다.
