@@ -9,10 +9,10 @@
 
 | ID | Screen | Severity | Status | PR |
 | --- | --- | --- | --- | --- |
-| QA1-01 | S03 책 고르기, S05 독서 중 | P0 | fixed | 이 PR |
-| QA1-02 | S05 독서 중 | P0 | fixed | 이 PR |
-| QA1-03 | S19 업데이트 필요 | P1 | fixed | 이 PR |
-| QA1-04 | S12 책으로 보기 시트 | P1 | fixed | 이 PR (QA1-01로) |
+| QA1-01 | S03 책 고르기, S05 독서 중 | P0 | fixed | #253 |
+| QA1-02 | S05 독서 중 | P0 | fixed | #253 |
+| QA1-03 | S19 업데이트 필요 | P1 | fixed | #253 |
+| QA1-04 | S12 책으로 보기 시트 | P1 | fixed | #253 (QA1-01로) |
 | QA1-05 | S04 책 추가 | P1 | open | 다시 확인 필요 |
 | QA1-06 | S04 책 추가, S15 고치기 | P2 | open | |
 | QA1-07 | S17 설정 | P2 | open | |
