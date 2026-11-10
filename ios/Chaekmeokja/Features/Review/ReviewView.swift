@@ -549,7 +549,7 @@ private struct SplitSheet: View {
                     Button("취소", action: onCancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료", action: onDone).disabled(points.isEmpty)
+                    Button("완료", role: .confirm, action: onDone).disabled(points.isEmpty)
                 }
             }
         }
@@ -596,7 +596,7 @@ private struct ManualInputSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") {
+                    Button("저장", role: .confirm) {
                         model.addManualText(text)
                         onDone()
                     }

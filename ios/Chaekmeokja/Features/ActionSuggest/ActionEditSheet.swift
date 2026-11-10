@@ -47,7 +47,7 @@ struct ActionEditSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") { model.finishEdit() }
+                    Button("완료", role: .confirm) { model.finishEdit() }
                         .disabled(!model.isEditDoneEnabled)
                 }
             }

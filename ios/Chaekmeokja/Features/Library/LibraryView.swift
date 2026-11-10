@@ -229,6 +229,8 @@ struct LibraryView: View {
                 )
             }
         } else {
+            let isCarousel =
+                LibraryModel.coverLayout(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize) == .carousel
             Section {
                 switch LibraryModel.coverLayout(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize) {
                 case .carousel:
@@ -238,10 +240,12 @@ struct LibraryView: View {
                                 coverCell(book)
                             }
                         }
-                        .padding(.horizontal, DSSpacing.s4)
+                        // 행이 화면 끝까지 넓어진 만큼 안쪽 여백을 늘려 제목 글자와 맞춘다.
+                        .padding(.horizontal, DSSpacing.s8)
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 case .list:
                     ForEach(model.coverBooks) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
@@ -259,7 +263,11 @@ struct LibraryView: View {
                             .accessibilityLabel(model.allReadingBooksText ?? "모두 보기")
                     }
                 }
+                // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
+                .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
             }
+            // 표지 줄은 행 테두리가 아니라 화면 끝에서 잘리게 섹션을 화면 너비로 편다.
+            .listSectionMargins(.horizontal, isCarousel ? 0 : nil)
         }
     }
 

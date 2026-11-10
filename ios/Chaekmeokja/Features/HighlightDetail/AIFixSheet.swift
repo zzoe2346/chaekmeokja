@@ -67,7 +67,7 @@ struct AIFixSheet: View {
                     .disabled(model.isApplyingAIFix)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("적용") { Task { await model.applyAIFix() } }
+                Button("적용", role: .confirm) { Task { await model.applyAIFix() } }
                     .disabled(model.isApplyingAIFix)
             }
         } else {

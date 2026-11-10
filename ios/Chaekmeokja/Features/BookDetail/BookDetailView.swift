@@ -137,7 +137,8 @@ private struct BookDetailContent: View {
         List {
             header
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                // 표지가 아래 섹션 머리와 카드 안 글자와 같은 선에 서게(행 칸 16pt + 줄 여백 16pt).
+                .listRowInsets(EdgeInsets(top: 0, leading: DSSpacing.s4, bottom: 0, trailing: DSSpacing.s4))
             if model.showsSessions {
                 Section("독서 기록") {
                     ForEach(model.sessionRows) { row in
