@@ -148,11 +148,14 @@ struct ActionRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 4) {
+            // 동그라미는 첫 줄 높이에 두고, 누르는 자리는 44pt 네모로 넓힌다.
             Button(action: onToggle) {
                 Image(systemName: row.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(row.isDone ? Color.accentColor : DSColor.inkSecondary)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .topLeading)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.isDone ? "해본 것으로 표시됨" : "해본 것으로 표시")

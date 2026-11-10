@@ -11,8 +11,9 @@ struct ReviewCardView: View {
                 .navigationTitle(model.header)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("닫기", systemImage: "xmark") { model.close() }
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { model.close() }
+                            .accessibilityLabel("닫기")
                     }
                 }
                 .appRouteDestinations()

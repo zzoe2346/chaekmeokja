@@ -10,21 +10,31 @@ struct ActionSuggestView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            header
-            ScrollView {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(ActionSuggestModel.title)
-                        .font(.title2.bold())
-                        .padding(.horizontal, DSSpacing.s1)
-                        .padding(.top, DSSpacing.s3)
-                    content
+        // 닫기는 표준 도구 막대에 둔다(H-13). 되짚어 보기(`ReviewView`)와 같은 모양.
+        NavigationStack {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                        Text(ActionSuggestModel.title)
+                            .font(.title2.bold())
+                            .padding(.horizontal, DSSpacing.s1)
+                            .padding(.top, DSSpacing.s3)
+                        content
+                    }
+                }
+                bottom
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .background(DSColor.bg)
+            .navigationTitle("해보기")
+            .navigationSubtitle(model.headerText ?? "")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { model.close() }
                 }
             }
-            bottom
         }
-        .padding(.horizontal, DSSpacing.s4)
-        .background(DSColor.bg)
         .task { await model.onAppear() }
         .sheet(
             isPresented: Binding(
@@ -32,26 +42,6 @@ struct ActionSuggestView: View {
         ) {
             ActionEditSheet(model: model)
         }
-    }
-
-    private var header: some View {
-        HStack {
-            Button {
-                model.close()
-            } label: {
-                Image(systemName: "xmark")
-                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-            }
-            .dsGlass()
-            .accessibilityLabel("닫기")
-            Spacer()
-            Text(model.headerText ?? "")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.inkSecondary)
-            Spacer()
-            Color.clear.frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-        }
-        .padding(.top, DSSpacing.s2)
     }
 
     @ViewBuilder

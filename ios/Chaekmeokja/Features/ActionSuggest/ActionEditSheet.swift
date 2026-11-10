@@ -4,6 +4,16 @@ import SwiftUI
 /// 제안 문구 고치기(ACT-03). 저장 전이라 기기에만 둔다.
 struct ActionEditSheet: View {
     let model: ActionSuggestModel
+    /// 시트를 열 때의 문구. 고쳤는지 이것과 견준다.
+    @State private var initialText: String
+    @State private var isConfirmingDiscard = false
+
+    init(model: ActionSuggestModel) {
+        self.model = model
+        _initialText = State(initialValue: model.editText)
+    }
+
+    private var isDirty: Bool { model.editText != initialText }
 
     var body: some View {
         NavigationStack {
@@ -28,7 +38,13 @@ struct ActionEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { model.cancelEdit() }
+                    Button("취소") {
+                        if isDirty { isConfirmingDiscard = true } else { model.cancelEdit() }
+                    }
+                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
+                        Button("변경 사항 버리기", role: .destructive) { model.cancelEdit() }
+                        Button("계속 고치기", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("완료") { model.finishEdit() }
@@ -37,5 +53,6 @@ struct ActionEditSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .interactiveDismissDisabled(isDirty)
     }
 }

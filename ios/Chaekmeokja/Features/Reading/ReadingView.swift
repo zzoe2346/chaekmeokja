@@ -5,6 +5,8 @@ import SwiftUI
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase
+    /// 시계 글자 크기. 큰 글자 설정을 따라 커진다(H-12).
+    @ScaledMetric(relativeTo: .largeTitle) private var timerSize = 64.0
 
     init(model: ReadingModel) {
         _model = State(initialValue: model)
@@ -12,24 +14,25 @@ struct ReadingView: View {
 
     var body: some View {
         VStack(spacing: DSSpacing.s4) {
-            HStack {
-                Spacer()
+            // 큰 글자에서 제목과 사진 수가 겹치지 않게 위아래로 둔다(H-12).
+            VStack(spacing: DSSpacing.s1) {
+                Text(model.bookTitle ?? "")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
                 if let photos = model.photoCountText {
                     Text(photos)
                         .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
-            .overlay {
-                Text(model.bookTitle ?? "")
-                    .font(.headline)
-                    .lineLimit(1)
-            }
+            .frame(maxWidth: .infinity)
             Spacer()
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 Text(model.elapsedText ?? "")
-                    .font(.system(size: 64, weight: .semibold, design: .rounded))
+                    .font(.system(size: timerSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
             }
             Text("책에 집중하세요")
                 .font(.subheadline)

@@ -37,6 +37,7 @@ struct SettingsView: View {
 private struct SettingsContent: View {
     let model: SettingsModel
     @Environment(\.openHighlight) private var openRoute
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     var body: some View {
         switch model.phase {
@@ -129,21 +130,23 @@ private struct SettingsContent: View {
                     }
             }
 
+            // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
             Section("도움말") {
-                Button("이용약관") { model.openTerms() }
-                Button("개인정보 처리방침") { model.openPrivacy() }
-                Button("문의하기") { model.openSupport() }
+                Group {
+                    Button("이용약관") { model.openTerms() }
+                    Button("개인정보 처리방침") { model.openPrivacy() }
+                    Button("문의하기") { model.openSupport() }
+                }
+                .foregroundStyle(.primary)
             }
-            .foregroundStyle(.primary)
 
+            // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다(QA1-08).
             Section {
                 Button("계정 삭제", role: .destructive) { openRoute(.accountDelete) }
                     .frame(maxWidth: .infinity)
+            } footer: {
                 Text(model.versionText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
@@ -168,6 +171,9 @@ private struct SettingsContent: View {
                     .padding()
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
+                        // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
+                        AccessibilityNotification.Announcement(banner).post()
+                        guard !voiceOverEnabled else { return }
                         try? await Task.sleep(for: .seconds(4))
                         model.dismissBanner()
                     }

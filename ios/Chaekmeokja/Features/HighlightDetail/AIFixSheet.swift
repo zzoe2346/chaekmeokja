@@ -72,7 +72,8 @@ struct AIFixSheet: View {
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
-                Button("닫기") { model.cancelAIFix() }
+                Button(role: .close) { model.cancelAIFix() }
+                    .accessibilityLabel("닫기")
             }
         }
     }

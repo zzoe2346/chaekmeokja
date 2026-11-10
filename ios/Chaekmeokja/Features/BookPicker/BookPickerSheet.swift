@@ -73,8 +73,9 @@ struct BookPickerSheet: View {
             .navigationTitle("어떤 책을 읽을까요?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("닫기", systemImage: "xmark") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                        .accessibilityLabel("닫기")
                 }
             }
         }

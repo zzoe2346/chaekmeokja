@@ -112,8 +112,9 @@ private struct MySentencesContent: View {
                         systemImage: "quote.opening",
                         description: empty.detail.map { Text($0) }
                     )
-                    // 빈 상태는 목록 줄이 아니다. 줄 구분선을 그리지 않는다(QA1-09).
+                    // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다(QA1-09, QA1-12).
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 }
                 ForEach(model.rows) { row in
                     Button {
@@ -143,11 +144,10 @@ private struct MySentencesContent: View {
                             .labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(.bordered)
-                    .controlSize(.small)
                 }
             }
         }
-        .listStyle(.plain)
+        // 서재, 해보기 탭과 같은 기본 목록 모양(QA1-12).
         .refreshable { await model.refresh() }
     }
 }

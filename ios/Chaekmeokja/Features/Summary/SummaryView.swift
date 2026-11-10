@@ -4,6 +4,7 @@ import SwiftUI
 /// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "확인"이 나가는 길이다.
 struct SummaryView: View {
     @State private var model: SummaryModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: SummaryModel) {
         _model = State(initialValue: model)
@@ -67,7 +68,7 @@ struct SummaryView: View {
         }
         .padding(.horizontal, DSSpacing.s1)
         .padding(.bottom, DSSpacing.s3)
-        HStack(spacing: 0) {
+        statsLayout {
             stat(value: model.readTimeText, label: "읽은 시간")
             Divider()
             stat(value: model.photoCountText, label: "찍은 사진")
@@ -111,6 +112,12 @@ struct SummaryView: View {
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.horizontal, DSSpacing.s1)
         }
+    }
+
+    /// 숫자 셋. 아주 큰 글자에서는 세 칸이 눌리지 않게 위아래로 쌓는다(H-12).
+    private var statsLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DSSpacing.s3)) : AnyLayout(HStackLayout(spacing: 0))
     }
 
     private func stat(value: String, label: String) -> some View {
