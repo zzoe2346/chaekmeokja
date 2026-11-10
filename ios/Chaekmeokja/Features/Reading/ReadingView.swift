@@ -55,6 +55,15 @@ struct ReadingView: View {
             }
             .dsPrimary()
             .disabled(model.isEnding || (model.session == nil && model.message == nil))
+            // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 이 화면은 독서 끝 말고 나가는 길이 없다(QA1-02).
+            if model.session == nil, model.message != nil {
+                Button("독서 끝") {
+                    Task { await model.endReading() }
+                }
+                .font(.subheadline)
+                .foregroundStyle(DSColor.inkSecondary)
+                .disabled(model.isEnding)
+            }
         }
         .padding(DSSpacing.s4)
         .interactiveDismissDisabled()

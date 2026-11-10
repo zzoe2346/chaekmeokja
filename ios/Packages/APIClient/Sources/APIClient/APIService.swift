@@ -24,12 +24,13 @@ public final class APIService: Sendable {
         self.transport = transport
         let refresher = TokenRefresher(
             tokenStore: tokenStore,
-            refreshClient: Client(serverURL: baseURL, transport: transport),
+            refreshClient: Client(serverURL: baseURL, configuration: .server, transport: transport),
             onLoggedOut: { continuation.yield(.loggedOut) }
         )
         let authMiddleware = AuthMiddleware(tokenStore: tokenStore, refresher: refresher)
         self.authMiddleware = authMiddleware
-        self.client = Client(serverURL: baseURL, transport: transport, middlewares: [authMiddleware])
+        self.client = Client(
+            serverURL: baseURL, configuration: .server, transport: transport, middlewares: [authMiddleware])
     }
 
     /// 앱이 쓰는 서비스. `URLSession`으로 보낸다.
