@@ -48,7 +48,8 @@ private struct DSButtonModifier: ViewModifier {
                 .controlSize(.large)
         case .glass(let prominent):
             if prominent {
-                content.buttonStyle(.glassProminent).controlSize(.large)
+                // 다크 모드 강조색은 밝아서 흰 글자가 묻힌다. on-brand 글자로 4.5:1을 지킨다(QA4-02).
+                content.buttonStyle(.glassProminent).controlSize(.large).foregroundStyle(DSColor.onBrand)
             } else {
                 content.buttonStyle(.glass).controlSize(.large)
             }

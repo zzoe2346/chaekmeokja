@@ -168,10 +168,16 @@ struct ActionRow: View {
                     .strikethrough(row.isDone)
                     .foregroundStyle(row.isDone ? DSColor.inkSecondary : DSColor.ink)
                 if let source = row.sourceText {
-                    Text(source)
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.inkSecondary)
-                        .lineLimit(1)
+                    // 문장 본문은 본명조, "지운 문장" 안내는 시스템 글꼴(QA4-04).
+                    Group {
+                        if row.sourceIsSentence {
+                            Text(source).sentenceStyle(.footnote)
+                        } else {
+                            Text(source).font(.footnote)
+                        }
+                    }
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .lineLimit(1)
                 }
                 HStack {
                     Text(row.bookTitle ?? "")

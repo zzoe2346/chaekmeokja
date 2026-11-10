@@ -232,6 +232,13 @@ final class ReviewModel {
         loadState == .loaded && pendingUploads == 0 && !hasDigesting && !isCompleting && !isSaving
     }
 
+    /// 넘겨 볼 사진이 한 장도 없을 때 본문에 보일 안내(QA4-03). 서버에 등록만 되고 이 기기 큐에 없는 사진은
+    /// 다른 기기(또는 지우기 전 설치)에서 찍은 것이라 여기서 올릴 수 없다.
+    var emptyState: ReviewEmptyState? {
+        guard loadState == .loaded, photos.isEmpty else { return nil }
+        return pendingUploads > 0 ? .uploading : .notUploaded
+    }
+
     var completeHint: String? {
         if pendingUploads > 0 { return "다 올라가면 마칠 수 있어요. 닫아도 이어서 하기에 남아요" }
         if hasDigesting { return "소화가 끝나면 마칠 수 있어요" }
@@ -243,6 +250,8 @@ final class ReviewModel {
     }
 
     var nextButtonText: String {
+        // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
+        if photos.isEmpty { return "마치기" }
         let count = current.flatMap { selections[$0.photoId] }?.keepCount ?? 0
         let isLast = index >= photos.count - 1
         return isLast ? "\(count)개 남기고 마치기" : "\(count)개 남기고 다음 사진"
@@ -745,4 +754,26 @@ final class ReviewModel {
 
 extension ReviewModel: CustomStringConvertible {
     nonisolated var description: String { "ReviewModel" }
+}
+
+/// 되짚어 보기에 넘겨 볼 사진이 없을 때의 안내.
+enum ReviewEmptyState: Equatable {
+    /// 이 기기 큐에서 아직 올리는 중.
+    case uploading
+    /// 서버에 등록만 되고 이 기기에는 없음.
+    case notUploaded
+
+    var title: String {
+        switch self {
+        case .uploading: "사진을 올리고 있어요"
+        case .notUploaded: "사진이 아직 올라오지 않았어요"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .uploading: "다 올라가면 여기서 문장을 고를 수 있어요"
+        case .notUploaded: "사진을 찍은 기기에서 앱을 열면 사진이 올라가요. 그다음 여기서 문장을 고를 수 있어요"
+        }
+    }
 }

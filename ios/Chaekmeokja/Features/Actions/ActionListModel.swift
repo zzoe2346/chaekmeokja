@@ -32,6 +32,9 @@ final class ActionListModel {
         let dateText: String
         /// 체크와 취소선.
         let isDone: Bool
+
+        /// 출처가 사용자가 먹은 문장 본문인지(“…”로 감싼 것). "지운 문장" 안내는 아니다.
+        var sourceIsSentence: Bool { sourceText?.hasPrefix("“") == true }
     }
 
     static let pageSize = 20

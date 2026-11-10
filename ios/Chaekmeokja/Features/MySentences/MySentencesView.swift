@@ -149,8 +149,11 @@ private struct MySentencesContent: View {
                     Button {
                         model.isBookSheetPresented = true
                     } label: {
-                        Label(model.chipTitle, systemImage: "chevron.down")
-                            .labelStyle(.titleAndIcon)
+                        // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
+                        HStack(spacing: DSSpacing.s1) {
+                            Text(model.chipTitle)
+                            Image(systemName: "chevron.down").imageScale(.small)
+                        }
                     }
                     .buttonStyle(.bordered)
                 }

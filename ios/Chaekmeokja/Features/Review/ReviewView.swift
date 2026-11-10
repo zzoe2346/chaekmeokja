@@ -116,7 +116,15 @@ struct ReviewView: View {
         VStack(spacing: 0) {
             banners
             ScrollView {
-                if let photo = model.current {
+                if let empty = model.emptyState {
+                    // 넘겨 볼 사진이 없으면 이유와 할 일을 알린다(QA4-03).
+                    ContentUnavailableView {
+                        Label(empty.title, systemImage: "icloud.and.arrow.up")
+                    } description: {
+                        Text(empty.detail)
+                    }
+                    .padding(.top, DSSpacing.s8)
+                } else if let photo = model.current {
                     VStack(alignment: .leading, spacing: DSSpacing.s4) {
                         photoCard(photo)
                         sentences(photo)
@@ -299,8 +307,9 @@ struct ReviewView: View {
             Button {
                 model.toggle(row.range)
             } label: {
-                rowLabel(row.text, isSelected: row.isSelected, tag: row.kind == .recommended ? "추천" : nil)
-                    .font(model.showsKeySentences ? .title3 : .body)
+                rowLabel(
+                    row.text, isSelected: row.isSelected, tag: row.kind == .recommended ? "추천" : nil,
+                    style: model.showsKeySentences ? .sentence : .body)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(row.isSelected ? .isSelected : [])
@@ -335,7 +344,7 @@ struct ReviewView: View {
         }
     }
 
-    private func rowLabel(_ text: String, isSelected: Bool, tag: String?) -> some View {
+    private func rowLabel(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body) -> some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
@@ -345,7 +354,9 @@ struct ReviewView: View {
                     Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
                 }
                 // 문장은 끝까지 보인다(REV-11).
+                // 문장 본문은 본명조(QA4-04).
                 Text(text)
+                    .sentenceStyle(style)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -514,6 +525,7 @@ private struct SplitSheet: View {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     ForEach(Array(sentences.enumerated()), id: \.element.idx) { offset, sentence in
                         Text(sentence.text)
+                            .sentenceStyle(.body)
                             .fixedSize(horizontal: false, vertical: true)
                         if offset < sentences.count - 1 {
                             Button(points.contains(sentence.idx) ? "여기서 나눠요" : "여기서 나누기") {

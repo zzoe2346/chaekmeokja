@@ -204,7 +204,7 @@ struct LibraryView: View {
         return layout {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(model.titleText(for: item)).font(.headline)
-                Text("\(model.relativeText(for: item.endedAt))  \(item.bookTitle)")
+                Text("\(model.relativeText(for: item.endedAt)), \(item.bookTitle)")
                     .font(.subheadline)
                     .foregroundStyle(DSColor.inkSecondary)
             }
@@ -339,6 +339,8 @@ struct LibraryView: View {
                     .padding(.horizontal, DSSpacing.s2)
             }
             .dsGlass(prominent: true)
+            // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(QA4-06).
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .disabled(!model.canStartReading)
         }
         .padding(DSSpacing.s4)

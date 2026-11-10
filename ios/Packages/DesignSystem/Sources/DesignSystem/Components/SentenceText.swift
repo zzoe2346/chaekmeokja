@@ -45,6 +45,10 @@ struct SentenceText: UIViewRepresentable {
             self.init(
                 text, textStyle: .body, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
                 lineLimit: lineLimit, serif: style.serif)
+        case .footnote:
+            self.init(
+                text, textStyle: .footnote, lineSpacing: style.lineSpacing, color: color, lineLimit: lineLimit,
+                serif: style.serif)
         case .sentenceMuted, .body:
             self.init(
                 text, textStyle: .body, lineSpacing: style.lineSpacing, color: color, lineLimit: lineLimit,
