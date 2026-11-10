@@ -1,18 +1,38 @@
 import SwiftUI
 
-/// 문장 스타일. iOS 텍스트 스타일 위에 한글 줄 간격만 더한다(`design-system.md` "글자").
+/// 문장 스타일. 문장 본문 글꼴(본명조)을 iOS 텍스트 스타일 크기에 맞추고 한글 줄 간격을 더한다(`design-system.md` "글자").
 public enum SentenceStyle: Sendable {
     case quoteHero
     case sentence
     case sentenceMuted
     case body
 
-    public var font: Font {
+    /// 글자 크기 설정의 기준이 되는 iOS 텍스트 스타일.
+    public var textStyle: Font.TextStyle {
         switch self {
-        case .quoteHero: .title2.bold()
-        case .sentence: .body.weight(.semibold)
-        case .sentenceMuted, .body: .body
+        case .quoteHero: .title2
+        case .sentence, .sentenceMuted, .body: .body
         }
+    }
+
+    /// 본명조 굵기. 굵게 쓰는 문장은 SemiBold(넣은 굵기 중 가장 굵음).
+    public var serif: DSFont.Serif {
+        switch self {
+        case .quoteHero, .sentence: .semibold
+        case .sentenceMuted, .body: .regular
+        }
+    }
+
+    /// 기본 글자 크기(Large)에서의 크기. `.title2` 22pt, `.body` 17pt.
+    var baseSize: CGFloat {
+        switch self {
+        case .quoteHero: 22
+        case .sentence, .sentenceMuted, .body: 17
+        }
+    }
+
+    public var font: Font {
+        DSFont.serif(serif, size: baseSize, relativeTo: textStyle)
     }
 
     public var lineSpacing: CGFloat {

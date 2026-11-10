@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import SwiftUI
 
@@ -10,6 +11,7 @@ struct ChaekmeokjaApp: App {
     private let service: APIService
 
     init() {
+        DSFont.register()
         let tokenStore = KeychainTokenStore(service: "com.chaekmeokja.app.tokens")
         let baseURL = AppLinks.url(forInfoKey: "APIBaseURL") ?? URL(string: "https://api.chaekmeokja.app/v1")!
         let service = APIService.live(baseURL: baseURL, tokenStore: tokenStore)

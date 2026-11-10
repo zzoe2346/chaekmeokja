@@ -9,7 +9,7 @@
 ## 원칙
 
 1. **두 개의 층.** 탭 바·툴바 같은 기능 층은 Liquid Glass 표준 컴포넌트가 맡고, 그 아래 본문 층에서 책먹자다움(문장, 색, 카드)을 표현한다. 브랜드 색은 바 배경이 아니라 본문에 둔다(HIG Color, WWDC26 "Communicate your brand identity on iOS").
-2. **시스템 그대로.** 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 이 문서의 색 값은 시안용 참고값이고, 코드에서는 각 토큰에 적힌 SwiftUI 색을 쓴다(HIG: 시스템 색 값을 하드코딩하지 말 것).
+2. **시스템 그대로.** 시스템 글꼴(문장 본문만 본명조, "글자" 참고), 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 이 문서의 색 값은 시안용 참고값이고, 코드에서는 각 토큰에 적힌 SwiftUI 색을 쓴다(HIG: 시스템 색 값을 하드코딩하지 말 것).
 3. **문장이 주인공.** 장식 대신 크기·굵기·여백으로 문장을 돋보이게 한다. 형광펜 칠은 쓰지 않는다.
 4. **회색 바탕, 흰 카드.** iOS 그룹 배경 위에 카드를 얹고, 카드 사이는 간격으로 나눈다.
 5. **색은 아껴서.** 딥 그린은 앱 강조색(AccentColor)과 본문의 몇 자리에만. 유리 버튼에 색을 입히는 건 화면당 주요 동작 하나뿐이다.
@@ -18,7 +18,7 @@
 
 | 항목 | 결정 | 근거 |
 | --- | --- | --- |
-| 글꼴 | 전부 시스템 글꼴, iOS 텍스트 스타일 | Dynamic Type 자동 지원. 커스텀 글꼴은 Dynamic Type을 직접 구현·검증해야 함 |
+| 글꼴 | 화면 글자는 시스템 글꼴, 문장 본문만 본명조(Noto Serif KR) | 문장이 화면 글자와 구분되어 책에서 옮긴 글로 읽힘. 시안 `Font-Compare`, `Font-Applied`에서 넷을 비교해 고름(2026-11-10). 무료(SIL OFL 1.1), 굵기 Regular·SemiBold 둘만 넣음(약 15MB). Dynamic Type은 `Font.custom(relativeTo:)`와 `UIFont.preferredFont`의 크기로 따름 |
 | 바탕 | 그룹 배경 + 흰 카드 | iOS 그룹 배경 체계(system / grouped의 primary·secondary). 다크·대비 증가 자동 대응 |
 | 문장 표현 | 형광펜 없음. 크기·굵기·큰따옴표 | 선택 상태는 체크 모양으로 구분(색에만 의존하지 않기) |
 | 본문 주요 버튼 | (확정) 검정(label 색) 캡슐 | 딥 그린 비교안과 화면 시안으로 비교해 결정. 버튼까지 초록이면 탭·촬영·진행·액션과 겹쳐 색이 흔해지고 문장보다 장치가 먼저 보임. 딥 그린은 책먹자만의 순간에만 |
@@ -50,7 +50,7 @@
 
 ## 글자
 
-모든 글자는 시스템 글꼴이고, SwiftUI 텍스트 스타일로 지정한다. 표의 크기는 HIG의 Large(기본) 설정 값이며, 사용자의 글자 크기 설정에 따라 시스템이 바꾼다.
+화면 글자는 시스템 글꼴이고, SwiftUI 텍스트 스타일로 지정한다. 사용자가 먹은 문장 본문만 본명조다(아래 "문장 스타일"). 표의 크기는 HIG의 Large(기본) 설정 값이며, 사용자의 글자 크기 설정에 따라 시스템이 바꾼다.
 
 | 스타일 | 크기/줄 높이 | 굵기 | 쓰는 곳 |
 | --- | --- | --- | --- |
@@ -66,7 +66,8 @@
 | `.caption2` | 11/13 | Regular | 최소 크기. 이보다 작게 쓰지 않는다 |
 
 - Light, Thin, Ultralight 굵기는 쓰지 않는다(HIG).
-- **문장 스타일**은 iOS 스타일 위에 한글 줄 간격만 더한다: `quote-hero`(.title2 Bold + 줄 간격 4), `sentence`(.body Semibold + 3), `sentence-muted`(.body + 3).
+- **문장 스타일**은 본명조를 iOS 스타일 크기에 맞추고 한글 줄 간격을 더한다: `quote-hero`(본명조 SemiBold, .title2 크기 + 줄 간격 4), `sentence`(본명조 SemiBold, .body 크기 + 3), `sentence-muted`(본명조 Regular, .body 크기 + 3). 문장 본문이 아닌 글자(해보기 문구, 출처, 제목)에는 쓰지 않는다.
+- 본명조 파일은 SIL Open Font License 1.1이다. 앱에 `OFL.txt`를 같이 넣고, 글꼴 파일을 고치거나 잘라 쓰지 않는다.
 - 글자 크기를 키웠을 때 문장은 잘리지 않고 여러 줄로 줄바꿈되게 한다(`.lineLimit(nil)`).
 - 타이머는 48pt를 `@ScaledMetric(relativeTo: .largeTitle)`로 지정해 글자 크기 설정을 따르게 하고, 숫자는 `.monospacedDigit()`.
 
@@ -85,6 +86,7 @@
 | 하단 탭 바(서재·문장·해보기) | 기본 `TabView`. 선택된 탭은 강조색(딥 그린) |
 | 내비게이션 버튼(닫기, 1/3) | 기본 툴바 아이템. 바에 배경색을 넣지 않는다 |
 | 독서 중 촬영 버튼 | `.glassEffect(.regular.tint(.accentColor).interactive())`. 화면의 유일한 색 입힌 유리 |
+| 서재 "독서 시작" | 목록 아래에 떠 있는 `.buttonStyle(.glassProminent)`(`dsGlass(prominent: true)`), 왼쪽에 `book.fill` 아이콘. 서재의 유일한 색 입힌 유리(캔버스 `Start-Button` A안) |
 | 되짚어 보기 "다음 사진" | `.buttonStyle(.glassProminent)` 또는 본문 검정 캡슐 중 하나만. 화면당 색 입힌 주요 동작은 하나 |
 | 원본 사진 전체 화면 | 사진 위 컨트롤만 `.clear` 유리. 밝은 사진이면 35% 어두운 막을 깐다 |
 | 카드, 목록 행, 문장 | 유리 쓰지 않음(본문 층) |
@@ -152,7 +154,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 
 다음 동작을 실행하는 버튼으로, iPhone 기본 모양인 캡슐을 쓰고 본문 버튼과 떠 있는 유리 버튼 두 갈래로 나뉜다.
 
-- **본문 주요 버튼**: `action` 면 + `on-action` 글자, `.headline`, 높이 50pt, 캡슐(`radius-full`). 화면당 하나(독서 시작, 저장). SwiftUI `.buttonStyle(.borderedProminent)` + `.tint(.primary)` + `.buttonBorderShape(.capsule)` + `.controlSize(.large)`.
+- **본문 주요 버튼**: `action` 면 + `on-action` 글자, `.headline`, 높이 50pt, 캡슐(`radius-full`). 화면당 하나(저장). 서재의 "독서 시작"은 떠 있는 유리 버튼이다. SwiftUI `.buttonStyle(.borderedProminent)` + `.tint(.primary)` + `.buttonBorderShape(.capsule)` + `.controlSize(.large)`.
 - **본문 보조 버튼**: `surface` 면 + `ink` 글자, 캡슐. `.buttonStyle(.bordered)` 계열(다시 제안받기, 넘기기, 독서 끝).
 - **떠 있는 유리 버튼**: 본문 위에 떠 있을 때만. 화면의 유일한 주요 동작이면 강조색 틴트(`.glassEffect(.regular.tint(.accentColor).interactive())` 또는 `.buttonStyle(.glassProminent)`), 나머지는 틴트 없는 `.buttonStyle(.glass)`. 색 입힌 유리는 화면당 하나.
 - 화면 아래쪽 버튼은 가장자리와 여유를 둔다. 모든 버튼은 44×44pt 이상.

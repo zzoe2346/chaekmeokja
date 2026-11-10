@@ -18,6 +18,7 @@
 - 시안에 없는 빈 상태·로딩·에러는 기능 명세의 완료 기준 문구와 컴포넌트로 만든다.
 - 화면보다 컴포넌트(`design-system.md` "컴포넌트")를 먼저 만들고 화면에서 쓴다.
 - 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 시안의 색 값을 하드코딩하지 않는다. 강조색은 AccentColor.
+- 예외로 사용자가 먹은 문장 본문(highlight)만 본명조(`DSFont`)로 그린다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
 - 화면 문구는 `design-system.md` "말투"와 "화면 표기"(중앙점 쓰지 않기)를 따른다. 화면에서는 "해보기", 코드에서는 `action`.
 - 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다(`design-system.md` "확인 체크리스트").
 

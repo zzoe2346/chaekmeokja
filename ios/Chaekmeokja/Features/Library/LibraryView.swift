@@ -167,7 +167,9 @@ struct LibraryView: View {
                 Button {
                     model.openRecentHighlight(id: highlight.id)
                 } label: {
-                    Text(highlight.text).lineLimit(2)
+                    Text(highlight.text)
+                        .sentenceStyle(.sentenceMuted)
+                        .lineLimit(2)
                 }
                 .foregroundStyle(DSColor.ink)
             }
@@ -328,11 +330,15 @@ struct LibraryView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Button("독서 시작") {
+            // 본문 위에 떠 있는 주 동작이라 강조색 유리 버튼(화면당 하나, `Start-Button` A안).
+            Button {
                 appModel.clearLibraryNotice()
                 model.startReading()
+            } label: {
+                Label("독서 시작", systemImage: "book.fill")
+                    .padding(.horizontal, DSSpacing.s2)
             }
-            .dsPrimary()
+            .dsGlass(prominent: true)
             .disabled(!model.canStartReading)
         }
         .padding(DSSpacing.s4)
