@@ -62,11 +62,15 @@ jobs:
       # 명령은 ios/CLAUDE.md "명령"과 같다. 시뮬레이터 이름을 바꾸면 둘을 같이 고친다
       - name: 포맷 검사
         run: swift format lint --strict --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages
+      # 사람이 QA하는 "iPhone 17"과 따로 쓴다. 같이 쓰면 테스트 앱을 깔며 QA 중인 앱을 끈다(QA4-14)
+      - name: CI 시뮬레이터 준비
+        run: |
+          xcrun simctl list devices available | grep -q "iPhone 17 CI (" || xcrun simctl create "iPhone 17 CI" "iPhone 17"
       - name: 테스트
         run: |
           rm -rf build/test.xcresult
           xcodebuild test -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -testPlan Chaekmeokja \
-            -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath build/test.xcresult -skipPackagePluginValidation
+            -destination 'platform=iOS Simulator,name=iPhone 17 CI' -resultBundlePath build/test.xcresult -skipPackagePluginValidation
       # /ship이 받아 Verify ID마다 "실행됐고 통과했는지" 본다(scripts/ship_check.py --junit auto)
       - name: JUnit으로 바꾸기
         if: always()
