@@ -10,7 +10,8 @@ struct ReviewView: View {
     @State private var editingPage: ReviewPhoto?
     @State private var pageText = ""
     @State private var original: OriginalImage?
-    @State private var isEnteringManual = false
+    /// 직접 입력 시트. `index`가 있으면 그 자리를 고친다. 자리를 시트와 함께 넘겨야 열 때 값을 놓치지 않는다.
+    @State private var manualEdit: ManualEdit?
     @State private var manualText = ""
     @State private var removingManualIndex: Int?
 
@@ -63,8 +64,10 @@ struct ReviewView: View {
             .disabled(!ReviewModel.isValidPageNumber(pageText))
             Button("취소", role: .cancel) { editingPage = nil }
         }
-        .sheet(isPresented: $isEnteringManual) {
-            ManualInputSheet(model: model, text: $manualText) { isEnteringManual = false }
+        .sheet(item: $manualEdit) { edit in
+            ManualInputSheet(model: model, text: $manualText, editingIndex: edit.index) {
+                manualEdit = nil
+            }
         }
         .fullScreenCover(
             item: Binding(get: { model.capture.map(RetakePresentation.init) }, set: { _ in })
@@ -133,18 +136,6 @@ struct ReviewView: View {
             bottom
         }
         .animation(.smooth, value: model.mergeNotice)
-        .confirmationDialog(
-            "직접 쓴 문장을 지울까요?",
-            isPresented: Binding(
-                get: { removingManualIndex != nil }, set: { if !$0 { removingManualIndex = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("지우기", role: .destructive) {
-                if let index = removingManualIndex { model.removeManualText(at: index) }
-                removingManualIndex = nil
-            }
-            Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
-        }
     }
 
     /// "옆 문장과 묶었어요" 띠. 3초 뒤 사라진다.
@@ -314,10 +305,15 @@ struct ReviewView: View {
         }
     }
 
+    private func editManualText(at index: Int, _ text: String) {
+        manualText = text
+        manualEdit = ManualEdit(index: index)
+    }
+
     private var manualInputButton: some View {
         Button("직접 입력하기") {
             manualText = ""
-            isEnteringManual = true
+            manualEdit = ManualEdit(index: nil)
         }
         .font(.subheadline)
         .buttonStyle(TextButtonStyle())
@@ -328,15 +324,31 @@ struct ReviewView: View {
     private func manualRows(_ photo: ReviewPhoto) -> some View {
         let texts = model.selection(photoId: photo.photoId)?.manualTexts ?? []
         ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
-            // 직접 쓴 문장은 고르기를 끌 수 없어 탭하면 지운다. 쓴 글을 잃으니 먼저 묻는다.
-            Button {
-                removingManualIndex = offset
+            // 직접 쓴 문장은 체크를 끌 수 없다. 탭하면 고치기와 지우기 메뉴(QA7-05).
+            // 옆으로 밀기는 이전 사진 넘기기와 겹쳐 쓰지 않는다.
+            Menu {
+                Button("고치기", systemImage: "pencil") { editManualText(at: offset, text) }
+                Button("지우기", systemImage: "trash", role: .destructive) { removingManualIndex = offset }
             } label: {
                 rowLabel(text, isSelected: true, tag: "직접 입력")
             }
             .buttonStyle(.plain)
+            // 묻는 창은 그 줄에 붙인다. 화면 전체에 붙이면 팝오버가 화면 위쪽에서 뜬다.
+            .confirmationDialog(
+                "직접 쓴 문장을 지울까요?",
+                isPresented: Binding(
+                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("지우기", role: .destructive) {
+                    model.removeManualText(at: offset)
+                    removingManualIndex = nil
+                }
+                Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
+            }
             .accessibilityAddTraits(.isSelected)
-            .accessibilityHint("탭하면 지울지 물어요")
+            .accessibilityHint("탭하면 고치기와 지우기를 골라요")
+            .accessibilityAction(named: "지우기") { removingManualIndex = offset }
         }
     }
 
@@ -657,11 +669,19 @@ private struct DashedLine: Shape {
 }
 
 /// 직접 입력(REV-10, `v2-ManualInput`). 위는 원본, 아래는 여러 줄 입력.
+private struct ManualEdit: Identifiable {
+    let id = UUID()
+    var index: Int?
+}
+
 private struct ManualInputSheet: View {
     let model: ReviewModel
     @Binding var text: String
+    /// 고치는 직접 쓴 문장 자리. nil이면 새로 쓰기.
+    var editingIndex: Int?
     let onDone: () -> Void
     @State private var image: UIImage?
+    @State private var isConfirmingDelete = false
     @State private var initialText: String?
     @State private var isConfirmingDiscard = false
 
@@ -683,7 +703,7 @@ private struct ManualInputSheet: View {
                     .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
             }
             .padding(DSSpacing.s4)
-            .navigationTitle("직접 입력")
+            .navigationTitle(editingIndex == nil ? "직접 입력" : "직접 쓴 문장 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -697,10 +717,29 @@ private struct ManualInputSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장", role: .confirm) {
-                        model.addManualText(text)
+                        if let editingIndex {
+                            model.updateManualText(at: editingIndex, text)
+                        } else {
+                            model.addManualText(text)
+                        }
                         onDone()
                     }
                     .disabled(!model.canSaveManualText(text))
+                }
+                if let editingIndex {
+                    ToolbarItem(placement: .bottomBar) {
+                        Button("이 문장 지우기", role: .destructive) { isConfirmingDelete = true }
+                            .tint(.red)
+                            .confirmationDialog(
+                                "직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible
+                            ) {
+                                Button("지우기", role: .destructive) {
+                                    model.removeManualText(at: editingIndex)
+                                    onDone()
+                                }
+                                Button("그대로 두기", role: .cancel) {}
+                            }
+                    }
                 }
             }
         }
