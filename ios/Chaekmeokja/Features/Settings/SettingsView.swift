@@ -68,7 +68,7 @@ private struct SettingsContent: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
                         Button("설정 열기") { model.openNotificationSettings() }
-                            .buttonStyle(.borderedProminent)
+                            .dsText()
                     }
                     .padding(.vertical, 4)
                 }

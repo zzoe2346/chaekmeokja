@@ -130,7 +130,7 @@ struct ReviewView: View {
             Spacer()
             Button("따로 두기") { model.keepApart() }
                 .font(.subheadline.weight(.semibold))
-                .buttonStyle(TextButtonStyle())
+                .dsText()
         }
         .padding(.horizontal, DSSpacing.s4)
         .padding(.vertical, DSSpacing.s2)
@@ -230,7 +230,7 @@ struct ReviewView: View {
                     manualInputButton
                     Button("건너뛰기") { Task { await model.skip() } }
                         .font(.subheadline)
-                        .buttonStyle(TextButtonStyle())
+                        .dsText()
                 }
                 .padding(DSSpacing.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -267,7 +267,7 @@ struct ReviewView: View {
                             Task { await model.showOtherSentences() }
                         }
                         .font(.subheadline)
-                        .buttonStyle(TextButtonStyle())
+                        .dsText()
                     }
                 }
                 manualRows(photo)
@@ -296,7 +296,7 @@ struct ReviewView: View {
             manualEdit = ManualEdit(index: nil)
         }
         .font(.subheadline)
-        .buttonStyle(TextButtonStyle())
+        .dsText()
         .disabled(!model.canAddManualText)
     }
 
@@ -493,7 +493,7 @@ struct ReviewView: View {
                 Spacer()
                 Button("접기") { model.hideOtherSentences() }
                     .font(.subheadline)
-                    .buttonStyle(TextButtonStyle())
+                    .dsText()
             }
             ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
                 if offset > 0, rows[offset - 1].isSelected, row.isSelected,
@@ -778,19 +778,6 @@ private struct ManualInputSheet: View {
             else { return }
             image = UIImage(data: data)
         }
-    }
-}
-
-/// 글자만 있는 작은 버튼. 보이는 크기는 그대로 두고 누르는 높이만 44pt로 넓힌다.
-private struct TextButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(DSColor.inkTertiary))
-            .opacity(configuration.isPressed ? 0.5 : 1)
-            .frame(minHeight: DSSpacing.tapMin)
-            .contentShape(.rect)
     }
 }
 

@@ -82,6 +82,18 @@ private struct ActionDetailContent: View {
         }
         .background(DSColor.bg)
         .safeAreaInset(edge: .bottom) { buttons }
+        .toolbar {
+            // 지우기는 덜 쓰고 되돌리기 어려워 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("더 보기", systemImage: "ellipsis") {
+                    Button("지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                        .disabled(!model.isDeleteEnabled)
+                }
+            }
+        }
+        .confirmationDialog("이 해보기를 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("지우기", role: .destructive) { Task { await model.delete() } }
+        }
     }
 
     @ViewBuilder
@@ -93,7 +105,7 @@ private struct ActionDetailContent: View {
                     .foregroundStyle(Color.accentColor)
                 Spacer()
                 if !model.isEditing {
-                    Text("눌러서 고치기")
+                    Text("탭해서 고치기")
                         .font(.footnote)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -129,7 +141,7 @@ private struct ActionDetailContent: View {
         .onTapGesture {
             if !model.isEditing { model.startEditing() }
         }
-        .accessibilityHint(model.isEditing ? "" : "눌러서 고치기")
+        .accessibilityHint(model.isEditing ? "" : "탭해서 고치기")
     }
 
     private var sources: some View {
@@ -175,6 +187,7 @@ private struct ActionDetailContent: View {
         }
     }
 
+    /// 아래 바. 본문이 밑으로 지나가도 글자가 겹치지 않게 배경을 깐다(HIG Layout, QA8-02).
     private var buttons: some View {
         VStack(spacing: 8) {
             if let error = model.statusError ?? model.deleteError {
@@ -183,14 +196,10 @@ private struct ActionDetailContent: View {
                     .foregroundStyle(.red)
             }
             Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
-                .dsPrimary()
+                .dsPrimary(fullWidth: true)
                 .disabled(!model.isStatusButtonEnabled)
-            Button("삭제", role: .destructive) { isConfirmingDelete = true }
-                .disabled(!model.isDeleteEnabled)
-                .confirmationDialog("이 해보기를 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-                    Button("삭제", role: .destructive) { Task { await model.delete() } }
-                }
         }
         .padding(16)
+        .background(.bar)
     }
 }
