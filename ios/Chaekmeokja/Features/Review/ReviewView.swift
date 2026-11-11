@@ -273,6 +273,16 @@ struct ReviewView: View {
                 } else {
                     Text(model.showsKeySentences ? "이 페이지의 핵심 문장" : "표시한 문장").font(.headline)
                     let rows = model.rows
+                    if rows.isEmpty {
+                        // 표시도 추천도 없는 페이지. 제목 아래가 비지 않게 갈 길을 알린다(QA7-04).
+                        Text(
+                            photo.otherSentenceCount > 0
+                                ? "고를 만한 문장을 찾지 못했어요. 이 페이지 문장에서 골라 주세요"
+                                : "이 페이지에서 문장을 찾지 못했어요. 직접 입력해 주세요"
+                        )
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    }
                     ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
                         if offset > 0, rows[offset - 1].isSelected, row.isSelected,
                             rows[offset - 1].range.end + 1 == row.range.start
@@ -297,6 +307,10 @@ struct ReviewView: View {
             .animation(.smooth, value: model.pageRows)
             .animation(.smooth, value: model.isShowingOtherSentences)
             .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
+            // 나갔다 다시 들어오면 고른 다른 문장의 글이 없다. 문장을 받아 채운다.
+            .task(id: "\(photo.photoId)-\(model.needsSentenceTexts)") {
+                if model.needsSentenceTexts { await model.loadSentences() }
+            }
         }
     }
 
@@ -463,9 +477,14 @@ struct ReviewView: View {
                 }
                 // 문장은 끝까지 보인다(REV-11).
                 // 문장 본문은 본명조(QA4-04).
-                Text(text)
-                    .sentenceStyle(style)
-                    .fixedSize(horizontal: false, vertical: true)
+                if text.isEmpty {
+                    // 다시 들어와 문장을 받는 동안(QA7-01).
+                    Text("문장을 불러오고 있어요").font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    Text(text)
+                        .sentenceStyle(style)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
         }

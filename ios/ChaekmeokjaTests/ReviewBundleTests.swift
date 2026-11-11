@@ -95,3 +95,89 @@ struct ReviewBundleTests {
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(2, 2), Self.range(3, 3), Self.range(4, 4)])
     }
 }
+
+/// 다시 들어왔을 때 저장된 고르기의 글(QA7).
+@MainActor
+@Suite
+struct ReviewReentryTests {
+    @Test("QA7-01 저장된 고르기 {[1,1], [3,4]}로 다시 들어옴 → [1,1] 줄 글이 비어 문장을 받아야 함. 받은 뒤 \"문장 1\". 대조군: 표시 묶음만 저장 → 받지 않아도 됨")
+    func reentryLoadsOtherSentenceText() async throws {
+        let draft = ReviewDraft(
+            selections: [ReviewRange(start: 1, end: 1), ReviewRange(start: 3, end: 4)], manualTexts: [], skipped: false,
+            updatedAt: Date(timeIntervalSince1970: 0))
+        let photos = [
+            ReviewFixtures.photo(
+                "ph_1", shotOrder: 1, status: .ready, marked: [ReviewFixtures.marked(3, 4)], draft: draft),
+            ReviewFixtures.photo("ph_2", shotOrder: 2, status: .ready, marked: [ReviewFixtures.marked(3, 4)]),
+        ]
+        let harness = ReviewSelectHarness(
+            reviewAPI: FakeReviewAPI(ReviewFixtures.fresh(photos, pollAfterMs: nil)),
+            sentencesAPI: FakeReviewSentencesAPI(.success(ReviewSelectFixtures.sentences())))
+        let model = harness.model
+        await model.onAppear()
+        try #require(model.current?.photoId == "ph_1")
+
+        #expect(model.needsSentenceTexts == true)
+        #expect(model.rows.first?.text == "")
+        await model.loadSentences()
+        #expect(model.needsSentenceTexts == false)
+        #expect(model.rows.map(\.text).first == "문장 1")
+
+        model.showNext()
+        #expect(model.needsSentenceTexts == false)
+    }
+
+    private static func range(_ start: Int, _ end: Int) -> ReviewRange {
+        ReviewRange(start: start, end: end)
+    }
+
+    private func reentered(_ draft: [ReviewRange]) async throws -> ReviewModel {
+        let photos = [
+            ReviewFixtures.photo(
+                "ph_1", shotOrder: 1, status: .ready, marked: [ReviewFixtures.marked(3, 4)],
+                draft: ReviewDraft(
+                    selections: draft, manualTexts: [], skipped: false, updatedAt: Date(timeIntervalSince1970: 0))),
+            ReviewFixtures.photo("ph_2", shotOrder: 2, status: .ready, marked: [ReviewFixtures.marked(3, 4)]),
+        ]
+        let harness = ReviewSelectHarness(
+            reviewAPI: FakeReviewAPI(ReviewFixtures.fresh(photos, pollAfterMs: nil)),
+            sentencesAPI: FakeReviewSentencesAPI(.success(ReviewSelectFixtures.sentences())))
+        let model = harness.model
+        await model.onAppear()
+        try #require(model.current?.photoId == "ph_1")
+        await model.loadSentences()
+        return model
+    }
+
+    @Test("QA7-02 다시 들어와 고른 다른 문장 [1,1]을 끄면 줄은 남고 체크만 빠짐. 대조군: 표시 묶음 [3,4]는 그대로 고른 채")
+    func uncheckRestoredOtherKeepsRow() async throws {
+        let model = try await reentered([Self.range(1, 1), Self.range(3, 4)])
+
+        model.toggle(Self.range(1, 1))
+        #expect(model.rows.map(\.range) == [Self.range(1, 1), Self.range(3, 4)])
+        #expect(model.rows.map(\.isSelected) == [false, true])
+        #expect(model.rows.first?.text == "문장 1")
+    }
+
+    @Test("QA7-02 표시 [3,4]를 나눠 [3,3]만 남기고 다시 들어옴 → 4가 안 고른 줄로 보임. 대조군: 다 고르면 남은 줄 없음")
+    func partialMarkedShowsRest() async throws {
+        let model = try await reentered([Self.range(3, 3)])
+        #expect(model.rows.map(\.range) == [Self.range(3, 3), Self.range(4, 4)])
+        #expect(model.rows.map(\.isSelected) == [true, false])
+        #expect(model.rows.map(\.text) == ["문장 3", "문장 4"])
+
+        let whole = try await reentered([Self.range(3, 3), Self.range(4, 4)])
+        #expect(whole.rows.map(\.isSelected) == [true, true])
+    }
+
+    @Test("QA7-03 펼친 목록: 앞 문장 2를 골라 [2,4]가 되어도 \"표시한 문장\" 태그 유지. 대조군: 표시 없는 [8,8]은 태그 없음")
+    func bundleKeepsMarkedTag() async throws {
+        let model = try await reentered([Self.range(3, 4)])
+        await model.showOtherSentences()
+        model.tapSentence(idx: 2)
+        model.tapSentence(idx: 8)
+        let rows = model.pageRows
+        #expect(rows.first { $0.range == Self.range(2, 4) }?.tag == "표시한 문장")
+        #expect(rows.first { $0.range == Self.range(8, 8) }?.tag == nil)
+    }
+}
