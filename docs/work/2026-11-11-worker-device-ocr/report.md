@@ -1,6 +1,6 @@
 # Report: 기기 OCR을 기본으로, 워커는 OCR 없이 분석
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #280~#285
 
 Stopped: none
 Reviewed: none
