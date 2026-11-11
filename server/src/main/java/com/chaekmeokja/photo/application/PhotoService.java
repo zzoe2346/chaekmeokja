@@ -70,6 +70,8 @@ public class PhotoService implements Photos {
 
 	private final PolicyProperties policies;
 
+	private final ClientOcrRules clientOcrRules;
+
 	private final JsonMapper json;
 
 	private final Clock clock;
@@ -92,6 +94,7 @@ public class PhotoService implements Photos {
 		this.storage = storage;
 		this.ids = ids;
 		this.policies = policies;
+		this.clientOcrRules = new ClientOcrRules(policies);
 		this.json = json;
 		this.clock = clock;
 		this.tx = new TransactionTemplate(transactions);
@@ -357,14 +360,13 @@ public class PhotoService implements Photos {
 		}
 		String clientOcr = null;
 		if (request.clientOcr() != null && !request.clientOcr().isNull()) {
-			if (!request.clientOcr().isObject()) {
-				fields.put("clientOcr", "객체로 보내 주세요");
+			// 받은 객체 그대로 저장하고 지문에 넣는다(ADR 0010). 모양은 version 1만(CAP-08)
+			clientOcr = json.writeValueAsString(request.clientOcr());
+			if (clientOcr.getBytes(StandardCharsets.UTF_8).length > policies.photoClientOcrMaxBytes().toBytes()) {
+				fields.put("clientOcr", "너무 커요");
 			}
-			else {
-				clientOcr = json.writeValueAsString(request.clientOcr());
-				if (clientOcr.getBytes(StandardCharsets.UTF_8).length > policies.photoClientOcrMaxBytes().toBytes()) {
-					fields.put("clientOcr", "너무 커요");
-				}
+			else if (!clientOcrRules.accepts(request.clientOcr())) {
+				fields.put("clientOcr", "기기 OCR 결과 모양이 맞지 않아요");
 			}
 		}
 		if (!fields.isEmpty()) {

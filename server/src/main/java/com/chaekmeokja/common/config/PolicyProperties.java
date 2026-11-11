@@ -46,7 +46,10 @@ public record PolicyProperties(
 		@Positive int bookDetailSessionsLimit, // LIB-04, 책 상세의 끝난 세션 최대 개수
 		@NotNull DataSize photoMaxBytes, // CAP-01, 넘으면 413 PHOTO_TOO_LARGE. 앱에 내려주지 않는다
 		@NotNull Duration photoUploadUrlTtl, // CAP-01, 업로드 주소 유효 시간
-		@NotNull DataSize photoClientOcrMaxBytes, // CAP-01, clientOcr(실험)를 직렬화한 길이 상한
+		@NotNull DataSize photoClientOcrMaxBytes, // CAP-08, clientOcr를 직렬화한 길이 상한
+		@Positive int photoClientOcrMaxLines, // CAP-08, clientOcr 줄 수 상한
+		@Positive int photoClientOcrMaxWordsPerLine, // CAP-08, 줄당 단어 수 상한
+		@Positive int photoClientOcrMaxLineChars, // CAP-08, 줄 글 글자 수 상한(한글 한 글자를 1자로)
 		@NotNull Duration storageDeletionInterval, // 저장소 파일 지우기 예약 작업 주기
 		@Positive int storageDeletionBatch, // 저장소 파일 지우기 한 번에 집는 줄 수
 		@Positive int reviewRecommendedMax, // P-REV-02, 사진당 추천 문장 수. 앱에 내려주지 않는다

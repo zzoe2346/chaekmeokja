@@ -1350,6 +1350,18 @@ components:
         maxRegenerations:
           type: integer
           format: int32
+        photoClientOcrMaxBytes:
+          type: integer
+          format: int64
+        photoClientOcrMaxLineChars:
+          type: integer
+          format: int32
+        photoClientOcrMaxLines:
+          type: integer
+          format: int32
+        photoClientOcrMaxWordsPerLine:
+          type: integer
+          format: int32
         reviewManualTextsMax:
           type: integer
           format: int32
@@ -1479,6 +1491,79 @@ components:
       - lastReadAt
       - status
       - title
+    ClientOcr:
+      type: object
+      properties:
+        engine:
+          type: string
+        imageHeight:
+          type: integer
+          format: int32
+        imageWidth:
+          type: integer
+          format: int32
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientOcrLine"
+        version:
+          type: integer
+          format: int32
+      required:
+      - engine
+      - imageHeight
+      - imageWidth
+      - lines
+      - version
+    ClientOcrBox:
+      type: object
+      properties:
+        h:
+          type: number
+          format: double
+        w:
+          type: number
+          format: double
+        x:
+          type: number
+          format: double
+        "y":
+          type: number
+          format: double
+      required:
+      - h
+      - w
+      - x
+      - "y"
+    ClientOcrLine:
+      type: object
+      properties:
+        box:
+          $ref: "#/components/schemas/ClientOcrBox"
+        confidence:
+          type: number
+          format: double
+        text:
+          type: string
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientOcrWord"
+      required:
+      - box
+      - confidence
+      - text
+      - words
+    ClientOcrWord:
+      type: object
+      properties:
+        box:
+          $ref: "#/components/schemas/ClientOcrBox"
+        text:
+          type: string
+      required:
+      - box
+      - text
     CompleteView:
       type: object
       properties:
@@ -2155,7 +2240,7 @@ components:
           type: integer
           format: int64
         clientOcr:
-          $ref: "#/components/schemas/JsonNode"
+          $ref: "#/components/schemas/ClientOcr"
         contentType:
           type: string
         pageNumber:
