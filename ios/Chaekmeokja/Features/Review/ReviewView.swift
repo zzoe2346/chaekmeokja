@@ -12,8 +12,6 @@ struct ReviewView: View {
     @State private var original: OriginalImage?
     @State private var isEnteringManual = false
     @State private var manualText = ""
-    @State private var splitting: ReviewRange?
-    @State private var splitPoints: Set<Int> = []
     @State private var removingManualIndex: Int?
 
     init(model: ReviewModel) {
@@ -67,16 +65,6 @@ struct ReviewView: View {
         }
         .sheet(isPresented: $isEnteringManual) {
             ManualInputSheet(model: model, text: $manualText) { isEnteringManual = false }
-        }
-        .sheet(item: Binding(get: { splitting.map(SplitTarget.init) }, set: { if $0 == nil { splitting = nil } })) {
-            target in
-            SplitSheet(
-                sentences: model.sentences(in: target.range), points: $splitPoints,
-                onCancel: { splitting = nil },
-                onDone: {
-                    model.split(target.range, after: Array(splitPoints))
-                    splitting = nil
-                })
         }
         .fullScreenCover(
             item: Binding(get: { model.capture.map(RetakePresentation.init) }, set: { _ in })
@@ -139,8 +127,12 @@ struct ReviewView: View {
                 }
             )
             .accessibilityAction(named: "이전 사진") { Task { await model.previous() } }
+            if let notice = model.mergeNotice {
+                mergeBanner(notice)
+            }
             bottom
         }
+        .animation(.smooth, value: model.mergeNotice)
         .confirmationDialog(
             "직접 쓴 문장을 지울까요?",
             isPresented: Binding(
@@ -152,6 +144,27 @@ struct ReviewView: View {
                 removingManualIndex = nil
             }
             Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
+        }
+    }
+
+    /// "옆 문장과 묶었어요" 띠. 3초 뒤 사라진다.
+    private func mergeBanner(_ notice: MergeNotice) -> some View {
+        HStack {
+            Text("옆 문장과 묶었어요").font(.subheadline)
+            Spacer()
+            Button("따로 두기") { model.keepApart() }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(TextButtonStyle())
+        }
+        .padding(.horizontal, DSSpacing.s4)
+        .padding(.vertical, DSSpacing.s2)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.horizontal, DSSpacing.s4)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .task(id: notice) {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            model.dismissMergeNotice()
         }
     }
 
@@ -259,7 +272,13 @@ struct ReviewView: View {
                     otherSentenceList
                 } else {
                     Text(model.showsKeySentences ? "이 페이지의 핵심 문장" : "표시한 문장").font(.headline)
-                    ForEach(model.rows) { row in
+                    let rows = model.rows
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
+                        if offset > 0, rows[offset - 1].isSelected, row.isSelected,
+                            rows[offset - 1].range.end + 1 == row.range.start
+                        {
+                            joinButton(rows[offset - 1].range, row.range)
+                        }
                         rowView(row)
                     }
                     if photo.otherSentenceCount > 0 {
@@ -302,9 +321,17 @@ struct ReviewView: View {
         }
     }
 
+    /// 접힌 목록 줄. 묶음이면 문장마다 줄을 바꾸고 문장 사이에 가위를 둔다(QA6-02).
     @ViewBuilder
     private func rowView(_ row: ReviewRow) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+        let parts = model.sentences(in: row.range)
+        if row.range.end > row.range.start, parts.count == row.range.end - row.range.start + 1 {
+            bundleRow(
+                range: row.range, texts: parts.map(\.text), boundaries: parts.dropLast().map(\.idx),
+                isSelected: row.isSelected, tag: row.kind == .recommended ? "추천" : nil,
+                style: model.showsKeySentences ? .sentence : .body
+            ) { model.toggle(row.range) }
+        } else {
             Button {
                 model.toggle(row.range)
             } label: {
@@ -314,42 +341,109 @@ struct ReviewView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(row.isSelected ? .isSelected : [])
-            if row.isSelected, row.range.end > row.range.start {
-                Button(row.range.end - row.range.start == 1 ? "나누기" : "여기서 나누기") {
-                    Task {
-                        // 문장을 받아야 나뉜 줄에 글이 보인다.
-                        guard await model.loadSentences() else { return }
-                        if row.range.end - row.range.start == 1 {
-                            model.split(row.range, after: [row.range.start])
-                        } else {
-                            splitting = row.range
-                            splitPoints = []
-                        }
-                    }
-                }
-                .font(.footnote)
-                .buttonStyle(TextButtonStyle())
-            }
-        }
-        if let photoId = model.current?.photoId,
-            let original = model.splitOriginals(photoId: photoId).first(where: {
-                $0.start == row.range.start
-            })
-        {
-            HStack {
-                Text("나눴어요").font(.footnote).foregroundStyle(DSColor.inkSecondary)
-                Button("다시 합치기") { model.merge(original) }
-                    .font(.footnote)
-                    .buttonStyle(TextButtonStyle())
+            // 묶음 문장을 받아야 문장마다 줄을 나눠 보일 수 있다.
+            .task(id: row.range.end > row.range.start) {
+                if row.range.end > row.range.start { await model.loadSentences() }
             }
         }
     }
 
+    /// 묶음 한 줄: 체크 하나, 위에 "N문장 묶음", 문장 사이 가위(누르면 그 자리에서 나눔).
+    private func bundleRow(
+        range: ReviewRange, texts: [String], boundaries: [Int], isSelected: Bool, tag: String?,
+        style: SentenceStyle, onToggle: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(tag.map { "\($0), \(texts.count)문장 묶음" } ?? "\(texts.count)문장 묶음")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(DSColor.brand)
+                .padding(.leading, 30)
+            ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
+                Button(action: onToggle) {
+                    HStack(alignment: .top, spacing: DSSpacing.s3) {
+                        if offset == 0 {
+                            checkMark(isSelected)
+                        } else {
+                            Color.clear.frame(width: 22, height: 1)
+                        }
+                        Text(text)
+                            .sentenceStyle(style)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if offset < boundaries.count {
+                    if isSelected {
+                        Button {
+                            model.cut(range, after: boundaries[offset])
+                        } label: {
+                            HStack(spacing: DSSpacing.s2) {
+                                Image(systemName: "scissors")
+                                    .font(.caption)
+                                    .foregroundStyle(DSColor.brand)
+                                    .frame(width: 26, height: 26)
+                                    .background(DSColor.surface, in: Circle())
+                                    .overlay(Circle().stroke(DSColor.brand, lineWidth: 1))
+                                DashedLine()
+                                    .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                                    .frame(height: 1)
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.leading, -2)
+                    } else {
+                        Color.clear.frame(height: DSSpacing.s1)
+                    }
+                }
+            }
+        }
+        .padding(DSSpacing.s3)
+        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(texts.count)문장 묶음. " + texts.joined(separator: " "))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onToggle() }
+        .accessibilityActions {
+            if isSelected {
+                ForEach(Array(boundaries.enumerated()), id: \.offset) { offset, idx in
+                    Button("\(offset + 1)번째 문장 뒤에서 나누기") { model.cut(range, after: idx) }
+                }
+            }
+        }
+    }
+
+    private func checkMark(_ isSelected: Bool) -> some View {
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
+            .frame(width: 22)
+            .accessibilityHidden(true)
+    }
+
+    /// 나눈 틈: 바로 붙은 두 선택 줄을 다시 잇는다.
+    private func joinButton(_ left: ReviewRange, _ right: ReviewRange) -> some View {
+        Button {
+            model.join(left, right)
+        } label: {
+            Label("다시 잇기", systemImage: "link")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSColor.brand)
+                .padding(.horizontal, DSSpacing.s3)
+                .padding(.vertical, DSSpacing.s1)
+                .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+    }
+
     private func rowLabel(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body) -> some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
-                .accessibilityHidden(true)
+            checkMark(isSelected)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 if let tag {
                     Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
@@ -363,12 +457,12 @@ struct ReviewView: View {
             Spacer(minLength: 0)
         }
         .padding(DSSpacing.s3)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
     }
 
-    /// 다른 문장(S09, `v2-ReviewMore`).
+    /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).
     private var otherSentenceList: some View {
-        let selected = model.current.flatMap { model.selection(photoId: $0.photoId) }?.ranges ?? []
+        let rows = model.pageRows
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack {
                 Text("이 페이지의 문장").font(.headline)
@@ -377,17 +471,27 @@ struct ReviewView: View {
                     .font(.subheadline)
                     .buttonStyle(TextButtonStyle())
             }
-            ForEach(model.otherSentences, id: \.idx) { sentence in
-                let isSelected = selected.contains { $0.start <= sentence.idx && sentence.idx <= $0.end }
-                Button {
-                    model.tapSentence(idx: sentence.idx)
-                } label: {
-                    rowLabel(
-                        sentence.text, isSelected: isSelected,
-                        tag: sentence.marked ? "표시한 문장" : (sentence.recommended ? "추천" : nil))
+            ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
+                if offset > 0, rows[offset - 1].isSelected, row.isSelected,
+                    rows[offset - 1].range.end + 1 == row.range.start
+                {
+                    joinButton(rows[offset - 1].range, row.range)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                if row.sentences.count > 1 {
+                    bundleRow(
+                        range: row.range, texts: row.sentences.map(\.text),
+                        boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected, tag: row.tag,
+                        style: .body
+                    ) { model.tapSentence(idx: row.range.start) }
+                } else {
+                    Button {
+                        model.tapSentence(idx: row.range.start)
+                    } label: {
+                        rowLabel(row.sentences.first?.text ?? "", isSelected: row.isSelected, tag: row.tag)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(row.isSelected ? .isSelected : [])
+                }
             }
         }
     }
@@ -507,53 +611,13 @@ private struct ReviewOriginalViewer: View {
     }
 }
 
-private struct SplitTarget: Identifiable {
-    let range: ReviewRange
-    var id: String { "\(range.start)-\(range.end)" }
-}
-
-/// 3문장 이상 범위 나누기(REV-04). 문장 사이마다 "여기서 나누기".
-private struct SplitSheet: View {
-    let sentences: [ReviewSentence]
-    @Binding var points: Set<Int>
-    /// 나누기는 완료를 눌러야 들어가므로, 취소는 아무것도 바꾸지 않고 닫는다.
-    let onCancel: () -> Void
-    let onDone: () -> Void
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    ForEach(Array(sentences.enumerated()), id: \.element.idx) { offset, sentence in
-                        Text(sentence.text)
-                            .sentenceStyle(.body)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if offset < sentences.count - 1 {
-                            Button(points.contains(sentence.idx) ? "여기서 나눠요" : "여기서 나누기") {
-                                if points.contains(sentence.idx) {
-                                    points.remove(sentence.idx)
-                                } else {
-                                    points.insert(sentence.idx)
-                                }
-                            }
-                            .font(.footnote)
-                            .buttonStyle(TextButtonStyle())
-                        }
-                    }
-                }
-                .padding(DSSpacing.s4)
-            }
-            .navigationTitle("묶음 나누기")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("취소", action: onCancel)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("완료", role: .confirm, action: onDone).disabled(points.isEmpty)
-                }
-            }
-        }
+/// 묶음 문장 사이 점선.
+private struct DashedLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }
 
