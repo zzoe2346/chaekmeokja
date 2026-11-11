@@ -81,7 +81,8 @@ private struct ActionDetailContent: View {
             .padding(16)
         }
         .background(DSColor.bg)
-        .safeAreaInset(edge: .bottom) { buttons }
+        // 바 배경을 깔지 않고 iOS 26 스크롤 가장자리 효과로 밑을 지나는 글자를 흐린다(Liquid Glass, QA8-02).
+        .safeAreaBar(edge: .bottom) { buttons }
         .toolbar {
             // 지우기는 덜 쓰고 되돌리기 어려워 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
             ToolbarItem(placement: .topBarTrailing) {
@@ -187,7 +188,7 @@ private struct ActionDetailContent: View {
         }
     }
 
-    /// 아래 바. 본문이 밑으로 지나가도 글자가 겹치지 않게 배경을 깐다(HIG Layout, QA8-02).
+    /// 아래 버튼. 배경 없이 다른 화면의 아래 버튼과 같은 모양.
     private var buttons: some View {
         VStack(spacing: 8) {
             if let error = model.statusError ?? model.deleteError {
@@ -200,6 +201,5 @@ private struct ActionDetailContent: View {
                 .disabled(!model.isStatusButtonEnabled)
         }
         .padding(16)
-        .background(.bar)
     }
 }
