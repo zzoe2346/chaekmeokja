@@ -1,6 +1,6 @@
 # Report: 기기 OCR을 기본으로, 워커는 OCR 없이 분석
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #280~#285
 
 Stopped: none
 Reviewed: none
@@ -27,11 +27,18 @@ Reviewed: none
 - worker-default-rule-first: `.env.example`에는 문장 없이 끝내는 `EmptyAnalyzer` 경로를 안내로 남김 (클래스는 지우지 않음)
 - ios-client-ocr-builder: 줄 `text`는 Vision 줄 글이 아니라 단어 글을 공백 하나로 이은 것 (워커의 단어 이음 검사를 늘 맞춤, 리뷰 ①② Medium)
 - ios-client-ocr-builder: 단어 상자를 못 받으면 Vision 줄 글(앞뒤 공백 포함)의 유니코드 스칼라 위치로 줄 상자를 나눔 (워커 `ocr._words`와 같은 숫자)
+- ios-client-ocr-send: 기기 OCR은 `UploadQueue.enqueue`(actor, 화면 스레드 밖)에서 하고 `enqueue`가 async가 됨. `photo.jpg` → `ocr.json` → `meta.json` 순서로 씀
+- ios-client-ocr-send: 등록 본문의 `clientOcr`는 다시 인코딩하지 않고 저장한 바이트를 본문 끝에 이어 붙임 (다시 보낼 때 바이트가 같아 같은 키 지문이 같음)
+- ios-client-ocr-send: app-config 상한 넷 중 하나라도 없으면(옛 서버, 옛 캐시) OCR을 하지 않고 `clientOcr` 없이 등록
+- ios-client-ocr-send: `clientOcr`를 담은 등록이 422면 `ocr.json`을 지우고 같은 키로 `clientOcr` 없이 한 번 더 등록 (리뷰 ② High)
+- ios-client-ocr-send: `ocr.json`이 있는데 읽지 못하면(첫 잠금 해제 전) 이번 등록을 건너뛰고 다음 트리거에 다시 봄 (같은 키로 다른 본문을 보내지 않게)
 
 ## Changes
 
 - server-client-ocr: Touches 밖으로 새 테스트 파일 `common/openapi/OpenApiClientOcrConfig.java`(문서 만들기 설정)를 더함
 - server-client-ocr: iOS 패키지의 `openapi.yaml` 사본도 이 층에서 맞춤(`scripts/sync_openapi.sh`). IOS-11 V1이 사본과 문서를 바이트로 비교함
+- ios-client-ocr-send: 큐를 다시 읽을 때 사진 폴더의 모르는 파일을 지우는 정리에서 `ocr.json`을 남김 (안 그러면 앱을 다시 켜면 지워짐, V20)
+- ios-client-ocr-send: 리뷰 뒤 test 커밋을 하나 더함(422 뒤 다시 등록, 바이트 상한 경계, 본문 이어 붙이기, app-config 상한 읽기). app-config 읽기는 CAP-08 V8 이름으로 iOS 쪽에서 봄
 
 ## Risk decisions
 
@@ -55,6 +62,15 @@ Reviewed: none
 | V22가 읽은 글이 맞는지는 보지 않음 | Medium | kept | spec V22는 서버 규칙 적합만 요구. 글 품질은 기기·버전마다 다름 | ios-client-ocr-builder |
 | 인식기 오류·취소를 nil로 묶음 | Medium | kept | spec CAP-07: 실패하면 `clientOcr` 없이 등록, 워커가 대체·`low_ocr` | ios-client-ocr-builder |
 | 단어 없는 줄을 조용히 버림 | Low | kept | 서버 규칙이 단어 1개 이상을 요구 | ios-client-ocr-builder |
+| 데이터유실: `clientOcr`가 422면 사진 폴더째 지움 | High | fixed | `ocr.json`을 지우고 `clientOcr` 없이 다시 등록 | ios-client-ocr-send |
+| 중복: `ocr.json`을 못 읽으면 같은 키로 `clientOcr` 없이 보내 지문이 달라짐 | Medium | fixed | 파일이 있는데 못 읽으면 이번 등록을 건너뜀 | ios-client-ocr-send |
+| 확정이 OCR 시간만큼 길어짐 | Medium | kept | spec "OCR은 큐에 넣기 전, 화면 스레드 밖". 카드는 먼저 닫힘. 실제 기기 시간은 plan App-only | ios-client-ocr-send |
+| 본문 이어 붙이기·app-config 칸 읽기·바이트 상한 경계에 테스트 없음 | Medium | fixed | 테스트를 더함 | ios-client-ocr-send |
+| `ocr.json` 쓰기가 실패하면 사진도 넣지 않음 | Low | kept | 사진 쓰기와 같은 디스크 문제, 확정 실패로 다시 시도함 | ios-client-ocr-send |
+| 상한을 줄인 사이 같은 키 재등록이 422 → `clientOcr` 없이 다시 보내도 `IDEMPOTENCY_KEY_REUSED` | Low | kept | 서버 상한을 줄일 때만 남, server-client-ocr의 같은 위험 | ios-client-ocr-send |
+| 다시 리뷰: 다시 등록이 422 코드를 보지 않아 `IDEMPOTENCY_KEY_REUSED`에도 `ocr.json`을 지우고 다시 보냄 | Medium | kept | 다시 리뷰의 새 지적이라 남김(`/build` 7). 같은 바이트를 다시 보내므로 `ocr.json`이 깨질 때만 남 | ios-client-ocr-send |
+| 다시 리뷰: `ocr.json`을 영영 못 읽으면 그 사진이 `captured`에 머묾 | Medium | kept | 다시 리뷰의 새 지적. 사진은 남고, 첫 잠금 해제 전 같은 일시 오류를 위해 둠 | ios-client-ocr-send |
+| 다시 리뷰: 422 원인이 `clientOcr`가 아니어도 한 번 더 보냄 | Low | kept | 요청 하나가 더 나갈 뿐, 그 뒤 있던 처리로 지움 | ios-client-ocr-send |
 
 ## Not tested
 
@@ -66,3 +82,5 @@ Reviewed: none
 - worker-default-rule-first: V14의 시험용 분석기 두 인자 테스트는 구현 전에도 통과함(#279에서 이미 더함)
 - worker-default-rule-first: 키가 있을 때 기본 경로의 추천, Linux에서 Vision 없이 도는 것(테스트는 `WORKER_VISION_FALLBACK=false`로 흉내)
 - ios-client-ocr-builder: 줄 앞뒤 공백·단어 사이 공백 둘 이상인 줄, 줄 상자와 단어 상자가 모두 없는 줄, 실제 Vision이 단어 상자를 주는지
+- ios-client-ocr-send: 실제 기기에서 OCR 시간과 확정 흐름이 멈추지 않는지(plan App-only), 여러 장을 거의 동시에 확정할 때 순서, 옛 사진(`ocr.json` 없음)을 다시 OCR하지 않는 것
+- ios-client-ocr-send: `ocr.json`이 있는데 못 읽어 등록을 미루는 경로, 422 코드가 `VALIDATION_FAILED`가 아닌 경우, `registerBody`에 객체가 아닌 JSON, `AppModel`이 큐에 `ocr`를 넘기는 연결

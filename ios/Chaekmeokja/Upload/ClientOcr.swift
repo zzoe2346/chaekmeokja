@@ -1,3 +1,4 @@
+import APIClient
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -57,6 +58,17 @@ struct ClientOcrLimits: Sendable, Equatable {
     var maxLines: Int
     var maxWordsPerLine: Int
     var maxLineChars: Int
+}
+
+extension AppConfig {
+    /// app-config의 `photoClientOcr*` 넷. 하나라도 없으면(옛 서버, 옛 캐시) nil이고, 그때는 `clientOcr`를 보내지 않는다.
+    var clientOcrLimits: ClientOcrLimits? {
+        guard let maxBytes = photoClientOcrMaxBytes, let maxLines = photoClientOcrMaxLines,
+            let maxWordsPerLine = photoClientOcrMaxWordsPerLine, let maxLineChars = photoClientOcrMaxLineChars
+        else { return nil }
+        return ClientOcrLimits(
+            maxBytes: maxBytes, maxLines: maxLines, maxWordsPerLine: maxWordsPerLine, maxLineChars: maxLineChars)
+    }
 }
 
 /// 올리는 JPEG → `clientOcr` version 1 JSON(docs/work/2026-11-11-worker-device-ocr/spec.md "앱 (CAP-07)").

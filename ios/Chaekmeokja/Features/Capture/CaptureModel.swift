@@ -265,7 +265,8 @@ final class CaptureModel {
                 jpeg: photo.jpeg,
                 shotOrder: shotOrder,
                 blurScore: photo.blurScore,
-                replacesPhotoId: replacesPhotoId
+                replacesPhotoId: replacesPhotoId,
+                clientOcrLimits: config()?.clientOcrLimits
             )
         } catch {
             message = "사진을 저장하지 못했어요"
