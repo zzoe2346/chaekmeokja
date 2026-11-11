@@ -44,16 +44,20 @@ protocol BackgroundUploader: Sendable {
     func isUploading(key: String) async -> Bool
 }
 
-/// 모든 사진의 업로드 큐. 폴더 목록이 곧 큐다(`Photos/<userId>/<key>/{photo.jpg, meta.json}`).
+/// 모든 사진의 업로드 큐. 폴더 목록이 곧 큐다(`Photos/<userId>/<key>/{photo.jpg, ocr.json, meta.json}`).
 actor UploadQueue {
     static let photoFile = "photo.jpg"
     static let metaFile = "meta.json"
+    /// 기기 OCR 결과(CAP-07). 확정 때 한 번 만들고, 등록을 다시 보낼 때 같은 바이트를 보낸다. 못 만들면 없다.
+    static let ocrFile = "ocr.json"
     /// 사진 폴더가 아닌 것(세션 파일, 단위 6).
     static let sessionsFolder = "sessions"
 
     private let userDirectory: URL
     private let api: any PhotoUploadAPI
     private let uploader: any BackgroundUploader
+    /// 기기 OCR. nil이면 `clientOcr` 없이 등록한다.
+    private let ocr: ClientOcrMaker?
     private let now: @Sendable () -> Date
     private var metas: [String: PhotoMeta] = [:]
     /// 지금 단계를 도는 사진 키. 같은 사진은 한 번에 한 단계만(spec Decisions, 위험: 동시성).
@@ -87,12 +91,14 @@ actor UploadQueue {
         userId: String,
         api: any PhotoUploadAPI,
         uploader: any BackgroundUploader,
+        ocr: ClientOcrMaker? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         let photos = rootDirectory.appending(path: "Photos", directoryHint: .isDirectory)
         self.userDirectory = photos.appending(path: userId, directoryHint: .isDirectory)
         self.api = api
         self.uploader = uploader
+        self.ocr = ocr
         self.now = now
         Self.prepareDirectory(photos)
         Self.prepareDirectory(userDirectory)
@@ -103,15 +109,23 @@ actor UploadQueue {
 
     // MARK: 넣기
 
-    /// 확정 1장. `photo.jpg`를 먼저, `meta.json`을 나중에 쓴다. 서버를 부르지 않는다(부르는 쪽이 `trigger()`).
+    /// 확정 1장. `photo.jpg`, `ocr.json`(만들었으면), `meta.json` 순서로 쓴다. 서버를 부르지 않는다(부르는 쪽이 `trigger()`).
+    ///
+    /// `clientOcrLimits`(app-config 상한)가 있고 OCR이 있으면 이 JPEG로 기기 OCR을 한다. 실패하거나 상한을 넘으면 `ocr.json` 없이 넣는다.
     @discardableResult
     func enqueue(
         sessionId: String,
         jpeg: Data,
         shotOrder: Int,
         blurScore: Double,
-        replacesPhotoId: String? = nil
-    ) throws -> PhotoMeta {
+        replacesPhotoId: String? = nil,
+        clientOcrLimits: ClientOcrLimits? = nil
+    ) async throws -> PhotoMeta {
+        guard !isStopped else { throw CocoaError(.fileWriteNoPermission) }
+        var clientOcr: Data?
+        if let ocr, let clientOcrLimits {
+            clientOcr = await ocr.make(jpeg: jpeg, limits: clientOcrLimits)
+        }
         guard !isStopped else { throw CocoaError(.fileWriteNoPermission) }
         let key = UUID().uuidString.lowercased()
         let directory = photoDirectory(key: key)
@@ -132,6 +146,9 @@ actor UploadQueue {
         )
         do {
             try Self.writeReplacing(jpeg, to: directory.appending(path: Self.photoFile))
+            if let clientOcr {
+                try Self.writeReplacing(clientOcr, to: directory.appending(path: Self.ocrFile))
+            }
             try Self.writeReplacing(Self.encoder.encode(meta), to: directory.appending(path: Self.metaFile))
         } catch {
             try? FileManager.default.removeItem(at: directory)
@@ -226,14 +243,24 @@ actor UploadQueue {
     }
 
     /// 등록. `registered`가 되면 true.
-    private func register(key: String) async -> Bool {
+    ///
+    /// `ocr.json`이 있으면 그 바이트를 그대로 보낸다. 있는데 읽지 못하면(첫 잠금 해제 전) 이번에는 보내지 않고 다음 트리거를 기다린다.
+    /// `clientOcr`를 담은 등록이 422면 `ocr.json`을 지우고 `clientOcr` 없이 한 번 더 등록한다(OCR 때문에 사진을 잃지 않게).
+    private func register(key: String, sendsClientOcr: Bool = true) async -> Bool {
         guard let meta = metas[key], meta.state == .captured else { return false }
+        let ocrURL = photoDirectory(key: key).appending(path: Self.ocrFile)
+        var clientOcr: Data?
+        if sendsClientOcr, FileManager.default.fileExists(atPath: ocrURL.path) {
+            guard let saved = try? Data(contentsOf: ocrURL) else { return false }
+            clientOcr = saved
+        }
         let request = PhotoRegisterRequest(
             shotOrder: meta.shotOrder,
             byteSize: meta.byteSize,
             blurScore: meta.blurScore,
             pageNumber: meta.pageNumber,
-            replacesPhotoId: meta.replacesPhotoId
+            replacesPhotoId: meta.replacesPhotoId,
+            clientOcr: clientOcr
         )
         do {
             let registration = try await api.registerPhoto(
@@ -256,6 +283,11 @@ actor UploadQueue {
                 deleteFolder(key: old.key)
             }
             return metas[key]?.state == .registered
+        } catch APIError.server(status: 422, _, _) where clientOcr != nil {
+            // 서버가 기기 OCR 결과를 받지 않았다. 사진은 OCR 없이 올린다(CAP-07).
+            Self.log.notice("clientOcr rejected: 422")
+            try? FileManager.default.removeItem(at: ocrURL)
+            return await register(key: key, sendsClientOcr: false)
         } catch let error as APIError {
             if Self.isDeadEndOnRegister(error) {
                 remove(key: key, reason: error)
@@ -494,9 +526,10 @@ actor UploadQueue {
                 unreadable.insert(entry.lastPathComponent)
                 continue
             }
-            // 사진·meta 말고 남은 것은 쓰다 만 임시 파일이다.
+            // 사진·OCR·meta 말고 남은 것은 쓰다 만 임시 파일이다.
+            let kept: Set<String> = [photoFile, ocrFile, metaFile]
             let leftovers = (try? manager.contentsOfDirectory(at: entry, includingPropertiesForKeys: nil)) ?? []
-            for file in leftovers where file.lastPathComponent != photoFile && file.lastPathComponent != metaFile {
+            for file in leftovers where !kept.contains(file.lastPathComponent) {
                 try? manager.removeItem(at: file)
             }
             metas[meta.key] = meta

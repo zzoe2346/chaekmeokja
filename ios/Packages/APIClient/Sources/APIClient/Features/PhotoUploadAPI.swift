@@ -10,6 +10,8 @@ public struct PhotoRegisterRequest: Sendable, Equatable {
     public var contentType: String
     public var pageNumber: Int?
     public var replacesPhotoId: String?
+    /// 기기 OCR 결과(`clientOcr` version 1) JSON 그대로. 다시 보낼 때 같은 바이트를 보내려고 `Data`로 둔다(CAP-07). 없으면 null.
+    public var clientOcr: Data?
 
     public init(
         shotOrder: Int,
@@ -17,7 +19,8 @@ public struct PhotoRegisterRequest: Sendable, Equatable {
         blurScore: Double,
         contentType: String = "image/jpeg",
         pageNumber: Int? = nil,
-        replacesPhotoId: String? = nil
+        replacesPhotoId: String? = nil,
+        clientOcr: Data? = nil
     ) {
         self.shotOrder = shotOrder
         self.byteSize = byteSize
@@ -25,6 +28,7 @@ public struct PhotoRegisterRequest: Sendable, Equatable {
         self.contentType = contentType
         self.pageNumber = pageNumber
         self.replacesPhotoId = replacesPhotoId
+        self.clientOcr = clientOcr
     }
 }
 
@@ -74,7 +78,7 @@ extension APIService: PhotoUploadAPI {
             method: .post,
             path: "/sessions/\(RawJSON.pathSegment(sessionId))/photos",
             headers: [HTTPField.Name("Idempotency-Key")!: idempotencyKey],
-            body: try JSONEncoder().encode(body),
+            body: try Self.registerBody(body, clientOcr: request.clientOcr),
             operationID: "photoRegister"
         )
         // 생성 클라이언트는 문서의 200만 안다. 서버는 새 사진에 201을 준다.
@@ -92,6 +96,20 @@ extension APIService: PhotoUploadAPI {
             uploadHeaders: response.uploadHeaders,
             expiresAt: response.expiresAt
         )
+    }
+
+    /// 본문 JSON. `clientOcr`는 다시 인코딩하지 않고 받은 바이트를 그대로 붙인다(숫자 모양이 바뀌지 않게).
+    /// JSON 객체가 아니면 붙이지 않는다(null).
+    static func registerBody(_ body: some Encodable, clientOcr: Data?) throws -> Data {
+        let encoded = try JSONEncoder().encode(body)
+        guard let clientOcr, (try? JSONSerialization.jsonObject(with: clientOcr)) is [String: Any],
+            encoded.last == UInt8(ascii: "}"), encoded.count > 2
+        else { return encoded }
+        var spliced = encoded.dropLast()
+        spliced.append(contentsOf: Data(#","clientOcr":"#.utf8))
+        spliced.append(clientOcr)
+        spliced.append(UInt8(ascii: "}"))
+        return Data(spliced)
     }
 
     public func markUploaded(photoId: String) async throws {

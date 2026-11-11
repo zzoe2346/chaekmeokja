@@ -39,6 +39,14 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var deletionReasonMaxLength: Int?
     /// 한 독서에서 다시 제안받을 수 있는 횟수(P-ACT-02). 옛 캐시에 없으면 nil이고, 그때는 다 쓴 안내에 숫자를 빼고 보인다.
     public var maxRegenerations: Int?
+    /// 기기 OCR 결과 JSON 바이트 상한(CAP-08). 옛 캐시에 없으면 nil이고, 그때는 `clientOcr`를 보내지 않는다. 아래 셋도 같다.
+    public var photoClientOcrMaxBytes: Int?
+    /// 기기 OCR 결과의 줄 수 상한.
+    public var photoClientOcrMaxLines: Int?
+    /// 기기 OCR 결과 한 줄의 단어 수 상한.
+    public var photoClientOcrMaxWordsPerLine: Int?
+    /// 기기 OCR 결과 한 줄의 글자 수(유니코드 코드 포인트) 상한.
+    public var photoClientOcrMaxLineChars: Int?
 
     public init(
         minSupportedVersion: String,
@@ -56,9 +64,17 @@ public struct AppConfig: Sendable, Equatable, Codable {
         reviewManualTextsMax: Int? = nil,
         reviewTimeStepMinutes: Int? = nil,
         deletionReasonMaxLength: Int? = nil,
-        maxRegenerations: Int? = nil
+        maxRegenerations: Int? = nil,
+        photoClientOcrMaxBytes: Int? = nil,
+        photoClientOcrMaxLines: Int? = nil,
+        photoClientOcrMaxWordsPerLine: Int? = nil,
+        photoClientOcrMaxLineChars: Int? = nil
     ) {
         self.maxRegenerations = maxRegenerations
+        self.photoClientOcrMaxBytes = photoClientOcrMaxBytes
+        self.photoClientOcrMaxLines = photoClientOcrMaxLines
+        self.photoClientOcrMaxWordsPerLine = photoClientOcrMaxWordsPerLine
+        self.photoClientOcrMaxLineChars = photoClientOcrMaxLineChars
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.deletionReasonMaxLength = deletionReasonMaxLength
         self.minSupportedVersion = minSupportedVersion
@@ -105,7 +121,11 @@ extension APIService: AppConfigAPI {
             reviewManualTextsMax: policies.reviewManualTextsMax,
             reviewTimeStepMinutes: policies.reviewTimeStepMinutes,
             deletionReasonMaxLength: policies.deletionReasonMaxLength,
-            maxRegenerations: policies.maxRegenerations
+            maxRegenerations: policies.maxRegenerations,
+            photoClientOcrMaxBytes: policies.photoClientOcrMaxBytes,
+            photoClientOcrMaxLines: policies.photoClientOcrMaxLines,
+            photoClientOcrMaxWordsPerLine: policies.photoClientOcrMaxWordsPerLine,
+            photoClientOcrMaxLineChars: policies.photoClientOcrMaxLineChars
         )
     }
 }
@@ -127,6 +147,10 @@ private struct AppConfigBody: Decodable, Sendable {
         var reviewTimeStepMinutes: Int?
         var deletionReasonMaxLength: Int?
         var maxRegenerations: Int?
+        var photoClientOcrMaxBytes: Int?
+        var photoClientOcrMaxLines: Int?
+        var photoClientOcrMaxWordsPerLine: Int?
+        var photoClientOcrMaxLineChars: Int?
     }
 
     var minSupportedVersion: String

@@ -443,7 +443,8 @@ final class AppModel {
             rootDirectory: photoRootDirectory,
             userId: userID,
             api: photoUploadAPI,
-            uploader: backgroundUploader
+            uploader: backgroundUploader,
+            ocr: ClientOcrMaker(recognizer: VisionTextRecognizer())
         )
         uploadQueue = queue
         let early = unreportedUploads
