@@ -25,6 +25,8 @@ Reviewed: none
 - worker-client-ocr: 로그에 쓸 `client_ocr_status`·`ocr_engine`을 `AnalysisResult`에 더함. DB에는 쓰지 않음
 - worker-client-ocr: 워커는 개수 상한(줄·단어·글자 수)을 다시 보지 않고 모양·사진 크기·단어 이음만 봄 (상한은 서버 정책 값이라 받을 때 막음)
 - worker-default-rule-first: `.env.example`에는 문장 없이 끝내는 `EmptyAnalyzer` 경로를 안내로 남김 (클래스는 지우지 않음)
+- ios-client-ocr-builder: 줄 `text`는 Vision 줄 글이 아니라 단어 글을 공백 하나로 이은 것 (워커의 단어 이음 검사를 늘 맞춤, 리뷰 ①② Medium)
+- ios-client-ocr-builder: 단어 상자를 못 받으면 Vision 줄 글(앞뒤 공백 포함)의 유니코드 스칼라 위치로 줄 상자를 나눔 (워커 `ocr._words`와 같은 숫자)
 
 ## Changes
 
@@ -49,6 +51,10 @@ Reviewed: none
 | 자원소모: 기본 RuleFirst로 키가 있으면 LLM 추천을 부름 | Medium | kept | 이 폴더의 결정(ADR 0032). 키가 없으면 건너뛰고, 자식 프로세스 분석 시간 제한은 그대로 | worker-default-rule-first |
 | V23 테스트가 roadmap·architecture·worker/CLAUDE.md는 보지 않음 | Low | kept | spec V23은 ADR 둘과 open-questions만 요구 | worker-default-rule-first |
 | 시험용 분석기 두 인자 검사가 `signature.bind`만 봄 | Low | kept | 기존 워커 테스트 전체(75개) 통과로 같이 확인 | worker-default-rule-first |
+| 줄 글에 공백이 겹치면 단어 이음과 달라 워커가 버림 | Medium | fixed | 줄 글을 단어 글을 이은 것으로 만듦 | ios-client-ocr-builder |
+| V22가 읽은 글이 맞는지는 보지 않음 | Medium | kept | spec V22는 서버 규칙 적합만 요구. 글 품질은 기기·버전마다 다름 | ios-client-ocr-builder |
+| 인식기 오류·취소를 nil로 묶음 | Medium | kept | spec CAP-07: 실패하면 `clientOcr` 없이 등록, 워커가 대체·`low_ocr` | ios-client-ocr-builder |
+| 단어 없는 줄을 조용히 버림 | Low | kept | 서버 규칙이 단어 1개 이상을 요구 | ios-client-ocr-builder |
 
 ## Not tested
 
@@ -59,3 +65,4 @@ Reviewed: none
 - worker-client-ocr: `WORKER_VISION_FALLBACK` 잘못된 값으로 시작 막기, 자식 환경 변수 전달의 단위 테스트, 자식 프로세스 로그
 - worker-default-rule-first: V14의 시험용 분석기 두 인자 테스트는 구현 전에도 통과함(#279에서 이미 더함)
 - worker-default-rule-first: 키가 있을 때 기본 경로의 추천, Linux에서 Vision 없이 도는 것(테스트는 `WORKER_VISION_FALLBACK=false`로 흉내)
+- ios-client-ocr-builder: 줄 앞뒤 공백·단어 사이 공백 둘 이상인 줄, 줄 상자와 단어 상자가 모두 없는 줄, 실제 Vision이 단어 상자를 주는지
