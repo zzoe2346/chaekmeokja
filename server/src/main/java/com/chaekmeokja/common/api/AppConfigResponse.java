@@ -19,7 +19,8 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 
 	/**
 	 * {@code blurWarnBelow}(P-CAP-02)는 늘 값이 있지만 문서에서 필수로 두지 않는다. 칸을 더하기 전의 응답을 생성 클라이언트로 읽는
-	 * 앱 테스트와 캐시가 깨지지 않게 한다(docs/work/2026-11-09-ios-reading-session report.md).
+	 * 앱 테스트와 캐시가 깨지지 않게 한다(docs/work/2026-11-09-ios-reading-session report.md). {@code photoClientOcr*}(CAP-08)도
+	 * 같은 이유로 필수로 두지 않는다.
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record Policies(int maxPhotosPerSession, double thumbnailSeconds,
@@ -27,7 +28,8 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
 			int reviewPollMs, int localPhotoCacheDays, int localPhotoCacheMB, int reviewTimeStepMinutes,
 			int deletionReasonMaxLength, int bookTitleMaxLength, int bookAuthorMaxLength, int reviewManualTextsMax,
-			int highlightEditMaxLength) {
+			int highlightEditMaxLength, @Nullable Long photoClientOcrMaxBytes, @Nullable Integer photoClientOcrMaxLines,
+			@Nullable Integer photoClientOcrMaxWordsPerLine, @Nullable Integer photoClientOcrMaxLineChars) {
 	}
 
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p) {
@@ -36,7 +38,9 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
 						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb(),
 						p.reviewTimeStepMinutes(), p.deletionReasonMaxLength(), p.bookTitleMaxLength(),
-						p.bookAuthorMaxLength(), p.reviewManualTextsMax(), p.highlightEditMaxLength()));
+						p.bookAuthorMaxLength(), p.reviewManualTextsMax(), p.highlightEditMaxLength(),
+						p.photoClientOcrMaxBytes().toBytes(), p.photoClientOcrMaxLines(),
+						p.photoClientOcrMaxWordsPerLine(), p.photoClientOcrMaxLineChars()));
 	}
 
 }

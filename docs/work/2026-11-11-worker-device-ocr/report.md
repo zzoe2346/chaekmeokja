@@ -18,12 +18,27 @@ Reviewed: none
 - slice: V23은 워커 테스트(`ADR 0032 V23 …`)가 `../docs`를 읽어 확인하고, 문서 고치기와 함께 단위 3에 둠 (문서만 고치는 단위로는 자동 테스트 자리가 없음)
 - slice: V17은 찍기 흐름(원본 → JPEG → 인식기)이 처음 생기는 단위 5에 둠. 좌표 뒤집기는 단위 4가 만들지만 V17 한 테스트가 두 판정을 같이 봄
 - slice: 앱의 OCR 파일은 사진 폴더(`<업로드 키>/`) 안 `ocr.json` (사진 파일이 이미 키 폴더 안에 있어 spec의 `<업로드 키>.ocr.json`과 같은 자리, 폴더를 지우면 함께 지워짐)
+- server-client-ocr: OpenAPI의 `clientOcr` 스키마는 테스트 classpath의 문서 설정(`OpenApiClientOcrConfig`)이 붙임 (main에 swagger 주석 의존성이 없고 spec `Dependencies: none`. 운영 서버는 api-docs가 꺼져 있어 문서 파일만 바뀜)
+- server-client-ocr: app-config 상한 넷은 필수가 아닌 칸(`@Nullable`, NON_NULL) (`blurWarnBelow` 선례, 칸이 없던 응답을 읽는 앱 캐시·테스트가 깨지지 않게) (위험: 계약)
+- server-client-ocr: 크기 상한을 먼저, 모양을 나중에 봄. 공백 판정에 NBSP 같은 유니코드 공백도 넣음 (리뷰 ② Low)
 
 ## Changes
+
+- server-client-ocr: Touches 밖으로 새 테스트 파일 `common/openapi/OpenApiClientOcrConfig.java`(문서 만들기 설정)를 더함
+- server-client-ocr: iOS 패키지의 `openapi.yaml` 사본도 이 층에서 맞춤(`scripts/sync_openapi.sh`). IOS-11 V1이 사본과 문서를 바이트로 비교함
 
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 계약: 옛 모양 `clientOcr`가 422 | Medium | kept | 배포한 앱이 없고 지금 앱은 `clientOcr`를 보내지 않음(spec Decisions) | server-client-ocr |
+| 중복: 상한을 줄인 사이 같은 키 재시도가 422 | Medium | kept | 설정을 줄일 때만 나고, 256KB 상한도 전부터 재생보다 먼저 봄 | server-client-ocr |
+| 테스트 빈틈: 상자 `h: 0`·`y + h` 합·오차를 넘는 합 | Medium | kept | Verify 밖. 구현은 x·y를 같은 규칙으로 보며 테스트만 없음 | server-client-ocr |
+| 단어·줄 글의 NBSP 공백 | Low | fixed | `Character.isSpaceChar`도 공백으로 침 | server-client-ocr |
+| app-config 새 칸 넷 | Low | kept | 필수 아님, 옛 앱이 깨지지 않음 | server-client-ocr |
+| OpenAPI 스키마를 테스트 설정이 붙임 | Low | kept | spec "문서에서만 바꾼다"와 같음, 운영 api-docs는 꺼짐 | server-client-ocr |
 
 ## Not tested
+
+- server-client-ocr: V7은 구현 전에도 통과함. 같은 키 지문에 직렬화한 `clientOcr`가 전부터 들어가 같은 본문 200, 상자 하나 다르면 422가 이미 남
+- server-client-ocr: 상자 `h: 0`, `y + h` > 1, 허용 오차를 넘는 합, `confidence` 경계, 모르는 칸을 받는지, 줄·단어가 객체가 아닌 것, `version: 1.0`, 바꾼 상한 설정이 등록 검사에 쓰이는지

@@ -74,7 +74,11 @@ chaekmeokja:
     # 사진(docs/work/2026-11-05-photo-capture/spec.md "설정"). 앱에 내려주지 않는다
     photo-max-bytes: 8MB # 넘으면 413 PHOTO_TOO_LARGE
     photo-upload-url-ttl: 10m # 업로드 주소 유효 시간
-    photo-client-ocr-max-bytes: 256KB # clientOcr(실험) 상한
+    # 기기 OCR clientOcr(docs/work/2026-11-11-worker-device-ocr/spec.md "서버 검사"). 앱에도 내려준다
+    photo-client-ocr-max-bytes: 256KB # 직렬화 길이
+    photo-client-ocr-max-lines: 300
+    photo-client-ocr-max-words-per-line: 120
+    photo-client-ocr-max-line-chars: 500 # 한글 한 글자를 1자로 센다
     storage-deletion-interval: 5m # 저장소 파일 지우기 주기
     storage-deletion-batch: 100 # 한 번에 지우는 파일 수
     # 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md "설정")
