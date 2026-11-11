@@ -56,6 +56,7 @@ uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 ```
 worker/
 ├── src/chaekmeokja_worker/   __main__(실행 반복), config, jobs(큐 SQL), storage, analyzer, embedder, worker(작업 하나 처리)
+│   └── analysis/             실험 분석기(OCR·문장·표시·추천)와 비교 도구 compare. 고르는 법은 analyzers.py 머리말
 └── tests/                    conftest.py(컨테이너·스키마, 채점 파일), support/(데이터 넣기), test_*.py
 ```
 

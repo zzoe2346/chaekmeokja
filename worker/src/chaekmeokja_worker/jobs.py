@@ -106,9 +106,9 @@ VALUES (%(image_id)s, %(idx)s, %(raw_text)s, %(bbox)s, %(llm_rank)s, %(llm_promp
         %(mark_type)s, %(mark_group)s, %(mark_detected_by)s, now())
 """
 
-# low_ocr 판정은 워커 분석 폴더. 이 폴더는 늘 ready
-_PHOTO_READY = """
-UPDATE page_images SET status = 'ready', ocr_confidence = %(ocr_confidence)s, updated_at = now()
+# ready, 또는 분석기가 글자를 잘 못 읽었다고 하면 low_ocr(P-REV-03)
+_PHOTO_DONE = """
+UPDATE page_images SET status = %(status)s, ocr_confidence = %(ocr_confidence)s, updated_at = now()
 WHERE id = %(image_id)s
 """
 
@@ -213,7 +213,7 @@ class JobQueue:
             )
 
     def complete_analyze(self, job: ClaimedJob, result: AnalysisResult) -> bool:
-        """작업 done, 그 사진의 문장을 새 결과로 바꾸고, 사진 ready·ocr_confidence를 한 트랜잭션으로 쓴다.
+        """작업 done, 그 사진의 문장을 새 결과로 바꾸고, 사진 ready(또는 low_ocr)·ocr_confidence를 한 트랜잭션으로 쓴다.
 
         시도 번호가 내 것이 아니면(다른 워커가 다시 가져갔거나 작업 행이 지워짐) 아무것도 쓰지 않고 False.
         DB 예외는 되돌린 뒤 그대로 낸다.
@@ -248,7 +248,14 @@ class JobQueue:
                             for idx, s in enumerate(result.sentences)
                         ],
                     )
-            conn.execute(_PHOTO_READY, {"image_id": job.image_id, "ocr_confidence": result.ocr_confidence})
+            conn.execute(
+                _PHOTO_DONE,
+                {
+                    "image_id": job.image_id,
+                    "status": "low_ocr" if result.low_ocr else "ready",
+                    "ocr_confidence": result.ocr_confidence,
+                },
+            )
 
     def fail(self, job: ClaimedJob, kind: str) -> bool:
         """실패 쓰기. 횟수가 남았으면 작업(과 사진) queued, 다 썼으면 failed. `kind`는 정해진 실패 종류만.
