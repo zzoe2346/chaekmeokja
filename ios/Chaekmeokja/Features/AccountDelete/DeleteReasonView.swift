@@ -71,12 +71,15 @@ private struct DeleteReasonContent: View {
                 Text("사유는 계정과 연결하지 않고 남겨요")
             }
             Section {
+                // 바탕 없는 버튼 줄이라 구분선도 숨긴다. 남기면 가운데 "취소" 글자에 맞춰 반만 그어진다.
                 Button("계속") { Task { await model.requestDelete() } }
                     .dsPrimary(fullWidth: true)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 Button("취소") { dismiss() }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.insetGrouped)

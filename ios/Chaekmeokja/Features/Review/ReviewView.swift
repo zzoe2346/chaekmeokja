@@ -292,6 +292,11 @@ struct ReviewView: View {
                 manualRows(photo)
                 manualInputButton
             }
+            // 체크, 묶기, 나누기, 펼치기를 같은 곡선으로 옮긴다. 줄이 생기고 없어질 때는 옅어지며 바뀐다.
+            .animation(.smooth, value: model.rows)
+            .animation(.smooth, value: model.pageRows)
+            .animation(.smooth, value: model.isShowingOtherSentences)
+            .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
         }
     }
 
@@ -424,6 +429,8 @@ struct ReviewView: View {
 
     private func checkMark(_ isSelected: Bool) -> some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            // 해보기 목록과 같은 체크 바뀜(SF Symbols 효과).
+            .contentTransition(.symbolEffect(.replace))
             .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
             .frame(width: 22)
             .accessibilityHidden(true)
@@ -529,7 +536,9 @@ struct ReviewView: View {
                 Button {
                     Task { await model.next() }
                 } label: {
-                    Text(model.nextButtonText).frame(maxWidth: .infinity)
+                    Text(model.nextButtonText)
+                        .contentTransition(.numericText())
+                        .frame(maxWidth: .infinity)
                 }
                 .dsPrimary()
                 .disabled(
@@ -538,6 +547,7 @@ struct ReviewView: View {
             }
         }
         .padding(DSSpacing.s4)
+        .animation(.smooth, value: model.nextButtonText)
     }
 }
 
