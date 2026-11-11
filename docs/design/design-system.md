@@ -220,7 +220,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 찍은 사진 한 장을 가리키는 셀로, 썸네일, 쪽수와 순서, 원본 보기 안내로 이뤄진다.
 
 - `surface` 카드 안, 썸네일 40×52pt `radius-sm`(로딩 중엔 `surface-sunken`).
-- 첫 줄 왼쪽 `body`("132쪽"), 오른쪽 `footnote` + `ink-secondary`("1번째 사진"). 둘째 줄 `subheadline` + `ink-tertiary`("탭하면 원본 보기", 되짚어 보기에서는 "탭해서 원본 보기, 쪽수 고치기").
+- 첫 줄 왼쪽 `body`("132쪽"), 오른쪽 `footnote` + `ink-secondary`("1번째 사진"). 둘째 줄 `subheadline` + `ink-tertiary`("탭하면 원본 보기", 되짚어 보기에서는 "탭해서 원본 보기"). 되짚어 보기의 원본 화면은 아래 바에서 쪽수를 고친다(칸과 "저장"만, 안내 문구 없음).
 - 오른쪽 끝 `chevron.right`는 `control-off`. 셀 전체가 원본 보기로 이동한다.
 
 ### ProgressBanner
