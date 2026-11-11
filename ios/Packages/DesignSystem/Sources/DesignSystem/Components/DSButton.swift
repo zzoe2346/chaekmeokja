@@ -22,13 +22,24 @@ public enum DSButtonKind: Equatable, Sendable {
 
 private struct DSButtonModifier: ViewModifier {
     let kind: DSButtonKind
+    var fullWidth = false
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        styled(content)
+        sized(styled(content))
             .font(.headline)
             .buttonBorderShape(kind.borderShape)
             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
+    }
+
+    /// 화면 아래에 하나뿐인 주요 버튼은 좌우 여백 안에서 가로를 채운다(QA6-05).
+    @ViewBuilder
+    private func sized(_ view: some View) -> some View {
+        if fullWidth {
+            view.buttonSizing(.flexible).frame(maxWidth: .infinity)
+        } else {
+            view
+        }
     }
 
     @ViewBuilder
@@ -63,6 +74,11 @@ private struct DSButtonModifier: ViewModifier {
 extension View {
     /// 본문 주요 버튼. 화면당 하나.
     public func dsPrimary() -> some View { modifier(DSButtonModifier(kind: .primary)) }
+
+    /// 화면 아래에 하나뿐인 주요 버튼. 좌우 여백 안에서 가로를 채운다(QA6-05).
+    public func dsPrimary(fullWidth: Bool) -> some View {
+        modifier(DSButtonModifier(kind: .primary, fullWidth: fullWidth))
+    }
 
     /// 본문 보조 버튼.
     public func dsSecondary() -> some View { modifier(DSButtonModifier(kind: .secondary)) }

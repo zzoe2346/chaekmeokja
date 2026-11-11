@@ -50,6 +50,16 @@ struct DSButtonTests {
         }
     }
 
+    @Test("QA6-05 가로 채움 주요 버튼 \"시작하기\"는 너비 390pt를 다 쓰고, 대조군 기본 주요 버튼은 그보다 좁다. 높이는 둘 다 50pt 이상")
+    func fullWidthPrimary() {
+        let full = measure(Button("시작하기") {}.dsPrimary(fullWidth: true))
+        let regular = measure(Button("시작하기") {}.dsPrimary())
+
+        #expect(full.width >= 389, "가로 채움 너비 \(full.width)")
+        #expect(regular.width < 300, "기본 너비 \(regular.width)")
+        #expect(full.height >= 50, "가로 채움 높이 \(full.height)")
+    }
+
     /// 너비 390pt를 제안해 크기를 잰다.
     private func measure(_ view: some View) -> CGSize {
         UIHostingController(rootView: view)

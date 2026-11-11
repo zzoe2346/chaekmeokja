@@ -44,13 +44,16 @@ private struct DeleteReasonContent: View {
                         model.select(reason)
                     } label: {
                         HStack {
-                            Text(reason.title).foregroundStyle(.primary)
+                            Text(reason.title).foregroundStyle(DSColor.ink)
                             Spacer()
                             if model.reason == reason {
-                                Image(systemName: "checkmark").foregroundStyle(.tint)
+                                Image(systemName: "checkmark").foregroundStyle(DSColor.brand)
                             }
                         }
+                        .contentShape(Rectangle())
                     }
+                    // 기본 목록 버튼은 글자를 강조색으로 칠해 링크처럼 보인다(QA6-08).
+                    .buttonStyle(.plain)
                     .accessibilityAddTraits(model.reason == reason ? .isSelected : [])
                 }
                 if model.reason == .other {
@@ -69,8 +72,7 @@ private struct DeleteReasonContent: View {
             }
             Section {
                 Button("계속") { Task { await model.requestDelete() } }
-                    .dsPrimary()
-                    .frame(maxWidth: .infinity)
+                    .dsPrimary(fullWidth: true)
                     .listRowBackground(Color.clear)
                 Button("취소") { dismiss() }
                     .frame(maxWidth: .infinity)

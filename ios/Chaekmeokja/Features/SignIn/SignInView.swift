@@ -6,6 +6,9 @@ import SwiftUI
 struct SignInView: View {
     @State private var model: SignInModel
     @Environment(\.colorScheme) private var colorScheme
+    #if DEBUG
+        @State private var isAskingDevName = false
+    #endif
 
     init(appModel: AppModel) {
         _model = State(initialValue: SignInModel(appModel: appModel))
@@ -14,11 +17,12 @@ struct SignInView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Spacer()
-            Image(systemName: "quote.opening")
-                .font(.system(size: 36, weight: .semibold))
-                .foregroundStyle(DSColor.onBrand)
+            // 앱 아이콘과 같은 그림(먹힌 책, 크림 바탕). 홈 화면에서 앱으로 이어지게(QA6-07).
+            Image("AppLogo")
+                .resizable()
+                .scaledToFit()
                 .frame(width: 72, height: 72)
-                .background(DSColor.brand, in: .rect(cornerRadius: 18))
+                .background(Color("LogoBackground"), in: .rect(cornerRadius: 16))
                 .accessibilityHidden(true)
             Text("책먹자")
                 .font(.largeTitle.bold())
@@ -34,11 +38,18 @@ struct SignInView: View {
             }
             appleButton
             #if DEBUG
-                Button("개발용 로그인") {
-                    Task { await model.signInForDevelopment() }
-                }
-                .frame(maxWidth: .infinity)
-                .disabled(model.isSigningIn)
+                Button("개발용 로그인") { isAskingDevName = true }
+                    .frame(maxWidth: .infinity)
+                    .disabled(model.isSigningIn)
+                    .alert("개발용 로그인", isPresented: $isAskingDevName) {
+                        TextField("이름", text: $model.developmentName)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button("로그인") { Task { await model.signInForDevelopment() } }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text("같은 이름이면 같은 계정이에요")
+                    }
             #endif
         }
         .padding(.horizontal, DSSpacing.s6)

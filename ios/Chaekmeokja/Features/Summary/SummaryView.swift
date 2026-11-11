@@ -25,7 +25,7 @@ struct SummaryView: View {
                 }
                 .transition(.opacity)
                 Button("확인") { model.confirm() }
-                    .dsPrimary()
+                    .dsPrimary(fullWidth: true)
                     .padding(.bottom, DSSpacing.s6)
                     .transition(.opacity)
             }

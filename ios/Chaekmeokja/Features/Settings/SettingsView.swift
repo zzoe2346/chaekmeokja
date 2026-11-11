@@ -132,9 +132,10 @@ private struct SettingsContent: View {
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
             Section("도움말") {
                 Group {
-                    Button("이용약관") { model.openTerms() }
-                    Button("개인정보 처리방침") { model.openPrivacy() }
-                    Button("문의하기") { model.openSupport() }
+                    // 앱 밖으로 나가는 줄은 바깥 화살표, 안으로 들어가는 줄은 꺾쇠(QA6-08).
+                    externalRow("이용약관") { model.openTerms() }
+                    externalRow("개인정보 처리방침") { model.openPrivacy() }
+                    externalRow("문의하기") { model.openSupport() }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
                     NavigationLink("오픈소스 라이선스") { OpenSourceLicensesView() }
                 }
@@ -179,6 +180,23 @@ private struct SettingsContent: View {
                         model.dismissBanner()
                     }
             }
+        }
+    }
+}
+
+extension SettingsContent {
+    /// 앱 밖(브라우저, 메일)으로 여는 줄. 오른쪽에 바깥 화살표.
+    fileprivate func externalRow(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
         }
     }
 }

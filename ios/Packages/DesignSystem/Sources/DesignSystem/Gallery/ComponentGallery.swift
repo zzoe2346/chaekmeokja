@@ -41,6 +41,7 @@
                     component: "Button",
                     cells: [
                         Cell("주요") { Button("저장") {}.dsPrimary() },
+                        Cell("주요 가로 채움") { Button("시작하기") {}.dsPrimary(fullWidth: true) },
                         Cell("보조") { Button("다시 제안받기") {}.dsSecondary() },
                         Cell("유리") { Button("닫기") {}.dsGlass() },
                         Cell("강조 유리") { Button("촬영") {}.dsGlass(prominent: true) },

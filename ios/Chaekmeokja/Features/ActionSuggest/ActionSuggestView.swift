@@ -139,7 +139,7 @@ struct ActionSuggestView: View {
             .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
             Button("넘기기") { Task { await model.skip() } }
-                .dsSecondary()
+                .dsPrimary(fullWidth: true)
                 .padding(.bottom, DSSpacing.s6)
         }
     }

@@ -379,22 +379,22 @@ struct ReviewView: View {
                         Button {
                             model.cut(range, after: boundaries[offset])
                         } label: {
+                            // 점선 가운데 "나누기" 캡슐. 점선 줄 어디를 눌러도 나뉜다(44pt).
                             HStack(spacing: DSSpacing.s2) {
-                                Image(systemName: "scissors")
-                                    .font(.caption)
+                                dashed
+                                Text("나누기")
+                                    .font(.footnote.weight(.semibold))
                                     .foregroundStyle(DSColor.brand)
-                                    .frame(width: 26, height: 26)
-                                    .background(DSColor.surface, in: Circle())
-                                    .overlay(Circle().stroke(DSColor.brand, lineWidth: 1))
-                                DashedLine()
-                                    .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                                    .frame(height: 1)
+                                    .padding(.horizontal, DSSpacing.s3)
+                                    .padding(.vertical, DSSpacing.s1)
+                                    .background(DSColor.surface, in: Capsule())
+                                    .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
+                                dashed
                             }
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .padding(.leading, -2)
                     } else {
                         Color.clear.frame(height: DSSpacing.s1)
                     }
@@ -414,6 +414,12 @@ struct ReviewView: View {
                 }
             }
         }
+    }
+
+    private var dashed: some View {
+        DashedLine()
+            .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            .frame(height: 1)
     }
 
     private func checkMark(_ isSelected: Bool) -> some View {
