@@ -33,28 +33,28 @@ THREE_SENTENCES = (
 class ConfidentAnalyzer:
     """`ocr_confidence: 0.9`, 문장 없음."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.9)
 
 
 class TwoSentencesAnalyzer:
     """`ocr_confidence: 0.8`, `TWO_SENTENCES`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.8, sentences=TWO_SENTENCES)
 
 
 class ThreeSentencesAnalyzer:
     """`ocr_confidence: 0.7`, `THREE_SENTENCES`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.7, sentences=THREE_SENTENCES)
 
 
 class RecordingAnalyzer:
     """받은 바이트의 sha256(16진)을 `RECORD_PATH_ENV` 파일에 쓴다."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         Path(os.environ[RECORD_PATH_ENV]).write_text(hashlib.sha256(image).hexdigest(), encoding="utf-8")
         return AnalysisResult(ocr_confidence=0.5)
 
@@ -91,7 +91,7 @@ def _write_pid() -> None:
 class FailingAnalyzer:
     """늘 `SECRET_MESSAGE` 메시지의 예외를 낸다. 불릴 때마다 기록 파일에 한 줄."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         _append_call()
         raise RuntimeError(SECRET_MESSAGE)
 
@@ -99,7 +99,7 @@ class FailingAnalyzer:
 class SleepingAnalyzer:
     """pid를 남기고 `SLEEP_SECONDS_ENV`초 잔 뒤 `ocr_confidence: 0.6`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         _write_pid()
         time.sleep(float(os.environ[SLEEP_SECONDS_ENV]))
         return AnalysisResult(ocr_confidence=0.6)
@@ -108,7 +108,7 @@ class SleepingAnalyzer:
 class SigtermIgnoringSleepingAnalyzer:
     """`SIGTERM`을 무시하고, pid를 남기고 `SLEEP_SECONDS_ENV`초 잔 뒤 `ocr_confidence: 0.6`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         _write_pid()
         time.sleep(float(os.environ[SLEEP_SECONDS_ENV]))
@@ -118,7 +118,7 @@ class SigtermIgnoringSleepingAnalyzer:
 class CrashOrConfidentAnalyzer:
     """`CRASH_ENV`가 "1"이면 결과 없이 `os._exit(1)`, 아니면 `ocr_confidence: 0.9`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         if os.environ.get(CRASH_ENV) == "1":
             os._exit(1)
         return AnalysisResult(ocr_confidence=0.9)
@@ -146,7 +146,7 @@ SCENARIOS: dict[str, tuple[Sentence, ...]] = {
 class ScenarioAnalyzer:
     """`SCENARIO_ENV`로 고른 `SCENARIOS`의 문장들, `ocr_confidence: 0.5`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.5, sentences=SCENARIOS[os.environ[SCENARIO_ENV]])
 
 
@@ -156,7 +156,7 @@ class ScenarioAnalyzer:
 class CountingConfidentAnalyzer:
     """불릴 때마다 기록 파일에 한 줄(V22: 큐가 빈 동안 안 불렸는지 본다), `ocr_confidence: 0.9`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         _append_call()
         return AnalysisResult(ocr_confidence=0.9)
 
@@ -167,5 +167,5 @@ class CountingConfidentAnalyzer:
 class LowOcrAnalyzer:
     """글자를 잘 못 읽었다는 결과: `ocr_confidence: 0.3`, `low_ocr`."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=0.3, low_ocr=True)

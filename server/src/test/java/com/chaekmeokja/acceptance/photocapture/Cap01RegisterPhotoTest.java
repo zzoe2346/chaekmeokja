@@ -104,8 +104,14 @@ class Cap01RegisterPhotoTest extends AcceptanceTest {
 		expectError(PhotoRequests.register(user, sessionId, tooLargeOcr), 422, "VALIDATION_FAILED");
 		assertThat(rows.countOfUser(user.id())).isZero();
 
-		Map<String, Object> clientOcr = Map.of("engine", "vision",
-				"lines", List.of(Map.of("text", "밑줄 친 문장", "confidence", 0.91)));
+		// 기기 OCR version 1 모양(docs/work/2026-11-11-worker-device-ocr/spec.md "clientOcr 모양")
+		Map<String, Object> clientOcr = Map.of("version", 1, "engine", "apple-vision", "imageWidth", 1536,
+				"imageHeight", 2048, "lines",
+				List.of(Map.of("text", "밑줄 친 문장", "confidence", 0.91, "box",
+						Map.of("x", 0.1, "y", 0.2, "w", 0.5, "h", 0.03), "words",
+						List.of(Map.of("text", "밑줄", "box", Map.of("x", 0.1, "y", 0.2, "w", 0.12, "h", 0.03)),
+								Map.of("text", "친", "box", Map.of("x", 0.24, "y", 0.2, "w", 0.06, "h", 0.03)),
+								Map.of("text", "문장", "box", Map.of("x", 0.32, "y", 0.2, "w", 0.12, "h", 0.03))))));
 		Map<String, Object> withOcr = PhotoRequests.body(1, 812345);
 		withOcr.put("clientOcr", clientOcr);
 		JsonNode registered = expectJson(PhotoRequests.register(user, sessionId, withOcr), 201);
