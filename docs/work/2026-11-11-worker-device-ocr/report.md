@@ -21,6 +21,9 @@ Reviewed: none
 - server-client-ocr: OpenAPI의 `clientOcr` 스키마는 테스트 classpath의 문서 설정(`OpenApiClientOcrConfig`)이 붙임 (main에 swagger 주석 의존성이 없고 spec `Dependencies: none`. 운영 서버는 api-docs가 꺼져 있어 문서 파일만 바뀜)
 - server-client-ocr: app-config 상한 넷은 필수가 아닌 칸(`@Nullable`, NON_NULL) (`blurWarnBelow` 선례, 칸이 없던 응답을 읽는 앱 캐시·테스트가 깨지지 않게) (위험: 계약)
 - server-client-ocr: 크기 상한을 먼저, 모양을 나중에 봄. 공백 판정에 NBSP 같은 유니코드 공백도 넣음 (리뷰 ② Low)
+- worker-client-ocr: `WORKER_VISION_FALLBACK`은 부모가 설정에서 읽어 `run_in_child`로 넘기고, 자식이 자기 환경 변수로 둠 (자식은 spawn이라 부모 설정을 못 봄)
+- worker-client-ocr: 로그에 쓸 `client_ocr_status`·`ocr_engine`을 `AnalysisResult`에 더함. DB에는 쓰지 않음
+- worker-client-ocr: 워커는 개수 상한(줄·단어·글자 수)을 다시 보지 않고 모양·사진 크기·단어 이음만 봄 (상한은 서버 정책 값이라 받을 때 막음)
 
 ## Changes
 
@@ -37,8 +40,16 @@ Reviewed: none
 | 단어·줄 글의 NBSP 공백 | Low | fixed | `Character.isSpaceChar`도 공백으로 침 | server-client-ocr |
 | app-config 새 칸 넷 | Low | kept | 필수 아님, 옛 앱이 깨지지 않음 | server-client-ocr |
 | OpenAPI 스키마를 테스트 설정이 붙임 | Low | kept | spec "문서에서만 바꾼다"와 같음, 운영 api-docs는 꺼짐 | server-client-ocr |
+| 자원소모: 워커가 개수 상한을 다시 보지 않음 | Medium | kept | 서버가 받을 때 막음. DB에 직접 넣은 값만 남음 | worker-client-ocr |
+| 사진 크기와 `imageWidth`·`imageHeight`가 다름 | Medium | kept | 이미 None으로 막아 `invalid`, V12가 봄 | worker-client-ocr |
+| `_is_space` 공백 글자를 리터럴로 비교 | Low | fixed | `str.isspace()`로 바꿈 (NBSP 포함) | worker-client-ocr |
+| `parse`의 V12 밖 분기(NaN·bool, 신뢰도 범위, 상자 w·h 0)에 테스트 없음 | Low | kept | Verify 밖 | worker-client-ocr |
+| 같은 높이의 단 배치에서 `(y, x)` 정렬 | Low | kept | Verify 밖, 뒤섞은 줄 순서는 V9가 봄 | worker-client-ocr |
 
 ## Not tested
 
 - server-client-ocr: V7은 구현 전에도 통과함. 같은 키 지문에 직렬화한 `clientOcr`가 전부터 들어가 같은 본문 200, 상자 하나 다르면 422가 이미 남
 - server-client-ocr: 상자 `h: 0`, `y + h` > 1, 허용 오차를 넘는 합, `confidence` 경계, 모르는 칸을 받는지, 줄·단어가 객체가 아닌 것, `version: 1.0`, 바꾼 상한 설정이 등록 검사에 쓰이는지
+- worker-client-ocr: V16은 구현 전에도 맞음(#278로 `pyobjc` darwin 표시가 이미 있음). 구현 전 실패는 새 모듈이 없어 테스트 파일을 못 모은 것
+- worker-client-ocr: V13(Vision 대체)은 macOS에서만 돌고 Linux CI에서는 건너뜀
+- worker-client-ocr: `WORKER_VISION_FALLBACK` 잘못된 값으로 시작 막기, 자식 환경 변수 전달의 단위 테스트, 자식 프로세스 로그

@@ -39,6 +39,7 @@ class Settings:
     photo_max_bytes: int
     idle_sleep_seconds: float
     analyzer: str
+    vision_fallback: bool  # 기기 OCR을 못 쓸 때 Vision(macOS)으로 대신할지(WRK-08)
 
     @property
     def conninfo(self) -> str:
@@ -84,6 +85,7 @@ class Settings:
             photo_max_bytes=r.integer("WORKER_PHOTO_MAX_BYTES", 8388608),
             idle_sleep_seconds=r.number("WORKER_IDLE_SLEEP_SECONDS", 1),
             analyzer=r.text("WORKER_ANALYZER", "chaekmeokja_worker.analyzer:EmptyAnalyzer"),
+            vision_fallback=r.boolean("WORKER_VISION_FALLBACK", True),
         )
         if r.errors:
             raise ConfigError(", ".join(r.errors))
@@ -165,6 +167,15 @@ class _Reader:
             self.errors.append(name)
             return 0.0
         return result
+
+    def boolean(self, name: str, default: bool) -> bool:
+        value = self._raw(name, default)
+        if isinstance(value, bool):
+            return value
+        if value.lower() in ("true", "false"):
+            return value.lower() == "true"
+        self.errors.append(name)
+        return default
 
     def integers(self, name: str, default: tuple[int, ...]) -> tuple[int, ...]:
         value = self._raw(name, default)

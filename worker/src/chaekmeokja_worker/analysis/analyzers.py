@@ -6,7 +6,10 @@
 | `RuleFirstAnalyzer` | OpenCV 규칙 | `chaekmeokja_worker.analysis.analyzers:RuleFirstAnalyzer` |
 | `LlmPickAnalyzer` | LLM이 문장 번호를 고름 | `chaekmeokja_worker.analysis.analyzers:LlmPickAnalyzer` |
 
-셋 다 같은 OCR(Apple Vision)과 문장 나누기를 쓰고, 키가 있으면 추천 순위(글만 보는 LLM, ADR 0007)를 붙인다.
+셋 다 같은 OCR과 문장 나누기를 쓰고, 키가 있으면 추천 순위(글만 보는 LLM, ADR 0007)를 붙인다.
+
+OCR은 앱이 보낸 기기 OCR 결과(`client_ocr`, ADR 0032)다. 없거나 못 쓰면 `WORKER_VISION_FALLBACK`(기본 켬)이고
+Vision이 있는 OS(macOS)일 때만 Apple Vision으로 대신하고, 아니면 문장 없이 `low_ocr`(WRK-08).
 LLM이 실패하면 추천(과 LlmPick의 표시)만 비고 문장은 저장한다(P-JOB-03).
 
 낮은 인식(P-REV-03): 신뢰도 평균이 `WORKER_LOW_OCR_CONFIDENCE`(0.6) 미만이거나 읽은 글자가
@@ -20,9 +23,10 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
+from chaekmeokja_worker.analysis import client_ocr as client_ocr_rules
 from chaekmeokja_worker.analysis import marks, sentences
 from chaekmeokja_worker.analysis.llm import RANK_PROMPT_VERSION, Llm, LlmFailed
-from chaekmeokja_worker.analysis.ocr import read_lines
+from chaekmeokja_worker.analysis.ocr import Line, OcrUnavailable, read_lines
 from chaekmeokja_worker.analysis.page import Page
 from chaekmeokja_worker.analysis.sentences import PageSentence
 from chaekmeokja_worker.analyzer import AnalysisResult, Sentence
@@ -51,22 +55,45 @@ class _Base:
         self.llm = Llm()
         self.low_confidence = float(os.environ.get("WORKER_LOW_OCR_CONFIDENCE", "").strip() or 0.6)
         self.low_min_chars = int(os.environ.get("WORKER_LOW_OCR_MIN_CHARS", "").strip() or 30)
+        # 워커가 `Settings.vision_fallback`을 자식 환경에 넣어 준다(analyzer.run_in_child)
+        self.vision_fallback = os.environ.get("WORKER_VISION_FALLBACK", "").strip().lower() != "false"
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         page = Page.from_bytes(image)
-        lines = read_lines(page.jpeg(quality=95))
+        lines = client_ocr_rules.parse(client_ocr, page.width, page.height)
+        if lines is not None:
+            status, engine = "used", "client"
+        else:
+            status = "missing" if client_ocr is None else "invalid"
+            lines, engine = self._fallback(page)
         found = sentences.split(lines)
         confidence = sentences.confidence(lines)
         chars = sum(len(s.text.replace(" ", "")) for s in found)
         if confidence is None or confidence < self.low_confidence or chars < self.low_min_chars:
-            return AnalysisResult(ocr_confidence=confidence or 0.0, low_ocr=True)
+            return AnalysisResult(
+                ocr_confidence=confidence or 0.0, low_ocr=True, client_ocr_status=status, ocr_engine=engine
+            )
 
         texts = [s.text for s in found]
         with ThreadPoolExecutor(max_workers=2) as pool:
             ranked = pool.submit(self._rank, texts)
             detected = self.detect(page, found)
             ranks = ranked.result()
-        return AnalysisResult(ocr_confidence=confidence, sentences=_build(found, detected, ranks))
+        return AnalysisResult(
+            ocr_confidence=confidence,
+            sentences=_build(found, detected, ranks),
+            client_ocr_status=status,
+            ocr_engine=engine,
+        )
+
+    def _fallback(self, page: Page) -> tuple[list[Line], str]:
+        """기기 OCR을 못 쓸 때. Vision을 쓸 수 있으면 Vision 줄, 아니면 빈 줄(→ `low_ocr`)."""
+        if not self.vision_fallback:
+            return [], "none"
+        try:
+            return read_lines(page.jpeg(quality=95)), "vision"
+        except OcrUnavailable:
+            return [], "none"
 
     def detect(self, page: Page, found: list[PageSentence]) -> Detected:
         return Detected({})
