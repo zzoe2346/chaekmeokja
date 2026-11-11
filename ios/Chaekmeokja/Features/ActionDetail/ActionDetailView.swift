@@ -92,8 +92,12 @@ private struct ActionDetailContent: View {
                 }
             }
         }
-        .confirmationDialog("이 해보기를 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+        // 무언가 사라지는 확인은 가운데 알림창(design-system.md "확인 창").
+        .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
+            Button("취소", role: .cancel) {}
             Button("지우기", role: .destructive) { Task { await model.delete() } }
+        } message: {
+            Text("해볼 것과 해본 것 목록에서 빠져요.")
         }
     }
 

@@ -164,6 +164,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - **본문 보조 버튼**: `surface` 면 + `ink` 글자, 캡슐. `dsSecondary()`(이전, 독서 끝, 빈 상태의 "서재로 가기"). 주요 버튼 옆에 하나까지.
 - **글자 버튼**: 강조색 글자, 배경 없음, 누르는 높이 44pt. `dsText()`(다시 제안받기, 넘기기, 직접 입력하기, 실행 취소). 덜 쓰는 길은 이것으로 둔다.
 - **지우기**: 아래 버튼 줄에 두지 않고 더 보기(⋯) 메뉴에 `role: .destructive`로 두고, 묻는 창으로 한 번 더 확인한다(문장 상세, 해보기 상세, 책 상세).
+- **확인 창**: 무언가 사라지면(지우기, 로그아웃, 계정 삭제) 가운데 알림창 `.alert`. 제목 "~을 지울까요?", 무엇이 사라지는지 한 줄, "취소"와 빨간 동작 버튼. 편집을 그만둘 때("고친 내용을 버릴까요?")만 누른 "취소" 옆에 뜨는 `confirmationDialog`(QA8).
 - 화면은 `dsPrimary`, `dsSecondary`, `dsText`, `dsGlass`만 쓴다. `.borderedProminent`, `.bordered`를 화면에서 직접 쓰지 않는다(QA8-01).
 - 아래에 붙은 주요 버튼 뒤에 흰 바탕을 깔지 않는다. 스크롤 화면은 `safeAreaBar(edge: .bottom)`으로 밑을 지나는 글자를 시스템 가장자리 효과로 흐린다(QA8-02).
 - **떠 있는 유리 버튼**: 본문 위에 떠 있을 때만. 화면의 유일한 주요 동작이면 강조색 틴트(`.glassEffect(.regular.tint(.accentColor).interactive())` 또는 `.buttonStyle(.glassProminent)`), 나머지는 틴트 없는 `.buttonStyle(.glass)`. 색 입힌 유리는 화면당 하나.

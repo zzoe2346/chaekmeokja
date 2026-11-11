@@ -313,18 +313,18 @@ struct ReviewView: View {
                 rowLabel(text, isSelected: true, tag: "직접 입력")
             }
             .buttonStyle(.plain)
-            // 묻는 창은 그 줄에 붙인다. 화면 전체에 붙이면 팝오버가 화면 위쪽에서 뜬다.
-            .confirmationDialog(
+            .alert(
                 "직접 쓴 문장을 지울까요?",
                 isPresented: Binding(
-                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } }),
-                titleVisibility: .visible
+                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } })
             ) {
+                Button("취소", role: .cancel) { removingManualIndex = nil }
                 Button("지우기", role: .destructive) {
                     model.removeManualText(at: offset)
                     removingManualIndex = nil
                 }
-                Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
+            } message: {
+                Text("이 사진에서 남길 문장에서 빠져요.")
             }
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint("탭하면 고치기와 지우기를 골라요")
@@ -757,14 +757,14 @@ private struct ManualInputSheet: View {
                     ToolbarItem(placement: .bottomBar) {
                         Button("이 문장 지우기", role: .destructive) { isConfirmingDelete = true }
                             .tint(.red)
-                            .confirmationDialog(
-                                "직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible
-                            ) {
+                            .alert("직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete) {
+                                Button("취소", role: .cancel) {}
                                 Button("지우기", role: .destructive) {
                                     model.removeManualText(at: editingIndex)
                                     onDone()
                                 }
-                                Button("그대로 두기", role: .cancel) {}
+                            } message: {
+                                Text("이 사진에서 남길 문장에서 빠져요.")
                             }
                     }
                 }
