@@ -54,7 +54,17 @@ class Worker:
 
     def _analyze(self, job: ClaimedJob) -> bool:
         image = self._storage.get(job.storage_key)
-        result = run_in_child(self._settings.analyzer, image, self._settings.analyze_timeout_seconds)
+        result = run_in_child(
+            self._settings.analyzer,
+            image,
+            self._settings.analyze_timeout_seconds,
+            client_ocr=job.client_ocr,
+            vision_fallback=self._settings.vision_fallback,
+        )
+        # 종류만 남긴다. 기기 OCR의 글·단어·좌표는 남기지 않는다(위험: 데이터노출)
+        log.info(
+            "analysis ocr image_id=%s client_ocr=%s ocr=%s", job.image_id, result.client_ocr_status, result.ocr_engine
+        )
         return self._queue.complete_analyze(job, result)
 
     def _embed(self, job: ClaimedJob) -> bool:

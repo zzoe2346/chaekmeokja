@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import math
 import multiprocessing
+import os
 import signal
 from dataclasses import dataclass
 from typing import Protocol
@@ -29,16 +30,21 @@ class AnalysisResult:
     ocr_confidence: float | None
     sentences: tuple[Sentence, ...] = ()
     low_ocr: bool = False  # 글자를 잘 못 읽음(P-REV-03). 참이면 문장 없이 사진을 `low_ocr`로 쓴다
+    # 로그용 종류(WRK-07). 글·좌표는 담지 않는다
+    client_ocr_status: str | None = None  # used · missing · invalid
+    ocr_engine: str | None = None  # client · vision · none
 
 
 class Analyzer(Protocol):
-    def analyze(self, image: bytes) -> AnalysisResult: ...
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
+        """image: 저장소의 사진 바이트. client_ocr: `page_images.client_ocr`(앱이 보낸 기기 OCR, 없으면 None)."""
+        ...
 
 
 class EmptyAnalyzer:
-    """기본 분석기. 문장 없이 끝난다(문장 내용은 워커 분석 폴더)."""
+    """문장 없이 끝나는 분석기."""
 
-    def analyze(self, image: bytes) -> AnalysisResult:
+    def analyze(self, image: bytes, client_ocr: dict | None = None) -> AnalysisResult:
         return AnalysisResult(ocr_confidence=None)
 
 
@@ -62,12 +68,14 @@ class _ChildError:
     """자식이 예외를 냈다는 표시. 결과와 섞이지 않게 따로 둔 형이다(예외 메시지는 담지 않는다)."""
 
 
-def _child(analyzer_path: str, image: bytes, conn) -> None:
+def _child(analyzer_path: str, image: bytes, client_ocr: dict | None, vision_fallback: bool, conn) -> None:
     """자식 프로세스: 분석하고 결과를 파이프로 보낸다. 예외면 종류 표시만 보낸다(메시지는 보내지 않는다)."""
     # 터미널의 Ctrl-C는 프로세스 묶음 전체로 간다. 멈춤은 부모가 정하므로 자식은 SIGINT를 무시한다
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+    # 분석기는 인자 없이 만들므로 설정은 이 자식의 환경으로 넘긴다
+    os.environ["WORKER_VISION_FALLBACK"] = "true" if vision_fallback else "false"
     try:
-        result = load_analyzer(analyzer_path).analyze(image)
+        result = load_analyzer(analyzer_path).analyze(image, client_ocr)
     except BaseException:
         conn.send(_ChildError())
     else:
@@ -75,7 +83,13 @@ def _child(analyzer_path: str, image: bytes, conn) -> None:
     conn.close()
 
 
-def run_in_child(analyzer_path: str, image: bytes, timeout: float) -> AnalysisResult:
+def run_in_child(
+    analyzer_path: str,
+    image: bytes,
+    timeout: float,
+    client_ocr: dict | None = None,
+    vision_fallback: bool = True,
+) -> AnalysisResult:
     """분석기를 `spawn` 자식 프로세스에서 돌려 결과를 받는다.
 
     제한 시간을 넘으면 자식을 terminate → 1초 뒤 kill하고 `timeout`. 늦게 온 결과는 읽지 않는다.
@@ -83,7 +97,7 @@ def run_in_child(analyzer_path: str, image: bytes, timeout: float) -> AnalysisRe
     """
     ctx = multiprocessing.get_context("spawn")
     receiver, sender = ctx.Pipe(duplex=False)
-    process = ctx.Process(target=_child, args=(analyzer_path, image, sender), daemon=True)
+    process = ctx.Process(target=_child, args=(analyzer_path, image, client_ocr, vision_fallback, sender), daemon=True)
     process.start()
     sender.close()
     try:
@@ -120,6 +134,8 @@ def _stop(process) -> None:
 
 _MARK_TYPES = {None, "highlighter", "underline"}
 _MARK_DETECTED_BY = {None, "opencv", "llm"}
+_CLIENT_OCR_STATUSES = {None, "used", "missing", "invalid"}
+_OCR_ENGINES = {None, "client", "vision", "none"}
 
 
 def is_valid(result: AnalysisResult) -> bool:
@@ -146,6 +162,8 @@ def _check(result: AnalysisResult) -> bool:
     if not isinstance(result.sentences, tuple | list) or not isinstance(result.low_ocr, bool):
         return False
     if result.low_ocr and result.sentences:
+        return False
+    if result.client_ocr_status not in _CLIENT_OCR_STATUSES or result.ocr_engine not in _OCR_ENGINES:
         return False
     ranks = []
     for s in result.sentences:

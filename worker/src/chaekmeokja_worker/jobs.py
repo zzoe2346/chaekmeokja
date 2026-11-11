@@ -32,6 +32,7 @@ class ClaimedJob:
     # analyze_photo
     image_id: int | None = None
     storage_key: str | None = None
+    client_ocr: dict | None = None  # 앱이 보낸 기기 OCR(`page_images.client_ocr`). 분석기가 다시 검사한다
     # embed_highlight
     highlight_id: int | None = None
     text: str | None = None
@@ -82,7 +83,7 @@ RETURNING j.id, j.job_type, j.attempts, j.image_id, j.highlight_id
 _START_PHOTO = """
 UPDATE page_images SET status = 'processing', updated_at = now()
 WHERE id = %(image_id)s
-RETURNING storage_key
+RETURNING storage_key, client_ocr
 """
 
 _READ_HIGHLIGHT = """
@@ -199,6 +200,7 @@ class JobQueue:
                     attempts=attempts,
                     image_id=image_id,
                     storage_key=photo[0] if photo else None,
+                    client_ocr=photo[1] if photo else None,
                 )
             highlight = conn.execute(_READ_HIGHLIGHT, {"highlight_id": highlight_id}).fetchone()
             text, version, deleted = highlight if highlight else (None, None, True)
