@@ -6,7 +6,7 @@
 
 찍은 사진 한 장마다:
 
-1. OCR로 페이지 문장 목록을 만든다.
+1. 앱이 보낸 OCR(`client_ocr`)을 읽어 페이지 문장 목록을 만든다. 못 쓰면 Vision(macOS, `WORKER_VISION_FALLBACK`) 또는 `low_ocr`([ADR 0032](../docs/dev/decisions/0032-ocr-on-device.md)).
 2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM([ADR 0002](../docs/dev/decisions/0002-mark-detection-rule-first.md)). 1차 지원은 형광펜과 진한 펜 밑줄([ADR 0003](../docs/dev/decisions/0003-mvp-mark-scope.md)).
 3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**([ADR 0007](../docs/dev/decisions/0007-recommend-without-marks.md)).
 
@@ -62,4 +62,4 @@ worker/
 
 ## 아직 정하지 않은 것
 
-워커 쪽 미정 항목(OCR 엔진, 영역→문장 규칙, 원문 검증 위치)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.
+워커 쪽 미정 항목(영역→문장 규칙, 원문 검증 위치)은 [`docs/open-questions.md`](../docs/open-questions.md) "개발"에 있다. 정하기 전에 쓰게 되면 먼저 묻는다.

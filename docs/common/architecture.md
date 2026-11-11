@@ -9,7 +9,7 @@ flowchart LR
   App["iOS 앱<br/>SwiftUI"] -->|"REST + JWT"| API["Spring Boot API"]
   App -->|"presigned PUT"| S3[("객체 저장소<br/>S3 호환")]
   API -->|"사진 + 작업 등록<br/>한 트랜잭션"| PG[("PostgreSQL + pgvector<br/>데이터 · 작업 큐 · 임베딩")]
-  Worker["Python 워커<br/>OCR · OpenCV"] -->|"FOR UPDATE SKIP LOCKED"| PG
+  Worker["Python 워커<br/>OpenCV · LLM"] -->|"FOR UPDATE SKIP LOCKED"| PG
   Worker -->|"원본 읽기"| S3
   Worker -->|"핵심 문장 추천"| LLM["Claude API"]
   Worker -->|"문장 임베딩"| EMB["임베딩 API"]
@@ -25,7 +25,7 @@ Spring 서버는 원본을 저장하고 작업을 큐에 넣은 뒤 바로 응�
 
 ### 핵심 문장 추천 흐름 (REV-06)
 
-1. 워커가 OCR로 페이지 문장 목록을 만들고, OpenCV로 형광펜·밑줄 문장을 찾는다.
+1. 앱이 OCR한 결과(`clientOcr`, [ADR 0032](../dev/decisions/0032-ocr-on-device.md))로 워커가 페이지 문장 목록을 만들고, OpenCV로 형광펜·밑줄 문장을 찾는다.
 2. LLM에는 **표시 정보 없이** OCR 문장 목록만 주고, 페이지의 핵심 문장을 순위대로 최대 4개 고르게 한다.
 3. 고른 순위와 프롬프트 버전을 `PAGE_SENTENCES`에 저장한다.
 4. API는 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 2개를 `recommended`로 준다(P-REV-02).
