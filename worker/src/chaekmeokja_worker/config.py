@@ -84,7 +84,7 @@ class Settings:
             storage_timeout_seconds=r.number("WORKER_STORAGE_TIMEOUT_SECONDS", 5),
             photo_max_bytes=r.integer("WORKER_PHOTO_MAX_BYTES", 8388608),
             idle_sleep_seconds=r.number("WORKER_IDLE_SLEEP_SECONDS", 1),
-            analyzer=r.text("WORKER_ANALYZER", "chaekmeokja_worker.analyzer:EmptyAnalyzer"),
+            analyzer=r.text("WORKER_ANALYZER", "chaekmeokja_worker.analysis.analyzers:RuleFirstAnalyzer"),
             vision_fallback=r.boolean("WORKER_VISION_FALLBACK", True),
         )
         if r.errors:

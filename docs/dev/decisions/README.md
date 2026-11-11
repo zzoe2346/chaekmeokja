@@ -24,7 +24,7 @@
 
 | 번호 | 결정 | 상태 |
 | --- | --- | --- |
-| [0001](0001-ocr-on-server.md) | OCR은 서버에서 한다 | 채택 |
+| [0001](0001-ocr-on-server.md) | OCR은 서버에서 한다 | 대체됨(→ 0032) |
 | [0002](0002-mark-detection-rule-first.md) | 표시 판별은 규칙 기반(OpenCV) 우선, 애매하면 멀티모달 LLM | 채택 |
 | [0003](0003-mvp-mark-scope.md) | 1차 지원 표시는 형광펜과 진한 펜 밑줄 | 채택 |
 | [0004](0004-db-job-queue.md) | 작업 큐는 PostgreSQL DB 큐 | 채택 |
@@ -46,6 +46,7 @@
 | [0029](0029-ios-observable-screen-model.md) | 화면 상태는 화면마다 @Observable 화면 모델 | 채택 |
 | [0030](0030-ios-openapi-client.md) | API 클라이언트는 OpenAPI에서 swift-openapi-generator로 만든다 | 채택 |
 | [0031](0031-ios-ci-self-hosted.md) | iOS CI는 개발 Mac 셀프 호스티드 러너, ios 작업 폴더도 자동 머지 | 채택 |
+| [0032](0032-ocr-on-device.md) | OCR은 기기에서 하고, 워커는 기기 OCR 결과로 분석한다 | 채택 |
 
 0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. 번호는 다시 쓰지 않으므로 iOS 결정은 0027부터 썼습니다.
 

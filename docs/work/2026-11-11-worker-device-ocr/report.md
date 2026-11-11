@@ -24,6 +24,7 @@ Reviewed: none
 - worker-client-ocr: `WORKER_VISION_FALLBACK`은 부모가 설정에서 읽어 `run_in_child`로 넘기고, 자식이 자기 환경 변수로 둠 (자식은 spawn이라 부모 설정을 못 봄)
 - worker-client-ocr: 로그에 쓸 `client_ocr_status`·`ocr_engine`을 `AnalysisResult`에 더함. DB에는 쓰지 않음
 - worker-client-ocr: 워커는 개수 상한(줄·단어·글자 수)을 다시 보지 않고 모양·사진 크기·단어 이음만 봄 (상한은 서버 정책 값이라 받을 때 막음)
+- worker-default-rule-first: `.env.example`에는 문장 없이 끝내는 `EmptyAnalyzer` 경로를 안내로 남김 (클래스는 지우지 않음)
 
 ## Changes
 
@@ -45,6 +46,9 @@ Reviewed: none
 | `_is_space` 공백 글자를 리터럴로 비교 | Low | fixed | `str.isspace()`로 바꿈 (NBSP 포함) | worker-client-ocr |
 | `parse`의 V12 밖 분기(NaN·bool, 신뢰도 범위, 상자 w·h 0)에 테스트 없음 | Low | kept | Verify 밖 | worker-client-ocr |
 | 같은 높이의 단 배치에서 `(y, x)` 정렬 | Low | kept | Verify 밖, 뒤섞은 줄 순서는 V9가 봄 | worker-client-ocr |
+| 자원소모: 기본 RuleFirst로 키가 있으면 LLM 추천을 부름 | Medium | kept | 이 폴더의 결정(ADR 0032). 키가 없으면 건너뛰고, 자식 프로세스 분석 시간 제한은 그대로 | worker-default-rule-first |
+| V23 테스트가 roadmap·architecture·worker/CLAUDE.md는 보지 않음 | Low | kept | spec V23은 ADR 둘과 open-questions만 요구 | worker-default-rule-first |
+| 시험용 분석기 두 인자 검사가 `signature.bind`만 봄 | Low | kept | 기존 워커 테스트 전체(75개) 통과로 같이 확인 | worker-default-rule-first |
 
 ## Not tested
 
@@ -53,3 +57,5 @@ Reviewed: none
 - worker-client-ocr: V16은 구현 전에도 맞음(#278로 `pyobjc` darwin 표시가 이미 있음). 구현 전 실패는 새 모듈이 없어 테스트 파일을 못 모은 것
 - worker-client-ocr: V13(Vision 대체)은 macOS에서만 돌고 Linux CI에서는 건너뜀
 - worker-client-ocr: `WORKER_VISION_FALLBACK` 잘못된 값으로 시작 막기, 자식 환경 변수 전달의 단위 테스트, 자식 프로세스 로그
+- worker-default-rule-first: V14의 시험용 분석기 두 인자 테스트는 구현 전에도 통과함(#279에서 이미 더함)
+- worker-default-rule-first: 키가 있을 때 기본 경로의 추천, Linux에서 Vision 없이 도는 것(테스트는 `WORKER_VISION_FALLBACK=false`로 흉내)
