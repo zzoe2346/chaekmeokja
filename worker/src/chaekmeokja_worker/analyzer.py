@@ -1,4 +1,4 @@
-"""분석기 자리(worker-foundation spec "분석기"). 다음 워커 분석 폴더가 OCR·표시 판별·추천으로 채운다.
+"""분석기 자리(worker-foundation spec "분석기"). 실제 분석기는 `analysis/analyzers.py`.
 
 분석은 작업마다 `spawn` 자식 프로세스에서 돈다. 결과는 파이프로 받는다.
 """
@@ -28,6 +28,7 @@ class Sentence:
 class AnalysisResult:
     ocr_confidence: float | None
     sentences: tuple[Sentence, ...] = ()
+    low_ocr: bool = False  # 글자를 잘 못 읽음(P-REV-03). 참이면 문장 없이 사진을 `low_ocr`로 쓴다
 
 
 class Analyzer(Protocol):
@@ -142,7 +143,9 @@ def _check(result: AnalysisResult) -> bool:
         isinstance(confidence, bool) or not isinstance(confidence, int | float) or not math.isfinite(confidence)
     ):
         return False
-    if not isinstance(result.sentences, tuple | list):
+    if not isinstance(result.sentences, tuple | list) or not isinstance(result.low_ocr, bool):
+        return False
+    if result.low_ocr and result.sentences:
         return False
     ranks = []
     for s in result.sentences:

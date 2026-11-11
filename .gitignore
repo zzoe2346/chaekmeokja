@@ -27,6 +27,8 @@ __pycache__/
 # Local data
 data/
 *.log
+# 워커 분석기 비교 결과(실제 사진이 들어간다)
+worker/.compare/
 
 # iOS / Xcode
 ios/**/xcuserdata/

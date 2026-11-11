@@ -240,3 +240,18 @@ def test_reprocessing_replaces_old_sentences(db, seaweedfs, make_worker):
     rows = page_sentence_rows(db, image_id)
     assert [(row["idx"], row["raw_text"]) for row in rows] == [(0, "새 문장 하나"), (1, "새 문장 둘")]
     assert page_sentence_rows(db, other_image_id) == other_before
+
+
+@pytest.mark.display("ANL-01 V1 low_ocr 결과 → 사진 low_ocr, 옛 문장 지움")
+def test_low_ocr_result_marks_photo_and_clears_sentences(db, seaweedfs, make_worker):
+    image_id = stored_photo(db, seaweedfs)
+    insert_page_sentences(db, image_id, ["옛 문장"])
+    insert_analyze_job(db, image_id)
+    worker = make_worker("LowOcrAnalyzer")
+
+    assert worker.process_one() is True
+
+    photo = photo_row(db, image_id)
+    assert photo["status"] == "low_ocr"
+    assert photo["ocr_confidence"] == pytest.approx(0.3)
+    assert page_sentence_rows(db, image_id) == []

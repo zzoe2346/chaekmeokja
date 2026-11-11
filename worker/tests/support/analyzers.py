@@ -159,3 +159,13 @@ class CountingConfidentAnalyzer:
     def analyze(self, image: bytes) -> AnalysisResult:
         _append_call()
         return AnalysisResult(ocr_confidence=0.9)
+
+
+# --- 분석 실험(ANL) 시험용 분석기 ---
+
+
+class LowOcrAnalyzer:
+    """글자를 잘 못 읽었다는 결과: `ocr_confidence: 0.3`, `low_ocr`."""
+
+    def analyze(self, image: bytes) -> AnalysisResult:
+        return AnalysisResult(ocr_confidence=0.3, low_ocr=True)
