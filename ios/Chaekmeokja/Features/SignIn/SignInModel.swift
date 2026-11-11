@@ -31,12 +31,19 @@ final class SignInModel {
     }
 
     #if DEBUG
+        /// 개발용 로그인 이름. 마지막에 쓴 이름을 기억한다(QA6-08). 기기마다 따로 쓰면 QA 데이터가 섞이지 않는다.
+        static let developmentNameKey = "devLoginName"
+        var developmentName = UserDefaults.standard.string(forKey: developmentNameKey) ?? "tester"
+
         /// 개발용 로그인(Debug 빌드만). 서버가 꺼져 있으면 404라 주소와 `AUTH_DEV_LOGIN`을 알려 준다.
         func signInForDevelopment() async {
+            let trimmed = developmentName.trimmingCharacters(in: .whitespaces)
+            let name = trimmed.isEmpty ? "tester" : trimmed
+            UserDefaults.standard.set(name, forKey: Self.developmentNameKey)
             isSigningIn = true
             defer { isSigningIn = false }
             do {
-                try await appModel.signInForDevelopment(name: "tester")
+                try await appModel.signInForDevelopment(name: name)
                 errorMessage = nil
             } catch APIError.network {
                 errorMessage = "서버에 닿지 못했어요. Mac과 같은 와이파이인지 봐 주세요"

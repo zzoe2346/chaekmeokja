@@ -75,4 +75,28 @@ struct ReviewManualInputTests {
         #expect(model.canAddManualText == true)
         #expect(model.selection(photoId: "ph_2")?.manualTexts == [])
     }
+
+    @Test("QA7-05 직접 쓴 문장 고치기: 0번을 \"  새 글  \"로 → [\"새 글\", \"둘\"], 개수 그대로. 대조군: 6자, 공백만, 없는 자리 → 그대로")
+    func editManualText() async throws {
+        let harness = ReviewSelectHarness(
+            reviewAPI: FakeReviewAPI(
+                ReviewFixtures.fresh(
+                    [ReviewFixtures.photo("ph_1", shotOrder: 1, status: .ready, marked: [ReviewFixtures.marked(3, 4)])],
+                    pollAfterMs: nil)),
+            config: ReviewSelectFixtures.config(manualTextMaxLength: 5, reviewManualTextsMax: 2))
+        let model = harness.model
+        await model.onAppear()
+        model.addManualText("하나")
+        model.addManualText("둘")
+        try #require(model.canAddManualText == false)
+
+        model.updateManualText(at: 0, "  새 글  ")
+        #expect(model.selection(photoId: "ph_1")?.manualTexts == ["새 글", "둘"])
+        #expect(model.nextButtonText == "3개 남기고 마치기")
+
+        model.updateManualText(at: 1, "가나다라마바")
+        model.updateManualText(at: 1, "   ")
+        model.updateManualText(at: 5, "셋")
+        #expect(model.selection(photoId: "ph_1")?.manualTexts == ["새 글", "둘"])
+    }
 }

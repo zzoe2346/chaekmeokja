@@ -45,7 +45,7 @@ struct AgreementView: View {
             Button("시작하기") {
                 Task { await model.start() }
             }
-            .dsPrimary()
+            .dsPrimary(fullWidth: true)
             .disabled(!model.canStart)
         }
         .padding(.horizontal, DSSpacing.s4)

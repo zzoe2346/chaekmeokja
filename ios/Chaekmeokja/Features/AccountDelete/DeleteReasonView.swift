@@ -44,13 +44,16 @@ private struct DeleteReasonContent: View {
                         model.select(reason)
                     } label: {
                         HStack {
-                            Text(reason.title).foregroundStyle(.primary)
+                            Text(reason.title).foregroundStyle(DSColor.ink)
                             Spacer()
                             if model.reason == reason {
-                                Image(systemName: "checkmark").foregroundStyle(.tint)
+                                Image(systemName: "checkmark").foregroundStyle(DSColor.brand)
                             }
                         }
+                        .contentShape(Rectangle())
                     }
+                    // 기본 목록 버튼은 글자를 강조색으로 칠해 링크처럼 보인다(QA6-08).
+                    .buttonStyle(.plain)
                     .accessibilityAddTraits(model.reason == reason ? .isSelected : [])
                 }
                 if model.reason == .other {
@@ -68,13 +71,15 @@ private struct DeleteReasonContent: View {
                 Text("사유는 계정과 연결하지 않고 남겨요")
             }
             Section {
+                // 바탕 없는 버튼 줄이라 구분선도 숨긴다. 남기면 가운데 "취소" 글자에 맞춰 반만 그어진다.
                 Button("계속") { Task { await model.requestDelete() } }
-                    .dsPrimary()
-                    .frame(maxWidth: .infinity)
+                    .dsPrimary(fullWidth: true)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 Button("취소") { dismiss() }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.insetGrouped)

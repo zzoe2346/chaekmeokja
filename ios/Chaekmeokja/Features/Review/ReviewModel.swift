@@ -66,6 +66,14 @@ struct PhotoSelection: Equatable {
         normalize()
     }
 
+    /// 다시 잇기: 바로 붙은 두 선택 범위를 하나로.
+    mutating func join(_ left: ReviewRange, _ right: ReviewRange) {
+        guard left.end + 1 == right.start, ranges.contains(left), ranges.contains(right) else { return }
+        ranges.removeAll { $0 == left || $0 == right }
+        ranges.append(ReviewRange(start: left.start, end: right.end))
+        normalize()
+    }
+
     /// 다른 문장 누르기(REV-14). 든 범위가 있으면 그 범위를 빼고, 없으면 한 문장 범위를 넣고 바로 옆 범위와 합친다.
     mutating func tap(_ idx: Int) {
         if let found = ranges.firstIndex(where: { $0.start <= idx && idx <= $0.end }) {
@@ -105,6 +113,21 @@ struct ReviewRow: Identifiable, Equatable {
     var id: String { "\(range.start)-\(range.end)" }
 }
 
+/// 펼친 "이 페이지의 문장" 한 줄. 고른 이웃 문장은 한 줄로 묶인다.
+struct ReviewPageRow: Identifiable, Equatable {
+    var range: ReviewRange
+    var sentences: [ReviewSentence]
+    var isSelected: Bool
+    var tag: String?
+    var id: Int { range.start }
+}
+
+/// 이웃 문장과 묶였다는 알림. `idx`는 방금 고른 문장.
+struct MergeNotice: Equatable {
+    var photoId: String
+    var idx: Int
+}
+
 /// 되짚어 보기(S08) 화면 모델.
 @MainActor
 @Observable
@@ -141,6 +164,9 @@ final class ReviewModel {
     /// 이 사진에서 나누기·다른 문장으로 생긴 범위. 체크를 풀어도 줄로 남게(사진을 떠나면 비움).
     private var pieces: [String: [ReviewRange]] = [:]
     private(set) var isShowingOtherSentences = false
+    /// "옆 문장과 묶었어요" 띠. 3초 뒤 화면이 지운다.
+    private(set) var mergeNotice: MergeNotice?
+    private var notifiedMergePhotos: Set<String> = []
     private let saveAPI: any ReviewSaveAPI
     private let onRoute: @MainActor (SessionRoute) -> Void
     /// 처음 받은 고르기. 바뀐 것이 있을 때만 저장한다.
@@ -441,17 +467,20 @@ final class ReviewModel {
             pieces[photoId] = nil
         }
         isShowingOtherSentences = false
+        mergeNotice = nil
     }
 
     // MARK: 고르기(REV-02~06·10·14)
 
     private func changeCurrent(_ change: (inout PhotoSelection) -> Void) {
         guard let photoId = current?.photoId, var selection = selections[photoId] else { return }
+        // 바꾸기 전 범위도 조각으로 남긴다. 다시 들어와 끈 줄이 목록에서 사라지지 않게(QA7-02).
+        let before = selection.ranges
         change(&selection)
         // 건너뛴 사진에서 다시 고르면 건너뛰기를 푼다.
         selection.skipped = false
         selections[photoId] = selection
-        for range in selection.ranges where !(pieces[photoId] ?? []).contains(range) {
+        for range in selection.ranges + before where !(pieces[photoId] ?? []).contains(range) {
             pieces[photoId, default: []].append(range)
         }
     }
@@ -507,7 +536,76 @@ final class ReviewModel {
     }
 
     func tapSentence(idx: Int) {
+        guard let photoId = current?.photoId else { return }
+        let wasSelected = selections[photoId]?.ranges.contains { $0.start <= idx && idx <= $0.end } ?? false
         changeCurrent { $0.tap(idx) }
+        // 고른 문장이 이웃과 묶였으면 사진마다 처음 한 번 알린다.
+        guard !wasSelected, !notifiedMergePhotos.contains(photoId),
+            let merged = selections[photoId]?.ranges.first(where: { $0.start <= idx && idx <= $0.end }),
+            merged.end > merged.start
+        else { return }
+        notifiedMergePhotos.insert(photoId)
+        mergeNotice = MergeNotice(photoId: photoId, idx: idx)
+    }
+
+    /// 띠의 "따로 두기": 방금 고른 문장만 따로 떼어 선택한 채로 둔다.
+    func keepApart() {
+        guard let notice = mergeNotice, current?.photoId == notice.photoId,
+            let range = selections[notice.photoId]?.ranges.first(where: {
+                $0.start <= notice.idx && notice.idx <= $0.end
+            })
+        else {
+            mergeNotice = nil
+            return
+        }
+        var points: [Int] = []
+        if notice.idx > range.start { points.append(notice.idx - 1) }
+        if notice.idx < range.end { points.append(notice.idx) }
+        split(range, after: points)
+        mergeNotice = nil
+    }
+
+    func dismissMergeNotice() {
+        mergeNotice = nil
+    }
+
+    /// 묶음 가위: 이 문장 뒤에서 나눈다.
+    func cut(_ range: ReviewRange, after idx: Int) {
+        split(range, after: [idx])
+    }
+
+    /// 나눈 틈의 "다시 잇기".
+    func join(_ left: ReviewRange, _ right: ReviewRange) {
+        changeCurrent { $0.join(left, right) }
+    }
+
+    /// 펼친 목록 줄: 문장 순서대로, 고른 범위는 한 줄로 묶는다(QA6-01).
+    var pageRows: [ReviewPageRow] {
+        guard let photo = current else { return [] }
+        let ranges = selections[photo.photoId]?.ranges ?? []
+        var rows: [ReviewPageRow] = []
+        for sentence in otherSentences {
+            if let range = ranges.first(where: { $0.start <= sentence.idx && sentence.idx <= $0.end }) {
+                guard sentence.idx == range.start || rows.last?.range != range else { continue }
+                rows.append(
+                    ReviewPageRow(
+                        range: range, sentences: sentences(in: range), isSelected: true,
+                        tag: Self.tag(for: sentences(in: range))))
+            } else {
+                rows.append(
+                    ReviewPageRow(
+                        range: ReviewRange(start: sentence.idx, end: sentence.idx), sentences: [sentence],
+                        isSelected: false, tag: Self.tag(for: [sentence])))
+            }
+        }
+        return rows
+    }
+
+    /// 묶음 안에 표시한 문장이 하나라도 있으면 그 태그를 둔다. 앞 문장이 붙어도 잃지 않게(QA7-03).
+    private static func tag(for sentences: [ReviewSentence]) -> String? {
+        if sentences.contains(where: \.marked) { return "표시한 문장" }
+        if sentences.contains(where: \.recommended) { return "추천" }
+        return nil
     }
 
     /// 지금 사진 문장(나누기 자리 고르기, 나뉜 줄 글). 받은 적 없으면 받는다.
@@ -554,10 +652,31 @@ final class ReviewModel {
         for range in pieces[photo.photoId] ?? [] where !overlapsShown(range) {
             rows.append(ReviewRow(range: range, text: text(for: range), isSelected: false, kind: kind(for: range)))
         }
-        for (range, text, kind) in known where !overlapsShown(range) {
-            rows.append(ReviewRow(range: range, text: text, isSelected: false, kind: kind))
+        for (range, knownText, kind) in known {
+            if !overlapsShown(range) {
+                rows.append(ReviewRow(range: range, text: knownText, isSelected: false, kind: kind))
+                continue
+            }
+            // 일부만 고른 묶음: 남은 문장을 이어진 덩어리로 보인다. 나눈 뒤 나갔다 와도 사라지지 않게(QA7-02).
+            var rest: [ReviewRange] = []
+            for idx in range.start...range.end where !overlapsShown(ReviewRange(start: idx, end: idx)) {
+                if let last = rest.last, last.end + 1 == idx {
+                    rest[rest.count - 1].end = idx
+                } else {
+                    rest.append(ReviewRange(start: idx, end: idx))
+                }
+            }
+            for part in rest {
+                rows.append(ReviewRow(range: part, text: text(for: part), isSelected: false, kind: kind))
+            }
         }
         return rows.sorted { $0.range.start < $1.range.start }
+    }
+
+    /// 글이 비어 보일 줄이 있다: 저장된 고르기에 표시, 추천과 범위가 다른 줄(다른 문장, 나눈 조각)이 있는데
+    /// 이 사진 문장을 아직 받지 않았다. 다시 들어오면 화면 모델이 새로 만들어져 문장을 다시 받아야 한다.
+    var needsSentenceTexts: Bool {
+        rows.contains { $0.text.isEmpty }
     }
 
     func canSaveManualText(_ text: String) -> Bool {
@@ -577,6 +696,16 @@ final class ReviewModel {
         guard canSaveManualText(text), canAddManualText else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         changeCurrent { $0.manualTexts.append(trimmed) }
+    }
+
+    /// 직접 쓴 문장 고치기(QA7-05). 개수는 그대로라 개수 한도는 보지 않는다.
+    func updateManualText(at index: Int, _ text: String) {
+        guard canSaveManualText(text) else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        changeCurrent { selection in
+            guard selection.manualTexts.indices.contains(index) else { return }
+            selection.manualTexts[index] = trimmed
+        }
     }
 
     func removeManualText(at index: Int) {
