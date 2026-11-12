@@ -17,6 +17,8 @@ Reviewed: none
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 1: 칸 아래 줄(오류 왼쪽, 글자 수 오른쪽)을 새 뷰 `HighlightDetail/EditFieldFooter.swift`로 모았다. 문장·책 시트가 쓰고 단위 2의 해보기 시트도 쓴다
+- 1: `HighlightEditSheet`의 `.red`는 같은 줄을 고치는 김에 이 단위에서 `DSColor.warning`으로 바꿨다(spec "오류 글자 색"의 4곳 중 1곳)
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -24,6 +26,13 @@ Reviewed: none
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+| 1: 저장 요청이 끝나지 않으면 시트를 닫을 수 없음 | Low | kept | 요청 시간 초과는 API 클라이언트가 맡는다. 요청 중 닫힘을 막는 것이 spec 동작 | 1 |
+| 1: 서버 제목에 앞뒤 공백이 있으면 공백만 지우는 고치기는 저장이 꺼짐 | Low | kept | 앱과 서버 모두 저장할 때 공백을 지워 이런 값이 생기지 않는다 | 1 |
+| 1: 책 `editError`가 저자 칸 아래에만 보임 | Low | kept | 지금 자리를 유지했다. spec은 "칸 아래 footer"만 정한다 | 1 |
+| 1: 책 글자 수·상한 넘음 판정에 이 층 테스트 없음 | Medium | kept | 책 글자 수는 단위 2의 V5가 본다. 넘음 경고색은 시뮬레이터 QA | 1 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 1: `isEditOverLimit`·`isEditTitleOverLimit`·`isEditAuthorOverLimit`(넘으면 경고색)와 상한을 넘을 때 책 `canSaveEdit == false`
+- 1: 저장 중 "취소" 꺼짐, `interactiveDismissDisabled`, 툴바 자리, footer 색 (뷰 코드. V8 소스 대조와 시뮬레이터 QA)
+- 1: 저자가 nil인 책의 시작 직후 저장 꺼짐, 저자를 지우면 켜짐, `startEditing()`을 다시 부를 때 처음 값 갱신
