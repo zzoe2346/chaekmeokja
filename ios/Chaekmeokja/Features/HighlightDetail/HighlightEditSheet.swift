@@ -21,9 +21,11 @@ struct HighlightEditSheet: View {
                     TextField("문장", text: $model.editText, axis: .vertical)
                         .lineLimit(4...12)
                 } footer: {
-                    if let error = model.editError {
-                        Text(error).foregroundStyle(.red)
-                    }
+                    EditFieldFooter(
+                        error: model.editError,
+                        counter: model.editCounterText,
+                        isOverLimit: model.isEditOverLimit
+                    )
                 }
             }
             .navigationTitle("문장 고치기")
@@ -33,6 +35,7 @@ struct HighlightEditSheet: View {
                     Button("취소") {
                         if isDirty { isConfirmingDiscard = true } else { model.isEditSheetPresented = false }
                     }
+                    .disabled(model.isSavingEdit)
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.isEditSheetPresented = false }
                         Button("계속 고치기", role: .cancel) {}
@@ -44,6 +47,6 @@ struct HighlightEditSheet: View {
                 }
             }
         }
-        .interactiveDismissDisabled(isDirty)
+        .interactiveDismissDisabled(isDirty || model.isSavingEdit)
     }
 }

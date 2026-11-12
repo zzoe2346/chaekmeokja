@@ -58,7 +58,7 @@ final class HighlightDetailModel {
     var editText = ""
     /// 저장 실패 문구. 입력 아래에 보인다.
     private(set) var editError: String?
-    private var isSavingEdit = false
+    private(set) var isSavingEdit = false
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
@@ -174,6 +174,16 @@ final class HighlightDetailModel {
         if let editMaxLength, text.count > editMaxLength { return false }
         return true
     }
+
+    /// 칸 아래 `"<글자 수> / <최대>"`. 앞뒤 공백을 지운 `Character` 수. 상한을 받지 못했으면 nil.
+    var editCounterText: String? {
+        editMaxLength.map { "\(trimmedEditText.count) / \($0)" }
+    }
+
+    /// 글이 상한을 넘었는지. 글자 수를 경고색으로 보인다.
+    var isEditOverLimit: Bool { editMaxLength.map { trimmedEditText.count > $0 } ?? false }
+
+    private var trimmedEditText: String { editText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// 사진을 받지 못했을 때 사진 보기 문구.
     var photoErrorMessage: String? {

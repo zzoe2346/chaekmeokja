@@ -1,4 +1,3 @@
-import DesignSystem
 import SwiftUI
 
 /// 책 고치기 시트(S15 더 보기 → "제목과 저자 고치기"). 칸과 길이 규칙은 책 추가 시트(S04)와 같다.
@@ -22,23 +21,25 @@ struct BookEditSheet: View {
             Form {
                 Section {
                     TextField("책 제목", text: $model.editTitle)
-                    if let message = model.editTitleError {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(DSColor.warning)
-                    }
                 } header: {
                     Text("제목")
+                } footer: {
+                    EditFieldFooter(
+                        error: model.editTitleError,
+                        counter: model.editTitleCounterText,
+                        isOverLimit: model.isEditTitleOverLimit
+                    )
                 }
                 Section {
                     TextField("저자", text: $model.editAuthor)
                 } header: {
                     Text("저자 (선택)")
                 } footer: {
-                    if let error = model.editError {
-                        Text(error)
-                            .foregroundStyle(DSColor.warning)
-                    }
+                    EditFieldFooter(
+                        error: model.editError,
+                        counter: model.editAuthorCounterText,
+                        isOverLimit: model.isEditAuthorOverLimit
+                    )
                 }
             }
             .navigationTitle("제목과 저자 고치기")
@@ -48,19 +49,18 @@ struct BookEditSheet: View {
                     Button("취소") {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEditing() }
                     }
+                    .disabled(model.isSaving)
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.cancelEditing() }
                         Button("계속 고치기", role: .cancel) {}
                     }
                 }
-            }
-            .safeAreaInset(edge: .bottom) {
-                Button("저장") { Task { await model.saveEdit() } }
-                    .dsPrimary()
-                    .disabled(!model.canSaveEdit)
-                    .padding(DSSpacing.s4)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장", role: .confirm) { Task { await model.saveEdit() } }
+                        .disabled(!model.canSaveEdit)
+                }
             }
         }
-        .interactiveDismissDisabled(isDirty)
+        .interactiveDismissDisabled(isDirty || model.isSaving)
     }
 }

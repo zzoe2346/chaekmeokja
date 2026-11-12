@@ -67,6 +67,9 @@ final class BookDetailModel {
     private(set) var editTitleError: String?
     /// 422면 서버 `message`, 그 밖의 실패는 다시 하라는 문구.
     private(set) var editError: String?
+    /// 고치기를 시작할 때의 제목과 저자. 같은 값이면 저장이 꺼진다.
+    private var initialEditTitle = ""
+    private var initialEditAuthor = ""
 
     private var isChangingStatus = false
     /// 상태 바꾸기 실패.
@@ -311,17 +314,37 @@ final class BookDetailModel {
     private var trimmedEditAuthor: String { editAuthor.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// 책 추가 시트와 같은 규칙: 제목은 앞뒤 공백을 지우고 1자 이상, 두 칸 모두 상한 이하.
+    /// 고치기라서 제목이나 저자 중 하나는 처음 값과 달라야 한다.
     var canSaveEdit: Bool {
         guard isEditSheetPresented, !isBusy, !trimmedEditTitle.isEmpty else { return false }
+        guard trimmedEditTitle != initialEditTitle || trimmedEditAuthor != initialEditAuthor else { return false }
         if let titleMaxLength, trimmedEditTitle.count > titleMaxLength { return false }
         if let authorMaxLength, trimmedEditAuthor.count > authorMaxLength { return false }
         return true
     }
 
+    /// 제목 칸 아래 `"<글자 수> / <최대>"`. 상한을 받지 못했으면 nil.
+    var editTitleCounterText: String? {
+        titleMaxLength.map { "\(trimmedEditTitle.count) / \($0)" }
+    }
+
+    /// 저자 칸 아래 `"<글자 수> / <최대>"`. 상한을 받지 못했으면 nil.
+    var editAuthorCounterText: String? {
+        authorMaxLength.map { "\(trimmedEditAuthor.count) / \($0)" }
+    }
+
+    /// 제목이 상한을 넘었는지. 글자 수를 경고색으로 보인다.
+    var isEditTitleOverLimit: Bool { titleMaxLength.map { trimmedEditTitle.count > $0 } ?? false }
+
+    /// 저자가 상한을 넘었는지.
+    var isEditAuthorOverLimit: Bool { authorMaxLength.map { trimmedEditAuthor.count > $0 } ?? false }
+
     func startEditing() {
         guard let book, phase == .loaded else { return }
         editTitle = book.title
         editAuthor = book.author ?? ""
+        initialEditTitle = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        initialEditAuthor = editAuthor.trimmingCharacters(in: .whitespacesAndNewlines)
         editTitleError = nil
         editError = nil
         isEditSheetPresented = true
