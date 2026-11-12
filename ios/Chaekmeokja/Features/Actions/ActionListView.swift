@@ -12,6 +12,7 @@ struct ActionListView: View {
     let isRoot: Bool
     @Environment(\.openHighlight) private var openInParent
     @Environment(AppModel.self) private var appModel
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     init(model: ActionListModel, title: String = "해보기", isRoot: Bool = true) {
         _model = State(initialValue: model)
@@ -44,6 +45,10 @@ struct ActionListView: View {
             .navigationTitle(title)
             .onAppear { Task { await model.appear() } }
             .safeAreaInset(edge: .bottom) { banner }
+            // 띠가 새로 뜨면 VoiceOver로 읽어 준다(설정 띠와 같은 방법). 같은 글이 이어져도 번호로 안다.
+            .onChange(of: model.bannerSerial) {
+                if let text = model.bannerText { AccessibilityNotification.Announcement(text).post() }
+            }
     }
 
     private func open(_ id: String) {
@@ -146,7 +151,12 @@ struct ActionListView: View {
     @ViewBuilder
     private var banner: some View {
         if let text = model.bannerText {
-            UndoBanner(text: text, canUndo: model.canUndo) { Task { await model.undo() } }
+            UndoBanner(
+                text: text,
+                canUndo: model.canUndo,
+                onUndo: { Task { await model.undo() } },
+                onClose: voiceOverEnabled ? { model.dismissBanner() } : nil
+            )
         }
     }
 }
@@ -212,6 +222,8 @@ struct UndoBanner: View {
     let text: String
     let canUndo: Bool
     let onUndo: () -> Void
+    /// VoiceOver가 켜졌을 때만. 저절로 닫히지 않는 띠를 치운다.
+    var onClose: (() -> Void)?
 
     var body: some View {
         HStack {
@@ -223,6 +235,13 @@ struct UndoBanner: View {
                 Button("실행 취소", action: onUndo)
                     .font(.subheadline.weight(.semibold))
                     .dsText()
+                    .padding(.trailing, DSSpacing.s2)
+            }
+            if let onClose {
+                Button("닫기", systemImage: "xmark") { onClose() }
+                    .labelStyle(.iconOnly)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DSColor.inkSecondary)
                     .padding(.trailing, DSSpacing.s2)
             }
         }

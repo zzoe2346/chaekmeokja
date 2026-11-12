@@ -70,6 +70,9 @@ final class BookAddModel {
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedAuthor: String { author.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// 제목이나 저자에 공백 아닌 글자가 있는지. 닫을 때 버릴지 묻는다(LIB-03).
+    var isDirty: Bool { !trimmedTitle.isEmpty || !trimmedAuthor.isEmpty }
+
     /// "추가" 버튼. 길이는 서버처럼 글자 수(Character)로 센다.
     var canAdd: Bool {
         guard !isSending, !didFinish, !isDuplicate, !trimmedTitle.isEmpty else { return false }

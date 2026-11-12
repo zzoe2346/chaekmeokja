@@ -109,7 +109,7 @@ private struct MySentencesContent: View {
                 if let searchError = model.searchError {
                     Text(searchError)
                         .font(.footnote)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(DSColor.warning)
                 }
                 if let empty = model.emptyState {
                     ContentUnavailableView(

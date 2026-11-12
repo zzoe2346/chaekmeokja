@@ -775,7 +775,6 @@ private struct ManualInputSheet: View {
                 if let editingIndex {
                     ToolbarItem(placement: .bottomBar) {
                         Button("이 문장 지우기", role: .destructive) { isConfirmingDelete = true }
-                            .tint(.red)
                             .alert("직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete) {
                                 Button("취소", role: .cancel) {}
                                 Button("지우기", role: .destructive) {
