@@ -139,6 +139,10 @@ final class ReviewModel {
     private(set) var uploadBannerText: String?
     private(set) var progress: ReviewProgress?
     private(set) var message: String?
+    /// 원본 보기에서 쪽수 저장이 실패했을 때 그 시트 안에 보이는 문구. 뒤 화면의 `message`와 따로 둔다.
+    private(set) var pageSaveError: String?
+    /// 쪽수 저장 요청이 도는 사진. 시트를 닫았다 열어도 같은 사진에 두 번 보내지 않는다(위험: 중복).
+    private var savingPagePhotoIds: Set<String> = []
 
     let sessionId: String
     private let reviewAPI: any ReviewAPI
@@ -725,21 +729,29 @@ final class ReviewModel {
         return (1...9999).contains(value)
     }
 
+    /// 원본 보기 "저장". 실패 문구는 `pageSaveError`에 둔다.
     func changePageNumber(photoId: String, text: String) async {
-        guard Self.isValidPageNumber(text) else { return }
+        guard Self.isValidPageNumber(text), !savingPagePhotoIds.contains(photoId) else { return }
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         let page = trimmed.isEmpty ? nil : Int(trimmed)
+        pageSaveError = nil
+        savingPagePhotoIds.insert(photoId)
+        defer { savingPagePhotoIds.remove(photoId) }
         do {
             let saved = try await photosAPI.changePageNumber(photoId: photoId, page: page)
             if let found = photos.firstIndex(where: { $0.photoId == photoId }) {
                 photos[found].pageNumber = saved
             }
-            message = nil
         } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
+            pageSaveError = "인터넷에 연결되어 있지 않아요"
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            pageSaveError = "잠시 뒤에 다시 해 주세요"
         }
+    }
+
+    /// 원본 보기를 열 때. 앞서 닫은 시트의 실패 문구를 지운다.
+    func clearPageSaveError() {
+        pageSaveError = nil
     }
 
     func originalImage(photoId: String) async -> Data? {

@@ -19,6 +19,9 @@ Reviewed: none
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 - 2: 머지된 `CopyWordingTests` "MY-05 V12"가 "고친 내용 버리기"를 정확히 4번 세어 해보기 시트(5번째)에서 깨졌다. spec의 "고칠 머지된 테스트"에서 빠진 줄이라, 판정을 `>= 4`로 바꾸는 폴더 없는 PR #310을 스택보다 먼저 연다
 - 2: 쓰지 않게 된 `ActionDetailModel.isDeleteEnabled`를 지웠다. 메뉴 전체가 `isMenuEnabled`로 꺼지고 `delete()`의 `!isEditing` 가드는 남는다
+- 3: 원본 보기 쪽수 저장에 모델 쪽 요청 중 가드(`savingPagePhotoIds`)를 더했다. spec에 없던 것으로, 리뷰 ②(위험: 중복) 지적을 고쳤다
+- 3: S13 `canSavePage`는 지금 쪽수와 글이 아니라 값으로 견준다("0132" = 132). `detail.photoId != nil`도 본다(사진 없는 문장은 쪽수 메뉴가 없다)
+- 3: 전체 테스트 한 번에서 `MySentencesFilterTests` "MY-02 V12"(요청 순서, 이 스택이 고치지 않은 화면)가 한 번 실패했고, 그 스위트만 두 번 다시 돌려 둘 다 통과했다. 흔들리는 테스트로 본다
 - 1: 칸 아래 줄(오류 왼쪽, 글자 수 오른쪽)을 새 뷰 `HighlightDetail/EditFieldFooter.swift`로 모았다. 문장·책 시트가 쓰고 단위 2의 해보기 시트도 쓴다
 - 1: `HighlightEditSheet`의 `.red`는 같은 줄을 고치는 김에 이 단위에서 `DSColor.warning`으로 바꿨다(spec "오류 글자 색"의 4곳 중 1곳)
 
@@ -38,6 +41,11 @@ Reviewed: none
 | 2: V6가 메뉴 순서와 시트 연결을 보지 않음 | Medium | fixed | 소스 대조 테스트 `ActionDetailEditWiringTests`를 더했다 | 2 |
 | 2: V8이 `||`와 `.disabled(` 개수만 셈 | Medium | kept | 조건 모양은 리뷰로 확인했다. 동작은 시뮬레이터 QA | 2 |
 | 2: 끌어 닫기는 확인 창 없이 막기만 함(intent "취소·끌어 닫기에 버릴까요?"와 문구 차이) | Low | kept | spec `interactiveDismissDisabled(isDirty || 요청 중)`대로. 문장·책 시트와 같다 | 2 |
+| 3: 원본 보기 쪽수 저장이 시트를 닫았다 열면 요청 중에 다시 나감(카드와 서버 값이 어긋날 수 있음) | Medium | fixed | 모델이 사진별 요청 중을 기억해 막는다. `ReviewPageDuplicateTests`가 본다 (위험: 중복) | 3 |
+| 3: "0132"처럼 같은 값을 다른 글로 적으면 같은 쪽수를 다시 보냄 | Low | fixed | 값으로 견준다 | 3 |
+| 3: 원본 보기 422·409도 "잠시 뒤에 다시 해 주세요" | Low | kept | spec이 정한 문구 | 3 |
+| 3: 잘못된 글로 부르면 앞선 `pageSaveError`가 남음 | Low | kept | 버튼이 꺼져 닿지 않는다 | 3 |
+| 3: V10·V13 뷰 확인이 소스 개수만 셈 | Medium | kept | 자리·색은 시뮬레이터 QA. 메뉴 순서는 단위 2 `ActionDetailEditWiringTests`가 해보기만 본다 | 3 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -46,3 +54,7 @@ Reviewed: none
 - 1: 저자가 nil인 책의 시작 직후 저장 꺼짐, 저자를 지우면 켜짐, `startEditing()`을 다시 부를 때 처음 값 갱신
 - 2: 끌어 닫기를 막는 조건이 정확히 `isDirty || isSaving`인지, 취소가 꺼지는 조건이 정확히 `isSaving`인지
 - 2: 버리기 확인 창이 실제로 뜨는지, 넘음 경고색, 시트가 열린 동안의 메뉴 상태 (시뮬레이터 QA)
+- 3: 원본 보기 오류 문구가 쪽수 칸 위에 경고색·다크로 그려지는지, `onAppear`의 지우는 때 (시뮬레이터 QA)
+- 3: 쪽수 알림 "저장"의 `.disabled(!model.canSavePage)`(지워도 `savePage()` 가드로 V11 통과), 문장·책 메뉴 항목 순서
+- 3: "0132" 값 비교와 사진 없는 문장의 `canSavePage`
+- 3: `ReviewPageDuplicateTests`는 가드를 넣은 뒤에 써서 구현 전 실패를 보지 못했다

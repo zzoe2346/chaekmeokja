@@ -654,10 +654,26 @@ private struct ReviewOriginalViewer: View {
                     }
                 }
         }
-        .onAppear { pageText = savedPageText }
+        .onAppear {
+            pageText = savedPageText
+            model.clearPageSaveError()
+        }
     }
 
     private var pageBar: some View {
+        VStack(spacing: DSSpacing.s2) {
+            if let error = model.pageSaveError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.warning)
+                    // 사진 위 유리라 다크 값으로 읽힌다.
+                    .environment(\.colorScheme, .dark)
+            }
+            pageField
+        }
+    }
+
+    private var pageField: some View {
         HStack(spacing: DSSpacing.s3) {
             Text("쪽수").font(.subheadline)
             TextField("없음", text: $pageText)
