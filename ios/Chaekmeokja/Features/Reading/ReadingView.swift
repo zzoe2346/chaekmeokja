@@ -34,7 +34,7 @@ struct ReadingView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             }
-            Text("책에 집중하세요")
+            Text("책에 집중해 보세요")
                 .font(.subheadline)
                 .foregroundStyle(DSColor.inkSecondary)
             Spacer()

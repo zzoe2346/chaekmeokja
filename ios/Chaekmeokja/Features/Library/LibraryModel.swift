@@ -267,7 +267,7 @@ final class LibraryModel {
         }
         return books.map {
             CoverBook(
-                id: $0.id, title: $0.title, captionText: "문장 \($0.count)",
+                id: $0.id, title: $0.title, captionText: "문장 \($0.count)개",
                 paletteIndex: BookCoverPalette.index(for: $0.id), highlightCount: $0.count)
         }
     }
