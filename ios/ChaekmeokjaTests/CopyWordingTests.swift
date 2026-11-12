@@ -15,7 +15,7 @@ struct CopyWordingTests {
         #expect(Self.count(of: "\"직접 입력\"", in: source) >= 1)
     }
 
-    @Test("MY-05 V12 앱 문구에 변경 사항 버리기 0번, 고친 내용 버리기 4번, 문자열에 수정·편집·변경 0번")
+    @Test("MY-05 V12 앱 문구에 변경 사항 버리기 0번, 고친 내용 버리기 4번 이상, 문자열에 수정·편집·변경 0번")
     func appWordingUsesFix() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja")
         try #require(!files.isEmpty, "앱 소스 파일을 찾지 못했다")
@@ -38,8 +38,9 @@ struct CopyWordingTests {
         }
 
         #expect(oldDiscardCount == 0)
-        #expect(discardCount == 4)
-        #expect(discardConfirmCount == 4)
+        // 고치기 시트가 늘면 같이 는다(2026-11-13-ios-edit-flow 해보기 고치기 시트). 4곳은 그대로 남아야 한다.
+        #expect(discardCount >= 4)
+        #expect(discardConfirmCount >= 4)
         #expect(bannedOffenders.isEmpty, "수정·편집·변경이 든 문자열: \(bannedOffenders)")
         // 대조군: 같은 셈이 그대로 둔 문구를 찾는다.
         #expect(pageFixCount >= 1)
