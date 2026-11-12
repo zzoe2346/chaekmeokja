@@ -6,11 +6,12 @@ struct SessionFlowView: View {
     let route: SessionRoute
 
     var body: some View {
-        // 단계가 바뀌면 다음 화면이 옆에서 밀려 들어온다. 흐름은 앞으로만 가서 뒤로 가기는 없다.
+        // 단계가 바뀌면 겹쳐 흐려지며(크로스페이드) 바뀐다. 네 단계가 같은 배경이라 이음새가 없다.
+        // 흐름은 앞으로만 가서 뒤로 가기는 없다.
         ZStack {
             step
                 .id(route)
-                .transition(.push(from: .trailing))
+                .transition(.opacity)
         }
         .animation(.smooth, value: route)
     }
