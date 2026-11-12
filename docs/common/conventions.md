@@ -167,7 +167,7 @@ stateDiagram-v2
   "minSupportedVersion": "1.0.0", "latestVersion": "1.0.3", "updateMessage": null,
   "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
   "policies": {
-    "maxPhotosPerSession": 50, "thumbnailSeconds": 2.5, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 3,
+    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 3,
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
     "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
     "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
