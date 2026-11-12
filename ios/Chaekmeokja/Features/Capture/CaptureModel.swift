@@ -1,5 +1,6 @@
 import APIClient
 import Foundation
+import OSLog
 import Observation
 import UIKit
 
@@ -62,6 +63,8 @@ final class CaptureModel {
     private(set) var message: String?
     /// 이 카메라 화면(모델 하나)에서 저장한 사진 수. 1장 이상이면 위 닫기가 "완료"가 된다(CAP-10).
     private(set) var savedHere = 0
+    /// 확인 카드의 사진을 눌러 연 원본 보기(CAP-09, `v2-CaptureOriginal`).
+    private(set) var showsOriginal = false
 
     let sessionId: String
     let mode: CaptureMode
@@ -79,6 +82,8 @@ final class CaptureModel {
     private let onConfirmed: @MainActor () async -> Void
     private let onClose: @MainActor () -> Void
     private let onEndReading: @MainActor () async -> Void
+
+    private static let log = Logger(subsystem: "com.chaekmeokja.app", category: "capture")
 
     private var pending: ProcessedPhoto?
     /// 닫기를 이미 시작했다. 빠르게 두 번 눌러도 S05로 한 번만 간다.
@@ -222,6 +227,17 @@ final class CaptureModel {
         clearCard()
     }
 
+    /// 확인 카드가 떠 있을 때만 원본 보기를 연다.
+    func openOriginal() {
+        guard card == .thumbnail else { return }
+        showsOriginal = true
+    }
+
+    /// 원본 보기만 닫고 확인 카드로 돌아간다.
+    func closeOriginal() {
+        showsOriginal = false
+    }
+
     func useAnyway() async {
         guard card == .blur else { return }
         guard await confirmPending() else { return }
@@ -263,6 +279,7 @@ final class CaptureModel {
     private func confirmPending() async -> Bool {
         guard let photo = pending else { return true }
         let shownCard = card
+        let showedOriginal = showsOriginal
         clearCard()
         isSaving = true
         defer { isSaving = false }
@@ -287,11 +304,15 @@ final class CaptureModel {
                 clientOcrLimits: config()?.clientOcrLimits
             )
         } catch {
+            // 사진 바이트와 경로가 든 오류 설명은 남기지 않는다.
+            Self.log.error("사진을 저장하지 못함")
             message = "사진을 저장하지 못했어요"
             pending = photo
             cardImage = photo.jpeg
             cardBlurScore = photo.blurScore
             card = shownCard
+            // 원본 보기에서 실패했으면 그 자리에서 실패 문구를 본다.
+            showsOriginal = showedOriginal
             closesAfterSave = false
             return false
         }
@@ -303,7 +324,9 @@ final class CaptureModel {
         return true
     }
 
+    /// 카드가 사라지면 원본 보기도 닫는다.
     private func clearCard() {
+        showsOriginal = false
         pending = nil
         card = nil
         cardImage = nil

@@ -54,6 +54,9 @@ struct CaptureView: View {
             }
         }
         .onDisappear { camera.stop() }
+        .fullScreenCover(
+            isPresented: Binding(get: { model.showsOriginal }, set: { if !$0 { model.closeOriginal() } })
+        ) { originalViewer }
         .alert(
             model.photoLimitText,
             isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
@@ -190,17 +193,31 @@ struct CaptureView: View {
         .padding(.vertical, DSSpacing.s4)
     }
 
-    /// 미리 보기 자리를 덮는 찍은 사진.
+    /// 미리 보기 자리를 덮는 찍은 사진. 누르면 원본 보기(CAP-09).
     private var capturedPhoto: some View {
         ZStack {
             Color.black.opacity(0.85)
             if let data = model.cardImage, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: DSRadius.lg))
-                    .padding(DSSpacing.s4)
-                    .accessibilityLabel("찍은 사진")
+                Button {
+                    model.openOriginal()
+                } label: {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: DSRadius.lg))
+                        .overlay(alignment: .bottomTrailing) {
+                            Label("크게 보기", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, DSSpacing.s3)
+                                .padding(.vertical, DSSpacing.s1 + 2)
+                                .background(.black.opacity(0.6), in: .capsule)
+                                .padding(DSSpacing.s2)
+                        }
+                }
+                .buttonStyle(.plain)
+                .padding(DSSpacing.s4)
+                .accessibilityLabel("찍은 사진 크게 보기")
             }
         }
     }
@@ -217,7 +234,7 @@ struct CaptureView: View {
             }
             .foregroundStyle(DSColor.ink)
             .accessibilityElement(children: .combine)
-            confirmButtons
+            confirmButtons(onPhoto: false)
         }
         .padding(.top, DSSpacing.s6 - 4)
         .padding(.horizontal, DSSpacing.s4)
@@ -232,30 +249,40 @@ struct CaptureView: View {
     }
 
     /// 완료를 가로로 길게, 그 아래 다시 찍기와 다음 쪽. 다시 찍기 모드는 다음 쪽이 없다.
-    private var confirmButtons: some View {
+    /// 원본 보기에서는 사진 위라 흰 버튼과 유리 버튼. 원본 보기를 닫는 일은 모델이 한다(저장 실패면 남는다).
+    private func confirmButtons(onPhoto: Bool) -> some View {
         VStack(spacing: DSSpacing.s2) {
             Button {
                 Task { await model.saveAndFinish() }
             } label: {
                 Text("완료").frame(maxWidth: .infinity)
             }
-            .modifier(ConfirmButtonStyle(kind: .primary))
+            .modifier(ConfirmButtonStyle(kind: onPhoto ? .primaryOnPhoto : .primary))
             HStack(spacing: DSSpacing.s2) {
                 Button {
                     model.retake()
                 } label: {
                     Text("다시 찍기").frame(maxWidth: .infinity)
                 }
-                .modifier(ConfirmButtonStyle(kind: .secondary))
+                .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
                 if model.showsNextPage {
                     Button {
                         Task { await model.saveAndNext() }
                     } label: {
                         Text("다음 쪽").frame(maxWidth: .infinity)
                     }
-                    .modifier(ConfirmButtonStyle(kind: .secondary))
+                    .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
                 }
             }
+        }
+    }
+
+    /// 확인 카드 사진의 원본. 두 손가락 확대, 닫기, 같은 버튼.
+    private var originalViewer: some View {
+        CapturedPhotoViewer(data: model.cardImage, message: model.message) {
+            model.closeOriginal()
+        } actions: {
+            confirmButtons(onPhoto: true)
         }
     }
 
@@ -285,9 +312,9 @@ struct CaptureView: View {
     }
 }
 
-/// 확인 카드 버튼 모양. 카드 위는 검정 캡슐과 회색 캡슐.
+/// 확인 카드 버튼 모양. 카드 위는 검정 캡슐과 회색 캡슐, 원본 사진 위는 흰 캡슐과 유리.
 private struct ConfirmButtonStyle: ViewModifier {
-    enum Kind { case primary, secondary }
+    enum Kind { case primary, secondary, primaryOnPhoto, secondaryOnPhoto }
     let kind: Kind
 
     func body(content: Content) -> some View {
@@ -300,6 +327,71 @@ private struct ConfirmButtonStyle: ViewModifier {
             content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                 .tint(DSColor.surfaceSunken).foregroundStyle(DSColor.ink).controlSize(.large)
                 .frame(minHeight: DSSpacing.tapMin)
+        case .primaryOnPhoto:
+            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                .tint(.white).foregroundStyle(.black).controlSize(.large)
+                .frame(minHeight: 50)
+        case .secondaryOnPhoto:
+            content.font(.headline).buttonStyle(.glass).buttonBorderShape(.capsule)
+                .foregroundStyle(.white).controlSize(.large)
+                .frame(minHeight: DSSpacing.tapMin)
+        }
+    }
+}
+
+/// 찍은 사진 원본 보기(`v2-CaptureOriginal`). 검은 바탕, 두 손가락 확대, 위 닫기, 아래 버튼.
+private struct CapturedPhotoViewer<Actions: View>: View {
+    let data: Data?
+    let message: String?
+    let onClose: () -> Void
+    @ViewBuilder let actions: () -> Actions
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .scaleEffect(scale)
+                    .gesture(
+                        MagnifyGesture()
+                            .onChanged { value in scale = max(1, lastScale * value.magnification) }
+                            .onEnded { _ in lastScale = scale }
+                    )
+                    .onTapGesture(count: 2) {
+                        scale = 1
+                        lastScale = 1
+                    }
+                    .accessibilityLabel("찍은 사진")
+            }
+        }
+        .safeAreaInset(edge: .top) {
+            HStack {
+                Button(action: onClose) {
+                    Image(systemName: "xmark").font(.body.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("원본 닫기")
+                Spacer()
+            }
+            .padding(.horizontal, DSSpacing.s4)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: DSSpacing.s2) {
+                if let message {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundStyle(.white)
+                }
+                actions()
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.bottom, DSSpacing.s2)
         }
     }
 }
