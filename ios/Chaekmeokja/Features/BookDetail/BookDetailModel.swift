@@ -153,7 +153,7 @@ final class BookDetailModel {
 
     var statusChipText: String { book?.status == .finished ? "다 읽음" : "읽는 중" }
 
-    var notFoundMessage: String? { phase == .notFound ? "이 책을 찾을 수 없어요" : nil }
+    var notFoundMessage: String? { phase == .notFound ? "이 책을 찾지 못했어요" : nil }
 
     var failureMessage: String? { phase == .failed ? "책을 불러오지 못했어요" : nil }
 

@@ -145,7 +145,7 @@ private struct SettingsContent: View {
 
             // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다(QA1-08).
             Section {
-                Button("계정 삭제", role: .destructive) { openRoute(.accountDelete) }
+                Button("계정 지우기", role: .destructive) { openRoute(.accountDelete) }
                     .frame(maxWidth: .infinity)
             } footer: {
                 Text(model.versionText)

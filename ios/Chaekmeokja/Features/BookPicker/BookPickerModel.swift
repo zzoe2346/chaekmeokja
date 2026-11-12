@@ -32,7 +32,7 @@ final class BookPickerModel {
     /// - Parameters:
     ///   - finishedBookCount: 서재의 다 읽은 책 수. 접힌 칸 제목에 쓴다.
     ///   - onStarted: 시작한 세션 ID(201) 또는 이미 열린 세션 ID(409). 부르는 쪽이 시트를 닫고 세션 화면을 띄운다.
-    ///   - onAddBook: "새 책 추가".
+    ///   - onAddBook: "책 추가".
     init(
         booksAPI: any BooksAPI,
         sessionStartAPI: any SessionStartAPI,

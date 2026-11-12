@@ -38,7 +38,7 @@ final class AccountDeleteModel {
     private(set) var otherText = ""
     /// 확인 화면이 떠 있는지.
     private(set) var isConfirmPresented = false
-    /// `DELETE /me`가 도는 중이면 true. 그동안 "삭제"는 꺼지고 화면을 떠날 수 없다.
+    /// `DELETE /me`가 도는 중이면 true. 그동안 "지우기"는 꺼지고 화면을 떠날 수 없다.
     private(set) var isDeleting = false
     /// 실패 띠. "계정을 지우지 못했어요. 다시 해 주세요" 또는 422의 서버 문구.
     private(set) var banner: String?
@@ -103,7 +103,7 @@ final class AccountDeleteModel {
         isConfirmPresented = false
     }
 
-    /// 확인의 "삭제". 도는 동안 다시 누르면 무시한다.
+    /// 확인의 "지우기". 도는 동안 다시 누르면 무시한다.
     func confirmDelete() async {
         guard !isDeleting else { return }
         isDeleting = true

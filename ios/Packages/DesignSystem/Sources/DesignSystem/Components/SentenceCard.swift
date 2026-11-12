@@ -41,7 +41,7 @@ public enum SentenceLength: Equatable, Sendable {
 /// 책 문장 하나를 보여 주는 카드.
 public struct SentenceCard: View {
     public enum Placement: Equatable, Sendable {
-        /// 서재 카드. 긴 문장은 줄 수를 자르고 "전체 보기"를 단다.
+        /// 서재 카드. 긴 문장은 줄 수를 자르고 "모두 보기"를 단다.
         case library
         /// 문장 하나만 보는 화면(복습 카드, 문장 상세). 자르지 않는다.
         case standalone
@@ -93,7 +93,7 @@ public struct SentenceCard: View {
             lineLimit: limit,
             source: source,
             timeText: timeText,
-            showAll: limit == nil ? nil : DSPartAction(title: "전체 보기", perform: onShowAll)
+            showAll: limit == nil ? nil : DSPartAction(title: "모두 보기", perform: onShowAll)
         )
     }
 

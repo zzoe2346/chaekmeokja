@@ -18,6 +18,7 @@ Reviewed: none
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 1: spec 주석 목록에 없던 `DSButton` 주석의 "넘기기"도 "건너뛰기"로 고쳤다(리뷰 ① 지적)
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -25,6 +26,12 @@ Reviewed: none
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+| 1: `DSButton` 주석에 옛 말 "넘기기" | Low | fixed | 같은 층에서 한 줄 고침 | 1 |
+| 1: 머지된 404 판정(#317)은 옛·새 문구를 둘 다 받아 되돌림을 못 잡음 | Low | kept | 새 문구 정확 판정은 `SameWordsNotFoundTests`(V12)가 맡는다 | 1 |
+| 1: 소스 셈은 한 줄 안 큰따옴표 문자열만 봄 | Low | kept | spec Deferred. 지금 소스에 여러 줄 문자열 문구 없음 | 1 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 1: V1, V2, V9, V11은 소스 글자만 센다. 버튼 동작 연결은 기존 테스트가 맡는다
+- 1: V12는 모델 값만 본다. 뷰가 `notFoundMessage`를 그리는지는 보지 않는다
+- 1: V10은 `parts(...)`의 제목만 본다

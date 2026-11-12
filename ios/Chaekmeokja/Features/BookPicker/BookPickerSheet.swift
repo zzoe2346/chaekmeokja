@@ -62,7 +62,7 @@ struct BookPickerSheet: View {
                         Button {
                             model.addNewBook()
                         } label: {
-                            Label("새 책 추가", systemImage: "plus")
+                            Label("책 추가", systemImage: "plus")
                                 .fontWeight(.semibold)
                         }
                     }
