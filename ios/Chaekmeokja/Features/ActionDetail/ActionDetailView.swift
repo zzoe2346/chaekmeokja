@@ -176,7 +176,7 @@ private struct ActionDetailContent: View {
             if let error = model.statusError ?? model.deleteError {
                 Text(error)
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(DSColor.warning)
             }
             Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
                 .dsPrimary(fullWidth: true)

@@ -5,6 +5,7 @@ import SwiftUI
 struct BookAddView: View {
     @Bindable var model: BookAddModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isConfirmingDiscard = false
 
     var body: some View {
         NavigationStack {
@@ -36,7 +37,13 @@ struct BookAddView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("닫기", systemImage: "xmark") { dismiss() }
+                    Button("닫기", systemImage: "xmark") {
+                        if model.isDirty { isConfirmingDiscard = true } else { dismiss() }
+                    }
+                    .confirmationDialog("적은 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
+                        Button("적은 내용 버리기", role: .destructive) { dismiss() }
+                        Button("계속 쓰기", role: .cancel) {}
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -46,5 +53,6 @@ struct BookAddView: View {
                     .padding(DSSpacing.s4)
             }
         }
+        .interactiveDismissDisabled(model.isDirty)
     }
 }

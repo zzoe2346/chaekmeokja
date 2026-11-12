@@ -1,6 +1,7 @@
 import APIClient
 import Foundation
 import Observation
+import UIKit
 
 /// 해보기(S14) 화면 모델. 모양은 `v2-MyActions`, `v2-MyActionsEmpty`, `v2-LoadError` 보드.
 ///
@@ -50,6 +51,8 @@ final class ActionListModel {
     var path: [AppRoute] = []
     /// 탭 바 위 띠. 지운 뒤, 체크·지우기·되살리기 실패 뒤.
     private(set) var bannerText: String?
+    /// 띠를 띄울 때마다 는다. 같은 글의 띠가 이어져도 화면이 VoiceOver로 다시 읽게 한다.
+    private(set) var bannerSerial = 0
     /// 띠에 "실행 취소"가 있는지. 마지막에 지운 해보기 하나만 되살린다.
     var canUndo: Bool { undoTarget != nil }
     /// 실행 취소로 되살릴 해보기 `id`.
@@ -67,6 +70,7 @@ final class ActionListModel {
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
     private let clock: any Clock<Duration>
+    private let isVoiceOverRunning: @MainActor () -> Bool
 
     /// 실행 취소 띠를 보이는 시간. 화면 표시 시간이라 정책 값이 아니다(spec Decisions).
     static let undoBannerDuration: Duration = .seconds(4)
@@ -76,18 +80,21 @@ final class ActionListModel {
     /// - Parameters:
     ///   - bookId: 한 책의 해보기만. nil이면 모두.
     ///   - clock: 띠를 숨기는 시간을 잰다.
+    ///   - isVoiceOverRunning: 켜져 있으면 실행 취소 띠를 저절로 숨기지 않는다(MY-09).
     init(
         actionsAPI: any ActionsAPI,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
-        clock: any Clock<Duration> = ContinuousClock()
+        clock: any Clock<Duration> = ContinuousClock(),
+        isVoiceOverRunning: @escaping @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning }
     ) {
         self.actionsAPI = actionsAPI
         self.bookId = bookId
         self.now = now
         self.timeZone = timeZone
         self.clock = clock
+        self.isVoiceOverRunning = isVoiceOverRunning
     }
 
     // MARK: 보이는 값
@@ -309,11 +316,20 @@ final class ActionListModel {
         }
     }
 
+    /// 띠의 "닫기"(VoiceOver가 켜졌을 때만 보임). 띠와 실행 취소 대상을 지운다.
+    func dismissBanner() {
+        hideBanner()
+    }
+
     /// 띠를 하나만 둔다. 새 띠가 앞 띠와 그 실행 취소를 바꾼다.
+    /// VoiceOver가 켜져 있으면 실행 취소 띠는 저절로 숨기지 않는다. 실패 띠는 늘 숨긴다.
     private func showBanner(_ text: String, undo: String?, for duration: Duration) {
         bannerTask?.cancel()
+        bannerTask = nil
         bannerText = text
+        bannerSerial += 1
         undoTarget = undo
+        if undo != nil, isVoiceOverRunning() { return }
         let clock = clock
         bannerTask = Task { [weak self] in
             do {
