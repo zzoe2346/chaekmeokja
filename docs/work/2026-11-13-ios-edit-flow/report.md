@@ -26,6 +26,7 @@ Reviewed: none
 - 3: 전체 테스트 한 번에서 `MySentencesFilterTests` "MY-02 V12"(요청 순서, 이 스택이 고치지 않은 화면)가 한 번 실패했고, 그 스위트만 두 번 다시 돌려 둘 다 통과했다. 흔들리는 테스트로 본다
 - 1: 칸 아래 줄(오류 왼쪽, 글자 수 오른쪽)을 새 뷰 `HighlightDetail/EditFieldFooter.swift`로 모았다. 문장·책 시트가 쓰고 단위 2의 해보기 시트도 쓴다
 - 1: `HighlightEditSheet`의 `.red`는 같은 줄을 고치는 김에 이 단위에서 `DSColor.warning`으로 바꿨다(spec "오류 글자 색"의 4곳 중 1곳)
+- ship: 검사 6 PR #313 본문 `Changed expectations` 줄 뒤 괄호 설명을 다음 줄로 옮겨 `none`만 남겼다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
