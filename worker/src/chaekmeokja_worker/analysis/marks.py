@@ -1,11 +1,15 @@
 """OpenCV 규칙으로 형광펜·밑줄 문장 찾기(ADR 0002 규칙 먼저, ADR 0003 형광펜·진한 펜 밑줄).
 
-1. 형광펜: HSV 색 범위 마스크(`docs/dev/experiments.md` 1차 값: 색상 22~58, 채도 42 이상).
+1. 형광펜: HSV 색 범위 마스크(색상 26~58, 채도 42 이상. `docs/dev/experiments.md` WRK-10).
    글자 획이 마스크에 구멍을 내므로 닫기로 메운다.
-2. 밑줄: 어두운 잉크를 긴 가로 커널로 열어 긴 가로선만 남긴다. 글자 획은 한 글자 폭을 넘지 않아 빠진다.
+2. 밑줄: 잉크는 종이 밝기보다 `ink_ratio_max` 배 이하로 어두운 곳, 또는 형광펜 색이 아닌 진한 색 펜.
+   종이 밝기는 밝기(V)를 넓은 정사각 커널로 닫아 글자를 지운 값이라, 조명이 밝거나 어두워도 같은 기준이 된다.
+   손으로 그은 선은 물결처럼 오르내리므로 세로로 `underline_vertical_join` px 이어 붙인 뒤,
+   긴 가로 커널로 열어 긴 가로선만 남긴다. 글자 획은 한 글자 폭을 넘지 않아 빠진다.
 3. 단어: 형광펜은 단어 상자의 `word_coverage` 이상이 칠해지면, 밑줄은 단어 아래 띠에서 단어 폭의 `word_coverage` 이상에
-   선이 있으면 표시 단어(Müller 외 2021의 단어 50% 규칙).
-4. 문장: 표시 단어 글자 수가 문장 글자 수의 `sentence_share` 이상이면 표시 문장. 두 종류가 다 넘으면 많은 쪽.
+   선이 있으면 표시 단어(Müller 외 2021의 단어 규칙).
+4. 문장: 종류마다 표시 단어 글자 수를 세고 많은 쪽 하나를 본다. 그 글자 수가 문장 글자 수의 `sentence_share` 이상이거나
+   `sentence_min_chars` 이상이면 그 종류의 표시 문장(긴 문장의 인용구만 그어도 문장 전체가 표시).
 
 값은 모두 환경 변수로 바꿀 수 있다(`MarkSettings.from_env`).
 """
@@ -29,13 +33,15 @@ UNDERLINE = "underline"
 
 @dataclass(frozen=True)
 class MarkSettings:
-    hue_min: int = 22
+    hue_min: int = 26
     hue_max: int = 58
     saturation_min: int = 42
-    word_coverage: float = 0.5
-    sentence_share: float = 0.5
-    ink_value_max: int = 110  # 이보다 어두우면 잉크(검정·진한 펜)
+    word_coverage: float = 0.4
+    sentence_share: float = 0.4
     pen_saturation_min: int = 90  # 이보다 채도가 높고 형광펜 색이 아니면 색 펜 잉크
+    ink_ratio_max: float = 0.75  # 종이 밝기 대비 이보다 어두우면 잉크
+    underline_vertical_join: int = 5  # 가로 열기 전 세로 팽창 px. 1이면 팽창 없음
+    sentence_min_chars: int = 16  # 몫을 못 넘어도 표시 글자가 이 수 이상이면 표시 문장. 0이면 끔
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> MarkSettings:
@@ -52,8 +58,10 @@ class MarkSettings:
             saturation_min=read("WORKER_MARK_SATURATION_MIN", base.saturation_min, int),
             word_coverage=read("WORKER_MARK_WORD_COVERAGE", base.word_coverage, float),
             sentence_share=read("WORKER_MARK_SENTENCE_SHARE", base.sentence_share, float),
-            ink_value_max=read("WORKER_MARK_INK_VALUE_MAX", base.ink_value_max, int),
             pen_saturation_min=read("WORKER_MARK_PEN_SATURATION_MIN", base.pen_saturation_min, int),
+            ink_ratio_max=read("WORKER_MARK_INK_RATIO_MAX", base.ink_ratio_max, float),
+            underline_vertical_join=read("WORKER_MARK_UNDERLINE_VERTICAL_JOIN", base.underline_vertical_join, int),
+            sentence_min_chars=read("WORKER_MARK_SENTENCE_MIN_CHARS", base.sentence_min_chars, int),
         )
 
 
@@ -73,12 +81,20 @@ def build_masks(rgb: np.ndarray, settings: MarkSettings) -> Masks:
     highlighter = cv2.morphologyEx(highlight_color, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
     highlighter = cv2.morphologyEx(highlighter, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 
+    # 종이 밝기: 글자보다 넓은 커널로 닫아 어두운 획을 지운 밝기
+    value = val.astype(np.float32)
+    paper_k = _odd(max(31, round(min(height, width) * 0.04)))
+    paper = cv2.morphologyEx(value, cv2.MORPH_CLOSE, np.ones((paper_k, paper_k), np.uint8))
+    darker = value / np.maximum(paper, 1) <= settings.ink_ratio_max
     in_highlight_hue = (hue >= settings.hue_min) & (hue <= settings.hue_max)
-    ink = (val <= settings.ink_value_max) | ((sat >= settings.pen_saturation_min) & ~in_highlight_hue & (val < 230))
-    ink = ink.astype(np.uint8) * 255
+    pen = (sat >= settings.pen_saturation_min) & ~in_highlight_hue & (val < 230)
+    ink = (darker | pen).astype(np.uint8) * 255
+    if settings.underline_vertical_join > 1:
+        # 물결처럼 오르내리는 손 밑줄을 한 줄로 잇는다
+        ink = cv2.dilate(ink, np.ones((settings.underline_vertical_join, 1), np.uint8))
     run = max(15, round(width * 0.04))
     underline = cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (run, 1)))
-    # 손으로 그은 선은 한두 픽셀 오르내린다. 세로로 조금 이어 붙인다
+    # 남은 선을 단어 아래 띠에 닿게 세로로 조금 넓힌다
     underline = cv2.dilate(underline, np.ones((3, 1), np.uint8))
     return Masks(highlighter, underline)
 
@@ -113,7 +129,8 @@ def sentence_marks(sentences: list[PageSentence], masks: Masks, settings: MarkSe
             for kind in word_marks(word, masks, settings):
                 share[kind] += len(word.text)
         kind, chars = max(share.items(), key=lambda item: item[1])
-        if chars / total >= settings.sentence_share:
+        long_enough = settings.sentence_min_chars > 0 and chars >= settings.sentence_min_chars
+        if chars and (chars / total >= settings.sentence_share or long_enough):
             result[idx] = kind
     return result
 
