@@ -132,6 +132,7 @@ struct ActionListView: View {
             }
         }
         .refreshable { await model.refresh() }
+        .tabObject(title: title, isShown: isRoot) { CheckBadgeObject() }
     }
 
     private func deleteButton(_ id: String) -> some View {

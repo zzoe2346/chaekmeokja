@@ -111,6 +111,7 @@ struct LibraryView: View {
             }
         }
         .refreshable { await model.refresh() }
+        .tabObject(title: "서재") { BookStackObject() }
     }
 
     /// 오늘의 문장. 카드 전체가 버튼 하나다(모양은 `D-Merged` 보드).
