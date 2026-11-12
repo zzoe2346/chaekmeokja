@@ -27,6 +27,7 @@ Reviewed: none
 - 1: 칸 아래 줄(오류 왼쪽, 글자 수 오른쪽)을 새 뷰 `HighlightDetail/EditFieldFooter.swift`로 모았다. 문장·책 시트가 쓰고 단위 2의 해보기 시트도 쓴다
 - 1: `HighlightEditSheet`의 `.red`는 같은 줄을 고치는 김에 이 단위에서 `DSColor.warning`으로 바꿨다(spec "오류 글자 색"의 4곳 중 1곳)
 - ship: 검사 6 PR #313 본문 `Changed expectations` 줄 뒤 괄호 설명을 다음 줄로 옮겨 `none`만 남겼다
+- ship: 검사 6 옮긴 설명 줄이 Review focus의 미정 줄로 읽혀 지웠다. 같은 내용은 이 report Changes 단위 2 첫 줄에 있다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
