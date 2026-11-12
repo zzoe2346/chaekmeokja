@@ -84,13 +84,22 @@ private struct ActionDetailContent: View {
         // 바 배경을 깔지 않고 iOS 26 스크롤 가장자리 효과로 밑을 지나는 글자를 흐린다(Liquid Glass, QA8-02).
         .safeAreaBar(edge: .bottom) { buttons }
         .toolbar {
-            // 지우기는 덜 쓰고 되돌리기 어려워 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
+            // 고치기와 지우기는 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("더 보기", systemImage: "ellipsis") {
-                    Button("지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
-                        .disabled(!model.isDeleteEnabled)
+                    Button("해보기 고치기", systemImage: "pencil") { model.startEditing() }
+                    Button("해보기 지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
                 }
+                .disabled(!model.isMenuEnabled)
             }
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { model.isEditing },
+                set: { isPresented in if !isPresented { model.cancelEditing() } }
+            )
+        ) {
+            ActionDetailEditSheet(model: model)
         }
         // 무언가 사라지는 확인은 가운데 알림창(design-system.md "확인 창").
         .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
@@ -101,52 +110,21 @@ private struct ActionDetailContent: View {
         }
     }
 
-    @ViewBuilder
     private var actionCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(model.header)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                Spacer()
-                if !model.isEditing {
-                    Text("탭해서 고치기")
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            if model.isEditing {
-                TextField("해볼 것", text: $model.editText, axis: .vertical)
-                    .font(.title2.weight(.bold))
-                if let error = model.editError {
-                    Text(error)
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                }
-                HStack {
-                    Button("취소") { model.cancelEditing() }
-                    Spacer()
-                    Button("저장") { Task { await model.saveEdit() } }
-                        .disabled(!model.canSaveEdit)
-                        .fontWeight(.semibold)
-                }
-            } else {
-                Text(model.content)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(DSColor.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(model.header)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+            Text(model.content)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(DSColor.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(model.dateText)
                 .font(.footnote)
                 .foregroundStyle(DSColor.inkSecondary)
         }
         .padding(20)
         .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 20))
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if !model.isEditing { model.startEditing() }
-        }
-        .accessibilityHint(model.isEditing ? "" : "탭해서 고치기")
     }
 
     private var sources: some View {
