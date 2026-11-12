@@ -27,12 +27,12 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
-| 종이 밝기 닫기가 큰 사진에서 float32 배열을 더 잡음(자원소모) | Low | kept | 앱이 긴 변 2048로 올리고 커널이 크기에 비례한다. 13장 판정 전체 약 0.5초 | #mark-detection |
-| 두 종류가 같은 글자 수면 `highlighter`를 고름 | Low | kept | 옛 규칙과 같은 `max` 동작. 13장에 동률 없음 | #mark-detection |
-| 세로 5px 팽창의 가짜 밑줄(굵은 글꼴·좁은 자간) | Low | kept | spec Deferred. 오검출 사진이 생기면 회귀 자료에 더한다 | #mark-detection |
-| 쪽을 가로지르는 그림자 경계가 잉크로 잡힘 | Low | kept | spec Deferred. 13장 잘못 잡음 0 | #mark-detection |
-| spec이 놓친 머지된 테스트 ANL-06 V1(맥 전용) | Low | fixed | 합성 밑줄 끝을 한 문장 아래로 줄이는 준비 고침 | #mark-detection |
-| 표시 글자 0인 문장을 `chars and`로 막음(spec 밖 방어) | Low | kept | 몫 0 설정에서 빈 표시를 막는다. 기본값에서는 결과가 같다 | #mark-detection |
+| 종이 밝기 닫기가 큰 사진에서 float32 배열을 더 잡음(자원소모) | Low | kept | 앱이 긴 변 2048로 올리고 커널이 크기에 비례한다. 13장 판정 전체 약 0.5초 | #292 |
+| 두 종류가 같은 글자 수면 `highlighter`를 고름 | Low | kept | 옛 규칙과 같은 `max` 동작. 13장에 동률 없음 | #292 |
+| 세로 5px 팽창의 가짜 밑줄(굵은 글꼴·좁은 자간) | Low | kept | spec Deferred. 오검출 사진이 생기면 회귀 자료에 더한다 | #292 |
+| 쪽을 가로지르는 그림자 경계가 잉크로 잡힘 | Low | kept | spec Deferred. 13장 잘못 잡음 0 | #292 |
+| spec이 놓친 머지된 테스트 ANL-06 V1(맥 전용) | Low | fixed | 합성 밑줄 끝을 한 문장 아래로 줄이는 준비 고침 | #292 |
+| 표시 글자 0인 문장을 `chars and`로 막음(spec 밖 방어) | Low | kept | 몫 0 설정에서 빈 표시를 막는다. 기본값에서는 결과가 같다 | #292 |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested

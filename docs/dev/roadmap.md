@@ -27,7 +27,7 @@
 
 - [x] 기반(큐 가져가기·결과 저장 뼈대, `embed_highlight`): `2026-11-05-worker-foundation` 완료 #192~#197
 
-- [x] 칠해진 영역을 문장으로 바꾸는 규칙: [`2026-11-12-worker-mark-detection`](../work/2026-11-12-worker-mark-detection/spec.md) (WRK-10)
+- [x] 칠해진 영역을 문장으로 바꾸는 규칙: [`2026-11-12-worker-mark-detection`](../work/2026-11-12-worker-mark-detection/spec.md) (WRK-10) 완료 #291~#292
 - [x] 기기 OCR을 기본으로, 워커는 OCR 없이 분석: [`2026-11-11-worker-device-ocr`](../work/2026-11-11-worker-device-ocr/spec.md) (ADR 0032) 완료 #280~#285
 - [ ] 밑줄의 LLM 보조 판별 실험과 비용·정확도 비교
 
