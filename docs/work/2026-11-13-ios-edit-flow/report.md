@@ -1,6 +1,6 @@
 # Report: 고치기·지우기 흐름 통일과 버그 2개
 
-plan: [plan.md](plan.md) · Stack: (빌드 뒤 채움)
+plan: [plan.md](plan.md) · Stack: #311~#315 (stack #316)
 
 Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
