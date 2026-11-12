@@ -17,5 +17,14 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| book-detail-start: 세션 닫힘 → 다시 부르기 연결은 소스 대조(V16)로만 본다 | Medium | kept | 모델 동작은 V6이 보고, 뷰 연결은 서재와 같은 방법이다. 시뮬레이터 QA로 본다 | book-detail-start |
+| book-detail-start: 시작 중 두 번 누름, 시간 초과 뒤 다시 누름 | Low | fixed | `isStarting` 가드(V4), 서버 409 → 그 세션 열기(V3) | book-detail-start |
+| book-detail-start: 시작 404에서 서재를 다시 부르지 않음 | Low | kept | 서재는 세션 닫힘·포그라운드에서 다시 부른다. 지운 책이 오래 남지 않는다 | book-detail-start |
+| book-detail-start: 다른 세션이 닫혀도 스택의 S15가 다시 부름 | Low | kept | 요청 몇 번이고 화면은 깜빡이지 않는다(`book != nil`이면 `.loading`으로 가지 않음) | book-detail-start |
+| book-detail-start: `startReading()`이 상태·지우기 오류 문구도 지움 | Low | kept | 앞 오류 문구를 치운다. 고치기·상태 바꾸기도 같은 식이다 | book-detail-start |
 
 ## Not tested
+- book-detail-start: 버튼이 실제로 보이는지, 목록 마지막 줄을 가리지 않는지, 오류 문구 위치(V15는 소스 문자열만 셈)
+- book-detail-start: `.onChange(presentedSession == nil)` 조건이 뜻대로 도는지(V16은 문자열만 셈), `presentSession`이 실제 `AppModel.presentSession`을 불러 S05가 뜨는지
+- book-detail-start: 시작 404 뒤 `startReadingError`가 남는지(버튼 줄이 안 보여 영향 없음)
+- book-detail-start: V15·V16의 대조군(`LibraryView`)은 구현 전에도 통과한다(spec "지금도 맞음")
