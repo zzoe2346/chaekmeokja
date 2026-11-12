@@ -172,7 +172,7 @@ def book_page() -> bytes:
     draw.rectangle([150, 484, 820, 538], fill=(250, 235, 90))
     for i, text in enumerate(lines):
         draw.text((150, 300 + i * 90), text, font=body, fill=(25, 25, 25))
-    draw.line([(300, 632), (1240, 635)], fill=(30, 50, 160), width=5)
+    draw.line([(300, 632), (870, 635)], fill=(30, 50, 160), width=5)
     draw.text((880, 2250), "23", font=small, fill=(90, 90, 90))
     out = io.BytesIO()
     image.save(out, "JPEG", quality=92)
