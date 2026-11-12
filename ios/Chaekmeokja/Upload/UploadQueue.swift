@@ -124,7 +124,9 @@ actor UploadQueue {
         guard !isStopped else { throw CocoaError(.fileWriteNoPermission) }
         var clientOcr: Data?
         if let ocr, let clientOcrLimits {
-            clientOcr = await ocr.make(jpeg: jpeg, limits: clientOcrLimits)
+            // 부르는 쪽의 취소와 뗀다. 썸네일 자동 확정은 화면 `.task` 안에서 부르고, 확정이 그 작업을 취소한다.
+            // 취소가 Vision까지 가면 OCR 없이 등록된다(2026-11-12 iPhone 확인). 사진 저장처럼 끝까지 한다.
+            clientOcr = await Task { await ocr.make(jpeg: jpeg, limits: clientOcrLimits) }.value
         }
         guard !isStopped else { throw CocoaError(.fileWriteNoPermission) }
         let key = UUID().uuidString.lowercased()
