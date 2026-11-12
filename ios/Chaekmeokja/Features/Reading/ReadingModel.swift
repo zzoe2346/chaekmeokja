@@ -8,7 +8,7 @@ import Observation
 final class ReadingModel {
     private(set) var session: ReadingSession?
     private(set) var bookTitle: String?
-    /// "사진 N장". 서버 `photoCount` + 이 세션의 큐에서 아직 등록되지 않은 사진 수.
+    /// "사진 N장". 들어올 때 서버 `photoCount` + 큐의 등록 안 된 사진 수로 맞추고, 그 뒤는 앱에서 센다.
     private(set) var photoCountText: String?
     private(set) var isEnding = false
     private(set) var message: String?
@@ -100,13 +100,11 @@ final class ReadingModel {
     }
 
     /// 앞으로 옴. 타이머는 `elapsedText`가 부를 때마다 시각으로 센다.
-    func sceneBecameActive() async {
-        await recountPhotos()
-    }
+    func sceneBecameActive() async {}
 
-    /// 촬영 확정 뒤.
+    /// 촬영 확정 뒤. 서버를 다시 묻지 않고 앱에서 한 장 더한다.
     func photoAdded() async {
-        await recountPhotos()
+        setPhotoCount((photoCount ?? 0) + 1)
     }
 
     /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
@@ -137,7 +135,8 @@ final class ReadingModel {
     func watchUploads() async {
         guard let uploadQueue else { return }
         for await droppedSessionId in await uploadQueue.photoLimitReached() where droppedSessionId == sessionId {
-            await recountPhotos()
+            // 한도로 지운 사진은 센 수에서 뺀다.
+            setPhotoCount(max(0, (photoCount ?? 0) - 1))
             if let capture {
                 capture.showPhotoLimit()
             } else {
@@ -199,7 +198,10 @@ final class ReadingModel {
     private func recountPhotos() async {
         guard let session else { return }
         let unregistered = await uploadQueue?.unregisteredCount(sessionId: sessionId) ?? 0
-        let count = session.photoCount + unregistered
+        setPhotoCount(session.photoCount + unregistered)
+    }
+
+    private func setPhotoCount(_ count: Int) {
         photoCount = count
         photoCountText = "사진 \(count)장"
     }
