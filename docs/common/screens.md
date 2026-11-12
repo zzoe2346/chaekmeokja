@@ -57,7 +57,7 @@ flowchart TD
     S13 -.->|이 문장의 해보기| S18
     S15 -.->|이 책의 문장| S13
     S15 -.->|이 책의 해보기| S18
-    S17 -.->|로그아웃, 계정 삭제| S01
+    S17 -.->|로그아웃, 계정 지우기| S01
 ```
 
 - 앱 열기: S19는 `GET /app-config`의 최소 버전, 열린 세션은 `GET /library`의 `openSession`(book-library), 인증 갱신에 실패하면 S01(AUTH-02). 처음 가입했거나 약관이 바뀐 사용자(`GET /me`의 `agreements`가 `null`이거나 버전이 `/app-config`와 다름)는 약관 화면(`v2-Agreement`)을 거친다(AUTH-04).
@@ -81,7 +81,7 @@ flowchart LR
     S08 -->|닫기| S03
     S03 -->|이어서 하기: 되짚어 보기| S08
     S03 -->|이어서 하기: 해보기 고르기| S10
-    S10 -->|저장, 넘기기| S11
+    S10 -->|저장, 건너뛰기| S11
     S10 -->|제안을 만들지 못함| S11
     S11 -->|확인| S03
     S08 -->|다시 찍기| S06
@@ -93,14 +93,14 @@ flowchart LR
 - S05 → S11(사진 없음): 옛 SES-03은 "요약 후 서재"였지만 action-suggest가 "사진 없이 끝내도 S11"로 정했다. 이쪽을 따른다.
 - S08 → S10·S11: `POST …/review/complete`의 `next`가 `action`이면 S10, `summary`면 S11(review-look-back).
 - S08 닫기와 S10 이어서 하기: REV-13, ACT-07. S07(소화 중)과 S09(직접 선택)는 S08 안에 있어 따로 그리지 않는다.
-- S10 → S11: 저장과 넘기기는 ACT-02, 만들지 못함은 ACT-04. S11 확인은 ACT-05.
+- S10 → S11: 저장과 건너뛰기는 ACT-02, 만들지 못함은 ACT-04. S11 확인은 ACT-05.
 
 ### 확실하지 않은 이동
 
 - S03 → S15(읽는 중인 책): LIB-01은 다 읽은 책만 S15로 간다고 적었다. 읽는 중인 책을 눌렀을 때는 적혀 있지 않다.
 - S04 → S15(이미 있는 책): LIB-03은 "그 책으로 간다"고만 적었다. 책 상세인지, 책 고르기 시트에서 그 책을 고르는 것인지 정하지 않았다.
 - S13 → S18, S15 → S13, S15 → S18: 화면 표에 "이 문장에서 나온 해보기", "이 책의 문장과 해보기"가 보인다는 것만 있고, 누를 때의 이동은 없다.
-- S17 → S01: 로그아웃(SET-04)과 계정 삭제(SET-05) 뒤 어느 화면으로 가는지 적혀 있지 않다.
+- S17 → S01: 로그아웃(SET-04)과 계정 지우기(SET-05) 뒤 어느 화면으로 가는지 적혀 있지 않다.
 
 ## 화면 목록
 
@@ -115,14 +115,14 @@ flowchart LR
 | S07 | 소화 중 | 독서 세션 | S08 상단 진행 표시. 처리 진행률, 남은 사진은 끝나는 대로 채움 | `GET /sessions/{id}/review`의 `progress` |
 | S08 | 되짚어 보기 | 독서 세션 | 찍은 순서대로 사진 한 장씩, 썸네일(탭하면 원본), 표시한 문장(미리 선택)과 추천 문장(선택 안 됨), 선택한 것만 저장. 표시가 없는 사진은 추천 문장을 큰 카드로 위에. OCR 신뢰도가 아주 낮은 사진은 "글자를 잘 읽지 못했어요" 표시와 함께 다시 찍기·직접 입력하기·건너뛰기. 원본 사진 확대, 직접 입력 시트(REV-10), 쪽수 입력(CAP-06), 아직 안 올라간 사진의 "N장 올리는 중"(REV-15). 글자 고치기는 두지 않음 | `GET /sessions/{id}/review`, `PUT …/review/photos/{photoId}`, `POST …/review/complete`, `GET /photos/{id}/image`, 다시 찍기 `POST /sessions/{id}/photos` |
 | S09 | 직접 선택 | 독서 세션 | S08 안 펼침 영역. 페이지 전체 텍스트에서 문장 탭으로 선택. 이어서 고른 문장은 자동으로 한 묶음, 사이의 나누기로 분리 | `GET /photos/{id}/sentences` |
-| S10 | 해보기 제안 | 독서 세션 | 해보기 제안 최대 3개와 각 출처 문장. 원하는 것을 골라 한 번에 저장, 고르지 않은 것만 다시 제안받기, 넘기기 | `POST /sessions/{id}/action-suggestions`, `…/regenerate`, `…/finish` |
+| S10 | 해보기 제안 | 독서 세션 | 해보기 제안 최대 3개와 각 출처 문장. 원하는 것을 골라 한 번에 저장, 고르지 않은 것만 다시 제안받기, 건너뛰기 | `POST /sessions/{id}/action-suggestions`, `…/regenerate`, `…/finish` |
 | S11 | 독서 완료 요약 | 독서 세션 | 읽은 시간, 찍은 사진 수, 먹은 문장 수, 저장한 해보기 | `GET /sessions/{id}/summary`, 알림 묻기 `PATCH /me/settings` |
 | S12 | 내 문장 | 문장 | 책별 목록, 검색. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights` |
 | S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 카드에는 문장만. 오른쪽 위 더 보기 메뉴에 문장 고치기, 쪽수 고치기(사진 있을 때), 문장 지우기(MY-05, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)). 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
 | S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
 | S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
-| S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 삭제(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
+| S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구, 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기". 고치기와 지우기는 오른쪽 위 더 보기 메뉴: "해보기 고치기"는 고치기 시트, "해보기 지우기"는 확인 알림(MY-07, MY-08, QA8-01) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
 
@@ -169,7 +169,7 @@ flowchart LR
 | S13 문장 상세 | 더 보기 메뉴(쪽수 고치기, 지우기) | `v2-HighlightMenu` | MY-05, CAP-06 |
 | S13 문장 상세 | 문장 지우기 확인 | `v2-HighlightDelete` | MY-05 |
 | S13 문장 고치기 시트 | 글 고치기 | `v2-HighlightEdit` | MY-05 |
-| S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | `v2-MyActions` | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
+| S14 해보기 | 해볼 것, 해본 것, 밀어서 지우기 | `v2-MyActions` | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
 | S14 해보기 | 지운 뒤 실행 취소 | `v2-MyActionsUndo` | MY-09 |
 | S14 해보기 | 해보기가 없을 때 | `v2-MyActionsEmpty` | MY-06 |
 | S15 책 상세 | 독서 기록, 이 책의 문장과 해보기 | `v2-BookDetail` | `work/2026-11-04-book-library/spec.md` LIB-04 |
@@ -177,12 +177,12 @@ flowchart LR
 | S15 책 상세 | 책 지우기 확인 | `v2-BookDelete` | LIB-05, P-DATA-02 |
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | `v2-ReviewCard` | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
 | S16 복습 카드 | 큰 시트로 띄우기 | `Decide-Sheet` (분위기 시안 캔버스) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-22 |
-| 공통 | 탭 안 아래 화면(S15, S17, 계정 삭제)에서도 탭 바 남김 | `Decide-TabBar` (분위기 시안 캔버스) | IOS-23 |
-| S17 설정 | 복습 알림, 계정, 도움말, 계정 삭제 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
+| 공통 | 탭 안 아래 화면(S15, S17, 계정 지우기)에서도 탭 바 남김 | `Decide-TabBar` (분위기 시안 캔버스) | IOS-23 |
+| S17 설정 | 복습 알림, 계정, 도움말, 계정 지우기 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
 | S17 설정 | 기기 알림 꺼짐, 올리는 중이라 로그아웃 막힘 | `v2-SettingsBlocked` | SET-01, SET-04 |
 | S17 설정 | 알림 시간 고르기(30분 단위) | `v2-TimePicker` | SET-01 |
-| S17 계정 삭제 | 1단계 사유 고르기 | `v2-DeleteReason` | SET-05 |
-| S17 계정 삭제 | 2단계 마지막 확인 | `v2-DeleteConfirm` | SET-05 |
+| S17 계정 지우기 | 1단계 사유 고르기 | `v2-DeleteReason` | SET-05 |
+| S17 계정 지우기 | 2단계 마지막 확인 | `v2-DeleteConfirm` | SET-05 |
 | S18 해보기 상세 | 해볼 것 상태 | `v2-ActionDetail` | `work/2026-11-05-action-suggest/spec.md` MY-07, MY-08 |
 | S18 해보기 상세 | 출처 문장을 지웠을 때 | `v2-ActionDetailDeleted` | MY-05 |
 | S19 업데이트 필요 | 최소 버전보다 낮을 때 | `v2-UpdateRequired` | 위 표 S19 |
