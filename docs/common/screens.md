@@ -70,7 +70,7 @@ flowchart TD
 flowchart LR
     S03[S03 서재] -->|독서 시작| S05[S05 독서 중]
     S05 -->|촬영| S06[S06 촬영]
-    S06 -->|찍고 잠시 뒤 자동| S05
+    S06 -->|완료| S05
     S05 -->|독서 끝, 사진 있음| S08[S08 되짚어 보기]
     S05 -->|독서 끝, 사진 없음| S11[S11 독서 완료 요약]
     S08 -->|마치기, 남긴 문장 있음| S10[S10 해보기 제안]
@@ -86,7 +86,7 @@ flowchart LR
 ```
 
 - S05에서는 독서 끝 말고 나가는 방법이 없다(session-reading). 6시간이 지나 자동으로 닫힌 세션은 앱을 열 때 서재로 온다(SES-04).
-- S06 → S05: 썸네일이 P-CAP-01만큼 떠 있다 돌아온다. 그동안 다시 찍기와 흐림 경고(P-CAP-02)는 S06 안에서 끝난다.
+- S06 → S05: 찍은 사진의 확인 카드에서 "완료"를 누르면 돌아온다. "다시 찍기"와 "다음 쪽"(이어 찍기), 원본 보기, 흐림 경고(P-CAP-02)는 S06 안에서 끝난다. 동작 기준 [`ios-capture-confirm`](../work/2026-11-12-ios-capture-confirm/spec.md).
 - S05 → S11(사진 없음): 옛 SES-03은 "요약 후 서재"였지만 action-suggest가 "사진 없이 끝내도 S11"로 정했다. 이쪽을 따른다.
 - S08 → S10·S11: `POST …/review/complete`의 `next`가 `action`이면 S10, `summary`면 S11(review-look-back).
 - S08 닫기와 S10 이어서 하기: REV-13, ACT-07. S07(소화 중)과 S09(직접 선택)는 S08 안에 있어 따로 그리지 않는다.
@@ -108,7 +108,7 @@ flowchart LR
 | S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장", 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 닫기 없음. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
-| S06 | 촬영 | 독서 세션 | 카메라, 찍으면 썸네일이 잠깐(P-CAP-01) 떠 있다가 자동으로 S05로 복귀(그동안 다시 찍기 가능). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
+| S06 | 촬영 | 독서 세션 | 카메라, 찍으면 사진과 확인 카드가 뜨고 "완료"(S05로), "다시 찍기", "다음 쪽"(카메라에 남음) 가운데 고른다. 사진을 누르면 원본 보기. 고를 때까지 저장하지 않는다([`ios-capture-confirm`](../work/2026-11-12-ios-capture-confirm/spec.md)). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
 | S07 | 소화 중 | 독서 세션 | S08 상단 진행 표시. 처리 진행률, 남은 사진은 끝나는 대로 채움 | `GET /sessions/{id}/review`의 `progress` |
 | S08 | 되짚어 보기 | 독서 세션 | 찍은 순서대로 사진 한 장씩, 썸네일(탭하면 원본), 표시한 문장(미리 선택)과 추천 문장(선택 안 됨), 선택한 것만 저장. 표시가 없는 사진은 추천 문장을 큰 카드로 위에. OCR 신뢰도가 아주 낮은 사진은 "글자를 잘 읽지 못했어요" 표시와 함께 다시 찍기·직접 입력하기·건너뛰기. 원본 사진 확대, 직접 입력 시트(REV-10), 쪽수 입력(CAP-06), 아직 안 올라간 사진의 "N장 올리는 중"(REV-15). 글자 고치기는 두지 않음 | `GET /sessions/{id}/review`, `PUT …/review/photos/{photoId}`, `POST …/review/complete`, `GET /photos/{id}/image`, 다시 찍기 `POST /sessions/{id}/photos` |
 | S09 | 직접 선택 | 독서 세션 | S08 안 펼침 영역. 페이지 전체 텍스트에서 문장 탭으로 선택. 이어서 고른 문장은 자동으로 한 묶음, 사이의 나누기로 분리 | `GET /photos/{id}/sentences` |
@@ -141,7 +141,8 @@ flowchart LR
 | S04 책 추가 | 제목과 저자 시트 | `v2-BookAdd` | `work/2026-11-04-book-library/spec.md` LIB-03 |
 | S04 책 추가 | 이미 있는 책(`409 BOOK_DUPLICATE`) | `v2-BookAddDuplicate` | LIB-03 |
 | S05 독서 중 | 타이머, 촬영 버튼 | `v2-Reading` | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
-| S06 촬영 | 찍은 직후 썸네일 | `v2-Capture` | CAP-01~04 |
+| S06 촬영 | 찍은 직후 확인 카드 | `v2-Capture` | CAP-01~04, `work/2026-11-12-ios-capture-confirm` |
+| S06 촬영 | 찍은 사진 원본 보기 | `v2-CaptureOriginal` | `work/2026-11-12-ios-capture-confirm` CAP-09 |
 | S06 촬영 | 흐린 사진 경고 | `v2-CaptureBlur` | `work/2026-11-05-photo-capture/spec.md` P-CAP-02 |
 | S06 촬영 | 카메라 권한 꺼짐 | `v2-CameraDenied` | CAP-01 |
 | S06 촬영 | 사진 한도(`409 PHOTO_LIMIT_REACHED`) | `v2-PhotoLimit` | `work/2026-11-05-photo-capture/spec.md` P-CAP-04 |
