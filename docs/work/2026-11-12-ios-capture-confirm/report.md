@@ -31,6 +31,12 @@ Reviewed: none
 | 저장 중 위 닫기가 저장 결과를 기다리지 않고 닫아, 쓰기가 실패하면 사진을 잃음 (리뷰 ①·②) | Medium | fixed | 저장 중이면 끝난 뒤 닫고, 실패하면 남는다. 데이터(사진)를 잃는 일이라 고친다 | confirm-card |
 | 저장 중 셔터가 켜져 새 사진과 앞 사진이 섞임 (리뷰 ①·②) | Medium | fixed | `isShutterEnabled`가 저장 중을 본다. 한 장을 잃는 일이라 고친다 | confirm-card |
 | `isClosing`이 다시 꺼지지 않음 (리뷰 ①·②) | Low | kept | 모델 하나가 화면 하나이고 `finish()` 뒤 화면이 사라진다. 닫지 못하는 경로가 생기면 다시 본다 | confirm-card |
+| 저장 중 경쟁 테스트 둘이 spec에 없는 동작을 기존 ID(CAP-01 V20, V1)로 붙임 (다시 한 리뷰 ②) | Medium | kept | 다시 한 리뷰의 새 지적이라 고치지 않는다. V20(중복)·V1(셔터 막힘)을 넓힌 경우로 보고 같은 ID를 썼다. `/ship` 대조는 같은 ID의 테스트가 둘 있는 것으로 본다 | confirm-card |
+| 저장 중 닫기 실패 쪽 테스트가 `async let` 시작 순서에 기대 수정 경로를 안 타고도 통과할 수 있음 (다시 한 리뷰 ②) | Medium | kept | 다시 한 리뷰의 새 지적. 대조군은 게이트로 결정적이고, 구현 전 실행에서 실패 쪽도 실패한 것을 봤다(닫기 1번) | confirm-card |
+| `uploadQueue`가 nil이면 `closesAfterSave`를 처리하지 않음 (다시 한 리뷰 ①) | Low | kept | 큐가 nil인 것은 프리뷰 구성뿐 | confirm-card |
+| 셔터 처리 중 닫으면 닫힌 모델에 카드가 뒤늦게 뜸 (다시 한 리뷰 ①·②) | Low | kept | 고르기 전 사진이라 저장하지 않는다. spec과 맞다 | confirm-card |
 
 ## Not tested
+- confirm-card: V2의 "시계를 옮겨도 저장 안 됨"은 시계를 보는 코드가 없어져 자동 저장을 되돌려도 잡지 못할 수 있다. 자동 저장이 없다는 보장은 `tick()`을 지운 데서 나온다
+- confirm-card: 저장에 성공한 뒤 `message`가 지워지는지, `uploadQueue == nil`, 셔터 처리 중 닫기는 테스트하지 않는다
 - confirm-card: `CaptureView`의 연결(어느 버튼이 어느 함수를 부르는지, 위 X↔"완료" 전환)은 테스트하지 않는다. spec Deferred, 실기기 QA
