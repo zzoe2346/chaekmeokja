@@ -35,7 +35,7 @@ disable-model-invocation: true
 ## 3. 단위마다 (Units 위에서부터)
 
 1. **층 만들기**: `gh stack add work/$ARGUMENTS/<plan의 Branch>`.
-2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 `test-writer`에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 그 V 번호와 이유를 report.md Not tested에 적고 이어 간다(`/ship`의 구현 전 실패 검사가 이 줄을 본다).
+2. **테스트 먼저 (서브에이전트)**: 아래 "테스트 쓰기"대로 `test-writer`에게 이 단위의 테스트를 맡긴다. 돌아오면 테스트를 돌려 **실패하는 것을 보고**, 그 출력을 남긴다. 구현 없이 통과하는 테스트가 있으면, spec에서 그 V 줄 끝에 `(지금도 맞음: …)`이 있으면 다시 맡기지 않고 그 이유를 report.md Not tested에 옮긴다. 표시가 없으면 이유를 붙여 그 서브에이전트에게 다시 맡긴다. 그래도 통과하면(앞 단위가 이미 만든 동작 등) 그 V 번호와 이유를 report.md Not tested에 적고 이어 간다(`/ship`의 구현 전 실패 검사가 이 줄을 본다).
 3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이고, 테스트 폴더 밖은 넣지 않는다(`server/src/test/`, iOS는 `ios/ChaekmeokjaTests/`와 `ios/Packages/*/Tests/`, 워커는 `worker/tests/`). 테스트 타깃을 프로젝트에 붙이는 것(`project.pbxproj`)은 구현 커밋에 넣는다. 그 전에는 빌드가 안 되고, 구현 전 실패 검사는 그것도 실패로 친다. 이 뒤 구현 커밋은 있던 테스트 파일을 건드리지 않는다(`/ship` 검사 2, 새 테스트 파일은 된다).
 4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 파일은 고치지 않는다.** 판정 줄을 바꾸지 않고 준비만 고칠 길은 아래 "준비 고치기" 하나다(`/ship` 검사 2). 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. ios 폴더면 `ios/CLAUDE.md`의 명령 절의 포맷 검사와 테스트 명령(그 절의 멈춤 대비와 `-derivedDataPath`대로). worker 폴더면 `worker/`에서 `uv run ruff check . && uv run ruff format --check .`와 `uv run pytest`. 출력을 남긴다.
