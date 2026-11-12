@@ -411,7 +411,7 @@ final class BookDetailModel {
             onBookChanged()
             onDeleted()
         } catch APIError.server(status: 409, code: "BOOK_HAS_OPEN_SESSION", _) {
-            openSessionAlert = Alert(title: "읽고 있는 세션이 있어요", message: "독서를 끝낸 뒤에 지울 수 있어요")
+            openSessionAlert = Alert(title: "지금 이 책으로 독서하고 있어요", message: "독서를 끝낸 뒤에 지울 수 있어요")
         } catch {
             deleteError = "지우지 못했어요. 다시 해 주세요"
         }

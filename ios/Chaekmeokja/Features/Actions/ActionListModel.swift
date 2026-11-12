@@ -107,8 +107,8 @@ final class ActionListModel {
         return doneItems.map { row($0, dateOf: { $0.doneAt ?? $0.savedAt }) }
     }
 
-    var todoHeader: String { "해볼 것 \(counts.todo)" }
-    var doneHeader: String { "해본 것 \(counts.done)" }
+    var todoHeader: String { "해볼 것 \(counts.todo)개" }
+    var doneHeader: String { "해본 것 \(counts.done)개" }
 
     var emptyState: Message? {
         guard phase == .loaded, counts.todo == 0, counts.done == 0 else { return nil }
