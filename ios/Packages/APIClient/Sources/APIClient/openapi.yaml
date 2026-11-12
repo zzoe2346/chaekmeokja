@@ -1371,9 +1371,6 @@ components:
         reviewTimeStepMinutes:
           type: integer
           format: int32
-        thumbnailSeconds:
-          type: number
-          format: double
       required:
       - actionContentMaxLength
       - actionRestoreSeconds
@@ -1390,7 +1387,6 @@ components:
       - reviewManualTextsMax
       - reviewPollMs
       - reviewTimeStepMinutes
-      - thumbnailSeconds
     BookDetailResponse:
       type: object
       properties:

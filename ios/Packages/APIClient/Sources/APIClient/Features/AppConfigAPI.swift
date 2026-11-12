@@ -21,8 +21,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var actionContentMaxLength: Int?
     /// 흐림 경고 기준(P-CAP-02). `blurScore`가 이 값 미만이면 흐림 카드를 띄운다. 옛 캐시에 없으면 nil이고, 그때는 경고하지 않는다.
     public var blurWarnBelow: Double?
-    /// 촬영 뒤 썸네일이 떠 있는 초(P-CAP-01). 옛 캐시에 없으면 nil.
-    public var thumbnailSeconds: Double?
     /// 세션당 사진 한도(P-CAP-04). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 409를 보인다.
     public var maxPhotosPerSession: Int?
     /// 올라간 사진을 기기에 두는 날 수(P-CAP-06). 옛 캐시에 없으면 nil이고, 그때는 지우지 않는다.
@@ -56,7 +54,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
         highlightEditMaxLength: Int? = nil,
         actionContentMaxLength: Int? = nil,
         blurWarnBelow: Double? = nil,
-        thumbnailSeconds: Double? = nil,
         maxPhotosPerSession: Int? = nil,
         localPhotoCacheDays: Int? = nil,
         localPhotoCacheMB: Int? = nil,
@@ -84,7 +81,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
         self.highlightEditMaxLength = highlightEditMaxLength
         self.actionContentMaxLength = actionContentMaxLength
         self.blurWarnBelow = blurWarnBelow
-        self.thumbnailSeconds = thumbnailSeconds
         self.maxPhotosPerSession = maxPhotosPerSession
         self.localPhotoCacheDays = localPhotoCacheDays
         self.localPhotoCacheMB = localPhotoCacheMB
@@ -113,7 +109,6 @@ extension APIService: AppConfigAPI {
             highlightEditMaxLength: policies.highlightEditMaxLength,
             actionContentMaxLength: policies.actionContentMaxLength,
             blurWarnBelow: policies.blurWarnBelow,
-            thumbnailSeconds: policies.thumbnailSeconds,
             maxPhotosPerSession: policies.maxPhotosPerSession,
             localPhotoCacheDays: policies.localPhotoCacheDays,
             localPhotoCacheMB: policies.localPhotoCacheMB,
@@ -138,7 +133,6 @@ private struct AppConfigBody: Decodable, Sendable {
         var highlightEditMaxLength: Int?
         var actionContentMaxLength: Int?
         var blurWarnBelow: Double?
-        var thumbnailSeconds: Double?
         var maxPhotosPerSession: Int?
         var localPhotoCacheDays: Int?
         var localPhotoCacheMB: Int?

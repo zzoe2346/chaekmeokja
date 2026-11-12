@@ -136,7 +136,6 @@ enum UploadOcrFixtures {
             agreements: LaunchFixtures.currentAgreements,
             bookTitleMaxLength: 100,
             bookAuthorMaxLength: 100,
-            thumbnailSeconds: 2.5,
             maxPhotosPerSession: 50,
             photoClientOcrMaxBytes: 262_144,
             photoClientOcrMaxLines: 300,

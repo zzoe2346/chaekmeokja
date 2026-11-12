@@ -120,7 +120,7 @@ enum CaptureFixtures {
         status: 409, code: "PHOTO_LIMIT_REACHED", message: "이번 독서에서 찍을 수 있는 사진을 다 찍었어요")
 
     static func config(
-        blurWarnBelow: Double = 0.3, thumbnailSeconds: Double = 2.5, maxPhotosPerSession: Int = 50
+        blurWarnBelow: Double = 0.3, maxPhotosPerSession: Int = 50
     ) -> AppConfig {
         AppConfig(
             minSupportedVersion: "1.0.0",
@@ -128,7 +128,6 @@ enum CaptureFixtures {
             bookTitleMaxLength: 100,
             bookAuthorMaxLength: 100,
             blurWarnBelow: blurWarnBelow,
-            thumbnailSeconds: thumbnailSeconds,
             maxPhotosPerSession: maxPhotosPerSession
         )
     }

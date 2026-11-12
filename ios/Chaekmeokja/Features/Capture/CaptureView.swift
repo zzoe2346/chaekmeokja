@@ -25,10 +25,18 @@ struct CaptureView: View {
                 // 밝은 종이 위에서도 버튼과 글자가 묻히지 않는다(HIG Materials).
                 VStack(spacing: 0) {
                     topBar
+                    // 확인 카드가 뜨면 미리 보기 자리에 찍은 사진을 크게 보이고, 아래 띠가 카드로 바뀐다.
                     CameraPreview(session: camera.session, quad: documentQuad)
                         .clipped()
+                        .overlay {
+                            if model.card == .thumbnail { capturedPhoto }
+                        }
                         .overlay(alignment: .bottom) { previewOverlay }
-                    bottomBar
+                    if model.card == .thumbnail {
+                        confirmSheet
+                    } else {
+                        bottomBar
+                    }
                 }
             }
         }
@@ -46,13 +54,9 @@ struct CaptureView: View {
             }
         }
         .onDisappear { camera.stop() }
-        .task(id: model.card) {
-            // 썸네일 카드가 떠 있는 동안 시간을 보고 확정한다.
-            while model.card == .thumbnail, !Task.isCancelled {
-                await model.tick()
-                try? await Task.sleep(for: .milliseconds(100))
-            }
-        }
+        .fullScreenCover(
+            isPresented: Binding(get: { model.showsOriginal }, set: { if !$0 { model.closeOriginal() } })
+        ) { originalViewer }
         .alert(
             model.photoLimitText,
             isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
@@ -88,17 +92,25 @@ struct CaptureView: View {
 
     private var topBarContent: some View {
         HStack(spacing: DSSpacing.s3) {
-            // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
-            Button {
-                Task { await model.close() }
-            } label: {
-                Image(systemName: "xmark")
+            if model.savedHere > 0 {
+                // 이 화면에서 한 장 이상 저장했으면 "완료"로 독서 화면에 간다.
+                Button("완료") { Task { await model.close() } }
                     .font(.body.weight(.semibold))
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.large)
+            } else {
+                // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
+                Button {
+                    Task { await model.close() }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("닫기")
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .accessibilityLabel("닫기")
             VStack(spacing: 2) {
                 if let title = model.bookTitle {
                     Text(title)
@@ -149,8 +161,8 @@ struct CaptureView: View {
                     .padding(.vertical, DSSpacing.s1)
                     .background(.black.opacity(0.35), in: .capsule)
             }
-            if let card = model.card {
-                cardView(card)
+            if model.card == .blur {
+                blurCard
             }
         }
         .padding(.bottom, DSSpacing.s3)
@@ -181,8 +193,100 @@ struct CaptureView: View {
         .padding(.vertical, DSSpacing.s4)
     }
 
-    @ViewBuilder
-    private func cardView(_ card: CaptureCard) -> some View {
+    /// 미리 보기 자리를 덮는 찍은 사진. 누르면 원본 보기(CAP-09).
+    private var capturedPhoto: some View {
+        ZStack {
+            Color.black.opacity(0.85)
+            if let data = model.cardImage, let image = UIImage(data: data) {
+                Button {
+                    model.openOriginal()
+                } label: {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: DSRadius.lg))
+                        .overlay(alignment: .bottomTrailing) {
+                            Label("크게 보기", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, DSSpacing.s3)
+                                .padding(.vertical, DSSpacing.s1 + 2)
+                                .background(.black.opacity(0.6), in: .capsule)
+                                .padding(DSSpacing.s2)
+                        }
+                }
+                .buttonStyle(.plain)
+                .padding(DSSpacing.s4)
+                .accessibilityLabel("찍은 사진 크게 보기")
+            }
+        }
+    }
+
+    /// 흐리지 않은 사진: 아래 띠 자리의 카드. 완료(주 버튼), 다시 찍기, 다음 쪽.
+    private var confirmSheet: some View {
+        VStack(spacing: DSSpacing.s4) {
+            VStack(spacing: DSSpacing.s1) {
+                Text("잘 찍혔어요")
+                    .font(.title3.weight(.semibold))
+                Text(model.pendingDetail)
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            .foregroundStyle(DSColor.ink)
+            .accessibilityElement(children: .combine)
+            confirmButtons(onPhoto: false)
+        }
+        .padding(.top, DSSpacing.s6 - 4)
+        .padding(.horizontal, DSSpacing.s4)
+        .padding(.bottom, DSSpacing.s2)
+        .frame(maxWidth: .infinity)
+        .background {
+            // 홈 표시줄 아래 화면 끝까지 카드 색을 잇는다.
+            UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24)
+                .fill(DSColor.surface)
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    /// 완료를 가로로 길게, 그 아래 다시 찍기와 다음 쪽. 다시 찍기 모드는 다음 쪽이 없다.
+    /// 원본 보기에서는 사진 위라 흰 버튼과 유리 버튼. 원본 보기를 닫는 일은 모델이 한다(저장 실패면 남는다).
+    private func confirmButtons(onPhoto: Bool) -> some View {
+        VStack(spacing: DSSpacing.s2) {
+            Button {
+                Task { await model.saveAndFinish() }
+            } label: {
+                Text("완료").frame(maxWidth: .infinity)
+            }
+            .modifier(ConfirmButtonStyle(kind: onPhoto ? .primaryOnPhoto : .primary))
+            HStack(spacing: DSSpacing.s2) {
+                Button {
+                    model.retake()
+                } label: {
+                    Text("다시 찍기").frame(maxWidth: .infinity)
+                }
+                .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
+                if model.showsNextPage {
+                    Button {
+                        Task { await model.saveAndNext() }
+                    } label: {
+                        Text("다음 쪽").frame(maxWidth: .infinity)
+                    }
+                    .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
+                }
+            }
+        }
+    }
+
+    /// 확인 카드 사진의 원본. 두 손가락 확대, 닫기, 같은 버튼.
+    private var originalViewer: some View {
+        CapturedPhotoViewer(data: model.cardImage, message: model.message) {
+            model.closeOriginal()
+        } actions: {
+            confirmButtons(onPhoto: true)
+        }
+    }
+
+    private var blurCard: some View {
         HStack(spacing: DSSpacing.s3) {
             if let data = model.cardImage, let image = UIImage(data: data) {
                 Image(uiImage: image)
@@ -192,32 +296,103 @@ struct CaptureView: View {
                     .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
             }
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                switch card {
-                case .thumbnail:
-                    Text("저장할게요").font(.subheadline.weight(.semibold))
-                    TimelineView(.animation) { _ in
-                        ProgressView(value: model.thumbnailProgress)
-                    }
+                Text("흐리게 찍혔어요").font(.subheadline.weight(.semibold))
+                Text("다시 찍을까요?").font(.footnote).foregroundStyle(DSColor.inkSecondary)
+                HStack {
+                    Button("그대로 쓰기") { Task { await model.useAnyway() } }
+                        .dsSecondary()
                     Button("다시 찍기") { model.retake() }
-                        .font(.footnote)
-                        // 글자만 있는 단추도 누르는 높이 44pt는 지킨다(H-05).
-                        .frame(minHeight: DSSpacing.tapMin)
-                        .contentShape(.rect)
-                case .blur:
-                    Text("흐리게 찍혔어요").font(.subheadline.weight(.semibold))
-                    Text("다시 찍을까요?").font(.footnote).foregroundStyle(DSColor.inkSecondary)
-                    HStack {
-                        Button("그대로 쓰기") { Task { await model.useAnyway() } }
-                            .dsSecondary()
-                        Button("다시 찍기") { model.retake() }
-                            .dsPrimary()
-                    }
+                        .dsPrimary()
                 }
             }
         }
         .padding(DSSpacing.s3)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
         .padding(.horizontal, DSSpacing.s4)
+    }
+}
+
+/// 확인 카드 버튼 모양. 카드 위는 검정 캡슐과 회색 캡슐, 원본 사진 위는 흰 캡슐과 유리.
+private struct ConfirmButtonStyle: ViewModifier {
+    enum Kind { case primary, secondary, primaryOnPhoto, secondaryOnPhoto }
+    let kind: Kind
+
+    func body(content: Content) -> some View {
+        switch kind {
+        case .primary:
+            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                .tint(DSColor.action).foregroundStyle(DSColor.onAction).controlSize(.large)
+                .frame(minHeight: 50)
+        case .secondary:
+            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                .tint(DSColor.surfaceSunken).foregroundStyle(DSColor.ink).controlSize(.large)
+                .frame(minHeight: DSSpacing.tapMin)
+        case .primaryOnPhoto:
+            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                .tint(.white).foregroundStyle(.black).controlSize(.large)
+                .frame(minHeight: 50)
+        case .secondaryOnPhoto:
+            content.font(.headline).buttonStyle(.glass).buttonBorderShape(.capsule)
+                .foregroundStyle(.white).controlSize(.large)
+                .frame(minHeight: DSSpacing.tapMin)
+        }
+    }
+}
+
+/// 찍은 사진 원본 보기(`v2-CaptureOriginal`). 검은 바탕, 두 손가락 확대, 위 닫기, 아래 버튼.
+private struct CapturedPhotoViewer<Actions: View>: View {
+    let data: Data?
+    let message: String?
+    let onClose: () -> Void
+    @ViewBuilder let actions: () -> Actions
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .scaleEffect(scale)
+                    .gesture(
+                        MagnifyGesture()
+                            .onChanged { value in scale = max(1, lastScale * value.magnification) }
+                            .onEnded { _ in lastScale = scale }
+                    )
+                    .onTapGesture(count: 2) {
+                        scale = 1
+                        lastScale = 1
+                    }
+                    .accessibilityLabel("찍은 사진")
+            }
+        }
+        .safeAreaInset(edge: .top) {
+            HStack {
+                Button(action: onClose) {
+                    Image(systemName: "xmark").font(.body.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("원본 닫기")
+                Spacer()
+            }
+            .padding(.horizontal, DSSpacing.s4)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: DSSpacing.s2) {
+                if let message {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundStyle(.white)
+                }
+                actions()
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.bottom, DSSpacing.s2)
+        }
     }
 }
 
