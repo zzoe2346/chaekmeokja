@@ -65,7 +65,7 @@ private struct HighlightMenu: View {
     let model: HighlightDetailModel
 
     var body: some View {
-        Menu {
+        Menu("더 보기", systemImage: "ellipsis") {
             ForEach(model.menuItems, id: \.self) { item in
                 switch item {
                 case .editText:
@@ -76,10 +76,8 @@ private struct HighlightMenu: View {
                     Button("문장 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
                 }
             }
-        } label: {
-            Image(systemName: "ellipsis")
-                .accessibilityLabel("더 보기")
         }
+        .disabled(!model.isMenuEnabled)
     }
 }
 
@@ -132,6 +130,7 @@ private struct HighlightDetailContent: View {
                 .keyboardType(.numberPad)
             Button("취소", role: .cancel) {}
             Button("저장") { Task { await model.savePage() } }
+                .disabled(!model.canSavePage)
         }
         .alert(model.pageError ?? "", isPresented: $model.isPageErrorPresented) {
             Button("확인", role: .cancel) {}

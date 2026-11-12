@@ -98,14 +98,12 @@ private struct BookDetailContent: View {
 
     /// 더 보기 메뉴(`v2-BookMenu`).
     private var menu: some View {
-        Menu {
+        Menu("더 보기", systemImage: "ellipsis") {
             Button("제목과 저자 고치기", systemImage: "pencil") { model.startEditing() }
             Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
                 Task { await model.toggleBookStatus() }
             }
             Button("책 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
-        } label: {
-            Label("더 보기", systemImage: "ellipsis")
         }
         .disabled(!model.isMenuEnabled)
     }

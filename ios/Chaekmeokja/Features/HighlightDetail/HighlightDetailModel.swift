@@ -323,19 +323,24 @@ final class HighlightDetailModel {
         isPageAlertPresented = true
     }
 
-    /// 알림 "저장". 비우면 쪽수를 지운다. 범위 검사는 서버가 한다. 요청 중에는 다시 보내지 않는다(위험: 중복).
-    func savePage() async {
-        guard !isSavingPage, let detail, let photoId = detail.photoId else { return }
+    /// 알림 "저장"이 켜지는지. 요청 중이 아니고, 빈 글 또는 1~9999이며, 지금 쪽수와 다를 때.
+    /// 범위는 원본 보기(S08)와 같은 `ReviewModel.isValidPageNumber`로 본다.
+    var canSavePage: Bool {
+        guard !isSavingPage, let detail, detail.photoId != nil else { return false }
         let text = pageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let page: Int?
-        if text.isEmpty {
-            page = nil
-        } else if let number = Int(text) {
-            page = number
-        } else {
-            showPageError("쪽수는 숫자로 적어 주세요")
-            return
-        }
+        guard ReviewModel.isValidPageNumber(text) else { return false }
+        // 글이 아니라 값으로 견준다("0132"는 132와 같다).
+        return (text.isEmpty ? nil : Int(text)) != detail.page
+    }
+
+    /// 더 보기 메뉴. 고치기·쪽수·지우기 요청 중에는 꺼진다.
+    var isMenuEnabled: Bool { !isSavingEdit && !isSavingPage && !isDeleting }
+
+    /// 알림 "저장". 비우면 쪽수를 지운다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    func savePage() async {
+        guard canSavePage, let detail, let photoId = detail.photoId else { return }
+        let text = pageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let page = text.isEmpty ? nil : Int(text)
         isSavingPage = true
         defer { isSavingPage = false }
         let photosAPI = photosAPI
