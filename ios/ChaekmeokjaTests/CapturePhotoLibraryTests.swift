@@ -17,10 +17,9 @@ struct CapturePhotoLibraryTests {
         let harness = CaptureHarness(directory: directory, scores: [0.8, 0.1])
         await harness.model.onAppear()
 
-        // 썸네일 카드가 시간이 다 되어 확정
+        // 썸네일 카드를 위 닫기로 확정
         await harness.model.shutter(CaptureFixtures.raw)
-        harness.clock.set(CaptureFixtures.afterShot(2.5))
-        await harness.model.tick()
+        await harness.model.close()
         // 흐림 카드에서 그대로 쓰기로 확정
         await harness.model.shutter(CaptureFixtures.raw)
         await harness.model.useAnyway()

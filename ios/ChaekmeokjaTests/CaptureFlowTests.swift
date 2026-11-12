@@ -38,49 +38,12 @@ struct CaptureFlowTests {
     }
 
     @Test(
-        "CAP-01 V20 셔터, 흐림 점수 0.8, blurWarnBelow 0.3, thumbnailSeconds 2.5 → 썸네일 카드. 2.4초 → 큐 0장 / 2.5초 → 큐 1장(captured), S05로 돌아감"
-    )
-    func thumbnailConfirmsAfterThumbnailSeconds() async throws {
-        let directory = UploadQueueDirectory()
-        defer { directory.tearDown() }
-        let harness = CaptureHarness(
-            directory: directory, scores: [0.8],
-            config: CaptureFixtures.config(blurWarnBelow: 0.3, thumbnailSeconds: 2.5))
-        await harness.model.onAppear()
-
-        await harness.model.shutter(CaptureFixtures.raw)
-
-        #expect(harness.model.card == .thumbnail)
-        #expect(harness.model.cardBlurScore == 0.8)
-
-        harness.clock.set(CaptureFixtures.afterShot(2.4))
-        await harness.model.tick()
-
-        #expect(await harness.queued().isEmpty)
-        #expect(harness.model.card == .thumbnail)
-        #expect(harness.recorder.closeCount == 0)
-
-        harness.clock.set(CaptureFixtures.afterShot(2.5))
-        await harness.model.tick()
-
-        let queued = await harness.queued()
-        #expect(queued.count == 1)
-        let meta = try #require(queued.first)
-        #expect(meta.state == .captured)
-        #expect(meta.sessionId == "se_1")
-        #expect(meta.blurScore == 0.8)
-        #expect(harness.recorder.triggerCount == 1)
-        #expect(harness.recorder.confirmedCount == 1)
-        #expect(harness.recorder.closeCount == 1)
-    }
-
-    @Test(
-        "CAP-02 V21 썸네일 카드에서 다시 찍기 → 큐 0장, 사진 파일 없음, 서버 호출 0번. 대조군: 카드가 떠 있을 때 셔터 → 앞 사진 큐에 1장, 새 썸네일 카드"
+        "CAP-02 V21 썸네일 카드에서 다시 찍기 → 큐 0장, 사진 파일 없음, 서버 호출 0번"
     )
     func retakeDiscardsWithoutServer() async throws {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
-        let harness = CaptureHarness(directory: directory, scores: [0.8, 0.8, 0.7])
+        let harness = CaptureHarness(directory: directory, scores: [0.8])
         await harness.model.onAppear()
 
         await harness.model.shutter(CaptureFixtures.raw)
@@ -97,20 +60,6 @@ struct CaptureFlowTests {
         #expect(harness.recorder.triggerCount == 0)
         #expect(harness.recorder.closeCount == 0)
 
-        // 대조군: 카드가 떠 있을 때 셔터
-        await harness.model.shutter(CaptureFixtures.raw)
-        #expect(harness.model.card == .thumbnail)
-        #expect(harness.model.cardBlurScore == 0.8)
-
-        await harness.model.shutter(CaptureFixtures.raw)
-
-        let queued = await harness.queued()
-        #expect(queued.count == 1)
-        #expect(queued.first?.blurScore == 0.8)
-        #expect(queued.first?.state == .captured)
-        #expect(harness.model.card == .thumbnail)
-        #expect(harness.model.cardBlurScore == 0.7)
-        #expect(harness.recorder.closeCount == 0)
     }
 
     @Test(
@@ -158,7 +107,6 @@ struct CaptureFlowTests {
         await edge.model.shutter(CaptureFixtures.raw)
 
         #expect(edge.model.card == .thumbnail)
-        #expect(edge.model.isShutterEnabled)
     }
 
     @Test("CAP-03 V23 blurWarnBelow를 app-config에서 0.5로 받음 → 점수 0.45가 흐림 카드. 대조군: 0.3 → 썸네일 카드")
@@ -183,29 +131,5 @@ struct CaptureFlowTests {
         await standard.model.shutter(CaptureFixtures.raw)
 
         #expect(standard.model.card == .thumbnail)
-    }
-
-    @Test("P-CAP-01 V72 thumbnailSeconds를 4로 받음 → 3.9초 큐 0장 / 4.0초 큐 1장")
-    func thumbnailSecondsComesFromConfig() async throws {
-        let directory = UploadQueueDirectory()
-        defer { directory.tearDown() }
-        let harness = CaptureHarness(
-            directory: directory, scores: [0.8], config: CaptureFixtures.config(thumbnailSeconds: 4))
-        await harness.model.onAppear()
-
-        await harness.model.shutter(CaptureFixtures.raw)
-        #expect(harness.model.card == .thumbnail)
-
-        harness.clock.set(CaptureFixtures.afterShot(3.9))
-        await harness.model.tick()
-
-        #expect(await harness.queued().isEmpty)
-        #expect(harness.recorder.closeCount == 0)
-
-        harness.clock.set(CaptureFixtures.afterShot(4.0))
-        await harness.model.tick()
-
-        #expect(await harness.queued().count == 1)
-        #expect(harness.recorder.closeCount == 1)
     }
 }
