@@ -21,6 +21,9 @@ struct ReviewView: View {
         NavigationStack {
             content
                 .animation(.smooth, value: model.loadState)
+                // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(DSColor.bg)
                 .navigationTitle("되짚어 보기")
                 .navigationSubtitle(model.positionText)
                 .navigationBarTitleDisplayMode(.inline)

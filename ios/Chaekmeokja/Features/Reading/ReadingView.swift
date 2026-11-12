@@ -71,6 +71,9 @@ struct ReadingView: View {
             }
         }
         .padding(DSSpacing.s4)
+        // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다. 크로스페이드 때 이음새가 보이지 않게.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.bg)
         .interactiveDismissDisabled()
         .task { await model.onAppear() }
         .task { await model.watchUploads() }
