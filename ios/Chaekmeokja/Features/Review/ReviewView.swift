@@ -730,15 +730,15 @@ private struct ManualInputSheet: View {
                     .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
             }
             .padding(DSSpacing.s4)
-            .navigationTitle(editingIndex == nil ? "직접 입력" : "직접 쓴 문장 고치기")
+            .navigationTitle(editingIndex == nil ? "직접 입력" : "문장 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") {
                         if isDirty { isConfirmingDiscard = true } else { onDone() }
                     }
-                    .confirmationDialog("고친 글을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("변경 사항 버리기", role: .destructive, action: onDone)
+                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
+                        Button("고친 내용 버리기", role: .destructive, action: onDone)
                         Button("계속 고치기", role: .cancel) {}
                     }
                 }

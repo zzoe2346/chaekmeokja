@@ -698,7 +698,7 @@ final class ReviewModel {
         changeCurrent { $0.manualTexts.append(trimmed) }
     }
 
-    /// 직접 쓴 문장 고치기(QA7-05). 개수는 그대로라 개수 한도는 보지 않는다.
+    /// 직접 쓴 문장을 고친다(QA7-05). 개수는 그대로라 개수 한도는 보지 않는다.
     func updateManualText(at index: Int, _ text: String) {
         guard canSaveManualText(text) else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

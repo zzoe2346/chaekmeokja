@@ -42,7 +42,7 @@ struct ActionEditSheet: View {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEdit() }
                     }
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("변경 사항 버리기", role: .destructive) { model.cancelEdit() }
+                        Button("고친 내용 버리기", role: .destructive) { model.cancelEdit() }
                         Button("계속 고치기", role: .cancel) {}
                     }
                 }

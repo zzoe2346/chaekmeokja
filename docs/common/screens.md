@@ -43,6 +43,7 @@ flowchart TD
     S04 -.->|이미 있는 책| S15
     S03 -->|독서 시작, 이어서 하기| SES[[독서 세션 S05~S11]]
     S04 -->|추가하고 바로 시작| SES
+    S15 -->|독서 시작| SES
     SES -->|완료 요약 확인, 닫기| S03
 
     Push([푸시 알림]) --> S16[S16 복습 카드]
@@ -69,6 +70,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     S03[S03 서재] -->|독서 시작| S05[S05 독서 중]
+    S15[S15 책 상세]
+    S15 -->|독서 시작| S05
     S05 -->|촬영| S06[S06 촬영]
     S06 -->|완료| S05
     S05 -->|독서 끝, 사진 있음| S08[S08 되짚어 보기]
@@ -115,9 +118,9 @@ flowchart LR
 | S10 | 해보기 제안 | 독서 세션 | 해보기 제안 최대 3개와 각 출처 문장. 원하는 것을 골라 한 번에 저장, 고르지 않은 것만 다시 제안받기, 넘기기 | `POST /sessions/{id}/action-suggestions`, `…/regenerate`, `…/finish` |
 | S11 | 독서 완료 요약 | 독서 세션 | 읽은 시간, 찍은 사진 수, 먹은 문장 수, 저장한 해보기 | `GET /sessions/{id}/summary`, 알림 묻기 `PATCH /me/settings` |
 | S12 | 내 문장 | 문장 | 책별 목록, 검색. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights` |
-| S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 아래 "AI로 고치기"와 "직접 고치기" 버튼(MY-05). 쪽수 고치기와 삭제는 오른쪽 위 더 보기 메뉴. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `POST …/ai-correction`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
+| S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 카드에는 문장만. 오른쪽 위 더 보기 메뉴에 문장 고치기, 쪽수 고치기(사진 있을 때), 문장 지우기(MY-05, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)). 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
-| S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=` |
+| S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
 | S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
 | S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 삭제(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구(탭해서 고치기), 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기". 삭제는 오른쪽 위 더 보기 메뉴(MY-07, MY-08, QA8-01) | `GET`·`PATCH`·`DELETE /actions/{id}` |
@@ -162,10 +165,10 @@ flowchart LR
 | S12 내 문장 | 책 고르기 시트(채택, `GET /highlights?bookId=`) | `v2-MySentencesA` | MY-01 |
 | S12 내 문장 | 남긴 문장이 없을 때 | `v2-MySentencesEmpty` | MY-01 |
 | S13 문장 상세 | 연관 있는 문장, 해보기 | `v2-HighlightDetail` | `work/2026-11-05-highlight-my-sentences/spec.md` MY-03~05 |
-| S13 AI로 고치기 시트 | 미리 보기와 적용 | `v2-AIFix` | MY-05, P-MY-02 |
+| S13 AI로 고치기 시트 | (앱에서 지움, MY-05 [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `v2-AIFix` | MY-05 |
 | S13 문장 상세 | 더 보기 메뉴(쪽수 고치기, 지우기) | `v2-HighlightMenu` | MY-05, CAP-06 |
 | S13 문장 상세 | 문장 지우기 확인 | `v2-HighlightDelete` | MY-05 |
-| S13 직접 고치기 시트 | 글 고치기 | `v2-HighlightEdit` | MY-05 |
+| S13 문장 고치기 시트 | 글 고치기 | `v2-HighlightEdit` | MY-05 |
 | S14 해보기 | 해볼 것, 해본 것, 밀어서 삭제 | `v2-MyActions` | `work/2026-11-05-action-suggest/spec.md` MY-06, MY-09 |
 | S14 해보기 | 지운 뒤 실행 취소 | `v2-MyActionsUndo` | MY-09 |
 | S14 해보기 | 해보기가 없을 때 | `v2-MyActionsEmpty` | MY-06 |
