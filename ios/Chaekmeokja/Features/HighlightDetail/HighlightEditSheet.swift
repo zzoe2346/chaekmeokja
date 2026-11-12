@@ -38,7 +38,7 @@ struct HighlightEditSheet: View {
                         if isDirty { isConfirmingDiscard = true } else { model.isEditSheetPresented = false }
                     }
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("변경 사항 버리기", role: .destructive) { model.isEditSheetPresented = false }
+                        Button("고친 내용 버리기", role: .destructive) { model.isEditSheetPresented = false }
                         Button("계속 고치기", role: .cancel) {}
                     }
                 }
