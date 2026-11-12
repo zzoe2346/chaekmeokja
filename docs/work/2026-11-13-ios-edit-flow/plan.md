@@ -5,7 +5,7 @@ intent: [intent.md](intent.md) · spec: [spec.md](spec.md)
 ## Current state
 - 문장 고치기 시트(`HighlightEditSheet`)는 이미 위 툴바 저장, 바뀐 게 없으면 저장 꺼짐, 버리기 확인을 가졌다. 책 고치기는 아래 dsPrimary 저장, 해보기 상세는 카드 안 제자리 고치기다.
 - S08 원본 보기의 쪽수 저장은 `ReviewModel.message`에 오류를 둔다. S13 쪽수는 알림 + 서버 검증이다.
-- 먼저 머지: 고칠 머지된 테스트 `ios/ChaekmeokjaTests/BookEditTests.swift` (폴더 없는 PR, /build가 연다)
+- 먼저 머지: 고칠 머지된 테스트 `ios/ChaekmeokjaTests/BookEditTests.swift` (#309, 머지됨)
 
 ## Shape
 - `HighlightDetailModel`: `editCounterText`, `canSavePage`, `isMenuEnabled`, `isSavingEdit`(private(set))
