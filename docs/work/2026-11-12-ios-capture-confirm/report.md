@@ -1,6 +1,6 @@
 # Report: 촬영 확인 카드 (찍은 사진을 보고 저장할지 고르기)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #295~#298
 
 Stopped: none
 Reviewed: none
