@@ -21,6 +21,10 @@ Reviewed: none
 - confirm-card: 저장 중에는 셔터를 막는다(`isSaving`). 카드를 먼저 지우므로 `card == nil`만으로는 저장 중 셔터가 켜졌다 (위험: 작업유실)
 - confirm-card: 단위 1의 확인 카드 사진은 누를 수 없다. 원본 보기(CAP-09)는 단위 2에서 붙인다
 
+- original-viewer: 확인 카드 저장 중에는 원본 보기와 사진(`cardImage`)을 그대로 두고, 성공했을 때만 닫는다. 실패하면 원본 보기가 열린 채 실패 문구를 보인다 (위험: 작업유실)
+- original-viewer: 원본 보기 안에도 실패 문구("사진을 저장하지 못했어요")를 버튼 위에 보인다
+- original-viewer: 큐 쓰기 실패를 앱 로그(category `capture`)에 고정 문구 "사진을 저장하지 못함"으로 남긴다. V15 대조군이 이 글자를 본다. 오류 설명은 경로가 들 수 있어 남기지 않는다 (위험: 데이터노출)
+
 ## Changes
 
 
@@ -34,9 +38,15 @@ Reviewed: none
 | 저장 중 경쟁 테스트 둘이 spec에 없는 동작을 기존 ID(CAP-01 V20, V1)로 붙임 (다시 한 리뷰 ②) | Medium | kept | 다시 한 리뷰의 새 지적이라 고치지 않는다. V20(중복)·V1(셔터 막힘)을 넓힌 경우로 보고 같은 ID를 썼다. `/ship` 대조는 같은 ID의 테스트가 둘 있는 것으로 본다 | confirm-card |
 | 저장 중 닫기 실패 쪽 테스트가 `async let` 시작 순서에 기대 수정 경로를 안 타고도 통과할 수 있음 (다시 한 리뷰 ②) | Medium | kept | 다시 한 리뷰의 새 지적. 대조군은 게이트로 결정적이고, 구현 전 실행에서 실패 쪽도 실패한 것을 봤다(닫기 1번) | confirm-card |
 | `uploadQueue`가 nil이면 `closesAfterSave`를 처리하지 않음 (다시 한 리뷰 ①) | Low | kept | 큐가 nil인 것은 프리뷰 구성뿐 | confirm-card |
+| 원본 보기에서 저장 실패 때 원본 보기를 내렸다 올려 화면이 다시 뜨지 않을 수 있음 (리뷰 ①·②) | Medium | fixed | 저장 중에는 원본 보기와 사진을 두고 성공했을 때만 닫는다 | original-viewer |
+| 원본 보기 확대에 이동과 상한이 없음 (리뷰 ②) | Low | kept | spec은 확대, 1배 미만 금지, 두 번 눌러 1배만 요구한다. 실기기 QA로 본다 | original-viewer |
+| 확대 상태가 뷰 `@State`라 다시 열면 1배 (리뷰 ①) | Low | kept | 동작상 문제 없음 | original-viewer |
 | 셔터 처리 중 닫으면 닫힌 모델에 카드가 뒤늦게 뜸 (다시 한 리뷰 ①·②) | Low | kept | 고르기 전 사진이라 저장하지 않는다. spec과 맞다 | confirm-card |
 
 ## Not tested
 - confirm-card: V2의 "시계를 옮겨도 저장 안 됨"은 시계를 보는 코드가 없어져 자동 저장을 되돌려도 잡지 못할 수 있다. 자동 저장이 없다는 보장은 `tick()`을 지운 데서 나온다
 - confirm-card: 저장에 성공한 뒤 `message`가 지워지는지, `uploadQueue == nil`, 셔터 처리 중 닫기는 테스트하지 않는다
 - confirm-card: `CaptureView`의 연결(어느 버튼이 어느 함수를 부르는지, 위 X↔"완료" 전환)은 테스트하지 않는다. spec Deferred, 실기기 QA
+- original-viewer: 뷰 연결(`fullScreenCover` 바인딩, "크게 보기", 확대 제스처, 원본 보기 버튼 모양과 실패 문구)은 모델 값만 본다. spec Deferred, 실기기 QA
+- original-viewer: 흐림 카드에서 `openOriginal()`이 열리지 않는 것은 테스트에 없다(코드는 `card == .thumbnail`로 막는다)
+- original-viewer: V15 로그 대조군은 `OSLogStore`를 기다려 읽는다. 시뮬레이터에 따라 느리거나 불안정할 수 있다

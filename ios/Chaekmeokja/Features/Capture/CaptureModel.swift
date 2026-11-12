@@ -279,11 +279,16 @@ final class CaptureModel {
     private func confirmPending() async -> Bool {
         guard let photo = pending else { return true }
         let shownCard = card
-        let showedOriginal = showsOriginal
-        clearCard()
+        // 카드만 먼저 지워 버튼이 두 번 저장하지 않게 한다. 사진과 원본 보기는 저장이 끝날 때까지 둔다.
+        // 원본 보기를 내렸다가 실패해 다시 올리면 화면이 다시 뜨지 않을 수 있다.
+        pending = nil
+        card = nil
         isSaving = true
         defer { isSaving = false }
-        guard let uploadQueue else { return true }
+        guard let uploadQueue else {
+            clearCard()
+            return true
+        }
         let shotOrder: Int
         let replacesPhotoId: String?
         switch mode {
@@ -308,14 +313,11 @@ final class CaptureModel {
             Self.log.error("사진을 저장하지 못함")
             message = "사진을 저장하지 못했어요"
             pending = photo
-            cardImage = photo.jpeg
-            cardBlurScore = photo.blurScore
             card = shownCard
-            // 원본 보기에서 실패했으면 그 자리에서 실패 문구를 본다.
-            showsOriginal = showedOriginal
             closesAfterSave = false
             return false
         }
+        clearCard()
         message = nil
         savedHere += 1
         triggerUploads()
@@ -324,7 +326,7 @@ final class CaptureModel {
         return true
     }
 
-    /// 카드가 사라지면 원본 보기도 닫는다.
+    /// 카드가 사라지면 원본 보기도 닫는다. 저장이 실패하면 부르지 않아 원본 보기가 열린 채 남는다.
     private func clearCard() {
         showsOriginal = false
         pending = nil
