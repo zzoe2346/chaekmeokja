@@ -14,7 +14,7 @@ struct DeleteReasonView: View {
                 ProgressView()
             }
         }
-        .navigationTitle("계정 삭제")
+        .navigationTitle("계정 지우기")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil {
@@ -99,7 +99,7 @@ private struct DeleteReasonContent: View {
             )
         ) {
             Button("취소", role: .cancel) { model.cancelDelete() }
-            Button("삭제", role: .destructive) { Task { await model.confirmDelete() } }
+            Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
         } message: {
             Text(model.confirmMessage)
         }

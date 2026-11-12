@@ -383,7 +383,7 @@ final class LibraryModel {
         }
     }
 
-    /// 책 고르기의 "새 책 추가". 고르기 시트를 닫고, 닫힌 뒤(`bookPickerDidDismiss`) 책 추가 시트를 시작 모드로 연다.
+    /// 책 고르기의 "책 추가". 고르기 시트를 닫고, 닫힌 뒤(`bookPickerDidDismiss`) 책 추가 시트를 시작 모드로 연다.
     /// 닫히는 시트가 있는 동안 연 시트는 SwiftUI가 버릴 수 있다.
     private func pickerAddBook() {
         opensBookAddAfterPicker = true

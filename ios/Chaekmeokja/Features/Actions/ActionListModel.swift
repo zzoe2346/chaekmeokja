@@ -259,7 +259,7 @@ final class ActionListModel {
 
     // MARK: 지우기와 실행 취소
 
-    /// 밀어서 "삭제". 줄을 먼저 빼고, 실패하면 제자리로 돌린다.
+    /// 밀어서 "지우기". 줄을 먼저 빼고, 실패하면 제자리로 돌린다.
     func delete(id: String) async {
         guard !pendingIDs.contains(id) else { return }
         let removed: Removed

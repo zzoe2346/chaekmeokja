@@ -207,7 +207,7 @@ final class ActionSuggestModel {
         onClose(nil)
     }
 
-    /// "넘기기". 첫 제안을 만들지 못했으면 finish 없이 요약으로 간다(상태가 `none`이라 finish는 409).
+    /// "건너뛰기". 첫 제안을 만들지 못했으면 finish 없이 요약으로 간다(상태가 `none`이라 finish는 409).
     /// 제안이 있으면 `finish {accept: []}`.
     func skip() async {
         switch phase {

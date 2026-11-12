@@ -113,7 +113,7 @@ struct ActionSuggestView: View {
                         .dsText()
                         .disabled(!model.isRegenerateEnabled)
                     Spacer()
-                    Button("넘기기") { Task { await model.skip() } }
+                    Button("건너뛰기") { Task { await model.skip() } }
                         .dsText()
                         .disabled(model.isBusy)
                 }
@@ -128,7 +128,7 @@ struct ActionSuggestView: View {
             .frame(maxWidth: .infinity)
             .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
-            Button("넘기기") { Task { await model.skip() } }
+            Button("건너뛰기") { Task { await model.skip() } }
                 .dsPrimary(fullWidth: true)
                 .padding(.bottom, DSSpacing.s6)
         }

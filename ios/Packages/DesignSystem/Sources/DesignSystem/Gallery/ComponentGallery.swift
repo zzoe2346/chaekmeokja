@@ -28,7 +28,7 @@
         public enum Sample {
             public static let short = "질문은 오래 남는다."
             public static let medium = "기록은 기억을 대신하지 않지만, 생각을 다시 시작하게 하는 작은 실마리가 된다."
-            /// 90자를 넘어 서재 카드에서 4줄과 "전체 보기"가 보인다.
+            /// 90자를 넘어 서재 카드에서 4줄과 "모두 보기"가 보인다.
             public static let long =
                 "책을 덮은 뒤에도 마음에 남은 문장을 하루에 한 번 꺼내 보면, 처음 읽을 때는 보이지 않던 뜻이 천천히 드러나고, "
                 + "그 뜻이 다음 날의 작은 행동으로 이어지며, 그렇게 쌓인 하루들이 조금씩 나를 바꾼다."
@@ -43,7 +43,7 @@
                         Cell("주요") { Button("저장") {}.dsPrimary() },
                         Cell("주요 가로 채움") { Button("시작하기") {}.dsPrimary(fullWidth: true) },
                         Cell("보조") { Button("이전") {}.dsSecondary() },
-                        Cell("글자") { Button("넘기기") {}.dsText() },
+                        Cell("글자") { Button("건너뛰기") {}.dsText() },
                         Cell("유리") { Button("닫기") {}.dsGlass() },
                         Cell("강조 유리") { Button("촬영") {}.dsGlass(prominent: true) },
                         Cell("강조 유리, 비활성") { Button("촬영") {}.dsGlass(prominent: true).disabled(true) },

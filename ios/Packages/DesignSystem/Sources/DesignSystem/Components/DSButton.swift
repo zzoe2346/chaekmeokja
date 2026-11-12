@@ -88,7 +88,7 @@ extension View {
         modifier(DSButtonModifier(kind: .glass(prominent: prominent)))
     }
 
-    /// 글자 버튼. 덜 쓰는 길(넘기기, 직접 입력하기, 실행 취소). 강조색 글자, 배경 없음.
+    /// 글자 버튼. 덜 쓰는 길(건너뛰기, 직접 입력하기, 실행 취소). 강조색 글자, 배경 없음.
     public func dsText() -> some View { buttonStyle(DSTextButtonStyle()) }
 }
 

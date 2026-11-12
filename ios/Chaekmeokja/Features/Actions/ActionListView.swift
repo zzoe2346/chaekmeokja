@@ -144,7 +144,7 @@ struct ActionListView: View {
         Button(role: .destructive) {
             Task { await model.delete(id: id) }
         } label: {
-            Label("삭제", systemImage: "trash")
+            Label("지우기", systemImage: "trash")
         }
     }
 
