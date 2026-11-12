@@ -15,7 +15,7 @@ struct AgreementView: View {
             Text("시작하기 전에")
                 .font(.title.bold())
                 .padding(.top, 96)
-            Text("책먹자를 쓰려면 아래 내용을 확인해 주세요.")
+            Text("책먹자를 쓰려면 아래 내용을 확인해 주세요")
                 .foregroundStyle(DSColor.inkSecondary)
             VStack(spacing: 0) {
                 Toggle(isOn: $model.ageConfirmed) {
@@ -31,7 +31,7 @@ struct AgreementView: View {
             .padding(.horizontal, DSSpacing.s4)
             .background(DSColor.surface, in: .rect(cornerRadius: 16))
             .padding(.top, DSSpacing.s6)
-            Text("시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요.")
+            Text("시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요")
                 .font(.footnote)
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.horizontal, DSSpacing.s4)

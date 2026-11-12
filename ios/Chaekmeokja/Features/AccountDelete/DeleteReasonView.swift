@@ -36,7 +36,7 @@ private struct DeleteReasonContent: View {
     var body: some View {
         List {
             Section {
-                Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요.")
+                Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요")
             }
             Section {
                 ForEach(AccountDeleteModel.Reason.allCases) { reason in

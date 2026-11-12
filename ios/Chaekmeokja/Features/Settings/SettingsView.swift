@@ -126,7 +126,7 @@ private struct SettingsContent: View {
                         Button("취소", role: .cancel) { model.cancelLogout() }
                         Button("로그아웃", role: .destructive) { Task { await model.confirmLogout() } }
                     } message: {
-                        Text("다시 로그인하면 남긴 문장을 그대로 볼 수 있어요.")
+                        Text("다시 로그인하면 남긴 문장을 그대로 볼 수 있어요")
                     }
             }
 

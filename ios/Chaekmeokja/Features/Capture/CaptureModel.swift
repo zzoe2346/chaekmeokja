@@ -313,7 +313,7 @@ final class CaptureModel {
         } catch {
             // 사진 바이트와 경로가 든 오류 설명은 남기지 않는다.
             Self.log.error("사진을 저장하지 못함")
-            message = "사진을 저장하지 못했어요"
+            message = "사진을 저장하지 못했어요. 다시 해 주세요"
             pending = photo
             card = shownCard
             closesAfterSave = false

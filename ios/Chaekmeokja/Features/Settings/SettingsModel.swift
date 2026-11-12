@@ -302,7 +302,7 @@ final class SettingsModel {
     }
 
     var logoutBlockedMessage: String {
-        "사진 \(logoutBlockedCount ?? 0)장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요."
+        "사진 \(logoutBlockedCount ?? 0)장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"
     }
 
     func dismissLogoutBlocked() {

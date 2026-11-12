@@ -382,7 +382,7 @@ final class BookDetailModel {
     // MARK: 지우기
 
     let deleteConfirmTitle = "이 책을 지울까요?"
-    let deleteConfirmMessage = "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요."
+    let deleteConfirmMessage = "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
 
     func startDelete() {
         guard phase == .loaded, !isBusy else { return }

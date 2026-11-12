@@ -87,7 +87,7 @@ final class ActionSuggestModel {
 
     /// 503 안내 아래 줄.
     var statusDetail: String? {
-        phase == .unavailable ? "남긴 문장은 모두 저장됐어요. 잠시 뒤에 다시 해 보거나 넘어가도 돼요." : nil
+        phase == .unavailable ? "남긴 문장은 모두 저장됐어요. 잠시 뒤에 다시 해 보거나 넘어가도 돼요" : nil
     }
 
     var selectedCount: Int { cards.filter(\.isSelected).count }

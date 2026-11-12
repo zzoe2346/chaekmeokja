@@ -87,7 +87,7 @@ final class HighlightDetailModel {
     private(set) var isDeleting = false
 
     static let deleteConfirmTitle = "이 문장을 지울까요?"
-    static let deleteConfirmMessage = "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요."
+    static let deleteConfirmMessage = "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요"
     private let openHighlight: @MainActor (HighlightRoute) -> Void
     private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
@@ -396,7 +396,7 @@ final class HighlightDetailModel {
             onChange(.deleted(id: id))
             onDismiss()
         case .failure:
-            deleteError = "지우지 못했어요"
+            deleteError = "지우지 못했어요. 다시 해 주세요"
             isDeleteErrorPresented = true
         }
     }

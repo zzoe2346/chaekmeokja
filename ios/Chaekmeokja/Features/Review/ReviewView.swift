@@ -203,7 +203,7 @@ struct ReviewView: View {
     private func sentences(_ photo: ReviewPhoto) -> some View {
         if model.isReplacing(photoId: photo.photoId) {
             // 다시 찍은 사진이 등록될 때까지(REV-08).
-            Text("올리는 중")
+            Text("사진을 올리고 있어요")
                 .font(.subheadline)
                 .foregroundStyle(DSColor.inkSecondary)
         } else {
@@ -327,7 +327,7 @@ struct ReviewView: View {
                     removingManualIndex = nil
                 }
             } message: {
-                Text("이 사진에서 남길 문장에서 빠져요.")
+                Text("이 사진에서 남길 문장에서 빠져요")
             }
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint("탭하면 고치기와 지우기를 골라요")
@@ -782,7 +782,7 @@ private struct ManualInputSheet: View {
                                     onDone()
                                 }
                             } message: {
-                                Text("이 사진에서 남길 문장에서 빠져요.")
+                                Text("이 사진에서 남길 문장에서 빠져요")
                             }
                     }
                 }
