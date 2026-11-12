@@ -208,6 +208,35 @@ struct ActionListTests {
         #expect(control.model.bannerText == "바꾸지 못했어요. 다시 해 주세요")
     }
 
+    @Test("QA8-05 체크 200 → 머리말 \"해볼 것 2\", \"해본 것 5\" 바로. 다시 풀면 3, 4. 대조군: PATCH 500 → 3, 4 그대로")
+    func toggleMovesHeaderCounts() async throws {
+        let todos = Fixtures.todos(from: 1, count: 3)
+        let api = FakeActionsAPI(todo: [.success(Fixtures.page(todos, todo: 3, done: 4))])
+        let harness = ActionListHarness(actionsAPI: api)
+        await harness.model.appear()
+        try #require(harness.model.todoHeader == "해볼 것 3")
+
+        await harness.model.toggle(id: "act_1")
+        #expect(harness.model.todoHeader == "해볼 것 2")
+        #expect(harness.model.doneHeader == "해본 것 5")
+        #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
+
+        await harness.model.toggle(id: "act_1")
+        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(harness.model.doneHeader == "해본 것 4")
+
+        let control = ActionListHarness(
+            actionsAPI: FakeActionsAPI(
+                todo: [.success(Fixtures.page(todos, todo: 3, done: 4))],
+                updates: [.failure(Fixtures.serverError)]
+            )
+        )
+        await control.model.appear()
+        await control.model.toggle(id: "act_1")
+        #expect(control.model.todoHeader == "해볼 것 3")
+        #expect(control.model.doneHeader == "해본 것 4")
+    }
+
     @Test(
         "MY-06 V4b 체크해 둔 줄을 다시 누름 → PATCH {status: \"todo\"} 1번, 200 → 체크·취소선 없음 / 해본 것 줄의 체크를 누름 → {status: \"todo\"} 1번"
     )

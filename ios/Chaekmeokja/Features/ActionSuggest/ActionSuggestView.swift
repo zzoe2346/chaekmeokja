@@ -84,8 +84,7 @@ struct ActionSuggestView: View {
                     Text(detail).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                 }
                 Button("다시 해 보기") { Task { await model.retry() } }
-                    .buttonStyle(.borderedProminent)
-                    .tint(DSColor.action)
+                    .dsSecondary()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,31 +103,22 @@ struct ActionSuggestView: View {
                 .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
         }
         if model.phase == .proposed {
-            // 저장은 가로 가득, 아래 두 버튼은 같은 너비로 한 축에 맞춘다(HIG Layout, QA4-05).
+            // 주 버튼은 저장 하나. 다시 제안받기와 넘기기는 덜 쓰는 길이라 글자 버튼 한 줄(HIG Buttons, QA8-03).
             VStack(spacing: DSSpacing.s2) {
-                Button {
-                    Task { await model.save() }
-                } label: {
-                    Text(model.saveTitle).frame(maxWidth: .infinity)
+                Button(model.saveTitle) { Task { await model.save() } }
+                    .dsPrimary(fullWidth: true)
+                    .disabled(!model.isSaveEnabled)
+                HStack {
+                    Button("다시 제안받기") { Task { await model.regenerate() } }
+                        .dsText()
+                        .disabled(!model.isRegenerateEnabled)
+                    Spacer()
+                    Button("넘기기") { Task { await model.skip() } }
+                        .dsText()
+                        .disabled(model.isBusy)
                 }
-                .dsPrimary()
-                .disabled(!model.isSaveEnabled)
-                HStack(spacing: DSSpacing.s2) {
-                    Button {
-                        Task { await model.regenerate() }
-                    } label: {
-                        Text("다시 제안받기").frame(maxWidth: .infinity)
-                    }
-                    .dsSecondary()
-                    .disabled(!model.isRegenerateEnabled)
-                    Button {
-                        Task { await model.skip() }
-                    } label: {
-                        Text("넘기기").frame(maxWidth: .infinity)
-                    }
-                    .dsSecondary()
-                    .disabled(model.isBusy)
-                }
+                .font(.body.weight(.semibold))
+                .padding(.horizontal, DSSpacing.s2)
                 Text(model.regenerationText)
                     .font(.caption)
                     .foregroundStyle(DSColor.inkSecondary)

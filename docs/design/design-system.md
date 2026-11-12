@@ -161,7 +161,12 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 다음 동작을 실행하는 버튼으로, iPhone 기본 모양인 캡슐을 쓰고 본문 버튼과 떠 있는 유리 버튼 두 갈래로 나뉜다.
 
 - **본문 주요 버튼**: `action` 면 + `on-action` 글자, `.headline`, 높이 50pt, 캡슐(`radius-full`). 화면당 하나(저장). 서재의 "독서 시작"은 떠 있는 유리 버튼이다. SwiftUI `.buttonStyle(.borderedProminent)` + `.tint(.primary)` + `.buttonBorderShape(.capsule)` + `.controlSize(.large)`.
-- **본문 보조 버튼**: `surface` 면 + `ink` 글자, 캡슐. `.buttonStyle(.bordered)` 계열(다시 제안받기, 넘기기, 독서 끝).
+- **본문 보조 버튼**: `surface` 면 + `ink` 글자, 캡슐. `dsSecondary()`(이전, 독서 끝, 빈 상태의 "서재로 가기"). 주요 버튼 옆에 하나까지.
+- **글자 버튼**: 강조색 글자, 배경 없음, 누르는 높이 44pt. `dsText()`(다시 제안받기, 넘기기, 직접 입력하기, 실행 취소). 덜 쓰는 길은 이것으로 둔다.
+- **지우기**: 아래 버튼 줄에 두지 않고 더 보기(⋯) 메뉴에 `role: .destructive`로 두고, 묻는 창으로 한 번 더 확인한다(문장 상세, 해보기 상세, 책 상세).
+- **확인 창**: 무언가 사라지면(지우기, 로그아웃, 계정 삭제) 가운데 알림창 `.alert`. 제목 "~을 지울까요?", 무엇이 사라지는지 한 줄, "취소"와 빨간 동작 버튼. 편집을 그만둘 때("고친 내용을 버릴까요?")만 누른 "취소" 옆에 뜨는 `confirmationDialog`(QA8).
+- 화면은 `dsPrimary`, `dsSecondary`, `dsText`, `dsGlass`만 쓴다. `.borderedProminent`, `.bordered`를 화면에서 직접 쓰지 않는다(QA8-01).
+- 아래에 붙은 주요 버튼 뒤에 흰 바탕을 깔지 않는다. 스크롤 화면은 `safeAreaBar(edge: .bottom)`으로 밑을 지나는 글자를 시스템 가장자리 효과로 흐린다(QA8-02).
 - **떠 있는 유리 버튼**: 본문 위에 떠 있을 때만. 화면의 유일한 주요 동작이면 강조색 틴트(`.glassEffect(.regular.tint(.accentColor).interactive())` 또는 `.buttonStyle(.glassProminent)`), 나머지는 틴트 없는 `.buttonStyle(.glass)`. 색 입힌 유리는 화면당 하나.
 - 화면 아래쪽 버튼은 가장자리와 여유를 둔다. 모든 버튼은 44×44pt 이상.
 - 글자는 동작을 그대로 말한다("저장", "다시 찍기"). 비활성 버튼 대신 누른 뒤 이유를 안내한다. 예외: 되짚어 보기 "마치기"는 사진이 다 올라갈 때까지 잠그고, 버튼 바로 위에 이유를 늘 보여 준다(REV-15).
@@ -220,7 +225,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 찍은 사진 한 장을 가리키는 셀로, 썸네일, 쪽수와 순서, 원본 보기 안내로 이뤄진다.
 
 - `surface` 카드 안, 썸네일 40×52pt `radius-sm`(로딩 중엔 `surface-sunken`).
-- 첫 줄 왼쪽 `body`("132쪽"), 오른쪽 `footnote` + `ink-secondary`("1번째 사진"). 둘째 줄 `subheadline` + `ink-tertiary`("탭하면 원본 보기", 되짚어 보기에서는 "탭해서 원본 보기, 쪽수 고치기").
+- 첫 줄 왼쪽 `body`("132쪽"), 오른쪽 `footnote` + `ink-secondary`("1번째 사진"). 둘째 줄 `subheadline` + `ink-tertiary`("탭하면 원본 보기", 되짚어 보기에서는 "탭해서 원본 보기"). 되짚어 보기의 원본 화면은 아래 바에서 쪽수를 고친다(칸과 "저장"만, 안내 문구 없음).
 - 오른쪽 끝 `chevron.right`는 `control-off`. 셀 전체가 원본 보기로 이동한다.
 
 ### ProgressBanner
@@ -237,7 +242,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - `brand-tint` 면, 머리말 `footnote` + `brand`("오늘 해볼 것"), 액션 문구 `headline` + `ink`.
 - 출처 문장은 `caption` + `ink-secondary`, 큰따옴표로 감싼다.
 - 제안은 최대 3장까지 세로로 쌓고, 카드마다 체크(`checkmark.circle.fill` / `circle`)로 고른다. 고른 카드만 `brand-tint` 면, 고르지 않은 카드는 `surface` 면.
-- 아래에 주요 버튼("N개 저장")과 보조 버튼(다시 제안받기, 넘기기)을 둔다. 다시 제안받기는 고르지 않은 카드만 바꾼다.
+- 아래에 주요 버튼("N개 저장")을 가로 가득 두고, 그 아래 한 줄에 글자 버튼(왼쪽 다시 제안받기, 오른쪽 넘기기)을 둔다. 다시 제안받기는 고르지 않은 카드만 바꾼다.
 - 해보기 목록에서는 같은 카드를 `surface` 면으로 쓰고 머리말만 `brand`로 남긴다.
 
 ### WarningCard

@@ -222,6 +222,7 @@ final class ActionListModel {
         do {
             let updated = try await actionsAPI.update(id: id, content: nil, status: target)
             setStatus(id: id, status: updated.status)
+            moveCount(from: current.status, to: updated.status)
         } catch {
             showBanner("바꾸지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
         }
@@ -335,6 +336,16 @@ final class ActionListModel {
 
     private func action(id: String) -> Action? {
         todoItems.first { $0.id == id } ?? doneItems.first { $0.id == id }
+    }
+
+    /// 체크한 줄은 자리에 두지만 머리말 숫자는 바로 옮긴다(QA8-05).
+    private func moveCount(from old: ActionStatus, to new: ActionStatus) {
+        guard old != new else { return }
+        if new == .done {
+            counts = ActionCounts(todo: max(0, counts.todo - 1), done: counts.done + 1)
+        } else {
+            counts = ActionCounts(todo: counts.todo + 1, done: max(0, counts.done - 1))
+        }
     }
 
     private func setStatus(id: String, status: ActionStatus) {

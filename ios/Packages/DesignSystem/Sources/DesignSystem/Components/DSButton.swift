@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 버튼 세 갈래(`design-system.md` "Button"). 모두 캡슐 모양이다.
+/// 버튼 세 갈래(`design-system.md` "Button"). 모두 캡슐 모양이다. 글자 버튼은 `dsText()`.
 public enum DSButtonKind: Equatable, Sendable {
     /// 본문 주요 버튼. `action` 면, `on-action` 글자, 높이 50pt.
     case primary
@@ -86,5 +86,23 @@ extension View {
     /// 떠 있는 유리 버튼. 색 입힌 유리(`prominent: true`)는 화면당 하나.
     public func dsGlass(prominent: Bool = false) -> some View {
         modifier(DSButtonModifier(kind: .glass(prominent: prominent)))
+    }
+
+    /// 글자 버튼. 덜 쓰는 길(넘기기, 직접 입력하기, 실행 취소). 강조색 글자, 배경 없음.
+    public func dsText() -> some View { buttonStyle(DSTextButtonStyle()) }
+}
+
+/// 글자만 있는 버튼. 보이는 크기는 그대로 두고 누르는 높이만 44pt로 넓힌다.
+public struct DSTextButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(DSColor.inkTertiary))
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .frame(minHeight: DSSpacing.tapMin)
+            .contentShape(.rect)
     }
 }

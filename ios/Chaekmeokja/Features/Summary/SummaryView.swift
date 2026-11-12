@@ -97,8 +97,11 @@ struct SummaryView: View {
                 .padding(.bottom, DSSpacing.s1)
                 ForEach(model.actions, id: \.id) { action in
                     HStack(alignment: .top, spacing: DSSpacing.s3) {
-                        Image(systemName: "circle")
-                            .foregroundStyle(DSColor.inkTertiary)
+                        // 요약은 읽기만 한다. 빈 동그라미는 체크할 수 있어 보여 점으로 둔다(QA8-04).
+                        Circle()
+                            .fill(DSColor.brand)
+                            .frame(width: 6, height: 6)
+                            .padding(.top, 8)
                             .accessibilityHidden(true)
                         Text(action.content).font(.headline)
                         Spacer(minLength: 0)
