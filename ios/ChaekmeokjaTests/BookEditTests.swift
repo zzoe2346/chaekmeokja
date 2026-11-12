@@ -29,7 +29,7 @@ struct BookEditTests {
         #expect(harness.model.isEditSheetPresented)
         #expect(harness.model.editTitle == "아주 작은 습관의 힘")
         #expect(harness.model.editAuthor == "제임스 클리어")
-        #expect(harness.model.canSaveEdit)
+        // 시트를 연 직후의 저장 켜짐은 판정하지 않는다. 처음 값과 같으면 꺼지는 동작은 2026-11-13-ios-edit-flow V3가 본다.
 
         // 제목 공백만 → 저장 꺼짐
         harness.model.editTitle = "   "
