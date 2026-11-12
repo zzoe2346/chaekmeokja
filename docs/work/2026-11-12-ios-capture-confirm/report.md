@@ -9,7 +9,8 @@ Reviewed: none
 - design: 확인 카드가 떠 있을 때 위 닫기는 사진을 저장하고 닫는다. 고르지 않은 사진은 메모리에만 두어 앱이 종료되면 그 한 장은 사라진다 (spec Decisions, 위험: 작업유실)
 - design: "완료"·"다음 쪽"·위 닫기를 빠르게 두 번 눌러도 한 장만 저장한다 (spec Decisions, 위험: 중복, 묻지 않음)
 - design: 외 2개는 spec Decisions (`thumbnailSeconds` 계약 삭제, 이어 찍기 한도)
-- build: 먼저 머지할 #290은 머지된 테스트의 판정 줄(V20·V72 삭제, V21 대조군, V22 경계 한 줄, V28 확정 입력)을 바꾼다. 준비만 고쳐서는 새 동작과 맞출 수 없어 사람 "머지해"를 기다린다
+- build: 먼저 머지한 #290이 머지된 테스트의 판정 줄(V20·V72 삭제, V21 대조군, V22 경계 한 줄, V28 확정 입력)을 바꿨다(사람 "머지해")
+- build: spec 밖으로, 저장이 진행되는 동안 위 닫기는 저장이 끝난 뒤 닫고(실패하면 남음) 셔터와 "다시 찍기"는 막는다. 원본 보기는 저장 중에도 열려 있고 성공해야 닫힌다 (리뷰 지적, 위험: 작업유실)
 
 ## Assumptions
 - slice: V12·V19는 지금 코드(`close()`가 썸네일을 저장, 흐림 카드에서 셔터 막힘)가 이미 같은 결과를 낸다. 처음 생기는 단위가 없어 새 이름을 거치는 단위 1에 둔다 (spec Verify)
@@ -27,7 +28,11 @@ Reviewed: none
 
 - original-viewer: 저장 중에는 "다시 찍기"(`retake()`)를 무시한다. 다시 한 리뷰의 지적이지만 바로 앞 고침이 만든 회귀(원본 보기가 저장 중에도 열려 버튼이 눌림)라 한 줄 가드로 막았고, 리뷰를 한 번 더 돌리지 않았다 (위험: 작업유실)
 
+- drop-thumbnail-seconds: 머지된 `docs/work/2026-11-05-photo-capture/spec.md` 정책 표의 P-CAP-01 줄은 그대로 둔다. 머지된 폴더는 고치지 않는다(docs/CLAUDE.md). 이 폴더 spec이 (결번)을 적는다
+- drop-thumbnail-seconds: 옛 응답 예시 JSON에 `thumbnailSeconds`가 든 APIClient 테스트 7개는 고치지 않는다. 모르는 칸은 무시되고, 옛 응답 호환 예시로도 쓸모가 있다
+
 ## Changes
+- drop-thumbnail-seconds: 준비 고침 — `CaptureFakes.config`의 `thumbnailSeconds` 인자와 `UploadClientOcrFakes`·`UploadClientOcrRejectTests`의 `AppConfig(thumbnailSeconds: 2.5, …)` 인자를 뺐다. init에서 인자가 사라져 컴파일되지 않는다(spec Decisions "고칠 머지된 테스트(준비)")
 
 
 ## Risk decisions
@@ -42,6 +47,9 @@ Reviewed: none
 | `uploadQueue`가 nil이면 `closesAfterSave`를 처리하지 않음 (다시 한 리뷰 ①) | Low | kept | 큐가 nil인 것은 프리뷰 구성뿐 | confirm-card |
 | 원본 보기에서 저장 실패 때 원본 보기를 내렸다 올려 화면이 다시 뜨지 않을 수 있음 (리뷰 ①·②) | Medium | fixed | 저장 중에는 원본 보기와 사진을 두고 성공했을 때만 닫는다 | original-viewer |
 | 저장 중 원본 보기의 "다시 찍기"가 사진을 지워, 저장이 실패하면 사진 없는 카드가 남음 (다시 한 리뷰 ①·②) | Medium | fixed | 앞 고침이 만든 회귀. `retake()`가 저장 중에는 아무것도 하지 않는다 | original-viewer |
+| `thumbnailSeconds` 응답 칸 삭제가 깔린 옛 빌드를 깨는가 (리뷰 ②, 위험: 계약) | Medium | kept | spec Decisions: 스토어에 나간 앱이 없고 시험 빌드는 이 칸을 optional로 읽는다. 옛 빌드 방향은 테스트하지 않는다 | drop-thumbnail-seconds |
+| 캐시에 저장된 옛 `AppConfig`(키 포함)를 새 코드가 읽는가 (리뷰 ②) | Low | kept | 합성 `Codable`은 모르는 키를 무시한다 | drop-thumbnail-seconds |
+| 배포 설정에 `thumbnail-seconds` override가 남으면 (리뷰 ②) | Low | kept | 저장소 안 참조 없음. 모르는 키는 바인딩이 무시한다 | drop-thumbnail-seconds |
 | 원본 보기 확대에 이동과 상한이 없음 (리뷰 ②) | Low | kept | spec은 확대, 1배 미만 금지, 두 번 눌러 1배만 요구한다. 실기기 QA로 본다 | original-viewer |
 | 확대 상태가 뷰 `@State`라 다시 열면 1배 (리뷰 ①) | Low | kept | 동작상 문제 없음 | original-viewer |
 | 셔터 처리 중 닫으면 닫힌 모델에 카드가 뒤늦게 뜸 (다시 한 리뷰 ①·②) | Low | kept | 고르기 전 사진이라 저장하지 않는다. spec과 맞다 | confirm-card |
@@ -54,3 +62,5 @@ Reviewed: none
 - original-viewer: 흐림 카드에서 `openOriginal()`이 열리지 않는 것은 테스트에 없다(코드는 `card == .thumbnail`로 막는다)
 - original-viewer: V15 로그 대조군은 `OSLogStore`를 기다려 읽는다. 시뮬레이터에 따라 느리거나 불안정할 수 있다
 - original-viewer: 저장이 진행되는 동안 원본 보기와 `cardImage`가 남는지, 저장 중 "다시 찍기"가 무시되는지는 테스트하지 않는다(V21은 끝난 뒤 상태만 본다)
+- drop-thumbnail-seconds: 깔린 옛 시험 빌드가 칸 없는 응답을 받았을 때의 동작, 캐시의 옛 `AppConfig` 디코딩, 설정에 키가 남았을 때 기동은 테스트하지 않는다
+- drop-thumbnail-seconds: iOS V13(`AppConfigThumbnailSecondsTests`)의 구현 전 실패는 이 세션에서 따로 돌려 보지 않았다(서버 V13은 구현 전 실패를 봤다). `/ship` red 검사가 본다
