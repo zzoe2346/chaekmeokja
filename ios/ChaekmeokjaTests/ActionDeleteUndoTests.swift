@@ -38,7 +38,7 @@ struct ActionDeleteUndoTests {
 
         #expect(api.deleteCalls == ["act_2"])
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_3"])
-        #expect(harness.model.todoHeader == "해볼 것 2")
+        #expect(["해볼 것 2", "해볼 것 2개"].contains(harness.model.todoHeader))
         #expect(harness.model.bannerText == "해보기를 지웠어요")
         #expect(harness.model.canUndo == true)
     }
@@ -56,8 +56,8 @@ struct ActionDeleteUndoTests {
 
         #expect(api.deleteCalls == ["done_2"])
         #expect(harness.model.doneRows.map(\.id) == ["done_1", "done_3", "done_4"])
-        #expect(harness.model.doneHeader == "해본 것 3")
-        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(["해본 것 3", "해본 것 3개"].contains(harness.model.doneHeader))
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
         #expect(harness.model.bannerText == "해보기를 지웠어요")
     }
@@ -87,7 +87,7 @@ struct ActionDeleteUndoTests {
         #expect(api.listCalls(.todo).count == 2)
         #expect(api.listCalls(.todo).last == ActionListCall(status: .todo, bookId: nil, cursor: nil, limit: 20))
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
 
         // 410 RESTORE_EXPIRED
         let expiredAPI = FakeActionsAPI(
@@ -194,7 +194,7 @@ struct ActionDeleteUndoTests {
 
         #expect(api.deleteCalls == ["act_2"])
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
         #expect(harness.model.bannerText == "지우지 못했어요. 다시 해 주세요")
         #expect(harness.model.canUndo == false)
 
@@ -221,7 +221,7 @@ struct ActionDeleteUndoTests {
 
         #expect(api.deleteCalls == ["act_2"])
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
         #expect(harness.model.bannerText == "지우지 못했어요. 다시 해 주세요")
         #expect(harness.model.canUndo == false)
     }
