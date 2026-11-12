@@ -1,4 +1,3 @@
-import DesignSystem
 import SwiftUI
 
 /// 문장 고치기 시트(S13 더 보기 → "문장 고치기"). 모양은 `v2-HighlightEdit` 보드.
@@ -22,11 +21,8 @@ struct HighlightEditSheet: View {
                     TextField("문장", text: $model.editText, axis: .vertical)
                         .lineLimit(4...12)
                 } footer: {
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        if let error = model.editError {
-                            Text(error).foregroundStyle(.red)
-                        }
-                        Text("처음 읽은 글자는 따로 남아요")
+                    if let error = model.editError {
+                        Text(error).foregroundStyle(.red)
                     }
                 }
             }
