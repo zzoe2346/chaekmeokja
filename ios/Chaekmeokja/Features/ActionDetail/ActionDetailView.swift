@@ -106,7 +106,7 @@ private struct ActionDetailContent: View {
             Button("취소", role: .cancel) {}
             Button("지우기", role: .destructive) { Task { await model.delete() } }
         } message: {
-            Text("해볼 것과 해본 것 목록에서 빠져요.")
+            Text("해볼 것과 해본 것 목록에서 빠져요")
         }
     }
 
