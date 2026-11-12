@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 직접 고치기 시트. 모양은 `v2-HighlightEdit` 보드.
+/// 문장 고치기 시트(S13 더 보기 → "문장 고치기"). 모양은 `v2-HighlightEdit` 보드.
 struct HighlightEditSheet: View {
     @Bindable var model: HighlightDetailModel
     /// 시트를 열 때의 글. 고쳤는지 이것과 견준다.
@@ -30,7 +30,7 @@ struct HighlightEditSheet: View {
                     }
                 }
             }
-            .navigationTitle("직접 고치기")
+            .navigationTitle("문장 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

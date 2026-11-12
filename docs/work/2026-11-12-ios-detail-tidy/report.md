@@ -12,6 +12,8 @@ Reviewed: none
 - slice: V17 문서 대조는 앱 테스트가 `#filePath`에서 저장소 루트를 찾아 `docs/`를 읽는다 (iOS 테스트 계획 밖에 문서 검사가 없고, `TabBarKeptTests`가 같은 방법으로 소스를 읽는다)
 
 ## Changes
+- highlight-menu: `TextDiff.swift`도 지웠다. AI 시트만 쓰던 코드다(spec 지움 목록 밖)
+- highlight-menu: 테스트 커밋의 `@Test` 한 줄이 포맷 검사(줄 길이)에 걸려, 푸시 전에 그 커밋을 `swift format`대로 다시 썼다(판정 내용은 그대로)
 
 ## Risk decisions
 
@@ -21,9 +23,13 @@ Reviewed: none
 | book-detail-start: 시작 중 두 번 누름, 시간 초과 뒤 다시 누름 | Low | fixed | `isStarting` 가드(V4), 서버 409 → 그 세션 열기(V3) | book-detail-start |
 | book-detail-start: 시작 404에서 서재를 다시 부르지 않음 | Low | kept | 서재는 세션 닫힘·포그라운드에서 다시 부른다. 지운 책이 오래 남지 않는다 | book-detail-start |
 | book-detail-start: 다른 세션이 닫혀도 스택의 S15가 다시 부름 | Low | kept | 요청 몇 번이고 화면은 깜빡이지 않는다(`book != nil`이면 `.loading`으로 가지 않음) | book-detail-start |
+| highlight-menu: `edit(text:method:)`의 `method`와 `.ai`가 죽은 경로로 남음 | Low | kept | `APIClient` 계약 사본과 함께 SEO-57에서 정리한다 | highlight-menu |
+| highlight-menu: 쪽수 고치기·지우기 요청 중에도 "문장 고치기"가 열림 | Low | kept | 이 층이 만든 틈이 아니고, 저장은 `isSavingEdit`가 막는다 | highlight-menu |
+| highlight-menu: V9가 따옴표 포함 `"AI로 고치기"`만 셈 | Low | kept | spec V9 글자와 같고, `AIFixSheet`·`startAIFix`도 0번으로 본다 | highlight-menu |
 | book-detail-start: `startReading()`이 상태·지우기 오류 문구도 지움 | Low | kept | 앞 오류 문구를 치운다. 고치기·상태 바꾸기도 같은 식이다 | book-detail-start |
 
 ## Not tested
+- highlight-menu: 뷰 메뉴 항목의 실제 순서와 `.editText` → `startEdit()` 연결(모델 `menuItems`만 판정), 문장 카드에 문장만 남았는지, `Button("문장 고치기"`가 메뉴 안에 있는지, 시트 제목이 화면에 뜨는지
 - book-detail-start: 버튼이 실제로 보이는지, 목록 마지막 줄을 가리지 않는지, 오류 문구 위치(V15는 소스 문자열만 셈)
 - book-detail-start: `.onChange(presentedSession == nil)` 조건이 뜻대로 도는지(V16은 문자열만 셈), `presentSession`이 실제 `AppModel.presentSession`을 불러 S05가 뜨는지
 - book-detail-start: 시작 404 뒤 `startReadingError`가 남는지(버튼 줄이 안 보여 영향 없음)

@@ -68,6 +68,8 @@ private struct HighlightMenu: View {
         Menu {
             ForEach(model.menuItems, id: \.self) { item in
                 switch item {
+                case .editText:
+                    Button("문장 고치기", systemImage: "pencil") { model.startEdit() }
                 case .changePage:
                     Button("쪽수 고치기", systemImage: "number") { model.startPageEdit() }
                 case .delete:
@@ -112,8 +114,6 @@ private struct HighlightDetailContent: View {
                     Text(detail.text)
                         .sentenceStyle(SentenceLength.tier(detail.text).style)
                         .textSelection(.enabled)
-                    Button("직접 고치기", systemImage: "pencil") { model.startEdit() }
-                    Button("AI로 고치기", systemImage: "sparkles") { Task { await model.startAIFix() } }
                 }
                 Section {
                     Button {
@@ -148,9 +148,6 @@ private struct HighlightDetailContent: View {
         }
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
-        }
-        .sheet(isPresented: $model.isAIFixSheetPresented, onDismiss: { model.cancelAIFix() }) {
-            AIFixSheet(model: model)
         }
         .fullScreenCover(isPresented: $model.isPhotoViewerPresented) {
             PhotoViewer(model: model)
