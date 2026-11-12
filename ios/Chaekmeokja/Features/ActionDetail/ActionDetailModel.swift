@@ -31,7 +31,7 @@ final class ActionDetailModel {
     private(set) var phase: Phase = .loading
     private var action: Action?
 
-    /// 고치는 중이면 문구 자리가 글 입력이 된다.
+    /// 해보기 고치기 시트가 열렸는지.
     private(set) var isEditing = false
     var editText = ""
     private(set) var isSaving = false
@@ -107,19 +107,29 @@ final class ActionDetailModel {
     /// 요청 중과 고치는 중에는 꺼진다(두 PATCH가 겹치지 않게).
     var isStatusButtonEnabled: Bool { phase == .loaded && !isChangingStatus && !isEditing }
 
-    /// 고치는 중에는 꺼진다(고친 글이 확인 없이 사라지지 않게).
-    var isDeleteEnabled: Bool { phase == .loaded && !isDeleting && !isEditing }
+    /// 더 보기 메뉴. 상태 바꾸기·지우기·고치기 저장 요청 중에는 꺼진다.
+    var isMenuEnabled: Bool { phase == .loaded && !isChangingStatus && !isDeleting && !isSaving }
 
     var notFoundMessage: String? { phase == .notFound ? "이 해보기를 찾을 수 없어요" : nil }
 
-    /// 앞뒤 공백을 지운 문구가 1자 이상이고 상한 이하일 때.
+    /// 앞뒤 공백을 지운 문구가 1자 이상, 상한 이하, 지금 문구와 다를 때.
     var canSaveEdit: Bool {
         guard isEditing, !isSaving, !isChangingStatus else { return false }
-        let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return false }
+        let trimmed = trimmedEditText
+        guard !trimmed.isEmpty, trimmed != content else { return false }
         if let contentMaxLength, trimmed.count > contentMaxLength { return false }
         return true
     }
+
+    /// 칸 아래 `"<글자 수> / <최대>"`. 앞뒤 공백을 지운 `Character` 수. 상한을 받지 못했으면 nil.
+    var editCounterText: String? {
+        contentMaxLength.map { "\(trimmedEditText.count) / \($0)" }
+    }
+
+    /// 문구가 상한을 넘었는지. 글자 수를 경고색으로 보인다.
+    var isEditOverLimit: Bool { contentMaxLength.map { trimmedEditText.count > $0 } ?? false }
+
+    private var trimmedEditText: String { editText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     // MARK: 불러오기
 
@@ -185,7 +195,7 @@ final class ActionDetailModel {
 
     func saveEdit() async {
         guard canSaveEdit else { return }
-        let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = trimmedEditText
         isSaving = true
         defer { isSaving = false }
         do {

@@ -17,6 +17,8 @@ Reviewed: none
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 2: 머지된 `CopyWordingTests` "MY-05 V12"가 "고친 내용 버리기"를 정확히 4번 세어 해보기 시트(5번째)에서 깨졌다. spec의 "고칠 머지된 테스트"에서 빠진 줄이라, 판정을 `>= 4`로 바꾸는 폴더 없는 PR #310을 스택보다 먼저 연다
+- 2: 쓰지 않게 된 `ActionDetailModel.isDeleteEnabled`를 지웠다. 메뉴 전체가 `isMenuEnabled`로 꺼지고 `delete()`의 `!isEditing` 가드는 남는다
 - 1: 칸 아래 줄(오류 왼쪽, 글자 수 오른쪽)을 새 뷰 `HighlightDetail/EditFieldFooter.swift`로 모았다. 문장·책 시트가 쓰고 단위 2의 해보기 시트도 쓴다
 - 1: `HighlightEditSheet`의 `.red`는 같은 줄을 고치는 김에 이 단위에서 `DSColor.warning`으로 바꿨다(spec "오류 글자 색"의 4곳 중 1곳)
 
@@ -30,9 +32,17 @@ Reviewed: none
 | 1: 서버 제목에 앞뒤 공백이 있으면 공백만 지우는 고치기는 저장이 꺼짐 | Low | kept | 앱과 서버 모두 저장할 때 공백을 지워 이런 값이 생기지 않는다 | 1 |
 | 1: 책 `editError`가 저자 칸 아래에만 보임 | Low | kept | 지금 자리를 유지했다. spec은 "칸 아래 footer"만 정한다 | 1 |
 | 1: 책 글자 수·상한 넘음 판정에 이 층 테스트 없음 | Medium | kept | 책 글자 수는 단위 2의 V5가 본다. 넘음 경고색은 시뮬레이터 QA | 1 |
+| 2: 해보기 저장이 404·그 밖의 오류면 시트가 열린 채 다시 하라는 문구만 보임 | Medium | kept | 이 층 전과 같은 동작이고 데이터는 상하지 않는다. 404 처리는 spec에 없다 | 2 |
+| 2: 앞뒤 공백만 바꾸면 저장은 꺼지고 취소는 버리기 확인을 띄움 | Low | kept | 문장 시트와 같은 판정(원문 비교) | 2 |
+| 2: 글자 수 셈이 서버와 다를 수 있음 | Low | kept | 넘으면 서버 422를 보인다 | 2 |
+| 2: V6가 메뉴 순서와 시트 연결을 보지 않음 | Medium | fixed | 소스 대조 테스트 `ActionDetailEditWiringTests`를 더했다 | 2 |
+| 2: V8이 `||`와 `.disabled(` 개수만 셈 | Medium | kept | 조건 모양은 리뷰로 확인했다. 동작은 시뮬레이터 QA | 2 |
+| 2: 끌어 닫기는 확인 창 없이 막기만 함(intent "취소·끌어 닫기에 버릴까요?"와 문구 차이) | Low | kept | spec `interactiveDismissDisabled(isDirty || 요청 중)`대로. 문장·책 시트와 같다 | 2 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
 - 1: `isEditOverLimit`·`isEditTitleOverLimit`·`isEditAuthorOverLimit`(넘으면 경고색)와 상한을 넘을 때 책 `canSaveEdit == false`
 - 1: 저장 중 "취소" 꺼짐, `interactiveDismissDisabled`, 툴바 자리, footer 색 (뷰 코드. V8 소스 대조와 시뮬레이터 QA)
 - 1: 저자가 nil인 책의 시작 직후 저장 꺼짐, 저자를 지우면 켜짐, `startEditing()`을 다시 부를 때 처음 값 갱신
+- 2: 끌어 닫기를 막는 조건이 정확히 `isDirty || isSaving`인지, 취소가 꺼지는 조건이 정확히 `isSaving`인지
+- 2: 버리기 확인 창이 실제로 뜨는지, 넘음 경고색, 시트가 열린 동안의 메뉴 상태 (시뮬레이터 QA)
