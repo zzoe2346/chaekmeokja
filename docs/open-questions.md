@@ -15,5 +15,5 @@
 - **되짚어 보기 갱신 방식**: 첫 버전은 폴링(2초 + ETag). 대기 시간이 길면 SSE나 사일런트 푸시로 바꿀지 본다.
 - **해보기 제안을 동기로 둘지**: 지금은 요청 안에서 LLM을 부른다(10초 제한). `complete` 직후 워커가 미리 만들어 두고 앱은 조회만 하는 방식이 더 빠르다. p95 지연을 보고 정한다.
 - **원본 사진 주소**: 서명된 URL(5분)을 매번 발급할지, CDN 서명 쿠키로 할지.
-- **워커 처리 규칙**: OCR은 앱의 기기 OCR로 정했다([ADR 0032](dev/decisions/0032-ocr-on-device.md)). 칠해진 영역을 문장으로 바꾸는 규칙. LLM이 고른 문장의 원문 검증을 어디서 하는지(`worker/CLAUDE.md`). 결과 저장 위치는 ADR 0012로, 도구(Python 3.12, uv, pytest, ruff)는 [`worker-foundation` spec](work/2026-11-05-worker-foundation/spec.md)으로 정했다.
+- **워커 처리 규칙**: OCR은 앱의 기기 OCR로 정했다([ADR 0032](dev/decisions/0032-ocr-on-device.md)). 칠해진 영역을 문장으로 바꾸는 규칙은 [`2026-11-12-worker-mark-detection`](work/2026-11-12-worker-mark-detection/spec.md)으로 정했다. LLM이 고른 문장의 원문 검증을 어디서 하는지(`worker/CLAUDE.md`). 결과 저장 위치는 ADR 0012로, 도구(Python 3.12, uv, pytest, ruff)는 [`worker-foundation` spec](work/2026-11-05-worker-foundation/spec.md)으로 정했다.
 - **리프레시 토큰 재사용 유예**: 지금은 갱신에 쓴 토큰이 다시 오면 바로 탈취로 보고 모든 기기를 끊는다(유예 없음). 네트워크가 나빠 앱이 옛 토큰으로 재시도하면 사용자가 모두 로그아웃될 수 있다. Okta는 기본 30초, Auth0는 기본 꺼짐(설정 가능)으로 유예를 둔다. 실제로 "갑자기 모든 기기가 로그아웃됨"이 보이면 몇 초 유예를 검토한다. 바꾸면 `/design`으로 새 작업 폴더에서 다시 정한다.
