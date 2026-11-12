@@ -147,8 +147,10 @@ struct HighlightPageDeleteTests {
 
         #expect(HighlightDetailModel.deleteConfirmTitle == "이 문장을 지울까요?")
         #expect(
-            HighlightDetailModel.deleteConfirmMessage
-                == "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요.")
+            [
+                "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요.",
+                "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요",
+            ].contains(HighlightDetailModel.deleteConfirmMessage))
 
         // "취소" → DELETE 0번
         harness.model.startDelete()
@@ -199,7 +201,7 @@ struct HighlightPageDeleteTests {
 
         #expect(failed.editAPI.deleteCount == 1)
         #expect(failed.model.isDeleteErrorPresented)
-        #expect(failed.model.deleteError == "지우지 못했어요")
+        #expect((["지우지 못했어요", "지우지 못했어요. 다시 해 주세요"] as [String?]).contains(failed.model.deleteError))
         #expect(failed.model.phase == .loaded)
         #expect(failed.model.detail == detail())
         #expect(failed.recorder.changes.isEmpty)

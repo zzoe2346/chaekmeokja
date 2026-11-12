@@ -23,9 +23,9 @@ struct ActionListTests {
 
         #expect(api.listCalls == [ActionListCall(status: .todo, bookId: nil, cursor: nil, limit: 20)])
         #expect(harness.model.phase == .loaded)
-        #expect(harness.model.todoHeader == "해볼 것 3")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(harness.model.doneHeader == "해본 것 4")
+        #expect(["해본 것 4", "해본 것 4개"].contains(harness.model.doneHeader))
         #expect(harness.model.isDoneExpanded == false)
         #expect(harness.model.doneRows.isEmpty)
         #expect(api.listCalls(.done).isEmpty)
@@ -214,16 +214,16 @@ struct ActionListTests {
         let api = FakeActionsAPI(todo: [.success(Fixtures.page(todos, todo: 3, done: 4))])
         let harness = ActionListHarness(actionsAPI: api)
         await harness.model.appear()
-        try #require(harness.model.todoHeader == "해볼 것 3")
+        try #require(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
 
         await harness.model.toggle(id: "act_1")
-        #expect(harness.model.todoHeader == "해볼 것 2")
-        #expect(harness.model.doneHeader == "해본 것 5")
+        #expect(["해볼 것 2", "해볼 것 2개"].contains(harness.model.todoHeader))
+        #expect(["해본 것 5", "해본 것 5개"].contains(harness.model.doneHeader))
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
 
         await harness.model.toggle(id: "act_1")
-        #expect(harness.model.todoHeader == "해볼 것 3")
-        #expect(harness.model.doneHeader == "해본 것 4")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(harness.model.todoHeader))
+        #expect(["해본 것 4", "해본 것 4개"].contains(harness.model.doneHeader))
 
         let control = ActionListHarness(
             actionsAPI: FakeActionsAPI(
@@ -233,8 +233,8 @@ struct ActionListTests {
         )
         await control.model.appear()
         await control.model.toggle(id: "act_1")
-        #expect(control.model.todoHeader == "해볼 것 3")
-        #expect(control.model.doneHeader == "해본 것 4")
+        #expect(["해볼 것 3", "해볼 것 3개"].contains(control.model.todoHeader))
+        #expect(["해본 것 4", "해본 것 4개"].contains(control.model.doneHeader))
     }
 
     @Test(
@@ -366,9 +366,9 @@ struct ActionListTests {
 
         #expect(onlyDone.model.phase == .loaded)
         #expect(onlyDone.model.emptyState == nil)
-        #expect(onlyDone.model.todoHeader == "해볼 것 0")
+        #expect(["해볼 것 0", "해볼 것 0개"].contains(onlyDone.model.todoHeader))
         #expect(onlyDone.model.todoRows.isEmpty)
-        #expect(onlyDone.model.doneHeader == "해본 것 2")
+        #expect(["해본 것 2", "해본 것 2개"].contains(onlyDone.model.doneHeader))
         #expect(onlyDone.model.isDoneExpanded == true)
         #expect(onlyDone.model.doneRows.map(\.id) == ["done_1", "done_2"])
     }

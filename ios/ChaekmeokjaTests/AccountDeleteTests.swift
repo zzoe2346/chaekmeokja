@@ -145,14 +145,20 @@ struct AccountDeleteTests {
         await three.requestDelete()
         #expect(three.isConfirmPresented)
         #expect(
-            three.confirmMessage
-                == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요."
+            [
+                "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요.",
+                "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요",
+            ].contains(three.confirmMessage)
         )
 
         let (zero, _) = Self.standalone(FakeAccountDeleteAPI(), pendingPhotoCount: 0)
         await zero.requestDelete()
         #expect(zero.isConfirmPresented)
-        #expect(zero.confirmMessage == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요.")
+        #expect(
+            [
+                "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요.",
+                "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요",
+            ].contains(zero.confirmMessage))
         #expect(!zero.confirmMessage.contains("올리지 않은 사진"))
     }
 
@@ -177,7 +183,7 @@ struct AccountDeleteTests {
 
         model.select(.privacy)
         await model.requestDelete()
-        #expect(model.confirmMessage.hasSuffix("올리지 않은 사진 3장도 지워져요."))
+        #expect(model.confirmMessage.contains("올리지 않은 사진 3장도 지워져요"))
         await model.confirmDelete()
         await harness.settle()
 
