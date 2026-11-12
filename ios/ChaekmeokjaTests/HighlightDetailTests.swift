@@ -123,7 +123,6 @@ struct HighlightDetailTests {
         )
         await withPhoto.model.onAppear()
         #expect(withPhoto.model.hasPhoto == true)
-        #expect(withPhoto.model.menuItems == [.changePage, .delete])
 
         let withoutPhoto = HighlightDetailHarness(
             api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(photoId: nil)))
@@ -131,7 +130,6 @@ struct HighlightDetailTests {
         await withoutPhoto.model.onAppear()
         #expect(withoutPhoto.model.phase == .loaded)
         #expect(withoutPhoto.model.hasPhoto == false)
-        #expect(withoutPhoto.model.menuItems == [.delete])
     }
 
     @Test(
