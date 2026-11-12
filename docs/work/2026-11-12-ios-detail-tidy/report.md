@@ -1,6 +1,6 @@
 # Report: 책 상세 독서 시작, 문장 상세 정리, 고치기 문구, 세션 배경
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #301~#305
 
 Stopped: none
 Reviewed: none
