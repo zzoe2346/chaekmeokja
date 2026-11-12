@@ -90,6 +90,13 @@ final class BookDetailModel {
     private let onDeleted: @MainActor () -> Void
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
+    private let sessionStartAPI: any SessionStartAPI
+    private let presentSession: @MainActor (SessionRoute) -> Void
+
+    /// 독서 시작 요청 중(LIB-07).
+    private var isStarting = false
+    /// 독서 시작 실패(연결, 5xx). 버튼 위에 보인다.
+    private(set) var startReadingError: String?
 
     /// - Parameters:
     ///   - titleMaxLength: app-config `bookTitleMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
@@ -97,6 +104,8 @@ final class BookDetailModel {
     ///   - openRoute: 문장·해보기 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
     ///   - onBookChanged: 고치기·상태 바꾸기·지우기가 성공한 뒤. 서재가 다음에 보일 때 다시 부르게 한다.
     ///   - onDeleted: 지우기가 204 또는 404일 때. 부르는 쪽이 서재로 돌아간다.
+    ///   - sessionStartAPI: 독서 시작(LIB-07) `POST /sessions`.
+    ///   - presentSession: 시작한 세션(201) 또는 이미 열린 세션(409)의 S05를 띄운다.
     init(
         id: String,
         bookDetailAPI: any BookDetailAPI,
@@ -109,7 +118,9 @@ final class BookDetailModel {
         onBookChanged: @escaping @MainActor () -> Void = {},
         onDeleted: @escaping @MainActor () -> Void = {},
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
     ) {
         self.id = id
         self.bookDetailAPI = bookDetailAPI
@@ -123,6 +134,8 @@ final class BookDetailModel {
         self.onDeleted = onDeleted
         self.now = now
         self.timeZone = timeZone
+        self.sessionStartAPI = sessionStartAPI
+        self.presentSession = presentSession
     }
 
     // MARK: 보이는 값
@@ -274,7 +287,7 @@ final class BookDetailModel {
     /// 요청 중에는 메뉴의 고치기·상태·지우기를 끈다(두 요청이 겹치지 않게).
     var isMenuEnabled: Bool { phase == .loaded && !isBusy }
 
-    private var isBusy: Bool { isSaving || isChangingStatus || isDeleting }
+    private var isBusy: Bool { isSaving || isChangingStatus || isDeleting || isStarting }
 
     /// "다 읽음으로 표시" 또는 "다시 읽는 중으로". `PATCH {status}`.
     func toggleBookStatus() async {
@@ -383,6 +396,43 @@ final class BookDetailModel {
 
     func dismissAlert() {
         openSessionAlert = nil
+    }
+
+    // MARK: 독서 시작 (LIB-07)
+
+    /// 다 읽은 책은 "다시 읽기 시작". 서버가 시작하며 책을 읽는 중으로 돌린다(SES-01).
+    var startReadingTitle: String { book?.status == .finished ? "다시 읽기 시작" : "이 책으로 독서 시작" }
+
+    /// 책을 불러왔고 다른 요청(고치기, 상태 바꾸기, 지우기, 시작)이 돌지 않을 때.
+    var canStartReading: Bool { phase == .loaded && !isBusy }
+
+    /// 책 고르기 없이 이 책으로 `POST /sessions`. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    func startReading() async {
+        guard canStartReading else { return }
+        isStarting = true
+        defer { isStarting = false }
+        startReadingError = nil
+        statusError = nil
+        deleteError = nil
+        do {
+            let session = try await sessionStartAPI.startSession(bookId: id)
+            presentSession(.reading(sessionId: session.id))
+        } catch SessionStartError.alreadyOpen(let sessionId) {
+            // 다른 기기에서 연 세션. 책 고르기 시트처럼 그 세션을 연다.
+            presentSession(.reading(sessionId: sessionId))
+        } catch APIError.server(status: 404, _, _) {
+            phase = .notFound
+        } catch APIError.network {
+            startReadingError = "인터넷에 연결되어 있지 않아요"
+        } catch {
+            startReadingError = "잠시 뒤에 다시 해 주세요"
+        }
+    }
+
+    /// 세션 화면이 닫혔을 때. 다 읽은 책이 읽는 중으로 바뀌었을 수 있어 다시 부른다.
+    func sessionDidClose() async {
+        guard book != nil else { return }
+        await load()
     }
 
     // MARK: 이동

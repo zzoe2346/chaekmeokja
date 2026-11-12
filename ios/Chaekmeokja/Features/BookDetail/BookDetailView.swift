@@ -42,10 +42,16 @@ struct BookDetailView: View {
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
                     openRoute: openRoute,
                     onBookChanged: bookChanged,
-                    onDeleted: { [id, bookDeleted] in bookDeleted(id) }
+                    onDeleted: { [id, bookDeleted] in bookDeleted(id) },
+                    sessionStartAPI: appModel.sessionStartAPI,
+                    presentSession: { [appModel] in appModel.presentSession($0) }
                 )
             self.model = model
             await model.onAppear()
+        }
+        // 이 책으로 시작한 세션이 닫히면 다시 부른다(다 읽은 책 → 읽는 중, LIB-07). 서재와 같은 방법.
+        .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
+            if isClosed, !wasClosed, let model { Task { await model.sessionDidClose() } }
         }
         .onAppear {
             if hasAppeared, let model {
@@ -128,7 +134,30 @@ private struct BookDetailContent: View {
             }
         case .loaded:
             loaded
+                .safeAreaInset(edge: .bottom) { startReadingBar }
         }
+    }
+
+    /// 서재 `LibraryView.startReadingBar`와 같은 떠 있는 버튼(LIB-07, 개선 시안 1-A).
+    private var startReadingBar: some View {
+        VStack(spacing: DSSpacing.s2) {
+            if let error = model.startReadingError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            Button {
+                Task { await model.startReading() }
+            } label: {
+                Label(model.startReadingTitle, systemImage: "book.fill")
+                    .padding(.horizontal, DSSpacing.s2)
+            }
+            .dsGlass(prominent: true)
+            // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음, QA4-06).
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .disabled(!model.canStartReading)
+        }
+        .padding(DSSpacing.s4)
     }
 
     private var loaded: some View {
