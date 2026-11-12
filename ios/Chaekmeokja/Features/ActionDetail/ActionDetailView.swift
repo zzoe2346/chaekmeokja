@@ -81,7 +81,24 @@ private struct ActionDetailContent: View {
             .padding(16)
         }
         .background(DSColor.bg)
-        .safeAreaInset(edge: .bottom) { buttons }
+        // 바 배경을 깔지 않고 iOS 26 스크롤 가장자리 효과로 밑을 지나는 글자를 흐린다(Liquid Glass, QA8-02).
+        .safeAreaBar(edge: .bottom) { buttons }
+        .toolbar {
+            // 지우기는 덜 쓰고 되돌리기 어려워 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("더 보기", systemImage: "ellipsis") {
+                    Button("지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                        .disabled(!model.isDeleteEnabled)
+                }
+            }
+        }
+        // 무언가 사라지는 확인은 가운데 알림창(design-system.md "확인 창").
+        .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
+            Button("취소", role: .cancel) {}
+            Button("지우기", role: .destructive) { Task { await model.delete() } }
+        } message: {
+            Text("해볼 것과 해본 것 목록에서 빠져요.")
+        }
     }
 
     @ViewBuilder
@@ -93,7 +110,7 @@ private struct ActionDetailContent: View {
                     .foregroundStyle(Color.accentColor)
                 Spacer()
                 if !model.isEditing {
-                    Text("눌러서 고치기")
+                    Text("탭해서 고치기")
                         .font(.footnote)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -129,7 +146,7 @@ private struct ActionDetailContent: View {
         .onTapGesture {
             if !model.isEditing { model.startEditing() }
         }
-        .accessibilityHint(model.isEditing ? "" : "눌러서 고치기")
+        .accessibilityHint(model.isEditing ? "" : "탭해서 고치기")
     }
 
     private var sources: some View {
@@ -175,6 +192,7 @@ private struct ActionDetailContent: View {
         }
     }
 
+    /// 아래 버튼. 배경 없이 다른 화면의 아래 버튼과 같은 모양.
     private var buttons: some View {
         VStack(spacing: 8) {
             if let error = model.statusError ?? model.deleteError {
@@ -183,13 +201,8 @@ private struct ActionDetailContent: View {
                     .foregroundStyle(.red)
             }
             Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
-                .dsPrimary()
+                .dsPrimary(fullWidth: true)
                 .disabled(!model.isStatusButtonEnabled)
-            Button("삭제", role: .destructive) { isConfirmingDelete = true }
-                .disabled(!model.isDeleteEnabled)
-                .confirmationDialog("이 해보기를 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-                    Button("삭제", role: .destructive) { Task { await model.delete() } }
-                }
         }
         .padding(16)
     }

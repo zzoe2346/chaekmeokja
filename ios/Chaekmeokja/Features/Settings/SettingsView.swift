@@ -68,7 +68,7 @@ private struct SettingsContent: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
                         Button("설정 열기") { model.openNotificationSettings() }
-                            .buttonStyle(.borderedProminent)
+                            .dsText()
                     }
                     .padding(.vertical, 4)
                 }
@@ -116,16 +116,17 @@ private struct SettingsContent: View {
                 }
                 Button("로그아웃") { model.requestLogout() }
                     .foregroundStyle(.primary)
-                    .confirmationDialog(
+                    .alert(
                         "로그아웃할까요?",
                         isPresented: Binding(
                             get: { model.isLogoutConfirmPresented },
                             set: { if !$0 { model.cancelLogout() } }
-                        ),
-                        titleVisibility: .visible
+                        )
                     ) {
-                        Button("로그아웃", role: .destructive) { Task { await model.confirmLogout() } }
                         Button("취소", role: .cancel) { model.cancelLogout() }
+                        Button("로그아웃", role: .destructive) { Task { await model.confirmLogout() } }
+                    } message: {
+                        Text("다시 로그인하면 남긴 문장을 그대로 볼 수 있어요.")
                     }
             }
 

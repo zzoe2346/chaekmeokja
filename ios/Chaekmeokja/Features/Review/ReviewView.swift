@@ -7,8 +7,6 @@ import SwiftUI
 struct ReviewView: View {
     @State private var model: ReviewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var editingPage: ReviewPhoto?
-    @State private var pageText = ""
     @State private var original: OriginalImage?
     /// 직접 입력 시트. `index`가 있으면 그 자리를 고친다. 자리를 시트와 함께 넘겨야 열 때 값을 놓치지 않는다.
     @State private var manualEdit: ManualEdit?
@@ -51,19 +49,6 @@ struct ReviewView: View {
             default: break
             }
         }
-        .alert("쪽수 고치기", isPresented: Binding(get: { editingPage != nil }, set: { if !$0 { editingPage = nil } })) {
-            TextField("쪽수", text: $pageText)
-                .keyboardType(.numberPad)
-            Button("저장") {
-                if let photo = editingPage {
-                    let text = pageText
-                    Task { await model.changePageNumber(photoId: photo.photoId, text: text) }
-                }
-                editingPage = nil
-            }
-            .disabled(!ReviewModel.isValidPageNumber(pageText))
-            Button("취소", role: .cancel) { editingPage = nil }
-        }
         .sheet(item: $manualEdit) { edit in
             ManualInputSheet(model: model, text: $manualText, editingIndex: edit.index) {
                 manualEdit = nil
@@ -75,7 +60,7 @@ struct ReviewView: View {
             CaptureView(model: presentation.model)
         }
         .sheet(item: $original) { item in
-            ReviewOriginalViewer(image: item.image)
+            ReviewOriginalViewer(model: model, photoId: item.photoId, image: item.image)
         }
     }
 
@@ -145,7 +130,7 @@ struct ReviewView: View {
             Spacer()
             Button("따로 두기") { model.keepApart() }
                 .font(.subheadline.weight(.semibold))
-                .buttonStyle(TextButtonStyle())
+                .dsText()
         }
         .padding(.horizontal, DSSpacing.s4)
         .padding(.vertical, DSSpacing.s2)
@@ -184,17 +169,12 @@ struct ReviewView: View {
     }
 
     private func photoCard(_ photo: ReviewPhoto) -> some View {
-        Menu {
-            Button("원본 보기") {
-                Task {
-                    if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
-                        original = OriginalImage(image: image)
-                    }
+        // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
+        Button {
+            Task {
+                if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
+                    original = OriginalImage(photoId: photo.photoId, image: image)
                 }
-            }
-            Button("쪽수 고치기") {
-                pageText = photo.pageNumber.map(String.init) ?? ""
-                editingPage = photo
             }
         } label: {
             HStack(spacing: DSSpacing.s3) {
@@ -204,7 +184,7 @@ struct ReviewView: View {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(model.pageText(photoId: photo.photoId)).font(.headline)
                     Text("\(photo.shotOrder)번째 사진").font(.subheadline)
-                    Text("탭해서 원본 보기, 쪽수 고치기")
+                    Text("탭해서 원본 보기")
                         .font(.footnote)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -250,7 +230,7 @@ struct ReviewView: View {
                     manualInputButton
                     Button("건너뛰기") { Task { await model.skip() } }
                         .font(.subheadline)
-                        .buttonStyle(TextButtonStyle())
+                        .dsText()
                 }
                 .padding(DSSpacing.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,7 +267,7 @@ struct ReviewView: View {
                             Task { await model.showOtherSentences() }
                         }
                         .font(.subheadline)
-                        .buttonStyle(TextButtonStyle())
+                        .dsText()
                     }
                 }
                 manualRows(photo)
@@ -316,7 +296,7 @@ struct ReviewView: View {
             manualEdit = ManualEdit(index: nil)
         }
         .font(.subheadline)
-        .buttonStyle(TextButtonStyle())
+        .dsText()
         .disabled(!model.canAddManualText)
     }
 
@@ -333,18 +313,18 @@ struct ReviewView: View {
                 rowLabel(text, isSelected: true, tag: "직접 입력")
             }
             .buttonStyle(.plain)
-            // 묻는 창은 그 줄에 붙인다. 화면 전체에 붙이면 팝오버가 화면 위쪽에서 뜬다.
-            .confirmationDialog(
+            .alert(
                 "직접 쓴 문장을 지울까요?",
                 isPresented: Binding(
-                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } }),
-                titleVisibility: .visible
+                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } })
             ) {
+                Button("취소", role: .cancel) { removingManualIndex = nil }
                 Button("지우기", role: .destructive) {
                     model.removeManualText(at: offset)
                     removingManualIndex = nil
                 }
-                Button("그대로 두기", role: .cancel) { removingManualIndex = nil }
+            } message: {
+                Text("이 사진에서 남길 문장에서 빠져요.")
             }
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint("탭하면 고치기와 지우기를 골라요")
@@ -513,7 +493,7 @@ struct ReviewView: View {
                 Spacer()
                 Button("접기") { model.hideOtherSentences() }
                     .font(.subheadline)
-                    .buttonStyle(TextButtonStyle())
+                    .dsText()
             }
             ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
                 if offset > 0, rows[offset - 1].isSelected, row.isSelected,
@@ -626,15 +606,29 @@ extension ReviewThumbnail {
 
 private struct OriginalImage: Identifiable {
     let id = UUID()
+    let photoId: String
     let image: UIImage
 }
 
-/// 원본 보기(REV-07). 두 손가락으로 확대한다.
+/// 원본 보기(REV-07). 두 손가락으로 확대한다. 아래 바에서 쪽수를 고친다(QA7-06).
 private struct ReviewOriginalViewer: View {
+    let model: ReviewModel
+    let photoId: String
     let image: UIImage
     @Environment(\.dismiss) private var dismiss
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
+    @State private var pageText = ""
+    @State private var isSaving = false
+    @FocusState private var isEditingPage: Bool
+
+    private var savedPageText: String {
+        model.photos.first { $0.photoId == photoId }?.pageNumber.map(String.init) ?? ""
+    }
+
+    private var canSave: Bool {
+        !isSaving && pageText != savedPageText && ReviewModel.isValidPageNumber(pageText)
+    }
 
     var body: some View {
         NavigationStack {
@@ -649,12 +643,45 @@ private struct ReviewOriginalViewer: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.black)
+                .onTapGesture { isEditingPage = false }
+                .safeAreaInset(edge: .bottom) { pageBar }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }
                     }
                 }
         }
+        .onAppear { pageText = savedPageText }
+    }
+
+    private var pageBar: some View {
+        HStack(spacing: DSSpacing.s3) {
+            Text("쪽수").font(.subheadline)
+            TextField("없음", text: $pageText)
+                .keyboardType(.numberPad)
+                .focused($isEditingPage)
+                .multilineTextAlignment(.center)
+                .frame(width: 88, height: 36)
+                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: DSRadius.sm))
+                .accessibilityLabel("쪽수")
+            Spacer()
+            Button("저장") {
+                let text = pageText
+                isSaving = true
+                Task {
+                    await model.changePageNumber(photoId: photoId, text: text)
+                    isSaving = false
+                    if savedPageText == text.trimmingCharacters(in: .whitespaces) { isEditingPage = false }
+                }
+            }
+            .buttonStyle(.glassProminent)
+            .disabled(!canSave)
+        }
+        .padding(.horizontal, DSSpacing.s4)
+        .padding(.vertical, DSSpacing.s3)
+        .glassEffect(in: .rect(cornerRadius: DSRadius.lg))
+        .padding(.horizontal, DSSpacing.s3)
+        .padding(.bottom, DSSpacing.s2)
     }
 }
 
@@ -730,14 +757,14 @@ private struct ManualInputSheet: View {
                     ToolbarItem(placement: .bottomBar) {
                         Button("이 문장 지우기", role: .destructive) { isConfirmingDelete = true }
                             .tint(.red)
-                            .confirmationDialog(
-                                "직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible
-                            ) {
+                            .alert("직접 쓴 문장을 지울까요?", isPresented: $isConfirmingDelete) {
+                                Button("취소", role: .cancel) {}
                                 Button("지우기", role: .destructive) {
                                     model.removeManualText(at: editingIndex)
                                     onDone()
                                 }
-                                Button("그대로 두기", role: .cancel) {}
+                            } message: {
+                                Text("이 사진에서 남길 문장에서 빠져요.")
                             }
                     }
                 }
@@ -751,19 +778,6 @@ private struct ManualInputSheet: View {
             else { return }
             image = UIImage(data: data)
         }
-    }
-}
-
-/// 글자만 있는 작은 버튼. 보이는 크기는 그대로 두고 누르는 높이만 44pt로 넓힌다.
-private struct TextButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(DSColor.inkTertiary))
-            .opacity(configuration.isPressed ? 0.5 : 1)
-            .frame(minHeight: DSSpacing.tapMin)
-            .contentShape(.rect)
     }
 }
 

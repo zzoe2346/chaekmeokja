@@ -70,11 +70,9 @@ private struct BookDetailContent: View {
             .sheet(isPresented: $model.isEditSheetPresented) {
                 BookEditSheet(model: model)
             }
-            .confirmationDialog(
-                model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented, titleVisibility: .visible
-            ) {
-                Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
+            .alert(model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
                 Button("취소", role: .cancel) { model.cancelDelete() }
+                Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
             } message: {
                 Text(model.deleteConfirmMessage)
             }

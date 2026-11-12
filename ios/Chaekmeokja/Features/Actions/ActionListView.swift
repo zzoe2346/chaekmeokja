@@ -11,6 +11,7 @@ struct ActionListView: View {
     let title: String
     let isRoot: Bool
     @Environment(\.openHighlight) private var openInParent
+    @Environment(AppModel.self) private var appModel
 
     init(model: ActionListModel, title: String = "해보기", isRoot: Bool = true) {
         _model = State(initialValue: model)
@@ -76,6 +77,12 @@ struct ActionListView: View {
                     Label(empty.title, systemImage: "checklist")
                 } description: {
                     Text(empty.detail ?? "")
+                } actions: {
+                    // 빈 상태에서 다음 할 일로 잇는다(QA8-05). 독서 시작은 서재 아래 버튼이 맡는다.
+                    if model.bookId == nil {
+                        Button("서재로 가기") { appModel.selectedTab = .library }
+                            .dsSecondary()
+                    }
                 }
             } else {
                 list
@@ -214,8 +221,8 @@ struct UndoBanner: View {
             if canUndo {
                 Button("실행 취소", action: onUndo)
                     .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .dsText()
+                    .padding(.trailing, DSSpacing.s2)
             }
         }
         .padding(.leading, 20)
