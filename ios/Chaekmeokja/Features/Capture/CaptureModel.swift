@@ -224,6 +224,8 @@ final class CaptureModel {
     }
 
     func retake() {
+        // 저장 중에는 무시한다. 저장이 실패하면 사진과 카드가 함께 돌아와야 한다.
+        guard !isSaving else { return }
         clearCard()
     }
 
