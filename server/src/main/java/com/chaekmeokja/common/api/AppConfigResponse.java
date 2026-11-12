@@ -23,8 +23,7 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 	 * 같은 이유로 필수로 두지 않는다.
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
-	public record Policies(int maxPhotosPerSession, double thumbnailSeconds,
-			@Nullable Double blurWarnBelow, int maxActionSuggestions,
+	public record Policies(int maxPhotosPerSession, @Nullable Double blurWarnBelow, int maxActionSuggestions,
 			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
 			int reviewPollMs, int localPhotoCacheDays, int localPhotoCacheMB, int reviewTimeStepMinutes,
 			int deletionReasonMaxLength, int bookTitleMaxLength, int bookAuthorMaxLength, int reviewManualTextsMax,
@@ -34,7 +33,7 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p) {
 		return new AppConfigResponse(app.minSupportedVersion(), app.latestVersion(), app.updateMessage(),
-				new Agreements(app.termsVersion(), app.privacyVersion()), new Policies(p.maxPhotosPerSession(), p.thumbnailSeconds(), p.blurWarnBelow(), p.maxActionSuggestions(),
+				new Agreements(app.termsVersion(), app.privacyVersion()), new Policies(p.maxPhotosPerSession(), p.blurWarnBelow(), p.maxActionSuggestions(),
 						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
 						p.actionRestoreSeconds(), p.reviewPollMs(), p.localPhotoCacheDays(), p.localPhotoCacheMb(),
 						p.reviewTimeStepMinutes(), p.deletionReasonMaxLength(), p.bookTitleMaxLength(),
