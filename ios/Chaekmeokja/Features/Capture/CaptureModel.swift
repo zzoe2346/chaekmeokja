@@ -83,6 +83,10 @@ final class CaptureModel {
     private var pending: ProcessedPhoto?
     /// 닫기를 이미 시작했다. 빠르게 두 번 눌러도 S05로 한 번만 간다.
     private var isClosing = false
+    /// 떠 있던 사진을 큐에 쓰는 중. 카드는 먼저 지우므로, 이 동안 셔터와 위 닫기가 끼어들지 않게 본다.
+    private var isSaving = false
+    /// 저장 중에 위 닫기를 눌렀다. 저장이 끝나면 닫고, 실패하면 카드와 함께 남는다.
+    private var closesAfterSave = false
 
     init(
         sessionId: String,
@@ -139,7 +143,7 @@ final class CaptureModel {
 
     /// 카드가 떠 있으면 셔터를 막는다. 카드와 다음 사진이 섞이지 않는다.
     var isShutterEnabled: Bool {
-        card == nil && !isProcessing && !isDenied && !showsPhotoLimit
+        card == nil && !isSaving && !isProcessing && !isDenied && !showsPhotoLimit
     }
 
     /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
@@ -227,6 +231,11 @@ final class CaptureModel {
     /// 위 닫기(X 또는 "완료"). 확인 카드의 사진은 저장하고, 흐림 카드의 사진은 버린다.
     func close() async {
         guard !isClosing else { return }
+        // 다른 버튼의 저장이 끝나기 전에 닫으면 실패했을 때 사진을 잃는다. 끝난 뒤에 닫는다.
+        if isSaving {
+            closesAfterSave = true
+            return
+        }
         // 확인 카드를 저장하지 못하면 닫지 않고 카드와 문구를 남긴다.
         if card == .thumbnail, !(await confirmPending()) { return }
         clearCard()
@@ -255,6 +264,8 @@ final class CaptureModel {
         guard let photo = pending else { return true }
         let shownCard = card
         clearCard()
+        isSaving = true
+        defer { isSaving = false }
         guard let uploadQueue else { return true }
         let shotOrder: Int
         let replacesPhotoId: String?
@@ -281,12 +292,14 @@ final class CaptureModel {
             cardImage = photo.jpeg
             cardBlurScore = photo.blurScore
             card = shownCard
+            closesAfterSave = false
             return false
         }
         message = nil
         savedHere += 1
         triggerUploads()
         await onConfirmed()
+        if closesAfterSave { finish() }
         return true
     }
 
