@@ -161,7 +161,6 @@ struct UploadClientOcrRejectTests {
             agreements: LaunchFixtures.currentAgreements,
             bookTitleMaxLength: 100,
             bookAuthorMaxLength: 100,
-            thumbnailSeconds: 2.5,
             maxPhotosPerSession: 50,
             photoClientOcrMaxBytes: maxBytes,
             photoClientOcrMaxLines: maxLines,
