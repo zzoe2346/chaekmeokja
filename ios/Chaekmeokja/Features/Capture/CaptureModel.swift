@@ -41,7 +41,7 @@ enum CaptureMode: Sendable, Equatable {
 }
 
 enum CaptureCard: Sendable, Equatable {
-    /// `v2-Capture` "저장할게요"
+    /// `v2-Capture` 확인 카드 "잘 찍혔어요". "완료 / 다시 찍기 / 다음 쪽"을 고른다.
     case thumbnail
     /// `v2-CaptureBlur` "흐리게 찍혔어요"
     case blur
@@ -60,6 +60,8 @@ final class CaptureModel {
     private(set) var showsPhotoLimit = false
     private(set) var isProcessing = false
     private(set) var message: String?
+    /// 이 카메라 화면(모델 하나)에서 저장한 사진 수. 1장 이상이면 위 닫기가 "완료"가 된다(CAP-10).
+    private(set) var savedHere = 0
 
     let sessionId: String
     let mode: CaptureMode
@@ -79,7 +81,12 @@ final class CaptureModel {
     private let onEndReading: @MainActor () async -> Void
 
     private var pending: ProcessedPhoto?
-    private var cardShownAt: Date?
+    /// 닫기를 이미 시작했다. 빠르게 두 번 눌러도 S05로 한 번만 간다.
+    private var isClosing = false
+    /// 떠 있던 사진을 큐에 쓰는 중. 카드는 먼저 지우므로, 이 동안 셔터와 위 닫기가 끼어들지 않게 본다.
+    private var isSaving = false
+    /// 저장 중에 위 닫기를 눌렀다. 저장이 끝나면 닫고, 실패하면 카드와 함께 남는다.
+    private var closesAfterSave = false
 
     init(
         sessionId: String,
@@ -123,8 +130,20 @@ final class CaptureModel {
         }
     }
 
+    /// 확인 카드 둘째 줄. 보통 모드는 이번 독서에서 몇 번째 사진인지, 다시 찍기 모드는 하는 일.
+    var pendingDetail: String {
+        switch mode {
+        case .normal: "\(photoCount() + 1)번째 사진이에요"
+        case .retake: "이 쪽을 이 사진으로 바꿔요"
+        }
+    }
+
+    /// "다음 쪽" 버튼. 다시 찍기 모드는 한 장만 찍으므로 없다(REV-08).
+    var showsNextPage: Bool { mode == .normal }
+
+    /// 카드가 떠 있으면 셔터를 막는다. 카드와 다음 사진이 섞이지 않는다.
     var isShutterEnabled: Bool {
-        card != .blur && !isProcessing && !isDenied && !showsPhotoLimit
+        card == nil && !isSaving && !isProcessing && !isDenied && !showsPhotoLimit
     }
 
     /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
@@ -134,13 +153,6 @@ final class CaptureModel {
     static func photoLimitText(_ config: AppConfig?) -> String {
         guard let limit = config?.maxPhotosPerSession else { return "이번 독서에서는 더 찍을 수 없어요" }
         return "이번 독서에서는 \(limit)장까지 찍을 수 있어요"
-    }
-
-    /// 썸네일 카드 진행 막대. 0~1.
-    var thumbnailProgress: Double {
-        guard card == .thumbnail, let cardShownAt else { return 0 }
-        guard let seconds = config()?.thumbnailSeconds, seconds > 0 else { return 1 }
-        return min(1, max(0, now().timeIntervalSince(cardShownAt) / seconds))
     }
 
     func onAppear() async {
@@ -169,14 +181,6 @@ final class CaptureModel {
         // 두 번 빠르게 눌러도 한 장씩. await 앞에서 켠다.
         isProcessing = true
         defer { isProcessing = false }
-        // 카드가 떠 있으면 앞 사진을 바로 확정한다. 다시 찍기는 한 장만 찍으므로 거기서 끝낸다.
-        if card == .thumbnail {
-            guard await confirmPending() else { return }
-            if mode != .normal {
-                finish()
-                return
-            }
-        }
         if mode == .normal, let limit = config()?.maxPhotosPerSession, photoCount() >= limit {
             showsPhotoLimit = true
             return
@@ -192,7 +196,6 @@ final class CaptureModel {
         pending = processed
         cardImage = processed.jpeg
         cardBlurScore = processed.blurScore
-        cardShownAt = now()
         if let threshold = config()?.blurWarnBelow, processed.blurScore < threshold {
             card = .blur
         } else {
@@ -200,12 +203,19 @@ final class CaptureModel {
         }
     }
 
-    func tick() async {
-        guard card == .thumbnail, let cardShownAt else { return }
-        let seconds = config()?.thumbnailSeconds ?? 0
-        guard now().timeIntervalSince(cardShownAt) >= seconds else { return }
+    /// "완료": 확인 카드의 사진을 저장하고 독서 화면(다시 찍기 모드는 S08)으로 간다.
+    /// 시간이 지나도 저절로 저장하지 않는다.
+    func saveAndFinish() async {
+        guard card == .thumbnail else { return }
         guard await confirmPending() else { return }
         finish()
+    }
+
+    /// "다음 쪽": 저장하고 카메라에 남는다. 다시 찍기 모드는 한 장만 찍으므로 닫는다.
+    func saveAndNext() async {
+        guard card == .thumbnail else { return }
+        guard await confirmPending() else { return }
+        if mode != .normal { finish() }
     }
 
     func retake() {
@@ -218,8 +228,15 @@ final class CaptureModel {
         finish()
     }
 
+    /// 위 닫기(X 또는 "완료"). 확인 카드의 사진은 저장하고, 흐림 카드의 사진은 버린다.
     func close() async {
-        // 썸네일을 저장하지 못하면 닫지 않고 카드와 문구를 남긴다.
+        guard !isClosing else { return }
+        // 다른 버튼의 저장이 끝나기 전에 닫으면 실패했을 때 사진을 잃는다. 끝난 뒤에 닫는다.
+        if isSaving {
+            closesAfterSave = true
+            return
+        }
+        // 확인 카드를 저장하지 못하면 닫지 않고 카드와 문구를 남긴다.
         if card == .thumbnail, !(await confirmPending()) { return }
         clearCard()
         finish()
@@ -246,8 +263,9 @@ final class CaptureModel {
     private func confirmPending() async -> Bool {
         guard let photo = pending else { return true }
         let shownCard = card
-        let shownAt = cardShownAt
         clearCard()
+        isSaving = true
+        defer { isSaving = false }
         guard let uploadQueue else { return true }
         let shotOrder: Int
         let replacesPhotoId: String?
@@ -274,12 +292,14 @@ final class CaptureModel {
             cardImage = photo.jpeg
             cardBlurScore = photo.blurScore
             card = shownCard
-            // 썸네일은 시간을 처음부터 다시 재어 다시 시도한다.
-            cardShownAt = shownCard == .thumbnail ? now() : shownAt
+            closesAfterSave = false
             return false
         }
+        message = nil
+        savedHere += 1
         triggerUploads()
         await onConfirmed()
+        if closesAfterSave { finish() }
         return true
     }
 
@@ -288,10 +308,11 @@ final class CaptureModel {
         card = nil
         cardImage = nil
         cardBlurScore = nil
-        cardShownAt = nil
     }
 
     private func finish() {
+        guard !isClosing else { return }
+        isClosing = true
         onClose()
     }
 }
