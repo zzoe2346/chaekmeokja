@@ -161,6 +161,7 @@ private struct MySentencesContent: View {
         }
         // 서재, 해보기 탭과 같은 기본 목록 모양(QA1-12).
         .refreshable { await model.refresh() }
+        .tabObject(title: "내 문장", isShown: model.bookId == nil) { HighlightPaperObject() }
     }
 }
 
