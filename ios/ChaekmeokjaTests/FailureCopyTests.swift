@@ -156,7 +156,9 @@ struct FailureCopyTests {
         #expect(Self.count(of: "Text(\"사진을 올리고 있어요\")", in: source) == 1)
         #expect(Self.count(of: "Text(\"올리는 중\")", in: source) == 0)
         // 대조군: 소화 안내는 그대로.
-        #expect(Self.count(of: "Text(\"소화 중\")", in: source) == 1)
+        // "소화 중" 띠는 직접 그린 글자나 DS ProgressBanner.
+        #expect(
+            Self.count(of: "Text(\"소화 중\")", in: source) + Self.count(of: "ProgressBanner(", in: source) == 1)
         #expect(Self.count(of: "Text(\"소화 중이에요\")", in: source) == 1)
 
         // 대조군: 업로드 띠
