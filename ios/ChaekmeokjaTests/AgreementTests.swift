@@ -26,6 +26,9 @@ struct AgreementTests {
 
         // 확인 뒤
         screen.ageConfirmed = true
+        screen.termsAgreed = true
+        screen.privacyAgreed = true
+        screen.aiAgreed = true
         #expect(screen.canStart == true)
         await screen.start()
 
@@ -54,6 +57,9 @@ struct AgreementTests {
         try #require(harness.appConfigAPI.callCount == 1)
 
         screen.ageConfirmed = true
+        screen.termsAgreed = true
+        screen.privacyAgreed = true
+        screen.aiAgreed = true
         await screen.start()
 
         #expect(harness.appConfigAPI.callCount == 2)
@@ -62,6 +68,9 @@ struct AgreementTests {
 
         // 사용자가 다시 누른다
         screen.ageConfirmed = true
+        screen.termsAgreed = true
+        screen.privacyAgreed = true
+        screen.aiAgreed = true
         await screen.start()
 
         let sent = harness.agreementAPI.sent

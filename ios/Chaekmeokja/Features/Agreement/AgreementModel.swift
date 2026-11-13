@@ -1,15 +1,21 @@
 import APIClient
 import Observation
 
-/// 나이 확인과 약관 화면 모델(AUTH-04).
+/// 동의 화면 모델(AUTH-04, AUTH-05). 네 항목이 모두 켜져야 시작할 수 있다.
 @MainActor
 @Observable
 final class AgreementModel {
     var ageConfirmed = false
+    var termsAgreed = false
+    var privacyAgreed = false
+    var aiAgreed = false
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
 
-    var canStart: Bool { ageConfirmed && !isSubmitting }
+    /// 네 항목이 모두 켜짐. "모두 동의해요"의 체크.
+    var allAgreed: Bool { ageConfirmed && termsAgreed && privacyAgreed && aiAgreed }
+
+    var canStart: Bool { allAgreed && !isSubmitting }
 
     private let appModel: AppModel
     private let urlOpener: any URLOpening
@@ -19,7 +25,16 @@ final class AgreementModel {
         self.urlOpener = urlOpener
     }
 
-    /// "시작하기".
+    /// "모두 동의해요". 모두 켜져 있으면 넷을 끄고, 아니면(일부만 켜졌어도) 넷을 켠다.
+    func toggleAll() {
+        let next = !allAgreed
+        ageConfirmed = next
+        termsAgreed = next
+        privacyAgreed = next
+        aiAgreed = next
+    }
+
+    /// "시작하기". 422 뒤에도 체크는 그대로 두고, 사용자가 다시 누른다.
     func start() async {
         guard canStart else { return }
         isSubmitting = true
@@ -41,6 +56,7 @@ final class AgreementModel {
         urlOpener.open(url)
     }
 
+    /// 개인정보 처리방침. AI 처리 줄의 "보기"도 여기로 온다(위탁과 국외 이전 절이 처리방침에 있다).
     func openPrivacy() {
         guard let url = AppLinks.url(forInfoKey: "PrivacyURL") else { return }
         urlOpener.open(url)
