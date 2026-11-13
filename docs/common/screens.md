@@ -60,8 +60,8 @@ flowchart TD
     S17 -.->|로그아웃, 계정 지우기| S01
 ```
 
-- 앱 열기: S19는 `GET /app-config`의 최소 버전, 열린 세션은 `GET /library`의 `openSession`(book-library), 인증 갱신에 실패하면 S01(AUTH-02). 처음 가입했거나 약관이 바뀐 사용자(`GET /me`의 `agreements`가 `null`이거나 버전이 `/app-config`와 다름)는 약관 화면(`v2-Agreement`)을 거친다(AUTH-04).
-- S01 → S03: 첫 가입은 같은 S01에서 나이 확인과 약관(AUTH-04, `v2-Agreement`)을 거친다. 계정 연결을 거절하면 S01에 남는다(AUTH-03).
+- 앱 열기: S19는 `GET /app-config`의 최소 버전, 열린 세션은 `GET /library`의 `openSession`(book-library), 인증 갱신에 실패하면 S01(AUTH-02). 처음 가입했거나 약관·AI 처리 안내가 바뀐 사용자(`GET /me`의 `agreements`가 `null`이거나 세 버전 중 하나라도 `/app-config`와 다름)는 동의 화면(`v2-Agreement`)을 거친다(AUTH-04, AUTH-05).
+- S01 → S03: 첫 가입은 같은 S01에서 나이 확인, 약관, AI 처리 동의(AUTH-04, AUTH-05, `v2-Agreement`)를 거친다. 계정 연결을 거절하면 S01에 남는다(AUTH-03).
 - S04 → 독서 세션: 책이 하나도 없을 때 독서 시작을 누르면 S04로 가고, 추가하면 곧바로 시작한다(SES-01).
 - 서재 → S15는 "다 읽은 책 N"을 펼쳐 누를 때(LIB-01). S14 → S18, S18 → S13은 MY-07. S16의 두 이동은 RVW-03, 서재 → S16은 RVW-04.
 
@@ -106,7 +106,7 @@ flowchart LR
 
 | ID | 화면 | 구분 | 주요 요소 | API |
 | --- | --- | --- | --- | --- |
-| S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 나이 확인·약관 고지(AUTH-04) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
+| S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 나이 확인·약관·AI 처리 동의(AUTH-04, AUTH-05) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
 | S02 | 온보딩 | 시작 | MVP 제외. 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
 | S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장"(줄마다 "책 제목, N쪽", QA10-09), 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
@@ -134,7 +134,7 @@ flowchart LR
 
 | 화면 | 상태 | 보드 | 동작 기준 |
 | --- | --- | --- | --- |
-| S01 로그인 | 첫 가입: 나이 확인과 약관 | `v2-Agreement` | `work/2026-10-30-auth/spec.md` AUTH-04 |
+| S01 로그인 | 첫 가입: 나이 확인, 약관, AI 처리 동의 | `v2-Agreement` | `work/2026-11-13-user-ai-consent/spec.md` AUTH-04, AUTH-05 |
 | S01 로그인 | Apple 로그인 버튼 하나 | `v2-Login` | `work/2026-10-30-auth/spec.md` AUTH-01 |
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
