@@ -210,11 +210,7 @@ struct LibraryView: View {
                     .foregroundStyle(DSColor.inkSecondary)
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-            Text(model.chipText(for: item))
-                .font(.footnote.weight(.semibold))
-                .padding(.horizontal, DSSpacing.s2)
-                .padding(.vertical, DSSpacing.s1)
-                .background(DSColor.brandTint, in: .capsule)
+            StatusChip(model.chipText(for: item))
         }
         .contentShape(Rectangle())
     }
