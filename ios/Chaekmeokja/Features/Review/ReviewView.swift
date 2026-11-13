@@ -184,10 +184,9 @@ struct ReviewView: View {
                         original = OriginalImage(photoId: photo.photoId, image: image)
                     }
                 }
-            }
-        ) {
-            ReviewThumbnail(model: model, photoId: photo.photoId)
-        }
+            },
+            thumbnail: { ReviewThumbnail(model: model, photoId: photo.photoId) }
+        )
     }
 
     @ViewBuilder
