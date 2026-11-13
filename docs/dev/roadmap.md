@@ -33,6 +33,7 @@
 
 - [x] 칠해진 영역을 문장으로 바꾸는 규칙: [`2026-11-12-worker-mark-detection`](../work/2026-11-12-worker-mark-detection/spec.md) (WRK-10) 완료 #291~#292
 - [x] 기기 OCR을 기본으로, 워커는 OCR 없이 분석: [`2026-11-11-worker-device-ocr`](../work/2026-11-11-worker-device-ocr/spec.md) (ADR 0032) 완료 #280~#285
+- [x] Voyage 키 없이 워커 실행(임베딩 작업은 남김): [`2026-11-13-worker-embed-optional`](../work/2026-11-13-worker-embed-optional/spec.md) (WRK-11) 완료 #346~#347
 - [ ] 밑줄의 LLM 보조 판별 실험과 비용·정확도 비교
 
 ## iOS

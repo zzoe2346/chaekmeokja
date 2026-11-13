@@ -1,6 +1,6 @@
 # Report: Voyage 키가 없어도 워커가 사진을 분석한다 (WRK-11)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #346~#347
 
 Stopped: none
 Reviewed: none
