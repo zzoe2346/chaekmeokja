@@ -32,4 +32,4 @@ iOS 앱을 만들 때 볼 디자인 자료다. **화면 시안의 기준은 clau
 
 - [디자인 시스템](https://claude.ai/artifact/DPMLTmthWJxxeQHC8McT7X): 기록용. 기준은 `design-system.md`
 - [화면 흐름 애니메이션](https://claude.ai/artifact/GuCTGkVmXpNDTkU5e1ZnFG)
-- [앱 아이콘 시안](https://claude.ai/artifact/D8xhC5Csaty6W1ZKLEMyxU): 1차 7안과 A·G 2차 변형. 고른 안은 A2
+- [앱 아이콘 시안](https://claude.ai/artifact/D8xhC5Csaty6W1ZKLEMyxU): 1차 7안과 A·G 2차 변형(고른 안 A2), Icon Composer로 다듬은 1~4단계(2026-11-13, 초록 바탕에 크림 책 1.15배), 로그인 로고 전후
