@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build: 먼저 머지할 PR #353
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -16,6 +16,7 @@ Reviewed: none
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 - slice: spec의 "고칠 머지된 테스트" 중 `AgreementTests` V12·V13은 먼저 낼 폴더 없는 PR로 못 고친다. 새 칸(`termsAgreed` 등)이 main에 없어 컴파일되지 않는다. 단위 3의 테스트 커밋에서 준비 줄(나머지 세 체크 켜기)만 더하고 판정 줄은 그대로 둔다
 - slice: 서버 세 테스트는 본문에 맞는 `aiProcessingVersion`을 더하는 폴더 없는 PR로 먼저 고친다. main 서버는 모르는 칸을 무시해 그대로 통과한다
+- build: 먼저 머지할 폴더 없는 PR #353(`fix/agreement-ai-version-tests`)을 열었다. 서버 세 테스트 본문에 `aiProcessingVersion`, iOS 소스 검사 셋은 옛·새 화면을 둘 다 받게 함. 사람이 "머지해"로 머지한 뒤 `/build` 이어 가기
 - slice: 소스 검사 세 테스트(`PeriodSourceTests` V20, `QA10SourceTests` QA10-08, `RadiusColorRowSourceTests` V15)는 옛·새 동의 화면을 둘 다 받게 고친다. 정확한 새 문구는 V17이 본다(#317과 같은 방식)
 
 ## Changes
