@@ -17,7 +17,7 @@ struct SignInView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Spacer()
-            // 앱 아이콘과 같은 그림(먹힌 책, 크림 바탕). 홈 화면에서 앱으로 이어지게(QA6-07).
+            // 앱 아이콘과 같은 그림(먹힌 크림 책, 딥 그린 바탕). 홈 화면에서 앱으로 이어지게(QA6-07).
             Image("AppLogo")
                 .resizable()
                 .scaledToFit()

@@ -1,4 +1,4 @@
-"""cutout.py로 오려 낸 책 PNG를 손봐 AppIcon.icon의 book.png를 만든다.
+"""cutout.py로 오려 낸 책 PNG를 손본다. 결과를 split.swift로 나눠 AppIcon.icon 레이어를 만든다.
 
 1. fill_pages: 오른쪽 책장 띠를 종이색으로 채운다. 원본은 이 띠 아래 끝이 배경과 이어져 있어 오려 낼 때 함께 지워진다.
 2. fix_mint: 한 입 자국 아래 민트색 쐐기를 종이색으로 바꾼다.
