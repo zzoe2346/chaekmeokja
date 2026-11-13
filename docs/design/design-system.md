@@ -232,7 +232,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 머리말은 `footnote` + `ink-secondary`("오늘의 복습 문장").
 - 문장은 큰따옴표로 감싼다. 형광펜 칠은 쓰지 않는다.
 - 출처는 `caption` + `ink-tertiary`. 왼쪽 "[책 제목] 132쪽", 오른쪽 "3일 전". 복습 카드처럼 넓을 땐 두 줄로 "[책 제목] 132쪽" / "3일 전에 먹음".
-- 예외: 서재의 "오늘의 복습 문장" 카드는 누르면 복습 카드로 가는 자리라 `brand-tint` 면에 머리말과 출처 줄을 `brand`로 쓰고, 출처 줄 끝에 `chevron.right`를 단다(2026-11-13 사용자 결정, 지금 화면 유지). 코드는 `SentenceCard(tone: .brand)`.
+- 예외: 서재의 "오늘의 복습 문장" 카드는 누르면 복습 카드로 가는 자리라 `brand-tint` 면에 머리말과 출처 줄을 `brand`로 쓰고, 출처 줄 끝에 `chevron.right`를 단다(2026-11-13 사용자 결정, 지금 화면 유지).
 
 #### 문장 길이 규칙
 
@@ -258,7 +258,6 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 표시한 문장은 미리 선택된 상태로, 추천 문장은 선택 안 된 상태로 시작한다.
 - 같은 카드 안 행 사이는 0.5pt `separator`. 카드 머리말로 "표시한 문장", "추천 문장"을 나눈다.
 - SwiftUI: `checkmark.circle.fill` / `circle` 심볼.
-- 문장 하나짜리 행의 모양은 `SelectRowLabel`(체크 칸 22pt, `radius-md`, 여백 `space-3`)이 그린다. 묶음 행과 나누기는 되짚어 보기 화면 안에 둔다.
 
 #### 문장 묶음 (합치기·나누기)
 

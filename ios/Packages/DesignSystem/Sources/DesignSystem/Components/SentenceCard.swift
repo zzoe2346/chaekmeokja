@@ -47,18 +47,8 @@ public struct SentenceCard: View {
         case standalone
     }
 
-    /// 카드 색.
-    public enum Tone: Equatable, Sendable {
-        /// `surface` 면, 머리말 `ink-secondary`, 출처 `ink-tertiary`.
-        case plain
-        /// 서재 "오늘의 문장": `brand-tint` 면, 머리말과 출처 `brand`, 출처 끝에 chevron.
-        /// 카드 전체가 복습 카드로 가므로 "모두 보기"를 두지 않는다.
-        case brand
-    }
-
     /// 뷰가 그리는 값.
     public struct Parts {
-        public let tone: Tone
         public let header: String?
         public let quotedText: String
         public let style: SentenceStyle
@@ -66,8 +56,6 @@ public struct SentenceCard: View {
         public let source: String
         public let timeText: String
         public let showAll: DSPartAction?
-        /// `brand` 카드만 출처 끝에 단다.
-        public let chevronSymbol: String?
     }
 
     let header: String?
@@ -75,7 +63,6 @@ public struct SentenceCard: View {
     let source: String
     let timeText: String
     let placement: Placement
-    let tone: Tone
     let onShowAll: @MainActor () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -86,7 +73,6 @@ public struct SentenceCard: View {
         source: String,
         timeText: String,
         placement: Placement,
-        tone: Tone = .plain,
         onShowAll: @escaping @MainActor () -> Void = {}
     ) {
         self.header = header
@@ -94,7 +80,6 @@ public struct SentenceCard: View {
         self.source = source
         self.timeText = timeText
         self.placement = placement
-        self.tone = tone
         self.onShowAll = onShowAll
     }
 
@@ -102,26 +87,23 @@ public struct SentenceCard: View {
         let tier = SentenceLength.tier(text)
         let limit = SentenceLength.lineLimit(placement: placement, tier: tier, isAccessibilitySize: isAccessibilitySize)
         return Parts(
-            tone: tone,
             header: header,
             quotedText: "\u{201C}\(text)\u{201D}",
             style: tier.style,
             lineLimit: limit,
             source: source,
             timeText: timeText,
-            showAll: limit == nil || tone == .brand ? nil : DSPartAction(title: "모두 보기", perform: onShowAll),
-            chevronSymbol: tone == .brand ? "chevron.right" : nil
+            showAll: limit == nil ? nil : DSPartAction(title: "모두 보기", perform: onShowAll)
         )
     }
 
     public var body: some View {
         let parts = parts(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
-        let isBrand = parts.tone == .brand
-        VStack(alignment: .leading, spacing: isBrand ? DSSpacing.s3 : DSSpacing.s2) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             if let header = parts.header {
                 Text(header)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(isBrand ? DSColor.brand : DSColor.inkSecondary)
+                    .foregroundStyle(DSColor.inkSecondary)
             }
             SentenceText(parts.quotedText, style: parts.style, color: .ink, lineLimit: parts.lineLimit)
             if let showAll = parts.showAll {
@@ -129,32 +111,22 @@ public struct SentenceCard: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: DSSpacing.tapMin)
             }
-            if let chevron = parts.chevronSymbol {
+            ViewThatFits(in: .horizontal) {
                 HStack {
                     Text(parts.source)
                     Spacer(minLength: DSSpacing.s2)
-                    Image(systemName: chevron)
+                    Text(parts.timeText)
                 }
-                .font(.footnote)
-                .foregroundStyle(DSColor.brand)
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Text(parts.source)
-                        Spacer(minLength: DSSpacing.s2)
-                        Text(parts.timeText)
-                    }
-                    VStack(alignment: .leading) {
-                        Text(parts.source)
-                        Text(parts.timeText)
-                    }
+                VStack(alignment: .leading) {
+                    Text(parts.source)
+                    Text(parts.timeText)
                 }
-                .font(.caption)
-                .foregroundStyle(DSColor.inkTertiary)
             }
+            .font(.caption)
+            .foregroundStyle(DSColor.inkTertiary)
         }
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isBrand ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
     }
 }

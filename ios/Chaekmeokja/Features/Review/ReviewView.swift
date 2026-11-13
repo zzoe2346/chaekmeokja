@@ -427,8 +427,8 @@ struct ReviewView: View {
             .frame(height: 1)
     }
 
-    /// 체크 칸 폭. 한 문장 행(`SelectRowLabel`)과 같게 둬 묶음 행의 문장 첫 글자를 맞춘다.
-    private static let checkColumnWidth = SelectRowLabel.checkColumnWidth
+    /// 체크 칸 폭. 묶음의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
+    private static let checkColumnWidth: CGFloat = 22
 
     private func checkMark(_ isSelected: Bool) -> some View {
         DSCheckMark(isOn: isSelected, font: nil)
@@ -454,8 +454,27 @@ struct ReviewView: View {
     }
 
     private func rowLabel(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body) -> some View {
-        // 문장은 끝까지 보인다(REV-11). 다시 들어와 문장을 받는 동안은 안내(QA7-01).
-        SelectRowLabel(text, isSelected: isSelected, tag: tag, style: style, placeholder: "문장을 불러오고 있어요")
+        HStack(alignment: .top, spacing: DSSpacing.s3) {
+            checkMark(isSelected)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                if let tag {
+                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                }
+                // 문장은 끝까지 보인다(REV-11).
+                // 문장 본문은 본명조(QA4-04).
+                if text.isEmpty {
+                    // 다시 들어와 문장을 받는 동안(QA7-01).
+                    Text("문장을 불러오고 있어요").font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                } else {
+                    Text(text)
+                        .sentenceStyle(style)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(DSSpacing.s3)
+        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
     }
 
     /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).

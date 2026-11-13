@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct RadiusColorRowSourceTests {
     @Test(
-        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번, DSRadius.md 0번). 대조군: MySentencesView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
+        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번, DSRadius.md 0번). 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
     )
     func cornerRadiusUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
@@ -27,7 +27,7 @@ struct RadiusColorRowSourceTests {
         #expect(Self.count(of: "DSRadius.md", in: photoCard) == 0)
 
         // 대조군: 같은 셈이 토큰 모서리를 찾는다.
-        for name in ["MySentencesView.swift", "ActionDetailView.swift", "AgreementView.swift"] {
+        for name in ["LibraryView.swift", "ActionDetailView.swift", "AgreementView.swift"] {
             let source = Self.withoutCommentLines(try Self.appSource(named: name))
             #expect(Self.count(of: "DSRadius.lg", in: source) >= 1, "\(name)의 DSRadius.lg")
         }
