@@ -35,6 +35,10 @@ Reviewed: none
 | 1: 같은 확인 두 번이면 행 두 개 | Low | kept | AUTH-04 때부터의 동작, 사용자 행 잠금으로 순서 지킴 | 1 |
 | 1: 권한, 새 경로 없음 | Low | kept | principal에서 사용자를 읽음. V7 | 1 |
 | 1: V3이 키 없는 본문을 직접 보내지 않음 | Low | kept | V2 대조군(세 칸만)이 같은 경우를 본다 | 1 |
+| 2: 옛 JSON(키 없음)과 옛 저장 기록 읽기(계약) | Low | kept | `String?` 합성 Codable이 nil로 읽는다. V12 대조군, V15 | 2 |
+| 2: `/app-config`에 값이 빠지면 nil을 보내 422로 동의 화면에 머묾 | Low | kept | 서버가 늘 값을 준다(V1, 빈 값이면 기동 실패) | 2 |
+| 2: `Agreements.init`의 AI 기본값 nil이라 빠뜨려도 컴파일됨 | Low | kept | spec·plan이 정한 기본값, 지금 호출부 호환 | 2 |
+| 2: 복사한 `openapi.yaml`이 서버 생성물과 같은지 | Low | kept | `docs/common/openapi.yaml`을 그대로 복사했다(`OpenAPIDocumentTests`) | 2 |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
@@ -43,3 +47,6 @@ Reviewed: none
 - 1: V6, V7은 구현 전에도 통과(spec `(지금도 맞음: 나이 검사는 그대로)`, `(지금도 맞음: 인증 설정 그대로)`)
 - 1: 약관·처리방침 버전과 AI 버전이 함께 틀린 경우의 `details.fields` 조합
 - 1: 같은 확인을 동시에 두 번 보낸 경쟁(기존 사용자 행 잠금)
+- 2: 약관이나 처리방침만 다르고 AI 버전은 같은 경우의 분기(이 층에서 바뀐 동작 아님)
+- 2: `AppModel.confirmAgreements` 뒤 `saveConfirmedAgreements`가 AI 버전까지 저장하는지(V15는 저장소에 직접 넣은 기록으로 본다)
+- 2: `/app-config`의 AI 버전이 nil(옛 서버)이고 `GET /me`도 nil일 때 `.main`이 되는 경우
