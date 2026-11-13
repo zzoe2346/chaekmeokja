@@ -653,6 +653,8 @@ private struct ReviewOriginalViewer: View {
                     }
                 }
         }
+        // 바탕이 늘 검정이라 닫기, 쪽수 바, 오류 문구를 다크 값으로 그린다.
+        .environment(\.colorScheme, .dark)
         .onAppear {
             pageText = savedPageText
             model.clearPageSaveError()
@@ -665,8 +667,6 @@ private struct ReviewOriginalViewer: View {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(DSColor.warning)
-                    // 사진 위 유리라 다크 값으로 읽힌다.
-                    .environment(\.colorScheme, .dark)
             }
             pageField
         }

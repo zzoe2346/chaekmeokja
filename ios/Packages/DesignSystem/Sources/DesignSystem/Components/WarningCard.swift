@@ -94,12 +94,16 @@ public struct WarningCard: View {
         )
     }
 
+    /// 아이콘 칸 폭. 기호마다 폭이 달라 글자 시작선이 어긋나지 않게 고정한다(QA 2026-11-13).
+    @ScaledMetric(relativeTo: .title3) private var iconWidth: CGFloat = 28
+
     public var body: some View {
         let parts = parts
         VStack(spacing: DSSpacing.s3) {
             HStack(alignment: .top, spacing: DSSpacing.s3) {
                 Image(systemName: parts.iconSymbol)
                     .font(.title3)
+                    .frame(width: iconWidth)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(parts.title).font(.headline)
