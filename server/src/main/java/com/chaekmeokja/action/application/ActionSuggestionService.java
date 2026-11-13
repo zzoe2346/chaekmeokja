@@ -22,6 +22,7 @@ import com.chaekmeokja.action.domain.ActionItemRepository;
 import com.chaekmeokja.action.domain.SuggestionState;
 import com.chaekmeokja.action.domain.SuggestionStateRepository;
 import com.chaekmeokja.book.Books;
+import com.chaekmeokja.common.config.LlmProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
@@ -66,6 +67,8 @@ public class ActionSuggestionService implements DisposableBean {
 
 	private final PolicyProperties policies;
 
+	private final LlmProperties llm;
+
 	private final PublicIdGenerator ids;
 
 	private final Clock clock;
@@ -77,7 +80,7 @@ public class ActionSuggestionService implements DisposableBean {
 
 	ActionSuggestionService(Sessions sessions, Highlights highlights, Books books, UserAccounts userAccounts,
 			SuggestionStateRepository states, ActionItemRepository items, ActionSuggester suggester,
-			PolicyProperties policies, PublicIdGenerator ids, Clock clock, PlatformTransactionManager transactions) {
+			PolicyProperties policies, LlmProperties llm, PublicIdGenerator ids, Clock clock, PlatformTransactionManager transactions) {
 		this.sessions = sessions;
 		this.highlights = highlights;
 		this.books = books;
@@ -86,6 +89,7 @@ public class ActionSuggestionService implements DisposableBean {
 		this.items = items;
 		this.suggester = suggester;
 		this.policies = policies;
+		this.llm = llm;
 		this.ids = ids;
 		this.clock = clock;
 		this.tx = new TransactionTemplate(transactions);
@@ -95,7 +99,8 @@ public class ActionSuggestionService implements DisposableBean {
 	 * 이번 세션 문장으로 만든 제안(ACT-01·04·07). 이미 만들었으면 LLM을 부르지 않고 그대로 준다.
 	 *
 	 * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 되짚어 보기를 마치지 않았으면 409 INVALID_STATE, 남긴 문장이
-	 * 없으면 409 NO_HIGHLIGHTS, 다른 요청이 만드는 중이면 409 SUGGESTION_IN_PROGRESS, LLM이 실패하면 503 ACTION_UNAVAILABLE
+	 * 없으면 409 NO_HIGHLIGHTS, 다른 요청이 만드는 중이면 409 SUGGESTION_IN_PROGRESS, 스위치가 꺼졌거나(ACT-08) LLM이 실패하면 503
+	 * ACTION_UNAVAILABLE
 	 */
 	public SuggestionsView suggest(String userPublicId, String sessionPublicId) {
 		long userId = userId(userPublicId);
@@ -120,20 +125,33 @@ public class ActionSuggestionService implements DisposableBean {
 		states.insertIfAbsent(session.id(), userId, now);
 		Instant staleBefore = now.minus(policies.actionGeneratingStaleAfter());
 		states.releaseStaleRegenerate(session.id(), staleBefore, now);
+		if (!llm.actionSuggestEnabled()) {
+			// 스위치가 꺼져 있다(ACT-08): 선점하지 않고, 이미 만든 제안만 준다. 만들 차례면 상한을 쓰지 않고 503
+			SuggestionState state = state(session.id());
+			if (claimable(state, staleBefore)) {
+				log.info("action suggestion disabled session={}", session.id());
+				throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
+			}
+			return new Prepared(answer(state, session.bookId()), null);
+		}
 		if (states.claimFirst(session.id(), now, staleBefore, policies.actionLlmCallsMax()) == 1) {
 			return new Prepared(null, Claim.first(userId, session, state(session.id()).attempt(), input(confirmed),
 					policies.maxActionSuggestions()));
 		}
 		// 선점하지 못했다: 다른 요청이 만드는 중이거나, 이미 만들었거나, 호출 상한에 닿았다
 		SuggestionState state = state(session.id());
-		boolean claimable = SuggestionState.NONE.equals(state.status())
-				|| (SuggestionState.GENERATING.equals(state.status()) && state.generatingStartedAt() != null
-						&& !state.generatingStartedAt().isAfter(staleBefore));
-		if (claimable && state.llmCallsUsed() >= policies.actionLlmCallsMax()) {
+		if (claimable(state, staleBefore) && state.llmCallsUsed() >= policies.actionLlmCallsMax()) {
 			log.warn("action suggestion call cap session={} calls={}", session.id(), state.llmCallsUsed());
 			throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
 		}
 		return new Prepared(answer(state, session.bookId()), null);
+	}
+
+	/** 새로 만들 차례인지: 아직 없거나, 만들던 요청이 오래 멈췄다 */
+	private static boolean claimable(SuggestionState state, Instant staleBefore) {
+		return SuggestionState.NONE.equals(state.status())
+				|| (SuggestionState.GENERATING.equals(state.status()) && state.generatingStartedAt() != null
+						&& !state.generatingStartedAt().isAfter(staleBefore));
 	}
 
 	/**
@@ -141,8 +159,8 @@ public class ActionSuggestionService implements DisposableBean {
 	 *
 	 * @param keepIds 남길 제안(ac_…). 지금 {@code proposed}인 이 세션의 제안이어야 한다
 	 * @throws BusinessException 세션 검사는 {@link #suggest}와 같다. 만드는 중이면 409 SUGGESTION_IN_PROGRESS, 제안이 없거나 마쳤으면
-	 * 409 INVALID_STATE, 세 번 다 썼으면 409 REGENERATE_LIMIT, {@code keepIds}가 어긋나면 422 VALIDATION_FAILED, 호출 상한이나
-	 * LLM 실패면 503 ACTION_UNAVAILABLE
+	 * 409 INVALID_STATE, 다 썼으면 409 REGENERATE_LIMIT, {@code keepIds}가 어긋나면 422 VALIDATION_FAILED, 스위치 꺼짐·호출
+	 * 상한·LLM 실패면 503 ACTION_UNAVAILABLE
 	 */
 	public SuggestionsView regenerate(String userPublicId, String sessionPublicId, List<String> keepIds) {
 		long userId = userId(userPublicId);
@@ -170,6 +188,11 @@ public class ActionSuggestionService implements DisposableBean {
 		checkRegenerable(state);
 		List<ActionItem> proposed = items.findBySessionIdAndStatusOrderBySlotAsc(session.id(), ActionItem.PROPOSED);
 		List<ActionItem> kept = kept(proposed, keepIds);
+		if (!llm.actionSuggestEnabled()) {
+			// 스위치가 꺼져 있다(ACT-08): 검사를 모두 통과해도 LLM을 부르지 않는다. 제안 행과 횟수는 그대로
+			log.info("action suggestion disabled session={}", session.id());
+			throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);
+		}
 		if (state.llmCallsUsed() >= policies.actionLlmCallsMax()) {
 			log.warn("action suggestion call cap session={} calls={}", session.id(), state.llmCallsUsed());
 			throw new BusinessException(ErrorCode.ACTION_UNAVAILABLE);

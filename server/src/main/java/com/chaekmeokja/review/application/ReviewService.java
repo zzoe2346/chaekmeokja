@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import com.chaekmeokja.common.config.LlmProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
@@ -75,6 +76,8 @@ public class ReviewService implements Reviews {
 
 	private final PolicyProperties policies;
 
+	private final LlmProperties llm;
+
 	private final ReviewDraftRepository drafts;
 
 	private final DraftCodec codec;
@@ -92,7 +95,7 @@ public class ReviewService implements Reviews {
 	private final TransactionTemplate tx;
 
 	ReviewService(Sessions sessions, Photos photos, PageSentenceRepository pageSentences, UserAccounts userAccounts,
-			PolicyProperties policies, ReviewDraftRepository drafts, DraftCodec codec, Clock clock,
+			PolicyProperties policies, LlmProperties llm, ReviewDraftRepository drafts, DraftCodec codec, Clock clock,
 			Highlights highlights, ApplicationEventPublisher events, Idempotency idempotency, JsonMapper json,
 			PlatformTransactionManager transactions) {
 		this.idempotency = idempotency;
@@ -105,6 +108,7 @@ public class ReviewService implements Reviews {
 		this.pageSentences = pageSentences;
 		this.userAccounts = userAccounts;
 		this.policies = policies;
+		this.llm = llm;
 		this.drafts = drafts;
 		this.codec = codec;
 		this.clock = clock;
@@ -258,10 +262,11 @@ public class ReviewService implements Reviews {
 		return completeView(confirmed);
 	}
 
-	private static CompleteView completeView(List<SavedHighlight> confirmed) {
+	/** 남긴 문장이 없거나 해보기 스위치가 꺼져 있으면 해보기를 건너뛴다(ACT-08) */
+	private CompleteView completeView(List<SavedHighlight> confirmed) {
 		int sentenceCount = confirmed.stream().mapToInt(SavedHighlight::sentenceCount).sum();
 		return new CompleteView(confirmed.size(), sentenceCount, confirmed.stream().map(SavedHighlight::publicId).toList(),
-				confirmed.isEmpty() ? "summary" : "action");
+				confirmed.isEmpty() || !llm.actionSuggestEnabled() ? "summary" : "action");
 	}
 
 	/** 각 {@code 0 ≤ start ≤ end < sentenceCount}이고 서로 겹치지 않아야 한다. 바로 옆 범위는 합치지 않는다(사용자가 나눈 것) */

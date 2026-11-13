@@ -134,6 +134,7 @@ chaekmeokja:
     action-model: claude-haiku-5-5
     correction-model: claude-haiku-5-5 # AI로 고치기(MY-05)
     base-url: https://api.anthropic.com # 테스트는 가짜 서버 주소로 바꾼다
+    action-suggest-enabled: ${ACTION_SUGGEST_ENABLED:true} # ACT-08, 끄면 해보기를 건너뛰고 LLM을 부르지 않는다
   # 인증 키. 없으면 서버가 뜨지 않는다. 로컬은 .env(.env.example), 운영은 환경 변수로 넣는다
   auth:
     jwt-secret: ${AUTH_JWT_SECRET:} # 액세스 토큰(HS256) 서명 키, base64 32바이트 이상
