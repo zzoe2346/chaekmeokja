@@ -56,6 +56,8 @@ struct MySentencesView: View {
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {
         MySentencesContent(model: model, open: open)
             .navigationTitle("내 문장")
+            // 문장 탭은 큰 제목, 한 책으로 연 것은 작은 제목(IOS-28).
+            .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
     }
 }
 
