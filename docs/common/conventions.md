@@ -142,7 +142,7 @@ stateDiagram-v2
 | 409 | `UPLOAD_NOT_FOUND` | 파일이 저장소에 없음 | 업로드부터 다시 |
 | 409 | `REVIEW_NOT_READY` | 분석 중인 사진이 남음 | 진행 표시를 보여 주고 기다림 |
 | 409 | `NO_HIGHLIGHTS` | 남긴 문장 없이 해보기 요청 | 완료 요약으로 |
-| 409 | `REGENERATE_LIMIT` | 다시 제안 3회 초과 | 버튼 비활성(P-ACT-02) |
+| 409 | `REGENERATE_LIMIT` | 다시 제안 1회 초과 | 버튼 비활성(P-ACT-02) |
 | 409 | `INVALID_STATE` | 허용되지 않는 상태 전이 | 리소스를 다시 불러옴 |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 `Idempotency-Key` 요청을 아직 처리 중 | 잠시 뒤 같은 키로 다시 보냄(ADR 0010) |
 | 409 | `SUGGESTION_IN_PROGRESS` | 이 세션의 해보기 제안을 만드는 중 | 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014) |
@@ -167,7 +167,7 @@ stateDiagram-v2
   "minSupportedVersion": "1.0.0", "latestVersion": "1.0.3", "updateMessage": null,
   "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
   "policies": {
-    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 3,
+    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 1,
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
     "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
     "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
