@@ -66,7 +66,8 @@ class AgreementVersionChangeTest extends AcceptanceTest {
 			.post()
 			.uri("/me/agreements")
 			.contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("ageConfirmed", true, "termsVersion", version, "privacyVersion", version))
+			.body(Map.of("ageConfirmed", true, "termsVersion", version, "privacyVersion", version,
+					"aiProcessingVersion", "2026-11-13"))
 			.exchange();
 	}
 

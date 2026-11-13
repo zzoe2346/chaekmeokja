@@ -72,12 +72,12 @@ struct QA10SourceTests {
     )
     func togglesUseBrandTint() throws {
         let tint = ".tint(DSColor.brand)"
-        for path in [
-            "Chaekmeokja/Features/Settings/SettingsView.swift",
-            "Chaekmeokja/Features/Agreement/AgreementView.swift",
-        ] {
-            #expect(Self.count(of: tint, in: try Self.source(at: path)) == 1, "\(path)")
-        }
+        let settings = try Self.source(at: "Chaekmeokja/Features/Settings/SettingsView.swift")
+        #expect(Self.count(of: tint, in: settings) == 1)
+
+        // 동의 화면은 2026-11-13-user-ai-consent에서 토글 대신 체크 버튼이 된다. 토글이 남아 있으면 강조색 1번.
+        let agreement = try Self.source(at: "Chaekmeokja/Features/Agreement/AgreementView.swift")
+        #expect(Self.count(of: "Toggle(", in: agreement) == 0 || Self.count(of: tint, in: agreement) == 1)
 
         // 대조군: 토글이 없는 서재에는 없다.
         let library = try Self.source(at: "Chaekmeokja/Features/Library/LibraryView.swift")

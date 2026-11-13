@@ -50,7 +50,8 @@ class Set05DeleteAccountTest extends AcceptanceTest {
 			.body(Map.of("reviewEnabled", true, "reviewTime", "08:30", "hidePreview", true, "notificationAsked", true))
 			.exchange(), 200);
 		expectJson(before.api().post().uri("/me/agreements").contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("ageConfirmed", true, "termsVersion", "2026-10-01", "privacyVersion", "2026-10-01"))
+			.body(Map.of("ageConfirmed", true, "termsVersion", "2026-10-01", "privacyVersion", "2026-10-01",
+				"aiProcessingVersion", "2026-11-13"))
 			.exchange(), 200);
 		delete(before, Map.of("confirm", "DELETE")).expectStatus().isAccepted();
 
