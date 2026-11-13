@@ -51,6 +51,7 @@ struct ReadingView: View {
             }
             // 독서 중 가장 자주 누르는 동작이라 화면의 유일한 색 입힌 유리 버튼(QA4-01).
             .dsGlass(prominent: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .disabled(model.session == nil || model.isEnding)
             Button(model.message == nil ? "독서 끝" : "다시 해 보기") {
                 Task {
@@ -59,6 +60,7 @@ struct ReadingView: View {
                 }
             }
             .dsGlass()
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .disabled(model.isEnding || (model.session == nil && model.message == nil))
             // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 이 화면은 독서 끝 말고 나가는 길이 없다(QA1-02).
             if model.session == nil, model.message != nil {

@@ -11,6 +11,11 @@ public enum DSButtonKind: Equatable, Sendable {
 
     public var borderShape: ButtonBorderShape { .capsule }
 
+    /// 보조 버튼 면. 흰 카드(`surface`) 위는 `surface-sunken`이라 버튼이 카드에 묻히지 않는다.
+    public static func secondaryTint(onSurface: Bool) -> DSColorToken {
+        onSurface ? .surfaceSunken : .surface
+    }
+
     /// 주요 버튼만 높이 50pt. 나머지는 누를 수 있는 최소 크기.
     public var minHeight: CGFloat {
         switch self {
@@ -23,6 +28,7 @@ public enum DSButtonKind: Equatable, Sendable {
 private struct DSButtonModifier: ViewModifier {
     let kind: DSButtonKind
     var fullWidth = false
+    var onSurface = false
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
@@ -55,7 +61,7 @@ private struct DSButtonModifier: ViewModifier {
         case .secondary:
             content
                 .buttonStyle(.borderedProminent)
-                .tint(DSColor.surface)
+                .tint(DSButtonKind.secondaryTint(onSurface: onSurface).color)
                 .foregroundStyle(DSColor.ink)
                 .controlSize(.large)
         case .glass(let prominent):
@@ -82,6 +88,11 @@ extension View {
 
     /// 본문 보조 버튼.
     public func dsSecondary() -> some View { modifier(DSButtonModifier(kind: .secondary)) }
+
+    /// 보조 버튼. `onSurface`면 흰 카드 위에 놓는 `surface-sunken` 면.
+    public func dsSecondary(onSurface: Bool) -> some View {
+        modifier(DSButtonModifier(kind: .secondary, onSurface: onSurface))
+    }
 
     /// 떠 있는 유리 버튼. 색 입힌 유리(`prominent: true`)는 화면당 하나.
     public func dsGlass(prominent: Bool = false) -> some View {

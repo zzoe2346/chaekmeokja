@@ -690,7 +690,7 @@ private struct ReviewOriginalViewer: View {
                     if savedPageText == text.trimmingCharacters(in: .whitespaces) { isEditingPage = false }
                 }
             }
-            .buttonStyle(.glassProminent)
+            .dsGlass(prominent: true)
             .disabled(!canSave)
         }
         .padding(.horizontal, DSSpacing.s4)

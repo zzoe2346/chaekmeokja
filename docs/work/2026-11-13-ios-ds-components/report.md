@@ -33,6 +33,13 @@ Reviewed: none
 | 1: `onSecondary`의 `.useAsIs: break`가 늘어난 보조 버튼을 조용히 삼킴 | Low | kept | `.unreadable`에 나오지 않는 값. 보조 목록은 V1이 본다 | 1 |
 | 1: "소화 중" 카드와 위 업로드 띠(전체 너비) 모양이 다름 | Low | kept | 업로드 띠는 DS 컴포넌트가 없어 spec이 그대로 둠. 시뮬레이터 QA | 1 |
 | 1: V2 대조군 `manualInputButton`은 선언 줄만으로 통과 | Low | kept | spec 문구대로. 한도 판정은 `ReviewManualInputTests` | 1 |
+| 2: 원본 보기 다크 환경에서 `dsPrimary` 흰 캡슐·유리 글자가 읽히는지 | Medium | kept | spec Decisions가 다크 환경으로 같은 모양을 내기로 함. 그림은 시뮬레이터 QA | 2 |
+| 2: 흐림 카드 `onSecondary`가 값을 버림, 썸네일 없어짐 | Medium | kept | `.blurry` 보조는 `.useAsIs` 하나. 썸네일 제거는 spec Decisions | 2 |
+| 2: V16이 ReadingView 상한 2번만 셈 | Medium | kept | 코드는 두 버튼에 각각 붙음. 판정을 좁히면 spec 줄을 넘는다 | 2 |
+| 2: `topBarContent` 상한이 닫기·손전등·제목에도 걸림 | Low | kept | spec이 HStack에 걸기로 함 | 2 |
+| 2: 위 띠 "완료" 글자가 `.body` semibold에서 `dsGlass`의 `.headline`으로 | Low | kept | DS 버튼 글자로 맞춤 | 2 |
+| 2: `.buttonStyle(.bordered)` → `.dsText()`로 내 문장 풀다운 모양 바뀜 | Low | kept | spec Decisions | 2 |
+| 2: V11 크기 검사는 `tapMin` 프레임으로 늘 통과, V12 다크 환경은 위치를 안 봄 | Low | kept | 값 판정은 맞음 | 2 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -40,3 +47,6 @@ Reviewed: none
 - 1: V2는 `onSecondary`가 `.typeManually`→`startManualInput()`으로 이어지는지 보지 않는다
 - 1: 꺼진 보조 버튼이 실제로 눌리지 않는지는 `parts.isEnabled`와 `.disabled(` 문자열까지만 본다
 - 1: `digestProgress`가 `failed`를 소화로 세는 것은 새 테스트가 보지 않는다
+- 2: V3, V10, V12, V16은 소스 문자열만 센다. 수정자가 맞는 뷰에 붙었는지, 다크 흰 캡슐·흐림 카드 배치·큰 글자 상한 동작은 App-only
+- 2: V11은 틴트 값만 본다. 카드와의 대비는 시뮬레이터 QA
+- 2: V3 대조군(흐림 점수)은 기존 모델 동작이라 화면을 잘못 바꿔도 통과

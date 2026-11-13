@@ -53,8 +53,7 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 Text(model.statusTitle ?? "").font(.headline)
                 Button("다시 해 보기") { Task { await model.retry() } }
-                    .buttonStyle(.borderedProminent)
-                    .tint(DSColor.action)
+                    .dsPrimary()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DSSpacing.s4)
