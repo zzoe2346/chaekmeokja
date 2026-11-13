@@ -100,12 +100,46 @@
 
 SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `checklist`(해보기). 촬영 `camera`, 설정 `gearshape`, 선택 `checkmark.circle.fill` / `circle`, 경고 `exclamationmark.triangle`, 인식 실패 `eye.slash`. 심볼 굵기는 옆 글자 굵기에 맞춘다. 로고는 서재 화면 첫 진입에만 두고 다른 화면에선 반복하지 않는다.
 
-### 앱 아이콘 (2026-11-11)
+### 앱 아이콘 (2026-11-13)
 
-- 모양: 오른쪽 위 모서리를 크게 한 입 베어 문 딥 그린 책, 크림 바탕. 캔버스 "책먹자 앱 아이콘 시안"의 A2안.
-- 원본: `ios/Chaekmeokja/Resources/AppIcon.icon`(Icon Composer). 전경은 책만 오려 낸 투명 PNG 한 장, 바탕은 크림 단색 fill이다.
+- 모양: 오른쪽 위 모서리를 크게 한 입 베어 문 크림 책, 딥 그린 그라데이션 바탕. 책 모양은 캔버스 "책먹자 앱 아이콘 시안"의 A2안 그대로이고, 색만 뒤집었다(2026-11-11 판은 크림 바탕에 딥 그린 책).
+- 원본: `ios/Chaekmeokja/Resources/AppIcon.icon`(Icon Composer). 미리 보기는 `ios/Artwork/AppIcon/preview-default.png`.
+
+| 자리 | 값 |
+| --- | --- |
+| 바탕 | `automatic-gradient`, 딥 그린 `#2E6B4F` |
+| 위 그룹 `cover` | 표지. 레이어 색을 크림 `#F4EDDB`로 덮음. 반사광(specular) 켬, 반투명 끔 |
+| 아래 그룹 `pages` | 책 실루엣 전체. 레이어 색을 짙은 초록 `#1C4433`으로 덮어 한입 자리와 책장 띠가 됨. 반사광 끔 |
+| 크기 | 두 레이어 모두 `scale 1.15`. 책 높이 746pt(캔버스 1024pt의 73%) |
+
 - 유리 효과와 다크·투명·틴트 모양은 시스템이 만든다. 이미지에 유리·그림자를 그려 넣지 않는다.
-- 전경 PNG는 Gemini로 만든 시안 `ios/Artwork/AppIcon/source-a2.png`에서 `cutout.py`로 배경을 떼고(Gemini 표시도 함께 지워진다), `retouch.py`로 손봐 만든다. 손보는 것: 오른쪽 책장 띠를 종이색으로 채움, 민트 쐐기와 연두빛 삼각형을 종이색으로, 초록과 종이 경계의 흰 줄 지우기.
+
+**고른 근거** (비교 그림은 `ios/Artwork/AppIcon/compare-*.jpg`)
+
+| 정한 것 | 고른 것 | 버린 것과 이유 |
+| --- | --- | --- |
+| 색 배치 | 초록 바탕에 크림 책 | 크림 바탕에 초록 책: iOS 26 투명·틴트 모드는 밝기만 남기는데, 이때 책이 어둡게 가라앉고 한입 자리만 떠 보임(`compare-modes.jpg`). 버터 노랑 바탕: 핵심 색에서 벗어남 |
+| 표지 질감 | 반사광만, 불투명 | 반투명 유리: 크림 표지가 회색빛으로 탁해짐(`compare-glass.jpg` G6·G7) |
+| 크기 | 1.15배 | 아래 "여백" |
+
+**여백.** Icon Composer의 격자(툴바의 격자 단추)를 켜고 잰 값이다. Apple은 숫자를 따로 공개하지 않는다.
+
+| 격자 선 | 크기(캔버스 1024pt) | 쓰임 |
+| --- | --- | --- |
+| 칸 | 128pt × 8칸 | 배치 단위 |
+| 가운데 정사각형 | 768pt(가장자리에서 128pt 안쪽, 75%) | 네모난 주인공의 영역 |
+| 바깥 원 | 지름 약 824pt(80%) | 둥근 주인공의 영역 |
+| 가운데 원 | 지름 약 512pt(50%) | 작은 원형 요소 |
+
+- 책은 네모라 가운데 정사각형에 맞춘다. 네모는 같은 폭의 원보다 커 보여 원까지 키우지 않는다.
+- 1.18배부터는 책이 정사각형에 닿아 아래 그림자가 선 밖으로 나가고, 1.32배는 정사각형과 원을 모두 넘는다(`compare-sizes.jpg`).
+
+**다시 만드는 법**
+
+1. `source-a2.png`에서 `cutout.py`로 배경을 떼고(Gemini 표시도 함께 지워진다) `retouch.py`로 손봐 책 PNG를 만든다. 손보는 것: 오른쪽 책장 띠를 종이색으로 채움, 민트 쐐기와 연두빛 삼각형을 종이색으로, 초록과 종이 경계의 흰 줄 지우기.
+2. `swiftc -O split.swift -o split && ./split <책 PNG> <출력 폴더>`로 레이어를 나눈다. `pages.png`(책 실루엣), `cover.png`(초록 표지 부분), `shade.png`(표지보다 어두운 선, 지금은 쓰지 않음).
+3. 렌더 확인: `"/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool" AppIcon.icon --export-image --output-file out.png --platform iOS --rendition Default --width 1024 --height 1024 --scale 1`. `--rendition`은 `Dark`, `TintedDark`, `ClearLight`, `ClearDark`도 된다.
+4. 폰에서 여러 안을 비교할 때는 `.icon`을 `Resources/`에 더하고 빌드 설정 `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`로 대체 아이콘에 넣은 뒤 `setAlternateIconName`으로 바꿔 본다(2026-11-13에 임시로 썼고 커밋하지 않음).
 
 ## 말투
 
