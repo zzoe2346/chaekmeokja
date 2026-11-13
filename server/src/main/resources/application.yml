@@ -41,6 +41,8 @@ chaekmeokja:
     # 지금 이용약관·개인정보 처리방침 버전(AUTH-04). 바꾸면 앱이 확인 화면을 다시 띄운다
     terms-version: "2026-10-01"
     privacy-version: "2026-10-01"
+    # 지금 AI 처리 안내 버전(AUTH-05). 동의 화면 AI 처리 줄의 업체·보내는 것·목적을 바꿀 때 올린다
+    ai-processing-version: "2026-11-13"
   # 정책 값. docs/common/conventions.md "GET /app-config"와 기능 문서 정책 표(P-)와 같아야 한다
   policies:
     max-photos-per-session: 50
