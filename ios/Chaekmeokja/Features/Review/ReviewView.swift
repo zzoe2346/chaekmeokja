@@ -173,30 +173,20 @@ struct ReviewView: View {
 
     private func photoCard(_ photo: ReviewPhoto) -> some View {
         // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
-        Button {
-            Task {
-                if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
-                    original = OriginalImage(photoId: photo.photoId, image: image)
+        PhotoCell(
+            pageText: model.pageText(photoId: photo.photoId),
+            order: photo.shotOrder,
+            hint: "탭해서 원본 보기",
+            thumbnailSize: Self.thumbnailSize,
+            onTap: {
+                Task {
+                    if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
+                        original = OriginalImage(photoId: photo.photoId, image: image)
+                    }
                 }
-            }
-        } label: {
-            HStack(spacing: DSSpacing.s3) {
-                ReviewThumbnail(model: model, photoId: photo.photoId)
-                    .frame(width: Self.thumbnailSize.width, height: Self.thumbnailSize.height)
-                    .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(model.pageText(photoId: photo.photoId)).font(.headline)
-                    Text("\(photo.shotOrder)번째 사진").font(.subheadline)
-                    Text("탭해서 원본 보기")
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-                Spacer()
-            }
-            .padding(DSSpacing.s3)
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-        }
-        .buttonStyle(.plain)
+            },
+            thumbnail: { ReviewThumbnail(model: model, photoId: photo.photoId) }
+        )
     }
 
     @ViewBuilder

@@ -67,8 +67,12 @@ struct ActionSuggestView: View {
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s1)
             ForEach(model.cards) { card in
-                ActionSuggestCardView(
-                    card: card,
+                // 머리말은 두지 않는다. 화면 제목과 안내 줄이 같은 말을 한다.
+                ActionCard(
+                    header: nil,
+                    phrase: card.content,
+                    sourceSentences: card.sourceTexts,
+                    isSelected: card.isSelected,
                     onToggle: { model.toggle(card.id) },
                     onEdit: { model.startEdit(card.id) }
                 )
@@ -150,44 +154,5 @@ struct ActionSuggestView: View {
                 .dsPrimary(fullWidth: true)
                 .padding(.bottom, DSSpacing.s6)
         }
-    }
-}
-
-/// 제안 카드 하나. 문구 아래 근거 문장.
-struct ActionSuggestCardView: View {
-    let card: ActionSuggestModel.Card
-    let onToggle: () -> Void
-    let onEdit: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: DSSpacing.s2) {
-            Button(action: onToggle) { cardBody }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(card.isSelected ? [.isSelected] : [])
-            Button(action: onEdit) {
-                Image(systemName: "pencil")
-                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-            }
-            .accessibilityLabel("문구 고치기")
-        }
-        .padding(.trailing, DSSpacing.s1)
-        .background(
-            card.isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-    }
-
-    private var cardBody: some View {
-        HStack(alignment: .top, spacing: DSSpacing.s3) {
-            DSCheckMark(isOn: card.isSelected)
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(card.content).font(.headline)
-                ForEach(Array(card.sourceTexts.enumerated()), id: \.offset) { _, text in
-                    Text("“\(text)”").sentenceStyle(.footnote).foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(DSSpacing.s4)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 }
