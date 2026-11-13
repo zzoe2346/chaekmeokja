@@ -41,6 +41,8 @@ struct PhotoViewer: View {
                 }
                 .toolbarBackground(.hidden, for: .navigationBar)
         }
+        // 바탕이 늘 검정이라 닫기 유리도 다크 값으로 그린다.
+        .environment(\.colorScheme, .dark)
     }
 
     @ViewBuilder

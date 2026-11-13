@@ -348,6 +348,8 @@ private struct CapturedPhotoViewer<Actions: View>: View {
             .padding(.horizontal, DSSpacing.s4)
             .padding(.bottom, DSSpacing.s2)
         }
+        // 바탕이 늘 검정이라 닫기 유리도 다크 값으로 그린다.
+        .environment(\.colorScheme, .dark)
     }
 }
 
