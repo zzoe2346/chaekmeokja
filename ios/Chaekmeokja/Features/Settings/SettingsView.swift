@@ -17,6 +17,9 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("설정")
+        // 서재에서 푸시로 연다(IOS-23). 큰 제목이면 밀려 들어오는 동안 서재의 맞춤 큰 제목(책 그림 + "서재")과
+        // 같은 자리에 겹쳐 그려진다(QA10-01). 다른 푸시 화면처럼 작은 제목(IOS-28).
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             let model = self.model ?? appModel.makeSettingsModel()
             self.model = model
