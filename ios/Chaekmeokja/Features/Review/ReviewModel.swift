@@ -246,12 +246,17 @@ final class ReviewModel {
         photos.isEmpty ? "" : "\(index + 1) / \(photos.count)"
     }
 
-    /// "소화 중" 띠의 "N장 중 M장". 다 소화했으면 nil.
-    var progressText: String? {
+    /// "소화 중" 띠에 넘길 소화한 장 수. 다 소화했으면 nil.
+    var digestProgress: ReviewDigestProgress? {
         let total = photos.count
         let done = photos.filter { [.ready, .lowOcr, .failed].contains($0.status) }.count
         guard total > 0, done < total else { return nil }
-        return "\(total)장 중 \(done)장"
+        return ReviewDigestProgress(done: done, total: total)
+    }
+
+    /// "소화 중" 띠의 "N장 중 M장". 다 소화했으면 nil.
+    var progressText: String? {
+        digestProgress.map { "\($0.total)장 중 \($0.done)장" }
     }
 
     private var hasDigesting: Bool {
@@ -917,4 +922,10 @@ enum ReviewEmptyState: Equatable {
         case .notUploaded: "사진을 찍은 기기에서 앱을 열면 사진이 올라가요. 그다음 여기서 문장을 고를 수 있어요"
         }
     }
+}
+
+/// 되짚어 보기 "소화 중" 띠의 소화한 장 수와 전체 장 수.
+struct ReviewDigestProgress: Equatable {
+    let done: Int
+    let total: Int
 }

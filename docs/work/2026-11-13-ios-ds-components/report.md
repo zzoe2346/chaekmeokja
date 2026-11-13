@@ -10,15 +10,18 @@ Reviewed: none
 ## Read first
 <!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
 - slice: 단위가 여섯 개다. 버튼·토큰(2, 4)과 컴포넌트(1, 3)는 서로 기다리지 않아 폴더를 둘로 나눴어야 했다. 같은 파일(ReviewView, CaptureView, SummaryView, BookDetailView)을 고쳐 한 스택으로 둔다
+- 1: 분석 실패(`failed`) 사진도 `WarningCard(.unreadable)`라 "사진이 흐려서 표시한 문장을 찾지 못했어요"가 나온다(spec이 `lowOcr`·`failed`를 한 카드로 묶음). 실패 문구를 따로 둘지 정할 것
 
 ## Assumptions
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
 - slice: spec `screens:` 보드는 캔버스에서 다시 읽지 않았다. /design이 같은 날 읽고 버전을 적었고, 시안과 다른 점이 spec에 있다
 - slice: V10·V12·V16은 여러 화면에 걸친 셈이라 그 셈이 처음 맞는 단위 2에 모은다(Review "저장", Summary, MySentences 버튼 포함)
 - slice: V14의 `Color.accentColor` 0번은 책 상세 칩을 지우는 단위 3 뒤 단위 4에 둔다
+- 1: spec의 `ReviewModel.progress: ReviewProgress?`는 이미 있는 서버 `progress` 속성과 APIClient `ReviewProgress` 타입과 겹쳐 `digestProgress: ReviewDigestProgress?`로 이름을 바꿨다
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 1: spec "고칠 머지된 테스트: 없음"은 copy-tidy 머지 전에 쓰였다. 그 뒤 머지된 대조군 `SameWordsSourceTests` V9(`Button("건너뛰기")`)·`FailureCopyTests` V16(`Text("소화 중")`)이 부딪혀 옛·새 모양을 둘 다 받게 고친 폴더 없는 PR #324를 먼저 머지한다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -26,6 +29,14 @@ Reviewed: none
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+| 1: `failed` 사진에도 "흐려서" 문구 | Medium | kept | spec Design이 `lowOcr`·`failed`를 한 `WarningCard(.unreadable)`로 정했다. 500·데이터 어긋남이 아니라 문구 문제. Read first | 1 |
+| 1: `onSecondary`의 `.useAsIs: break`가 늘어난 보조 버튼을 조용히 삼킴 | Low | kept | `.unreadable`에 나오지 않는 값. 보조 목록은 V1이 본다 | 1 |
+| 1: "소화 중" 카드와 위 업로드 띠(전체 너비) 모양이 다름 | Low | kept | 업로드 띠는 DS 컴포넌트가 없어 spec이 그대로 둠. 시뮬레이터 QA | 1 |
+| 1: V2 대조군 `manualInputButton`은 선언 줄만으로 통과 | Low | kept | spec 문구대로. 한도 판정은 `ReviewManualInputTests` | 1 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 1: V5는 `ProgressBanner(` 문자열만 센다. `digestProgress`의 `done`·`total`을 바꿔 넘겨도 통과
+- 1: V2는 `onSecondary`가 `.typeManually`→`startManualInput()`으로 이어지는지 보지 않는다
+- 1: 꺼진 보조 버튼이 실제로 눌리지 않는지는 `parts.isEnabled`와 `.disabled(` 문자열까지만 본다
+- 1: `digestProgress`가 `failed`를 소화로 세는 것은 새 테스트가 보지 않는다

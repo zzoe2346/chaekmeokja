@@ -160,14 +160,10 @@ struct ReviewView: View {
             .padding(DSSpacing.s3)
             .background(DSColor.warningTint)
         }
-        if let progress = model.progressText {
-            HStack {
-                Text("소화 중").font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(progress).font(.footnote).foregroundStyle(DSColor.inkSecondary)
-            }
-            .padding(DSSpacing.s3)
-            .background(DSColor.brandTint)
+        if let progress = model.digestProgress {
+            ProgressBanner(done: progress.done, total: progress.total)
+                .padding(.horizontal, DSSpacing.s4)
+                .padding(.top, DSSpacing.s2)
         }
     }
 
@@ -225,19 +221,18 @@ struct ReviewView: View {
             }
         case .lowOcr, .failed:
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Label("글자를 잘 읽지 못했어요", systemImage: "exclamationmark.triangle")
-                        .font(.subheadline.weight(.semibold))
-                    Button("다시 찍기") { model.retake() }
-                        .dsPrimary()
-                    manualInputButton
-                    Button("건너뛰기") { Task { await model.skip() } }
-                        .font(.subheadline)
-                        .dsText()
-                }
-                .padding(DSSpacing.s3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
+                WarningCard(
+                    kind: .unreadable,
+                    disabledSecondaries: model.canAddManualText ? [] : [.typeManually],
+                    onPrimary: { model.retake() },
+                    onSecondary: { secondary in
+                        switch secondary {
+                        case .typeManually: startManualInput()
+                        case .skip: Task { await model.skip() }
+                        case .useAsIs: break
+                        }
+                    }
+                )
                 manualRows(photo)
             }
         case .ready:
@@ -293,14 +288,16 @@ struct ReviewView: View {
         manualEdit = ManualEdit(index: index)
     }
 
+    private func startManualInput() {
+        manualText = ""
+        manualEdit = ManualEdit(index: nil)
+    }
+
     private var manualInputButton: some View {
-        Button("직접 입력하기") {
-            manualText = ""
-            manualEdit = ManualEdit(index: nil)
-        }
-        .font(.subheadline)
-        .dsText()
-        .disabled(!model.canAddManualText)
+        Button("직접 입력하기") { startManualInput() }
+            .font(.subheadline)
+            .dsText()
+            .disabled(!model.canAddManualText)
     }
 
     @ViewBuilder

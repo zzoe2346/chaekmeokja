@@ -40,7 +40,7 @@ public struct WarningCard: View {
         }
     }
 
-    public enum Secondary: Equatable, Sendable {
+    public enum Secondary: Hashable, Sendable {
         case useAsIs
         case typeManually
         case skip
@@ -63,15 +63,18 @@ public struct WarningCard: View {
     }
 
     let kind: Kind
+    let disabledSecondaries: Set<Secondary>
     let onPrimary: @MainActor () -> Void
     let onSecondary: @MainActor (Secondary) -> Void
 
     public init(
         kind: Kind,
+        disabledSecondaries: Set<Secondary> = [],
         onPrimary: @escaping @MainActor () -> Void,
         onSecondary: @escaping @MainActor (Secondary) -> Void
     ) {
         self.kind = kind
+        self.disabledSecondaries = disabledSecondaries
         self.onPrimary = onPrimary
         self.onSecondary = onSecondary
     }
@@ -84,7 +87,9 @@ public struct WarningCard: View {
             message: kind.message,
             primary: DSPartAction(title: kind.primaryTitle, perform: onPrimary),
             secondaries: kind.secondaries.map { secondary in
-                DSPartAction(title: secondary.title) { onSecondary(secondary) }
+                DSPartAction(title: secondary.title, isEnabled: !disabledSecondaries.contains(secondary)) {
+                    onSecondary(secondary)
+                }
             }
         )
     }
@@ -120,6 +125,7 @@ public struct WarningCard: View {
                         Text(secondary.title).frame(maxWidth: .infinity)
                     }
                     .dsSecondary()
+                    .disabled(!secondary.isEnabled)
                 }
             }
         }
