@@ -12,6 +12,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | `auth` | 애플 로그인과 첫 가입(AUTH-01), 토큰 갱신·로그아웃·탈취 감지(AUTH-02), `GET /me`. 공급자 검증은 `ProviderTokenVerifier`로 감싸고 애플만 있다. 컨트롤러가 아닌 핸들러도 기본 닫힘 | | 완료 #18 #19 #28 #29 |
 |  |  | 나이 확인·약관 기록(AUTH-04, `POST /me/agreements`). settings와 함께 `2026-11-04-user-settings`에서 했다 | | 완료 #52 |
+|  |  | 가입 동의 화면 AI 처리 동의(AUTH-04 바뀜, AUTH-05, SEO-84). 서버 버전 기록과 앱 네 체크를 `2026-11-13-user-ai-consent`에서 했다 | | 완료 #354~#357 (고칠 머지된 테스트 #353) |
 |  |  | 다른 공급자(카카오·구글·네이버), 계정 연결(AUTH-03) | 두 번째 공급자를 붙일 때 | |
 | 2 | `settings` | `PATCH /me/settings`, `DELETE /me`(애플 토큰 해지 포함), 기기 등록 | | 완료 #49 #50 #51 #53 #54 |
 | 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | | 완료 #57 #58 #59 #60 #61 #62 |
