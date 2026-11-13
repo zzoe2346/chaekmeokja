@@ -19,6 +19,7 @@ import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.highlight.Highlights;
+import com.chaekmeokja.highlight.RecentHighlight;
 import com.chaekmeokja.highlight.ReviewHighlight;
 import com.chaekmeokja.reminder.TodayReviews;
 import com.chaekmeokja.review.Reviews;
@@ -78,10 +79,19 @@ public class LibraryService {
 		var openSession = sessions.openSession(userId).orElse(null);
 		List<BookSummary> reading = books.readingBooks(userId, policies.libraryReadingBooksLimit());
 		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), reading, counts.reading(),
-				counts.finished(), highlights.recent(userId, policies.libraryRecentHighlightsLimit()),
+				counts.finished(), recentHighlights(userId),
 				byPublicId(books.idsOf(userId, reading.stream().map(BookSummary::id).toList()),
 						ids -> highlights.countByBook(userId, ids)),
 				todayReview(userId));
+	}
+
+	/** LIB-01. 문장의 책 제목은 book에서 붙인다(QA10-09) */
+	private List<RecentHighlightLine> recentHighlights(long userId) {
+		List<RecentHighlight> recent = highlights.recent(userId, policies.libraryRecentHighlightsLimit());
+		Map<Long, String> titles = books.titles(recent.stream().map(RecentHighlight::bookId).distinct().toList());
+		return recent.stream()
+			.map(h -> new RecentHighlightLine(h.publicId(), h.text(), titles.get(h.bookId()), h.page()))
+			.toList();
 	}
 
 	/** RVW-04. 오늘 행이 없으면 reminder가 그 자리에서 만든다. 글·쪽·남긴 시각은 highlight, 책 제목은 book에서 붙인다 */

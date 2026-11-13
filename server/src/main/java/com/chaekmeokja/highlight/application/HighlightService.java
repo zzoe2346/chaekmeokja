@@ -19,6 +19,7 @@ import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.HighlightsConfirmed;
 import com.chaekmeokja.highlight.NewHighlight;
+import com.chaekmeokja.highlight.RecentHighlight;
 import com.chaekmeokja.highlight.ReviewCandidate;
 import com.chaekmeokja.highlight.ReviewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
@@ -135,11 +136,12 @@ public class HighlightService implements Highlights {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<HighlightText> recent(long userId, int limit) {
-		return highlights
-			.findByUserIdAndReviewStatusAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(userId, CONFIRMED, Limit.of(limit))
-			.stream()
-			.map(h -> new HighlightText(h.id(), h.publicId(), h.shownText()))
+	public List<RecentHighlight> recent(long userId, int limit) {
+		List<Highlight> rows = highlights
+			.findByUserIdAndReviewStatusAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(userId, CONFIRMED, Limit.of(limit));
+		Map<Long, Integer> pages = pagesOf(rows);
+		return rows.stream()
+			.map(h -> new RecentHighlight(h.id(), h.publicId(), h.shownText(), h.bookId(), pages.get(h.imageId())))
 			.toList();
 	}
 

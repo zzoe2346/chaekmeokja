@@ -156,6 +156,8 @@ private struct SettingsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        // 토글은 시스템 초록이 아닌 강조색(design-system.md 토글, QA10-08).
+        .tint(DSColor.brand)
         .alert(
             "올리는 중인 사진이 있어요",
             isPresented: Binding(

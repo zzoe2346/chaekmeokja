@@ -8,6 +8,7 @@ import com.chaekmeokja.library.application.Library;
 import com.chaekmeokja.library.application.PendingLine;
 import com.chaekmeokja.library.application.PendingReview;
 import com.chaekmeokja.library.application.PendingSuggestion;
+import com.chaekmeokja.library.application.RecentHighlightLine;
 import com.chaekmeokja.library.application.TodayReviewLine;
 import com.chaekmeokja.session.OpenSession;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -25,7 +26,7 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 		return new LibraryResponse(OpenSessionItem.from(library.openSession()),
 				library.pending().stream().map(PendingItem::from).toList(), library.pendingTotal(), library.readingBooks().stream().map(b -> ReadingBook.from(b, library.highlightCounts().getOrDefault(b.id(), 0))).toList(),
 				library.readingBookTotal(), library.finishedBookCount(), TodayReviewItem.from(library.todayReview()),
-				library.recentHighlights().stream().map(h -> new RecentHighlight(h.publicId(), h.text())).toList());
+				library.recentHighlights().stream().map(RecentHighlight::from).toList());
 	}
 
 	/** 오늘의 복습(RVW-04, docs/work/2026-11-06-reminder-daily-review/spec.md). 없으면 {@code null} */
@@ -43,8 +44,13 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 	record ReviewHighlightItem(String id, String text, String bookTitle, @Nullable Integer page, Instant savedAt) {
 	}
 
-	/** 최근에 남긴 문장 한 줄(LIB-01) */
-	record RecentHighlight(String id, String text) {
+	/** 최근에 남긴 문장 한 줄(LIB-01). 어느 책 몇 쪽인지 함께 준다(QA10-09) */
+	record RecentHighlight(String id, String text, String bookTitle, @Nullable Integer page) {
+
+		static RecentHighlight from(RecentHighlightLine line) {
+			return new RecentHighlight(line.highlightId(), line.text(), line.bookTitle(), line.page());
+		}
+
 	}
 
 	/** 열린 세션({@code docs/work/2026-11-05-session-reading/spec.md} "GET /library의 openSession"). 없으면 {@code null} */

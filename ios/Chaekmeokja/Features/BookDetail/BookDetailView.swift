@@ -28,6 +28,8 @@ struct BookDetailView: View {
                 ProgressView()
             }
         }
+        // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다(QA10-06).
+        .navigationTitle(model?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             let model =
@@ -179,6 +181,10 @@ private struct BookDetailContent: View {
                                 .monospacedDigit()
                                 .foregroundStyle(DSColor.inkSecondary)
                         }
+                    }
+                    if let more = model.moreSessionsText {
+                        Button(more) { model.showAllSessions() }
+                            .foregroundStyle(DSColor.brand)
                     }
                     if let limit = model.sessionsLimitText {
                         Text(limit)

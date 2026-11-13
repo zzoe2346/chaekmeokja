@@ -31,6 +31,8 @@ struct HighlightDetailView: View {
                 ProgressView()
             }
         }
+        // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
+        .navigationTitle("문장")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let model, model.phase == .loaded {

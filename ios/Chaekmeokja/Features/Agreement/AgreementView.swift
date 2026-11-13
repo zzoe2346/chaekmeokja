@@ -22,6 +22,7 @@ struct AgreementView: View {
                     Text("만 14세 이상이에요").font(.body.weight(.semibold))
                 }
                 .toggleStyle(.switch)
+                .tint(DSColor.brand)  // QA10-08
                 .frame(minHeight: 56)
                 Divider()
                 linkRow("이용약관", detail: nil, action: model.openTerms)

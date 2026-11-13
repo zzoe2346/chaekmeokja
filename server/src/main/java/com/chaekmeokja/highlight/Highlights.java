@@ -28,7 +28,7 @@ public interface Highlights {
 	List<HighlightRef> refs(Collection<Long> highlightIds);
 
 	/** 그 사용자가 최근에 남긴 문장({@code confirmed}이고 지우지 않은 것) 최대 {@code limit}개, 최근 순(LIB-01 서재) */
-	List<HighlightText> recent(long userId, int limit);
+	List<RecentHighlight> recent(long userId, int limit);
 
 	/** 책 내부 ID별 문장 수({@code confirmed}이고 지우지 않은 것). 문장이 없는 책은 빠진다(LIB-01·04) */
 	Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds);

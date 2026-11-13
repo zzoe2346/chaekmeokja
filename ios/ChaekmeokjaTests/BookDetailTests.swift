@@ -63,7 +63,7 @@ struct BookDetailTests {
     }
 
     @Test(
-        "LIB-04 V22 세션 readSeconds 2520 → \"42분\" / 119 → \"1분\" / 30 → \"1분 미만\" / startedAt 2026-11-07 → \"11월 7일\", 2025-12-30 → \"2025년 12월 30일\" / sessions 20개, sessionTotal 25 → \"최근 20번만 보여요\". 대조군: sessionTotal 20 → 그 줄 없음 / sessions [] → 독서 기록 칸 없음"
+        "LIB-04 V22 세션 readSeconds 2520 → \"42분\" / 119 → \"1분\" / 30 → \"1분 미만\" / startedAt 2026-11-07 → \"11월 7일\", 2025-12-30 → \"2025년 12월 30일\" / sessions 20개, sessionTotal 25 → 3줄, 더 보기를 누르면 20줄과 \"최근 20번만 보여요\"(QA10-10). 대조군: sessionTotal 20 → 그 줄 없음 / sessions [] → 독서 기록 칸 없음"
     )
     func sessionRows() async throws {
         let sessions = [
@@ -99,6 +99,9 @@ struct BookDetailTests {
         )
         await limited.model.onAppear()
 
+        #expect(limited.model.sessionRows.count == 3)
+        #expect(limited.model.sessionsLimitText == nil)
+        limited.model.showAllSessions()
         #expect(limited.model.sessionRows.count == 20)
         #expect(limited.model.sessionsLimitText == "최근 20번만 보여요")
 
@@ -108,6 +111,7 @@ struct BookDetailTests {
                 .success(Fixtures.book(sessions: Fixtures.sessions(from: 1, count: 20), sessionTotal: 20)))
         )
         await complete.model.onAppear()
+        complete.model.showAllSessions()
 
         #expect(complete.model.sessionRows.count == 20)
         #expect(complete.model.sessionsLimitText == nil)

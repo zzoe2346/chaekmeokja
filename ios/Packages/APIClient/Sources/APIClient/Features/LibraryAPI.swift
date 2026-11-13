@@ -123,10 +123,16 @@ public struct Library: Sendable, Equatable, Codable {
     public struct RecentHighlight: Sendable, Equatable, Codable {
         public var id: String
         public var text: String
+        /// 책 제목(QA10-09). 칸을 더하기 전 서버면 nil이고, 그때는 출처 줄을 빼고 보인다.
+        public var bookTitle: String?
+        /// 사진 쪽수. 쪽수가 없는 사진이거나 옛 서버면 nil.
+        public var page: Int?
 
-        public init(id: String, text: String) {
+        public init(id: String, text: String, bookTitle: String? = nil, page: Int? = nil) {
             self.id = id
             self.text = text
+            self.bookTitle = bookTitle
+            self.page = page
         }
     }
 }

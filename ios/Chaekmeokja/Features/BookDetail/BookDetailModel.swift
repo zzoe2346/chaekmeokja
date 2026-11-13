@@ -88,6 +88,8 @@ final class BookDetailModel {
     private let bookEditAPI: any BookEditAPI
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
+    /// "기록 N개 더 보기"를 눌렀다(QA10-10).
+    private(set) var showsAllSessions = false
     private let openRoute: @MainActor (AppRoute) -> Void
     private let onBookChanged: @MainActor () -> Void
     private let onDeleted: @MainActor () -> Void
@@ -161,7 +163,9 @@ final class BookDetailModel {
 
     var sessionRows: [SessionRow] {
         let now = now()
-        return (book?.sessions ?? []).map { session in
+        let sessions = book?.sessions ?? []
+        let shown = showsAllSessions ? sessions : Array(sessions.prefix(Self.previewCount))
+        return shown.map { session in
             SessionRow(
                 id: session.id,
                 dateText: RelativeDay.dayText(for: session.startedAt, now: now, timeZone: timeZone),
@@ -171,9 +175,22 @@ final class BookDetailModel {
         }
     }
 
-    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요".
+    /// 최신 3개 밖의 기록이 있으면 "기록 N개 더 보기"(QA10-10). 펴면 nil.
+    var moreSessionsText: String? {
+        guard !showsAllSessions else { return nil }
+        let hidden = (book?.sessions.count ?? 0) - Self.previewCount
+        return hidden > 0 ? "기록 \(hidden)개 더 보기" : nil
+    }
+
+    func showAllSessions() {
+        showsAllSessions = true
+    }
+
+    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
     var sessionsLimitText: String? {
-        guard let book, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else { return nil }
+        guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {
+            return nil
+        }
         return "최근 \(book.sessions.count)번만 보여요"
     }
 
