@@ -21,6 +21,9 @@ struct ActionSuggestView: View {
                             .padding(.top, DSSpacing.s3)
                         content
                     }
+                    // 폭을 화면에 고정한다. 없으면 만드는 중(좁은 한 줄)에서 제안 카드로 바뀔 때
+                    // 묶음 폭이 애니메이션으로 커지며 카드 글자가 다시 줄바꿈된다(QA10-02).
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 bottom
             }
