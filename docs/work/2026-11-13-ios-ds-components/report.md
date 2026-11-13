@@ -48,6 +48,8 @@ Reviewed: none
 | 4: 20pt 카드가 `DSRadius.lg`(16)로 겉모습이 조금 바뀜 | Low | kept | spec 모서리 표대로. 규칙 "본문 카드 16pt" | 4 |
 | 4: 가린 이메일 줄 글자가 `.footnote` → `.subheadline` | Low | kept | spec 두 줄 행 규칙. 화면 표시용, 로그에 나가지 않음 | 4 |
 | 4: `.regularMaterial` 아래 띠 모서리도 `lg` | Low | kept | spec 모서리 표 | 4 |
+| 5: 책 추가 닫기가 시스템 닫기 모양으로 바뀜, 버리기 확인은 V17이 보지 않음 | Low | kept | 분기와 확인창은 그대로. 버리기 확인은 edit-flow의 머지된 테스트가 본다 | 5 |
+| 5: 닫기 이름 셈이 3줄 안 다른 뷰의 이름도 받음 | Low | kept | spec 문구대로. 지금 8곳 모두 바로 아래 줄 | 5 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -64,3 +66,5 @@ Reviewed: none
 - 4: V15는 둘째 줄이 `inkSecondary`인지 보지 않는다(줄 간격·글자 크기만)
 - 4: V14는 그 네 표기만 센다. `.foregroundColor(.secondary)` 같은 다른 표기는 잡지 않는다(지금 Features에 없음)
 - 4: V13은 `DSRadius.sm`·`.lg`가 맞는 자리에 쓰였는지, 해보기 카드 배경이 `brandTint`인지 보지 않는다
+- 5: V18은 문자열만 본다. 작은 제목으로 그려지는지, 책 상세가 `isRoot == false`·`bookId`로 여는지(호출부)는 보지 않는다
+- 5: V17은 VoiceOver가 실제로 "닫기"로 읽는지 보지 않는다

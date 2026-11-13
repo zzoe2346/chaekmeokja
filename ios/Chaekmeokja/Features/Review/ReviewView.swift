@@ -30,6 +30,7 @@ struct ReviewView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { Task { await model.closeReview() } }
+                            .accessibilityLabel("닫기")
                             .disabled(model.isSaving || model.isCompleting)
                     }
                 }
@@ -648,6 +649,7 @@ private struct ReviewOriginalViewer: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }
+                            .accessibilityLabel("닫기")
                     }
                 }
         }

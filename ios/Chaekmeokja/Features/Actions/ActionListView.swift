@@ -43,6 +43,8 @@ struct ActionListView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
             .navigationTitle(title)
+            // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28).
+            .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
             .onAppear { Task { await model.appear() } }
             .safeAreaInset(edge: .bottom) { banner }
             // 띠가 새로 뜨면 VoiceOver로 읽어 준다(설정 띠와 같은 방법). 같은 글이 이어져도 번호로 안다.

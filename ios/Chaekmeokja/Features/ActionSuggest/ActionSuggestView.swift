@@ -33,6 +33,7 @@ struct ActionSuggestView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { model.close() }
+                        .accessibilityLabel("닫기")
                 }
             }
         }

@@ -37,9 +37,10 @@ struct BookAddView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("닫기", systemImage: "xmark") {
+                    Button(role: .close) {
                         if model.isDirty { isConfirmingDiscard = true } else { dismiss() }
                     }
+                    .accessibilityLabel("닫기")
                     .confirmationDialog("적은 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("적은 내용 버리기", role: .destructive) { dismiss() }
                         Button("계속 쓰기", role: .cancel) {}
