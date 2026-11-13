@@ -88,9 +88,8 @@ final class BookDetailModel {
     private let bookEditAPI: any BookEditAPI
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
-    private let shortSessionSeconds: Int?
-    /// "짧은 기록 N개 보기"를 눌렀다(QA10-10).
-    private(set) var showsShortSessions = false
+    /// "기록 N개 더 보기"를 눌렀다(QA10-10).
+    private(set) var showsAllSessions = false
     private let openRoute: @MainActor (AppRoute) -> Void
     private let onBookChanged: @MainActor () -> Void
     private let onDeleted: @MainActor () -> Void
@@ -107,7 +106,6 @@ final class BookDetailModel {
     /// - Parameters:
     ///   - titleMaxLength: app-config `bookTitleMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
     ///   - authorMaxLength: app-config `bookAuthorMaxLength`. 같음.
-    ///   - shortSessionSeconds: app-config `bookDetailShortSessionSeconds`. 이보다 짧고 문장 0개인 기록은 접는다. nil이면 접지 않는다.
     ///   - openRoute: 문장·해보기 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
     ///   - onBookChanged: 고치기·상태 바꾸기·지우기가 성공한 뒤. 서재가 다음에 보일 때 다시 부르게 한다.
     ///   - onDeleted: 지우기가 204 또는 404일 때. 부르는 쪽이 서재로 돌아간다.
@@ -121,7 +119,6 @@ final class BookDetailModel {
         actionsAPI: any ActionsAPI,
         titleMaxLength: Int? = nil,
         authorMaxLength: Int? = nil,
-        shortSessionSeconds: Int? = nil,
         openRoute: @escaping @MainActor (AppRoute) -> Void,
         onBookChanged: @escaping @MainActor () -> Void = {},
         onDeleted: @escaping @MainActor () -> Void = {},
@@ -137,7 +134,6 @@ final class BookDetailModel {
         self.actionsAPI = actionsAPI
         self.titleMaxLength = titleMaxLength
         self.authorMaxLength = authorMaxLength
-        self.shortSessionSeconds = shortSessionSeconds
         self.openRoute = openRoute
         self.onBookChanged = onBookChanged
         self.onDeleted = onDeleted
@@ -168,7 +164,7 @@ final class BookDetailModel {
     var sessionRows: [SessionRow] {
         let now = now()
         let sessions = book?.sessions ?? []
-        let shown = showsShortSessions ? sessions : sessions.filter { !isShort($0) }
+        let shown = showsAllSessions ? sessions : Array(sessions.prefix(Self.previewCount))
         return shown.map { session in
             SessionRow(
                 id: session.id,
@@ -179,26 +175,22 @@ final class BookDetailModel {
         }
     }
 
-    /// 접어 둔 짧은 기록이 있으면 "짧은 기록 N개 보기"(QA10-10). 펴면 nil.
-    var shortSessionsText: String? {
-        guard !showsShortSessions else { return nil }
-        let count = (book?.sessions ?? []).filter(isShort).count
-        return count > 0 ? "짧은 기록 \(count)개 보기" : nil
+    /// 최신 3개 밖의 기록이 있으면 "기록 N개 더 보기"(QA10-10). 펴면 nil.
+    var moreSessionsText: String? {
+        guard !showsAllSessions else { return nil }
+        let hidden = (book?.sessions.count ?? 0) - Self.previewCount
+        return hidden > 0 ? "기록 \(hidden)개 더 보기" : nil
     }
 
-    func showShortSessions() {
-        showsShortSessions = true
+    func showAllSessions() {
+        showsAllSessions = true
     }
 
-    /// 실수로 시작했다 끝낸 기록: 기준보다 짧고 문장이 없다.
-    private func isShort(_ session: BookSession) -> Bool {
-        guard let shortSessionSeconds else { return false }
-        return session.readSeconds < shortSessionSeconds && session.highlightCount == 0
-    }
-
-    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요".
+    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
     var sessionsLimitText: String? {
-        guard let book, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else { return nil }
+        guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {
+            return nil
+        }
         return "최근 \(book.sessions.count)번만 보여요"
     }
 

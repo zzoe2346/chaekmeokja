@@ -70,7 +70,6 @@ chaekmeokja:
     # P-SES-02. 시작 후 이 시간이 지나면 세션이 끝난 것으로 닫고, 읽은 시간도 여기서 끊는다. 앱에 내려주지 않는다
     session-auto-end-after: 6h
     book-detail-sessions-limit: 20 # LIB-04, 넘으면 sessionTotal로 전체 수만 보인다
-    book-detail-short-session-seconds: 60 # QA10-10, 이보다 짧고 문장 0개인 기록은 책 상세에서 접는다. 앱에 내려준다
     # 사진(docs/work/2026-11-05-photo-capture/spec.md "설정"). 앱에 내려주지 않는다
     photo-max-bytes: 8MB # 넘으면 413 PHOTO_TOO_LARGE
     photo-upload-url-ttl: 10m # 업로드 주소 유효 시간

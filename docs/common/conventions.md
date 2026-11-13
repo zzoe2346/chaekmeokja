@@ -174,9 +174,9 @@ stateDiagram-v2
     "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100, "reviewManualTextsMax": 10,
     "highlightEditMaxLength": 2000,
     "photoClientOcrMaxBytes": 262144, "photoClientOcrMaxLines": 300, "photoClientOcrMaxWordsPerLine": 120,
-    "photoClientOcrMaxLineChars": 500, "bookDetailShortSessionSeconds": 60
+    "photoClientOcrMaxLineChars": 500
   }
 }
 ```
 
-앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. `bookDetailShortSessionSeconds`보다 짧고 문장이 0개인 독서 기록은 책 상세에서 접어 두고 "짧은 기록 N개 보기"로 편다(QA10-10). `agreements`는 지금 이용약관·개인정보 처리방침 버전이고, `GET /me`의 `agreements`가 `null`이거나 버전이 다르면 앱이 나이 확인·약관 고지 화면을 띄운다(AUTH-04). 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.
+앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. `agreements`는 지금 이용약관·개인정보 처리방침 버전이고, `GET /me`의 `agreements`가 `null`이거나 버전이 다르면 앱이 나이 확인·약관 고지 화면을 띄운다(AUTH-04). 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.

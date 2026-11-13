@@ -21,37 +21,29 @@ struct QA10ModelTests {
     }
 
     @Test(
-        "LIB-04 QA10-10 기준 60초, 세션 30초·문장 0 / 59초·문장 0 / 30초·문장 1 / 60초·문장 0 → 독서 기록 2줄(ses_3, ses_4), \"짧은 기록 2개 보기\" / 누르면 4줄, 그 줄 없음. 대조군: 기준 nil → 4줄, 그 줄 없음"
+        "LIB-04 QA10-10 독서 기록 5개(최신순) → ses_1~ses_3 3줄, \"기록 2개 더 보기\" / 누르면 5줄, 그 줄 없음. 대조군: 3개 → 3줄, 그 줄 없음"
     )
-    func shortSessionsFold() async throws {
-        let sessions = [
-            Fixtures.session(
-                "ses_1", startedAt: Fixtures.date("2026-11-07T03:00:00Z"), readSeconds: 30, highlightCount: 0),
-            Fixtures.session(
-                "ses_2", startedAt: Fixtures.date("2026-11-07T02:00:00Z"), readSeconds: 59, highlightCount: 0),
-            Fixtures.session(
-                "ses_3", startedAt: Fixtures.date("2026-11-07T01:00:00Z"), readSeconds: 30, highlightCount: 1),
-            Fixtures.session(
-                "ses_4", startedAt: Fixtures.date("2026-11-07T00:00:00Z"), readSeconds: 60, highlightCount: 0),
-        ]
-        let book = Fixtures.book(sessions: sessions, sessionTotal: 4)
+    func sessionsFoldAfterThree() async throws {
+        let five = BookDetailHarness(
+            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(sessions: Fixtures.sessions(from: 1, count: 5)))))
+        await five.model.onAppear()
+        let ids = five.model.sessionRows.map(\.id)
 
-        let folded = BookDetailHarness(bookDetailAPI: FakeBookDetailAPI(.success(book)), shortSessionSeconds: 60)
-        await folded.model.onAppear()
+        #expect(ids == ["ses_1", "ses_2", "ses_3"])
+        #expect(five.model.moreSessionsText == "기록 2개 더 보기")
 
-        #expect(folded.model.sessionRows.map(\.id) == ["ses_3", "ses_4"])
-        #expect(folded.model.shortSessionsText == "짧은 기록 2개 보기")
+        five.model.showAllSessions()
 
-        folded.model.showShortSessions()
+        #expect(five.model.sessionRows.count == 5)
+        #expect(Array(five.model.sessionRows.map(\.id).prefix(3)) == ids)
+        #expect(five.model.moreSessionsText == nil)
 
-        #expect(folded.model.sessionRows.map(\.id) == ["ses_1", "ses_2", "ses_3", "ses_4"])
-        #expect(folded.model.shortSessionsText == nil)
+        // 대조군: 3개면 접을 것이 없다
+        let three = BookDetailHarness(
+            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(sessions: Fixtures.sessions(from: 1, count: 3)))))
+        await three.model.onAppear()
 
-        // 대조군: 옛 캐시라 기준이 없으면 접지 않는다
-        let plain = BookDetailHarness(bookDetailAPI: FakeBookDetailAPI(.success(book)))
-        await plain.model.onAppear()
-
-        #expect(plain.model.sessionRows.map(\.id) == ["ses_1", "ses_2", "ses_3", "ses_4"])
-        #expect(plain.model.shortSessionsText == nil)
+        #expect(three.model.sessionRows.count == 3)
+        #expect(three.model.moreSessionsText == nil)
     }
 }

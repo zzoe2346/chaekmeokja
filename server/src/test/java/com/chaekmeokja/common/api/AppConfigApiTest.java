@@ -52,7 +52,6 @@ class AppConfigApiTest {
 		assertThat(actual.get("policies").get("deletionReasonMaxLength").asInt()).as("SET-05 삭제 사유 최대 길이").isEqualTo(200);
 		assertThat(actual.get("policies").get("bookTitleMaxLength").asInt()).as("LIB-03 책 제목 최대 길이").isEqualTo(100);
 		assertThat(actual.get("policies").get("bookAuthorMaxLength").asInt()).as("LIB-03 저자 최대 길이").isEqualTo(100);
-		assertThat(actual.get("policies").get("bookDetailShortSessionSeconds").asInt()).as("QA10-10 짧은 독서 기록 기준(초)").isEqualTo(60);
 		assertThat(actual.get("minSupportedVersion").asString()).isEqualTo("1.0.0");
 		assertThat(actual.get("latestVersion").asString()).isNotBlank();
 		assertThat(actual.has("updateMessage")).as("값이 없어도 키는 내려준다").isTrue();

@@ -179,8 +179,7 @@ struct BookDetailHarness {
         actionsAPI: FakeActionsAPI = FakeActionsAPI(
             todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
         now: Date = BookDetailFixtures.now,
-        timeZone: TimeZone = BookDetailFixtures.seoul,
-        shortSessionSeconds: Int? = nil
+        timeZone: TimeZone = BookDetailFixtures.seoul
     ) {
         self.bookDetailAPI = bookDetailAPI
         self.highlightsAPI = highlightsAPI
@@ -192,7 +191,6 @@ struct BookDetailHarness {
             bookDetailAPI: bookDetailAPI,
             highlightsAPI: highlightsAPI,
             actionsAPI: actionsAPI,
-            shortSessionSeconds: shortSessionSeconds,
             openRoute: { route in recorder.routes.append(route) },
             now: { now },
             timeZone: timeZone

@@ -43,7 +43,6 @@ public record PolicyProperties(
 		@Positive int libraryReadingBooksLimit, // LIB-01, 서재 홈의 읽는 책 최대 권수
 		@NotNull Duration sessionAutoEndAfter, // P-SES-02, 시작 후 이만큼 지나면 세션이 끝난다. 앱에 내려주지 않는다
 		@Positive int bookDetailSessionsLimit, // LIB-04, 책 상세의 끝난 세션 최대 개수
-		@Positive int bookDetailShortSessionSeconds, // QA10-10, 이보다 짧고 문장 0개인 기록은 책 상세에서 접는다
 		@NotNull DataSize photoMaxBytes, // CAP-01, 넘으면 413 PHOTO_TOO_LARGE. 앱에 내려주지 않는다
 		@NotNull Duration photoUploadUrlTtl, // CAP-01, 업로드 주소 유효 시간
 		@NotNull DataSize photoClientOcrMaxBytes, // CAP-08, clientOcr를 직렬화한 길이 상한

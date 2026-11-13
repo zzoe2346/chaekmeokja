@@ -1323,9 +1323,6 @@ components:
         bookAuthorMaxLength:
           type: integer
           format: int32
-        bookDetailShortSessionSeconds:
-          type: integer
-          format: int32
         bookTitleMaxLength:
           type: integer
           format: int32
