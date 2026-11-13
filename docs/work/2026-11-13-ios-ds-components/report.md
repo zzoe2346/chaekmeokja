@@ -1,6 +1,6 @@
 # Report: 디자인 시스템 컴포넌트와 토큰 정리
 
-plan: [plan.md](plan.md) · Stack: none
+plan: [plan.md](plan.md) · Stack: #325~#331 (stack #332)
 
 Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
@@ -50,6 +50,8 @@ Reviewed: none
 | 4: `.regularMaterial` 아래 띠 모서리도 `lg` | Low | kept | spec 모서리 표 | 4 |
 | 5: 책 추가 닫기가 시스템 닫기 모양으로 바뀜, 버리기 확인은 V17이 보지 않음 | Low | kept | 분기와 확인창은 그대로. 버리기 확인은 edit-flow의 머지된 테스트가 본다 | 5 |
 | 5: 닫기 이름 셈이 3줄 안 다른 뷰의 이름도 받음 | Low | kept | spec 문구대로. 지금 8곳 모두 바로 아래 줄 | 5 |
+| 6: WarningCard 절 `disabledSecondaries` 줄이 해결 버튼 하위 항목을 끊음 | Low | fixed | 하위 항목 뒤로 옮김 | 6 |
+| 6: "다음 사진" 줄이 지워져도 V19 `glassProminent` 0번은 통과 | Low | kept | spec 문구대로. 줄은 지금 있음 | 6 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -68,3 +70,4 @@ Reviewed: none
 - 4: V13은 `DSRadius.sm`·`.lg`가 맞는 자리에 쓰였는지, 해보기 카드 배경이 `brandTint`인지 보지 않는다
 - 5: V18은 문자열만 본다. 작은 제목으로 그려지는지, 책 상세가 `isRoot == false`·`bookId`로 여는지(호출부)는 보지 않는다
 - 5: V17은 VoiceOver가 실제로 "닫기"로 읽는지 보지 않는다
+- 6: V19는 문구가 문서에 있는지만 본다. 의도한 절에 들어갔는지, 코드와 맞는지는 보지 않는다
