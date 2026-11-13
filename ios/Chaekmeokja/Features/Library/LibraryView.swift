@@ -168,9 +168,17 @@ struct LibraryView: View {
                 Button {
                     model.openRecentHighlight(id: highlight.id)
                 } label: {
-                    Text(highlight.text)
-                        .sentenceStyle(.sentenceMuted)
-                        .lineLimit(2)
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        Text(highlight.text)
+                            .sentenceStyle(.sentenceMuted)
+                            .lineLimit(2)
+                        // 어느 책 몇 쪽인지(QA10-09). 옛 서버라 책 제목이 없으면 줄을 뺀다.
+                        if let source = LibraryModel.sourceText(highlight) {
+                            Text(source)
+                                .font(.caption)
+                                .foregroundStyle(DSColor.inkTertiary)
+                        }
+                    }
                 }
                 .foregroundStyle(DSColor.ink)
             }

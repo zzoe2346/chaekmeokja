@@ -64,8 +64,31 @@ class Lib01HighlightCountsTest extends AcceptanceTest {
 		recent.forEach(item -> texts.add(item.get("text").asString()));
 		assertThat(texts).containsExactly("남은 문장 5", "남은 문장 4", "남은 문장 3", "남은 문장 2", "남은 문장 1");
 		for (JsonNode item : recent) {
-			assertThat(item.propertyNames()).containsExactlyInAnyOrder("id", "text");
+			assertThat(item.propertyNames()).containsExactlyInAnyOrder("id", "text", "bookTitle", "page");
 		}
+	}
+
+	@Test
+	@DisplayName("LIB-01 QA10-09 A책 158쪽 문장, B책 쪽수 없는 문장 → recentHighlights 줄마다 bookTitle과 page(B는 null). 대조군: 두 줄의 bookTitle이 서로 다름")
+	void recentHighlightsCarryBookTitleAndPage() {
+		WorkerResults worker = new WorkerResults(dataSource);
+		MySentenceRows rows = new MySentenceRows(dataSource);
+		TestUser user = signUp();
+		String bookA = MySentenceSetup.addBook(user, "쪽이 있는 A책");
+		String bookB = MySentenceSetup.addBook(user, "쪽이 없는 B책");
+
+		Completed first = MySentenceSetup.complete(user, worker, bookA, Page.of("A책 문장"));
+		String withPage = rows.confirmed(first.sessionId(), "A책 문장");
+		clock().advance(Duration.ofMinutes(1));
+		Completed second = MySentenceSetup.complete(user, worker, bookB, Page.of("B책 문장").withoutPageNumber());
+		String withoutPage = rows.confirmed(second.sessionId(), "B책 문장");
+
+		Map<String, JsonNode> recent = byId(library(user).get("recentHighlights"));
+
+		assertThat(recent.get(withPage).get("bookTitle").asString()).isEqualTo("쪽이 있는 A책");
+		assertThat(recent.get(withPage).get("page").asInt()).isEqualTo(MySentenceSetup.PAGE);
+		assertThat(recent.get(withoutPage).get("bookTitle").asString()).isEqualTo("쪽이 없는 B책");
+		assertThat(recent.get(withoutPage).get("page").isNull()).isTrue();
 	}
 
 	@Test

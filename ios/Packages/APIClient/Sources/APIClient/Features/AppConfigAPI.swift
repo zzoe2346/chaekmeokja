@@ -45,6 +45,8 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var photoClientOcrMaxWordsPerLine: Int?
     /// 기기 OCR 결과 한 줄의 글자 수(유니코드 코드 포인트) 상한.
     public var photoClientOcrMaxLineChars: Int?
+    /// 책 상세에서 접는 짧은 독서 기록 기준(초, QA10-10). 이보다 짧고 문장이 0개면 접는다. 옛 캐시에 없으면 nil이고, 그때는 접지 않는다.
+    public var bookDetailShortSessionSeconds: Int?
 
     public init(
         minSupportedVersion: String,
@@ -65,8 +67,10 @@ public struct AppConfig: Sendable, Equatable, Codable {
         photoClientOcrMaxBytes: Int? = nil,
         photoClientOcrMaxLines: Int? = nil,
         photoClientOcrMaxWordsPerLine: Int? = nil,
-        photoClientOcrMaxLineChars: Int? = nil
+        photoClientOcrMaxLineChars: Int? = nil,
+        bookDetailShortSessionSeconds: Int? = nil
     ) {
+        self.bookDetailShortSessionSeconds = bookDetailShortSessionSeconds
         self.maxRegenerations = maxRegenerations
         self.photoClientOcrMaxBytes = photoClientOcrMaxBytes
         self.photoClientOcrMaxLines = photoClientOcrMaxLines
@@ -120,7 +124,8 @@ extension APIService: AppConfigAPI {
             photoClientOcrMaxBytes: policies.photoClientOcrMaxBytes,
             photoClientOcrMaxLines: policies.photoClientOcrMaxLines,
             photoClientOcrMaxWordsPerLine: policies.photoClientOcrMaxWordsPerLine,
-            photoClientOcrMaxLineChars: policies.photoClientOcrMaxLineChars
+            photoClientOcrMaxLineChars: policies.photoClientOcrMaxLineChars,
+            bookDetailShortSessionSeconds: policies.bookDetailShortSessionSeconds
         )
     }
 }
@@ -145,6 +150,7 @@ private struct AppConfigBody: Decodable, Sendable {
         var photoClientOcrMaxLines: Int?
         var photoClientOcrMaxWordsPerLine: Int?
         var photoClientOcrMaxLineChars: Int?
+        var bookDetailShortSessionSeconds: Int?
     }
 
     var minSupportedVersion: String

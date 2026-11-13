@@ -44,8 +44,9 @@ struct LibraryAPITests {
             }
           ],
           "recentHighlights": [
-            { "id": "hl_9", "text": "작은 습관이 큰 차이를 만든다" },
-            { "id": "hl_8", "text": "새는 알에서 나오려고 투쟁한다" }
+            { "id": "hl_9", "text": "작은 습관이 큰 차이를 만든다", "bookTitle": "아주 작은 습관의 힘", "page": 132 },
+            { "id": "hl_8", "text": "새는 알에서 나오려고 투쟁한다", "bookTitle": "데미안", "page": null },
+            { "id": "hl_7", "text": "옛 서버가 준 문장" }
           ],
           "todayReview": \(todayReview)
         }
@@ -120,8 +121,11 @@ struct LibraryAPITests {
 
         #expect(
             library.recentHighlights == [
-                Library.RecentHighlight(id: "hl_9", text: "작은 습관이 큰 차이를 만든다"),
-                Library.RecentHighlight(id: "hl_8", text: "새는 알에서 나오려고 투쟁한다"),
+                // QA10-09: 책 제목과 쪽. 쪽이 null이거나 칸이 없는 옛 응답은 nil
+                Library.RecentHighlight(
+                    id: "hl_9", text: "작은 습관이 큰 차이를 만든다", bookTitle: "아주 작은 습관의 힘", page: 132),
+                Library.RecentHighlight(id: "hl_8", text: "새는 알에서 나오려고 투쟁한다", bookTitle: "데미안", page: nil),
+                Library.RecentHighlight(id: "hl_7", text: "옛 서버가 준 문장"),
             ])
         #expect(library.finishedBookCount == 4)
 

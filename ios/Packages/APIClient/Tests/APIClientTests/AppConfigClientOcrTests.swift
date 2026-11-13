@@ -18,7 +18,8 @@ struct AppConfigClientOcrTests {
             "bookTitleMaxLength": 77, "bookAuthorMaxLength": 66, "reviewManualTextsMax": 10,
             "highlightEditMaxLength": 2000,
             "photoClientOcrMaxBytes": 262144, "photoClientOcrMaxLines": 300,
-            "photoClientOcrMaxWordsPerLine": 120, "photoClientOcrMaxLineChars": 500
+            "photoClientOcrMaxWordsPerLine": 120, "photoClientOcrMaxLineChars": 500,
+            "bookDetailShortSessionSeconds": 60
           }
         }
         """
@@ -40,7 +41,7 @@ struct AppConfigClientOcrTests {
         """
 
     @Test(
-        "CAP-08 V8 app-config policies의 photoClientOcrMaxBytes·MaxLines·MaxWordsPerLine·MaxLineChars → AppConfig 같은 칸 / 옛 응답 nil"
+        "CAP-08 V8 QA10-10 app-config policies의 photoClientOcrMaxBytes·MaxLines·MaxWordsPerLine·MaxLineChars·bookDetailShortSessionSeconds → AppConfig 같은 칸 / 옛 응답 nil"
     )
     func appConfigReadsClientOcrLimits() async throws {
         let fake = FakeTransport(replies: [.json(200, Self.appConfigJSON), .json(200, Self.oldAppConfigJSON)])
@@ -52,6 +53,7 @@ struct AppConfigClientOcrTests {
         #expect(config.photoClientOcrMaxLines == 300)
         #expect(config.photoClientOcrMaxWordsPerLine == 120)
         #expect(config.photoClientOcrMaxLineChars == 500)
+        #expect(config.bookDetailShortSessionSeconds == 60)
 
         // 대조: 칸이 없는 옛 응답
         let old = try await service.appConfig()
@@ -60,6 +62,7 @@ struct AppConfigClientOcrTests {
         #expect(old.photoClientOcrMaxLines == nil)
         #expect(old.photoClientOcrMaxWordsPerLine == nil)
         #expect(old.photoClientOcrMaxLineChars == nil)
+        #expect(old.bookDetailShortSessionSeconds == nil)
         #expect(old.bookTitleMaxLength == 77)
         #expect(fake.callCount == 2)
     }

@@ -455,6 +455,12 @@ final class LibraryModel {
 
     var recentHighlights: [Library.RecentHighlight] { library?.recentHighlights ?? [] }
 
+    /// 최근 문장 출처 "책 제목, N쪽"(QA10-09). 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
+    static func sourceText(_ highlight: Library.RecentHighlight) -> String? {
+        guard let title = highlight.bookTitle else { return nil }
+        return highlight.page.map { "\(title), \($0)쪽" } ?? title
+    }
+
     var finishedBooksText: String? {
         let count = library?.finishedBookCount ?? 0
         return count > 0 ? "다 읽은 책 \(count)권" : nil

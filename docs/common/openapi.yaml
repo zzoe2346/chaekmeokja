@@ -1323,6 +1323,9 @@ components:
         bookAuthorMaxLength:
           type: integer
           format: int32
+        bookDetailShortSessionSeconds:
+          type: integer
+          format: int32
         bookTitleMaxLength:
           type: integer
           format: int32
@@ -2011,12 +2014,21 @@ components:
     LibraryResponseRecentHighlight:
       type: object
       properties:
+        bookTitle:
+          type: string
         id:
           type: string
+        page:
+          type:
+          - integer
+          - "null"
+          format: int32
         text:
           type: string
       required:
+      - bookTitle
       - id
+      - page
       - text
     LibraryResponseReviewHighlightItem:
       type: object

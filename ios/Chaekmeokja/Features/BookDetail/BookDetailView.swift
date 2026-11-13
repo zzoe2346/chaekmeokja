@@ -42,6 +42,7 @@ struct BookDetailView: View {
                     actionsAPI: appModel.actionsAPI,
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
+                    shortSessionSeconds: appModel.config?.bookDetailShortSessionSeconds,
                     openRoute: openRoute,
                     onBookChanged: bookChanged,
                     onDeleted: { [id, bookDeleted] in bookDeleted(id) },
@@ -181,6 +182,10 @@ private struct BookDetailContent: View {
                                 .monospacedDigit()
                                 .foregroundStyle(DSColor.inkSecondary)
                         }
+                    }
+                    if let short = model.shortSessionsText {
+                        Button(short) { model.showShortSessions() }
+                            .foregroundStyle(DSColor.brand)
                     }
                     if let limit = model.sessionsLimitText {
                         Text(limit)
