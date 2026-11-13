@@ -1,72 +1,122 @@
 import SwiftUI
 
 /// 고른 문장에서 나온 해보기 하나. `isSelected`가 `nil`이면 해보기 목록용(체크 없음, `surface` 면)이다.
+/// 해보기 제안(S10)은 머리말 없이, 출처 문장 여러 개와 문구 고치기 버튼을 붙여 쓴다.
 public struct ActionCard: View {
     public struct Parts {
-        public let header: String
+        /// `nil`이면 머리말을 그리지 않는다(해보기 제안, 화면 제목이 같은 말을 한다).
+        public let header: String?
         public let phrase: String
-        /// 큰따옴표로 감싼 출처 문장.
+        /// 큰따옴표로 감싼 첫 출처 문장.
         public let quotedSource: String
+        /// 큰따옴표로 감싼 출처 문장 모두. 해보기 하나가 문장 여러 개에서 나올 수 있다.
+        public let quotedSources: [String]
         public let surface: DSColorToken
         /// 고르는 카드만 값이 있다.
         public let checkSymbol: String?
         /// 고르는 카드만 누를 수 있다.
         public let tap: DSPartAction?
+        /// 문구 고치기. 고칠 수 있는 카드만 값이 있다.
+        public let edit: DSPartAction?
     }
 
+    /// 기본 머리말.
+    public static let defaultHeader = "오늘 해볼 것"
+
+    let header: String?
     let phrase: String
-    let sourceSentence: String
+    let sourceSentences: [String]
     let isSelected: Bool?
     let onToggle: @MainActor () -> Void
+    let onEdit: (@MainActor () -> Void)?
 
     public init(
         phrase: String, sourceSentence: String, isSelected: Bool?, onToggle: @escaping @MainActor () -> Void = {}
     ) {
+        self.init(
+            header: Self.defaultHeader, phrase: phrase, sourceSentences: [sourceSentence], isSelected: isSelected,
+            onToggle: onToggle)
+    }
+
+    public init(
+        header: String?,
+        phrase: String,
+        sourceSentences: [String],
+        isSelected: Bool?,
+        onToggle: @escaping @MainActor () -> Void = {},
+        onEdit: (@MainActor () -> Void)? = nil
+    ) {
+        self.header = header
         self.phrase = phrase
-        self.sourceSentence = sourceSentence
+        self.sourceSentences = sourceSentences
         self.isSelected = isSelected
         self.onToggle = onToggle
+        self.onEdit = onEdit
     }
 
     public var parts: Parts {
         let check: String? = isSelected.map { $0 ? "checkmark.circle.fill" : "circle" }
         let state = isSelected.map { $0 ? ", 선택됨" : ", 선택 안 됨" } ?? ""
+        let quoted = sourceSentences.map { "\u{201C}\($0)\u{201D}" }
+        let spoken = ([header].compactMap { $0 } + [phrase] + sourceSentences).joined(separator: ", ")
         return Parts(
-            header: "오늘 해볼 것",
+            header: header,
             phrase: phrase,
-            quotedSource: "\u{201C}\(sourceSentence)\u{201D}",
+            quotedSource: quoted.first ?? "",
+            quotedSources: quoted,
             surface: isSelected == true ? .brandTint : .surface,
             checkSymbol: check,
-            tap: isSelected == nil
-                ? nil : DSPartAction(title: "오늘 해볼 것, \(phrase), \(sourceSentence)\(state)", perform: onToggle)
+            tap: isSelected == nil ? nil : DSPartAction(title: spoken + state, perform: onToggle),
+            edit: onEdit.map { DSPartAction(title: "문구 고치기", perform: $0) }
         )
     }
 
     public var body: some View {
         let parts = parts
+        HStack(alignment: .top, spacing: DSSpacing.s2) {
+            main(parts)
+            if let edit = parts.edit {
+                Button(action: edit.perform) {
+                    Image(systemName: "pencil")
+                        .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                }
+                .accessibilityLabel(edit.title)
+            }
+        }
+        .padding(.trailing, parts.edit == nil ? 0 : DSSpacing.s1)
+        .frame(minHeight: DSSpacing.tapMin)
+        .background(parts.surface.color, in: .rect(cornerRadius: DSRadius.lg))
+    }
+
+    @ViewBuilder
+    private func main(_ parts: Parts) -> some View {
         let content = HStack(alignment: .top, spacing: DSSpacing.s3) {
             if parts.checkSymbol != nil {
                 DSCheckMark(isOn: isSelected == true)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(parts.header)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.brand)
+                if let header = parts.header {
+                    Text(header)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DSColor.brand)
+                }
                 SentenceText(parts.phrase, textStyle: .headline, weight: .semibold, color: .ink)
-                SentenceText(parts.quotedSource, textStyle: .caption1, color: .inkSecondary)
+                // 출처는 문장 본문이라 본명조(`sentence-footnote`).
+                ForEach(Array(parts.quotedSources.enumerated()), id: \.offset) { _, source in
+                    SentenceText(source, style: .footnote, color: .inkSecondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(DSSpacing.s4)
-        .frame(minHeight: DSSpacing.tapMin)
-        .background(parts.surface.color, in: .rect(cornerRadius: DSRadius.lg))
+        .contentShape(.rect)
 
         if let tap = parts.tap {
-            Button(action: tap.perform) { content.contentShape(.rect) }
+            Button(action: tap.perform) { content }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(tap.title)
-                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(isSelected == true ? [.isButton, .isSelected] : .isButton)
         } else {
             content.accessibilityElement(children: .combine)
         }

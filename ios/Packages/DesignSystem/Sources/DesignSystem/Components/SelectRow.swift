@@ -115,3 +115,50 @@ public struct SelectRow: View {
         }
     }
 }
+
+/// 되짚어 보기의 한 문장 행 모양(체크, 추천 같은 꼬리표, 문장). 누르는 동작은 쓰는 쪽이 `Button`이나 `Menu`로 감싼다.
+/// 고른 행은 `brand-tint` 면이라 색 없이도 체크 모양으로, 색으로도 구분된다.
+public struct SelectRowLabel: View {
+    /// 체크 칸 폭. 묶음 행의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
+    public static let checkColumnWidth: CGFloat = 22
+
+    let text: String
+    let isSelected: Bool
+    let tag: String?
+    let style: SentenceStyle
+    /// 문장 글을 아직 받지 못했을 때 보이는 안내.
+    let placeholder: String
+
+    public init(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle, placeholder: String) {
+        self.text = text
+        self.isSelected = isSelected
+        self.tag = tag
+        self.style = style
+        self.placeholder = placeholder
+    }
+
+    public var background: DSColorToken { isSelected ? .brandTint : .surface }
+
+    public var body: some View {
+        HStack(alignment: .top, spacing: DSSpacing.s3) {
+            DSCheckMark(isOn: isSelected, font: nil)
+                .frame(width: Self.checkColumnWidth)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                if let tag {
+                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                }
+                if text.isEmpty {
+                    Text(placeholder).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                } else {
+                    // 문장은 자르지 않고 끝까지 보인다. 문장 본문이라 본명조.
+                    Text(text)
+                        .sentenceStyle(style)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(DSSpacing.s3)
+        .background(background.color, in: .rect(cornerRadius: DSRadius.md))
+    }
+}

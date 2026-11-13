@@ -232,7 +232,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 머리말은 `footnote` + `ink-secondary`("오늘의 복습 문장").
 - 문장은 큰따옴표로 감싼다. 형광펜 칠은 쓰지 않는다.
 - 출처는 `caption` + `ink-tertiary`. 왼쪽 "[책 제목] 132쪽", 오른쪽 "3일 전". 복습 카드처럼 넓을 땐 두 줄로 "[책 제목] 132쪽" / "3일 전에 먹음".
-- 예외: 서재의 "오늘의 복습 문장" 카드는 누르면 복습 카드로 가는 자리라 `brand-tint` 면에 머리말과 출처 줄을 `brand`로 쓰고, 출처 줄 끝에 `chevron.right`를 단다(2026-11-13 사용자 결정, 지금 화면 유지).
+- 예외: 서재의 "오늘의 복습 문장" 카드는 누르면 복습 카드로 가는 자리라 `brand-tint` 면에 머리말과 출처 줄을 `brand`로 쓰고, 출처 줄 끝에 `chevron.right`를 단다(2026-11-13 사용자 결정, 지금 화면 유지). 코드는 `SentenceCard(tone: .brand)`.
 
 #### 문장 길이 규칙
 
@@ -258,6 +258,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 표시한 문장은 미리 선택된 상태로, 추천 문장은 선택 안 된 상태로 시작한다.
 - 같은 카드 안 행 사이는 0.5pt `separator`. 카드 머리말로 "표시한 문장", "추천 문장"을 나눈다.
 - SwiftUI: `checkmark.circle.fill` / `circle` 심볼.
+- 문장 하나짜리 행의 모양은 `SelectRowLabel`(체크 칸 22pt, `radius-md`, 여백 `space-3`)이 그린다. 묶음 행과 나누기는 되짚어 보기 화면 안에 둔다.
 
 #### 문장 묶음 (합치기·나누기)
 
@@ -281,6 +282,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - `surface` 카드 안, 썸네일 40×52pt `radius-sm`(로딩 중엔 `surface-sunken`).
 - 첫 줄 왼쪽 `body`("132쪽"), 오른쪽 `footnote` + `ink-secondary`("1번째 사진"). 둘째 줄 `subheadline` + `ink-tertiary`("탭하면 원본 보기", 되짚어 보기에서는 "탭해서 원본 보기"). 되짚어 보기의 원본 화면은 아래 바에서 쪽수를 고친다(칸과 "저장"만, 안내 문구 없음).
 - 오른쪽 끝 `chevron.right`는 `control-off`. 셀 전체가 원본 보기로 이동한다.
+- 썸네일 자리는 쓰는 쪽이 채운다(`PhotoCell(pageText:order:hint:thumbnailSize:) { 썸네일 }`). 되짚어 보기는 64×84pt로 넓혀 쓰고, 썸네일 뷰가 기기 사진이나 원본을 받아 줄인다.
 
 ### ProgressBanner
 
@@ -307,6 +309,8 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 - 남은 다시 제안 횟수("2번 남음")는 다시 제안받기 바로 아래 `caption`으로 붙인다. 다 쓰면 한도 안내를 버튼 줄 아래 한 줄로 둔다(QA10).
 - 버튼 묶음은 `safeAreaBar(edge: .bottom)`에 둔다. 카드가 화면을 넘치면 버튼 밑으로 흐려지며 지나간다(QA8-02).
 - 해보기 목록에서는 같은 카드를 `surface` 면으로 쓰고 머리말만 `brand`로 남긴다.
+- 해보기 제안 화면은 같은 카드를 머리말 없이(화면 제목이 같은 말), 출처 문장 여러 개와 오른쪽 위 연필 버튼(문구 고치기, 44pt)을 붙여 쓴다.
+- 해보기 목록의 행(`ActionRow`)과 해보기 상세의 큰 카드는 모양과 동작이 달라 화면 안 컴포넌트로 둔다.
 
 ### WarningCard
 

@@ -173,30 +173,21 @@ struct ReviewView: View {
 
     private func photoCard(_ photo: ReviewPhoto) -> some View {
         // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
-        Button {
-            Task {
-                if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
-                    original = OriginalImage(photoId: photo.photoId, image: image)
+        PhotoCell(
+            pageText: model.pageText(photoId: photo.photoId),
+            order: photo.shotOrder,
+            hint: "탭해서 원본 보기",
+            thumbnailSize: Self.thumbnailSize,
+            onTap: {
+                Task {
+                    if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
+                        original = OriginalImage(photoId: photo.photoId, image: image)
+                    }
                 }
             }
-        } label: {
-            HStack(spacing: DSSpacing.s3) {
-                ReviewThumbnail(model: model, photoId: photo.photoId)
-                    .frame(width: Self.thumbnailSize.width, height: Self.thumbnailSize.height)
-                    .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(model.pageText(photoId: photo.photoId)).font(.headline)
-                    Text("\(photo.shotOrder)번째 사진").font(.subheadline)
-                    Text("탭해서 원본 보기")
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-                Spacer()
-            }
-            .padding(DSSpacing.s3)
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        ) {
+            ReviewThumbnail(model: model, photoId: photo.photoId)
         }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -437,8 +428,8 @@ struct ReviewView: View {
             .frame(height: 1)
     }
 
-    /// 체크 칸 폭. 묶음의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
-    private static let checkColumnWidth: CGFloat = 22
+    /// 체크 칸 폭. 한 문장 행(`SelectRowLabel`)과 같게 둬 묶음 행의 문장 첫 글자를 맞춘다.
+    private static let checkColumnWidth = SelectRowLabel.checkColumnWidth
 
     private func checkMark(_ isSelected: Bool) -> some View {
         DSCheckMark(isOn: isSelected, font: nil)
@@ -464,27 +455,8 @@ struct ReviewView: View {
     }
 
     private func rowLabel(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body) -> some View {
-        HStack(alignment: .top, spacing: DSSpacing.s3) {
-            checkMark(isSelected)
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                if let tag {
-                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
-                }
-                // 문장은 끝까지 보인다(REV-11).
-                // 문장 본문은 본명조(QA4-04).
-                if text.isEmpty {
-                    // 다시 들어와 문장을 받는 동안(QA7-01).
-                    Text("문장을 불러오고 있어요").font(.subheadline).foregroundStyle(DSColor.inkSecondary)
-                } else {
-                    Text(text)
-                        .sentenceStyle(style)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(DSSpacing.s3)
-        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
+        // 문장은 끝까지 보인다(REV-11). 다시 들어와 문장을 받는 동안은 안내(QA7-01).
+        SelectRowLabel(text, isSelected: isSelected, tag: tag, style: style, placeholder: "문장을 불러오고 있어요")
     }
 
     /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).

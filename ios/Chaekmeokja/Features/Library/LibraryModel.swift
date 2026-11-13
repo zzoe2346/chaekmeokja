@@ -425,6 +425,8 @@ final class LibraryModel {
     /// 오늘의 문장 카드(S03 맨 위 칸). 복습할 문장이 없으면 nil.
     struct TodayCard: Equatable {
         let title: String
+        /// 따옴표 없는 문장. 카드(`SentenceCard`)가 큰따옴표를 단다.
+        let text: String
         let quotedText: String
         let source: String
         let accessibilityLabel: String
@@ -435,6 +437,7 @@ final class LibraryModel {
         guard let highlight = todayReview?.highlight else { return nil }
         return TodayCard(
             title: "오늘의 문장",
+            text: highlight.text,
             quotedText: "\u{201C}\(highlight.text)\u{201D}",
             source: todayReviewSourceText ?? "",
             accessibilityLabel: "오늘의 문장, \(highlight.text)",

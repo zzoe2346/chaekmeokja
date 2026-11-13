@@ -122,32 +122,11 @@ struct LibraryView: View {
                 Button {
                     model.openTodayReview()
                 } label: {
-                    VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                        Text(card.title)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(DSColor.brand)
-                        Text(card.quotedText)
-                            .sentenceStyle(SentenceLength.tier(card.quotedText).style)
-                            .foregroundStyle(DSColor.ink)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(
-                                SentenceLength.lineLimit(
-                                    placement: .library,
-                                    tier: SentenceLength.tier(card.quotedText),
-                                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
-                                )
-                            )
-                        HStack {
-                            Text(card.source)
-                            Spacer(minLength: DSSpacing.s2)
-                            Image(systemName: "chevron.right")
-                        }
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.brand)
-                    }
-                    .padding(DSSpacing.s4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
+                    // 서재 카드라 긴 문장은 줄 수를 자른다. 누르면 복습 카드에서 전체를 본다.
+                    SentenceCard(
+                        header: card.title, text: card.text, source: card.source, timeText: "",
+                        placement: .library, tone: .brand
+                    )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
