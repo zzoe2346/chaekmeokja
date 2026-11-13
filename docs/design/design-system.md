@@ -104,6 +104,7 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 
 - 모양: 오른쪽 위 모서리를 크게 한 입 베어 문 크림 책, 딥 그린 그라데이션 바탕. 책 모양은 캔버스 "책먹자 앱 아이콘 시안"의 A2안 그대로이고, 색만 뒤집었다(2026-11-11 판은 크림 바탕에 딥 그린 책).
 - 원본: `ios/Chaekmeokja/Resources/AppIcon.icon`(Icon Composer). 미리 보기는 `ios/Artwork/AppIcon/preview-default.png`.
+- 로그인 화면 로고(QA6-07)는 아이콘을 읽지 않는 별도 자산이다. 아이콘을 바꾸면 같이 바꾼다: `AppLogo`(아이콘 레이어 두 장을 같은 색과 크기로 합친 투명 PNG), `LogoBackground`(아이콘 바탕색 단색). 전후 비교는 [앱 아이콘 시안](https://claude.ai/artifact/D8xhC5Csaty6W1ZKLEMyxU)의 "로그인 로고 전후" 보드.
 
 | 자리 | 값 |
 | --- | --- |
@@ -139,7 +140,8 @@ SF Symbols만 쓴다. 탭: `books.vertical`(서재), `quote.opening`(문장), `c
 1. `source-a2.png`에서 `cutout.py`로 배경을 떼고(Gemini 표시도 함께 지워진다) `retouch.py`로 손봐 책 PNG를 만든다. 손보는 것: 오른쪽 책장 띠를 종이색으로 채움, 민트 쐐기와 연두빛 삼각형을 종이색으로, 초록과 종이 경계의 흰 줄 지우기.
 2. `swiftc -O split.swift -o split && ./split <책 PNG> <출력 폴더>`로 레이어를 나눈다. `pages.png`(책 실루엣), `cover.png`(초록 표지 부분), `shade.png`(표지보다 어두운 선, 지금은 쓰지 않음).
 3. 렌더 확인: `"/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool" AppIcon.icon --export-image --output-file out.png --platform iOS --rendition Default --width 1024 --height 1024 --scale 1`. `--rendition`은 `Dark`, `TintedDark`, `ClearLight`, `ClearDark`도 된다.
-4. 폰에서 여러 안을 비교할 때는 `.icon`을 `Resources/`에 더하고 빌드 설정 `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`로 대체 아이콘에 넣은 뒤 `setAlternateIconName`으로 바꿔 본다(2026-11-13에 임시로 썼고 커밋하지 않음).
+4. 로그인 로고: `swiftc -O logo.swift -o logo && ./logo pages.png cover.png 1.15 <AppLogo의 book.png>`. 색은 `logo.swift` 안에 있다.
+5. 폰에서 여러 안을 비교할 때는 `.icon`을 `Resources/`에 더하고 빌드 설정 `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`로 대체 아이콘에 넣은 뒤 `setAlternateIconName`으로 바꿔 본다(2026-11-13에 임시로 썼고 커밋하지 않음).
 
 ## 말투
 
