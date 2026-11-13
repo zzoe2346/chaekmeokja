@@ -108,7 +108,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 나이 확인·약관 고지(AUTH-04) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
 | S02 | 온보딩 | 시작 | MVP 제외. 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
-| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장", 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
+| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장"(줄마다 "책 제목, N쪽", QA10-09), 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 닫기 없음. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
 | S06 | 촬영 | 독서 세션 | 카메라, 찍으면 사진과 확인 카드가 뜨고 "완료"(S05로), "다시 찍기", "다음 쪽"(카메라에 남음) 가운데 고른다. 사진을 누르면 원본 보기. 고를 때까지 저장하지 않는다([`ios-capture-confirm`](../work/2026-11-12-ios-capture-confirm/spec.md)). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
@@ -120,7 +120,7 @@ flowchart LR
 | S12 | 내 문장 | 문장 | 책별 목록, 검색. 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights` |
 | S13 | 문장 상세 | 문장 | 문장, 출처 책·원본 사진(확대), 연관 있는 문장, 이 문장에서 나온 해보기. 문장 카드에는 문장만. 오른쪽 위 더 보기 메뉴에 문장 고치기, 쪽수 고치기(사진 있을 때), 문장 지우기(MY-05, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)). 기준 [`highlight-my-sentences`](../work/2026-11-05-highlight-my-sentences/spec.md) | `GET /highlights/{id}`, `…/similar`, `PATCH`·`DELETE /highlights/{id}`, `PATCH /photos/{id}`, `GET /photos/{id}/image` |
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
-| S15 | 책 상세 | 메인 | 독서 기록, 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
+| S15 | 책 상세 | 메인 | 위 막대에 책 제목(QA10-06). 독서 기록(최신 3개, 나머지는 "기록 N개 더 보기", QA10-10), 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
 | S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
 | S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구, 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기". 고치기와 지우기는 오른쪽 위 더 보기 메뉴: "해보기 고치기"는 고치기 시트, "해보기 지우기"는 확인 알림(MY-07, MY-08, QA8-01) | `GET`·`PATCH`·`DELETE /actions/{id}` |
