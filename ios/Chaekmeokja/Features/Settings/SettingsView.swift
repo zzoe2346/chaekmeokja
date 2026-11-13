@@ -68,12 +68,12 @@ private struct SettingsContent: View {
         List {
             if model.showsPermissionBanner {
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
                         Button("설정 열기") { model.openNotificationSettings() }
                             .dsText()
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, DSSpacing.s1)
                 }
             }
             Section {
@@ -102,7 +102,7 @@ private struct SettingsContent: View {
             } header: {
                 Text("복습 알림")
             } footer: {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     if model.isTimePickerOpen {
                         Text(model.timeStepText)
                     }
@@ -169,12 +169,7 @@ private struct SettingsContent: View {
         }
         .safeAreaInset(edge: .bottom) {
             if let banner = model.banner {
-                Text(banner)
-                    .font(.subheadline)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(.regularMaterial, in: .rect(cornerRadius: DSRadius.lg))
-                    .padding()
+                DSToast(banner)
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
                         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).

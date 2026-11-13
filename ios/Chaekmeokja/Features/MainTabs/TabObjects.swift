@@ -23,7 +23,7 @@ private struct TabObjectTitleModifier<Object: View>: ViewModifier {
                         HStack(spacing: DSSpacing.s2) {
                             object
                                 .id(visit)
-                                .frame(width: 44, height: 44)
+                                .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                             Text(title)

@@ -85,9 +85,10 @@ struct ReviewCardView: View {
             .padding(DSSpacing.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
+        .safeAreaBar(edge: .bottom) {
             Button("확인") { model.close() }
-                .dsPrimary()
+                .dsPrimary(fullWidth: true)
                 .padding(DSSpacing.s4)
         }
     }

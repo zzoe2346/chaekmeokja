@@ -142,7 +142,7 @@ private struct BookDetailContent: View {
             if let error = model.startReadingError {
                 Text(error)
                     .font(.footnote)
-                    .foregroundStyle(DSColor.inkSecondary)
+                    .foregroundStyle(DSColor.warning)
             }
             Button {
                 Task { await model.startReading() }
@@ -227,7 +227,7 @@ private struct BookDetailContent: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             headerRow
             if let error = model.statusError ?? model.deleteError {
                 Text(error)
@@ -238,11 +238,11 @@ private struct BookDetailContent: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .bottom, spacing: 14) {
+        HStack(alignment: .bottom, spacing: DSSpacing.s3) {
             // 서재와 같은 색 표지. 색은 책 ID로 늘 같다(QA4-08).
             BookCover(title: model.title, paletteIndex: BookCoverPalette.index(for: model.id))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 StatusChip(model.statusChipText)
                 Text(model.title)
                     .font(.title2.weight(.bold))
@@ -254,7 +254,7 @@ private struct BookDetailContent: View {
             }
             Spacer()
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, DSSpacing.s2)
     }
 
     private func twoLineRow(_ title: String, _ detail: String?, isSentence: Bool = false) -> some View {

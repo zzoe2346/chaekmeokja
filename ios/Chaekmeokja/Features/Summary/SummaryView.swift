@@ -57,7 +57,7 @@ struct SummaryView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DSSpacing.s4)
-            .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+            .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.lg))
         case .loaded:
             loaded
         }
@@ -83,7 +83,7 @@ struct SummaryView: View {
             SummaryStatView(value: model.savedCountText, label: "남긴 문장")
         }
         .padding(.vertical, DSSpacing.s4)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         if model.showsActions {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -100,7 +100,7 @@ struct SummaryView: View {
                         Circle()
                             .fill(DSColor.brand)
                             .frame(width: 6, height: 6)
-                            .padding(.top, 8)
+                            .padding(.top, DSSpacing.s2)
                             .accessibilityHidden(true)
                         Text(action.content).font(.headline)
                         Spacer(minLength: 0)
@@ -110,7 +110,7 @@ struct SummaryView: View {
             }
             .padding(.horizontal, DSSpacing.s4)
             .padding(.top, DSSpacing.s3)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
             Text(SummaryModel.actionsFootnote)
                 .font(.footnote)
                 .foregroundStyle(DSColor.inkSecondary)
@@ -139,7 +139,7 @@ struct SummaryStatView: View {
     let label: String
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: DSSpacing.s1) {
             Text(value)
                 .font(.title.bold())
                 .monospacedDigit()

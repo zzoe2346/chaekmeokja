@@ -95,7 +95,7 @@ struct ActionSuggestView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DSSpacing.s4)
-        .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+        .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.lg))
         .accessibilityElement(children: .contain)
     }
 
@@ -112,7 +112,7 @@ struct ActionSuggestView: View {
                 .font(.subheadline)
                 .frame(maxWidth: .infinity)
                 .padding(DSSpacing.s3)
-                .background(DSColor.warningTint, in: RoundedRectangle(cornerRadius: DSRadius.md))
+                .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.md))
         }
         if model.phase == .proposed {
             // 주 버튼은 저장 하나. 다시 제안받기와 넘기기는 덜 쓰는 길이라 글자 버튼 한 줄(HIG Buttons, QA8-03).
@@ -172,15 +172,12 @@ struct ActionSuggestCardView: View {
         }
         .padding(.trailing, DSSpacing.s1)
         .background(
-            card.isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+            card.isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
     }
 
     private var cardBody: some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
-            Image(systemName: card.isSelected ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
-                .foregroundStyle(card.isSelected ? DSColor.brand : DSColor.inkTertiary)
-                .accessibilityHidden(true)
+            DSCheckMark(isOn: card.isSelected)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(card.content).font(.headline)
                 ForEach(Array(card.sourceTexts.enumerated()), id: \.offset) { _, text in

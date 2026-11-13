@@ -45,10 +45,8 @@ public struct ActionCard: View {
     public var body: some View {
         let parts = parts
         let content = HStack(alignment: .top, spacing: DSSpacing.s3) {
-            if let check = parts.checkSymbol {
-                Image(systemName: check)
-                    .font(.title3)
-                    .foregroundStyle(isSelected == true ? DSColor.brand : DSColor.controlOff)
+            if parts.checkSymbol != nil {
+                DSCheckMark(isOn: isSelected == true)
             }
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(parts.header)

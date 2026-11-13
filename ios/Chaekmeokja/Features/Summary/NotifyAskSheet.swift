@@ -13,7 +13,7 @@ struct NotifyAskSheet: View {
                         .font(.title)
                         .foregroundStyle(DSColor.brand)
                         .frame(width: 56, height: 56)
-                        .background(DSColor.brandTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+                        .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
                         .accessibilityHidden(true)
                     Text("다시 꺼내 드릴까요?")
                         .font(.title2.bold())
@@ -41,7 +41,7 @@ struct NotifyAskSheet: View {
                         )
                     }
                 }
-                .background(DSColor.bg, in: RoundedRectangle(cornerRadius: DSRadius.md))
+                .background(DSColor.bg, in: .rect(cornerRadius: DSRadius.md))
                 Text(model.notifyStepText)
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)

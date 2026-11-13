@@ -273,7 +273,7 @@ struct LibraryView: View {
         Button {
             model.openBook(id: book.id)
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 BookCover(title: book.title, paletteIndex: book.paletteIndex)
                 Text(book.captionText)
                     .font(.caption)

@@ -109,7 +109,7 @@ struct CaptureView: View {
                 .controlSize(.large)
                 .accessibilityLabel("닫기")
             }
-            VStack(spacing: 2) {
+            VStack(spacing: DSSpacing.s1) {
                 if let title = model.bookTitle {
                     Text(title)
                         .font(.subheadline.weight(.semibold))

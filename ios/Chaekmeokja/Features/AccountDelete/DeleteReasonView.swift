@@ -57,7 +57,7 @@ private struct DeleteReasonContent: View {
                     .accessibilityAddTraits(model.reason == reason ? .isSelected : [])
                 }
                 if model.reason == .other {
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: DSSpacing.s1) {
                         TextField("기타 사유", text: otherText, axis: .vertical)
                             .lineLimit(3...6)
                         if let counter = model.otherTextCounter {
@@ -105,12 +105,7 @@ private struct DeleteReasonContent: View {
         }
         .safeAreaInset(edge: .bottom) {
             if let banner = model.banner {
-                Text(banner)
-                    .font(.subheadline)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(.regularMaterial, in: .rect(cornerRadius: DSRadius.lg))
-                    .padding()
+                DSToast(banner)
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
                         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
