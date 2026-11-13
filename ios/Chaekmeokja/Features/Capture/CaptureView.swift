@@ -95,9 +95,7 @@ struct CaptureView: View {
             if model.savedHere > 0 {
                 // 이 화면에서 한 장 이상 저장했으면 "완료"로 독서 화면에 간다.
                 Button("완료") { Task { await model.close() } }
-                    .font(.body.weight(.semibold))
-                    .buttonStyle(.glassProminent)
-                    .controlSize(.large)
+                    .dsGlass(prominent: true)
             } else {
                 // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
                 Button {
@@ -142,6 +140,8 @@ struct CaptureView: View {
                 Color.clear.frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
             }
         }
+        // 떠 있는 유리 버튼은 큰 글자에서도 화면을 덮지 않게 상한을 둔다(서재 "독서 시작"과 같다).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, DSSpacing.s4)
         .padding(.vertical, DSSpacing.s2)
     }
@@ -162,7 +162,12 @@ struct CaptureView: View {
                     .background(.black.opacity(0.35), in: .capsule)
             }
             if model.card == .blur {
-                blurCard
+                WarningCard(
+                    kind: .blurry,
+                    onPrimary: { model.retake() },
+                    onSecondary: { _ in Task { await model.useAnyway() } }
+                )
+                .padding(.horizontal, DSSpacing.s4)
             }
         }
         .padding(.bottom, DSSpacing.s3)
@@ -249,7 +254,7 @@ struct CaptureView: View {
     }
 
     /// 완료를 가로로 길게, 그 아래 다시 찍기와 다음 쪽. 다시 찍기 모드는 다음 쪽이 없다.
-    /// 원본 보기에서는 사진 위라 흰 버튼과 유리 버튼. 원본 보기를 닫는 일은 모델이 한다(저장 실패면 남는다).
+    /// 원본 보기에서는 사진 위라 다크 환경의 주요 버튼(흰 캡슐)과 유리 버튼. 원본 보기를 닫는 일은 모델이 한다(저장 실패면 남는다).
     private func confirmButtons(onPhoto: Bool) -> some View {
         VStack(spacing: DSSpacing.s2) {
             Button {
@@ -257,23 +262,24 @@ struct CaptureView: View {
             } label: {
                 Text("완료").frame(maxWidth: .infinity)
             }
-            .modifier(ConfirmButtonStyle(kind: onPhoto ? .primaryOnPhoto : .primary))
+            .dsPrimary()
             HStack(spacing: DSSpacing.s2) {
-                Button {
-                    model.retake()
-                } label: {
-                    Text("다시 찍기").frame(maxWidth: .infinity)
-                }
-                .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
+                confirmSecondary("다시 찍기", onPhoto: onPhoto) { model.retake() }
                 if model.showsNextPage {
-                    Button {
-                        Task { await model.saveAndNext() }
-                    } label: {
-                        Text("다음 쪽").frame(maxWidth: .infinity)
-                    }
-                    .modifier(ConfirmButtonStyle(kind: onPhoto ? .secondaryOnPhoto : .secondary))
+                    confirmSecondary("다음 쪽", onPhoto: onPhoto) { Task { await model.saveAndNext() } }
                 }
             }
+        }
+    }
+
+    /// 확인 카드의 보조 버튼. 흰 카드 위는 `surface-sunken` 캡슐, 사진 위는 유리.
+    @ViewBuilder
+    private func confirmSecondary(_ title: String, onPhoto: Bool, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) { Text(title).frame(maxWidth: .infinity) }
+        if onPhoto {
+            button.dsGlass()
+        } else {
+            button.dsSecondary(onSurface: true)
         }
     }
 
@@ -283,58 +289,7 @@ struct CaptureView: View {
             model.closeOriginal()
         } actions: {
             confirmButtons(onPhoto: true)
-        }
-    }
-
-    private var blurCard: some View {
-        HStack(spacing: DSSpacing.s3) {
-            if let data = model.cardImage, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 56, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
-            }
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text("흐리게 찍혔어요").font(.subheadline.weight(.semibold))
-                Text("다시 찍을까요?").font(.footnote).foregroundStyle(DSColor.inkSecondary)
-                HStack {
-                    Button("그대로 쓰기") { Task { await model.useAnyway() } }
-                        .dsSecondary()
-                    Button("다시 찍기") { model.retake() }
-                        .dsPrimary()
-                }
-            }
-        }
-        .padding(DSSpacing.s3)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
-        .padding(.horizontal, DSSpacing.s4)
-    }
-}
-
-/// 확인 카드 버튼 모양. 카드 위는 검정 캡슐과 회색 캡슐, 원본 사진 위는 흰 캡슐과 유리.
-private struct ConfirmButtonStyle: ViewModifier {
-    enum Kind { case primary, secondary, primaryOnPhoto, secondaryOnPhoto }
-    let kind: Kind
-
-    func body(content: Content) -> some View {
-        switch kind {
-        case .primary:
-            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-                .tint(DSColor.action).foregroundStyle(DSColor.onAction).controlSize(.large)
-                .frame(minHeight: 50)
-        case .secondary:
-            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-                .tint(DSColor.surfaceSunken).foregroundStyle(DSColor.ink).controlSize(.large)
-                .frame(minHeight: DSSpacing.tapMin)
-        case .primaryOnPhoto:
-            content.font(.headline).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-                .tint(.white).foregroundStyle(.black).controlSize(.large)
-                .frame(minHeight: 50)
-        case .secondaryOnPhoto:
-            content.font(.headline).buttonStyle(.glass).buttonBorderShape(.capsule)
-                .foregroundStyle(.white).controlSize(.large)
-                .frame(minHeight: DSSpacing.tapMin)
+                .environment(\.colorScheme, .dark)
         }
     }
 }

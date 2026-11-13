@@ -155,7 +155,7 @@ private struct MySentencesContent: View {
                             Image(systemName: "chevron.down").imageScale(.small)
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .dsText()
                 }
             }
         }
