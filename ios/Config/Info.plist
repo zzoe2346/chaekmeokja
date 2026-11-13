@@ -12,11 +12,15 @@
 	<string>$(SUPPORT_URL)</string>
 	<key>APIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
+#if ALLOW_LOCAL_NETWORKING
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+#endif
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
