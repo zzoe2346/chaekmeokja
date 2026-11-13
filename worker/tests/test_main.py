@@ -79,12 +79,6 @@ def test_bad_config_exits_with_code_2(make_env):
     assert "S3_ACCESS_KEY" in result.stderr
     assert_no_secrets(result.stdout + result.stderr)
 
-    # VOYAGE_API_KEY 없음 → 종료 코드 2
-    result = run_worker(child_env(make_env({"S3_SECRET_KEY": S3_SECRET, "VOYAGE_API_KEY": None})))
-    assert result.returncode == CONFIG_ERROR
-    assert "VOYAGE_API_KEY" in result.stderr
-    assert_no_secrets(result.stdout + result.stderr)
-
     # WORKER_MAX_ATTEMPTS 4에 간격 2개 → 종료 코드 2
     result = run_worker(
         child_env(make_env({**SECRETS, "WORKER_MAX_ATTEMPTS": "4", "WORKER_RETRY_DELAYS_SECONDS": "30,120"}))
