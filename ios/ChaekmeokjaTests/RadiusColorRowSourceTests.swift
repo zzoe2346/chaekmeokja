@@ -70,8 +70,12 @@ struct RadiusColorRowSourceTests {
         #expect(Self.count(of: ".font(.subheadline)", in: twoLineRow) == 1)
         #expect(Self.count(of: ".font(.footnote)", in: twoLineRow) == 0)
 
-        let linkRow = try #require(Self.funcBody(startingWith: "func linkRow", in: agreement))
-        #expect(Self.count(of: ".font(.subheadline)", in: linkRow) == 1)
+        // linkRow는 2026-11-13-user-ai-consent에서 지운다(AI 처리 줄 설명이 .subheadline). 옛 화면과 새 화면을 둘 다 받는다.
+        if let linkRow = Self.funcBody(startingWith: "func linkRow", in: agreement) {
+            #expect(Self.count(of: ".font(.subheadline)", in: linkRow) == 1)
+        } else {
+            #expect(Self.count(of: ".font(.subheadline)", in: agreement) >= 1)
+        }
 
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 2)
         let detailLines = detail.components(separatedBy: .newlines)

@@ -26,6 +26,9 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 	private static final String VERSION = "2026-10-01";
 
+	/** AI 처리 안내 버전(2026-11-13-user-ai-consent). 지금 서버는 이 칸을 무시하고, 새 서버는 맞아야 받는다. */
+	private static final String AI = "2026-11-13";
+
 	@Test
 	@DisplayName("AUTH-04 가입 직후 GET /me → agreements 키는 있고 값은 null")
 	void nullAfterSignUp() {
@@ -42,7 +45,7 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		clock().advance(Duration.ofMinutes(3).plusSeconds(5).plusMillis(700));
 
 		JsonNode body = expectJson(confirm(user, Map.of("ageConfirmed", true, "termsVersion", VERSION,
-				"privacyVersion", VERSION)), 200);
+				"privacyVersion", VERSION, "aiProcessingVersion", AI)), 200);
 
 		assertThat(body.get("ageConfirmedAt").asString()).isEqualTo("2026-11-02T00:03:05Z");
 		assertThat(body.get("termsVersion").asString()).isEqualTo(VERSION);
@@ -53,13 +56,14 @@ class Auth04AgreementsTest extends AcceptanceTest {
 	@Test
 	@DisplayName("AUTH-04 ageConfirmed가 false면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void ageNotConfirmed() {
-		expectRejected(Map.of("ageConfirmed", false, "termsVersion", VERSION, "privacyVersion", VERSION));
+		expectRejected(Map.of("ageConfirmed", false, "termsVersion", VERSION, "privacyVersion", VERSION,
+				"aiProcessingVersion", AI));
 	}
 
 	@Test
 	@DisplayName("AUTH-04 ageConfirmed가 없으면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void ageMissing() {
-		expectRejected(Map.of("termsVersion", VERSION, "privacyVersion", VERSION));
+		expectRejected(Map.of("termsVersion", VERSION, "privacyVersion", VERSION, "aiProcessingVersion", AI));
 	}
 
 	@Test
@@ -69,31 +73,34 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		body.put("ageConfirmed", null);
 		body.put("termsVersion", VERSION);
 		body.put("privacyVersion", VERSION);
+		body.put("aiProcessingVersion", AI);
 		expectRejected(body);
 	}
 
 	@Test
 	@DisplayName("AUTH-04 약관 버전이 없으면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void termsVersionMissing() {
-		expectRejected(Map.of("ageConfirmed", true, "privacyVersion", VERSION));
+		expectRejected(Map.of("ageConfirmed", true, "privacyVersion", VERSION, "aiProcessingVersion", AI));
 	}
 
 	@Test
 	@DisplayName("AUTH-04 개인정보 처리방침 버전이 없으면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void privacyVersionMissing() {
-		expectRejected(Map.of("ageConfirmed", true, "termsVersion", VERSION));
+		expectRejected(Map.of("ageConfirmed", true, "termsVersion", VERSION, "aiProcessingVersion", AI));
 	}
 
 	@Test
 	@DisplayName("AUTH-04 약관 버전이 서버 설정과 다르면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void termsVersionDiffers() {
-		expectRejected(Map.of("ageConfirmed", true, "termsVersion", "2026-09-01", "privacyVersion", VERSION));
+		expectRejected(Map.of("ageConfirmed", true, "termsVersion", "2026-09-01", "privacyVersion", VERSION,
+				"aiProcessingVersion", AI));
 	}
 
 	@Test
 	@DisplayName("AUTH-04 개인정보 처리방침 버전이 서버 설정과 다르면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
 	void privacyVersionDiffers() {
-		expectRejected(Map.of("ageConfirmed", true, "termsVersion", VERSION, "privacyVersion", "2026-12-01"));
+		expectRejected(Map.of("ageConfirmed", true, "termsVersion", VERSION, "privacyVersion", "2026-12-01",
+				"aiProcessingVersion", AI));
 	}
 
 	@Test
@@ -102,7 +109,8 @@ class Auth04AgreementsTest extends AcceptanceTest {
 		expectLoginRequired(api(), c -> c.post()
 			.uri("/me/agreements")
 			.contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("ageConfirmed", true, "termsVersion", VERSION, "privacyVersion", VERSION))
+			.body(Map.of("ageConfirmed", true, "termsVersion", VERSION, "privacyVersion", VERSION,
+					"aiProcessingVersion", AI))
 			.exchange());
 	}
 

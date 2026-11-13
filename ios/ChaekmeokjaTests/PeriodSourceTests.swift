@@ -38,8 +38,11 @@ struct PeriodSourceTests {
         #expect(Self.count(of: "Text(\"이 사진에서 남길 문장에서 빠져요\")", in: review) == 2)
 
         let agreement = try Self.appSource(named: "AgreementView.swift")
-        #expect(Self.count(of: "\"책먹자를 쓰려면 아래 내용을 확인해 주세요\"", in: agreement) == 1)
-        #expect(Self.count(of: "\"시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요\"", in: agreement) == 1)
+        // 동의 화면은 2026-11-13-user-ai-consent에서 바뀐다. 옛 화면과 새 화면을 둘 다 받고, 새 문구는 그 폴더 V17이 본다.
+        let oldIntro = Self.count(of: "\"책먹자를 쓰려면 아래 내용을 확인해 주세요\"", in: agreement)
+        let newIntro = Self.count(of: "\"책먹자를 쓰려면 아래 내용에 동의해 주세요\"", in: agreement)
+        #expect(oldIntro + newIntro == 1)
+        #expect(Self.count(of: "\"시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요\"", in: agreement) == oldIntro)
 
         let actionDetail = try Self.appSource(named: "ActionDetailView.swift")
         #expect(Self.count(of: "\"해볼 것과 해본 것 목록에서 빠져요\"", in: actionDetail) == 1)
