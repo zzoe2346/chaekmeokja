@@ -1,0 +1,31 @@
+# Report: 디자인 시스템 컴포넌트와 토큰 정리
+
+plan: [plan.md](plan.md) · Stack: none
+
+Stopped: none
+<!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
+Reviewed: none
+<!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
+
+## Read first
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
+- slice: 단위가 여섯 개다. 버튼·토큰(2, 4)과 컴포넌트(1, 3)는 서로 기다리지 않아 폴더를 둘로 나눴어야 했다. 같은 파일(ReviewView, CaptureView, SummaryView, BookDetailView)을 고쳐 한 스택으로 둔다
+
+## Assumptions
+<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
+- slice: spec `screens:` 보드는 캔버스에서 다시 읽지 않았다. /design이 같은 날 읽고 버전을 적었고, 시안과 다른 점이 spec에 있다
+- slice: V10·V12·V16은 여러 화면에 걸친 셈이라 그 셈이 처음 맞는 단위 2에 모은다(Review "저장", Summary, MySentences 버튼 포함)
+- slice: V14의 `Color.accentColor` 0번은 책 상세 칩을 지우는 단위 3 뒤 단위 4에 둔다
+
+## Changes
+<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+
+## Risk decisions
+<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
+
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+
+## Not tested
+<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
