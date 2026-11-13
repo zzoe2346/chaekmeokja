@@ -55,7 +55,11 @@ extension APIService: MeAPI {
         return Me(
             id: body.id,
             agreements: body.agreements.map {
-                Agreements(termsVersion: $0.termsVersion, privacyVersion: $0.privacyVersion)
+                Agreements(
+                    termsVersion: $0.termsVersion,
+                    privacyVersion: $0.privacyVersion,
+                    aiProcessingVersion: $0.aiProcessingVersion
+                )
             },
             providers: body.providers ?? [],
             emailMasked: body.emailMasked,
@@ -69,6 +73,8 @@ private struct MeBody: Decodable, Sendable {
     struct AgreementsBody: Decodable, Sendable {
         let termsVersion: String
         let privacyVersion: String
+        /// 이 칸 전에 남긴 기록이면 null(AUTH-05)
+        let aiProcessingVersion: String?
     }
 
     let id: String
