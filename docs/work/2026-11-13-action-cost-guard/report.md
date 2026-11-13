@@ -1,6 +1,6 @@
 # Report: 해보기 제안의 LLM 비용 줄이기와 끄는 스위치 (ACT-08)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #349~#351
 
 Stopped: none
 Reviewed: none
