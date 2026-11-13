@@ -25,12 +25,18 @@ public record MeResponse(String id, List<String> providers, @Nullable String ema
 	public record Onboarding(boolean notificationAsked) {
 	}
 
-	/** 가장 최근의 나이 확인·약관 고지 기록. {@code POST /me/agreements}의 응답도 이 모양이다 */
-	public record Agreements(Instant ageConfirmedAt, String termsVersion, String privacyVersion) {
+	/**
+	 * 가장 최근의 나이 확인·약관 고지 기록. {@code POST /me/agreements}의 응답도 이 모양이다.
+	 *
+	 * @param aiProcessingVersion AI 처리 안내 버전. 이 칸 전에 남긴 기록이면 {@code null}이고, 앱은 다시 동의 화면을 띄운다(AUTH-05)
+	 */
+	public record Agreements(Instant ageConfirmedAt, String termsVersion, String privacyVersion,
+			@Nullable String aiProcessingVersion) {
 
 		static Agreements from(com.chaekmeokja.user.application.Agreements agreements) {
 			return agreements == null ? null
-					: new Agreements(agreements.ageConfirmedAt(), agreements.termsVersion(), agreements.privacyVersion());
+					: new Agreements(agreements.ageConfirmedAt(), agreements.termsVersion(), agreements.privacyVersion(),
+							agreements.aiProcessingVersion());
 		}
 
 	}

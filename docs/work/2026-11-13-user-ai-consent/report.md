@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: build: 먼저 머지할 PR #353
+Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -21,14 +21,25 @@ Reviewed: none
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 1: `/app-config`의 `agreements.aiProcessingVersion`을 OpenAPI에서 필수로 두지 않았다(`@Nullable` + `NON_NULL`, 값은 늘 있음). 머지된 `AuthHeaderTests` IOS-12 V4가 생성 클라이언트(`client.appConfigGet()`)로 이 칸 없는 옛 본문을 읽어, 필수면 디코딩에 실패한다. spec Decisions "필수 여부가 앱 컴파일을 깨지 않는다"는 이 테스트를 놓쳤다. `Policies.blurWarnBelow`와 같은 방식
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 1: 옛 앱이 세 칸만 보내면 첫 가입 확인이 늘 422(계약) | Medium | kept | spec "이미 나간 앱": App Store 출시 전, TestFlight 옛 빌드는 새 빌드로 풀린다. 출시 뒤 바꾸면 `minSupportedVersion`을 함께 올린다 | 1 |
+| 1: V13 nullable 칼럼 추가(스키마변경) | Low | kept | 더하기만, 옛 코드는 NULL로 넣어 배포 중에도 깨지지 않음. V5가 옛 행을 본다 | 1 |
+| 1: `@NotBlank` 새 필수 설정이 빠지면 기동 실패 | Low | kept | 의도한 동작, 기본값은 `application.yml`. V1이 본다 | 1 |
+| 1: 422 문구·응답에 버전 문자열만 | Low | kept | 데이터노출 없음 | 1 |
+| 1: 같은 확인 두 번이면 행 두 개 | Low | kept | AUTH-04 때부터의 동작, 사용자 행 잠금으로 순서 지킴 | 1 |
+| 1: 권한, 새 경로 없음 | Low | kept | principal에서 사용자를 읽음. V7 | 1 |
+| 1: V3이 키 없는 본문을 직접 보내지 않음 | Low | kept | V2 대조군(세 칸만)이 같은 경우를 본다 | 1 |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
 - slice: V6(나이 검사)와 V7(인증)은 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
+- 1: V6, V7은 구현 전에도 통과(spec `(지금도 맞음: 나이 검사는 그대로)`, `(지금도 맞음: 인증 설정 그대로)`)
+- 1: 약관·처리방침 버전과 AI 버전이 함께 틀린 경우의 `details.fields` 조합
+- 1: 같은 확인을 동시에 두 번 보낸 경쟁(기존 사용자 행 잠금)

@@ -220,6 +220,7 @@ erDiagram
     timestamp age_confirmed_at
     string terms_version
     string privacy_version
+    string ai_processing_version
     timestamp created_at
   }
   ACCOUNT_DELETION_REASONS {
@@ -264,7 +265,7 @@ erDiagram
 * **공개 ID(2026-11-02)**: 밖으로 내보내는 리소스 테이블은 `public_id`(종류 접두어 + base62 20자, 유일)를 두고, bigint PK는 내보내지 않습니다(`conventions.md` "공통 규칙"의 ID 줄). ERD에는 줄여서 적지 않았습니다. `USERS`는 `V1__init.sql`에서 `public_id`(`us_`), `created_at`, `updated_at`과 함께 만들었습니다.
 * **리프레시 토큰(2026-11-02)**: `REFRESH_TOKENS.revoked_reason`으로 폐기 이유를 남깁니다. 갱신에 쓴 토큰(`rotated`)이 다시 오면 탈취로 보고 그 계정의 토큰을 모두 끊고(`reuse`), 로그아웃한 토큰(`logout`)은 다시 와도 탈취로 치지 않습니다(AUTH-02, `work/2026-10-30-auth/spec.md` "서버 규칙"). 토큰 원문은 저장하지 않고 SHA-256(`token_hash`)만 둡니다. `AUTH_PROVIDERS`·`REFRESH_TOKENS`는 `V2__auth.sql`에서 `created_at`(·`updated_at`)과 함께 만들었습니다.
 * **기기(2026-11-04)**: `DEVICES.id`는 앱이 처음 설치 때 만든 UUID(소문자로 저장)입니다. 같은 기기를 다른 계정이 등록하면 그 계정으로 옮기고, 행은 언제나 하나입니다(`work/2026-11-04-user-settings/spec.md`). `platform`은 지금 `ios`뿐입니다. `V3__devices.sql`에서 `created_at`·`updated_at`과 함께 만들었습니다.
-* **가입 동의(2026-11-04)**: `USER_AGREEMENTS`는 서버 설정의 지금 약관·처리방침 버전으로만 남기고, `age_confirmed_at`은 서버 시각(초 단위)입니다. `GET /me`는 가장 큰 `id`를 봅니다(`(user_id, id)` 인덱스). `V4__user_agreements.sql`에서 만들었습니다.
+* **가입 동의(2026-11-04)**: `USER_AGREEMENTS`는 서버 설정의 지금 약관·처리방침 버전으로만 남기고, `age_confirmed_at`은 서버 시각(초 단위)입니다. `GET /me`는 가장 큰 `id`를 봅니다(`(user_id, id)` 인덱스). `V4__user_agreements.sql`에서 만들었습니다. `ai_processing_version`(AI 처리 안내 버전, AUTH-05)은 `V13__user_agreements_ai_processing.sql`에서 더했고, 그 전 행은 비어 있습니다(`work/2026-11-13-user-ai-consent/spec.md`).
 * **계정 삭제(2026-11-04)**: 요청 때 `USERS.deleted_at`을 찍고 `email`을 지우며, 그 계정의 `DEVICES`와 `AUTH_PROVIDERS`를 지우고 `REFRESH_TOKENS`를 모두 `account_deleted`로 폐기합니다(한 트랜잭션). `USERS` 행은 남고, 지운 계정은 `deleted_at`으로 찾습니다. `ACCOUNT_DELETION_REASONS`는 사용자 ID 없이 날짜(UTC)만 둡니다. `V5__account_deletion_reasons.sql`에서 만들었습니다.
 * **책(2026-11-04)**: 같은 책은 `title_key`·`author_key`(NFC → 앞뒤 공백 제거 → 소문자, 저자 없음은 `''`)로 가리고, `(user_id, title_key, author_key)` 유일 인덱스가 동시 추가에도 한 권만 남깁니다. `last_read_at`은 독서를 시작할 때 session(`work/2026-11-05-session-reading/spec.md`)이 채우고, 목록은 `coalesce(last_read_at, created_at)` 내림차순·`public_id` 내림차순입니다(`work/2026-11-04-book-library/spec.md`). `V6__book.sql`에서 `public_id`(`bk_`), `created_at`·`updated_at`과 함께 만들었습니다.
 * **독서 세션(2026-11-05)**: `READING_SESSIONS`는 `V7__reading_sessions.sql`에서 `public_id`(`se_`), `user_id`, `book_id`, `status`(open·done), `started_at`, `ended_at`, `ended_reason`(user·auto), `created_at`·`updated_at`으로 만들었습니다. 사용자당 열린 세션 하나는 부분 유일 인덱스 `(user_id) WHERE status = 'open'`이 지키고(P-SES-01), 책 상세는 `(book_id, started_at desc) WHERE status <> 'open'`을 씁니다. 시작 후 6시간이 지난 세션은 예약 작업 없이 다음 조회 때 `ended_at = started_at + 6h`, `auto`로 닫습니다(P-SES-02). `last_activity_at`, `review_completed_at`은 그 칸을 쓰는 기능(CAP, review)이 더합니다. 해보기 제안 상태는 세션 표가 아니라 action의 `ACTION_SUGGESTION_STATES`에 둡니다(`work/2026-11-05-session-reading/spec.md`, `work/2026-11-05-action-suggest/spec.md`).

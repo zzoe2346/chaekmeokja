@@ -1260,6 +1260,8 @@ components:
       properties:
         ageConfirmed:
           type: boolean
+        aiProcessingVersion:
+          type: string
         privacyVersion:
           type: string
         termsVersion:
@@ -1301,6 +1303,8 @@ components:
     AppConfigResponseAgreements:
       type: object
       properties:
+        aiProcessingVersion:
+          type: string
         privacyVersion:
           type: string
         termsVersion:
@@ -2143,12 +2147,17 @@ components:
         ageConfirmedAt:
           type: string
           format: date-time
+        aiProcessingVersion:
+          type:
+          - string
+          - "null"
         privacyVersion:
           type: string
         termsVersion:
           type: string
       required:
       - ageConfirmedAt
+      - aiProcessingVersion
       - privacyVersion
       - termsVersion
     MeResponseOnboarding:
