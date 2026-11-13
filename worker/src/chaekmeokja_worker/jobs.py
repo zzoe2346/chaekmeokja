@@ -45,6 +45,7 @@ _EXPIRE_EXHAUSTED = """
 WITH expired AS (
     SELECT id FROM processing_jobs
     WHERE status = 'processing' AND locked_until <= now() AND attempts >= %(max_attempts)s
+      AND job_type = ANY(%(job_types)s)
     FOR UPDATE SKIP LOCKED
 ), failed AS (
     UPDATE processing_jobs j
@@ -63,7 +64,7 @@ WHERE f.job_type = 'analyze_photo' AND p.id = f.image_id
 _CLAIM_ONE = """
 WITH next AS (
     SELECT id FROM processing_jobs
-    WHERE job_type IN ('analyze_photo', 'embed_highlight')
+    WHERE job_type = ANY(%(job_types)s)
       AND ((status = 'queued' AND run_after <= now())
         OR (status = 'processing' AND locked_until <= now() AND attempts < %(max_attempts)s))
     ORDER BY run_after, id
@@ -185,7 +186,13 @@ class JobQueue:
 
     def claim(self) -> ClaimedJob | None:
         """가져갈 작업 하나를 임대로 가져간다. 없으면 None. 한 트랜잭션에서 하고 커밋한다."""
-        params = {"max_attempts": self._settings.max_attempts, "lease": self._settings.job_lease_seconds}
+        # 임베딩이 꺼져 있으면 임베딩 작업은 손대지 않고 남긴다. 키를 넣고 다시 켜면 가져간다(WRK-11)
+        job_types = [ANALYZE_PHOTO, EMBED_HIGHLIGHT] if self._settings.embedding_enabled else [ANALYZE_PHOTO]
+        params = {
+            "max_attempts": self._settings.max_attempts,
+            "lease": self._settings.job_lease_seconds,
+            "job_types": job_types,
+        }
         with self._transaction() as conn:
             conn.execute(_EXPIRE_EXHAUSTED, params)
             row = conn.execute(_CLAIM_ONE, params).fetchone()

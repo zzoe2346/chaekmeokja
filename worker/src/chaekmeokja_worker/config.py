@@ -42,6 +42,11 @@ class Settings:
     vision_fallback: bool  # 기기 OCR을 못 쓸 때 Vision(macOS)으로 대신할지(WRK-08)
 
     @property
+    def embedding_enabled(self) -> bool:
+        """Voyage 키가 있을 때만 임베딩한다. 없으면 `embed_highlight`를 가져가지 않고 남긴다(WRK-11)."""
+        return bool(self.voyage_api_key)
+
+    @property
     def conninfo(self) -> str:
         """psycopg 접속 정보. 로그에 남기지 않는다(비밀번호가 들어 있다)."""
         from psycopg.conninfo import make_conninfo
@@ -73,7 +78,7 @@ class Settings:
             s3_secret_key=r.text("S3_SECRET_KEY"),
             s3_bucket=r.text("S3_BUCKET"),
             s3_region=r.text("S3_REGION", "us-east-1"),
-            voyage_api_key=r.text("VOYAGE_API_KEY"),
+            voyage_api_key=r.text("VOYAGE_API_KEY", ""),
             embed_endpoint=r.text("WORKER_EMBED_ENDPOINT", "https://api.voyageai.com/v1/embeddings"),
             embed_model=r.text("WORKER_EMBED_MODEL", "voyage-4-lite"),
             embed_timeout_seconds=r.number("WORKER_EMBED_TIMEOUT_SECONDS", 10),

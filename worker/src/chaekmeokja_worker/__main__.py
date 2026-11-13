@@ -52,6 +52,9 @@ def main() -> int:
     except ConfigError as e:
         print(f"설정 오류: {e.args[0]}", file=sys.stderr)
         return EXIT_CONFIG
+    if not settings.embedding_enabled:
+        # 임베딩 작업은 queued로 남는다. 키 값은 남기지 않는다
+        log.warning("embedding disabled reason=no_key")
 
     stop = threading.Event()
 
