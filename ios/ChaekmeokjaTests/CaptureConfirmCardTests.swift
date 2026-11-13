@@ -214,7 +214,7 @@ struct CaptureConfirmCardTests {
         #expect(await harness.queued().isEmpty)
         #expect(harness.model.card == .thumbnail)
         #expect(harness.model.cardImage == UploadQueueFixtures.jpeg)
-        #expect((["사진을 저장하지 못했어요", "사진을 저장하지 못했어요. 다시 해 주세요"] as [String?]).contains(harness.model.message))
+        #expect(harness.model.message == "사진을 저장하지 못했어요. 다시 해 주세요")
         #expect(harness.recorder.closeCount == 0)
         #expect(harness.model.savedHere == 0)
 

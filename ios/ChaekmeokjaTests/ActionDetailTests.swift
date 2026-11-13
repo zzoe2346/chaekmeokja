@@ -152,7 +152,7 @@ struct ActionDetailTests {
 
         #expect(api.detailCalls == ["act_9"])
         #expect(harness.model.phase == .notFound)
-        #expect((["이 해보기를 찾을 수 없어요", "이 해보기를 찾지 못했어요"] as [String?]).contains(harness.model.notFoundMessage))
+        #expect(harness.model.notFoundMessage == "이 해보기를 찾지 못했어요")
 
         // 대조군: 200 → 찾음
         let found = ActionDetailHarness(
@@ -337,7 +337,7 @@ struct ActionDetailTests {
         #expect(list.model.bannerText == "해보기를 지웠어요")
         #expect(list.model.canUndo == true)
         #expect(list.model.todoRows.map(\.id) == ["act_1", "act_3"])
-        #expect(["해볼 것 2", "해볼 것 2개"].contains(list.model.todoHeader))
+        #expect(list.model.todoHeader == "해볼 것 2개")
     }
 
     @Test("MY-09 V19b 상세의 삭제 DELETE 500 → 상세에 그대로, \"지우지 못했어요. 다시 해 주세요\", 앞 화면에 띠 없음")
@@ -367,7 +367,7 @@ struct ActionDetailTests {
         #expect(list.model.bannerText == nil)
         #expect(list.model.canUndo == false)
         #expect(list.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(["해볼 것 3", "해볼 것 3개"].contains(list.model.todoHeader))
+        #expect(list.model.todoHeader == "해볼 것 3개")
     }
 
     @Test("MY-07 V33 ④의 S13에서 해보기 줄 누름 → 경로 끝 .action(그 id)")

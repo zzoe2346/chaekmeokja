@@ -39,7 +39,7 @@ struct LibraryCoverTests {
         #expect(covers.count == 3)
         #expect(covers.map(\.id) == ["bk_1", "bk_2", "bk_3"])
         let four = try #require(covers.first { $0.id == "bk_3" })
-        #expect(["문장 4", "문장 4개"].contains(four.captionText))
+        #expect(four.captionText == "문장 4개")
         #expect(four.title == "책 3")
         for cover in covers {
             #expect(cover.paletteIndex == BookCoverPalette.index(for: cover.id))

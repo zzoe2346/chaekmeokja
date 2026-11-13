@@ -45,11 +45,9 @@ struct SameWordsSourceTests {
         let offenders = literals.filter { $0.literal == "넘기기" }.map(\.file)
         #expect(offenders.isEmpty, "넘기기 문자열이 있는 파일: \(offenders)")
 
-        // 대조군: 되짚어 보기의 건너뛰기는 그대로 있다(직접 그린 버튼이나 DS WarningCard의 보조 버튼).
+        // 대조군: 되짚어 보기의 건너뛰기는 DS WarningCard(.unreadable)의 보조 버튼으로 그대로 있다.
         let review = try Self.appSource(named: "ReviewView.swift")
-        #expect(
-            Self.count(of: "Button(\"건너뛰기\")", in: review)
-                + Self.count(of: "kind: .unreadable", in: review) == 1)
+        #expect(Self.count(of: "kind: .unreadable", in: review) == 1)
     }
 
     @Test("SES-01 V11 책 고르기 버튼은 책 추가, 새 책 추가 0번, 책 추가 화면 제목은 책 추가")

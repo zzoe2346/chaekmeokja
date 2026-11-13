@@ -38,7 +38,7 @@ struct SentenceCardTests {
         for isAccessibilitySize in [false, true] {
             let parts = card(long, placement: .library).parts(isAccessibilitySize: isAccessibilitySize)
             #expect(
-                (["전체 보기", "모두 보기"] as [String?]).contains(parts.showAll?.title),
+                parts.showAll?.title == "모두 보기",
                 "91자 서재 카드, 접근성 크기 \(isAccessibilitySize)")
         }
 
