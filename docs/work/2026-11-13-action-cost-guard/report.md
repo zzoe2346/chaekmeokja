@@ -13,6 +13,7 @@ Reviewed: none
 - slice: 스위치 테스트는 `@TestPropertySource`로 끔(환경변수 대신 설정 키) (테스트에서 환경변수를 바꾸기 어렵고, 같은 설정 키로 읽힘)
 
 ## Changes
+- ship: 검사 red가 V5 대조의 구현 전 통과를 잡음. Not tested에 이유를 적음
 - 2: `.env.example`의 스위치 줄은 워커 PR과 겹치지 않게 Anthropic 줄 앞에 둠
 
 ## Risk decisions
@@ -29,6 +30,7 @@ Reviewed: none
 | 테스트: V11의 "남은 호출 1"을 `llm_calls_used` 2로 확인 | Low | kept | 상한 3에서 같은 뜻 | action-limits |
 
 ## Not tested
+- 2: V5 대조(스위치 켜짐 → 200)는 켜짐이 원래 동작이라 구현 전에도 통과함. 꺼짐 쪽 V5가 구현을 확인함
 - 2: V8, V8b, V9, V10은 구현 전에도 통과함(spec "지금도 맞음", V10은 스위치가 없으면 원래 켜짐과 같은 동작)
 - 2: 꺼짐에서 오래 멈춘 `generating`을 만나는 경우, 이미 호출 상한에 닿은 세션(같은 503이라 구분 안 됨)
 - 2: V1 "켜짐일 때와 같음"은 켜짐·꺼짐 두 클래스가 같은 값을 따로 단언함
