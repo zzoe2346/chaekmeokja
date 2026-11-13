@@ -12,23 +12,25 @@ struct ActionSuggestView: View {
     var body: some View {
         // 닫기는 표준 도구 막대에 둔다(H-13). 되짚어 보기(`ReviewView`)와 같은 모양.
         NavigationStack {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        Text(ActionSuggestModel.title)
-                            .font(.title2.bold())
-                            .padding(.horizontal, DSSpacing.s1)
-                            .padding(.top, DSSpacing.s3)
-                        content
-                    }
-                    // 폭을 화면에 고정한다. 없으면 만드는 중(좁은 한 줄)에서 제안 카드로 바뀔 때
-                    // 묶음 폭이 애니메이션으로 커지며 카드 글자가 다시 줄바꿈된다(QA10-02).
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Text(ActionSuggestModel.title)
+                        .font(.title2.bold())
+                        .padding(.horizontal, DSSpacing.s1)
+                        .padding(.top, DSSpacing.s3)
+                    content
                 }
-                bottom
+                // 폭을 화면에 고정한다. 없으면 만드는 중(좁은 한 줄)에서 제안 카드로 바뀔 때
+                // 묶음 폭이 애니메이션으로 커지며 카드 글자가 다시 줄바꿈된다(QA10-02).
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, DSSpacing.s4)
+            }
+            // 바 배경을 깔지 않고 스크롤 가장자리 효과로 밑을 지나는 카드를 흐린다(QA8-02, QA10-03).
+            .safeAreaBar(edge: .bottom) {
+                VStack(spacing: DSSpacing.s2) { bottom }
+                    .padding(.horizontal, DSSpacing.s4)
             }
             .animation(.smooth, value: model.phase)
-            .padding(.horizontal, DSSpacing.s4)
             .background(DSColor.bg)
             .navigationTitle("해보기")
             .navigationSubtitle(model.headerText ?? "")
@@ -97,6 +99,12 @@ struct ActionSuggestView: View {
         .accessibilityElement(children: .contain)
     }
 
+    private var regenerationCaption: some View {
+        Text(model.regenerationText)
+            .font(.caption)
+            .foregroundStyle(DSColor.inkSecondary)
+    }
+
     @ViewBuilder
     private var bottom: some View {
         if let banner = model.banner {
@@ -112,10 +120,16 @@ struct ActionSuggestView: View {
                 Button(model.saveTitle) { Task { await model.save() } }
                     .dsPrimary(fullWidth: true)
                     .disabled(!model.isSaveEnabled)
-                HStack {
-                    Button("다시 제안받기") { Task { await model.regenerate() } }
-                        .dsText()
-                        .disabled(!model.isRegenerateEnabled)
+                // 남은 횟수는 다시 제안받기 바로 아래 작게 붙인다. 다 쓰면 한도 안내를 아래 한 줄로(QA10-04).
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button("다시 제안받기") { Task { await model.regenerate() } }
+                            .dsText()
+                            .disabled(!model.isRegenerateEnabled)
+                        if model.hasRegenerationsLeft {
+                            regenerationCaption
+                        }
+                    }
                     Spacer()
                     Button("건너뛰기") { Task { await model.skip() } }
                         .dsText()
@@ -123,11 +137,11 @@ struct ActionSuggestView: View {
                 }
                 .font(.body.weight(.semibold))
                 .padding(.horizontal, DSSpacing.s2)
-                Text(model.regenerationText)
-                    .font(.caption)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                if !model.hasRegenerationsLeft {
+                    regenerationCaption
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.bottom, DSSpacing.s6)

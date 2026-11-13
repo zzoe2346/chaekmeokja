@@ -37,13 +37,13 @@ struct ActionRegenerateTests {
         #expect(ActionFinishSetup.selectedIds(model) == ["sg_1"])
     }
 
-    @Test("ACT-02 V17 남은 2 → \"2번 남았어요\" / 0 → 꺼짐, max 3이면 \"3번까지예요\" / max 없음 → \"다 썼어요\"")
+    @Test("ACT-02 V17 남은 2 → \"2번 남음\" / 0 → 꺼짐, max 3이면 \"3번까지예요\" / max 없음 → \"다 썼어요\"")
     func regenerationTextShowsLeftOrLimit() async throws {
         let two = await ActionFinishSetup.loaded(
             suggestions: ActionSuggestFixtures.proposed(regenerationsLeft: 2),
             config: ActionRegenerateSetup.config(maxRegenerations: 3)
         )
-        #expect(two.model.regenerationText == "다시 제안받기 2번 남았어요. 고르지 않은 것만 바뀌어요")
+        #expect(two.model.regenerationText == "2번 남음")
         #expect(two.model.isRegenerateEnabled == true)
 
         let usedUp = await ActionFinishSetup.loaded(
@@ -122,7 +122,7 @@ struct ActionRegenerateTests {
 
         #expect(unavailable.model.cards.map(\.content) == ["해보기 1", "해보기 2", "해보기 3"])
         #expect(unavailable.model.banner == "다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요")
-        #expect(unavailable.model.regenerationText == "다시 제안받기 2번 남았어요. 고르지 않은 것만 바뀌어요")
+        #expect(unavailable.model.regenerationText == "2번 남음")
         #expect(unavailable.model.isRegenerateEnabled == true)
 
         let gate = ActionGate()
@@ -145,7 +145,7 @@ struct ActionRegenerateTests {
         #expect(twice.suggestionAPI.regenerateCalls.count == 1)
     }
 
-    @Test("ACT-07 V20b 닫고 다시 엶, 같은 제안·남은 1 → 같은 문구, \"1번 남았어요\", 고른 것 0. 대조군: 바뀐 문구·남은 0 → 꺼짐")
+    @Test("ACT-07 V20b 닫고 다시 엶, 같은 제안·남은 1 → 같은 문구, \"1번 남음\", 고른 것 0. 대조군: 바뀐 문구·남은 0 → 꺼짐")
     func reopenShowsServerState() async throws {
         let first = await ActionSuggestHarness.loaded(.success(ActionSuggestFixtures.proposed(regenerationsLeft: 1)))
         first.suggestionAPI.scriptSuggestions(.success(ActionSuggestFixtures.proposed(regenerationsLeft: 1)))
@@ -155,7 +155,7 @@ struct ActionRegenerateTests {
 
         #expect(first.suggestionAPI.suggestionsCalls == ["se_1", "se_1"])
         #expect(reopened.model.cards.map(\.content) == ["해보기 1", "해보기 2", "해보기 3"])
-        #expect(reopened.model.regenerationText == "다시 제안받기 1번 남았어요. 고르지 않은 것만 바뀌어요")
+        #expect(reopened.model.regenerationText == "1번 남음")
         #expect(ActionFinishSetup.selectedIds(reopened.model) == [])
         #expect(reopened.model.isRegenerateEnabled == true)
 

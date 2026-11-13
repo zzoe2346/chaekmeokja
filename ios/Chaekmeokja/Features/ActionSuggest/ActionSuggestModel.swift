@@ -99,10 +99,13 @@ final class ActionSuggestModel {
 
     private var contentMaxLength: Int? { config()?.actionContentMaxLength }
 
-    /// 다시 제안받기 아래 안내. 다 쓰면 한도 안내(`v2-ActionRegenUsed`).
+    /// 다시 제안이 남았는지. 남았으면 횟수를 버튼 바로 아래, 다 썼으면 한도 안내를 버튼 줄 아래에 둔다.
+    var hasRegenerationsLeft: Bool { regenerationsLeft > 0 }
+
+    /// 다시 제안받기 아래 안내. 남았으면 버튼 바로 아래 작은 횟수(QA10-04), 다 쓰면 한도 안내(`v2-ActionRegenUsed`).
     var regenerationText: String {
         if regenerationsLeft > 0 {
-            return "다시 제안받기 \(regenerationsLeft)번 남았어요. 고르지 않은 것만 바뀌어요"
+            return "\(regenerationsLeft)번 남음"
         }
         guard let max = config()?.maxRegenerations else { return "다시 제안을 다 썼어요" }
         return "다시 제안은 한 번 독서에 \(max)번까지예요"
