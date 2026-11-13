@@ -1,7 +1,7 @@
 #if DEBUG
     import SwiftUI
 
-    /// 디버그 빌드에서만 보이는 컴포넌트 보기. 7종을 상태별 칸으로 보인다.
+    /// 디버그 빌드에서만 보이는 컴포넌트 보기. 8종을 상태별 칸으로 보인다.
     /// 예시 문장은 지어낸 짧은 문장이다.
     public struct ComponentGallery: View {
         /// 컴포넌트 하나의 칸 묶음.
@@ -47,6 +47,13 @@
                         Cell("유리") { Button("닫기") {}.dsGlass() },
                         Cell("강조 유리") { Button("촬영") {}.dsGlass(prominent: true) },
                         Cell("강조 유리, 비활성") { Button("촬영") {}.dsGlass(prominent: true).disabled(true) },
+                    ]
+                ),
+                Section(
+                    component: "StatusChip",
+                    cells: [
+                        Cell("읽는 중") { StatusChip("읽는 중") },
+                        Cell("1장 남음") { StatusChip("1장 남음") },
                     ]
                 ),
                 Section(

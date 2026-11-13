@@ -40,6 +40,11 @@ Reviewed: none
 | 2: 위 띠 "완료" 글자가 `.body` semibold에서 `dsGlass`의 `.headline`으로 | Low | kept | DS 버튼 글자로 맞춤 | 2 |
 | 2: `.buttonStyle(.bordered)` → `.dsText()`로 내 문장 풀다운 모양 바뀜 | Low | kept | spec Decisions | 2 |
 | 2: V11 크기 검사는 `tapMin` 프레임으로 늘 통과, V12 다크 환경은 위치를 안 봄 | Low | kept | 값 판정은 맞음 | 2 |
+| 3: 칩 `brand` 글자 + `brandTint` 면 대비를 재지 않음 | Medium | kept | `design-system.md` 칩 규칙과 보고서 캔버스 "이후"의 조합. 대비는 시뮬레이터 QA(대비 증가 포함) | 3 |
+| 3: `StatusChip`에 줄 제한 없음, 큰 글자에서 칩 줄바꿈 | Medium | kept | 이전과 같은 동작. 서재는 큰 글자에서 칩을 아래로 내린다 | 3 |
+| 3: 통계 값이 일반 크기에서 최대 40% 줄어듦 | Low | kept | spec Decisions `minimumScaleFactor(0.6)` | 3 |
+| 3: V8 대조군이 시뮬레이터 글꼴에 달림 | Low | kept | 지금 시뮬레이터에서 통과. 깨지면 대조군 문제 | 3 |
+| 3: 리뷰 때 `StatusChip.swift`가 추적되지 않음 | Low | fixed | 구현 커밋에 넣음 | 3 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -50,3 +55,6 @@ Reviewed: none
 - 2: V3, V10, V12, V16은 소스 문자열만 센다. 수정자가 맞는 뷰에 붙었는지, 다크 흰 캡슐·흐림 카드 배치·큰 글자 상한 동작은 App-only
 - 2: V11은 틴트 값만 본다. 카드와의 대비는 시뮬레이터 QA
 - 2: V3 대조군(흐림 점수)은 기존 모델 동작이라 화면을 잘못 바꿔도 통과
+- 3: V7, V9는 소스 문자열만 센다. 칩 색, 라벨이 실제로 같은 선인지, 다크·큰 글자 모양은 App-only
+- 3: V8은 `SummaryStatView` 하나씩만 잰다. `.bottom` 정렬과 접근성 크기 세로 쌓기는 재지 않는다
+- 3: `StatusChip.body`가 `parts` 값을 그대로 쓰는지는 보지 않는다

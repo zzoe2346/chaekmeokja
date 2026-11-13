@@ -243,12 +243,7 @@ private struct BookDetailContent: View {
             BookCover(title: model.title, paletteIndex: BookCoverPalette.index(for: model.id))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(model.statusChipText)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(Color.accentColor.opacity(0.12), in: Capsule())
+                StatusChip(model.statusChipText)
                 Text(model.title)
                     .font(.title2.weight(.bold))
                 if let author = model.authorText {

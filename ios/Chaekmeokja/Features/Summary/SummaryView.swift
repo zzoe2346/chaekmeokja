@@ -76,11 +76,11 @@ struct SummaryView: View {
         .padding(.horizontal, DSSpacing.s1)
         .padding(.bottom, DSSpacing.s3)
         statsLayout {
-            stat(value: model.readTimeText, label: "읽은 시간")
+            SummaryStatView(value: model.readTimeText, label: "읽은 시간")
             Divider()
-            stat(value: model.photoCountText, label: "찍은 사진")
+            SummaryStatView(value: model.photoCountText, label: "찍은 사진")
             Divider()
-            stat(value: model.savedCountText, label: "남긴 문장")
+            SummaryStatView(value: model.savedCountText, label: "남긴 문장")
         }
         .padding(.vertical, DSSpacing.s4)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
@@ -127,12 +127,24 @@ struct SummaryView: View {
     /// 숫자 셋. 아주 큰 글자에서는 세 칸이 눌리지 않게 위아래로 쌓는다(H-12).
     private var statsLayout: AnyLayout {
         dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: DSSpacing.s3)) : AnyLayout(HStackLayout(spacing: 0))
+            ? AnyLayout(VStackLayout(spacing: DSSpacing.s3))
+            // 값이 줄어들어도 라벨이 같은 선에 서게 아래로 맞춘다(ACT-05).
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 0))
     }
+}
 
-    private func stat(value: String, label: String) -> some View {
+/// 통계 한 칸. 값은 한 줄이고, 칸보다 길면 글자를 줄인다("1시간 16분", ACT-05).
+struct SummaryStatView: View {
+    let value: String
+    let label: String
+
+    var body: some View {
         VStack(spacing: 2) {
-            Text(value).font(.title.bold()).monospacedDigit()
+            Text(value)
+                .font(.title.bold())
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(label).font(.footnote).foregroundStyle(DSColor.inkSecondary)
         }
         .frame(maxWidth: .infinity)
