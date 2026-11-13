@@ -73,7 +73,7 @@ struct DesignTokenTests {
 
         let expectedSpacing: [(String, CGFloat)] = [
             ("space-1", DSSpacing.s1), ("space-2", DSSpacing.s2), ("space-3", DSSpacing.s3),
-            ("space-4", DSSpacing.s4), ("space-6", DSSpacing.s6), ("space-8", DSSpacing.s8),
+            ("space-4", DSSpacing.s4), ("space-5", DSSpacing.s5), ("space-6", DSSpacing.s6), ("space-8", DSSpacing.s8),
             ("tap-min", DSSpacing.tapMin),
         ]
         for (name, actual) in expectedSpacing {

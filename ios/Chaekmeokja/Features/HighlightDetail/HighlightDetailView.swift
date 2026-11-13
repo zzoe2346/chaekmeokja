@@ -212,8 +212,7 @@ private struct HighlightDetailContent: View {
         let label = Label {
             Text(action.content).foregroundStyle(DSColor.ink)
         } icon: {
-            Image(systemName: action.isDone ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(action.isDone ? AnyShapeStyle(.tint) : AnyShapeStyle(DSColor.inkTertiary))
+            DSCheckMark(isOn: action.isDone, font: nil)
         }
         if model.canSelectAction {
             Button {

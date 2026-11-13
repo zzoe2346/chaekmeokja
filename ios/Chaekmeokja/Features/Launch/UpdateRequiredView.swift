@@ -4,15 +4,18 @@ import SwiftUI
 /// S19 업데이트 필요(`v2-UpdateRequired`).
 struct UpdateRequiredView: View {
     let onUpdate: () -> Void
+    /// 아이콘 판과 심볼 크기. 글자 크기 설정을 따른다.
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 72
 
     var body: some View {
         VStack(spacing: DSSpacing.s4) {
             Spacer()
             Image(systemName: "arrow.down.to.line")
-                .font(.system(size: 34, weight: .semibold))
+                .font(.system(size: symbolSize, weight: .semibold))
                 .foregroundStyle(DSColor.brand)
-                .frame(width: 72, height: 72)
-                .background(DSColor.brandTint, in: .rect(cornerRadius: 20))
+                .frame(width: tileSize, height: tileSize)
+                .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
                 .accessibilityHidden(true)
             Text("업데이트가 필요해요")
                 .font(.title2.bold())

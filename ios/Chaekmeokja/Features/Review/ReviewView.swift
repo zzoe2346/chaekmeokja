@@ -168,6 +168,9 @@ struct ReviewView: View {
         }
     }
 
+    /// 되짚어 보기 사진 카드의 썸네일. 원본 비율(약 3:4)에 맞춘 크기.
+    private static let thumbnailSize = CGSize(width: 64, height: 84)
+
     private func photoCard(_ photo: ReviewPhoto) -> some View {
         // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
         Button {
@@ -179,7 +182,7 @@ struct ReviewView: View {
         } label: {
             HStack(spacing: DSSpacing.s3) {
                 ReviewThumbnail(model: model, photoId: photo.photoId)
-                    .frame(width: 64, height: 84)
+                    .frame(width: Self.thumbnailSize.width, height: Self.thumbnailSize.height)
                     .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(model.pageText(photoId: photo.photoId)).font(.headline)
@@ -191,7 +194,7 @@ struct ReviewView: View {
                 Spacer()
             }
             .padding(DSSpacing.s3)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         }
         .buttonStyle(.plain)
     }
@@ -369,14 +372,14 @@ struct ReviewView: View {
             Text(tag.map { "\($0), \(texts.count)문장 묶음" } ?? "\(texts.count)문장 묶음")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(DSColor.brand)
-                .padding(.leading, 30)
+                .padding(.leading, Self.checkColumnWidth + DSSpacing.s3)
             ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
                 Button(action: onToggle) {
                     HStack(alignment: .top, spacing: DSSpacing.s3) {
                         if offset == 0 {
                             checkMark(isSelected)
                         } else {
-                            Color.clear.frame(width: 22, height: 1)
+                            Color.clear.frame(width: Self.checkColumnWidth, height: 1)
                         }
                         Text(text)
                             .sentenceStyle(style)
@@ -414,7 +417,7 @@ struct ReviewView: View {
             }
         }
         .padding(DSSpacing.s3)
-        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(texts.count)문장 묶음. " + texts.joined(separator: " "))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -434,13 +437,12 @@ struct ReviewView: View {
             .frame(height: 1)
     }
 
+    /// 체크 칸 폭. 묶음의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
+    private static let checkColumnWidth: CGFloat = 22
+
     private func checkMark(_ isSelected: Bool) -> some View {
-        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            // 해보기 목록과 같은 체크 바뀜(SF Symbols 효과).
-            .contentTransition(.symbolEffect(.replace))
-            .foregroundStyle(isSelected ? DSColor.brand : DSColor.inkTertiary)
-            .frame(width: 22)
-            .accessibilityHidden(true)
+        DSCheckMark(isOn: isSelected, font: nil)
+            .frame(width: Self.checkColumnWidth)
     }
 
     /// 나눈 틈: 바로 붙은 두 선택 줄을 다시 잇는다.
@@ -482,7 +484,7 @@ struct ReviewView: View {
             Spacer(minLength: 0)
         }
         .padding(DSSpacing.s3)
-        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
     }
 
     /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).
@@ -680,7 +682,7 @@ private struct ReviewOriginalViewer: View {
                 .focused($isEditingPage)
                 .multilineTextAlignment(.center)
                 .frame(width: 88, height: 36)
-                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: DSRadius.sm))
+                .background(.fill.tertiary, in: .rect(cornerRadius: DSRadius.sm))
                 .accessibilityLabel("쪽수")
             Spacer()
             Button("저장") {
@@ -745,7 +747,7 @@ private struct ManualInputSheet: View {
                 TextEditor(text: $text)
                     .frame(minHeight: 120)
                     .padding(DSSpacing.s2)
-                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+                    .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
             }
             .padding(DSSpacing.s4)
             .navigationTitle(editingIndex == nil ? "직접 입력" : "문장 고치기")

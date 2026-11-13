@@ -17,23 +17,19 @@ struct ActionEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                TextField(
-                    "해볼 것",
-                    text: Binding(get: { model.editText }, set: { model.setEditText($0) }),
-                    axis: .vertical
-                )
-                .lineLimit(3...8)
-                .padding(DSSpacing.s3)
-                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
-                Text(model.editCounterText)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                Spacer()
+            // 칸과 칸 아래 줄은 문장·책·해보기 고치기 시트와 같은 틀(design-system.md "고치기 시트 틀").
+            Form {
+                Section {
+                    TextField(
+                        "해볼 것",
+                        text: Binding(get: { model.editText }, set: { model.setEditText($0) }),
+                        axis: .vertical
+                    )
+                    .lineLimit(3...8)
+                } footer: {
+                    EditFieldFooter(error: nil, counter: model.editCounterText, isOverLimit: false)
+                }
             }
-            .padding(DSSpacing.s4)
-            .background(DSColor.bg)
             .navigationTitle("문구 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -47,12 +43,11 @@ struct ActionEditSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료", role: .confirm) { model.finishEdit() }
+                    Button("저장", role: .confirm) { model.finishEdit() }
                         .disabled(!model.isEditDoneEnabled)
                 }
             }
         }
-        .presentationDetents([.medium])
         .interactiveDismissDisabled(isDirty)
     }
 }

@@ -19,7 +19,7 @@ public enum DSButtonKind: Equatable, Sendable {
     /// 주요 버튼만 높이 50pt. 나머지는 누를 수 있는 최소 크기.
     public var minHeight: CGFloat {
         switch self {
-        case .primary: 50
+        case .primary: DSSize.primaryButtonHeight
         case .secondary, .glass: DSSpacing.tapMin
         }
     }

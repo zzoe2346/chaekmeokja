@@ -182,8 +182,8 @@ struct MySentenceCard: View {
                 .font(.caption)
                 .foregroundStyle(DSColor.inkSecondary)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 18)
+        .padding(.horizontal, DSSpacing.s5)
+        .padding(.vertical, DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         .contentShape(Rectangle())

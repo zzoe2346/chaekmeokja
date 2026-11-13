@@ -171,22 +171,19 @@ struct ActionRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .top, spacing: DSSpacing.s1) {
             // 동그라미는 첫 줄 높이에 두고, 누르는 자리는 44pt 네모로 넓힌다.
             Button(action: onToggle) {
-                Image(systemName: row.isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
+                DSCheckMark(isOn: row.isDone)
                     // 체크하면 동그라미가 체크로 바뀌며 튄다(SF Symbols 효과).
-                    .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: row.isDone)
-                    .foregroundStyle(row.isDone ? DSColor.brand : DSColor.inkSecondary)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .topLeading)
+                    .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin, alignment: .topLeading)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.success, trigger: row.isDone) { _, new in new }
             .accessibilityLabel(row.isDone ? "해본 것으로 표시됨" : "해본 것으로 표시")
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(row.content)
                     .font(.body.weight(.semibold))
                     .strikethrough(row.isDone)
@@ -215,7 +212,7 @@ struct ActionRow: View {
             .onTapGesture(perform: onOpen)
             .accessibilityAddTraits(.isButton)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, DSSpacing.s1)
     }
 }
 
@@ -228,11 +225,7 @@ struct UndoBanner: View {
     var onClose: (() -> Void)?
 
     var body: some View {
-        HStack {
-            Text(text)
-                .font(.subheadline)
-                .foregroundStyle(DSColor.ink)
-            Spacer()
+        DSToast(text) {
             if canUndo {
                 Button("실행 취소", action: onUndo)
                     .font(.subheadline.weight(.semibold))
@@ -247,12 +240,5 @@ struct UndoBanner: View {
                     .padding(.trailing, DSSpacing.s2)
             }
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 8)
-        .frame(maxWidth: .infinity, minHeight: 52)
-        .background(.regularMaterial, in: Capsule())
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .accessibilityElement(children: .contain)
     }
 }

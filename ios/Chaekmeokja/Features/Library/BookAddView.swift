@@ -47,9 +47,10 @@ struct BookAddView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
+            .safeAreaBar(edge: .bottom) {
                 Button("추가") { Task { await model.add() } }
-                    .dsPrimary()
+                    .dsPrimary(fullWidth: true)
                     .disabled(!model.canAdd)
                     .padding(DSSpacing.s4)
             }

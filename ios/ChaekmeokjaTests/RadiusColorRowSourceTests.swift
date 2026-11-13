@@ -5,13 +5,13 @@ import Testing
 @Suite
 struct RadiusColorRowSourceTests {
     @Test(
-        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → UpdateRequiredView 1번, SignInView 1번, 다른 파일 0번 / ReviewView photoCard 본문에 DSRadius.lg 1번, DSRadius.md 0번. 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
+        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문에 DSRadius.lg 1번, DSRadius.md 0번. 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
     )
     func cornerRadiusUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
         try #require(!files.isEmpty, "앱 소스 파일을 찾지 못했다")
 
-        let expected = ["UpdateRequiredView.swift": 1, "SignInView.swift": 1]
+        let expected: [String: Int] = [:]
         for file in files {
             let source = Self.withoutCommentLines(try String(contentsOf: file, encoding: .utf8))
             let name = file.lastPathComponent

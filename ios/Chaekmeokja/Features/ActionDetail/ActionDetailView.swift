@@ -74,11 +74,11 @@ private struct ActionDetailContent: View {
 
     private var loaded: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: DSSpacing.s5) {
                 actionCard
                 sources
             }
-            .padding(16)
+            .padding(DSSpacing.s4)
         }
         .background(DSColor.bg)
         // 바 배경을 깔지 않고 iOS 26 스크롤 가장자리 효과로 밑을 지나는 글자를 흐린다(Liquid Glass, QA8-02).
@@ -111,7 +111,7 @@ private struct ActionDetailContent: View {
     }
 
     private var actionCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(model.header)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.brand)
@@ -123,23 +123,23 @@ private struct ActionDetailContent: View {
                 .font(.footnote)
                 .foregroundStyle(DSColor.inkSecondary)
         }
-        .padding(20)
-        .background(DSColor.brandTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+        .padding(DSSpacing.s5)
+        .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
     }
 
     private var sources: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text("이 해보기가 나온 문장")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.inkSecondary)
                 // 카드 안쪽 글자와 같은 선(QA4-10).
-                .padding(.horizontal, 16)
+                .padding(.horizontal, DSSpacing.s4)
             ForEach(model.sourceCards) { card in
                 Button {
                     model.selectSource(at: card.id)
                 } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: DSSpacing.s3) {
+                        VStack(alignment: .leading, spacing: DSSpacing.s1) {
                             // 문장 본문은 본명조, 지운 문장 안내는 시스템 글꼴(QA4-04).
                             Group {
                                 if card.isDeleted {
@@ -160,9 +160,9 @@ private struct ActionDetailContent: View {
                                 .foregroundStyle(DSColor.inkTertiary)
                         }
                     }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 16)
-                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+                    .padding(.vertical, DSSpacing.s3)
+                    .padding(.horizontal, DSSpacing.s4)
+                    .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
                 }
                 .buttonStyle(.plain)
                 .disabled(!card.isSelectable)
@@ -172,7 +172,7 @@ private struct ActionDetailContent: View {
 
     /// 아래 버튼. 배경 없이 다른 화면의 아래 버튼과 같은 모양.
     private var buttons: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: DSSpacing.s2) {
             if let error = model.statusError ?? model.deleteError {
                 Text(error)
                     .font(.footnote)
@@ -182,6 +182,6 @@ private struct ActionDetailContent: View {
                 .dsPrimary(fullWidth: true)
                 .disabled(!model.isStatusButtonEnabled)
         }
-        .padding(16)
+        .padding(DSSpacing.s4)
     }
 }
