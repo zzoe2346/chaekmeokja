@@ -17,11 +17,15 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * 다시 제안도 세션당 LLM 호출 상한을 따른다(docs/work/2026-11-05-action-suggest/spec.md "regenerate"의 검사 순서, P-ACT-04, R2).
  * 다시 제안 횟수(P-ACT-02) 검사가 상한(503)보다 먼저다. 상한에 닿은 상태는 {@link ActionRows#setCounters}로 만든다.
  */
+// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은 docs/work/2026-11-13-action-cost-guard)
+@TestPropertySource(properties = { "chaekmeokja.policies.max-regenerations=3",
+		"chaekmeokja.policies.action-llm-calls-max=6" })
 class PAct04RegenerateCapTest extends ActionLlmTest {
 
 	@Autowired

@@ -17,6 +17,7 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -24,6 +25,9 @@ import tools.jackson.databind.JsonNode;
  * "POST /sessions/{sessionId}/action-suggestions/regenerate", ACT-02, P-ACT-02). 응답은 HTTP로, {@code slot}·행 상태·
  * {@code regenerations_used}는 {@link ActionRows}로 본다.
  */
+// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은 docs/work/2026-11-13-action-cost-guard)
+@TestPropertySource(properties = { "chaekmeokja.policies.max-regenerations=3",
+		"chaekmeokja.policies.action-llm-calls-max=6" })
 class Act02RegenerateTest extends ActionLlmTest {
 
 	private static final Suggestion[] FIRST = { Suggestion.of("처음 제안 하나", "S1"), Suggestion.of("처음 제안 둘", "S2"),

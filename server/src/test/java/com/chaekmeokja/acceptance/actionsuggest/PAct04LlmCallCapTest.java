@@ -15,12 +15,16 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
  * 세션당 LLM 호출 상한(docs/work/2026-11-05-action-suggest/spec.md "제안 상태"의 "상한", P-ACT-04, R2).
  * 실패한 호출도 센다. 상한({@code action-llm-calls-max}, 6)에 닿으면 LLM을 부르지 않고 {@code 503 ACTION_UNAVAILABLE}이다.
  */
+// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은 docs/work/2026-11-13-action-cost-guard)
+@TestPropertySource(properties = { "chaekmeokja.policies.max-regenerations=3",
+		"chaekmeokja.policies.action-llm-calls-max=6" })
 class PAct04LlmCallCapTest extends ActionLlmTest {
 
 	@Autowired

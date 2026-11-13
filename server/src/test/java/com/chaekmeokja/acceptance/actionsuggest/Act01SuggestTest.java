@@ -17,12 +17,16 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
  * 되짚어 보기를 마친 세션의 제안 받기(docs/work/2026-11-05-action-suggest/spec.md "POST /sessions/{sessionId}/action-suggestions",
  * "제안 상태"). 응답은 HTTP로, {@code slot}·상태·{@code llm_calls_used}는 {@link ActionRows}로 본다.
  */
+// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은 docs/work/2026-11-13-action-cost-guard)
+@TestPropertySource(properties = { "chaekmeokja.policies.max-regenerations=3",
+		"chaekmeokja.policies.action-llm-calls-max=6" })
 class Act01SuggestTest extends ActionLlmTest {
 
 	@Autowired
