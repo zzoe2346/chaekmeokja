@@ -45,6 +45,9 @@ Reviewed: none
 | 3: 통계 값이 일반 크기에서 최대 40% 줄어듦 | Low | kept | spec Decisions `minimumScaleFactor(0.6)` | 3 |
 | 3: V8 대조군이 시뮬레이터 글꼴에 달림 | Low | kept | 지금 시뮬레이터에서 통과. 깨지면 대조군 문제 | 3 |
 | 3: 리뷰 때 `StatusChip.swift`가 추적되지 않음 | Low | fixed | 구현 커밋에 넣음 | 3 |
+| 4: 20pt 카드가 `DSRadius.lg`(16)로 겉모습이 조금 바뀜 | Low | kept | spec 모서리 표대로. 규칙 "본문 카드 16pt" | 4 |
+| 4: 가린 이메일 줄 글자가 `.footnote` → `.subheadline` | Low | kept | spec 두 줄 행 규칙. 화면 표시용, 로그에 나가지 않음 | 4 |
+| 4: `.regularMaterial` 아래 띠 모서리도 `lg` | Low | kept | spec 모서리 표 | 4 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -58,3 +61,6 @@ Reviewed: none
 - 3: V7, V9는 소스 문자열만 센다. 칩 색, 라벨이 실제로 같은 선인지, 다크·큰 글자 모양은 App-only
 - 3: V8은 `SummaryStatView` 하나씩만 잰다. `.bottom` 정렬과 접근성 크기 세로 쌓기는 재지 않는다
 - 3: `StatusChip.body`가 `parts` 값을 그대로 쓰는지는 보지 않는다
+- 4: V15는 둘째 줄이 `inkSecondary`인지 보지 않는다(줄 간격·글자 크기만)
+- 4: V14는 그 네 표기만 센다. `.foregroundColor(.secondary)` 같은 다른 표기는 잡지 않는다(지금 Features에 없음)
+- 4: V13은 `DSRadius.sm`·`.lg`가 맞는 자리에 쓰였는지, 해보기 카드 배경이 `brandTint`인지 보지 않는다

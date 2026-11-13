@@ -147,7 +147,7 @@ struct LibraryView: View {
                     }
                     .padding(DSSpacing.s4)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DSColor.brandTint, in: .rect(cornerRadius: 20))
+                    .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

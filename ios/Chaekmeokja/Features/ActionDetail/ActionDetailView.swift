@@ -114,7 +114,7 @@ private struct ActionDetailContent: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(model.header)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(DSColor.brand)
             Text(model.content)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(DSColor.ink)
@@ -124,7 +124,7 @@ private struct ActionDetailContent: View {
                 .foregroundStyle(DSColor.inkSecondary)
         }
         .padding(20)
-        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 20))
+        .background(DSColor.brandTint, in: RoundedRectangle(cornerRadius: DSRadius.lg))
     }
 
     private var sources: some View {
@@ -162,7 +162,7 @@ private struct ActionDetailContent: View {
                     }
                     .padding(.vertical, 12)
                     .padding(.horizontal, 16)
-                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
                 }
                 .buttonStyle(.plain)
                 .disabled(!card.isSelectable)

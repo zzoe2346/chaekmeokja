@@ -190,7 +190,7 @@ struct ReviewView: View {
                 Spacer()
             }
             .padding(DSSpacing.s3)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.md))
+            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
         }
         .buttonStyle(.plain)
     }
@@ -250,7 +250,7 @@ struct ReviewView: View {
                                 : "이 페이지에서 문장을 찾지 못했어요. 직접 입력해 주세요"
                         )
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DSColor.inkSecondary)
                     }
                     ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
                         if offset > 0, rows[offset - 1].isSelected, row.isSelected,
@@ -471,7 +471,7 @@ struct ReviewView: View {
                 // 문장 본문은 본명조(QA4-04).
                 if text.isEmpty {
                     // 다시 들어와 문장을 받는 동안(QA7-01).
-                    Text("문장을 불러오고 있어요").font(.subheadline).foregroundStyle(.secondary)
+                    Text("문장을 불러오고 있어요").font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                 } else {
                     Text(text)
                         .sentenceStyle(style)
