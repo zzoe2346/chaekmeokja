@@ -61,7 +61,7 @@ private struct DeleteReasonContent: View {
                         TextField("기타 사유", text: otherText, axis: .vertical)
                             .lineLimit(3...6)
                         if let counter = model.otherTextCounter {
-                            Text(counter).font(.footnote).foregroundStyle(.secondary)
+                            Text(counter).font(.footnote).foregroundStyle(DSColor.inkSecondary)
                         }
                     }
                 }
@@ -109,7 +109,7 @@ private struct DeleteReasonContent: View {
                     .font(.subheadline)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 16))
+                    .background(.regularMaterial, in: .rect(cornerRadius: DSRadius.lg))
                     .padding()
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {

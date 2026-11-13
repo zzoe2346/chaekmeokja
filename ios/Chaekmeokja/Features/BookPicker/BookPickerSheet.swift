@@ -45,7 +45,7 @@ struct BookPickerSheet: View {
                                     .foregroundStyle(DSColor.inkTertiary)
                             }
                         }
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(DSColor.ink)
                         .accessibilityLabel(header)
                         if model.isFinishedExpanded {
                             ForEach(model.finishedBooks, id: \.id) { book in
@@ -89,7 +89,7 @@ struct BookPickerSheet: View {
             HStack(spacing: DSSpacing.s3) {
                 Text(book.title)
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(DSColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let lastReadAt = book.lastReadAt {
                     Text(RelativeDay.text(for: lastReadAt, now: .now, timeZone: .current))

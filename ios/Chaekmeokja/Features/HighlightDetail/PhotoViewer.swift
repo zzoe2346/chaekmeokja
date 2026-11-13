@@ -17,7 +17,7 @@ struct PhotoThumbnail: View {
             }
         }
         .frame(width: 40, height: 52)
-        .clipShape(.rect(cornerRadius: 6))
+        .clipShape(.rect(cornerRadius: DSRadius.sm))
         .accessibilityHidden(true)
     }
 }

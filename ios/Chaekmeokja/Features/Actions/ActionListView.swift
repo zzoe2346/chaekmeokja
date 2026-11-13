@@ -177,7 +177,7 @@ struct ActionRow: View {
                     // 체크하면 동그라미가 체크로 바뀌며 튄다(SF Symbols 효과).
                     .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: row.isDone)
-                    .foregroundStyle(row.isDone ? Color.accentColor : DSColor.inkSecondary)
+                    .foregroundStyle(row.isDone ? DSColor.brand : DSColor.inkSecondary)
                     .frame(minWidth: 44, minHeight: 44, alignment: .topLeading)
                     .contentShape(.rect)
             }

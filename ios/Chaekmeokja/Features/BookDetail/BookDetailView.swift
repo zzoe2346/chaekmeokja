@@ -168,10 +168,10 @@ private struct BookDetailContent: View {
                 Section("독서 기록") {
                     ForEach(model.sessionRows) { row in
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                                 Text(row.dateText)
                                 Text(row.highlightCountText)
-                                    .font(.footnote)
+                                    .font(.subheadline)
                                     .foregroundStyle(DSColor.inkSecondary)
                             }
                             Spacer()
@@ -201,7 +201,7 @@ private struct BookDetailContent: View {
                         NavigationLink(all) {
                             MySentencesView(bookId: model.id)
                         }
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(DSColor.brand)
                     }
                 }
             }
@@ -219,7 +219,7 @@ private struct BookDetailContent: View {
                         NavigationLink(all) {
                             BookActionListView(bookId: model.id, title: model.title)
                         }
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(DSColor.brand)
                     }
                 }
             }
@@ -259,7 +259,7 @@ private struct BookDetailContent: View {
 
     private func twoLineRow(_ title: String, _ detail: String?, isSentence: Bool = false) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 // 이 책의 문장은 본명조(QA4-04).
                 Group {
                     if isSentence {
@@ -271,7 +271,7 @@ private struct BookDetailContent: View {
                 .foregroundStyle(DSColor.ink)
                 if let detail {
                     Text(detail)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }

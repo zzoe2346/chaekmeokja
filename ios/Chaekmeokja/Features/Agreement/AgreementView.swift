@@ -29,7 +29,7 @@ struct AgreementView: View {
                 linkRow("개인정보 처리방침", detail: "사진과 문장의 국외 이전 포함", action: model.openPrivacy)
             }
             .padding(.horizontal, DSSpacing.s4)
-            .background(DSColor.surface, in: .rect(cornerRadius: 16))
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
             .padding(.top, DSSpacing.s6)
             Text("시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요")
                 .font(.footnote)
@@ -56,10 +56,10 @@ struct AgreementView: View {
     private func linkRow(_ title: String, detail: String?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(title).foregroundStyle(DSColor.ink)
                     if let detail {
-                        Text(detail).font(.footnote).foregroundStyle(DSColor.inkSecondary)
+                        Text(detail).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                     }
                 }
                 Spacer()

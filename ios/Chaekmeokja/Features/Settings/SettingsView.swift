@@ -108,14 +108,14 @@ private struct SettingsContent: View {
             }
 
             Section("계정") {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(model.providerText)
                     if let email = model.emailMasked {
-                        Text(email).font(.footnote).foregroundStyle(.secondary)
+                        Text(email).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                     }
                 }
                 Button("로그아웃") { model.requestLogout() }
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(DSColor.ink)
                     .alert(
                         "로그아웃할까요?",
                         isPresented: Binding(
@@ -140,7 +140,7 @@ private struct SettingsContent: View {
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
                     NavigationLink("오픈소스 라이선스") { OpenSourceLicensesView() }
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(DSColor.ink)
             }
 
             // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다(QA1-08).
@@ -170,7 +170,7 @@ private struct SettingsContent: View {
                     .font(.subheadline)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 16))
+                    .background(.regularMaterial, in: .rect(cornerRadius: DSRadius.lg))
                     .padding()
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
@@ -194,7 +194,7 @@ extension SettingsContent {
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(DSColor.inkTertiary)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
