@@ -33,7 +33,7 @@ from chaekmeokja_worker.worker import Worker
 
 CONFIG_ERROR = 2
 DISABLED_WARNING = "embedding disabled reason=no_key"
-API_KEY = "voyage-key-WRK11-5150"
+API_KEY = "fake-voyage-key-on"
 # 출력에 나오면 안 되는 비밀 값(V7). 기본 값과 겹치지 않게 눈에 띄는 값으로 덮는다
 S3_SECRET = "S3-SECRET-VALUE-WRK11-8812"
 # 살아 있는지 보는 시간(V1 "2초 안에 끝나지 않음")
