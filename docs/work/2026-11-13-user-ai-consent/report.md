@@ -1,0 +1,33 @@
+# Report: 가입 동의 화면에 AI 처리 동의 더하기
+
+plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+
+Stopped: none
+<!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
+Reviewed: none
+<!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
+
+## Read first
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
+- design: AI 처리 동의 기록은 새 테이블이 아니라 `user_agreements`의 칸 하나(`ai_processing_version`, 비울 수 있음) (spec Decisions)
+- design: `POST /me/agreements`의 `aiProcessingVersion`은 필수, 없으면 422. TestFlight 옛 빌드는 새 빌드를 깔아야 풀린다 (spec Decisions)
+
+## Assumptions
+<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
+- slice: spec의 "고칠 머지된 테스트" 중 `AgreementTests` V12·V13은 먼저 낼 폴더 없는 PR로 못 고친다. 새 칸(`termsAgreed` 등)이 main에 없어 컴파일되지 않는다. 단위 3의 테스트 커밋에서 준비 줄(나머지 세 체크 켜기)만 더하고 판정 줄은 그대로 둔다
+- slice: 서버 세 테스트는 본문에 맞는 `aiProcessingVersion`을 더하는 폴더 없는 PR로 먼저 고친다. main 서버는 모르는 칸을 무시해 그대로 통과한다
+- slice: 소스 검사 세 테스트(`PeriodSourceTests` V20, `QA10SourceTests` QA10-08, `RadiusColorRowSourceTests` V15)는 옛·새 동의 화면을 둘 다 받게 고친다. 정확한 새 문구는 V17이 본다(#317과 같은 방식)
+
+## Changes
+<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+
+## Risk decisions
+<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
+
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+
+## Not tested
+<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- slice: V6(나이 검사)와 V7(인증)은 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
