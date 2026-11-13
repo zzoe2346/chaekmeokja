@@ -13,6 +13,6 @@ struct ComponentGallerySampleTests {
         let card = SentenceCard(text: text, source: "지어낸 책 12쪽", timeText: "3일 전", placement: .library)
         let parts = card.parts(isAccessibilitySize: false)
         #expect(parts.lineLimit == 4)
-        #expect((["전체 보기", "모두 보기"] as [String?]).contains(parts.showAll?.title))
+        #expect(parts.showAll?.title == "모두 보기")
     }
 }

@@ -169,10 +169,7 @@ struct BookEditTests {
         #expect(harness.model.isDeleteConfirmPresented)
         #expect(harness.model.deleteConfirmTitle == "이 책을 지울까요?")
         #expect(
-            [
-                "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요.",
-                "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요",
-            ].contains(harness.model.deleteConfirmMessage))
+            harness.model.deleteConfirmMessage == "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
 
         harness.model.cancelDelete()
         await harness.settle()
@@ -204,7 +201,7 @@ struct BookEditTests {
 
         #expect(openAPI.deleteCalls == ["bk_1"])
         let alert = try #require(open.model.openSessionAlert)
-        #expect(["읽고 있는 세션이 있어요", "지금 이 책으로 독서하고 있어요"].contains(alert.title))
+        #expect(alert.title == "지금 이 책으로 독서하고 있어요")
         #expect(alert.message == "독서를 끝낸 뒤에 지울 수 있어요")
         #expect(open.recorder.deletedCount == 0)
         #expect(open.recorder.bookChangedCount == 0)

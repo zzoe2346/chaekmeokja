@@ -270,7 +270,7 @@ struct BookDetailTests {
 
         #expect(missing.bookDetailAPI.calls == ["bk_9"])
         #expect(missing.model.phase == .notFound)
-        #expect((["이 책을 찾을 수 없어요", "이 책을 찾지 못했어요"] as [String?]).contains(missing.model.notFoundMessage))
+        #expect(missing.model.notFoundMessage == "이 책을 찾지 못했어요")
         #expect(missing.model.failureMessage == nil)
 
         let offline = BookDetailHarness(

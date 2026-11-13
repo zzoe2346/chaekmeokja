@@ -33,8 +33,7 @@ struct SettingsLogoutTests {
 
         #expect(settings.logoutBlockedCount == 2)
         #expect(
-            ["사진 2장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요.", "사진 2장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"].contains(
-                settings.logoutBlockedMessage))
+            settings.logoutBlockedMessage == "사진 2장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요")
         #expect(harness.unregisterAPI.calls.isEmpty)
         #expect(harness.authAPI.logoutCallCount == 0)
         #expect(harness.registerer.unregisterCount == 0)

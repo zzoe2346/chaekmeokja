@@ -103,7 +103,7 @@ struct CaptureOriginalViewerTests {
 
         #expect(harness.model.showsOriginal)
         #expect(harness.model.card == .thumbnail)
-        #expect((["사진을 저장하지 못했어요", "사진을 저장하지 못했어요. 다시 해 주세요"] as [String?]).contains(harness.model.message))
+        #expect(harness.model.message == "사진을 저장하지 못했어요. 다시 해 주세요")
         #expect(harness.recorder.closeCount == 0)
 
         // 대조군: 다음에 쓰기가 성공
@@ -176,7 +176,7 @@ struct CaptureOriginalViewerTests {
         await failing.openAndShoot()
         try failing.blockQueueWrites()
         await failing.model.saveAndFinish()
-        try #require((["사진을 저장하지 못했어요", "사진을 저장하지 못했어요. 다시 해 주세요"] as [String?]).contains(failing.model.message))
+        try #require(failing.model.message == "사진을 저장하지 못했어요. 다시 해 주세요")
         try #require(failing.model.card == .thumbnail)
         texts += failing.modelTexts()
         texts += await failing.queueTexts()

@@ -72,7 +72,7 @@ enum AccountDeleteFixtures {
     static let reasonText = "너무 바빠요"
     static let failedBanner = "계정을 지우지 못했어요. 다시 해 주세요"
     static let validationMessage = "사유가 너무 길어요"
-    static let confirmBody = "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요."
+    static let confirmBody = "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
     static let offline = APIError.network(.notConnectedToInternet)
     static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
     static let validation = APIError.server(status: 422, code: "VALIDATION_FAILED", message: validationMessage)
