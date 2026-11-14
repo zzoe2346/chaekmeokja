@@ -1,6 +1,6 @@
 # Report: 지운 계정 완전 삭제를 하루 한 번(03:00 KST) 끝까지 돌리기
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #373~#374
 
 Stopped: none
 Reviewed: none
