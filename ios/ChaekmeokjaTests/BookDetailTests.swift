@@ -264,6 +264,29 @@ struct BookDetailTests {
         #expect(none.model.allActionsText == nil)
     }
 
+    @Test("QA1-10 문장 0개, 해보기 0개 → 빈 안내 한 줄. 대조군: 문장이 있으면 안내 없음")
+    func emptyHintWhenNoHighlightsAndActions() async throws {
+        let empty = BookDetailHarness(
+            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(highlightCount: 0, actionCount: 0))),
+            highlightsAPI: FakeBookHighlightsAPI(.success(Fixtures.highlightPage([])))
+        )
+        await empty.model.onAppear()
+
+        #expect(empty.model.phase == .loaded)
+        #expect(empty.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요")
+
+        // 대조군: 문장이 있으면 칸이 보이므로 안내는 없다
+        let withHighlights = BookDetailHarness(
+            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(highlightCount: 1))),
+            highlightsAPI: FakeBookHighlightsAPI(
+                .success(Fixtures.highlightPage(Fixtures.highlights(from: 1, count: 1))))
+        )
+        await withHighlights.model.onAppear()
+
+        #expect(withHighlights.model.showsHighlights)
+        #expect(withHighlights.model.emptyHintText == nil)
+    }
+
     @Test("LIB-04 V25 GET /books/{id} 404 → \"이 책을 찾을 수 없어요\" / 연결 실패 → \"책을 불러오지 못했어요\"")
     func notFoundAndLoadFailure() async throws {
         let missing = BookDetailHarness(

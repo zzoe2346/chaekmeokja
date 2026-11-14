@@ -603,14 +603,13 @@ private struct OriginalImage: Identifiable {
     let image: UIImage
 }
 
-/// 원본 보기(REV-07). 두 손가락으로 확대한다. 아래 바에서 쪽수를 고친다(QA7-06).
+/// 원본 보기(REV-07). 확대 보기(`ZoomableImage`, QA2-17). 아래 바에서 쪽수를 고친다(QA7-06).
 private struct ReviewOriginalViewer: View {
     let model: ReviewModel
     let photoId: String
     let image: UIImage
     @Environment(\.dismiss) private var dismiss
-    @State private var scale: CGFloat = 1
-    @State private var lastScale: CGFloat = 1
+    @State private var isZoomed = false
     @State private var pageText = ""
     @State private var isSaving = false
     @FocusState private var isEditingPage: Bool
@@ -625,15 +624,7 @@ private struct ReviewOriginalViewer: View {
 
     var body: some View {
         NavigationStack {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .scaleEffect(scale)
-                .gesture(
-                    MagnifyGesture()
-                        .onChanged { value in scale = max(1, lastScale * value.magnification) }
-                        .onEnded { _ in lastScale = scale }
-                )
+            ZoomableImage(image: image, isZoomed: $isZoomed)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.black)
                 .onTapGesture { isEditingPage = false }
@@ -645,6 +636,8 @@ private struct ReviewOriginalViewer: View {
                     }
                 }
         }
+        // 키운 채 끌면 사진을 옮긴다. 시트가 닫히지 않게 한다(QA2-17).
+        .interactiveDismissDisabled(isZoomed)
         // 바탕이 늘 검정이라 닫기, 쪽수 바, 오류 문구를 다크 값으로 그린다.
         .environment(\.colorScheme, .dark)
         .onAppear {
