@@ -2,11 +2,11 @@
 
 plan: [plan.md](plan.md) · Stack: #373~#374
 
-Stopped: ship: PR #374 검사 V
+Stopped: none
 Reviewed: none
 
 ## Read first
-- ship: `FAIL stack V V6 를 확인하는 테스트가 실행되지 않았다(이 스택이 바꾼 테스트 클래스에서)`. V6은 "앞 폴더 테스트가 그대로 통과"라 `P-DATA-01 V6` 이름의 테스트가 없다. 앞 폴더 테스트는 이 스택이 바꾼 클래스가 아니라 검사 V가 세지 않는다. 검사 0(main 뒤처짐)은 rebase로 고쳤다. spec의 V6 줄 모양(테스트 이름이 없는 '지금도 맞음')이 원인이라 고치지 않고 멈춘다
+- ship: 검사 V에서 한 번 멈췄다. V6("앞 폴더 테스트가 그대로 통과")에 `P-DATA-01 V6` 이름의 테스트가 없었다. 사람이 정해(2026-11-15) 뒤 `test(` 커밋으로 V6 테스트를 더했다. 구현 전에도 통과하는 줄이라 구현 전 실패는 보지 않는다
 - design: 서버 여러 대가 03:00에 같이 돌고 `SKIP LOCKED`로 나눈다. ShedLock을 두지 않는다 (spec Decisions)
 
 ## Assumptions
@@ -15,6 +15,8 @@ Reviewed: none
 
 ## Changes
 - daily-purge: 테스트 6개를 새 파일 4개에 썼다. V3·V5는 앱 전체를 `SpringApplicationBuilder`로 띄우는 `com.chaekmeokja.AccountPurgeDailyScheduleTest`(뜨지 않는 컨텍스트와 `enabled=true` 컨텍스트는 `AcceptanceTest`가 될 수 없다). V7만 컨텍스트가 하나 더 뜨고 풀은 2다(잡은 연결 하나와 `purge()`의 연결)
+- ship: 검사 0 main 뒤처짐을 `gh stack rebase`로 고침
+- ship: 검사 V V6 테스트 `PData01PurgeDailyRegressionTest` 더함(사람이 정함)
 
 ## Risk decisions
 
