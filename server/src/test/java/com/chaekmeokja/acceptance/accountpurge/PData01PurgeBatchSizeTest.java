@@ -20,11 +20,12 @@ import org.springframework.test.context.TestPropertySource;
 /**
  * P-DATA-01 {@code purge()} 한 번은 지운 순으로 {@code batch-size}개까지만 지운다(docs/work/2026-11-14-user-account-purge/spec.md "흐름" 2, V11).
  * <p>
- * 설정이 달라 스프링 컨텍스트가 하나 더 뜬다. 이 설정을 쓰는 클래스는 이것뿐이다. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 풀을 작게 둔다
+ * 설정이 달라 스프링 컨텍스트가 하나 더 뜬다. 이 설정을 쓰는 클래스는 이것뿐이다. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 풀을 작게 두고 쉬는 연결을 남기지 않는다
  * (docs/dev/testing.md "Known pitfalls"). 예약 작업은 {@code AcceptanceTest}가 끈 그대로다.
  */
 @TestPropertySource(properties = { "chaekmeokja.account-purge.batch-size=2",
-		"spring.datasource.hikari.maximum-pool-size=3" })
+		"spring.datasource.hikari.maximum-pool-size=1", "spring.datasource.hikari.minimum-idle=0",
+		"spring.datasource.hikari.idle-timeout=10000" })
 class PData01PurgeBatchSizeTest extends AcceptanceTest {
 
 	@Autowired

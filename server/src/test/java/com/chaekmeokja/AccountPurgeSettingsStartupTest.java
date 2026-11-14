@@ -61,6 +61,7 @@ class AccountPurgeSettingsStartupTest {
 		properties.put("spring.datasource.username", TestcontainersConfiguration.POSTGRES.getUsername());
 		properties.put("spring.datasource.password", TestcontainersConfiguration.POSTGRES.getPassword());
 		properties.put("spring.datasource.hikari.maximum-pool-size", "2"); // Flyway가 잠금과 적용에 연결 둘을 쓴다
+		properties.put("spring.datasource.hikari.minimum-idle", "0"); // 뜨다 실패하거나 닫을 때까지 쉬는 연결을 채우지 않는다
 		properties.put("server.port", "0");
 		properties.put("chaekmeokja.reminder.tick-enabled", "false");
 		properties.put("chaekmeokja.account-purge.enabled", "false");
