@@ -40,7 +40,7 @@
 | `ink-secondary` | 커스텀 | 카드 머리말, 추천 문장 |
 | `ink-tertiary` | `.secondaryLabel` | 시간, 출처 같은 메타 |
 | `control-off` | `.systemGray` | 선택 안 된 체크 테두리 |
-| `action` / `on-action` | `.primary` / `.systemBackground` | 본문 주요 버튼, 선택된 체크 |
+| `action` / `on-action` | `.primary` / `.systemBackground` | 본문 주요 버튼. 선택된 체크는 `brand`(`DSCheckMark`) |
 | `brand` | AccentColor(커스텀) | 딥 그린 |
 | `danger` | `role: .destructive` | 삭제 |
 

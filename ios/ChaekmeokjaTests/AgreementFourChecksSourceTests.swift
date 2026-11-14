@@ -17,7 +17,7 @@ struct AgreementFourChecksSourceTests {
             "이용약관에 동의해요",
             "개인정보 처리방침에 동의해요",
             "AI 처리에 동의해요",
-            "사진에서 뽑은 문장을 Anthropic과 Voyage AI로 보내 추천 문장, 연관 문장, 해보기를 만들어요",
+            "사진에서 뽑은 문장을 외부 AI 서비스로 보내 추천 문장, 연관 문장, 해보기를 만들어요",
         ]
         for text in once {
             #expect(Self.count(of: text, in: view) == 1, "\(text)")
