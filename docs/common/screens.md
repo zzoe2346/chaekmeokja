@@ -134,7 +134,7 @@ flowchart LR
 
 | 화면 | 상태 | 보드 | 동작 기준 |
 | --- | --- | --- | --- |
-| S01 로그인 | 첫 가입: 나이 확인, 약관, AI 처리 동의 | `v2-Agreement` | `work/2026-11-13-user-ai-consent/spec.md` AUTH-04, AUTH-05 |
+| S01 로그인 | 첫 가입: 나이 확인, 약관, AI 처리 동의 | `v2-Agreement` | `work/2026-11-13-user-ai-consent/spec.md` AUTH-04, `work/2026-11-14-user-privacy-pages/spec.md` AUTH-05(AI 줄 "보기" → `PrivacyURL#ai`) |
 | S01 로그인 | Apple 로그인 버튼 하나 | `v2-Login` | `work/2026-10-30-auth/spec.md` AUTH-01 |
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |

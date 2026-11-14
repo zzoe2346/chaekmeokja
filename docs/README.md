@@ -21,6 +21,7 @@ docs/
 │   ├── architecture.md      구성도, 모듈 경계, 작업 처리 정책(P-JOB)
 │   ├── screens.md           화면 목록(S01~S19), 탭 구성, 화면별 API와 시안
 │   └── events.md            이벤트 정의와 수집 API
+├── legal/                   사이트(jeongseonghun.com/chaekmeokja)에 올리는 처리방침·약관·지원 페이지 원본. 사이트에는 복사본
 ├── dev/                     작업 방식
 │   ├── decisions/           설계 결정 기록(ADR), 한 결정당 한 파일
 │   ├── git.md               브랜치·커밋·PR 규칙

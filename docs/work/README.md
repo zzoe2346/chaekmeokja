@@ -61,7 +61,7 @@ intent·spec 틀은 `/design`, plan 틀은 `/slice` 스킬 안에 있다. 테스
 
 ## 기능 ID 읽는 법
 
-- **ID**: `영역-번호`. AUTH(계정), LIB(서재·책), SES(독서 세션), CAP(촬영), REV(되짚어 보기), ACT(해보기), MY(내 문장·내 해보기), RVW(복습), SET(설정), WRK(워커: 작업 큐 가져가기·결과 저장·임베딩), IOS(앱 기반: 어느 기능에도 속하지 않는 iOS 뼈대. 화면 기능은 그 기능의 ID), API(서버 API 계약 문서: `docs/common/openapi.yaml`). 정책은 `P-` 접두어(`P-SES-02`).
+- **ID**: `영역-번호`. AUTH(계정), LIB(서재·책), SES(독서 세션), CAP(촬영), REV(되짚어 보기), ACT(해보기), MY(내 문장·내 해보기), RVW(복습), SET(설정), WRK(워커: 작업 큐 가져가기·결과 저장·임베딩), IOS(앱 기반: 어느 기능에도 속하지 않는 iOS 뼈대. 화면 기능은 그 기능의 ID), LEGAL(처리방침·약관·지원 페이지 글, `docs/legal/`), API(서버 API 계약 문서: `docs/common/openapi.yaml`). 정책은 `P-` 접두어(`P-SES-02`).
 - **사용자 스토리**: "사용자는 \~할 수 있다" 한 문장. 화면 ID(S01\~S19)는 [`common/screens.md`](../common/screens.md)와 같다.
 - **완료 기준**: 그대로 테스트 케이스가 될 수 있게, 확인 가능한 동작으로 쓴다. 숫자는 정책 ID로 가리킨다.
 - **결번**: 지운 ID는 다시 쓰지 않는다. 테스트 이름에 ID가 들어가기 때문이다.
