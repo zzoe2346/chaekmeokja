@@ -116,11 +116,12 @@ chaekmeokja:
     account-purge-within: 7d # P-DATA-01, 지운 계정을 이 안에 완전히 지운다. 넘긴 계정이 남으면 ERROR 로그
     # 지운 뒤 이만큼 기다렸다 지운다. session-auto-end-after·photo-upload-url-ttl 이상, account-purge-within 미만이어야 서버가 뜬다
     account-purge-after: 1d
-  # 계정 완전 삭제 예약 작업(docs/work/2026-11-14-user-account-purge/spec.md "설정"). 테스트는 enabled=false로 끄고 직접 부른다
+  # 계정 완전 삭제 예약 작업(docs/work/2026-11-15-user-account-purge-daily/spec.md "설정"). 테스트는 enabled=false로 끄고 직접 부른다
   account-purge:
-    interval: 1h
+    cron: "0 0 3 * * *" # 하루 한 번 03:00. 놓친 실행은 다시 하지 않는다
+    zone: Asia/Seoul # cron을 읽는 시간대. 저장·전달 시각은 UTC 그대로
     enabled: true
-    batch-size: 20 # 한 번에 지우는 계정 수
+    batch-size: 20 # 고르기 쿼리 한 번이 가져오는 계정 수. 한 번 실행은 고를 것이 없을 때까지 돈다
   # 오늘의 복습 예약 작업(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 테스트는 tick-enabled=false로 끄고 직접 부른다
   reminder:
     tick-interval: 1m
