@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProp
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** {@link AccountPurger}를 {@code interval}마다 부른다. {@code enabled=false}면 빈이 없다 */
+/** {@link AccountPurger}를 {@code cron}·{@code zone}대로(기본 하루 한 번 03:00 KST) 부른다. {@code enabled=false}면 빈이 없다 */
 @Component
 @ConditionalOnBooleanProperty(name = "chaekmeokja.account-purge.enabled", matchIfMissing = true)
 class AccountPurgeSchedule {
@@ -19,8 +19,7 @@ class AccountPurgeSchedule {
 		this.purger = purger;
 	}
 
-	@Scheduled(fixedDelayString = "${chaekmeokja.account-purge.interval}",
-			initialDelayString = "${chaekmeokja.account-purge.interval}")
+	@Scheduled(cron = "${chaekmeokja.account-purge.cron}", zone = "${chaekmeokja.account-purge.zone}")
 	void run() {
 		try {
 			purger.purge();

@@ -16,6 +16,7 @@
 |  |  | 다른 공급자(카카오·구글·네이버), 계정 연결(AUTH-03) | 두 번째 공급자를 붙일 때 | |
 | 2 | `settings` | `PATCH /me/settings`, `DELETE /me`(애플 토큰 해지 포함), 기기 등록 | | 완료 #49 #50 #51 #53 #54 |
 |  |  | 지운 계정의 데이터를 7일 안에 완전 삭제(SET-05, P-DATA-01, SEO-90). `2026-11-14-user-account-purge` | | 완료 #367~#368 |
+|  |  | 지운 계정 완전 삭제를 하루 한 번(03:00 KST) 끝까지, `users` 부분 인덱스(P-DATA-01, SEO-93). `2026-11-15-user-account-purge-daily` | | 완료 #373~#374 (고칠 머지된 테스트 #371) |
 | 3 | `library` | LIB. 커서 페이지네이션 공통 도구(`?cursor&limit`, 최대 50)를 여기서 만든다. `GET /library`의 다른 기능 값(`openSession`, `pending`, `todayReview`, `recentHighlights`)은 그 기능 때 채운다 | | 완료 #57 #58 #59 #60 #61 #62 |
 | 4 | `session-capture` | SES 먼저(세션 시작·끝·자동 종료). CAP(사진 등록·업로드·작업 큐)는 그다음 | CAP 전에 ADR 0011·0012 채택 | SES 완료 #70 #71 #73~#76, CAP 완료 #90~#97 |
 | 5 | `review` | 워커 결과(페이지 문장, 표시)는 인수 테스트 지원 코드로 흉내 낸다 | ADR 0013 채택 | 완료 #100~#107 |
