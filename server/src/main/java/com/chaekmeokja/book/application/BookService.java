@@ -189,6 +189,14 @@ public class BookService {
 	public void delete(String userPublicId, String bookPublicId) {
 		Book book = books.findOwnedForUpdate(bookPublicId, userId(userPublicId))
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		deleteLocked(book);
+	}
+
+	/**
+	 * 잠근 책 하나를 지운다. {@link BookDeleted}를 내 듣는 모듈이 자기 행을 지운 뒤 책 행을 지운다. 책 삭제(LIB-05)와 계정 완전
+	 * 삭제(P-DATA-01, {@code BookAccountPurgingListener})가 같은 길을 쓴다. 트랜잭션 안에서 부른다
+	 */
+	void deleteLocked(Book book) {
 		events.publishEvent(new BookDeleted(book.id()));
 		books.delete(book);
 	}

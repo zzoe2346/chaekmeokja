@@ -61,4 +61,8 @@ public interface DailyReviewRepository extends JpaRepository<DailyReview, Long> 
 
 	}
 
+	/** 계정 완전 삭제(P-DATA-01) 때 그 계정의 복습 기록을 지운다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "DELETE FROM reviews WHERE user_id = :userId", nativeQuery = true)
+	int deleteAllOfUser(long userId);
 }

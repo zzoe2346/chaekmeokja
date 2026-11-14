@@ -71,5 +71,7 @@ public record PolicyProperties(
 		@Positive int libraryRecentHighlightsLimit, // LIB-01, 서재 recentHighlights 수. 앱에 내려주지 않는다
 		@NotNull Duration reviewPushLateLimit, // P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다. 앱에 내려주지 않는다
 		@Positive int reviewPushMaxAttempts, // P-RVW-05, 확실히 안 간 실패만 한 행에 모두 이만큼 시도한다. 앱에 내려주지 않는다
-		@Positive int reviewPushBodyMaxChars) { // P-RVW-06, 푸시 본문 최대 글자 수(넘으면 자르고 …). 앱에 내려주지 않는다
+		@Positive int reviewPushBodyMaxChars, // P-RVW-06, 푸시 본문 최대 글자 수(넘으면 자르고 …). 앱에 내려주지 않는다
+		@NotNull Duration accountPurgeWithin, // P-DATA-01, 지운 계정을 이 안에 완전히 지운다(넘기면 ERROR 로그). 앱에 내려주지 않는다
+		@NotNull Duration accountPurgeAfter) { // P-DATA-01, 지운 뒤 이만큼 기다렸다 지운다. 앱에 내려주지 않는다
 }
