@@ -161,7 +161,7 @@ struct AgreementFourChecksTests {
     }
 
     @Test(
-        "AUTH-05 V16 이용약관 \"보기\" → TermsURL / 처리방침 \"보기\" → PrivacyURL / AI 처리 \"보기\" → PrivacyURL. 세 번 모두 네 체크 값은 바뀌지 않음"
+        "AUTH-05 V16 이용약관 \"보기\" → TermsURL / 처리방침 \"보기\" → PrivacyURL / AI 처리 \"보기\" → PrivacyURL#ai. 세 번 모두 네 체크 값은 바뀌지 않음"
     )
     func openLinksWithoutChangingChecks() async throws {
         let storage = TestDefaults()
@@ -174,6 +174,7 @@ struct AgreementFourChecksTests {
         let privacyValue = try #require(Bundle.main.object(forInfoDictionaryKey: "PrivacyURL") as? String)
         let terms = try #require(URL(string: termsValue))
         let privacy = try #require(URL(string: privacyValue))
+        let privacyAI = try #require(URL(string: privacyValue + "#ai"))
 
         // 켜진 것과 꺼진 것을 섞어 어느 쪽으로도 바뀌지 않는지 본다.
         let mixed = [true, false, true, false]
@@ -189,9 +190,9 @@ struct AgreementFourChecksTests {
         #expect(harness.urlOpener.openedURLs == [terms, privacy])
         #expect(Self.checks(of: screen) == mixed)
 
-        // AI 처리 보기(개인정보 처리방침을 연다)
-        screen.openPrivacy()
-        #expect(harness.urlOpener.openedURLs == [terms, privacy, privacy])
+        // AI 처리 보기(개인정보 처리방침의 AI 절을 연다)
+        screen.openAIProcessing()
+        #expect(harness.urlOpener.openedURLs == [terms, privacy, privacyAI])
         #expect(Self.checks(of: screen) == mixed)
     }
 
