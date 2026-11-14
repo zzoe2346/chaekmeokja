@@ -129,3 +129,5 @@
 | 2026-11-14 | 새 별도 컨텍스트(V11 `batch-size=2`, 풀 3)를 더했더니 전체 실행에서 테스트 DB 연결 상한을 넘어 뒤 테스트 둘이 기동에 실패했다. 2026-11-13 action-cost-guard 줄과 같은 종류다. test-writer가 풀을 줄였지만 쉬는 연결(`minimum-idle`)을 0으로 두지 않았다 | `/build` 2026-11-14-user-account-purge 전체 테스트 | 준비 고침으로 풀 1·쉬는 연결 0 |
 | 2026-11-14 | 실패 로그를 "WARN 이상 한 줄"로 보는 Verify가 Hibernate의 SQL 오류 로그(`org.hibernate.orm.jdbc.error`) 두 줄에 걸렸다. 그 로그는 PostgreSQL 오류 본문(행의 값, 사용자 글)을 그대로 남겨 데이터노출 규칙과도 어긋났다 | `/build` 2026-11-14-user-account-purge V8 | 앱 전체에서 그 로그를 껐다(report Read first) |
 | 2026-11-14 | 준비 고침에서 test-writer가 테스트 도우미에 `catch (SQLException ignored)`를 더했다. `/ship` 검사 2가 판정을 끄는 줄로 보는 모양이다 | `/build` 2026-11-14-user-account-purge 준비 고침 | 필요 없는 고침이라 되돌렸다 |
+| 2026-11-15 | `SKIP LOCKED`가 빈 값을 줄 때 "다른 서버가 잡음"과 "다른 서버가 이미 지움"을 나누지 않아, 끝까지 도는 반복의 `OFFSET`이 밀려 뒤 계정을 놓칠 뻔했다. 리뷰 ①·② 둘 다 짚었다 | `/build` 2026-11-15-user-account-purge-daily 리뷰 | 잠금이 비면 행이 있는지 보고 나눴다 |
+| 2026-11-15 | 머지된 테스트의 준비를 고치며 시계를 하루 넘긴 뒤 그 사용자로 `DELETE /me`를 불러 액세스 토큰이 만료돼 401이 났다 | 고칠 머지된 테스트 PR #371 | 시계를 넘기기 전에 API를 부르는 순서로 바꿨다 |
