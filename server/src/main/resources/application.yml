@@ -27,6 +27,11 @@ spring:
           enabled: false
       republish-outstanding-events-on-restart: true
 
+# Hibernate의 SQL 오류 로그를 끈다. PostgreSQL 오류 본문에는 행의 값(책 제목 같은 사용자 글)이 들어 있을 수 있다
+# (루트 CLAUDE.md "로그에 문장 본문을 남기지 않는다"). 예외는 그대로 올라가고, 잡지 않은 것은 GlobalExceptionHandler가 남긴다
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "off"
 management:
   endpoints:
     web:
@@ -107,6 +112,15 @@ chaekmeokja:
     review-push-late-limit: 1h # P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다
     review-push-max-attempts: 3 # P-RVW-05, 확실히 안 간 실패(연결 실패, 429, 500, 503)만 한 행에 모두 이만큼
     review-push-body-max-chars: 150 # P-RVW-06, 넘으면 이 길이까지 자르고 … (APNs 본문 4KB)
+    # 계정 완전 삭제(docs/work/2026-11-14-user-account-purge/spec.md "설정"). 앱에 내려주지 않는다
+    account-purge-within: 7d # P-DATA-01, 지운 계정을 이 안에 완전히 지운다. 넘긴 계정이 남으면 ERROR 로그
+    # 지운 뒤 이만큼 기다렸다 지운다. session-auto-end-after·photo-upload-url-ttl 이상, account-purge-within 미만이어야 서버가 뜬다
+    account-purge-after: 1d
+  # 계정 완전 삭제 예약 작업(docs/work/2026-11-14-user-account-purge/spec.md "설정"). 테스트는 enabled=false로 끄고 직접 부른다
+  account-purge:
+    interval: 1h
+    enabled: true
+    batch-size: 20 # 한 번에 지우는 계정 수
   # 오늘의 복습 예약 작업(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 테스트는 tick-enabled=false로 끄고 직접 부른다
   reminder:
     tick-interval: 1m

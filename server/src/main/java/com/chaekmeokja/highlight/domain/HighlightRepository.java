@@ -159,4 +159,16 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 	/** 지운 것까지 포함한 그 사용자의 {@code confirmed} 문장 하나(MY-05 지우기의 대상, 지운 것은 다시 지워도 204) */
 	Optional<Highlight> findByPublicIdAndUserIdAndReviewStatus(String publicId, Long userId, String reviewStatus);
 
+	/**
+	 * 계정 완전 삭제(P-DATA-01) 때 그 계정에 남은 문장을 지운다. 문장은 사진을 지울 때 대개 함께 지워져 있다
+	 * ({@code image_id ON DELETE CASCADE}). 해보기 출처와 임베딩 작업은 함께 지워지고, 복습의 문장 칸은 비워진다
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "DELETE FROM highlights WHERE user_id = :userId", nativeQuery = true)
+	int deleteAllOfUser(long userId);
+
+	/** 계정 완전 삭제(P-DATA-01) 때 그 계정의 AI 교정 횟수를 지운다 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "DELETE FROM ai_correction_usage WHERE user_id = :userId", nativeQuery = true)
+	int deleteCorrectionUsageOfUser(long userId);
 }

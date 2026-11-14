@@ -46,6 +46,18 @@ public final class LogCapture implements AutoCloseable {
 		return events.stream().map(LogCapture::render).collect(Collectors.joining("\n"));
 	}
 
+	/**
+	 * 모은 로그 가운데 이 수준({@code WARN}, {@code ERROR} 등) 이상인 줄만, 한 줄에 하나씩 {@link #text()}와 같은 모양으로.
+	 * "실패 로그는 한 줄"처럼 수준과 줄 수를 보는 테스트가 쓴다(docs/work/2026-11-14-user-account-purge/spec.md V7·V8)
+	 */
+	public List<String> atLeast(String level) {
+		ch.qos.logback.classic.Level threshold = ch.qos.logback.classic.Level.toLevel(level);
+		return List.copyOf(appender.list).stream()
+			.filter(event -> event.getLevel().isGreaterOrEqual(threshold))
+			.map(LogCapture::render)
+			.toList();
+	}
+
 	private static String render(ILoggingEvent event) {
 		StringBuilder line = new StringBuilder(event.getLoggerName()).append(' ').append(event.getFormattedMessage());
 		event.getMDCPropertyMap().forEach((k, v) -> line.append(' ').append(k).append('=').append(v));

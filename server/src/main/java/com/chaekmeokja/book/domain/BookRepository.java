@@ -78,4 +78,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	/** 그 사용자의 이 공개 ID들의 책 */
 	List<Book> findByUserIdAndPublicIdIn(Long userId, Collection<String> publicIds);
 
+	/** 그 사용자의 책을 모두 잠가 읽는다(계정 완전 삭제, P-DATA-01). 트랜잭션 안에서 부른다 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select b from Book b where b.userId = :userId order by b.id")
+	List<Book> findAllOwnedForUpdate(Long userId);
 }
