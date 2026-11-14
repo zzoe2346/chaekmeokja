@@ -27,8 +27,13 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 1: V2 키 없는 번들을 모델이 아닌 `AppLinks.privacyAIURL(in:)`로만 확인 | Low | kept | 모델은 한 줄 위임, 앱 번들 값을 테스트에서 바꿀 수 없음(slice Assumptions) | 1 |
+| 1: `url(_:fragment:)` URLComponents 실패 시 조각 없이 base | Low | kept | 처리방침 첫머리가 열릴 뿐, 오류 아님 | 1 |
+| 1: 사이트 앵커 공개 전에 앱이 나가면 `#ai`가 먹지 않음 | Low | kept | 배포 순서. 사이트 PR은 App Store 제출 전(spec 공개 조건) | 1 |
 <!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- 1: V3은 소스 문자열 셈이라 같은 줄이 다른 버튼에 붙어도 통과한다. 화면에서 AI 줄 "보기"를 눌러 보는 것은 App-only
+- 1: Info.plist `PrivacyURL`에 이미 조각이 있어도 V1은 갈아 끼워 통과한다
 - slice: V4~V8은 spec에 `(지금도 맞음)`. 페이지 초안이 docs 층에 있고 워커 기본값·Info.plist 주소는 이미 맞아 구현 전에도 통과한다

@@ -75,7 +75,7 @@ struct AgreementView: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
-                            viewButton(action: model.openPrivacy)
+                            viewButton(action: model.openAIProcessing)
                                 .accessibilityLabel("AI 처리 보기")
                                 .padding(.top, stacked ? 0 : DSSpacing.s1)
                         }

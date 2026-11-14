@@ -56,9 +56,14 @@ final class AgreementModel {
         urlOpener.open(url)
     }
 
-    /// 개인정보 처리방침. AI 처리 줄의 "보기"도 여기로 온다(위탁과 국외 이전 절이 처리방침에 있다).
     func openPrivacy() {
         guard let url = AppLinks.url(forInfoKey: "PrivacyURL") else { return }
+        urlOpener.open(url)
+    }
+
+    /// AI 처리 줄의 "보기". 업체 이름이 있는 처리방침의 AI 절로 바로 간다(`PrivacyURL#ai`).
+    func openAIProcessing() {
+        guard let url = AppLinks.privacyAIURL() else { return }
         urlOpener.open(url)
     }
 }
