@@ -193,6 +193,13 @@ private struct BookDetailContent: View {
                     }
                 }
             }
+            if let hint = model.emptyHintText {
+                Section {
+                    Text(hint)
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
+            }
             if model.showsHighlights {
                 Section("이 책의 문장") {
                     ForEach(model.highlightRows) { row in

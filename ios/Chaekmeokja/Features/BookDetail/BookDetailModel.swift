@@ -221,6 +221,12 @@ final class BookDetailModel {
         return "해보기 \(book.actionCount)개 모두 보기"
     }
 
+    /// 문장도 해보기도 없으면 두 칸이 모두 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
+    var emptyHintText: String? {
+        guard book != nil, !showsHighlights, !showsActions else { return nil }
+        return "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요"
+    }
+
     /// 읽은 분은 내림한다. 59초를 "1분"으로 보이지 않는다.
     static func readTimeText(seconds: Int) -> String {
         let minutes = seconds / 60

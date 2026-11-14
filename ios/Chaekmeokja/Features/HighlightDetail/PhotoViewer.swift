@@ -22,11 +22,10 @@ struct PhotoThumbnail: View {
     }
 }
 
-/// 원본 사진 보기. 전체 화면, 두 손가락 확대, 닫기.
+/// 원본 사진 보기. 전체 화면, 확대 보기(`ZoomableImage`), 닫기.
 struct PhotoViewer: View {
     @Bindable var model: HighlightDetailModel
-    @State private var scale: CGFloat = 1
-    @State private var lastScale: CGFloat = 1
+    @State private var isZoomed = false
 
     var body: some View {
         NavigationStack {
@@ -50,15 +49,7 @@ struct PhotoViewer: View {
         switch model.photoState {
         case .loaded(let data):
             if let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .scaleEffect(scale)
-                    .gesture(
-                        MagnifyGesture()
-                            .onChanged { value in scale = max(1, lastScale * value.magnification) }
-                            .onEnded { _ in lastScale = scale }
-                    )
+                ZoomableImage(image: image, isZoomed: $isZoomed)
                     .accessibilityLabel("원본 사진")
             } else {
                 failed
