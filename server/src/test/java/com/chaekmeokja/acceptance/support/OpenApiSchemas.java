@@ -32,7 +32,7 @@ public final class OpenApiSchemas {
 	public static final Path FILE = Path.of("../docs/common/openapi.yaml");
 
 	/** 문서를 넣어 두는 자리의 이름. 실제로 가져오지 않는다 */
-	private static final String DOCUMENT_IRI = "https://api.chaekmeokja.app/openapi.json";
+	private static final String DOCUMENT_IRI = "https://chaekmeokja-api.jeongseonghun.com/openapi.json";
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 

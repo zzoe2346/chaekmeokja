@@ -3,7 +3,7 @@ info:
   title: 책먹자 API
   version: v1
 servers:
-- url: https://api.chaekmeokja.app/v1
+- url: https://chaekmeokja-api.jeongseonghun.com/v1
 paths:
   /actions:
     get:

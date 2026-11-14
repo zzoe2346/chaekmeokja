@@ -99,12 +99,12 @@ class OpenApiDocumentTest extends OpenApiDocs {
 	}
 
 	@Test
-	@DisplayName("API-04 V18 servers → [{url: https://api.chaekmeokja.app/v1}], info.version → v1, /v1·/error·/actuator 경로 0개, 경로·스키마·속성 키가 이름순")
+	@DisplayName("API-04 V18 servers → [{url: https://chaekmeokja-api.jeongseonghun.com/v1}], info.version → v1, /v1·/error·/actuator 경로 0개, 경로·스키마·속성 키가 이름순")
 	@SuppressWarnings("unchecked")
 	void documentShape() {
 		Map<String, Object> doc = parseYaml(yamlDoc());
 
-		assertThat(doc.get("servers")).isEqualTo(List.of(Map.of("url", "https://api.chaekmeokja.app/v1")));
+		assertThat(doc.get("servers")).isEqualTo(List.of(Map.of("url", "https://chaekmeokja-api.jeongseonghun.com/v1")));
 		assertThat(((Map<String, Object>) doc.get("info")).get("version")).isEqualTo("v1");
 
 		Map<String, Object> paths = (Map<String, Object>) doc.get("paths");

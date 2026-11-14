@@ -30,7 +30,7 @@ import org.springframework.util.StringUtils;
 @ConditionalOnProperty(name = "springdoc.api-docs.enabled", havingValue = "true")
 class OpenApiConfig {
 
-	static final String SERVER_URL = "https://api.chaekmeokja.app/v1";
+	static final String SERVER_URL = "https://chaekmeokja-api.jeongseonghun.com/v1";
 
 	static final String API_PREFIX = "/v1";
 

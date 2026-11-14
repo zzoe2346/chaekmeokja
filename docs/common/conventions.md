@@ -6,7 +6,7 @@
 
 | 항목 | 규칙 |
 | --- | --- |
-| 기본 주소 | `https://api.chaekmeokja.app/v1` (경로에 버전, 호환되지 않는 변경만 `v2`) |
+| 기본 주소 | `https://chaekmeokja-api.jeongseonghun.com/v1` (경로에 버전, 호환되지 않는 변경만 `v2`) |
 | 인증 | `Authorization: Bearer <access token>`. 액세스 토큰 JWT 1시간, 리프레시 토큰 30일(쓸 때마다 교체, P-AUTH-01). 인증이 필요 없는 건 로그인·갱신뿐 |
 | 형식 | 요청·응답 모두 JSON, 필드는 camelCase. 사진 파일만 객체 저장소로 직접 올린다 |
 | 성공 응답 | 본문에 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
