@@ -126,3 +126,6 @@
 | 2026-11-13 | spec "고칠 머지된 테스트"가 화면 모델에 새로 생길 속성(`termsAgreed` 등)을 써야 고쳐지는 iOS 테스트였다. main에서 컴파일되지 않아 먼저 머지할 폴더 없는 PR로 못 고쳤다 | `/slice` 2026-11-13-user-ai-consent | 스택 단위 3의 테스트 커밋에서 준비 줄만 더했다(판정 줄 그대로, 줄 더하기만) |
 | 2026-11-14 | 처리방침(문서)이 "사진은 AI로 보내지 않음"이라고 했는데 실험용 분석기 하나가 사진을 보냈다. 글과 코드가 어긋나도 테스트는 기본값만 보고, 환경 변수로 켜는 경로는 아무것도 막지 않았다 | `/build` 2026-11-14-user-privacy-pages 리뷰 ② (단위 2) | `worker/CLAUDE.md` 규칙 한 줄, 코드로 막는 것은 kept |
 | 2026-11-14 | spec "고칠 머지된 테스트"(V16)가 새로 생길 메서드(`openAIProcessing`)를 불러야 고쳐져 먼저 낼 PR이 컴파일되지 않았다. 2026-11-13 user-ai-consent에 이어 두 번째다 | `/slice` 2026-11-14-user-privacy-pages | 판정이 반대가 되지 않아 스택 뒤 폴더 없는 PR로 미뤘다 |
+| 2026-11-14 | 새 별도 컨텍스트(V11 `batch-size=2`, 풀 3)를 더했더니 전체 실행에서 테스트 DB 연결 상한을 넘어 뒤 테스트 둘이 기동에 실패했다. 2026-11-13 action-cost-guard 줄과 같은 종류다. test-writer가 풀을 줄였지만 쉬는 연결(`minimum-idle`)을 0으로 두지 않았다 | `/build` 2026-11-14-user-account-purge 전체 테스트 | 준비 고침으로 풀 1·쉬는 연결 0 |
+| 2026-11-14 | 실패 로그를 "WARN 이상 한 줄"로 보는 Verify가 Hibernate의 SQL 오류 로그(`org.hibernate.orm.jdbc.error`) 두 줄에 걸렸다. 그 로그는 PostgreSQL 오류 본문(행의 값, 사용자 글)을 그대로 남겨 데이터노출 규칙과도 어긋났다 | `/build` 2026-11-14-user-account-purge V8 | 앱 전체에서 그 로그를 껐다(report Read first) |
+| 2026-11-14 | 준비 고침에서 test-writer가 테스트 도우미에 `catch (SQLException ignored)`를 더했다. `/ship` 검사 2가 판정을 끄는 줄로 보는 모양이다 | `/build` 2026-11-14-user-account-purge 준비 고침 | 필요 없는 고침이라 되돌렸다 |
