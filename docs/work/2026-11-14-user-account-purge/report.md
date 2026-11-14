@@ -1,6 +1,6 @@
 # Report: 계정을 지우면 7일 안에 그 계정의 데이터를 모두 지우기
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #367~#368
 
 Stopped: none
 Reviewed: none
