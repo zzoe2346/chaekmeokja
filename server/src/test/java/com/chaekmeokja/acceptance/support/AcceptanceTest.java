@@ -67,6 +67,16 @@ public abstract class AcceptanceTest {
 	}
 
 	/**
+	 * 계정 완전 삭제 예약 작업({@code AccountPurgeSchedule})이 테스트 중에 저절로 돌지 않게 끈다
+	 * (docs/work/2026-11-14-user-account-purge/spec.md "Verify" 머리말). 있던 테스트가 지운 계정의 행이 사라지지 않게 하고,
+	 * 테스트는 {@link AccountPurges}로 직접 부른다.
+	 */
+	@DynamicPropertySource
+	static void accountPurgeOff(DynamicPropertyRegistry registry) {
+		registry.add("chaekmeokja.account-purge.enabled", () -> "false");
+	}
+
+	/**
 	 * 애플 푸시: 실제 APNs에 갈 수 없어 {@link FakeApns}(HTTP 서버)로 주소와 키를 돌린다
 	 * (docs/work/2026-11-06-reminder-daily-review/spec.md "APNs 연결", "설정"). 모든 컨텍스트가 같은 가짜를 쓴다.
 	 */
