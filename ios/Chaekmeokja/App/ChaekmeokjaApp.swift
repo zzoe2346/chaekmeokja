@@ -13,7 +13,9 @@ struct ChaekmeokjaApp: App {
     init() {
         DSFont.register()
         let tokenStore = KeychainTokenStore(service: "com.chaekmeokja.app.tokens")
-        let baseURL = AppLinks.url(forInfoKey: "APIBaseURL") ?? URL(string: "https://api.chaekmeokja.app/v1")!
+        let baseURL =
+            AppLinks.url(forInfoKey: "APIBaseURL")
+            ?? URL(string: "https://chaekmeokja-api.jeongseonghun.com/v1")!
         let service = APIService.live(baseURL: baseURL, tokenStore: tokenStore)
         self.service = service
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
