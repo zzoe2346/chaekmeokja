@@ -251,6 +251,23 @@ SQL
 2. 지운다: 위와 같은 명령에서 SQL만 `DELETE FROM processing_jobs WHERE image_id = -1;`.
 3. `docker compose start worker`. 몇 분 뒤 규칙이 Normal로 돌아오고 해제 메일이 온다.
 
+### 설정 바꾸기
+
+`./deploy.sh`는 이미지나 `compose.yml`이 바뀐 서비스만 다시 만든다. 지표 넷은 이미지 태그가 고정이라 평소 배포로 다시 뜨지 않는다. `ops/monitoring/`의 파일만 고치면 Compose는 바뀐 줄 모르고 옛 설정으로 계속 돈다. 파일 하나를 그대로 붙인 것(`prometheus.yml`, `queries.yaml`)은 `git pull`로 파일이 새로 쓰이면 컨테이너가 옛 내용을 계속 본다. 고친 뒤 `ops/`에서 아래를 돌린다.
+
+| 고친 것 | 반영 |
+| --- | --- |
+| `monitoring/prometheus/prometheus.yml` | `docker compose restart prometheus` |
+| `monitoring/grafana/provisioning/**`(데이터 소스, 알림 규칙, 받을 곳) | `docker compose restart grafana` |
+| `monitoring/grafana/dashboards/*.json` | 폴더째 붙여 Grafana가 10초마다 다시 읽는다. 안 바뀌면 `docker compose restart grafana` |
+| `monitoring/postgres-exporter/queries.yaml` | `docker compose restart postgres-exporter` |
+| `postgres/initdb/10-monitoring.sh` | 위 "띄우기" 3의 명령 |
+| `compose.yml`의 지표 서비스, `ops/.env`의 `GF_*`·`GRAFANA_*` | `./deploy.sh`(바뀐 서비스만 다시 만든다) |
+| `compose.yml`의 postgres `command:` | `./deploy.sh`. postgres가 다시 떠 API가 잠깐 멈추고 `pg_stat_statements` 누적이 0부터 다시 쌓인다 |
+
+- 반영됐는지: Grafana → Alerting → Alert rules에서 규칙 값, Prometheus 대상은 "띄우기" 5의 명령으로 본다.
+- 다시 떠도 지표(`prometheus-data`, 15일)와 Grafana 상태(`grafana-data`)는 볼륨에 남는다. 서버를 새로 배포하면 서버 지표가 긁기 한두 번(30초~1분) 동안 빈다.
+
 ## Lightsail로 옮기기
 
 ADR 0033 "2단계" 조건이 되면 한다. 하루 안에 끝내는 것이 목표다. 사진은 R2에 그대로 있어 옮기지 않는다. Tunnel을 그대로 쓰면 DNS를 바꾸지 않는다.
