@@ -97,7 +97,7 @@ docker compose logs -f server
 ## 맥북 설정 (사람이 한다)
 
 - **운영 전용 계정**: 개인 Apple ID·iCloud를 붙이지 않은 계정을 따로 만든다. 서비스는 이 계정으로만 돌린다. 다른 계정은 로그아웃한다.
-- **FileVault**: 켠다. 예기치 않은 재부팅 뒤에는 사람이 잠금을 풀어야 한다(ADR 0033). 계획한 재시작은 `sudo fdesetup authrestart`.
+- **FileVault**: 끈다. 켜 두면 예기치 않은 재부팅 뒤 사람이 잠금을 풀 때까지 서비스가 뜨지 않는다. 대신 기기를 도난당하면 디스크가 그대로 읽힌다(ADR 0033 "기기 도난·분실"). 시스템 설정 → 개인정보 보호 및 보안 → FileVault에서 끄거나 `sudo fdesetup disable`. 해독이 끝났는지는 `fdesetup status`.
 - **잠자기 끔**:
 
   ```bash
@@ -106,7 +106,7 @@ docker compose logs -f server
   pmset -g                       # 확인
   ```
 
-- **자동 업데이트 끔**: 시스템 설정 → 일반 → 소프트웨어 업데이트 → 자동 업데이트(ⓘ)에서 모두 끈다. 보안 패치는 한 달에 한 번 직접 보고 `fdesetup authrestart`로 다시 켠다. App Store 자동 업데이트도 끈다.
+- **자동 업데이트 끔**: 시스템 설정 → 일반 → 소프트웨어 업데이트 → 자동 업데이트(ⓘ)에서 모두 끈다. 보안 패치는 한 달에 한 번 직접 보고 다시 켠다. App Store 자동 업데이트도 끈다.
 - **방화벽**: 들어오는 연결을 모두 막는다. cloudflared와 tailscaled는 맥북에서 바깥으로 연결을 연다.
 
   ```bash
@@ -150,9 +150,9 @@ docker compose logs -f server
 7. 확인:
    - 방화벽 "들어오는 연결 모두 차단"이 켜진 채로 6이 되는지 본다. 막히면 ADR 0035 재검토 조건을 따른다.
    - 같은 와이파이의 다른 기기에서 `nmap -Pn <맥북 IP>`가 여전히 열린 포트를 보이지 않는지 본다.
-   - 맥북을 `sudo fdesetup authrestart`로 다시 켠 뒤, 로그인하지 않고 6이 되는지 본다.
+   - 맥북을 `sudo shutdown -r now`로 다시 켠 뒤, 로그인하지 않고 6이 되는지 본다.
 
-- 예기치 않은 재부팅 뒤에는 FileVault가 풀리기 전이라 tailscaled가 뜨지 않는다. 사람이 맥북 앞에서 잠금을 푼다.
+- FileVault를 꺼 두므로(위 "맥북 설정") 예기치 않은 재부팅 뒤에도 tailscaled가 사람 없이 뜬다.
 - 화면은 기본으로 보지 않는다. 운영은 셸로 한다(`docker compose`, `colima`, `pmset`). 화면이 꼭 필요하면 맥북 앞에서 화면 공유를 켜고, 방화벽이 바깥을 막은 채로 SSH 터널로만 본다. 끝나면 끈다. Tailscale SSH에서 포트 포워딩이 되는지는 처음 쓸 때 본다.
 
   ```bash

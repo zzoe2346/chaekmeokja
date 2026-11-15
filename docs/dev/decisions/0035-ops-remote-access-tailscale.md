@@ -36,7 +36,7 @@
 
 ## 대가와 재검토 조건
 
-- FileVault 때문에 예기치 않은 재부팅 뒤에는 tailscaled가 뜨지 않는다. 그때는 지금처럼 사람이 맥북 앞에 가야 한다. 계획한 재시작은 `fdesetup authrestart`로 원격에서도 된다.
+- FileVault를 끄므로(ADR 0033 "FileVault를 끈 까닭") 예기치 않은 재부팅 뒤에도 tailscaled가 사람 없이 뜬다. FileVault를 다시 켜면 재부팅 뒤 잠금을 풀 때까지 원격 접속도 끊긴다. macOS 26의 잠금 전 SSH 풀기는 sshd를 켜야 하고 Tailscale이 뜨기 전이라 같은 망에서만 닿는다.
 - Tailscale 계정이 맥북 접속의 열쇠다. 계정에 2단계 인증을 켠다.
 - 오픈소스 tailscaled가 macOS에서 깨지거나 Tailscale SSH가 방화벽에 막히면, Tailscale 앱 + sshd(Tailscale 주소에서만 듣게)로 바꾼다.
 - Lightsail로 옮기면(ADR 0033 2단계) 같은 방식을 Linux에서 쓰고, Lightsail 방화벽의 SSH(22)를 닫을지 다시 본다.
