@@ -20,6 +20,7 @@ struct LegalPagesTests {
         "Anthropic PBC",
         "Voyage AI Innovations, Inc.",
         "Apple Inc.",
+        "Cloudflare, Inc.",
     ]
 
     private static let email = "chaekmeokja@gmail.com"
@@ -28,7 +29,7 @@ struct LegalPagesTests {
     private static let supportURL = "https://jeongseonghun.com/chaekmeokja/support"
 
     @Test(
-        "LEGAL-01 V4 privacy.md: <a id=\"ai\"></a> 1번, 그 뒤 첫 ## 제목에 \"국외 이전\" / AI 절의 받는 자 셋 소절마다 28조의8② 항목 7개 / 대조군: \"나라\"를 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.md, support.md에 id=\"ai\" 0번"
+        "LEGAL-01 V4 privacy.md: <a id=\"ai\"></a> 1번, 그 뒤 첫 ## 제목에 \"국외 이전\" / AI 절의 받는 자 넷 소절마다 28조의8② 항목 7개 / 대조군: \"나라\"를 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.md, support.md에 id=\"ai\" 0번"
     )
     func privacyAISectionHasTransferItems() throws {
         let privacy = try Self.page("privacy.md")
@@ -78,7 +79,7 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "LEGAL-01 V5 privacy.md: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 법률 자문·시행일: 각 1번 / 대조군: terms.md에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com 각 1번 이상"
+        "LEGAL-01 V5 privacy.md: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 법률 자문·시행일: 각 1번 / 대조군: terms.md에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
     )
     func privacyHasRequiredFacts() throws {
         let privacy = try Self.page("privacy.md")
@@ -104,7 +105,7 @@ struct LegalPagesTests {
         let terms = try Self.page("terms.md")
         #expect(Self.count(of: "10일", in: terms) == 0)
 
-        for domain in ["privacy.claude.com", "voyageai.com", "developer.apple.com"] {
+        for domain in ["privacy.claude.com", "voyageai.com", "developer.apple.com", "developers.cloudflare.com"] {
             #expect(Self.count(of: domain, in: privacy) >= 1, "\(domain)")
         }
     }
