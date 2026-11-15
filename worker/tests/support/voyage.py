@@ -50,7 +50,7 @@ def embedding_reply(values: list[float], status: int = 200, delay: float = 0.0) 
         {
             "object": "list",
             "data": [{"object": "embedding", "embedding": values, "index": 0}],
-            "model": "voyage-3.5-lite",
+            "model": "voyage-4-lite",
             "usage": {"total_tokens": 3},
         },
         status=status,

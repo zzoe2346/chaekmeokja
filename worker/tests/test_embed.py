@@ -33,7 +33,7 @@ from chaekmeokja_worker.jobs import JobQueue
 from chaekmeokja_worker.worker import Worker
 
 TOLERANCE = 2
-MODEL = "voyage-3.5-lite"
+MODEL = "voyage-4-lite"
 API_KEY = "voyage-key-SECRET-42"
 
 

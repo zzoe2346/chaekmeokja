@@ -184,7 +184,7 @@ SELECT 'hl_QaSeed' || lpad(h.n::text, 14, '0'), c.uid, rs.id, pi.id, rs.book_id,
        -- 가짜 임베딩: 주제 축 1 + 문장마다 다른 작은 흔들림. 같은 주제끼리 점수가 높다
        (SELECT array_agg(((CASE WHEN i % 4 = h.theme THEN 1.0 ELSE 0.0 END) + 0.25 * sin(i * (h.n + 1)))::real ORDER BY i)
         FROM generate_series(0, 1023) i)::vector,
-       'voyage-3.5-lite', CASE WHEN h.edited IS NOT NULL THEN 2 ELSE 1 END,
+       'voyage-4-lite', CASE WHEN h.edited IS NOT NULL THEN 2 ELSE 1 END,
        rs.review_completed_at - make_interval(mins => 16 - h.n), rs.review_completed_at - make_interval(mins => 16 - h.n)
 FROM seed_hls h
 JOIN seed_hl_idx x ON x.n = h.n

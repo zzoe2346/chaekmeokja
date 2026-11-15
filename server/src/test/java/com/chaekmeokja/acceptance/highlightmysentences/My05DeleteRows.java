@@ -18,7 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class My05DeleteRows {
 
 	/** 임베딩 모델(ADR 0025). 연관 후보는 대상과 같은 모델끼리만이다 */
-	static final String EMBEDDING_MODEL = "voyage-3.5-lite";
+	static final String EMBEDDING_MODEL = "voyage-4-lite";
 
 	private static final int DIMENSIONS = 1024;
 
