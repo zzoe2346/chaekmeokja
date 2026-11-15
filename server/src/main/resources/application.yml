@@ -6,7 +6,8 @@ spring:
     import: optional:file:../.env[.properties]
   datasource:
     # logServerErrorDetail=false: 제약 위반 메시지에 값(이메일, 문장)이 실려 로그에 남지 않게 한다(루트 CLAUDE.md)
-    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:chaekmeokja}?logServerErrorDetail=false
+    # 운영 Compose는 POSTGRES_HOST=postgres(ops/compose.yml)
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:chaekmeokja}?logServerErrorDetail=false
     username: ${POSTGRES_USER:chaekmeokja}
     password: ${POSTGRES_PASSWORD:chaekmeokja}
   web:

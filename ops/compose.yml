@@ -1,0 +1,131 @@
+# 운영 Compose(SEO-65, ADR 0033). 1단계 맥북과 2단계 Lightsail이 이 파일 하나를 쓴다.
+# 실행: ops/ 에서 `docker compose up -d --build`. 값은 ops/.env(예시는 ops/.env.example, 커밋하지 않는다)
+# 절차는 docs/dev/ops.md.
+#
+# 망을 믿지 않는다: 어떤 서비스도 `ports:`로 호스트에 묶지 않는다.
+# 밖에서 들어오는 길은 cloudflared가 Cloudflare로 나가 연 Tunnel 하나뿐이다(공유기·방화벽 포트를 열지 않는다).
+name: chaekmeokja-prod
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  postgres:
+    <<: *common
+    # 로컬·테스트와 같은 이미지(ADR 0006)
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+
+  server:
+    <<: *common
+    build:
+      context: ../server
+      args:
+        GIT_COMMIT: ${IMAGE_TAG:-local}
+    # 태그는 git 커밋: `IMAGE_TAG=$(git rev-parse --short HEAD) docker compose up -d --build`(docs/dev/ops.md)
+    image: chaekmeokja-server:${IMAGE_TAG:-local}
+    # Tunnel의 공개 이름은 서비스 이름이 아니라 별칭 `api`(http://api:8080)를 가리킨다.
+    # 나중에 앞에 프록시(블루·그린, SEO-68)를 끼우면 이 별칭을 프록시로 옮기고 대시보드는 그대로 둔다
+    networks:
+      default:
+        aliases: [api]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      S3_ENDPOINT: ${S3_ENDPOINT:?S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET}
+      AUTH_TOKEN_ENCRYPTION_KEY: ${AUTH_TOKEN_ENCRYPTION_KEY:?AUTH_TOKEN_ENCRYPTION_KEY}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+      APNS_TOPIC: ${APNS_TOPIC:-}
+      APNS_ENVIRONMENT: ${APNS_ENVIRONMENT:-production}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ACTION_SUGGEST_ENABLED: ${ACTION_SUGGEST_ENABLED:-true}
+      # 운영에서는 개발용 로그인을 켜지 않는다. .env 값과 상관없이 false로 박는다
+      AUTH_DEV_LOGIN: "false"
+    healthcheck:
+      # 이미지에 curl이 없어 bash의 /dev/tcp로 health를 부른다
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+    # Spring Boot 기본 graceful shutdown(처리 중 요청을 30초까지 끝냄)보다 길게
+    stop_grace_period: 40s
+    mem_limit: 1g
+
+  worker:
+    <<: *common
+    build:
+      context: ../worker
+      args:
+        GIT_COMMIT: ${IMAGE_TAG:-local}
+    image: chaekmeokja-worker:${IMAGE_TAG:-local}
+    # 스키마는 서버 Flyway가 만든다. 서버가 뜬 뒤(마이그레이션이 끝난 뒤) 시작한다
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:?VOYAGE_API_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Linux 컨테이너에는 Vision이 없다(ADR 0032, SEO-70). 기기 OCR을 못 쓰면 low_ocr
+      WORKER_VISION_FALLBACK: "false"
+    # SIGTERM 뒤 처리 중인 작업을 끝낼 시간(WORKER_ANALYZE_TIMEOUT_SECONDS 기본 50초보다 길게)
+    stop_grace_period: 60s
+    mem_limit: 1g
+
+  cloudflared:
+    <<: *common
+    image: cloudflare/cloudflared:2025.11.1
+    # 대시보드에서 만든 Tunnel(원격 관리)의 토큰으로 붙는다. 공개 이름 → http://api:8080 은 대시보드에서 정한다
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN}
+    depends_on:
+      server:
+        condition: service_healthy
+    mem_limit: 256m
+
+volumes:
+  postgres-data:

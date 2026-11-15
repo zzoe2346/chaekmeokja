@@ -25,6 +25,7 @@ docs/
 ├── dev/                     작업 방식
 │   ├── decisions/           설계 결정 기록(ADR), 한 결정당 한 파일
 │   ├── git.md               브랜치·커밋·PR 규칙
+│   ├── ops.md               운영 절차: 맥북·Lightsail 띄우기, Cloudflare(DNS·R2·Tunnel), 옮기기
 │   ├── risk.md              위험한 곳 표(설계와 리뷰 때 본다)
 │   ├── testing.md           테스트 쓰기·고치기·기계 검사·함정
 │   ├── lessons.md           찾은 문제 수집함
