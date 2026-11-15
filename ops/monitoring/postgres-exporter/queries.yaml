@@ -1,0 +1,41 @@
+# postgres_exporter 사용자 정의 쿼리(SEO-95). 작업 큐는 워커 코드를 고치지 않고 DB에서 센다.
+# 함수는 ops/postgres/initdb/10-monitoring.sh가 만든다. 라벨은 작업 종류·상태뿐이다(ID·본문 없음).
+# --extend.query-path는 v0.20에서 deprecated지만 아직 동작한다. 없어지면 sql_exporter로 옮긴다.
+
+chaekmeokja_jobs:
+  query: "SELECT job_type, status, jobs FROM monitoring.job_counts()"
+  metrics:
+    - job_type:
+        usage: "LABEL"
+        description: "analyze_photo, embed_highlight"
+    - status:
+        usage: "LABEL"
+        description: "queued, processing, done, failed"
+    - jobs:
+        usage: "GAUGE"
+        description: "processing_jobs rows by type and status"
+
+chaekmeokja_jobs_oldest_waiting:
+  query: "SELECT monitoring.job_oldest_waiting_seconds() AS seconds"
+  metrics:
+    - seconds:
+        usage: "GAUGE"
+        description: "Age of the oldest job that is ready to run but not taken (queued past run_after, or expired lease)"
+
+chaekmeokja_jobs_failed_last_hour:
+  query: "SELECT job_type, jobs FROM monitoring.job_failed_last_hour()"
+  metrics:
+    - job_type:
+        usage: "LABEL"
+        description: "Job type"
+    - jobs:
+        usage: "GAUGE"
+        description: "Jobs that became failed in the last hour"
+
+# 잠금을 기다리는 연결 수(기본 locks 수집은 잡은 잠금 수라 기다림을 모른다)
+chaekmeokja_lock_waits:
+  query: "SELECT count(*) AS backends FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+  metrics:
+    - backends:
+        usage: "GAUGE"
+        description: "Backends waiting on a lock"

@@ -1,0 +1,22 @@
+# 알림 받을 곳(SEO-95). 메일 하나로 시작한다. 주소는 ops/.env의 GRAFANA_ALERT_EMAIL, 보내는 SMTP는 GF_SMTP_*(ops/.env.example).
+# 휴대폰은 메일 앱 알림으로 받는다. 다른 곳(텔레그램 등)을 쓰려면 아래 receivers에 더한다(docs/dev/ops.md "알림").
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: 운영자
+    receivers:
+      - uid: chaekmeokja-operator-email
+        type: email
+        disableResolveMessage: false
+        settings:
+          addresses: $GRAFANA_ALERT_EMAIL
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: 운영자
+    group_by: [grafana_folder, alertname]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
