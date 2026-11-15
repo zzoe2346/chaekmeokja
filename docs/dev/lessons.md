@@ -131,3 +131,9 @@
 | 2026-11-14 | 준비 고침에서 test-writer가 테스트 도우미에 `catch (SQLException ignored)`를 더했다. `/ship` 검사 2가 판정을 끄는 줄로 보는 모양이다 | `/build` 2026-11-14-user-account-purge 준비 고침 | 필요 없는 고침이라 되돌렸다 |
 | 2026-11-15 | `SKIP LOCKED`가 빈 값을 줄 때 "다른 서버가 잡음"과 "다른 서버가 이미 지움"을 나누지 않아, 끝까지 도는 반복의 `OFFSET`이 밀려 뒤 계정을 놓칠 뻔했다. 리뷰 ①·② 둘 다 짚었다 | `/build` 2026-11-15-user-account-purge-daily 리뷰 | 잠금이 비면 행이 있는지 보고 나눴다 |
 | 2026-11-15 | 머지된 테스트의 준비를 고치며 시계를 하루 넘긴 뒤 그 사용자로 `DELETE /me`를 불러 액세스 토큰이 만료돼 401이 났다 | 고칠 머지된 테스트 PR #371 | 시계를 넘기기 전에 API를 부르는 순서로 바꿨다 |
+| 2026-11-16 | spec이 기존 칼럼의 `RENAME`·`DROP` 마이그레이션을 정했는데, `/build` "더하는 것만"과 `/ship` 검사 5와 부딪힌다는 것을 `/design`에서 짚지 않았다. `/slice`에서야 드러났다 | `/slice` 2026-11-16-user-agreement-two-checks | 사람이 그대로 가기로 정하고, 층 2에만 두고 `/ship` 검사 5에서 사람이 머지하게 했다 |
+| 2026-11-16 | 테스트 작성자가 서버 테스트를 돌리는 동안 전체 `./gradlew test`를 함께 돌려, 결과 파일이 지워져 `NoSuchFileException`(`in-progress-results-generic.bin`)으로 실패했다 | `/build` 2026-11-16-user-agreement-two-checks 단위 1 | 하나가 끝난 뒤 다시 돌려 통과 |
+| 2026-11-16 | 응답에 필수 칸(`agreedAt`)이 생기자 머지된 `AgreementAPITests`의 가짜 200 본문을 생성 클라이언트가 읽지 못했다. 먼저 머지한 "고칠 머지된 테스트" PR(#380)이 놓쳤다. 2026-11-13 user-ai-consent 줄과 같은 종류 | `/build` 2026-11-16-user-agreement-two-checks 단위 3 전체 테스트 | 준비 고침으로 가짜 본문에 `agreedAt`을 더했다 |
+| 2026-11-16 | Verify가 `meMe()`로 `agreements`를 읽는다고 썼는데, 생성 `MeResponse`는 `anyOf` 칸을 버려 그 칸이 없다(`RawJSON.swift`). 쓸 수 없는 입구였다 | `/build` 2026-11-16-user-agreement-two-checks V18 | 생성 타입을 직접 디코딩하는 것으로 해석(report Assumptions) |
+| 2026-11-16 | 문서의 문장 수를 세는 Verify(`"거부하면 앱을 쓸 수 없습니다" 1번`)가 같은 끝말을 가진 기존 줄(Cloudflare, SEO-92)과 겹쳐 글자 그대로면 2번이었다 | `/build` 2026-11-16-user-agreement-two-checks V19 | 고친 문장 전체로 세는 것으로 해석(report Assumptions) |
+| 2026-11-16 | 시뮬레이터 도구의 탭이 늦게 들어가 다음 화면의 다른 줄을 눌렀다. 두 줄이 함께 켜진 것처럼 보여 앱 버그로 착각할 뻔했다 | QA13 시뮬레이터 | 한 번 누르고 2초 기다린 뒤 찍어 다시 확인 |
