@@ -37,9 +37,9 @@ services:
     build:
       context: ../server
       args:
-        GIT_COMMIT: ${IMAGE_TAG:-local}
-    # 태그는 git 커밋: `IMAGE_TAG=$(git rev-parse --short HEAD) docker compose up -d --build`(docs/dev/ops.md)
-    image: chaekmeokja-server:${IMAGE_TAG:-local}
+        GIT_COMMIT: ${SERVER_TAG:-local}
+    # 태그는 server/를 바꾼 마지막 커밋(ops/deploy.sh가 정한다). server/가 그대로면 태그도 그대로라 다시 뜨지 않는다
+    image: chaekmeokja-server:${SERVER_TAG:-local}
     # Tunnel의 공개 이름은 서비스 이름이 아니라 별칭 `api`(http://api:8080)를 가리킨다.
     # 나중에 앞에 프록시(블루·그린, SEO-68)를 끼우면 이 별칭을 프록시로 옮기고 대시보드는 그대로 둔다
     networks:
@@ -90,8 +90,9 @@ services:
     build:
       context: ../worker
       args:
-        GIT_COMMIT: ${IMAGE_TAG:-local}
-    image: chaekmeokja-worker:${IMAGE_TAG:-local}
+        GIT_COMMIT: ${WORKER_TAG:-local}
+    # 태그는 worker/를 바꾼 마지막 커밋(ops/deploy.sh). 워커만 고치면 워커만 다시 뜬다
+    image: chaekmeokja-worker:${WORKER_TAG:-local}
     # 스키마는 서버 Flyway가 만든다. 서버가 뜬 뒤(마이그레이션이 끝난 뒤) 시작한다
     depends_on:
       server:

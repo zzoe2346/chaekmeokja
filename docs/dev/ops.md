@@ -29,11 +29,22 @@ iOS 앱 ──presigned URL──▶ Cloudflare R2 ◀── server·worker
 ```bash
 cp ops/.env.example ops/.env      # 값 채우기. 커밋하지 않는다
 cd ops
-IMAGE_TAG=$(git rev-parse --short HEAD) docker compose up -d --build   # 이미지 태그·라벨이 커밋
+./deploy.sh                       # = docker compose up -d --build, 태그는 폴더별 커밋
 docker compose ps                 # server가 healthy인지
 docker compose logs -f server
 ```
 
+- **바뀐 서비스만 다시 뜬다**: `deploy.sh`는 `SERVER_TAG`를 `server/`를 바꾼 마지막 커밋, `WORKER_TAG`를 `worker/`를 바꾼 마지막 커밋으로 정한다. 이미지는 그 폴더만 넣어 만들므로 태그와 내용이 맞는다. Compose는 이미지 이름이나 설정이 바뀐 컨테이너만 새로 만든다.
+
+  | 바꾼 곳 | 다시 뜨는 것 |
+  | --- | --- |
+  | `worker/`만 | worker |
+  | `server/`만 | server(멈춘 동안 API가 수십 초 멈춘다. 무중단은 SEO-68) |
+  | 둘 다 | server → healthy 뒤 worker. 새 마이그레이션이 워커보다 먼저 적용된다 |
+  | `docs/` 등 | 없음 |
+  | `ops/compose.yml`, `ops/.env` | 설정이 바뀐 서비스 |
+
+- postgres와 cloudflared는 태그를 쓰지 않아 배포로 다시 뜨지 않는다. DB 데이터는 볼륨에 있어 컨테이너를 새로 만들어도 남는다.
 - 맥북에서는 arm64, Lightsail에서는 amd64로 그 기계에서 빌드된다. 두 아키텍처를 한 번에 확인하려면 buildx(`brew install docker-buildx`)로 `docker buildx build --platform linux/amd64,linux/arm64 -f server/Dockerfile server`. colima의 레거시 빌더(`docker build --platform`)는 다른 아키텍처에서 실패한다.
 - 서버 health는 컨테이너 안에서만 본다: `docker compose exec server bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3; cat <&3'`.
 - 멈추기: `docker compose stop`(볼륨은 남는다). `docker compose down -v`는 DB를 지운다. 쓰지 않는다.
@@ -138,7 +149,7 @@ ADR 0033 "2단계" 조건이 되면 한다. 하루 안에 끝내는 것이 목�
 
 1. **Lightsail 준비(사람)**: 서울(ap-northeast-2), Ubuntu 24.04, 4GB(또는 2GB) 인스턴스. 네트워킹 탭 방화벽은 SSH(22)만 두고 내 IP로 좁힌다. HTTP·HTTPS는 열지 않는다.
 2. **Docker 설치**: Docker 공식 apt 저장소로 `docker-ce`, `docker-compose-plugin`을 넣는다. `git clone` 뒤 맥북의 `ops/.env`를 안전하게 옮긴다(SEO-66).
-3. **이미지 빌드**: Lightsail에서 `cd ops && IMAGE_TAG=$(git rev-parse --short HEAD) docker compose build`(amd64). 아직 띄우지 않는다.
+3. **이미지 빌드**: Lightsail에서 `cd ops && ./deploy.sh build`(amd64). 아직 띄우지 않는다.
 4. **맥북 멈추기**: 맥북에서 `docker compose stop cloudflared server worker`. DB만 남긴다. 이때부터 서비스가 멈춘다.
 5. **덤프**: 맥북에서
 
