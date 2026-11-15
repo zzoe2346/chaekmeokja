@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #381~#385
 
-Stopped: none
+Stopped: ship: PR #383 검사 5
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
 Reviewed: none
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
@@ -12,6 +12,7 @@ Reviewed: none
 - slice: V15 마이그레이션의 `RENAME`·`DROP`은 `/build` "더하는 것만"과 `/ship` 검사 5에 걸린다. 사람이 `/slice` 전에 그대로 가기로 확정했다(2026-11-16). 층 2에만 두고, 검사 5에서 멈추면 사람이 "머지해"로 머지한다
 - design: 요청에 남은 `ageConfirmed`, `aiProcessingVersion`은 422로 막지 않고 읽지 않는다(TestFlight 옛 빌드 호환) (spec Decisions)
 - slice: 먼저 머지할 폴더 없는 PR이 머지된 판정 줄을 지운다(옛 동작을 보는 테스트). 사람이 그 PR을 보고 머지한다
+- ship: `FAIL #383(agreements-columns) 5 새 마이그레이션이 있던 것을 지우거나 바꾼다(RENAME): server/src/main/resources/db/migration/V15__user_agreements_two_checks.sql`. 검사 5는 고치지 않는다. 다른 검사는 모두 통과(Verify 21/21, 층마다 구현 전 실패). 사람이 확정한 RENAME·DROP이라 "머지해"를 기다린다
 
 ## Assumptions
 <!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
