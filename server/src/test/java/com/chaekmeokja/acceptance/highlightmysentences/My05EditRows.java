@@ -109,7 +109,7 @@ final class My05EditRows {
 	 */
 	int workerWritesEmbedding(long highlightId, int readVersion, String vectorLiteral) {
 		return jdbc.update("""
-				UPDATE highlights SET embedding = ?::vector, embedding_model = 'voyage-3.5-lite', embedded_text_version = ?
+				UPDATE highlights SET embedding = ?::vector, embedding_model = 'voyage-4-lite', embedded_text_version = ?
 				WHERE id = ? AND text_version = ? AND deleted_at IS NULL
 				""", vectorLiteral, readVersion, highlightId, readVersion);
 	}

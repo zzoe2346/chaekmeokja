@@ -39,7 +39,7 @@
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 채택 |
 | [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 채택 |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
-| [0025](0025-embedding-voyage.md) | 문장 임베딩은 Voyage `voyage-3.5-lite`, 1024차원 | 채택 |
+| [0025](0025-embedding-voyage.md) | 문장 임베딩은 Voyage `voyage-3.5-lite`, 1024차원 | 대체됨(→ 0034) |
 | [0026](0026-review-push-apns.md) | 복습 푸시는 APNs를 JDK HttpClient로 직접, 보내기 전 선점으로 최대 한 번 | 채택 |
 | [0027](0027-ios-minimum-26.md) | 최소 iOS는 26.0 | 채택 |
 | [0028](0028-ios-project-and-packages.md) | iOS 프로젝트는 기본 .xcodeproj와 동기화 폴더, 로컬 패키지 DesignSystem·APIClient | 채택 |
@@ -48,6 +48,7 @@
 | [0031](0031-ios-ci-self-hosted.md) | iOS CI는 개발 Mac 셀프 호스티드 러너, ios 작업 폴더도 자동 머지 | 채택 |
 | [0032](0032-ocr-on-device.md) | OCR은 기기에서 하고, 워커는 기기 OCR 결과로 분석한다 | 채택 |
 | [0033](0033-hosting-macbook-then-lightsail.md) | 처음에는 집 맥북 한 대에서 운영하고, 조건이 차면 Lightsail 서울로 옮긴다 | 채택 |
+| [0034](0034-embedding-voyage-4-lite.md) | 문장 임베딩 모델을 Voyage `voyage-4-lite`(1024차원)로 바꾼다 | 채택 |
 
 0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. 번호는 다시 쓰지 않으므로 iOS 결정은 0027부터 썼습니다.
 
@@ -77,5 +78,5 @@
 | D18 | 복습 푸시에 `highlightId` | `work/2026-11-06-reminder-daily-review/spec.md` |
 | D19 | `/similar` 응답에 `bookId`·`page` | `work/2026-11-05-highlight-my-sentences/spec.md` |
 | D20 | "다른 문장 보기 N"은 카드에 보이는 문장을 뺀 수(`otherSentenceCount`) | `work/2026-11-05-review-look-back/spec.md`, REV-14, 시안 S08 |
-| D21 | 임베딩 모델은 개인화 단계에서 정함 | [0025](0025-embedding-voyage.md)(2026-11-05 정함) |
+| D21 | 임베딩 모델은 개인화 단계에서 정함 | [0025](0025-embedding-voyage.md)(2026-11-05 정함), [0034](0034-embedding-voyage-4-lite.md)(2026-11-15 모델 바꿈) |
 

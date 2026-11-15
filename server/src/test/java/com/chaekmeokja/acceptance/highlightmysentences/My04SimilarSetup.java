@@ -26,7 +26,7 @@ import tools.jackson.databind.JsonNode;
 final class My04SimilarSetup {
 
 	/** 워커가 쓰는 모델 이름(ADR 0025) */
-	static final String MODEL = "voyage-3.5-lite";
+	static final String MODEL = "voyage-4-lite";
 
 	/** 다른 모델 이름. 모델을 바꾸는 중의 옛 임베딩 */
 	static final String OTHER_MODEL = "voyage-3-lite";

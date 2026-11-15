@@ -75,7 +75,7 @@ class Settings:
             s3_region=r.text("S3_REGION", "us-east-1"),
             voyage_api_key=r.text("VOYAGE_API_KEY"),
             embed_endpoint=r.text("WORKER_EMBED_ENDPOINT", "https://api.voyageai.com/v1/embeddings"),
-            embed_model=r.text("WORKER_EMBED_MODEL", "voyage-3.5-lite"),
+            embed_model=r.text("WORKER_EMBED_MODEL", "voyage-4-lite"),
             embed_timeout_seconds=r.number("WORKER_EMBED_TIMEOUT_SECONDS", 10),
             job_lease_seconds=r.integer("WORKER_JOB_LEASE_SECONDS", 60),
             analyze_timeout_seconds=r.number("WORKER_ANALYZE_TIMEOUT_SECONDS", 50),
