@@ -27,8 +27,13 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
-<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+| 1: 계약: `GET /me` `ageConfirmedAt`→`agreedAt`, `/app-config` `aiProcessingVersion` 삭제를 옛 앱이 받음 | Medium | kept | 앱의 `MeAPI`는 자기 Decodable로 두 버전만 읽고, `AppConfig`의 AI 칸은 optional이다. 출시 전이고 TestFlight 빌드뿐이다 | 1 |
+| 1: 계약: 옛 앱 POST의 `ageConfirmed`, `aiProcessingVersion` | Low | kept | Jackson 기본값이 모르는 칸을 건너뛴다. V2 대조군 둘이 본다 | 1 |
+| 1: 동시성: 사용자 행 잠금 | Low | kept | `findActiveByPublicIdForUpdate` 그대로. V21이 본다 | 1 |
+| 1: 스키마변경: 층 1 엔티티가 옛 칼럼 `age_confirmed_at`을 가리킴 | Low | kept | `ddl-auto: validate`는 매핑하지 않은 `ai_processing_version`(null 허용)을 문제 삼지 않는다. 층 2가 바꾼다 | 1 |
+| 1: 설정: `ai-processing-version` 키 삭제 | Low | kept | `ops/`에 덮어쓰는 곳이 없고, 남아도 기동된다(V7) | 1 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
 - slice: V6(인증), V19(법 문서, 설계 브랜치에서 고침)는 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
+- 1: V2는 `agreedAt`을 응답과 `GET /me`로만 본다. DB에 저장된 시각은 V21만 본다
