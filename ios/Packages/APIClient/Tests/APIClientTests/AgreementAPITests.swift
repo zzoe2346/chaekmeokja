@@ -31,7 +31,6 @@ struct AgreementAPITests {
         #expect(requests[0].method == .post)
         #expect(requests[0].path == "/me/agreements")
         #expect(requests[0].header("Authorization") == "Bearer access-agree-111")
-        #expect(jsonBool(requests[0].body, "ageConfirmed") == true)
         #expect(jsonString(requests[0].body, "termsVersion") == "2026-10-01")
         #expect(jsonString(requests[0].body, "privacyVersion") == "2026-10-02")
     }

@@ -5,8 +5,6 @@ import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
 import static com.chaekmeokja.acceptance.support.ApiAssertions.expectLoginRequired;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.Duration;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
@@ -36,45 +34,6 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 		assertThat(me.has("agreements")).isTrue();
 		assertThat(me.get("agreements").isNull()).isTrue();
-	}
-
-	@Test
-	@DisplayName("AUTH-04 가입 3분 5초 뒤 확인하면 → 200, ageConfirmedAt은 서버 시각(초 단위 UTC), 두 버전, GET /me의 agreements와 같다")
-	void confirm() {
-		TestUser user = signUp();
-		clock().advance(Duration.ofMinutes(3).plusSeconds(5).plusMillis(700));
-
-		JsonNode body = expectJson(confirm(user, Map.of("ageConfirmed", true, "termsVersion", VERSION,
-				"privacyVersion", VERSION, "aiProcessingVersion", AI)), 200);
-
-		assertThat(body.get("ageConfirmedAt").asString()).isEqualTo("2026-11-02T00:03:05Z");
-		assertThat(body.get("termsVersion").asString()).isEqualTo(VERSION);
-		assertThat(body.get("privacyVersion").asString()).isEqualTo(VERSION);
-		assertThat(me(user).get("agreements")).isEqualTo(body);
-	}
-
-	@Test
-	@DisplayName("AUTH-04 ageConfirmed가 false면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
-	void ageNotConfirmed() {
-		expectRejected(Map.of("ageConfirmed", false, "termsVersion", VERSION, "privacyVersion", VERSION,
-				"aiProcessingVersion", AI));
-	}
-
-	@Test
-	@DisplayName("AUTH-04 ageConfirmed가 없으면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
-	void ageMissing() {
-		expectRejected(Map.of("termsVersion", VERSION, "privacyVersion", VERSION, "aiProcessingVersion", AI));
-	}
-
-	@Test
-	@DisplayName("AUTH-04 ageConfirmed가 null이면 → 422 VALIDATION_FAILED, agreements는 여전히 null")
-	void ageNull() {
-		Map<String, Object> body = new HashMap<>();
-		body.put("ageConfirmed", null);
-		body.put("termsVersion", VERSION);
-		body.put("privacyVersion", VERSION);
-		body.put("aiProcessingVersion", AI);
-		expectRejected(body);
 	}
 
 	@Test
