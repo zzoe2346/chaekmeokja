@@ -27,9 +27,11 @@
 
 <a id="ai"></a>
 
-## 3. 처리위탁과 국외 이전 (AI 처리)
+## 3. 처리위탁과 국외 이전 (AI 처리, 사진 저장)
 
-앱은 추천 문장, 연관 있는 문장, 해보기, 복습 알림을 만들려고 아래 업체에 정보를 보냅니다. 서비스 제공을 위한 처리위탁이며, 처리방침에 공개하는 방법으로 국외 이전합니다(「개인정보 보호법」 제28조의8 제1항 제3호). 가입 화면의 "AI 처리에 동의해요"는 이 내용을 미리 알리고 허락을 받는 자리입니다.
+앱은 추천 문장, 연관 있는 문장, 해보기, 복습 알림을 만들고, 사진을 저장하고, 앱의 요청을 서버로 전달하려고 아래 업체에 정보를 보냅니다. 서비스 제공을 위한 처리위탁이며(「개인정보 보호법」 제26조), 업체가 모두 국외에 있어 처리방침에 공개하는 방법으로 국외 이전합니다(같은 법 제28조의8 제1항 제3호). 가입 화면의 "AI 처리에 동의해요"는 이 내용을 미리 알리고 허락을 받는 자리입니다.
+
+- 서버, 데이터베이스, 분석 프로그램은 운영자가 직접 관리하는 컴퓨터(대한민국)에서 돌아갑니다. 이 부분은 위탁이 아닙니다.
 
 **사진 파일, 이메일, 이름, 사용자 ID, 책 제목은 AI 업체에 보내지 않습니다.**
 
@@ -69,9 +71,22 @@
 | 보유 기간 | 기기가 꺼져 있으면 알림을 최대 30일, 앱마다 가장 최근 1건만 보관했다가 전달합니다 |
 | 거부 방법 | 설정에서 복습 알림을 끄거나 미리보기를 숨깁니다. 알림만 오지 않고 다른 기능은 그대로입니다 |
 
+### Cloudflare (사진 저장과 요청 전달)
+
+| 항목 | 내용 |
+| --- | --- |
+| 받는 자 | Cloudflare, Inc. (privacyquestions@cloudflare.com, [처리방침](https://www.cloudflare.com/privacypolicy/)) |
+| 나라 | 미국 회사입니다. 사진과 백업은 아시아·태평양 지역의 데이터센터에 두도록 지정했지만, 업체가 이 지역을 보장하지 않아 저장 나라를 특정할 수 없습니다. 앱의 요청은 이용자와 가까운 Cloudflare 데이터센터(대한민국 포함 여러 나라)를 거칩니다 |
+| 보내는 것 | 책 사진 원본, 데이터베이스 백업(운영자가 암호화해 올려 업체는 내용을 볼 수 없음), 앱과 서버가 주고받는 요청과 응답(문장 글자, 접근 토큰, IP 주소 포함) |
+| 목적 | 사진 저장(Cloudflare R2), 백업 보관, 앱의 요청을 서버로 안전하게 전달(Cloudflare Tunnel) |
+| 시기·방법 | 사진을 올리거나 볼 때, 하루 한 번 백업할 때, 앱이 서버와 통신할 때마다. 암호화된 통신(HTTPS)으로 보냅니다 |
+| 보유 기간 | 사진은 위 2의 원본 사진 기간과 같습니다. 백업은 7일이 지나면 지웁니다. 요청과 응답은 전달만 하고 내용을 보관하지 않습니다. 업체 계약이 끝나면 업체가 남은 정보를 지웁니다 |
+| 거부 방법 | 아래 "거부 방법과 결과" |
+
 ### 거부 방법과 결과
 
 - AI 처리는 앱의 핵심 기능이라, 동의하지 않으면 가입할 수 없습니다. 지금은 AI 없이 쓰는 방법이 없습니다.
+- Cloudflare를 거치지 않고는 앱이 서버와 통신할 수 없어, 이 처리도 거부하면 앱을 쓸 수 없습니다.
 - 동의를 거두려면 설정 › 계정 지우기를 하거나 아래 이메일로 알려 주세요. 계정을 지우면 7일 안에 모든 정보를 지웁니다.
 
 ### 확인한 자료 (YYYY-MM-DD 기준)
@@ -79,11 +94,13 @@
 - Anthropic: [보관 기간](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [학습](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training), [서버 위치](https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers), [Commercial Terms](https://www.anthropic.com/legal/commercial-terms)
 - Voyage AI: [Terms of Service](https://www.voyageai.com/tos), [Privacy Policy](https://www.voyageai.com/privacy), [FAQ](https://docs.voyageai.com/docs/faq)
 - Apple: [Sending notification requests to APNs](https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns)
+- Cloudflare: [Privacy Policy](https://www.cloudflare.com/privacypolicy/), [Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), [R2 데이터 위치](https://developers.cloudflare.com/r2/reference/data-location/), [Tunnel](https://developers.cloudflare.com/tunnel/)
 
 ### Summary in English
 
-- Chaekmeokja sends only the text of sentences extracted from your book photos (never the photo, your email, name, user ID or book title) to outside AI services.
-- Recipients: Anthropic PBC (USA; may be processed in the US, Europe, Asia or Australia) for picking key sentences, fixing typos and suggesting actions; Voyage AI Innovations, Inc. (USA) for finding related sentences; Apple Inc. (USA, APNs) for daily review notifications.
+- Chaekmeokja sends only the text of sentences extracted from your book photos (never the photo, your email, name, user ID or book title) to outside AI services. Photos are stored with Cloudflare.
+- Recipients: Anthropic PBC (USA; may be processed in the US, Europe, Asia or Australia) for picking key sentences, fixing typos and suggesting actions; Voyage AI Innovations, Inc. (USA) for finding related sentences; Apple Inc. (USA, APNs) for daily review notifications; Cloudflare, Inc. (USA; Asia-Pacific storage requested but not guaranteed) for storing photos and encrypted backups (R2) and relaying app traffic to the server (Tunnel).
+- The server and database run on a computer the operator manages in Korea.
 - Anthropic deletes API data within 30 days and Voyage AI deletes it right after processing; neither uses it for training.
 - AI processing is required to use the app. You can withdraw by deleting your account (all data is erased within 7 days) or by emailing chaekmeokja@gmail.com.
 
@@ -98,7 +115,8 @@
 
 ## 6. 안전하게 지키는 방법
 
-- 앱과 서버 사이, 서버와 업체 사이는 모두 암호화된 통신(HTTPS)을 씁니다.
+- 앱과 서버 사이, 서버와 업체 사이는 모두 암호화된 통신(HTTPS)을 씁니다. 앱과 서버 사이는 Cloudflare를 거칩니다(위 3).
+- 서버는 인터넷에 직접 열지 않고, 사진은 공개 주소 없이 짧게 만료되는 주소로만 올리고 봅니다.
 - 로그인은 애플 로그인과 짧게 만료되는 접근 토큰으로 합니다.
 - 운영 기록(로그)에 문장 본문, 토큰, 이메일을 남기지 않습니다.
 
