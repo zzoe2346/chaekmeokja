@@ -24,6 +24,7 @@ Reviewed: none
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
 - 3: 준비 고침. 머지된 `AgreementAPITests`의 가짜 200 응답에 `agreedAt`을 더했다. 새 스키마가 `agreedAt`을 필수로 둬 응답을 못 읽었다(먼저 PR #380에서 빠뜨림). 판정 줄은 그대로
+- 4: `AppLinks.url(_:fragment:)`도 지웠다. `privacyAIURL`만 쓰던 도우미다
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -43,6 +44,7 @@ Reviewed: none
 | 3: 계약: 새 앱이 옛 서버에 두 칸만 보내면 422 | Medium | kept | 서버 층(1·2)이 먼저 배포된다. 출시 전 | 3 |
 | 3: 기기의 옛 확인 기록·`/app-config` 캐시에 `aiProcessingVersion` 키 | Medium | kept | 합성 `Codable`이 건너뛴다. AI 안내만 달랐던 사용자는 `.main`(의도). V15가 본다 | 3 |
 | 3: 머지된 `AgreementAPITests` 이름에 `ageConfirmed: true`가 남음 | Low | kept | 단언은 두 버전만 본다. 테스트 이름만 낡음 | 3 |
+| 4: V17이 소스 문자열을 세어 문구가 바뀌면 깨짐 | Low | kept | Verify가 정한 방식, 대조군이 있다 | 4 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
@@ -51,3 +53,6 @@ Reviewed: none
 - 2: V5는 행 하나만 옮겨 본다. 여러 행·여러 사용자 이동은 보지 않는다(RENAME이라 값이 그대로 간다)
 - 3: V12 `confirmAgreements`는 200 응답 본문(`agreedAt`)을 읽지 않는다. V13·V15는 가짜 API로 보고 `APIService`→`AppModel` 종단은 보지 않는다. V18은 `meMe()`가 아니라 생성 타입만 본다
 - 3: V13은 구현 전에도 통과했다. 새 서버 본문에 AI 칸이 없어 옛 코드도 두 칸만 비교한다. 틀리게 바꾸면(버전 하나만 비교) 실패한다
+- 4: V8, V10, V16은 구현 전에도 통과했다. 옛 네 체크 모델도 처음 꺼짐, 함께 켜고 끄기, "보기"가 체크를 안 바꿈이 같다. 두 체크만으로 시작되는 것은 V9·V11·V14가 본다
+- 4: V11은 화면 모델이 넘긴 `Agreements`의 인코딩 키만 본다(실제 본문은 V12). V17은 소스 문자열만 보고 열 맞춤·큰 글자 모양은 보지 않는다(아래 화면 확인). V19는 문서 원문 문자열만 본다
+- 4: 화면 확인(spec "화면 확인"): 라이트·다크·가장 큰 글자는 시뮬레이터 QA13(`docs/dev/qa/2026-11-16-simulator.md`)에서 봤다. VoiceOver 읽기는 시뮬레이터에서 볼 수 없어 보지 않았다
