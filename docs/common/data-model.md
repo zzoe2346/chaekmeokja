@@ -217,10 +217,9 @@ erDiagram
   USER_AGREEMENTS {
     bigint id PK
     bigint user_id FK
-    timestamp age_confirmed_at
+    timestamp agreed_at
     string terms_version
     string privacy_version
-    string ai_processing_version
     timestamp created_at
   }
   ACCOUNT_DELETION_REASONS {
@@ -258,14 +257,14 @@ erDiagram
 - `PAGE_IMAGES.ocr_confidence`가 낮으면 되짚어 보기에서 "글자를 잘 읽지 못했어요" 표시를 붙입니다.
 - **세션 종료(2026-10-30)**: 자동 종료는 `started_at + 6시간` 기준이고(P-SES-02), `ended_reason`(`user`·`auto`)으로 구분합니다. `review_completed_at`이 있으면 되짚어 보기를 마친 세션이라 사진을 더 받지 않고, 없는 `done` 세션(사진 0장으로 끝남)은 늦게 온 사진을 받으면 `reviewing`으로 돌아갑니다(CAP-05).
 - **쪽수**: `PAGE_IMAGES.page_number` 하나만 둡니다. 되짚어 보기·문장 상세에서 고치면 그 사진의 문장 모두에 반영됩니다(CAP-06).
-- **계정(2026-10-30)**: `USERS.email`은 비어 있을 수 있고 유일 제약을 두지 않습니다. 계정은 `AUTH_PROVIDERS(provider, provider_user_id)` 유일 키로 찾습니다(P-AUTH-02). `USER_AGREEMENTS`는 나이 확인·약관 버전을 이력으로 쌓습니다(AUTH-04). `ACCOUNT_DELETION_REASONS`는 `user_id` 없이 익명으로 남아 계정 완전 삭제 뒤에도 지워지지 않습니다(SET-05).
+- **계정(2026-10-30)**: `USERS.email`은 비어 있을 수 있고 유일 제약을 두지 않습니다. 계정은 `AUTH_PROVIDERS(provider, provider_user_id)` 유일 키로 찾습니다(P-AUTH-02). `USER_AGREEMENTS`는 약관·처리방침 동의를 이력으로 쌓습니다(AUTH-04, V15). `ACCOUNT_DELETION_REASONS`는 `user_id` 없이 익명으로 남아 계정 완전 삭제 뒤에도 지워지지 않습니다(SET-05).
 
 * **글자를 못 읽은 사진**: 사용자가 직접 입력한 문장은 `PAGE_SENTENCES`와 연결되지 않으므로 `HIGHLIGHTS.sentence_start_idx`·`sentence_end_idx`를 비워 두고 `text`만 저장하며, `detected_by = 사용자`, `mark_type = 직접 입력`으로 구분합니다. 다시 찍기는 되짚어 보기 안에서 바로 같은 `shot_order` 자리를 교체하고, "나중에 다시 찍기"(대기 상태)는 MVP에서 뺀니다. `ocr_confidence` 분포, 직접 입력·건너뛰기 비율로 이 경로가 얼마나 쓰이는지 확인합니다.
 * **API 명세에 맞춰 추가(2026-10-24)**: 계정·인증(`AUTH_PROVIDERS`, `REFRESH_TOKENS`, `DEVICES`), 되짚어 보기 임시 선택(`REVIEW_DRAFTS`), 복습(`REVIEWS`), 수집·멱등(`EVENTS`, `IDEMPOTENCY_KEYS`). 해보기는 제안과 저장을 같은 `ACTION_ITEMS`에 `status`(proposed·todo·done·dismissed·replaced)로 두고, 다시 제안 횟수는 세션 단위(`READING_SESSIONS.regenerations_used`)로 옮겼다. 근거 문장이 여러 개일 수 있어 해보기↔문장은 연결 테이블(`ACTION_SOURCES`)로 둔다. 멱등성 키는 `IDEMPOTENCY_KEYS`로 모았다. 사진 등록만 예외로 `PAGE_IMAGES.idempotency_key`에 둔다(2026-10-30, ADR 0010).
 * **공개 ID(2026-11-02)**: 밖으로 내보내는 리소스 테이블은 `public_id`(종류 접두어 + base62 20자, 유일)를 두고, bigint PK는 내보내지 않습니다(`conventions.md` "공통 규칙"의 ID 줄). ERD에는 줄여서 적지 않았습니다. `USERS`는 `V1__init.sql`에서 `public_id`(`us_`), `created_at`, `updated_at`과 함께 만들었습니다.
 * **리프레시 토큰(2026-11-02)**: `REFRESH_TOKENS.revoked_reason`으로 폐기 이유를 남깁니다. 갱신에 쓴 토큰(`rotated`)이 다시 오면 탈취로 보고 그 계정의 토큰을 모두 끊고(`reuse`), 로그아웃한 토큰(`logout`)은 다시 와도 탈취로 치지 않습니다(AUTH-02, `work/2026-10-30-auth/spec.md` "서버 규칙"). 토큰 원문은 저장하지 않고 SHA-256(`token_hash`)만 둡니다. `AUTH_PROVIDERS`·`REFRESH_TOKENS`는 `V2__auth.sql`에서 `created_at`(·`updated_at`)과 함께 만들었습니다.
 * **기기(2026-11-04)**: `DEVICES.id`는 앱이 처음 설치 때 만든 UUID(소문자로 저장)입니다. 같은 기기를 다른 계정이 등록하면 그 계정으로 옮기고, 행은 언제나 하나입니다(`work/2026-11-04-user-settings/spec.md`). `platform`은 지금 `ios`뿐입니다. `V3__devices.sql`에서 `created_at`·`updated_at`과 함께 만들었습니다.
-* **가입 동의(2026-11-04)**: `USER_AGREEMENTS`는 서버 설정의 지금 약관·처리방침 버전으로만 남기고, `age_confirmed_at`은 서버 시각(초 단위)입니다. `GET /me`는 가장 큰 `id`를 봅니다(`(user_id, id)` 인덱스). `V4__user_agreements.sql`에서 만들었습니다. `ai_processing_version`(AI 처리 안내 버전, AUTH-05)은 `V13__user_agreements_ai_processing.sql`에서 더했고, 그 전 행은 비어 있습니다(`work/2026-11-13-user-ai-consent/spec.md`).
+* **가입 동의(2026-11-04)**: `USER_AGREEMENTS`는 서버 설정의 지금 약관·처리방침 버전으로만 남기고, `agreed_at`은 동의한 서버 시각(초 단위)입니다. `GET /me`는 가장 큰 `id`를 봅니다(`(user_id, id)` 인덱스). `V4__user_agreements.sql`에서 만들었습니다. `V15__user_agreements_two_checks.sql`이 `age_confirmed_at`을 `agreed_at`으로 바꾸고, V13에서 더한 `ai_processing_version`(AUTH-05, 결번)을 지웠습니다(`work/2026-11-16-user-agreement-two-checks/spec.md`).
 * **계정 삭제(2026-11-04)**: 요청 때 `USERS.deleted_at`을 찍고 `email`을 지우며, 그 계정의 `DEVICES`와 `AUTH_PROVIDERS`를 지우고 `REFRESH_TOKENS`를 모두 `account_deleted`로 폐기합니다(한 트랜잭션). `USERS` 행은 남고, 지운 계정은 `deleted_at`으로 찾습니다. 하루(`account-purge-after`) 뒤 user의 예약 작업(하루 한 번 03:00 KST, 지울 차례가 된 계정을 끝까지)이 계정마다 한 트랜잭션에서 그 계정을 가리키는 모든 행(책 삭제 경로로 책·세션·사진·문장·해보기, 그리고 복습, AI 교정 횟수, 멱등성 장부, 리프레시 토큰, 동의 기록)과 `USERS` 행을 지우고, 사진 파일은 `STORAGE_DELETIONS`로 넘깁니다. 7일(P-DATA-01) 안에 끝나지 않은 계정은 ERROR 로그로 알립니다(`work/2026-11-14-user-account-purge/spec.md`). 지운 계정은 부분 인덱스 `ix_users_deleted (deleted_at, id) WHERE deleted_at IS NOT NULL`로 고릅니다(`V14__users_deleted_index.sql`, `work/2026-11-15-user-account-purge-daily/spec.md`). `ACCOUNT_DELETION_REASONS`는 사용자 ID 없이 날짜(UTC)만 둡니다. `V5__account_deletion_reasons.sql`에서 만들었습니다.
 * **책(2026-11-04)**: 같은 책은 `title_key`·`author_key`(NFC → 앞뒤 공백 제거 → 소문자, 저자 없음은 `''`)로 가리고, `(user_id, title_key, author_key)` 유일 인덱스가 동시 추가에도 한 권만 남깁니다. `last_read_at`은 독서를 시작할 때 session(`work/2026-11-05-session-reading/spec.md`)이 채우고, 목록은 `coalesce(last_read_at, created_at)` 내림차순·`public_id` 내림차순입니다(`work/2026-11-04-book-library/spec.md`). `V6__book.sql`에서 `public_id`(`bk_`), `created_at`·`updated_at`과 함께 만들었습니다.
 * **독서 세션(2026-11-05)**: `READING_SESSIONS`는 `V7__reading_sessions.sql`에서 `public_id`(`se_`), `user_id`, `book_id`, `status`(open·done), `started_at`, `ended_at`, `ended_reason`(user·auto), `created_at`·`updated_at`으로 만들었습니다. 사용자당 열린 세션 하나는 부분 유일 인덱스 `(user_id) WHERE status = 'open'`이 지키고(P-SES-01), 책 상세는 `(book_id, started_at desc) WHERE status <> 'open'`을 씁니다. 시작 후 6시간이 지난 세션은 예약 작업 없이 다음 조회 때 `ended_at = started_at + 6h`, `auto`로 닫습니다(P-SES-02). `last_activity_at`, `review_completed_at`은 그 칸을 쓰는 기능(CAP, review)이 더합니다. 해보기 제안 상태는 세션 표가 아니라 action의 `ACTION_SUGGESTION_STATES`에 둡니다(`work/2026-11-05-session-reading/spec.md`, `work/2026-11-05-action-suggest/spec.md`).

@@ -24,8 +24,7 @@ public class UserAgreement {
 	@Column(nullable = false, updatable = false)
 	private Long userId;
 
-	/** 칼럼 이름은 다음 마이그레이션에서 agreed_at으로 바꾼다 */
-	@Column(name = "age_confirmed_at", nullable = false, updatable = false)
+	@Column(nullable = false, updatable = false)
 	private Instant agreedAt;
 
 	@Column(nullable = false, updatable = false)
