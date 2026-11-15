@@ -14,6 +14,7 @@
 | `worker/` | Python 분석 워커 (OCR, 표시 판별, LLM) | `worker/CLAUDE.md` |
 | `ios/` | SwiftUI 앱 | `ios/CLAUDE.md` |
 | `docs/` | 기획·설계 문서, 디자인 | `docs/CLAUDE.md` |
+| `ops/` | 운영 Compose와 `.env.example` | `docs/dev/ops.md` |
 
 세 부분은 아래 길로만 이어진다. 다른 부분의 코드를 직접 가져다 쓰지 않는다.
 
