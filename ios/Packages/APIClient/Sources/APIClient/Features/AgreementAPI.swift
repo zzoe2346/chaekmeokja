@@ -1,6 +1,6 @@
-/// 나이 확인과 약관 확인.
+/// 약관·개인정보 처리방침 동의.
 public protocol AgreementAPI: Sendable {
-    /// `POST /me/agreements`. 본문 `{ ageConfirmed: true, termsVersion, privacyVersion, aiProcessingVersion }`.
+    /// `POST /me/agreements`. 본문 `{ termsVersion, privacyVersion }`.
     ///
     /// - Throws: `APIError`. 버전이 지금 버전과 다르면 `.server(status: 422, …)`
     func confirmAgreements(_ agreements: Agreements) async throws
@@ -13,8 +13,6 @@ extension APIService: AgreementAPI {
             output = try await client.agreementConfirm(
                 body: .json(
                     .init(
-                        ageConfirmed: true,
-                        aiProcessingVersion: agreements.aiProcessingVersion,
                         privacyVersion: agreements.privacyVersion,
                         termsVersion: agreements.termsVersion
                     ))

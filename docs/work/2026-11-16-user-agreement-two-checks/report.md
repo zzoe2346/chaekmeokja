@@ -18,9 +18,12 @@ Reviewed: none
 - slice: 고칠 머지된 테스트는 대부분 지워지는 동작을 본다. 먼저 머지할 폴더 없는 PR에서 그 테스트를 지우고, 생성 클라이언트 본문에는 `agreedAt`을 더한다. 새 동작은 스택의 Verify 테스트가 본다
 - slice: spec이 "고칠 테스트 아님"으로 둔 `AgreementVersionChangeTest`도 먼저 PR에서 지운다. 옛 기록을 `age_confirmed_at` 칼럼에 직접 넣어, 층 2의 `RENAME` 뒤 깨진다. 같은 시나리오를 V4가 본다
 - slice: 층 1의 엔티티는 `@Column(name = "age_confirmed_at")`로 옛 칼럼을 가리키고 `ai_processing_version`은 매핑하지 않는다(새 행은 null). 층 2가 칼럼 이름과 이름표를 함께 바꾼다 (위험: 스키마변경)
+- 3: V18은 spec대로 `meMe()`로 쓸 수 없다(생성 `MeResponse`에 `agreements` 칸이 없음, `RawJSON.swift`). 생성 타입 `Components.Schemas.MeResponseAgreements`를 `JSONDecoder(.iso8601)`로 직접 읽는 것으로 해석했다
+- 4: V19의 "거부하면 앱을 쓸 수 없습니다" 1번은 이 설계가 고친 AI 문장 "AI 처리는 앱의 핵심 기능이라, 거부하면 앱을 쓸 수 없습니다"로 센다. 같은 끝말이 Cloudflare 줄(SEO-92)에도 있어 글자 그대로면 2번이다
 
 ## Changes
 <!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+- 3: 준비 고침. 머지된 `AgreementAPITests`의 가짜 200 응답에 `agreedAt`을 더했다. 새 스키마가 `agreedAt`을 필수로 둬 응답을 못 읽었다(먼저 PR #380에서 빠뜨림). 판정 줄은 그대로
 
 ## Risk decisions
 <!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
@@ -37,9 +40,14 @@ Reviewed: none
 | 2: 워커·계정 삭제 쿼리가 바뀐 칼럼을 씀 | Low | kept | 워커는 쓰지 않고, 삭제 쿼리는 `user_id`만 쓴다 | 2 |
 | 2: V5가 새 스키마에서 V14까지 올릴 때 `vector` 확장을 못 찾을 수 있음 | Medium | kept | 돌려서 통과했다(Auth04 14개). 확장은 `public`에 있고 search_path에 남는다 | 2 |
 | 2: 테스트 도우미 `AgreementRows`가 `COALESCE(agreed_at, age_confirmed_at)`로 두 이름을 읽음 | Low | kept | 층 1·2 모두에서 통과하려는 것. 머지된 뒤 정리해도 결과가 같다 | 2 |
+| 3: 계약: 새 앱이 옛 서버에 두 칸만 보내면 422 | Medium | kept | 서버 층(1·2)이 먼저 배포된다. 출시 전 | 3 |
+| 3: 기기의 옛 확인 기록·`/app-config` 캐시에 `aiProcessingVersion` 키 | Medium | kept | 합성 `Codable`이 건너뛴다. AI 안내만 달랐던 사용자는 `.main`(의도). V15가 본다 | 3 |
+| 3: 머지된 `AgreementAPITests` 이름에 `ageConfirmed: true`가 남음 | Low | kept | 단언은 두 버전만 본다. 테스트 이름만 낡음 | 3 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
 - slice: V6(인증), V19(법 문서, 설계 브랜치에서 고침)는 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
 - 1: V2는 `agreedAt`을 응답과 `GET /me`로만 본다. DB에 저장된 시각은 V21만 본다
 - 2: V5는 행 하나만 옮겨 본다. 여러 행·여러 사용자 이동은 보지 않는다(RENAME이라 값이 그대로 간다)
+- 3: V12 `confirmAgreements`는 200 응답 본문(`agreedAt`)을 읽지 않는다. V13·V15는 가짜 API로 보고 `APIService`→`AppModel` 종단은 보지 않는다. V18은 `meMe()`가 아니라 생성 타입만 본다
+- 3: V13은 구현 전에도 통과했다. 새 서버 본문에 AI 칸이 없어 옛 코드도 두 칸만 비교한다. 틀리게 바꾸면(버전 하나만 비교) 실패한다
