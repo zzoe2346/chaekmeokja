@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct QA12SourceTests {
     @Test(
-        "AUTH-04 QA12-01 가장 큰 글자에서 줄을 세로로 쌓음 → AgreementView.swift에 dynamicTypeSize.isAccessibilitySize 1번 이상, VStackLayout( 1번 이상, HStackLayout( 1번 이상. 대조군: 보기 접근성 이름 3개는 1번씩 그대로"
+        "AUTH-04 QA12-01 가장 큰 글자에서 줄을 세로로 쌓음 → AgreementView.swift에 dynamicTypeSize.isAccessibilitySize 1번 이상, VStackLayout( 1번 이상, HStackLayout( 1번 이상. 대조군: 보기 접근성 이름(이용약관, 개인정보 처리방침)은 1번씩 그대로"
     )
     func agreementStacksRowsAtAccessibilitySizes() throws {
         let view = try Self.source(at: "Chaekmeokja/Features/Agreement/AgreementView.swift")
@@ -14,7 +14,7 @@ struct QA12SourceTests {
         #expect(Self.count(of: "HStackLayout(", in: view) >= 1)
 
         // 대조군: 보기 버튼은 세로로 쌓여도 따로 남는다.
-        for label in ["\"이용약관 보기\"", "\"개인정보 처리방침 보기\"", "\"AI 처리 보기\""] {
+        for label in ["\"이용약관 보기\"", "\"개인정보 처리방침 보기\""] {
             #expect(Self.count(of: label, in: view) == 1, "\(label)")
         }
     }
@@ -31,15 +31,6 @@ struct QA12SourceTests {
         // 대조군: 해보기 목록도 같은 원형 체크를 쓴다.
         let actions = try Self.source(at: "Chaekmeokja/Features/Actions/ActionListView.swift")
         #expect(Self.count(of: "DSCheckMark(", in: actions) >= 1)
-    }
-
-    @Test(
-        "AUTH-04 QA12-03 보기가 없는 줄도 보기 자리를 비워 필수 열을 맞춤 → AgreementView.swift에 viewSlotPlaceholder 정의 1번과 쓰는 곳 1번(모두 2번), viewButton(action: model. 3번"
-    )
-    func agreementAlignsRequiredColumn() throws {
-        let view = try Self.source(at: "Chaekmeokja/Features/Agreement/AgreementView.swift")
-        #expect(Self.count(of: "viewSlotPlaceholder", in: view) == 2)
-        #expect(Self.count(of: "viewButton(action: model.", in: view) == 3)
     }
 
     private static var iosRoot: URL {

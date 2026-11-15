@@ -13,6 +13,7 @@ struct GeneratedClientTests {
           "id": "usr_01HZXK",
           "agreements": {
             "ageConfirmedAt": "2026-11-01T00:00:00Z",
+            "agreedAt": "2026-11-01T00:00:00Z",
             "privacyVersion": "2026-10-30",
             "termsVersion": "2026-10-30"
           },
@@ -32,6 +33,7 @@ struct GeneratedClientTests {
         {
           "agreements": {
             "ageConfirmedAt": "2026-11-01T00:00:00Z",
+            "agreedAt": "2026-11-01T00:00:00Z",
             "privacyVersion": "2026-10-30",
             "termsVersion": "2026-10-30"
           },
