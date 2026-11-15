@@ -1,0 +1,154 @@
+# 알림 규칙 다섯 개(SEO-95). 처음 값은 써 보며 조정한다. 바꾸면 이 파일을 고치고 grafana를 다시 띄운다.
+# 질의는 모두 instant 한 번이고 C(threshold)가 조건이다. 1분마다 본다.
+# 트래픽이 없으면 비율·p95가 값이 없다(No data). 그때는 정상으로 둔다(noDataState: OK).
+# 지표를 아예 못 긁는 것(서버 죽음)은 바깥 감시(SEO-69)가 맡는다.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: chaekmeokja
+    folder: 책먹자
+    interval: 1m
+    rules:
+      - uid: chaekmeokja-api-5xx-ratio
+        title: API 5xx 비율 5% 초과(5분)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              # 관리 포트의 지표 긁기(/actuator/**)는 뺀다
+              expr: >-
+                (sum(rate(http_server_requests_seconds_count{job="server", status=~"5..", uri!~"/actuator.*"}[5m])) or vector(0))
+                / sum(rate(http_server_requests_seconds_count{job="server", uri!~"/actuator.*"}[5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels: { severity: page }
+        annotations:
+          summary: 지난 5분 API 응답 중 5xx가 5%를 넘었다
+          description: 대시보드 "API" 줄에서 엔드포인트별 5xx를 보고, 서버 로그에서 requestId로 찾는다(docs/dev/ops.md)
+
+      - uid: chaekmeokja-api-p95
+        title: API p95 2초 초과(10분)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 1200, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="server", uri!~"/actuator.*"}[10m])))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels: { severity: page }
+        annotations:
+          summary: 지난 10분 API 응답 시간 p95가 2초를 넘었다
+          description: 대시보드 "느린 쿼리"와 "DB 연결"을 함께 본다
+
+      - uid: chaekmeokja-job-oldest-waiting
+        title: 가장 오래 기다린 작업 10분 초과
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max(chaekmeokja_jobs_oldest_waiting_seconds)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [600] }
+        # 큐 지표가 없으면(exporter가 DB에 못 붙음) 큐를 모르는 것이라 알린다.
+        # for 2m: Grafana가 막 뜨고 첫 수집 전의 No data로 알리지 않게
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: 가져갈 수 있는 분석 작업이 10분 넘게 기다린다. 사용자의 사진 분석이 끝나지 않는다
+          description: "docker compose ps worker, docker compose logs --tail 100 worker 를 본다"
+
+      - uid: chaekmeokja-disk-free
+        title: 디스크 남은 공간 15% 미만
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              # VM(colima)·인스턴스의 실제 디스크. Docker 볼륨(DB, 지표)이 여기 있다. 맥북 본체 디스크는 보지 않는다
+              expr: >-
+                min(node_filesystem_avail_bytes{job="node", fstype=~"ext4|xfs|btrfs"} / node_filesystem_size_bytes{job="node", fstype=~"ext4|xfs|btrfs"})
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [0.15] }
+        noDataState: Alerting
+        execErrState: Error
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: VM 디스크 남은 공간이 15% 아래다
+          description: "docker system df 로 이미지·빌드 캐시를 보고 docker image prune 으로 지운다. 볼륨(down -v)은 지우지 않는다"
+
+      - uid: chaekmeokja-hikari-pending
+        title: DB 연결 대기 5분 계속
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max(hikaricp_connections_pending{job="server"})
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: 서버가 DB 연결을 5분 넘게 기다린다(연결 풀이 모자람)
+          description: 대시보드 "DB" 줄의 잠금 대기와 느린 쿼리를 본다

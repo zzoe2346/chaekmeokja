@@ -33,6 +33,9 @@ spring:
 logging:
   level:
     org.hibernate.orm.jdbc.error: "off"
+  pattern:
+    # 로그 한 줄마다 요청 ID(RequestIdFilter가 MDC에 넣는다). 앱이 받은 X-Request-Id로 서버 로그를 찾는다. 요청 밖이면 []
+    correlation: "[%X{requestId:-}] "
 management:
   endpoints:
     web:

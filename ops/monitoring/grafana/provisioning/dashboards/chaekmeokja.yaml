@@ -1,0 +1,11 @@
+apiVersion: 1
+
+# 대시보드 JSON은 ops/monitoring/grafana/dashboards/. 화면에서 고치면 저장되지 않는다(파일이 기준). 고칠 것은 JSON으로 내보내 파일을 바꾼다
+providers:
+  - name: chaekmeokja
+    folder: 책먹자
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

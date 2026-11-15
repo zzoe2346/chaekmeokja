@@ -1,0 +1,24 @@
+# 운영 프로필(ops/compose.yml이 SPRING_PROFILES_ACTIVE=ops로 켠다). 운영 지표(SEO-95, docs/dev/ops.md "지표와 알림")
+#
+# 지표(/actuator/prometheus)는 관리 포트 8081에만 연다. Tunnel은 http://api:8080 만 가리키므로 밖에서 닿지 않는다.
+# compose 안의 prometheus만 server:8081을 긁는다. 8080에는 actuator가 없고, 헬스 체크만 /healthz로 남긴다(아래 additional-path).
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      group:
+        # 8080의 /healthz(Tunnel 바깥 확인, 바깥 감시 SEO-69). 전체 health와 같은 검사, 상태만 보인다.
+        # Boot는 덧붙이는 경로를 한 마디로만 받아 /actuator/health 그대로 둘 수 없다
+        public:
+          include: "*"
+          additional-path: "server:/healthz"
+  metrics:
+    distribution:
+      # p95를 Prometheus에서 histogram_quantile로 계산한다. uri는 템플릿(/highlights/{id})이라 줄 수가 엔드포인트 수만큼이다
+      percentiles-histogram:
+        http.server.requests: true

@@ -22,6 +22,8 @@ extra["springModulithVersion"] = "2.1.2"
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	// 운영 지표(/actuator/prometheus, SEO-95). Boot가 버전을 관리한다. 운영 프로필에서 관리 포트(8081)에만 연다(application-ops.yml)
+	implementation("io.micrometer:micrometer-registry-prometheus")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-security")

@@ -3,7 +3,7 @@
 [ADR 0033](decisions/0033-hosting-macbook-then-lightsail.md)의 1단계(집 MacBook Air M1)와 2단계(Lightsail 서울)를 띄우고 옮기는 절차다. 파일은 [`ops/compose.yml`](../../ops/compose.yml)과 [`ops/.env.example`](../../ops/.env.example).
 
 - 이 문서의 계정 만들기, 결제, DNS 바꾸기, 시스템 설정 바꾸기는 사람이 한다. 에이전트는 하지 않는다.
-- 비밀 값 보관·옮기기는 SEO-66, 배포·Flyway 순서는 SEO-68, 로그·백업·바깥 감시는 SEO-69에서 이어 쓴다.
+- 비밀 값 보관·옮기기는 SEO-66, 배포·Flyway 순서는 SEO-68, 로그·백업·바깥 감시는 SEO-69에서 이어 쓴다. 지표·알림은 아래 "지표와 알림"(SEO-95).
 
 ## 구성
 
@@ -13,6 +13,7 @@ iOS 앱 ──HTTPS──▶ Cloudflare(chaekmeokja-api.jeongseonghun.com)
                        ▼
    ┌───────────── ops/compose.yml (ports: 없음) ─────────────┐
    │ cloudflared ──▶ api(server):8080 ──▶ postgres:5432 ◀── worker │
+   │      └──▶ grafana:3000 ──▶ prometheus ──▶ server:8081, exporter 둘 │
    └──────────────────────────────────────────────────────────┘
 iOS 앱 ──presigned URL──▶ Cloudflare R2 ◀── server·worker
 ```
@@ -20,9 +21,10 @@ iOS 앱 ──presigned URL──▶ Cloudflare R2 ◀── server·worker
 | 서비스 | 이미지 | 메모 |
 | --- | --- | --- |
 | `postgres` | `pgvector/pgvector:pg16` | 볼륨 `postgres-data`. 밖에 열지 않는다 |
-| `server` | `server/Dockerfile` | 별칭 `api`. 뜰 때 Flyway가 스키마를 맞춘다. `AUTH_DEV_LOGIN=false`를 compose가 박는다 |
+| `server` | `server/Dockerfile` | 별칭 `api`. 뜰 때 Flyway가 스키마를 맞춘다. `AUTH_DEV_LOGIN=false`, `SPRING_PROFILES_ACTIVE=ops`를 compose가 박는다. 8080은 API와 `/healthz`, 8081은 actuator |
 | `worker` | `worker/Dockerfile` | 서버가 healthy가 된 뒤 뜬다. `WORKER_VISION_FALLBACK=false`를 compose가 박는다(ADR 0032) |
 | `cloudflared` | `cloudflare/cloudflared` | `TUNNEL_TOKEN`으로 붙는다. 공개 이름은 대시보드에서 정한다 |
+| `prometheus`, `grafana`, `postgres-exporter`, `node-exporter` | 공식 이미지 | 지표와 알림. 아래 "지표와 알림" |
 
 ## 띄우기
 
@@ -46,7 +48,7 @@ docker compose logs -f server
 
 - postgres와 cloudflared는 태그를 쓰지 않아 배포로 다시 뜨지 않는다. DB 데이터는 볼륨에 있어 컨테이너를 새로 만들어도 남는다.
 - 맥북에서는 arm64, Lightsail에서는 amd64로 그 기계에서 빌드된다. 두 아키텍처를 한 번에 확인하려면 buildx(`brew install docker-buildx`)로 `docker buildx build --platform linux/amd64,linux/arm64 -f server/Dockerfile server`. colima의 레거시 빌더(`docker build --platform`)는 다른 아키텍처에서 실패한다.
-- 서버 health는 컨테이너 안에서만 본다: `docker compose exec server bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3; cat <&3'`.
+- 서버 health는 컨테이너 안에서만 본다: `docker compose exec server bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /healthz HTTP/1.0\r\n\r\n" >&3; cat <&3'`. 운영 프로필은 actuator를 8081로 옮겨 8080에는 `/actuator/health`가 없다(로컬 `bootRun`은 그대로 `/actuator/health`).
 - 멈추기: `docker compose stop`(볼륨은 남는다). `docker compose down -v`는 DB를 지운다. 쓰지 않는다.
 
 ## macOS Docker 런타임
@@ -58,7 +60,7 @@ docker compose logs -f server
 | OrbStack | GUI 로그인이 필요하다 | 상용은 유료 | 같은 이유로 뺀다 |
 
 1. 운영 계정으로 `brew install colima docker docker-compose`.
-2. 처음 한 번 VM을 만든다: `colima start --vm-type vz --cpu 4 --memory 5 --disk 40`. 메모리 8GB 중 5GB를 VM에 준다(서버·워커 1GB씩, DB 1GB, 나머지 여유).
+2. 처음 한 번 VM을 만든다: `colima start --vm-type vz --cpu 4 --memory 5 --disk 40`. 메모리 8GB 중 5GB를 VM에 준다(서버·워커·DB 1GB씩, 지표 약 0.8GB, 나머지 여유).
 3. `colima stop` 뒤 아래 LaunchDaemon을 둔다. 로그인 전, 부팅하면 운영 계정으로 colima가 뜬다.
 
    `/Library/LaunchDaemons/com.chaekmeokja.colima.plist`:
@@ -90,7 +92,7 @@ docker compose logs -f server
    ```
 
 4. `sudo chown root:wheel` 그 파일, `sudo launchctl bootstrap system /Library/LaunchDaemons/com.chaekmeokja.colima.plist`.
-5. 컨테이너는 `restart: always`라 VM 안 dockerd가 뜨면 따라 뜬다. 확인: 재부팅 뒤 로그인하지 않고 몇 분 기다린 다음 다른 기기에서 `https://chaekmeokja-api.jeongseonghun.com/actuator/health`.
+5. 컨테이너는 `restart: always`라 VM 안 dockerd가 뜨면 따라 뜬다. 확인: 재부팅 뒤 로그인하지 않고 몇 분 기다린 다음 다른 기기에서 `https://chaekmeokja-api.jeongseonghun.com/healthz`.
 
 ## 맥북 설정 (사람이 한다)
 
@@ -141,7 +143,113 @@ docker compose logs -f server
 1. 네임서버가 Active가 된 뒤, Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared. 이름 `chaekmeokja`.
 2. Install connector 화면의 토큰(`eyJ…`)만 `ops/.env`의 `TUNNEL_TOKEN`에 넣는다. 안내의 `brew install cloudflared`는 하지 않는다(compose가 띄운다).
 3. Public hostname: `chaekmeokja-api` . `jeongseonghun.com`, Service `HTTP`, URL `api:8080`. `api`는 compose의 서버 별칭이다. 나중에 앞에 프록시를 끼우면 별칭만 옮긴다(SEO-68).
-4. `docker compose up -d` 뒤 대시보드에서 Tunnel이 HEALTHY인지, 바깥에서 `curl https://chaekmeokja-api.jeongseonghun.com/actuator/health`가 `UP`인지 본다.
+4. `docker compose up -d` 뒤 대시보드에서 Tunnel이 HEALTHY인지, 바깥에서 `curl https://chaekmeokja-api.jeongseonghun.com/healthz`가 `UP`인지 본다. `/actuator/prometheus`는 404여야 한다(지표는 8081에만 있다).
+
+## 지표와 알림
+
+SRE 골든 시그널(지연, 트래픽, 오류, 포화)에 작업 큐를 더해 본다(SEO-95). 모두 맥북 안에 있고 외부 업체를 쓰지 않는다. 파일은 [`ops/monitoring/`](../../ops/monitoring/)와 [`ops/postgres/initdb/`](../../ops/postgres/initdb/).
+
+```
+server:8081/actuator/prometheus ─┐
+postgres-exporter:9187 ──────────┼─▶ prometheus(30초, 15일·2GB) ─▶ grafana:3000 ─▶ 알림 메일
+node-exporter:9100 ──────────────┘                                   ▲
+                                         Tunnel 이름 + Cloudflare Access(사람)
+```
+
+| 서비스 | `mem_limit` | 하는 일 |
+| --- | --- | --- |
+| `prometheus` | 256m | 긁고 보관한다. 볼륨 `prometheus-data` |
+| `grafana` | 384m | 대시보드·알림. 데이터 소스, 대시보드, 알림 규칙은 파일로 올린다(화면에서 고쳐도 남지 않는다). 볼륨 `grafana-data` |
+| `postgres-exporter` | 64m | DB 지표, `pg_stat_statements`, 작업 큐(`queries.yaml`). 읽기 역할 `chaekmeokja_monitor`로 붙는다 |
+| `node-exporter` | 64m | VM(2단계는 인스턴스)의 CPU·메모리·디스크. 맥북 본체 디스크·배터리는 보지 않는다 |
+
+- 어느 것도 `ports:`가 없다. 서버 지표는 관리 포트 8081에만 있고 Tunnel은 8080만 가리킨다(`server/src/main/resources/application-ops.yml`).
+- VM 메모리 5GB 중 서버·워커·DB 3GB, cloudflared 256MB, 지표 넷 약 770MB.
+
+### 무엇을 보나
+
+대시보드 "책먹자" 폴더의 "책먹자 운영" 하나다.
+
+| 줄 | 패널 | 지표 |
+| --- | --- | --- |
+| API | 요청 수, p95, 5xx 비율(엔드포인트별) | `http_server_requests_seconds_*`. `uri`는 경로 템플릿(`/books/{id}`)이라 실제 ID가 없다 |
+| JVM | 힙, GC 시간, 스레드 | `jvm_*` |
+| DB 연결(Hikari) | 사용·쉼·대기, 얻는 시간 | `hikaricp_connections_*` |
+| DB | 연결 수, 잠금 대기, DB 크기, 캐시 적중률 | `pg_stat_activity_count`, `chaekmeokja_lock_waits_backends`, `pg_database_size_bytes`, `pg_stat_database_blks_*` |
+| 느린 쿼리 | 누적·평균 시간 상위 10(1시간) | `pg_stat_statements_*`. 쿼리 글은 `$1` 모양 앞 120자 |
+| 작업 큐 | 기다리는 수, 가장 오래 기다린 나이, 실패·처리(1시간) | `chaekmeokja_jobs_*`(워커 코드는 고치지 않고 DB에서 센다) |
+| 기계(VM) | CPU, 메모리, 디스크 남은 비율, load | `node_*` |
+
+- "기다림"은 가져갈 수 있는데 아무도 안 가져간 작업이다: `queued`는 `run_after`부터, 임대가 끝난 `processing`(워커가 죽음)은 `locked_until`부터 센다.
+- 느린 쿼리 전문: `docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT query FROM pg_stat_statements WHERE queryid = <queryid>"`.
+- 500ms 넘는 쿼리는 postgres 로그에도 남는다: `docker compose logs postgres | grep duration`. 바인드 값은 남지 않는다(`log_parameter_max_length=0`).
+- 서버 로그 한 줄마다 `[<requestId>]`가 있다. 앱이 받은 `X-Request-Id`로 찾는다: `docker compose logs server | grep <requestId>`.
+
+### 띄우기
+
+1. `ops/.env`에 `POSTGRES_MONITOR_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_ALERT_EMAIL`을 채운다(`ops/.env.example`). 셋이 비면 compose가 시작하지 않는다.
+2. `./deploy.sh`. 처음 만드는 DB 볼륨이면 `ops/postgres/initdb/10-monitoring.sh`가 확장·역할·함수를 만든다.
+3. **이미 있는 DB 볼륨**이면 한 번 돌린다. 여러 번 돌려도 같다. 비밀번호를 바꿨을 때도 다시 돌린다.
+
+   ```bash
+   docker compose exec postgres /docker-entrypoint-initdb.d/10-monitoring.sh
+   docker compose restart postgres-exporter
+   ```
+
+4. postgres의 `command:`(`shared_preload_libraries` 등)를 처음 켜면 postgres가 한 번 다시 뜬다. 그동안 API가 잠깐 멈춘다.
+5. 확인(Grafana를 Tunnel에 붙이기 전에도 된다):
+
+   ```bash
+   docker compose ps                     # 넷 다 Up
+   docker compose exec prometheus wget -qO- 'http://localhost:9090/api/v1/targets?state=active' | grep -o '"health":"[a-z]*"'   # 넷 다 up
+   ```
+
+### Grafana를 Tunnel에 붙이기 (사람이 한다)
+
+1. **Access를 먼저 만든다**(이름을 붙인 순간 열려 있지 않게): Zero Trust → Access → Applications → Add → Self-hosted. 도메인 `chaekmeokja-grafana.jeongseonghun.com`, 정책 Allow, Include → Emails → 내 메일 하나. 로그인 방법은 One-time PIN.
+2. Zero Trust → Networks → Tunnels → `chaekmeokja` → Public hostname 추가: `chaekmeokja-grafana` . `jeongseonghun.com`, Service `HTTP`, URL `grafana:3000`. 같은 Tunnel이라 cloudflared를 바꾸지 않는다.
+3. 다른 기기에서 열어 Access 화면 → 메일 PIN → Grafana 로그인(`GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`) 순서인지 본다. 시크릿 창에서 PIN 없이 Grafana가 보이면 안 된다.
+4. `GRAFANA_ROOT_URL`이 이 주소와 같아야 알림 메일의 링크가 맞다.
+
+- Prometheus, exporter, 서버 8081에는 이름을 붙이지 않는다.
+
+### 알림
+
+규칙은 [`ops/monitoring/grafana/provisioning/alerting/rules.yaml`](../../ops/monitoring/grafana/provisioning/alerting/rules.yaml). 1분마다 본다. 처음 값은 써 보며 조정한다.
+
+| 규칙 | 조건 | 데이터 없을 때 |
+| --- | --- | --- |
+| API 5xx 비율 | 5분 5xx 비율 > 5% | 정상(트래픽 없음) |
+| API p95 | 10분 p95 > 2초 | 정상 |
+| 작업 큐 | 가장 오래 기다린 작업 > 10분 | 알림(큐를 모름) |
+| 디스크 | VM 디스크 남은 공간 < 15%가 5분 | 알림 |
+| DB 연결 대기 | Hikari 대기 연결 > 0이 5분 | 정상 |
+
+- 서버가 죽어 지표가 없는 것은 바깥 감시(SEO-69)가 알린다.
+- 트래픽이 적으면 5xx 한두 개로도 5%를 넘는다. 잦으면 최소 요청 수 조건을 더한다.
+
+**받을 곳 연결 (사람이 한다)**: 메일로 받고 휴대폰은 메일 앱 알림으로 본다.
+
+1. 보내는 메일 계정을 고른다. 예: Gmail은 2단계 인증 → 앱 비밀번호를 만든다.
+2. `ops/.env`: `GF_SMTP_ENABLED=true`, `GF_SMTP_HOST=smtp.gmail.com:587`, `GF_SMTP_USER`, `GF_SMTP_PASSWORD`(앱 비밀번호), `GF_SMTP_FROM_ADDRESS`, 받을 `GRAFANA_ALERT_EMAIL`.
+3. `docker compose up -d grafana`.
+4. Grafana → Alerting → Contact points → `운영자` → Test. 메일과 휴대폰 알림이 오는지 본다.
+5. 다른 곳(텔레그램 봇 등)을 더하려면 `notifications.yaml`의 `receivers`에 더한다. 토큰은 `.env`로 받는다.
+
+**일부러 일으켜 보기**: 출시 전에 한 번 한다. 워커를 멈추고 가짜 작업 하나를 넣었다가 지운다.
+
+```bash
+docker compose stop worker
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+SET session_replication_role = replica;   -- 외래 키 검사를 꺼서 사진 없이 작업 하나만 넣는다
+INSERT INTO processing_jobs (job_type, image_id, status, attempts, run_after, created_at, updated_at)
+VALUES ('analyze_photo', -1, 'queued', 0, now() - interval '15 minutes', now(), now());
+SQL
+```
+
+1. 2분 안에 Alerting → Alert rules에서 "가장 오래 기다린 작업 10분 초과"가 Firing이 되고 메일이 오는지 본다.
+2. 지운다: 위와 같은 명령에서 SQL만 `DELETE FROM processing_jobs WHERE image_id = -1;`.
+3. `docker compose start worker`. 몇 분 뒤 규칙이 Normal로 돌아오고 해제 메일이 온다.
 
 ## Lightsail로 옮기기
 
@@ -168,7 +276,7 @@ ADR 0033 "2단계" 조건이 되면 한다. 하루 안에 끝내는 것이 목�
 
    서버가 뜰 때 Flyway는 이미 적용된 버전을 건너뛴다.
 7. **Tunnel 전환**: 같은 `TUNNEL_TOKEN`이라 Lightsail의 cloudflared가 같은 Tunnel에 붙는다. 대시보드 Connectors에 Lightsail만 보이는지 본다. 맥북 cloudflared를 다시 켜지 않는다(둘이 붙으면 요청이 나뉜다). 새 Tunnel을 만들었다면 Public hostname을 새 Tunnel로 옮긴다.
-8. **확인**: 바깥에서 `/actuator/health`가 `UP`, 앱에서 로그인·서재·사진 한 장 분석. 맥북은 일주일 그대로 두었다가 볼륨을 지운다.
+8. **확인**: 바깥에서 `/healthz`가 `UP`, 앱에서 로그인·서재·사진 한 장 분석. 맥북은 일주일 그대로 두었다가 볼륨을 지운다.
 9. **기록**: 처리방침의 위탁에 AWS(서울 리전)를 더한다(ADR 0033 "법", SEO-92).
 
 연습: 출시 전에 한 번, 빈 Lightsail 인스턴스로 4~8을 해 보고 걸린 시간을 이 절에 적는다(사람).

@@ -19,12 +19,33 @@ services:
     <<: *common
     # 로컬·테스트와 같은 이미지(ADR 0006)
     image: pgvector/pgvector:pg16
+    # 느린 쿼리(SEO-95): 500ms 넘는 문장을 로그에 남기고 pg_stat_statements로 모은다.
+    # log_parameter_max_length=0: 바인드 값(문장 본문, 이메일)을 로그에 남기지 않는다(루트 CLAUDE.md). 서버(JDBC)와 워커(psycopg)는 값을 $1로 따로 보낸다
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=top
+      # CREATE ROLE ... PASSWORD 같은 유틸리티 문은 글자 그대로 남아 지표 라벨로 나갈 수 있다. 모으지 않는다
+      - -c
+      - pg_stat_statements.track_utility=off
+      - -c
+      - log_min_duration_statement=500ms
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_parameter_max_length_on_error=0
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      # 지표용 읽기 역할(ops/postgres/initdb/10-monitoring.sh)
+      POSTGRES_MONITOR_PASSWORD: ${POSTGRES_MONITOR_PASSWORD:?POSTGRES_MONITOR_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      # 처음 볼륨을 만들 때만 돈다. 이미 있는 볼륨은 docs/dev/ops.md "지표와 알림"의 명령으로 한 번 돌린다
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -74,9 +95,12 @@ services:
       ACTION_SUGGEST_ENABLED: ${ACTION_SUGGEST_ENABLED:-true}
       # 운영에서는 개발용 로그인을 켜지 않는다. .env 값과 상관없이 false로 박는다
       AUTH_DEV_LOGIN: "false"
+      # 운영 프로필(application-ops.yml): 지표는 관리 포트 8081에만, 8080의 헬스 체크는 /healthz. .env로 끄지 않게 박는다
+      SPRING_PROFILES_ACTIVE: ops
+    # 8080: API(Tunnel이 http://api:8080). 8081: actuator(health, prometheus). 8081은 compose 안의 prometheus만 긁는다
     healthcheck:
       # 이미지에 curl이 없어 bash의 /dev/tcp로 health를 부른다
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
       interval: 10s
       timeout: 5s
       start_period: 90s
@@ -128,5 +152,92 @@ services:
         condition: service_healthy
     mem_limit: 256m
 
+  # ── 운영 지표·알림(SEO-95, docs/dev/ops.md "지표와 알림") ──────────────────────
+  # 넷 다 ports: 없음. Grafana는 Tunnel의 따로 둔 이름 + Cloudflare Access로만 본다(사람이 대시보드에서 붙인다)
+  prometheus:
+    <<: *common
+    image: prom/prometheus:v3.15.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      # 디스크가 모자라도 지표가 VM을 채우지 않게
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    mem_limit: 256m
+
+  grafana:
+    <<: *common
+    image: grafana/grafana:13.2.4
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-https://chaekmeokja-grafana.jeongseonghun.com}
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      # 바깥으로 나가는 연결을 끈다(사용 통계, 업데이트 확인, 뉴스, 플러그인 미리 설치)
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # 알림 메일(provisioning/alerting/notifications.yaml). SMTP는 사람이 고른다(docs/dev/ops.md "알림")
+      GRAFANA_ALERT_EMAIL: ${GRAFANA_ALERT_EMAIL:?GRAFANA_ALERT_EMAIL}
+      GF_SMTP_ENABLED: ${GF_SMTP_ENABLED:-false}
+      GF_SMTP_HOST: ${GF_SMTP_HOST:-}
+      GF_SMTP_USER: ${GF_SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${GF_SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${GF_SMTP_FROM_ADDRESS:-}
+      GF_SMTP_FROM_NAME: 책먹자 알림
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    # 256m로 띄워 보니 시작 직후 246MiB(파일 캐시 포함)였다. 384m에서 실제 사용(anon)은 약 190MB(2026-11-15)
+    mem_limit: 384m
+
+  postgres-exporter:
+    <<: *common
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    command:
+      - --extend.query-path=/etc/postgres-exporter/queries.yaml
+      - --collector.stat_statements
+      # 값이 $1로 바뀐 쿼리 모양만 라벨에 든다(바인드 값 없음). 앞 120자
+      - --collector.stat_statements.include_query
+      - --collector.stat_statements.query_length=120
+      - --collector.stat_statements.limit=50
+    environment:
+      DATA_SOURCE_URI: postgres:5432/${POSTGRES_DB}?sslmode=disable
+      DATA_SOURCE_USER: chaekmeokja_monitor
+      DATA_SOURCE_PASS: ${POSTGRES_MONITOR_PASSWORD}
+    volumes:
+      - ./monitoring/postgres-exporter/queries.yaml:/etc/postgres-exporter/queries.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 64m
+
+  # colima VM(2단계는 Lightsail 인스턴스)의 CPU·메모리·디스크. 호스트 망을 쓰지 않고 /proc·/sys·/ 를 읽기로만 본다
+  node-exporter:
+    <<: *common
+    image: prom/node-exporter:v1.12.1
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host:ro,rslave
+    mem_limit: 64m
+
 volumes:
   postgres-data:
+  prometheus-data:
+  grafana-data:

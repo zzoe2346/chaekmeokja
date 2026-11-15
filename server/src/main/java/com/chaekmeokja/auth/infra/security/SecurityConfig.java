@@ -47,7 +47,10 @@ import tools.jackson.databind.json.JsonMapper;
  * 공개 API는 Authorization 헤더를 아예 읽지 않는다. 앱이 만료된 액세스 토큰을 단 채 {@code /auth/refresh}를 불러도
  * UNAUTHORIZED가 아니라 갱신 결과를 받아야 하기 때문이다(UNAUTHORIZED면 앱은 다시 갱신하러 가서 끝나지 않는다).
  * <p>
- * actuator는 컨트롤러가 아니라 이 검사 밖이라 경로로 정한다: 헬스 체크만 열고 나머지는 닫는다.
+ * actuator는 컨트롤러가 아니라 이 검사 밖이라 경로로 정한다: 헬스 체크와 지표만 열고 나머지는 닫는다.
+ * 지표({@code /actuator/prometheus})는 운영 프로필에서만 내보내고, 그때는 관리 포트(8081)에만 있다(application-ops.yml).
+ * Tunnel은 8080만 가리키므로 밖에서 닿지 않는다. 기본 프로필에서는 내보내지 않아 404다.
+ * 운영 프로필의 8080 헬스 체크는 {@code /healthz}다(관리 포트를 나눠 8080에 actuator가 없다).
  */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -70,9 +73,9 @@ class SecurityConfig {
 			.httpBasic(basic -> basic.disable())
 			.formLogin(form -> form.disable())
 			.authorizeHttpRequests(auth -> auth
-				// 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 헬스 체크 말고 다른 actuator는 내보내지 않는다(application.yml)
+				// 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 지표는 운영 프로필의 관리 포트에만 있다(위 설명)
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-				.requestMatchers("/error", "/actuator/health").permitAll()
+				.requestMatchers("/error", "/actuator/health", "/actuator/prometheus", "/healthz").permitAll()
 				.requestMatchers("/actuator/**").denyAll()
 				.anyRequest().access(loginUnlessPublic(handlers)))
 			.oauth2ResourceServer(resource -> resource.jwt(jwt -> {

@@ -1,0 +1,25 @@
+# 운영 지표 수집(SEO-95). 30초마다 긁는다. 보관은 compose의 --storage.tsdb.retention.time(15일).
+# 모든 대상은 compose 내부 망 이름이다. 어느 것도 호스트·Tunnel에 열지 않는다.
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # 서버: 관리 포트 8081(application-ops.yml). Tunnel이 가리키는 8080에는 지표가 없다
+  - job_name: server
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["server:8081"]
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  # colima VM(2단계는 Lightsail 인스턴스)의 CPU·메모리·디스크
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
