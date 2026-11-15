@@ -8,7 +8,7 @@ struct AgreementAPITests {
     private static let tokens = Tokens(accessToken: "access-agree-111", refreshToken: "refresh-agree-111")
 
     private static let confirmedJSON = """
-        { "ageConfirmedAt": "2026-11-09T00:00:00Z", "termsVersion": "2026-10-01", "privacyVersion": "2026-10-02" }
+        { "ageConfirmedAt": "2026-11-09T00:00:00Z", "agreedAt": "2026-11-09T00:00:00Z", "termsVersion": "2026-10-01", "privacyVersion": "2026-10-02" }
         """
 
     private static let validationJSON = """
