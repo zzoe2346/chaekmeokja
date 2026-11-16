@@ -282,7 +282,10 @@ struct MySentencesFilterTests {
         #expect(harness.model.searchText == "기억")
     }
 
-    @Test("MY-02 V12 q=기 요청이 도는 중 q=기억 요청 → q=기 응답이 나중에 와도 화면은 q=기억 결과 / 대조군: 앞 요청이 취소됨")
+    @Test(
+        "MY-02 V12 q=기 요청이 도는 중 q=기억 요청 → q=기 응답이 나중에 와도 화면은 q=기억 결과 / 대조군: 앞 요청이 취소됨",
+        .timeLimit(.minutes(1))
+    )
     func lateSearchResponseDoesNotOverwrite() async throws {
         let shortItems = Fixtures.highlights(from: 41, count: 4)
         let longItems = Fixtures.highlights(from: 51, count: 1)
@@ -294,16 +297,17 @@ struct MySentencesFilterTests {
         await harness.model.onAppear()
 
         let first = Task { await harness.model.searchTextChanged("기") }
-        await harness.waitUntil { harness.highlightsAPI.calls.contains { $0.query == "기" } }
+        // 시계로 기다리지 않는다. q=기 요청이 가짜에 올 때까지, q=기억 요청이 끝날 때까지 기다린다.
+        await harness.highlightsAPI.arrival(query: "기")
         try #require(harness.highlightsAPI.calls.contains { $0.query == "기" })
 
         let second = Task { await harness.model.searchTextChanged("기억") }
-        await harness.waitUntil { harness.model.rows.map(\.id) == longItems.map(\.id) }
+        await second.value
+        #expect(harness.model.rows.map(\.id) == longItems.map(\.id))
 
         // q=기 응답이 나중에 옴
         harness.highlightsAPI.release(query: "기")
         await first.value
-        await second.value
 
         #expect(harness.model.rows.map(\.id) == ["hl_51"])
         #expect(harness.model.searchText == "기억")

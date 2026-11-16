@@ -7,7 +7,10 @@ import Testing
 @MainActor
 @Suite
 struct CaptureConfirmSavingTests {
-    @Test("CAP-01 V20 저장 중 위 닫기, 쓰기 실패 → 닫기 0번, 확인 카드와 사진 그대로. 대조군: 쓰기 성공 → 닫기 1번")
+    @Test(
+        "CAP-01 V20 저장 중 위 닫기, 쓰기 실패 → 닫기 0번, 확인 카드와 사진 그대로. 대조군: 쓰기 성공 → 닫기 1번",
+        .timeLimit(.minutes(1))
+    )
     func closeWhileSavingWaitsForSave() async throws {
         // 쓰기 실패
         let failDirectory = UploadQueueDirectory()
@@ -37,20 +40,21 @@ struct CaptureConfirmSavingTests {
 
         do {
             async let next: Void = harness.model.saveAndNext()
-            let held = await waitOnMain { harness.recorder.confirmedCount >= 1 }
+            // 저장이 문에 설 때까지 기다린다. 시계로 기다리지 않는다(부하에서 2초를 넘었다).
+            await gate.arrival()
+            #expect(harness.recorder.confirmedCount == 1)
             async let closing: Void = harness.model.close()
             try? await Task.sleep(for: .milliseconds(100))
             gate.open()
             await next
             await closing
-            #expect(held)
         }
 
         #expect(harness.recorder.closeCount == 1)
         #expect(await harness.queued().count == 1)
     }
 
-    @Test("CAP-01 V1 저장 중에는 셔터가 꺼짐 → 처리기 호출 그대로. 대조군: 저장이 끝나면 셔터 켜짐")
+    @Test("CAP-01 V1 저장 중에는 셔터가 꺼짐 → 처리기 호출 그대로. 대조군: 저장이 끝나면 셔터 켜짐", .timeLimit(.minutes(1)))
     func shutterIsOffWhileSaving() async throws {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
@@ -61,9 +65,9 @@ struct CaptureConfirmSavingTests {
 
         do {
             async let next: Void = harness.model.saveAndNext()
-            let held = await waitOnMain { harness.recorder.confirmedCount >= 1 }
+            await gate.arrival()
 
-            #expect(held)
+            #expect(harness.recorder.confirmedCount == 1)
             #expect(harness.model.isShutterEnabled == false)
 
             await harness.model.shutter(CaptureFixtures.raw)
