@@ -1,6 +1,6 @@
 # Report: 서재 ? 버튼과 사용자 가이드 시트
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #408~#410
 
 Stopped: none
 Reviewed: none
