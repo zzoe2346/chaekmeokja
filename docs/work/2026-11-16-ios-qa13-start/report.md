@@ -1,6 +1,6 @@
 # Report: 앱 시작 길 고치기 (QA13-03, QA13-16, QA13-05)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #388~#391
 
 Stopped: none
 Reviewed: none
