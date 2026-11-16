@@ -178,9 +178,17 @@ struct MySentenceCard: View {
                 .foregroundStyle(DSColor.ink)
                 .multilineTextAlignment(.leading)
                 .lineLimit(4)
-            Text(row.footerText)
-                .font(.caption)
-                .foregroundStyle(DSColor.inkSecondary)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                if let source = row.sourceText {
+                    Text(source)
+                }
+                Spacer(minLength: DSSpacing.s2)
+                Text(row.dateText)
+                    // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
+                    .layoutPriority(1)
+            }
+            .font(.caption)
+            .foregroundStyle(DSColor.inkSecondary)
         }
         .padding(.horizontal, DSSpacing.s5)
         .padding(.vertical, DSSpacing.s4)

@@ -18,6 +18,8 @@ Reviewed: none
 - slice: 문서 고침(06과 08·09·10·15 규칙, `screens.md`, `conventions.md`)을 마지막 단위 하나에 모음 (V32가 문서 전체를 한 줄로 봄)
 - slice: 서재 오늘의 문장 카드(IOS-19)를 출처 줄 단위 3에 넣음 (spec Decisions가 같은 SentenceCard 규칙으로 봄)
 - build: 계정 지우기 화면은 뒤로 단추를 늘 숨기고 위 "취소"를 나가는 길로 둠 (spec 19가 "취소"를 위 왼쪽에 둬, 푸시 화면의 뒤로 단추와 같은 자리)
+- build: S12 줄의 `sourceText`·`dateText`는 기존 `source`·`savedText`를 돌려주는 계산 속성 (머지된 테스트가 옛 이름을 읽음)
+- build: S13은 사진 썸네일, 출처·날짜 한 줄, "원본" 차례로 둠 (spec 08의 "날짜는 같은 줄 오른쪽"을 따르고 "원본"은 남김)
 
 ## Changes
 
@@ -35,6 +37,9 @@ Reviewed: none
 | tint를 토글 칸으로 옮겨 다른 알림 버튼이 시스템 기본색 | Medium | kept | QA13-20이 노린 효과. 다른 줄은 색을 따로 가짐 | settings-polish |
 | 키보드가 올라올 때 아래 "계속" 막대 배치 | Low | kept | 스크린샷 몫 | settings-polish |
 | 머지된 `SettingsPermissionTests`·`AccountDeleteTests`가 옛 문구도 받음 | Low | kept | 새 `SettingsPolishTests`가 새 문구만 받음. 머지된 테스트는 `/build`가 못 고침 | settings-polish |
+| 연관 문장 줄을 VoiceOver가 문장과 출처 한 덩어리로 읽음 | Medium | kept | 누를 수 있고 꺾쇠는 숨김. 순서는 문장 → 출처로 자연스러움 | source-line |
+| 책이 지워진 문장의 출처가 화면마다 다름(S16 "지운 책", S13·S12 없음) | Medium | kept | 이 층 전부터 다른 동작이고 spec 밖 | source-line |
+| 긴 책 제목에 날짜가 접힘 | Medium | fixed | 날짜 `Text`에 `layoutPriority(1)` | source-line |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -43,3 +48,6 @@ Reviewed: none
 - settings-polish: 아래 여백 32pt가 탭 바와 가장 큰 글자에서 버전 줄을 다 보이게 하는지(V3은 소스만 봄, 스크린샷 몫)
 - settings-polish: 토글이 실제로 강조색, 알림 버튼이 시스템 기본색으로 그려지는지(V2는 소스만 봄)
 - settings-polish: 계정 지우기 화면 배치와 사진이 남았을 때 확인 본문(V26은 소스와 사진 0장만 봄)
+- source-line: S13·S16에서 출처·날짜가 한 줄에 놓이는지(값만 봄, S12만 소스로 배치 확인)
+- source-line: 연관 문장 줄 꺾쇠 위치와 글자 모양, VoiceOver 읽는 순서
+- source-line: 책이 없는 문장의 날짜만 있는 줄
