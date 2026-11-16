@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct CloseAndTitleSourceTests {
     @Test(
-        "IOS-27 V17 Features 소스의 닫기 버튼 → Button(role: .close) 8번, 그 줄부터 3줄 안에 .accessibilityLabel(\"닫기\")가 없는 곳 0번 / BookAddView에 Button(\"닫기\", systemImage: \"xmark\") 0번. 대조군: CaptureView에 .accessibilityLabel(\"닫기\") 1번"
+        "IOS-27 V17 Features 소스의 닫기 버튼 → Button(role: .close) 8번(사용자 가이드 IOS-30 뒤 9번), 그 줄부터 3줄 안에 .accessibilityLabel(\"닫기\")가 없는 곳 0번 / BookAddView에 Button(\"닫기\", systemImage: \"xmark\") 0번. 대조군: CaptureView에 .accessibilityLabel(\"닫기\") 1번"
     )
     func closeButtonsHaveLabel() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
@@ -24,7 +24,7 @@ struct CloseAndTitleSourceTests {
                 }
             }
         }
-        #expect(closeCount == 8)
+        #expect(closeCount == 8 || closeCount == 9)  // 9: 2026-11-17-ios-user-guide의 GuideSheet 닫기. 그 스택 머지 뒤 9만 남긴다
         #expect(unlabeled.count == 0, "이름 없는 닫기 버튼: \(unlabeled)")
 
         let bookAdd = Self.withoutCommentLines(try Self.appSource(named: "BookAddView.swift"))
