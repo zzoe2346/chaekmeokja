@@ -35,6 +35,13 @@ final class LibraryModel {
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
 
+    /// 사용자 가이드 시트(머리 오른쪽 ?).
+    var isGuidePresented = false
+    /// 지금 열린 가이드가 처음 저절로 뜬 것인지. 마지막 버튼이 "시작하기"가 된다.
+    private(set) var guideOpensFirstTime = false
+    /// 처음 뜬 가이드를 닫을 때 늘린다. ? 버튼이 튀어 다시 볼 곳을 알린다.
+    private(set) var guideHintCount = 0
+
     /// 서재 스택. "최근 문장"이 S13을 쌓는다.
     var path: [HighlightRoute] = []
 
@@ -94,6 +101,20 @@ final class LibraryModel {
         guard !hasAppeared else { return }
         hasAppeared = true
         await load()
+    }
+
+    // MARK: 사용자 가이드
+
+    /// 머리 오른쪽 ? 버튼.
+    func openGuide() {
+        guideOpensFirstTime = false
+        isGuidePresented = true
+    }
+
+    /// 가이드 시트가 닫혔다. 처음 뜬 것이었으면 ? 버튼을 튀게 한다.
+    func guideDidDismiss() {
+        if guideOpensFirstTime { guideHintCount += 1 }
+        guideOpensFirstTime = false
     }
 
     /// 책 상세(S15)에서 책을 고치거나, 상태를 바꾸거나, 지웠다. 서재가 다음에 보일 때 `GET /library`를 다시 부른다.
