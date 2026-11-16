@@ -1,6 +1,6 @@
 # Report: 화면 문구와 배치 다듬기 (QA13 낮음 11개, 보통 6개)
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #395~#403
 
 Stopped: none
 Reviewed: none
