@@ -23,22 +23,46 @@ struct UploadQueueDirectory {
 }
 
 /// 열기 전까지 들어온 호출을 붙잡아 두는 문. 열면 기다리던 호출과 그 뒤 호출이 모두 지나간다.
+///
+/// 테스트는 `arrival()`로 "호출이 문에 섰다"를 기다린다. 시계로 기다리면 전체 실행의 부하에서 한도를 넘는다
+/// (2026-11-17, CAP-01 V20).
 final class UploadGate: Sendable {
     private struct State {
         var isOpen = false
+        var arrivals = 0
         var waiters: [CheckedContinuation<Void, Never>] = []
+        var arrivalWaiters: [CheckedContinuation<Void, Never>] = []
     }
 
     private let state = Mutex(State())
 
     func wait() async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let passNow = state.withLock { state -> Bool in
-                if state.isOpen { return true }
+            let (passNow, arrived) = state.withLock { state -> (Bool, [CheckedContinuation<Void, Never>]) in
+                state.arrivals += 1
+                let arrived = state.arrivalWaiters
+                state.arrivalWaiters = []
+                if state.isOpen { return (true, arrived) }
                 state.waiters.append(continuation)
-                return false
+                return (false, arrived)
+            }
+            for waiter in arrived {
+                waiter.resume()
             }
             if passNow { continuation.resume() }
+        }
+    }
+
+    /// 호출이 한 번이라도 `wait()`에 오면 돌아온다. 이미 왔으면 곧바로 돌아온다.
+    /// 오지 않으면 끝나지 않으니, 부르는 테스트에 `.timeLimit`를 둔다.
+    func arrival() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let arrivedAlready = state.withLock { state -> Bool in
+                if state.arrivals > 0 { return true }
+                state.arrivalWaiters.append(continuation)
+                return false
+            }
+            if arrivedAlready { continuation.resume() }
         }
     }
 

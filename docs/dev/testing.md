@@ -106,6 +106,7 @@
 - **바깥 HTTP의 재시도**: 클래스패스의 Apache HttpClient(AWS SDK가 끌어옴)는 503에 POST를 1초 뒤 다시 보낸다. 첫 응답을 봐야 하면 `NoRetryApi`로 보낸다.
 - **presigned URL은 실제 시각으로 서명된다**: `TestClock`으로 바꿀 수 없고, 같은 초에 다시 서명하면 주소가 같다.
 - **실패를 일으키는 준비가 지키려는 catch까지 가는지 본다**: 안쪽에서 먼저 잡히면 바깥 catch를 지워도 통과한다. 그 catch를 지웠을 때 실패하는지 확인한다.
+- **iOS: "몇 초 안에 참이 되기"를 기다리지 않는다**: 전체 실행에서는 테스트가 함께 돌아 협력 스레드 풀과 디스크가 붐빈다. 혼자 0.1초인 테스트가 7~10초 걸려 2초 한도의 기다림이 깨졌다(CAP-01 V20, MY-02 V12). 기다릴 일이 일어났다는 것을 가짜가 continuation으로 알리게 하고 그것을 기다린다(`UploadGate.arrival()`, `KeyedHighlightListAPI.arrival(query:)`). 오지 않으면 끝나지 않으니 그 테스트에 `.timeLimit(.minutes(1))`을 둔다.
 
 ## Worker and iOS
 
