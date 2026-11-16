@@ -122,7 +122,7 @@ flowchart LR
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
 | S15 | 책 상세 | 메인 | 위 막대에 책 제목(QA10-06). 독서 기록(최신 3개, 나머지는 "기록 N개 더 보기", QA10-10), 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
 | S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
-| S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
+| S17 | 설정 | 설정 | 오늘의 문장 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구, 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기". 고치기와 지우기는 오른쪽 위 더 보기 메뉴: "해보기 고치기"는 고치기 시트, "해보기 지우기"는 확인 알림(MY-07, MY-08, QA8-01) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
 
@@ -178,7 +178,7 @@ flowchart LR
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | `v2-ReviewCard` | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
 | S16 복습 카드 | 큰 시트로 띄우기 | `Decide-Sheet` (분위기 시안 캔버스) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-22 |
 | 공통 | 탭 안 아래 화면(S15, S17, 계정 지우기)에서도 탭 바 남김 | `Decide-TabBar` (분위기 시안 캔버스) | IOS-23 |
-| S17 설정 | 복습 알림, 계정, 도움말, 계정 지우기 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
+| S17 설정 | 오늘의 문장 알림, 계정, 도움말, 계정 지우기 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
 | S17 설정 | 기기 알림 꺼짐, 올리는 중이라 로그아웃 막힘 | `v2-SettingsBlocked` | SET-01, SET-04 |
 | S17 설정 | 알림 시간 고르기(30분 단위) | `v2-TimePicker` | SET-01 |
 | S17 계정 지우기 | 1단계 사유 고르기 | `v2-DeleteReason` | SET-05 |
