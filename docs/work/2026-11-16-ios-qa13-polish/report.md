@@ -28,6 +28,8 @@ Reviewed: none
 - build: 진짜 카메라(`CameraController`)는 `CaptureView`가 갖고, `.task`에서 `useCameraSetup(_:)`으로 모델에 넘긴 뒤 `onAppear()`를 부름. 모델 기본값 `ReadyCameraSetup`은 늘 성공(테스트, 미리 보기). 화면 모델을 만드는 곳(S05, S08)은 그대로
 - build: 시뮬레이터처럼 카메라가 없는 곳에서는 이제 검은 미리 보기 대신 "카메라를 켤 수 없어요"가 뜸
 - build: 첫 사진 표시는 S05 촬영에서 사진이 큐에 들어갈 때(`ReadingModel.photoAdded()`)만 켬. S08 다시 찍기는 이미 사진을 찍은 뒤라 보지 않음
+- build: 출처 줄 규칙은 SentenceCard 절이 아니라 "화면 표기"에 한 번 쓰고 SentenceCard는 그 줄을 가리킴 (한 사실은 한 곳에)
+- build: "같은 뜻 같은 말"의 "모두 보기"는 "긴 문장을 펴는 버튼"으로 좁힘 (문장 길이 규칙 표의 "모두 보기"는 그대로)
 
 ## Changes
 
@@ -62,6 +64,9 @@ Reviewed: none
 | 화면이 사라진 뒤 설정이 끝나면 카메라가 켜진 채 남음 | Medium | fixed | `isVisible`일 때만 켬 | first-photo-and-camera |
 | `firstPhotoStore` 기본값 `.standard`라 옛 테스트가 테스트 호스트 UserDefaults에 표시를 씀 | Medium | kept | 팁 값을 보는 테스트는 격리된 defaults를 넘김. 앱은 `.standard`가 맞음 | first-photo-and-camera |
 | "다시 해 보기" 연타로 설정이 겹침 | Low | kept | 이미 붙은 입력은 그대로 둬서 해롭지 않음 | first-photo-and-camera |
+| SentenceCard 머리말 "오늘의 복습 문장"이 화면("오늘의 문장")과 어긋남 | Medium | fixed | 문서 이름을 "오늘의 문장"으로 | design-rules-doc |
+| :53 "사용자가 먹은 문장 본문"이 새 "먹은" 규칙과 안 맞아 보임 | Medium | kept | 화면 문구가 아닌 문서 설명. 규칙은 화면 문구에 대한 것 | design-rules-doc |
+| V32가 줄 단위 문자열만 봐 느슨함 | Medium | kept | 문서 규칙 검사라 존재만 봄. 앱 문구는 단위 2~6 테스트가 봄 | design-rules-doc |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -82,3 +87,4 @@ Reviewed: none
 - honest-labels: 책 추가 자동 고침 꺼짐과 제목 칸 커서(소스만 봄), 사진 1장일 때 "마치기", `.failed` 제목
 - first-photo-and-camera: 팁 카드와 카메라 실패 화면이 상태에 묶였는지, "다시 해 보기" 성공 뒤 미리 보기가 켜지는지(V23·V25는 소스 문자열만 봄, 스크린샷 몫)
 - first-photo-and-camera: 진짜 `CameraController.configure()`가 실기기에서 성공하고 실패를 알리는지(가짜 설정만 씀)
+- design-rules-doc: 문서 규칙과 실제 앱 문구가 맞는지(V32는 문서에 문자열이 있는지만 봄), 접기 화살표 방향
