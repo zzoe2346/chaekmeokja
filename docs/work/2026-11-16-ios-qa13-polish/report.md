@@ -17,6 +17,7 @@ Reviewed: none
 - build: `ReviewCardModel.eatenLine`과 `HighlightDetailModel.dateLine` 이름은 그대로 두고 값만 날짜로 바꿈 (#387이 고친 머지된 테스트가 그 이름을 읽음)
 - slice: 문서 고침(06과 08·09·10·15 규칙, `screens.md`, `conventions.md`)을 마지막 단위 하나에 모음 (V32가 문서 전체를 한 줄로 봄)
 - slice: 서재 오늘의 문장 카드(IOS-19)를 출처 줄 단위 3에 넣음 (spec Decisions가 같은 SentenceCard 규칙으로 봄)
+- build: 계정 지우기 화면은 뒤로 단추를 늘 숨기고 위 "취소"를 나가는 길로 둠 (spec 19가 "취소"를 위 왼쪽에 둬, 푸시 화면의 뒤로 단추와 같은 자리)
 
 ## Changes
 
@@ -30,8 +31,15 @@ Reviewed: none
 | 상한을 내리기 전 1000자 넘게 저장된 문장 | Medium | kept | 읽기는 그대로, 고치면 422(V30). 저장된 글은 바뀌지 않음 | text-limit-1000 |
 | 머지된 `My05EditAppConfigTest`가 `isIn(1000, 2000)`으로 느슨함 | Low | kept | 새 `My05AppConfigLimit1000Test`가 정확히 1000을 봄 | text-limit-1000 |
 | 머지된 `Rev10ManualTextsTest` 주석·이름에 옛 값 500 | Low | kept | 단언은 새 상한에서도 맞음. 머지된 테스트는 `/build`가 못 고침 | text-limit-1000 |
+| 계정 지우기 실패 뒤 나가는 길이 "취소" 하나(가장자리 밀기 꺼짐) | Medium | kept | 지우는 중 막힘은 이전과 같음. 실패하면 "취소"가 다시 켜짐 | settings-polish |
+| tint를 토글 칸으로 옮겨 다른 알림 버튼이 시스템 기본색 | Medium | kept | QA13-20이 노린 효과. 다른 줄은 색을 따로 가짐 | settings-polish |
+| 키보드가 올라올 때 아래 "계속" 막대 배치 | Low | kept | 스크린샷 몫 | settings-polish |
+| 머지된 `SettingsPermissionTests`·`AccountDeleteTests`가 옛 문구도 받음 | Low | kept | 새 `SettingsPolishTests`가 새 문구만 받음. 머지된 테스트는 `/build`가 못 고침 | settings-polish |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
 - text-limit-1000: 글자 수를 UTF-16 단위로 세는지 코드포인트로 세는지(이모지 같은 보충 문자)
 - text-limit-1000: 1000자 넘게 저장된 문장의 목록·복습·푸시 조회와 원문 복원(`null`) PATCH
+- settings-polish: 아래 여백 32pt가 탭 바와 가장 큰 글자에서 버전 줄을 다 보이게 하는지(V3은 소스만 봄, 스크린샷 몫)
+- settings-polish: 토글이 실제로 강조색, 알림 버튼이 시스템 기본색으로 그려지는지(V2는 소스만 봄)
+- settings-polish: 계정 지우기 화면 배치와 사진이 남았을 때 확인 본문(V26은 소스와 사진 0장만 봄)

@@ -30,7 +30,7 @@ final class AccountDeleteModel {
     }
 
     static let failedBanner = "계정을 지우지 못했어요. 다시 해 주세요"
-    static let confirmBody = "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
+    static let confirmBody = "되돌릴 수 없어요"
 
     /// 고른 사유. nil이면 고르지 않았다.
     private(set) var reason: Reason?

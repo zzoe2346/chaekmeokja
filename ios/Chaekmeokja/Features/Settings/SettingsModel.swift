@@ -39,7 +39,7 @@ final class SettingsModel {
     /// 로그아웃이 막힌 사진 수. nil이면 알림이 없다.
     private(set) var logoutBlockedCount: Int?
 
-    static let permissionBannerText = "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요"
+    static let permissionBannerText = "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요"
 
     private let meAPI: any MeAPI
     private let urlOpener: any URLOpening
@@ -151,7 +151,7 @@ final class SettingsModel {
         await send(SettingsChange(hidePreview: isOn))
     }
 
-    /// "복습 알림 받기". 켤 때는 권한을 보고, 허락이면 ④ 등록 뒤 `PATCH {reviewEnabled: true, timeZone}`.
+    /// "오늘의 문장 알림 받기". 켤 때는 권한을 보고, 허락이면 ④ 등록 뒤 `PATCH {reviewEnabled: true, timeZone}`.
     /// 권한이 없으면 켜지 않는다(서버가 닿지 않는 푸시를 보내지 않게, spec Decisions).
     func setReviewEnabled(_ isOn: Bool) async {
         guard isOn else {
