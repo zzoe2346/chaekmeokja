@@ -137,3 +137,5 @@
 | 2026-11-16 | Verify가 `meMe()`로 `agreements`를 읽는다고 썼는데, 생성 `MeResponse`는 `anyOf` 칸을 버려 그 칸이 없다(`RawJSON.swift`). 쓸 수 없는 입구였다 | `/build` 2026-11-16-user-agreement-two-checks V18 | 생성 타입을 직접 디코딩하는 것으로 해석(report Assumptions) |
 | 2026-11-16 | 문서의 문장 수를 세는 Verify(`"거부하면 앱을 쓸 수 없습니다" 1번`)가 같은 끝말을 가진 기존 줄(Cloudflare, SEO-92)과 겹쳐 글자 그대로면 2번이었다 | `/build` 2026-11-16-user-agreement-two-checks V19 | 고친 문장 전체로 세는 것으로 해석(report Assumptions) |
 | 2026-11-16 | 시뮬레이터 도구의 탭이 늦게 들어가 다음 화면의 다른 줄을 눌렀다. 두 줄이 함께 켜진 것처럼 보여 앱 버그로 착각할 뻔했다 | QA13 시뮬레이터 | 한 번 누르고 2초 기다린 뒤 찍어 다시 확인 |
+| 2026-11-16 | 시작 화면 대조군 테스트가 `ios/Config/Info.plist`를 `PropertyListSerialization`으로 그대로 읽었는데, 그 파일은 Xcode 전처리를 거쳐 `#if ALLOW_LOCAL_NETWORKING` 줄이 있어 파싱이 실패했다 | `/build` 2026-11-16-ios-qa13-start 단위 2 (V10) | 준비 고침 커밋으로 `#` 줄을 빼고 읽게 했다 |
+| 2026-11-16 | spec "고칠 머지된 테스트"가 기능 ID와 화면 이름으로만 찾아 실제로 부딪히는 파일의 절반쯤을 빠뜨렸다(같은 값을 다른 기능 ID로 판정하는 `ReviewSelectionStartTests`, `LibraryModelTests`, `AccountDeleteTests`, `FailureCopyTests` 등). 바뀔 문구·값 자체로 테스트 전체를 찾지 않았다 | `/build` 2026-11-16-ios-qa13-polish 시작 조건 | 바뀔 문구로 다시 훑어 iOS 16개·서버 4개 파일을 옛·새 값을 둘 다 받게 한 #387로 묶었다 |
