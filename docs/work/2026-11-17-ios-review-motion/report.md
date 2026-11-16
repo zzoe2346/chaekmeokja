@@ -17,6 +17,8 @@ Reviewed: none
 
 ## Changes
 
+- 2: plan Touches 밖 없음. 시제품의 `rowLabel` 시그니처 줄바꿈이 함께 옮겨짐
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
