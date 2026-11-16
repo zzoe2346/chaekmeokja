@@ -64,16 +64,19 @@ struct MySentencesView: View {
 private struct MySentencesContent: View {
     @Bindable var model: MySentencesModel
     let open: @MainActor (HighlightRoute) -> Void
+    @Environment(AppModel.self) private var appModel
 
     var body: some View {
         content
             // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
-            .searchable(text: searchBinding, prompt: "문장, 책 제목, 저자 검색")
+            .modifier(SearchField(isShown: model.showsTools, text: searchBinding))
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
             }
+            // 빈 상태와 불러오는 중에도 제목 그림을 둔다(QA13-10).
+            .tabObject(title: "내 문장", isShown: model.bookId == nil) { HighlightPaperObject() }
     }
 
     @ViewBuilder
@@ -94,7 +97,24 @@ private struct MySentencesContent: View {
                 }
             }
         case .loaded:
-            list
+            if !model.showsTools, let empty = model.emptyState {
+                // 세 탭 빈 상태와 같은 틀: 카드 없이 가운데, 다음 할 일 하나(QA13-10).
+                // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다.
+                ScrollView {
+                    ContentUnavailableView {
+                        Label(empty.title, systemImage: "quote.opening")
+                    } description: {
+                        if let detail = empty.detail { Text(detail) }
+                    } actions: {
+                        Button("서재로 가기") { appModel.selectedTab = .library }
+                            .dsSecondary()
+                    }
+                    .containerRelativeFrame(.vertical)
+                }
+                .refreshable { await model.refresh() }
+            } else {
+                list
+            }
         }
     }
 
@@ -145,25 +165,49 @@ private struct MySentencesContent: View {
                     .font(.subheadline)
                 }
             } header: {
-                HStack {
-                    Text(model.header)
-                    Spacer()
-                    Button {
-                        model.isBookSheetPresented = true
-                    } label: {
-                        // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
-                        HStack(spacing: DSSpacing.s1) {
-                            Text(model.chipTitle)
-                            Image(systemName: "chevron.down").imageScale(.small)
-                        }
+                // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text(model.header)
+                        Spacer()
+                        bookChip
                     }
-                    .dsText()
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        Text(model.header)
+                        bookChip
+                    }
                 }
             }
         }
         // 서재, 해보기 탭과 같은 기본 목록 모양(QA1-12).
         .refreshable { await model.refresh() }
-        .tabObject(title: "내 문장", isShown: model.bookId == nil) { HighlightPaperObject() }
+    }
+
+    private var bookChip: some View {
+        Button {
+            model.isBookSheetPresented = true
+        } label: {
+            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
+            HStack(spacing: DSSpacing.s1) {
+                Text(model.chipTitle)
+                Image(systemName: "chevron.down").imageScale(.small)
+            }
+        }
+        .dsText()
+    }
+}
+
+/// 검색창은 찾을 문장이 있을 때만 둔다(QA13-10).
+private struct SearchField: ViewModifier {
+    let isShown: Bool
+    let text: Binding<String>
+
+    func body(content: Content) -> some View {
+        if isShown {
+            content.searchable(text: text, prompt: "문장, 책 제목, 저자 검색")
+        } else {
+            content
+        }
     }
 }
 

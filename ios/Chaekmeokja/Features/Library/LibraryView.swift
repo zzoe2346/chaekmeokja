@@ -231,6 +231,9 @@ struct LibraryView: View {
                     systemImage: "books.vertical",
                     description: Text("독서 시작을 누르고 읽을 책을 추가해 보세요")
                 )
+                // 다른 두 탭처럼 카드 없이 둔다. 다음 할 일은 떠 있는 "독서 시작"(QA13-10).
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
         } else {
             let isCarousel =
