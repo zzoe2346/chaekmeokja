@@ -21,6 +21,8 @@ Reviewed: none
 - build: S12 줄의 `sourceText`·`dateText`는 기존 `source`·`savedText`를 돌려주는 계산 속성 (머지된 테스트가 옛 이름을 읽음)
 - build: S13은 사진 썸네일, 출처·날짜 한 줄, "원본" 차례로 둠 (spec 08의 "날짜는 같은 줄 오른쪽"을 따르고 "원본"은 남김)
 - build: 서재 다 읽은 책·읽는 책 펼침 상태를 뷰에서 모델로 옮김. 접었다 펼 때 받은 목록을 다시 씀, 서재를 다시 받으면 읽는 책은 접고 다 읽은 책은 펼친 채면 첫 쪽을 다시 받음
+- build: 내 문장 빈 상태는 목록 밖 가운데에 두되 `ScrollView`에 담아 당겨 새로 고침을 남김. 검색창 등은 다 받은 뒤 정말 0개일 때만 숨김
+- build: 해보기 `screen`은 `Group { content }` 뒤에 수식어를 거는 모양 (V15 테스트가 같은 들여쓰기의 사슬 머리를 찾음)
 
 ## Changes
 
@@ -45,6 +47,9 @@ Reviewed: none
 | 받는 중 서재 새로 고침과 겹치면 낡은 목록이 들어감 | Medium | kept | 이 층 전부터 있던 동작, Verify 밖 | disclosure |
 | 다 읽은 책 머리 버튼 접근성(화살표 읽힘, 높이) | Medium | fixed | 화살표 숨김, 최소 높이 `tapMin`, 펼침 값 | disclosure |
 | 읽는 책 끝까지 받기 요청 수 상한 없음 | Low | kept | 이 층이 만든 위험 아님. 다시 펼 때 0번(V10) | disclosure |
+| 내 문장 빈 상태에서 당겨 새로 고침이 사라짐 | Medium | fixed | 빈 상태를 `ScrollView`에 담고 `.refreshable` | empty-and-large-text |
+| 다시 받는 동안 검색창이 떨어졌다 붙음 | Medium | fixed | `.loaded`에서 정말 0개일 때만 숨김 | empty-and-large-text |
+| `.searchable` 조건부라 토글 때 목록 상태가 초기화됨 | Medium | kept | 0개 ↔ 1개 이상 넘어갈 때만. 시트·경로는 바깥에 있음 | empty-and-large-text |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -58,3 +63,6 @@ Reviewed: none
 - source-line: 책이 없는 문장의 날짜만 있는 줄
 - disclosure: 머리 버튼·"접기" 버튼이 모델을 부르고 조건대로 보이는지(소스 문자열과 모델만 봄)
 - disclosure: 서재 새로 고침 뒤 펼침 상태, 받는 중 새로 고침과 겹칠 때
+- empty-and-large-text: 서재 빈 상태 카드가 사라졌는지(V14는 `ContentUnavailableView` 식 안만 봄)
+- empty-and-large-text: 가장 큰 글자에서 `ViewThatFits`가 실제로 위아래로 바뀌는지, 검색창이 화면에서 숨는지(스크린샷 몫)
+- empty-and-large-text: "서재로 가기"가 서재 탭으로 옮기는지(소스만 봄)

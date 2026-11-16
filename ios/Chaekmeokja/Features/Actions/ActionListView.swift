@@ -38,19 +38,23 @@ struct ActionListView: View {
     }
 
     private var screen: some View {
-        content
-            // 빈 상태, 불러오는 중, 실패도 목록과 같은 회색 묶음 배경(다른 탭과 같게).
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(DSColor.bg)
-            .navigationTitle(title)
-            // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28).
-            .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
-            .onAppear { Task { await model.appear() } }
-            .safeAreaInset(edge: .bottom) { banner }
-            // 띠가 새로 뜨면 VoiceOver로 읽어 준다(설정 띠와 같은 방법). 같은 글이 이어져도 번호로 안다.
-            .onChange(of: model.bannerSerial) {
-                if let text = model.bannerText { AccessibilityNotification.Announcement(text).post() }
-            }
+        Group {
+            content
+        }
+        // 빈 상태, 불러오는 중, 실패도 목록과 같은 회색 묶음 배경(다른 탭과 같게).
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.bg)
+        .navigationTitle(title)
+        // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28).
+        .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
+        // 빈 상태와 불러오는 중에도 서재·내 문장처럼 제목 그림을 둔다(QA13-10).
+        .tabObject(title: title, isShown: isRoot) { CheckBadgeObject() }
+        .onAppear { Task { await model.appear() } }
+        .safeAreaInset(edge: .bottom) { banner }
+        // 띠가 새로 뜨면 VoiceOver로 읽어 준다(설정 띠와 같은 방법). 같은 글이 이어져도 번호로 안다.
+        .onChange(of: model.bannerSerial) {
+            if let text = model.bannerText { AccessibilityNotification.Announcement(text).post() }
+        }
     }
 
     private func open(_ id: String) {
@@ -139,7 +143,6 @@ struct ActionListView: View {
             }
         }
         .refreshable { await model.refresh() }
-        .tabObject(title: title, isShown: isRoot) { CheckBadgeObject() }
     }
 
     private func deleteButton(_ id: String) -> some View {
@@ -200,10 +203,17 @@ struct ActionRow: View {
                     .foregroundStyle(DSColor.inkSecondary)
                     .lineLimit(1)
                 }
-                HStack {
-                    Text(row.bookTitle ?? "")
-                    Spacer()
-                    Text(row.dateText)
+                // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text(row.bookTitle ?? "")
+                        Spacer()
+                        Text(row.dateText)
+                    }
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        Text(row.bookTitle ?? "")
+                        Text(row.dateText)
+                    }
                 }
                 .font(.caption)
                 .foregroundStyle(DSColor.inkTertiary)

@@ -147,6 +147,12 @@ final class MySentencesModel {
             .map { BookOption(bookId: $0.id, title: $0.title, countText: "\($0.highlightCount)개") }
     }
 
+    /// 검색창, 정렬 줄, "모든 책"을 그리는지. 다 받은 뒤 문장이 하나도 없고 검색어와 책 거르기도 없을 때만 숨긴다(QA13-10).
+    /// 불러오는 중에는 숨기지 않는다. 검색어를 지워 다시 받는 동안 검색창이 떨어졌다 붙지 않게 한다.
+    var showsTools: Bool {
+        !(phase == .loaded && highlights.isEmpty && query == nil && searchText.isEmpty && bookId == nil)
+    }
+
     /// 첫 쪽이 비었을 때만.
     var emptyState: Message? {
         guard phase == .loaded, highlights.isEmpty, searchError == nil else { return nil }
