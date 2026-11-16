@@ -110,23 +110,17 @@ struct CaptureView: View {
 
     private var topBarContent: some View {
         HStack(spacing: DSSpacing.s3) {
-            if model.savedHere > 0 {
-                // 이 화면에서 한 장 이상 저장했으면 "완료"로 독서 화면에 간다.
-                Button("완료") { Task { await model.close() } }
-                    .dsGlass(prominent: true)
-            } else {
-                // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
-                Button {
-                    Task { await model.close() }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .accessibilityLabel("닫기")
+            // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
+            Button {
+                Task { await model.close() }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
             }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
+            .accessibilityLabel("닫기")
             VStack(spacing: DSSpacing.s1) {
                 if let title = model.bookTitle {
                     Text(title)

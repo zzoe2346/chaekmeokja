@@ -108,10 +108,10 @@ struct ReadingView: View {
                 .foregroundStyle(DSColor.brand)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text("마음에 든 문장에 표시했다면")
+                Text("표시한 쪽을 찍어 두세요")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(DSColor.ink)
-                Text("그 쪽을 찍어 두세요. 끝나면 문장을 뽑아 정리해요")
+                Text("끝나면 문장을 뽑아 정리해요")
                     .font(.subheadline)
                     .foregroundStyle(DSColor.inkSecondary)
             }

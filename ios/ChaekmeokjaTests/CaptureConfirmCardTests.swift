@@ -81,7 +81,7 @@ struct CaptureConfirmCardTests {
     }
 
     @Test(
-        "CAP-01 V3 다음 쪽 → 큐 1장, 닫기 0번, 카드 없음, 셔터 켜짐, savedHere 1. 다시 셔터·다음 쪽 → 큐 2장, shotOrder 다름. 대조군: 완료 → 닫기 1번"
+        "CAP-01 V3 다음 쪽 → 큐 1장, 닫기 0번, 카드 없음, 셔터 켜짐. 다시 셔터·다음 쪽 → 큐 2장, shotOrder 다름. 대조군: 완료 → 닫기 1번"
     )
     func nextPageStaysOnCamera() async throws {
         let directory = UploadQueueDirectory()
@@ -95,7 +95,6 @@ struct CaptureConfirmCardTests {
         #expect(harness.recorder.closeCount == 0)
         #expect(harness.model.card == nil)
         #expect(harness.model.isShutterEnabled)
-        #expect(harness.model.savedHere == 1)
 
         await harness.model.shutter(CaptureFixtures.raw)
         #expect(harness.model.card == .thumbnail)
@@ -115,7 +114,7 @@ struct CaptureConfirmCardTests {
     }
 
     @Test(
-        "CAP-02 V4 확인 카드에서 다시 찍기 → 큐 0장, 사진 파일 없음, 업로드 깨우기 0번, 닫기 0번, 카드 없음, 셔터 켜짐, savedHere 0"
+        "CAP-02 V4 확인 카드에서 다시 찍기 → 큐 0장, 사진 파일 없음, 업로드 깨우기 0번, 닫기 0번, 카드 없음, 셔터 켜짐"
     )
     func retakeDiscardsPhoto() async throws {
         let directory = UploadQueueDirectory()
@@ -132,7 +131,6 @@ struct CaptureConfirmCardTests {
         #expect(harness.recorder.closeCount == 0)
         #expect(harness.model.card == nil)
         #expect(harness.model.isShutterEnabled)
-        #expect(harness.model.savedHere == 0)
     }
 
     @Test("CAP-02 V5 다시 찍기 뒤 셔터, 다음 쪽 → 큐 1장, blurScore가 두 번째 사진의 점수 0.9(첫 사진 0.8)")
@@ -200,7 +198,7 @@ struct CaptureConfirmCardTests {
     }
 
     @Test(
-        "CAP-01 V7 쓰기 실패 큐에서 완료 → 큐 0장, 카드와 사진 그대로, \"사진을 저장하지 못했어요\", 닫기 0번, savedHere 0. 대조군: 쓰기 성공 → 큐 1장, 닫기 1번"
+        "CAP-01 V7 쓰기 실패 큐에서 완료 → 큐 0장, 카드와 사진 그대로, \"사진을 저장하지 못했어요\", 닫기 0번. 대조군: 쓰기 성공 → 큐 1장, 닫기 1번"
     )
     func saveFailureKeepsCard() async throws {
         let directory = UploadQueueDirectory()
@@ -216,7 +214,6 @@ struct CaptureConfirmCardTests {
         #expect(harness.model.cardImage == UploadQueueFixtures.jpeg)
         #expect(harness.model.message == "사진을 저장하지 못했어요. 다시 해 주세요")
         #expect(harness.recorder.closeCount == 0)
-        #expect(harness.model.savedHere == 0)
 
         // 대조군: 다음에 쓰기가 성공
         try harness.unblockQueueWrites()
@@ -250,39 +247,7 @@ struct CaptureConfirmCardTests {
         #expect(harness.recorder.closeCount == 1)
     }
 
-    // MARK: 위 닫기 (CAP-10, CAP-01)
-
-    @Test(
-        "CAP-10 V11 화면을 열면 savedHere 0. 다음 쪽 한 번 → 1. 다시 찍기만 한 번 → 0 그대로. 같은 세션으로 모델을 새로 만들면 0"
-    )
-    func savedHereCountsThisScreen() async throws {
-        let directory = UploadQueueDirectory()
-        defer { directory.tearDown() }
-        let saved = ConfirmCardHarness(directory: directory, scores: [0.8])
-        await saved.model.onAppear()
-
-        #expect(saved.model.savedHere == 0)
-
-        await saved.model.shutter(CaptureFixtures.raw)
-        await saved.model.saveAndNext()
-
-        #expect(saved.model.savedHere == 1)
-
-        // 다시 찍기만
-        let retakeDirectory = UploadQueueDirectory()
-        defer { retakeDirectory.tearDown() }
-        let retaken = ConfirmCardHarness(directory: retakeDirectory, scores: [0.8])
-        await retaken.openAndShoot()
-        retaken.model.retake()
-
-        #expect(retaken.model.savedHere == 0)
-
-        // 같은 세션, 새 모델
-        let reopened = ConfirmCardHarness(directory: directory, scores: [0.8])
-        await reopened.model.onAppear()
-
-        #expect(reopened.model.savedHere == 0)
-    }
+    // MARK: 위 닫기 (CAP-01)
 
     @Test(
         "CAP-01 V12 확인 카드에서 위 닫기 → 큐 1장, 닫기 1번. 대조군: 흐림 카드 → 큐 0장, 닫기 1번 / 카드 없음 → 큐 0장, 닫기 1번 / 저장 실패 → 닫기 0번, 카드 남음"
