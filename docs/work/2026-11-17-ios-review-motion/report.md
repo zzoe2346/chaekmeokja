@@ -1,6 +1,6 @@
 # Report: 되짚어 보기 문장 고르기·나누기·잇기 움직임
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #413~#416
 
 Stopped: none
 Reviewed: none
