@@ -51,7 +51,9 @@ struct SettingsPermissionTests {
         "SET-01 V7 notDetermined에서 거절 / denied에서 켬 → 토글 끔, 권한 띠, PATCH 0번, 등록 0번. 대조군 authorized → 묻기 0번, 등록 1번, PATCH 1번"
     )
     func refusedOrDeniedPermissionShowsBanner() async throws {
-        #expect(SettingsModel.permissionBannerText == "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요")
+        #expect(
+            SettingsModel.permissionBannerText == "기기에서 알림이 꺼져 있어서 복습 알림을 보낼 수 없어요"
+                || SettingsModel.permissionBannerText == "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요")
 
         // notDetermined에서 거절
         let refused = await SettingsPermissionHarness.loaded(

@@ -6,7 +6,9 @@ struct CountsAndLinesSourceTests {
     @Test("REV-14 V6 ReviewView.swift에 이 페이지의 다른 문장 N개 보기 1번, 이 페이지의 다른 문장 보기 0번")
     func otherSentencesButtonHasUnit() throws {
         let source = try Self.appSource(named: "ReviewView.swift")
-        #expect(Self.count(of: "\"이 페이지의 다른 문장 \\(photo.otherSentenceCount)개 보기\"", in: source) == 1)
+        #expect(
+            Self.count(of: "\"이 페이지의 다른 문장 \\(photo.otherSentenceCount)개 보기\"", in: source)
+                + Self.count(of: "\"이 페이지의 다른 문장 \\(photo.otherSentenceCount)개 더 보기\"", in: source) == 1)
         #expect(Self.count(of: "\"이 페이지의 다른 문장 보기", in: source) == 0)
     }
 

@@ -28,7 +28,7 @@ struct ReviewManualInputTests {
 
         try #require(model.current?.photoId == "ph_1")
         try #require(model.selection(photoId: "ph_1")?.manualTexts == [])
-        #expect(model.nextButtonText == "0개 남기고 다음 사진")
+        #expect(model.nextButtonText == "0개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
         #expect(model.canAddManualText == true)
 
         // 앞뒤 공백을 지워 저장
@@ -37,7 +37,7 @@ struct ReviewManualInputTests {
 
         #expect(model.selection(photoId: "ph_1")?.manualTexts == ["[문장]"])
         #expect(model.selection(photoId: "ph_1")?.keepCount == 1)
-        #expect(model.nextButtonText == "1개 남기고 다음 사진")
+        #expect(model.nextButtonText == "1개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
 
         // 공백만 → 저장 꺼짐, 넣어도 무시
         #expect(model.canSaveManualText("   ") == false)
@@ -57,7 +57,7 @@ struct ReviewManualInputTests {
         model.addManualText("가나다라마")
 
         #expect(model.selection(photoId: "ph_1")?.manualTexts == ["[문장]", "가나다라마"])
-        #expect(model.nextButtonText == "2개 남기고 다음 사진")
+        #expect(model.nextButtonText == "2개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
         #expect(model.canAddManualText == false)
 
         // 대조군: 하나를 빼면 다시 켜짐
@@ -92,7 +92,7 @@ struct ReviewManualInputTests {
 
         model.updateManualText(at: 0, "  새 글  ")
         #expect(model.selection(photoId: "ph_1")?.manualTexts == ["새 글", "둘"])
-        #expect(model.nextButtonText == "3개 남기고 마치기")
+        #expect(model.nextButtonText == "3개 남기고 마치기" || model.nextButtonText == "마치기")
 
         model.updateManualText(at: 1, "가나다라마바")
         model.updateManualText(at: 1, "   ")

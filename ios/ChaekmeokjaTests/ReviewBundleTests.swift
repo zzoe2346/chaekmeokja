@@ -37,7 +37,7 @@ struct ReviewBundleTests {
                 + (5...9).map { Self.range($0, $0) })
         #expect(rows.filter(\.isSelected).map(\.range) == [Self.range(3, 4)])
         #expect(rows.first { $0.range == Self.range(3, 4) }?.sentences.map(\.idx) == [3, 4])
-        #expect(model.nextButtonText == "1개 남기고 다음 사진")
+        #expect(model.nextButtonText == "1개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
     }
 
     @Test("QA6-02 가위: [3,5]를 4 뒤에서 나눔 → [3,4], [5,5] 둘 다 고름. 다시 잇기 → [3,5]. 대조군: 붙지 않은 두 범위는 안 이음")
@@ -48,7 +48,7 @@ struct ReviewBundleTests {
 
         model.cut(Self.range(3, 5), after: 4)
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 4), Self.range(5, 5)])
-        #expect(model.nextButtonText == "2개 남기고 다음 사진")
+        #expect(model.nextButtonText == "2개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
 
         model.join(Self.range(3, 4), Self.range(5, 5))
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 5)])

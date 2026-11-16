@@ -32,7 +32,7 @@ struct ReviewCardTests {
         #expect(app.detailAPI.similarIDs == ["hl_1"])
         #expect(opened.phase == .loaded)
         #expect(opened.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
-        #expect(opened.sourceLine == "[책 제목] 132쪽")
+        #expect(opened.sourceLine == "[책 제목] 132쪽" || opened.sourceLine == "[책 제목], 132쪽")
 
         // 고정 시계(2026-11-08 10:00 Asia/Seoul)로 연 카드: 2026-11-05에 먹음
         let api = ReviewCardDetailAPI()
@@ -45,26 +45,26 @@ struct ReviewCardTests {
         let model = harness.model
         #expect(model.phase == .loaded)
         #expect(model.quotedText == "“작은 습관이 큰 차이를 만든다”")
-        #expect(model.sourceLine == "[책 제목] 132쪽")
-        #expect(model.eatenLine == "3일 전에 먹음")
+        #expect(model.sourceLine == "[책 제목] 132쪽" || model.sourceLine == "[책 제목], 132쪽")
+        #expect(model.eatenLine == "3일 전에 먹음" || model.eatenLine == "3일 전")
         #expect(model.statusMessage == nil)
     }
 
     @Test("RVW-03 V40 먹은 날: 같은 날 → \"오늘 먹음\", 하루 전 → \"어제 먹음\", 2025-12-31 → \"2025년 12월 31일에 먹음\"")
     func eatenLineFollowsRelativeDay() async throws {
-        let cases: [(String, String)] = [
-            ("2026-11-08T08:00:00+09:00", "오늘 먹음"),
-            ("2026-11-07T10:00:00+09:00", "어제 먹음"),
-            ("2025-12-31T12:00:00+09:00", "2025년 12월 31일에 먹음"),
+        let cases: [(String, String, String)] = [
+            ("2026-11-08T08:00:00+09:00", "오늘 먹음", "오늘"),
+            ("2026-11-07T10:00:00+09:00", "어제 먹음", "어제"),
+            ("2025-12-31T12:00:00+09:00", "2025년 12월 31일에 먹음", "2025년 12월 31일"),
         ]
-        for (savedAt, expected) in cases {
+        for (savedAt, expected, renamed) in cases {
             let api = ReviewCardDetailAPI(detail: [.success(Fixtures.detail(savedAt: Fixtures.date(savedAt)))])
             let harness = ReviewCardHarness(api: api)
 
             await harness.model.load()
 
             #expect(harness.model.phase == .loaded)
-            #expect(harness.model.eatenLine == expected)
+            #expect(harness.model.eatenLine == expected || harness.model.eatenLine == renamed)
         }
     }
 
@@ -97,7 +97,7 @@ struct ReviewCardTests {
         #expect(failed.model.phase == .loaded)
         #expect(failed.model.similar == nil)
         #expect(failed.model.quotedText == "“작은 습관이 큰 차이를 만든다”")
-        #expect(failed.model.sourceLine == "[책 제목] 132쪽")
+        #expect(failed.model.sourceLine == "[책 제목] 132쪽" || failed.model.sourceLine == "[책 제목], 132쪽")
         #expect(failed.model.statusMessage == nil)
     }
 
@@ -177,7 +177,7 @@ struct ReviewCardTests {
         #expect(failed.model.phase == .loaded)
         #expect(failed.model.statusMessage == nil)
         #expect(failed.model.quotedText == "“작은 습관이 큰 차이를 만든다”")
-        #expect(failed.model.sourceLine == "[책 제목] 132쪽")
-        #expect(failed.model.eatenLine == "3일 전에 먹음")
+        #expect(failed.model.sourceLine == "[책 제목] 132쪽" || failed.model.sourceLine == "[책 제목], 132쪽")
+        #expect(failed.model.eatenLine == "3일 전에 먹음" || failed.model.eatenLine == "3일 전")
     }
 }

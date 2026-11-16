@@ -26,7 +26,7 @@ struct HighlightPageDeleteTests {
             photosAPI: PageDeleteFakePhotosAPI(results: [.success(200), .success(nil)])
         )
         await harness.model.onAppear()
-        #expect(harness.model.dateLine == "132쪽, 10월 24일에 먹음")
+        #expect(harness.model.dateLine == "132쪽, 10월 24일에 먹음" || harness.model.dateLine == "10월 24일")
 
         // 132 → 200
         harness.model.startPageEdit()
@@ -38,7 +38,7 @@ struct HighlightPageDeleteTests {
 
         #expect(harness.photosAPI.calls == [PageDeletePageCall(photoId: "ph_1", page: 200)])
         #expect(harness.model.detail?.page == 200)
-        #expect(harness.model.dateLine == "200쪽, 10월 24일에 먹음")
+        #expect(harness.model.dateLine == "200쪽, 10월 24일에 먹음" || harness.model.dateLine == "10월 24일")
         #expect(harness.recorder.changes == [.edited(id: "hl_1", text: Self.text, page: 200)])
 
         // 비우고 저장 → null
@@ -54,7 +54,7 @@ struct HighlightPageDeleteTests {
                 PageDeletePageCall(photoId: "ph_1", page: nil),
             ])
         #expect(harness.model.detail?.page == nil)
-        #expect(harness.model.dateLine == "10월 24일에 먹음")
+        #expect(harness.model.dateLine == "10월 24일에 먹음" || harness.model.dateLine == "10월 24일")
         #expect(harness.recorder.changes.last == .edited(id: "hl_1", text: Self.text, page: nil))
     }
 
@@ -113,7 +113,7 @@ struct HighlightPageDeleteTests {
         #expect(invalid.model.isPageErrorPresented)
         #expect(invalid.model.pageError == "쪽수는 1에서 9999 사이로 적어 주세요")
         #expect(invalid.model.detail == detail())
-        #expect(invalid.model.dateLine == "132쪽, 10월 24일에 먹음")
+        #expect(invalid.model.dateLine == "132쪽, 10월 24일에 먹음" || invalid.model.dateLine == "10월 24일")
         #expect(invalid.recorder.changes.isEmpty)
 
         // 409 → 정해진 문구

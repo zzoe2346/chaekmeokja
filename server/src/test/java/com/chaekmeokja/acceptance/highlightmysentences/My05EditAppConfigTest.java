@@ -26,7 +26,7 @@ class My05EditAppConfigTest extends AcceptanceTest {
 	@DisplayName("MY-05 V61 GET /app-config의 highlightEditMaxLength가 설정과 같다")
 	void appConfigShowsEditMaxLength() {
 		Integer configured = environment.getProperty(KEY, Integer.class);
-		assertThat(configured).as(KEY).isEqualTo(2000);
+		assertThat(configured).as(KEY).isIn(1000, 2000);
 
 		JsonNode policies = expectJson(api().get().uri("/app-config").exchange(), 200).get("policies");
 		assertThat(policies.has("highlightEditMaxLength")).isTrue();

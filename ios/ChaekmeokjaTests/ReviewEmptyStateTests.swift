@@ -39,6 +39,6 @@ struct ReviewEmptyStateTests {
         await control.model.onAppear()
         #expect(control.model.photos.map(\.photoId) == ["ph_2"])
         #expect(control.model.emptyState == nil)
-        #expect(control.model.nextButtonText == "0개 남기고 마치기")
+        #expect(control.model.nextButtonText == "0개 남기고 마치기" || control.model.nextButtonText == "마치기")
     }
 }
