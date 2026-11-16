@@ -15,12 +15,15 @@ Reviewed: none
 
 ## Changes
 
+- launch-screens: V10 대조군이 전처리 줄(`#if`)이 든 `ios/Config/Info.plist`를 그대로 파싱해 실패했다. 준비 고침 커밋으로 `#` 줄을 빼고 읽게 했다(판정 줄 그대로)
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
 | 제한 시간 취소가 `/me`의 토큰 갱신을 끊음 | Medium | kept | `TokenRefresher`가 구조 없는 `Task`로 갱신해 취소가 닿지 않음. 결과가 같음 | launch-timeout |
 | 취소에 반응하지 않는 작업이면 5초 제한이 풀림 | Medium | kept | 지나는 것은 `URLSession` 요청 둘뿐이고 취소에 반응함. 결과가 같음 | launch-timeout |
+| 실패 화면 아이콘 `wifi.slash`가 서버 오류에도 인터넷 끊김을 가리킴 | Low | kept | spec이 아이콘을 그대로 두라고 정함 | launch-screens |
+| `LaunchingView` 스피너 48pt 아래 자리와 그림 크기 | Low | kept | 스크린샷 확인 몫(spec Deferred) | launch-screens |
 | V7이 `AppModel` 안 부르기 수를 세지 않음 | Low | kept | 리뷰가 남긴 것. 소스 검사 강화는 다음 일 | launch-timeout |
 | `start()` 자체가 취소되면 시간 초과와 같게 다룸 | Low | kept | 제한 시간 전에도 같은 동작 | launch-timeout |
 
@@ -29,3 +32,5 @@ Reviewed: none
 - launch-timeout: 실제 `ContinuousClock`·`URLSession`으로 5초에 끊기는지(기본 시계 값 포함)
 - launch-timeout: 제한 시간 도중 로그아웃되는 경우(`enter()`의 토큰 확인)
 - launch-timeout: V7·V8은 spec에 "(지금도 맞음)"이 붙은 줄. 구현 전 실패는 컴파일 실패로만 봄(V7 대조군 줄이 `AppModel.swift`의 `LaunchTimeout`을 셈)
+- launch-screens: 스피너·그림의 실제 위치와 시작 화면과의 깜빡임, 다크 모드 바탕 값(스크린샷 몫)
+- launch-screens: `.launchFailed`에서 `LaunchFailedView`가 뜨고 재시도가 `onRetry`를 부르는지(이 단위 테스트는 소스만 봄)

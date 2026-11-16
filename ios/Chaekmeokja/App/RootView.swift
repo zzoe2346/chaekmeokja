@@ -12,7 +12,7 @@ struct RootView: View {
         Group {
             switch appModel.state {
             case .launching:
-                ProgressView()
+                LaunchingView()
             case .updateRequired:
                 UpdateRequiredView(onUpdate: appModel.openAppStore)
             case .launchFailed:
