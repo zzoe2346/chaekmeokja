@@ -56,7 +56,7 @@ chaekmeokja:
     blur-warn-below: 0.3 # P-CAP-02, 임시 값. 시험 촬영으로 다시 정한다
     max-action-suggestions: 3
     max-regenerations: 1 # P-ACT-02, 무료 크레딧 기간(docs/work/2026-11-13-action-cost-guard)
-    manual-text-max-length: 500
+    manual-text-max-length: 1000
     action-content-max-length: 200
     action-restore-seconds: 600
     review-poll-ms: 2000
@@ -102,7 +102,7 @@ chaekmeokja:
     action-generating-stale-after: 30s # 이만큼 지난 generating은 다음 요청이 가져간다(ADR 0014)
     # 내 문장(docs/work/2026-11-05-highlight-my-sentences/spec.md "설정")
     highlight-search-max-length: 100 # MY-02 q 길이, 앱에 내려주지 않는다
-    highlight-edit-max-length: 2000 # MY-05 고친 글 길이
+    highlight-edit-max-length: 1000 # MY-05 고친 글 길이
     similar-max: 3 # P-MY-01, 앱에 내려주지 않는다
     similar-min-score: 0.5 # P-MY-01, 실제 데이터로 조정한다. 앱에 내려주지 않는다
     ai-correction-daily-limit: 50 # P-MY-03, 사용자당 하루(UTC), 실패도 센다
