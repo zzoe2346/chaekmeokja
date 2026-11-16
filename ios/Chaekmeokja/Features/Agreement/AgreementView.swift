@@ -17,12 +17,39 @@ struct AgreementView: View {
 
     var body: some View {
         @Bindable var model = model
+        NavigationStack {
+            content
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("취소") {
+                            Task { await model.cancel() }
+                        }
+                        .disabled(!model.canCancel)
+                    }
+                }
+        }
+        .alert(
+            "올리는 중인 사진이 있어요",
+            isPresented: Binding(
+                get: { model.logoutBlockedCount != nil },
+                set: { if !$0 { model.dismissLogoutBlocked() } }
+            )
+        ) {
+            Button("확인") { model.dismissLogoutBlocked() }
+        } message: {
+            Text(model.logoutBlockedMessage)
+        }
+    }
+
+    /// 본문. 위 "취소" 막대 아래에 놓인다.
+    private var content: some View {
         VStack(spacing: DSSpacing.s2) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     Text("시작하기 전에")
                         .font(.title.bold())
-                        .padding(.top, 96)
+                        // 위 여백 96에서 "취소" 막대 높이만큼 뺀다
+                        .padding(.top, 52)
                     Text("책먹자를 쓰려면 아래 내용에 동의해 주세요")
                         .foregroundStyle(DSColor.inkSecondary)
                     card {
