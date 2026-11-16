@@ -13,6 +13,7 @@ Reviewed: none
 
 ## Changes
 - embed-optional: `.env.example`의 `VOYAGE_API_KEY` 주석을 고침 (spec Decisions)
+- ship: main 위로 다시 올린 뒤 CI에서 V7(`test_disabled_worker_does_not_print_secrets`)이 한 번 -15로 끝남(2초 안에 SIGTERM 처리기를 걸지 못한 것으로 추측). 같은 커밋 재실행은 100개 통과. 결과를 새로 받으려고 이 줄로 CI를 다시 돌림
 
 ## Risk decisions
 
