@@ -2,16 +2,19 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build: 먼저 머지할 PR #387
 Reviewed: none
 
 ## Read first
 
 - design: 로그·이벤트에 문장 본문을 남기는 곳이 없고 21은 이미 받은 값을 화면에만 그린다고 정함 (spec Decisions, 위험: 데이터노출, 묻지 않음)
+- build: spec의 "고칠 머지된 테스트"가 17곳이었지만 실제로는 iOS 16개·서버 4개 파일이 부딪혔다(ReviewSelectionStartTests, LibraryModelTests, AccountDeleteTests, FailureCopyTests 등이 빠짐). 모두 #387에 넣었다
 - slice: 단위가 8개다. 서버 상한(18)과 설정 화면(07·19·20·23)은 따로 기다릴 필요가 없어 폴더를 둘로 나눴어야 했다
 
 ## Assumptions
 
+- build: 계정 지우기 마지막 알림 본문은 "되돌릴 수 없어요", 안 올라간 사진이 있으면 뒤에 ". 올리지 않은 사진 N장도 지워져요" (spec 19가 본문만 적어, 머지된 SET-05 V25·SET-04 V17의 사진 수 안내를 남김)
+- build: `ReviewCardModel.eatenLine`과 `HighlightDetailModel.dateLine` 이름은 그대로 두고 값만 날짜로 바꿈 (#387이 고친 머지된 테스트가 그 이름을 읽음)
 - slice: 문서 고침(06과 08·09·10·15 규칙, `screens.md`, `conventions.md`)을 마지막 단위 하나에 모음 (V32가 문서 전체를 한 줄로 봄)
 - slice: 서재 오늘의 문장 카드(IOS-19)를 출처 줄 단위 3에 넣음 (spec Decisions가 같은 SentenceCard 규칙으로 봄)
 
