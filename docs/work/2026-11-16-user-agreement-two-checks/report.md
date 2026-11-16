@@ -1,0 +1,34 @@
+# Report: 가입 동의 화면을 약관·처리방침 두 체크로 줄이기
+
+plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+
+Stopped: none
+<!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
+Reviewed: none
+<!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
+
+## Read first
+<!-- 사람이 뒤집을 만한 것만, 다섯 줄까지(실패한 채 올린 것, spec과 부딪힌 것은 이 수에 넣지 않는다): spec Decisions의 (위험: …, 묻지 않음)·(코드 모양)·(바꾸기) 결정(/slice가 세 줄까지 옮긴다), 앱이 보는 동작이 spec과 달라진 것, kept한 위험 중 큰 것, 실패한 채 올린 것, spec·마이그레이션을 바꿔야 할 것 같은 것, 폴더를 나눴어야 했던 것 -->
+- slice: V15 마이그레이션의 `RENAME`·`DROP`은 `/build` "더하는 것만"과 `/ship` 검사 5에 걸린다. 사람이 `/slice` 전에 그대로 가기로 확정했다(2026-11-16). 층 2에만 두고, 검사 5에서 멈추면 사람이 "머지해"로 머지한다
+- design: 요청에 남은 `ageConfirmed`, `aiProcessingVersion`은 422로 막지 않고 읽지 않는다(TestFlight 옛 빌드 호환) (spec Decisions)
+- slice: 먼저 머지할 폴더 없는 PR이 머지된 판정 줄을 지운다(옛 동작을 보는 테스트). 사람이 그 PR을 보고 머지한다
+
+## Assumptions
+<!-- spec에 답이 없어 정한 것. 위험에 걸리면 끝에 (위험: <이름>) -->
+- slice: 고칠 머지된 테스트는 대부분 지워지는 동작을 본다. 먼저 머지할 폴더 없는 PR에서 그 테스트를 지우고, 생성 클라이언트 본문에는 `agreedAt`을 더한다. 새 동작은 스택의 Verify 테스트가 본다
+- slice: spec이 "고칠 테스트 아님"으로 둔 `AgreementVersionChangeTest`도 먼저 PR에서 지운다. 옛 기록을 `age_confirmed_at` 칼럼에 직접 넣어, 층 2의 `RENAME` 뒤 깨진다. 같은 시나리오를 V4가 본다
+- slice: 층 1의 엔티티는 `@Column(name = "age_confirmed_at")`로 옛 칼럼을 가리키고 `ai_processing_version`은 매핑하지 않는다(새 행은 null). 층 2가 칼럼 이름과 이름표를 함께 바꾼다 (위험: 스키마변경)
+
+## Changes
+<!-- plan과 달라진 것. Touches 밖을 고친 것 포함 -->
+
+## Risk decisions
+<!-- 리뷰 지적과 Verify 밖 위험. 고친 것까지 전부 -->
+
+| Risk | Severity | Decision | Why | PR |
+| --- | --- | --- | --- | --- |
+<!-- Severity: 리뷰 등급 High·Medium·Low. High를 kept로 두면 /ship이 멈춘다 -->
+
+## Not tested
+<!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
+- slice: V6(인증), V19(법 문서, 설계 브랜치에서 고침)는 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
