@@ -30,7 +30,7 @@
 | 인증 | POST | `/auth/refresh` | 토큰 갱신 | AUTH-02 |
 | 인증 | POST | `/auth/logout` | 로그아웃, 리프레시 토큰 폐기 | SET-04 |
 | 계정 | GET | `/me` | 내 정보와 연결된 공급자, 설정, 동의 기록 | SET-03 |
-| 계정 | POST | `/me/agreements` | 나이 확인·약관·AI 처리 안내 버전 기록 | AUTH-04, AUTH-05 |
+| 계정 | POST | `/me/agreements` | 약관·개인정보 처리방침 동의 기록 | AUTH-04 |
 | 계정 | PATCH | `/me/settings` | 복습 알림 켜기·시간, 미리보기 숨김, 시간대, 알림 물어봤음 | SET-01, SET-02, ACT-06 |
 | 계정 | DELETE | `/me` | 계정 삭제(사유 선택) | SET-05 |
 | 계정 | PUT | `/me/devices/{deviceId}` | 푸시 토큰 등록·갱신 | RVW-01 |
@@ -165,7 +165,7 @@ stateDiagram-v2
 ```json
 {
   "minSupportedVersion": "1.0.0", "latestVersion": "1.0.3", "updateMessage": null,
-  "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01", "aiProcessingVersion": "2026-11-13" },
+  "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
   "policies": {
     "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 1,
     "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
@@ -179,4 +179,4 @@ stateDiagram-v2
 }
 ```
 
-앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. `agreements`는 지금 이용약관·개인정보 처리방침·AI 처리 안내 버전이고, `GET /me`의 `agreements`가 `null`이거나 버전이 하나라도 다르면 앱이 동의 화면을 띄운다(AUTH-04, AUTH-05). AI 처리 안내 버전은 동의 화면 AI 처리 줄의 안내(업체, 보내는 것, 목적)를 바꿀 때 올린다. 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.
+앱 버전이 `minSupportedVersion`보다 낮으면 업데이트 화면만 보여 준다. `agreements`는 지금 이용약관·개인정보 처리방침 버전이고, `GET /me`의 `agreements`가 `null`이거나 버전이 하나라도 다르면 앱이 동의 화면을 띄운다(AUTH-04). 값은 정책 표(P-)와 같아야 하고, 서버도 같은 설정에서 읽어 검증에 쓴다.
