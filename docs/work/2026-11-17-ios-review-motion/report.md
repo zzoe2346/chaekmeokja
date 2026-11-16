@@ -21,6 +21,9 @@ Reviewed: none
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 문서는 동작 줄이기에서 크기 변화를 뺀다고 쓰는데 "나누기" 캡슐은 따르지 않음 | Medium | fixed | 문서를 고르기 표시에만 해당한다고 좁히고, 캡슐은 아직 그대로라고 적음. 캡슐을 따르게 하려면 V6의 `scaleEffect` 꼴과 부딪혀 다음 일 | 3 |
+| `events.md`의 `group_split / group_rejoined` 설명이 "다시 합치기"로 남음 | Low | kept | spec 범위 밖. 이벤트 이름은 코드와 맞아야 해 설명만 갈지는 따로 | 3 |
+| V13~V15는 문서 단어만 센다 | Low | kept | 문서 검사 테스트의 한계. 값과 코드 대조는 단위 1·2 테스트가 본다 | 3 |
 | 같은 목록에서 줄 id(`range.start`)가 겹칠 수 있나 | Medium | kept | 고른 범위는 겹치지 않고 한 문장은 한 범위에만 든다(모델 불변식). 겹쳐도 그리기만 섞인다 | 2 |
 | 숨긴 "다시 잇기" 칸이 눌리거나 VoiceOver에 잡히나 | Medium | kept | `allowsHitTesting(shows)`, `accessibilityHidden(!shows)`, 높이 0으로 막음. 소스 검사 V5 | 2 |
 | 고르지 않은 묶음 사이 칸이 버튼이 되어 빗나간 탭으로 고르기가 바뀜 | Medium | kept | spec 결정(행 전체를 누를 수 있다). 묶음 전체가 한 VoiceOver 요소라 따로 읽히지 않음 | 2 |
@@ -47,3 +50,4 @@ Reviewed: none
 - 2: 잔상이 실제로 없는지는 시뮬레이터 녹화로 봤다. 고르기·풀기·다시 잇기는 체크 하나, 겹침 없음. 3문장 이상 묶음 나누기는 겹침이 남음(Read first)
 - 2: 큰 글자·다크·대비 증가, 동작 줄이기, VoiceOver에서의 줄 사이 칸
 - 2: 사이 칸 누름이 실제 버튼 동작(`model.cut`, `onToggle`)에 이어지는지는 소스 검사만 본다
+- 3: 문서 문장이 앱 동작과 맞는지(44pt, 0.5 투명도, 0.3배). 테스트는 단어가 있는지만 본다
