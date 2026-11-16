@@ -1,15 +1,12 @@
-/// 약관 두 가지와 AI 처리 안내의 버전. `/app-config`의 지금 버전과 `GET /me`의 사용자가 확인한 버전에 같이 쓴다.
+/// 이용약관과 개인정보 처리방침의 버전(AUTH-04). `/app-config`의 지금 버전과 `GET /me`의 사용자가 확인한 버전에 같이 쓴다.
+/// 기기에 저장한 옛 확인 기록에 `aiProcessingVersion` 키가 있어도 합성 `Codable`이 건너뛰어 읽는다.
 public struct Agreements: Sendable, Equatable, Codable {
     public var termsVersion: String
     public var privacyVersion: String
-    /// AI 처리 안내 버전(AUTH-05). 이 칸 전에 남긴 기록(서버의 옛 행, 기기에 저장한 옛 확인 기록)이면 nil이고,
-    /// `/app-config`의 값과 달라 동의 화면을 다시 띄운다.
-    public var aiProcessingVersion: String?
 
-    public init(termsVersion: String, privacyVersion: String, aiProcessingVersion: String? = nil) {
+    public init(termsVersion: String, privacyVersion: String) {
         self.termsVersion = termsVersion
         self.privacyVersion = privacyVersion
-        self.aiProcessingVersion = aiProcessingVersion
     }
 }
 
