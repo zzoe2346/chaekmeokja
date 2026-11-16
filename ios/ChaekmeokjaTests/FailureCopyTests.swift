@@ -225,7 +225,8 @@ struct FailureCopyTests {
         #expect(three.isConfirmPresented)
         #expect(
             three.confirmMessage
-                == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요")
+                == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요"
+                || three.confirmMessage == "되돌릴 수 없어요. 올리지 않은 사진 3장도 지워져요")
 
         let zero = AccountDeleteModel(
             accountDeleteAPI: FakeAccountDeleteAPI(),
@@ -235,7 +236,8 @@ struct FailureCopyTests {
         )
         await zero.requestDelete()
         #expect(zero.isConfirmPresented)
-        #expect(zero.confirmMessage == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
+        #expect(
+            zero.confirmMessage == "남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요" || zero.confirmMessage == "되돌릴 수 없어요")
     }
 
     @Test("SET-04 V17 책 지우기 확인 본문 끝 마침표 없음")

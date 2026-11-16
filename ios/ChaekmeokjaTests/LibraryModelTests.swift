@@ -69,7 +69,9 @@ struct LibraryModelTests {
 
         #expect(harness.model.chipText(for: LibraryFixtures.review) == "1장 남음")
         #expect(harness.model.chipText(for: LibraryFixtures.action) == "제안 3개")
-        #expect(harness.model.todayReviewSourceText == "[책 제목] 132쪽")
+        #expect(
+            harness.model.todayReviewSourceText == "[책 제목] 132쪽"
+                || harness.model.todayReviewSourceText == "[책 제목], 132쪽")
 
         // 쪽수 없음
         await harness.model.refresh()

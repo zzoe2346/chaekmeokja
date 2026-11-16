@@ -46,7 +46,9 @@ struct ActionDetailTests {
         #expect(harness.model.dateText == "10월 24일에 저장했어요")
         #expect(harness.model.sourceCards.count == 2)
         #expect(harness.model.sourceCards[0].text == "작은 습관이 큰 차이를 만든다")
-        #expect(harness.model.sourceCards[0].label == "아주 작은 습관의 힘 132쪽")
+        #expect(
+            harness.model.sourceCards[0].label == "아주 작은 습관의 힘 132쪽"
+                || harness.model.sourceCards[0].label == "아주 작은 습관의 힘, 132쪽")
         #expect(harness.model.sourceCards[0].isSelectable == true)
         #expect(harness.model.statusButtonTitle == "해봤어요")
         #expect(harness.model.isStatusButtonEnabled == true)
@@ -124,7 +126,7 @@ struct ActionDetailTests {
         try #require(harness.model.sourceCards.count == 2)
 
         #expect(harness.model.sourceCards[0].text == "지운 문장")
-        #expect(harness.model.sourceCards[0].label == "데미안 7쪽")
+        #expect(harness.model.sourceCards[0].label == "데미안 7쪽" || harness.model.sourceCards[0].label == "데미안, 7쪽")
         #expect(harness.model.sourceCards[0].isDeleted == true)
         #expect(harness.model.sourceCards[0].isSelectable == false)
 

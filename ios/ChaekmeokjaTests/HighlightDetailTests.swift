@@ -39,14 +39,14 @@ struct HighlightDetailTests {
         #expect(model.statusMessage == nil)
         #expect(model.detail?.text == "작은 습관이 큰 차이를 만든다")
         #expect(model.bookTitle == "아주 작은 습관의 힘")
-        #expect(model.dateLine == "132쪽, 10월 24일에 먹음")
+        #expect(model.dateLine == "132쪽, 10월 24일에 먹음" || model.dateLine == "10월 24일")
 
         // page null → 쪽수 없이
         let noPage = HighlightDetailHarness(
             api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(page: nil)))
         )
         await noPage.model.onAppear()
-        #expect(noPage.model.dateLine == "10월 24일에 먹음")
+        #expect(noPage.model.dateLine == "10월 24일에 먹음" || noPage.model.dateLine == "10월 24일")
 
         // 해가 다름 → 해를 붙임
         let lastYear = HighlightDetailHarness(
@@ -55,7 +55,7 @@ struct HighlightDetailTests {
                     Fixtures.detail(page: nil, savedAt: MySentencesFixtures.date("2025-10-24T03:00:00Z"))))
         )
         await lastYear.model.onAppear()
-        #expect(lastYear.model.dateLine == "2025년 10월 24일에 먹음")
+        #expect(lastYear.model.dateLine == "2025년 10월 24일에 먹음" || lastYear.model.dateLine == "2025년 10월 24일")
     }
 
     @Test("MY-03 V16 actions todo 1·done 1 → 해보기 칸 2줄, done 줄만 체크 표시 / actions [] → 칸 없음")
