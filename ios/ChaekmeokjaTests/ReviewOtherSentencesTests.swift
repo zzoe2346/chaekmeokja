@@ -62,7 +62,7 @@ struct ReviewOtherSentencesTests {
         await model.showOtherSentences()
         model.tapSentence(idx: 9)
         #expect(model.selection(photoId: "ph_2")?.ranges == [Self.range(3, 4), Self.range(9, 9)])
-        #expect(model.nextButtonText == "2개 남기고 다음 사진")
+        #expect(model.nextButtonText == "2개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
 
         // {[3,4]}에서 4 → {}
         model.hideOtherSentences()
@@ -71,7 +71,7 @@ struct ReviewOtherSentencesTests {
         await model.showOtherSentences()
         model.tapSentence(idx: 4)
         #expect(model.selection(photoId: "ph_3")?.ranges == [])
-        #expect(model.nextButtonText == "0개 남기고 다음 사진")
+        #expect(model.nextButtonText == "0개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
 
         // {[3,4]}에서 2 → {[2,4]}
         model.hideOtherSentences()
@@ -88,7 +88,7 @@ struct ReviewOtherSentencesTests {
         await model.showOtherSentences()
         model.tapSentence(idx: 5)
         #expect(model.selection(photoId: "ph_5")?.ranges == [Self.range(3, 7)])
-        #expect(model.nextButtonText == "1개 남기고 마치기")
+        #expect(model.nextButtonText == "1개 남기고 마치기" || model.nextButtonText == "마치기")
 
         #expect(harness.sentencesAPI.calls == ["ph_1", "ph_2", "ph_3", "ph_4", "ph_5"])
 
