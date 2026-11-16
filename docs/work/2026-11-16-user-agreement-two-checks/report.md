@@ -32,8 +32,14 @@ Reviewed: none
 | 1: 동시성: 사용자 행 잠금 | Low | kept | `findActiveByPublicIdForUpdate` 그대로. V21이 본다 | 1 |
 | 1: 스키마변경: 층 1 엔티티가 옛 칼럼 `age_confirmed_at`을 가리킴 | Low | kept | `ddl-auto: validate`는 매핑하지 않은 `ai_processing_version`(null 허용)을 문제 삼지 않는다. 층 2가 바꾼다 | 1 |
 | 1: 설정: `ai-processing-version` 키 삭제 | Low | kept | `ops/`에 덮어쓰는 곳이 없고, 남아도 기동된다(V7) | 1 |
+| 2: 스키마변경: 배포 중 옛 서버가 `age_confirmed_at`·`ai_processing_version`을 쓰면 500 | Medium | kept | 서버 한 대, 마이그레이션 직후 재시작이라 창이 짧다. spec Decisions가 받아들였다. 새 서버 전에 옛 서버를 내린다 | 2 |
+| 2: 스키마변경: `ai_processing_version` 값은 되돌릴 수 없음 | Low | kept | 결번 기능, 사람이 확정. 되살릴 때 새 칼럼을 더한다 | 2 |
+| 2: 워커·계정 삭제 쿼리가 바뀐 칼럼을 씀 | Low | kept | 워커는 쓰지 않고, 삭제 쿼리는 `user_id`만 쓴다 | 2 |
+| 2: V5가 새 스키마에서 V14까지 올릴 때 `vector` 확장을 못 찾을 수 있음 | Medium | kept | 돌려서 통과했다(Auth04 14개). 확장은 `public`에 있고 search_path에 남는다 | 2 |
+| 2: 테스트 도우미 `AgreementRows`가 `COALESCE(agreed_at, age_confirmed_at)`로 두 이름을 읽음 | Low | kept | 층 1·2 모두에서 통과하려는 것. 머지된 뒤 정리해도 결과가 같다 | 2 |
 
 ## Not tested
 <!-- 테스트가 확인하지 않는 것(틀려도 통과할 것). 리뷰 ①에서 -->
 - slice: V6(인증), V19(법 문서, 설계 브랜치에서 고침)는 spec에 `(지금도 맞음)`. 구현 전에도 통과한다
 - 1: V2는 `agreedAt`을 응답과 `GET /me`로만 본다. DB에 저장된 시각은 V21만 본다
+- 2: V5는 행 하나만 옮겨 본다. 여러 행·여러 사용자 이동은 보지 않는다(RENAME이라 값이 그대로 간다)
