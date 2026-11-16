@@ -69,6 +69,10 @@ struct LibraryView: View {
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed { Task { await model.sessionDidClose() } }
         }
+        .onChange(of: MainTabView.libraryIsCovered(appModel)) { _, isCovered in
+            // 알림으로 연 복습 카드나 세션 화면이 닫혀 서재가 드러나면 미뤘던 가이드를 띄운다.
+            if !isCovered { model.presentGuideIfFirstTime() }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await model.sceneBecameActive() }

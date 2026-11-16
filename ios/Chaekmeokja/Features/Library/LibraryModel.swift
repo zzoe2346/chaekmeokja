@@ -34,6 +34,9 @@ final class LibraryModel {
     private let bookAuthorMaxLength: Int?
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
+    /// 복습 카드나 세션 화면이 서재를 덮고 있는지. 덮여 있으면 가이드를 저절로 띄우지 않는다.
+    private let isCovered: @MainActor () -> Bool
+    private let guideStore: GuideStore
 
     /// 사용자 가이드 시트(머리 오른쪽 ?).
     var isGuidePresented = false
@@ -79,8 +82,12 @@ final class LibraryModel {
         bookAuthorMaxLength: Int? = nil,
         openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
-        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        isCovered: @escaping @MainActor () -> Bool = { false },
+        guideStore: GuideStore = GuideStore(defaults: .standard)
     ) {
+        self.isCovered = isCovered
+        self.guideStore = guideStore
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
         self.libraryAPI = libraryAPI
@@ -100,6 +107,7 @@ final class LibraryModel {
     func onAppear() async {
         guard !hasAppeared else { return }
         hasAppeared = true
+        presentGuideIfFirstTime()
         await load()
     }
 
@@ -115,6 +123,16 @@ final class LibraryModel {
     func guideDidDismiss() {
         if guideOpensFirstTime { guideHintCount += 1 }
         guideOpensFirstTime = false
+    }
+
+    /// 이 기기에서 처음이고 서재가 덮여 있지 않으면 가이드를 띄운다. 덮여 있으면 표시를 켜지 않고 다음을 기다린다.
+    /// 띄우는 순간 본 것으로 적는다. 넘기다 앱이 꺼져도 다시 저절로 뜨지 않는다(? 버튼이 있다).
+    func presentGuideIfFirstTime() {
+        // 서재의 다른 시트가 떠 있으면 가이드 시트가 뜨지 않고 표시만 켜진다. 그때도 미룬다.
+        guard !guideStore.hasSeenGuide, !isCovered(), !isBookPickerPresented, !isBookAddPresented else { return }
+        guideStore.markSeen()
+        guideOpensFirstTime = true
+        isGuidePresented = true
     }
 
     /// 책 상세(S15)에서 책을 고치거나, 상태를 바꾸거나, 지웠다. 서재가 다음에 보일 때 `GET /library`를 다시 부른다.
