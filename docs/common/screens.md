@@ -137,7 +137,7 @@ flowchart LR
 | S01 로그인 | 첫 가입: 이용약관, 개인정보 처리방침 동의 | `v2-Agreement` | `work/2026-11-16-user-agreement-two-checks/spec.md` AUTH-04(시안의 나이·AI 처리 줄은 뺀다) |
 | S01 로그인 | Apple 로그인 버튼 하나 | `v2-Login` | `work/2026-10-30-auth/spec.md` AUTH-01 |
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
-| S02 사용자 가이드 | 카드 네 장(그림 1-B, 2-A, 3-B, 4-C) | `GuideA`, `Page1Options`~`Page4Options` ([사용자 가이드 캔버스](https://claude.ai/artifact/KdW9ti7sG2zAhAf8bk9MVD)) | `work/2026-11-17-ios-user-guide/spec.md` IOS-30, IOS-31 |
+| S02 사용자 가이드 | 카드 네 장(그림 1-B, 2-A, 3-B, 4-C, 앱 문구) | `GuideA` ([사용자 가이드 캔버스](https://claude.ai/artifact/KdW9ti7sG2zAhAf8bk9MVD)) | `work/2026-11-17-ios-user-guide/spec.md` IOS-30, IOS-31 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
 | S03 서재·S12 내 문장 | 오늘의 문장 카드와 색 표지, 문장 카드(2026-11-10 새 모양) | `D-Merged`, `Quote-Mark` 1안 ([분위기 시안 캔버스](https://claude.ai/artifact/8xpAtRpFEheq53GFh1Wkny)) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-19~IOS-21 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
