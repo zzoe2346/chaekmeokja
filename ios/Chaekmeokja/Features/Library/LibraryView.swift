@@ -23,6 +23,14 @@ struct LibraryView: View {
                 .safeAreaInset(edge: .bottom) { startReadingBar }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            model.openGuide()
+                        } label: {
+                            Label("가이드", systemImage: "questionmark.circle")
+                                .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button("설정", systemImage: "gearshape") { model.openSettings() }
                     }
                 }
@@ -40,6 +48,9 @@ struct LibraryView: View {
             if let bookPicker = model.bookPicker {
                 BookPickerSheet(model: bookPicker)
             }
+        }
+        .sheet(isPresented: $model.isGuidePresented, onDismiss: { model.guideDidDismiss() }) {
+            GuideSheet(isFirstTime: model.guideOpensFirstTime)
         }
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
