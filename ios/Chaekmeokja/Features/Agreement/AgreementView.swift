@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 시작하기 전에(`v2-Agreement`). 나이 확인, 이용약관, 개인정보 처리방침, AI 처리에 각각 동의한다(AUTH-04, AUTH-05).
+/// 시작하기 전에(`v2-Agreement`). 이용약관과 개인정보 처리방침에 각각 동의한다(AUTH-04).
 struct AgreementView: View {
     @State private var model: AgreementModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -35,15 +35,6 @@ struct AgreementView: View {
                     .padding(.top, DSSpacing.s6)
                     card {
                         rowLayout(alignment: .center) {
-                            checkRow(isOn: model.ageConfirmed) {
-                                model.ageConfirmed.toggle()
-                            } label: {
-                                titleRow(Text("만 14세 이상이에요"), required: Text("필수"))
-                            }
-                            viewSlotPlaceholder
-                        }
-                        Divider()
-                        rowLayout(alignment: .center) {
                             checkRow(isOn: model.termsAgreed) {
                                 model.termsAgreed.toggle()
                             } label: {
@@ -61,23 +52,6 @@ struct AgreementView: View {
                             }
                             viewButton(action: model.openPrivacy)
                                 .accessibilityLabel("개인정보 처리방침 보기")
-                        }
-                        Divider()
-                        rowLayout(alignment: .top) {
-                            checkRow(isOn: model.aiAgreed) {
-                                model.aiAgreed.toggle()
-                            } label: {
-                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                                    titleRow(Text("AI 처리에 동의해요"), required: Text("필수"))
-                                    Text("사진에서 뽑은 문장을 외부 AI 서비스로 보내 추천 문장, 연관 문장, 해보기를 만들어요")
-                                        .font(.subheadline)
-                                        .foregroundStyle(DSColor.inkSecondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                            viewButton(action: model.openAIProcessing)
-                                .accessibilityLabel("AI 처리 보기")
-                                .padding(.top, stacked ? 0 : DSSpacing.s1)
                         }
                     }
                 }
@@ -172,14 +146,5 @@ struct AgreementView: View {
         .buttonStyle(.plain)
         .padding(.leading, stacked ? checkIndent : 0)
         .padding(.bottom, stacked ? DSSpacing.s2 : 0)
-    }
-
-    /// "보기"가 없는 줄의 빈 보기 자리. 네 줄의 "필수"가 같은 열에 서게 한다(QA12-03). 세로로 쌓을 때는 두지 않는다.
-    @ViewBuilder private var viewSlotPlaceholder: some View {
-        if !stacked {
-            Color.clear
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-        }
     }
 }
