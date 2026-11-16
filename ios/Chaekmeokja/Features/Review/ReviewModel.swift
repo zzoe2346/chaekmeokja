@@ -287,9 +287,8 @@ final class ReviewModel {
     var nextButtonText: String {
         // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
         if photos.isEmpty { return "마치기" }
-        let count = current.flatMap { selections[$0.photoId] }?.keepCount ?? 0
-        let isLast = index >= photos.count - 1
-        return isLast ? "\(count)개 남기고 마치기" : "\(count)개 남기고 다음 사진"
+        // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다(QA13-13).
+        return index >= photos.count - 1 ? "마치기" : "다음 사진"
     }
 
     var showsKeySentences: Bool {

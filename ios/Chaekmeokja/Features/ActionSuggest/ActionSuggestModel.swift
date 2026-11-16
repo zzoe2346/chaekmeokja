@@ -26,7 +26,8 @@ final class ActionSuggestModel {
         var isSelected: Bool
     }
 
-    static let title = "오늘 먹은 문장으로 해볼 만한 것"
+    /// 날짜로 가르지 않는다. 어제 읽은 독서도 있다(QA13-15).
+    static let title = "이번 독서 문장으로 해볼 만한 것"
     static let notFoundNotice = "독서를 찾지 못했어요"
 
     private(set) var phase: Phase = .loading
@@ -75,6 +76,11 @@ final class ActionSuggestModel {
     }
 
     // MARK: 보이는 값
+
+    /// 화면 맨 위 제목. 제안을 만들지 못했으면 그 사실을 말한다.
+    var screenTitle: String {
+        phase == .unavailable ? "제안을 만들지 못했어요" : Self.title
+    }
 
     var statusTitle: String? {
         switch phase {

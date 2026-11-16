@@ -14,7 +14,7 @@ struct ActionSuggestView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(ActionSuggestModel.title)
+                    Text(model.screenTitle)
                         .font(.title2.bold())
                         .padding(.horizontal, DSSpacing.s1)
                         .padding(.top, DSSpacing.s3)

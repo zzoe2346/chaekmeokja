@@ -2,11 +2,12 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build: 먼저 머지할 PR #394
 Reviewed: none
 
 ## Read first
 
+- build: #387이 고칠 머지된 테스트를 또 놓쳤다. `ReviewSplitTests` "REV-04 V51", `ReviewOtherSentencesTests` "REV-14 V53"가 "N개 남기고 다음 사진"을 정확히 판정해 단위 6(honest-labels)이 5곳에서 실패한다. 옛·새 값을 둘 다 받게 고치는 #394를 열었다(판정 줄이라 사람 머지). 머지되면 `/build` 이어 가기로 honest-labels를 맞추고 단위 7부터
 - design: 로그·이벤트에 문장 본문을 남기는 곳이 없고 21은 이미 받은 값을 화면에만 그린다고 정함 (spec Decisions, 위험: 데이터노출, 묻지 않음)
 - build: spec의 "고칠 머지된 테스트"가 17곳이었지만 실제로는 iOS 16개·서버 4개 파일이 부딪혔다(ReviewSelectionStartTests, LibraryModelTests, AccountDeleteTests, FailureCopyTests 등이 빠짐). 모두 #387에 넣었다
 - slice: 단위가 8개다. 서버 상한(18)과 설정 화면(07·19·20·23)은 따로 기다릴 필요가 없어 폴더를 둘로 나눴어야 했다
@@ -23,6 +24,7 @@ Reviewed: none
 - build: 서재 다 읽은 책·읽는 책 펼침 상태를 뷰에서 모델로 옮김. 접었다 펼 때 받은 목록을 다시 씀, 서재를 다시 받으면 읽는 책은 접고 다 읽은 책은 펼친 채면 첫 쪽을 다시 받음
 - build: 내 문장 빈 상태는 목록 밖 가운데에 두되 `ScrollView`에 담아 당겨 새로 고침을 남김. 검색창 등은 다 받은 뒤 정말 0개일 때만 숨김
 - build: 해보기 `screen`은 `Group { content }` 뒤에 수식어를 거는 모양 (V15 테스트가 같은 들여쓰기의 사슬 머리를 찾음)
+- build: 해보기 제안 실패 제목 "제안을 만들지 못했어요"는 `.unavailable`(503, 제안 0개)에만. `.failed`(불러오기 실패)는 제목 그대로 (spec 15 "`.unavailable` 등")
 
 ## Changes
 
@@ -50,6 +52,9 @@ Reviewed: none
 | 내 문장 빈 상태에서 당겨 새로 고침이 사라짐 | Medium | fixed | 빈 상태를 `ScrollView`에 담고 `.refreshable` | empty-and-large-text |
 | 다시 받는 동안 검색창이 떨어졌다 붙음 | Medium | fixed | `.loaded`에서 정말 0개일 때만 숨김 | empty-and-large-text |
 | `.searchable` 조건부라 토글 때 목록 상태가 초기화됨 | Medium | kept | 0개 ↔ 1개 이상 넘어갈 때만. 시트·경로는 바깥에 있음 | empty-and-large-text |
+| 실패 제목과 카드 안 `statusTitle`이 같은 말을 두 번 함 | Medium | kept | `statusTitle`은 머지된 `ActionSuggestLoadTests`가 판정함 | honest-labels |
+| `isDone`을 문구 문자열로 가름 | Medium | fixed | `isDone`을 저장하고 문구를 거기서 만듦 | honest-labels |
+| 책 추가 시트가 뜰 때 포커스를 줘도 키보드가 안 뜰 수 있음 | Low | kept | 실기기 확인 몫 | honest-labels |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -66,3 +71,5 @@ Reviewed: none
 - empty-and-large-text: 서재 빈 상태 카드가 사라졌는지(V14는 `ContentUnavailableView` 식 안만 봄)
 - empty-and-large-text: 가장 큰 글자에서 `ViewThatFits`가 실제로 위아래로 바뀌는지, 검색창이 화면에서 숨는지(스크린샷 몫)
 - empty-and-large-text: "서재로 가기"가 서재 탭으로 옮기는지(소스만 봄)
+- honest-labels: S15 체크 원이 실제로 켜지고 VoiceOver가 상태를 읽는지, 원이 보기 전용인지(소스 문자열과 모델만 봄)
+- honest-labels: 책 추가 자동 고침 꺼짐과 제목 칸 커서(소스만 봄), 사진 1장일 때 "마치기", `.failed` 제목
