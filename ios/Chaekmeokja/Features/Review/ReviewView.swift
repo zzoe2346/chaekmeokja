@@ -12,6 +12,13 @@ struct ReviewView: View {
     @State private var manualEdit: ManualEdit?
     @State private var manualText = ""
     @State private var removingManualIndex: Int?
+    /// 고르기·나누기·잇기 곡선(`design-system.md` "움직임"). 너무 빠르면 급해 보이고, 길면 옛 줄이 남아 보인다.
+    private static let rowMotion = Animation.smooth(duration: 0.4)
+    /// 줄이 생기고 없어질 때. 없어지는 줄은 바로 지우고, 새 줄은 자리를 잡은 뒤 드러낸다.
+    private static let rowTransition = AnyTransition.asymmetric(
+        insertion: .opacity.animation(.easeOut(duration: 0.24).delay(0.12)),
+        removal: .opacity.animation(.easeOut(duration: 0.08))
+    )
 
     init(model: ReviewModel) {
         _model = State(initialValue: model)
@@ -119,8 +126,12 @@ struct ReviewView: View {
                 }
             )
             .accessibilityAction(named: "이전 사진") { Task { await model.previous() } }
-            if let notice = model.mergeNotice {
-                mergeBanner(notice)
+            // 띠는 목록 위에 띄운다. 목록 칸을 줄이면 나오고 사라질 때 문장이 들썩인다.
+            .overlay(alignment: .bottom) {
+                if let notice = model.mergeNotice {
+                    mergeBanner(notice)
+                        .padding(.bottom, DSSpacing.s2)
+                }
             }
             bottom
         }
@@ -246,13 +257,17 @@ struct ReviewView: View {
                         .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                     }
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
-                        if offset > 0, rows[offset - 1].isSelected, row.isSelected,
-                            rows[offset - 1].range.end + 1 == row.range.start
-                        {
-                            joinButton(rows[offset - 1].range, row.range)
+                    // 줄 이름은 첫 문장 번호. 나누거나 이어도 위 줄은 같은 줄로 남아 늘고 준다.
+                    ForEach(Array(rows.enumerated()), id: \.element.range.start) { offset, row in
+                        VStack(alignment: .leading, spacing: 0) {
+                            if offset > 0 {
+                                joinSlot(
+                                    rows[offset - 1].range, leftSelected: rows[offset - 1].isSelected, row.range,
+                                    rightSelected: row.isSelected, spacing: DSSpacing.s3)
+                            }
+                            rowView(row)
                         }
-                        rowView(row)
+                        .transition(Self.rowTransition)
                     }
                     if photo.otherSentenceCount > 0 {
                         Button("이 페이지의 다른 문장 \(photo.otherSentenceCount)개 더 보기") {
@@ -266,8 +281,8 @@ struct ReviewView: View {
                 manualInputButton
             }
             // 체크, 묶기, 나누기, 펼치기를 같은 곡선으로 옮긴다. 줄이 생기고 없어질 때는 옅어지며 바뀐다.
-            .animation(.smooth, value: model.rows)
-            .animation(.smooth, value: model.pageRows)
+            .animation(Self.rowMotion, value: model.rows)
+            .animation(Self.rowMotion, value: model.pageRows)
             .animation(.smooth, value: model.isShowingOtherSentences)
             .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
             // 나갔다 다시 들어오면 고른 다른 문장의 글이 없다. 문장을 받아 채운다.
@@ -380,29 +395,34 @@ struct ReviewView: View {
                 }
                 .buttonStyle(.plain)
                 if offset < boundaries.count {
-                    if isSelected {
-                        Button {
-                            model.cut(range, after: boundaries[offset])
-                        } label: {
-                            // 점선 가운데 "나누기" 캡슐. 점선 줄 어디를 눌러도 나뉜다(44pt).
-                            HStack(spacing: DSSpacing.s2) {
-                                dashed
-                                Text("나누기")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(DSColor.brand)
-                                    .padding(.horizontal, DSSpacing.s3)
-                                    .padding(.vertical, DSSpacing.s1)
-                                    .background(DSColor.surface, in: Capsule())
-                                    .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
-                                dashed
-                            }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                    // 고른 묶음은 점선 가운데 "나누기" 캡슐(44pt), 고르지 않은 묶음은 끊기지 않은 옅은 점선만 좁게 둔다.
+                    // 고르기가 바뀌어도 뷰 구조는 그대로 두고 높이, 투명도, 크기만 바꾼다. 줄이 움직이는 동안
+                    // 조각이 따로 나타나거나 옛 자리에 남지 않게. 고르지 않은 묶음에서는 묶음을 고른다.
+                    Button {
+                        switch ReviewCutTap.action(isSelected: isSelected) {
+                        case .cut: model.cut(range, after: boundaries[offset])
+                        case .toggle: onToggle()
                         }
-                        .buttonStyle(.plain)
-                    } else {
-                        Color.clear.frame(height: DSSpacing.s1)
+                    } label: {
+                        ZStack {
+                            dashed
+                                .opacity(isSelected ? 1 : 0.5)
+                            Text("나누기")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(DSColor.brand)
+                                .padding(.horizontal, DSSpacing.s3)
+                                .padding(.vertical, DSSpacing.s1)
+                                .background(DSColor.surface, in: Capsule())
+                                .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
+                                .padding(.horizontal, DSSpacing.s2)
+                                .background(isSelected ? DSColor.brandTint : DSColor.surface)
+                                .opacity(isSelected ? 1 : 0)
+                                .scaleEffect(isSelected ? 1 : 0.6)
+                        }
+                        .frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -435,6 +455,21 @@ struct ReviewView: View {
             .frame(width: Self.checkColumnWidth)
     }
 
+    /// "다시 잇기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
+    private func joinSlot(
+        _ left: ReviewRange, leftSelected: Bool, _ right: ReviewRange, rightSelected: Bool, spacing: CGFloat
+    ) -> some View {
+        let shows = ReviewJoin.shows(left: left, leftSelected: leftSelected, right: right, rightSelected: rightSelected)
+        return joinButton(left, right)
+            // 보일 때는 버튼 높이(최소 44)를 따른다. 큰 글자에서 잘리지 않게.
+            .frame(height: shows ? nil : 0)
+            .clipped()
+            .opacity(shows ? 1 : 0)
+            .padding(.bottom, shows ? spacing : 0)
+            .allowsHitTesting(shows)
+            .accessibilityHidden(!shows)
+    }
+
     /// 나눈 틈: 바로 붙은 두 선택 줄을 다시 잇는다.
     private func joinButton(_ left: ReviewRange, _ right: ReviewRange) -> some View {
         Button {
@@ -453,7 +488,9 @@ struct ReviewView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func rowLabel(_ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body) -> some View {
+    private func rowLabel(
+        _ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body
+    ) -> some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
             checkMark(isSelected)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
@@ -488,27 +525,32 @@ struct ReviewView: View {
                     .font(.subheadline)
                     .dsText()
             }
-            ForEach(Array(rows.enumerated()), id: \.element.id) { offset, row in
-                if offset > 0, rows[offset - 1].isSelected, row.isSelected,
-                    rows[offset - 1].range.end + 1 == row.range.start
-                {
-                    joinButton(rows[offset - 1].range, row.range)
-                }
-                if row.sentences.count > 1 {
-                    bundleRow(
-                        range: row.range, texts: row.sentences.map(\.text),
-                        boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected, tag: row.tag,
-                        style: .body
-                    ) { model.tapSentence(idx: row.range.start) }
-                } else {
-                    Button {
-                        model.tapSentence(idx: row.range.start)
-                    } label: {
-                        rowLabel(row.sentences.first?.text ?? "", isSelected: row.isSelected, tag: row.tag)
+            ForEach(Array(rows.enumerated()), id: \.element.range.start) { offset, row in
+                VStack(alignment: .leading, spacing: 0) {
+                    if offset > 0 {
+                        joinSlot(
+                            rows[offset - 1].range, leftSelected: rows[offset - 1].isSelected, row.range,
+                            rightSelected: row.isSelected, spacing: DSSpacing.s2)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(row.isSelected ? .isSelected : [])
+                    if row.sentences.count > 1 {
+                        bundleRow(
+                            range: row.range, texts: row.sentences.map(\.text),
+                            boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected,
+                            tag: row.tag,
+                            style: .body
+                        ) { model.tapSentence(idx: row.range.start) }
+                    } else {
+                        Button {
+                            model.tapSentence(idx: row.range.start)
+                        } label: {
+                            rowLabel(
+                                row.sentences.first?.text ?? "", isSelected: row.isSelected, tag: row.tag)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(row.isSelected ? .isSelected : [])
+                    }
                 }
+                .transition(Self.rowTransition)
             }
         }
     }
