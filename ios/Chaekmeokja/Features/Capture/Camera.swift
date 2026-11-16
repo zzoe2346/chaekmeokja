@@ -20,7 +20,7 @@ struct SystemCameraAccess: CameraAccess {
 
 /// 뒤 카메라 미리 보기와 사진 찍기. 미리 보기 프레임에서 문서 영역을 찾는다(Vision).
 /// 찍은 사진은 메모리로만 넘기고 사진 보관함에 쓰지 않는다(P-CAP-05).
-final class CameraController: NSObject, @unchecked Sendable {
+final class CameraController: NSObject, CameraSetup, @unchecked Sendable {
     let session = AVCaptureSession()
     private let photoOutput = AVCapturePhotoOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
@@ -50,9 +50,19 @@ final class CameraController: NSObject, @unchecked Sendable {
         }
     }
 
+    /// 뒤 카메라 입력과 출력을 붙인다. 이미 붙었으면 그대로. 기기가 없거나(시뮬레이터) 붙일 수 없으면 false.
+    func configure() async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async { [self] in
+                if session.inputs.isEmpty { configureSession() }
+                continuation.resume(returning: !session.inputs.isEmpty)
+            }
+        }
+    }
+
     func start() {
         queue.async { [self] in
-            if session.inputs.isEmpty { configure() }
+            if session.inputs.isEmpty { configureSession() }
             // 카메라가 없으면(시뮬레이터) 켜지 않는다. 빈 세션을 켜면 실패하며 미리 보기 연결이 메인 스레드를 오래 막는다.
             guard !session.inputs.isEmpty else { return }
             if !session.isRunning { session.startRunning() }
@@ -84,7 +94,7 @@ final class CameraController: NSObject, @unchecked Sendable {
         }
     }
 
-    private func configure() {
+    private func configureSession() {
         session.beginConfiguration()
         session.sessionPreset = .photo
         defer { session.commitConfiguration() }

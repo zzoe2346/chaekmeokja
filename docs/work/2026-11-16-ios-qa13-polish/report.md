@@ -2,12 +2,12 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: build: 먼저 머지할 PR #394
+Stopped: none
 Reviewed: none
 
 ## Read first
 
-- build: #387이 고칠 머지된 테스트를 또 놓쳤다. `ReviewSplitTests` "REV-04 V51", `ReviewOtherSentencesTests` "REV-14 V53"가 "N개 남기고 다음 사진"을 정확히 판정해 단위 6(honest-labels)이 5곳에서 실패한다. 옛·새 값을 둘 다 받게 고치는 #394를 열었다(판정 줄이라 사람 머지). 머지되면 `/build` 이어 가기로 honest-labels를 맞추고 단위 7부터
+- build: #387이 고칠 머지된 테스트를 또 놓쳤다. `ReviewSplitTests` "REV-04 V51", `ReviewOtherSentencesTests` "REV-14 V53"가 "N개 남기고 다음 사진"을 정확히 판정해 단위 6(honest-labels)이 5곳에서 실패한다. 옛·새 값을 둘 다 받게 고치는 #394를 열었고, 사람이 머지해 이어 갔다
 - design: 로그·이벤트에 문장 본문을 남기는 곳이 없고 21은 이미 받은 값을 화면에만 그린다고 정함 (spec Decisions, 위험: 데이터노출, 묻지 않음)
 - build: spec의 "고칠 머지된 테스트"가 17곳이었지만 실제로는 iOS 16개·서버 4개 파일이 부딪혔다(ReviewSelectionStartTests, LibraryModelTests, AccountDeleteTests, FailureCopyTests 등이 빠짐). 모두 #387에 넣었다
 - slice: 단위가 8개다. 서버 상한(18)과 설정 화면(07·19·20·23)은 따로 기다릴 필요가 없어 폴더를 둘로 나눴어야 했다
@@ -25,6 +25,9 @@ Reviewed: none
 - build: 내 문장 빈 상태는 목록 밖 가운데에 두되 `ScrollView`에 담아 당겨 새로 고침을 남김. 검색창 등은 다 받은 뒤 정말 0개일 때만 숨김
 - build: 해보기 `screen`은 `Group { content }` 뒤에 수식어를 거는 모양 (V15 테스트가 같은 들여쓰기의 사슬 머리를 찾음)
 - build: 해보기 제안 실패 제목 "제안을 만들지 못했어요"는 `.unavailable`(503, 제안 0개)에만. `.failed`(불러오기 실패)는 제목 그대로 (spec 15 "`.unavailable` 등")
+- build: 진짜 카메라(`CameraController`)는 `CaptureView`가 갖고, `.task`에서 `useCameraSetup(_:)`으로 모델에 넘긴 뒤 `onAppear()`를 부름. 모델 기본값 `ReadyCameraSetup`은 늘 성공(테스트, 미리 보기). 화면 모델을 만드는 곳(S05, S08)은 그대로
+- build: 시뮬레이터처럼 카메라가 없는 곳에서는 이제 검은 미리 보기 대신 "카메라를 켤 수 없어요"가 뜸
+- build: 첫 사진 표시는 S05 촬영에서 사진이 큐에 들어갈 때(`ReadingModel.photoAdded()`)만 켬. S08 다시 찍기는 이미 사진을 찍은 뒤라 보지 않음
 
 ## Changes
 
@@ -55,6 +58,10 @@ Reviewed: none
 | 실패 제목과 카드 안 `statusTitle`이 같은 말을 두 번 함 | Medium | kept | `statusTitle`은 머지된 `ActionSuggestLoadTests`가 판정함 | honest-labels |
 | `isDone`을 문구 문자열로 가름 | Medium | fixed | `isDone`을 저장하고 문구를 거기서 만듦 | honest-labels |
 | 책 추가 시트가 뜰 때 포커스를 줘도 키보드가 안 뜰 수 있음 | Low | kept | 실기기 확인 몫 | honest-labels |
+| 촬영 화면이 다시 나타나면 미리 보기가 안 켜짐(`isPreviewing` 그대로라 `onChange` 안 불림) | Medium | fixed | `.task` 끝에서 `startPreview()`를 부름(여러 번 불러도 같음) | first-photo-and-camera |
+| 화면이 사라진 뒤 설정이 끝나면 카메라가 켜진 채 남음 | Medium | fixed | `isVisible`일 때만 켬 | first-photo-and-camera |
+| `firstPhotoStore` 기본값 `.standard`라 옛 테스트가 테스트 호스트 UserDefaults에 표시를 씀 | Medium | kept | 팁 값을 보는 테스트는 격리된 defaults를 넘김. 앱은 `.standard`가 맞음 | first-photo-and-camera |
+| "다시 해 보기" 연타로 설정이 겹침 | Low | kept | 이미 붙은 입력은 그대로 둬서 해롭지 않음 | first-photo-and-camera |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -73,3 +80,5 @@ Reviewed: none
 - empty-and-large-text: "서재로 가기"가 서재 탭으로 옮기는지(소스만 봄)
 - honest-labels: S15 체크 원이 실제로 켜지고 VoiceOver가 상태를 읽는지, 원이 보기 전용인지(소스 문자열과 모델만 봄)
 - honest-labels: 책 추가 자동 고침 꺼짐과 제목 칸 커서(소스만 봄), 사진 1장일 때 "마치기", `.failed` 제목
+- first-photo-and-camera: 팁 카드와 카메라 실패 화면이 상태에 묶였는지, "다시 해 보기" 성공 뒤 미리 보기가 켜지는지(V23·V25는 소스 문자열만 봄, 스크린샷 몫)
+- first-photo-and-camera: 진짜 `CameraController.configure()`가 실기기에서 성공하고 실패를 알리는지(가짜 설정만 씀)

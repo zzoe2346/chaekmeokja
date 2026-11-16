@@ -18,6 +18,8 @@ final class ReadingModel {
     private(set) var capture: CaptureModel?
     /// S05 위 `v2-PhotoLimit`(등록이 409 `PHOTO_LIMIT_REACHED`를 받음).
     private(set) var showsPhotoLimit = false
+    /// 타이머 아래 첫 독서 팁(SES-02). 이 기기에서 사진을 큐에 넣은 적이 없으면 보인다.
+    private(set) var showsFirstPhotoTip: Bool
 
     let sessionId: String
     private let sessionAPI: any SessionReadingAPI
@@ -32,6 +34,7 @@ final class ReadingModel {
     private let config: @MainActor () -> AppConfig?
     private let openURL: @MainActor (URL) -> Void
     private let triggerUploads: @MainActor () -> Void
+    private let firstPhotoStore: FirstPhotoStore
     /// 처음 누른 "독서 끝" 시각. 다시 보낼 때도 이 값(SES-03).
     private var endedAt: Date?
 
@@ -48,7 +51,8 @@ final class ReadingModel {
         photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
         config: @escaping @MainActor () -> AppConfig? = { nil },
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
-        triggerUploads: @escaping @MainActor () -> Void = {}
+        triggerUploads: @escaping @MainActor () -> Void = {},
+        firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard)
     ) {
         self.sessionId = sessionId
         self.sessionAPI = sessionAPI
@@ -63,6 +67,8 @@ final class ReadingModel {
         self.config = config
         self.openURL = openURL
         self.triggerUploads = triggerUploads
+        self.firstPhotoStore = firstPhotoStore
+        self.showsFirstPhotoTip = !firstPhotoStore.hasTakenFirstPhoto
     }
 
     /// 들어올 때. 열린 세션이 아니면 갈 곳으로 보낸다.
@@ -102,8 +108,10 @@ final class ReadingModel {
     /// 앞으로 옴. 타이머는 `elapsedText`가 부를 때마다 시각으로 센다.
     func sceneBecameActive() async {}
 
-    /// 촬영 확정 뒤. 서버를 다시 묻지 않고 앱에서 한 장 더한다.
+    /// 촬영 확정 뒤(사진이 업로드 큐에 들어감). 서버를 다시 묻지 않고 앱에서 한 장 더한다.
     func photoAdded() async {
+        firstPhotoStore.markFirstPhoto()
+        showsFirstPhotoTip = false
         setPhotoCount((photoCount ?? 0) + 1)
     }
 
