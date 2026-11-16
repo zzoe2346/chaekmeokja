@@ -71,19 +71,11 @@ struct CaptureView: View {
     }
 
     private var denied: some View {
-        VStack(spacing: DSSpacing.s4) {
-            Image(systemName: "camera.fill")
-                .font(.largeTitle)
-                .foregroundStyle(.white)
-            Text("카메라를 쓸 수 없어요")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Button("설정 열기") { model.openSettings() }
-                .dsPrimary()
-            Button("닫기") { Task { await model.close() } }
-                .dsSecondary()
+        CameraNotice(title: "카메라를 쓸 수 없어요", actionTitle: "설정 열기") {
+            model.openSettings()
+        } close: {
+            Task { await model.close() }
         }
-        .padding(DSSpacing.s4)
     }
 
     /// 미리 보기와 문서 찾기를 켠다. 여러 번 불러도 한 번 켠 것과 같다.
@@ -101,19 +93,11 @@ struct CaptureView: View {
 
     /// 권한은 있는데 카메라를 설정하지 못함(CAP-01). 권한 안내와 같은 틀.
     private var cameraUnavailable: some View {
-        VStack(spacing: DSSpacing.s4) {
-            Image(systemName: "camera.fill")
-                .font(.largeTitle)
-                .foregroundStyle(.white)
-            Text("카메라를 켤 수 없어요")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Button("다시 해 보기") { Task { await model.retryCamera() } }
-                .dsPrimary()
-            Button("닫기") { Task { await model.close() } }
-                .dsSecondary()
+        CameraNotice(title: "카메라를 켤 수 없어요", actionTitle: "다시 해 보기") {
+            Task { await model.retryCamera() }
+        } close: {
+            Task { await model.close() }
         }
-        .padding(DSSpacing.s4)
     }
 
     /// 위 띠: 닫기, 책 제목과 사진 수, 손전등.
