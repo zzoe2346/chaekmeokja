@@ -161,17 +161,20 @@ private struct HighlightDetailContent: View {
                 PhotoThumbnail(state: model.photoState)
                     .task { await model.loadThumbnail() }
             }
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                if let title = model.bookTitle {
-                    Text(title).font(.subheadline.weight(.semibold))
+            // 출처와 날짜는 한 줄, 날짜가 오른쪽(design-system.md 출처 줄, QA13-08).
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                if let source = model.sourceLine {
+                    Text(source).font(.subheadline.weight(.semibold))
                 }
-                if let line = model.dateLine {
-                    Text(line)
+                Spacer(minLength: DSSpacing.s2)
+                if let date = model.dateLine {
+                    Text(date)
                         .font(.footnote)
                         .foregroundStyle(DSColor.inkSecondary)
+                        // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
+                        .layoutPriority(1)
                 }
             }
-            Spacer()
             if model.hasPhoto {
                 Text("원본")
                     .font(.footnote)

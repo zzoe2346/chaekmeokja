@@ -19,7 +19,7 @@ final class ActionDetailModel {
         let id: Int
         /// 문장. 지운 문장이면 "지운 문장".
         let text: String
-        /// "책 제목 132쪽", 쪽이 없으면 "책 제목".
+        /// "책 제목, 132쪽", 쪽이 없으면 "책 제목".
         let label: String
         let isDeleted: Bool
         /// 지운 문장이면 누를 수 없다.
@@ -91,7 +91,7 @@ final class ActionDetailModel {
 
     var sourceCards: [SourceCard] {
         (action?.sources ?? []).enumerated().map { index, source in
-            let label = source.page.map { "\(source.bookTitle) \($0)쪽" } ?? source.bookTitle
+            let label = source.page.map { "\(source.bookTitle), \($0)쪽" } ?? source.bookTitle
             return SourceCard(
                 id: index,
                 text: source.deleted ? "지운 문장" : (source.text ?? ""),

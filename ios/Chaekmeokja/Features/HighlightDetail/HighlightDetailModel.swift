@@ -139,12 +139,17 @@ final class HighlightDetailModel {
 
     var bookTitle: String? { detail?.book?.title }
 
-    /// "132쪽, 10월 24일에 먹음". 쪽수가 없으면 날짜만, 해가 다르면 연도를 붙인다.
+    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 책 제목만, 책이 없으면 nil(design-system.md 출처 줄).
+    var sourceLine: String? {
+        guard let title = bookTitle else { return nil }
+        guard let page = detail?.page else { return title }
+        return "\(title), \(page)쪽"
+    }
+
+    /// 출처 줄 오른쪽 날짜 "10월 24일". 해가 다르면 연도를 붙인다.
     var dateLine: String? {
         guard let detail else { return nil }
-        let date = "\(Self.dateText(detail.savedAt, now: now(), timeZone: timeZone))에 먹음"
-        guard let page = detail.page else { return date }
-        return "\(page)쪽, \(date)"
+        return Self.dateText(detail.savedAt, now: now(), timeZone: timeZone)
     }
 
     var hasPhoto: Bool { detail?.photoId != nil }

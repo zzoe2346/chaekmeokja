@@ -20,11 +20,10 @@ final class MySentencesModel {
         let source: String?
         let savedText: String
 
-        /// 카드 아래 한 줄. "책 제목, 132쪽, 3일 전", 책이 없으면 "3일 전".
-        var footerText: String {
-            guard let source else { return savedText }
-            return "\(source), \(savedText)"
-        }
+        /// 카드 아래 줄 왼쪽 출처. 화면은 출처와 날짜를 따로 그려 날짜를 오른쪽에 둔다(QA13-08).
+        var sourceText: String? { source }
+        /// 카드 아래 줄 오른쪽 날짜 "오늘", "3일 전".
+        var dateText: String { savedText }
     }
 
     /// 빈 상태와 불러오지 못함의 문구.

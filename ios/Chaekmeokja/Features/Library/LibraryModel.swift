@@ -417,7 +417,7 @@ final class LibraryModel {
     var todayReviewSourceText: String? {
         guard let highlight = todayReview?.highlight else { return nil }
         if let page = highlight.page {
-            return "\(highlight.bookTitle) \(page)쪽"
+            return "\(highlight.bookTitle), \(page)쪽"
         }
         return highlight.bookTitle
     }

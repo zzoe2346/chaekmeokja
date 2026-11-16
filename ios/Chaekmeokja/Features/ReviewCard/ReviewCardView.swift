@@ -56,14 +56,18 @@ struct ReviewCardView: View {
                         .sentenceStyle(SentenceLength.tier(quoted).style)
                         .textSelection(.enabled)
                 }
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                // 출처와 날짜는 한 줄, 날짜가 오른쪽(design-system.md 출처 줄, QA13-08).
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                     if let source = model.sourceLine {
                         Text(source).font(.subheadline.weight(.semibold))
                     }
-                    if let eaten = model.eatenLine {
-                        Text(eaten)
+                    Spacer(minLength: DSSpacing.s2)
+                    if let date = model.eatenLine {
+                        Text(date)
                             .font(.footnote)
                             .foregroundStyle(DSColor.inkSecondary)
+                            // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
+                            .layoutPriority(1)
                     }
                 }
                 if let similar = model.similar {
@@ -74,10 +78,24 @@ struct ReviewCardView: View {
                         Button {
                             model.selectSimilar()
                         } label: {
-                            Text(similar.text)
-                                .sentenceStyle(.sentenceMuted)
-                                .foregroundStyle(DSColor.ink)
-                                .multilineTextAlignment(.leading)
+                            // 어디서 왔는지와 누르면 열린다는 것을 보인다(QA13-21). 따옴표는 위 문장에만.
+                            HStack(spacing: DSSpacing.s3) {
+                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                    Text(similar.text)
+                                        .sentenceStyle(.sentenceMuted)
+                                        .foregroundStyle(DSColor.ink)
+                                        .multilineTextAlignment(.leading)
+                                    Text(similar.source)
+                                        .font(.caption)
+                                        .foregroundStyle(DSColor.inkTertiary)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(DSColor.inkTertiary)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
                         }
                     }
                 }
