@@ -20,9 +20,18 @@ Reviewed: none
 
 ## Changes
 
+- text-limit-1000: `conventions.md` `policies` 예시의 두 상한을 단위 8이 아니라 이 단위에서 고쳤다. 머지된 `AppConfigApiTest`가 문서 예시와 서버 설정을 맞대어 봐서, 설정만 바꾸면 실패한다
+
 ## Risk decisions
 
 | Risk | Severity | Decision | Why | PR |
 | --- | --- | --- | --- | --- |
+| 옛 앱이 하드코딩 2000으로 1001~2000자 고친 글을 보내면 422 | Medium | kept | 앱은 상한을 `GET /app-config`로 받음. 서버가 막는 것이 맞음 | text-limit-1000 |
+| 상한을 내리기 전 1000자 넘게 저장된 문장 | Medium | kept | 읽기는 그대로, 고치면 422(V30). 저장된 글은 바뀌지 않음 | text-limit-1000 |
+| 머지된 `My05EditAppConfigTest`가 `isIn(1000, 2000)`으로 느슨함 | Low | kept | 새 `My05AppConfigLimit1000Test`가 정확히 1000을 봄 | text-limit-1000 |
+| 머지된 `Rev10ManualTextsTest` 주석·이름에 옛 값 500 | Low | kept | 단언은 새 상한에서도 맞음. 머지된 테스트는 `/build`가 못 고침 | text-limit-1000 |
 
 ## Not tested
+- text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
+- text-limit-1000: 글자 수를 UTF-16 단위로 세는지 코드포인트로 세는지(이모지 같은 보충 문자)
+- text-limit-1000: 1000자 넘게 저장된 문장의 목록·복습·푸시 조회와 원문 복원(`null`) PATCH

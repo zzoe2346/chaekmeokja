@@ -168,11 +168,11 @@ stateDiagram-v2
   "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
   "policies": {
     "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 1,
-    "manualTextMaxLength": 500, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
+    "manualTextMaxLength": 1000, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
     "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
     "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
     "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100, "reviewManualTextsMax": 10,
-    "highlightEditMaxLength": 2000,
+    "highlightEditMaxLength": 1000,
     "photoClientOcrMaxBytes": 262144, "photoClientOcrMaxLines": 300, "photoClientOcrMaxWordsPerLine": 120,
     "photoClientOcrMaxLineChars": 500
   }
