@@ -35,6 +35,8 @@ final class AppModel {
     private let appVersion: String
     private let tokenStore: any TokenStore
     private let appConfigAPI: any AppConfigAPI
+    /// 시작 요청 제한 시간(`LaunchTimeout`)을 재는 시계. 테스트는 손으로 미는 시계를 넣는다.
+    private let launchClock: any Clock<Duration>
     let meAPI: any MeAPI
     private let configStore: AppConfigStore
     let urlOpener: any URLOpening
@@ -115,8 +117,10 @@ final class AppModel {
         deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI(),
         accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
         actionSuggestionAPI: any ActionSuggestionAPI = NoActionSuggestionAPI(),
-        sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI()
+        sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI(),
+        launchClock: any Clock<Duration> = ContinuousClock()
     ) {
+        self.launchClock = launchClock
         self.actionSuggestionAPI = actionSuggestionAPI
         self.sessionSummaryAPI = sessionSummaryAPI
         self.accountDeleteAPI = accountDeleteAPI
@@ -170,7 +174,9 @@ final class AppModel {
         state = .launching
         let config: AppConfig
         do {
-            config = try await appConfigAPI.appConfig()
+            config = try await LaunchTimeout.run(clock: launchClock) { [appConfigAPI] in
+                try await appConfigAPI.appConfig()
+            }
             configStore.saveConfig(config)
         } catch {
             guard let stored = configStore.loadConfig() else {
@@ -507,7 +513,9 @@ final class AppModel {
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
     private func routeSignedIn(config: AppConfig) async {
         do {
-            let me = try await meAPI.me()
+            let me = try await LaunchTimeout.run(clock: launchClock) { [meAPI] in
+                try await meAPI.me()
+            }
             if configStore.loadUserID() != me.id {
                 // 앞 사용자의 정리가 빠졌어도(강제 종료 등) 그 문장 본문을 남기지 않는다.
                 libraryCache.clear()
