@@ -34,6 +34,11 @@ struct MainTabView: View {
         )
     }
 
+    /// 복습 카드나 세션 화면이 서재를 덮고 있는지. 덮여 있으면 사용자 가이드를 미룬다(IOS-31).
+    static func libraryIsCovered(_ appModel: AppModel) -> Bool {
+        appModel.reviewCard != nil || appModel.presentedSession != nil
+    }
+
     /// 카드를 아래로 밀어 닫아도 X, "확인"과 같이 서재로.
     static func reviewCardBinding(_ appModel: AppModel) -> Binding<ReviewCardModel?> {
         Binding(
@@ -60,7 +65,8 @@ struct MainTabView: View {
                     bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,
                     openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) },
                     sessionStartAPI: appModel.sessionStartAPI,
-                    presentSession: { [appModel] in appModel.presentSession($0) }
+                    presentSession: { [appModel] in appModel.presentSession($0) },
+                    isCovered: { [appModel] in Self.libraryIsCovered(appModel) }
                 )
             )
         case .highlights:
