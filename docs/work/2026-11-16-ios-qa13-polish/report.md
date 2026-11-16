@@ -10,6 +10,8 @@ Reviewed: none
 - build: #387이 고칠 머지된 테스트를 또 놓쳤다. `ReviewSplitTests` "REV-04 V51", `ReviewOtherSentencesTests` "REV-14 V53"가 "N개 남기고 다음 사진"을 정확히 판정해 단위 6(honest-labels)이 5곳에서 실패한다. 옛·새 값을 둘 다 받게 고치는 #394를 열었고, 사람이 머지해 이어 갔다
 - design: 로그·이벤트에 문장 본문을 남기는 곳이 없고 21은 이미 받은 값을 화면에만 그린다고 정함 (spec Decisions, 위험: 데이터노출, 묻지 않음)
 - build: spec의 "고칠 머지된 테스트"가 17곳이었지만 실제로는 iOS 16개·서버 4개 파일이 부딪혔다(ReviewSelectionStartTests, LibraryModelTests, AccountDeleteTests, FailureCopyTests 등이 빠짐). 모두 #387에 넣었다
+- qa: 시뮬레이터(라이트, 시드 데이터, XXXL·접근성 최대)로 Done when 16줄을 봤다. 라이트 모드 카메라 안내에서 주 버튼("다시 해 보기", "설정 열기")이 검은 바탕에 묻혀 `CameraNotice`로 묶고 다크로 그려 고쳤다(first-photo-and-camera 층). 나머지는 맞았다
+- qa: 고치지 않고 본 것: S13 사진 줄이 XXXL에서 출처가 두 줄로 꺾이고 날짜와 "원본"의 높이가 어긋남(14의 범위 밖), S08 첫 열기에서 한 번 "연결되면 되짚어 볼 수 있어요"가 떴다가 다시 열면 정상(재현 안 됨)
 - slice: 단위가 8개다. 서버 상한(18)과 설정 화면(07·19·20·23)은 따로 기다릴 필요가 없어 폴더를 둘로 나눴어야 했다
 
 ## Assumptions
@@ -34,6 +36,7 @@ Reviewed: none
 ## Changes
 
 - text-limit-1000: `conventions.md` `policies` 예시의 두 상한을 단위 8이 아니라 이 단위에서 고쳤다. 머지된 `AppConfigApiTest`가 문서 예시와 서버 설정을 맞대어 봐서, 설정만 바꾸면 실패한다
+- first-photo-and-camera: QA에서 라이트 모드 카메라 안내의 주 버튼이 안 보여, 권한 거절과 카메라 실패 안내를 `CameraNotice` 하나로 묶고 `.environment(\.colorScheme, .dark)`로 그렸다. `CaptureView`의 다크 환경 개수(QA9SourceTests)는 그대로 2
 
 ## Risk decisions
 
