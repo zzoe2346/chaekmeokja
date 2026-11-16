@@ -255,7 +255,7 @@ struct ReviewView: View {
                         rowView(row)
                     }
                     if photo.otherSentenceCount > 0 {
-                        Button("이 페이지의 다른 문장 \(photo.otherSentenceCount)개 보기") {
+                        Button("이 페이지의 다른 문장 \(photo.otherSentenceCount)개 더 보기") {
                             Task { await model.showOtherSentences() }
                         }
                         .font(.subheadline)
