@@ -224,12 +224,18 @@ private struct BookDetailContent: View {
             if model.showsActions {
                 Section("이 책의 해보기") {
                     ForEach(model.actionRows) { row in
+                        // 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
                         Button {
                             model.selectAction(id: row.id)
                         } label: {
-                            twoLineRow(row.content, row.statusText)
+                            Label {
+                                Text(row.content).foregroundStyle(DSColor.ink)
+                            } icon: {
+                                DSCheckMark(isOn: row.isDone, font: nil)
+                            }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityValue(row.statusText)
                     }
                     if let all = model.allActionsText {
                         NavigationLink(all) {
