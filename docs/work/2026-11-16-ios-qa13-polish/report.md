@@ -20,6 +20,7 @@ Reviewed: none
 - build: 계정 지우기 화면은 뒤로 단추를 늘 숨기고 위 "취소"를 나가는 길로 둠 (spec 19가 "취소"를 위 왼쪽에 둬, 푸시 화면의 뒤로 단추와 같은 자리)
 - build: S12 줄의 `sourceText`·`dateText`는 기존 `source`·`savedText`를 돌려주는 계산 속성 (머지된 테스트가 옛 이름을 읽음)
 - build: S13은 사진 썸네일, 출처·날짜 한 줄, "원본" 차례로 둠 (spec 08의 "날짜는 같은 줄 오른쪽"을 따르고 "원본"은 남김)
+- build: 서재 다 읽은 책·읽는 책 펼침 상태를 뷰에서 모델로 옮김. 접었다 펼 때 받은 목록을 다시 씀, 서재를 다시 받으면 읽는 책은 접고 다 읽은 책은 펼친 채면 첫 쪽을 다시 받음
 
 ## Changes
 
@@ -40,6 +41,10 @@ Reviewed: none
 | 연관 문장 줄을 VoiceOver가 문장과 출처 한 덩어리로 읽음 | Medium | kept | 누를 수 있고 꺾쇠는 숨김. 순서는 문장 → 출처로 자연스러움 | source-line |
 | 책이 지워진 문장의 출처가 화면마다 다름(S16 "지운 책", S13·S12 없음) | Medium | kept | 이 층 전부터 다른 동작이고 spec 밖 | source-line |
 | 긴 책 제목에 날짜가 접힘 | Medium | fixed | 날짜 `Text`에 `layoutPriority(1)` | source-line |
+| 다 읽은 책을 접었다 펼 때 첫 쪽 재요청 | Medium | fixed | 받은 목록이 있으면 받지 않음. 새로 고침에서만 다시 받음 | disclosure |
+| 받는 중 서재 새로 고침과 겹치면 낡은 목록이 들어감 | Medium | kept | 이 층 전부터 있던 동작, Verify 밖 | disclosure |
+| 다 읽은 책 머리 버튼 접근성(화살표 읽힘, 높이) | Medium | fixed | 화살표 숨김, 최소 높이 `tapMin`, 펼침 값 | disclosure |
+| 읽는 책 끝까지 받기 요청 수 상한 없음 | Low | kept | 이 층이 만든 위험 아님. 다시 펼 때 0번(V10) | disclosure |
 
 ## Not tested
 - text-limit-1000: 1000자 직접 입력을 확정했을 때 문장 본문이 그대로 저장되는지(REV-08, 상한은 `DraftCodec`에서만 읽음)
@@ -51,3 +56,5 @@ Reviewed: none
 - source-line: S13·S16에서 출처·날짜가 한 줄에 놓이는지(값만 봄, S12만 소스로 배치 확인)
 - source-line: 연관 문장 줄 꺾쇠 위치와 글자 모양, VoiceOver 읽는 순서
 - source-line: 책이 없는 문장의 날짜만 있는 줄
+- disclosure: 머리 버튼·"접기" 버튼이 모델을 부르고 조건대로 보이는지(소스 문자열과 모델만 봄)
+- disclosure: 서재 새로 고침 뒤 펼침 상태, 받는 중 새로 고침과 겹칠 때

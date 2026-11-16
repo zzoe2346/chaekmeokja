@@ -185,6 +185,9 @@ private struct BookDetailContent: View {
                     if let more = model.moreSessionsText {
                         Button(more) { model.showAllSessions() }
                             .foregroundStyle(DSColor.brand)
+                    } else if model.showsCollapseSessions {
+                        Button("접기") { model.hideAllSessions() }
+                            .foregroundStyle(DSColor.brand)
                     }
                     if let limit = model.sessionsLimitText {
                         Text(limit)

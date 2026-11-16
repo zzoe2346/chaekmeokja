@@ -46,10 +46,14 @@ final class LibraryModel {
     private(set) var bookPicker: BookPickerModel?
     private var opensBookAddAfterPicker = false
 
-    /// "읽는 책 N권 모두 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
+    /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
     private(set) var allReadingBooks: [Book]?
     /// 펼친 다 읽은 책.
     private(set) var finishedBooks: [Book] = []
+    /// 다 읽은 책 칸이 펼쳐져 있는지. 머리 오른쪽 화살표가 따른다(QA13-09).
+    private(set) var isFinishedExpanded = false
+    /// 읽는 책을 끝까지 받아 펼쳤는지. 접어도 받은 목록은 남겨 다시 받지 않는다.
+    private(set) var showsAllReadingBooks = false
     private var finishedNextCursor: String?
     private var isLoadingReading = false
     private var isLoadingFinished = false
@@ -121,7 +125,7 @@ final class LibraryModel {
         path.append(.settings)
     }
 
-    /// 읽는 책 카드, 모두 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
+    /// 읽는 책 카드, 더 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
     func openBook(id: String) {
         path.append(.book(id))
     }
@@ -158,8 +162,12 @@ final class LibraryModel {
             library = fresh
             // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
             allReadingBooks = nil
-            if !finishedBooks.isEmpty {
-                Task { await expandFinishedBooks() }
+            showsAllReadingBooks = false
+            if isFinishedExpanded {
+                Task { await loadFirstFinishedPage() }
+            } else {
+                finishedBooks = []
+                finishedNextCursor = nil
             }
             isOffline = false
             phase = .loaded
@@ -255,10 +263,10 @@ final class LibraryModel {
         isAccessibilitySize ? .list : .carousel
     }
 
-    /// 받은 읽는 책, "모두 보기" 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
+    /// 받은 읽는 책, 펼친 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
     var coverBooks: [CoverBook] {
         var books = readingBooks.map { (id: $0.id, title: $0.title, count: $0.highlightCount) }
-        if let all = allReadingBooks {
+        if showsAllReadingBooks, let all = allReadingBooks {
             // 쪽 사이에 목록이 밀려 같은 책이 두 번 와도 표지는 하나만 둔다.
             var known = Set(books.map(\.id))
             for book in all where known.insert(book.id).inserted {
@@ -272,18 +280,28 @@ final class LibraryModel {
         }
     }
 
-    /// 칸 머리 오른쪽 "모두 보기". 받은 책보다 전체가 많고 아직 펼치지 않았을 때만.
+    /// 칸 머리 오른쪽 "N권 더 보기". 받은 책보다 전체가 많고 펼치지 않았을 때만.
     var showsAllReadingButton: Bool { allReadingBooksText != nil }
 
+    /// "N권 더 보기". N은 아직 보이지 않는 책 수(QA13-09).
     var allReadingBooksText: String? {
-        guard let library, allReadingBooks == nil, library.readingBookTotal > library.readingBooks.count else {
+        guard let library, !showsAllReadingBooks, library.readingBookTotal > library.readingBooks.count else {
             return nil
         }
-        return "읽는 책 \(library.readingBookTotal)권 모두 보기"
+        return "\(library.readingBookTotal - library.readingBooks.count)권 더 보기"
+    }
+
+    /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
+    func hideAllReadingBooks() {
+        showsAllReadingBooks = false
     }
 
     /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
     func showAllReadingBooks() async {
+        if allReadingBooks != nil {
+            showsAllReadingBooks = true
+            return
+        }
         guard !isLoadingReading else { return }
         isLoadingReading = true
         defer { isLoadingReading = false }
@@ -298,16 +316,28 @@ final class LibraryModel {
             if let next = cursor, !seen.insert(next).inserted { break }
         } while cursor != nil
         allReadingBooks = books
+        showsAllReadingBooks = true
     }
 
-    /// "다 읽은 책" 펼침. 첫 쪽만 받는다.
+    /// "다 읽은 책" 펼침. 받은 목록이 없을 때만 첫 쪽을 받는다.
     func expandFinishedBooks() async {
+        isFinishedExpanded = true
+        guard finishedBooks.isEmpty else { return }
+        await loadFirstFinishedPage()
+    }
+
+    private func loadFirstFinishedPage() async {
         guard !isLoadingFinished else { return }
         isLoadingFinished = true
         defer { isLoadingFinished = false }
         guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize) else { return }
         finishedBooks = page.items
         finishedNextCursor = page.nextCursor
+    }
+
+    /// "다 읽은 책" 접기. 받은 목록은 남겨 다시 펼 때 받지 않는다. 서재를 다시 받으면 비운다.
+    func collapseFinishedBooks() {
+        isFinishedExpanded = false
     }
 
     /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.

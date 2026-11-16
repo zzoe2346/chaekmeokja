@@ -186,6 +186,15 @@ final class BookDetailModel {
         showsAllSessions = true
     }
 
+    /// 기록을 편 뒤 "접기". 숨길 기록이 있을 때만(QA13-09).
+    var showsCollapseSessions: Bool {
+        showsAllSessions && (book?.sessions.count ?? 0) > Self.previewCount
+    }
+
+    func hideAllSessions() {
+        showsAllSessions = false
+    }
+
     /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
     var sessionsLimitText: String? {
         guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {

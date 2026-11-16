@@ -7,7 +7,6 @@ struct LibraryView: View {
     @State private var model: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppModel.self) private var appModel
-    @State private var isFinishedExpanded = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: LibraryModel) {
@@ -260,12 +259,17 @@ struct LibraryView: View {
                 HStack {
                     Text("읽고 있는 책")
                     Spacer()
-                    if model.showsAllReadingButton {
-                        Button("모두 보기") { Task { await model.showAllReadingBooks() } }
+                    // 그 자리 목록 펼침은 "N권 더 보기", 편 뒤에는 "접기"(QA13-09).
+                    if let more = model.allReadingBooksText {
+                        Button(more) { Task { await model.showAllReadingBooks() } }
                             .font(.subheadline)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
-                            .accessibilityLabel(model.allReadingBooksText ?? "모두 보기")
+                    } else if model.showsAllReadingBooks {
+                        Button("접기") { model.hideAllReadingBooks() }
+                            .font(.subheadline)
+                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
+                            .contentShape(Rectangle())
                     }
                 }
                 // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
@@ -296,7 +300,27 @@ struct LibraryView: View {
     private var finishedSection: some View {
         if let finished = model.finishedBooksText {
             Section {
-                DisclosureGroup(finished, isExpanded: $isFinishedExpanded) {
+                // 해본 것(S14), 책 고르기와 같은 머리: 오른쪽 화살표 하나, 접힘 ⌄ 펼침 ⌃(QA13-09).
+                Button {
+                    if model.isFinishedExpanded {
+                        model.collapseFinishedBooks()
+                    } else {
+                        Task { await model.expandFinishedBooks() }
+                    }
+                } label: {
+                    HStack {
+                        Text(finished)
+                            .foregroundStyle(DSColor.ink)
+                        Spacer()
+                        Image(systemName: model.isFinishedExpanded ? "chevron.up" : "chevron.down")
+                            .foregroundStyle(DSColor.inkSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: DSSpacing.tapMin)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityValue(model.isFinishedExpanded ? "펼침" : "접힘")
+                if model.isFinishedExpanded {
                     ForEach(model.finishedBooks, id: \.id) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
                             .onAppear {
@@ -304,11 +328,6 @@ struct LibraryView: View {
                                     Task { await model.loadMoreFinishedBooks() }
                                 }
                             }
-                    }
-                }
-                .onChange(of: isFinishedExpanded) { _, expanded in
-                    if expanded, model.finishedBooks.isEmpty {
-                        Task { await model.expandFinishedBooks() }
                     }
                 }
             }
