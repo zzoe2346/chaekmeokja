@@ -45,7 +45,12 @@ struct LaunchScreensSourceTests {
 
         // 대조군: 시작 화면(Info.plist UILaunchScreen)의 색과 그림 이름
         let plistURL = Self.iosRoot.appendingPathComponent("Config/Info.plist")
-        let plistData = try Data(contentsOf: plistURL)
+        // Info.plist는 Xcode 전처리를 거친다: `#if`·`#endif` 같은 전처리 줄을 빼고 읽는다
+        let plistText = try String(contentsOf: plistURL, encoding: .utf8)
+            .components(separatedBy: .newlines)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+            .joined(separator: "\n")
+        let plistData = Data(plistText.utf8)
         let plist = try #require(
             try PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any]
         )
