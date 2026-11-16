@@ -115,15 +115,16 @@ struct FirstPhotoAndCameraTests {
 
     @Test(
         """
-        SES-02 V23 ReadingView.swift에 "마음에 든 문장에 표시했다면" 1번, \
-        "그 쪽을 찍어 두세요. 끝나면 문장을 뽑아 정리해요" 1번, "책에 집중해 보세요" 1번(그대로)
+        SES-02 V23 ReadingView.swift에 "표시한 쪽을 찍어 두세요" 1번, \
+        "끝나면 문장을 뽑아 정리해요" 1번, "책에 집중해 보세요" 1번(그대로). 대조군: 옛 문구 "마음에 든 문장에 표시했다면" 0번
         """
     )
     func readingTipCopy() throws {
         let reading = try Self.sourceWithoutComments(at: Self.readingView)
 
-        #expect(Self.count(of: "\"마음에 든 문장에 표시했다면\"", in: reading) == 1)
-        #expect(Self.count(of: "\"그 쪽을 찍어 두세요. 끝나면 문장을 뽑아 정리해요\"", in: reading) == 1)
+        #expect(Self.count(of: "\"표시한 쪽을 찍어 두세요\"", in: reading) == 1)
+        #expect(Self.count(of: "\"끝나면 문장을 뽑아 정리해요\"", in: reading) == 1)
+        #expect(Self.count(of: "\"마음에 든 문장에 표시했다면\"", in: reading) == 0)
         #expect(Self.count(of: "\"책에 집중해 보세요\"", in: reading) == 1)
     }
 
@@ -214,10 +215,30 @@ struct FirstPhotoAndCameraTests {
         #expect(Self.count(of: "\"설정 열기\"", in: capture) == 1)
     }
 
+    // MARK: - CAP-10 위 닫기는 늘 X
+
+    @Test(
+        """
+        CAP-10 V11 CaptureView.swift 위 막대에 xmark 닫기 버튼(접근성 "닫기")이 늘 있고 "완료" 글자 버튼 0번, \
+        CaptureModel.swift에 savedHere 0번. 대조군: 확인 카드의 "완료"(Text) 1번 그대로
+        """
+    )
+    func topCloseIsAlwaysX() throws {
+        let capture = try Self.sourceWithoutComments(at: Self.captureView)
+        let model = try Self.sourceWithoutComments(at: Self.captureModel)
+
+        #expect(Self.count(of: "Button(\"완료\")", in: capture) == 0)
+        #expect(Self.count(of: "savedHere", in: capture) == 0)
+        #expect(Self.count(of: "savedHere", in: model) == 0)
+        #expect(Self.count(of: ".accessibilityLabel(\"닫기\")", in: capture) >= 1)
+        #expect(Self.count(of: "Text(\"완료\")", in: capture) == 1)
+    }
+
     // MARK: - 소스 읽기
 
     private static let readingView = "Chaekmeokja/Features/Reading/ReadingView.swift"
     private static let captureView = "Chaekmeokja/Features/Capture/CaptureView.swift"
+    private static let captureModel = "Chaekmeokja/Features/Capture/CaptureModel.swift"
 
     private static var iosRoot: URL {
         URL(fileURLWithPath: #filePath)

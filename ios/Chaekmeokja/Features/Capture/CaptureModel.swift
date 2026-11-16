@@ -74,8 +74,6 @@ final class CaptureModel {
     private(set) var showsPhotoLimit = false
     private(set) var isProcessing = false
     private(set) var message: String?
-    /// 이 카메라 화면(모델 하나)에서 저장한 사진 수. 1장 이상이면 위 닫기가 "완료"가 된다(CAP-10).
-    private(set) var savedHere = 0
     /// 확인 카드의 사진을 눌러 연 원본 보기(CAP-09, `v2-CaptureOriginal`).
     private(set) var showsOriginal = false
 
@@ -353,7 +351,6 @@ final class CaptureModel {
         }
         clearCard()
         message = nil
-        savedHere += 1
         triggerUploads()
         await onConfirmed()
         if closesAfterSave { finish() }
