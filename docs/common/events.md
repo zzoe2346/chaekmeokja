@@ -13,7 +13,7 @@
 | highlight\_saved | 되짚어 보기 완료 | `detected_by`, `mark_type`, 문장 수, 미리 선택 여부 | 서버(`HIGHLIGHTS`) | REV-02\~03 |
 | preselect\_unchecked / recommendation\_accepted | 저장 시점 | — | 서버(`review_status`) | REV-02, REV-06 |
 | more\_sentences\_opened | 다른 문장 펼침 | 펼친 뒤 더한 개수 | 클라이언트 | REV-14 |
-| group\_split / group\_rejoined | 나누기·다시 합치기 | 묶음 문장 수, 나눈 조각 수 | 클라이언트 | REV-04, REV-05 |
+| group\_split / group\_joined | 나누기·묶기 | 묶음 문장 수, 나눈 조각 수 | 클라이언트 | REV-04, REV-05 |
 | low\_ocr\_resolved | 낮은 인식 사진에서 선택 | `choice`(retake·manual·skip) | 클라이언트 | REV-08, REV-10 |
 | action\_shown / saved / regenerated / skipped / completed | 액션 단계별 | `regenerate_count`(`ACTION_SUGGESTION_STATES.regenerations_used`), 문구 수정 여부 | 서버(`ACTION_ITEMS`, `ACTION_SUGGESTION_STATES`). 아직 기록하지 않음(`work/2026-11-05-action-suggest` Deferred) | ACT-01\~04, MY-06 |
 | highlight\_edited | 문장 상세에서 글자 고침 | `edit_method`(manual·ai), AI 결과를 보고 적용했는지 | 서버(`HIGHLIGHTS`) | MY-05 |
