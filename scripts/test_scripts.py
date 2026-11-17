@@ -925,6 +925,17 @@ class ReviewDigestTest(unittest.TestCase):
         p = run([sys.executable, "-I", str(DIGEST), "--json", "--all"], r.dir)
         self.assertEqual(len(json.loads(p.stdout)[0]["items"]), 4)
 
+    def test_later_in_stack_adnominal_hidden(self):
+        # 2026-11-17-ios-review-grouping report.md의 kept 줄: "맡는다"가 아니라 "맡는 V4"로 써서 몰아 보기에 남았다
+        r = Repo()
+        r.write("docs/work/2026-12-01-book-a/report.md", self.report([], [
+            ("\"다시 잇기\" 문구·주석이 앱 소스에 남음(V4)", "Medium", "단위 2가 맡는 V4. 이 층은 동작만 바꾼다"),
+            ("기기 저장", "Medium", "앱이 맡는 일이다")]))
+        r.commit("docs: report")
+        r.git("update-ref", "refs/remotes/origin/main", "main")
+        texts = [i["text"] for i in self.digest(r)["2026-12-01-book-a"]]
+        self.assertEqual(texts, ["기기 저장 · Medium · 앱이 맡는 일이다 · #1"])
+
     def test_read_first_five_and_total_thirty(self):
         r = Repo()
         for i in range(7):
