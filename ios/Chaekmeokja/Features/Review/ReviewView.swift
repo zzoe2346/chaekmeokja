@@ -126,36 +126,7 @@ struct ReviewView: View {
                 }
             )
             .accessibilityAction(named: "이전 사진") { Task { await model.previous() } }
-            // 띠는 목록 위에 띄운다. 목록 칸을 줄이면 나오고 사라질 때 문장이 들썩인다.
-            .overlay(alignment: .bottom) {
-                if let notice = model.mergeNotice {
-                    mergeBanner(notice)
-                        .padding(.bottom, DSSpacing.s2)
-                }
-            }
             bottom
-        }
-        .animation(.smooth, value: model.mergeNotice)
-    }
-
-    /// "옆 문장과 묶었어요" 띠. 3초 뒤 사라진다.
-    private func mergeBanner(_ notice: MergeNotice) -> some View {
-        HStack {
-            Text("옆 문장과 묶었어요").font(.subheadline)
-            Spacer()
-            Button("따로 두기") { model.keepApart() }
-                .font(.subheadline.weight(.semibold))
-                .dsText()
-        }
-        .padding(.horizontal, DSSpacing.s4)
-        .padding(.vertical, DSSpacing.s2)
-        .glassEffect(.regular, in: .capsule)
-        .padding(.horizontal, DSSpacing.s4)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-        .task(id: notice) {
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            model.dismissMergeNotice()
         }
     }
 

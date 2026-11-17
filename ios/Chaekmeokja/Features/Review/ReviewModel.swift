@@ -74,22 +74,14 @@ struct PhotoSelection: Equatable {
         normalize()
     }
 
-    /// 다른 문장 누르기(REV-14). 든 범위가 있으면 그 범위를 빼고, 없으면 한 문장 범위를 넣고 바로 옆 범위와 합친다.
+    /// 다른 문장 누르기(REV-14). 든 범위가 있으면 그 범위를 빼고, 없으면 한 문장 범위만 넣는다.
+    /// 이웃과 합치지 않는다. 이으려면 두 줄 사이 버튼으로 `join`.
     mutating func tap(_ idx: Int) {
         if let found = ranges.firstIndex(where: { $0.start <= idx && idx <= $0.end }) {
             ranges.remove(at: found)
             return
         }
-        var merged = ReviewRange(start: idx, end: idx)
-        if let left = ranges.firstIndex(where: { $0.end == idx - 1 }) {
-            merged.start = ranges[left].start
-            ranges.remove(at: left)
-        }
-        if let right = ranges.firstIndex(where: { $0.start == idx + 1 }) {
-            merged.end = ranges[right].end
-            ranges.remove(at: right)
-        }
-        ranges.append(merged)
+        ranges.append(ReviewRange(start: idx, end: idx))
         normalize()
     }
 
@@ -120,12 +112,6 @@ struct ReviewPageRow: Identifiable, Equatable {
     var isSelected: Bool
     var tag: String?
     var id: Int { range.start }
-}
-
-/// 이웃 문장과 묶였다는 알림. `idx`는 방금 고른 문장.
-struct MergeNotice: Equatable {
-    var photoId: String
-    var idx: Int
 }
 
 /// 되짚어 보기(S08) 화면 모델.
@@ -168,9 +154,6 @@ final class ReviewModel {
     /// 이 사진에서 나누기·다른 문장으로 생긴 범위. 체크를 풀어도 줄로 남게(사진을 떠나면 비움).
     private var pieces: [String: [ReviewRange]] = [:]
     private(set) var isShowingOtherSentences = false
-    /// "옆 문장과 묶었어요" 띠. 3초 뒤 화면이 지운다.
-    private(set) var mergeNotice: MergeNotice?
-    private var notifiedMergePhotos: Set<String> = []
     private let saveAPI: any ReviewSaveAPI
     private let onRoute: @MainActor (SessionRoute) -> Void
     /// 처음 받은 고르기. 바뀐 것이 있을 때만 저장한다.
@@ -475,7 +458,6 @@ final class ReviewModel {
             pieces[photoId] = nil
         }
         isShowingOtherSentences = false
-        mergeNotice = nil
     }
 
     // MARK: 고르기(REV-02~06·10·14)
@@ -544,37 +526,7 @@ final class ReviewModel {
     }
 
     func tapSentence(idx: Int) {
-        guard let photoId = current?.photoId else { return }
-        let wasSelected = selections[photoId]?.ranges.contains { $0.start <= idx && idx <= $0.end } ?? false
         changeCurrent { $0.tap(idx) }
-        // 고른 문장이 이웃과 묶였으면 사진마다 처음 한 번 알린다.
-        guard !wasSelected, !notifiedMergePhotos.contains(photoId),
-            let merged = selections[photoId]?.ranges.first(where: { $0.start <= idx && idx <= $0.end }),
-            merged.end > merged.start
-        else { return }
-        notifiedMergePhotos.insert(photoId)
-        mergeNotice = MergeNotice(photoId: photoId, idx: idx)
-    }
-
-    /// 띠의 "따로 두기": 방금 고른 문장만 따로 떼어 선택한 채로 둔다.
-    func keepApart() {
-        guard let notice = mergeNotice, current?.photoId == notice.photoId,
-            let range = selections[notice.photoId]?.ranges.first(where: {
-                $0.start <= notice.idx && notice.idx <= $0.end
-            })
-        else {
-            mergeNotice = nil
-            return
-        }
-        var points: [Int] = []
-        if notice.idx > range.start { points.append(notice.idx - 1) }
-        if notice.idx < range.end { points.append(notice.idx) }
-        split(range, after: points)
-        mergeNotice = nil
-    }
-
-    func dismissMergeNotice() {
-        mergeNotice = nil
     }
 
     /// 묶음 가위: 이 문장 뒤에서 나눈다.
