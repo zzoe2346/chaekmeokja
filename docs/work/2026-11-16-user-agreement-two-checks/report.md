@@ -4,7 +4,7 @@ plan: [plan.md](plan.md) · Stack: #381~#385
 
 Stopped: none
 <!-- 스킬이 멈추면 `<스킬>: <이유>`로 바꾼다(예: `ship: PR #82 검사 2`). /queue가 이 줄을 보고 다시 꺼내지 않는다. 이어 가면 none으로 -->
-Reviewed: none
+Reviewed: 2026-11-17
 <!-- 몰아 보기에서 사람이 보면 날짜로 바꾼다(docs/work/README.md "몰아 보기") -->
 
 ## Read first

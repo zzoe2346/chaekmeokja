@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #176~#181 (먼저 머지: #175)
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - ship: `FAIL #177(generated-client) 3 고칠 수 없는 곳을 바꿨다(M): .github/workflows/ios-ci.yml`, `(A): scripts/sync_openapi.sh`. #175가 같은 바이트를 담는다. #175 머지 → `gh stack rebase` → 다시 `/ship`이면 빠진다

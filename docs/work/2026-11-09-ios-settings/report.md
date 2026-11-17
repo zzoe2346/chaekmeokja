@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #235~#241
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - design: `AuthEvent.loggedOut`에도 원격 알림을 해제한다 (spec Decisions, 위험: 데이터노출, 묻지 않음)

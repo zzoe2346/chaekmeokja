@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #367~#368
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - design: 위험 라운드를 사람에게 묻지 않았다. 코디네이터 세션이 맡긴 범위로 부분실패·외부호출·시간 결정을 추천대로 정했다 (spec Decisions)

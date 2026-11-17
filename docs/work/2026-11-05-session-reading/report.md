@@ -2,6 +2,8 @@
 
 plan: [plan.md](plan.md) · 스택: #70, #71, #73~#76
 
+Reviewed: 2026-11-17
+
 ## Assumptions
 
 - slice: `PATCH /books/{bookId}` 응답도 library가 모은다. spec은 GET 컨트롤러만 옮긴다고 했지만, book-library spec이 PATCH 응답을 "GET과 같은 본문"으로 정해 두어 같이 옮긴다(칸만 늘고 URL·기존 칸은 그대로)

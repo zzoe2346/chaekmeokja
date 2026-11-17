@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #349~#351
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - design: 끈 동안 쌓이는 요청이 상한을 쓰지 않는지와 새 상한을 짝으로 봄 (위험: 자원소모, 묻지 않음, spec Decisions)

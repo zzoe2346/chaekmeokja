@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #295~#298
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - design: 확인 카드가 떠 있을 때 위 닫기는 사진을 저장하고 닫는다. 고르지 않은 사진은 메모리에만 두어 앱이 종료되면 그 한 장은 사라진다 (spec Decisions, 위험: 작업유실)
