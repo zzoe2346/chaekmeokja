@@ -2,7 +2,7 @@ import APIClient
 
 /// 되짚어 보기 줄 사이 칸의 규칙. 뷰는 칸을 늘 두고 이 값으로 높이와 동작만 바꾼다(`design-system.md` "움직임").
 
-/// 나눈 자리의 "다시 잇기" 칸을 보일지.
+/// 바로 붙은 두 고른 줄 사이 "묶기" 칸을 보일지.
 enum ReviewJoin {
     /// 바로 붙은 두 줄이 둘 다 골라져 있을 때만 보인다.
     static func shows(left: ReviewRange, leftSelected: Bool, right: ReviewRange, rightSelected: Bool) -> Bool {
