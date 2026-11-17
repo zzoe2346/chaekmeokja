@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #155~#158
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - ship: 스크립트 의심 검사 2. FAIL 줄 그대로: `FAIL #156(openapi-file) 2 16667cf 판정 줄을 지우거나 고치거나 주석으로 감쌌다(server/src/test/java/com/chaekmeokja/common/openapi/OpenApiDocumentTest.java): @TestPropertySource(properties = "chaekmeokja-test.openapi.build=second")`. 근거: `ship_check.py`의 `JUDGMENT`에 `@Test`가 단어 경계 없이 있어 `@TestPropertySource`에도 맞는다. 지운 줄은 테스트 컨텍스트 설정(준비 줄)이고 단언·`@Test`·입력이 아니다(`docs/dev/testing.md` 판정 줄 표). 커밋 16667cf는 `준비 고침` 커밋이다. 고치려면 `JUDGMENT`의 `@Test`를 `@Test\b`로. 같은 실행의 다른 결과: 검사 0 FAIL(main에 #160이 더해짐, rebase로 고칠 수 있음), V 21/21 PASS, red NOTE만, CI 4층 모두 초록. → 오탐 고침 #171(`@Test\b`)이 main에 머지돼 Stopped를 none으로 되돌리고 스택을 main 위에 다시 쌓았다

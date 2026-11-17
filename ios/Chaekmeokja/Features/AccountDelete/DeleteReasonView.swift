@@ -36,7 +36,11 @@ private struct DeleteReasonContent: View {
     var body: some View {
         List {
             Section {
-                Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요")
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요")
+                    Text("바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요")
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
             }
             Section {
                 ForEach(AccountDeleteModel.Reason.allCases) { reason in
@@ -70,22 +74,25 @@ private struct DeleteReasonContent: View {
             } footer: {
                 Text("사유는 계정과 연결하지 않고 남겨요")
             }
-            Section {
-                // 바탕 없는 버튼 줄이라 구분선도 숨긴다. 남기면 가운데 "취소" 글자에 맞춰 반만 그어진다.
-                Button("계속") { Task { await model.requestDelete() } }
-                    .dsPrimary(fullWidth: true)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                Button("취소") { dismiss() }
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
         }
         .listStyle(.insetGrouped)
+        // 다른 시트·푸시 화면처럼 "취소"는 위 왼쪽, 주 버튼은 아래에 고정(QA13-19).
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("취소") { dismiss() }
+                    .disabled(model.isDeleting)
+            }
+        }
+        .safeAreaBar(edge: .bottom) {
+            Button("계속") { Task { await model.requestDelete() } }
+                .dsPrimary(fullWidth: true)
+                .padding(.horizontal, DSSpacing.s4)
+                .padding(.bottom, DSSpacing.s2)
+        }
         .disabled(model.isDeleting)
-        // 뒤로 가기 단추를 숨기면 스택의 가장자리 밀기도 꺼진다.
-        .navigationBarBackButtonHidden(model.isDeleting)
+        // 나가는 길은 위 "취소" 하나다. 뒤로 가기 단추를 숨기면 가장자리 밀기도 꺼져
+        // 지우는 중에 화면을 떠나지 못한다.
+        .navigationBarBackButtonHidden(true)
         .overlay {
             if model.isDeleting {
                 ProgressView()

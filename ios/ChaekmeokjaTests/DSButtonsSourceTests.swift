@@ -34,13 +34,13 @@ struct DSButtonsSourceTests {
     }
 
     @Test(
-        "IOS-25 V12 CaptureView에 .dsSecondary(onSurface: true) 1번 이상, .environment(\\.colorScheme, .dark) 1번 이상, .dsGlass(prominent: true) 1번 / ReviewView에 .dsGlass(prominent: true) 1번 / SummaryView에 .dsPrimary() 1번 이상 / MySentencesView에 .dsText() 1번 이상"
+        "IOS-25 V12 CaptureView에 .dsSecondary(onSurface: true) 1번 이상, .environment(\\.colorScheme, .dark) 1번 이상, .dsGlass(prominent: true) 0번(위 닫기는 늘 X, CAP-10) / ReviewView에 .dsGlass(prominent: true) 1번 / SummaryView에 .dsPrimary() 1번 이상 / MySentencesView에 .dsText() 1번 이상"
     )
     func screensUseDSButtons() throws {
         let capture = Self.withoutCommentLines(try Self.appSource(named: "CaptureView.swift"))
         #expect(Self.count(of: ".dsSecondary(onSurface: true)", in: capture) >= 1)
         #expect(Self.count(of: ".environment(\\.colorScheme, .dark)", in: capture) >= 1)
-        #expect(Self.count(of: ".dsGlass(prominent: true)", in: capture) == 1)
+        #expect(Self.count(of: ".dsGlass(prominent: true)", in: capture) == 0)
 
         let review = Self.withoutCommentLines(try Self.appSource(named: "ReviewView.swift"))
         #expect(Self.count(of: ".dsGlass(prominent: true)", in: review) == 1)

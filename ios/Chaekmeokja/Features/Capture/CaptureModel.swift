@@ -18,6 +18,17 @@ protocol CameraAccess: Sendable {
     func requestAccess() async -> Bool
 }
 
+/// 카메라 입력·출력 붙이기. 진짜는 `CameraController`.
+protocol CameraSetup: Sendable {
+    /// 붙이지 못하면 false.
+    func configure() async -> Bool
+}
+
+/// 기기 없이 늘 성공하는 값. 테스트와 미리 보기에서 쓴다. 화면은 `CaptureView`가 진짜 카메라로 바꾼다.
+struct ReadyCameraSetup: CameraSetup {
+    func configure() async -> Bool { true }
+}
+
 /// 전처리. 진짜는 `PhotoProcessor`.
 protocol PhotoProcessing: Sendable {
     func process(_ data: Data) async throws -> ProcessedPhoto
@@ -54,6 +65,8 @@ enum CaptureCard: Sendable, Equatable {
 final class CaptureModel {
     private(set) var isDenied = false
     private(set) var isPreviewing = false
+    /// 권한은 있는데 카메라 설정이 실패했다(CAP-01). 검은 화면 대신 "카메라를 켤 수 없어요".
+    private(set) var isCameraUnavailable = false
     private(set) var card: CaptureCard?
     private(set) var cardBlurScore: Double?
     /// 떠 있는 카드의 사진. 화면 썸네일.
@@ -61,8 +74,6 @@ final class CaptureModel {
     private(set) var showsPhotoLimit = false
     private(set) var isProcessing = false
     private(set) var message: String?
-    /// 이 카메라 화면(모델 하나)에서 저장한 사진 수. 1장 이상이면 위 닫기가 "완료"가 된다(CAP-10).
-    private(set) var savedHere = 0
     /// 확인 카드의 사진을 눌러 연 원본 보기(CAP-09, `v2-CaptureOriginal`).
     private(set) var showsOriginal = false
 
@@ -71,6 +82,7 @@ final class CaptureModel {
     /// 위 띠 가운데에 보일 책 제목. 모르면 nil.
     let bookTitle: String?
     private let camera: any CameraAccess
+    private var cameraSetup: any CameraSetup
     private let processor: any PhotoProcessing
     private let photoLibrary: any PhotoLibrarySaving
     private let uploadQueue: UploadQueue?
@@ -98,6 +110,7 @@ final class CaptureModel {
         mode: CaptureMode = .normal,
         bookTitle: String? = nil,
         camera: any CameraAccess,
+        cameraSetup: any CameraSetup = ReadyCameraSetup(),
         processor: any PhotoProcessing,
         photoLibrary: any PhotoLibrarySaving,
         uploadQueue: UploadQueue?,
@@ -114,6 +127,7 @@ final class CaptureModel {
         self.mode = mode
         self.bookTitle = bookTitle
         self.camera = camera
+        self.cameraSetup = cameraSetup
         self.processor = processor
         self.photoLibrary = photoLibrary
         self.uploadQueue = uploadQueue
@@ -148,7 +162,7 @@ final class CaptureModel {
 
     /// 카드가 떠 있으면 셔터를 막는다. 카드와 다음 사진이 섞이지 않는다.
     var isShutterEnabled: Bool {
-        card == nil && !isSaving && !isProcessing && !isDenied && !showsPhotoLimit
+        card == nil && !isSaving && !isProcessing && !isDenied && !isCameraUnavailable && !showsPhotoLimit
     }
 
     /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
@@ -161,19 +175,35 @@ final class CaptureModel {
     }
 
     func onAppear() async {
+        let allowed: Bool
         switch await camera.authorization() {
-        case .authorized:
-            grant(true)
-        case .notDetermined:
-            grant(await camera.requestAccess())
-        case .denied, .restricted:
-            grant(false)
+        case .authorized: allowed = true
+        case .notDetermined: allowed = await camera.requestAccess()
+        case .denied, .restricted: allowed = false
         }
+        isDenied = !allowed
+        guard allowed else {
+            isPreviewing = false
+            return
+        }
+        await setUpCamera()
     }
 
-    private func grant(_ allowed: Bool) {
-        isDenied = !allowed
-        isPreviewing = allowed
+    /// 화면이 가진 진짜 카메라로 바꾼다. `onAppear()` 앞에 부른다.
+    func useCameraSetup(_ setup: any CameraSetup) {
+        cameraSetup = setup
+    }
+
+    /// "다시 해 보기": 카메라 설정을 한 번 더 한다.
+    func retryCamera() async {
+        guard isCameraUnavailable else { return }
+        await setUpCamera()
+    }
+
+    private func setUpCamera() async {
+        let ready = await cameraSetup.configure()
+        isCameraUnavailable = !ready
+        isPreviewing = ready
     }
 
     func openSettings() {
@@ -321,7 +351,6 @@ final class CaptureModel {
         }
         clearCard()
         message = nil
-        savedHere += 1
         triggerUploads()
         await onConfirmed()
         if closesAfterSave { finish() }

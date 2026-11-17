@@ -7,7 +7,6 @@ struct LibraryView: View {
     @State private var model: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppModel.self) private var appModel
-    @State private var isFinishedExpanded = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: LibraryModel) {
@@ -23,6 +22,14 @@ struct LibraryView: View {
                 .navigationTitle("서재")
                 .safeAreaInset(edge: .bottom) { startReadingBar }
                 .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            model.openGuide()
+                        } label: {
+                            Label("가이드", systemImage: "questionmark.circle")
+                                .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
+                        }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("설정", systemImage: "gearshape") { model.openSettings() }
                     }
@@ -42,6 +49,9 @@ struct LibraryView: View {
                 BookPickerSheet(model: bookPicker)
             }
         }
+        .sheet(isPresented: $model.isGuidePresented, onDismiss: { model.guideDidDismiss() }) {
+            GuideSheet(isFirstTime: model.guideOpensFirstTime)
+        }
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
@@ -58,6 +68,10 @@ struct LibraryView: View {
         }
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed { Task { await model.sessionDidClose() } }
+        }
+        .onChange(of: MainTabView.libraryIsCovered(appModel)) { _, isCovered in
+            // 알림으로 연 복습 카드나 세션 화면이 닫혀 서재가 드러나면 미뤘던 가이드를 띄운다.
+            if !isCovered { model.presentGuideIfFirstTime() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -232,6 +246,9 @@ struct LibraryView: View {
                     systemImage: "books.vertical",
                     description: Text("독서 시작을 누르고 읽을 책을 추가해 보세요")
                 )
+                // 다른 두 탭처럼 카드 없이 둔다. 다음 할 일은 떠 있는 "독서 시작"(QA13-10).
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
         } else {
             let isCarousel =
@@ -260,12 +277,17 @@ struct LibraryView: View {
                 HStack {
                     Text("읽고 있는 책")
                     Spacer()
-                    if model.showsAllReadingButton {
-                        Button("모두 보기") { Task { await model.showAllReadingBooks() } }
+                    // 그 자리 목록 펼침은 "N권 더 보기", 편 뒤에는 "접기"(QA13-09).
+                    if let more = model.allReadingBooksText {
+                        Button(more) { Task { await model.showAllReadingBooks() } }
                             .font(.subheadline)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
-                            .accessibilityLabel(model.allReadingBooksText ?? "모두 보기")
+                    } else if model.showsAllReadingBooks {
+                        Button("접기") { model.hideAllReadingBooks() }
+                            .font(.subheadline)
+                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
+                            .contentShape(Rectangle())
                     }
                 }
                 // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
@@ -296,7 +318,27 @@ struct LibraryView: View {
     private var finishedSection: some View {
         if let finished = model.finishedBooksText {
             Section {
-                DisclosureGroup(finished, isExpanded: $isFinishedExpanded) {
+                // 해본 것(S14), 책 고르기와 같은 머리: 오른쪽 화살표 하나, 접힘 ⌄ 펼침 ⌃(QA13-09).
+                Button {
+                    if model.isFinishedExpanded {
+                        model.collapseFinishedBooks()
+                    } else {
+                        Task { await model.expandFinishedBooks() }
+                    }
+                } label: {
+                    HStack {
+                        Text(finished)
+                            .foregroundStyle(DSColor.ink)
+                        Spacer()
+                        Image(systemName: model.isFinishedExpanded ? "chevron.up" : "chevron.down")
+                            .foregroundStyle(DSColor.inkSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: DSSpacing.tapMin)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityValue(model.isFinishedExpanded ? "펼침" : "접힘")
+                if model.isFinishedExpanded {
                     ForEach(model.finishedBooks, id: \.id) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
                             .onAppear {
@@ -304,11 +346,6 @@ struct LibraryView: View {
                                     Task { await model.loadMoreFinishedBooks() }
                                 }
                             }
-                    }
-                }
-                .onChange(of: isFinishedExpanded) { _, expanded in
-                    if expanded, model.finishedBooks.isEmpty {
-                        Task { await model.expandFinishedBooks() }
                     }
                 }
             }

@@ -39,8 +39,10 @@ final class BookDetailModel {
     struct ActionRow: Equatable, Identifiable {
         let id: String
         let content: String
-        /// "해볼 것" 또는 "해본 것"
-        let statusText: String
+        /// 체크 원을 채우는지. 원은 보기 전용이다(QA13-11).
+        let isDone: Bool
+        /// "해볼 것" 또는 "해본 것". 화면에는 그리지 않고 VoiceOver 값으로만 쓴다.
+        var statusText: String { isDone ? "해본 것" : "해볼 것" }
     }
 
     /// 지우기가 409 `BOOK_HAS_OPEN_SESSION`일 때의 알림.
@@ -186,6 +188,15 @@ final class BookDetailModel {
         showsAllSessions = true
     }
 
+    /// 기록을 편 뒤 "접기". 숨길 기록이 있을 때만(QA13-09).
+    var showsCollapseSessions: Bool {
+        showsAllSessions && (book?.sessions.count ?? 0) > Self.previewCount
+    }
+
+    func hideAllSessions() {
+        showsAllSessions = false
+    }
+
     /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
     var sessionsLimitText: String? {
         guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {
@@ -211,8 +222,8 @@ final class BookDetailModel {
 
     /// 해볼 것 먼저, 그다음 해본 것, 합쳐 3줄.
     var actionRows: [ActionRow] {
-        let todo = todoActions.map { ActionRow(id: $0.id, content: $0.content, statusText: "해볼 것") }
-        let done = doneActions.map { ActionRow(id: $0.id, content: $0.content, statusText: "해본 것") }
+        let todo = todoActions.map { ActionRow(id: $0.id, content: $0.content, isDone: false) }
+        let done = doneActions.map { ActionRow(id: $0.id, content: $0.content, isDone: true) }
         return Array((todo + done).prefix(Self.previewCount))
     }
 

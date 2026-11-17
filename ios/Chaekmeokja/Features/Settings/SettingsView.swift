@@ -77,8 +77,8 @@ private struct SettingsContent: View {
                 }
             }
             Section {
-                LabeledContent("복습 알림 받기") {
-                    Toggle("복습 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
+                LabeledContent("오늘의 문장 알림 받기") {
+                    Toggle("오늘의 문장 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
                         .labelsHidden()
                 }
                 Button {
@@ -100,7 +100,7 @@ private struct SettingsContent: View {
                         .labelsHidden()
                 }
             } header: {
-                Text("복습 알림")
+                Text("오늘의 문장 알림")
             } footer: {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     if model.isTimePickerOpen {
@@ -109,6 +109,9 @@ private struct SettingsContent: View {
                     Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
                 }
             }
+            // 토글은 시스템 초록이 아닌 강조색(design-system.md 토글, QA10-08).
+            // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다(QA13-20).
+            .tint(DSColor.brand)
 
             Section("계정") {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
@@ -156,8 +159,8 @@ private struct SettingsContent: View {
             }
         }
         .listStyle(.insetGrouped)
-        // 토글은 시스템 초록이 아닌 강조색(design-system.md 토글, QA10-08).
-        .tint(DSColor.brand)
+        // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다(QA13-23).
+        .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
         .alert(
             "올리는 중인 사진이 있어요",
             isPresented: Binding(

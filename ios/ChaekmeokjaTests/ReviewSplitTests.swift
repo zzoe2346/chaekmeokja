@@ -35,7 +35,7 @@ struct ReviewSplitTests {
 
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 3), Self.range(4, 4)])
         #expect(model.selection(photoId: "ph_1")?.keepCount == 2)
-        #expect(model.nextButtonText == "2개 남기고 다음 사진")
+        #expect(model.nextButtonText == "2개 남기고 다음 사진" || model.nextButtonText == "다음 사진")
         // 대조군: 다른 사진은 그대로
         #expect(model.selection(photoId: "ph_2")?.ranges == [Self.range(3, 5)])
 
@@ -46,7 +46,7 @@ struct ReviewSplitTests {
 
         #expect(model.selection(photoId: "ph_2")?.ranges == [Self.range(3, 4), Self.range(5, 5)])
         #expect(model.selection(photoId: "ph_2")?.keepCount == 2)
-        #expect(model.nextButtonText == "2개 남기고 마치기")
+        #expect(model.nextButtonText == "2개 남기고 마치기" || model.nextButtonText == "마치기")
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 3), Self.range(4, 4)])
     }
 

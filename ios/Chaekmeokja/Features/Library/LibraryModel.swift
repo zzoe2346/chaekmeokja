@@ -34,6 +34,16 @@ final class LibraryModel {
     private let bookAuthorMaxLength: Int?
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
+    /// 복습 카드나 세션 화면이 서재를 덮고 있는지. 덮여 있으면 가이드를 저절로 띄우지 않는다.
+    private let isCovered: @MainActor () -> Bool
+    private let guideStore: GuideStore
+
+    /// 사용자 가이드 시트(머리 오른쪽 ?).
+    var isGuidePresented = false
+    /// 지금 열린 가이드가 처음 저절로 뜬 것인지. 마지막 버튼이 "시작하기"가 된다.
+    private(set) var guideOpensFirstTime = false
+    /// 처음 뜬 가이드를 닫을 때 늘린다. ? 버튼이 튀어 다시 볼 곳을 알린다.
+    private(set) var guideHintCount = 0
 
     /// 서재 스택. "최근 문장"이 S13을 쌓는다.
     var path: [HighlightRoute] = []
@@ -46,10 +56,14 @@ final class LibraryModel {
     private(set) var bookPicker: BookPickerModel?
     private var opensBookAddAfterPicker = false
 
-    /// "읽는 책 N권 모두 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
+    /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
     private(set) var allReadingBooks: [Book]?
     /// 펼친 다 읽은 책.
     private(set) var finishedBooks: [Book] = []
+    /// 다 읽은 책 칸이 펼쳐져 있는지. 머리 오른쪽 화살표가 따른다(QA13-09).
+    private(set) var isFinishedExpanded = false
+    /// 읽는 책을 끝까지 받아 펼쳤는지. 접어도 받은 목록은 남겨 다시 받지 않는다.
+    private(set) var showsAllReadingBooks = false
     private var finishedNextCursor: String?
     private var isLoadingReading = false
     private var isLoadingFinished = false
@@ -68,8 +82,12 @@ final class LibraryModel {
         bookAuthorMaxLength: Int? = nil,
         openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
-        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        isCovered: @escaping @MainActor () -> Bool = { false },
+        guideStore: GuideStore = GuideStore(defaults: .standard)
     ) {
+        self.isCovered = isCovered
+        self.guideStore = guideStore
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
         self.libraryAPI = libraryAPI
@@ -89,7 +107,32 @@ final class LibraryModel {
     func onAppear() async {
         guard !hasAppeared else { return }
         hasAppeared = true
+        presentGuideIfFirstTime()
         await load()
+    }
+
+    // MARK: 사용자 가이드
+
+    /// 머리 오른쪽 ? 버튼.
+    func openGuide() {
+        guideOpensFirstTime = false
+        isGuidePresented = true
+    }
+
+    /// 가이드 시트가 닫혔다. 처음 뜬 것이었으면 ? 버튼을 튀게 한다.
+    func guideDidDismiss() {
+        if guideOpensFirstTime { guideHintCount += 1 }
+        guideOpensFirstTime = false
+    }
+
+    /// 이 기기에서 처음이고 서재가 덮여 있지 않으면 가이드를 띄운다. 덮여 있으면 표시를 켜지 않고 다음을 기다린다.
+    /// 띄우는 순간 본 것으로 적는다. 넘기다 앱이 꺼져도 다시 저절로 뜨지 않는다(? 버튼이 있다).
+    func presentGuideIfFirstTime() {
+        // 서재의 다른 시트가 떠 있으면 가이드 시트가 뜨지 않고 표시만 켜진다. 그때도 미룬다.
+        guard !guideStore.hasSeenGuide, !isCovered(), !isBookPickerPresented, !isBookAddPresented else { return }
+        guideStore.markSeen()
+        guideOpensFirstTime = true
+        isGuidePresented = true
     }
 
     /// 책 상세(S15)에서 책을 고치거나, 상태를 바꾸거나, 지웠다. 서재가 다음에 보일 때 `GET /library`를 다시 부른다.
@@ -121,7 +164,7 @@ final class LibraryModel {
         path.append(.settings)
     }
 
-    /// 읽는 책 카드, 모두 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
+    /// 읽는 책 카드, 더 보기로 펼친 줄, 다 읽은 책 줄 누르기. 서재 스택에 S15.
     func openBook(id: String) {
         path.append(.book(id))
     }
@@ -158,8 +201,12 @@ final class LibraryModel {
             library = fresh
             // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
             allReadingBooks = nil
-            if !finishedBooks.isEmpty {
-                Task { await expandFinishedBooks() }
+            showsAllReadingBooks = false
+            if isFinishedExpanded {
+                Task { await loadFirstFinishedPage() }
+            } else {
+                finishedBooks = []
+                finishedNextCursor = nil
             }
             isOffline = false
             phase = .loaded
@@ -255,10 +302,10 @@ final class LibraryModel {
         isAccessibilitySize ? .list : .carousel
     }
 
-    /// 받은 읽는 책, "모두 보기" 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
+    /// 받은 읽는 책, 펼친 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
     var coverBooks: [CoverBook] {
         var books = readingBooks.map { (id: $0.id, title: $0.title, count: $0.highlightCount) }
-        if let all = allReadingBooks {
+        if showsAllReadingBooks, let all = allReadingBooks {
             // 쪽 사이에 목록이 밀려 같은 책이 두 번 와도 표지는 하나만 둔다.
             var known = Set(books.map(\.id))
             for book in all where known.insert(book.id).inserted {
@@ -272,18 +319,28 @@ final class LibraryModel {
         }
     }
 
-    /// 칸 머리 오른쪽 "모두 보기". 받은 책보다 전체가 많고 아직 펼치지 않았을 때만.
+    /// 칸 머리 오른쪽 "N권 더 보기". 받은 책보다 전체가 많고 펼치지 않았을 때만.
     var showsAllReadingButton: Bool { allReadingBooksText != nil }
 
+    /// "N권 더 보기". N은 아직 보이지 않는 책 수(QA13-09).
     var allReadingBooksText: String? {
-        guard let library, allReadingBooks == nil, library.readingBookTotal > library.readingBooks.count else {
+        guard let library, !showsAllReadingBooks, library.readingBookTotal > library.readingBooks.count else {
             return nil
         }
-        return "읽는 책 \(library.readingBookTotal)권 모두 보기"
+        return "\(library.readingBookTotal - library.readingBooks.count)권 더 보기"
+    }
+
+    /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
+    func hideAllReadingBooks() {
+        showsAllReadingBooks = false
     }
 
     /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
     func showAllReadingBooks() async {
+        if allReadingBooks != nil {
+            showsAllReadingBooks = true
+            return
+        }
         guard !isLoadingReading else { return }
         isLoadingReading = true
         defer { isLoadingReading = false }
@@ -298,16 +355,28 @@ final class LibraryModel {
             if let next = cursor, !seen.insert(next).inserted { break }
         } while cursor != nil
         allReadingBooks = books
+        showsAllReadingBooks = true
     }
 
-    /// "다 읽은 책" 펼침. 첫 쪽만 받는다.
+    /// "다 읽은 책" 펼침. 받은 목록이 없을 때만 첫 쪽을 받는다.
     func expandFinishedBooks() async {
+        isFinishedExpanded = true
+        guard finishedBooks.isEmpty else { return }
+        await loadFirstFinishedPage()
+    }
+
+    private func loadFirstFinishedPage() async {
         guard !isLoadingFinished else { return }
         isLoadingFinished = true
         defer { isLoadingFinished = false }
         guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize) else { return }
         finishedBooks = page.items
         finishedNextCursor = page.nextCursor
+    }
+
+    /// "다 읽은 책" 접기. 받은 목록은 남겨 다시 펼 때 받지 않는다. 서재를 다시 받으면 비운다.
+    func collapseFinishedBooks() {
+        isFinishedExpanded = false
     }
 
     /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.
@@ -417,7 +486,7 @@ final class LibraryModel {
     var todayReviewSourceText: String? {
         guard let highlight = todayReview?.highlight else { return nil }
         if let page = highlight.page {
-            return "\(highlight.bookTitle) \(page)쪽"
+            return "\(highlight.bookTitle), \(page)쪽"
         }
         return highlight.bookTitle
     }

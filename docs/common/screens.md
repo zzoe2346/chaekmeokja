@@ -1,6 +1,6 @@
 # 화면
 
-화면 ID는 S01~S19이지만, 그중 S02(온보딩)는 MVP에서 빠지고 S07(소화 중)·S09(직접 선택)는 S08(되짚어 보기) 안으로 합쳐져 **실제로 만드는 화면은 16개**입니다. 따로 들어가는 화면만 ID를 주고, 시트·펼침 영역은 부모 화면의 "주요 요소"에 적습니다. 독서 세션 흐름(S05~S11)이 핵심이고, 나머지는 쌓인 문장과 해보기를 다시 보는 화면입니다.
+화면 ID는 S01~S19이지만, 그중 S07(소화 중)·S09(직접 선택)는 S08(되짚어 보기) 안으로 합쳐져 **실제로 만드는 화면은 17개**입니다. 따로 들어가는 화면만 ID를 주고, 시트·펼침 영역은 부모 화면의 "주요 요소"에 적습니다. 독서 세션 흐름(S05~S11)이 핵심이고, 나머지는 쌓인 문장과 해보기를 다시 보는 화면입니다.
 
 - **모양은 시안, 동작은 기능 명세**(그 기능의 작업 폴더). 둘이 다르면 기능 명세를 따르고 시안을 고친다.
 - 시안에 없는 상태는 "공통" 보드와 기능 명세의 완료 기준, [`../design/design-system.md`](../design/design-system.md)의 컴포넌트로 만든다.
@@ -10,7 +10,7 @@
 앱은 서재(S03)·문장(S12)·해보기(S14) 3개 탭과, 탭 없이 띄우는 독서 세션 한 바퀴로 구성됩니다. 설정(S17)은 서재 우측 상단에서 들어갑니다. 독서 세션 화면(S05\~S11)은 탭을 숨긴 전체 화면으로 띄워 독서에 집중하게 합니다. 세션은 서재에서 시작해 독서 중 ↔ 촬영을 오가다 되짚어 보기, 해보기 제안, 완료 요약을 거쳐 서재로 돌아오고, 복습 카드는 푸시 알림으로만 들어옵니다.
 
 - 로그인은 소셜 로그인만. 이메일 직접 가입은 받지 않는다. 지금은 애플만 만든다(`work/2026-10-30-auth/spec.md` "단계"). 카카오·구글·네이버와 계정 연결은 SEO-16.
-- 온보딩(S02)은 별도 화면 없이 앱 자체를 직관적으로. 필요하면 첫 독서 시작 때 짧은 팁 한 번.
+- 처음 서재에서 사용자 가이드 시트(S02)를 한 번 띄우고, 서재 ? 버튼으로 다시 본다. 첫 독서 팁(SES-02)은 그대로.
 - 직접 선택(S09)은 되짚어 보기 안의 펼침 영역. 텍스트가 길어 불편하면 별도 화면으로 바꾼다.
 - 소화 중(S07)은 되짚어 보기 상단 진행 표시. 남은 사진은 처리가 끝나는 대로 채워진다.
 - 움직이는 화면 흐름: [화면 흐름 애니메이션](https://claude.ai/artifact/GuCTGkVmXpNDTkU5e1ZnFG)(claude.ai, 비공개). 화면 이동 그림은 아래 "화면 이동".
@@ -107,8 +107,8 @@ flowchart LR
 | ID | 화면 | 구분 | 주요 요소 | API |
 | --- | --- | --- | --- | --- |
 | S01 | 로그인 | 시작 | 서비스 소개 한 줄, 로그인 버튼. 계정 연결 안내(AUTH-03), 첫 가입 때 약관 동의(AUTH-04) | `POST /auth/{provider}/login`, `POST /auth/link`, `POST /me/agreements` |
-| S02 | 온보딩 | 시작 | MVP 제외. 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
-| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장"(줄마다 "책 제목, N쪽", QA10-09), 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01) | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
+| S02 | 사용자 가이드 | 시작 | S03 ? 버튼으로 여는 시트, 이 기기에서 서재가 처음 보이면 한 번 저절로. 카드 네 장(표시하며 읽기, 그 쪽 찍기, 남길 문장 고르기, 해보기와 오늘의 문장)을 옆으로 넘긴다(IOS-30, IOS-31). 알림 권한은 처음 문장을 남긴 세션의 완료 요약에서 요청(ACT-06) | — |
+| S03 | 홈 (내 서재) | 메인 | 위에서부터 "이어서 하기"(끝내지 않은 되짚어 보기·고르지 않은 해보기, 있을 때만, 최근 2개 + 더 보기), "오늘의 문장"(있을 때만, 누르면 S16), "읽고 있는 책"(제목으로 만든 색 표지를 가로로 넘김, 큰 글자에서는 세로 줄), "최근 문장"(줄마다 "책 제목, N쪽", QA10-09), 접힌 "다 읽은 책 N권". 독서 시작 버튼(누르면 책 고르기 시트, SES-01). 툴바 오른쪽에 ?(가이드, 누르면 S02)와 설정 | `GET /library`(읽는 책은 최대 20권, `readingBookTotal`이 넘으면 `GET /books?status=reading`으로 모두), 책 고르기 시트 `GET /books`, `POST /sessions` |
 | S04 | 책 추가 | 메인 | 제목·저자 입력 | `POST /books` |
 | S05 | 독서 중 | 독서 세션 | 타이머, 찍은 사진 수, 촬영 버튼, 독서 끝 버튼. 닫기 없음. 독서 끝 말고는 나가는 방법이 없고, 세션이 열려 있으면 앱을 열 때 바로 이 화면으로 온다 | `GET /sessions/{id}`, `POST /sessions/{id}/end` |
 | S06 | 촬영 | 독서 세션 | 카메라, 찍으면 사진과 확인 카드가 뜨고 "완료"(S05로), "다시 찍기", "다음 쪽"(카메라에 남음) 가운데 고른다. 사진을 누르면 원본 보기. 고를 때까지 저장하지 않는다([`ios-capture-confirm`](../work/2026-11-12-ios-capture-confirm/spec.md)). 기기에서 흐림을 검사해 기준보다 흐릴 때만 "다시 찍을까요?" 안내(P-CAP-02). 기준 [`photo-capture`](../work/2026-11-05-photo-capture/spec.md) | `POST /sessions/{id}/photos`, `POST /photos/{id}/uploaded` |
@@ -122,7 +122,7 @@ flowchart LR
 | S14 | 해보기 | 해보기 | 해볼 것·해본 것 목록과 출처 문장 | `GET /actions`, `PATCH /actions/{id}`, `DELETE /actions/{id}`, `POST …/restore` |
 | S15 | 책 상세 | 메인 | 위 막대에 책 제목(QA10-06). 독서 기록(최신 3개, 나머지는 "기록 N개 더 보기", QA10-10), 이 책의 문장과 해보기. 제목·저자 고치기, 다 읽음·다시 읽는 중으로, 삭제(LIB-05, LIB-06). 아래 떠 있는 "이 책으로 독서 시작"(다 읽은 책은 "다시 읽기 시작")이 책 고르기 없이 S05로(LIB-07, [`ios-detail-tidy`](../work/2026-11-12-ios-detail-tidy/spec.md)) | `GET`·`PATCH`·`DELETE /books/{id}`, `GET /highlights?bookId=`, `GET /actions?bookId=`, `POST /sessions` |
 | S16 | 복습 카드 | 알림 | 큰 시트(아래로 밀어 닫으면 X와 같음). 머리 "오늘의 문장", 알림으로 들어온 문장 하나, 연관 있는 문장 1개, 확인 버튼 | `GET /highlights/{id}`, `…/similar` |
-| S17 | 설정 | 설정 | 복습 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
+| S17 | 설정 | 설정 | 오늘의 문장 알림 켜기·시간(30분 단위)·미리보기 숨김, 계정·로그아웃, 계정 지우기(사유 선택 입력), 약관·문의 | `GET /me`, `PATCH /me/settings`, `POST /auth/logout`, `DELETE /me`, `DELETE /me/devices/{deviceId}` |
 | S18 | 해보기 상세 | 해보기 | 해보기 문구, 저장·완료 날짜, 출처 문장과 책·쪽수, "해봤어요" 또는 "해볼 것으로 되돌리기". 고치기와 지우기는 오른쪽 위 더 보기 메뉴: "해보기 고치기"는 고치기 시트, "해보기 지우기"는 확인 알림(MY-07, MY-08, QA8-01) | `GET`·`PATCH`·`DELETE /actions/{id}` |
 | S19 | 업데이트 필요 | 시작 | 앱 버전이 최소 지원 버전보다 낮을 때만 이 화면만 보여 준다. 앱 스토어로 가는 버튼 | `GET /app-config` |
 
@@ -137,6 +137,7 @@ flowchart LR
 | S01 로그인 | 첫 가입: 이용약관, 개인정보 처리방침 동의 | `v2-Agreement` | `work/2026-11-16-user-agreement-two-checks/spec.md` AUTH-04(시안의 나이·AI 처리 줄은 뺀다) |
 | S01 로그인 | Apple 로그인 버튼 하나 | `v2-Login` | `work/2026-10-30-auth/spec.md` AUTH-01 |
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
+| S02 사용자 가이드 | 카드 네 장(그림 1-B, 2-A, 3-B, 4-C, 앱 문구) | `GuideA` ([사용자 가이드 캔버스](https://claude.ai/artifact/KdW9ti7sG2zAhAf8bk9MVD)) | `work/2026-11-17-ios-user-guide/spec.md` IOS-30, IOS-31 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
 | S03 서재·S12 내 문장 | 오늘의 문장 카드와 색 표지, 문장 카드(2026-11-10 새 모양) | `D-Merged`, `Quote-Mark` 1안 ([분위기 시안 캔버스](https://claude.ai/artifact/8xpAtRpFEheq53GFh1Wkny)) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-19~IOS-21 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
@@ -178,7 +179,7 @@ flowchart LR
 | S16 복습 카드 | 연관 있는 문장 1개, 확인 | `v2-ReviewCard` | `work/2026-11-06-reminder-daily-review/spec.md` RVW-03 |
 | S16 복습 카드 | 큰 시트로 띄우기 | `Decide-Sheet` (분위기 시안 캔버스) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-22 |
 | 공통 | 탭 안 아래 화면(S15, S17, 계정 지우기)에서도 탭 바 남김 | `Decide-TabBar` (분위기 시안 캔버스) | IOS-23 |
-| S17 설정 | 복습 알림, 계정, 도움말, 계정 지우기 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
+| S17 설정 | 오늘의 문장 알림, 계정, 도움말, 계정 지우기 | `v2-Settings` | `work/2026-11-04-user-settings/spec.md` SET-01~04, SET-06 |
 | S17 설정 | 기기 알림 꺼짐, 올리는 중이라 로그아웃 막힘 | `v2-SettingsBlocked` | SET-01, SET-04 |
 | S17 설정 | 알림 시간 고르기(30분 단위) | `v2-TimePicker` | SET-01 |
 | S17 계정 지우기 | 1단계 사유 고르기 | `v2-DeleteReason` | SET-05 |

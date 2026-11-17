@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #373~#374
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - ship: 검사 V에서 한 번 멈췄다. V6("앞 폴더 테스트가 그대로 통과")에 `P-DATA-01 V6` 이름의 테스트가 없었다. 사람이 정해(2026-11-15) 뒤 `test(` 커밋으로 V6 테스트를 더했다. 구현 전에도 통과하는 줄이라 구현 전 실패는 보지 않는다

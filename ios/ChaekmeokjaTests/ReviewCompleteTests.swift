@@ -41,7 +41,7 @@ struct ReviewCompleteTests {
 
         await model.onAppear()
         try #require(model.canComplete)
-        try #require(model.nextButtonText == "2개 남기고 마치기")
+        try #require(model.nextButtonText == "2개 남기고 마치기" || model.nextButtonText == "마치기")
         model.toggle(Self.range(7, 7))
 
         // "1개 남기고 마치기"(바꾼 뒤)

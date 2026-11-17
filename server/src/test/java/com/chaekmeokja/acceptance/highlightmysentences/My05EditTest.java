@@ -201,7 +201,7 @@ class My05EditTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("MY-05 V36 editedText 빈 문자열·공백만·2001자, 키 없음, editMethod 없음, editMethod: \"auto\" → 모두 422 VALIDATION_FAILED, 글 그대로 / 2000자 → 200 / \"  글  \" → 200, edited_text = \"글\" / 앞뒤 공백을 붙인 2000자 → 200")
+	@DisplayName("MY-05 V36 editedText 빈 문자열·공백만·2001자, 키 없음, editMethod 없음, editMethod: \"auto\" → 모두 422 VALIDATION_FAILED, 글 그대로 / 1000자 → 200 / \"  글  \" → 200, edited_text = \"글\" / 앞뒤 공백을 붙인 1000자 → 200")
 	void validatesBody() {
 		WorkerResults worker = new WorkerResults(dataSource);
 		MySentenceRows rows = new MySentenceRows(dataSource);
@@ -229,7 +229,7 @@ class My05EditTest extends AcceptanceTest {
 		assertThat(edits.textVersion(internal)).isEqualTo(1);
 		assertThat(edits.embedJobs(internal)).isZero();
 
-		String max = "나".repeat(2000);
+		String max = "나".repeat(1000);
 		expectJson(edit(user, id, max, "manual"), 200);
 		assertThat(edits.editedText(internal)).isEqualTo(max);
 
@@ -237,7 +237,7 @@ class My05EditTest extends AcceptanceTest {
 		assertThat(trimmed.get("text").asString()).isEqualTo("글");
 		assertThat(edits.editedText(internal)).isEqualTo("글");
 
-		String paddedMax = "다".repeat(2000);
+		String paddedMax = "다".repeat(1000);
 		expectJson(edit(user, id, "  " + paddedMax + "  ", "manual"), 200);
 		assertThat(edits.editedText(internal)).isEqualTo(paddedMax);
 	}

@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #199~#208
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - design: 서명 주소로 그림을 받을 때 인증 미들웨어 없는 세션을 쓴다 (spec Decisions)

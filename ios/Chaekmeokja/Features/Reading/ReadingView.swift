@@ -37,6 +37,7 @@ struct ReadingView: View {
             Text("책에 집중해 보세요")
                 .font(.subheadline)
                 .foregroundStyle(DSColor.inkSecondary)
+            if model.showsFirstPhotoTip { firstPhotoTip }
             Spacer()
             if let message = model.message {
                 Text(message)
@@ -97,6 +98,28 @@ struct ReadingView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.sceneBecameActive() } }
         }
+    }
+
+    /// 첫 독서 팁(SES-02). 이 기기에서 사진을 한 장도 찍지 않았을 때만.
+    private var firstPhotoTip: some View {
+        HStack(alignment: .top, spacing: DSSpacing.s3) {
+            Image(systemName: "camera")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(DSColor.brand)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text("표시한 쪽을 찍어 두세요")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DSColor.ink)
+                Text("끝나면 문장을 뽑아 정리해요")
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(DSSpacing.s4)
+        .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
+        .accessibilityElement(children: .combine)
     }
 }
 

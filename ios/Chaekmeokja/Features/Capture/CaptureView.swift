@@ -10,6 +10,8 @@ struct CaptureView: View {
     @State private var isTorchOn = false
     /// 사진을 받는 중. 셔터를 두 번 눌러도 한 장씩(모델의 처리 중 표시 전 틈을 막음).
     @State private var isCapturing = false
+    /// 화면이 떠 있다. 사라진 뒤에 설정이 끝나도 카메라를 켜지 않는다.
+    @State private var isVisible = false
 
     init(model: CaptureModel) {
         _model = State(initialValue: model)
@@ -20,6 +22,8 @@ struct CaptureView: View {
             Color.black.ignoresSafeArea()
             if model.isDenied {
                 denied
+            } else if model.isCameraUnavailable {
+                cameraUnavailable
             } else if model.isPreviewing {
                 // 카메라 앱처럼 위아래 검은 띠에 조작을 모으고, 미리 보기는 가운데에 둔다.
                 // 밝은 종이 위에서도 버튼과 글자가 묻히지 않는다(HIG Materials).
@@ -41,19 +45,19 @@ struct CaptureView: View {
             }
         }
         .task {
+            // 권한이 있으면 모델이 이 카메라를 설정해 보고, 실패하면 "카메라를 켤 수 없어요"를 띄운다(CAP-01).
+            model.useCameraSetup(camera)
             await model.onAppear()
-            if model.isPreviewing {
-                camera.setOnDocument { quad in
-                    let wasFound = documentQuad != nil
-                    documentQuad = quad
-                    if quad != nil, !wasFound {
-                        AccessibilityNotification.Announcement("페이지를 찾았어요").post()
-                    }
-                }
-                camera.start()
-            }
+            // 다시 나타났을 때는 값이 그대로 true라 아래 onChange가 불리지 않는다.
+            startPreview()
         }
-        .onDisappear { camera.stop() }
+        // "다시 해 보기"로 설정에 성공했을 때 미리 보기를 켠다.
+        .onChange(of: model.isPreviewing) { startPreview() }
+        .onAppear { isVisible = true }
+        .onDisappear {
+            isVisible = false
+            camera.stop()
+        }
         .fullScreenCover(
             isPresented: Binding(get: { model.showsOriginal }, set: { if !$0 { model.closeOriginal() } })
         ) { originalViewer }
@@ -67,19 +71,33 @@ struct CaptureView: View {
     }
 
     private var denied: some View {
-        VStack(spacing: DSSpacing.s4) {
-            Image(systemName: "camera.fill")
-                .font(.largeTitle)
-                .foregroundStyle(.white)
-            Text("카메라를 쓸 수 없어요")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Button("설정 열기") { model.openSettings() }
-                .dsPrimary()
-            Button("닫기") { Task { await model.close() } }
-                .dsSecondary()
+        CameraNotice(title: "카메라를 쓸 수 없어요", actionTitle: "설정 열기") {
+            model.openSettings()
+        } close: {
+            Task { await model.close() }
         }
-        .padding(DSSpacing.s4)
+    }
+
+    /// 미리 보기와 문서 찾기를 켠다. 여러 번 불러도 한 번 켠 것과 같다.
+    private func startPreview() {
+        guard isVisible, model.isPreviewing else { return }
+        camera.setOnDocument { quad in
+            let wasFound = documentQuad != nil
+            documentQuad = quad
+            if quad != nil, !wasFound {
+                AccessibilityNotification.Announcement("페이지를 찾았어요").post()
+            }
+        }
+        camera.start()
+    }
+
+    /// 권한은 있는데 카메라를 설정하지 못함(CAP-01). 권한 안내와 같은 틀.
+    private var cameraUnavailable: some View {
+        CameraNotice(title: "카메라를 켤 수 없어요", actionTitle: "다시 해 보기") {
+            Task { await model.retryCamera() }
+        } close: {
+            Task { await model.close() }
+        }
     }
 
     /// 위 띠: 닫기, 책 제목과 사진 수, 손전등.
@@ -92,23 +110,17 @@ struct CaptureView: View {
 
     private var topBarContent: some View {
         HStack(spacing: DSSpacing.s3) {
-            if model.savedHere > 0 {
-                // 이 화면에서 한 장 이상 저장했으면 "완료"로 독서 화면에 간다.
-                Button("완료") { Task { await model.close() } }
-                    .dsGlass(prominent: true)
-            } else {
-                // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
-                Button {
-                    Task { await model.close() }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .accessibilityLabel("닫기")
+            // role: .close는 툴바 밖에서 "닫기" 글자를 그려 원 안에 눌린다. 기호를 직접 넣는다.
+            Button {
+                Task { await model.close() }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
             }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
+            .accessibilityLabel("닫기")
             VStack(spacing: DSSpacing.s1) {
                 if let title = model.bookTitle {
                     Text(title)

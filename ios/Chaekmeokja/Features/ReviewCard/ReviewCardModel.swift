@@ -38,6 +38,8 @@ final class ReviewCardModel: Identifiable {
     struct SimilarRow: Equatable, Identifiable {
         let id: String
         let text: String
+        /// "책 제목, 48쪽". 쪽수가 없으면 책 제목만.
+        let source: String
     }
 
     let highlightId: String
@@ -79,27 +81,29 @@ final class ReviewCardModel: Identifiable {
         detail.map { "\u{201C}\($0.text)\u{201D}" }
     }
 
-    /// "책 제목 132쪽". 쪽수가 없으면 제목만.
+    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 제목만(design-system.md 출처 줄).
     var sourceLine: String? {
         guard let detail else { return nil }
-        let title = detail.book?.title ?? "지운 책"
-        guard let page = detail.page else { return title }
-        return "\(title) \(page)쪽"
+        return Self.source(title: detail.book?.title, page: detail.page)
     }
 
-    /// "오늘 먹음", "어제 먹음", "3일 전에 먹음", "11월 1일에 먹음".
+    /// 출처 줄 오른쪽 날짜 "오늘", "어제", "3일 전", "11월 1일". 이름은 머지된 테스트가 읽어 그대로 둔다.
     var eatenLine: String? {
         guard let detail else { return nil }
-        let text = RelativeDay.text(for: detail.savedAt, now: now(), timeZone: timeZone)
-        switch text {
-        case "오늘", "어제": return "\(text) 먹음"
-        default: return "\(text)에 먹음"
-        }
+        return RelativeDay.text(for: detail.savedAt, now: now(), timeZone: timeZone)
+    }
+
+    private static func source(title: String?, page: Int?) -> String {
+        let title = title ?? "지운 책"
+        guard let page else { return title }
+        return "\(title), \(page)쪽"
     }
 
     /// 연관 있는 문장은 첫 하나만.
     var similar: SimilarRow? {
-        similarItems.first.map { SimilarRow(id: $0.id, text: $0.text) }
+        similarItems.first.map {
+            SimilarRow(id: $0.id, text: $0.text, source: Self.source(title: $0.bookTitle, page: $0.page))
+        }
     }
 
     var statusMessage: String? {

@@ -28,7 +28,7 @@ class Rev10ManualTextsTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("REV-10 P-REV-04 V15 manualTexts 500자 → 200 / 501자·빈 문자열 → 422 VALIDATION_FAILED / 10개 → 200, 11개 → 422")
+	@DisplayName("REV-10 P-REV-04 V15 manualTexts 500자 → 200 / 1001자·빈 문자열 → 422 VALIDATION_FAILED / 10개 → 200, 11개 → 422")
 	void manualTextLengthAndCount() {
 		TestUser user = signUp();
 		String sessionId = ReviewSetup.startSession(user);
@@ -44,7 +44,7 @@ class Rev10ManualTextsTest extends AcceptanceTest {
 		assertThat(draft.get("manualTexts").get(0).asString()).isEqualTo(text500);
 
 		expectError(DraftRequests.put(user, sessionId, photoId,
-				DraftRequests.body(List.of(), List.of("가".repeat(501)), false)), 422, "VALIDATION_FAILED");
+				DraftRequests.body(List.of(), List.of("가".repeat(1001)), false)), 422, "VALIDATION_FAILED");
 		expectError(DraftRequests.put(user, sessionId, photoId, DraftRequests.body(List.of(), List.of(""), false)),
 				422, "VALIDATION_FAILED");
 

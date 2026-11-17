@@ -18,6 +18,7 @@ final class KeyedHighlightListAPI: HighlightsAPI, Sendable {
         var held: [(call: HighlightListCall, continuation: CheckedContinuation<Void, Never>)] = []
         var calls: [HighlightListCall] = []
         var cancelled: [HighlightListCall] = []
+        var arrivalWaiters: [(call: HighlightListCall, continuation: CheckedContinuation<Void, Never>)] = []
     }
 
     private let state: Mutex<State>
@@ -56,6 +57,21 @@ final class KeyedHighlightListAPI: HighlightsAPI, Sendable {
         state.withLock { $0.holds.append(call) }
     }
 
+    /// 이 입력으로 호출이 오면 돌아온다. 이미 왔으면 곧바로 돌아온다.
+    /// 시계로 기다리지 않는다(전체 실행의 부하에서 한도를 넘었다, 2026-11-17 MY-02 V12).
+    /// 오지 않으면 끝나지 않으니, 부르는 테스트에 `.timeLimit`를 둔다.
+    func arrival(bookId: String? = nil, query: String? = nil, cursor: String? = nil) async {
+        let call = HighlightListCall(bookId: bookId, query: query, cursor: cursor)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let arrivedAlready = state.withLock { state -> Bool in
+                if state.calls.contains(call) { return true }
+                state.arrivalWaiters.append((call, continuation))
+                return false
+            }
+            if arrivedAlready { continuation.resume() }
+        }
+    }
+
     /// 이 입력으로 멈춘 호출을 끝내고, 뒤로 오는 같은 입력은 멈추지 않는다.
     func release(bookId: String? = nil, query: String? = nil, cursor: String? = nil) {
         let call = HighlightListCall(bookId: bookId, query: query, cursor: cursor)
@@ -72,10 +88,15 @@ final class KeyedHighlightListAPI: HighlightsAPI, Sendable {
 
     func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage {
         let call = HighlightListCall(bookId: bookId, query: query, cursor: cursor)
-        let (result, shouldHold) = state.withLock { state in
+        let (result, shouldHold, arrived) = state.withLock { state in
             state.calls.append(call)
             let result = state.responses.first { $0.call == call }?.result ?? state.fallback
-            return (result, state.holds.contains(call))
+            let arrived = state.arrivalWaiters.filter { $0.call == call }.map(\.continuation)
+            state.arrivalWaiters.removeAll { $0.call == call }
+            return (result, state.holds.contains(call), arrived)
+        }
+        for waiter in arrived {
+            waiter.resume()
         }
         if shouldHold {
             await withTaskCancellationHandler {

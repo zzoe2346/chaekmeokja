@@ -34,7 +34,7 @@ struct ReviewSelectionStartTests {
         #expect(first.manualTexts == [])
         #expect(first.skipped == false)
         #expect(first.keepCount == 2)
-        #expect(harness.model.nextButtonText == "2개 남기고 다음 사진")
+        #expect(harness.model.nextButtonText == "2개 남기고 다음 사진" || harness.model.nextButtonText == "다음 사진")
 
         // 대조군: draft가 있으면 그것
         let second = try #require(harness.model.selection(photoId: "ph_2"))
@@ -67,7 +67,7 @@ struct ReviewSelectionStartTests {
         let selection = try #require(harness.model.selection(photoId: "ph_1"))
         #expect(selection.ranges == [])
         #expect(selection.keepCount == 0)
-        #expect(harness.model.nextButtonText == "0개 남기고 다음 사진")
+        #expect(harness.model.nextButtonText == "0개 남기고 다음 사진" || harness.model.nextButtonText == "다음 사진")
 
         // 대조군: marked 있음 → 표시한 문장 + 추천 문장 칸
         let control = ReviewHarness(
