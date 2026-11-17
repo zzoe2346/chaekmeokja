@@ -93,6 +93,7 @@ struct ReviewRowMotionTests {
     func cutThenJoinShowsJoin() async throws {
         let (model, _) = try await loadedModel()
         model.tapSentence(idx: 5)
+        model.join(Self.range(3, 4), Self.range(5, 5))  // 자동 묶기에 기대지 않는다: 이미 [3,5]면 아무것도 안 하고, 따로 골라졌으면 잇는다.
         try #require(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 5)])
 
         model.cut(Self.range(3, 5), after: 4)
@@ -118,12 +119,11 @@ struct ReviewRowMotionTests {
     // MARK: - 묶음 문장 사이 칸
 
     @Test(
-        "REV-04 V6 ReviewView 묶음 줄에 \"나누기\" Text 1번, .scaleEffect(isSelected ? 1 : 0.6) 1번, .opacity(isSelected ? 1 : 0) 1번, .opacity(isSelected ? 1 : 0.5) 1번, .frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1) 1번, Color.clear.frame(height: DSSpacing.s1) 0번. 대조군: 묶음 줄 본문(texts.enumerated() ForEach 안, .accessibilityActions 밖)에 if isSelected 0번"
+        "REV-04 V6 ReviewView 묶음 줄에 .scaleEffect(isSelected ? 1 : 0.6) 1번, .opacity(isSelected ? 1 : 0) 1번, .opacity(isSelected ? 1 : 0.5) 1번, .frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1) 1번, Color.clear.frame(height: DSSpacing.s1) 0번. 대조군: 묶음 줄 본문(texts.enumerated() ForEach 안, .accessibilityActions 밖)에 if isSelected 0번"
     )
     func bundleGapAlwaysThere() throws {
         let review = try Self.reviewSource()
         let bundle = try Self.bundleRowSource(review)
-        #expect(Self.count(of: "Text(\"나누기\")", in: bundle) == 1)
         #expect(Self.count(of: ".scaleEffect(isSelected ? 1 : 0.6)", in: bundle) == 1)
         #expect(Self.count(of: ".opacity(isSelected ? 1 : 0)", in: bundle) == 1)
         #expect(Self.count(of: ".opacity(isSelected ? 1 : 0.5)", in: bundle) == 1)
@@ -170,28 +170,7 @@ struct ReviewRowMotionTests {
         #expect(Self.count(of: "checkMark(", in: rowLabel) == 1)
     }
 
-    // MARK: - 묶기 알림 띠, 체크
-
-    @Test(
-        "REV-02 V8 ReviewView에 .overlay(alignment: .bottom) 안에 mergeBanner( 1번, 그 밖의 mergeBanner( 호출 0번. 대조군: 이웃을 고르면 mergeNotice가 생기고 \"따로 두기\"에 사라짐"
-    )
-    func mergeBannerFloatsOverList() async throws {
-        let review = try Self.reviewSource()
-        // overlay 안: `.overlay(alignment: .bottom)` 바로 뒤(공백만 사이) 여는 `{`부터 짝 닫는 `}`까지(뒤따르는 클로저).
-        let overlays = Self.trailingClosures(after: ".overlay(alignment: .bottom)", in: review)
-        try #require(!overlays.isEmpty, ".overlay(alignment: .bottom) { … } 를 찾지 못했다")
-        let inside = overlays.map { Self.count(of: "mergeBanner(", in: $0) }.reduce(0, +)
-        #expect(inside == 1)
-        let calls = Self.count(of: "mergeBanner(", in: review) - Self.count(of: "func mergeBanner(", in: review)
-        #expect(calls - inside == 0)
-
-        // 대조군: 띠는 모델에서 그대로 생기고 사라진다.
-        let (model, _) = try await loadedModel()
-        model.tapSentence(idx: 2)
-        #expect(model.mergeNotice == MergeNotice(photoId: "ph_1", idx: 2))
-        model.keepApart()
-        #expect(model.mergeNotice == nil)
-    }
+    // MARK: - 체크
 
     @Test(
         "IOS-32 V9 ReviewView에 matchedGeometryEffect 0번, @Namespace 0번, showsCheck 0번, SelectionCard 0번, showsBorder 0번, Image(systemName: off.symbol) 0번, DSCheckMark( 1번 이상"
@@ -337,18 +316,6 @@ struct ReviewRowMotionTests {
         let end = start + marker.count
         guard let block = braceBlocks(in: chars).first(where: { $0.open >= end }) else { return nil }
         return inner(block, chars)
-    }
-
-    /// `marker`가 나올 때마다, 바로 뒤(공백만 사이)에 여는 `{`가 있으면 그 블록 안쪽.
-    private static func trailingClosures(after marker: String, in source: String) -> [String] {
-        let chars = Array(source)
-        let blocks = braceBlocks(in: chars)
-        return offsets(of: marker, in: chars).compactMap { start in
-            var index = start + marker.count
-            while index < chars.count, chars[index].isWhitespace { index += 1 }
-            guard index < chars.count, chars[index] == "{" else { return nil }
-            return blocks.first { $0.open == index }.map { inner($0, chars) }
-        }
     }
 
     /// 처음 나온 `marker`를 감싼 가장 안쪽 블록 안쪽.

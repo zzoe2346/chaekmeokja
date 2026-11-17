@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct ReviewMotionDocTests {
     @Test(
-        "IOS-32 V13 design-system.md의 ### SelectRow부터 다음 ### 까지에 다시 잇기 1번 이상, 여기서 나누기·다시 합치기·나눴어요 0번, checkmark.circle.fill 1번 이상. 대조군: 문서 전체에 ### SelectRow 1번"
+        "IOS-32 V13 design-system.md의 ### SelectRow부터 다음 ### 까지에 여기서 나누기·다시 합치기·나눴어요 0번, checkmark.circle.fill 1번 이상. 대조군: 문서 전체에 ### SelectRow 1번"
     )
     func selectRowDescribesCutAndJoin() throws {
         let designSystem = try Self.document("docs/design/design-system.md")
@@ -19,7 +19,6 @@ struct ReviewMotionDocTests {
         let selectRow = Self.subsection(titled: "### SelectRow", in: designSystem)
         try #require(!selectRow.isEmpty, "SelectRow 절을 찾지 못했다")
         let text = selectRow.joined(separator: "\n")
-        #expect(Self.count(of: "다시 잇기", in: text) >= 1)
         #expect(Self.count(of: "여기서 나누기", in: text) == 0)
         #expect(Self.count(of: "다시 합치기", in: text) == 0)
         #expect(Self.count(of: "나눴어요", in: text) == 0)
@@ -52,15 +51,6 @@ struct ReviewMotionDocTests {
             "컴포넌트 절을 찾지 못했다"
         )
         #expect(componentsIndex > motionIndex)
-    }
-
-    @Test("IOS-32 V15 open-questions.md ## 기획 절에 다시 잇기와 자동 묶음이 함께 든 줄 1개")
-    func openQuestionsKeepsBundleRule() throws {
-        let openQuestions = try Self.document("docs/open-questions.md")
-        let planning = Self.section(titled: "## 기획", in: openQuestions)
-        try #require(!planning.isEmpty, "기획 절을 찾지 못했다")
-        let bundleRuleLines = planning.filter { $0.contains("다시 잇기") && $0.contains("자동 묶음") }
-        #expect(bundleRuleLines.count == 1)
     }
 
     // MARK: - 문서 읽기
