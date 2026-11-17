@@ -66,7 +66,7 @@ struct PhotoSelection: Equatable {
         normalize()
     }
 
-    /// 다시 잇기: 바로 붙은 두 선택 범위를 하나로.
+    /// 묶기: 바로 붙은 두 선택 범위를 하나로.
     mutating func join(_ left: ReviewRange, _ right: ReviewRange) {
         guard left.end + 1 == right.start, ranges.contains(left), ranges.contains(right) else { return }
         ranges.removeAll { $0 == left || $0 == right }
@@ -534,7 +534,7 @@ final class ReviewModel {
         split(range, after: [idx])
     }
 
-    /// 나눈 틈의 "다시 잇기".
+    /// 두 고른 줄 사이의 "묶기".
     func join(_ left: ReviewRange, _ right: ReviewRange) {
         changeCurrent { $0.join(left, right) }
     }

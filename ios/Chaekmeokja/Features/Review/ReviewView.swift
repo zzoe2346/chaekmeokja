@@ -378,7 +378,7 @@ struct ReviewView: View {
                         ZStack {
                             dashed
                                 .opacity(isSelected ? 1 : 0.5)
-                            Text("나누기")
+                            Label("나누기", systemImage: "scissors")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(DSColor.brand)
                                 .padding(.horizontal, DSSpacing.s3)
@@ -426,7 +426,7 @@ struct ReviewView: View {
             .frame(width: Self.checkColumnWidth)
     }
 
-    /// "다시 잇기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
+    /// "묶기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
     private func joinSlot(
         _ left: ReviewRange, leftSelected: Bool, _ right: ReviewRange, rightSelected: Bool, spacing: CGFloat
     ) -> some View {
@@ -441,16 +441,17 @@ struct ReviewView: View {
             .accessibilityHidden(!shows)
     }
 
-    /// 나눈 틈: 바로 붙은 두 선택 줄을 다시 잇는다.
+    /// 바로 붙은 두 선택 줄을 한 묶음으로 묶는다. 바탕과 테두리는 나누기 캡슐과 같다.
     private func joinButton(_ left: ReviewRange, _ right: ReviewRange) -> some View {
         Button {
             model.join(left, right)
         } label: {
-            Label("다시 잇기", systemImage: "link")
+            Label("묶기", systemImage: "link")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s3)
                 .padding(.vertical, DSSpacing.s1)
+                .background(DSColor.surface, in: Capsule())
                 .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
