@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #161~#166, #173
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 - slice: 이번 스택은 사람이 시뮬레이터 컴포넌트 보기에서 모양을 본 뒤 머지했다(지휘 세션 요청). 사람이 본 뒤 한글 줄바꿈과 긴 문장 예시를 고치는 층(korean-line-break)을 더했다.

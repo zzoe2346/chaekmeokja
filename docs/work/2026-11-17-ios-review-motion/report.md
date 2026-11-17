@@ -3,7 +3,7 @@
 plan: [plan.md](plan.md) · Stack: #413~#416
 
 Stopped: none
-Reviewed: none
+Reviewed: 2026-11-17
 
 ## Read first
 
