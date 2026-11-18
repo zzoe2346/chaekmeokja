@@ -55,6 +55,9 @@ final class LibraryModel {
     var isBookPickerPresented = false
     private(set) var bookPicker: BookPickerModel?
     private var opensBookAddAfterPicker = false
+    /// 첫 책 카드의 제목 칸(LIB-08). 책 추가 시트와 같은 모델로 넣고 곧바로 독서를 시작한다.
+    /// init 끝에서 콜백을 붙인 모델로 바꾸고, 201 뒤 새로 만들어 칸을 비운다.
+    private(set) var firstBook = BookAddModel(bookAddAPI: NoBookAddAPI(), titleMaxLength: nil, authorMaxLength: nil)
 
     /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
     private(set) var allReadingBooks: [Book]?
@@ -101,6 +104,7 @@ final class LibraryModel {
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
         self.openReviewCard = openReviewCard
+        self.firstBook = makeFirstBook()
     }
 
     // MARK: 불러오기
@@ -481,6 +485,77 @@ final class LibraryModel {
     private func openDuplicateBook(id: String) {
         isBookAddPresented = false
         openBook(id: id)
+    }
+
+    // MARK: 첫 책 카드
+
+    /// 읽는 책이 없는 서재(LIB-08). 다 읽은 책 수와 상관없다. 불러오는 중과 불러오기 실패에는 없다.
+    var showsFirstBookCard: Bool { phase == .loaded && (library?.readingBookTotal ?? 0) == 0 }
+
+    /// 첫 책 카드의 문구. 다 읽은 책이 있으면 "다음 책" 문구.
+    struct FirstBookCard: Equatable {
+        enum Kind: Equatable {
+            case first
+            case next
+        }
+
+        let kind: Kind
+        let title: String
+        let message: String
+    }
+
+    var firstBookCard: FirstBookCard? {
+        guard showsFirstBookCard, let library else { return nil }
+        if library.finishedBookCount > 0 {
+            return FirstBookCard(
+                kind: .next, title: "다음 책을 골라 볼까요?", message: "다음에 읽을 책 제목을 적으면 바로 독서를 시작해요")
+        }
+        return FirstBookCard(
+            kind: .first, title: "첫 책을 골라 볼까요?", message: "지금 읽는 책 제목을 적으면 바로 독서를 시작해요")
+    }
+
+    /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
+    var startButtonTitle: String { showsFirstBookCard ? "추가하고 독서 시작" : "독서 시작" }
+
+    var canTapStartButton: Bool {
+        showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading
+    }
+
+    /// 첫 책 카드로 넣고 시작하는 중. 201 뒤 제목 칸을 새로 비워도, 세션 시작이 끝날 때까지 다른 제목을 넣지 않는다.
+    private var isStartingFirstBook = false
+
+    /// 떠 있는 버튼과 제목 칸의 이동 키. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작, 아니면 `startReading()`.
+    func tapStartButton() async {
+        guard showsFirstBookCard else {
+            startReading()
+            return
+        }
+        guard canTapStartButton else { return }
+        startFailure = nil
+        isStartingFirstBook = true
+        defer { isStartingFirstBook = false }
+        await firstBook.add()
+    }
+
+    private func makeFirstBook() -> BookAddModel {
+        BookAddModel(
+            bookAddAPI: bookAddAPI,
+            titleMaxLength: bookTitleMaxLength,
+            authorMaxLength: bookAuthorMaxLength,
+            onAdded: { [weak self] in self?.firstBookAdded() },
+            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
+            mode: .addAndStart,
+            sessionStartAPI: sessionStartAPI,
+            onStarted: { [weak self] id in self?.bookAddStarted(id: id) },
+            onStartFailed: { [weak self] text in self?.startFailure = text }
+        )
+    }
+
+    /// 첫 책 카드의 201 뒤: 제목 칸을 비우고 서재를 다시 불러온다. 읽는 책이 1권이 되어 카드가 사라진다.
+    /// 세션 시작은 앞 모델이 이어서 한다.
+    private func firstBookAdded() {
+        firstBook = makeFirstBook()
+        Task { await load() }
     }
 
     /// 201 뒤: 시트를 닫고 서재를 다시 불러온다.

@@ -242,15 +242,8 @@ struct LibraryView: View {
     @ViewBuilder
     private var readingSection: some View {
         if model.isEmptyLibrary {
-            Section {
-                ContentUnavailableView(
-                    "아직 읽는 책이 없어요",
-                    systemImage: "books.vertical",
-                    description: Text("독서 시작을 누르고 읽을 책을 추가해 보세요")
-                )
-                // 다른 두 탭처럼 카드 없이 둔다. 다음 할 일은 떠 있는 "독서 시작"(QA13-10).
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+            if let card = model.firstBookCard {
+                FirstBookSection(library: model, card: card)
             }
         } else {
             let isCarousel =
@@ -383,18 +376,107 @@ struct LibraryView: View {
                     .foregroundStyle(DSColor.inkSecondary)
             }
             // 본문 위에 떠 있는 주 동작이라 강조색 유리 버튼(화면당 하나, `Start-Button` A안).
+            // 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다(LIB-08). 버튼은 하나만 둔다.
             Button {
                 appModel.clearLibraryNotice()
-                model.startReading()
+                Task { await model.tapStartButton() }
             } label: {
-                Label("독서 시작", systemImage: "book.fill")
+                Label(model.startButtonTitle, systemImage: "book.fill")
                     .padding(.horizontal, DSSpacing.s2)
             }
             .dsGlass(prominent: true)
             // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(QA4-06).
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .disabled(!model.canStartReading)
+            .disabled(!model.canTapStartButton)
         }
         .padding(DSSpacing.s4)
+    }
+}
+
+/// 읽는 책이 없는 서재의 첫 책 카드(LIB-08, `v2-LibraryEmpty` D안). 제목을 적고 떠 있는 버튼이나 이동 키를 누르면
+/// 책을 넣고 곧바로 독서를 시작한다. 시작 버튼은 떠 있는 것 하나라 이 카드에는 두지 않는다.
+private struct FirstBookSection: View {
+    let library: LibraryModel
+    let card: LibraryModel.FirstBookCard
+
+    var body: some View {
+        @Bindable var book = library.firstBook
+        Section {
+            VStack(spacing: DSSpacing.s4) {
+                HStack(spacing: DSSpacing.s3) {
+                    if card.kind == .next {
+                        finishedSlot
+                    } else {
+                        emptySlot
+                    }
+                    addSlot
+                    emptySlot
+                }
+                .accessibilityHidden(true)
+                .padding(.bottom, DSSpacing.s1)
+                VStack(spacing: DSSpacing.s2) {
+                    Text(card.title)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(DSColor.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(card.message)
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
+                .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    TextField("책 제목", text: $book.title)
+                        // 책 제목은 사전에 없는 낱말이 많다(QA13-12와 같은 까닭).
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .onSubmit { Task { await library.tapStartButton() } }
+                        .padding(.horizontal, DSSpacing.s3)
+                        .frame(minHeight: DSSpacing.tapMin)
+                        .background(DSColor.surfaceSunken, in: .rect(cornerRadius: DSRadius.md))
+                    if let message = book.message {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.warning)
+                    }
+                    if book.showsStartDuplicate {
+                        Button("그 책으로 독서 시작") { Task { await book.startDuplicate() } }
+                            .font(.footnote.weight(.semibold))
+                    }
+                }
+            }
+            .padding(.vertical, DSSpacing.s4)
+        }
+    }
+
+    private static let slotSize = CGSize(width: 56, height: 82)
+
+    private var emptySlot: some View {
+        RoundedRectangle(cornerRadius: DSRadius.sm)
+            .strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            .frame(width: Self.slotSize.width, height: Self.slotSize.height)
+    }
+
+    /// 가운데 칸. 강조색 점선과 +.
+    private var addSlot: some View {
+        RoundedRectangle(cornerRadius: DSRadius.sm)
+            .strokeBorder(DSColor.brand, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            .frame(width: Self.slotSize.width, height: Self.slotSize.height)
+            .overlay {
+                Image(systemName: "plus")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(DSColor.brand)
+            }
+    }
+
+    /// 다 읽은 책이 있을 때 왼쪽 칸. 채운 면과 체크(점선 없음).
+    private var finishedSlot: some View {
+        RoundedRectangle(cornerRadius: DSRadius.sm)
+            .fill(DSColor.surfaceSunken)
+            .frame(width: Self.slotSize.width, height: Self.slotSize.height)
+            .overlay {
+                Image(systemName: "checkmark")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
     }
 }
