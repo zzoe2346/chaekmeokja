@@ -196,6 +196,91 @@ struct MySentencesFilterTests {
         #expect(harness.model.rows.map(\.id) == ["hl_31", "hl_32"])
     }
 
+    @Test(
+        "MY-01 V69 처음 책 목록이 빔(문장 0개) → 시트 \"모든 책 0개\", 책 없음. 뒤에 문장이 생기고 당겨서 새로 고침 → GET /books 다시, 머리 \"최근에 남긴 순, 21개\", 시트에 책 2권"
+    )
+    func refreshReloadsBooks() async throws {
+        let api = KeyedHighlightListAPI(fallback: .success(Fixtures.page([])))
+        let harness = MySentencesFilterHarness(
+            highlightsAPI: api,
+            booksAPI: FakeAllBooksAPI(
+                .success(BookPage(items: [Filter.book(Filter.bookIdA, Filter.titleA, count: 0)], nextCursor: nil)),
+                .success(Fixtures.books)
+            )
+        )
+
+        await harness.model.onAppear()
+
+        #expect(harness.model.allBooksOption.countText == "0개")
+        #expect(harness.model.bookOptions.isEmpty)
+
+        // 되짚어 보기로 문장이 생김
+        api.respond(with: .success(Fixtures.page(Fixtures.highlights(from: 1, count: 3))))
+
+        await harness.model.refresh()
+
+        #expect(harness.booksAPI.cursors == [nil, nil])
+        #expect(harness.model.rows.map(\.id) == ["hl_1", "hl_2", "hl_3"])
+        #expect(harness.model.header == "최근에 남긴 순, 21개")
+        #expect(
+            harness.model.allBooksOption
+                == MySentencesModel.BookOption(bookId: nil, title: "모든 책", countText: "21개"))
+        #expect(
+            harness.model.bookOptions == [
+                MySentencesModel.BookOption(bookId: Filter.bookIdA, title: Filter.titleA, countText: "12개"),
+                MySentencesModel.BookOption(bookId: Filter.bookIdB, title: Filter.titleB, countText: "9개"),
+            ])
+    }
+
+    @Test(
+        "MY-01 V70 첫 책 목록 응답이 늦게 옴(빈 목록) → 새로 고침으로 받은 책 2권이 남음. 대조군: 책 목록을 못 받은 채 칩을 누름 → GET /books 다시, 책 2권. 받은 뒤에는 더 부르지 않음"
+    )
+    func lateBooksResponseDoesNotOverwrite() async throws {
+        let empty = BookPage(items: [], nextCursor: nil)
+        let booksAPI = HeldFirstAllBooksAPI(.success(empty), .success(Fixtures.books))
+        let model = MySentencesModel(
+            highlightsAPI: allBooksAPI(),
+            booksAPI: booksAPI,
+            now: { Fixtures.now },
+            timeZone: Fixtures.seoul
+        )
+
+        let appear = Task { await model.onAppear() }
+        let deadline = ContinuousClock.now + .seconds(5)
+        while booksAPI.callCount < 1, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        await model.refresh()
+        #expect(model.header == "최근에 남긴 순, 21개")
+
+        // 앞 책 목록(빈 목록)이 나중에 옴
+        booksAPI.releaseFirst()
+        await appear.value
+
+        #expect(model.header == "최근에 남긴 순, 21개")
+        #expect(model.bookOptions.count == 2)
+
+        // 대조군: 책 목록을 못 받은 채 칩을 누름
+        let control = MySentencesFilterHarness(
+            highlightsAPI: allBooksAPI(),
+            booksAPI: FakeAllBooksAPI(.failure(Fixtures.offline), .success(Fixtures.books))
+        )
+        await control.model.onAppear()
+        #expect(control.model.header == "최근에 남긴 순")
+
+        await control.model.openBookSheet()
+
+        #expect(control.model.isBookSheetPresented)
+        #expect(control.booksAPI.cursors == [nil, nil])
+        #expect(control.model.bookOptions.count == 2)
+
+        control.model.isBookSheetPresented = false
+        await control.model.openBookSheet()
+
+        #expect(control.booksAPI.cursors == [nil, nil])
+    }
+
     @Test("MY-01 V67 MySentencesView(bookId: A)로 엶 → 첫 요청 bookId=A, 칩 글자 A 제목. 대조군: bookId nil → bookId 없이 첫 쪽")
     func opensFilteredByGivenBook() async throws {
         let harness = MySentencesFilterHarness(highlightsAPI: allBooksAPI(), bookId: Filter.bookIdA)
