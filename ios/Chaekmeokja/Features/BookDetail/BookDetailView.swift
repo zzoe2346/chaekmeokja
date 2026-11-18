@@ -55,6 +55,10 @@ struct BookDetailView: View {
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed, let model { Task { await model.sessionDidClose() } }
         }
+        // 문장 상세에서 고치거나 지우면 "이 책의 문장"과 개수를 다시 받는다. 서재, 내 문장과 같은 알림.
+        .onChange(of: appModel.lastHighlightChange) { _, event in
+            if event != nil, let model { Task { await model.highlightDidChange() } }
+        }
         .onAppear {
             if hasAppeared, let model {
                 Task { await model.returnedFromAction() }
