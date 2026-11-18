@@ -200,12 +200,12 @@ node-exporter:9100 ──────────────┘                
 | 서비스 | `mem_limit` | 하는 일 |
 | --- | --- | --- |
 | `prometheus` | 256m | 긁고 보관한다. 볼륨 `prometheus-data` |
-| `grafana` | 384m | 대시보드·알림. 데이터 소스, 대시보드, 알림 규칙은 파일로 올린다(화면에서 고쳐도 남지 않는다). 볼륨 `grafana-data` |
+| `grafana` | 512m | 대시보드·알림. 데이터 소스, 대시보드, 알림 규칙은 파일로 올린다(화면에서 고쳐도 남지 않는다). 볼륨 `grafana-data` |
 | `postgres-exporter` | 64m | DB 지표, `pg_stat_statements`, 작업 큐(`queries.yaml`). 읽기 역할 `chaekmeokja_monitor`로 붙는다 |
 | `node-exporter` | 64m | VM(2단계는 인스턴스)의 CPU·메모리·디스크. 맥북 본체 디스크·배터리는 보지 않는다 |
 
 - 어느 것도 `ports:`가 없다. 서버 지표는 관리 포트 8081에만 있고 Tunnel은 8080만 가리킨다(`server/src/main/resources/application-ops.yml`).
-- VM 메모리 5GB 중 서버·워커·DB 3GB, cloudflared 256MB, 지표 넷 약 770MB.
+- VM 메모리 5GB 중 서버·워커·DB 3GB, cloudflared 256MB, 지표 넷 약 900MB.
 
 ### 무엇을 보나
 
