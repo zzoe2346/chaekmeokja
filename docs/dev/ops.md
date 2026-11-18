@@ -139,7 +139,7 @@ docker compose logs -f server
    ```
 
 3. 관리 콘솔(login.tailscale.com) → Machines → `chaekmeokja-ops` → Disable key expiry. 끄지 않으면 키가 만료되어 붙지 않는다.
-4. Access controls의 기본 SSH 규칙(`check`, 내 기기끼리, root가 아닌 계정)을 그대로 둔다. `check`는 정해진 시간마다 브라우저로 다시 확인한다.
+4. Access controls의 기본 SSH 규칙(`check`, 내 기기끼리, `autogroup:nonroot`와 `root`)을 그대로 둔다. `check`는 정해진 시간마다 브라우저로 다시 확인한다. 기본 규칙은 root 접속도 허용한다. 뺄지는 SEO-106에서 다시 본다.
 5. 개발 Mac에 Tailscale 앱을 깔고 같은 계정으로 로그인한다.
 6. 개발 Mac에서 들어간다. 처음과 `check` 시간이 지난 뒤에는 브라우저 확인 주소가 뜬다.
 
