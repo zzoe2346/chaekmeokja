@@ -107,7 +107,7 @@ docker compose logs -f server
   ```
 
 - **자동 업데이트 끔**: 시스템 설정 → 일반 → 소프트웨어 업데이트 → 자동 업데이트(ⓘ)에서 모두 끈다. 보안 패치는 한 달에 한 번 직접 보고 `fdesetup authrestart`로 다시 켠다. App Store 자동 업데이트도 끈다.
-- **방화벽**: 들어오는 연결을 모두 막는다. cloudflared는 나가는 연결만 쓴다.
+- **방화벽**: 들어오는 연결을 모두 막는다. cloudflared와 tailscaled는 맥북에서 바깥으로 연결을 연다.
 
   ```bash
   sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
@@ -115,9 +115,50 @@ docker compose logs -f server
   sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on
   ```
 
-- **공유 끔**: 시스템 설정 → 일반 → 공유에서 화면 공유, 파일 공유, 원격 로그인, AirPlay 수신 모두 끈다. AirDrop은 "끔".
+- **공유 끔**: 시스템 설정 → 일반 → 공유에서 화면 공유, 파일 공유, 원격 로그인, AirPlay 수신 모두 끈다. AirDrop은 "끔". 원격 접속은 아래 "원격 접속"의 Tailscale SSH로 하고, 원격 로그인(sshd)은 켜지 않는다.
 - **배터리**: 충전 상한 도구(예: AlDente)로 80% 안팎에 묶는다. 통풍되는 곳에 둔다.
-- **확인**: 같은 와이파이의 다른 기기에서 `nmap -Pn <맥북 IP>`를 돌려 열린 포트가 없는지 본다.
+- **확인**: 같은 와이파이의 다른 기기에서 `nmap -Pn <맥북 IP>`를 돌려 열린 포트가 없는지 본다. 아래 "원격 접속"을 마친 뒤에도 다시 본다.
+
+## 원격 접속 (사람이 한다)
+
+개발 Mac에서 운영 맥북에 SSH로 들어간다. 맥북에는 오픈소스 `tailscaled`를 시스템 데몬으로 띄워 로그인 전에도 붙는다. 왜 이 방식인지는 [ADR 0035](decisions/0035-ops-remote-access-tailscale.md).
+
+```
+개발 Mac(Tailscale 앱) ──WireGuard──▶ 맥북 tailscaled(Tailscale SSH) ──▶ 운영 계정 셸
+                       (공개 주소 없음. 직접 못 붙으면 Tailscale 중계를 지난다)
+```
+
+1. Tailscale 계정을 만든다(개인 무료). 로그인에 쓰는 계정(Google, GitHub, Apple)에 2단계 인증을 켠다.
+2. 맥북 운영 계정에서 오픈소스 데몬을 띄운다. App Store·standalone 앱은 로그인해야 뜨고 SSH 서버가 될 수 없어 쓰지 않는다.
+
+   ```bash
+   brew install tailscale
+   sudo brew services start tailscale                   # LaunchDaemon. 로그인 전에 뜬다
+   sudo tailscale up --ssh --hostname chaekmeokja-ops   # 나온 주소를 다른 기기 브라우저로 열어 로그인
+   tailscale status
+   ```
+
+3. 관리 콘솔(login.tailscale.com) → Machines → `chaekmeokja-ops` → Disable key expiry. 끄지 않으면 키가 만료되어 붙지 않는다.
+4. Access controls의 기본 SSH 규칙(`check`, 내 기기끼리, root가 아닌 계정)을 그대로 둔다. `check`는 정해진 시간마다 브라우저로 다시 확인한다.
+5. 개발 Mac에 Tailscale 앱을 깔고 같은 계정으로 로그인한다.
+6. 개발 Mac에서 들어간다. 처음과 `check` 시간이 지난 뒤에는 브라우저 확인 주소가 뜬다.
+
+   ```bash
+   ssh 운영계정이름@chaekmeokja-ops
+   ```
+
+7. 확인:
+   - 방화벽 "들어오는 연결 모두 차단"이 켜진 채로 6이 되는지 본다. 막히면 ADR 0035 재검토 조건을 따른다.
+   - 같은 와이파이의 다른 기기에서 `nmap -Pn <맥북 IP>`가 여전히 열린 포트를 보이지 않는지 본다.
+   - 맥북을 `sudo fdesetup authrestart`로 다시 켠 뒤, 로그인하지 않고 6이 되는지 본다.
+
+- 예기치 않은 재부팅 뒤에는 FileVault가 풀리기 전이라 tailscaled가 뜨지 않는다. 사람이 맥북 앞에서 잠금을 푼다.
+- 화면은 기본으로 보지 않는다. 운영은 셸로 한다(`docker compose`, `colima`, `pmset`). 화면이 꼭 필요하면 맥북 앞에서 화면 공유를 켜고, 방화벽이 바깥을 막은 채로 SSH 터널로만 본다. 끝나면 끈다. Tailscale SSH에서 포트 포워딩이 되는지는 처음 쓸 때 본다.
+
+  ```bash
+  ssh -N -L 5901:localhost:5900 운영계정이름@chaekmeokja-ops   # 다른 창에서
+  open vnc://localhost:5901
+  ```
 
 ## 네임서버를 Cloudflare로 (사람이 한다)
 
