@@ -72,6 +72,8 @@ final class MySentencesModel {
     private var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
+    /// 마지막으로 시작한 책 목록 불러오기 번호. 늦게 온 앞 책 목록이 새 결과를 덮지 않게 한다.
+    private var booksLoadNumber = 0
     private var firstPageTask: Task<Void, Never>?
     private var searchTask: Task<Void, Never>?
 
@@ -188,6 +190,11 @@ final class MySentencesModel {
         guard !hasAppeared else { return }
         hasAppeared = true
         // 화면의 `.task`가 취소돼도(탭 전환) 받던 것을 끝까지 받는다. 취소를 실패로 보이지 않게.
+        await loadFirstPageAndBooks()
+    }
+
+    /// 첫 쪽과 책 목록을 함께 다시 받는다. 문장이 새로 생기면 책과 개수도 바뀌기 때문이다.
+    private func loadFirstPageAndBooks() async {
         let task = Task {
             async let first: Void = loadFirstPage()
             async let books: Void = loadBooks()
@@ -213,14 +220,21 @@ final class MySentencesModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
-    /// 불러오지 못함의 "다시 해 보기".
+    /// 불러오지 못함의 "다시 해 보기". 첫 쪽과 책 목록을 다시 받는다.
     func retry() async {
-        await loadFirstPage()
+        await loadFirstPageAndBooks()
     }
 
-    /// 당겨서 새로 고침. 지금 조건(책, 검색어)으로 첫 쪽부터.
+    /// 당겨서 새로 고침. 지금 조건(책, 검색어)으로 첫 쪽부터, 책 목록도 다시.
     func refresh() async {
-        await loadFirstPage()
+        await loadFirstPageAndBooks()
+    }
+
+    /// 칩을 눌러 책 고르기 시트를 연다. 책 목록을 받지 못했으면 다시 받는다.
+    func openBookSheet() async {
+        isBookSheetPresented = true
+        guard books == nil else { return }
+        await loadBooks()
     }
 
     /// 줄이 보일 때. 마지막 줄이면 다음 쪽을 부른다.
@@ -363,7 +377,17 @@ final class MySentencesModel {
     }
 
     /// 책 목록을 `nextCursor`가 null일 때까지 받는다. 실패하면 nil로 두고 개수를 빼고 보인다.
+    ///
+    /// 화면의 `.task`·새로 고침이 취소돼도 끝까지 받는다. 늦게 온 앞 응답은 번호로 버린다.
     private func loadBooks() async {
+        booksLoadNumber += 1
+        let number = booksLoadNumber
+        let result = await Task { await fetchAllBooks() }.value
+        guard number == booksLoadNumber else { return }
+        books = result
+    }
+
+    private func fetchAllBooks() async -> [Book]? {
         var all: [Book] = []
         var cursor: String?
         do {
@@ -372,9 +396,9 @@ final class MySentencesModel {
                 all.append(contentsOf: page.items)
                 cursor = page.nextCursor
             } while cursor != nil
-            books = all
+            return all
         } catch {
-            books = nil
+            return nil
         }
     }
 }

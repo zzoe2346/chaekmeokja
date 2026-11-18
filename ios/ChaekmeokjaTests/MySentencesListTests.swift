@@ -229,4 +229,40 @@ struct MySentencesListTests {
         #expect(control.model.failure == nil)
         #expect(control.model.header == "최근에 남긴 순")
     }
+
+    @Test(
+        "MY-01 V71 책 목록만 실패 → 머리 \"최근에 남긴 순\". 당겨서 새로 고침에 200 → GET /books 다시, 머리 \"최근에 남긴 순, 21개\", 시트 \"모든 책 21개\". 다시 해 보기도 책 목록을 다시 받음"
+    )
+    func refreshRecoversBooksAfterFailure() async throws {
+        let items = Fixtures.highlights(from: 1, count: 3)
+        let harness = MySentencesHarness(
+            highlightsAPI: FakeHighlightListAPI(.success(Fixtures.page(items))),
+            booksAPI: FakeAllBooksAPI(.failure(Fixtures.offline), .success(Fixtures.books))
+        )
+
+        await harness.model.onAppear()
+        try #require(harness.model.header == "최근에 남긴 순")
+        #expect(harness.model.bookOptions.isEmpty)
+
+        await harness.model.refresh()
+
+        #expect(harness.booksAPI.cursors == [nil, nil])
+        #expect(harness.model.header == "최근에 남긴 순, 21개")
+        #expect(harness.model.allBooksOption.countText == "21개")
+        #expect(harness.model.bookOptions.count == 2)
+
+        // 다시 해 보기: 첫 쪽과 책 목록 둘 다 실패했다가 회복
+        let retried = MySentencesHarness(
+            highlightsAPI: FakeHighlightListAPI(.failure(Fixtures.offline), .success(Fixtures.page(items))),
+            booksAPI: FakeAllBooksAPI(.failure(Fixtures.offline), .success(Fixtures.books))
+        )
+        await retried.model.onAppear()
+        try #require(retried.model.phase == .failed)
+
+        await retried.model.retry()
+
+        #expect(retried.booksAPI.cursors == [nil, nil])
+        #expect(retried.model.phase == .loaded)
+        #expect(retried.model.header == "최근에 남긴 순, 21개")
+    }
 }
