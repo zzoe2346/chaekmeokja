@@ -2,17 +2,14 @@ package com.chaekmeokja.auth.infra.apple;
 
 import java.net.http.HttpClient;
 import java.security.GeneralSecurityException;
-import java.security.KeyFactory;
-import java.security.interfaces.ECPrivateKey;
-import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Date;
 
 import com.chaekmeokja.auth.application.AppleTokenRevoker;
 import com.chaekmeokja.auth.infra.AuthProperties;
+import com.chaekmeokja.common.crypto.EcPrivateKeys;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.nimbusds.jose.JOSEException;
@@ -119,20 +116,12 @@ class AppleTokenClient implements AppleTokenRevoker {
 			.build();
 		SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(apple.keyId()).build(), claims);
 		try {
-			jwt.sign(new ECDSASigner(privateKey(apple.privateKey())));
+			jwt.sign(new ECDSASigner(EcPrivateKeys.fromPem(apple.privateKey())));
 		}
 		catch (JOSEException | GeneralSecurityException e) {
 			throw new IllegalStateException("애플 client_secret을 서명하지 못했다", e);
 		}
 		return jwt.serialize();
-	}
-
-	private static ECPrivateKey privateKey(String pem) throws GeneralSecurityException {
-		String base64 = pem.replace("-----BEGIN PRIVATE KEY-----", "")
-			.replace("-----END PRIVATE KEY-----", "")
-			.replaceAll("\\s", "");
-		return (ECPrivateKey) KeyFactory.getInstance("EC")
-			.generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64)));
 	}
 
 	private static boolean isBlank(String value) {

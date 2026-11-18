@@ -8,19 +8,16 @@ import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.security.GeneralSecurityException;
-import java.security.KeyFactory;
-import java.security.interfaces.ECPrivateKey;
-import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.chaekmeokja.common.crypto.EcPrivateKeys;
 import com.chaekmeokja.reminder.application.PushMessage;
 import com.chaekmeokja.reminder.application.PushSender;
 import com.chaekmeokja.user.PushTarget;
@@ -179,21 +176,12 @@ class ApnsPushSender implements PushSender {
 		JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(apns.teamId()).issueTime(Date.from(now)).build();
 		SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(apns.keyId()).build(), claims);
 		try {
-			jwt.sign(new ECDSASigner(privateKey(apns.privateKey())));
+			jwt.sign(new ECDSASigner(EcPrivateKeys.fromPem(apns.privateKey())));
 		}
 		catch (JOSEException | GeneralSecurityException | RuntimeException e) {
 			throw new IllegalStateException("APNs 인증 토큰을 서명하지 못했다");
 		}
 		return jwt.serialize();
-	}
-
-	private static ECPrivateKey privateKey(String pem) throws GeneralSecurityException {
-		String base64 = pem.replace("\\n", "")
-			.replace("-----BEGIN PRIVATE KEY-----", "")
-			.replace("-----END PRIVATE KEY-----", "")
-			.replaceAll("\\s", "");
-		return (ECPrivateKey) KeyFactory.getInstance("EC")
-			.generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64)));
 	}
 
 }
