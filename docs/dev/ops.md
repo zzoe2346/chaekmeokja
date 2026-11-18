@@ -11,7 +11,7 @@
 iOS 앱 ──HTTPS──▶ Cloudflare(chaekmeokja-api.jeongseonghun.com)
                        │ Tunnel(맥북에서 바깥으로 연 연결. 들어오는 포트 없음)
                        ▼
-   ┌───────────── ops/compose.yml (ports: 없음) ─────────────┐
+   ┌──── ops/compose.yml (ports: postgres의 127.0.0.1만) ────┐
    │ cloudflared ──▶ api(server):8080 ──▶ postgres:5432 ◀── worker │
    │      └──▶ grafana:3000 ──▶ prometheus ──▶ server:8081, exporter 둘 │
    └──────────────────────────────────────────────────────────┘
@@ -20,7 +20,7 @@ iOS 앱 ──presigned URL──▶ Cloudflare R2 ◀── server·worker
 
 | 서비스 | 이미지 | 메모 |
 | --- | --- | --- |
-| `postgres` | `pgvector/pgvector:pg16` | 볼륨 `postgres-data`. 밖에 열지 않는다 |
+| `postgres` | `pgvector/pgvector:pg16` | 볼륨 `postgres-data`. 맥북 루프백 `127.0.0.1:5432`에만 묶는다. 사람의 조회는 아래 "DB 조회" |
 | `server` | `server/Dockerfile` | 별칭 `api`. 뜰 때 Flyway가 스키마를 맞춘다. `AUTH_DEV_LOGIN=false`, `SPRING_PROFILES_ACTIVE=ops`를 compose가 박는다. 8080은 API와 `/healthz`, 8081은 actuator |
 | `worker` | `worker/Dockerfile` | 서버가 healthy가 된 뒤 뜬다. `WORKER_VISION_FALLBACK=false`를 compose가 박는다(ADR 0032) |
 | `cloudflared` | `cloudflare/cloudflared` | `TUNNEL_TOKEN`으로 붙는다. 공개 이름은 대시보드에서 정한다 |
@@ -153,12 +153,45 @@ docker compose logs -f server
    - 맥북을 `sudo shutdown -r now`로 다시 켠 뒤, 로그인하지 않고 6이 되는지 본다.
 
 - FileVault를 꺼 두므로(위 "맥북 설정") 예기치 않은 재부팅 뒤에도 tailscaled가 사람 없이 뜬다.
-- 화면은 기본으로 보지 않는다. 운영은 셸로 한다(`docker compose`, `colima`, `pmset`). 화면이 꼭 필요하면 맥북 앞에서 화면 공유를 켜고, 방화벽이 바깥을 막은 채로 SSH 터널로만 본다. 끝나면 끈다. Tailscale SSH에서 포트 포워딩이 되는지는 처음 쓸 때 본다.
+- 화면은 기본으로 보지 않는다. 운영은 셸로 한다(`docker compose`, `colima`, `pmset`). 화면이 꼭 필요하면 맥북 앞에서 화면 공유를 켜고, 방화벽이 바깥을 막은 채로 SSH 터널로만 본다. 끝나면 끈다. Tailscale SSH는 `-L` 포트 포워딩을 받는다(2026-11-18 확인).
 
   ```bash
   ssh -N -L 5901:localhost:5900 운영계정이름@chaekmeokja-ops   # 다른 창에서
   open vnc://localhost:5901
   ```
+
+## DB 조회
+
+개발 Mac의 DataGrip 같은 도구로 운영 DB를 읽는다. 인터넷에는 열지 않고 위 "원격 접속"의 Tailscale SSH 터널로만 닿는다. 왜 이 방식인지는 [ADR 0036](decisions/0036-ops-db-access-loopback-tunnel.md).
+
+```
+DataGrip ─▶ 개발 Mac localhost:15432 ──ssh -L (Tailscale SSH)──▶ 맥북 127.0.0.1:5432 ─▶ postgres 컨테이너
+```
+
+준비(한 번):
+
+1. 사람이 `ops/.env`에 `POSTGRES_READONLY_PASSWORD`를 넣는다(`openssl rand -base64 24`). 비어 있으면 역할을 만들지 않는다.
+2. `./deploy.sh`로 postgres에 루프백 포트를 붙인다. postgres가 한 번 다시 떠 API가 잠깐 멈춘다.
+3. 이미 있는 볼륨이면 역할 스크립트를 한 번 돌린다.
+
+   ```bash
+   docker compose exec postgres sh /docker-entrypoint-initdb.d/20-readonly.sh
+   ```
+
+쓸 때:
+
+1. 개발 Mac에서 터널을 연다. 다른 창에서 띄워 두고, 다 보면 Ctrl-C로 닫는다.
+
+   ```bash
+   ssh -N -L 15432:localhost:5432 운영계정이름@chaekmeokja-ops
+   ```
+
+2. DataGrip: PostgreSQL, Host `localhost`, Port `15432`, Database `POSTGRES_DB` 값, User `chaekmeokja_readonly`, Password는 `POSTGRES_READONLY_PASSWORD`. DataGrip의 SSH 설정은 쓰지 않는다. 연결 옵션의 Read-only도 켠다.
+
+- 이 역할은 모든 표를 읽기만 한다(`pg_read_all_data`). 쓰기는 권한이 없어 실패한다.
+- 앱 계정(`POSTGRES_USER`)으로 붙지 않는다. 데이터를 고칠 일은 마이그레이션이나 셸의 `psql`로, 무엇을 왜 고치는지 남기고 한다.
+- 결과에는 사용자 문장이 있다. 내보내거나 공유하지 않는다.
+- 내 tailnet 기기면 어디서나 같은 방법으로 닿는다. Tailscale이 없는 기기와 같은 와이파이의 다른 기기에서는 닿지 않는다.
 
 ## 네임서버를 Cloudflare로 (사람이 한다)
 
