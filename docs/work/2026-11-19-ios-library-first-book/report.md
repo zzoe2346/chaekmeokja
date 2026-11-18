@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: none
+Stopped: build 시작 조건: 고칠 머지된 테스트 EmptyAndLargeTextTests "MY-01 V14"의 판정 줄(서재 빈 상태 4줄)을 지워야 함, 사람 승인 필요
 Reviewed: none
 
 ## Read first
