@@ -26,6 +26,34 @@ iOS 앱 ──presigned URL──▶ Cloudflare R2 ◀── server·worker
 | `cloudflared` | `cloudflare/cloudflared` | `TUNNEL_TOKEN`으로 붙는다. 공개 이름은 대시보드에서 정한다 |
 | `prometheus`, `grafana`, `postgres-exporter`, `node-exporter` | 공식 이미지 | 지표와 알림. 아래 "지표와 알림" |
 
+## 저장소 받기 (사람이 한다)
+
+운영 맥북은 GitHub 배포 키(이 저장소만 읽는 SSH 키)로 받는다. Tailscale SSH 세션과 재부팅 뒤에는 키체인이 잠겨 있어 HTTPS 자격 증명(osxkeychain)으로 `git fetch`가 되지 않는다.
+
+1. 운영 맥북 `ops` 계정에서 키를 만든다. 비밀번호 없이 만든다(사람 없이 `git pull`해야 한다).
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C chaekmeokja-ops -f ~/.ssh/chaekmeokja_deploy
+   ```
+
+2. 개발 Mac에서 공개 키를 읽기 전용 배포 키로 올린다. `--allow-write`를 붙이지 않는다.
+
+   ```bash
+   ssh ops@chaekmeokja-ops 'cat ~/.ssh/chaekmeokja_deploy.pub' > /tmp/deploy.pub
+   gh repo deploy-key add /tmp/deploy.pub --repo zzoe2346/chaekmeokja --title chaekmeokja-ops
+   ```
+
+3. GitHub 호스트 키를 `known_hosts`에 넣는다. `ssh-keyscan github.com`의 ed25519 값이 `gh api meta --jq '.ssh_keys[]'`에 있는지 대조한 뒤 넣는다.
+4. 저장소를 SSH 주소로 받고 이 키만 쓰게 한다.
+
+   ```bash
+   git clone -c core.sshCommand="ssh -i ~/.ssh/chaekmeokja_deploy -o IdentitiesOnly=yes" \
+     git@github.com:zzoe2346/chaekmeokja.git ~/chaekmeokja
+   ```
+
+   이미 HTTPS로 받았으면 `git remote set-url origin git@github.com:zzoe2346/chaekmeokja.git`와 `git config core.sshCommand "ssh -i ~/.ssh/chaekmeokja_deploy -o IdentitiesOnly=yes"`.
+5. 확인: `git -C ~/chaekmeokja fetch`가 비밀번호 없이 된다. 키를 버릴 때는 `gh repo deploy-key list`와 `gh repo deploy-key delete <id>`.
+
 ## 띄우기
 
 ```bash
