@@ -100,9 +100,15 @@ final class SummaryModel {
         await title
     }
 
-    /// "다시 해 보기".
+    /// "다시 해 보기". 책 제목을 못 받았으면 함께 다시 받는다(요약과 같이 실패했을 수 있다).
     func retry() async {
+        guard bookTitle == nil else {
+            await loadSummary()
+            return
+        }
+        async let title: Void = loadBookTitle()
         await loadSummary()
+        await title
     }
 
     private func loadSummary() async {

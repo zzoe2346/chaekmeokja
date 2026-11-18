@@ -143,9 +143,15 @@ final class ActionSuggestModel {
         await header
     }
 
-    /// "다시 해 보기".
+    /// "다시 해 보기". 부제를 못 받았으면 함께 다시 받는다(제안과 같이 실패했을 수 있다).
     func retry() async {
+        guard headerText == nil else {
+            await loadSuggestions()
+            return
+        }
+        async let header: Void = loadHeader()
         await loadSuggestions()
+        await header
     }
 
     private func loadHeader() async {
