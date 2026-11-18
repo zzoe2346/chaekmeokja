@@ -1,6 +1,6 @@
 # Report: 읽는 책이 없는 서재에 첫 책 카드
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #442~#444
 
 Stopped: none
 Reviewed: none
