@@ -79,7 +79,7 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "LEGAL-01 V5 privacy.md: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 법률 자문·시행일: 각 1번 / 대조군: terms.md에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
+        "LEGAL-01 V5 privacy.md: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 시행일: 1번 / 대조군: terms.md에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
     )
     func privacyHasRequiredFacts() throws {
         let privacy = try Self.page("privacy.md")
@@ -98,7 +98,6 @@ struct LegalPagesTests {
             #expect(Self.count(of: text, in: privacy) >= 1, "\(text)")
         }
 
-        #expect(Self.count(of: "법률 자문", in: privacy) == 1)
         #expect(Self.count(of: "시행일:", in: privacy) == 1)
 
         // 대조군: 같은 셈이 약관에서는 "10일"을 찾지 않는다.
@@ -111,12 +110,11 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "LEGAL-02 V6 terms.md: 시행일·법률 자문 각 1번, 이메일 1번 이상 / support.md: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
+        "LEGAL-02 V6 terms.md: 시행일 1번, 이메일 1번 이상 / support.md: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
     )
     func termsAndSupportHaveRequiredFacts() throws {
         let terms = try Self.page("terms.md")
         #expect(Self.count(of: "시행일", in: terms) == 1)
-        #expect(Self.count(of: "법률 자문", in: terms) == 1)
         #expect(Self.count(of: Self.email, in: terms) >= 1)
 
         let support = try Self.page("support.md")

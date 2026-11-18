@@ -1,7 +1,6 @@
 # 책먹자 개인정보 처리방침
 
-- 시행일: YYYY-MM-DD
-- 이 글은 운영자가 직접 쓴 것이고 법률 자문을 받은 글이 아닙니다. 잘못된 곳을 알려 주시면 고치겠습니다.
+- 시행일: 2026-11-19
 
 책먹자(이하 "앱")는 책 사진에서 표시한 문장을 뽑아 정리하고, 해보기 제안과 복습으로 이어 주는 iOS 앱입니다. 앱을 운영하는 책먹자 운영자(이하 "운영자")는 「개인정보 보호법」에 따라 이용자의 개인정보를 아래와 같이 처리합니다.
 
@@ -11,7 +10,7 @@
 | --- | --- | --- |
 | 애플 로그인 식별자, 애플이 알려 주는 이메일(가린 주소일 수 있음) | 가입할 때 | 로그인, 계정 구분, 문의 답변 |
 | 책 정보(제목, 저자, 표지), 책 사진, 사진에서 뽑은 문장과 고친 문장, 남긴 해보기, 복습 기록 | 앱을 쓸 때 | 문장 정리, 추천 문장, 연관 있는 문장, 해보기 제안, 복습 |
-| 알림 설정, 시간대, 기기 푸시 토큰, 앱 버전 | 알림을 켤 때, 앱을 열 때 | 오늘의 복습 알림, 앱 업데이트 안내 |
+| 알림 설정, 시간대, 기기 푸시 토큰, 앱 버전 | 알림을 켤 때, 앱을 열 때 | 오늘의 문장 알림, 앱 업데이트 안내 |
 | 이용 기록(어떤 화면과 기능을 썼는지. 문장 본문은 남기지 않음), 계정 삭제 사유(고른 경우) | 앱을 쓸 때, 계정을 지울 때 | 서비스 개선 |
 
 - 이 정보는 서비스를 제공하는 계약을 이행하는 데 필요해 모읍니다(「개인정보 보호법」 제15조 제1항 제4호).
@@ -28,7 +27,7 @@
 
 ## 3. 처리위탁과 국외 이전
 
-앱은 추천 문장, 연관 있는 문장, 해보기, 복습 알림을 만들고, 사진을 저장하고, 앱의 요청을 서버로 전달하려고 아래 업체에 정보를 보냅니다. 서비스 제공을 위한 처리위탁이며(「개인정보 보호법」 제26조), 업체가 모두 국외에 있어 처리방침에 공개하는 방법으로 국외 이전합니다(같은 법 제28조의8 제1항 제3호).
+앱은 추천 문장, 연관 있는 문장, 해보기, 오늘의 문장 알림을 만들고, 사진을 저장하고, 앱의 요청을 서버로 전달하려고 아래 업체에 정보를 보냅니다. 서비스 제공을 위한 처리위탁이며(「개인정보 보호법」 제26조), 업체가 모두 국외에 있어 처리방침에 공개하는 방법으로 국외 이전합니다(같은 법 제28조의8 제1항 제3호).
 
 **사진 파일, 이메일, 이름, 사용자 ID, 책 제목은 AI 업체에 보내지 않습니다.**
 
@@ -56,17 +55,17 @@
 | 보유 기간 | 처리한 뒤 바로 지웁니다. 보낸 정보는 AI 학습에 쓰이지 않습니다 |
 | 거부 방법 | 아래 "거부 방법과 결과" |
 
-### Apple (복습 알림)
+### Apple (오늘의 문장 알림)
 
 | 항목 | 내용 |
 | --- | --- |
 | 받는 자 | Apple Inc. (Apple Push Notification service, [처리방침](https://www.apple.com/legal/privacy/)) |
 | 나라 | 미국 |
-| 보내는 것 | 기기 푸시 토큰, 알림에 보이는 문장 앞부분(설정에서 미리보기를 숨기면 보내지 않음), 알림을 눌렀을 때 열 복습의 번호(사람을 알아볼 수 없는 값) |
-| 목적 | 오늘의 복습 알림 |
-| 시기·방법 | 이용자가 정한 복습 시각에 하루 한 번. 암호화된 통신(HTTPS)으로 보냅니다 |
+| 보내는 것 | 기기 푸시 토큰, 알림에 보이는 문장 앞부분(설정에서 "알림에서 문장 숨기기"를 켜면 보내지 않음), 알림을 눌렀을 때 열 복습의 번호(사람을 알아볼 수 없는 값) |
+| 목적 | 오늘의 문장 알림 |
+| 시기·방법 | 이용자가 정한 알림 시간에 하루 한 번. 암호화된 통신(HTTPS)으로 보냅니다 |
 | 보유 기간 | 기기가 꺼져 있으면 최대 30일 보관했다가 전달합니다 |
-| 거부 방법 | 설정에서 복습 알림을 끄거나 미리보기를 숨깁니다. 알림만 오지 않고 다른 기능은 그대로입니다 |
+| 거부 방법 | 설정에서 오늘의 문장 알림을 끄거나 "알림에서 문장 숨기기"를 켭니다. 알림을 꺼도 다른 기능은 그대로입니다 |
 
 ### Cloudflare (사진 저장과 요청 전달)
 
@@ -86,7 +85,7 @@
 - Cloudflare를 거치지 않고는 앱이 서버와 통신할 수 없어, 이 처리도 거부하면 앱을 쓸 수 없습니다.
 - 처리를 멈추려면 설정 › 계정 지우기를 하거나 아래 이메일로 알려 주세요. 계정을 지우면 7일 안에 모든 정보를 지웁니다.
 
-### 확인한 자료 (YYYY-MM-DD 기준)
+### 확인한 자료 (2026-11-19 기준)
 
 - Anthropic: [보관 기간](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [학습](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training), [서버 위치](https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers), [Commercial Terms](https://www.anthropic.com/legal/commercial-terms)
 - Voyage AI: [Terms of Service](https://www.voyageai.com/tos), [Privacy Policy](https://www.voyageai.com/privacy), [FAQ](https://docs.voyageai.com/docs/faq)
@@ -96,7 +95,7 @@
 ### Summary in English
 
 - Chaekmeokja sends only the text of sentences extracted from your book photos (never the photo, your email, name, user ID or book title) to outside AI services.
-- Recipients: Anthropic PBC (USA; may be processed in the US, Europe, Asia or Australia) for picking key sentences, fixing typos and suggesting actions; Voyage AI Innovations, Inc. (USA) for finding related sentences; Apple Inc. (USA, APNs) for daily review notifications.
+- Recipients: Anthropic PBC (USA; may be processed in the US, Europe, Asia or Australia) for picking key sentences, fixing typos and suggesting actions; Voyage AI Innovations, Inc. (USA) for finding related sentences; Apple Inc. (USA, APNs) for daily sentence notifications.
 - Anthropic deletes API data within 30 days and Voyage AI deletes it right after processing; neither uses it for training.
 - AI processing is required to use the app. You can withdraw by deleting your account (all data is erased within 7 days) or by emailing chaekmeokja@gmail.com.
 
@@ -106,7 +105,7 @@
 
 ## 5. 이용자의 권리와 행사 방법
 
-- 앱에서 직접 할 수 있는 것: 문장 고치기와 지우기, 해보기 지우기, 책 지우기, 복습 알림 끄기, 계정 지우기.
+- 앱에서 직접 할 수 있는 것: 문장 고치기와 지우기, 해보기 지우기, 책 지우기, 오늘의 문장 알림 끄기, 계정 지우기.
 - 그 밖에 개인정보 열람, 정정, 삭제, 처리정지를 원하시면 아래 이메일로 알려 주세요. 10일 안에 답하겠습니다.
 
 ## 6. 안전하게 지키는 방법
