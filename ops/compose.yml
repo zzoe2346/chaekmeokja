@@ -194,12 +194,15 @@ services:
       GF_SMTP_PASSWORD: ${GF_SMTP_PASSWORD:-}
       GF_SMTP_FROM_ADDRESS: ${GF_SMTP_FROM_ADDRESS:-}
       GF_SMTP_FROM_NAME: 책먹자 알림
+      # Go 런타임이 이 값 가까이에서 GC를 세게 돌린다(mem_limit보다 낮게)
+      GOMEMLIMIT: 400MiB
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
-    # 256m로 띄워 보니 시작 직후 246MiB(파일 캐시 포함)였다. 384m에서 실제 사용(anon)은 약 190MB(2026-11-15)
-    mem_limit: 384m
+    # 256m로 띄워 보니 시작 직후 246MiB(파일 캐시 포함)였다. 384m에서는 운영 맥북에서 대시보드를 열자
+    # anon 310MB를 넘어 OOM으로 죽었다(2026-11-18). GOMEMLIMIT으로 한도 전에 GC를 세게 돌린다
+    mem_limit: 512m
 
   postgres-exporter:
     <<: *common
