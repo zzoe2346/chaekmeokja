@@ -2,7 +2,7 @@
 
 plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
 
-Stopped: build: 먼저 머지할 PR #441
+Stopped: none
 Reviewed: none
 
 ## Read first
