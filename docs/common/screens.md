@@ -140,6 +140,7 @@ flowchart LR
 | S01 로그인 | (보류) 같은 이메일로 다른 공급자 로그인: 계정 연결 묻기. 두 번째 공급자 때 쓴다 | `v2-AccountLink` | AUTH-03, SEO-16 |
 | S02 사용자 가이드 | 카드 네 장(그림 1-B, 2-A, 3-B, 4-C, 앱 문구) | `GuideA` ([사용자 가이드 캔버스](https://claude.ai/artifact/KdW9ti7sG2zAhAf8bk9MVD)) | `work/2026-11-17-ios-user-guide/spec.md` IOS-30, IOS-31 |
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
+| S03 서재 | 이어서 하기 칩 문구: 남은 사진이 있으면 "N장 보기", 없으면 "마치기만 남음" | `A.dc.html` ([이어서 하기 칩 시안](https://claude.ai/artifact/FMffCWNebkVnH7nYvCWBaZ)) | `work/2026-11-19-ios-library-pending-chip/spec.md` LIB-09 |
 | S03 서재·S12 내 문장 | 오늘의 문장 카드와 색 표지, 문장 카드(2026-11-10 새 모양) | `D-Merged`, `Quote-Mark` 1안 ([분위기 시안 캔버스](https://claude.ai/artifact/8xpAtRpFEheq53GFh1Wkny)) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-19~IOS-21 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
 | S03 서재 | 읽는 책이 없을 때: 본문 첫 책 카드(제목 칸 하나), 떠 있는 버튼이 "추가하고 독서 시작". 다 읽은 책만 있으면 "다음 책" 문구 | D안 ([빈 서재 시안](https://claude.ai/artifact/QcQ1YqmH7cWNdYkcjeQzF8)) | `work/2026-11-19-ios-library-first-book/spec.md` LIB-08 |
