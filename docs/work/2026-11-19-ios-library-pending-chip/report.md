@@ -1,6 +1,6 @@
 # Report: 서재 이어서 하기 칩을 할 일 문구로
 
-plan: [plan.md](plan.md) · Stack: #<첫 PR>~#<마지막 PR>
+plan: [plan.md](plan.md) · Stack: #447~#448
 
 Stopped: none
 Reviewed: none
