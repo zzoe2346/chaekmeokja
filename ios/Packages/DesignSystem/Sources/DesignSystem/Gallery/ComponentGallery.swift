@@ -53,7 +53,7 @@
                     component: "StatusChip",
                     cells: [
                         Cell("읽는 중") { StatusChip("읽는 중") },
-                        Cell("1장 남음") { StatusChip("1장 남음") },
+                        Cell("1장 보기") { StatusChip("1장 보기") },
                     ]
                 ),
                 Section(

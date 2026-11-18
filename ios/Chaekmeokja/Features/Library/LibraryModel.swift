@@ -280,7 +280,13 @@ final class LibraryModel {
 
     func chipText(for item: Library.Pending) -> String {
         switch item.kind {
-        case .review: "\(item.remainingPhotoCount ?? 0)장 남음"
+        case .review:
+            // 남은 사진이 없으면 마치기만 남았다(LIB-09).
+            if let remaining = item.remainingPhotoCount, remaining > 0 {
+                "\(remaining)장 보기"
+            } else {
+                "마치기만 남음"
+            }
         case .action: "제안 \(item.suggestionCount ?? 0)개"
         case .unknown: ""
         }
