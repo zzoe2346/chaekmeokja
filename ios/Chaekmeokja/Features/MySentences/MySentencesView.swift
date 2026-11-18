@@ -51,6 +51,10 @@ struct MySentencesView: View {
             guard let event else { return }
             model?.apply(event.change)
         }
+        // 서재(LibraryView)와 같이, 세션 화면이 닫히면 새 문장을 받는다. 아직 열지 않은 탭이면 모델이 없어 처음 열 때 받는다.
+        .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
+            if isClosed, !wasClosed { Task { await model?.sessionDidClose() } }
+        }
     }
 
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {

@@ -230,6 +230,11 @@ final class MySentencesModel {
         await loadFirstPageAndBooks()
     }
 
+    /// 독서 세션 화면이 닫힌 뒤. 되짚어 보기에서 문장이 생겼을 수 있어 지금 조건으로 첫 쪽과 책 목록을 다시 받는다.
+    func sessionDidClose() async {
+        await loadFirstPageAndBooks()
+    }
+
     /// 칩을 눌러 책 고르기 시트를 연다. 책 목록을 받지 못했으면 다시 받는다.
     func openBookSheet() async {
         isBookSheetPresented = true
