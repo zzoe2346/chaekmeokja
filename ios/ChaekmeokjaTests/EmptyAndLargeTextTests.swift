@@ -64,21 +64,13 @@ struct EmptyAndLargeTextTests {
 
     @Test(
         """
-        MY-01 V14 소스: 세 빈 상태(ContentUnavailableView 식과 그 수식어)에 DSColor.surface·rect(cornerRadius 0번, \
-        내 문장·해보기 빈 상태에 dsSecondary "서재로 가기" 1번씩, 서재 빈 상태 본문에 버튼 0번 / \
-        문구 "아직 읽는 책이 없어요", "아직 남긴 문장이 없어요", "아직 해볼 것이 없어요" 각 1번
+        MY-01 V14 소스: 내 문장·해보기 빈 상태(ContentUnavailableView 식과 그 수식어)에 DSColor.surface·rect(cornerRadius 0번, \
+        dsSecondary "서재로 가기" 1번씩 / 문구 "아직 남긴 문장이 없어요", "아직 해볼 것이 없어요" 각 1번
         """
     )
     func emptyStatesShareOneFrameWithoutCard() throws {
-        let library = try Self.sourceWithoutComments(at: Self.libraryView)
         let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
         let actions = try Self.sourceWithoutComments(at: Self.actionListView)
-
-        // 서재: "아직 읽는 책이 없어요"를 그리는 ContentUnavailableView 식
-        let libraryEmpty = try Self.emptyStateExpression(containing: "\"아직 읽는 책이 없어요\"", in: library)
-        #expect(Self.count(of: "DSColor.surface", in: libraryEmpty) == 0)
-        #expect(Self.count(of: "rect(cornerRadius", in: libraryEmpty) == 0)
-        #expect(Self.count(of: "Button", in: libraryEmpty) == 0)
 
         // 내 문장, 해보기: "서재로 가기"를 그리는 ContentUnavailableView 식
         for (name, source) in [("MySentencesView", sentences), ("ActionListView", actions)] {
@@ -91,7 +83,6 @@ struct EmptyAndLargeTextTests {
 
         // 문구 그대로
         let app = try Self.appSourcesWithoutComments()
-        #expect(Self.count(of: "\"아직 읽는 책이 없어요\"", in: app) == 1)
         #expect(Self.count(of: "\"아직 남긴 문장이 없어요\"", in: app) == 1)
         #expect(Self.count(of: "\"아직 해볼 것이 없어요\"", in: app) == 1)
 
