@@ -127,8 +127,9 @@ struct LibraryView: View {
             }
         }
         .refreshable { await model.refresh() }
-        // 첫 책 카드에서 제목을 적다가 목록을 끌면 키보드를 내린다(LIB-08).
-        .scrollDismissesKeyboard(.immediately)
+        // 첫 책 카드에서 제목을 적다가 키보드를 아래로 끌면 손가락을 따라 내려간다(LIB-08).
+        // .immediately는 끌기 시작하자마자 한 번에 사라져 갑작스러웠다.
+        .scrollDismissesKeyboard(.interactively)
         .tabObject(title: "서재") { BookStackObject() }
     }
 
