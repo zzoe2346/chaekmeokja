@@ -445,6 +445,9 @@ private struct FirstBookSection: View {
                     if book.showsStartDuplicate {
                         Button("그 책으로 독서 시작") { Task { await book.startDuplicate() } }
                             .font(.footnote.weight(.semibold))
+                            // List 행 안의 기본 버튼은 행 전체로 탭을 받아, 카드 행의 키보드 내리기 탭에 먹힌다.
+                            // borderless면 버튼이 제 자리의 탭을 먼저 받는다.
+                            .buttonStyle(.borderless)
                     }
                 }
             }
