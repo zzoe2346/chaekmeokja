@@ -87,7 +87,7 @@
 | 하단 탭 바(서재·문장·해보기) | 기본 `TabView`. 선택된 탭은 강조색(딥 그린) |
 | 내비게이션 버튼(닫기, 1/3) | 기본 툴바 아이템. 바에 배경색을 넣지 않는다 |
 | 독서 중 촬영 버튼 | `.glassEffect(.regular.tint(.accentColor).interactive())`. 화면의 유일한 색 입힌 유리 |
-| 서재 "독서 시작" | 목록 아래에 떠 있는 `.buttonStyle(.glassProminent)`(`dsGlass(prominent: true)`), 왼쪽에 `book.fill` 아이콘. 서재의 유일한 색 입힌 유리(캔버스 `Start-Button` A안) |
+| 서재 "독서 시작" | 목록 아래에 떠 있는 `.buttonStyle(.glassProminent)`(`dsGlass(prominent: true)`), 왼쪽에 `book.fill` 아이콘. 서재의 유일한 색 입힌 유리(캔버스 `Start-Button` A안). 읽는 책이 없어 첫 책 카드가 보이는 동안 이름이 "추가하고 독서 시작"이고 카드의 제목으로 넣고 시작한다(LIB-08) |
 | 되짚어 보기 "다음 사진" | 본문 검정 캡슐(`dsPrimary`). 화면당 색 입힌 주요 동작은 하나 |
 | 원본 사진 전체 화면 | 사진 위 컨트롤만 `.clear` 유리. 밝은 사진이면 35% 어두운 막을 깐다 |
 | 카드, 목록 행, 문장 | 유리 쓰지 않음(본문 층) |

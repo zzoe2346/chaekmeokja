@@ -148,3 +148,5 @@
 | 2026-11-17 | 코드 글자를 그대로 세는 소스 검사 테스트(`ReviewRowMotionTests` V6의 `Text("나누기")`)는 기능 ID·화면 이름·바뀔 문구로 grep해도 "고칠 머지된 테스트"로 잡히지 않았다. 시제품 브랜치에서 전체 테스트를 돌려서야 찾았다 | `/design` 2026-11-17-ios-review-grouping | 시제품 전체 실행에서 실패한 10개를 spec에 적고 #418로 먼저 정리했다 → `/design` Verify 쓰기 |
 | 2026-11-17 | 머지된 테스트가 판정하려는 것이 아닌데도 준비가 바뀌는 동작(펼친 목록 자동 묶기)에 기대어 깨졌다(`ReviewBundleTests` 가위·QA7-03, `ReviewRowMotionTests` V7) | `/design` 2026-11-17-ios-review-grouping | 옛·새 동작 모두 같은 상태를 만드는 준비(`tapSentence` 뒤 `join`)로 바꿔 #418에 넣었다 |
 | 2026-11-17 | 캔버스 시안 보드(`v2-ReviewSplit`)가 앱보다 뒤처져 QA6 전 모양("여기서 나누기", "완료")을 그린다. 두 폴더 연속으로 spec이 "모양은 시안 대신 spec·design-system을 따른다"고 적었다 | `/slice` 2026-11-17-ios-review-grouping | spec Deferred에 남겼다 |
+| 2026-11-19 | 소스 검사 테스트가 글자를 그대로 세어 `"Button("`이 다른 이름(`tapStartButton()`) 안에서도 잡혔다. 같은 Verify의 두 조건이 부딪혀 어떤 구현도 통과할 수 없었고, 구현을 돌려서야 드러났다 | `/build` 2026-11-19-ios-library-first-book 단위 1 (V13) | 테스트 작성자가 앞에 식별자 글자가 붙지 않은 것만 세게 고쳐 푸시 전 테스트 커밋에 합쳤다 |
+| 2026-11-19 | 201 뒤 입력 모델을 새로 만들어 칸을 비우면, 화면을 다시 받기 전 틈에 새 모델로 두 번째 요청을 보낼 수 있다. 두 번 누르기 Verify는 201 전만 봤다 | `/build` 2026-11-19-ios-library-first-book 리뷰 ② (단위 1) | 화면 모델이 추가·시작이 끝날 때까지 버튼을 끄게 고쳤다 (단위 1) |
