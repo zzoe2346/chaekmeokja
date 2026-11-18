@@ -185,7 +185,7 @@ private struct MySentencesContent: View {
 
     private var bookChip: some View {
         Button {
-            model.isBookSheetPresented = true
+            Task { await model.openBookSheet() }
         } label: {
             // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
             HStack(spacing: DSSpacing.s1) {

@@ -173,3 +173,55 @@ struct MySentencesFilterHarness {
         }
     }
 }
+
+/// `GET /books` 가짜. 넣은 결과를 부른 차례대로 하나씩 돌려준다.
+///
+/// 첫 호출은 `releaseFirst()`를 부를 때까지 끝나지 않는다(늦게 온 앞 책 목록).
+final class HeldFirstAllBooksAPI: AllBooksAPI, Sendable {
+    private struct State {
+        var results: [Result<BookPage, APIError>]
+        var callCount = 0
+        var released = false
+        var held: CheckedContinuation<Void, Never>?
+    }
+
+    private let state: Mutex<State>
+
+    init(_ results: Result<BookPage, APIError>...) {
+        self.state = Mutex(State(results: results))
+    }
+
+    var callCount: Int {
+        state.withLock { $0.callCount }
+    }
+
+    /// 멈춘 첫 호출을 끝낸다.
+    func releaseFirst() {
+        let held = state.withLock { state in
+            state.released = true
+            let held = state.held
+            state.held = nil
+            return held
+        }
+        held?.resume()
+    }
+
+    func allBooks(cursor: String?) async throws -> BookPage {
+        let (index, result) = state.withLock { state in
+            let index = state.callCount
+            state.callCount += 1
+            return (index, state.results[min(index, state.results.count - 1)])
+        }
+        if index == 0 {
+            await withCheckedContinuation { continuation in
+                let resumeNow = state.withLock { state in
+                    if state.released { return true }
+                    state.held = continuation
+                    return false
+                }
+                if resumeNow { continuation.resume() }
+            }
+        }
+        return try result.get()
+    }
+}
