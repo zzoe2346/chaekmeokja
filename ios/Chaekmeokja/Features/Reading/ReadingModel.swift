@@ -100,13 +100,19 @@ final class ReadingModel {
         session = loaded
         _ = await uploadQueue?.alignShotOrder(sessionId: sessionId, serverPhotoCount: loaded.photoCount)
         await recountPhotos()
-        if bookTitle == nil {
-            bookTitle = try? await bookDetailAPI.bookDetail(id: loaded.bookId).title
-        }
+        await loadBookTitleIfMissing()
     }
 
     /// 앞으로 옴. 타이머는 `elapsedText`가 부를 때마다 시각으로 센다.
-    func sceneBecameActive() async {}
+    /// 들어올 때 책 제목만 못 받았으면 여기서 다시 받는다(그 화면엔 "다시 해 보기"가 없다).
+    func sceneBecameActive() async {
+        await loadBookTitleIfMissing()
+    }
+
+    private func loadBookTitleIfMissing() async {
+        guard bookTitle == nil, let session else { return }
+        bookTitle = try? await bookDetailAPI.bookDetail(id: session.bookId).title
+    }
 
     /// 촬영 확정 뒤(사진이 업로드 큐에 들어감). 서버를 다시 묻지 않고 앱에서 한 장 더한다.
     func photoAdded() async {

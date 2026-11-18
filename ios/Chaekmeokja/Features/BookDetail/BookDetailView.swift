@@ -203,6 +203,22 @@ private struct BookDetailContent: View {
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
+            if model.showsHighlightsFailure {
+                Section("이 책의 문장") {
+                    // 큰 글자에서는 문구와 버튼을 위아래로 둔다.
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            highlightsFailureText
+                            Spacer()
+                            highlightsRetryButton
+                        }
+                        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                            highlightsFailureText
+                            highlightsRetryButton
+                        }
+                    }
+                }
+            }
             if model.showsHighlights {
                 Section("이 책의 문장") {
                     ForEach(model.highlightRows) { row in
@@ -257,6 +273,17 @@ private struct BookDetailContent: View {
                     .foregroundStyle(DSColor.warning)
             }
         }
+    }
+
+    private var highlightsFailureText: some View {
+        Text("문장을 불러오지 못했어요")
+            .font(.subheadline)
+            .foregroundStyle(DSColor.inkSecondary)
+    }
+
+    private var highlightsRetryButton: some View {
+        Button("다시 해 보기") { Task { await model.retryHighlights() } }
+            .foregroundStyle(DSColor.brand)
     }
 
     private var headerRow: some View {

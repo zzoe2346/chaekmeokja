@@ -57,6 +57,8 @@ final class BookDetailModel {
     private(set) var phase: Phase = .loading
     private(set) var book: BookDetail?
     private var highlights: [Highlight] = []
+    /// 마지막 "이 책의 문장" 요청이 실패했는지. 실패와 문장 0개를 가른다.
+    private var highlightsFailed = false
     private var todoActions: [Action] = []
     private var doneActions: [Action] = []
 
@@ -207,6 +209,9 @@ final class BookDetailModel {
 
     var showsHighlights: Bool { !highlightRows.isEmpty }
 
+    /// 문장을 하나도 못 받았을 때 "문장을 불러오지 못했어요"와 다시 해 보기를 보인다.
+    var showsHighlightsFailure: Bool { book != nil && highlightsFailed && highlights.isEmpty }
+
     var highlightRows: [HighlightRow] {
         highlights.prefix(Self.previewCount).map { highlight in
             HighlightRow(id: highlight.id, text: highlight.text, pageText: highlight.page.map { "\($0)쪽" })
@@ -234,7 +239,7 @@ final class BookDetailModel {
 
     /// 문장도 해보기도 없으면 두 칸이 모두 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
     var emptyHintText: String? {
-        guard book != nil, !showsHighlights, !showsActions else { return nil }
+        guard book != nil, !showsHighlights, !showsHighlightsFailure, !showsActions else { return nil }
         return "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요"
     }
 
@@ -283,10 +288,24 @@ final class BookDetailModel {
         case .failure:
             if book == nil { phase = .failed }
         }
-        if let page = await highlights {
-            self.highlights = page.items
-        }
+        applyHighlights(await highlights)
         apply(await actions)
+    }
+
+    /// "이 책의 문장"의 "다시 해 보기". 문장 칸만 다시 부른다.
+    func retryHighlights() async {
+        let page = try? await highlightsAPI.list(bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
+        applyHighlights(page)
+    }
+
+    /// 실패하면 받은 문장은 두고 실패만 적는다.
+    private func applyHighlights(_ page: HighlightPage?) {
+        guard let page else {
+            highlightsFailed = true
+            return
+        }
+        highlights = page.items
+        highlightsFailed = false
     }
 
     private func loadActions() async {
