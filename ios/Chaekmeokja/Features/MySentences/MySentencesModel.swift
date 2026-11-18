@@ -75,6 +75,8 @@ final class MySentencesModel {
     /// 마지막으로 시작한 책 목록 불러오기 번호. 늦게 온 앞 책 목록이 새 결과를 덮지 않게 한다.
     private var booksLoadNumber = 0
     private var firstPageTask: Task<Void, Never>?
+    /// 첫 쪽 요청이 돌고 있는지. 그 사이에 줄을 고치면(`apply`) 늦게 온 옛 목록이 고친 줄을 덮으니 다시 부른다.
+    private var isLoadingFirstPage = false
     private var searchTask: Task<Void, Never>?
 
     private let highlightsAPI: any HighlightsAPI
@@ -203,15 +205,42 @@ final class MySentencesModel {
         await task.value
     }
 
-    /// S13이 문장을 고치거나 지웠다. 그 줄만 고치거나 빼고 다시 부르지 않는다(목록 위치를 잃지 않게).
-    func apply(_ change: HighlightChange) {
+    /// 다른 화면이 데이터를 바꿨다(`AppModel.publish`).
+    ///
+    /// - 문장: 그 줄만 고치거나 빼고(목록 위치를 잃지 않게) 머리 줄 개수와 책 시트를 위해 책 목록을 다시 받는다.
+    ///   쪽수가 바뀌었으면 같은 사진의 다른 문장 쪽수도 바뀌므로 첫 쪽부터 다시 받는다.
+    /// - 책: 제목이 바뀌었거나 책과 그 문장이 지워졌을 수 있어 첫 쪽과 책 목록을 다시 받는다.
+    ///   고른 책이 지워졌으면 첫 쪽이 404가 되어 모든 책으로 돌아간다.
+    /// - 해보기: 이 화면에 보이는 것이 없어 받지 않는다.
+    func dataDidChange(_ change: DataChange) async {
+        switch change {
+        case .highlight(let change):
+            let pageChanged = apply(change)
+            if pageChanged || isLoadingFirstPage {
+                await loadFirstPageAndBooks()
+            } else {
+                await loadBooks()
+            }
+        case .book:
+            await loadFirstPageAndBooks()
+        case .action:
+            break
+        }
+    }
+
+    /// 그 줄만 고치거나 뺀다. 쪽수가 바뀌었으면 true.
+    @discardableResult
+    func apply(_ change: HighlightChange) -> Bool {
         switch change {
         case .edited(let id, let text, let page):
-            guard let index = highlights.firstIndex(where: { $0.id == id }) else { return }
+            guard let index = highlights.firstIndex(where: { $0.id == id }) else { return false }
+            let pageChanged = highlights[index].page != page
             highlights[index].text = text
             highlights[index].page = page
+            return pageChanged
         case .deleted(let id):
             highlights.removeAll { $0.id == id }
+            return false
         }
     }
 
@@ -309,9 +338,11 @@ final class MySentencesModel {
         if highlights.isEmpty {
             phase = .loading
         }
+        isLoadingFirstPage = true
         let task = Task { await loadFirstPageWork(number: number, bookId: bookId, query: query) }
         firstPageTask = task
         await task.value
+        if number == loadNumber { isLoadingFirstPage = false }
     }
 
     private func loadFirstPageWork(number: Int, bookId: String?, query: String?) async {

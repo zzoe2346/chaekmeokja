@@ -66,8 +66,8 @@ final class AppModel {
     private let backgroundUploader: any BackgroundUploader
     /// 사진 큐를 둘 곳(Application Support). nil이면 큐를 만들지 않는다.
     private let photoRootDirectory: URL?
-    /// 마지막으로 S13이 알린 문장 바뀜. 목록과 서재가 `onChange`로 받는다.
-    private(set) var lastHighlightChange: HighlightChangeEvent?
+    /// 마지막으로 알린 서버 데이터 바뀜(문장, 해보기, 책). 그 데이터를 보이는 화면이 `onDataChange`로 받는다.
+    private(set) var lastDataChange: DataChangeEvent?
     /// 원본 사진 메모리 캐시. 로그아웃에 비운다.
     let photoLoader: PhotoImageLoader
     let photosAPI: any PhotosAPI
@@ -488,9 +488,9 @@ final class AppModel {
         await uploadQueue.uploadFinished(key: key, succeeded: succeeded)
     }
 
-    /// S13이 문장을 고치거나 지웠을 때.
-    func publish(_ change: HighlightChange) {
-        lastHighlightChange = HighlightChangeEvent(number: (lastHighlightChange?.number ?? 0) + 1, change: change)
+    /// 서버의 문장, 해보기, 책을 바꾼 화면이 부른다. `origin`은 보낸 화면의 표시로, 보낸 화면은 자기 알림을 듣지 않는다.
+    func publish(_ change: DataChange, origin: UUID? = nil) {
+        lastDataChange = DataChangeEvent(number: (lastDataChange?.number ?? 0) + 1, change: change, origin: origin)
     }
 
     /// S19 "앱 스토어에서 업데이트".
@@ -553,10 +553,26 @@ final class AppModel {
     }
 }
 
-/// 문장 바뀜 하나. 같은 바뀜이 두 번 와도 `onChange`가 받도록 번호를 붙인다.
-struct HighlightChangeEvent: Equatable {
+/// 서버 데이터가 바뀐 종류. 화면은 자기가 보이는 종류만 골라 다시 받는다.
+enum DataChange: Equatable, Sendable {
+    /// S13이 문장을 고치거나(쪽수 포함) 지웠다.
+    case highlight(HighlightChange)
+    /// S14나 S18이 해보기의 상태나 문구를 바꾸거나, 지우거나 되살렸다.
+    case action(id: String)
+    /// S15가 책의 제목, 저자, 상태를 바꾸거나 책을 지웠다(지우면 그 책의 문장과 해보기도 지워진다).
+    case book(id: String)
+
+    var isHighlight: Bool { if case .highlight = self { true } else { false } }
+    var isAction: Bool { if case .action = self { true } else { false } }
+    var isBook: Bool { if case .book = self { true } else { false } }
+}
+
+/// 데이터 바뀜 하나. 같은 바뀜이 두 번 와도 `onChange`가 받도록 번호를 붙인다.
+struct DataChangeEvent: Equatable {
     let number: Int
-    let change: HighlightChange
+    let change: DataChange
+    /// 보낸 화면의 표시. 받는 화면이 자기 표시와 같으면 무시한다.
+    let origin: UUID?
 }
 
 /// `AppModel.logout()`의 결과.

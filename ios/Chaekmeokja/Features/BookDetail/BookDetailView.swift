@@ -19,6 +19,8 @@ struct BookDetailView: View {
     @State private var model: BookDetailModel?
     /// 처음 보인 뒤 다시 보이면(S18 등에서 돌아옴) 해보기 칸을 다시 부른다.
     @State private var hasAppeared = false
+    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
+    @State private var changeOrigin = UUID()
 
     var body: some View {
         Group {
@@ -43,7 +45,11 @@ struct BookDetailView: View {
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
                     openRoute: openRoute,
-                    onBookChanged: bookChanged,
+                    // 서재는 다음에 보일 때 다시 부르고, 다른 탭(내 문장, 해보기)과 쌓인 상세는 알림으로 다시 받는다.
+                    onBookChanged: { [id, appModel, changeOrigin, bookChanged] in
+                        bookChanged()
+                        appModel.publish(.book(id: id), origin: changeOrigin)
+                    },
                     onDeleted: { [id, bookDeleted] in bookDeleted(id) },
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) }
@@ -55,9 +61,10 @@ struct BookDetailView: View {
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed, let model { Task { await model.sessionDidClose() } }
         }
-        // 문장 상세에서 고치거나 지우면 "이 책의 문장"과 개수를 다시 받는다. 서재, 내 문장과 같은 알림.
-        .onChange(of: appModel.lastHighlightChange) { _, event in
-            if event != nil, let model { Task { await model.highlightDidChange() } }
+        // 문장 상세에서 문장을, 해보기 상세나 해보기 탭에서 해보기를 바꾸면 문장 칸, 해보기 칸, 개수를 다시 받는다.
+        .onDataChange(origin: changeOrigin) { change in
+            guard change.isHighlight || change.isAction, let model else { return }
+            Task { await model.highlightDidChange() }
         }
         .onAppear {
             if hasAppeared, let model {

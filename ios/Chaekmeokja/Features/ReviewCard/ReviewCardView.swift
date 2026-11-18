@@ -20,6 +20,11 @@ struct ReviewCardView: View {
         }
         .appRouteEnvironment(path: $model.path)
         .task { if model.phase == .loading { await model.load() } }
+        // 카드 안에서 연 S13이나 다른 탭에서 문장, 책을 바꾸면 카드 문장과 연관 있는 문장을 다시 받는다.
+        .onDataChange { change in
+            guard !change.isAction else { return }
+            Task { await model.dataDidChange() }
+        }
     }
 
     @ViewBuilder

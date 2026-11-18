@@ -148,6 +148,32 @@ final class ReviewCardModel: Identifiable {
         await load()
     }
 
+    /// 카드 안 스택의 S13이나 다른 탭에서 문장, 책을 바꿨다(`AppModel.publish`). 카드 문장과 연관 있는 문장이
+    /// 바뀌었거나 지워졌을 수 있어 조용히 다시 받는다. 받는 동안과 연결 실패에는 지금 내용을 둔다.
+    func dataDidChange() async {
+        guard !isLoading, phase == .loaded else { return }
+        isLoading = true
+        defer { isLoading = false }
+        let detailAPI = detailAPI
+        let id = highlightId
+        let (detailResult, similarResult) = await Task {
+            async let detail = Result { try await detailAPI.detail(id: id) }
+            async let similar = Result { try await detailAPI.similar(id: id) }
+            return await (detail, similar)
+        }.value
+        switch detailResult {
+        case .success(let detail):
+            self.detail = detail
+            similarItems = (try? similarResult.get()) ?? []
+        case .failure(APIError.server(status: 404, _, _)):
+            detail = nil
+            similarItems = []
+            phase = .deleted
+        case .failure:
+            break
+        }
+    }
+
     /// 연관 있는 문장 누르기. 카드 안 스택에 S13.
     func selectSimilar() {
         guard let similar else { return }

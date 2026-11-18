@@ -14,6 +14,8 @@ struct ActionDetailView: View {
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.actionDeleted) private var actionDeleted
     @State private var model: ActionDetailModel?
+    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
+    @State private var changeOrigin = UUID()
 
     var body: some View {
         Group {
@@ -33,10 +35,15 @@ struct ActionDetailView: View {
                     actionsAPI: appModel.actionsAPI,
                     contentMaxLength: appModel.config?.actionContentMaxLength,
                     openRoute: openRoute,
-                    onDeleted: actionDeleted
+                    onDeleted: actionDeleted,
+                    onChange: { [changeOrigin] in appModel.publish($0, origin: changeOrigin) }
                 )
             self.model = model
             await model.onAppear()
+        }
+        // 스택 위나 다른 탭에서 해보기, 문장, 책을 바꾸면 상태와 출처 문장을 다시 받는다.
+        .onDataChange(origin: changeOrigin) { _ in
+            if let model { Task { await model.dataDidChange() } }
         }
     }
 }

@@ -62,9 +62,11 @@ struct LibraryView: View {
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.onAppear() } }
         }
-        .onChange(of: appModel.lastHighlightChange) { _, event in
-            guard let event else { return }
-            Task { await model.apply(event.change) }
+        // 문장이 바뀌면 최근 문장, 오늘의 문장, 책별 문장 수를 다시 받는다.
+        // 책 바뀜은 서재 스택의 책 상세가 `bookChanged`로 따로 알리고, 해보기는 서재에 보이지 않는다.
+        .onDataChange { change in
+            guard case .highlight(let change) = change else { return }
+            Task { await model.apply(change) }
         }
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed { Task { await model.sessionDidClose() } }

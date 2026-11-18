@@ -104,6 +104,12 @@ final class BookDetailModel {
 
     /// 독서 시작 요청 중(LIB-07).
     private var isStarting = false
+    /// 마지막으로 시작한 전체 불러오기 번호. 늦게 온 앞 응답이 새 값을 덮지 않게 한다.
+    private var loadNumber = 0
+    /// 마지막으로 시작한 해보기 칸 불러오기 번호(전체 불러오기도 올린다).
+    private var actionsLoadNumber = 0
+    /// 책 고치기, 상태 바꾸기가 성공한 수. 그 전에 시작한 불러오기의 책 정보는 버린다(문장, 해보기 칸은 쓴다).
+    private var bookEditNumber = 0
     /// 독서 시작 실패(연결, 5xx). 버튼 위에 보인다.
     private(set) var startReadingError: String?
 
@@ -265,8 +271,8 @@ final class BookDetailModel {
         await load()
     }
 
-    /// S13이 문장을 고치거나 지웠다(`AppModel.publish`). 문장 칸과 문장 개수가 바뀔 수 있어 다시 부른다.
-    /// 알림에는 책 id가 없어 이 책의 문장인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
+    /// 다른 화면이 문장이나 해보기를 바꿨다(`AppModel.publish`). 문장 칸, 해보기 칸, 개수가 바뀔 수 있어 다시 부른다.
+    /// 알림에는 책 id가 없어 이 책의 것인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
     func highlightDidChange() async {
         await load()
     }
@@ -277,6 +283,11 @@ final class BookDetailModel {
     }
 
     private func load() async {
+        loadNumber += 1
+        actionsLoadNumber += 1
+        let number = loadNumber
+        let actionsNumber = actionsLoadNumber
+        let editNumber = bookEditNumber
         if book == nil { phase = .loading }
         let bookDetailAPI = bookDetailAPI
         let highlightsAPI = highlightsAPI
@@ -285,17 +296,20 @@ final class BookDetailModel {
         async let highlights = try? highlightsAPI.list(
             bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
         async let actions = Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
-        switch await detail {
+        let (detailResult, highlightsResult, actionsResult) = await (detail, highlights, actions)
+        // 늦게 온 앞 응답이 새 값(고친 책, 새 문장)을 덮지 않게 한다.
+        guard number == loadNumber else { return }
+        switch detailResult {
         case .success(let book):
-            self.book = book
+            if editNumber == bookEditNumber { self.book = book }
             phase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             phase = .notFound
         case .failure:
             if book == nil { phase = .failed }
         }
-        applyHighlights(await highlights)
-        apply(await actions)
+        applyHighlights(highlightsResult)
+        if actionsNumber == actionsLoadNumber { apply(actionsResult) }
     }
 
     /// "이 책의 문장"의 "다시 해 보기". 문장 칸만 다시 부른다.
@@ -315,7 +329,11 @@ final class BookDetailModel {
     }
 
     private func loadActions() async {
-        apply(await Self.fetchActions(actionsAPI: actionsAPI, bookId: id))
+        actionsLoadNumber += 1
+        let number = actionsLoadNumber
+        let actions = await Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
+        guard number == actionsLoadNumber else { return }
+        apply(actions)
     }
 
     private func apply(_ actions: (todo: ActionPage?, done: ActionPage?)) {
@@ -360,7 +378,10 @@ final class BookDetailModel {
         defer { isChangingStatus = false }
         let target: BookStatus = book.status == .finished ? .reading : .finished
         do {
-            self.book = try await bookEditAPI.updateBook(id: id, title: nil, author: .keep, status: target)
+            let updated = try await bookEditAPI.updateBook(id: id, title: nil, author: .keep, status: target)
+            // 앞서 시작한 다시 받기가 늦게 와서 바꾼 상태를 덮지 않게 한다.
+            bookEditNumber += 1
+            self.book = updated
             onBookChanged()
         } catch {
             statusError = "바꾸지 못했어요. 다시 해 주세요"
@@ -422,7 +443,10 @@ final class BookDetailModel {
         editError = nil
         defer { isSaving = false }
         do {
-            book = try await bookEditAPI.updateBook(id: id, title: trimmedEditTitle, author: author, status: nil)
+            let updated = try await bookEditAPI.updateBook(
+                id: id, title: trimmedEditTitle, author: author, status: nil)
+            bookEditNumber += 1
+            book = updated
             isEditSheetPresented = false
             statusError = nil
             deleteError = nil
