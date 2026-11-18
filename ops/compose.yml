@@ -2,8 +2,9 @@
 # 실행: ops/ 에서 `docker compose up -d --build`. 값은 ops/.env(예시는 ops/.env.example, 커밋하지 않는다)
 # 절차는 docs/dev/ops.md.
 #
-# 망을 믿지 않는다: 어떤 서비스도 `ports:`로 호스트에 묶지 않는다.
+# 망을 믿지 않는다: postgres만 호스트 루프백(127.0.0.1)에 묶고, 다른 서비스는 `ports:`가 없다.
 # 밖에서 들어오는 길은 cloudflared가 Cloudflare로 나가 연 Tunnel 하나뿐이다(공유기·방화벽 포트를 열지 않는다).
+# 사람의 DB 조회는 Tailscale SSH 터널로 루프백 5432에 닿는다(ADR 0036).
 name: chaekmeokja-prod
 
 x-common: &common
@@ -42,6 +43,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
       # 지표용 읽기 역할(ops/postgres/initdb/10-monitoring.sh)
       POSTGRES_MONITOR_PASSWORD: ${POSTGRES_MONITOR_PASSWORD:?POSTGRES_MONITOR_PASSWORD}
+      # 사람이 DataGrip 같은 도구로 조회할 때 쓰는 역할(ops/postgres/initdb/20-readonly.sh). 비면 역할을 만들지 않는다
+      POSTGRES_READONLY_PASSWORD: ${POSTGRES_READONLY_PASSWORD:-}
+    # 맥북 루프백에만 연다. LAN·Tailscale 주소에서는 보이지 않는다. 사람은 SSH 터널로 닿는다(ADR 0036, docs/dev/ops.md "DB 조회")
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       # 처음 볼륨을 만들 때만 돈다. 이미 있는 볼륨은 docs/dev/ops.md "지표와 알림"의 명령으로 한 번 돌린다
