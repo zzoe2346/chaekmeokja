@@ -127,6 +127,8 @@ struct LibraryView: View {
             }
         }
         .refreshable { await model.refresh() }
+        // 첫 책 카드에서 제목을 적다가 목록을 끌면 키보드를 내린다(LIB-08).
+        .scrollDismissesKeyboard(.immediately)
         .tabObject(title: "서재") { BookStackObject() }
     }
 
@@ -398,6 +400,7 @@ struct LibraryView: View {
 private struct FirstBookSection: View {
     let library: LibraryModel
     let card: LibraryModel.FirstBookCard
+    @FocusState private var isTitleFocused: Bool
 
     var body: some View {
         @Bindable var book = library.firstBook
@@ -429,6 +432,7 @@ private struct FirstBookSection: View {
                         // 책 제목은 사전에 없는 낱말이 많다(QA13-12와 같은 까닭).
                         .autocorrectionDisabled()
                         .submitLabel(.go)
+                        .focused($isTitleFocused)
                         .onSubmit { Task { await library.tapStartButton() } }
                         .padding(.horizontal, DSSpacing.s3)
                         .frame(minHeight: DSSpacing.tapMin)
@@ -445,6 +449,9 @@ private struct FirstBookSection: View {
                 }
             }
             .padding(.vertical, DSSpacing.s4)
+            // 제목 칸 밖을 누르면 키보드를 내린다. 제목 칸을 누르는 것은 칸이 먼저 받는다.
+            .contentShape(Rectangle())
+            .onTapGesture { isTitleFocused = false }
         }
     }
 

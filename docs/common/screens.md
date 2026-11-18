@@ -42,6 +42,7 @@ flowchart TD
     S03 -.->|읽는 중인 책| S15
     S04 -.->|이미 있는 책| S15
     S03 -->|독서 시작, 이어서 하기| SES[[독서 세션 S05~S11]]
+    S03 -->|첫 책 카드에서 추가하고 독서 시작| SES
     S04 -->|추가하고 바로 시작| SES
     S15 -->|독서 시작| SES
     SES -->|완료 요약 확인, 닫기| S03
@@ -141,7 +142,7 @@ flowchart LR
 | S03 서재 | 이어서 하기, 다 읽은 책이 있는 기본 상태 | `v2-Main` | `work/2026-11-04-book-library/spec.md` LIB-01 |
 | S03 서재·S12 내 문장 | 오늘의 문장 카드와 색 표지, 문장 카드(2026-11-10 새 모양) | `D-Merged`, `Quote-Mark` 1안 ([분위기 시안 캔버스](https://claude.ai/artifact/8xpAtRpFEheq53GFh1Wkny)) | `work/2026-11-10-ios-library-refresh/spec.md` IOS-19~IOS-21 |
 | S03 서재 | 독서 시작: 책 고르기 시트 | `v2-BookPicker` | `work/2026-11-05-session-reading/spec.md` SES-01 |
-| S03 서재 | 읽는 책이 없을 때 | `v2-LibraryEmpty` | LIB-01 |
+| S03 서재 | 읽는 책이 없을 때: 본문 첫 책 카드(제목 칸 하나), 떠 있는 버튼이 "추가하고 독서 시작". 다 읽은 책만 있으면 "다음 책" 문구 | D안 ([빈 서재 시안](https://claude.ai/artifact/QcQ1YqmH7cWNdYkcjeQzF8)) | `work/2026-11-19-ios-library-first-book/spec.md` LIB-08 |
 | S04 책 추가 | 제목과 저자 시트 | `v2-BookAdd` | `work/2026-11-04-book-library/spec.md` LIB-03 |
 | S04 책 추가 | 이미 있는 책(`409 BOOK_DUPLICATE`) | `v2-BookAddDuplicate` | LIB-03 |
 | S05 독서 중 | 타이머, 촬영 버튼 | `v2-Reading` | `work/2026-11-05-session-reading/spec.md` SES-01~04 |
