@@ -260,6 +260,12 @@ final class BookDetailModel {
         await load()
     }
 
+    /// S13이 문장을 고치거나 지웠다(`AppModel.publish`). 문장 칸과 문장 개수가 바뀔 수 있어 다시 부른다.
+    /// 알림에는 책 id가 없어 이 책의 문장인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
+    func highlightDidChange() async {
+        await load()
+    }
+
     /// S18에서 돌아옴. 해보기 칸만 다시 부른다.
     func returnedFromAction() async {
         await loadActions()
