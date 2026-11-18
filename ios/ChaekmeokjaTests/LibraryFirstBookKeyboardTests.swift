@@ -81,6 +81,19 @@ struct LibraryFirstBookKeyboardTests {
 
     @Test(
         """
+        LIB-08 QA 소스: 서재 목록은 키보드를 손가락을 따라 내린다(.interactively 1번). \
+        대조군: .scrollDismissesKeyboard(.immediately) 0번
+        """
+    )
+    func listDismissesKeyboardInteractively() throws {
+        // .immediately는 끌기 시작하자마자 키보드가 한 번에 사라져 갑작스러웠다.
+        let view = try Self.sourceWithoutComments(at: Self.libraryView)
+        #expect(Self.count(of: ".scrollDismissesKeyboard(.interactively)", in: view) == 1)
+        #expect(Self.count(of: ".scrollDismissesKeyboard(.immediately)", in: view) == 0)
+    }
+
+    @Test(
+        """
         LIB-08 V15 문서: screens.md, design-system.md에 "추가하고 독서 시작" 각 1줄 이상. \
         대조군: screens.md에 "아직 읽는 책이 없어요" 0줄
         """
