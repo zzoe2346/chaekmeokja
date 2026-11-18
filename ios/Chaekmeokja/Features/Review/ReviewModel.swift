@@ -506,16 +506,7 @@ final class ReviewModel {
     func showOtherSentences() async {
         guard let photoId = current?.photoId else { return }
         if sentencesByPhoto[photoId] == nil {
-            do {
-                sentencesByPhoto[photoId] = try await sentencesAPI.sentences(photoId: photoId)
-                message = nil
-            } catch APIError.network {
-                message = "인터넷에 연결되어 있지 않아요"
-                return
-            } catch {
-                message = "잠시 뒤에 다시 해 주세요"
-                return
-            }
+            guard await fetchSentences(photoId: photoId) else { return }
         }
         guard current?.photoId == photoId else { return }
         isShowingOtherSentences = true
@@ -573,14 +564,35 @@ final class ReviewModel {
     func loadSentences() async -> Bool {
         guard let photoId = current?.photoId else { return false }
         if sentencesByPhoto[photoId] != nil { return true }
+        return await fetchSentences(photoId: photoId)
+    }
+
+    /// 문장을 받는다. 받으면 연결 안내를 지운다.
+    /// 화면의 `.task`가 취소돼 끊긴 요청은 연결 실패가 아니므로 안내를 띄우지 않는다.
+    /// 같은 사진 문장을 다른 요청이 먼저 받았으면 이 요청의 실패도 안내하지 않는다.
+    private func fetchSentences(photoId: String) async -> Bool {
         do {
             sentencesByPhoto[photoId] = try await sentencesAPI.sentences(photoId: photoId)
+            if message == Self.offlineMessage || message == Self.retryMessage { message = nil }
             return true
-        } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            if sentencesByPhoto[photoId] != nil { return true }
+            if Task.isCancelled || Self.isCancellation(error) { return false }
+            if case APIError.network = error {
+                message = Self.offlineMessage
+            } else {
+                message = Self.retryMessage
+            }
+            return false
         }
+    }
+
+    private static let offlineMessage = "인터넷에 연결되어 있지 않아요"
+    private static let retryMessage = "잠시 뒤에 다시 해 주세요"
+
+    private static func isCancellation(_ error: any Error) -> Bool {
+        if error is CancellationError { return true }
+        if case APIError.network(.cancelled) = error { return true }
         return false
     }
 
