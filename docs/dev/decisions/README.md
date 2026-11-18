@@ -51,6 +51,7 @@
 | [0034](0034-embedding-voyage-4-lite.md) | 문장 임베딩 모델을 Voyage `voyage-4-lite`(1024차원)로 바꾼다 | 채택 |
 | [0035](0035-ops-remote-access-tailscale.md) | 운영 맥북 원격 접속은 Tailscale SSH(오픈소스 tailscaled)로 한다 | 채택 |
 | [0036](0036-ops-db-access-loopback-tunnel.md) | 운영 DB 조회는 루프백 포트 + Tailscale SSH 터널 + 읽기 전용 역할 | 채택 |
+| [0037](0037-ios-data-change-events.md) | 화면 사이 데이터는 앱 전체 알림으로 맞추고, 출시 뒤 공유 저장소로 옮긴다 | 채택 |
 
 0015~0017, 0023, 0024는 작업 흐름에 관한 결정이었고 2026-11-03에 지웠습니다. 번호는 다시 쓰지 않습니다. 0019~0022는 iOS 결정 PR(#21)이 쓰려던 번호인데 그 PR은 머지하지 않고 닫았습니다. 번호는 다시 쓰지 않으므로 iOS 결정은 0027부터 썼습니다.
 

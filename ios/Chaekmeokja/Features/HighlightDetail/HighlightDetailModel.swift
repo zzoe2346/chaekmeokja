@@ -62,6 +62,8 @@ final class HighlightDetailModel {
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
+    /// 마지막으로 시작한 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
+    private var loadNumber = 0
 
     private let detailAPI: any HighlightDetailAPI
     private let photoLoader: PhotoImageLoader?
@@ -233,6 +235,13 @@ final class HighlightDetailModel {
         await load()
     }
 
+    /// 다른 화면이 문장, 해보기, 책을 바꿨다(`AppModel.publish`). 이 문장의 본문, 쪽수, 책 제목, 해보기 줄,
+    /// 연관 있는 문장이 바뀌었을 수 있어 조용히 다시 받는다. 받는 동안 지금 내용을 그대로 둔다.
+    func dataDidChange() async {
+        guard hasAppeared, phase != .deleted, !isDeleting else { return }
+        await load(showsLoading: false)
+    }
+
     /// 메뉴 "문장 고치기". 지금 글을 넣고 시트를 연다.
     func startEdit() {
         guard let detail else { return }
@@ -265,6 +274,8 @@ final class HighlightDetailModel {
     }
 
     private func applyEdited(_ updated: HighlightDetail) {
+        // 앞서 시작한 다시 받기가 늦게 와서 고친 글을 덮지 않게 한다.
+        loadNumber += 1
         detail = updated
         onChange(.edited(id: updated.id, text: updated.text, page: updated.page))
     }
@@ -354,6 +365,7 @@ final class HighlightDetailModel {
         case .success(let saved):
             guard var current = self.detail else { return }
             current.page = saved
+            loadNumber += 1
             self.detail = current
             onChange(.edited(id: current.id, text: current.text, page: saved))
         case .failure(let error):
@@ -414,8 +426,11 @@ final class HighlightDetailModel {
         openHighlight(HighlightRoute(highlightId: id))
     }
 
-    private func load() async {
-        phase = .loading
+    /// - Parameter showsLoading: false면 받는 동안 지금 내용을 두고, 실패해도 지금 내용을 둔다(다른 화면이 바꾼 뒤 다시 받기).
+    private func load(showsLoading: Bool = true) async {
+        loadNumber += 1
+        let number = loadNumber
+        if showsLoading || detail == nil { phase = .loading }
         let detailAPI = detailAPI
         let id = id
         // 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다.
@@ -425,6 +440,8 @@ final class HighlightDetailModel {
             return await (detail, similar)
         }
         let (detailResult, similarResult) = await task.value
+        // 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
+        guard number == loadNumber else { return }
         switch detailResult {
         case .success(let detail):
             self.detail = detail
@@ -435,6 +452,10 @@ final class HighlightDetailModel {
             similarItems = []
             phase = .deleted
         case .failure:
+            if !showsLoading, detail != nil {
+                phase = .loaded
+                return
+            }
             detail = nil
             similarItems = []
             phase = .failed

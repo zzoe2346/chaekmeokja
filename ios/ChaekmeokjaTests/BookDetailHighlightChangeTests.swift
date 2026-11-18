@@ -36,12 +36,12 @@ struct BookDetailHighlightChangeTests {
     }
 
     @Test(
-        "LIB-04 V33 BookDetailView에 lastHighlightChange 변화 처리와 highlightDidChange()가 각각 1번 이상. 대조군: LibraryView도 같은 알림을 듣는다"
+        "LIB-04 V33 BookDetailView에 데이터 바뀜 처리(onDataChange)와 highlightDidChange()가 각각 1번 이상. 대조군: LibraryView도 같은 알림을 듣는다"
     )
     func viewListensForHighlightChange() throws {
         let view = try Self.source("Chaekmeokja/Features/BookDetail/BookDetailView.swift")
         let library = try Self.source("Chaekmeokja/Features/Library/LibraryView.swift")
-        let change = "onChange(of: appModel.lastHighlightChange)"
+        let change = ".onDataChange"
 
         #expect(Self.count(of: change, in: view) >= 1)
         #expect(Self.count(of: "highlightDidChange()", in: view) >= 1)

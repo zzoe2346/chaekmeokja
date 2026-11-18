@@ -67,6 +67,8 @@ final class LibraryModel {
     private var finishedNextCursor: String?
     private var isLoadingReading = false
     private var isLoadingFinished = false
+    /// 마지막으로 시작한 다 읽은 책 첫 쪽 불러오기 번호.
+    private var finishedLoadNumber = 0
 
     /// - Parameters:
     ///   - userID: 캐시 이름. 비어 있으면 캐시를 읽지도 쓰지도 않는다(사용자를 가를 수 없다).
@@ -191,8 +193,9 @@ final class LibraryModel {
             result = .failure(error)
         }
         guard number == loadNumber else { return }
-        if Task.isCancelled {
-            // 탭을 옮겨 `.task`가 취소됨. 실패로 보지 않고 다음에 보일 때 다시 부른다.
+        if Task.isCancelled, case .failure = result {
+            // 탭을 옮겨 `.task`가 취소돼 받지 못함. 실패로 보지 않고 다음에 보일 때 다시 부른다.
+            // 응답을 이미 받았으면 버리지 않고 쓴다(버리면 다음 계기까지 옛 서재가 남는다).
             if library == nil { hasAppeared = false }
             return
         }
@@ -365,11 +368,16 @@ final class LibraryModel {
         await loadFirstFinishedPage()
     }
 
+    /// 서재를 다시 받을 때마다 부른다. 앞 요청이 돌고 있어도 새로 부르고, 늦게 온 앞 응답은 버린다
+    /// (앞 요청을 기다리면 그 사이 바뀐 문장 수가 빠진다).
     private func loadFirstFinishedPage() async {
-        guard !isLoadingFinished else { return }
+        finishedLoadNumber += 1
+        let number = finishedLoadNumber
         isLoadingFinished = true
-        defer { isLoadingFinished = false }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize) else { return }
+        defer { if number == finishedLoadNumber { isLoadingFinished = false } }
+        guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize),
+            number == finishedLoadNumber
+        else { return }
         finishedBooks = page.items
         finishedNextCursor = page.nextCursor
     }
@@ -382,9 +390,12 @@ final class LibraryModel {
     /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.
     func loadMoreFinishedBooks() async {
         guard !isLoadingFinished, let cursor = finishedNextCursor else { return }
+        let number = finishedLoadNumber
         isLoadingFinished = true
-        defer { isLoadingFinished = false }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: cursor, limit: Self.pageSize) else {
+        defer { if number == finishedLoadNumber { isLoadingFinished = false } }
+        guard let page = try? await booksAPI.books(status: .finished, cursor: cursor, limit: Self.pageSize),
+            number == finishedLoadNumber
+        else {
             return
         }
         // 쪽 사이에 목록이 바뀌어 같은 책이 다시 오면 거른다.

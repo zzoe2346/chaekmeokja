@@ -17,6 +17,8 @@ struct HighlightDetailView: View {
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
     @State private var model: HighlightDetailModel?
+    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
+    @State private var changeOrigin = UUID()
 
     init(id: String, onSelectAction: (@MainActor (String) -> Void)? = nil) {
         self.id = id
@@ -52,12 +54,16 @@ struct HighlightDetailView: View {
                     photoLoader: appModel.photoLoader,
                     editAPI: appModel.highlightEditAPI,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
-                    onChange: { appModel.publish($0) },
+                    onChange: { [changeOrigin] in appModel.publish(.highlight($0), origin: changeOrigin) },
                     photosAPI: appModel.photosAPI,
                     onDismiss: { dismiss() }
                 )
             self.model = model
             await model.onAppear()
+        }
+        // 스택 위나 다른 탭에서 문장, 해보기, 책을 바꾸면 이 문장의 본문, 해보기 줄, 연관 있는 문장을 다시 받는다.
+        .onDataChange(origin: changeOrigin) { _ in
+            if let model { Task { await model.dataDidChange() } }
         }
     }
 }

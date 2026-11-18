@@ -66,6 +66,8 @@ final class ActionListModel {
     private var loadNumber = 0
 
     private let actionsAPI: any ActionsAPI
+    /// 체크, 지우기, 되살리기가 성공한 뒤 다른 화면에 알린다(`AppModel.publish`). 화면이 넣는다.
+    var onChange: @MainActor (DataChange) -> Void = { _ in }
     let bookId: String?
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
@@ -129,6 +131,13 @@ final class ActionListModel {
 
     /// 당겨서 새로 고침. 첫 쪽만 다시 부르고 펼침 상태는 둔다.
     func refresh() async {
+        await reload()
+    }
+
+    /// 다른 화면이 해보기, 문장, 책을 바꿨다(`AppModel.publish`). 상태, 문구, 출처 문장, 개수가 바뀌었을 수 있어
+    /// 첫 쪽을 다시 받는다. 체크나 지우기를 보내는 중이면 그 결과와 섞이지 않게 받지 않는다.
+    func dataDidChange() async {
+        guard phase == .loaded, pendingIDs.isEmpty else { return }
         await reload()
     }
 
@@ -226,10 +235,13 @@ final class ActionListModel {
         pendingIDs.insert(id)
         defer { pendingIDs.remove(id) }
         let target: ActionStatus = current.status == .done ? .todo : .done
+        // 앞서 시작한 다시 받기가 끝나 개수를 바꾼 뒤에 아래 `moveCount`가 한 번 더 옮기지 않게, 그 응답을 버린다.
+        loadNumber += 1
         do {
             let updated = try await actionsAPI.update(id: id, content: nil, status: target)
             setStatus(id: id, status: updated.status)
             moveCount(from: current.status, to: updated.status)
+            onChange(.action(id: id))
         } catch {
             showBanner("바꾸지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
         }
@@ -274,9 +286,12 @@ final class ActionListModel {
         }
         pendingIDs.insert(id)
         defer { pendingIDs.remove(id) }
+        // 앞서 시작한 다시 받기가 늦게 와서 지운 줄을 되살리지 않게, 그 응답을 버린다.
+        loadNumber += 1
         do {
             try await actionsAPI.deleteAction(id: id)
             showBanner("해보기를 지웠어요", undo: id, for: Self.undoBannerDuration)
+            onChange(.action(id: id))
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
         } catch {
@@ -291,6 +306,7 @@ final class ActionListModel {
         hideBanner()
         do {
             _ = try await actionsAPI.restoreAction(id: id)
+            onChange(.action(id: id))
             await reload()
         } catch {
             showBanner("되살리지 못했어요", undo: nil, for: Self.failureBannerDuration)

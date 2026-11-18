@@ -49,6 +49,9 @@ final class ActionDetailModel {
     private let contentMaxLength: Int?
     private let openRoute: @MainActor (AppRoute) -> Void
     private let onDeleted: @MainActor (String) -> Void
+    private let onChange: @MainActor (DataChange) -> Void
+    /// 마지막으로 시작한 불러오기 번호. 늦게 온 앞 응답이 새 값을 덮지 않게 한다.
+    private var loadNumber = 0
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
 
@@ -56,6 +59,7 @@ final class ActionDetailModel {
     ///   - contentMaxLength: app-config `actionContentMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
     ///   - openRoute: 출처 문장을 누를 때. 부르는 쪽 스택에 S13을 쌓는다.
     ///   - onDeleted: 삭제가 204를 받았을 때. 앞 화면이 상세를 닫고 실행 취소 띠를 띄운다.
+    ///   - onChange: 상태 바꾸기, 고치기, 지우기가 성공한 뒤. 다른 화면에 알린다(`AppModel.publish`).
     init(
         id: String,
         actionsAPI: any ActionsAPI,
@@ -63,9 +67,11 @@ final class ActionDetailModel {
         openRoute: @escaping @MainActor (AppRoute) -> Void,
         onDeleted: @escaping @MainActor (String) -> Void,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        onChange: @escaping @MainActor (DataChange) -> Void = { _ in }
     ) {
         self.id = id
+        self.onChange = onChange
         self.actionsAPI = actionsAPI
         self.contentMaxLength = contentMaxLength
         self.openRoute = openRoute
@@ -142,15 +148,37 @@ final class ActionDetailModel {
         await load()
     }
 
-    private func load() async {
-        phase = .loading
+    /// 다른 화면이 해보기, 문장, 책을 바꿨다(`AppModel.publish`). 상태, 문구, 출처 문장이 바뀌었을 수 있어
+    /// 조용히 다시 받는다. 다른 곳에서 지웠으면 "찾지 못했어요"가 된다. 보내는 중에는 받지 않는다.
+    func dataDidChange() async {
+        guard action != nil, !isChangingStatus, !isSaving, !isDeleting else { return }
+        await load(showsLoading: false)
+    }
+
+    /// - Parameter showsLoading: false면 받는 동안 지금 내용을 두고, 연결 실패여도 지금 내용을 둔다.
+    private func load(showsLoading: Bool = true) async {
+        loadNumber += 1
+        let number = loadNumber
+        if showsLoading || action == nil { phase = .loading }
+        let result: Result<Action, any Error>
         do {
-            action = try await actionsAPI.actionDetail(id: id)
-            phase = .loaded
-        } catch APIError.server(status: 404, _, _) {
-            phase = .notFound
+            result = .success(try await actionsAPI.actionDetail(id: id))
         } catch {
-            phase = .failed
+            result = .failure(error)
+        }
+        guard number == loadNumber else { return }
+        switch result {
+        case .success(let fresh):
+            action = fresh
+            phase = .loaded
+        case .failure(APIError.server(status: 404, _, _)):
+            phase = .notFound
+        case .failure:
+            if !showsLoading, action != nil {
+                phase = .loaded
+            } else {
+                phase = .failed
+            }
         }
     }
 
@@ -173,7 +201,9 @@ final class ActionDetailModel {
         let target: ActionStatus = action.status == .done ? .todo : .done
         do {
             let updated = try await actionsAPI.update(id: id, content: nil, status: target)
+            loadNumber += 1
             self.action = updated
+            onChange(.action(id: id))
         } catch {
             statusError = "바꾸지 못했어요. 다시 해 주세요"
         }
@@ -200,9 +230,11 @@ final class ActionDetailModel {
         defer { isSaving = false }
         do {
             let updated = try await actionsAPI.update(id: id, content: trimmed, status: nil)
+            loadNumber += 1
             action = updated
             isEditing = false
             editError = nil
+            onChange(.action(id: id))
         } catch APIError.server(status: 422, _, let message) {
             editError = message
         } catch APIError.network {
@@ -222,6 +254,7 @@ final class ActionDetailModel {
         do {
             try await actionsAPI.deleteAction(id: id)
             onDeleted(id)
+            onChange(.action(id: id))
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "찾지 못했어요"만 보인다.
             phase = .notFound
