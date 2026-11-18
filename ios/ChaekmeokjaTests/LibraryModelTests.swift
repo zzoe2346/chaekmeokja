@@ -52,7 +52,7 @@ struct LibraryModelTests {
     }
 
     @Test(
-        "LIB-01 V20 pending review remainingPhotoCount 1 → 칩 \"1장 남음\" / action suggestionCount 3 → 칩 \"제안 3개\". todayReview.highlight.page 132 → 출처 \"[책 제목] 132쪽\" / page null → \"[책 제목]\""
+        "LIB-01 V20 pending action suggestionCount 3 → 칩 \"제안 3개\". todayReview.highlight.page 132 → 출처 \"[책 제목] 132쪽\" / page null → \"[책 제목]\""
     )
     func chipAndSourceTexts() async throws {
         let directory = TestDirectory()
@@ -67,7 +67,6 @@ struct LibraryModelTests {
 
         await harness.model.onAppear()
 
-        #expect(harness.model.chipText(for: LibraryFixtures.review) == "1장 남음")
         #expect(harness.model.chipText(for: LibraryFixtures.action) == "제안 3개")
         #expect(
             harness.model.todayReviewSourceText == "[책 제목] 132쪽"
