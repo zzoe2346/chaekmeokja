@@ -39,7 +39,7 @@ disable-model-invocation: true
 3. **테스트 커밋**: `test(<모듈>): <무엇> (<ID>)`. 이 커밋이 이 층의 채점 기준이고, 테스트 폴더 밖은 넣지 않는다(`server/src/test/`, iOS는 `ios/ChaekmeokjaTests/`와 `ios/Packages/*/Tests/`, 워커는 `worker/tests/`). 테스트 타깃을 프로젝트에 붙이는 것(`project.pbxproj`)은 구현 커밋에 넣는다. 그 전에는 빌드가 안 되고, 구현 전 실패 검사는 그것도 실패로 친다. 이 뒤 구현 커밋은 있던 테스트 파일을 건드리지 않는다(`/ship` 검사 2, 새 테스트 파일은 된다).
 4. **구현**: 테스트를 통과할 만큼만. plan의 Shape와 Touches를 따른다. 고친 폴더의 `CLAUDE.md`를 따른다. **테스트 파일은 고치지 않는다.** 판정 줄을 바꾸지 않고 준비만 고칠 길은 아래 "준비 고치기" 하나다(`/ship` 검사 2). 구현이 맞는데 테스트 준비(로그인, 시계, 데이터 넣기) 때문에 실패하면 아래 "준비 고치기"대로 한다. spec에 답이 없어 네가 정한 것(기본값, 범위 밖으로 뺀 것, 두 요구가 부딪힐 때 고른 해석)은 report.md Assumptions에 한 줄씩 더한다. 위험(risk.md)에 걸린 가정이면 줄 끝에 `(위험: <이름>)`을 붙인다.
 5. **확인**: plan의 Verify(단위별 명령, 그다음 전체 `./gradlew test`). 모듈 경계 검사(`ModularityTest`, `ArchitectureRulesTest`)도 여기서 같이 돈다. ios 폴더면 `ios/CLAUDE.md`의 명령 절의 포맷 검사와 테스트 명령(그 절의 멈춤 대비와 `-derivedDataPath`대로). worker 폴더면 `worker/`에서 `uv run ruff check . && uv run ruff format --check .`와 `uv run pytest`. 출력을 남긴다.
-6. **리뷰 두 갈래**: 아래 "리뷰"대로 `spec-reviewer`와 `risk-reviewer`를 동시에 돌린다.
+6. **리뷰 두 갈래**: 아래 "리뷰"대로 `done-reviewer`와 `risk-reviewer`를 동시에 돌린다.
 7. **고치기**: 리뷰의 "높음"은 고치고 5부터 다시 한다. 다시 하는 리뷰는 한 번뿐이다. 그 리뷰에서 나온 새 지적은 고치지 않고 아래 기준대로 report.md에 적는다. 고칠 수 없는 "높음"은 PR 본문 `- Unfixed high:`에 적는다(`/ship` 검사 6이 고치지 않고 멈춘다). "중간"과 "Verify 밖" 위험은 고칠지 둘지 네가 정한다. 틀리면 500·데이터가 어긋나는 것은 고치고, 테스트만 없거나 결과가 같은 것은 둔다. "낮음"은 남기기만 한다. 정한 것은 고친 것까지 모두 report.md Risk decisions에 한 줄씩(`Severity`는 리뷰 등급 `High`·`Medium`·`Low`, `fixed`/`kept`와 이유). `High`를 `kept`로 적으면 `/ship`이 멈춘다. 리뷰 두 갈래의 답은 원문 그대로 PR 댓글로 남긴다(`gh pr comment`, 올린 뒤 4에서). 테스트가 모자라다는 지적이면 테스트 서브에이전트에게 더하게 하고 `test(<모듈>): <무엇> (<ID>)` 커밋으로 따로 남긴다.
 8. **report.md**: 이 층에서 생긴 줄을 더한다. plan과 달라진 것(Touches 밖을 고친 것 포함)은 Changes, 리뷰 ①의 "확인하지 않는 것"은 Not tested, 리뷰 지적과 위험은 Risk decisions. Assumptions·Changes·Not tested 줄은 `<단위>:`로 시작한다. 사람이 뒤집을 만한 것(앱이 보는 동작이 spec과 달라진 것, `kept`한 위험 중 큰 것)은 Read first에도 한 줄 올린다(다섯 줄까지). 파일이 없으면 `docs/work/templates/report.md`로 만든다. 이 층의 커밋에 넣는다.
 9. **구현 커밋**: `feat(<모듈>): <무엇> (<ID>)`.
@@ -65,9 +65,9 @@ disable-model-invocation: true
 
 ## 리뷰
 
-`spec-reviewer`와 `risk-reviewer`(`.claude/agents/`)를 동시에 띄운다. 서로의 결과와 이 대화의 맥락은 넘기지 않는다. 등급 기준과 답하는 꼴은 각 정의에 있다.
+`done-reviewer`와 `risk-reviewer`(`.claude/agents/`)를 동시에 띄운다. 서로의 결과와 이 대화의 맥락은 넘기지 않는다. 등급 기준과 답하는 꼴은 각 정의에 있다.
 
-- **① `spec-reviewer`**: 이 층의 diff 명령(`git diff <아래> <층>`), intent의 이 단위 Done when, spec, plan의 이 단위
+- **① `done-reviewer`**: 이 층의 diff 명령(`git diff <아래> <층>`), intent의 이 단위 Done when, spec, plan의 이 단위
 - **② `risk-reviewer`**: 이 층의 diff 명령, spec의 Verify
 
 ②의 `Verify 밖` 위험은 3의 7대로 정하고 report.md Risk decisions에 적는다. ①의 `Scope:`는 PR 본문 Scope의 재료가 되고, `Not tested:`는 report.md Not tested에 옮긴다. 두 답의 원문은 PR 댓글로 남긴다(4).

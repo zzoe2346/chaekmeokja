@@ -24,7 +24,9 @@
 
 ## 문서
 
-- 지도는 `docs/README.md`. 동작을 바꾸는 일은 `/design <하려는 일>`로 작업 폴더 `docs/work/<날짜>-<도메인>-<이름>/`를 만들어 시작한다(`intent.md`, `spec.md`). 그다음 `/slice <폴더>`로 `plan.md`, `/build <폴더>`로 구현과 스택 PR, `/ship <폴더>`로 검사와 머지. 셋은 이어서 돌고, 쌓인 설계는 `/queue`가 차례로 머지까지 가져간다(`docs/work/README.md`).
+- 지도는 `docs/README.md`.
+- 일은 Linear 이슈(팀 SEO)에서 시작한다. 이슈 본문(Why·Change·Done when·Not doing·Agent notes)이 intent다. `/issue`로 쓰고, iOS 화면은 `/try SEO-n`으로 먼저 고른다. 사람이 Todo로 옮기면 `/work SEO-n`이 PR 하나로 만든다. 사람이 고친 것은 `/rule-to-check`로 검사로 옮긴다.
+- 옛 흐름(`/design` → `/slice` → `/build` → `/ship`, `/queue`, `docs/work/`)은 개편 5단계까지 남는다. 이미 있는 작업 폴더만 그 흐름으로 마친다(`docs/work/README.md`).
 - 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 화면은 `docs/common/screens.md`, 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
 - 작업에 필요한 작업 폴더만 읽는다.
 
@@ -60,7 +62,7 @@
 자세한 규칙은 `docs/dev/git.md`.
 
 - `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다. 작업 폴더의 스택은 `/ship`이 검사를 통과하면 머지하고, 그 밖의 PR은 `pr-check`가 판정하고 그것이나 사람이 웹에서 머지한다. 에이전트는 머지하지 않는다(`docs/dev/git.md` "머지").
-- 커밋 메시지는 한국어, `종류(모듈): 무엇을 (관련 ID)`. 예: `feat(session): 독서 세션 시작 API (SES-01)`
+- 커밋 메시지와 PR 제목은 한국어, `종류: 무엇을 (SEO-번호)`. 종류는 `feat` `fix` `docs` `chore` `refactor` `test`. 괄호 모듈(scope)은 쓰지 않는다. 이슈가 없으면 번호를 뺀다. 예: `feat: 독서 세션 시작 API (SEO-140)`
 
 ## 끝내기 전에
 
