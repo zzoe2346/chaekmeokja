@@ -31,5 +31,9 @@ run "try/ 브랜치에서 PR 열기 → 막음" 2 try/SEO-1 "gh pr create --draf
 run "--head try/ 로 PR 열기 → 막음" 2 chore/x "gh pr create --head try/SEO-1 --title x"
 run "보통 브랜치에서 PR 열기 → 허용" 0 chore/x "gh pr create --title 'chore: x (SEO-1)' --body y"
 run "try/ 브랜치에서 다른 명령 → 허용" 0 try/SEO-1 "git push -u origin try/SEO-1"
+run "gh pr merge → 막음" 2 chore/x "gh pr merge 12 --squash"
+run "API로 머지 → 막음" 2 chore/x "gh api -X PUT repos/o/r/pulls/12/merge -f merge_method=squash"
+run "PR 머지 상태 읽기 → 허용" 0 chore/x "gh api repos/o/r/pulls/12/merge"
+run "PR 보기 → 허용" 0 chore/x "gh pr view 12 --json mergeable"
 run "그 밖의 명령 → 허용" 0 chore/x "git status"
 exit $fail

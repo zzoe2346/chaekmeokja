@@ -197,13 +197,23 @@ class GitHub:
         return p.stdout.split() if p.returncode == 0 else []
 
     def checks(self):
+        """이 PR head 커밋에서 돈 워크플로마다 가장 최근 실행의 잡들. 앞 실행이 취소되고 다시 돈 경우(본문 고침 등)
+        취소된 잡을 실패로 세지 않게, 잡 이름이 아니라 워크플로 실행 단위로 최근 것을 고른다"""
         sha = self.pr()["head"]["sha"]
-        rows = gh_lines("repos/%s/commits/%s/check-runs?per_page=100" % (self.repo, sha),
-                        ".check_runs | map({id, name, status, conclusion})[]")
+        runs = gh_lines("repos/%s/actions/runs?head_sha=%s&per_page=100" % (self.repo, sha),
+                        ".workflow_runs | map({id, path, name, status, conclusion})[]")
         latest = {}
-        for r in sorted(rows, key=lambda r: r["id"]):
-            latest[r["name"]] = r  # 같은 이름은 마지막 실행만 본다(다시 돈 실행이 앞 것을 대신한다)
-        return [r for n, r in latest.items() if n not in SELF_CHECK_NAMES]
+        for r in sorted(runs, key=lambda r: r["id"]):
+            if not r["path"].endswith("/pr-check.yml"):
+                latest[r["path"]] = r
+        out = []
+        for r in latest.values():
+            if r["status"] != "completed":
+                out.append({"name": r["name"], "status": r["status"], "conclusion": None})
+                continue
+            out += gh_lines("repos/%s/actions/runs/%d/jobs?per_page=100" % (self.repo, r["id"]),
+                            ".jobs | map({name: \"%s / \\(.name)\", status, conclusion})[]" % r["name"])
+        return [c for c in out if c["name"] not in SELF_CHECK_NAMES]
 
     def junit_dir(self, needed_prefixes):
         """다른 CI의 JUnit 아티팩트를 받는다. 이 PR head 커밋의 실행만 쓴다"""
@@ -594,6 +604,10 @@ def check_ci(res, checks):
     running = [c["name"] for c in checks if c["status"] != "completed"]
     if running:
         res.add("WAIT", "ci", "아직 도는 검사: %s" % ", ".join(sorted(running)[:5]))
+        return False
+    cancelled = [c["name"] for c in checks if c["conclusion"] == "cancelled"]
+    if cancelled:
+        res.add("WAIT", "ci", "취소된 검사가 있다(새 실행을 기다린다. 없으면 다시 돌린다): %s" % ", ".join(sorted(cancelled)[:5]))
         return False
     bad = [c["name"] for c in checks if c["conclusion"] not in ("success", "skipped", "neutral")]
     if bad:
