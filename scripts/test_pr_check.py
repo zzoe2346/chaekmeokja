@@ -357,6 +357,13 @@ class PrCheckTest(unittest.TestCase):
         d["checks"][0] = {"name": "server-test", "status": "completed", "conclusion": "failure"}
         self.assertFail(d, "ci")
 
+    def test_cancelled_ci_waits(self):
+        """PR #458에서 멈춘 입력: 본문을 고쳐 다시 돈 CI의 앞 실행이 취소로 남아 실패로 셌다"""
+        d = base()
+        d["checks"][0] = {"name": "server-ci / server-test", "status": "completed", "conclusion": "cancelled"}
+        res, _ = run(d)
+        self.assertEqual(res.verdict(), "pending", res.lines)
+
     def test_fail_wins_over_wait(self):
         d = base()
         d["checks"][0] = {"name": "server-test", "status": "queued", "conclusion": None}

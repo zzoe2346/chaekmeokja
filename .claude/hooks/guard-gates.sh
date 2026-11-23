@@ -3,6 +3,7 @@
 # 에이전트와 사람이 같은 GitHub 계정을 써서 GitHub 쪽에서는 "사람만"을 지킬 수 없다. 그래서 여기서 막는다.
 # - 명령에 block-approved가 들어 있음: 승인 라벨은 사람만 붙이고 뗀다(글자만 있어도 막는다. 라벨 이름을 쓸 일이 있으면 사람이 한다)
 # - block 라벨 떼기: gh … --remove-label block, gh api -X DELETE …/labels/block, gh label delete|edit block
+# - 머지: gh pr merge, gh api -X PUT …/pulls/N/merge. 머지는 pr-check(PR_CHECK_MERGE)나 사람이 웹에서 한다
 # - try/ 브랜치에서 PR 열기: 탐색용 브랜치는 PR로 가지 않는다(본 구현은 main에서 새로)
 # 스크립트 파일을 만들어 돌리는 길까지 막지는 못한다. 마지막 문은 사람이 보는 PR 라벨이다.
 # macOS 기본 bash 3.2에서도 돈다. jq가 없으면 python3로 명령을 뽑는다.
@@ -33,6 +34,14 @@ if printf '%s' "$cmd" | grep -Eq "labels/block([\"' ;&|?)]|\$)" && printf '%s' "
 fi
 if printf '%s' "$cmd" | grep -Eq "gh[[:space:]]+label[[:space:]]+(delete|edit)[[:space:]]+[\"']?block([\"' ;&|]|\$)"; then
   deny "block 라벨 자체를 지우거나 바꾸는 명령이라 막았다."
+fi
+
+# 에이전트의 머지. 머지는 pr-check(PR_CHECK_MERGE)가 하거나 사람이 웹에서 한다(브랜치 보호가 없어 손 머지는 문을 건너뛴다)
+if printf '%s' "$cmd" | grep -Eq "gh[[:space:]]+pr[[:space:]]+merge"; then
+  deny "에이전트는 PR을 머지하지 않는다. pr-check가 통과하면 pr-check가 머지하거나(PR_CHECK_MERGE), 사람이 웹에서 머지한다(docs/dev/git.md \"머지\")."
+fi
+if printf '%s' "$cmd" | grep -Eq "pulls/[0-9]+/merge([\"' ;&|?)]|\$)" && printf '%s' "$cmd" | grep -Eqi "(-X|--method)[= ]*PUT"; then
+  deny "API로 PR을 머지하는 명령이라 막았다. 머지는 pr-check나 사람이 한다."
 fi
 
 # try/ 브랜치에서 PR 열기
