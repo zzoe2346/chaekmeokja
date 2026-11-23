@@ -9,7 +9,7 @@
 
 ## 브랜치
 
-- `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(브랜치 보호 + CI 통과 필수).
+- `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(아래 "머지").
 - 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). 작업 폴더의 스택 층은 `work/<폴더>/<층>`(예: `work/2026-12-10-reminder-30min/docs`, `…/api`).
   - `feat/03-books-sessions`, `fix/session-auto-end`, `docs/no-middle-dot`, `chore/ci`
 - 종류: `feat`(기능), `fix`(버그), `docs`(문서만), `chore`(설정·빌드·의존성), `refactor`(동작이 같은 구조 변경), `test`(테스트만)
@@ -45,15 +45,31 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 - 설명은 `.github/pull_request_template.md`를 채운다.
 - 머지는 **Squash merge**다. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
   - 작업 폴더의 스택: `/ship`이 CI, Verify마다 테스트, 테스트 커밋 뒤 테스트를 고치지 않았는지 등을 검사하고 통과하면 머지한다. 걸리면 `/ship`이 고칠 수 있는 것은 고치고, 안 되면 Stopped를 남긴다. 사람이 보는 곳은 PR이 아니라 `/design`의 intent·위험 결정과 몰아 보기다(`docs/work/README.md`).
-  - 그 밖의 PR(폴더 없이 하는 것): 사람이 머지한다. 사람이 채팅으로 "머지해"라고 하면 에이전트가 그 PR 하나를 머지한다(CI 초록 확인, 브랜치가 뒤처졌으면 `gh pr update-branch` 뒤 다시 확인).
-  - 예외, **검사 오탐 고침**: 아래를 모두 채우면 에이전트가 CI 초록을 보고 스스로 머지한다. PR 본문에 "오탐 고침: 멈춘 PR #<번호>, 검사 <번호>"를 적고, 머지 뒤 `lessons.md`에 그 PR 번호로 한 줄 더한다. 사람은 "#N 되돌려"로 되돌린다.
+  - 그 밖의 PR(폴더 없이 하는 것): 사람이 웹에서 머지한다. 에이전트의 `gh pr merge`는 hook이 막는다(아래 "머지").
+  - 예외, **검사 오탐 고침**: 아래를 모두 채우면 사람은 CI 초록만 보고 웹에서 머지한다. PR 본문에 "오탐 고침: 멈춘 PR #<번호>, 검사 <번호>"를 적고, 머지 뒤 `lessons.md`에 그 PR 번호로 한 줄 더한다. 사람은 "#N 되돌려"로 되돌린다.
     - 바꾼 곳이 `scripts/`뿐이다.
     - 실제로 멈췄던 입력을 `scripts/test_scripts.py`에 회귀 시험으로 넣었고, 그 시험이 고치기 전에 실패한다.
     - 검사를 빼거나, FAIL을 NOTE로 바꾸거나, 판정 대상을 줄이지 않는다. 못 찾던 올바른 것을 찾게 하는 고침만이다.
-    - 하나라도 아니면(검사를 느슨하게, `.github/`·`.claude/`·빌드 설정) 지금처럼 사람이 "머지해"로 머지한다.
-  - GitHub 자동 머지는 켜지 않는다.
+    - 하나라도 아니면(검사를 느슨하게, `.github/`·`.claude/`·빌드 설정) 사람이 diff를 보고 웹에서 머지한다.
+  - 새 흐름(Linear 이슈 → PR, `work/` 브랜치가 아닌 것)은 아래 "머지"를 따른다. 위 두 줄은 옛 흐름이 없어질 때(개편 5단계)까지 그대로 둔다.
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
 - 기능 PR이 머지되면 `docs/dev/roadmap.md`의 그 기능 줄 상태 칸에 PR 번호가 있어야 한다. 스택은 `/build`가 맨 위 층에 미리 적는다.
+
+## 머지
+
+판정은 사람도 스킬도 아니고 CI의 `pr-check`(`.github/workflows/pr-check.yml`, `scripts/pr_check.py`)가 한다. 결과는 PR head 커밋의 상태 `pr-check`로 남는다.
+
+- `pr-check`는 `pull_request_target`과 `workflow_run`으로 늘 **main 쪽** 스크립트로 돈다. PR 코드를 체크아웃하거나 실행하지 않고 API로 메타데이터·diff·커밋·다른 CI 결과만 읽는다. 그래서 PR이 검사를 고쳐도 그 PR의 판정은 바뀌지 않는다.
+- 보는 것: PR 제목 `종류: 무엇을 (SEO-번호)`(종류는 위 6개, 번호는 생략 가능), 마이그레이션 규칙(있던 것 고치지 않음, 번호는 main보다 큼), 테스트 커밋(`test: …`)이 구현 커밋보다 먼저, 본문 `## Verification` 표의 테스트가 이 PR이 새로 만든 것이고 CI에서 통과함, 다른 CI가 초록, `block` 게이트.
+- `block`: diff가 `scripts/pr_check.py` 맨 위의 block 항목(스키마 변경, API 계약 깨짐, 인증, 계정 삭제, 의존성·인프라, 개인정보·심사, 테스트 약화, 검사 자체, iOS 푸시·로그인)에 걸리면 `pr-check`가 PR에 `block` 라벨을 붙인다. 리뷰 에이전트도 붙일 수 있다. `block`이 있으면 사람이 `block-approved` 라벨을 붙일 때까지 실패다.
+- `block-approved`를 붙이고 떼는 것, `block`을 떼는 것은 사람만 한다. 에이전트와 사람이 같은 GitHub 계정이라 `.claude/hooks/guard-gates.sh`(PreToolUse)가 그런 명령을 막는다. `try/` 브랜치로 PR을 여는 것도 막는다.
+- 머지는 `pr-check`가 한다(자동 머지). 판정이 통과(다른 CI 초록 포함)한 PR을 `GITHUB_TOKEN`으로 squash 머지한다. 초안, main이 아닌 기준, `work/` 브랜치는 머지하지 않는다.
+- 비상 정지: 저장소 변수 `PR_CHECK_MERGE=false`를 두면 머지하지 않고 판정만 남긴다. 평소에는 변수를 두지 않는다.
+- 에이전트는 머지하지 않는다. `gh pr merge`와 `gh api -X PUT …/pulls/N/merge`는 hook이 막는다. `block-approved`를 붙이면 `pr-check`가 다시 돌아 머지한다. 비상 정지 중에는 사람이 웹에서 머지한다.
+- **보호 없음**: 비공개 무료 저장소라 브랜치 보호(필수 검사)와 GitHub 자동 머지(`gh pr merge --auto`)를 쓸 수 없다(API 403). 그래서 사람이 웹에서 손으로 머지하면 `pr-check`를 건너뛴다. 손으로 머지할 때는 `pr-check` 상태가 초록인지 먼저 본다.
+- **봇 머지는 main 푸시 CI를 띄우지 않는다**: `GITHUB_TOKEN`으로 한 머지는 새 워크플로를 띄우지 않는다(GitHub 규칙). 그래서 `server-ci` 등의 `push: main` 실행이 돌지 않는다. PR에서 돈 CI가 그 대신이다.
+- Verification 표 꼴: `| Done when | 테스트 | 그 밖의 확인 |`. 테스트 이름은 `테스트` 칸에만 `백틱`으로 쓴다(`@DisplayName`·`@Test("…")`·`@pytest.mark.display`의 글). 다른 칸의 백틱은 보지 않는다. `테스트` 칸이 빈 줄(스크린샷 등)은 사람이 본다.
+- 옛 흐름의 `work/` 스택은 `pr-check`가 보지 않고 `/ship`이 본다.
 
 ## CI 러너
 

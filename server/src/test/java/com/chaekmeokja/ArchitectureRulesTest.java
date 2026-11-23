@@ -2,9 +2,12 @@ package com.chaekmeokja;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,14 +15,17 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.properties.HasAnnotations;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
@@ -93,6 +99,100 @@ class ArchitectureRulesTest {
 		noClasses().that().resideInAPackage(ROOT + ".common..")
 			.should().dependOnClassesThat(resideInAPackage(ROOT + "..").and(not(resideInAPackage(ROOT + ".common.."))))
 			.check(MAIN);
+	}
+
+	// ── server/CLAUDE.md "코딩 규칙"을 옮긴 것. 규칙마다 archfixture의 일부러 어긴 견본으로 규칙 자체도 시험한다 ──
+
+	private static final JavaClasses FIXTURES = new ClassFileImporter().importPackages("archfixture");
+
+	private static final String TRANSACTIONAL = "org.springframework.transaction.annotation.Transactional";
+
+	private static final String JAKARTA_TRANSACTIONAL = "jakarta.transaction.Transactional";
+
+	/** 매핑 경로의 버전 마디(/v1, v2/…). 버전은 ApiPathConfig가 붙인다 */
+	private static final Pattern VERSION_SEGMENT = Pattern.compile("(^|/)v\\d+(/|$)");
+
+	private static final ArchRule NO_VERSION_IN_MAPPINGS = classes().that()
+		.areAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
+		.or().areAnnotatedWith(org.springframework.stereotype.Controller.class)
+		.should(notMapVersionedPaths())
+		.because("버전은 common.web.ApiPathConfig가 @RestController에 붙인다. 컨트롤러에 또 쓰면 /v1/v1이 된다");
+
+	private static final ArchRule NO_ENTITIES_IN_API_RESPONSES = methods().that()
+		.areDeclaredInClassesThat().areAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
+		.and(DescribedPredicate.describe("요청 매핑(@GetMapping 등)이 있는 메서드",
+				(JavaMethod m) -> m.getAnnotations().stream().anyMatch(ArchitectureRulesTest::isRequestMapping)))
+		.should(notExposeEntities())
+		.because("엔티티를 내보내면 테이블 모양이 API 계약이 된다. 응답 record로 옮겨 돌려준다");
+
+	private static final ArchRule TRANSACTIONAL_CLASSES_ONLY_IN_APPLICATION = noClasses().that()
+		.resideOutsideOfPackage("..application..")
+		.should().beAnnotatedWith(TRANSACTIONAL)
+		.orShould().beAnnotatedWith(JAKARTA_TRANSACTIONAL)
+		.because("트랜잭션 경계는 application 서비스에 둔다. 컨트롤러·리포지토리·도메인에 두지 않는다");
+
+	private static final ArchRule TRANSACTIONAL_METHODS_ONLY_IN_APPLICATION = noMethods().that()
+		.areDeclaredInClassesThat().resideOutsideOfPackage("..application..")
+		.should().beAnnotatedWith(TRANSACTIONAL)
+		.orShould().beAnnotatedWith(JAKARTA_TRANSACTIONAL)
+		.because("트랜잭션 경계는 application 서비스에 둔다. 컨트롤러·리포지토리·도메인에 두지 않는다");
+
+	private static final ArchRule TIME_ONLY_FROM_CLOCK = noClasses().that()
+		.doNotHaveFullyQualifiedName("com.chaekmeokja.common.config.ClockConfig")
+		.should().callMethod(java.time.Instant.class, "now")
+		.orShould().callMethod(java.time.LocalDate.class, "now")
+		.orShould().callMethod(java.time.LocalDateTime.class, "now")
+		.orShould().callMethod(java.time.LocalTime.class, "now")
+		.orShould().callMethod(java.time.OffsetDateTime.class, "now")
+		.orShould().callMethod(java.time.ZonedDateTime.class, "now")
+		.orShould().callMethod(java.time.Clock.class, "systemUTC")
+		.orShould().callMethod(java.time.Clock.class, "systemDefaultZone")
+		.because("현재 시각은 주입한 Clock(common.config.ClockConfig)에서 얻는다. 테스트가 시계를 움직일 수 있어야 한다");
+
+	@Test
+	@DisplayName("컨트롤러 매핑 경로에 /v1 같은 버전이 없다")
+	void controllerMappingsHaveNoVersion() {
+		NO_VERSION_IN_MAPPINGS.check(MAIN);
+	}
+
+	@Test
+	@DisplayName("컨트롤러가 돌려주는 타입(감싼 record·목록 안까지)에 엔티티가 없다")
+	void apiResponsesHaveNoEntities() {
+		NO_ENTITIES_IN_API_RESPONSES.check(MAIN);
+	}
+
+	@Test
+	@DisplayName("@Transactional은 application 패키지에만 있다")
+	void transactionalOnlyInApplication() {
+		TRANSACTIONAL_CLASSES_ONLY_IN_APPLICATION.check(MAIN);
+		TRANSACTIONAL_METHODS_ONLY_IN_APPLICATION.check(MAIN);
+	}
+
+	@Test
+	@DisplayName("현재 시각은 Clock에서 얻는다(Instant.now()·Clock.systemUTC() 직접 호출 금지, ClockConfig 빼고)")
+	void currentTimeOnlyFromClock() {
+		TIME_ONLY_FROM_CLOCK.check(MAIN);
+	}
+
+	@Test
+	@DisplayName("코딩 규칙 4개 자체: 일부러 어긴 견본은 잡고, 지킨 견본은 지나간다")
+	void codingRulesCatchViolations() {
+		assertThatThrownBy(() -> NO_VERSION_IN_MAPPINGS.check(FIXTURES)).isInstanceOf(AssertionError.class)
+			.hasMessageContaining("VersionedClassController")
+			.hasMessageContaining("VersionedMethodController")
+			.message().doesNotContain("GoodController");
+		assertThatThrownBy(() -> NO_ENTITIES_IN_API_RESPONSES.check(FIXTURES)).isInstanceOf(AssertionError.class)
+			.hasMessageContaining("EntityReturningController")
+			.hasMessageContaining("EntityWrappingController")
+			.message().doesNotContain("GoodController");
+		assertThatThrownBy(() -> TRANSACTIONAL_CLASSES_ONLY_IN_APPLICATION.check(FIXTURES))
+			.isInstanceOf(AssertionError.class).hasMessageContaining("TransactionalOutsideApplication");
+		assertThatThrownBy(() -> TRANSACTIONAL_METHODS_ONLY_IN_APPLICATION.check(FIXTURES))
+			.isInstanceOf(AssertionError.class).hasMessageContaining("TransactionalMethodOutsideApplication");
+		assertThatThrownBy(() -> TIME_ONLY_FROM_CLOCK.check(FIXTURES)).isInstanceOf(AssertionError.class)
+			.hasMessageContaining("CallsInstantNow")
+			.hasMessageContaining("MakesSystemClock")
+			.message().doesNotContain("UsesInjectedClock");
 	}
 
 	@Test
@@ -257,6 +357,78 @@ class ArchitectureRulesTest {
 				if (!ok) {
 					events.add(SimpleConditionEvent.violated(method,
 							method.getFullName() + " 는 JUnit이 찾지 못하는 클래스에 있다 (" + method.getSourceCodeLocation() + ")"));
+				}
+			}
+		};
+	}
+
+	private static ArchCondition<JavaClass> notMapVersionedPaths() {
+		return new ArchCondition<>("매핑 경로에 버전 마디(/v1)를 쓰지 않는다") {
+			@Override
+			public void check(JavaClass controller, ConditionEvents events) {
+				List<HasAnnotations<?>> owners = new java.util.ArrayList<>();
+				owners.add(controller);
+				owners.addAll(controller.getMethods());
+				for (HasAnnotations<?> owner : owners) {
+					for (JavaAnnotation<?> annotation : owner.getAnnotations()) {
+						if (!isRequestMapping(annotation)) {
+							continue;
+						}
+						JavaClass type = annotation.getRawType();
+						for (String key : List.of("value", "path")) {
+							for (String path : strings(annotation.get(key).orElse(null))) {
+								if (VERSION_SEGMENT.matcher(path).find()) {
+									events.add(SimpleConditionEvent.violated(controller, controller.getName() + " 의 @"
+											+ type.getSimpleName() + "(\"" + path + "\")에 버전이 있다 ("
+											+ controller.getSourceCodeLocation() + ")"));
+								}
+							}
+						}
+					}
+				}
+			}
+		};
+	}
+
+	private static boolean isRequestMapping(JavaAnnotation<?> annotation) {
+		JavaClass type = annotation.getRawType();
+		return type.getPackageName().equals("org.springframework.web.bind.annotation")
+				&& type.getSimpleName().endsWith("Mapping");
+	}
+
+	private static List<String> strings(Object value) {
+		if (value instanceof String s) {
+			return List.of(s);
+		}
+		if (value instanceof Object[] array) {
+			return java.util.Arrays.stream(array).map(String::valueOf).toList();
+		}
+		return List.of();
+	}
+
+	private static ArchCondition<JavaMethod> notExposeEntities() {
+		return new ArchCondition<>("엔티티를 돌려주지 않는다(감싼 record·제네릭 안까지)") {
+			@Override
+			public void check(JavaMethod method, ConditionEvents events) {
+				java.util.Deque<JavaClass> todo = new java.util.ArrayDeque<>(
+						method.getReturnType().getAllInvolvedRawTypes());
+				Set<JavaClass> seen = new HashSet<>();
+				while (!todo.isEmpty()) {
+					JavaClass type = todo.pop();
+					if (!seen.add(type) || type.getPackageName().startsWith("java")
+							|| type.getPackageName().startsWith("org.")) {
+						continue;
+					}
+					if (type.isAnnotatedWith(jakarta.persistence.Entity.class)
+							|| type.isAnnotatedWith(jakarta.persistence.MappedSuperclass.class)) {
+						events.add(SimpleConditionEvent.violated(method, method.getFullName() + " 가 엔티티 "
+								+ type.getName() + " 를 내보낸다 (" + method.getSourceCodeLocation() + ")"));
+						continue;
+					}
+					type.getFields()
+						.stream()
+						.filter(f -> !f.getModifiers().contains(JavaModifier.STATIC))
+						.forEach(f -> todo.addAll(f.getType().getAllInvolvedRawTypes()));
 				}
 			}
 		};

@@ -46,7 +46,7 @@ jobs:
           git diff --name-only "$BASE...$HEAD" > changed.txt
           has() { grep -qE "$1" changed.txt && echo true || echo false; }
           echo "server=$(has '^(server/|\.github/workflows/server-ci\.yml)')" >> "$GITHUB_OUTPUT"
-          echo "scripts=$(has '^(scripts/|\.claude/|docs/|.*CLAUDE\.md|\.github/workflows/(server|ios|worker)-ci\.yml)')" >> "$GITHUB_OUTPUT"
+          echo "scripts=$(has '^(scripts/|\.claude/|docs/|.*CLAUDE\.md|\.github/workflows/((server|ios|worker)-ci|pr-check)\.yml)')" >> "$GITHUB_OUTPUT"
           cat changed.txt >> "$GITHUB_STEP_SUMMARY"
 
   server-test:
@@ -78,7 +78,7 @@ jobs:
           name: test-report
           path: server/build/reports/tests/test
 
-  # /ship·/queue가 쓰는 검사 스크립트 시험. 필수 검사는 아니다(스크립트를 바꾸는 PR은 사람이 머지한다)
+  # /ship·/queue·pr-check가 쓰는 검사 스크립트 시험. 필수 검사는 아니다(스크립트를 바꾸는 PR은 사람이 머지한다)
   scripts-test:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
@@ -91,4 +91,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -I scripts/test_scripts.py -v
+      # pr_check.py와 .claude/hooks 시험
+      - run: python3 -I scripts/test_pr_check.py -v
       - run: python3 -I scripts/check_docs.py
