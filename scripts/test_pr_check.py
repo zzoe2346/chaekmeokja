@@ -27,7 +27,7 @@ NEW_TEST_PATCH = (
     "+    void mine() { user.api().get().uri(\"/shelves\").exchange().expectStatus().isOk(); }\n"
     "+}\n")
 BODY = ("Linear: Fixes SEO-1\n\n## Why\n\n책장.\n\n## Verification\n\n"
-        "| Done when | 확인 |\n| --- | --- |\n| 내 책장이 보인다 | `내 책장 → 200` |\n")
+        "| Done when | 테스트 | 그 밖의 확인 |\n| --- | --- | --- |\n| 내 책장이 보인다 | `내 책장 → 200` | `./gradlew test` |\n")
 
 
 def base():
@@ -280,6 +280,17 @@ class PrCheckTest(unittest.TestCase):
         d["pr"]["body"] = "## Why\n\n책장.\n"
         self.assertFail(d, "verification")
 
+    def test_verification_without_test_column_fails(self):
+        d = base()
+        d["pr"]["body"] = BODY.replace("| Done when | 테스트 | 그 밖의 확인 |", "| Done when | 확인 | 메모 |")
+        self.assertFail(d, "verification")
+
+    def test_backticks_outside_test_column_are_not_names(self):
+        """PR #457에서 멈춘 입력: 확인 칸의 파일 경로를 테스트 이름으로 읽었다"""
+        d = base()
+        d["pr"]["body"] = BODY + "| hook이 막는다 | | `.claude/hooks/guard-gates.test.sh` (scripts-test) |\n"
+        self.assertPass(d)
+
     def test_verification_name_not_new_fails(self):
         d = base()
         d["pr"]["body"] = BODY.replace("`내 책장 → 200`", "`있던 테스트 → 200`")
@@ -308,7 +319,7 @@ class PrCheckTest(unittest.TestCase):
 
     def test_screenshot_row_is_note(self):
         d = base()
-        d["pr"]["body"] = BODY + "| 화면이 맞다 | 스크린샷: Linear 이슈 |\n"
+        d["pr"]["body"] = BODY + "| 화면이 맞다 | | 스크린샷: Linear 이슈, `-screen library` |\n"
         res, _ = run(d)
         self.assertEqual(res.verdict(), "success", res.lines)
         self.assertTrue(lines(res, "NOTE", "verification"))
