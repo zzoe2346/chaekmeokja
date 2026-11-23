@@ -1,0 +1,57 @@
+# PR 머지 판정(scripts/pr_check.py). 판정은 커밋 상태 `pr-check`로 남는다. 이 잡의 성공·실패가 아니다.
+#
+# pull_request_target이라 늘 main 쪽 워크플로와 스크립트로 돈다. PR 코드는 체크아웃하지도 실행하지도 않는다.
+# 스크립트는 GitHub API로 PR 메타데이터·diff·커밋·다른 CI 결과만 읽는다. 그래서 PR이 이 파일이나 스크립트를 고쳐도
+# 그 PR의 판정은 바뀌지 않는다(고친 것은 block 항목이다).
+#
+# 다른 CI(server-ci·ios-ci·worker-ci)를 기다리며 러너를 붙잡지 않는다. 그 CI가 끝날 때마다 workflow_run으로 다시 돈다.
+# 끝나지 않았으면 상태를 pending으로 두고 끝낸다. 라벨을 바꾸면(block-approved) labeled로 다시 돈다.
+# GITHUB_TOKEN으로 붙인 block 라벨은 새 실행을 띄우지 않는다(GitHub 규칙). 그래서 돌고 돌지 않는다.
+name: pr-check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+  workflow_run:
+    workflows: [server-ci, ios-ci, worker-ci]
+    types: [completed]
+
+permissions:
+  # write는 PR_CHECK_MERGE=true일 때 squash 머지에만 쓴다. PR 코드는 받지 않으므로 PR이 이 권한을 쓸 수 없다
+  contents: write
+  actions: read
+  checks: read
+  statuses: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  pr-check:
+    # workflow_run은 PR에서 돈 CI만 본다(main 푸시 CI는 건너뛴다)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.pull_requests[0] != null
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # main 쪽 스크립트만 받는다. PR의 head는 받지 않는다
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: 판정
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          # 판정이 통과면 스크립트가 squash 머지한다. 저장소 변수 PR_CHECK_MERGE=true일 때만(docs/dev/git.md "머지")
+          MERGE: ${{ vars.PR_CHECK_MERGE == 'true' && '--merge' || '' }}
+        run: |
+          set +e
+          python3 -I scripts/pr_check.py --repo "$REPO" --pr "$PR" --apply $MERGE | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          # 0 통과, 1 실패, 3 기다림은 모두 커밋 상태로 남겼다. 잡은 스크립트가 돌지 못했을 때(2)만 실패한다
+          [ "$code" -eq 2 ] && exit 2
+          exit 0
