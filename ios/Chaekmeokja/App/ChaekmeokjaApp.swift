@@ -9,9 +9,17 @@ struct ChaekmeokjaApp: App {
     @State private var appModel: AppModel
     @Environment(\.scenePhase) private var scenePhase
     private let service: APIService
+    #if DEBUG
+        /// 실행 인자 `-screen <case>`로 연 화면. 있으면 서버 대신 가짜 데이터로 그 화면만 그린다.
+        @State private var screenLaunch: ScreenLaunch?
+    #endif
 
     init() {
         DSFont.register()
+        #if DEBUG
+            _screenLaunch = State(
+                initialValue: Screen(arguments: ProcessInfo.processInfo.arguments).map(ScreenLaunch.init))
+        #endif
         let tokenStore = KeychainTokenStore(service: "com.chaekmeokja.app.tokens")
         let baseURL =
             AppLinks.url(forInfoKey: "APIBaseURL")
@@ -67,25 +75,38 @@ struct ChaekmeokjaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(appModel)
-                .task {
-                    appDelegate.appModel = appModel
-                    await appModel.start()
+            #if DEBUG
+                if let screenLaunch {
+                    ScreenLaunchView(launch: screenLaunch)
+                } else {
+                    liveRoot
                 }
-                .task {
-                    for await _ in ConnectivityWatcher.restorations() {
-                        appModel.triggerUploads()
-                    }
-                }
-                .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { appModel.triggerUploads() }
-                }
-                .task {
-                    for await event in service.events {
-                        appModel.handle(event)
-                    }
-                }
+            #else
+                liveRoot
+            #endif
         }
+    }
+
+    /// 서버에 붙은 앱 루트.
+    private var liveRoot: some View {
+        RootView()
+            .environment(appModel)
+            .task {
+                appDelegate.appModel = appModel
+                await appModel.start()
+            }
+            .task {
+                for await _ in ConnectivityWatcher.restorations() {
+                    appModel.triggerUploads()
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { appModel.triggerUploads() }
+            }
+            .task {
+                for await event in service.events {
+                    appModel.handle(event)
+                }
+            }
     }
 }

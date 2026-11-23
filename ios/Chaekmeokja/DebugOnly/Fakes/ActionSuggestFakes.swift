@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 해보기 제안(S10) 테스트가 쓰는 가짜와 도우미.
 
 /// 응답 전에 멈춰 두는 문. `open()` 전에 기다리기 시작한 호출은 열릴 때 함께 풀린다. 연 뒤에 온 호출은 바로 지나간다.

@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 설정 바꾸기(`PATCH /me/settings`) 테스트가 쓰는 가짜와 도우미.
 
 /// `PATCH /me/settings` 가짜.

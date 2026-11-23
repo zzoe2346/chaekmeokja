@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 문장 상세 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /highlights/{id}`·`/similar` 가짜. 넣은 결과를 늘 돌려주고, 받은 `id`를 남긴다.
