@@ -58,6 +58,7 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 ## 머지
 
 판정은 사람도 스킬도 아니고 CI의 `pr-check`(`.github/workflows/pr-check.yml`, `scripts/pr_check.py`)가 한다. 결과는 PR head 커밋의 상태 `pr-check`로 남는다.
+판정 보기: `gh pr checks <번호>`의 `pr-check` 줄. 자세한 줄(`FAIL`·`BLOCK`·`WAIT`)은 그 링크의 실행 요약에 있다.
 
 - `pr-check`는 `pull_request_target`과 `workflow_run`으로 늘 **main 쪽** 스크립트로 돈다. PR 코드를 체크아웃하거나 실행하지 않고 API로 메타데이터·diff·커밋·다른 CI 결과만 읽는다. 그래서 PR이 검사를 고쳐도 그 PR의 판정은 바뀌지 않는다.
 - 보는 것: PR 제목 `종류: 무엇을 (SEO-번호)`(종류는 위 6개, 번호는 생략 가능), 마이그레이션 규칙(있던 것 고치지 않음, 번호는 main보다 큼), 테스트 커밋(`test: …`)이 구현 커밋보다 먼저, 본문 `## Verification` 표의 테스트가 이 PR이 새로 만든 것이고 CI에서 통과함, 다른 CI가 초록, `block` 게이트.
