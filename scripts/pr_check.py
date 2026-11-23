@@ -489,19 +489,23 @@ def check_commit_order(res, commits):
 
 
 def verification_names(body):
-    """PR 본문 `## Verification` 표의 마지막 칸에서 `백틱` 안의 테스트 이름들. 절이 없으면 None.
-    반환: [(행 첫 칸, [이름])]"""
+    """PR 본문 `## Verification` 표의 `테스트` 칸에서 `백틱` 안의 테스트 이름들. 다른 칸의 백틱(경로·명령)은 보지 않는다.
+    절이 없으면 None, 표에 `테스트` 칸이 없으면 "no-column". 반환: [(행 첫 칸, [이름])]"""
     body = re.sub(r'<!--.*?-->', '', body or "", flags=re.S)
     m = re.search(r'^## Verification\s*$(.*?)(?=^## |\Z)', body, flags=re.M | re.S)
     if not m:
         return None
-    rows = [l.strip() for l in m.group(1).splitlines() if l.strip().startswith("|")]
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")]
+            for l in m.group(1).splitlines() if l.strip().startswith("|")]
+    if not rows or "테스트" not in rows[0]:
+        return "no-column"
+    col = rows[0].index("테스트")
     out = []
-    for r in rows[1:]:
-        cells = [c.strip() for c in r.strip("|").split("|")]
+    for cells in rows[1:]:
         if all(re.fullmatch(r':?-+:?', c) for c in cells if c):
             continue
-        out.append((cells[0], re.findall(r'`([^`]+)`', cells[-1])))
+        cell = cells[col] if col < len(cells) else ""
+        out.append((cells[0], re.findall(r'`([^`]+)`', cell)))
     return out
 
 
@@ -544,7 +548,10 @@ def read_junit(d):
 def check_verification(res, body, files, source, ci_done):
     rows = verification_names(body)
     if rows is None:
-        res.add("FAIL", "verification", "PR 본문에 `## Verification` 표가 없다(| Done when | 확인 |, 테스트 이름은 `백틱`)")
+        res.add("FAIL", "verification", "PR 본문에 `## Verification` 표가 없다(| Done when | 테스트 | 그 밖의 확인 |)")
+        return
+    if rows == "no-column":
+        res.add("FAIL", "verification", "Verification 표 머리에 `테스트` 칸이 없다(| Done when | 테스트 | 그 밖의 확인 |)")
         return
     names = [(row, n) for row, ns in rows for n in ns]
     for row, ns in rows:
