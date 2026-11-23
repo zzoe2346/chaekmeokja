@@ -1,15 +1,23 @@
 #if DEBUG
     import SwiftUI
 
-    /// 디버그 빌드에서만 보이는 컴포넌트 보기. 8종을 상태별 칸으로 보인다.
+    /// 디버그 빌드에서만 보이는 컴포넌트 보기. `Components/`의 파일마다 상태별 칸 묶음을 둔다.
     /// 예시 문장은 지어낸 짧은 문장이다.
     public struct ComponentGallery: View {
         /// 컴포넌트 하나의 칸 묶음.
         public struct Section: Identifiable {
             /// 컴포넌트 이름(예: "SelectRow")
             public let component: String
+            /// 이 묶음이 보이는 `Components/`의 파일 이름(확장자 없이). 갤러리 검사가 파일마다 묶음이 있는지 본다.
+            public let file: String
             public let cells: [Cell]
             public var id: String { component }
+
+            init(component: String, file: String? = nil, cells: [Cell]) {
+                self.component = component
+                self.file = file ?? component
+                self.cells = cells
+            }
         }
 
         /// 상태 하나를 보이는 칸.
@@ -39,6 +47,7 @@
             [
                 Section(
                     component: "Button",
+                    file: "DSButton",
                     cells: [
                         Cell("주요") { Button("저장") {}.dsPrimary() },
                         Cell("주요 가로 채움") { Button("시작하기") {}.dsPrimary(fullWidth: true) },
@@ -127,6 +136,46 @@
                         Cell("인식 실패") { WarningCard(kind: .unreadable, onPrimary: {}, onSecondary: { _ in }) },
                     ]
                 ),
+                Section(
+                    component: "BookCover",
+                    cells: [
+                        Cell("짧은 제목") { BookCover(title: "데미안", paletteIndex: 0) },
+                        Cell("긴 제목") { BookCover(title: "아주 작은 습관의 힘", paletteIndex: 3) },
+                    ]
+                ),
+                Section(
+                    component: "DSCheckMark",
+                    cells: [
+                        Cell("켬") { DSCheckMark(isOn: true) },
+                        Cell("끔") { DSCheckMark(isOn: false) },
+                    ]
+                ),
+                Section(
+                    component: "DSPartAction",
+                    cells: [
+                        Cell("누를 수 있음") { PartActionSample(action: DSPartAction(title: "모두 보기", perform: {})) },
+                        Cell("끔") {
+                            PartActionSample(action: DSPartAction(title: "직접 입력", isEnabled: false, perform: {}))
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSToast",
+                    cells: [
+                        Cell("글만") { DSToast("저장했어요") },
+                        Cell("버튼 있음") { DSToast("해보기를 지웠어요") { Button("실행 취소") {}.dsText() } },
+                    ]
+                ),
+                Section(
+                    component: "SentenceText",
+                    cells: [
+                        Cell("큰 문장") { SentenceText(Sample.short, style: .quoteHero, color: .ink) },
+                        Cell("문장, 3줄까지") {
+                            SentenceText(Sample.long, style: .sentence, color: .ink, lineLimit: 3)
+                        },
+                        Cell("흐린 문장") { SentenceText(Sample.medium, style: .sentenceMuted, color: .inkSecondary) },
+                    ]
+                ),
             ]
         }
 
@@ -172,6 +221,17 @@
             }
             .preferredColorScheme(colorScheme)
             .dynamicTypeSize(largestText ? .accessibility5 ... .accessibility5 : .xSmall ... .accessibility5)
+        }
+    }
+
+    /// `DSPartAction`은 뷰가 아니라 누를 곳 값이다. 쓰는 컴포넌트처럼 글자 버튼으로 그린다.
+    private struct PartActionSample: View {
+        let action: DSPartAction
+
+        var body: some View {
+            Button(action.title, action: action.perform)
+                .dsText()
+                .disabled(!action.isEnabled)
         }
     }
 

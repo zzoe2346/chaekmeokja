@@ -69,6 +69,23 @@
 - worktree에서는 빌드·테스트 명령에 `-derivedDataPath build/DerivedData`를 붙인다. 빌드 결과가 그 worktree 안에 남아 worktree와 함께 지워진다. 붙이지 않으면 worktree마다 `~/Library/Developer/Xcode/DerivedData`에 폴더가 쌓인다(2026-11-09에 108개).
 - 테스트는 `timeout 1800`을 앞에 붙여 돌린다. 전체(앱 약 190개와 패키지 테스트)는 보통 10분 안에 끝난다. 시간이 넘었거나 CPU 0%로 출력이 멈췄으면, 앞 실행이 남긴 `testmanagerd`가 시뮬레이터를 잡고 있는 것이다. `pkill -9 -x testmanagerd`, `xcrun simctl shutdown 'iPhone 17'`, `xcrun simctl boot 'iPhone 17'` 뒤 다시 돌린다.
 
+## 띄워 보기
+
+`-screen <case>`(Debug 빌드만): 로그인 없이 가짜 데이터로 그 화면을 바로 연다. case 목록은 `Chaekmeokja/DebugOnly/Screen.swift`, 가짜는 테스트와 같이 쓰는 `DebugOnly/Fakes/`. `-screen gallery`는 컴포넌트 보기. Release에는 들어가지 않는다(가짜는 Release 설정의 `EXCLUDED_SOURCE_FILE_NAMES = *Fakes.swift`로 빼고, 나머지는 `#if DEBUG`). 가짜 파일 이름은 `Fakes.swift`로 끝낸다.
+
+| 무엇 | 명령 |
+| --- | --- |
+| 시뮬레이터 빌드 | 위 빌드 명령에 `-derivedDataPath build/DerivedData` |
+| 설치 | `xcrun simctl install 'iPhone 17' build/DerivedData/Build/Products/Debug-iphonesimulator/Chaekmeokja.app` |
+| 화면 열기 | `xcrun simctl launch --terminate-running-process 'iPhone 17' com.chaekmeokja.app -screen library` |
+| 스크린샷 | `xcrun simctl io 'iPhone 17' screenshot build/library.png` |
+| 실기기 빌드 | `xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -allowProvisioningUpdates -skipPackagePluginValidation` |
+| 실기기 설치 | `xcrun devicectl list devices`로 기기 ID를 보고 `xcrun devicectl device install app --device <ID> build/DerivedData/Build/Products/Debug-iphoneos/Chaekmeokja.app` |
+| 실기기 화면 열기 | `xcrun devicectl device process launch --device <ID> com.chaekmeokja.app -screen library` |
+
+- 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다.
+- 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.
+
 ## 빌드
 
 - 빌드와 실행은 Mac의 Xcode에서만 된다. Linux 클라우드 세션에서는 코드를 고칠 수만 있고 빌드는 확인할 수 없다. 그럴 때는 빌드를 확인하지 못했다고 말한다.

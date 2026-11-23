@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 앱 시작 테스트가 쓰는 가짜와 도우미.
 
 /// `/app-config` 가짜. 넣은 결과를 차례로 돌려주고, 하나 남으면 그것을 계속 돌려준다. 부른 수를 센다.

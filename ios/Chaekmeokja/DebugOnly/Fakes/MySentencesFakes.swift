@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 내 문장 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /highlights` 한 번의 입력.
