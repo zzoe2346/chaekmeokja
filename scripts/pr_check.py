@@ -10,7 +10,8 @@ PR 코드를 체크아웃하거나 실행하지 않는다. GitHub API로 PR 메�
     python3 -I scripts/pr_check.py --fixture FILE.json      # 시험용. API 대신 JSON을 읽는다
 
     --apply  block 항목에 걸리면 PR에 block 라벨을 붙이고, 판정을 커밋 상태(pr-check)로 남긴다
-    --merge  판정이 통과면 squash 머지한다(초안, main이 아닌 기준, 옛 흐름 work/ 브랜치는 하지 않는다)
+    --merge  판정이 통과면 squash 머지한다(초안, main이 아닌 기준, 옛 흐름 work/ 브랜치는 하지 않는다).
+             워크플로는 늘 붙인다. 저장소 변수 PR_CHECK_MERGE=false일 때만 빼서 멈춘다
 
 출력: 줄마다 `FAIL|BLOCK|WAIT|NOTE|PASS <검사> <내용>`. 끝에 요약 한 줄.
 종료 코드: 0 통과 / 1 실패 / 2 환경·입력 오류 / 3 다른 CI가 아직 끝나지 않음
