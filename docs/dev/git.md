@@ -65,7 +65,7 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 - `block-approved`를 붙이고 떼는 것, `block`을 떼는 것은 사람만 한다. 에이전트와 사람이 같은 GitHub 계정이라 `.claude/hooks/guard-gates.sh`(PreToolUse)가 그런 명령을 막는다. `try/` 브랜치로 PR을 여는 것도 막는다.
 - `pr-check`가 통과면 머지한다. 에이전트가 머지하거나, 저장소 변수 `PR_CHECK_MERGE=true`이면 `pr-check`가 스스로 squash 머지한다(세션이 죽어도 머지되게). 초안, main이 아닌 기준, `work/` 브랜치는 머지하지 않는다.
 - 비공개 무료 저장소라 브랜치 보호(필수 검사)와 GitHub 자동 머지(`gh pr merge --auto`)를 쓸 수 없다. 그래서 손으로 하는 머지는 `pr-check`를 건너뛸 수 있다. 머지 전에 `pr-check` 상태가 초록인지 본다.
-- Verification 표 꼴: `| Done when | 확인 |`. 테스트 이름은 확인 칸에 `백틱`으로 쓴다(`@DisplayName`·`@Test("…")`·`@pytest.mark.display`의 글). 백틱이 없는 줄(스크린샷 등)은 사람이 본다.
+- Verification 표 꼴: `| Done when | 테스트 | 그 밖의 확인 |`. 테스트 이름은 `테스트` 칸에만 `백틱`으로 쓴다(`@DisplayName`·`@Test("…")`·`@pytest.mark.display`의 글). 다른 칸의 백틱은 보지 않는다. `테스트` 칸이 빈 줄(스크린샷 등)은 사람이 본다.
 - 옛 흐름의 `work/` 스택은 `pr-check`가 보지 않고 `/ship`이 본다.
 
 ## CI 러너
