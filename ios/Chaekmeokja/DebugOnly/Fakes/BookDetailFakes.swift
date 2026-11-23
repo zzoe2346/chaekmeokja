@@ -2,8 +2,6 @@ import APIClient
 import Foundation
 import Synchronization
 
-@testable import Chaekmeokja
-
 /// 책 상세 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /books/{id}` 가짜. 넣은 결과를 차례로 돌려주고(하나 남으면 계속), 받은 id를 남긴다.
