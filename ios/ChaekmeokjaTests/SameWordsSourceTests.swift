@@ -83,7 +83,9 @@ struct SameWordsSourceTests {
     private static func swiftFiles(in folder: String) throws -> [URL] {
         let directory = iosRoot.appendingPathComponent(folder, isDirectory: true)
         let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        // `Chaekmeokja/DebugOnly/`는 Release에 들어가지 않는 가짜 데이터라 화면 문구로 보지 않는다(SEO-134).
+        return enumerator.compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" && !$0.path.contains("/Chaekmeokja/DebugOnly/") }
     }
 
     /// 앱 소스에서 이름이 `name`인 파일 하나를 읽는다.
