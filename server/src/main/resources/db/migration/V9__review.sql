@@ -77,3 +77,4 @@ CREATE TABLE idempotency_keys (
     created_at   timestamptz NOT NULL,
     PRIMARY KEY (user_id, endpoint, key)
 );
+-- 시험
