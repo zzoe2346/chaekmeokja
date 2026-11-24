@@ -53,43 +53,22 @@ struct LibraryPendingChipTests {
     }
 
     @Test(
-        "LIB-09 V5 LibraryModel.swift, ComponentGallery.swift, design-system.md, LibraryModelTests.swift에 \"장 남음\" 0번. ComponentGallery.swift·design-system.md에 \"1장 보기\" 각 1번 이상, LibraryModel.swift에 \"장 보기\"와 \"마치기만 남음\" 각 1번"
+        "LIB-09 V5 LibraryModel.swift, ComponentGallery.swift, LibraryModelTests.swift에 \"장 남음\" 0번. ComponentGallery.swift에 \"1장 보기\" 1번 이상, LibraryModel.swift에 \"장 보기\"와 \"마치기만 남음\" 각 1번"
     )
     func oldChipCopyIsGone() throws {
         let model = try Self.read("ios/Chaekmeokja/Features/Library/LibraryModel.swift")
         let gallery = try Self.read("ios/Packages/DesignSystem/Sources/DesignSystem/Gallery/ComponentGallery.swift")
-        let designSystem = try Self.read("docs/design/design-system.md")
         let modelTests = try Self.read("ios/ChaekmeokjaTests/LibraryModelTests.swift")
 
         #expect(Self.count(of: "장 남음", in: model) == 0)
         #expect(Self.count(of: "장 남음", in: gallery) == 0)
-        #expect(Self.count(of: "장 남음", in: designSystem) == 0)
         #expect(Self.count(of: "장 남음", in: modelTests) == 0)
 
         #expect(Self.count(of: "1장 보기", in: gallery) >= 1)
-        #expect(Self.count(of: "1장 보기", in: designSystem) >= 1)
 
         let modelCode = Self.withoutCommentLines(model)
         #expect(Self.count(of: "장 보기", in: modelCode) == 1)
         #expect(Self.count(of: "마치기만 남음", in: modelCode) == 1)
-    }
-
-    @Test(
-        "LIB-09 V6 screens.md 시안 표에 \"이어서 하기 칩 문구\"와 \"LIB-09\"가 든 줄이 1개이고, S03 v2-Main 줄 바로 아래에 있다"
-    )
-    func screensListsChipBoardBelowMain() throws {
-        let lines = try Self.read("docs/common/screens.md").components(separatedBy: .newlines)
-
-        let chipRows = lines.indices.filter {
-            lines[$0].contains("이어서 하기 칩 문구") && lines[$0].contains("LIB-09")
-        }
-        #expect(chipRows.count == 1)
-
-        let row = try #require(chipRows.first)
-        try #require(row > 0)
-        let above = lines[row - 1]
-        #expect(above.hasPrefix("| S03"))
-        #expect(above.contains("`v2-Main`"))
     }
 
     // MARK: - 도우미

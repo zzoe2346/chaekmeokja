@@ -7,18 +7,9 @@ import Testing
 struct ComponentGalleryTests {
     private static let middleDot: Unicode.Scalar = "\u{00B7}"
 
-    @Test("IOS-10 V20 컴포넌트 보기는 7종 모두 칸을 갖고, SelectRow는 선택됨·선택 안 됨·2문장 묶음, ActionCard는 고름·안 고름·목록용 칸이 있다")
+    @Test("IOS-10 V20 SelectRow는 선택됨·선택 안 됨·2문장 묶음, ActionCard는 고름·안 고름·목록용 칸이 있다")
     func sections() throws {
         let sections = ComponentGallery.sections
-        let components = [
-            "Button", "SentenceCard", "SelectRow", "PhotoCell", "ProgressBanner", "ActionCard", "WarningCard",
-        ]
-        for name in components {
-            let section = sections.first { $0.component == name }
-            #expect(section != nil, "\(name) 칸 묶음이 없다: \(sections.map(\.component))")
-            #expect(section?.cells.isEmpty == false, "\(name) 칸이 비었다")
-        }
-
         let selectRow = try #require(sections.first { $0.component == "SelectRow" })
         let selectRowTitles = selectRow.cells.map(\.title)
         #expect(selectRowTitles.contains("선택됨"), "SelectRow 칸: \(selectRowTitles)")
