@@ -16,7 +16,7 @@ import org.springframework.web.method.HandlerMethod;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문서의 인증 방식(docs/work/2026-11-08-common-openapi-export/spec.md V3, V4, V6).
+ * 문서의 인증 방식.
  * <p>
  * 엔드포인트의 인증은 OpenAPI 규칙대로 본다: operation에 {@code security}가 있으면 그것, 없으면 문서 맨 위의 {@code security}.
  */

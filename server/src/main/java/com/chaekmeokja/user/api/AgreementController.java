@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 가입 동의: 약관·개인정보 처리방침 두 버전(AUTH-04, docs/work/2026-11-16-user-agreement-two-checks/spec.md). 로그인이 필요하다.
+ * 가입 동의: 약관·개인정보 처리방침 두 버전(AUTH-04). 로그인이 필요하다.
  */
 @RestController
 @RequestMapping("/me/agreements")

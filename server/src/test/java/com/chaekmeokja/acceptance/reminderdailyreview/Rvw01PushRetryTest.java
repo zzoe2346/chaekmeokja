@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RVW-01·P-RVW-05 확실히 안 간 실패만 다시 보낸다(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기"의 결과, ADR 0026).
+ * RVW-01·P-RVW-05 확실히 안 간 실패만 다시 보낸다( 결과, ADR 0026).
  * 연결 실패·429·500·503은 {@code push_attempts}가 3이 될 때까지 {@code pending}으로 돌아가 다음 tick에 다시 간다. 시간 초과는 갔을 수도 있어서
  * 보낸 것({@code sent})으로 본다. 다시 보내기도 늦은 발송 한도(P-RVW-04) 안에서만 한다.
  * <p>

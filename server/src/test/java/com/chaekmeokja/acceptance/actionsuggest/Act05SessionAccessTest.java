@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 남의 세션에 제안·다시 제안·저장·요약(docs/work/2026-11-05-action-suggest/spec.md "Verify" 권한과 로그인, 위험: 권한).
+ * 남의 세션에 제안·다시 제안·저장·요약( 권한과 로그인, 위험: 권한).
  * 남의 상태 행·제안 행은 {@link ActionRows}로 본다.
  */
 class Act05SessionAccessTest extends ActionLlmTest {

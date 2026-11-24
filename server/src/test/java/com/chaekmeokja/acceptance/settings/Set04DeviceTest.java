@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
  * RVW-01(등록만) 이 기기의 푸시 토큰을 등록·갱신한다, SET-04 로그아웃할 때 이 기기의 푸시를 끈다.
- * {@code PUT}·{@code DELETE /me/devices/{deviceId}}(docs/work/2026-11-04-user-settings/spec.md).
+ * {@code PUT}·{@code DELETE /me/devices/{deviceId}}.
  */
 class Set04DeviceTest extends AcceptanceTest {
 

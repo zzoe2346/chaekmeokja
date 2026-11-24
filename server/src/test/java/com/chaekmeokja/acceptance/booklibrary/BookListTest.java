@@ -22,8 +22,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 사용자는 책 목록을 넘겨 본다. {@code GET /books?status=&cursor=&limit=}와 커서 페이지네이션
- * (docs/work/2026-11-04-book-library/spec.md "GET /books", "페이지네이션 공통 도구").
+ * 사용자는 책 목록을 넘겨 본다. {@code GET /books?status=&cursor=&limit=}와 커서 페이지네이션.
  */
 class BookListTest extends AcceptanceTest {
 

@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 문장 고치기 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md "PATCH /highlights/{highlightId}").
+ * 문장 고치기 요청.
  * 본문에 {@code null} 값과 키 없음을 모두 보내야 해서 {@link Map#of}가 아닌 {@link LinkedHashMap}으로 만든다.
  */
 final class My05EditRequests {

@@ -16,8 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 열린 세션이 있는 채로 지운 계정도 지운다. 책 삭제 경로는 안 끝난 세션이 있으면 409로 멈추지만, 1일 뒤에는 세션이 자동 종료된 때다
- * (docs/work/2026-11-14-user-account-purge/spec.md "Decisions", V4).
+ * P-DATA-01 열린 세션이 있는 채로 지운 계정도 지운다. 책 삭제 경로는 안 끝난 세션이 있으면 409로 멈추지만, 1일 뒤에는 세션이 자동 종료된 때다.
  */
 class PData01PurgeOpenSessionTest extends AcceptanceTest {
 

@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 마친 세션에서 제안 받기(docs/work/2026-11-05-action-suggest/spec.md "POST /sessions/{sessionId}/action-suggestions"의
+ * 마친 세션에서 제안 받기(
  * {@code finished} 줄, ACT-07). 제안마다 {@code result}가 붙고, 지운 해보기는 빠진다.
  */
 class Act07FinishedSuggestionsTest extends ActionLlmTest {

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 되짚어 보기 모듈이 생긴 뒤의 모듈 방향(ADR 0008, docs/work/2026-11-05-review-look-back/spec.md "모듈").
+ * 되짚어 보기 모듈이 생긴 뒤의 모듈 방향(ADR 0008).
  * review → photo·session·highlight·event, library → review 방향만 있고, session·photo·highlight·event는 review를 모른다.
  * <p>
  * highlight·event 모듈과 library → review는 뒤 단위(완료, 멱등성, 서재 pending)에서 생긴다. 그래서 그 둘은 있으면 review를

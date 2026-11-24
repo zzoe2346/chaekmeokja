@@ -21,8 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-03 문장 하나를 자세히 본다: 문장 전체, 원문, 고친 방법, 원본 사진 ID, 책·쪽수, 남긴 날짜, 그리고 대상 문장 밖은 404
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights/{highlightId}", "대상 문장"). 해보기는
+ * MY-03 문장 하나를 자세히 본다: 문장 전체, 원문, 고친 방법, 원본 사진 ID, 책·쪽수, 남긴 날짜, 그리고 대상 문장 밖은 404. 해보기는
  * {@link My03HighlightActionsTest}.
  */
 class My03HighlightDetailTest extends AcceptanceTest {

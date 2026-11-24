@@ -5,7 +5,7 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
 
 /**
  * 완료 테스트의 준비: 사진 한 장을 등록하고 세션을 끝내({@code reviewing}) 워커가 그 사진을 표준 사진으로 만든 상태
- * (docs/work/2026-11-05-review-look-back/spec.md "Verify" 머리말의 "표준 사진").
+ * ( 머리말의 "표준 사진").
  */
 final class CompleteSetup {
 

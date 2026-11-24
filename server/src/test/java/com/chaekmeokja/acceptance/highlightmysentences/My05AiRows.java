@@ -9,7 +9,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * AI로 고치기 테스트가 DB에서 직접 읽고 바꾸는 것(docs/work/2026-11-05-highlight-my-sentences/spec.md "데이터").
+ * AI로 고치기 테스트가 DB에서 직접 읽고 바꾸는 것.
  * <ul>
  * <li>범위로 고른 문장 ID 찾기: 완료 응답은 문장 ID를 글·{@code idx}와 짝짓지 않는다</li>
  * <li>문장 행: "DB 글·{@code text_version} 그대로"(저장하지 않음)는 API로는 볼 수 없다</li>

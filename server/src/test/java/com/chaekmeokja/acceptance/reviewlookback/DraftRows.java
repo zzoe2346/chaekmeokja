@@ -10,7 +10,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@code review_drafts}·{@code page_sentences} 행을 DB에서 직접 본다(docs/work/2026-11-05-review-look-back/spec.md "데이터").
+ * {@code review_drafts}·{@code page_sentences} 행을 DB에서 직접 본다.
  * "행 1개", "행 없음", "실패한 PUT 뒤 이전 draft 그대로"는 조회 API의 {@code draft}로는 행 수와 저장된 값을 가려 볼 수 없고,
  * {@code replaced} 사진은 조회에 나오지 않아 그 사진의 행이 지워졌는지 API로 볼 수 없기 때문이다.
  */

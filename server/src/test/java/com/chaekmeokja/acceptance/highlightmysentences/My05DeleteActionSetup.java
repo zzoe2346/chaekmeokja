@@ -20,8 +20,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 지운 문장이 출처인 해보기 테스트의 준비와 요청(docs/work/2026-11-05-action-suggest/spec.md "POST /sessions/{sessionId}/action-suggestions",
- * "…/regenerate", "…/finish", "GET /sessions/{sessionId}/summary", "GET /actions · GET /actions/{actionId}").
+ * 지운 문장이 출처인 해보기 테스트의 준비와 요청.
  * actionsuggest 패키지의 같은 도우미는 package-private이라 따로 둔다. 준비는 모두 API로 하고, 워커의 페이지 문장만
  * {@link WorkerResults}로 쓴다({@link MySentenceSetup}).
  */

@@ -20,8 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * [위험: 작업유실] 완료가 409로 끝나면 이벤트도 기록도 작업도 없다(docs/work/2026-11-05-highlight-my-sentences/spec.md
- * "임베딩 작업", ADR 0013 "같은 트랜잭션에서 이벤트를 내고 기록에 함께 남긴다"). 분석 중인 사진으로 {@code REVIEW_NOT_READY}를
+ * [위험: 작업유실] 완료가 409로 끝나면 이벤트도 기록도 작업도 없다(ADR 0013 "같은 트랜잭션에서 이벤트를 내고 기록에 함께 남긴다"). 분석 중인 사진으로 {@code REVIEW_NOT_READY}를
  * 만든다(review-look-back REV-01 V28과 같은 방법).
  */
 class My04EmbedNotReadyTest extends AcceptanceTest {

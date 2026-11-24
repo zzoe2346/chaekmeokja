@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-02·03 표시한 문장은 같은 사진의 {@code mark_group}대로, 그 안에서 {@code idx}가 이어지는 구간마다 묶여 나온다
- * (docs/work/2026-11-05-review-look-back/spec.md "문장 범위", P-REV-01). 문장 글은 {@code raw_text}를 공백 하나로 잇는다.
+ * (P-REV-01). 문장 글은 {@code raw_text}를 공백 하나로 잇는다.
  * <p>
  * 워커 결과는 {@link WorkerResults}가 워커처럼 DB에 쓴다.
  */

@@ -21,8 +21,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * LIB-04 책 상세의 세션 보충: 상세를 읽을 때 만료 세션 닫기, PATCH 응답, 만료 세션 닫기와 책 잠금이 겹칠 때
- * (docs/work/2026-11-05-session-reading/spec.md "GET /books/{bookId}의 sessions", "6시간 지난 세션 닫기", "책 지우기",
- * report.md "PATCH /books/{bookId} 응답도 GET과 같은 본문").
+ * (report.md "PATCH /books/{bookId} 응답도 GET과 같은 본문").
  * 모든 세션은 {@code TestClock.START}(2026-11-02T00:00:00Z)에 시작하므로 자동 종료 시각은 2026-11-02T06:00:00Z다.
  * 시계를 1시간 넘게 움직이면 액세스 토큰이 만료되므로 그 뒤 요청은 {@code refreshed(user)}로 부른다.
  */

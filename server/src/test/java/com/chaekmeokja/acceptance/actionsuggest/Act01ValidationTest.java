@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 서버가 LLM 응답을 검증한다(docs/work/2026-11-05-action-suggest/spec.md "LLM 입력과 검증", P-ACT-01). 표준 세션은 문장이
+ * 서버가 LLM 응답을 검증한다(P-ACT-01). 표준 세션은 문장이
  * 4개라 번호는 S1~S4다.
  */
 class Act01ValidationTest extends ActionLlmTest {

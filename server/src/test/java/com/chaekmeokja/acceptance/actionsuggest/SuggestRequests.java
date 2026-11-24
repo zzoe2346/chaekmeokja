@@ -10,7 +10,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 제안 받기 요청(docs/work/2026-11-05-action-suggest/spec.md "POST /sessions/{sessionId}/action-suggestions")과 응답 읽기.
+ * 제안 받기 요청과 응답 읽기.
  */
 final class SuggestRequests {
 

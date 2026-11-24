@@ -14,7 +14,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 스위치 테스트의 API 준비(docs/work/2026-11-13-action-cost-guard/spec.md "Verify"). {@link SuggestSetup}의 사진 준비는
+ * 해보기 스위치 테스트의 API 준비. {@link SuggestSetup}의 사진 준비는
  * private이고 완료 응답을 돌려주지 않는 도우미가 있어, 필요한 것만 같은 방식으로 따로 둔다.
  */
 final class SwitchSetup {

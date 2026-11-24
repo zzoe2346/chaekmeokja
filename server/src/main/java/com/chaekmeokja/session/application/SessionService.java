@@ -35,8 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
- * docs/work/2026-11-05-session-reading/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
+ * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end}). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
  * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04). 다른 모듈에는 {@link Sessions}로 보인다.
  */
 @Service

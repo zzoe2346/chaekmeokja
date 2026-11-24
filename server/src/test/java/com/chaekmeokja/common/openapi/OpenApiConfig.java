@@ -21,8 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
 
 /**
- * OpenAPI 문서(docs/common/openapi.yaml)를 만드는 설정. 테스트 classpath에만 있고, 문서 테스트가 api-docs를 켤 때만 쓴다
- * (docs/work/2026-11-08-common-openapi-export/spec.md "문서의 모양").
+ * OpenAPI 문서(docs/common/openapi.yaml)를 만드는 설정. 테스트 classpath에만 있고, 문서 테스트가 api-docs를 켤 때만 쓴다.
  * <p>
  * 만들기 설정(3.1, 이름순, JSON, 넣지 않는 경로)은 {@code application.yml}의 {@code springdoc}에 있다.
  */

@@ -12,7 +12,7 @@
 
 - **프로젝트**: Xcode 기본 `ios/Chaekmeokja.xcodeproj`. 앱·테스트 폴더는 동기화 폴더(`PBXFileSystemSynchronizedRootGroup`)로 둔다. 파일을 더해도 `project.pbxproj`가 거의 바뀌지 않는다.
 - **패키지**: 로컬 Swift 패키지 `ios/Packages/DesignSystem`(토큰, 컴포넌트)과 `ios/Packages/APIClient`(생성된 클라이언트, 에러 코드, 토큰 갱신) 둘. 화면은 앱 타깃 `Chaekmeokja/Features/`에 둔다.
-- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다(`/ship` 검사 3이 막는다).
+- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다(`Package.swift`를 고치면 `pr-check`가 block).
 - 패키지 폴더는 프로젝트 파일 목록에도 넣는다. 그래야 테스트 계획이 패키지 테스트를 찾는다.
 
 ## 근거

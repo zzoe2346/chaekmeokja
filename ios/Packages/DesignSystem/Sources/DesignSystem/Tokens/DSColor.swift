@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// `tokens.json`의 색 토큰. 이름은 토큰 이름 그대로다. `danger`는 `role: .destructive`로 쓰므로 두지 않는다.
+/// 색 토큰. 이름은 토큰 이름 그대로다. `danger`는 `role: .destructive`로 쓰므로 두지 않는다.
 public enum DSColorToken: String, CaseIterable, Sendable {
     case bg
     case surface

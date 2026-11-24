@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RVW-01 APNs가 무효라고 답한 기기는 지운다(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기"의 결과, Decisions "무효 토큰").
+ * RVW-01 APNs가 무효라고 답한 기기는 지운다( 결과, Decisions "무효 토큰").
  * 410 {@code Unregistered}, 400 {@code BadDeviceToken}·{@code DeviceTokenNotForTopic}이면 그 기기 행을 지우고 그 기기는 실패로 센다. 결과는
  * 기기들을 모아 정한다(하나라도 200이면 {@code sent}). 기기 행은 읽는 API가 없어 DB로 본다({@link PushRows#deviceExists}).
  */

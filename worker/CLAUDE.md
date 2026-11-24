@@ -1,6 +1,6 @@
 # worker/CLAUDE.md — Python 분석 워커
 
-루트 `CLAUDE.md`에 더해, `worker/`에서 일할 때 지키는 규칙입니다. 큐 가져가기와 결과 저장 뼈대는 [`worker-foundation` spec](../docs/work/2026-11-05-worker-foundation/spec.md)에 있고, 문장 내용을 만드는 분석(OCR, 표시 판별, 추천)은 아직 정하지 않은 것이 많습니다.
+루트 `CLAUDE.md`에 더해, `worker/`에서 일할 때 지키는 규칙입니다. 큐 가져가기와 결과 저장 뼈대는 `src/chaekmeokja_worker/`에 있고, 문장 내용을 만드는 분석(OCR, 표시 판별, 추천)은 아직 정하지 않은 것이 많습니다.
 
 ## 하는 일
 
@@ -37,7 +37,7 @@
 
 ## 도구와 명령어
 
-Python 3.12(`.python-version`), 패키지 관리 uv(`pyproject.toml` + `uv.lock`), 테스트 pytest, 린트·포맷 ruff. 고른 이유는 spec Decisions.
+Python 3.12(`.python-version`), 패키지 관리 uv(`pyproject.toml` + `uv.lock`), 테스트 pytest, 린트·포맷 ruff.
 
 ```bash
 cd worker
@@ -48,9 +48,9 @@ uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 ```
 
 - 테스트는 서버 마이그레이션 SQL을 그대로 적용한 실제 PostgreSQL로 돈다. 스키마 사본을 두지 않는다.
-- 테스트 이름은 `@pytest.mark.display("<기능 ID> V<번호> <설명>")`(`docs/dev/testing.md` "Worker and iOS").
+- 테스트 이름은 `@pytest.mark.display("<상황> → <기대>")`(`docs/dev/testing.md` "Worker and iOS").
 - SQL은 `jobs.py`에만 둔다. 시각은 DB `now()`로 정하고 비교한다(워커 시계를 쓰지 않는다).
-- 정책 값(임대, 재시도 간격, 최대 횟수, 제한 시간)은 환경 변수에서 읽는다. 표는 spec "설정".
+- 정책 값(임대, 재시도 간격, 최대 횟수, 제한 시간)은 환경 변수에서 읽는다(`config.py`).
 
 ## 폴더
 

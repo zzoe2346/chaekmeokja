@@ -102,7 +102,7 @@ struct CaptureView: View {
 
     /// 위 띠: 닫기, 책 제목과 사진 수, 손전등.
     private var topBar: some View {
-        // 가까운 유리 버튼은 한 컨테이너로 묶어 같이 그린다(HIG Materials, design-system.md Liquid Glass).
+        // 가까운 유리 버튼은 한 컨테이너로 묶어 같이 그린다(HIG Materials, Liquid Glass).
         GlassEffectContainer {
             topBarContent
         }

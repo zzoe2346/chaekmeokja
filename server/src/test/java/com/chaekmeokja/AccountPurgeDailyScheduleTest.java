@@ -25,7 +25,7 @@ import org.springframework.scheduling.support.SimpleTriggerContext;
 
 /**
  * P-DATA-01 계정 완전 삭제 예약 작업은 {@code chaekmeokja.account-purge.cron}·{@code zone}(기본 {@code 0 0 3 * * *}, {@code Asia/Seoul})대로
- * 돌고, 그 값이 맞지 않으면 서버가 뜨지 않는다(docs/work/2026-11-15-user-account-purge-daily/spec.md "설정", V3·V5).
+ * 돌고, 그 값이 맞지 않으면 서버가 뜨지 않는다.
  * <p>
  * 인수 테스트 자리(acceptance)에 두지 않는다. {@code AcceptanceTest}는 예약을 끄고({@code enabled=false}) 서버가 떠야 테스트가 돈다. 이 클래스는
  * {@link AccountPurgeSettingsStartupTest}처럼 서버 전체({@link ChaekmeokjaApplication})를 {@link SpringApplicationBuilder}로 직접 띄우고,

@@ -16,8 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * CAP-06 다시 찍기로 {@code replaced}가 된 사진의 쪽수는 고치지 않는다(docs/work/2026-11-05-photo-capture/spec.md
- * "PATCH /photos/{photoId}"). 쪽수는 사진 하나를 읽는 API가 없어 DB로 본다.
+ * CAP-06 다시 찍기로 {@code replaced}가 된 사진의 쪽수는 고치지 않는다. 쪽수는 사진 하나를 읽는 API가 없어 DB로 본다.
  */
 class Cap06RetakenPageNumberTest extends AcceptanceTest {
 

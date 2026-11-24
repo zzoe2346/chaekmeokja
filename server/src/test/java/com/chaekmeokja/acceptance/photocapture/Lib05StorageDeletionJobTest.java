@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * LIB-05 파일 지우기 예약 작업이 {@code storage_deletions}의 줄을 집어 저장소에서 지우고 줄을 지운다. 저장소에 없는 키도
- * 지우기가 성공이라 줄이 사라진다(docs/work/2026-11-05-photo-capture/spec.md "저장소 파일 지우기").
+ * 지우기가 성공이라 줄이 사라진다.
  * <p>
  * 짧은 주기(1초)는 이 클래스에만 준다. DB는 모든 스프링 컨텍스트가 함께 쓰므로, 1초 작업이 다른 테스트 동안 살아 있으면
  * "키가 storage_deletions에 있음"을 보는 테스트(REV-08 V16, LIB-05 V29)의 줄을 먼저 지워 버린다. 그래서

@@ -24,7 +24,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * API 키 없이 띄운 서버(docs/work/2026-11-05-highlight-my-sentences/spec.md "POST …/ai-correction" 6, "모듈"의 common Anthropic 클라이언트,
+ * API 키 없이 띄운 서버( common Anthropic 클라이언트,
  * 키 설정 {@code chaekmeokja.llm.api-key}). 가짜 없이 실제 교정 구현을 쓴다. 키를 빈 값으로 두는 것이 이 테스트의 입력이라 여기서 정한다
  * (개발자 환경 변수의 키가 끼지 않게).
  * <p>

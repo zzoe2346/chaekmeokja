@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 책 추가·삭제 요청(docs/work/2026-11-04-book-library/spec.md, LIB-05). photocapture 패키지의 같은 이름 도우미는
+ * 책 추가·삭제 요청(LIB-05). photocapture 패키지의 같은 이름 도우미는
  * package-private이라 필요한 만큼 따로 둔다.
  */
 final class BookRequests {

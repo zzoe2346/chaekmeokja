@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 책(docs/work/2026-11-04-book-library/spec.md). 로그인이 필요하다. {@code GET·PATCH /books/{bookId}}는 세션을 함께
- * 보여 주므로 library가 맡는다(docs/work/2026-11-05-session-reading/spec.md "GET /books/{bookId}의 sessions"). {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
+ * 책. 로그인이 필요하다. {@code GET·PATCH /books/{bookId}}는 세션을 함께
+ * 보여 주므로 library가 맡는다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
  */
 @RestController
 @RequestMapping("/books")

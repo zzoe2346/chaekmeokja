@@ -28,7 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 지우기와 되살리기(docs/work/2026-11-05-action-suggest/spec.md "DELETE /actions/{actionId} ·
+ * 해보기 지우기와 되살리기( "DELETE /actions/{actionId} ·
  * POST /actions/{actionId}/restore", MY-09). {@code deleted_at}은 API에 나오지 않아 {@link ActionRows#saved}로 본다.
  * 시계는 액세스 토큰 수명(1시간) 안에서만 움직인다.
  */

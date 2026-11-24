@@ -8,7 +8,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 동의 기록({@code user_agreements})을 DB에서 직접 본다(docs/work/2026-11-16-user-agreement-two-checks/spec.md V3, V4, V21).
+ * 동의 기록({@code user_agreements})을 DB에서 직접 본다.
  * <ul>
  * <li>보기: 행 수와 각 행의 동의 시각은 읽는 API가 없다. {@code GET /me}는 가장 최근 행 하나만 보여 준다</li>
  * <li>고치기: 설정을 바꾸기 전 약관 버전으로 남긴 기록은 API로 만들 수 없다. 서버는 지금 버전만 받는다.

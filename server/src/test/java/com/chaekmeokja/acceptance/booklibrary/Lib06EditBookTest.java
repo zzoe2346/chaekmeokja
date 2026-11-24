@@ -21,8 +21,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-06 사용자는 책 정보를 고치고 다시 읽는 중으로 되돌린다, LIB-05 다 읽음으로 표시한다. {@code PATCH /books/{bookId}}
- * (docs/work/2026-11-04-book-library/spec.md "PATCH /books/{bookId}").
+ * LIB-06 사용자는 책 정보를 고치고 다시 읽는 중으로 되돌린다, LIB-05 다 읽음으로 표시한다. {@code PATCH /books/{bookId}}.
  */
 class Lib06EditBookTest extends AcceptanceTest {
 

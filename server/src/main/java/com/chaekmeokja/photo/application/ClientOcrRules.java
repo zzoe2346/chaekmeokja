@@ -5,7 +5,7 @@ import com.chaekmeokja.common.config.PolicyProperties;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 사진 등록 {@code clientOcr} version 1의 모양 검사(docs/work/2026-11-11-worker-device-ocr/spec.md "서버 검사", CAP-08).
+ * 사진 등록 {@code clientOcr} version 1의 모양 검사(CAP-08).
  * <p>
  * 모양과 범위만 본다. 단어 글을 이은 것이 줄 글과 같은지, 이미지 크기가 사진과 같은지는 워커가 본다. 모르는 칸은 받는다.
  */

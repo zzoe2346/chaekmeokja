@@ -10,8 +10,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 기본 설정의 해보기 정책 값을 앱이 {@code GET /app-config}로 받는다(docs/work/2026-11-13-action-cost-guard/spec.md "정책 값",
- * P-ACT-02). 정책 값을 테스트 설정으로 고정하지 않고 기본 설정({@code application.yml}) 그대로 본다.
+ * 기본 설정의 해보기 정책 값을 앱이 {@code GET /app-config}로 받는다(P-ACT-02). 정책 값을 테스트 설정으로 고정하지 않고 기본 설정({@code application.yml}) 그대로 본다.
  */
 class Act02AppConfigLimitsTest extends AcceptanceTest {
 

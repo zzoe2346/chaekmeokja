@@ -21,8 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 되짚어 보기를 마친 세션에는 임시 저장이 닿지 않는다(docs/work/2026-11-05-review-look-back/spec.md
- * "PUT /sessions/{sessionId}/review/photos/{photoId}" 1번, Decisions R1). 완료와 겹친 PUT은 확정에 반영되거나 409로 막힌다.
+ * 되짚어 보기를 마친 세션에는 임시 저장이 닿지 않는다( 1번, Decisions R1). 완료와 겹친 PUT은 확정에 반영되거나 409로 막힌다.
  */
 class Rev04DraftClosedTest extends AcceptanceTest {
 

@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 지운 뒤 {@code account-purge-after}(1d)를 기다렸다 지운다(docs/work/2026-11-14-user-account-purge/spec.md "설정", V3).
+ * P-DATA-01 지운 뒤 {@code account-purge-after}(1d)를 기다렸다 지운다.
  */
 class PData01PurgeAfterTest extends AcceptanceTest {
 

@@ -24,7 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * MY-02 문장을 검색한다: 보이는 글(고친 글이 있으면 그것), 책 제목, 저자의 부분 일치. {@code %}·{@code _}는 글자 그대로,
- * {@code q}는 100자까지(docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights"의 {@code q}).
+ * {@code q}는 100자까지( {@code q}).
  */
 class My02HighlightSearchTest extends AcceptanceTest {
 

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 저장과 다시 제안이 같은 세션에서 겹칠 때(docs/work/2026-11-05-action-suggest/spec.md "Decisions"의 "finish와 다시 제안").
+ * 저장과 다시 제안이 같은 세션에서 겹칠 때.
  * finish는 상태 행을 잠그고 {@code generating}이면 409, 다시 제안의 저장은 자기 시도의 {@code generating}일 때만 한다.
  * 그래서 끝난 뒤 {@code finished}인데 {@code proposed} 행이 남는 일은 없어야 한다.
  * <p>

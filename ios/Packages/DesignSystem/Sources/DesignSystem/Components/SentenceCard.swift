@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 문장 길이 등급(`design-system.md` "문장 길이 규칙"). 길이는 공백을 포함한 글자 수다.
+/// 문장 길이 등급. 길이는 공백을 포함한 글자 수다.
 public enum SentenceLength: Equatable, Sendable {
     /// 40자 이하
     case short

@@ -10,7 +10,7 @@ import java.util.Map;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 사진 등록의 {@code clientOcr} 본문(docs/work/2026-11-11-worker-device-ocr/spec.md "clientOcr 모양 (version 1)").
+ * 사진 등록의 {@code clientOcr} 본문.
  * <p>
  * 모두 고칠 수 있는 맵·목록({@link LinkedHashMap}, {@link ArrayList})으로 돌려준다. 테스트는 올바른 본문을 받아 한 칸만 바꿔 보낸다.
  * 칸 순서가 정해져 있어 같은 본문은 늘 같은 바이트로 직렬화된다(같은 키 지문, ADR 0010).

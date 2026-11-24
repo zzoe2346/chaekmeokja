@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * 저장소의 OpenAPI 파일이 서버 코드로 만든 문서와 같은지 본다(docs/work/2026-11-08-common-openapi-export/spec.md V16, V19).
+ * 저장소의 OpenAPI 파일이 서버 코드로 만든 문서와 같은지 본다.
  * <p>
  * 환경 변수 {@code OPENAPI_WRITE=true}면 파일을 서버 문서로 덮어쓰고, 아니면 바이트만 비교한다(report.md Assumptions:
  * Gradle {@code -D}는 테스트 JVM에 가지 않는다). 테스트 작업 폴더는 {@code server/}다.

@@ -21,8 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * MY-04 되짚어 보기를 마치면 {@code confirmed} 문장마다 {@code embed_highlight} 작업이 등록된다
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "임베딩 작업"). 리스너는 커밋 뒤에 돌아 비동기일 수 있어 기다려 본다.
+ * MY-04 되짚어 보기를 마치면 {@code confirmed} 문장마다 {@code embed_highlight} 작업이 등록된다. 리스너는 커밋 뒤에 돌아 비동기일 수 있어 기다려 본다.
  */
 class My04EmbedOnReviewTest extends AcceptanceTest {
 

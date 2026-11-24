@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 서재 {@code pending}의 action 줄(docs/work/2026-11-05-action-suggest/spec.md "다른 모듈에 채우는 것", ACT-07). 고르기 전에 나간
+ * 서재 {@code pending}의 action 줄(ACT-07). 고르기 전에 나간
  * ({@code generated}) 세션만 나오고, review 줄과 합쳐 {@code endedAt} 최근 순이다. 사용자당 열린 세션은 하나라 세션은 차례로
  * 시작하고 끝낸다. 시계는 테스트마다 {@code 2026-11-02T00:00:00Z}에서 시작하고, 세션은 시계를 움직인 뒤 그 시각에 끝난다.
  */

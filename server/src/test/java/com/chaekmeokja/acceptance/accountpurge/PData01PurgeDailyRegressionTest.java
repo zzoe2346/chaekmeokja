@@ -18,8 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 {@code purge()}가 하루 한 번 끝까지 돌게 바뀐 뒤에도 앞 폴더(docs/work/2026-11-14-user-account-purge)의 핵심 판정이
- * 그대로다(docs/work/2026-11-15-user-account-purge-daily/spec.md V6): 지운 계정은 모든 표의 행이 없어지고 지우지 않은 계정은 그대로,
+ * P-DATA-01 {@code purge()}가 하루 한 번 끝까지 돌게 바뀐 뒤에도 계정 삭제의 핵심 판정이
+ * 그대로다: 지운 계정은 모든 표의 행이 없어지고 지우지 않은 계정은 그대로,
  * 한 계정의 삭제가 실패하면 그 계정만 그대로 남고 다른 계정은 지워진다. 기본 {@code AcceptanceTest} 컨텍스트를 그대로 쓴다.
  */
 class PData01PurgeDailyRegressionTest extends AcceptanceTest {

@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의
+ * 되짚어 보기. 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의
  * sub(us_…)다.
  */
 @RestController

@@ -19,8 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * 저장소의 OpenAPI 문서({@code docs/common/openapi.yaml})의 스키마로 실제 응답 본문을 검증한다
- * (docs/work/2026-11-08-common-openapi-export/spec.md V8~V15).
+ * 저장소의 OpenAPI 문서({@code docs/common/openapi.yaml})의 스키마로 실제 응답 본문을 검증한다.
  * <p>
  * 문서는 OpenAPI 3.1이라 스키마가 JSON Schema 2020-12다. 문서 전체를 한 스키마 자원으로 넣고
  * {@code #/components/schemas/<이름>}으로 가리키므로, 스키마 안의 {@code $ref}가 같은 문서 안에서 풀린다.

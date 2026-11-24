@@ -16,9 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 남의 세션·사진에는 닿지 않는다: 남의 사진의 다른 문장·원본 보기, 남의 세션 경로로 보낸 임시 저장은 {@code 404 NOT_FOUND}
- * (docs/work/2026-11-05-review-look-back/spec.md "GET /photos/{photoId}/sentences", "GET /photos/{photoId}/image",
- * "PUT /sessions/{sessionId}/review/photos/{photoId}").
+ * 남의 세션·사진에는 닿지 않는다: 남의 사진의 다른 문장·원본 보기, 남의 세션 경로로 보낸 임시 저장은 {@code 404 NOT_FOUND}.
  */
 class Rev14OtherUserPhotoTest extends AcceptanceTest {
 

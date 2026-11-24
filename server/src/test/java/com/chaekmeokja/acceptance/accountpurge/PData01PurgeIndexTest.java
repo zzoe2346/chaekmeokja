@@ -19,8 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * P-DATA-01 지울 계정을 고르는 쿼리와 기한 넘긴 계정을 세는 쿼리는 지운 계정만 담은 부분 인덱스 {@code ix_users_deleted}를 쓴다
- * (docs/work/2026-11-15-user-account-purge-daily/spec.md "데이터", V4).
+ * P-DATA-01 지울 계정을 고르는 쿼리와 기한 넘긴 계정을 세는 쿼리는 지운 계정만 담은 부분 인덱스 {@code ix_users_deleted}를 쓴다.
  * <p>
  * 쿼리 문장은 spec "데이터"의 모양 그대로 이 테스트가 적는다. 테스트 DB의 {@code users}는 작아 플래너가 늘 Seq Scan을 고르므로,
  * {@code enable_seqscan = off}를 그 트랜잭션에만 건 연결에서 {@code EXPLAIN}한다.

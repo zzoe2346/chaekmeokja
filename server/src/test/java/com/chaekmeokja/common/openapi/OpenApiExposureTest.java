@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 운영에 문서 주소가 생기지 않는지 본다(docs/work/2026-11-08-common-openapi-export/spec.md V20, V21, 위험: 데이터노출).
+ * 운영에 문서 주소가 생기지 않는지 본다(위험: 데이터노출).
  */
 class OpenApiExposureTest extends OpenApiDocs {
 

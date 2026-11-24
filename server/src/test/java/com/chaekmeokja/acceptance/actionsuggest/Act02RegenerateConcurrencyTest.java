@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 같은 세션의 다시 제안이 겹칠 때(docs/work/2026-11-05-action-suggest/spec.md "제안 상태"의 선점, ADR 0014).
+ * 같은 세션의 다시 제안이 겹칠 때( 선점, ADR 0014).
  * 한 요청만 {@code generated}를 {@code generating}으로 바꾸고, 다른 요청은 {@code 409 SUGGESTION_IN_PROGRESS}다.
  */
 class Act02RegenerateConcurrencyTest extends ActionLlmTest {

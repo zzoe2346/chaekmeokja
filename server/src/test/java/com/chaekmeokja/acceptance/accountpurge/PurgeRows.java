@@ -18,7 +18,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 계정 완전 삭제(docs/work/2026-11-14-user-account-purge/spec.md "지우는 곳")의 결과를 DB에서 직접 본다. 지운 계정은 로그인할 수 없고
+ * 계정 완전 삭제의 결과를 DB에서 직접 본다. 지운 계정은 로그인할 수 없고
  * 행이 지워졌는지 읽는 API가 없어, 내부 사용자 ID(bigint)로 표마다 행을 센다.
  * <p>
  * API로 만들 수 없어 직접 쓰는 것:

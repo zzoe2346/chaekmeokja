@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 상세(docs/work/2026-11-05-action-suggest/spec.md "GET /actions · GET /actions/{actionId}", MY-07).
+ * 해보기 상세(MY-07).
  * 문장 고치기 API(MY-05)가 아직 없어 고친 문장은 {@link ActionRows#editHighlight}로, 해보기 지우기(MY-09)는 다음 단위라
  * {@link ActionRows#deleteAction}으로 만든다.
  */

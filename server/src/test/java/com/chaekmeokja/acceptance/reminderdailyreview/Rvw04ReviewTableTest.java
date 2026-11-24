@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * {@code reviews} 표(docs/work/2026-11-06-reminder-daily-review/spec.md "데이터"): 칸 목록과 사용자 행을 지울 때.
+ * {@code reviews} 표: 칸 목록과 사용자 행을 지울 때.
  */
 class Rvw04ReviewTableTest extends AcceptanceTest {
 

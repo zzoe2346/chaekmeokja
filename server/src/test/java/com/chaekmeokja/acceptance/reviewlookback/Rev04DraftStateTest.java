@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * REV-04 임시 저장은 {@code reviewing} 세션의 분석이 끝난 이 세션 사진에만 된다
- * (docs/work/2026-11-05-review-look-back/spec.md "PUT /sessions/{sessionId}/review/photos/{photoId}" 1·2번). 세션 상태를
+ * (2번). 세션 상태를
  * 사진보다 먼저 본다.
  */
 class Rev04DraftStateTest extends AcceptanceTest {

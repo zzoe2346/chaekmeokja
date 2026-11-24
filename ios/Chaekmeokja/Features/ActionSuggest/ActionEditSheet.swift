@@ -17,7 +17,7 @@ struct ActionEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            // 칸과 칸 아래 줄은 문장·책·해보기 고치기 시트와 같은 틀(design-system.md "고치기 시트 틀").
+            // 칸과 칸 아래 줄은 문장·책·해보기 고치기 시트와 같은 틀.
             Form {
                 Section {
                     TextField(

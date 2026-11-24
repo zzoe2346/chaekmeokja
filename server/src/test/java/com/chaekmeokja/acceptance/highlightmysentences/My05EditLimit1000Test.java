@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-05 고친 문장의 글자 상한이 1000자다(docs/work/2026-11-16-ios-qa13-polish/spec.md "정책 값 (18)", V28, V30). 이미
+ * MY-05 고친 문장의 글자 상한이 1000자다. 이미
  * 1000자가 넘게 저장된 문장은 그대로 읽히고, 고칠 때만 1000자 안이어야 저장된다.
  */
 class My05EditLimit1000Test extends AcceptanceTest {

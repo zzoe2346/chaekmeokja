@@ -22,7 +22,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 
 /**
- * 복습 푸시 테스트의 바탕(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기", "Verify" 머리말). 준비만 모았다.
+ * 복습 푸시 테스트의 바탕( 머리말). 준비만 모았다.
  * <ul>
  * <li>{@link #reader}: 그날 전날 12:00(현지)에 가입해 설정을 바꾸고 문장 하나와 기기 하나를 남긴 사용자. 오늘 남긴 문장은 다음 날부터 후보라
  * 전날에 남긴다</li>

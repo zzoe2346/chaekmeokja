@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * CAP-06 임시 저장하면서 쪽 번호를 고친다: {@code pageNumber}가 본문에 있으면 바꾸고({@code null}이면 지움, 1~9999), 없으면
- * 그대로 둔다(docs/work/2026-11-05-review-look-back/spec.md "PUT /sessions/{sessionId}/review/photos/{photoId}" 4번).
+ * 그대로 둔다( 4번).
  * 등록 때 쪽 번호는 158이다({@link ReviewSetup}).
  */
 class Cap06DraftPageNumberTest extends AcceptanceTest {

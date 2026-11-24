@@ -43,7 +43,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 사진 등록({@code POST /sessions/{id}/photos}), 업로드 완료({@code POST /photos/{id}/uploaded}), 쪽수({@code PATCH /photos/{id}}, docs/work/2026-11-05-photo-capture/spec.md). 남의 세션과 없는 세션은 같은
+ * 사진 등록({@code POST /sessions/{id}/photos}), 업로드 완료({@code POST /photos/{id}/uploaded}), 쪽수({@code PATCH /photos/{id}}). 남의 세션과 없는 세션은 같은
  * 404 NOT_FOUND다.
  * <p>
  * DB 쓰기는 한 트랜잭션에서 하고, 업로드 주소는 커밋 뒤에 서명만 한다(저장소는 부르지 않는다).

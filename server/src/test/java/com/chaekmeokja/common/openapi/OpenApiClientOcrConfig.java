@@ -15,8 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 사진 등록 요청의 {@code clientOcr}를 version 1 모양 스키마로 보인다(docs/work/2026-11-11-worker-device-ocr/spec.md
- * "clientOcr 모양 (version 1)", CAP-08 V8).
+ * 사진 등록 요청의 {@code clientOcr}를 version 1 모양 스키마로 보인다(CAP-08 V8).
  * <p>
  * 서버는 {@code clientOcr}를 {@code JsonNode}로 받아 모양을 직접 검사한다(역직렬화 실패로 400이 나지 않고, 받은 객체를 그대로
  * 저장하게). 그래서 springdoc은 빈 객체 스키마를 만든다. iOS 생성 클라이언트가 타입으로 쓰게 문서에서만 바꾼다(ADR 0030). 범위·상한

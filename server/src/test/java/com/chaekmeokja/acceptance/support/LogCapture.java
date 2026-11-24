@@ -48,7 +48,7 @@ public final class LogCapture implements AutoCloseable {
 
 	/**
 	 * 모은 로그 가운데 이 수준({@code WARN}, {@code ERROR} 등) 이상인 줄만, 한 줄에 하나씩 {@link #text()}와 같은 모양으로.
-	 * "실패 로그는 한 줄"처럼 수준과 줄 수를 보는 테스트가 쓴다(docs/work/2026-11-14-user-account-purge/spec.md V7·V8)
+	 * "실패 로그는 한 줄"처럼 수준과 줄 수를 보는 테스트가 쓴다
 	 */
 	public List<String> atLeast(String level) {
 		ch.qos.logback.classic.Level threshold = ch.qos.logback.classic.Level.toLevel(level);

@@ -16,8 +16,7 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
 /**
- * 인수 테스트가 쓰는 실제 객체 저장소(S3 호환 SeaweedFS, ADR 0018). 사진 업로드는 앱이 받은 주소로 저장소에 직접 올리므로
- * (docs/work/2026-11-05-photo-capture/spec.md "흐름") 목으로 바꾸지 않고 실제로 올려 본다.
+ * 인수 테스트가 쓰는 실제 객체 저장소(S3 호환 SeaweedFS, ADR 0018). 사진 업로드는 앱이 받은 주소로 저장소에 직접 올리므로 목으로 바꾸지 않고 실제로 올려 본다.
  * <p>
  * 채점 파일인 {@code TestcontainersConfiguration}을 고치지 않고 여기서 띄운다. static으로 한 번만 띄워, 설정이 달라 스프링 컨텍스트가
  * 여러 개 떠도 저장소 컨테이너는 하나다. 저장소 루트 {@code docker-compose.yml}의 {@code s3} 서비스와 같은 이미지·명령이다.
@@ -70,8 +69,7 @@ public final class PhotoStorageContainer {
 	}
 
 	/**
-	 * 테스트 버킷에 이 키의 파일이 있는지 저장소에 직접 HEAD로 묻는다. 서버가 파일을 지웠는지는 API로 볼 수 없어
-	 * (docs/work/2026-11-05-photo-capture/spec.md "저장소 파일 지우기") 테스트가 저장소를 직접 본다.
+	 * 테스트 버킷에 이 키의 파일이 있는지 저장소에 직접 HEAD로 묻는다. 서버가 파일을 지웠는지는 API로 볼 수 없어 테스트가 저장소를 직접 본다.
 	 */
 	public static boolean exists(String key) {
 		serverProperties();

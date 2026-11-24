@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 오늘의 복습(reminder) 모듈의 방향(ADR 0008, docs/work/2026-11-06-reminder-daily-review/spec.md "모듈").
+ * 오늘의 복습(reminder) 모듈의 방향(ADR 0008).
  * reminder → user·highlight, library → reminder 방향만 있고, reminder는 library를 모르고 user·highlight는 reminder를 모른다.
  * common은 열린 공용 모듈이라 reminder의 의존을 셀 때 뺀다.
  * <p>

@@ -26,7 +26,7 @@
 
 ## 표시 판정 개선 (WRK-10)
 
-2026년 11월 12일, 앱으로 찍은 실제 책 사진 13장(형광펜 5장, 볼펜·연필 밑줄 6장, 표시 없음 2장)과 각 사진의 기기 OCR로 기본 분석기(RuleFirst)의 표시 판정을 고쳤다. 사진과 정답은 회귀 자료로 `worker/tests/fixtures/marks/`에 있고, `tests/test_marks_regression.py`가 CI에서 돌린다. 설계는 [`2026-11-12-worker-mark-detection`](../work/2026-11-12-worker-mark-detection/spec.md).
+2026년 11월 12일, 앱으로 찍은 실제 책 사진 13장(형광펜 5장, 볼펜·연필 밑줄 6장, 표시 없음 2장)과 각 사진의 기기 OCR로 기본 분석기(RuleFirst)의 표시 판정을 고쳤다. 사진과 정답은 회귀 자료로 `worker/tests/fixtures/marks/`에 있고, `tests/test_marks_regression.py`가 CI에서 돌린다.
 
 **바꾼 규칙과 값**
 

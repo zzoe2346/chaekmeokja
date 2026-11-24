@@ -9,8 +9,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 완료가 만든 {@code highlights} 행과 세션 행을 DB에서 직접 본다(docs/work/2026-11-05-review-look-back/spec.md "데이터",
- * "확정 규칙 (사진 한 장)"). {@code dismissed} 행과 {@code mark_type}·{@code detected_by}는 읽는 API가 없고(내 문장 API는
+ * 완료가 만든 {@code highlights} 행과 세션 행을 DB에서 직접 본다. {@code dismissed} 행과 {@code mark_type}·{@code detected_by}는 읽는 API가 없고(내 문장 API는
  * highlights 폴더 몫), {@code review_completed_at}은 세션 응답에 내보내지 않기 때문이다.
  */
 final class HighlightRows {

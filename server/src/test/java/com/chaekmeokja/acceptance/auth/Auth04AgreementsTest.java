@@ -17,8 +17,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * AUTH-04 처음 가입한 사용자는 나이 확인과 약관 고지를 거친다. {@code POST /me/agreements}, {@code GET /me}의 {@code agreements}
- * (docs/work/2026-11-04-user-settings/spec.md). 지금 버전은 서버 설정(application.yml)의 {@code 2026-10-01}이다.
+ * AUTH-04 처음 가입한 사용자는 나이 확인과 약관 고지를 거친다. {@code POST /me/agreements}, {@code GET /me}의 {@code agreements}. 지금 버전은 서버 설정(application.yml)의 {@code 2026-10-01}이다.
  */
 class Auth04AgreementsTest extends AcceptanceTest {
 

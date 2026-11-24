@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// 간격 토큰(`tokens.json` space-1~8, tap-min).
+/// 간격 토큰( space-1~8, tap-min).
 public enum DSSpacing {
     public static let s1: CGFloat = 4
     public static let s2: CGFloat = 8
@@ -14,7 +14,7 @@ public enum DSSpacing {
     public static let tapMin: CGFloat = 44
 }
 
-/// 모서리 토큰(`tokens.json` radius-sm·md·lg). 캡슐은 `.capsule` 모양을 쓴다.
+/// 모서리 토큰( radius-sm·md·lg). 캡슐은 `.capsule` 모양을 쓴다.
 public enum DSRadius {
     public static let sm: CGFloat = 6
     public static let md: CGFloat = 12
@@ -23,6 +23,6 @@ public enum DSRadius {
 
 /// 크기 토큰. 여러 곳이 같은 값을 써야 하는 크기만 둔다.
 public enum DSSize {
-    /// 본문 주요 버튼 높이(`design-system.md` "Button"). 애플 로그인 버튼도 같은 높이.
+    /// 본문 주요 버튼 높이. 애플 로그인 버튼도 같은 높이.
     public static let primaryButtonHeight: CGFloat = 50
 }

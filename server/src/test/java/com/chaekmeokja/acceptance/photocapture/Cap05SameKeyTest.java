@@ -22,8 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-05 네트워크가 끊겨도 사진을 잃지 않고 두 번 저장되지 않는다, P-CAP-03 같은 사진은 클라이언트 키로 하나
- * (docs/work/2026-11-05-photo-capture/spec.md "POST /sessions/{sessionId}/photos"의 "같은 키").
+ * CAP-05 네트워크가 끊겨도 사진을 잃지 않고 두 번 저장되지 않는다, P-CAP-03 같은 사진은 클라이언트 키로 하나.
  * <p>
  * 동시 요청은 {@link Concurrently}로 보낸다. 사진 등록은 사용자 토큰 잠금을 쓰지 않아 {@code UserTokenQueue}가 맞지 않는다.
  */

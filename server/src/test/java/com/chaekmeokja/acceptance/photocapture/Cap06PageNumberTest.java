@@ -18,8 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-06 사용자는 사진의 쪽수를 고친다. {@code PATCH /photos/{photoId}}가 쪽수를 바꾸거나 지운다
- * (docs/work/2026-11-05-photo-capture/spec.md "PATCH /photos/{photoId}").
+ * CAP-06 사용자는 사진의 쪽수를 고친다. {@code PATCH /photos/{photoId}}가 쪽수를 바꾸거나 지운다.
  * <p>
  * 사진 하나를 읽는 API가 이 단위에 없어 저장된 쪽수는 {@link PhotoRows#pageNumber}로 DB에서 본다.
  */

@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 완료 표시와 되돌리기(docs/work/2026-11-05-action-suggest/spec.md "PATCH /actions/{actionId}", MY-06).
+ * 해보기 완료 표시와 되돌리기(MY-06).
  * {@code done_at}은 응답의 {@code doneAt}과 DB({@link ActionRows#saved})로 함께 본다.
  */
 class My06ActionDoneTest extends ActionLlmTest {

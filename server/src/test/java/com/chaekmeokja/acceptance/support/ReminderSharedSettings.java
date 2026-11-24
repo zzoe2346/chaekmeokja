@@ -7,8 +7,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 오늘의 복습 테스트 바탕 셋({@link ReminderSmallBatchTest}, {@link ApnsKeylessTest}, {@link ApnsProductionTest})이 함께 쓰는 설정
- * (docs/work/2026-11-06-reminder-daily-review/spec.md "예약 작업", "APNs 연결"). 나머지는 {@link AcceptanceTest}와 같다.
+ * 오늘의 복습 테스트 바탕 셋({@link ReminderSmallBatchTest}, {@link ApnsKeylessTest}, {@link ApnsProductionTest})이 함께 쓰는 설정. 나머지는 {@link AcceptanceTest}와 같다.
  * <p>
  * 셋은 이 클래스의 설정만 물려받고 따로 더하지 않는다. 그래서 스프링 컨텍스트가 하나만 뜬다. 설정이 다른 컨텍스트마다 캐시에 남아 테스트 JVM 힙을
  * 넘었기 때문이다(전체 실행에서 {@code OutOfMemoryError}). 바탕을 고칠 때 하위 클래스에 설정을 더하면 컨텍스트가 다시 갈라진다.

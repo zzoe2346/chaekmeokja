@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 서재 조회와 책 지우기(docs/work/2026-11-05-action-suggest/spec.md "다른 모듈에 채우는 것"). 다른 패키지의 같은 도우미는
+ * 서재 조회와 책 지우기. 다른 패키지의 같은 도우미는
  * package-private이라 필요한 만큼 따로 둔다.
  */
 final class LibraryRequests {

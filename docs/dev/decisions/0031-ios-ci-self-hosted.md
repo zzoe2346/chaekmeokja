@@ -12,8 +12,8 @@
 
 - `.github/workflows/ios-ci.yml`의 `ios-test`가 늘 `[self-hosted, macOS]`에서 포맷 검사와 테스트를 돌린다. GitHub macOS 러너는 쓰지 않는다.
 - `changes` 잡이 `ios/` 변경이 없으면 `ios-test`를 건너뛴다(`server-ci.yml`과 같은 모양).
-- 결과 묶음은 `scripts/xcresult_junit.py`가 JUnit XML로 바꿔 `ios-junit` 아티팩트로 올린다. `/ship` 검사 V가 이것을 읽는다.
-- ios 작업 폴더도 서버처럼 `/queue` → `/slice` → `/build` → `/ship`으로 머지한다. SEO-25를 이 결정이 흡수한다.
+- 결과 묶음은 `scripts/xcresult_junit.py`가 JUnit XML로 바꿔 `ios-junit` 아티팩트로 올린다. `pr-check`의 Verification 검사가 이것을 읽는다.
+- iOS PR도 서버처럼 자동 머지한다(지금은 `pr-check`). SEO-25를 이 결정이 흡수한다.
 
 ## 근거
 
@@ -25,5 +25,5 @@
 
 ## 대가와 재검토 조건
 
-- Mac이 꺼져 `/ship`의 CI 기다림이 자주 길어지면 GitHub macOS 러너를 다시 본다.
+- Mac이 꺼져 CI 기다림이 자주 길어지면 GitHub macOS 러너를 다시 본다.
 - 저장소 보호 규칙의 필수 검사에 `changes`·`ios-test`를 더하는 것은 사람이 한다(GitHub 설정).

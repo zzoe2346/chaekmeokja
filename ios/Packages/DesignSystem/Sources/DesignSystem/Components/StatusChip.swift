@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 상태를 짧게 알리는 캡슐 칩. 서재 "이어서 하기"와 책 상세 머리가 쓴다(`design-system.md` "StatusChip").
+/// 상태를 짧게 알리는 캡슐 칩. 서재 "이어서 하기"와 책 상세 머리가 쓴다.
 public struct StatusChip: View {
     public struct Parts: Equatable {
         public let text: String

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 책 상세의 {@code actionCount}(docs/work/2026-11-05-action-suggest/spec.md "다른 모듈에 채우는 것", LIB-04).
+ * 책 상세의 {@code actionCount}(LIB-04).
  * 해보기 지우기 API(MY-09)는 다음 단위라 지운 해보기는 {@link ActionRows#deleteAction}으로 만든다.
  */
 class Lib04ActionCountTest extends ActionLlmTest {

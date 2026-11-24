@@ -18,8 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * SET-05 지운 계정은 7일 안에 {@code users} 행과 그 계정을 가리키는 모든 표의 행이 없어진다. 지우지 않은 계정은 그대로다
- * (docs/work/2026-11-14-user-account-purge/spec.md "지우는 곳", V1).
+ * SET-05 지운 계정은 7일 안에 {@code users} 행과 그 계정을 가리키는 모든 표의 행이 없어진다. 지우지 않은 계정은 그대로다.
  */
 class Set05PurgeAllRowsTest extends AcceptanceTest {
 

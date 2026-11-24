@@ -109,7 +109,7 @@ private struct SettingsContent: View {
                     Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
                 }
             }
-            // 토글은 시스템 초록이 아닌 강조색(design-system.md 토글, QA10-08).
+            // 토글은 시스템 초록이 아닌 강조색(QA10-08).
             // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다(QA13-20).
             .tint(DSColor.brand)
 

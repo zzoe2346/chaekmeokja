@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 이미 마친 세션에 다른 키로 완료를 보내면 그 세션의 확정 문장으로 같은 응답을 다시 준다
- * (docs/work/2026-11-05-review-look-back/spec.md "POST /sessions/{sessionId}/review/complete" 처리 트랜잭션 1번, ADR 0010 7번).
+ * ( 처리 트랜잭션 1번, ADR 0010 7번).
  * <p>
  * 동시 요청은 {@link Concurrently}로 보낸다. 완료는 사용자 토큰 잠금이 아니라 세션 행 잠금을 쓰므로 {@code UserTokenQueue}가 맞지 않는다.
  * 같은 세션 행을 다섯 요청이 함께 잠그는 조합이다.

@@ -29,7 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * OpenAPI 문서 테스트의 바탕(docs/work/2026-11-08-common-openapi-export/spec.md, plan.md "Shape").
+ * OpenAPI 문서 테스트의 바탕(plan.md "Shape").
  * <p>
  * 문서 주소(springdoc)는 운영에서 꺼져 있고 문서 테스트에서만 켠다. 문서는 springdoc 클래스를 부르지 않고 HTTP로 받는다:
  * 로그인한 사용자의 토큰으로 {@code GET /v3/api-docs}(JSON)와 {@code GET /v3/api-docs.yaml}(파일과 같은 바이트).

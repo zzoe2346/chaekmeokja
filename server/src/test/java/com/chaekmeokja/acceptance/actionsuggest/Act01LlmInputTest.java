@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LLM에 무엇을 보내는지(docs/work/2026-11-05-action-suggest/spec.md "LLM 입력과 검증", Decisions "외부로 가는 글"·"로그").
+ * LLM에 무엇을 보내는지(Decisions "외부로 가는 글"·"로그").
  * 입력은 가짜 LLM이 받은 것({@link Request})으로 본다.
  */
 class Act01LlmInputTest extends ActionLlmTest {

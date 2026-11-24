@@ -11,10 +11,9 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 해보기 스위치를 끈 테스트의 준비(docs/work/2026-11-13-action-cost-guard/spec.md "스위치"). 스위치를 끈 서버는 제안을 만들지 않으므로,
+ * 해보기 스위치를 끈 테스트의 준비. 스위치를 끈 서버는 제안을 만들지 않으므로,
  * "스위치를 켠 동안 제안을 받아 둔 세션"({@code generated})은 API로 만들 수 없다. 켜고 끄기는 서버 재시작으로만 반영된다. 그래서 그
- * 세션의 상태 행과 제안 행({@code proposed}, 근거 문장 포함)을 DB에 직접 넣는다. 모양은 제안 받기가 남기는 것과 같다
- * (docs/work/2026-11-05-action-suggest/spec.md "데이터").
+ * 세션의 상태 행과 제안 행({@code proposed}, 근거 문장 포함)을 DB에 직접 넣는다. 모양은 제안 받기가 남기는 것과 같다.
  */
 final class SwitchRows {
 

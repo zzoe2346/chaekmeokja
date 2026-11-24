@@ -19,8 +19,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * CAP-01 사용자는 찍은 페이지를 저장한다, 남의 세션에는 닿지 않는다. {@code POST /sessions/{sessionId}/photos}
- * (docs/work/2026-11-05-photo-capture/spec.md "POST /sessions/{sessionId}/photos").
+ * CAP-01 사용자는 찍은 페이지를 저장한다, 남의 세션에는 닿지 않는다. {@code POST /sessions/{sessionId}/photos}.
  */
 class Cap01RegisterPhotoTest extends AcceptanceTest {
 
@@ -104,7 +103,7 @@ class Cap01RegisterPhotoTest extends AcceptanceTest {
 		expectError(PhotoRequests.register(user, sessionId, tooLargeOcr), 422, "VALIDATION_FAILED");
 		assertThat(rows.countOfUser(user.id())).isZero();
 
-		// 기기 OCR version 1 모양(docs/work/2026-11-11-worker-device-ocr/spec.md "clientOcr 모양")
+		// 기기 OCR version 1 모양
 		Map<String, Object> clientOcr = Map.of("version", 1, "engine", "apple-vision", "imageWidth", 1536,
 				"imageHeight", 2048, "lines",
 				List.of(Map.of("text", "밑줄 친 문장", "confidence", 0.91, "box",

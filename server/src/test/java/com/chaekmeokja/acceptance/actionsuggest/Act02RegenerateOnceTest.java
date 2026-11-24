@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 기본 설정에서 다시 제안은 세션당 1회다(docs/work/2026-11-13-action-cost-guard/spec.md "정책 값", P-ACT-02).
+ * 기본 설정에서 다시 제안은 세션당 1회다(P-ACT-02).
  * 정책 값을 테스트 설정으로 고정하지 않는다(기본 설정 그대로).
  */
 class Act02RegenerateOnceTest extends ActionLlmTest {

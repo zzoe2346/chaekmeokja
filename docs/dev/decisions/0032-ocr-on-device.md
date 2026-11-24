@@ -17,7 +17,7 @@
 - 워커는 OCR을 하지 않고 `client_ocr`와 사진으로 문장 나누기, 표시 판별(OpenCV), 추천(LLM)을 한다. 그래서 어느 OS에서든 돈다.
 - `client_ocr`가 없거나 못 쓰면 `low_ocr`로 끝낸다. macOS 워커는 `WORKER_VISION_FALLBACK`이 켜져 있으면 Vision으로 대신한다(개발용).
 - 기본 분석기는 RuleFirst다.
-- 모양과 규칙은 [`2026-11-11-worker-device-ocr` spec](../../work/2026-11-11-worker-device-ocr/spec.md).
+- 모양과 규칙은 서버 `ClientOcrRules`, 앱 `Upload/ClientOcr.swift`, 워커 `analysis/client_ocr.py`.
 
 ## 근거
 
@@ -31,4 +31,4 @@
 
 - 원본은 지금처럼 저장소에 올린다. 표시 판별은 서버(워커)에서 이미지로 한다.
 - 기기 OCR이 없는 사진(옛 앱, OCR 실패)은 다시 찍기·직접 입력(REV-08)으로 간다.
-- `low_ocr`가 많거나 Vision 버전 차이가 크면 Linux OCR 엔진을 따로 `/design`한다.
+- `low_ocr`가 많거나 Vision 버전 차이가 크면 Linux OCR 엔진을 따로 이슈로 본다.

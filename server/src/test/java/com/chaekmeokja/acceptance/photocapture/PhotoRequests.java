@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 사진 인수 테스트가 함께 쓰는 요청(docs/work/2026-11-05-photo-capture/spec.md).
+ * 사진 인수 테스트가 함께 쓰는 요청.
  */
 final class PhotoRequests {
 

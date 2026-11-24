@@ -5,7 +5,7 @@ import com.chaekmeokja.acceptance.support.TestUser;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 문장 상세 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights/{highlightId}").
+ * 문장 상세 요청.
  */
 final class My03HighlightDetailRequests {
 

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 사진 모듈이 생긴 뒤의 모듈 방향(ADR 0008, docs/work/2026-11-05-photo-capture/spec.md "모듈").
+ * 사진 모듈이 생긴 뒤의 모듈 방향(ADR 0008).
  * photo → session(사진 수, {@code Sessions.addPhoto}), photo → job(분석 작업 넣기)만 있고 거꾸로는 없다.
  */
 class PhotoModuleDirectionTest {

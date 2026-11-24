@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 스위치를 정하지 않은 서버(docs/work/2026-11-13-action-cost-guard/spec.md "스위치", ACT-08). 설정을 고정하지 않아
+ * 해보기 스위치를 정하지 않은 서버(ACT-08). 설정을 고정하지 않아
  * {@code chaekmeokja.llm.action-suggest-enabled}가 기본값이다. {@link Act08SwitchOffTest}의 대조와 V10을 본다.
  */
 class Act08SwitchOnTest extends ActionLlmTest {

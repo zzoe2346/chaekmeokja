@@ -24,7 +24,7 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-04 같은 날 한 번(위험: 동시성, docs/work/2026-11-06-reminder-daily-review/spec.md "오늘의 문장 고르기" 만들기). 예약 작업과
+ * RVW-04 같은 날 한 번(위험: 동시성, 만들기). 예약 작업과
  * {@code GET /library}가 겹쳐 모두 "그날 행이 없다"고 본 뒤 만들어도 행은 하나이고 모두 같은 행을 쓴다.
  * <p>
  * 겹침은 {@link TodayReviewRows#holdRowWhile}이 만든다: 그날 행을 커밋하지 않고 넣어 두고, 네 요청이 모두 그 행 뒤에서 기다리는 것을 본 뒤

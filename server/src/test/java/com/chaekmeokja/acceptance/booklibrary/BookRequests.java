@@ -11,7 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 서재와 책 인수 테스트가 함께 쓰는 요청(docs/work/2026-11-04-book-library/spec.md).
+ * 서재와 책 인수 테스트가 함께 쓰는 요청.
  */
 final class BookRequests {
 

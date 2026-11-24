@@ -30,7 +30,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 애플 푸시(APNs)를 흉내 내는 HTTP 서버(docs/work/2026-11-06-reminder-daily-review/spec.md "APNs 연결", "Verify" 머리말, ADR 0026).
+ * 애플 푸시(APNs)를 흉내 내는 HTTP 서버( 머리말, ADR 0026).
  * 인수 테스트는 실제 APNs에 갈 수 없어서, 서버가 푸시를 보내는 주소({@code chaekmeokja.push.apns.base-url})를 이 서버로 돌린다.
  * 서버 코드를 흉내 내지 않고 APNs의 HTTP 응답을 흉내 내므로, 서버의 진짜 서명·헤더·본문·오류 처리 코드가 그대로 돈다.
  * <p>

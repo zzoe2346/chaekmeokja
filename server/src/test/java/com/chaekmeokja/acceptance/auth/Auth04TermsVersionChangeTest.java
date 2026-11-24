@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 약관을 바꾼 뒤(설정 {@code chaekmeokja.app.terms-version}이 {@code 2026-12-01}), 옛 약관 {@code 2026-10-01}로 동의했던 사용자가
- * 다시 확인하는 장면(AUTH-04, docs/work/2026-11-16-user-agreement-two-checks/spec.md V4). 처리방침 버전은 기본 설정
+ * 다시 확인하는 장면(AUTH-04). 처리방침 버전은 기본 설정
  * {@code 2026-10-01} 그대로다.
  * <p>
  * 설정이 다른 서버라 컨텍스트가 하나 더 뜬다. 연결 풀을 작게 두고 쉬는 연결을 남기지 않는다

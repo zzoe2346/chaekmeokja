@@ -12,7 +12,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 복습 푸시(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기")의 상태를 DB에서 함께 본다.
+ * 복습 푸시의 상태를 DB에서 함께 본다.
  * <ul>
  * <li>{@code reviews}의 {@code push_status}·{@code push_attempts}·{@code push_sent_at}: 보낸 결과를 읽는 API가 없다</li>
  * <li>행을 {@code sending}으로 두기(V27): "선점한 뒤 보내기 전에 서버가 죽은" 장면은 API로 만들 수 없다</li>

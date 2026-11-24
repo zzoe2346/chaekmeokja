@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 /**
- * 해보기 API 모두 로그인 필요(docs/work/2026-11-05-action-suggest/spec.md "Verify" 권한과 로그인, "모듈"의 API 목록).
+ * 해보기 API 모두 로그인 필요( 권한과 로그인, "모듈"의 API 목록).
  * 세션·해보기 ID는 있는 것처럼 보이는 아무 값이다. 401은 대상을 찾기 전에 나야 한다.
  */
 class Act05LoginRequiredTest extends ActionLlmTest {

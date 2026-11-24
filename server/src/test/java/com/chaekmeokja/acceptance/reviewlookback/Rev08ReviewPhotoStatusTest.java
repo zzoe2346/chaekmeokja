@@ -17,8 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-08 글자를 못 읽은 사진·실패한 사진·다시 찍은 사진이 조회에 어떻게 나오는지
- * (docs/work/2026-11-05-review-look-back/spec.md "GET /sessions/{sessionId}/review"). {@code ready}가 아닌 사진은
+ * REV-08 글자를 못 읽은 사진·실패한 사진·다시 찍은 사진이 조회에 어떻게 나오는지. {@code ready}가 아닌 사진은
  * {@code sentenceCount: 0}, 배열이 비고, {@code replaced} 사진은 목록에 없다.
  * <p>
  * 워커 결과는 {@link WorkerResults}가 워커처럼 DB에 쓴다. 다시 찍기는 API({@code replacesPhotoId})로 한다.

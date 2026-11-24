@@ -23,7 +23,7 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 스위치를 끈 서버(docs/work/2026-11-13-action-cost-guard/spec.md "스위치", ACT-08). 환경변수 대신 같은 설정 키로 끈다
+ * 해보기 스위치를 끈 서버(ACT-08). 환경변수 대신 같은 설정 키로 끈다
  * (report.md Assumptions). 켠 서버의 대조는 {@link Act08SwitchOnTest}.
  * <p>
  * 가짜 LLM은 늘 답하게 둔다. 서버가 LLM을 부르면 200이 나와 503 판정이 실패한다.

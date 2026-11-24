@@ -14,7 +14,7 @@ public struct PhotoCell<Thumbnail: View>: View {
         public let tap: DSPartAction
     }
 
-    /// 기본 썸네일 크기(`design-system.md` "PhotoCell").
+    /// 기본 썸네일 크기.
     public static var defaultThumbnailSize: CGSize { CGSize(width: 40, height: 52) }
 
     let thumbnail: Thumbnail

@@ -10,7 +10,7 @@ import com.chaekmeokja.acceptance.support.TestUser;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 서재 조회(docs/work/2026-11-05-review-look-back/spec.md "GET /library의 pending (REV-13)"). booklibrary 패키지의 같은
+ * 서재 조회. booklibrary 패키지의 같은
  * 도우미는 private이라 따로 둔다.
  */
 final class LibraryRequests {

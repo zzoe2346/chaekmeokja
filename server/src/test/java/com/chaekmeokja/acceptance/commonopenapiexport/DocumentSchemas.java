@@ -8,8 +8,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * 저장소 OpenAPI 문서({@code OpenApiSchemas.document()})에서 스키마를 찾고, 대조군을 위해 사본을 고친다
- * (docs/work/2026-11-08-common-openapi-export/spec.md V9~V15). 스키마 이름은 지어내지 않고 문서의 경로와 {@code $ref}에서 읽는다.
+ * 저장소 OpenAPI 문서({@code OpenApiSchemas.document()})에서 스키마를 찾고, 대조군을 위해 사본을 고친다. 스키마 이름은 지어내지 않고 문서의 경로와 {@code $ref}에서 읽는다.
  */
 final class DocumentSchemas {
 

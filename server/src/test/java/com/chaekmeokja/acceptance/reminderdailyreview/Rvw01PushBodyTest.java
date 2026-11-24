@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-01·RVW-03 푸시 본문에 오늘 문장과 공개 ID가 실린다(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기" 본문).
+ * RVW-01·RVW-03 푸시 본문에 오늘 문장과 공개 ID가 실린다( 본문).
  * 앱은 본문의 {@code highlightId}로 {@code GET /highlights/{id}}를 불러 카드를 그린다. 오늘 문장이 {@code confirmed}가 아니면 보내지 않는다(V53).
  * 문장은 모두 150자 이하라 자르지 않는다(자르기는 다른 단위).
  */

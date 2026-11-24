@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-10 직접 입력을 임시 저장한다: {@code manualTexts}는 각 1~500자, 사진당 10개까지(P-REV-04). 어긋나면
- * {@code 422 VALIDATION_FAILED}(docs/work/2026-11-05-review-look-back/spec.md "PUT /sessions/{sessionId}/review/photos/{photoId}").
+ * {@code 422 VALIDATION_FAILED}.
  */
 class Rev10ManualTextsTest extends AcceptanceTest {
 

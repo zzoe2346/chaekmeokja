@@ -25,7 +25,7 @@ import org.springframework.context.ApplicationContext;
 
 /**
  * [위험: 작업유실] 리스너가 실패해도 {@code event_publication}에 끝나지 않은 줄이 남아, 다시 보내면 작업이 생긴다
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "임베딩 작업", ADR 0013). 실패는 이 사용자의
+ * (ADR 0013). 실패는 이 사용자의
  * {@code embed_highlight} 넣기를 막는 트리거로 낸다({@link My04EmbedRows#blockEmbedJobs}).
  */
 class My04EmbedListenerFailureTest extends AcceptanceTest {

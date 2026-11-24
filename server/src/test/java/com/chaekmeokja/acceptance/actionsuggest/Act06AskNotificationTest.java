@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 완료 요약의 {@code askNotification}(docs/work/2026-11-05-action-suggest/spec.md "GET /sessions/{sessionId}/summary", ACT-06).
+ * 완료 요약의 {@code askNotification}(ACT-06).
  * 세션 사이에 시계를 조금씩 움직여 "처음 문장을 만든 세션"이 시각으로 갈리게 한다.
  */
 class Act06AskNotificationTest extends ActionLlmTest {

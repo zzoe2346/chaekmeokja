@@ -5,7 +5,7 @@
 
 ## 맥락
 
-- iOS 코드를 시작하려면 최소 지원 버전을 정해야 한다. 디자인 시스템은 Liquid Glass(`.glassEffect`, `.glassProminent`, `GlassEffectContainer`)를 전제로 한다(`docs/design/design-system.md`).
+- iOS 코드를 시작하려면 최소 지원 버전을 정해야 한다. 디자인 시스템은 Liquid Glass(`.glassEffect`, `.glassProminent`, `GlassEffectContainer`)를 전제로 한다.
 - 아직 사용자가 없다.
 
 ## 결정

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 문장 스타일. 문장 본문 글꼴(본명조)을 iOS 텍스트 스타일 크기에 맞추고 한글 줄 간격을 더한다(`design-system.md` "글자").
+/// 문장 스타일. 문장 본문 글꼴(본명조)을 iOS 텍스트 스타일 크기에 맞추고 한글 줄 간격을 더한다.
 public enum SentenceStyle: Sendable {
     case quoteHero
     case sentence

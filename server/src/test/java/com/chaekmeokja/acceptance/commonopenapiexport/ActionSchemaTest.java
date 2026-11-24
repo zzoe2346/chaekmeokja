@@ -26,8 +26,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 실제 해보기 상세({@code GET /actions/{actionId}}) 응답이 저장소 OpenAPI 문서의 스키마에 맞고, 출처 문장을 지운 해보기의 출처 줄
- * ({@code highlightId}·{@code text}가 null, {@code deleted: true})도 맞는다(docs/work/2026-11-08-common-openapi-export/spec.md V12,
- * V13). 해보기는 LLM 제안을 받아 저장해야 생기므로, 바깥 경계인 LLM만 가짜로 바꾼 기존 바탕 {@link ActionLlmTest}를 쓴다.
+ * ({@code highlightId}·{@code text}가 null, {@code deleted: true})도 맞는다. 해보기는 LLM 제안을 받아 저장해야 생기므로, 바깥 경계인 LLM만 가짜로 바꾼 기존 바탕 {@link ActionLlmTest}를 쓴다.
  * 스키마 이름은 문서의 경로 200 응답과 {@code $ref}에서 읽는다.
  */
 class ActionSchemaTest extends ActionLlmTest {

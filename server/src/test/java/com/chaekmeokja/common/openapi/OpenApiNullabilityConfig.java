@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.util.ClassUtils;
 
 /**
- * 응답 스키마의 필수와 null(docs/work/2026-11-08-common-openapi-export/spec.md "필수와 null").
+ * 응답 스키마의 필수와 null.
  * <ul>
  * <li>응답 record의 모든 칸은 {@code required}다.</li>
  * <li>{@link Nullable}이 붙은 칸은 {@code type: [<타입>, "null"]}이다({@code $ref} 칸은 {@code anyOf}에 null 갈래).</li>

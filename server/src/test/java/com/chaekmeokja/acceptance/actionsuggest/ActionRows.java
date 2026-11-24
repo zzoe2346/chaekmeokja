@@ -12,7 +12,7 @@ import com.chaekmeokja.acceptance.support.TestClock;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 제안 상태와 제안 행을 DB에서 직접 본다(docs/work/2026-11-05-action-suggest/spec.md "데이터"). 상태({@code status}·
+ * 제안 상태와 제안 행을 DB에서 직접 본다. 상태({@code status}·
  * {@code llm_calls_used})와 {@code slot}은 API에 나오지 않고, 제안이 실패했을 때 행이 남지 않았는지도 API로는 볼 수 없기 때문이다.
  * <p>
  * 쓰는 것도 둘 있다. 문장 지우기 API(MY-05)가 아직 없어 {@link #deleteHighlight}로 {@code deleted_at}을 쓰고,

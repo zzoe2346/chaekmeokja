@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 키를 정해 보내는 사진 등록(docs/work/2026-11-05-photo-capture/spec.md "POST /sessions/{sessionId}/photos").
+ * 키를 정해 보내는 사진 등록.
  * {@link ReviewSetup#registerPhoto}는 부를 때마다 새 키를 쓰고 201만 받아, 같은 키 재등록과 409를 볼 수 없어 따로 둔다.
  * 본문은 {@link ReviewSetup}과 같은 모양이다.
  */

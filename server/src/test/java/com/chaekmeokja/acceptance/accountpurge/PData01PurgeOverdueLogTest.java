@@ -17,8 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 {@code account-purge-within}(7일)을 넘겨 남은 계정이 있으면 서버 로그가 알린다
- * (docs/work/2026-11-14-user-account-purge/spec.md "흐름" 5, V7). 남게 하는 것은 V5와 같은 트리거다.
+ * P-DATA-01 {@code account-purge-within}(7일)을 넘겨 남은 계정이 있으면 서버 로그가 알린다. 남게 하는 것은 V5와 같은 트리거다.
  */
 class PData01PurgeOverdueLogTest extends AcceptanceTest {
 

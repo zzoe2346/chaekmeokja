@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-07 원본 사진을 크게 본다: {@code GET /photos/{photoId}/image}가 원본 GET 서명 주소를 {@code photo-view-url-ttl}(5분)로
- * 준다(docs/work/2026-11-05-review-look-back/spec.md "GET /photos/{photoId}/image"). {@code registered}·{@code replaced}는
+ * 준다. {@code registered}·{@code replaced}는
  * {@code 409 INVALID_STATE}.
  * <p>
  * 받은 주소가 올린 파일을 주는지는 API로 볼 수 없어, 실제 저장소(테스트 SeaweedFS)에 올린 바이트와 받은 주소로 직접 GET한 바이트를

@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * SES-04 사진이 있는 세션은 자동 종료 뒤 되짚어 보기({@code reviewing})로 간다
- * (docs/work/2026-11-05-photo-capture/spec.md "세션 쪽 바뀌는 것"의 자동 종료 UPDATE).
+ * ( 자동 종료 UPDATE).
  * 세션은 {@code TestClock.START}(2026-11-02T00:00:00Z)에 시작하므로 자동 종료 시각은 2026-11-02T06:00:00Z다.
  * 시계를 1시간 넘게 움직이면 액세스 토큰이 만료되므로 그 뒤 요청은 {@code refreshed(user)}로 부른다.
  */

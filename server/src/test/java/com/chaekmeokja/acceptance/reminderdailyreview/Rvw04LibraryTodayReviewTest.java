@@ -27,7 +27,7 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-04 {@code GET /library}의 {@code todayReview}(docs/work/2026-11-06-reminder-daily-review/spec.md "GET /library의 todayReview").
+ * RVW-04 {@code GET /library}의 {@code todayReview}.
  * {@code { reviewId, highlight: { id, text, bookTitle, page, savedAt } }}이고 알림 설정과 상관없이 준다. 오늘 행이 없으면 그 자리에서 만든다.
  * 날짜는 {@code Asia/Seoul} 현지 날짜다. 문장은 {@link ReminderSetup}이 쪽수 132의 사진 한 장으로 남긴다.
  */

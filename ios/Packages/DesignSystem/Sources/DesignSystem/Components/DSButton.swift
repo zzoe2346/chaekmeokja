@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 버튼 세 갈래(`design-system.md` "Button"). 모두 캡슐 모양이다. 글자 버튼은 `dsText()`.
+/// 버튼 세 갈래. 모두 캡슐 모양이다. 글자 버튼은 `dsText()`.
 public enum DSButtonKind: Equatable, Sendable {
     /// 본문 주요 버튼. `action` 면, `on-action` 글자, 높이 50pt.
     case primary

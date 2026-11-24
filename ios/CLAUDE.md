@@ -6,28 +6,26 @@
 
 | 무엇 | 문서 |
 | --- | --- |
-| 화면 목록, 탭 구성, 화면별 API, 상태별 시안 보드 | `docs/common/screens.md` |
-| 화면 동작(완료 기준) | 그 기능의 가장 최근 작업 폴더 `intent.md`(옛 `2026-10-30-<기능>` 폴더는 `spec.md` 요구사항 절) |
-| 색·글자·간격·컴포넌트, 말투, 화면 표기 | `docs/design/design-system.md`, `docs/design/tokens.json` |
-| 시안 모양과 정확한 값 | claude.ai 캔버스 "작업 중" 페이지의 보드 HTML. Artifact 도구로 읽는다(`docs/design/README.md`). 작업 폴더 spec의 `screens:` 줄에 적힌 버전을 본다 |
-| 주고받는 데이터 | 같은 작업 폴더의 `spec.md`, `docs/common/conventions.md` |
+| 화면 목록 | `Chaekmeokja/DebugOnly/Screen.swift`의 `Screen` enum. `-screen <case>`로 바로 연다 |
+| 화면 동작(완료 기준) | Linear 이슈의 Done when |
+| 색·글자·간격·컴포넌트 | `Packages/DesignSystem`(토큰과 컴포넌트), 컴포넌트 갤러리 |
+| 주고받는 데이터 | `docs/common/openapi.yaml`(서버가 만든다), `docs/common/conventions.md` |
 
 ## 화면 만들기
 
-- **모양은 시안, 동작은 기능 명세.** 둘이 다르면 기능 명세를 따르고, 시안을 고치자고 알린다.
-- 시안에 없는 빈 상태·로딩·에러는 기능 명세의 완료 기준 문구와 컴포넌트로 만든다.
-- 화면보다 컴포넌트(`design-system.md` "컴포넌트")를 먼저 만들고 화면에서 쓴다.
+- 동작은 이슈의 Done when을 따른다. 빈 상태·로딩·에러도 완료 기준 문구와 컴포넌트로 만든다.
+- 화면보다 컴포넌트(`DesignSystem` 패키지)를 먼저 만들고 화면에서 쓴다.
 - 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 시안의 색 값을 하드코딩하지 않는다. 강조색은 AccentColor.
 - 예외로 사용자가 먹은 문장 본문(highlight)만 본명조(`DSFont`)로 그린다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
-- 화면 문구는 `design-system.md` "말투"와 "화면 표기"(중앙점 쓰지 않기)를 따른다. 화면에서는 "해보기", 코드에서는 `action`.
-- 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다(`design-system.md` "확인 체크리스트").
+- 화면 문구에는 중앙점을 쓰지 않는다. 화면에서는 "해보기", 코드에서는 `action`.
+- 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다.
 
 ## 앱이 책임지는 것
 
 서버가 검사하지 않고 앱만 지키는 규칙이 있다. 놓치면 데이터를 잃는다.
 
 - 정책 숫자는 `GET /app-config`에서 받고 캐시한다. 앱 버전이 최소 지원 버전보다 낮으면 업데이트 화면(S19)만 보여 준다.
-- 사진 전처리: HEIC → JPEG, 긴 변 2048px, 페이지 영역 보정, 흐림 점수(`docs/work/2026-11-05-photo-capture/spec.md`).
+- 사진 전처리: HEIC → JPEG, 긴 변 2048px, 페이지 영역 보정, 흐림 점수.
 - 사진은 앱 전용 폴더에 저장하고 사진 앱에는 저장하지 않는다(P-CAP-05, P-CAP-06).
 - 업로드는 백그라운드로, 실패하면 기기에 남겨 다시 올린다. 사진마다 `Idempotency-Key`를 만들어 둔다(CAP-04, CAP-05, P-CAP-03).
 - 안 올라간 사진이 있으면 되짚어 보기 "마치기"와 로그아웃을 막는다(REV-15, SET-04).
@@ -44,14 +42,14 @@
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다(SEO-15 뒤 붙인다) | ADR 0030 |
 | 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
 | 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |
-| 루트 상태 | 앱 루트 `AppModel`(`App/`)이 시작 분기와 로그인 상태를 갖고 `.environment`로 내린다. `APIService.events`를 듣고 `login`·`logout`을 부르는 곳은 여기 하나 | `2026-11-08-ios-start-library` spec |
-| 업로드 큐 | `AppModel`이 갖는 `Upload/UploadQueue`(actor) 하나. 사진마다 `Photos/<userId>/<key>/`의 `photo.jpg`+`meta.json`, 폴더 목록이 곧 큐. 저장소 PUT만 백그라운드 `URLSession` | `2026-11-09-ios-reading-session` spec |
+| 루트 상태 | 앱 루트 `AppModel`(`App/`)이 시작 분기와 로그인 상태를 갖고 `.environment`로 내린다. `APIService.events`를 듣고 `login`·`logout`을 부르는 곳은 여기 하나 | |
+| 업로드 큐 | `AppModel`이 갖는 `Upload/UploadQueue`(actor) 하나. 사진마다 `Photos/<userId>/<key>/`의 `photo.jpg`+`meta.json`, 폴더 목록이 곧 큐. 저장소 PUT만 백그라운드 `URLSession` | |
 | 화면 사이 데이터 | 문장, 해보기, 책을 고치면 `AppModel.publish`로 알리고, 그것을 보이는 화면은 `.onDataChange`로 조용히 다시 받는다 | ADR 0037 |
 | CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
 
-- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 작업 폴더 spec `Dependencies:`에 적은 것만 `/ship`이 허용한다.
+- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유를 적는다(`Package.swift`를 고치면 `pr-check`가 block).
 - 새 로컬 패키지는 프로젝트의 패키지 참조와 `Packages` 그룹(파일 목록) 둘 다에 넣는다. 파일 목록에 없으면 테스트 계획이 그 패키지 테스트를 소리 없이 건너뛴다.
-- `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 작업 폴더에서 고치지 않고 폴더 없는 PR로 고친다(`docs/dev/testing.md` "Worker and iOS").
+- `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 고치면 `pr-check`가 block한다(`docs/dev/testing.md` "Worker and iOS").
 - 테스트 쓰는 법(스위트 이름, `@Test("<기능 ID> V<번호> …")`)은 `docs/dev/testing.md` "Worker and iOS".
 
 ## 명령

@@ -21,8 +21,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 저장한 해보기의 목록·상세·고치기 요청(docs/work/2026-11-05-action-suggest/spec.md "GET /actions · GET /actions/{actionId}",
- * "PATCH /actions/{actionId}"), 책 상세({@code GET /books/{bookId}}의 {@code actionCount}), 그리고 그 앞의 준비.
+ * 저장한 해보기의 목록·상세·고치기 요청, 책 상세({@code GET /books/{bookId}}의 {@code actionCount}), 그리고 그 앞의 준비.
  * <p>
  * 준비는 한 책에 여러 세션을 쌓아야 한다(책별 {@code counts}·{@code actionCount}). {@link SuggestSetup}은 세션마다 새 책을 만들므로,
  * 여기서는 정한 책({@code bookId})으로 세션을 시작해 같은 방식(사진 한 장, 표시 없는 페이지 문장, 모두 골라 마침)으로 되짚어 보기를

@@ -12,8 +12,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
 /**
- * RVW-01 {@code APNS_ENVIRONMENT}가 {@code production}이 아니면 sandbox 주소로 보낸다(docs/work/2026-11-06-reminder-daily-review/spec.md
- * "APNs 연결"). {@link Rvw01ApnsProductionUrlTest}의 대조다. 환경 값은 {@link ApnsOtherEnvironmentTest#ENVIRONMENT}.
+ * RVW-01 {@code APNS_ENVIRONMENT}가 {@code production}이 아니면 sandbox 주소로 보낸다. {@link Rvw01ApnsProductionUrlTest}의 대조다. 환경 값은 {@link ApnsOtherEnvironmentTest#ENVIRONMENT}.
  */
 class Rvw01ApnsSandboxUrlTest extends ApnsOtherEnvironmentTest {
 

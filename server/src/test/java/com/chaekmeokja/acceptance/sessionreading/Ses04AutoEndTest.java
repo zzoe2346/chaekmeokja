@@ -18,8 +18,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-04 끝내기를 잊은 세션은 저절로 끝난다(P-SES-02, 시작 후 6시간)
- * (docs/work/2026-11-05-session-reading/spec.md "6시간 지난 세션 닫기").
+ * SES-04 끝내기를 잊은 세션은 저절로 끝난다(P-SES-02, 시작 후 6시간).
  * 모든 세션은 {@code TestClock.START}(2026-11-02T00:00:00Z)에 시작하므로 자동 종료 시각은 2026-11-02T06:00:00Z다.
  * 시계를 1시간 넘게 움직이면 액세스 토큰이 만료되므로 그 뒤 요청은 {@code refreshed(user)}로 부른다.
  */

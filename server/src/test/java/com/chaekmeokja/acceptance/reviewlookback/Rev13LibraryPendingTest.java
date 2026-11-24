@@ -20,8 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-13 서재의 {@code pending}에 마치지 않은 되짚어 보기({@code reviewing} 세션)가 최근 순으로 나온다
- * (docs/work/2026-11-05-review-look-back/spec.md "GET /library의 pending (REV-13)"). 사용자당 열린 세션은 하나라 세션은
+ * REV-13 서재의 {@code pending}에 마치지 않은 되짚어 보기({@code reviewing} 세션)가 최근 순으로 나온다. 사용자당 열린 세션은 하나라 세션은
  * 차례로 시작하고 끝낸다. 시계는 테스트마다 {@code 2026-11-02T00:00:00Z}에서 시작한다.
  */
 class Rev13LibraryPendingTest extends AcceptanceTest {

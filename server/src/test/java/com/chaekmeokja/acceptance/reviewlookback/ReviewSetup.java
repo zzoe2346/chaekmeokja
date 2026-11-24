@@ -13,8 +13,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 되짚어 보기 테스트의 준비에 쓰는 책·세션·사진 요청(docs/work/2026-11-04-book-library/spec.md,
- * docs/work/2026-11-05-session-reading/spec.md, docs/work/2026-11-05-photo-capture/spec.md).
+ * 되짚어 보기 테스트의 준비에 쓰는 책·세션·사진 요청.
  * 다른 패키지의 같은 도우미는 package-private이라 필요한 만큼 따로 둔다.
  */
 final class ReviewSetup {

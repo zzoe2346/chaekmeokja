@@ -22,8 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * RVW-04 오늘의 문장은 그 사용자의 문장에서만 고른다(위험: 권한, docs/work/2026-11-06-reminder-daily-review/spec.md
- * "오늘의 문장 고르기"의 후보).
+ * RVW-04 오늘의 문장은 그 사용자의 문장에서만 고른다(위험: 권한, 후보).
  */
 class Rvw04PickOwnerTest extends AcceptanceTest {
 

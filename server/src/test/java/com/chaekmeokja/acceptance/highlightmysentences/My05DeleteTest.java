@@ -32,7 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-05 문장을 지운다(docs/work/2026-11-05-highlight-my-sentences/spec.md "DELETE /highlights/{highlightId}", D17).
+ * MY-05 문장을 지운다(D17).
  * 지운 문장은 목록·검색·상세·연관·문장 수·{@code recentHighlights}에서 빠지고, 다시 지워도 {@code 204}다.
  */
 class My05DeleteTest extends AcceptanceTest {

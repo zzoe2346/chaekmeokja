@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 남의 사진에는 닿지 않고, 사진 API는 로그인해야 쓴다(docs/work/2026-11-05-photo-capture/spec.md "Verify" 권한·로그인 필요).
+ * 남의 사진에는 닿지 않고, 사진 API는 로그인해야 쓴다( 권한·로그인 필요).
  * <p>
  * 사진 하나를 읽는 API가 이 단위에 없어 상태·쪽수는 {@link PhotoRows}로 DB에서 본다.
  */

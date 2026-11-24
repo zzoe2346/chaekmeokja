@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// 문장 본문 글꼴(본명조, Noto Serif KR). 사용자가 책에서 먹은 문장만 이 글꼴이고, 나머지 화면 글자는 시스템 글꼴이다
-/// (`design-system.md` "글자"). 글꼴 파일은 SIL Open Font License 1.1이라 `Resources/Fonts/OFL.txt`를 같이 넣는다.
+/// . 글꼴 파일은 SIL Open Font License 1.1이라 `Resources/Fonts/OFL.txt`를 같이 넣는다.
 public enum DSFont {
     /// 굵기 두 가지만 넣는다. 이름은 글꼴 파일의 PostScript 이름.
     public enum Serif: String, CaseIterable, Sendable {

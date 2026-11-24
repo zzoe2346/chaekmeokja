@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * AI로 고치기의 대상 확인(docs/work/2026-11-05-highlight-my-sentences/spec.md "대상 문장", "POST …/ai-correction" 1): 대상이 아니면 404이고
+ * AI로 고치기의 대상 확인: 대상이 아니면 404이고
  * 횟수를 세지 않으며 LLM도 부르지 않는다. 지운 문장은 DELETE API 대신 칸을 직접 쓴다({@link MySentenceRows#markDeleted}).
  */
 class My05AiAccessTest extends TextCorrectorTest {

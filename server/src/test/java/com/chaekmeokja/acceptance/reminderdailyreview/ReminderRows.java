@@ -12,7 +12,7 @@ import com.chaekmeokja.acceptance.support.TestClock;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 오늘의 복습 표({@code reviews}, docs/work/2026-11-06-reminder-daily-review/spec.md "데이터")를 DB에서 직접 읽는다.
+ * 오늘의 복습 표({@code reviews})를 DB에서 직접 읽는다.
  * <ul>
  * <li>{@code reviews} 행: 단위 1에는 행을 읽는 API가 없다({@code todayReview}는 단위 2). 그날의 문장은 행의 {@code highlight_id}로 본다</li>
  * <li>문장 ID 찾기: 완료 응답은 {@code confirmed} ID만 주고 글과 짝짓지 않으며, {@code dismissed} 행은 읽는 API가 없다</li>

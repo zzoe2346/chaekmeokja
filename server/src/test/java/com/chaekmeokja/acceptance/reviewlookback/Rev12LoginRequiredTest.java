@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 /**
- * 되짚어 보기의 다섯 API는 로그인이 필요하다(docs/work/2026-11-05-review-look-back/spec.md Verify "로그인 필요").
+ * 되짚어 보기의 다섯 API는 로그인이 필요하다( Verify "로그인 필요").
  * 실제로 있는 세션·사진 ID로 부르고, {@link com.chaekmeokja.acceptance.support.ApiAssertions#expectLoginRequired}가
  * 토큰 없음과 발급하지 않은 토큰을 함께 본다.
  */

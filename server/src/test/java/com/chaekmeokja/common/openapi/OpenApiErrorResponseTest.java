@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문서의 공통 에러 응답(docs/work/2026-11-08-common-openapi-export/spec.md V7).
+ * 문서의 공통 에러 응답.
  */
 class OpenApiErrorResponseTest extends OpenApiDocs {
 

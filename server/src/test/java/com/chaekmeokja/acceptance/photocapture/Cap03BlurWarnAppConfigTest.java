@@ -16,8 +16,7 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 앱이 사진 흐림 경고 기준을 {@code GET /app-config}의 {@code policies.blurWarnBelow}로 받는다
- * (docs/work/2026-11-09-ios-reading-session/spec.md "흐림 기준 (CAP-03, P-CAP-02) — 서버", V60). 값은 서버 설정
+ * 앱이 사진 흐림 경고 기준을 {@code GET /app-config}의 {@code policies.blurWarnBelow}로 받는다. 값은 서버 설정
  * {@code chaekmeokja.policies.blur-warn-below}이고, 설정이 없으면 0.3이다.
  * <p>
  * 대조군 둘:

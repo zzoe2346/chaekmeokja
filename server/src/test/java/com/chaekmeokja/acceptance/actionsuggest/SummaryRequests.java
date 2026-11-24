@@ -17,9 +17,9 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 완료 요약 요청(docs/work/2026-11-05-action-suggest/spec.md "GET /sessions/{sessionId}/summary", ACT-05·06)과 그 앞의 준비.
+ * 완료 요약 요청(ACT-05·06)과 그 앞의 준비.
  * <p>
- * 준비는 API로 한다: 책·세션·사진 등록·끝내기·임시 저장·완료(docs/work/2026-11-05-review-look-back/spec.md). 워커가 쓰는 페이지
+ * 준비는 API로 한다: 책·세션·사진 등록·끝내기·임시 저장·완료. 워커가 쓰는 페이지
  * 문장만 {@link WorkerResults}로 쓴다. {@link SuggestSetup}은 사진이 한 장이라, 사진 여러 장 세션은 여기서 만든다.
  */
 final class SummaryRequests {

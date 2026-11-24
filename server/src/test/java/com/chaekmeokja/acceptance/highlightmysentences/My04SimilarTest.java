@@ -23,8 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-04 연관 있는 문장을 함께 본다: 임베딩이 가까운 내 다른 문장(다른 책 포함) 최대 3개, 0.5 미만은 뺀다(P-MY-01)
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights/{highlightId}/similar", "대상 문장").
+ * MY-04 연관 있는 문장을 함께 본다: 임베딩이 가까운 내 다른 문장(다른 책 포함) 최대 3개, 0.5 미만은 뺀다(P-MY-01).
  * 점수는 {@link My04SimilarSetup}의 벡터로 손으로 정한다.
  */
 class My04SimilarTest extends AcceptanceTest {

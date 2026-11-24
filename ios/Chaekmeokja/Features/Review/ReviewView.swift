@@ -12,7 +12,7 @@ struct ReviewView: View {
     @State private var manualEdit: ManualEdit?
     @State private var manualText = ""
     @State private var removingManualIndex: Int?
-    /// 고르기·나누기·잇기 곡선(`design-system.md` "움직임"). 너무 빠르면 급해 보이고, 길면 옛 줄이 남아 보인다.
+    /// 고르기·나누기·잇기 곡선. 너무 빠르면 급해 보이고, 길면 옛 줄이 남아 보인다.
     private static let rowMotion = Animation.smooth(duration: 0.4)
     /// 줄이 생기고 없어질 때. 없어지는 줄은 바로 지우고, 새 줄은 자리를 잡은 뒤 드러낸다.
     private static let rowTransition = AnyTransition.asymmetric(

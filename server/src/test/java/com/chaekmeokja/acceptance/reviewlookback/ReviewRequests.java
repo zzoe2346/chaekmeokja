@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 되짚어 보기 요청(docs/work/2026-11-05-review-look-back/spec.md "GET /sessions/{sessionId}/review").
+ * 되짚어 보기 요청.
  */
 final class ReviewRequests {
 

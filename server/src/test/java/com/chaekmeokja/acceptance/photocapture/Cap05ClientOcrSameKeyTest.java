@@ -18,8 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-05 같은 사진은 같은 키로 하나, 그 지문에 {@code clientOcr}가 들어간다(ADR 0010,
- * docs/work/2026-11-11-worker-device-ocr/spec.md "서버 검사 (CAP-08)"의 "같은 키 지문"). 그래서 앱은 같은 사진에 처음 만든 OCR 결과를 그대로
+ * CAP-05 같은 사진은 같은 키로 하나, 그 지문에 {@code clientOcr}가 들어간다(ADR 0010). 그래서 앱은 같은 사진에 처음 만든 OCR 결과를 그대로
  * 다시 보낸다(CAP-07).
  */
 class Cap05ClientOcrSameKeyTest extends AcceptanceTest {

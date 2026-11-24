@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 내 정보(docs/work/2026-11-04-user-settings/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
+ * 내 정보. 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
  */
 @RestController
 @RequestMapping("/me")
