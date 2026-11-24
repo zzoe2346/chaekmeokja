@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -27,7 +26,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * AUTH-04 처음 가입한 사용자는 이용약관과 개인정보 처리방침 두 버전에만 동의한다. 나이 확인과 AI 처리 안내 버전은 받지도 요구하지도
@@ -39,21 +37,18 @@ class Auth04TwoVersionsTest extends AcceptanceTest {
 
 	private static final String VERSION = "2026-10-01";
 
-	private static final Path CONVENTIONS = Path.of("../docs/common/conventions.md");
-
 	@Autowired
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("AUTH-04 V1 GET /app-config → agreements의 키가 termsVersion, privacyVersion 둘뿐이고 conventions.md 예시와 같다(aiProcessingVersion 키 없음)")
-	void appConfigHasTwoVersions() throws IOException {
+	@DisplayName("AUTH-04 V1 GET /app-config → agreements의 키가 termsVersion, privacyVersion 둘뿐이다(aiProcessingVersion 키 없음)")
+	void appConfigHasTwoVersions() {
 		JsonNode agreements = expectJson(api().get().uri("/app-config").exchange(), 200).get("agreements");
 
 		assertThat(keys(agreements)).containsExactlyInAnyOrder("termsVersion", "privacyVersion");
 		assertThat(agreements.has("aiProcessingVersion")).isFalse();
 		assertThat(agreements.get("termsVersion").asString()).isEqualTo("2026-10-01");
 		assertThat(agreements.get("privacyVersion").asString()).isEqualTo("2026-10-01");
-		assertThat(agreements).isEqualTo(documentedAppConfig().get("agreements"));
 	}
 
 	@Test
@@ -153,14 +148,6 @@ class Auth04TwoVersionsTest extends AcceptanceTest {
 
 	private static RestTestClient.ResponseSpec confirm(TestUser user, Map<String, Object> body) {
 		return user.api().post().uri("/me/agreements").contentType(MediaType.APPLICATION_JSON).body(body).exchange();
-	}
-
-	/** conventions.md "GET /app-config"의 JSON 예시. 앱이 비교하는 버전의 기준이 이 문서라 서버 응답과 같아야 한다 */
-	private static JsonNode documentedAppConfig() throws IOException {
-		String doc = Files.readString(CONVENTIONS);
-		String section = doc.substring(doc.indexOf("### GET /app-config"));
-		int start = section.indexOf("```json") + "```json".length();
-		return JsonMapper.builder().build().readTree(section.substring(start, section.indexOf("```", start)));
 	}
 
 }

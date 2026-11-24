@@ -26,7 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-01 목록의 커서 페이지네이션(docs/common/conventions.md "페이지네이션"). 45개는 한 번의 완료로 남겨 {@code created_at}이 모두 같으므로 순서는
+ * MY-01 목록의 커서 페이지네이션({@code common.pagination.PageRequest}). 45개는 한 번의 완료로 남겨 {@code created_at}이 모두 같으므로 순서는
  * {@code id} 내림차순이다.
  */
 class My01HighlightPagingTest extends AcceptanceTest {
