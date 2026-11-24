@@ -78,7 +78,6 @@
   - `AcceptanceTest`를 상속하지 않은 테스트 클래스
 - `ArchitectureRulesTest`가 그 밖에 막는 것: 엔티티 public setter 등
 - `ModularityTest`: 모듈 경계(Spring Modulith)
-- `ErrorCodeDocTest`: `ErrorCode` enum과 `conventions.md` 에러 표
 - `junit-platform.properties`: JUnit이 찾았지만 돌리지 못하는 테스트(발견 경고)를 실패로 친다
 - `AcceptanceTest`의 진입 메서드(`api`, `signUp`, `refreshed`, `login`, `clock` 등)는 `final`이라 테스트가 덮어쓸 수 없다
 

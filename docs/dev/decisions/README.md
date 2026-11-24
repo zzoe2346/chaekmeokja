@@ -63,7 +63,7 @@
 | --- | --- | --- |
 | D01 | 애플 `authorizationCode`는 로그인 때 교환해 리프레시 토큰을 암호화 저장, 계정 삭제 때 해지 | `2026-10-30-auth`, `2026-11-04-user-settings`, ERD |
 | D02 | 계정 삭제 요청 때 공급자 연결과 이메일을 바로 지움. 같은 공급자로 다시 로그인하면 새 계정 | `2026-11-04-user-settings` SET-05 |
-| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `2026-11-04-user-settings`, `common/conventions.md` |
+| D03 | "알림 물어봤음"은 `PATCH /me/settings`의 `notificationAsked` | `2026-11-04-user-settings`, `openapi.yaml` |
 | D04 | `reviewEnabled` 처음 값은 `false` | `2026-11-04-user-settings`, ERD |
 | D05 | 서재 읽는 책의 "지난번 N쪽"(`lastPage`)을 뺌 | `2026-11-04-book-library` "책 한 권의 모양", 시안 S03 |
 | D06 | 이어서 하기의 "N장 남음"은 `remainingPhotoCount`(임시 저장이 없는 사진 수) | `2026-11-04-book-library` "다른 기능이 채울 칸" |

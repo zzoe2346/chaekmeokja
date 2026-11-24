@@ -10,7 +10,9 @@
 | --- | --- |
 | 할 일, 동작, 완료 기준 | Linear 이슈(팀 SEO) |
 | API 요청·응답 | 서버 코드가 만드는 `common/openapi.yaml` |
-| 공통 에러 코드, 상태 값, 앱 설정 | `common/conventions.md` |
+| 공통 API 규칙 | `server/CLAUDE.md` "API 규칙" |
+| 에러 코드 | 서버 `ErrorCode` (상수 주석에 언제·앱이 할 일) |
+| 상태 값, 앱 설정 | `common/openapi.yaml`, 서버 `PolicyProperties`·`application.yml` |
 | 테이블과 칼럼 | 서버 Flyway 마이그레이션 |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
 | 위험한 곳 | `dev/risk.md` |
@@ -19,7 +21,7 @@
 
 ## 바꿀 때 같이 고칠 곳
 
-- **정책 값**: 서버 `application.yml` → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면).
+- **정책 값**: 서버 `application.yml`(`chaekmeokja.policies`)에서 바꾼다. 앱이 쓰는 값이면 `GET /app-config`로 나가고 `AppConfigApiTest`의 기대 값도 같이 고친다.
 - **동작**: Linear 이슈로 시작한다(`/issue`). API 계약을 바꾸면 이미 나간 앱이 깨지는지 이슈에 적는다.
 - **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 

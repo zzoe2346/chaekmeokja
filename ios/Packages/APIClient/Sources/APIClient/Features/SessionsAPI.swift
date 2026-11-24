@@ -1,6 +1,6 @@
 import Foundation
 
-/// 독서 세션 상태(`conventions.md` "상태 값").
+/// 독서 세션 상태(서버 `SessionStatus`).
 public enum SessionStatus: String, Sendable, Equatable {
     case open
     case reviewing

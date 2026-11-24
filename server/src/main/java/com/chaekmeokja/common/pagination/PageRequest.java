@@ -7,7 +7,7 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 
 /**
- * 목록 요청의 {@code ?cursor&limit}(conventions.md "페이지네이션").
+ * 목록 요청의 {@code ?cursor&limit}(server/CLAUDE.md "API 규칙").
  *
  * @param cursor 첫 페이지면 {@code null}
  * @param limit 1~{@code page-max-limit}

@@ -1,7 +1,7 @@
 package com.chaekmeokja.common.error;
 
 /**
- * {@code 429 RATE_LIMITED}. 전역 처리기가 {@code Retry-After} 헤더(초)를 붙인다(conventions.md "요청 제한").
+ * {@code 429 RATE_LIMITED}. 전역 처리기가 {@code Retry-After} 헤더(초)를 붙인다.
  */
 public class RateLimitedException extends BusinessException {
 

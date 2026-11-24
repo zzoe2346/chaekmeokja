@@ -1,7 +1,7 @@
 package com.chaekmeokja.photo.domain;
 
 /**
- * 사진 상태(conventions.md "상태 값"). API와 DB에는 {@link #value()}(소문자)로 나간다. 서버는 {@code registered}·{@code queued}·
+ * 사진 상태. API와 DB에는 {@link #value()}(소문자)로 나간다. 서버는 {@code registered}·{@code queued}·
  * {@code replaced}만 쓰고 나머지는 워커가 쓴다.
  */
 public enum PhotoStatus {

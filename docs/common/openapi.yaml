@@ -41,7 +41,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -63,7 +63,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -88,7 +88,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -118,7 +118,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -144,7 +144,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -164,7 +164,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security: []
       tags:
       - app-config-controller
@@ -185,7 +185,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -211,7 +211,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security: []
       tags:
       - auth-controller
@@ -242,7 +242,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security: []
       tags:
       - auth-controller
@@ -277,7 +277,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -302,7 +302,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -324,7 +324,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -349,7 +349,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -380,7 +380,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -421,7 +421,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -443,7 +443,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -468,7 +468,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -498,7 +498,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -524,7 +524,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -550,7 +550,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -570,7 +570,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -591,7 +591,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -610,7 +610,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -636,7 +636,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -658,7 +658,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -685,7 +685,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -711,7 +711,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -742,7 +742,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -768,7 +768,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -794,7 +794,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -820,7 +820,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -846,7 +846,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -872,7 +872,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -898,7 +898,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -935,7 +935,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -967,7 +967,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -998,7 +998,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -1035,7 +1035,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -1061,7 +1061,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -1092,7 +1092,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -1130,7 +1130,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:
@@ -1156,7 +1156,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: 에러(conventions.md "에러 응답")
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
       security:
       - bearerAuth: []
       tags:

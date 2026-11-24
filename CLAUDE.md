@@ -18,7 +18,7 @@
 
 세 부분은 아래 길로만 이어진다. 다른 부분의 코드를 직접 가져다 쓰지 않는다.
 
-- iOS ↔ 서버: REST API. 계약은 서버가 만드는 `docs/common/openapi.yaml`과 `docs/common/conventions.md`.
+- iOS ↔ 서버: REST API. 계약은 서버가 만드는 `docs/common/openapi.yaml`과 `ErrorCode.java`(에러 코드). 공통 API 규칙은 `server/CLAUDE.md` "API 규칙".
 - 서버 ↔ 워커: PostgreSQL 작업 큐와 테이블. 스키마는 서버의 Flyway 마이그레이션이 소유한다.
 - 사진 파일: 앱이 객체 저장소에 직접 올리고(presigned URL), 워커가 읽는다.
 
@@ -26,7 +26,7 @@
 
 - 지도는 `docs/README.md`.
 - 일은 Linear 이슈(팀 SEO)에서 시작한다. 이슈 본문(Why·Change·Done when·Not doing·Agent notes)이 intent다. `/issue`로 쓰고, iOS 화면은 `/try SEO-n`으로 먼저 고른다. 사람이 Todo로 옮기면 `/work SEO-n`이 PR 하나로 만든다. 사람이 고친 것은 `/rule-to-check`로 검사로 옮긴다.
-- 공통 API 규칙·에러 코드·상태 값은 `docs/common/conventions.md`, 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
+- 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
 
 ## 멈추고 물어볼 때
 

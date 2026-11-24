@@ -11,7 +11,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 앱이 받는 두 문장 글자 상한이 1000자 하나이고, 해보기 상한 200자는 그대로다
- * (docs/common/conventions.md "앱 설정").
+ * ({@code GET /app-config}).
  */
 class My05AppConfigLimit1000Test extends AcceptanceTest {
 

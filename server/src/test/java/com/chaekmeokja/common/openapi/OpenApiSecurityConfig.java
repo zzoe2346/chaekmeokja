@@ -60,7 +60,7 @@ class OpenApiSecurityConfig {
 	}
 
 	/**
-	 * 공통 에러 {@code { code, message, details }}(conventions.md "에러 응답")를 스키마 하나로 두고, 모든 엔드포인트의
+	 * 공통 에러 {@code { code, message, details }}를 스키마 하나로 두고, 모든 엔드포인트의
 	 * {@code default} 응답이 가리키게 한다. 엔드포인트마다 나올 수 있는 에러 코드 목록은 넣지 않는다(spec Deferred).
 	 */
 	@Bean
@@ -72,7 +72,7 @@ class OpenApiSecurityConfig {
 				.addProperty("details", new JsonSchema().types(types("object", "null")))
 				.required(List.of("code", "message"));
 			openApi.getComponents().addSchemas(ERROR_RESPONSE, error);
-			ApiResponse defaultResponse = new ApiResponse().description("에러(conventions.md \"에러 응답\")")
+			ApiResponse defaultResponse = new ApiResponse().description("에러. 분기는 code로, message는 화면에 그대로 띄운다")
 				.content(new Content().addMediaType(org.springframework.http.MediaType.APPLICATION_JSON_VALUE,
 						new MediaType().schema(new JsonSchema().$ref("#/components/schemas/" + ERROR_RESPONSE))));
 			openApi.getPaths()

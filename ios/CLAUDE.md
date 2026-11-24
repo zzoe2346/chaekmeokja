@@ -9,7 +9,7 @@
 | 화면 목록 | `Chaekmeokja/DebugOnly/Screen.swift`의 `Screen` enum. `-screen <case>`로 바로 연다 |
 | 화면 동작(완료 기준) | Linear 이슈의 Done when |
 | 색·글자·간격·컴포넌트 | `Packages/DesignSystem`(토큰과 컴포넌트), 컴포넌트 갤러리 |
-| 주고받는 데이터 | `docs/common/openapi.yaml`(서버가 만든다), `docs/common/conventions.md` |
+| 주고받는 데이터 | `docs/common/openapi.yaml`(서버가 만든다), 서버 `ErrorCode`(에러 코드), `server/CLAUDE.md` "API 규칙" |
 
 ## 화면 만들기
 
