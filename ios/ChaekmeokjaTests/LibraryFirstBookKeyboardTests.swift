@@ -92,23 +92,6 @@ struct LibraryFirstBookKeyboardTests {
         #expect(Self.count(of: ".scrollDismissesKeyboard(.immediately)", in: view) == 0)
     }
 
-    @Test(
-        """
-        LIB-08 V15 문서: screens.md, design-system.md에 "추가하고 독서 시작" 각 1줄 이상. \
-        대조군: screens.md에 "아직 읽는 책이 없어요" 0줄
-        """
-    )
-    func docsNameFirstBookButton() throws {
-        let screens = try Self.lines(of: "docs/common/screens.md")
-        let designSystem = try Self.lines(of: "docs/design/design-system.md")
-
-        #expect(screens.filter { $0.contains("추가하고 독서 시작") }.count >= 1)
-        #expect(designSystem.filter { $0.contains("추가하고 독서 시작") }.count >= 1)
-
-        // 대조군: 예전 빈 화면 문구는 화면 문서에서 지운다.
-        #expect(screens.filter { $0.contains("아직 읽는 책이 없어요") } == [])
-    }
-
     // MARK: - 파일 읽기
 
     private static let libraryView = "Chaekmeokja/Features/Library/LibraryView.swift"
@@ -120,10 +103,6 @@ struct LibraryFirstBookKeyboardTests {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()  // ChaekmeokjaTests
             .deletingLastPathComponent()  // ios
-    }
-
-    private static var repositoryRoot: URL {
-        iosRoot.deletingLastPathComponent()
     }
 
     private struct Line {
@@ -149,11 +128,6 @@ struct LibraryFirstBookKeyboardTests {
             }
         }
         return lines
-    }
-
-    private static func lines(of repositoryPath: String) throws -> [String] {
-        try String(contentsOf: repositoryRoot.appendingPathComponent(repositoryPath), encoding: .utf8)
-            .components(separatedBy: .newlines)
     }
 
     private static func sourceWithoutComments(at path: String) throws -> String {

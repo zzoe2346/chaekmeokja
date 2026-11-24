@@ -1,4 +1,4 @@
-"""테스트 이름 읽기와 Verify 번호 찾기. ship_check.py와 red_check.py가 같이 쓴다.
+"""테스트 이름 읽기와 Verify 번호 찾기. pr_check.py와 red_check.py가 같이 쓴다.
 
 Java는 @DisplayName("…"), Swift는 @Test("…"), Python(워커)은 @pytest.mark.display("…")에서 이름을 읽는다.
 소스의 @DisplayName 글자와 JUnit 결과(XML)의 이름은 늘 같지 않다(이스케이프 `\\'`, 이어 붙인 문자열 등).

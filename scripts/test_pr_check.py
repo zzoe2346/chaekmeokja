@@ -390,13 +390,12 @@ class MainTest(unittest.TestCase):
         d["checks"][0]["status"] = "queued"
         self.assertEqual(self.main(d).returncode, 3)
 
-    def test_old_flow_stack_is_skipped(self):
+    def test_work_branch_is_checked_like_others(self):
         d = base()
         d["pr"]["head"]["ref"] = "work/2026-12-01-x/api"
         d["pr"]["title"] = "feat(book): 옛 형식"
         p = self.main(d)
-        self.assertEqual(p.returncode, 0, p.stdout)
-        self.assertIn("옛 흐름", p.stdout)
+        self.assertEqual(p.returncode, 1, p.stdout)
 
     def test_apply_and_merge_use_source(self):
         d = base()

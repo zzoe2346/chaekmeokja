@@ -1,7 +1,6 @@
 # Gradle / Java
 .gradle/
 build/
-!.claude/skills/build/
 out/
 *.class
 !gradle/wrapper/gradle-wrapper.jar
