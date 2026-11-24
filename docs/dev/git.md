@@ -10,31 +10,33 @@
 ## 브랜치
 
 - `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(아래 "머지").
-- 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). 작업 폴더의 스택 층은 `work/<폴더>/<층>`(예: `work/2026-12-10-reminder-30min/docs`, `…/api`).
+- 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). `/work`는 `종류/seo-n-이름`. `/try`의 탐색 브랜치는 `try/SEO-n`이고 PR로 가지 않는다(hook이 막는다). 작업 폴더의 스택 층은 `work/<폴더>/<층>`(예: `work/2026-12-10-reminder-30min/docs`, `…/api`).
   - `feat/03-books-sessions`, `fix/session-auto-end`, `docs/no-middle-dot`, `chore/ci`
 - 종류: `feat`(기능), `fix`(버그), `docs`(문서만), `chore`(설정·빌드·의존성), `refactor`(동작이 같은 구조 변경), `test`(테스트만)
 
 ## 커밋 메시지
 
-한국어로 쓴다. 형식은 Conventional Commits에 기능 ID를 붙인다.
+한국어로 쓴다. PR 제목도 같은 꼴이다(squash 머지라 PR 제목이 `main`의 커밋이 된다. `pr-check`는 PR 제목만 본다).
 
 ```
-종류(모듈): 무엇을 했는지 (관련 ID)
+종류: 무엇을 했는지 (SEO-번호)
 
 - 왜 이렇게 했는지, 주의할 점 (필요할 때만)
 ```
 
-- 모듈: `server/CLAUDE.md` "패키지 구조"의 패키지 이름 또는 `worker`, `ios`, `docs`, `tooling`.
-- 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. 아래 예처럼 "~하기"나 명사로 짧게 끝낸다.
-- 관련 기능·정책 ID(`SES-04`, `P-SES-02`)를 괄호에 넣는다. `git log --grep SES-04`로 기능의 변경 이력을 찾을 수 있다.
+- 종류는 위 6개(`feat` `fix` `docs` `chore` `refactor` `test`)만. 신뢰 지표가 `fix`를, `pr-check`가 `test`(테스트 커밋 순서)를 읽는다.
+- 괄호 모듈(scope)은 쓰지 않는다.
+- 끝 괄호는 Linear 이슈 번호 하나. 이슈가 없는 일이면 뺀다. 옛 기능 ID(`SES-04`)는 넣지 않는다.
+- 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. "~하기"나 명사로 짧게 끝낸다.
+- 옛 흐름의 `work/` 스택은 개편 5단계까지 옛 꼴 `종류(모듈): 무엇을 (기능 ID)`를 쓴다(`/ship` 검사가 `test(`를 읽는다).
 
 예:
 
 ```
-feat(session): 시작 후 6시간 자동 종료 스케줄러 (SES-04, P-SES-02)
-fix(review): 늦게 올라온 사진이 찍은 순서 자리에 들어가지 않던 문제 (REV-15)
-docs(product): 화면 문구에서 중앙점 빼기
-chore(tooling): GitHub Actions에 테스트 작업 추가
+feat: 시작 후 6시간 자동 종료 스케줄러 (SEO-140)
+fix: 늦게 올라온 사진이 찍은 순서 자리에 들어가지 않던 문제 (SEO-141)
+docs: 화면 문구에서 중앙점 빼기
+test: 서재 첫 책 카드 (SEO-142)
 ```
 
 ## PR
@@ -43,7 +45,7 @@ chore(tooling): GitHub Actions에 테스트 작업 추가
 - 폴더 없이 하는 것(목록은 [`work/README.md`](../work/README.md) "폴더")은 `종류/이름` 브랜치로 바로 PR을 낸다.
 - Linear 이슈가 있는 일이면 PR 본문 `Linear:` 줄에 `Fixes SEO-<n>`을 적는다(`work/README.md` "Linear").
 - 설명은 `.github/pull_request_template.md`를 채운다.
-- 머지는 **Squash merge**다. PR 제목이 `main`의 커밋 메시지가 되므로 PR 제목도 위 커밋 형식으로 쓴다.
+- 머지는 **Squash merge**다. PR 제목은 위 "커밋 메시지" 꼴로 쓴다.
   - 작업 폴더의 스택: `/ship`이 CI, Verify마다 테스트, 테스트 커밋 뒤 테스트를 고치지 않았는지 등을 검사하고 통과하면 머지한다. 걸리면 `/ship`이 고칠 수 있는 것은 고치고, 안 되면 Stopped를 남긴다. 사람이 보는 곳은 PR이 아니라 `/design`의 intent·위험 결정과 몰아 보기다(`docs/work/README.md`).
   - 그 밖의 PR(폴더 없이 하는 것): 사람이 웹에서 머지한다. 에이전트의 `gh pr merge`는 hook이 막는다(아래 "머지").
   - 예외, **검사 오탐 고침**: 아래를 모두 채우면 사람은 CI 초록만 보고 웹에서 머지한다. PR 본문에 "오탐 고침: 멈춘 PR #<번호>, 검사 <번호>"를 적고, 머지 뒤 `lessons.md`에 그 PR 번호로 한 줄 더한다. 사람은 "#N 되돌려"로 되돌린다.
