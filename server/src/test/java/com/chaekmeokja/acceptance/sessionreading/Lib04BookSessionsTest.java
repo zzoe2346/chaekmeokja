@@ -17,8 +17,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-04 사용자는 책 상세에서 그 책의 세션들을 본다. {@code GET /books/{bookId}}의 {@code sessions}·{@code sessionTotal}
- * (docs/work/2026-11-05-session-reading/spec.md "GET /books/{bookId}의 sessions").
+ * LIB-04 사용자는 책 상세에서 그 책의 세션들을 본다. {@code GET /books/{bookId}}의 {@code sessions}·{@code sessionTotal}.
  * 시계를 1시간 넘게 움직이면 액세스 토큰이 만료되므로 시계를 움직일 때마다 {@code refreshed(user)}로 갈아 끼운다.
  */
 class Lib04BookSessionsTest extends AcceptanceTest {

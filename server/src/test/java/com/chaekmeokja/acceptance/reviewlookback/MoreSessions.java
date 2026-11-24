@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
  * 같은 사용자의 두 번째 세션을 시작하는 준비. {@link ReviewSetup#startSession}은 늘 같은 제목으로 책을 넣어 같은 사용자가 두 번 부르면
- * {@code 409 BOOK_DUPLICATE}가 나므로(docs/work/2026-11-04-book-library/spec.md), 이 제목의 책으로 세션을 시작한다.
+ * {@code 409 BOOK_DUPLICATE}가 나므로, 이 제목의 책으로 세션을 시작한다.
  */
 final class MoreSessions {
 

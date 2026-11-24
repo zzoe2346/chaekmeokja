@@ -19,8 +19,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 사진의 다른 문장·원본 보기 요청(docs/work/2026-11-05-review-look-back/spec.md "GET /photos/{photoId}/sentences",
- * "GET /photos/{photoId}/image")과, 원본 보기를 확인하려고 실제 저장소에 올리고 받는 준비.
+ * 사진의 다른 문장·원본 보기 요청과, 원본 보기를 확인하려고 실제 저장소에 올리고 받는 준비.
  * <p>
  * 원본 주소가 올린 파일을 주는지는 API로 볼 수 없어, 앱처럼 받은 {@code uploadUrl}로 저장소(테스트 SeaweedFS)에 직접 올리고
  * 받은 {@code url}로 직접 GET한다. {@link ReviewSetup}의 등록은 등록 응답을 돌려주지 않아 여기 따로 둔다.

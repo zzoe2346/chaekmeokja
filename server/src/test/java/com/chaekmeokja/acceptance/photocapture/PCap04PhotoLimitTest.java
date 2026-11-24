@@ -18,8 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * P-CAP-04 세션당 사진은 50장까지(docs/work/2026-11-05-photo-capture/spec.md "POST /sessions/{sessionId}/photos"의
- * "한 트랜잭션" 1, 설정 {@code max-photos-per-session} 기본 50).
+ * P-CAP-04 세션당 사진은 50장까지(설정 {@code max-photos-per-session} 기본 50).
  * <p>
  * 준비 사진은 API로 서로 다른 키와 서로 다른 {@code shotOrder}로 등록한다(업로드는 하지 않는다. 아직 안 올라간
  * {@code registered}도 센다). 동시 요청은 {@link Concurrently}로 보낸다. 사진 등록은 사용자 토큰 잠금을 쓰지 않아

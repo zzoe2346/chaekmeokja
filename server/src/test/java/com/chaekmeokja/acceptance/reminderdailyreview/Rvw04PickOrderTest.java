@@ -27,7 +27,7 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-04·P-RVW-03 사용자마다 날마다 오늘의 문장을 고른다(docs/work/2026-11-06-reminder-daily-review/spec.md "오늘의 문장 고르기").
+ * RVW-04·P-RVW-03 사용자마다 날마다 오늘의 문장을 고른다.
  * 한 번도 뽑히지 않은 문장이 먼저이고 그중 먼저 남긴 것부터, 다음은 마지막으로 뽑힌 날이 가장 오래된 것. 오늘 남긴 문장은 다음 날부터,
  * 후보가 없으면 {@code highlight_id = null} 행. 알림을 껐어도 고른다.
  * <p>

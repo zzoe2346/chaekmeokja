@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import org.springframework.context.ApplicationContext;
 
 /**
- * 오늘의 복습 예약 작업을 테스트가 직접 한 번 돌린다(docs/work/2026-11-06-reminder-daily-review/spec.md "예약 작업", "Verify" 머리말).
+ * 오늘의 복습 예약 작업을 테스트가 직접 한 번 돌린다( 머리말).
  * 예약은 {@link AcceptanceTest}가 {@code chaekmeokja.reminder.tick-enabled=false}로 끈다. 1분마다 저절로 돌면 시계를 움직이는 시나리오가
  * 흔들리기 때문이다.
  * <p>

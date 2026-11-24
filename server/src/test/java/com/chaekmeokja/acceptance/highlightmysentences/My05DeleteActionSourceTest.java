@@ -29,8 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-05 지운 문장이 출처인 해보기(docs/work/2026-11-05-highlight-my-sentences/spec.md "DELETE /highlights/{highlightId}"의
- * "해보기 출처"). 해보기는 그대로 있고, 출처 줄은 지운 문장이면 {@code highlightId}·{@code text}가 null, 책 제목·쪽수는 남고
+ * MY-05 지운 문장이 출처인 해보기. 해보기는 그대로 있고, 출처 줄은 지운 문장이면 {@code highlightId}·{@code text}가 null, 책 제목·쪽수는 남고
  * {@code deleted: true}다. 지운 문장은 다시 제안의 LLM 입력에도 없다.
  */
 class My05DeleteActionSourceTest extends ActionLlmTest {

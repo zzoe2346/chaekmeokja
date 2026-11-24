@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 제안 생성이 실패해도 흐름이 막히지 않는다(docs/work/2026-11-05-action-suggest/spec.md "제안 상태"의 "실패", ACT-04).
+ * 제안 생성이 실패해도 흐름이 막히지 않는다(ACT-04).
  * <p>
  * 제한 시간은 {@code action-llm-timeout}이다. 운영은 10초이고 테스트는 {@link ActionLlmTest#LLM_TIMEOUT_SECONDS}초로 줄였다.
  * 가짜 LLM은 그보다 훨씬 오래 기다리고, 서버는 가짜가 답하기 전에 끊고 답해야 한다.

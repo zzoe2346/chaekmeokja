@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 내 문장(highlight) 모듈의 방향(ADR 0008, docs/work/2026-11-05-highlight-my-sentences/spec.md "모듈").
+ * 내 문장(highlight) 모듈의 방향(ADR 0008).
  * highlight → session·photo·book·job, action·review·library → highlight 방향만 있고, highlight는 action·review·library를 모른다.
  * 거꾸로 불러야 하는 것(상세의 해보기, 교정 맥락)은 highlight가 인터페이스를 두고 다른 모듈이 구현한다. common은 열린 공용 모듈이라
  * highlight의 의존을 셀 때 뺀다.

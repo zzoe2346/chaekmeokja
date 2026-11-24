@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * OpenAPI 문서의 인증 방식과 공통 에러 응답(docs/work/2026-11-08-common-openapi-export/spec.md "문서의 모양").
+ * OpenAPI 문서의 인증 방식과 공통 에러 응답.
  * {@link OpenApiConfig}처럼 문서 테스트가 api-docs를 켤 때만 쓴다.
  */
 @Configuration(proxyBeanMethods = false)

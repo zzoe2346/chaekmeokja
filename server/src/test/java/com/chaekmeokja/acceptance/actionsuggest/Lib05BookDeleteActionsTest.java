@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 책을 지우면 그 책 세션의 해보기 행도 지운다(docs/work/2026-11-05-action-suggest/spec.md "다른 모듈에 채우는 것"의 책 지우기,
+ * 책을 지우면 그 책 세션의 해보기 행도 지운다( 책 지우기,
  * LIB-05). 두 책 모두 저장까지 마친 세션(해보기와 출처 연결)과 고르다 만 세션({@code proposed} 제안과 상태 행)을 하나씩 둔다.
  * 지우면 세션 행이 사라지므로 지우기 전에 내부 ID를 잡아 두고 그것으로 센다({@link PendingRows}).
  */

@@ -9,7 +9,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * AI로 고치기 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md "POST /highlights/{highlightId}/ai-correction"). 본문 없이
+ * AI로 고치기 요청. 본문 없이
  * 보낸다. 503·429를 기대하므로 다시 보내지 않는 클라이언트({@link NoRetryApi})로 보낸다. 기본 클라이언트는 503·429를 받으면 다시 보내
  * 서버가 두 번 불리고 횟수도 두 번 오른다.
  */

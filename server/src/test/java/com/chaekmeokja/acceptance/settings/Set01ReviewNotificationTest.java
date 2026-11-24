@@ -24,7 +24,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * SET-01 복습 알림을 켜고 끄고 시간과 시간대를 바꾼다, ACT-06 알림을 물어봤음을 남긴다(칸만).
- * {@code GET /me}, {@code PATCH /me/settings}(docs/work/2026-11-04-user-settings/spec.md).
+ * {@code GET /me}, {@code PATCH /me/settings}.
  */
 class Set01ReviewNotificationTest extends AcceptanceTest {
 

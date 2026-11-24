@@ -16,8 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 임베딩 작업 테스트(MY-04 V27~V30)가 DB에서 직접 보고 만드는 것(docs/work/2026-11-05-highlight-my-sentences/spec.md
- * "임베딩 작업", "데이터", ADR 0013).
+ * 임베딩 작업 테스트(MY-04 V27~V30)가 DB에서 직접 보고 만드는 것(ADR 0013).
  * <ul>
  * <li>작업: {@code embed_highlight} 작업은 워커만 읽고 API가 없다</li>
  * <li>이벤트 기록: {@code event_publication}은 Modulith가 쓰고 API가 없다. 이 세션의 {@code HighlightsConfirmed} 줄은

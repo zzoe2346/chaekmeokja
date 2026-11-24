@@ -5,8 +5,7 @@ import com.chaekmeokja.acceptance.support.TestUser;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 해보기 지우기·되살리기 요청(docs/work/2026-11-05-action-suggest/spec.md
- * "DELETE /actions/{actionId} · POST /actions/{actionId}/restore", MY-09).
+ * 해보기 지우기·되살리기 요청(MY-09).
  */
 final class DeleteRequests {
 

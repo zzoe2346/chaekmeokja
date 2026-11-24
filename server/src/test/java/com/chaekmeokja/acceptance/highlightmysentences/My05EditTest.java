@@ -31,8 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-05 문장을 직접 고친다: 원문은 남고 방법이 기록되며, 보이는 글이 바뀌면 {@code text_version}이 오르고 임베딩 작업이 등록된다
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "PATCH /highlights/{highlightId}", "대상 문장", "임베딩 작업").
+ * MY-05 문장을 직접 고친다: 원문은 남고 방법이 기록되며, 보이는 글이 바뀌면 {@code text_version}이 오르고 임베딩 작업이 등록된다.
  */
 class My05EditTest extends AcceptanceTest {
 

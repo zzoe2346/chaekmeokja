@@ -20,8 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * RVW-04 오늘 = 그 사용자의 {@code users.time_zone}으로 본 지금의 날짜(위험: 시간, docs/work/2026-11-06-reminder-daily-review/spec.md
- * "오늘의 문장 고르기"). {@code review_date}는 행을 만들 때의 이 날짜다. 시각은 UTC로 적고 주석에 현지 시각을 단다.
+ * RVW-04 오늘 = 그 사용자의 {@code users.time_zone}으로 본 지금의 날짜(위험: 시간). {@code review_date}는 행을 만들 때의 이 날짜다. 시각은 UTC로 적고 주석에 현지 시각을 단다.
  */
 class Rvw04ReviewDateTest extends AcceptanceTest {
 

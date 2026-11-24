@@ -19,7 +19,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 실제 책 상세({@code GET /books/{bookId}})와 되짚어 보기({@code GET /sessions/{sessionId}/review}) 응답이 저장소 OpenAPI 문서의
- * 스키마에 맞는다(docs/work/2026-11-08-common-openapi-export/spec.md V10, V11). 스키마 이름은 문서의 경로 200 응답에서 읽는다.
+ * 스키마에 맞는다. 스키마 이름은 문서의 경로 200 응답에서 읽는다.
  * 워커가 쓰는 페이지 문장만 {@link WorkerResults}로 쓴다.
  */
 class BookAndReviewSchemaTest extends AcceptanceTest {

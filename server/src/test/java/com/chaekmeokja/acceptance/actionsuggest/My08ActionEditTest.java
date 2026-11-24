@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 저장한 해보기 문구 고치기(docs/work/2026-11-05-action-suggest/spec.md "PATCH /actions/{actionId}", MY-08).
+ * 저장한 해보기 문구 고치기(MY-08).
  * {@code original_content}는 API에 나오지 않아 {@link ActionRows#saved}로 본다.
  */
 class My08ActionEditTest extends ActionLlmTest {

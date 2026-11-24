@@ -26,8 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 PATCH·DELETE·restore의 대상(docs/work/2026-11-05-action-suggest/spec.md "PATCH /actions/{actionId}",
- * "DELETE /actions/{actionId} · POST /actions/{actionId}/restore", MY-08·09). 저장하지 않은 제안, 지운 해보기, 남의 해보기는
+ * 해보기 PATCH·DELETE·restore의 대상(MY-08·09). 저장하지 않은 제안, 지운 해보기, 남의 해보기는
  * 404이고 행은 바뀌지 않는다. 행은 {@link ActionRows#saved}로 본다.
  */
 class My09ActionAccessTest extends ActionLlmTest {

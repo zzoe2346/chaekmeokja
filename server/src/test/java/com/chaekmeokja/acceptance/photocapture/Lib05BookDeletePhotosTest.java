@@ -18,7 +18,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * LIB-05 책을 지우면 그 책 세션들의 사진·작업 행이 지워지고 사진 키가 {@code storage_deletions}에 들어간다. 열린 세션이 있어
- * 409로 되돌아가면 셋 모두 남는다(docs/work/2026-11-05-photo-capture/spec.md "책 지우기 (LIB-05)").
+ * 409로 되돌아가면 셋 모두 남는다.
  * <p>
  * 사진·작업 행과 {@code storage_deletions}는 읽는 API가 없어 {@link BookDeleteRows}로 DB에서 본다. 이 클래스는 기본 설정
  * (파일 지우기 5분 주기)으로 돌아 줄이 곧바로 지워지지 않는다.

@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import org.springframework.context.ApplicationContext;
 
 /**
- * 서버가 고른 APNs 주소를 읽는다(docs/work/2026-11-06-reminder-daily-review/spec.md "APNs 연결", V39). 실제 애플 주소로는 보낼 수 없으므로
+ * 서버가 고른 APNs 주소를 읽는다. 실제 애플 주소로는 보낼 수 없으므로
  * 요청이 아니라 서버 설정 빈의 값으로 본다.
  * <p>
  * 서버의 {@code ApnsProperties}는 이름 문자열로만 찾는다({@link ReminderTicks}와 같은 이유: 테스트가 구현 형 없이 컴파일돼야 한다). 클래스나 빈,

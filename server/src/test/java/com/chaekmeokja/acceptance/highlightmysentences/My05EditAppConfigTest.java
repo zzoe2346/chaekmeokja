@@ -12,8 +12,7 @@ import org.springframework.core.env.Environment;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 앱이 고친 글 길이 한도를 {@code GET /app-config}로 받는다(docs/work/2026-11-05-highlight-my-sentences/spec.md "설정",
- * docs/common/conventions.md "앱 설정"). 값은 서버 설정 {@code chaekmeokja.policies.highlight-edit-max-length}와 같다.
+ * 앱이 고친 글 길이 한도를 {@code GET /app-config}로 받는다(docs/common/conventions.md "앱 설정"). 값은 서버 설정 {@code chaekmeokja.policies.highlight-edit-max-length}와 같다.
  */
 class My05EditAppConfigTest extends AcceptanceTest {
 

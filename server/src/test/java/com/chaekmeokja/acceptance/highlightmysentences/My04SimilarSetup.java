@@ -13,8 +13,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 연관 있는 문장 테스트의 준비와 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md
- * "GET /highlights/{highlightId}/similar", Verify 머리말).
+ * 연관 있는 문장 테스트의 준비와 요청(Verify 머리말).
  * <p>
  * 임베딩은 워커가 쓰는데 워커 코드는 이 작업 밖이라(intent "Out of scope"), 워커처럼 {@code highlights.embedding}·
  * {@code embedding_model}을 SQL로 쓴다.

@@ -27,7 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 저장한 해보기 목록(docs/work/2026-11-05-action-suggest/spec.md "GET /actions · GET /actions/{actionId}", MY-06).
+ * 저장한 해보기 목록(MY-06).
  * 저장 시각은 finish를 부를 때의 시계, 완료 시각은 PATCH를 부를 때의 시계라 그사이 시계를 움직여 순서를 만든다.
  */
 class My06ActionListTest extends ActionLlmTest {

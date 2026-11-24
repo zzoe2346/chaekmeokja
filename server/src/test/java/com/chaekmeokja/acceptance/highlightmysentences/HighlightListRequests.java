@@ -12,7 +12,7 @@ import org.springframework.web.util.UriBuilder;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 내 문장 목록 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights").
+ * 내 문장 목록 요청.
  * 쿼리 값은 URI 템플릿 값으로 넘겨 {@code %}·{@code _}·공백·한글이 글자 그대로 서버에 가게 인코딩한다.
  */
 final class HighlightListRequests {

@@ -20,8 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-08 되짚어 보기에서 사진을 다시 찍는다. {@code replacesPhotoId}로 등록하면 새 사진이 같은 순서 자리에 들어가고
- * 이전 사진은 {@code replaced}가 된다(docs/work/2026-11-05-photo-capture/spec.md "POST /sessions/{sessionId}/photos"의
- * "한 트랜잭션" 2·4).
+ * 이전 사진은 {@code replaced}가 된다.
  * <p>
  * 사진 상태·{@code replaced_by}·작업 행·{@code storage_deletions}는 읽는 API가 없어 DB로 본다. 동시 요청은
  * {@link Concurrently}로 보낸다(사진 등록은 사용자 토큰 잠금을 쓰지 않는다).

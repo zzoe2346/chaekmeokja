@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 교정기가 늦거나 실패하면 503이고 문장은 그대로다(docs/work/2026-11-05-highlight-my-sentences/spec.md "POST …/ai-correction" 6).
+ * 교정기가 늦거나 실패하면 503이고 문장은 그대로다.
  * <p>
  * 제한 시간은 {@code ai-correction-timeout}이다. 운영은 10초이고 테스트는 {@link TextCorrectorTest#CORRECTION_TIMEOUT_SECONDS}초로
  * 줄였다. 가짜는 Verify대로 11초 기다리고, 서버는 가짜가 답하기 전에 끊고 답해야 한다.

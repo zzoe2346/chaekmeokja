@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 /**
  * REV-01 조회 되풀이: {@code GET /sessions/{sessionId}/review}가 {@code ETag}를 주고, {@code If-None-Match}가 같으면
- * {@code 304}, 본문 없음(docs/work/2026-11-05-review-look-back/spec.md "GET /sessions/{sessionId}/review").
+ * {@code 304}, 본문 없음.
  */
 class Rev01ReviewEtagTest extends AcceptanceTest {
 

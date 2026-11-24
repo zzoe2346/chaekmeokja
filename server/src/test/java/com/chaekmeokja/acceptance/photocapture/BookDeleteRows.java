@@ -8,8 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 책 지우기(LIB-05)와 파일 지우기의 결과를 DB에서 직접 본다. 사진·작업 행과 {@code storage_deletions}는 읽는 API가 없고,
- * 지운 뒤에는 세션도 없어 세션으로 잇는 조회({@link PhotoRows#countOfSession})로는 "없음"을 가릴 수 없어 ID로 본다
- * (docs/work/2026-11-05-photo-capture/spec.md "책 지우기 (LIB-05)", "저장소 파일 지우기").
+ * 지운 뒤에는 세션도 없어 세션으로 잇는 조회({@link PhotoRows#countOfSession})로는 "없음"을 가릴 수 없어 ID로 본다.
  * <p>
  * "없는 키 줄"은 API로 만들 수 없어(서버는 있던 사진의 키만 넣는다) {@link #insertDeletion}으로 직접 넣는다.
  */

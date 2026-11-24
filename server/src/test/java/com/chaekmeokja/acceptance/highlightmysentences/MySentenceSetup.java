@@ -15,8 +15,7 @@ import com.chaekmeokja.acceptance.support.WorkerResults.Sentence;
 import org.springframework.http.MediaType;
 
 /**
- * 내 문장 테스트의 준비: 책을 넣고, 그 책으로 세션을 시작해 사진 한 장을 등록하고 끝낸 뒤, 문장을 골라 되짚어 보기를 마친다
- * (docs/work/2026-11-05-review-look-back/spec.md "확정 규칙 (사진 한 장)"). 책·세션·사진·끝내기·임시 저장·완료는 API로 하고,
+ * 내 문장 테스트의 준비: 책을 넣고, 그 책으로 세션을 시작해 사진 한 장을 등록하고 끝낸 뒤, 문장을 골라 되짚어 보기를 마친다. 책·세션·사진·끝내기·임시 저장·완료는 API로 하고,
  * 워커가 쓰는 페이지 문장만 {@link WorkerResults}로 쓴다. 다른 패키지의 같은 도우미는 package-private이라 따로 둔다.
  */
 final class MySentenceSetup {

@@ -15,8 +15,7 @@ import com.chaekmeokja.acceptance.support.WorkerResults.Sentence;
 import org.springframework.http.MediaType;
 
 /**
- * 오늘의 복습 테스트의 준비: 책을 넣고, 세션 하나에 사진 한 장을 남겨 되짚어 보기를 마쳐 문장을 만든다
- * (docs/work/2026-11-05-review-look-back/spec.md "확정 규칙 (사진 한 장)"). 책·세션·사진·끝내기·임시 저장·완료는 API로 하고,
+ * 오늘의 복습 테스트의 준비: 책을 넣고, 세션 하나에 사진 한 장을 남겨 되짚어 보기를 마쳐 문장을 만든다. 책·세션·사진·끝내기·임시 저장·완료는 API로 하고,
  * 워커가 쓰는 페이지 문장만 {@link WorkerResults}로 쓴다. 다른 패키지의 같은 도우미는 package-private이라 따로 둔다.
  * <p>
  * 문장의 {@code created_at}은 완료할 때의 서버 시계다. 그래서 날짜별 문장(11/1, 11/2 …)은 테스트가 시계를 그날로 옮긴 뒤 이것을 부른다.
@@ -89,7 +88,7 @@ final class ReminderSetup {
 		return sessionId;
 	}
 
-	/** {@code PATCH /me/settings}로 설정을 바꾼다(docs/work/2026-11-04-user-settings/spec.md) */
+	/** {@code PATCH /me/settings}로 설정을 바꾼다 */
 	static void settings(TestUser user, Map<String, Object> body) {
 		expectJson(user.api().patch().uri("/me/settings").contentType(MediaType.APPLICATION_JSON).body(body)
 			.exchange(), 200);

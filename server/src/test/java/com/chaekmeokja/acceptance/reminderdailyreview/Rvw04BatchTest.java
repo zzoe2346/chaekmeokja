@@ -20,8 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * RVW-04 예약 작업은 살아 있는 사용자를 {@code batch-size}명씩 끝까지 돈다(docs/work/2026-11-06-reminder-daily-review/spec.md
- * "예약 작업"). 묶음 크기는 {@link ReminderSmallBatchTest}가 2로 둔다.
+ * RVW-04 예약 작업은 살아 있는 사용자를 {@code batch-size}명씩 끝까지 돈다. 묶음 크기는 {@link ReminderSmallBatchTest}가 2로 둔다.
  * <p>
  * DB는 다른 테스트와 같이 쓰므로 작업이 훑는 사용자는 다섯보다 많다. 이 테스트가 만든 다섯 명만 확인한다.
  */

@@ -21,11 +21,10 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 고르지 않은 것만 다시 제안받는다(docs/work/2026-11-05-action-suggest/spec.md
- * "POST /sessions/{sessionId}/action-suggestions/regenerate", ACT-02, P-ACT-02). 응답은 HTTP로, {@code slot}·행 상태·
+ * 고르지 않은 것만 다시 제안받는다(ACT-02, P-ACT-02). 응답은 HTTP로, {@code slot}·행 상태·
  * {@code regenerations_used}는 {@link ActionRows}로 본다.
  */
-// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은 docs/work/2026-11-13-action-cost-guard).
+// 이 테스트는 상한에 닿았을 때의 동작을 본다. 정책 값은 고정해 둔다(운영 값은).
 // 네 클래스가 같은 값이라 컨텍스트 하나를 함께 쓴다. 테스트 DB 연결(상한 100)을 쥐고 있지 않게 쉬는 연결을 남기지 않는다(testing.md Known pitfalls)
 @TestPropertySource(properties = { "chaekmeokja.policies.max-regenerations=3",
 		"chaekmeokja.policies.action-llm-calls-max=6", "spring.datasource.hikari.maximum-pool-size=2",

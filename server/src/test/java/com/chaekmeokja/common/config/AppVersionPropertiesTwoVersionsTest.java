@@ -10,8 +10,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * AI 처리 안내 버전({@code chaekmeokja.app.ai-processing-version})이 설정에 없어도 서버가 뜨고, 약관 버전은 여전히 비면 안 된다
- * (docs/work/2026-11-16-user-agreement-two-checks/spec.md "서버 설정", V7). 서버 전체를 띄우지 않고 {@link AppVersionProperties}만
+ * AI 처리 안내 버전({@code chaekmeokja.app.ai-processing-version})이 설정에 없어도 서버가 뜨고, 약관 버전은 여전히 비면 안 된다. 서버 전체를 띄우지 않고 {@link AppVersionProperties}만
  * 묶어 본다.
  */
 class AppVersionPropertiesTwoVersionsTest {

@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 사진 테스트의 준비와 확인에 쓰는 세션 요청(docs/work/2026-11-05-session-reading/spec.md).
+ * 사진 테스트의 준비와 확인에 쓰는 세션 요청.
  * sessionreading 패키지의 같은 이름 도우미는 package-private이라 필요한 만큼 따로 둔다.
  */
 final class SessionRequests {

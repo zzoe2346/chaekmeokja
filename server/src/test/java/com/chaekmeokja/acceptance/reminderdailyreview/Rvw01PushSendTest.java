@@ -18,8 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
 /**
- * RVW-01 알림을 켠 사용자는 정한 현지 시각에 푸시를 받는다(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기",
- * "APNs 연결", ADR 0026). 대상은 오늘 행이 {@code pending}이고 알림을 켰고 문장이 살아 있고, 지금이 [정한 시각, 정한 시각 + 1시간) 안인 사용자다.
+ * RVW-01 알림을 켠 사용자는 정한 현지 시각에 푸시를 받는다(ADR 0026). 대상은 오늘 행이 {@code pending}이고 알림을 켰고 문장이 살아 있고, 지금이 [정한 시각, 정한 시각 + 1시간) 안인 사용자다.
  * <p>
  * 사용자는 서울, 알림 21:00으로 시작한다. 판정은 이 테스트가 등록한 기기 토큰 경로로 거른다(다른 테스트의 사용자도 같은 시각에 받는다).
  */

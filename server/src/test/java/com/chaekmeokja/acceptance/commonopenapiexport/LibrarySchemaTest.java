@@ -13,7 +13,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 실제 {@code GET /library} 응답이 저장소 OpenAPI 문서의 스키마에 맞고, 필수·null·{@code @JsonInclude(NON_NULL)} 규칙을 문서가 맞게
- * 말한다(docs/work/2026-11-08-common-openapi-export/spec.md V9, V14, V15). 스키마 이름은 문서의 {@code /library} 200 응답에서 읽는다.
+ * 말한다. 스키마 이름은 문서의 {@code /library} 200 응답에서 읽는다.
  */
 class LibrarySchemaTest extends AcceptanceTest {
 

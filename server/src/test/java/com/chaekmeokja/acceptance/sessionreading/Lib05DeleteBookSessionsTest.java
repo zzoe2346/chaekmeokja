@@ -19,8 +19,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-05 읽는 중인 책은 지워지지 않고, 지운 책의 세션은 사라진다
- * (docs/work/2026-11-05-session-reading/spec.md "책 지우기 (LIB-05)").
+ * LIB-05 읽는 중인 책은 지워지지 않고, 지운 책의 세션은 사라진다.
  * 시계를 1시간 넘게 움직이면 액세스 토큰이 만료되므로 그 뒤 요청은 {@code refreshed(user)}로 부른다.
  */
 class Lib05DeleteBookSessionsTest extends AcceptanceTest {

@@ -9,7 +9,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * {@code highlights} 행을 DB에서 직접 읽고 바꾼다(docs/work/2026-11-05-highlight-my-sentences/spec.md "데이터").
+ * {@code highlights} 행을 DB에서 직접 읽고 바꾼다.
  * <ul>
  * <li>문장 ID 찾기: 완료 응답은 {@code confirmed} ID만 주고 글과 짝짓지 않으며, {@code dismissed} 행은 읽는 API가 없다</li>
  * <li>순서: 같은 시각에 남긴 문장의 순서({@code id} 내림차순)는 내부 {@code id}로만 정해진다</li>

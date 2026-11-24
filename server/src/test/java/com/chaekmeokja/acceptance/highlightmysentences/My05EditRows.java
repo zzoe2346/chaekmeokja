@@ -13,8 +13,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 고치기가 남긴 {@code highlights} 칸과 {@code embed_highlight} 작업을 DB에서 읽고, API가 없는 쪽을 대신 쓴다
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "PATCH", "임베딩 작업", "워커가 지킬 것", "데이터").
+ * 고치기가 남긴 {@code highlights} 칸과 {@code embed_highlight} 작업을 DB에서 읽고, API가 없는 쪽을 대신 쓴다.
  * <ul>
  * <li>읽기: {@code text_version}·{@code edit_method}·원문 {@code text}와 작업 행은 응답에 나오지 않는다</li>
  * <li>작업 완료·작업 넣기: 워커와 되짚어 보기 완료의 리스너(다음 단위)가 하는 일이라 API가 없다</li>

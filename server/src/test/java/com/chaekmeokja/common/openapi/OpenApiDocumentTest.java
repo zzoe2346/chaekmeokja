@@ -17,7 +17,7 @@ import org.springframework.core.MethodParameter;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문서의 엔드포인트 목록·요청·응답·모양(docs/work/2026-11-08-common-openapi-export/spec.md V1, V2, V5, V17, V18).
+ * 문서의 엔드포인트 목록·요청·응답·모양.
  */
 class OpenApiDocumentTest extends OpenApiDocs {
 

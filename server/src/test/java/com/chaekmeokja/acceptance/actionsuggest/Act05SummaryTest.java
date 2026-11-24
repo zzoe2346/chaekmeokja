@@ -26,7 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 완료 요약(docs/work/2026-11-05-action-suggest/spec.md "GET /sessions/{sessionId}/summary", ACT-05).
+ * 완료 요약(ACT-05).
  */
 class Act05SummaryTest extends ActionLlmTest {
 

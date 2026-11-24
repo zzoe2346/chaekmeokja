@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 서재와 책에 채우는 문장 칸(docs/work/2026-11-05-highlight-my-sentences/spec.md "서재와 책에 채우는 것", LIB-01·04):
+ * 서재와 책에 채우는 문장 칸(LIB-01·04):
  * {@code GET /library}의 {@code recentHighlights}·{@code readingBooks[].highlightCount}, {@code GET /books} 항목과
  * {@code GET /books/{id}}의 {@code highlightCount}, 책 상세 {@code sessions[].highlightCount}. 세는 것은
  * {@code confirmed}이고 지우지 않은 문장뿐이다. 문장 지우기 API는 다음 단위라 지운 문장은 {@link MySentenceRows#markDeleted}로 만든다.

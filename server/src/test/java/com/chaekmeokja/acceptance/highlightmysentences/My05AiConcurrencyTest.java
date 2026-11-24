@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 하루 횟수는 동시에 와도 한도를 넘지 않는다(docs/work/2026-11-05-highlight-my-sentences/spec.md "POST …/ai-correction" 2, Decisions
+ * 하루 횟수는 동시에 와도 한도를 넘지 않는다(Decisions
  * "[위험: 동시성] 하루 횟수 세기"). 같은 사용자의 같은 날 줄 하나를 다섯 요청이 함께 올리는 조합이다. 읽고 비교한 뒤 쓰면 둘 이상이 49를 읽고
  * 지나간다.
  */

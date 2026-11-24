@@ -18,8 +18,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-03 사용자는 독서를 끝낸다. {@code POST /sessions/{sessionId}/end}
- * (docs/work/2026-11-05-session-reading/spec.md "POST /sessions/{sessionId}/end").
+ * SES-03 사용자는 독서를 끝낸다. {@code POST /sessions/{sessionId}/end}.
  * 모든 세션은 {@code TestClock.START}(2026-11-02T00:00:00Z)에 시작하고, 시각은 6시간 안쪽에서만 움직인다.
  */
 class Ses03EndSessionTest extends AcceptanceTest {

@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 되짚어 보기 완료 요청(docs/work/2026-11-05-review-look-back/spec.md "POST /sessions/{sessionId}/review/complete").
+ * 되짚어 보기 완료 요청.
  * 본문 없이 {@code Idempotency-Key}만 붙인다. 같은 키 다시 보내기는 뒤 단위 몫이라 여기서는 부를 때마다 새 UUID를 쓴다.
  */
 final class CompleteRequests {

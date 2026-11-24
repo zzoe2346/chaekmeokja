@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 /**
- * 내 문장 API 여섯 개 모두 로그인 필요(docs/work/2026-11-05-highlight-my-sentences/spec.md "모듈"의 highlight API). 토큰이 없으면 문장 ID는
+ * 내 문장 API 여섯 개 모두 로그인 필요( highlight API). 토큰이 없으면 문장 ID는
  * 있는 것처럼 보이는 아무 값이어도 401이다(대상을 찾기 전에 난다).
  * <p>
  * 대조: 같은 요청을 토큰과 함께 내 문장에 보내면 401이 아니고 각 API의 성공 상태다. 없는 경로도 토큰 없이는 401이라, 대조가 있어야 여섯 API가

@@ -23,7 +23,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * P-DATA-01 {@code purge()} 한 번은 지울 차례가 된 계정을 {@code batch-size}개씩 골라 더 고를 것이 없을 때까지 지운다. 지우지 못한 계정은 남고
- * 다른 계정은 지워진다(docs/work/2026-11-15-user-account-purge-daily/spec.md "흐름" 2, V1·V2).
+ * 다른 계정은 지워진다.
  * <p>
  * 설정은 {@link PData01PurgeBatchSizeTest}와 글자까지 같게 두어 그 컨텍스트를 함께 쓴다(컨텍스트를 늘리지 않는다, docs/dev/testing.md
  * "Known pitfalls"). 예약 작업은 {@code AcceptanceTest}가 끈 그대로다.

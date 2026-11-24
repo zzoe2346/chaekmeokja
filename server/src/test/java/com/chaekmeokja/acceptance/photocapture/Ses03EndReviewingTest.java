@@ -19,8 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-03 사진이 있는 세션은 끝나면 되짚어 보기({@code reviewing})로 간다
- * (docs/work/2026-11-05-photo-capture/spec.md "세션 쪽 바뀌는 것").
+ * SES-03 사진이 있는 세션은 끝나면 되짚어 보기({@code reviewing})로 간다.
  * 세션은 {@code TestClock.START}(2026-11-02T00:00:00Z)에 시작한다.
  * <p>
  * 동시 요청은 {@link Concurrently}로 보낸다. 사진 등록은 사용자 토큰 잠금을 쓰지 않아 {@code UserTokenQueue}가 맞지 않는다.

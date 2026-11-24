@@ -21,8 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 서버가 여러 대여도 한 계정은 한 서버만 지운다: {@code users} 행 {@code FOR UPDATE SKIP LOCKED}
- * (docs/work/2026-11-14-user-account-purge/spec.md "흐름" 3.1, "Decisions", V6). 다른 서버는 다른 연결로 잡은 행({@link PurgeRows#lockUser})과
+ * P-DATA-01 서버가 여러 대여도 한 계정은 한 서버만 지운다: {@code users} 행 {@code FOR UPDATE SKIP LOCKED}.
+ * 다른 서버는 다른 연결로 잡은 행({@link PurgeRows#lockUser})과
  * 같은 JVM의 두 스레드({@link Concurrently})로 흉내 낸다.
  */
 class PData01PurgeLockTest extends AcceptanceTest {

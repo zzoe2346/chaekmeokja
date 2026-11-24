@@ -16,8 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-01·15 되짚어 보기 조회가 사진을 {@code shotOrder} 순으로, 분석 중이면 다시 부를 간격과 함께 준다
- * (docs/work/2026-11-05-review-look-back/spec.md "GET /sessions/{sessionId}/review").
+ * REV-01·15 되짚어 보기 조회가 사진을 {@code shotOrder} 순으로, 분석 중이면 다시 부를 간격과 함께 준다.
  * <p>
  * 사진은 API로 등록하고 세션을 끝내 {@code reviewing}으로 만든다. 워커 결과(문장, 사진 상태)는 {@link WorkerResults}가
  * 워커처럼 DB에 쓴다.

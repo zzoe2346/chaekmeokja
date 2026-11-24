@@ -20,8 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * LIB-05 책을 지우면 그 책 문장의 임베딩 작업도 함께 사라진다(docs/work/2026-11-05-highlight-my-sentences/spec.md "데이터",
- * {@code processing_jobs.highlight_id}의 {@code ON DELETE CASCADE}). 작업은 고치기 API로 만든다.
+ * LIB-05 책을 지우면 그 책 문장의 임베딩 작업도 함께 사라진다({@code processing_jobs.highlight_id}의 {@code ON DELETE CASCADE}). 작업은 고치기 API로 만든다.
  */
 class My05EditBookDeleteTest extends AcceptanceTest {
 

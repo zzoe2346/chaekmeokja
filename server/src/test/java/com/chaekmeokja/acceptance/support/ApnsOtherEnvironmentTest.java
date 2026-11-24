@@ -7,8 +7,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * {@code APNS_ENVIRONMENT}가 {@code production}이 아닌 값으로 띄운 서버의 테스트 바탕(docs/work/2026-11-06-reminder-daily-review/spec.md
- * "APNs 연결", V39 "그 밖"). 나머지는 {@link AcceptanceTest}와 같다.
+ * {@code APNS_ENVIRONMENT}가 {@code production}이 아닌 값으로 띄운 서버의 테스트 바탕( "그 밖"). 나머지는 {@link AcceptanceTest}와 같다.
  * <p>
  * 설정을 바꾼다:
  * <ul>

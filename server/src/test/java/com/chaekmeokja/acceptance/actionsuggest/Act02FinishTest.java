@@ -24,8 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 제안을 골라 저장하거나 넘긴다(docs/work/2026-11-05-action-suggest/spec.md
- * "POST /sessions/{sessionId}/action-suggestions/finish", ACT-02·03). 응답은 HTTP로, 행 상태·{@code saved_at}·
+ * 제안을 골라 저장하거나 넘긴다(ACT-02·03). 응답은 HTTP로, 행 상태·{@code saved_at}·
  * {@code original_content}·제안 상태는 {@link ActionRows}로 본다.
  */
 class Act02FinishTest extends ActionLlmTest {

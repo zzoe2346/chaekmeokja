@@ -10,7 +10,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 워커가 쓰는 분석 결과를 워커처럼 DB에 쓴다(docs/work/2026-11-05-review-look-back/spec.md "Verify" 머리말, "데이터"의
+ * 워커가 쓰는 분석 결과를 워커처럼 DB에 쓴다( 머리말, "데이터"의
  * {@code page_sentences}). 실제 분석 워커(OCR, 표시 판별, LLM 추천)는 서버 밖에 있어 API로 만들 수 없기 때문이다.
  * <p>
  * 사진은 앱처럼 API로 등록한 뒤, 이 도우미로 {@code page_sentences} 행과 {@code page_images.status}만 쓴다.

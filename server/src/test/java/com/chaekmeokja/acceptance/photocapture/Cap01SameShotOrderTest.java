@@ -14,8 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * CAP-01 같은 세션의 같은 순서 자리에는 살아 있는 사진이 하나다(docs/work/2026-11-05-photo-capture/spec.md
- * "POST /sessions/{sessionId}/photos"의 "한 트랜잭션" 3, 부분 유일 인덱스 {@code (session_id, shot_order)}).
+ * CAP-01 같은 세션의 같은 순서 자리에는 살아 있는 사진이 하나다(부분 유일 인덱스 {@code (session_id, shot_order)}).
  */
 class Cap01SameShotOrderTest extends AcceptanceTest {
 

@@ -14,8 +14,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * P-CAP-01({@code thumbnailSeconds})은 결번이다(docs/work/2026-11-12-ios-capture-confirm/spec.md "정책 값 정리 (P-CAP-01)",
- * V13). 서버 응답과 저장소 계약 문서에서 그 칸이 없어진다.
+ * P-CAP-01({@code thumbnailSeconds})은 결번이다. 서버 응답과 저장소 계약 문서에서 그 칸이 없어진다.
  * <p>
  * 대조군: 같은 {@code policies}에 {@code blurWarnBelow}, {@code maxPhotosPerSession}은 남아 있다. 응답이나 문서에서 칸을 못
  * 찾아서 통과하는 것이 아님을 본다. 두 OpenAPI 사본이 바이트가 같은지는 기존 문서 검사가 본다.

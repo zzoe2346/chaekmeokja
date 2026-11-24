@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 다시 제안 요청(docs/work/2026-11-05-action-suggest/spec.md "POST /sessions/{sessionId}/action-suggestions/regenerate").
+ * 다시 제안 요청.
  * 응답 모양은 제안 받기와 같아 읽기는 {@link SuggestRequests}를 쓴다.
  */
 final class RegenerateRequests {

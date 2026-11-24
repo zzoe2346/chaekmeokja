@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * AI로 고치기 하루 횟수(P-MY-03, R1): 사용자당 하루(UTC) 50번, 실패도 센다. 넘으면 429와 다음 UTC 자정까지의 {@code Retry-After}
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "POST …/ai-correction" 2, 설정 {@code ai-correction-daily-limit}).
+ * (설정 {@code ai-correction-daily-limit}).
  * 하루의 경계는 서버 시계({@code TestClock})의 UTC 날짜다.
  */
 class My05AiDailyLimitTest extends TextCorrectorTest {

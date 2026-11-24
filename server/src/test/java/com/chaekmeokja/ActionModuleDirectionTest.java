@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 해보기 모듈이 생긴 뒤의 모듈 방향(ADR 0008, docs/work/2026-11-05-action-suggest/spec.md "모듈").
+ * 해보기 모듈이 생긴 뒤의 모듈 방향(ADR 0008).
  * action → session·highlight·book·user·event, library → action 방향만 있고, 거꾸로는 없다. common은 열린 공용 모듈이라
  * 누구나 쓰므로 action의 의존을 셀 때 뺀다.
  */

@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 기본 설정에서 세션당 LLM 호출은 실패를 포함해 3번이다(docs/work/2026-11-13-action-cost-guard/spec.md "정책 값", P-ACT-04).
+ * 기본 설정에서 세션당 LLM 호출은 실패를 포함해 3번이다(P-ACT-04).
  * 정책 값을 테스트 설정으로 고정하지 않는다(기본 설정 그대로). 호출 수는 가짜 LLM이 받은 횟수와
  * {@code llm_calls_used}({@link ActionRows})로 본다.
  */

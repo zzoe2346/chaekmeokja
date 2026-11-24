@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 멈춘 생성은 다음 요청이 가져간다(docs/work/2026-11-05-action-suggest/spec.md "제안 상태"의 선점·저장, R3).
+ * 멈춘 생성은 다음 요청이 가져간다( 선점·저장, R3).
  * 오래됐는지는 서버 시계({@link TestClock})로 {@code generating_started_at <= 지금 − action-generating-stale-after}(30초)를 본다.
  * 저장은 자기 시도 번호({@code attempt})일 때만 한다.
  */

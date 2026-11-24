@@ -35,8 +35,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 되짚어 보기 완료가 내는 {@code ReviewCompleted}(ADR 0013, docs/work/2026-11-05-review-look-back/spec.md
- * "POST /sessions/{sessionId}/review/complete" 처리 트랜잭션 5번: "ID는 내부 ID이고 문장 글은 넣지 않는다").
+ * 되짚어 보기 완료가 내는 {@code ReviewCompleted}(ADR 0013, 처리 트랜잭션 5번: "ID는 내부 ID이고 문장 글은 넣지 않는다").
  * <p>
  * 받는 쪽은 아직 없어(spec Deferred) 그 자리를 테스트용 리스너로 채운다. 요청은 실제 포트의 서버 스레드에서 돌아
  * {@code @RecordApplicationEvents}(테스트 스레드에 묶임)로는 잡히지 않으므로, 모든 이벤트를 받는 리스너가 이 이름의 이벤트만 모은다.

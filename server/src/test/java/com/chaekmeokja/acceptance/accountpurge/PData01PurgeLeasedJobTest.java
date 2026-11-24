@@ -22,7 +22,7 @@ import org.springframework.context.ApplicationContext;
 
 /**
  * P-DATA-01 워커가 임대 중인 작업이 있어도 지운다. 워커의 쓰기는 행이 없어 0행이 되고 버려진다(ADR 0011·0012,
- * docs/work/2026-11-14-user-account-purge/spec.md "Decisions" 워커, V12). 임대는 워커가 쓰는 상태라 DB로 만든다({@link PurgeRows#leaseAnalyzeJob}).
+ * 워커, V12). 임대는 워커가 쓰는 상태라 DB로 만든다({@link PurgeRows#leaseAnalyzeJob}).
  */
 class PData01PurgeLeasedJobTest extends AcceptanceTest {
 

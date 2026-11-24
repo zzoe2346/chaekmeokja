@@ -9,8 +9,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문장 지우기와 그 결과를 보는 요청(docs/work/2026-11-05-highlight-my-sentences/spec.md "DELETE /highlights/{highlightId}",
- * "GET /highlights/{highlightId}", "GET /highlights/{highlightId}/similar", "서재와 책에 채우는 것").
+ * 문장 지우기와 그 결과를 보는 요청.
  */
 final class My05DeleteRequests {
 

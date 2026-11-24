@@ -18,7 +18,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * API 키 없이 띄운 서버(docs/work/2026-11-05-action-suggest/spec.md "설정"의 {@code chaekmeokja.llm.api-key}, Decisions "키 없는 로컬").
+ * API 키 없이 띄운 서버( {@code chaekmeokja.llm.api-key}, Decisions "키 없는 로컬").
  * 가짜 LLM 없이 실제 LLM 구현을 쓴다. 키를 빈 값으로 두는 것이 이 테스트의 입력이라 여기서 정한다(개발자 환경 변수의 키가 끼지 않게).
  */
 class Act04NoApiKeyTest extends AcceptanceTest {

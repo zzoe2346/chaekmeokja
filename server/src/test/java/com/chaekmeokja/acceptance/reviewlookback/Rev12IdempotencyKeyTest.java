@@ -24,8 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 같은 {@code Idempotency-Key}로 완료를 다시 보낼 때의 장부(docs/work/2026-11-05-review-look-back/spec.md
- * "POST /sessions/{sessionId}/review/complete"의 "장부", ADR 0010).
+ * 같은 {@code Idempotency-Key}로 완료를 다시 보낼 때의 장부(ADR 0010).
  * <p>
  * 마친 세션에는 키와 상관없이 같은 응답을 다시 만들어 준다(V32). 그래서 "같은 키로 다시 → 200 같은 본문"만으로는 장부가 없어도
  * 통과한다. 테스트마다 장부가 있어야만 맞는 것(422 {@code IDEMPOTENCY_KEY_REUSED}, 409 {@code IDEMPOTENCY_IN_PROGRESS},

@@ -15,8 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-04 다시 찍기로 {@code replaced}가 된 사진에는 업로드 완료를 받지 않는다(docs/work/2026-11-05-photo-capture/spec.md
- * "POST /photos/{photoId}/uploaded"). 상태와 작업 행은 읽는 API가 없어 DB로 본다.
+ * CAP-04 다시 찍기로 {@code replaced}가 된 사진에는 업로드 완료를 받지 않는다. 상태와 작업 행은 읽는 API가 없어 DB로 본다.
  */
 class Cap04RetakenUploadedTest extends AcceptanceTest {
 

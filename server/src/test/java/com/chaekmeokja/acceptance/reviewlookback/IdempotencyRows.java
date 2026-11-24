@@ -10,8 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 완료의 멱등성 장부({@code idempotency_keys}) 줄을 DB에서 직접 보고 넣는다
- * (docs/work/2026-11-05-review-look-back/spec.md "POST /sessions/{sessionId}/review/complete"의 "장부", "데이터",
- * ADR 0010). 장부는 읽는 API가 없고, 처리 중({@code processing}) 줄은 요청이 끝나기 전 잠깐만 있어 API로 붙잡아 둘 수 없다.
+ * (ADR 0010). 장부는 읽는 API가 없고, 처리 중({@code processing}) 줄은 요청이 끝나기 전 잠깐만 있어 API로 붙잡아 둘 수 없다.
  * 엔드포인트 이름은 spec이 정한 {@code review-complete}다.
  */
 final class IdempotencyRows {

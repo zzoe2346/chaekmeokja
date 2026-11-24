@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * CAP-08 V8: 앱이 {@code clientOcr}의 모양을 OpenAPI 문서로, 상한을 {@code GET /app-config}의 {@code policies}로 안다
- * (docs/work/2026-11-11-worker-device-ocr/spec.md "서버 검사 (CAP-08)", Decisions의 OpenAPI 줄).
+ * (Decisions의 OpenAPI 줄).
  * <p>
  * OpenAPI는 저장소 문서({@code docs/common/openapi.yaml})를 본다. 서버가 만든 문서와 바이트가 같은지는 {@code OpenApiExportTest}가 본다. 스키마
  * 이름은 구현이 정하므로 이름에 기대지 않고 사진 등록 경로에서 {@code $ref}를 따라간다.

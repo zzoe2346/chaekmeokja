@@ -17,8 +17,8 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 제안 테스트의 준비: 되짚어 보기를 마친 세션(docs/work/2026-11-05-action-suggest/spec.md "Verify" 머리말).
- * 책·세션·사진·끝내기·임시 저장·완료는 API로 하고(docs/work/2026-11-05-review-look-back/spec.md), 워커가 쓰는 페이지 문장만
+ * 해보기 제안 테스트의 준비: 되짚어 보기를 마친 세션( 머리말).
+ * 책·세션·사진·끝내기·임시 저장·완료는 API로 하고, 워커가 쓰는 페이지 문장만
  * {@link WorkerResults}로 쓴다. 다른 패키지의 같은 도우미는 package-private이라 필요한 만큼 따로 둔다.
  * <p>
  * 사진은 한 장(쪽수 {@link #PAGE})이고, 문장 글을 정해 표시 없는 페이지 문장으로 쓴 뒤 문장마다 한 문장 범위로 골라 마친다.

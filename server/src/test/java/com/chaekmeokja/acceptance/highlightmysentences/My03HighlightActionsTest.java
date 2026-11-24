@@ -23,8 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-03 문장 상세의 해보기: 이 문장이 출처인 저장한 해보기({@code todo}·{@code done}, 지운 것 빼고), {@code saved_at} 내림차순
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "GET /highlights/{highlightId}"). 해보기는 제안 LLM을 거쳐 만들므로
+ * MY-03 문장 상세의 해보기: 이 문장이 출처인 저장한 해보기({@code todo}·{@code done}, 지운 것 빼고), {@code saved_at} 내림차순. 해보기는 제안 LLM을 거쳐 만들므로
  * {@link ActionLlmTest}를 바탕으로 한다.
  */
 class My03HighlightActionsTest extends ActionLlmTest {

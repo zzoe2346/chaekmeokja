@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 사진 테스트의 준비에 쓰는 책 요청(docs/work/2026-11-04-book-library/spec.md).
+ * 사진 테스트의 준비에 쓰는 책 요청.
  * 다른 패키지의 같은 이름 도우미는 package-private이라 필요한 만큼 따로 둔다.
  */
 final class BookRequests {

@@ -18,8 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * AUTH-04 동의 기록 칼럼이 {@code agreed_at} 하나로 정리되고, 옛 행의 확인 시각이 그대로 옮겨진다
- * (docs/work/2026-11-16-user-agreement-two-checks/spec.md "데이터", V5).
+ * AUTH-04 동의 기록 칼럼이 {@code agreed_at} 하나로 정리되고, 옛 행의 확인 시각이 그대로 옮겨진다.
  * <p>
  * API로 만들 수 없어 DB로 직접 하는 것:
  * <ul>

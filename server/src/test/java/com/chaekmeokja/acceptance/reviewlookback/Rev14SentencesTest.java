@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-14 표시하지 않은 문장도 고른다: {@code GET /photos/{photoId}/sentences}가 페이지 문장 전체를 {@code idx} 순으로,
- * 표시·추천 꼬리표와 함께 준다(docs/work/2026-11-05-review-look-back/spec.md "GET /photos/{photoId}/sentences").
+ * 표시·추천 꼬리표와 함께 준다.
  * <p>
  * 워커 결과는 {@link WorkerResults}가 워커처럼 DB에 쓴다. 다시 찍기는 API({@code replacesPhotoId})로 한다.
  */

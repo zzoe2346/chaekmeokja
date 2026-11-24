@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 임시 저장 요청(docs/work/2026-11-05-review-look-back/spec.md "PUT /sessions/{sessionId}/review/photos/{photoId}")과
+ * 임시 저장 요청과
  * 조회의 {@code If-None-Match}("GET /sessions/{sessionId}/review"의 {@code ETag}).
  */
 final class DraftRequests {

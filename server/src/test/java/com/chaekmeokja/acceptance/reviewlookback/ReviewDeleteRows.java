@@ -5,8 +5,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 책 지우기(LIB-05) 뒤 사진에서 나온 행이 함께 지워졌는지 DB에서 직접 본다(docs/work/2026-11-05-review-look-back/spec.md
- * "다시 찍기와 지우기"). 지운 뒤에는 사진·세션 행이 없어 공개 ID로 잇는 조회로는 "없음"을 가릴 수 없으므로, 지우기 전에 사진의 내부 ID를
+ * 책 지우기(LIB-05) 뒤 사진에서 나온 행이 함께 지워졌는지 DB에서 직접 본다. 지운 뒤에는 사진·세션 행이 없어 공개 ID로 잇는 조회로는 "없음"을 가릴 수 없으므로, 지우기 전에 사진의 내부 ID를
  * 받아 두고 그 ID로 센다. 세 표 모두 읽는 API가 없다.
  */
 final class ReviewDeleteRows {

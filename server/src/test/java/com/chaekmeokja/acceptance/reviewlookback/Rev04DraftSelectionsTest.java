@@ -20,8 +20,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-04·13 고른 범위를 임시 저장하고 이어서 한다: {@code PUT /sessions/{sessionId}/review/photos/{photoId}}가 사진 한 장의
- * 선택을 통째로 바꾸고 조회의 {@code draft}로 돌려준다. 틀린 범위는 {@code 422 INVALID_SELECTION}
- * (docs/work/2026-11-05-review-look-back/spec.md "PUT /sessions/{sessionId}/review/photos/{photoId}").
+ * 선택을 통째로 바꾸고 조회의 {@code draft}로 돌려준다. 틀린 범위는 {@code 422 INVALID_SELECTION}.
  * <p>
  * 사진은 표준 사진(문장 10개, {@link WorkerResults#standardPhoto})이다. 행 수와 실패 뒤 저장된 값은 {@link DraftRows}로 DB에서 본다.
  */

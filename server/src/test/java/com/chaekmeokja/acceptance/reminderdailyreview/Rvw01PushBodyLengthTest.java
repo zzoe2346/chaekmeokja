@@ -12,8 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * P-RVW-06 푸시 본문의 문장은 150자까지, 넘으면 앞 150자에 {@code …}를 붙인다(docs/work/2026-11-06-reminder-daily-review/spec.md
- * "푸시 보내기" 본문, "정책"). APNs 본문 한도 4KB를 넘지 않는다.
+ * P-RVW-06 푸시 본문의 문장은 150자까지, 넘으면 앞 150자에 {@code …}를 붙인다( 본문, "정책"). APNs 본문 한도 4KB를 넘지 않는다.
  * <p>
  * 긴 문장은 {@code PATCH /highlights/{id}}(MY-05)로 고쳐 만든다. 고친 글은 1000자까지 받는다({@code highlight-edit-max-length}). 되짚어 보기
  * 직접 입력은 500자까지라 1000자 문장을 만들 수 없다. 푸시는 보일 글(고친 글)을 보내므로 세 길이를 모두 같은 방법으로 만든다. DB 도우미는 쓰지

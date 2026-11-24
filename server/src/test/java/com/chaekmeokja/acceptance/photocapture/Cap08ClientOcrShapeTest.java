@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * CAP-08 사용자가 보낸 기기 OCR 결과는 정해진 모양일 때만 저장된다. {@code POST /sessions/{sessionId}/photos}의
- * {@code clientOcr} (docs/work/2026-11-11-worker-device-ocr/spec.md "clientOcr 모양 (version 1)", "서버 검사 (CAP-08)").
+ * {@code clientOcr} .
  * <p>
  * 어기면 {@code 422 VALIDATION_FAILED}, {@code details.fields.clientOcr}, 사진 행 없음. 사진 행과 저장된 {@code client_ocr}는
  * 읽는 API가 없어 DB로 본다({@link PhotoRows}). 같은 세션에 같은 {@code shotOrder}는 409라, 보낼 때마다 새 {@code shotOrder}를 쓴다.

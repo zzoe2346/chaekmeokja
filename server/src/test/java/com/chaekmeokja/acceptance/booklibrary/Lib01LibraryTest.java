@@ -16,8 +16,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-01 사용자는 서재에서 읽고 있는 책과 다 읽은 책 수를 본다. {@code GET /library}
- * (docs/work/2026-11-04-book-library/spec.md "GET /library").
+ * LIB-01 사용자는 서재에서 읽고 있는 책과 다 읽은 책 수를 본다. {@code GET /library}.
  */
 class Lib01LibraryTest extends AcceptanceTest {
 

@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * REV-12 완료하면 사진마다 임시 저장(없으면 표시 묶음)이 {@code confirmed}, 보여 줬지만 고르지 않은 표시·추천이 {@code dismissed}로
- * 남는다(docs/work/2026-11-05-review-look-back/spec.md "POST /sessions/{sessionId}/review/complete", "확정 규칙 (사진 한 장)").
+ * 남는다.
  * 표준 사진: 1·2번 형광펜 묶음(opencv), 6번 밑줄 묶음(llm), 추천은 5·8번(2번은 표시라 빠짐).
  */
 class Rev12CompleteRulesTest extends AcceptanceTest {

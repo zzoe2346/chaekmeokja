@@ -17,8 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 한 계정을 지우다 실패하면 그 계정의 행은 모두 그대로이고 다음 실행에서 지워진다. 다른 계정은 영향받지 않는다
- * (docs/work/2026-11-14-user-account-purge/spec.md "흐름" 3·4, V5). 실패는 테스트 DB 트리거로 만든다({@link PurgeRows#blockSessionDelete}).
+ * P-DATA-01 한 계정을 지우다 실패하면 그 계정의 행은 모두 그대로이고 다음 실행에서 지워진다. 다른 계정은 영향받지 않는다. 실패는 테스트 DB 트리거로 만든다({@link PurgeRows#blockSessionDelete}).
  */
 class PData01PurgeFailureTest extends AcceptanceTest {
 

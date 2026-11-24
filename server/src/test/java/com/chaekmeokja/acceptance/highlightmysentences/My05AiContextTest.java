@@ -20,8 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * AI로 고치기에 보내는 글(R2): 지금 보이는 글과 같은 사진의 앞뒤 2문장만. 사용자 ID·이메일·책 제목은 보내지 않는다
- * (docs/work/2026-11-05-highlight-my-sentences/spec.md "POST …/ai-correction"의 "맥락"·"LLM"). 맥락 문장은 페이지 문장
+ * AI로 고치기에 보내는 글(R2): 지금 보이는 글과 같은 사진의 앞뒤 2문장만. 사용자 ID·이메일·책 제목은 보내지 않는다. 맥락 문장은 페이지 문장
  * ({@code page_sentences})의 {@code idx}로 정하므로 글이 {@link WorkerResults#text(int)}인 문장 10개(0~9) 사진을 쓴다.
  * 가짜가 받은 입력의 모양은 {@link com.chaekmeokja.acceptance.support.FakeTextCorrector}에 있다.
  */

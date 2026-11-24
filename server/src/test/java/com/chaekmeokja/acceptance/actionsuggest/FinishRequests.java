@@ -20,8 +20,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 골라 저장하기·넘기기 요청(docs/work/2026-11-05-action-suggest/spec.md
- * "POST /sessions/{sessionId}/action-suggestions/finish")과 응답 읽기, 그리고 그 앞의 준비(제안 세 개를 받아 둔 세션).
+ * 골라 저장하기·넘기기 요청과 응답 읽기, 그리고 그 앞의 준비(제안 세 개를 받아 둔 세션).
  * <p>
  * 본문은 {@code {"accept": [{"suggestionId": "ac_…", "content": "고친 문구"}, {"suggestionId": "ac_…"}]}}이다.
  */

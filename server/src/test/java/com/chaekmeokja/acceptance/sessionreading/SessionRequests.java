@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 독서 세션 인수 테스트가 함께 쓰는 요청(docs/work/2026-11-05-session-reading/spec.md).
+ * 독서 세션 인수 테스트가 함께 쓰는 요청.
  */
 final class SessionRequests {
 

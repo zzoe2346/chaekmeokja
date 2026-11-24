@@ -18,7 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RVW-01 한 행은 최대 한 번 보낸다(docs/work/2026-11-06-reminder-daily-review/spec.md "푸시 보내기" 선점, ADR 0026, 위험: 중복).
+ * RVW-01 한 행은 최대 한 번 보낸다( 선점, ADR 0026, 위험: 중복).
  * 보내기 전에 {@code pending → sending}을 조건부 UPDATE로 선점해 커밋하고, 트랜잭션 밖에서 APNs를 부른다. 결과는 기기들을 모아 정한다.
  * <p>
  * 겹침은 가짜 APNs가 이 테스트 토큰의 첫 요청을 붙잡은 동안({@link FakeApns#hold}) 다른 {@code tick}을 돌려 만든다.

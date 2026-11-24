@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * AUTH-04 처음 가입한 사용자는 이용약관과 개인정보 처리방침 두 버전에만 동의한다. 나이 확인과 AI 처리 안내 버전은 받지도 요구하지도
  * 않는다(AUTH-05 결번). {@code GET /app-config}의 {@code agreements}, {@code POST /me/agreements}, {@code GET /me}의
- * {@code agreements} (docs/work/2026-11-16-user-agreement-two-checks/spec.md "Design", V1~V3, V6, V20, V21). 지금 버전은 서버
+ * {@code agreements} . 지금 버전은 서버
  * 설정의 약관·처리방침 {@code 2026-10-01}이다.
  */
 class Auth04TwoVersionsTest extends AcceptanceTest {

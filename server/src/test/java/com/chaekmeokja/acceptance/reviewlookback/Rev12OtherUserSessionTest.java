@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 남의 세션에는 조회·임시 저장·완료가 닿지 않는다(docs/work/2026-11-05-review-look-back/spec.md 각 API의 "남의 세션은 404").
+ * 남의 세션에는 조회·임시 저장·완료가 닿지 않는다( 각 API의 "남의 세션은 404").
  */
 class Rev12OtherUserSessionTest extends AcceptanceTest {
 

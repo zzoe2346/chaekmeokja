@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-04 사용자는 책 하나를 모아 본다. {@code GET /books/{bookId}}(docs/work/2026-11-04-book-library/spec.md).
+ * LIB-04 사용자는 책 하나를 모아 본다. {@code GET /books/{bookId}}.
  */
 class Lib04BookDetailTest extends AcceptanceTest {
 

@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 되짚어 보기를 마친 세션은 사진을 더 받지 않는다(docs/work/2026-11-05-review-look-back/spec.md "세션 쪽 바뀌는 것"
+ * 되짚어 보기를 마친 세션은 사진을 더 받지 않는다(
  * {@code Sessions.addPhoto}, docs/common/conventions.md 세션 {@code done}의 두 가지). 사진 없이 끝난 {@code done}은 그대로 받고,
  * 같은 키 재등록은 세션 검사보다 먼저라 200이다.
  */

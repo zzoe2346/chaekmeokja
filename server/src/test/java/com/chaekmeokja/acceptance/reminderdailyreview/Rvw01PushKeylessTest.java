@@ -26,8 +26,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 
 /**
- * RVW-01 APNs 키가 비면 서버는 뜨고, 푸시를 실제로 보내지 않고 보낸 셈으로 친다(docs/work/2026-11-06-reminder-daily-review/spec.md
- * "APNs 연결", ADR 0026 "흉내"). 키는 {@link ApnsKeylessTest}가 비운다. 이 바탕은 V39와 컨텍스트를 함께 써서 APNs 주소도 비어 있다.
+ * RVW-01 APNs 키가 비면 서버는 뜨고, 푸시를 실제로 보내지 않고 보낸 셈으로 친다(ADR 0026 "흉내"). 키는 {@link ApnsKeylessTest}가 비운다. 이 바탕은 V39와 컨텍스트를 함께 써서 APNs 주소도 비어 있다.
  * 서버가 그래도 보내려 하면 빈 키로 서명하지 못해 행이 sent가 되지 않는다.
  * <p>
  * 바탕이 달라 {@link ReminderPushTest}의 준비를 쓸 수 없어 같은 순서(전날 12:00 가입, 설정, 문장 하나, 기기 하나)를 여기에 둔다.

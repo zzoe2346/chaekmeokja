@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * LIB-05 책을 지우면 그 책 세션 사진에서 나온 {@code page_sentences}·{@code review_drafts}·{@code highlights} 행도 함께 지워진다
- * (docs/work/2026-11-05-review-look-back/spec.md "다시 찍기와 지우기", 세 표의 {@code ON DELETE CASCADE}).
+ * (세 표의 {@code ON DELETE CASCADE}).
  * 두 책 모두 마친 세션(문장·확정 행)과 {@code reviewing} 세션(임시 저장 행)을 하나씩 두어, 완료가 임시 저장을 남기든 지우든
  * 세 표 모두 "지운 책은 없음"과 "다른 책 그대로"를 볼 수 있게 한다.
  */

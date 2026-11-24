@@ -22,8 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문장 상세의 {@code actions}를 보려고 해보기를 만든다(docs/work/2026-11-05-action-suggest/spec.md "POST …/action-suggestions",
- * "POST …/finish", "PATCH /actions/{actionId}", "DELETE /actions/{actionId}"). {@code actionsuggest} 패키지의 같은 도우미는
+ * 문장 상세의 {@code actions}를 보려고 해보기를 만든다. {@code actionsuggest} 패키지의 같은 도우미는
  * package-private이라 따로 둔다.
  * <p>
  * 저장한 해보기({@code todo}·{@code done}·지운 것)는 API로 만든다. 아래 둘만 SQL로 쓴다.

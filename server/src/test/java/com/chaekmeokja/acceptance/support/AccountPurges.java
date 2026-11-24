@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import org.springframework.context.ApplicationContext;
 
 /**
- * 계정 완전 삭제 작업을 테스트가 직접 한 번 돌린다(docs/work/2026-11-14-user-account-purge/spec.md "흐름", "Verify" 머리말).
+ * 계정 완전 삭제 작업을 테스트가 직접 한 번 돌린다( 머리말).
  * 예약은 {@link AcceptanceTest}가 {@code chaekmeokja.account-purge.enabled=false}로 끈다. 저절로 돌면 있던 테스트가 지운 계정의 행이
  * 사라지고, 시계를 움직이는 시나리오가 흔들리기 때문이다.
  * <p>

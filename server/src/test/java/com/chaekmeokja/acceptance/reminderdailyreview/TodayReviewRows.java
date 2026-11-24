@@ -21,7 +21,7 @@ import com.chaekmeokja.acceptance.support.TestClock;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 서재의 오늘의 복습(docs/work/2026-11-06-reminder-daily-review/spec.md "GET /library의 todayReview")을 DB에서 함께 본다.
+ * 서재의 오늘의 복습을 DB에서 함께 본다.
  * <ul>
  * <li>{@code reviews} 행의 {@code public_id}와 {@code highlight_id}: 응답의 {@code reviewId}가 그날 행 것인지, 책을 지운 뒤
  * {@code highlight_id}가 정말 null이 됐는지(SET NULL)는 API로 볼 수 없다</li>

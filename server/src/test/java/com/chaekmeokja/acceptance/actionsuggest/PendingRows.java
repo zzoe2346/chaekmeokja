@@ -9,7 +9,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 서재 {@code pending}과 책 지우기에서 API에 나오지 않는 행을 DB에서 본다(docs/work/2026-11-05-action-suggest/spec.md "데이터").
+ * 서재 {@code pending}과 책 지우기에서 API에 나오지 않는 행을 DB에서 본다.
  * <ul>
  * <li>{@code action_suggestion_states.generated_at}은 응답에 없다(V50: 다시 제안해도 그대로인지).</li>
  * <li>책을 지우면 세션 행도 사라져 공개 ID로는 남은 행을 찾을 수 없다. 그래서 지우기 전에 내부 ID를 잡아 두고, 그 ID로 남은 행을 센다(V53).</li>

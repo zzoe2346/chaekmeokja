@@ -13,8 +13,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * 실제 에러 응답이 저장소 OpenAPI 문서의 {@code ErrorResponse} 스키마에 맞는다
- * (docs/work/2026-11-08-common-openapi-export/spec.md V8).
+ * 실제 에러 응답이 저장소 OpenAPI 문서의 {@code ErrorResponse} 스키마에 맞는다.
  */
 class ErrorResponseSchemaTest extends AcceptanceTest {
 

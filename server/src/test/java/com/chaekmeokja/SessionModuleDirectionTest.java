@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 독서 세션이 생긴 뒤의 모듈 방향(ADR 0008, docs/work/2026-11-05-session-reading/spec.md "모듈").
+ * 독서 세션이 생긴 뒤의 모듈 방향(ADR 0008).
  * library → session → book, library → book만 있고 거꾸로는 없다. 책 상세를 library가 모으는 이유가 이것이다.
  */
 class SessionModuleDirectionTest {
