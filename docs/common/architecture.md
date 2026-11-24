@@ -1,6 +1,6 @@
 # 아키텍처
 
-- 데이터 모델: 서버 Flyway 마이그레이션 · API 공통 규칙: [`conventions.md`](conventions.md) · 설계 결정: [`decisions/`](../dev/decisions/README.md)
+- 데이터 모델: 서버 Flyway 마이그레이션 · API 공통 규칙: [`server/CLAUDE.md`](../../server/CLAUDE.md) "API 규칙" · 설계 결정: [`decisions/`](../dev/decisions/README.md)
 
 ## 구성
 

@@ -12,7 +12,6 @@ docs/
 │   ├── concept.md           컨셉, 타깃, 차별점, MVP 범위, 톤
 │   └── metrics.md           성공 지표, 검증할 가설
 ├── common/                  여러 기능이 같이 쓰는 지침. 고쳐 쓴다
-│   ├── conventions.md       공통 API 규칙, 엔드포인트 표, 상태 값, 에러 코드, 앱 설정
 │   ├── openapi.yaml         API 명세. 서버 테스트가 만든다
 │   └── architecture.md      구성도, 모듈 경계, 작업 처리 정책(P-JOB)
 ├── legal/                   사이트(jeongseonghun.com/chaekmeokja)에 올리는 처리방침·약관·지원 페이지 원본. 사이트에는 복사본
@@ -31,7 +30,7 @@ docs/
 
 | 언제 | 볼 문서 |
 | --- | --- |
-| 기능을 구현·테스트할 때 | Linear 이슈(완료 기준) + 그 기능의 코드와 테스트 + `common/conventions.md` |
+| 기능을 구현·테스트할 때 | Linear 이슈(완료 기준) + 그 기능의 코드와 테스트 + `server/CLAUDE.md` "API 규칙" |
 | 테이블을 만들 때 | 서버 Flyway 마이그레이션 |
 | 구조·기술 선택이 궁금할 때 | `common/architecture.md`, `dev/decisions/` |
 | 방향이 헷갈릴 때 | `product/concept.md` |

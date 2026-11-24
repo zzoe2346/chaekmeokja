@@ -1,7 +1,7 @@
 package com.chaekmeokja.session.domain;
 
 /**
- * 세션 상태(conventions.md "상태 값"). API와 DB에는 {@link #value()}(소문자)로 나간다.
+ * 세션 상태. API와 DB에는 {@link #value()}(소문자)로 나간다.
  */
 public enum SessionStatus {
 

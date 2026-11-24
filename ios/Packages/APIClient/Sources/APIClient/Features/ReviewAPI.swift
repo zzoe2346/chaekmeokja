@@ -12,7 +12,7 @@ public struct ReviewRange: Sendable, Equatable, Hashable, Codable {
     }
 }
 
-/// 되짚어 보기 사진 상태(`conventions.md` "상태 값").
+/// 되짚어 보기 사진 상태(서버 `PhotoStatus`).
 public enum ReviewPhotoStatus: String, Sendable, Equatable {
     case registered
     case queued

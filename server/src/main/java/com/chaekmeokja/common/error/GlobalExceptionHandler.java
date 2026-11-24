@@ -20,7 +20,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * 모든 에러를 {@code { code, message, details }}로 바꾼다. code는 conventions.md 에러 표에 있는 것만 쓴다.
+ * 모든 에러를 {@code { code, message, details }}로 바꾼다. code는 {@link ErrorCode}에 있는 것만 쓴다.
  * <p>
  * 표에 없는 프레임워크 오류(405 메서드, 415 Content-Type, 파라미터 누락·형식·검증)는 {@code 400 BAD_REQUEST}로 모은다.
  * 표 밖의 code를 만들지 않기 위해서다. 위에서 따로 받지 않은 Spring MVC 예외는 {@link org.springframework.web.ErrorResponse}로
@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
-		// 앱은 details.fields로 칸 아래에 안내한다(conventions.md VALIDATION_FAILED)
+		// 앱은 details.fields로 칸 아래에 안내한다(ErrorCode.VALIDATION_FAILED)
 		Map<String, String> fields = new LinkedHashMap<>();
 		for (FieldError error : e.getBindingResult().getFieldErrors()) {
 			fields.putIfAbsent(error.getField(), error.getDefaultMessage());

@@ -7,7 +7,7 @@ package com.chaekmeokja.photo;
  * @param publicId 사진의 공개 ID(ph_…)
  * @param sessionId 세션의 내부 ID
  * @param pageNumber 없으면 {@code null}
- * @param status 사진 상태 값(conventions.md "상태 값")
+ * @param status 사진 상태 값({@code PhotoStatus})
  */
 public record PhotoRef(long id, String publicId, long sessionId, int shotOrder, Integer pageNumber, String status) {
 }

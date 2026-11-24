@@ -72,12 +72,27 @@ src/main/java/com/chaekmeokja/
 ## 코딩 규칙
 
 - `ArchitectureRulesTest`가 막는 것: 컨트롤러 경로의 `/v1`(`common.web.ApiPathConfig`가 붙인다), API 응답 속 엔티티(DTO로 옮긴다), application 밖 `@Transactional`, `Instant.now()`·`Clock.systemUTC()` 직접 호출(주입한 `Clock`을 쓴다). 실패 메시지가 고치는 법을 말한다.
-- 에러는 `ErrorCode` enum(`conventions.md` "에러 코드" 표와 1:1) + `BusinessException` + 전역 핸들러. 응답은 `{ code, message, details }`.
-- 외부에 노출하는 ID는 `bk_`, `se_`, `ph_` 같은 접두어 + 임의 문자열(`public_id` 칼럼). DB PK(bigint)는 밖으로 내보내지 않는다.
-- 시간은 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`.
+- 에러는 `ErrorCode` enum + `BusinessException` + 전역 핸들러. 코드마다 언제 쓰는지와 앱이 할 일은 `ErrorCode`의 상수 주석.
+- 시간은 코드에서 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`.
 - 정책 숫자(사진 50장, 다시 제안 3회 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
 - `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 장부로 처리하고, 사진 등록만 `page_images.idempotency_key`로 같은 사진을 찾아 새 업로드 주소를 준다([ADR 0010](../docs/dev/decisions/0010-idempotency.md)).
 - 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
+
+## API 규칙
+
+계약은 서버가 만드는 `docs/common/openapi.yaml`과 `ErrorCode`. 아래는 모든 엔드포인트가 같이 따르는 것.
+
+| 항목 | 규칙 |
+| --- | --- |
+| 인증 | `Authorization: Bearer <access token>`. 인증이 필요 없는 건 로그인·갱신·`GET /app-config`뿐 |
+| 성공 응답 | 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
+| 에러 응답 | HTTP 상태 + `{ code, message, details }`. `message`는 화면에 바로 띄울 문장, 앱의 분기는 `code`로 |
+| 페이지네이션 | 커서 방식 `?cursor=&limit=`. 마지막 페이지면 `nextCursor: null`. `limit`이 숫자가 아니거나 범위 밖이면 `422 VALIDATION_FAILED`(맞추어 주지 않는다), 받은 적 없는 `cursor`는 `400 BAD_REQUEST`. 커서는 불투명 문자열이고 내부 bigint를 넣지 않는다(`common.pagination`) |
+| 멱등성 | `Idempotency-Key`(클라이언트 UUID)를 받는 엔드포인트는 같은 사용자·엔드포인트·키로 다시 오면 첫 응답을 그대로 돌려준다. 처리 중이면 `409 IDEMPOTENCY_IN_PROGRESS`, 같은 키에 다른 본문이면 `422 IDEMPOTENCY_KEY_REUSED`([ADR 0010](../docs/dev/decisions/0010-idempotency.md)) |
+| ID | 외부 ID는 문자열(`bk_`, `se_`, `ph_` 같은 종류 접두어 + 임의값, `public_id` 칼럼). DB PK(bigint)는 밖으로 내보내지 않는다 |
+| 시간 | ISO 8601 UTC(`2026-10-24T01:14:00Z`). 사용자 현지 시각이 필요한 것만 `"21:00"` + `timeZone` |
+| 부분 수정 | `PATCH`는 보낸 필드만 바꾼다 |
+| 남의 리소스 | 다른 사용자의 리소스는 `404 NOT_FOUND`(있는지 알리지 않는다). `403`을 쓰지 않는다 |
 
 ## 데이터베이스
 

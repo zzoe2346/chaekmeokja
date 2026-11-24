@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 앱을 열 때 처음 부르는 설정(인증 없음). 정책 값을 앱 심사 없이 서버에서 바꾸기 위해 있다(conventions.md "GET /app-config").
+ * 앱을 열 때 처음 부르는 설정(인증 없음). 정책 값을 앱 심사 없이 서버에서 바꾸기 위해 있다.
  */
 @RestController
 @RequestMapping("/app-config")

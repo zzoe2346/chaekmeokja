@@ -17,7 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * 모든 응답에 {@code X-Request-Id}를 붙이고 로그 MDC({@code requestId})에도 넣는다.
- * 앱이 에러를 알릴 때 이 값으로 서버 로그를 찾는다(conventions.md "에러 코드").
+ * 앱이 에러를 알릴 때 이 값으로 서버 로그를 찾는다({@link com.chaekmeokja.common.error.ErrorCode#INTERNAL}).
  * <p>
  * 들어온 값이 짧은 영숫자·하이픈이면 그대로 쓰고(앱·프록시와 같은 ID로 추적), 아니면 새로 만든다.
  * 아무 문자열이나 받으면 로그에 그대로 찍히기 때문이다.

@@ -47,7 +47,7 @@ final class BookPickerModel {
         self.onAddBook = onAddBook
     }
 
-    /// 목록 한 쪽 크기(`conventions.md` "페이지네이션" 기본값).
+    /// 목록 한 쪽 크기(서버 `?limit` 기본값).
     private static let pageSize = 20
 
     var finishedHeaderText: String? {

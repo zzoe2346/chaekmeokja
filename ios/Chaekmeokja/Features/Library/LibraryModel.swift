@@ -570,7 +570,7 @@ final class LibraryModel {
         Task { await load() }
     }
 
-    /// 목록 한 쪽 크기(`conventions.md` "페이지네이션" 기본값).
+    /// 목록 한 쪽 크기(서버 `?limit` 기본값).
     private static let pageSize = 20
 
     var todayReview: Library.TodayReview? { library?.todayReview }
