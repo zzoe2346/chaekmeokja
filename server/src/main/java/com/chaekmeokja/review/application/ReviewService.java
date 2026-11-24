@@ -48,7 +48,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
+ * 되짚어 보기. 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
  * 문장 글은 로그에 남기지 않는다.
  */
 @Service

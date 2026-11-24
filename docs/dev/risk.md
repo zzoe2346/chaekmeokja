@@ -2,8 +2,8 @@
 
 백엔드를 설계하거나 코드를 볼 때, 틀리면 크게 다치는 곳을 모은 기준이다. 이 앱에 한정하지 않은 일반 기준이고, 줄마다 근거 자료를 단다(맨 아래 "근거").
 
-- **설계할 때**: `/design`은 여기 걸리는 결정을 위험 라운드에서 선택지와 장단점으로 보여 사람과 정하고, spec Decisions에 `(위험: <이름>)`로 적는다. 그리고 "물어볼 질문"을 spec Verify의 시나리오로 바꿔, 대조군과 짝으로 적는다([`testing.md`](testing.md) "Expectations and controls").
-- **리뷰할 때**: 의심 신호에 걸린 줄마다 확인하는 Verify ID와 테스트를 댄다. Verify에 없는 위험이면 `/build`가 고칠지 둘지 정해 작업 폴더 `report.md`의 Risk decisions에 적는다. 고치지 않은 "높음"이면 `/ship`이 고치지 않고 멈춘다(`/ship` "걸렸을 때").
+- **이슈를 쓸 때**: `/issue`는 여기 걸리는 결정을 선택지와 장단점으로 보여 사람과 정하고, 이슈 Agent notes에 `(위험: <이름>)`로 적는다. 그리고 "물어볼 질문"을 Done when의 시나리오로 바꿔, 대조군과 짝으로 적는다([`testing.md`](testing.md) "Expectations and controls").
+- **리뷰할 때**: risk-reviewer가 의심 신호에 걸린 줄마다 확인하는 테스트를 댄다. 테스트가 없는 위험이면 `/work`가 고치거나 PR 본문 Not tested에 남긴다. block 항목이면 `block`을 붙인다(`docs/dev/git.md` "머지").
 - 이 앱에서 이미 정한 설계는 ADR(`decisions/`)에 있다. 이 문서는 무엇을 의심할지만 말한다.
 - 실제로 찾은 문제는 이 표가 아니라 [`lessons.md`](lessons.md)에 쌓는다.
 

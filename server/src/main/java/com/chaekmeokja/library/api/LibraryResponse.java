@@ -29,7 +29,7 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 				library.recentHighlights().stream().map(RecentHighlight::from).toList());
 	}
 
-	/** 오늘의 복습(RVW-04, docs/work/2026-11-06-reminder-daily-review/spec.md). 없으면 {@code null} */
+	/** 오늘의 복습(RVW-04). 없으면 {@code null} */
 	record TodayReviewItem(String reviewId, ReviewHighlightItem highlight) {
 
 		static TodayReviewItem from(TodayReviewLine line) {
@@ -53,7 +53,7 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 
 	}
 
-	/** 열린 세션({@code docs/work/2026-11-05-session-reading/spec.md} "GET /library의 openSession"). 없으면 {@code null} */
+	/** 열린 세션. 없으면 {@code null} */
 	record OpenSessionItem(String id, String bookId, Instant startedAt, int photoCount) {
 
 		static OpenSessionItem from(OpenSession session) {
@@ -64,8 +64,8 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 	}
 
 	/**
-	 * 정리할 독서 한 줄. {@code review} 줄은 사진 수({@code docs/work/2026-11-05-review-look-back/spec.md}), {@code action} 줄은
-	 * 제안 수({@code docs/work/2026-11-05-action-suggest/spec.md})를 갖는다. 그 줄에 없는 칸은 내보내지 않는다.
+	 * 정리할 독서 한 줄. {@code review} 줄은 사진 수, {@code action} 줄은
+	 * 제안 수를 갖는다. 그 줄에 없는 칸은 내보내지 않는다.
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	record PendingItem(String type, String sessionId, String bookTitle, @Nullable Integer photoCount, @Nullable Integer remainingPhotoCount,

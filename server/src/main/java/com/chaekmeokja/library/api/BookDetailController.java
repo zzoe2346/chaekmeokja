@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 책 상세. 책과 그 책의 세션을 모으므로 library가 맡는다(docs/work/2026-11-05-session-reading/spec.md
- * "GET /books/{bookId}의 sessions"). 나머지 {@code /books} API는 book의 {@code BookController}에 있다.
+ * 책 상세. 책과 그 책의 세션을 모으므로 library가 맡는다. 나머지 {@code /books} API는 book의 {@code BookController}에 있다.
  */
 @RestController
 @RequestMapping("/books")

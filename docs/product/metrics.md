@@ -71,7 +71,7 @@ Oct 23, 2026 · @SeongHun
 
 ## 이벤트 정의
 
-이벤트 목록과 속성은 개발 문서 [`common/events.md`](../common/events.md)로 옮겼다.
+이벤트 수집은 아직 만들지 않았다. 옛 이벤트 정의는 git 태그 `workflow-v1`에 보관되어 있다.
 
 ## 검증할 가설
 

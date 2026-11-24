@@ -71,7 +71,7 @@ extension AppConfig {
     }
 }
 
-/// 올리는 JPEG → `clientOcr` version 1 JSON(docs/work/2026-11-11-worker-device-ocr/spec.md "앱 (CAP-07)").
+/// 올리는 JPEG → `clientOcr` version 1 JSON.
 ///
 /// 좌표는 왼쪽 위 원점, 소수 4자리. 글은 로그에 남기지 않는다.
 struct ClientOcrMaker: Sendable {

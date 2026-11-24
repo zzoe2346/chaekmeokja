@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 사진(docs/work/2026-11-05-photo-capture/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
+ * 사진. 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의 sub(us_…)다.
  */
 @RestController
 class PhotoController {

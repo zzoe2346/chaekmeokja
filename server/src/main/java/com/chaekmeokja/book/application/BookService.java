@@ -34,8 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 책 추가·조회·고치기·지우기({@code POST /books}, {@code GET /books}, {@code DELETE /books/{bookId}}, 고치기는
- * {@link com.chaekmeokja.book.Books#change}로 library의 {@code PATCH /books/{bookId}}가 부른다,
- * docs/work/2026-11-04-book-library/spec.md).
+ * {@link com.chaekmeokja.book.Books#change}로 library의 {@code PATCH /books/{bookId}}가 부른다).
  * 남의 책과 없는 책은 같은 404 NOT_FOUND다(있는지 알려 주지 않는다).
  */
 @Service

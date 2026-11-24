@@ -43,7 +43,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 해보기 제안 받기(docs/work/2026-11-05-action-suggest/spec.md, ADR 0014). 선점(트랜잭션 A) → LLM(트랜잭션 밖) → 저장(트랜잭션 B,
+ * 해보기 제안 받기(ADR 0014). 선점(트랜잭션 A) → LLM(트랜잭션 밖) → 저장(트랜잭션 B,
  * 시도 번호 확인). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다. 문장 글과 제안 글은 로그에 남기지 않는다.
  */
 @Service

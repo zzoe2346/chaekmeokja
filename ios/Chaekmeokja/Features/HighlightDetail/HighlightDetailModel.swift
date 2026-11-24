@@ -141,7 +141,7 @@ final class HighlightDetailModel {
 
     var bookTitle: String? { detail?.book?.title }
 
-    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 책 제목만, 책이 없으면 nil(design-system.md 출처 줄).
+    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 책 제목만, 책이 없으면 nil.
     var sourceLine: String? {
         guard let title = bookTitle else { return nil }
         guard let page = detail?.page else { return title }

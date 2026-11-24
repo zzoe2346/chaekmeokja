@@ -108,7 +108,7 @@ private struct ActionDetailContent: View {
         ) {
             ActionDetailEditSheet(model: model)
         }
-        // 무언가 사라지는 확인은 가운데 알림창(design-system.md "확인 창").
+        // 무언가 사라지는 확인은 가운데 알림창.
         .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
             Button("취소", role: .cancel) {}
             Button("지우기", role: .destructive) { Task { await model.delete() } }

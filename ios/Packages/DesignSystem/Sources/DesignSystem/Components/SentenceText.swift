@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 한글을 단어 단위로 줄바꿈하는 문장 글자(`design-system.md` "한글 줄바꿈은 단어 단위로").
+/// 한글을 단어 단위로 줄바꿈하는 문장 글자.
 ///
 /// SwiftUI `Text`에는 단어 단위 줄바꿈 설정이 없어 "시작하게"가 "시 / 작하게"로 끊긴다. 보이지 않는 단어 이음
 /// 문자(U+2060)도 `Text`가 따르지 않았다. 그래서 `UILabel`의 `lineBreakStrategy = .hangulWordPriority`를 쓴다.

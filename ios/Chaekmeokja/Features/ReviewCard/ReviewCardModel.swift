@@ -81,7 +81,7 @@ final class ReviewCardModel: Identifiable {
         detail.map { "\u{201C}\($0.text)\u{201D}" }
     }
 
-    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 제목만(design-system.md 출처 줄).
+    /// 출처 줄 "책 제목, 132쪽". 쪽수가 없으면 제목만.
     var sourceLine: String? {
         guard let detail else { return nil }
         return Self.source(title: detail.book?.title, page: detail.page)

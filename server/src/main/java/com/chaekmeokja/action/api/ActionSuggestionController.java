@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 해보기 제안(docs/work/2026-11-05-action-suggest/spec.md). 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의
+ * 해보기 제안. 로그인이 필요하다. {@link Principal}의 이름은 액세스 토큰의
  * sub(us_…)다.
  */
 @RestController

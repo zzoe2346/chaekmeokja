@@ -55,7 +55,7 @@ chaekmeokja:
     max-photos-per-session: 50
     blur-warn-below: 0.3 # P-CAP-02, 임시 값. 시험 촬영으로 다시 정한다
     max-action-suggestions: 3
-    max-regenerations: 1 # P-ACT-02, 무료 크레딧 기간(docs/work/2026-11-13-action-cost-guard)
+    max-regenerations: 1 # P-ACT-02, 무료 크레딧 기간
     manual-text-max-length: 1000
     action-content-max-length: 200
     action-restore-seconds: 600
@@ -79,28 +79,28 @@ chaekmeokja:
     # P-SES-02. 시작 후 이 시간이 지나면 세션이 끝난 것으로 닫고, 읽은 시간도 여기서 끊는다. 앱에 내려주지 않는다
     session-auto-end-after: 6h
     book-detail-sessions-limit: 20 # LIB-04, 넘으면 sessionTotal로 전체 수만 보인다
-    # 사진(docs/work/2026-11-05-photo-capture/spec.md "설정"). 앱에 내려주지 않는다
+    # 사진. 앱에 내려주지 않는다
     photo-max-bytes: 8MB # 넘으면 413 PHOTO_TOO_LARGE
     photo-upload-url-ttl: 10m # 업로드 주소 유효 시간
-    # 기기 OCR clientOcr(docs/work/2026-11-11-worker-device-ocr/spec.md "서버 검사"). 앱에도 내려준다
+    # 기기 OCR clientOcr. 앱에도 내려준다
     photo-client-ocr-max-bytes: 256KB # 직렬화 길이
     photo-client-ocr-max-lines: 300
     photo-client-ocr-max-words-per-line: 120
     photo-client-ocr-max-line-chars: 500 # 한글 한 글자를 1자로 센다
     storage-deletion-interval: 5m # 저장소 파일 지우기 주기
     storage-deletion-batch: 100 # 한 번에 지우는 파일 수
-    # 되짚어 보기(docs/work/2026-11-05-review-look-back/spec.md "설정")
+    # 되짚어 보기
     review-recommended-max: 2 # P-REV-02, 앱에 내려주지 않는다
     review-manual-texts-max: 10 # P-REV-04, 사진 한 장의 직접 입력 수
     photo-view-url-ttl: 5m # REV-07 원본 보기 주소, 앱에 내려주지 않는다
     idempotency-ttl: 24h # ADR 0010 장부 보관, 앱에 내려주지 않는다
     library-pending-limit: 20 # REV-13, 앱에 내려주지 않는다
-    # 해보기 제안(docs/work/2026-11-05-action-suggest/spec.md "설정"). 앱에 내려주지 않는다
+    # 해보기 제안. 앱에 내려주지 않는다
     action-llm-timeout: 10s # ACT-04, 넘으면 503 ACTION_UNAVAILABLE
     action-source-input-max: 30 # LLM에 주는 문장 수
     action-llm-calls-max: 3 # P-ACT-04, 세션당 실제 LLM 호출(실패 포함)
     action-generating-stale-after: 30s # 이만큼 지난 generating은 다음 요청이 가져간다(ADR 0014)
-    # 내 문장(docs/work/2026-11-05-highlight-my-sentences/spec.md "설정")
+    # 내 문장
     highlight-search-max-length: 100 # MY-02 q 길이, 앱에 내려주지 않는다
     highlight-edit-max-length: 1000 # MY-05 고친 글 길이
     similar-max: 3 # P-MY-01, 앱에 내려주지 않는다
@@ -110,21 +110,21 @@ chaekmeokja:
     ai-correction-max-change-ratio: 0.2 # P-MY-04, 길이 차이가 max(5자, 이 비율)를 넘으면 버린다
     ai-correction-timeout: 10s # 넘으면 503 AI_CORRECTION_UNAVAILABLE
     library-recent-highlights-limit: 5 # LIB-01 recentHighlights 수
-    # 오늘의 복습(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 앱에 내려주지 않는다
+    # 오늘의 복습. 앱에 내려주지 않는다
     review-push-late-limit: 1h # P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다
     review-push-max-attempts: 3 # P-RVW-05, 확실히 안 간 실패(연결 실패, 429, 500, 503)만 한 행에 모두 이만큼
     review-push-body-max-chars: 150 # P-RVW-06, 넘으면 이 길이까지 자르고 … (APNs 본문 4KB)
-    # 계정 완전 삭제(docs/work/2026-11-14-user-account-purge/spec.md "설정"). 앱에 내려주지 않는다
+    # 계정 완전 삭제. 앱에 내려주지 않는다
     account-purge-within: 7d # P-DATA-01, 지운 계정을 이 안에 완전히 지운다. 넘긴 계정이 남으면 ERROR 로그
     # 지운 뒤 이만큼 기다렸다 지운다. session-auto-end-after·photo-upload-url-ttl 이상, account-purge-within 미만이어야 서버가 뜬다
     account-purge-after: 1d
-  # 계정 완전 삭제 예약 작업(docs/work/2026-11-15-user-account-purge-daily/spec.md "설정"). 테스트는 enabled=false로 끄고 직접 부른다
+  # 계정 완전 삭제 예약 작업. 테스트는 enabled=false로 끄고 직접 부른다
   account-purge:
     cron: "0 0 3 * * *" # 하루 한 번 03:00. 놓친 실행은 다시 하지 않는다
     zone: Asia/Seoul # cron을 읽는 시간대. 저장·전달 시각은 UTC 그대로
     enabled: true
     batch-size: 20 # 고르기 쿼리 한 번이 가져오는 계정 수. 한 번 실행은 고를 것이 없을 때까지 돈다
-  # 오늘의 복습 예약 작업(docs/work/2026-11-06-reminder-daily-review/spec.md "설정"). 테스트는 tick-enabled=false로 끄고 직접 부른다
+  # 오늘의 복습 예약 작업. 테스트는 tick-enabled=false로 끄고 직접 부른다
   reminder:
     tick-interval: 1m
     tick-enabled: true

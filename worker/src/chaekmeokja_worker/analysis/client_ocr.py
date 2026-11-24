@@ -1,6 +1,6 @@
 """앱이 보낸 기기 OCR 결과(`page_images.client_ocr`, version 1) → 줄과 단어 상자(WRK-07, WRK-08).
 
-모양은 docs/work/2026-11-11-worker-device-ocr/spec.md "clientOcr 모양 (version 1)".
+모양은.
 서버가 받을 때 모양과 범위를 검사하지만(CAP-08), 옛 규칙으로 저장된 값과 DB에 직접 들어간 값이 있어 다시 본다.
 서버 규칙(상한 숫자는 뺌)에 더해 단어 글을 이은 것이 줄 글과 같은지,
 이미지 크기가 받은 사진을 바로 세운 크기와 같은지 본다.

@@ -1,36 +1,27 @@
 # docs/CLAUDE.md — 문서 고치기
 
-루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙입니다. 이 폴더가 기준 문서이고, claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않습니다. 예외로 화면 시안은 claude.ai 캔버스가 기준입니다(`design/README.md`).
+루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙입니다. 사실(API 모양, 테이블, 화면, 토큰)의 기준은 코드이고, 이 폴더에는 코드가 말해 주지 않는 "왜"와 판단만 둡니다. claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않습니다.
 
 ## 한 사실은 한 곳에
 
 같은 내용을 두 곳에 쓰면 하나만 고쳐져 어긋난다. 다른 곳에서는 링크로 가리킨다.
 
-| 무엇 | 기준 문서 |
+| 무엇 | 기준 |
 | --- | --- |
-| 기능 동작, 완료 기준, 정책 값(P-), API 요청·응답 | 그 기능의 가장 최근 `work/<날짜>-<도메인>-<이름>/` |
+| 할 일, 동작, 완료 기준 | Linear 이슈(팀 SEO) |
+| API 요청·응답 | 서버 코드가 만드는 `common/openapi.yaml` |
 | 공통 에러 코드, 상태 값, 앱 설정 | `common/conventions.md` |
-| 테이블과 칼럼 | `common/data-model.md` |
+| 테이블과 칼럼 | 서버 Flyway 마이그레이션 |
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
-| 화면 목록, 탭, 화면별 API, 시안 지도(보드 이름) | `common/screens.md` |
-| 화면 시안 | claude.ai 캔버스 "작업 중" 페이지. 저장소에는 보드 이름만 |
-| 화면 문구, 화면 표기, 디자인 규칙 | `design/design-system.md` |
-| 이벤트 | `common/events.md` |
+| 위험한 곳 | `dev/risk.md` |
 | 테스트 쓰는 법, 커밋 뒤 고치기, 테스트 함정 | `dev/testing.md` |
 | 아직 정하지 않은 것 | `open-questions.md` |
 
 ## 바꿀 때 같이 고칠 곳
 
-- **정책 값**: 작업 spec의 정책 표 → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면) → 서버 `application.yml`(코드가 있으면).
-- **동작**: `/design`으로 새 작업 폴더를 만든다(`work/README.md`). 머지된 폴더는 고치지 않는다(report.md의 `Reviewed:` 줄만 몰아 보기 PR이 바꾼다). API 계약을 바꾸면 이미 나간 앱이 깨지는지 spec에 적는다.
-- **테이블**: `common/data-model.md`의 ERD와 설명을 함께.
-- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 기획 결정은 작업 폴더 spec에, 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
-- **디자인**: 순서는 `design/README.md` "바꿀 때".
-
-## ID
-
-- 기능 ID(`REV-14`)와 정책 ID(`P-REV-03`)는 테스트의 `@DisplayName`에 들어간다(`dev/testing.md`). 지운 ID는 "(결번)"으로 남기고 다시 쓰지 않는다.
-- 새 동작을 더하면 새 ID를 붙인다. 읽는 법은 `work/README.md`.
+- **정책 값**: 서버 `application.yml` → `common/conventions.md` "앱 설정"의 `policies`(앱이 쓰는 값이면).
+- **동작**: Linear 이슈로 시작한다(`/issue`). API 계약을 바꾸면 이미 나간 앱이 깨지는지 이슈에 적는다.
+- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 
 ## 쓰는 법
 

@@ -167,7 +167,7 @@ private struct HighlightDetailContent: View {
                 PhotoThumbnail(state: model.photoState)
                     .task { await model.loadThumbnail() }
             }
-            // 출처와 날짜는 한 줄, 날짜가 오른쪽(design-system.md 출처 줄, QA13-08).
+            // 출처와 날짜는 한 줄, 날짜가 오른쪽(QA13-08).
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                 if let source = model.sourceLine {
                     Text(source).font(.subheadline.weight(.semibold))

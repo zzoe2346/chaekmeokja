@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@code GET /me}, {@code PATCH /me/settings}, {@code POST /me/agreements}(docs/work/2026-11-04-user-settings/spec.md).
+ * {@code GET /me}, {@code PATCH /me/settings}, {@code POST /me/agreements}.
  */
 @Service
 public class MeService {
