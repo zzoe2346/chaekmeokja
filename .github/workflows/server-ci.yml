@@ -65,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       # Testcontainers는 러너의 Docker로 PostgreSQL(pgvector)을 띄운다
       - run: ./gradlew test
-      # /ship이 받아 Verify ID마다 "실행됐고 통과했는지" 본다(scripts/ship_check.py --junit auto)
+      # pr-check가 받아 Verification 표의 테스트가 "실행됐고 통과했는지" 본다
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -78,7 +78,7 @@ jobs:
           name: test-report
           path: server/build/reports/tests/test
 
-  # /ship·/queue·pr-check가 쓰는 검사 스크립트 시험. 필수 검사는 아니다(스크립트를 바꾸는 PR은 사람이 머지한다)
+  # pr-check·red_check가 쓰는 검사 스크립트 시험. 필수 검사는 아니다(스크립트를 바꾸는 PR은 block이다)
   scripts-test:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
@@ -93,4 +93,3 @@ jobs:
       - run: python3 -I scripts/test_scripts.py -v
       # pr_check.py와 .claude/hooks 시험
       - run: python3 -I scripts/test_pr_check.py -v
-      - run: python3 -I scripts/check_docs.py

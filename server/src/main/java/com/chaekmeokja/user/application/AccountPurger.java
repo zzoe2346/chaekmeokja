@@ -19,10 +19,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 지운 계정의 데이터를 완전히 지운다(SET-05, P-DATA-01, docs/work/2026-11-14-user-account-purge/spec.md "흐름").
+ * 지운 계정의 데이터를 완전히 지운다(SET-05, P-DATA-01).
  * <ol>
  * <li>{@code deleted_at}이 {@code account-purge-after}보다 오래된 계정을 지운 순으로 {@code batch-size}개씩 골라, 더 고를 것이 없을 때까지
- * 간다(docs/work/2026-11-15-user-account-purge-daily/spec.md "흐름")</li>
+ * 간다</li>
  * <li>계정마다 트랜잭션 하나: 사용자 행을 {@code FOR UPDATE SKIP LOCKED}로 잡고, {@link AccountPurging}을 내 데이터를 가진 모듈이
  * 지우게 한 뒤, 동의 기록·기기·사용자 행을 지운다</li>
  * <li>한 계정이 실패하면 그 계정만 되돌리고 예외 종류와 내부 ID만 남긴 뒤 다음 계정으로 간다. 실패한 계정은 세지 않고 그 뒤에서 더

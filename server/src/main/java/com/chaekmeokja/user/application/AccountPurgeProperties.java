@@ -10,7 +10,7 @@ import org.springframework.scheduling.support.CronExpression;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * 계정 완전 삭제 예약 작업({@code chaekmeokja.account-purge.*}, docs/work/2026-11-15-user-account-purge-daily/spec.md "설정").
+ * 계정 완전 삭제 예약 작업({@code chaekmeokja.account-purge.*}).
  * 기다리는 기간과 기한은 정책 값이라 {@code chaekmeokja.policies}에 있다.
  * <p>
  * {@code cron}과 {@code zone}은 여기서 검사한다. {@code @Scheduled}의 검사는 예약 빈이 있을 때({@code enabled=true})만 돌아서,

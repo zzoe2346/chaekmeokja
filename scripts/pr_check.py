@@ -10,7 +10,7 @@ PR 코드를 체크아웃하거나 실행하지 않는다. GitHub API로 PR 메�
     python3 -I scripts/pr_check.py --fixture FILE.json      # 시험용. API 대신 JSON을 읽는다
 
     --apply  block 항목에 걸리면 PR에 block 라벨을 붙이고, 판정을 커밋 상태(pr-check)로 남긴다
-    --merge  판정이 통과면 squash 머지한다(초안, main이 아닌 기준, 옛 흐름 work/ 브랜치는 하지 않는다).
+    --merge  판정이 통과면 squash 머지한다(초안, main이 아닌 기준은 하지 않는다).
              워크플로는 늘 붙인다. 저장소 변수 PR_CHECK_MERGE=false일 때만 빼서 멈춘다
 
 출력: 줄마다 `FAIL|BLOCK|WAIT|NOTE|PASS <검사> <내용>`. 끝에 요약 한 줄.
@@ -103,7 +103,7 @@ SCHEMA_DANGER = re.compile(
     r'|\bDELETE\s+FROM\b|(?<!ON )\bUPDATE\s+\w+|\bSET\s+NOT\s+NULL\b'
     r'|\bALTER\s+COLUMN\s+\S+\s+(SET\s+DATA\s+)?TYPE\b', re.I)
 
-# 판정 줄로 보는 것(ship_check.py 검사 2와 같다). 머지된 테스트 파일에서 이런 줄을 지우거나 고치면 block
+# 판정 줄로 보는 것. 머지된 테스트 파일에서 이런 줄을 지우거나 고치면 block
 JUDGMENT = re.compile(
     r'assert|expect|isEqualTo|isOk|isCreated|isNoContent|isNotFound|status\(|hasSize|contains|isEmpty|isTrue|isFalse'
     r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
@@ -668,15 +668,9 @@ def main(argv=None):
             ap.error("--repo와 --pr, 또는 --fixture")
         pr = source.pr()
         res = Result()
-        old_flow = pr["head"]["ref"].startswith("work/")
-        if old_flow:
-            # 옛 흐름(작업 폴더 스택)은 /ship이 본다. 5단계에서 이 줄을 지운다
-            res.add("NOTE", "skip", "옛 흐름 스택(work/)은 /ship이 본다")
-            verdict, need_label = "success", False
-        else:
-            need_label = run_checks(source, res)
-            verdict = res.verdict()
-        text = "옛 흐름(/ship)이 본다" if old_flow else summary(res)
+        need_label = run_checks(source, res)
+        verdict = res.verdict()
+        text = summary(res)
         print("== %s: %s" % (verdict, text))
         url = None
         if os.environ.get("GITHUB_RUN_ID"):
@@ -687,7 +681,7 @@ def main(argv=None):
                 source.add_label(BLOCK)
             source.set_status(verdict, text, url)
         if a.merge and verdict == "success":
-            if pr["draft"] or pr["base"]["ref"] != "main" or old_flow or pr.get("state", "open") != "open":
+            if pr["draft"] or pr["base"]["ref"] != "main" or pr.get("state", "open") != "open":
                 print("== 머지하지 않는다(초안, main이 아닌 기준, 옛 흐름, 닫힘 중 하나)")
             else:
                 source.merge()

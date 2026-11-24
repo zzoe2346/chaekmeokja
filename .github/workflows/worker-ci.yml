@@ -2,7 +2,6 @@
 #
 # server-ci.yml과 같은 모양이다. 워크플로 단위 paths 필터를 쓰지 않고, changes 잡이 바뀐 경로를 보고
 # worker-test를 if로 건너뛴다(건너뛴 잡은 필수 검사에서 통과로 친다). 그래서 changes 자체도 필수 검사다.
-# 값의 출처는 docs/work/2026-11-05-worker-foundation/spec.md "도구 PR이 쓸 것".
 name: worker-ci
 
 on:
@@ -68,7 +67,7 @@ jobs:
       # Testcontainers가 러너의 Docker로 PostgreSQL(pgvector)과 SeaweedFS를 띄운다. Voyage는 가짜 서버라 키가 필요 없다
       - name: 테스트
         run: uv run pytest --junitxml=build/test-results/TEST-worker.xml
-      # /ship이 받아 Verify ID마다 "실행됐고 통과했는지" 본다(scripts/ship_check.py --junit auto)
+      # pr-check가 받아 Verification 표의 테스트가 "실행됐고 통과했는지" 본다
       - if: always()
         uses: actions/upload-artifact@v4
         with:
