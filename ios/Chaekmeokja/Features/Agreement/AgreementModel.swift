@@ -47,10 +47,8 @@ final class AgreementModel {
             errorMessage = nil
         } catch AgreementError.versionChanged {
             errorMessage = "약관이 바뀌었어요. 확인하고 다시 시작하기를 눌러 주세요"
-        } catch APIError.network {
-            errorMessage = "인터넷에 연결되어 있지 않아요"
         } catch {
-            errorMessage = "확인하지 못했어요. 다시 해 주세요"
+            errorMessage = ErrorText.message(for: error, failed: .confirm)
         }
     }
 

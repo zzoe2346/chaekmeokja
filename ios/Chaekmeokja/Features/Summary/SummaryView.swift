@@ -49,7 +49,7 @@ struct SummaryView: View {
         case .loading:
             // 로딩은 body가 가운데에 따로 그린다.
             EmptyView()
-        case .failed:
+        case .failed, .notFound:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 Text(model.statusTitle ?? "").font(.headline)
                 Button("다시 해 보기") { Task { await model.retry() } }

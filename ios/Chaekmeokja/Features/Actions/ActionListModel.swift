@@ -10,11 +10,7 @@ import UIKit
 @MainActor
 @Observable
 final class ActionListModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     /// 빈 상태와 불러오지 못함의 문구.
     struct Message: Equatable {
@@ -119,7 +115,7 @@ final class ActionListModel {
 
     var failure: Message? {
         guard phase == .failed else { return nil }
-        return Message(title: "해보기를 불러오지 못했어요", detail: "잠시 뒤에 다시 해 주세요")
+        return Message(title: "해보기를 불러오지 못했어요", detail: ErrorText.retryLater)
     }
 
     // MARK: 불러오기

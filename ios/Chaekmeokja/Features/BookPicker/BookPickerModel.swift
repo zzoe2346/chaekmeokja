@@ -141,10 +141,8 @@ final class BookPickerModel {
         } catch APIError.server(status: 404, _, _) {
             message = "책을 찾지 못했어요"
             await reloadReading()
-        } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            message = ErrorText.message(for: error)
         }
     }
 

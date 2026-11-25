@@ -8,11 +8,7 @@ import UserNotifications
 @MainActor
 @Observable
 final class SettingsModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     private(set) var phase: Phase = .loading
     private(set) var reviewEnabled = false

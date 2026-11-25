@@ -43,7 +43,7 @@ private struct SettingsContent: View {
 
     var body: some View {
         switch model.phase {
-        case .failed:
+        case .failed, .notFound:
             ContentUnavailableView {
                 Label("설정을 불러오지 못했어요", systemImage: "exclamationmark.triangle")
             } description: {

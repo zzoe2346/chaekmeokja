@@ -8,13 +8,7 @@ import Observation
 @MainActor
 @Observable
 final class BookDetailModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        /// 책이 404. 지웠거나 없는 책이다.
-        case notFound
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     /// "독서 기록" 줄 하나.
     struct SessionRow: Equatable, Identifiable {
@@ -455,10 +449,8 @@ final class BookDetailModel {
             editTitleError = "이미 서재에 있는 책이에요"
         } catch APIError.server(status: 422, _, let message) {
             editError = message
-        } catch APIError.network {
-            editError = "인터넷에 연결되어 있지 않아요"
         } catch {
-            editError = "고치지 못했어요. 다시 해 주세요"
+            editError = ErrorText.message(for: error, failed: .edit)
         }
     }
 
@@ -528,10 +520,8 @@ final class BookDetailModel {
             presentSession(.reading(sessionId: sessionId))
         } catch APIError.server(status: 404, _, _) {
             phase = .notFound
-        } catch APIError.network {
-            startReadingError = "인터넷에 연결되어 있지 않아요"
         } catch {
-            startReadingError = "잠시 뒤에 다시 해 주세요"
+            startReadingError = ErrorText.message(for: error)
         }
     }
 

@@ -296,7 +296,7 @@ final class ActionSuggestModel {
         }
     }
 
-    static let saveFailedBanner = "저장하지 못했어요. 다시 해 주세요"
+    static let saveFailedBanner = ErrorText.failed(.save)
     static let inProgressBanner = "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
 
     // MARK: 다시 제안

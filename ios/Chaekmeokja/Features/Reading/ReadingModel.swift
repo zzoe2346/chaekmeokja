@@ -79,11 +79,8 @@ final class ReadingModel {
         } catch APIError.server(status: 404, _, _) {
             onNotFound()
             return
-        } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
-            return
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            message = ErrorText.message(for: error)
             return
         }
         switch loaded.status {
@@ -192,10 +189,8 @@ final class ReadingModel {
             await routeAfterEnd(status: ended.status)
         } catch APIError.server(status: 404, _, _) {
             onNotFound()
-        } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            message = ErrorText.message(for: error)
         }
     }
 
