@@ -1,23 +1,28 @@
-# worker/CLAUDE.md — Python 분석 워커
+---
+paths:
+  - "worker/**"
+---
 
-루트 `CLAUDE.md`에 더해, `worker/`에서 일할 때 지키는 규칙입니다. 큐 가져가기와 결과 저장 뼈대는 `src/chaekmeokja_worker/`에 있고, 문장 내용을 만드는 분석(OCR, 표시 판별, 추천)은 아직 정하지 않은 것이 많습니다.
+# 워커 (Python 분석 워커)
+
+루트 `CLAUDE.md`에 더해, `worker/`에서 일할 때 지키는 규칙이다. 테스트는 `worker-tests.md`, 위험 신호는 `risk.md`. 큐 가져가기와 결과 저장 뼈대는 `src/chaekmeokja_worker/`에 있고, 문장 내용을 만드는 분석(OCR, 표시 판별, 추천)은 아직 정하지 않은 것이 많습니다.
 
 ## 하는 일
 
 찍은 사진 한 장마다:
 
-1. 앱이 보낸 OCR(`client_ocr`)을 읽어 페이지 문장 목록을 만든다. 못 쓰면 Vision(macOS, `WORKER_VISION_FALLBACK`) 또는 `low_ocr`([ADR 0032](../docs/dev/decisions/0032-ocr-on-device.md)).
-2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM([ADR 0002](../docs/dev/decisions/0002-mark-detection-rule-first.md)). 1차 지원은 형광펜과 진한 펜 밑줄([ADR 0003](../docs/dev/decisions/0003-mvp-mark-scope.md)).
-3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**([ADR 0007](../docs/dev/decisions/0007-recommend-without-marks.md)).
+1. 앱이 보낸 OCR(`client_ocr`)을 읽어 페이지 문장 목록을 만든다. 못 쓰면 Vision(macOS, `WORKER_VISION_FALLBACK`) 또는 `low_ocr`(ADR 0032).
+2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM(ADR 0002). 1차 지원은 형광펜과 진한 펜 밑줄(ADR 0003).
+3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**(ADR 0007). 고른 순위와 프롬프트 버전은 `page_sentences`에 남기고, 서버가 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 정한 수만큼 추천으로 준다(P-REV-02, 서버 `review-recommended-max`).
 
-문장 임베딩도 워커가 만든다(`docs/common/architecture.md` "구성").
+문장 임베딩도 워커가 만든다(`embed_highlight` 작업).
 
 ## 서버와의 경계
 
-- 서버와는 PostgreSQL 작업 큐와 테이블로만 통신한다([ADR 0004](../docs/dev/decisions/0004-db-job-queue.md)).
+- 서버와는 PostgreSQL 작업 큐와 테이블로만 통신한다(ADR 0004).
 - **스키마는 서버의 Flyway가 소유한다.** 워커는 마이그레이션을 만들지 않는다. 테이블이 더 필요하면 서버 쪽 작업으로 요청한다.
-- 작업을 가져가는 방식, 재시도, 타임아웃의 정책 값은 `docs/common/architecture.md` "작업 처리 정책"(P-JOB-01~03).
-- **결과는 DB에 직접 쓴다**([ADR 0012](../docs/dev/decisions/0012-worker-writes-db.md)). 가져가기·재시도는 [ADR 0011](../docs/dev/decisions/0011-job-queue-lease.md). 한 작업의 결과와 작업 완료는 한 트랜잭션으로 쓰고, 시도 번호(`attempts`)가 내 것일 때만 쓴다.
+- 작업 처리 정책: 분석 작업은 제한 시간을 넘으면 실패로 보고 재시도한다(P-JOB-01). 계속 실패하면 낮은 인식으로 처리해 앱이 REV-08 화면을 띄운다(P-JOB-02).
+- **결과는 DB에 직접 쓴다**(ADR 0012). 가져가기·재시도는 ADR 0011. 한 작업의 결과와 작업 완료는 한 트랜잭션으로 쓰고, 시도 번호(`attempts`)가 내 것일 때만 쓴다.
 
 | 작업 | 쓰는 표와 칸 |
 | --- | --- |
@@ -33,7 +38,7 @@
 - LLM이 실패해도 문장 목록과 표시 판별 결과는 저장한다. 추천만 빈다(P-JOB-03).
 - 사진 이미지, 문장 본문을 로그에 남기지 않는다. 사진 ID와 숫자만.
 - 외부(Anthropic, Voyage)로 보내는 것을 바꾸면 처리방침 `docs/legal/privacy.md`의 AI 절을 같은 PR에서 고친다. 처리방침은 "문장 글자만, 사진 파일은 보내지 않음"이다. 사진을 보내는 `LlmPickAnalyzer`는 운영 기본값(`RuleFirstAnalyzer`)으로 두지 않는다.
-- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 `docs/dev/experiments.md`에 기록한다.
+- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 Linear 이슈에 남긴다. 실험으로 고른 값과 근거는 그 값을 쓰는 코드의 머리말·주석에(예: `marks.py`), 회귀 사진과 정답은 `tests/fixtures/`에 둔다.
 
 ## 도구와 명령어
 
@@ -47,10 +52,9 @@ uv run pytest                                        # 테스트 (Docker 필요:
 uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 ```
 
-- 테스트는 서버 마이그레이션 SQL을 그대로 적용한 실제 PostgreSQL로 돈다. 스키마 사본을 두지 않는다.
-- 테스트 이름은 `@pytest.mark.display("<상황> → <기대>")`(`docs/dev/testing.md` "Worker and iOS").
 - SQL은 `jobs.py`에만 둔다. 시각은 DB `now()`로 정하고 비교한다(워커 시계를 쓰지 않는다).
 - 정책 값(임대, 재시도 간격, 최대 횟수, 제한 시간)은 환경 변수에서 읽는다(`config.py`).
+- 의존성: `pyproject.toml`의 `[project] dependencies`와 `[dependency-groups]`에 더한 패키지는 PR에 이유를 적는다(`pyproject.toml`을 고치면 block).
 
 ## 폴더
 

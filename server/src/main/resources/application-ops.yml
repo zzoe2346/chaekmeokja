@@ -1,4 +1,4 @@
-# 운영 프로필(ops/compose.yml이 SPRING_PROFILES_ACTIVE=ops로 켠다). 운영 지표(SEO-95, docs/dev/ops.md "지표와 알림")
+# 운영 프로필(ops/compose.yml이 SPRING_PROFILES_ACTIVE=ops로 켠다). 운영 지표(SEO-95)
 #
 # 지표(/actuator/prometheus)는 관리 포트 8081에만 연다. Tunnel은 http://api:8080 만 가리키므로 밖에서 닿지 않는다.
 # compose 안의 prometheus만 server:8081을 긁는다. 8080에는 actuator가 없고, 헬스 체크만 /healthz로 남긴다(아래 additional-path).

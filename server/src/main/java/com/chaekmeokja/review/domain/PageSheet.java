@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 사진 한 장의 페이지 문장과 그 위의 규칙(spec "문장 범위"): 표시 묶음(P-REV-01), 추천(P-REV-02), 범위의 글.
+ * 사진 한 장의 페이지 문장과 그 위의 규칙: 표시 묶음(P-REV-01), 추천(P-REV-02), 범위의 글.
  */
 public final class PageSheet {
 

@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 복습 예약 작업 한 번(spec "예약 작업"). 살아 있는 사용자를 내부 ID 순으로 {@code batch-size}명씩 끝까지 돌며 오늘 행을 만들고,
+ * 복습 예약 작업 한 번. 살아 있는 사용자를 내부 ID 순으로 {@code batch-size}명씩 끝까지 돌며 오늘 행을 만들고,
  * 보낼 때가 된 행은 푸시를 보낸다({@link ReviewPusher}).
  * <p>
  * 여러 서버에서 동시에 돌아도 된다. 하루 한 행은 유일 인덱스가 막는다. 사용자 한 명이 실패해도 다음 사람으로 간다(로그는 예외 종류와 내부 ID만).

@@ -5,7 +5,7 @@
 - 기획 결정(동작, 정책 숫자)은 여기 쓰지 않고 Linear 이슈와 코드에 둡니다.
 - **잠정**은 방향은 정했지만 사람이 이해하고 설명할 수 있을 때까지 확정을 미룬 결정입니다. 구현은 잠정 ADR을 따르되, 그 영역을 구현하기 전에 "채택"으로 바꿉니다.
 - 번호는 다시 쓰지 않습니다. 결정을 바꾸면 새 파일을 만들고, 옛 파일의 상태를 "대체됨(→ 새 번호)"으로 바꿉니다.
-- 아직 정하지 않은 것은 [`../../open-questions.md`](../../open-questions.md)에 둡니다.
+- 아직 정하지 않은 것은 Linear Backlog 이슈(팀 SEO)에 둡니다.
 
 ## 형식
 
@@ -71,7 +71,7 @@
 | D08 | 작업 큐 임대 방식과 재시도 간격 | [0011](0011-job-queue-lease.md) |
 | D09 | 워커는 결과를 DB에 직접 씀 | [0012](0012-worker-writes-db.md) |
 | D10 | 표시 문장은 `page_sentences.mark_type`·`mark_group`, `highlights`는 확정 때만 | `2026-11-05-review-look-back`, ERD |
-| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `2026-11-05-photo-capture`, `2026-11-05-highlight-my-sentences`, `ios/CLAUDE.md`, ERD |
+| D11 | 썸네일은 앱이 만듦(서버 없음). 임베딩은 작업 종류로 같은 큐 | `2026-11-05-photo-capture`, `2026-11-05-highlight-my-sentences`, `.claude/rules/ios.md`, ERD |
 | D12 | 다시 찍은 사진은 바로 그 자리에 보이고, 교체된 사진은 50장에 세지 않음. 이전 사진은 `replaced`로 남기고 결과만 지움 | `2026-11-05-photo-capture`, P-CAP-04 |
 | D13 | 되짚어 보기 완료 트랜잭션 | [0013](0013-review-complete-transaction.md) |
 | D14 | 해보기 제안 동시성 | [0014](0014-action-suggestion-concurrency.md) |

@@ -47,7 +47,7 @@ import tools.jackson.databind.json.JsonMapper;
  * DB와 예약 작업은 테스트끼리 같이 쓰므로, 다른 테스트의 사용자도 같은 시각에 이 서버로 푸시를 받는다. 그래서 판정은 테스트가 만든 기기 토큰
  * ({@link #newToken()}, 테스트마다 새 임의 값)으로 걸러서 한다. 응답 모드와 기록은 테스트마다 지운다({@link #reset()}).
  * <p>
- * 서버 설정 이름({@link #serverProperties()})은 구현이 따라야 할 약속이다(spec "설정").
+ * 서버 설정 이름({@link #serverProperties()})은 구현이 따라야 할 약속이다.
  */
 public final class FakeApns {
 
@@ -171,7 +171,7 @@ public final class FakeApns {
 		return SHARED;
 	}
 
-	/** 서버가 APNs에 보내는 주소와 키. 구현은 이 이름의 설정을 읽어야 한다(spec "설정") */
+	/** 서버가 APNs에 보내는 주소와 키. 구현은 이 이름의 설정을 읽어야 한다 */
 	Map<String, String> serverProperties() {
 		Map<String, String> p = new LinkedHashMap<>();
 		p.put("chaekmeokja.push.apns.base-url", "http://localhost:" + server.getAddress().getPort());
@@ -233,7 +233,7 @@ public final class FakeApns {
 
 	/**
 	 * 이제부터 이 토큰으로 온 요청에 답하지 않고 연결을 바로 끊는다. 서버의 HTTP 클라이언트는 응답 줄을 하나도 받지 못한 채 연결이 닫힌
-	 * {@code IOException}을 받는다(연결 실패 흉내, spec V49 "가짜 서버를 닫음"). 가짜 서버 전체를 닫으면 같은 JVM의 다른 테스트가 함께 실패하므로
+	 * {@code IOException}을 받는다(연결 실패 흉내). 가짜 서버 전체를 닫으면 같은 JVM의 다른 테스트가 함께 실패하므로
 	 * 토큰별로 끊는다. 요청은 기록된다
 	 */
 	public void disconnect(String token) {

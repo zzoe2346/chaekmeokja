@@ -5,7 +5,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 되짚어 보기 조회의 모양(spec "GET /sessions/{sessionId}/review").
+ * 되짚어 보기 조회의 모양.
  *
  * @param pollAfterMs {@code queued}·{@code processing} 사진이 있을 때만, 없으면 {@code null}
  */

@@ -31,7 +31,7 @@ rel="${file#"$root"/}"
 case "$rel" in
   server/src/main/resources/db/migration/V*.sql)
     if git -C "$root" cat-file -e "origin/main:$rel" 2>/dev/null; then
-      deny "$rel 은 main에 들어간 마이그레이션이라 고치지 않는다. 새 버전 파일(V다음번호__설명.sql)을 만든다(server/CLAUDE.md). 원격 정보가 낡았을 수 있으니 판단은 git fetch 기준이다."
+      deny "$rel 은 main에 들어간 마이그레이션이라 고치지 않는다. 새 버전 파일(V다음번호__설명.sql)을 만든다. 원격 정보가 낡았을 수 있으니 판단은 git fetch 기준이다."
     fi
     ;;
 esac

@@ -2,7 +2,7 @@ package com.chaekmeokja.review.application;
 
 import java.util.List;
 
-/** 사진 한 장의 페이지 문장 전체(REV-14, spec "GET /photos/{photoId}/sentences") */
+/** 사진 한 장의 페이지 문장 전체(REV-14) */
 public record SentencesView(List<Sentence> sentences) {
 
 	/**

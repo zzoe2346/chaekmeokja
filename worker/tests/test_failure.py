@@ -419,7 +419,7 @@ def test_lease_and_retry_delay_follow_settings(db, make_queue):
         {
             "WORKER_JOB_LEASE_SECONDS": "10",
             "WORKER_RETRY_DELAYS_SECONDS": "5,6,7",
-            # 제한 시간은 임대보다 짧아야 시작한다(spec "설정")
+            # 제한 시간은 임대보다 짧아야 시작한다
             "WORKER_ANALYZE_TIMEOUT_SECONDS": "5",
             "WORKER_EMBED_TIMEOUT_SECONDS": "5",
         }

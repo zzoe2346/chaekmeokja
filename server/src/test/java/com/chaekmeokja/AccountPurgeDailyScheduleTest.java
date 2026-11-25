@@ -31,12 +31,12 @@ import org.springframework.scheduling.support.SimpleTriggerContext;
  * {@link AccountPurgeSettingsStartupTest}처럼 서버 전체({@link ChaekmeokjaApplication})를 {@link SpringApplicationBuilder}로 직접 띄우고,
  * 예약 작업 목록을 읽거나 뜨는지만 본 뒤 바로 닫는다. 예약을 켠 서버도 몇 초만 떠 있어 03:00 작업이 돌지 않는다.
  * <p>
- * DB는 테스트가 함께 쓰는 컨테이너({@link TestcontainersConfiguration#POSTGRES})에 주소로만 잇는다(컨테이너를 돌려주는 빈을 두지 않는다,
- * docs/dev/testing.md "Known pitfalls"). 오늘의 복습 예약은 끄고, 이벤트 다시 보내기를 끄며, 연결 풀 2·포트 0이다.
+ * DB는 테스트가 함께 쓰는 컨테이너({@link TestcontainersConfiguration#POSTGRES})에 주소로만 잇는다(컨테이너를 돌려주는 빈을 두지 않는다.
+ * 이 컨텍스트가 닫힐 때 컨테이너가 내려가 다른 테스트가 끊긴다). 오늘의 복습 예약은 끄고, 이벤트 다시 보내기를 끄며, 연결 풀 2·포트 0이다.
  */
 class AccountPurgeDailyScheduleTest {
 
-	/** 다음 실행 시각을 묻는 기준 시각(spec V3) */
+	/** 다음 실행 시각을 묻는 기준 시각 */
 	private static final Instant BASE = Instant.parse("2026-11-15T00:00:00Z");
 
 	/** 예약 작업 이름({@code ScheduledMethodRunnable}의 {@code 선언한 클래스.메서드})의 끝 */

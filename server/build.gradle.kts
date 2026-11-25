@@ -36,7 +36,7 @@ dependencies {
 	implementation("org.springframework.modulith:spring-modulith-starter-jdbc") // ReviewCompleted(HighlightsConfirmed) 기록과 다시 보내기, ADR 0013
 	// 사진 업로드 주소 서명(presigner 포함), 업로드 확인(HEAD), 파일 지우기. Spring Boot가 관리하지 않아 공식 SDK를 쓴다
 	implementation("software.amazon.awssdk:s3:2.54.0")
-	implementation("com.anthropic:anthropic-java:3.3.0") // 해보기 제안 LLM(spec R1)
+	implementation("com.anthropic:anthropic-java:3.3.0") // 해보기 제안 LLM
 	runtimeOnly("org.postgresql:postgresql")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -48,7 +48,7 @@ dependencies {
 	// ApplicationModules.verify()와 관계도. ArchUnit도 여기서 함께 들어온다(ArchitectureRulesTest가 쓴다)
 	testImplementation("org.springframework.modulith:spring-modulith-starter-test")
 	testImplementation("org.springframework.modulith:spring-modulith-docs")
-	// OpenAPI 문서 만들기(docs/common/openapi.yaml). 테스트에서만 쓴다: 운영 jar에 문서 주소가 생기지 않게(위험: 노출)
+	// OpenAPI 문서 만들기(server/openapi.yaml). 테스트에서만 쓴다: 운영 jar에 문서 주소가 생기지 않게(위험: 노출)
 	testImplementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0")
 	// 대표 응답을 문서 스키마(JSON Schema 2020-12)로 검증한다
 	testImplementation("com.networknt:json-schema-validator:3.0.9")
@@ -63,6 +63,6 @@ dependencyManagement {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
-	// 설정이 다른 테스트 컨텍스트는 캐시에 남는다(testing.md). 기본 512MB면 컨텍스트가 늘 때 OutOfMemoryError가 난다
+	// 설정이 다른 테스트 컨텍스트는 캐시에 남는다. 기본 512MB면 컨텍스트가 늘 때 OutOfMemoryError가 난다
 	maxHeapSize = "1g"
 }

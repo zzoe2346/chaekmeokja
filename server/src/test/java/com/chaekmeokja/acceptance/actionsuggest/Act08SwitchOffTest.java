@@ -23,13 +23,12 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 해보기 스위치를 끈 서버(ACT-08). 환경변수 대신 같은 설정 키로 끈다
- * (report.md Assumptions). 켠 서버의 대조는 {@link Act08SwitchOnTest}.
+ * 해보기 스위치를 끈 서버(ACT-08). 환경변수 대신 같은 설정 키로 끈다. 켠 서버의 대조는 {@link Act08SwitchOnTest}.
  * <p>
  * 가짜 LLM은 늘 답하게 둔다. 서버가 LLM을 부르면 200이 나와 503 판정이 실패한다.
  */
 // 스위치를 끄는 테스트 클래스는 모두 이 속성 묶음 그대로 써서 컨텍스트 하나를 함께 쓴다.
-// 테스트 DB 연결(상한 100)을 쥐고 있지 않게 쉬는 연결을 남기지 않는다(testing.md Known pitfalls)
+// 테스트 DB 연결(상한 100)을 쥐고 있지 않게 쉬는 연결을 남기지 않는다
 @TestPropertySource(properties = { "chaekmeokja.llm.action-suggest-enabled=false",
 		"spring.datasource.hikari.maximum-pool-size=2", "spring.datasource.hikari.minimum-idle=0",
 		"spring.datasource.hikari.idle-timeout=10000" })

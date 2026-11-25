@@ -1,4 +1,4 @@
-"""작업 하나 처리: 가져가기 → 종류별 처리(트랜잭션 밖) → 완료 쓰기(worker-foundation spec "한 작업의 흐름")."""
+"""작업 하나 처리: 가져가기 → 종류별 처리(트랜잭션 밖) → 완료 쓰기."""
 
 from __future__ import annotations
 

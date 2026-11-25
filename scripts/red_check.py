@@ -29,18 +29,18 @@ import xcresult_junit  # noqa: E402
 SUPPORT = "server/src/test/java/com/chaekmeokja/acceptance/support/"
 WORKER_TESTS = "worker/tests/"
 WORKER_SUPPORT = WORKER_TESTS + "support/"
-# worker-foundation spec "도구 PR이 쓸 것"의 테스트 명령과 같다. 결과 파일 이름이 다르고, 한 파일의 모으기 실패가
+# 워커 테스트 명령(uv run pytest)과 같다. 결과 파일 이름이 다르고, 한 파일의 모으기 실패가
 # 나머지 파일을 멈추지 않게 --continue-on-collection-errors를 붙인다
 WORKER_TEST_CMD = ["uv", "run", "pytest", "--continue-on-collection-errors",
                    "--junitxml=build/test-results/TEST-red.xml"]
 GIT = ["git", "-c", "color.ui=never", "-c", "core.quotepath=off"]
 IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/).*\.swift$')
-# ios/CLAUDE.md "명령"의 테스트 명령과 같다. 빌드 결과는 임시 worktree 안에 두어 끝나면 같이 지운다
+# .claude/rules/ios.md "명령"의 테스트 명령과 같다. 빌드 결과는 임시 worktree 안에 두어 끝나면 같이 지운다
 # (없으면 층마다 ~/Library/Developer/Xcode/DerivedData에 폴더가 하나씩 쌓인다)
 IOS_TEST_CMD = ["xcodebuild", "test", "-project", "Chaekmeokja.xcodeproj", "-scheme", "Chaekmeokja",
                 "-testPlan", "Chaekmeokja", "-destination", "platform=iOS Simulator,name=iPhone 17",
                 "-resultBundlePath", "build/test.xcresult", "-derivedDataPath", "build/DerivedData"]
-# 전체 iOS 테스트는 보통 10분 안에 끝난다. 남은 testmanagerd가 시뮬레이터를 잡으면 끝나지 않는다(ios/CLAUDE.md)
+# 전체 iOS 테스트는 보통 10분 안에 끝난다. 남은 testmanagerd가 시뮬레이터를 잡으면 끝나지 않는다
 IOS_TEST_TIMEOUT = 1800
 
 
@@ -126,7 +126,7 @@ def run_ios(tree, added_ios):
     try:
         p = subprocess.run(IOS_TEST_CMD, cwd=ios, capture_output=True, text=True, timeout=IOS_TEST_TIMEOUT)
     except subprocess.TimeoutExpired:
-        return None, "iOS 테스트가 %d초 안에 끝나지 않았다(멈춤, ios/CLAUDE.md 명령 절)" % IOS_TEST_TIMEOUT
+        return None, "iOS 테스트가 %d초 안에 끝나지 않았다(멈춤, 남은 testmanagerd가 시뮬레이터를 잡았을 수 있다)" % IOS_TEST_TIMEOUT
     output = p.stdout + p.stderr
     rows = []
     bundle = ios / "build" / "test.xcresult"

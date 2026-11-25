@@ -8,7 +8,7 @@ import com.chaekmeokja.common.error.ErrorCode;
 
 /**
  * 목록의 다음 페이지를 가리키는 커서: 마지막 항목의 (정렬 값, public_id). 앱에는 base64url로 감싼 불투명 문자열로 나간다.
- * 내부 bigint는 넣지 않는다(server/CLAUDE.md "API 규칙").
+ * 내부 bigint는 넣지 않는다. DB PK는 밖으로 내보내지 않는다.
  *
  * @param value 정렬 값(예: 시각의 ISO 문자열). 해석은 그 목록을 가진 모듈이 한다
  * @param id 마지막 항목의 public_id. 정렬 값이 같을 때 순서를 정한다

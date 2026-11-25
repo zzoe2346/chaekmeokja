@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 갈 곳 없는 사진을 큐에서 지우기(spec "등록 응답 처리", 완료 통보).
+/// 갈 곳 없는 사진을 큐에서 지우기(완료 통보).
 @Suite
 struct UploadDeadEndTests {
     @Test(

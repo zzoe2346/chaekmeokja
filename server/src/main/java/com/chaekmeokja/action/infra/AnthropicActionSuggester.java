@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Anthropic 공식 Java SDK로 해보기 제안을 받는다(spec R1). 클라이언트는 {@link LlmClient}(SDK 재시도 0번), 제한 시간은 {@code action-llm-timeout}.
+ * Anthropic 공식 Java SDK로 해보기 제안을 받는다. 클라이언트는 {@link LlmClient}(SDK 재시도 0번), 제한 시간은 {@code action-llm-timeout}.
  * 문장 글과 응답 글은 로그에 남기지 않고 토큰 수만 남긴다. 키가 비면 부르지 않고 실패한다.
  */
 @Component

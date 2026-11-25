@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 세션을 지울 때 그 세션의 사진을 치운다(LIB-05, spec "책 지우기"). 작업 행을 지우고, 원본 키를 지울 목록에 넣고, 사진 행을 지운다.
+ * 세션을 지울 때 그 세션의 사진을 치운다(LIB-05). 작업 행을 지우고, 원본 키를 지울 목록에 넣고, 사진 행을 지운다.
  * 분석 중이던 작업은 행이 사라졌으므로 워커의 쓰기가 0행이 되어 버려진다(ADR 0011·0012).
  */
 @Component

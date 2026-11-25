@@ -10,7 +10,7 @@ import ch.qos.logback.core.read.ListAppender;
 import org.slf4j.LoggerFactory;
 
 /**
- * 서버가 남긴 로그를 모은다. "로그에 문장 본문을 남기지 않는다"(루트 CLAUDE.md)는 HTTP로 볼 수 없어서, 같은 JVM에서 도는 서버의
+ * 서버가 남긴 로그를 모은다. "로그에 문장 본문을 남기지 않는다"는 HTTP로 볼 수 없어서, 같은 JVM에서 도는 서버의
  * 루트 로거(logback)에 목록 appender를 붙여 본다. 모든 스레드의 로그를 받는다.
  * <p>
  * 쓰는 법: {@code try (LogCapture logs = LogCapture.start()) { ... } logs.text()}. 모으는 것이 실제로 도는지는

@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Observation
 
-/// 앱 루트 상태와 시작 분기. 로그인 상태는 여기만 갖는다(spec Decisions).
+/// 앱 루트 상태와 시작 분기. 로그인 상태는 여기만 갖는다.
 @MainActor
 @Observable
 final class AppModel {
@@ -24,12 +24,12 @@ final class AppModel {
     private(set) var userID: String? {
         didSet { userDidChange() }
     }
-    /// 이 사용자의 사진 업로드 큐(spec "업로드 큐"). 화면은 보기만 한다. 사진 폴더가 없으면(테스트) nil.
+    /// 이 사용자의 사진 업로드 큐. 화면은 보기만 한다. 사진 폴더가 없으면(테스트) nil.
     private(set) var uploadQueue: UploadQueue?
 
     /// `start()`가 도는 중이면 true. 겹친 호출은 무시한다.
     private var isStarting = false
-    /// 로그인이나 로그아웃이 도는 중이면 true. 하나가 도는 동안 다른 것은 무시한다(spec Decisions).
+    /// 로그인이나 로그아웃이 도는 중이면 true. 하나가 도는 동안 다른 것은 무시한다.
     private var isAuthenticating = false
 
     private let appVersion: String
@@ -255,7 +255,7 @@ final class AppModel {
 
     /// 로그아웃(SET-04). 로그인이나 로그아웃이 도는 중이면 아무것도 하지 않는다(`.ignored`).
     ///
-    /// 안 올라간 사진이 있으면 서버를 부르지 않고 `.blocked`(spec Decisions, 막기는 여기 하나).
+    /// 안 올라간 사진이 있으면 서버를 부르지 않고 `.blocked`(막기는 여기 하나).
     /// 그 밖에는 이 기기 해제 → 원격 알림 해제 → `POST /auth/logout` → 정리. 해제가 실패해도 이어 간다.
     @discardableResult
     func logout() async -> LogoutResult {
@@ -276,7 +276,7 @@ final class AppModel {
         // 해제가 서버에 닿지 않아도 이 기기에 문장 미리보기 푸시가 오지 않게. (위험: 데이터노출)
         pushRegistrar.unregisterRemote()
         await authAPI.logout()
-        // 사용자가 한 로그아웃은 그 사용자 사진 폴더를 지운다(spec "지우기").
+        // 사용자가 한 로그아웃은 그 사용자 사진 폴더를 지운다.
         // 서버를 기다리는 동안 새 사진이 들어왔으면 올라간 것만 지우고 남긴다(다시 로그인하면 이어 올린다).
         if let uploadQueue {
             if await uploadQueue.pendingCount() > 0 {
@@ -312,7 +312,7 @@ final class AppModel {
     func handle(_ event: AuthEvent) {
         switch event {
         case .loggedOut:
-            // 토큰이 없어 기기 해제는 못 하지만 이 기기의 푸시는 끈다(spec Decisions). (위험: 데이터노출)
+            // 토큰이 없어 기기 해제는 못 하지만 이 기기의 푸시는 끈다. (위험: 데이터노출)
             pushRegistrar.unregisterRemote()
             // 토큰이 끊긴 것. 올라간 캐시만 지우고 안 올라간 사진은 같은 사용자가 다시 로그인하면 이어 올린다(R3).
             if let queue = uploadQueue {
@@ -364,7 +364,7 @@ final class AppModel {
         openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
     }
 
-    /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다(spec "흐름").
+    /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
     func presentSession(_ route: SessionRoute) {
         guard presentedSession == nil else { return }
         presentedSession = route
@@ -433,7 +433,7 @@ final class AppModel {
 
     // MARK: 업로드 큐
 
-    /// 사용자가 바뀌면 그 사용자 폴더의 큐로 바꾼다. 앞 사용자 폴더는 읽지 않는다(spec Decisions R3).
+    /// 사용자가 바뀌면 그 사용자 폴더의 큐로 바꾼다. 앞 사용자 폴더는 읽지 않는다.
     private func userDidChange() {
         guard uploadQueueUserID != userID || uploadQueue == nil else { return }
         if let old = uploadQueue {

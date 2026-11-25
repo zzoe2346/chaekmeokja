@@ -1,6 +1,11 @@
-# ios/CLAUDE.md — SwiftUI 앱
+---
+paths:
+  - "ios/**"
+---
 
-루트 `CLAUDE.md`에 더해, `ios/`에서 일할 때 지키는 규칙입니다.
+# iOS (SwiftUI 앱)
+
+루트 `CLAUDE.md`에 더해, `ios/`에서 일할 때 지키는 규칙이다. 테스트는 `ios-tests.md`.
 
 ## 볼 문서
 
@@ -9,7 +14,7 @@
 | 화면 목록 | `Chaekmeokja/DebugOnly/Screen.swift`의 `Screen` enum. `-screen <case>`로 바로 연다 |
 | 화면 동작(완료 기준) | Linear 이슈의 Done when |
 | 색·글자·간격·컴포넌트 | `Packages/DesignSystem`(토큰과 컴포넌트), 컴포넌트 갤러리 |
-| 주고받는 데이터 | `docs/common/openapi.yaml`(서버가 만든다), 서버 `ErrorCode`(에러 코드), `server/CLAUDE.md` "API 규칙" |
+| 주고받는 데이터 | `server/openapi.yaml`(서버가 만든다), 서버 `ErrorCode`(에러 코드), `.claude/rules/server.md` "API 규칙" |
 
 ## 화면 만들기
 
@@ -29,7 +34,7 @@
 - 사진은 앱 전용 폴더에 저장하고 사진 앱에는 저장하지 않는다(P-CAP-05, P-CAP-06).
 - 업로드는 백그라운드로, 실패하면 기기에 남겨 다시 올린다. 사진마다 `Idempotency-Key`를 만들어 둔다(CAP-04, CAP-05, P-CAP-03).
 - 안 올라간 사진이 있으면 되짚어 보기 "마치기"와 로그아웃을 막는다(REV-15, SET-04).
-- 사진 썸네일은 앱이 만든다. 기기에 있는 사진을 줄여 쓰고, 없으면 `GET /photos/{photoId}/image`로 원본을 받아 줄여 캐시한다. 서버는 썸네일을 만들지 않는다(결정 D11).
+- 사진 썸네일은 앱이 만든다. 기기에 있는 사진을 줄여 쓰고, 없으면 `GET /photos/{photoId}/image`로 원본을 받아 줄여 캐시한다. 서버는 썸네일을 만들지 않는다(결정 D11, `docs/decisions/README.md`).
 
 ## 정한 것
 
@@ -47,10 +52,9 @@
 | 화면 사이 데이터 | 문장, 해보기, 책을 고치면 `AppModel.publish`로 알리고, 그것을 보이는 화면은 `.onDataChange`로 조용히 다시 받는다 | ADR 0037 |
 | CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
 
-- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유를 적는다(`Package.swift`를 고치면 `pr-check`가 block).
+- 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유와 저장소를 `owner/repo`로 적는다(예: `apple/swift-openapi-runtime`). `Package.swift`를 고치면 `pr-check`가 block.
 - 새 로컬 패키지는 프로젝트의 패키지 참조와 `Packages` 그룹(파일 목록) 둘 다에 넣는다. 파일 목록에 없으면 테스트 계획이 그 패키지 테스트를 소리 없이 건너뛴다.
-- `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 고치면 `pr-check`가 block한다(`docs/dev/testing.md` "Worker and iOS").
-- 테스트 쓰는 법(스위트 이름, `@Test("<상황> → <기대>")`)은 `docs/dev/testing.md` "Worker and iOS".
+- `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 고치면 `pr-check`가 block한다.
 
 ## 명령
 

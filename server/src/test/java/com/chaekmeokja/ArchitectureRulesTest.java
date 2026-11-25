@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 /**
  * Spring Modulith가 못 보는 규칙(ADR 0008). 아직 기능 패키지가 없어 대상이 비어도 통과하게 둔 규칙이 있다
  * ({@code allowEmptyShould}). 첫 기능(auth)이 들어오면 빼는 것을 검토한다.
- * 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않으면 멈추고 묻는다(server/CLAUDE.md "모듈 경계").
+ * 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않으면 멈추고 묻는다.
  */
 class ArchitectureRulesTest {
 
@@ -101,7 +101,7 @@ class ArchitectureRulesTest {
 			.check(MAIN);
 	}
 
-	// ── server/CLAUDE.md "코딩 규칙"을 옮긴 것. 규칙마다 archfixture의 일부러 어긴 견본으로 규칙 자체도 시험한다 ──
+	// ── 서버 코딩 규칙을 옮긴 것. 규칙마다 archfixture의 일부러 어긴 견본으로 규칙 자체도 시험한다 ──
 
 	private static final JavaClasses FIXTURES = new ClassFileImporter().importPackages("archfixture");
 

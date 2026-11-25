@@ -21,7 +21,7 @@ deny() { echo "$1" >&2; exit 2; }
 approved="block""-approved"
 case "$cmd" in
   *"$approved"*)
-    deny "명령에 $approved 가 들어 있어 막았다. 이 라벨은 사람만 붙이고 뗀다(docs/dev/git.md \"머지\"). 사람에게 승인을 부탁한다."
+    deny "명령에 $approved 가 들어 있어 막았다. 이 라벨은 사람만 붙이고 뗀다(CONTRIBUTING.md \"머지\"). 사람에게 승인을 부탁한다."
     ;;
 esac
 
@@ -38,7 +38,7 @@ fi
 
 # 에이전트의 머지. 머지는 pr-check(PR_CHECK_MERGE)가 하거나 사람이 웹에서 한다(브랜치 보호가 없어 손 머지는 문을 건너뛴다)
 if printf '%s' "$cmd" | grep -Eq "gh[[:space:]]+pr[[:space:]]+merge"; then
-  deny "에이전트는 PR을 머지하지 않는다. pr-check가 통과하면 pr-check가 머지하거나(PR_CHECK_MERGE), 사람이 웹에서 머지한다(docs/dev/git.md \"머지\")."
+  deny "에이전트는 PR을 머지하지 않는다. pr-check가 통과하면 pr-check가 머지하거나(PR_CHECK_MERGE), 사람이 웹에서 머지한다(CONTRIBUTING.md \"머지\")."
 fi
 if printf '%s' "$cmd" | grep -Eq "pulls/[0-9]+/merge([\"' ;&|?)]|\$)" && printf '%s' "$cmd" | grep -Eqi "(-X|--method)[= ]*PUT"; then
   deny "API로 PR을 머지하는 명령이라 막았다. 머지는 pr-check나 사람이 한다."

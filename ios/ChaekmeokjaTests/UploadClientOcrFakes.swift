@@ -88,7 +88,7 @@ struct UploadOcrHarness {
         UploadOcrHarness(directory: directory, recognizer: recognizer)
     }
 
-    /// 확정 1장. 상한은 spec "서버 검사" 표의 숫자.
+    /// 확정 1장. 상한은 서버 검사의 숫자.
     func enqueue(
         jpeg: Data,
         shotOrder: Int = 1,
@@ -125,11 +125,11 @@ struct UploadOcrHarness {
 enum UploadOcrFixtures {
     static let ocrFileName = "ocr.json"
 
-    /// spec "서버 검사" 표의 상한(256KB, 줄 300, 줄당 단어 120, 줄 글 500자).
+    /// 서버 검사의 상한(256KB, 줄 300, 줄당 단어 120, 줄 글 500자).
     static let serverLimits = ClientOcrLimits(
         maxBytes: 262_144, maxLines: 300, maxWordsPerLine: 120, maxLineChars: 500)
 
-    /// 상한 넷이 spec 숫자인 app-config. 흐림 기준은 없어(흐림 카드 없음) 셔터 뒤 늘 썸네일 카드.
+    /// 상한 넷이 서버 검사 숫자인 app-config. 흐림 기준은 없어(흐림 카드 없음) 셔터 뒤 늘 썸네일 카드.
     static func config() -> AppConfig {
         AppConfig(
             minSupportedVersion: "1.0.0",

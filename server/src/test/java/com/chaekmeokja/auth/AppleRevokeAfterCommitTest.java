@@ -22,7 +22,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 애플 해지는 삭제가 커밋된 뒤, 트랜잭션 밖에서 부른다(spec "Decisions" 외부호출). 인수 테스트는 순서를 볼 수 없어서,
+ * 애플 해지는 삭제가 커밋된 뒤, 트랜잭션 밖에서 부른다(외부호출). 인수 테스트는 순서를 볼 수 없어서,
  * 해지가 불리는 순간에 트랜잭션이 없는지와 다른 연결에서 삭제가 이미 보이는지를 확인한다.
  */
 class AppleRevokeAfterCommitTest extends AcceptanceTest {

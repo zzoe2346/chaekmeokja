@@ -10,7 +10,7 @@ Fixes SEO-<n>
 | <Done when 한 줄> | `<이 PR이 만든 테스트 이름>` | |
 | <화면 항목> | | 스크린샷 (Linear) |
 
-<!-- pr-check가 `테스트` 칸의 이름이 이 PR이 새로 만든 테스트이고 CI에서 통과했는지 본다(docs/dev/git.md "머지") -->
+<!-- pr-check가 `테스트` 칸의 이름이 이 PR이 새로 만든 테스트이고 CI에서 통과했는지 본다(CONTRIBUTING.md "머지") -->
 
 ## Not tested
 - <!-- 테스트가 확인하지 않는 것, 리뷰가 남긴 Medium·Low -->

@@ -12,7 +12,7 @@ struct PublicOperationsTests {
         .deletingLastPathComponent()  // Packages
         .deletingLastPathComponent()  // ios
         .deletingLastPathComponent()  // 저장소 루트
-    private static let source = repoRoot.appending(path: "docs/common/openapi.yaml")
+    private static let source = repoRoot.appending(path: "server/openapi.yaml")
 
     /// operation 단위(들여쓰기 6칸)의 `operationId:`와 `security: []`를 글자로 읽어 공개 operationId를 모은다.
     private static func publicOperationIDs(in yaml: String) -> Set<String> {

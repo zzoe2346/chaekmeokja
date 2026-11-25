@@ -15,7 +15,7 @@ PR 코드를 체크아웃하거나 실행하지 않는다. GitHub API로 PR 메�
 
 출력: 줄마다 `FAIL|BLOCK|WAIT|NOTE|PASS <검사> <내용>`. 끝에 요약 한 줄.
 종료 코드: 0 통과 / 1 실패 / 2 환경·입력 오류 / 3 다른 CI가 아직 끝나지 않음
-판정 기준의 이유는 결정 문서(docs/dev/git.md "머지")와 docs/dev/risk.md. block 경로 목록은 이 파일이 단일 출처다.
+판정 기준의 이유는 CONTRIBUTING.md "머지". block 경로 목록은 이 파일이 단일 출처다.
 Python 3.9 표준 라이브러리와 gh만 쓴다.
 """
 
@@ -61,7 +61,7 @@ def is_impl_path(p):
     return IMPL.match(p) is not None
 
 
-# ── block 항목 (결정 문서 3번 표) ───────────────────────────────────────────
+# ── block 항목 ────────────────────────────────────────────────────────────
 # 넓게 잡는다. 위험하지 않은 변경에도 걸릴 수 있고, 그때 사람은 block-approved만 붙인다.
 # (항목 이름, 경로 정규식). 경로로 정해지는 것만 여기. 스키마·API 계약·테스트 약화는 diff를 보는 함수가 따로 본다
 SCORING_FILES = (
@@ -109,9 +109,10 @@ JUDGMENT = re.compile(
     r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
     r'|#expect|#require|@Suite'
     r'|\braises\(|@pytest\.mark\.|\bdef test_')
-# 더하기만으로 판정을 끄는 모양(Java·Swift·pytest). 머지된 테스트 파일에 더하면 block
+# 더하기만으로 판정을 끄는 모양(Java·Swift·pytest). 머지된 테스트 파일에 더하면 block.
+# 값 없는 return만 있는 줄은 Python·Swift에서 `;`가 없어 따로 본다(뒤에 주석이 붙어도)
 NEUTRALIZE = re.compile(
-    r'\bcatch\s*\(|@Disabled|\breturn\s*;|System\.exit|@ExtendWith|@RegisterExtension'
+    r'\bcatch\s*\(|@Disabled|\breturn\s*;|^\s*return\s*(#.*|//.*)?$|System\.exit|@ExtendWith|@RegisterExtension'
     r'|\.disabled\b|\.enabled\(\s*if:|\bwithKnownIssue\b'
     r'|\bpytest\.(mark\.)?(skip|skipif|xfail|importorskip)\b|\bexcept\b|\bsuppress\(|\bsys\.exit\(|\bos\._exit\(')
 

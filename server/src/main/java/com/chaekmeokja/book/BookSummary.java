@@ -5,7 +5,7 @@ import java.time.Instant;
 import com.chaekmeokja.book.domain.Book;
 
 /**
- * 다른 모듈과 api에 보여 주는 책 한 권(spec "책 한 권의 모양"에서 다른 기능이 채울 칸을 뺀 것).
+ * 다른 모듈과 api에 보여 주는 책 한 권(책 한 권의 모양에서 다른 기능이 채울 칸을 뺀 것).
  *
  * @param author 없으면 {@code null}
  * @param status {@code reading}·{@code finished}

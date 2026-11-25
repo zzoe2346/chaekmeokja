@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 문장 지우기(MY-05, spec "DELETE /highlights/{highlightId}"). {@code deleted_at}만 쓰고 행과 임베딩 작업은 그대로 둔다.
+ * 문장 지우기(MY-05). {@code deleted_at}만 쓰고 행과 임베딩 작업은 그대로 둔다.
  */
 @Service
 public class HighlightDeleteService {

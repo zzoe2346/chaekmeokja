@@ -24,8 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * [위험: 중복] 같은 완료 이벤트가 다시 와도(spec의 "같은 ReviewCompleted"는 그 완료가 남긴 {@code HighlightsConfirmed} 기록을
- * 다시 보내는 것으로 읽는다, report.md Assumptions) {@code queued} 작업은 문장마다 하나다
+ * [위험: 중복] 같은 완료 이벤트가 다시 와도("같은 ReviewCompleted"는 그 완료가 남긴 {@code HighlightsConfirmed} 기록을
+ * 다시 보내는 것으로 읽는다) {@code queued} 작업은 문장마다 하나다
  * (ADR 0013 "받는 쪽은 멱등하게").
  * 다시 보내기는 끝난 기록 줄을 끝나지 않은 것으로 되돌린 뒤 Modulith의 다시 보내기로 만든다({@link My04EmbedRows}).
  */

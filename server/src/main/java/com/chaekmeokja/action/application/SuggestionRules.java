@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * LLM 응답 검증(spec "LLM 입력과 검증", P-ACT-01·03). 맞지 않는 제안은 버린다. 근거는 준 번호 안에서만 받는다.
+ * LLM 응답 검증(P-ACT-01·03). 맞지 않는 제안은 버린다. 근거는 준 번호 안에서만 받는다.
  */
 final class SuggestionRules {
 

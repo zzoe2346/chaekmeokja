@@ -269,8 +269,8 @@ public class SessionService implements Sessions {
 	}
 
 	/**
-	 * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다(SES-04). 예약 작업 없이 모든 입구가 부른다(spec
-	 * "6시간 지난 세션 닫기"). 그래서 그 시간이 지난 뒤에는 어느 API로 보든 {@code done}이다.
+	 * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다(SES-04). 예약 작업 없이 모든 입구가 부른다.
+	 * 그래서 그 시간이 지난 뒤에는 어느 API로 보든 {@code done}이다.
 	 */
 	private void closeExpired(long userId) {
 		Instant now = clock.instant();

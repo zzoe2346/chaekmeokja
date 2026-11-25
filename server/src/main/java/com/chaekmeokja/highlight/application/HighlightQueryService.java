@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 내 문장 목록과 검색(MY-01·02). 다루는 것은 그 사용자의 {@code confirmed}이고 지우지 않은 문장뿐이다(spec "대상 문장").
+ * 내 문장 목록과 검색(MY-01·02). 다루는 것은 그 사용자의 {@code confirmed}이고 지우지 않은 문장뿐이다.
  */
 @Service
 public class HighlightQueryService {
@@ -135,7 +135,7 @@ public class HighlightQueryService {
 		return result;
 	}
 
-	/** 내 문장 API의 대상(spec "대상 문장"). @throws BusinessException 없으면 404 */
+	/** 내 문장 API의 대상. @throws BusinessException 없으면 404 */
 	Highlight target(long userId, String highlightPublicId) {
 		return highlights.findTarget(highlightPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));

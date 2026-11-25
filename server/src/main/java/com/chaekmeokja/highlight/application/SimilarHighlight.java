@@ -3,7 +3,7 @@ package com.chaekmeokja.highlight.application;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 연관 있는 문장 한 줄(MY-04, spec "GET /highlights/{highlightId}/similar").
+ * 연관 있는 문장 한 줄(MY-04).
  *
  * @param score 코사인 점수, 소수 둘째 자리로 반올림
  */

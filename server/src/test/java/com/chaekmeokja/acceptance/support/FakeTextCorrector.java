@@ -39,7 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <li>글 안의 줄바꿈은 공백 하나로 바꿔 한 줄에 쓴다</li>
  * </ul>
  * 응답은 Anthropic Messages 응답의 {@code text} 블록 하나이고, 글은 고친 글 그대로다(JSON이나 설명을 붙이지 않는다). 서버는 그 글의 앞뒤
- * 공백을 지우고 검증한다(spec "검증"). 실패는 HTTP 500({@code api_error})이다.
+ * 공백을 지우고 검증한다. 실패는 HTTP 500({@code api_error})이다.
  * <p>
  * 받은 요청의 사용자 메시지에서 고칠 글과 맥락 줄을 읽어 {@link Request}로 남긴다. 서버가 메시지 모양을 바꾸면 이 읽기도 같이 바꾼다.
  * <p>

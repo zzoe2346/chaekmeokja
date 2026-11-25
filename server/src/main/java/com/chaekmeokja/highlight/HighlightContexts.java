@@ -3,7 +3,7 @@ package com.chaekmeokja.highlight;
 import java.util.List;
 
 /**
- * AI로 고치기의 맥락 문장(MY-05, spec "POST …/ai-correction" 3). 같은 사진의 페이지 문장은 review가 가지므로 highlight가 두고 review가
+ * AI로 고치기의 맥락 문장(MY-05). 같은 사진의 페이지 문장은 review가 가지므로 highlight가 두고 review가
  * 구현한다(순환을 피한다).
  */
 public interface HighlightContexts {

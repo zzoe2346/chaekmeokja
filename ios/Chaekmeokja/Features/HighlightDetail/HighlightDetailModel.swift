@@ -95,7 +95,7 @@ final class HighlightDetailModel {
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
 
-    /// 연관 있는 문장은 앞에서 3개까지 보인다(spec MY-04).
+    /// 연관 있는 문장은 앞에서 3개까지 보인다.
     private static let similarLimit = 3
 
     /// - Parameters:

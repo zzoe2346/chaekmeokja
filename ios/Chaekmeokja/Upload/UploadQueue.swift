@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import os
 
-/// 사진 한 장의 업로드 단계(spec "업로드 큐").
+/// 사진 한 장의 업로드 단계.
 enum UploadState: String, Codable, Sendable {
     case captured
     case registered
@@ -60,7 +60,7 @@ actor UploadQueue {
     private let ocr: ClientOcrMaker?
     private let now: @Sendable () -> Date
     private var metas: [String: PhotoMeta] = [:]
-    /// 지금 단계를 도는 사진 키. 같은 사진은 한 번에 한 단계만(spec Decisions, 위험: 동시성).
+    /// 지금 단계를 도는 사진 키. 같은 사진은 한 번에 한 단계만(위험: 동시성).
     private var running: Set<String> = []
     /// 도는 동안 온 PUT 끝 알림. 그 단계가 끝나면 넘긴다.
     private var finishedWhileRunning: [String: Bool] = [:]
@@ -337,7 +337,7 @@ actor UploadQueue {
         }
     }
 
-    /// 갈 곳이 없는 사진(spec "등록 응답 처리"). 남겨 두면 영원히 다시 시도한다.
+    /// 갈 곳이 없는 사진. 남겨 두면 영원히 다시 시도한다.
     private static func isDeadEndOnRegister(_ error: APIError) -> Bool {
         guard case .server(let status, let code, _) = error else { return false }
         switch (status, code) {
@@ -437,7 +437,7 @@ actor UploadQueue {
 
     // MARK: 알림
 
-    /// 한도로 지운 사진의 sessionId(spec "등록 응답 처리" 409 `PHOTO_LIMIT_REACHED`). 부를 때마다 새 스트림.
+    /// 한도로 지운 사진의 sessionId(409 `PHOTO_LIMIT_REACHED`). 부를 때마다 새 스트림.
     func photoLimitReached() -> AsyncStream<String> {
         let (stream, continuation) = AsyncStream<String>.makeStream()
         let id = UUID()
@@ -468,7 +468,7 @@ actor UploadQueue {
     }
 
     private func remove(key: String, reason: APIError) {
-        // 바뀐 사용자의 토큰으로 받은 404일 수 있다. 앞 사용자 사진은 지우지 않는다(spec Decisions R3).
+        // 바뀐 사용자의 토큰으로 받은 404일 수 있다. 앞 사용자 사진은 지우지 않는다.
         guard !isStopped else { return }
         if case .server(let status, let code, _) = reason {
             Self.log.notice("photo dropped: \(status, privacy: .public) \(code, privacy: .public)")
@@ -539,7 +539,7 @@ actor UploadQueue {
         return (metas, unreadable)
     }
 
-    /// 파일 보호와 백업 제외를 켠 폴더(spec Decisions, 위험: 데이터노출).
+    /// 파일 보호와 백업 제외를 켠 폴더(위험: 데이터노출).
     private static func prepareDirectory(_ directory: URL) {
         let manager = FileManager.default
         try? manager.createDirectory(
@@ -639,7 +639,7 @@ actor UploadQueue {
             .appending(path: "\(sessionId).json")
     }
 
-    /// 깨진 JSON(쓰다 만 파일)은 없는 것으로 보고 지운다(spec "업로드 큐").
+    /// 깨진 JSON(쓰다 만 파일)은 없는 것으로 보고 지운다.
     /// 첫 잠금 해제 전처럼 읽지 못한 것은 지우지도 덮어쓰지도 않는다(`canWrite` false).
     private func readSessionFile(sessionId: String) -> (file: SessionFile?, canWrite: Bool) {
         let url = sessionFileURL(sessionId: sessionId)

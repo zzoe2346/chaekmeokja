@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 문장 상세에 보이는 "이 문장에서 나온 해보기"(MY-03). action이 구현한다. action이 이미 highlight를 부르므로 highlight가 action을 부르면
- * 순환이라, 받는 쪽인 highlight가 인터페이스를 둔다(spec Decisions "모듈 순환 피하기").
+ * 순환이라, 받는 쪽인 highlight가 인터페이스를 둔다.
  */
 public interface HighlightActions {
 

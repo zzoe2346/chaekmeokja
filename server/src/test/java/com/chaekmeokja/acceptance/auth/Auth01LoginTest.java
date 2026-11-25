@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * AUTH-01 소셜 로그인과 첫 가입. {@code POST /auth/{provider}/login}(docs/dev/api/auth.md).
- * 이 단계는 애플만 실제로 검증한다(docs/product/features/auth.md "단계"). 카카오·구글·네이버는 붙이는 단계에서 더한다.
+ * AUTH-01 소셜 로그인과 첫 가입. {@code POST /auth/{provider}/login}.
+ * 이 단계는 애플만 실제로 검증한다. 카카오·구글·네이버는 붙이는 단계에서 더한다.
  */
 class Auth01LoginTest extends AcceptanceTest {
 

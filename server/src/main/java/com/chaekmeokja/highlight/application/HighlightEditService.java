@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 문장 고치기(MY-05, spec "PATCH /highlights/{highlightId}"). 원문은 남기고 고친 글과 방법을 적는다. 보이는 글이 바뀌면 같은 트랜잭션에서
+ * 문장 고치기(MY-05). 원문은 남기고 고친 글과 방법을 적는다. 보이는 글이 바뀌면 같은 트랜잭션에서
  * {@code text_version}을 올리고 임베딩 작업을 넣는다(MY-04).
  */
 @Service

@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 완료의 멱등성 장부({@code idempotency_keys}) 줄을 DB에서 직접 보고 넣는다
  * (ADR 0010). 장부는 읽는 API가 없고, 처리 중({@code processing}) 줄은 요청이 끝나기 전 잠깐만 있어 API로 붙잡아 둘 수 없다.
- * 엔드포인트 이름은 spec이 정한 {@code review-complete}다.
+ * 엔드포인트 이름은 {@code review-complete}다.
  */
 final class IdempotencyRows {
 
@@ -40,8 +40,8 @@ final class IdempotencyRows {
 
 	/**
 	 * 이 사용자(us_…)의 이 키로 {@code processing} 줄을 넣는다. 다른 요청이 처리하는 도중인 장면이다.
-	 * {@code request_hash}는 구현이 정하는 값이라 알 수 없어 임의 글을 넣는다(spec은 {@code processing}이면 지문을 보기 전에
-	 * {@code 409}라고 적는다).
+	 * {@code request_hash}는 구현이 정하는 값이라 알 수 없어 임의 글을 넣는다({@code processing}이면 지문을 보기 전에
+	 * {@code 409}다).
 	 */
 	void insertProcessing(String userPublicId, String key, Instant createdAt, Instant expiresAt) {
 		jdbc.update("""

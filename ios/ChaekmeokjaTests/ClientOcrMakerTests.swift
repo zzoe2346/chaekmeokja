@@ -165,7 +165,7 @@ private struct ClientOcrFixedRecognizer: TextRecognizing {
 }
 
 private enum ClientOcrFixtures {
-    /// spec "서버 검사" 표의 상한(256KB, 줄 300, 줄당 단어 120, 줄 글 500자).
+    /// 서버 검사의 상한(256KB, 줄 300, 줄당 단어 120, 줄 글 500자).
     static let serverLimits = ClientOcrLimits(
         maxBytes: 262_144, maxLines: 300, maxWordsPerLine: 120, maxLineChars: 500)
 
@@ -230,7 +230,7 @@ private enum ClientOcrFixtures {
         abs(actual - expected) < 0.000_001
     }
 
-    /// spec "서버 검사" 표의 상자 규칙: x·y·w·h 숫자, 각 0~1, w·h > 0, x + w ≤ 1, y + h ≤ 1(오차 0.001).
+    /// 서버 검사의 상자 규칙: x·y·w·h 숫자, 각 0~1, w·h > 0, x + w ≤ 1, y + h ≤ 1(오차 0.001).
     static func expectServerBox(_ value: Any?, sourceLocation: SourceLocation = #_sourceLocation) {
         guard let box = value as? [String: Any] else {
             Issue.record("상자가 객체가 아님", sourceLocation: sourceLocation)

@@ -273,7 +273,7 @@ struct UploadQueueTests {
         let photoDirectory = await harness.queue.photoDirectory(key: meta.key)
         let photoFile = photoDirectory.appendingPathComponent("photo.jpg")
         let metaFile = photoDirectory.appendingPathComponent("meta.json")
-        // 시뮬레이터의 attributesOfItem은 .protectionKey를 비워 주므로 URLResourceValues로 읽는다(testing.md Known pitfalls)
+        // 시뮬레이터의 attributesOfItem은 .protectionKey를 비워 주므로 URLResourceValues로 읽는다
         for file in [photoFile, metaFile] {
             let protection = try file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection
             #expect(protection == .completeUntilFirstUserAuthentication, "\(file.lastPathComponent)")

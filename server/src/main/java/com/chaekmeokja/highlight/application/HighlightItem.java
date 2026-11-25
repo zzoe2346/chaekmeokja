@@ -5,7 +5,7 @@ import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 내 문장 목록의 한 줄(MY-01, spec "GET /highlights").
+ * 내 문장 목록의 한 줄(MY-01).
  *
  * @param id hl_…
  * @param text 고친 글이 있으면 그것

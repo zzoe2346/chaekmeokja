@@ -1,5 +1,5 @@
 #!/bin/sh
-# 사람이 DataGrip 같은 도구로 운영 DB를 조회할 때 쓰는 역할(SEO-107, ADR 0036, docs/dev/ops.md "DB 조회"). 여러 번 돌려도 같다.
+# 사람이 DataGrip 같은 도구로 운영 DB를 조회할 때 쓰는 역할(SEO-107, ADR 0036). 여러 번 돌려도 같다.
 # - 처음 볼륨을 만들 때 postgres 이미지가 /docker-entrypoint-initdb.d에서 한 번 돌린다.
 # - 이미 있는 볼륨에는 한 번 돌린다: docker compose exec postgres sh /docker-entrypoint-initdb.d/20-readonly.sh
 # - POSTGRES_READONLY_PASSWORD가 비면 아무것도 하지 않는다(조회 도구를 쓰지 않는 환경).

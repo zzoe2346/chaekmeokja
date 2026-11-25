@@ -1,6 +1,6 @@
 # CLAUDE.md — 책먹자
 
-이 파일은 저장소 어디서 일하든 맞는 규칙만 둡니다. 서버·워커·iOS·문서의 규칙은 각 폴더의 `CLAUDE.md`에 있고, 그 폴더의 파일을 다룰 때 함께 읽힙니다. 규칙과 실제 코드가 어긋나면 규칙을 고칠지 먼저 물어보세요.
+이 파일은 저장소 어디서 일하든 맞는 규칙만 둡니다. 서버·워커·iOS·문서·운영의 규칙은 `.claude/rules/`에 있고, `paths:`에 맞는 파일을 다룰 때 함께 읽힙니다. 규칙과 실제 코드가 어긋나면 규칙을 고칠지 먼저 물어보세요.
 
 ## 프로젝트
 
@@ -8,25 +8,28 @@
 
 ## 저장소 지도
 
-| 폴더 | 무엇 | 지침 |
+| 폴더 | 무엇 | 규칙 (`.claude/rules/`) |
 | --- | --- | --- |
-| `server/` | Spring Boot API (Java 21) | `server/CLAUDE.md` |
-| `worker/` | Python 분석 워커 (OCR, 표시 판별, LLM) | `worker/CLAUDE.md` |
-| `ios/` | SwiftUI 앱 | `ios/CLAUDE.md` |
-| `docs/` | 기획·설계 문서, 디자인 | `docs/CLAUDE.md` |
-| `ops/` | 운영 Compose와 `.env.example` | `docs/dev/ops.md` |
+| `server/` | Spring Boot API (Java 21) | `server.md`, `server-tests.md`, `migrations.md`, `risk.md` |
+| `worker/` | Python 분석 워커 (OCR, 표시 판별, LLM) | `worker.md`, `worker-tests.md`, `risk.md` |
+| `ios/` | SwiftUI 앱 | `ios.md`, `ios-tests.md` |
+| `docs/` | 설계 결정(ADR), 법률 문서 | `docs.md` |
+| `ops/` | 운영 Compose와 절차(`ops/README.md`) | `ops.md` |
+| `scripts/`, `.claude/`, `.github/` | 판정 스크립트, 훅·스킬·에이전트, CI | `checks.md` |
+
+테스트 공통 규칙은 `tests.md`.
 
 세 부분은 아래 길로만 이어진다. 다른 부분의 코드를 직접 가져다 쓰지 않는다.
 
-- iOS ↔ 서버: REST API. 계약은 서버가 만드는 `docs/common/openapi.yaml`과 `ErrorCode.java`(에러 코드). 공통 API 규칙은 `server/CLAUDE.md` "API 규칙".
+- iOS ↔ 서버: REST API. 계약은 서버가 만드는 `server/openapi.yaml`과 `ErrorCode.java`(에러 코드). 공통 API 규칙은 `server.md` "API 규칙".
 - 서버 ↔ 워커: PostgreSQL 작업 큐와 테이블. 스키마는 서버의 Flyway 마이그레이션이 소유한다.
 - 사진 파일: 앱이 객체 저장소에 직접 올리고(presigned URL), 워커가 읽는다.
 
 ## 문서
 
-- 지도는 `docs/README.md`.
+- 문서가 어디 있는지는 `docs/README.md`. 제품 컨셉과 성공 지표는 Linear 책먹자 프로젝트 문서.
 - 일은 Linear 이슈(팀 SEO)에서 시작한다. 이슈 본문(Why·Change·Done when·Not doing·Agent notes)이 intent다. `/issue`로 쓰고, iOS 화면은 `/try SEO-n`으로 먼저 고른다. 사람이 Todo로 옮기면 `/work SEO-n`이 PR 하나로 만든다. 사람이 고친 것은 `/rule-to-check`로 검사로 옮긴다.
-- 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 Linear Backlog 이슈.
+- 설계 결정은 `docs/decisions/`, 위험한 곳은 `.claude/rules/risk.md`, 아직 정하지 않은 것은 Linear Backlog 이슈.
 
 ## 멈추고 물어볼 때
 
@@ -34,8 +37,8 @@
 
 - 문서끼리 어긋나거나, 문서에 없는 결정이 필요할 때
 - API 계약을 바꾸는 변경
-- 이슈의 Done when과 다르게 구현해야 할 이유가 생겼을 때 (합의되면 이슈와 `docs/`도 같이 고친다)
-- 새 인프라(Redis 같은 별도 서버)가 필요하거나, 코드 모양을 바꾸는 라이브러리(Lombok, MapStruct 같은 것)를 쓰고 싶을 때. 그 밖의 라이브러리는 각 폴더 지침의 기준으로 골라 쓰고 PR에 이유를 적는다
+- 이슈의 Done when과 다르게 구현해야 할 이유가 생겼을 때 (합의되면 이슈와 관련 규칙·문서도 같이 고친다)
+- 새 인프라(Redis 같은 별도 서버)가 필요하거나, 코드 모양을 바꾸는 라이브러리(Lombok, MapStruct 같은 것)를 쓰고 싶을 때. 그 밖의 라이브러리는 각 폴더 규칙의 기준으로 골라 쓰고 PR에 이유를 적는다
 - 요청받은 범위 밖의 모듈·폴더를 고쳐야 할 때
 
 ## 용어
@@ -57,12 +60,13 @@
 
 ## Git
 
-자세한 규칙은 `docs/dev/git.md`.
+자세한 규칙은 `CONTRIBUTING.md`.
 
-- `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다. PR은 `pr-check`가 판정하고 그것이나 사람이 웹에서 머지한다. 에이전트는 머지하지 않는다(`docs/dev/git.md` "머지").
+- `main`에 직접 커밋하지 않는다. 브랜치에서 작업하고 PR로 올린다. PR은 `pr-check`가 판정하고 그것이나 사람이 웹에서 머지한다. 에이전트는 머지하지 않는다(`CONTRIBUTING.md` "머지").
 - 커밋 메시지와 PR 제목은 한국어, `종류: 무엇을 (SEO-번호)`. 종류는 `feat` `fix` `docs` `chore` `refactor` `test`. 괄호 모듈(scope)은 쓰지 않는다. 이슈가 없으면 번호를 뺀다. 예: `feat: 독서 세션 시작 API (SEO-140)`
 
 ## 끝내기 전에
 
-- 고친 폴더의 지침에 적힌 테스트를 돌려 통과를 확인한다. 돌리지 못했으면 못 돌렸다고 말한다.
+- 고친 폴더의 규칙에 적힌 테스트를 돌려 통과를 확인한다. 돌리지 못했으면 못 돌렸다고 말한다.
+- 화면 문구나 응답 값을 바꿨으면 바뀔 글자와 보간된 문구(`"\(n)개 남기고"`)의 고정 부분으로 테스트 폴더 전체를 grep한다. 기능이 다른 머지된 테스트도 그 값을 판정하거나 준비에 기댈 수 있다. 그리고 전체 테스트를 돌린다.
 - 무엇을 바꿨는지, 어떤 테스트로 확인했는지 요약한다.

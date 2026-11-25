@@ -5,7 +5,7 @@
 
 ## 맥락
 
-사진은 앱이 presigned URL로 객체 저장소에 직접 올리고 워커가 읽는다(`../../common/architecture.md`). 로컬 개발용 S3 호환 저장소로 MinIO를 적어 두었는데, 0단계 뼈대를 만들 때 확인해 보니 MinIO 커뮤니티판은 이미지를 더 내지 않는다. Docker Hub의 `minio/minio`는 404이고 소스로만 배포된다. quay.io에 남은 이미지는 2025년에 멈춰 보안 패치가 없다.
+사진은 앱이 presigned URL로 객체 저장소에 직접 올리고 워커가 읽는다(루트 `README.md` "구성"). 로컬 개발용 S3 호환 저장소로 MinIO를 적어 두었는데, 0단계 뼈대를 만들 때 확인해 보니 MinIO 커뮤니티판은 이미지를 더 내지 않는다. Docker Hub의 `minio/minio`는 404이고 소스로만 배포된다. quay.io에 남은 이미지는 2025년에 멈춰 보안 패치가 없다.
 
 ## 결정
 

@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 
 /**
  * 사용자의 하루 복습 한 행(REVIEWS). 되짚어 보기(review 모듈)와 다른 것이다. 행은 {@link DailyReviewRepository#insertIfAbsent}로만
- * 만든다(같은 날 하나). 문장 글은 두지 않는다(spec "로그에 남기지 않는 것").
+ * 만든다(같은 날 하나). 문장 글은 두지 않는다.
  */
 @Entity
 @Table(name = "reviews")

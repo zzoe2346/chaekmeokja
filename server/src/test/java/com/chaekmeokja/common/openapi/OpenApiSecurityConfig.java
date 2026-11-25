@@ -61,7 +61,7 @@ class OpenApiSecurityConfig {
 
 	/**
 	 * 공통 에러 {@code { code, message, details }}를 스키마 하나로 두고, 모든 엔드포인트의
-	 * {@code default} 응답이 가리키게 한다. 엔드포인트마다 나올 수 있는 에러 코드 목록은 넣지 않는다(spec Deferred).
+	 * {@code default} 응답이 가리키게 한다. 엔드포인트마다 나올 수 있는 에러 코드 목록은 넣지 않는다.
 	 */
 	@Bean
 	OpenApiCustomizer commonErrorResponse() {

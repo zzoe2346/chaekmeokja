@@ -27,16 +27,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * (컨텍스트를 늘리지 않으려고) LLM 가짜가 없다. 칸은 V10__action.sql 그대로다</li>
  * <li>AI 교정 횟수({@link #insertAiUsage}): 같은 이유(LLM)</li>
  * <li>워커가 임대한 작업({@link #leaseAnalyzeJob}): 워커가 쓰는 상태라 API가 없다(ADR 0011)</li>
- * <li>지우기 실패({@link #blockSessionDelete}): 테스트 DB 트리거. 실패를 일으키는 API가 없다(spec V5)</li>
- * <li>다른 서버가 잡은 계정({@link #lockUser}): 다른 연결로 {@code users} 행을 잡는다(spec V6)</li>
+ * <li>지우기 실패({@link #blockSessionDelete}): 테스트 DB 트리거. 실패를 일으키는 API가 없다</li>
+ * <li>다른 서버가 잡은 계정({@link #lockUser}): 다른 연결로 {@code users} 행을 잡는다</li>
  * </ul>
  */
 final class PurgeRows {
 
-	/** spec "설정"의 {@code account-purge-after}(1d). 테스트 시작 때 남은 지운 계정을 비우는 데만 쓴다({@link PurgeSetup#drain}) */
+	/** 설정 {@code account-purge-after}(1d). 테스트 시작 때 남은 지운 계정을 비우는 데만 쓴다({@link PurgeSetup#drain}) */
 	static final Duration PURGE_AFTER = Duration.ofDays(1);
 
-	/** spec "지우는 곳" 표의 표마다, 이 사용자의 행 수를 세는 SQL. {@code ?}는 모두 내부 사용자 ID */
+	/** 지우는 표마다, 이 사용자의 행 수를 세는 SQL. {@code ?}는 모두 내부 사용자 ID */
 	private static final Map<String, String> BY_USER = new LinkedHashMap<>();
 
 	static {
@@ -81,7 +81,7 @@ final class PurgeRows {
 		return jdbc.queryForObject("SELECT id FROM users WHERE public_id = ?", Long.class, userPublicId);
 	}
 
-	/** 표 이름 → 이 사용자의 행 수(spec "지우는 곳" 표의 모든 표, 순서 고정) */
+	/** 표 이름 → 이 사용자의 행 수(지우는 표 모두, 순서 고정) */
 	Map<String, Long> counts(long userId) {
 		Map<String, Long> counts = new LinkedHashMap<>();
 		BY_USER.forEach((table, sql) -> {
@@ -193,7 +193,7 @@ final class PurgeRows {
 	}
 
 	/**
-	 * 이 사용자의 {@code reading_sessions} 행을 지우면 예외를 내는 트리거를 건다(spec V5 "테스트 DB 트리거"). 다른 사용자의 행은 그대로 지워진다.
+	 * 이 사용자의 {@code reading_sessions} 행을 지우면 예외를 내는 트리거를 건다. 다른 사용자의 행은 그대로 지워진다.
 	 * DB는 모든 테스트가 같이 쓰므로 닫으면(try-with-resources) 트리거와 함수를 지운다.
 	 */
 	Blocker blockSessionDelete(long userId) {
@@ -217,7 +217,7 @@ final class PurgeRows {
 	}
 
 	/**
-	 * 다른 연결에서 이 사용자의 {@code users} 행을 {@code FOR UPDATE}로 잡는다(다른 서버가 이 계정을 지우는 중인 장면, spec V6).
+	 * 다른 연결에서 이 사용자의 {@code users} 행을 {@code FOR UPDATE}로 잡는다(다른 서버가 이 계정을 지우는 중인 장면).
 	 * 닫으면 되돌리고 놓는다.
 	 */
 	HeldLock lockUser(long userId) {

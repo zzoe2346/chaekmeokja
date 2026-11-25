@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * APNs 연결 값({@code chaekmeokja.push.apns.*}, spec "설정", ADR 0026). 키는 환경 변수 {@code APNS_*}로 넣고 커밋하지 않는다.
+ * APNs 연결 값({@code chaekmeokja.push.apns.*}, ADR 0026). 키는 환경 변수 {@code APNS_*}로 넣고 커밋하지 않는다.
  *
  * @param teamId 애플 팀 ID(JWT {@code iss})
  * @param keyId .p8 키 ID(JWT 헤더 {@code kid})

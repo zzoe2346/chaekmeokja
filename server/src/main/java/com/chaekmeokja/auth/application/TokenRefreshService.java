@@ -28,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 갱신은 쓴 토큰을 폐기하고 새 토큰을 준다. 폐기된 토큰이 다시 오면 이유를 본다.
  * <ul>
  * <li>갱신에 쓴 토큰(rotated)이 다시 왔다 → 누군가 훔친 토큰을 썼다고 보고 그 계정의 리프레시 토큰을 모두 끊는다.
- * 이미 나간 액세스 토큰은 만료까지 둔다(기능 문서 "서버 규칙")</li>
+ * 이미 나간 액세스 토큰은 만료까지 둔다</li>
  * <li>로그아웃한 토큰 → 401만. 다른 기기는 그대로</li>
  * <li>만료된 토큰 → 폐기 이유와 상관없이 401만(만료된 rotated 토큰도 탈취로 치지 않는다)</li>
  * </ul>
@@ -93,7 +93,7 @@ public class TokenRefreshService {
 		}
 		RefreshToken token = found.get();
 		// 만료가 먼저다. 만료된 토큰으로는 어차피 새 토큰을 못 받으니, 예전에 샌 토큰 하나로 사용자를 모든 기기에서
-		// 로그아웃시킬 수 없게 탈취 감지에서도 뺀다(기능 문서 "서버 규칙")
+		// 로그아웃시킬 수 없게 탈취 감지에서도 뺀다
 		if (token.isExpiredAt(now)) {
 			return Optional.empty();
 		}

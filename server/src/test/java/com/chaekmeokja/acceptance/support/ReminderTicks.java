@@ -10,12 +10,12 @@ import org.springframework.context.ApplicationContext;
  * 예약은 {@link AcceptanceTest}가 {@code chaekmeokja.reminder.tick-enabled=false}로 끈다. 1분마다 저절로 돌면 시계를 움직이는 시나리오가
  * 흔들리기 때문이다.
  * <p>
- * 서버의 {@code ReminderTicker}는 이름 문자열로만 찾는다. 테스트가 구현 형 없이 컴파일돼야 하기 때문이다(docs/dev/testing.md
- * "Changing tests after the test commit"). 클래스나 빈이 없으면 예외로 실패한다.
+ * 서버의 {@code ReminderTicker}는 이름 문자열로만 찾는다. 테스트가 구현 형 없이 컴파일돼야 하기 때문이다(테스트
+ * 커밋이 구현보다 먼저 들어간다). 클래스나 빈이 없으면 예외로 실패한다.
  */
 public final class ReminderTicks {
 
-	/** spec "예약 작업"의 {@code ReminderTicker.tick()} */
+	/** 예약 작업 {@code ReminderTicker.tick()} */
 	public static final String TICKER = "com.chaekmeokja.reminder.application.ReminderTicker";
 
 	private final ApplicationContext context;

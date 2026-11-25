@@ -112,7 +112,7 @@ final class AccountDeleteModel {
             try await accountDeleteAPI.deleteAccount(reason: deletionReason)
             await onDeleted()
         } catch APIError.loggedOut {
-            // 이미 지운 계정에 다시 보낸 경우 등. 지운 것으로 본다(spec Decisions). (위험: 인증)
+            // 이미 지운 계정에 다시 보낸 경우 등. 지운 것으로 본다. (위험: 인증)
             await onDeleted()
         } catch APIError.server(status: 422, _, let message) {
             fail(message)

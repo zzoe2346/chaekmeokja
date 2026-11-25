@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 독서 중(S05, `v2-Reading`). 시안의 닫기 버튼은 두지 않는다(spec Decisions, SES-03).
+/// 독서 중(S05, `v2-Reading`). 시안의 닫기 버튼은 두지 않는다(SES-03).
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase

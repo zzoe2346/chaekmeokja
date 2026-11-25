@@ -1,4 +1,4 @@
-"""문장 임베딩(Voyage HTTP, ADR 0025, worker-foundation spec "임베딩").
+"""문장 임베딩(Voyage HTTP, ADR 0025).
 
 - 보내는 것은 문장 글뿐이다. 사용자 ID, 이메일, 책 제목은 보내지 않는다.
 - HTTP 클라이언트 재시도는 쓰지 않는다. 재시도는 큐가 한다(WRK-03).

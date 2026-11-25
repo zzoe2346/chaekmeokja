@@ -1,4 +1,4 @@
-"""분석기 자리(worker-foundation spec "분석기"). 실제 분석기는 `analysis/analyzers.py`.
+"""분석기 자리. 실제 분석기는 `analysis/analyzers.py`.
 
 분석은 작업마다 `spawn` 자식 프로세스에서 돈다. 결과는 파이프로 받는다.
 """
@@ -139,7 +139,7 @@ _OCR_ENGINES = {None, "client", "vision", "none"}
 
 
 def is_valid(result: AnalysisResult) -> bool:
-    """쓰기 전 결과 검사(spec "분석기" 결과 검사). 표에 값 제약이 없어 여기서 막는다.
+    """쓰기 전 결과 검사. 표에 값 제약이 없어 여기서 막는다.
 
     모양이 틀린 값(순회할 수 없는 sentences, 불리언 순위 등)도 예외 없이 False다.
     """

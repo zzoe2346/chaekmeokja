@@ -92,7 +92,7 @@ public class BookService {
 	}
 
 	/**
-	 * 내 책 목록. 넘기는 도중 정렬 시각이 바뀌면 겹치거나 빠질 수 있다(spec "페이지네이션 공통 도구").
+	 * 내 책 목록. 넘기는 도중 정렬 시각이 바뀌면 겹치거나 빠질 수 있다.
 	 *
 	 * @param status {@code reading}·{@code finished}, {@code null}이면 둘 다
 	 * @throws BusinessException status가 다른 값이면 422 VALIDATION_FAILED
@@ -129,7 +129,7 @@ public class BookService {
 
 	/**
 	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
-	 * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다(spec "Decisions").
+	 * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다.
 	 *
 	 * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
 	 */

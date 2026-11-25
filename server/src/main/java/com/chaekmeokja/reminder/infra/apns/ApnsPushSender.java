@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * APNs HTTP/2 API로 보낸다(ADR 0026). {@link HttpClient} 하나를 재사용하고, ES256 인증 토큰은 {@code token-refresh}마다 새로 만든다.
- * 토큰·요청 본문·응답 본문은 로그에 남기지 않는다(spec "로그에 남기지 않는 것"). 빈은 {@link PushSenderConfig}가 만든다.
+ * 토큰·요청 본문·응답 본문은 로그에 남기지 않는다. 빈은 {@link PushSenderConfig}가 만든다.
  */
 class ApnsPushSender implements PushSender {
 
@@ -97,7 +97,7 @@ class ApnsPushSender implements PushSender {
 			return Outcome.RETRYABLE;
 		}
 		catch (HttpTimeoutException e) {
-			// 시간 초과는 안 갔다는 뜻이 아니다(risk.md [5]). 보낸 것으로 본다
+			// 시간 초과는 안 갔다는 뜻이 아니다. APNs가 이미 받았을 수 있어 다시 보내면 두 통이 간다. 보낸 것으로 본다
 			log.warn("복습 푸시 시간 초과 reviewId={} error={}", message.reviewPublicId(), e.getClass().getSimpleName());
 			return Outcome.MAYBE_SENT;
 		}
@@ -117,7 +117,7 @@ class ApnsPushSender implements PushSender {
 		}
 	}
 
-	/** spec "푸시 보내기"의 결과 줄 */
+	/** 푸시 보내기의 결과 줄 */
 	static Outcome outcome(int status, String reason) {
 		if (status == 200) {
 			return Outcome.SENT;

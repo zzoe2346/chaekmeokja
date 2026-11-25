@@ -30,7 +30,7 @@ final class PhotoRequests {
 	private PhotoRequests() {
 	}
 
-	/** spec 예시의 등록 본문. 선택 칸은 null로 둔다. 고칠 칸은 돌려받은 맵에서 바꾼다 */
+	/** 예시 등록 본문. 선택 칸은 null로 둔다. 고칠 칸은 돌려받은 맵에서 바꾼다 */
 	static Map<String, Object> body(int shotOrder, long byteSize) {
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("shotOrder", shotOrder);

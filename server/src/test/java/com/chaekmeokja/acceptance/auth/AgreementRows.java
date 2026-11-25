@@ -32,7 +32,7 @@ final class AgreementRows {
 
 	/**
 	 * 이 사용자의 행마다 동의 시각(id 순서). 칼럼은 {@code agreed_at}이다. 칼럼 이름을 바꾸는 마이그레이션(V15)은 다음 층이라,
-	 * 그 전의 이름 {@code age_confirmed_at}도 같은 칸으로 읽는다(값은 처음부터 동의한 서버 시각, spec "데이터").
+	 * 그 전의 이름 {@code age_confirmed_at}도 같은 칸으로 읽는다(값은 처음부터 동의한 서버 시각).
 	 */
 	List<Instant> agreedAtOf(String userPublicId) {
 		return jdbc.query("""

@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
-          # 판정이 통과면 스크립트가 squash 머지한다. 저장소 변수 PR_CHECK_MERGE=false는 비상 정지(docs/dev/git.md "머지")
+          # 판정이 통과면 스크립트가 squash 머지한다. 저장소 변수 PR_CHECK_MERGE=false는 비상 정지(CONTRIBUTING.md "머지")
           MERGE: ${{ vars.PR_CHECK_MERGE != 'false' && '--merge' || '' }}
         run: |
           set +e

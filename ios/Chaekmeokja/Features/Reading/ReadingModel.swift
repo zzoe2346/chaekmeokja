@@ -199,7 +199,7 @@ final class ReadingModel {
         }
     }
 
-    /// 독서 끝 뒤 갈 곳. 서버 상태와 기기 큐를 함께 본다(spec Decisions).
+    /// 독서 끝 뒤 갈 곳. 서버 상태와 기기 큐를 함께 본다.
     private func routeAfterEnd(status: SessionStatus) async {
         let pending = await uploadQueue?.pendingCount(sessionId: sessionId) ?? 0
         if status == .reviewing || pending > 0 {

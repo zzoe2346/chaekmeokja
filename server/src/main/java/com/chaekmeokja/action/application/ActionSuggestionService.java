@@ -168,7 +168,7 @@ public class ActionSuggestionService implements DisposableBean {
 		return generate(claim);
 	}
 
-	/** 트랜잭션 A(다시 제안): spec의 검사 순서대로 보고 선점한다 */
+	/** 트랜잭션 A(다시 제안): 정한 검사 순서대로 보고 선점한다 */
 	private Claim prepareRegenerate(long userId, String sessionPublicId, List<String> keepIds) {
 		ReviewedSession session = sessions.reviewed(userId, sessionPublicId);
 		if (!session.reviewCompleted()) {
@@ -333,7 +333,7 @@ public class ActionSuggestionService implements DisposableBean {
 		}
 	}
 
-	/** 선점하지 못한 요청의 응답(spec 상태 표) */
+	/** 선점하지 못한 요청의 응답 */
 	private SuggestionsView answer(SuggestionState state, long bookId) {
 		return switch (state.status()) {
 			case SuggestionState.GENERATED -> proposedView(state, bookId);

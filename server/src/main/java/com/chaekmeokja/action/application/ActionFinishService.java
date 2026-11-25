@@ -34,13 +34,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 제안을 골라 저장하거나 넘긴다(ACT-02·03, spec "finish"). 장부는 review 완료와 같다(ADR 0010). 상태 행을 잠가 다시 제안과 겹치지
+ * 제안을 골라 저장하거나 넘긴다(ACT-02·03). 장부는 review 완료와 같다(ADR 0010). 상태 행을 잠가 다시 제안과 겹치지
  * 않게 한다.
  */
 @Service
 public class ActionFinishService {
 
-	/** 장부의 엔드포인트 이름(spec) */
+	/** 장부의 엔드포인트 이름 */
 	static final String FINISH_ENDPOINT = "action-finish";
 
 	private static final Pattern UUID_SHAPE = Pattern
@@ -117,7 +117,7 @@ public class ActionFinishService {
 		}
 	}
 
-	/** 처리 트랜잭션 본문(spec 처리 트랜잭션 1~4) */
+	/** 처리 트랜잭션 본문 */
 	private FinishView finishLocked(long userId, String sessionPublicId, List<AcceptedSuggestion> accept) {
 		ReviewedSession session = sessions.reviewed(userId, sessionPublicId);
 		SuggestionState state = states.lockBySessionId(session.id()).orElse(null);
@@ -196,7 +196,7 @@ public class ActionFinishService {
 		return new BusinessException(ErrorCode.VALIDATION_FAILED);
 	}
 
-	/** 같은 키로 다시 온 finish가 같은 요청인지 가리는 지문: 세션 공개 ID와 본문의 해시(spec) */
+	/** 같은 키로 다시 온 finish가 같은 요청인지 가리는 지문: 세션 공개 ID와 본문의 해시 */
 	private String fingerprint(String sessionPublicId, List<AcceptedSuggestion> accept) {
 		String body = json.writeValueAsString(accept == null ? List.of() : accept);
 		try {

@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 책을 지울 때 그 책의 세션을 지운다(LIB-05, spec "책 지우기"). book이 책 행을 잠근 뒤 같은 트랜잭션에서 낸
+ * 책을 지울 때 그 책의 세션을 지운다(LIB-05). book이 책 행을 잠근 뒤 같은 트랜잭션에서 낸
  * {@link BookDeleted}를 동기로 받는다. 시작도 같은 책 행을 잠그므로 시작과 삭제가 동시에 와도 하나가 먼저 끝난다.
  */
 @Component

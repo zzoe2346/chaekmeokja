@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// 사이트에 올리는 페이지 원본(`docs/legal/*.md`)이 필수 항목을 갖췄는지, 앱의 주소와 맞는지 본다.
-/// 문장을 통째로 비교하지 않고 필수 항목만 센다(spec Decisions).
+/// 문장을 통째로 비교하지 않고 필수 항목만 센다.
 @Suite
 struct LegalPagesTests {
     /// 28조의8② 항목 줄(표 행 `| 항목 |`)

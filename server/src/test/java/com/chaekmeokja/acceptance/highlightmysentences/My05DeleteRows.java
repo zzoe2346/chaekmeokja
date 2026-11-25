@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 지우기 테스트가 DB에서 직접 하는 일( 머리말).
  * <ul>
  * <li>{@code deleted_at} 읽기: "다시 지워도 그대로"는 API가 내보내지 않는 칸이다</li>
- * <li>임베딩 넣기: 임베딩은 워커가 쓰고 이번에는 워커가 없다. spec Verify가 테스트가 SQL로 넣으라고 한다</li>
+ * <li>임베딩 넣기: 임베딩은 워커가 쓰고 이번에는 워커가 없다. 그래서 테스트가 SQL로 넣는다</li>
  * </ul>
  */
 final class My05DeleteRows {

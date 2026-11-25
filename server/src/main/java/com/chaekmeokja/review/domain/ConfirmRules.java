@@ -7,7 +7,7 @@ import java.util.List;
 import com.chaekmeokja.review.domain.PageSheet.MarkedGroup;
 
 /**
- * 사진 한 장의 확정 규칙(spec "확정 규칙 (사진 한 장)"). 무엇을 {@code confirmed}·{@code dismissed}로 남길지 정한다.
+ * 사진 한 장의 확정 규칙. 무엇을 {@code confirmed}·{@code dismissed}로 남길지 정한다.
  */
 public final class ConfirmRules {
 

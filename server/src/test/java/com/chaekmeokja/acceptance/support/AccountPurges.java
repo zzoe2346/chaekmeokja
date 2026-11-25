@@ -11,11 +11,11 @@ import org.springframework.context.ApplicationContext;
  * 사라지고, 시계를 움직이는 시나리오가 흔들리기 때문이다.
  * <p>
  * 서버의 {@code AccountPurger}는 {@link ReminderTicks}처럼 이름 문자열로만 찾는다. 테스트가 구현 형 없이 컴파일돼야 하기 때문이다
- * (docs/dev/testing.md "Changing tests after the test commit"). 클래스나 빈이 없으면 예외로 실패한다.
+ * (테스트 커밋이 구현보다 먼저 들어간다). 클래스나 빈이 없으면 예외로 실패한다.
  */
 public final class AccountPurges {
 
-	/** spec "흐름"의 {@code AccountPurger.purge()} */
+	/** {@code AccountPurger.purge()} */
 	public static final String PURGER = "com.chaekmeokja.user.application.AccountPurger";
 
 	private final ApplicationContext context;

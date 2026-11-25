@@ -1,4 +1,4 @@
-"""워커 실행(worker-foundation spec "실행"). `cd worker && uv run --env-file ../.env python -m chaekmeokja_worker`
+"""워커 실행. `cd worker && uv run --env-file ../.env python -m chaekmeokja_worker`
 
 - 반복: 가져가기 → 없으면 idle-sleep 쉬기 → 있으면 처리. 한 프로세스는 한 번에 작업 하나다.
 - SIGTERM·SIGINT: 멈춤 표시만 한다. 처리 중인 작업은 끝까지 하고, 새로 가져가지 않고 종료 코드 0.

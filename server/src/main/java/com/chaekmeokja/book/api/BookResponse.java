@@ -8,7 +8,7 @@ import com.chaekmeokja.book.application.ListedBook;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 책 한 권의 모양(spec "책 한 권의 모양"). 문장 수를 모르는 응답(추가)은 {@code highlightCount}가 0이다.
+ * 책 한 권의 모양. 문장 수를 모르는 응답(추가)은 {@code highlightCount}가 0이다.
  */
 record BookResponse(String id, String title, @Nullable String author, String status, int highlightCount, @Nullable Instant lastReadAt,
 		Instant createdAt) {

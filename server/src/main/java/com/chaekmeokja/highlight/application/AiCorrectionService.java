@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * AI로 고치기 미리 보기(MY-05, P-MY-02·03·04, spec "POST /highlights/{highlightId}/ai-correction"). 대상 확인과 하루 횟수는 한
+ * AI로 고치기 미리 보기(MY-05, P-MY-02·03·04). 대상 확인과 하루 횟수는 한
  * 트랜잭션에서 먼저 커밋하고(실패도 센다), LLM은 트랜잭션 밖에서 부른다. 저장하지 않는다. 로그에는 문장 ID·성공 여부·지연만 남긴다.
  */
 @Service
