@@ -7,11 +7,7 @@ import Observation
 @MainActor
 @Observable
 final class LibraryModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     private(set) var phase: Phase = .loading
     /// 보여 줄 내용(받은 값 또는 연결이 없을 때 캐시).
@@ -240,7 +236,7 @@ final class LibraryModel {
     // MARK: 상태
 
     var offlineBanner: String? {
-        isOffline ? "인터넷에 연결되어 있지 않아요. 마지막으로 불러온 내용을 보여 드려요" : nil
+        isOffline ? ErrorText.offlineShowingCache : nil
     }
 
     var canStartReading: Bool { phase == .loaded && !isOffline }

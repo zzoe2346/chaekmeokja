@@ -6,13 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class ActionDetailModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        /// 상세가 404. 지웠거나 없는 해보기다.
-        case notFound
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     /// "이 해보기가 나온 문장" 카드 하나.
     struct SourceCard: Equatable, Identifiable {
@@ -35,7 +29,7 @@ final class ActionDetailModel {
     private(set) var isEditing = false
     var editText = ""
     private(set) var isSaving = false
-    /// 422면 서버 `message`, 연결 실패면 "인터넷에 연결되어 있지 않아요".
+    /// 422면 서버 `message`, 연결 실패면 `ErrorText.offline`.
     private(set) var editError: String?
 
     private var isChangingStatus = false
@@ -237,10 +231,8 @@ final class ActionDetailModel {
             onChange(.action(id: id))
         } catch APIError.server(status: 422, _, let message) {
             editError = message
-        } catch APIError.network {
-            editError = "인터넷에 연결되어 있지 않아요"
         } catch {
-            editError = "고치지 못했어요. 다시 해 주세요"
+            editError = ErrorText.message(for: error, failed: .edit)
         }
     }
 

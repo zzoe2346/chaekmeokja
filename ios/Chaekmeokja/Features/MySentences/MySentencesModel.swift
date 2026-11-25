@@ -6,11 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class MySentencesModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     /// 목록 줄 하나.
     struct Row: Equatable, Identifiable {
@@ -172,7 +168,7 @@ final class MySentencesModel {
     /// 첫 쪽을 못 받았을 때만.
     var failure: Message? {
         guard phase == .failed else { return nil }
-        return Message(title: "문장을 불러오지 못했어요", detail: "잠시 뒤에 다시 해 주세요")
+        return Message(title: "문장을 불러오지 못했어요", detail: ErrorText.retryLater)
     }
 
     static func sourceText(book: HighlightBookLabel?, page: Int?) -> String? {

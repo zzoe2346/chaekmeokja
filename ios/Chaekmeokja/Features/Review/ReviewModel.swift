@@ -573,22 +573,15 @@ final class ReviewModel {
     private func fetchSentences(photoId: String) async -> Bool {
         do {
             sentencesByPhoto[photoId] = try await sentencesAPI.sentences(photoId: photoId)
-            if message == Self.offlineMessage || message == Self.retryMessage { message = nil }
+            if message == ErrorText.offline || message == ErrorText.retryLater { message = nil }
             return true
         } catch {
             if sentencesByPhoto[photoId] != nil { return true }
             if Task.isCancelled || Self.isCancellation(error) { return false }
-            if case APIError.network = error {
-                message = Self.offlineMessage
-            } else {
-                message = Self.retryMessage
-            }
+            message = ErrorText.message(for: error)
             return false
         }
     }
-
-    private static let offlineMessage = "인터넷에 연결되어 있지 않아요"
-    private static let retryMessage = "잠시 뒤에 다시 해 주세요"
 
     private static func isCancellation(_ error: any Error) -> Bool {
         if error is CancellationError { return true }
@@ -710,10 +703,8 @@ final class ReviewModel {
             if let found = photos.firstIndex(where: { $0.photoId == photoId }) {
                 photos[found].pageNumber = saved
             }
-        } catch APIError.network {
-            pageSaveError = "인터넷에 연결되어 있지 않아요"
         } catch {
-            pageSaveError = "잠시 뒤에 다시 해 주세요"
+            pageSaveError = ErrorText.message(for: error)
         }
     }
 
@@ -776,7 +767,7 @@ final class ReviewModel {
             await fetch(conditional: false)
             return .reloaded
         } catch {
-            message = "저장하지 못했어요. 다시 해 주세요"
+            message = ErrorText.failed(.save)
             return .failed
         }
     }
@@ -841,9 +832,9 @@ final class ReviewModel {
             message = nil
             onRoute(next == .action ? .action(sessionId: sessionId) : .summary(sessionId: sessionId))
         } catch APIError.network {
-            message = "인터넷에 연결되어 있지 않아요"
+            message = ErrorText.offline
         } catch APIError.server(409, "IDEMPOTENCY_IN_PROGRESS", _) {
-            message = "잠시 뒤에 다시 해 주세요"
+            message = ErrorText.retryLater
         } catch APIError.server(409, "REVIEW_NOT_READY", _), APIError.server(409, "INVALID_STATE", _) {
             await fetch(conditional: false)
         } catch APIError.server(409, "SESSION_CLOSED", _) {
@@ -851,7 +842,7 @@ final class ReviewModel {
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)
             onClose()
         } catch {
-            message = "잠시 뒤에 다시 해 주세요"
+            message = ErrorText.retryLater
         }
     }
 

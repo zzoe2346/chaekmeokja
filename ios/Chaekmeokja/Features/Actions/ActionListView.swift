@@ -84,7 +84,7 @@ struct ActionListView: View {
         case .loading:
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .failed:
+        case .failed, .notFound:
             if let failure = model.failure {
                 ContentUnavailableView {
                     Label(failure.title, systemImage: "exclamationmark.triangle")

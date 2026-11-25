@@ -90,7 +90,7 @@ struct LibraryView: View {
         case .loading:
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .failed:
+        case .failed, .notFound:
             ContentUnavailableView {
                 Label("서재를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
             } description: {

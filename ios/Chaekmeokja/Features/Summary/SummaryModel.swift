@@ -6,11 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class SummaryModel {
-    enum Phase: Equatable {
-        case loading
-        case loaded
-        case failed
-    }
+    typealias Phase = LoadPhase
 
     static let notFoundNotice = "독서를 찾지 못했어요"
     static let actionsFootnote = "해보기 탭에서 언제든 다시 볼 수 있어요"
@@ -158,7 +154,7 @@ final class SummaryModel {
     var notifyMinuteOptions: [Int] { timeStep.minuteOptions }
     var notifyStepText: String { "\(timeStep.text). 설정에서 언제든 바꿔요" }
 
-    static let notifySaveFailed = "저장하지 못했어요. 다시 해 주세요"
+    static let notifySaveFailed = ErrorText.failed(.save)
     static let permissionDeniedNotice = "기기에서 알림이 꺼져 있어요. 설정에서 켤 수 있어요"
 
     func toggleNotifyWheel() {
