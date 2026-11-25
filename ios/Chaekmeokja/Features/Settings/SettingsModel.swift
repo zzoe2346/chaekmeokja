@@ -54,7 +54,7 @@ final class SettingsModel {
 
     /// 서버가 마지막으로 확인한 값. 실패하면 화면을 이 값으로 되돌린다.
     @ObservationIgnored private var confirmed = UserSettings()
-    /// 바꾸기 요청 줄의 끝. 다음 요청은 이것이 끝난 뒤 보낸다(spec Decisions "차례로 하나씩"). (위험: 동시성)
+    /// 바꾸기 요청 줄의 끝. 다음 요청은 이것이 끝난 뒤 보낸다. (위험: 동시성)
     @ObservationIgnored private var lastRequest: Task<Void, Never>?
     /// 줄에 선(보내는 중 포함) 요청 수.
     @ObservationIgnored private var queuedCount = 0
@@ -152,7 +152,7 @@ final class SettingsModel {
     }
 
     /// "오늘의 문장 알림 받기". 켤 때는 권한을 보고, 허락이면 ④ 등록 뒤 `PATCH {reviewEnabled: true, timeZone}`.
-    /// 권한이 없으면 켜지 않는다(서버가 닿지 않는 푸시를 보내지 않게, spec Decisions).
+    /// 권한이 없으면 켜지 않는다(서버가 닿지 않는 푸시를 보내지 않게).
     func setReviewEnabled(_ isOn: Bool) async {
         guard isOn else {
             reviewEnabled = false

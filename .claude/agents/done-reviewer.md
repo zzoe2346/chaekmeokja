@@ -10,7 +10,7 @@ model: sonnet
 ## 볼 것
 
 - Done when 줄마다 채웠나. 빠진 것, Not doing인데 한 것, 했지만 잘못 만든 것.
-- 테스트가 Done when을 실제로 확인하나: 코드를 틀리게 바꾸면 실패하나, 기대값이 이슈에서 왔나, 막히는 쪽과 되는 쪽 짝이 다 들어갔나(`docs/dev/testing.md` "Expectations and controls").
+- 테스트가 Done when을 실제로 확인하나: 코드를 틀리게 바꾸면 실패하나, 기대값이 이슈에서 왔나, 막히는 쪽과 되는 쪽 짝이 다 들어갔나(`.claude/rules/tests.md` "Expectations and controls").
 - 머지된 테스트의 판정 줄(단언, 기대값, 테스트 이름)을 고치거나 지웠나.
 - gradle을 돌리지 않는다. 만든 쪽이 같은 폴더에서 전체 테스트를 돌리고 있어 결과 파일이 깨진다.
 

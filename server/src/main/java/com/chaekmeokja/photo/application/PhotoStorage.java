@@ -7,7 +7,7 @@ import java.util.OptionalLong;
 
 /**
  * 사진 원본을 두는 객체 저장소(S3 호환, ADR 0018). 서명만 하는 {@link #presignPut}은 저장소를 부르지 않는다.
- * {@link #size}와 {@link #delete}는 저장소를 부르므로 DB 트랜잭션 밖에서 부른다(spec "POST /photos/{id}/uploaded").
+ * {@link #size}와 {@link #delete}는 저장소를 부르므로 DB 트랜잭션 밖에서 부른다.
  */
 public interface PhotoStorage {
 

@@ -3,7 +3,7 @@ package com.chaekmeokja.session.application;
 import java.time.Instant;
 
 /**
- * 세션 한 개의 모양(spec "세션 한 개의 모양").
+ * 세션 한 개의 모양.
  *
  * @param bookId 책의 공개 ID(bk_…)
  * @param endedAt 열려 있으면 {@code null}

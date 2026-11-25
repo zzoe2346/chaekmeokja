@@ -61,7 +61,7 @@ struct AuthMiddleware: ClientMiddleware {
     }
 
     /// 다시 보낼 본문. 첫 요청 그대로 보내되, 로그아웃은 갱신으로 받은 새 리프레시 토큰으로 바꾼다.
-    /// 옛 값은 갱신으로 이미 폐기돼 다시 쓰면 탈취로 보인다(spec Decisions).
+    /// 옛 값은 갱신으로 이미 폐기돼 다시 쓰면 탈취로 보인다.
     private static func retryBody(operationID: String, original: Data?, tokens: Tokens) throws -> Data? {
         guard operationID == Operations.authLogout.id else {
             return original

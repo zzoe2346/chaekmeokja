@@ -1,4 +1,4 @@
-"""환경 변수 → Settings. 이름과 기본값은 worker-foundation spec "설정" 표.
+"""환경 변수 → Settings. 이름과 기본값은 `Settings`와 `from_env`.
 
 정책 값(임대, 재시도 간격, 최대 횟수, 제한 시간)은 코드에 박지 않고 여기서 읽는다.
 값이 틀리면 ConfigError에 변수 이름만 담는다. 값(키, 비밀번호)은 메시지에 넣지 않는다.

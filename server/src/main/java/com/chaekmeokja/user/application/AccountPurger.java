@@ -72,7 +72,7 @@ public class AccountPurger {
 		check(policies);
 	}
 
-	/** 설정이 맞지 않으면 서버가 뜨지 않는다(spec "설정") */
+	/** 설정이 맞지 않으면 서버가 뜨지 않는다 */
 	private static void check(PolicyProperties policies) {
 		Duration after = policies.accountPurgeAfter();
 		if (after.compareTo(policies.accountPurgeWithin()) >= 0) {

@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /work $ARGUMENTS
 
-이슈 본문이 기준이다. Done when이 채점 기준, Not doing이 범위다. 사람을 부르지 않는다. 모호한 것은 이슈에 가장 가깝게 정하고 PR 본문에 적는다. 머지 판정은 `pr-check`가 한다(`docs/dev/git.md` "머지"). 여기서 다시 판정하지 않는다.
+이슈 본문이 기준이다. Done when이 채점 기준, Not doing이 범위다. 사람을 부르지 않는다. 모호한 것은 이슈에 가장 가깝게 정하고 PR 본문에 적는다. 머지 판정은 `pr-check`가 한다(`CONTRIBUTING.md` "머지"). 여기서 다시 판정하지 않는다.
 
 ## 0. 시작
 
@@ -16,7 +16,7 @@ disable-model-invocation: true
 - `git fetch origin`. `origin/main`의 마지막 마이그레이션 번호를 본다(`server/src/main/resources/db/migration/`). 새 마이그레이션은 그다음 번호.
 - `origin/main`에서 브랜치 `종류/seo-n-<짧은 이름>`. 이슈를 In Progress로.
 - `origin/try/SEO-n`이 있으면 참고용으로 diff를 본다(`git diff origin/main...origin/try/SEO-n`). 그대로 가져오지 않는다.
-- 고칠 폴더의 `CLAUDE.md`를 읽는다.
+- 고칠 폴더의 rule(`.claude/rules/<폴더>.md`, 테스트면 `tests.md`와 폴더별 테스트 rule)을 읽는다.
 
 ## 1. 테스트 먼저
 
@@ -28,7 +28,7 @@ disable-model-invocation: true
 ## 2. 구현
 
 - 테스트를 통과할 만큼만. 테스트 파일은 고치지 않는다. 준비(로그인·시계·데이터 넣기) 때문에 실패하면 test-writer에게 "준비 고치기"로 맡기고 `test: … 준비 고침 (SEO-n)` 커밋.
-- 고친 폴더 지침의 테스트·포맷 검사를 다 돌려 통과를 본다.
+- 고친 폴더 rule의 테스트·포맷 검사를 다 돌려 통과를 본다.
 - 커밋 `<종류>: <무엇> (SEO-n)`. M이면 Done when 묶음마다 커밋 하나.
 
 ## 3. 리뷰

@@ -4,7 +4,7 @@ import Security
 /// 키체인에 토큰을 두는 저장소.
 ///
 /// `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: 잠긴 화면에서도 백그라운드 업로드가 갱신할 수 있고,
-/// 백업과 새 기기로 옮겨 가지 않는다(spec Decisions).
+/// 백업과 새 기기로 옮겨 가지 않는다.
 public struct KeychainTokenStore: TokenStore {
     /// 항목 하나의 계정 이름. 토큰 둘을 JSON 하나로 묶어 둔다.
     public static let account = "tokens"

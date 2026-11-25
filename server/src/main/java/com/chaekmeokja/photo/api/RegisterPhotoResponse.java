@@ -5,7 +5,7 @@ import java.util.Map;
 
 import com.chaekmeokja.photo.application.RegisteredPhoto;
 
-/** 사진 등록 응답(spec "POST /sessions/{sessionId}/photos") */
+/** 사진 등록 응답 */
 record RegisterPhotoResponse(String photoId, String uploadUrl, Map<String, String> uploadHeaders, Instant expiresAt,
 		PhotoResponse photo) {
 

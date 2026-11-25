@@ -57,7 +57,7 @@ public class ReviewService implements Reviews {
 	private static final Pattern UUID_SHAPE = Pattern
 		.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
-	/** 장부의 엔드포인트 이름(spec "장부") */
+	/** 장부의 엔드포인트 이름 */
 	static final String COMPLETE_ENDPOINT = "review-complete";
 
 	/** 분석이 끝난 사진 상태. 이 사진만 마칠 수 있고 {@code progress.ready}로 센다 */

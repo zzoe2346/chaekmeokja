@@ -17,7 +17,7 @@ final class AgreementModel {
     /// 두 항목이 모두 켜짐. "모두 동의해요"의 체크.
     var allAgreed: Bool { termsAgreed && privacyAgreed }
 
-    /// 시작하기와 취소는 서로 도는 동안 꺼진다. 동의는 서버에 남았는데 앱은 로그아웃되는 엇갈림을 막는다(spec Decisions).
+    /// 시작하기와 취소는 서로 도는 동안 꺼진다. 동의는 서버에 남았는데 앱은 로그아웃되는 엇갈림을 막는다.
     var canStart: Bool { allAgreed && !isSubmitting && !isCancelling }
 
     var canCancel: Bool { !isSubmitting && !isCancelling }

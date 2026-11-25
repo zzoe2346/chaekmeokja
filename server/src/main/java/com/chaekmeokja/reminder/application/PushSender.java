@@ -14,7 +14,7 @@ public interface PushSender {
 	record DeviceResult(String deviceId, Outcome outcome) {
 	}
 
-	/** spec "푸시 보내기"의 결과 나누기 */
+	/** 푸시 보내기의 결과 나누기 */
 	enum Outcome {
 
 		/** 애플이 받았다(200) */

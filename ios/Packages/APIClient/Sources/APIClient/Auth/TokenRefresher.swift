@@ -68,7 +68,7 @@ actor TokenRefresher {
                 return .failed(APIError.from(statusCode: statusCode, body: body))
             }
         } catch {
-            // 연결 실패: 토큰은 그대로 두고 거듭 시도하지 않는다(spec Decisions).
+            // 연결 실패: 토큰은 그대로 두고 거듭 시도하지 않는다.
             return .failed(APIError.from(error))
         }
     }

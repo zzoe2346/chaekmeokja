@@ -10,7 +10,7 @@
 
 `LlmPickAnalyzer`만 사진을 Anthropic으로 보낸다.
 처리방침(`docs/legal/privacy.md` AI 절)은 "사진 파일은 보내지 않음"이므로,
-운영에서 이 분석기를 켜려면 처리방침을 먼저 고친다(`2026-11-14-user-privacy-pages` spec Decisions).
+운영에서 이 분석기를 켜려면 처리방침을 먼저 고친다.
 
 셋 다 같은 OCR과 문장 나누기를 쓰고, 키가 있으면 추천 순위(글만 보는 LLM, ADR 0007)를 붙인다.
 

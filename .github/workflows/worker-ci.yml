@@ -18,7 +18,7 @@ concurrency:
   group: worker-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# 러너는 저장소 변수 RUNNER_LABELS(JSON)로 고른다. 없으면 GitHub 서버(ubuntu-latest). docs/dev/git.md "CI 러너"
+# 러너는 저장소 변수 RUNNER_LABELS(JSON)로 고른다. 없으면 GitHub 서버(ubuntu-latest). ops/README.md "CI 러너"
 jobs:
   changes:
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}

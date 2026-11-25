@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 운영 배포(docs/dev/ops.md "띄우기"). ops/ 에서 `./deploy.sh`(= up -d --build) 또는 `./deploy.sh <compose 인자>`.
+# 운영 배포(ops/README.md "띄우기"). ops/ 에서 `./deploy.sh`(= up -d --build) 또는 `./deploy.sh <compose 인자>`.
 # 이미지 태그를 폴더마다 그 폴더를 바꾼 마지막 커밋으로 정한다. 바뀌지 않은 서비스는 Compose가 다시 띄우지 않는다.
 set -euo pipefail
 cd "$(dirname "$0")"

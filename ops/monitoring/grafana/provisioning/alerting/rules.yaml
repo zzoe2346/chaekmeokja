@@ -38,7 +38,7 @@ groups:
         labels: { severity: page }
         annotations:
           summary: 지난 5분 API 응답 중 5xx가 5%를 넘었다
-          description: 대시보드 "API" 줄에서 엔드포인트별 5xx를 보고, 서버 로그에서 requestId로 찾는다(docs/dev/ops.md)
+          description: 대시보드 "API" 줄에서 엔드포인트별 5xx를 보고, 서버 로그에서 requestId로 찾는다
 
       - uid: chaekmeokja-api-p95
         title: API p95 2초 초과(10분)

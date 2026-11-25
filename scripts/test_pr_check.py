@@ -178,7 +178,7 @@ class PrCheckTest(unittest.TestCase):
     # ── openapi ──
     def api(self, patch):
         d = base()
-        d["files"].append({"filename": "docs/common/openapi.yaml", "status": "modified", "patch": patch})
+        d["files"].append({"filename": "server/openapi.yaml", "status": "modified", "patch": patch})
         return run(d)
 
     def test_openapi_field_removed_is_block(self):

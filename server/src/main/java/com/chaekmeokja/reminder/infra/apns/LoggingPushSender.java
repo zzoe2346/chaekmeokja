@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * APNs 키가 없을 때(로컬, 키 없는 환경) 대신 쓰는 발송기(spec "APNs 연결"). 실제로 보내지 않고 기기마다 보낸 것으로 본다.
+ * APNs 키가 없을 때(로컬, 키 없는 환경) 대신 쓰는 발송기. 실제로 보내지 않고 기기마다 보낸 것으로 본다.
  * 로그에는 {@code reviewId}와 기기 수만 남긴다.
  */
 class LoggingPushSender implements PushSender {

@@ -1,8 +1,8 @@
 # 운영 절차
 
-[ADR 0033](decisions/0033-hosting-macbook-then-lightsail.md)의 1단계(집 MacBook Air M1)와 2단계(Lightsail 서울)를 띄우고 옮기는 절차다. 파일은 [`ops/compose.yml`](../../ops/compose.yml)과 [`ops/.env.example`](../../ops/.env.example).
+[ADR 0033](../docs/decisions/0033-hosting-macbook-then-lightsail.md)의 1단계(집 MacBook Air M1)와 2단계(Lightsail 서울)를 띄우고 옮기는 절차다. 파일은 [`compose.yml`](compose.yml)과 [`ops/.env.example`](.env.example).
 
-- 이 문서의 계정 만들기, 결제, DNS 바꾸기, 시스템 설정 바꾸기는 사람이 한다. 에이전트는 하지 않는다.
+- 계정 만들기, 결제, DNS 바꾸기, 시스템 설정 바꾸기는 사람이 한다("사람이 한다" 절). 에이전트가 지킬 것은 `.claude/rules/ops.md`.
 - 비밀 값 보관·옮기기는 SEO-66, 배포·Flyway 순서는 SEO-68, 로그·백업·바깥 감시는 SEO-69에서 이어 쓴다. 지표·알림은 아래 "지표와 알림"(SEO-95).
 
 ## 구성
@@ -83,7 +83,7 @@ docker compose logs -f server
 
 | 후보 | 로그인 없이 뜨나 | 비용 | 판단 |
 | --- | --- | --- | --- |
-| **colima** (고름) | launchd LaunchDaemon으로 뜬다 | 무료(MIT) | 개발 Mac CI에서 이미 쓴다(`dev/git.md` "CI 러너"). CLI라 설정을 글로 남기기 쉽다 |
+| **colima** (고름) | launchd LaunchDaemon으로 뜬다 | 무료(MIT) | 개발 Mac CI에서 이미 쓴다(아래 "CI 러너"). CLI라 설정을 글로 남기기 쉽다 |
 | Docker Desktop | GUI 로그인이 필요하다 | 개인 무료 | 로그인 없이 다시 뜨지 않는다 |
 | OrbStack | GUI 로그인이 필요하다 | 상용은 유료 | 같은 이유로 뺀다 |
 
@@ -149,7 +149,7 @@ docker compose logs -f server
 
 ## 원격 접속 (사람이 한다)
 
-개발 Mac에서 운영 맥북에 SSH로 들어간다. 맥북에는 오픈소스 `tailscaled`를 시스템 데몬으로 띄워 로그인 전에도 붙는다. 왜 이 방식인지는 [ADR 0035](decisions/0035-ops-remote-access-tailscale.md).
+개발 Mac에서 운영 맥북에 SSH로 들어간다. 맥북에는 오픈소스 `tailscaled`를 시스템 데몬으로 띄워 로그인 전에도 붙는다. 왜 이 방식인지는 [ADR 0035](../docs/decisions/0035-ops-remote-access-tailscale.md).
 
 ```
 개발 Mac(Tailscale 앱) ──WireGuard──▶ 맥북 tailscaled(Tailscale SSH) ──▶ 운영 계정 셸
@@ -190,7 +190,7 @@ docker compose logs -f server
 
 ## DB 조회
 
-개발 Mac의 DataGrip 같은 도구로 운영 DB를 읽는다. 인터넷에는 열지 않고 위 "원격 접속"의 Tailscale SSH 터널로만 닿는다. 왜 이 방식인지는 [ADR 0036](decisions/0036-ops-db-access-loopback-tunnel.md).
+개발 Mac의 DataGrip 같은 도구로 운영 DB를 읽는다. 인터넷에는 열지 않고 위 "원격 접속"의 Tailscale SSH 터널로만 닿는다. 왜 이 방식인지는 [ADR 0036](../docs/decisions/0036-ops-db-access-loopback-tunnel.md).
 
 ```
 DataGrip ─▶ 개발 Mac localhost:15432 ──ssh -L (Tailscale SSH)──▶ 맥북 127.0.0.1:5432 ─▶ postgres 컨테이너
@@ -249,7 +249,7 @@ DataGrip ─▶ 개발 Mac localhost:15432 ──ssh -L (Tailscale SSH)──▶
 
 ## 지표와 알림
 
-SRE 골든 시그널(지연, 트래픽, 오류, 포화)에 작업 큐를 더해 본다(SEO-95). 모두 맥북 안에 있고 외부 업체를 쓰지 않는다. 파일은 [`ops/monitoring/`](../../ops/monitoring/)와 [`ops/postgres/initdb/`](../../ops/postgres/initdb/).
+SRE 골든 시그널(지연, 트래픽, 오류, 포화)에 작업 큐를 더해 본다(SEO-95). 모두 맥북 안에 있고 외부 업체를 쓰지 않는다. 파일은 [`ops/monitoring/`](monitoring/)와 [`ops/postgres/initdb/`](postgres/initdb/).
 
 ```
 server:8081/actuator/prometheus ─┐
@@ -317,7 +317,7 @@ node-exporter:9100 ──────────────┘                
 
 ### 알림
 
-규칙은 [`ops/monitoring/grafana/provisioning/alerting/rules.yaml`](../../ops/monitoring/grafana/provisioning/alerting/rules.yaml). 1분마다 본다. 처음 값은 써 보며 조정한다.
+규칙은 [`ops/monitoring/grafana/provisioning/alerting/rules.yaml`](monitoring/grafana/provisioning/alerting/rules.yaml). 1분마다 본다. 처음 값은 써 보며 조정한다.
 
 | 규칙 | 조건 | 데이터 없을 때 |
 | --- | --- | --- |
@@ -399,3 +399,14 @@ ADR 0033 "2단계" 조건이 되면 한다. 하루 안에 끝내는 것이 목�
 9. **기록**: 처리방침의 위탁에 AWS(서울 리전)를 더한다(ADR 0033 "법", SEO-92).
 
 연습: 출시 전에 한 번, 빈 Lightsail 인스턴스로 4~8을 해 보고 걸린 시간을 이 절에 적는다(사람).
+
+## CI 러너
+
+- `server-ci.yml`의 러너는 저장소 변수 `RUNNER_LABELS`(JSON)로 고른다. 없으면 GitHub 서버(`ubuntu-latest`).
+- 개발 Mac을 셀프 호스티드 러너로 쓴다(`["self-hosted","macOS"]`). 러너는 `~/actions-runner`, launchd 서비스로 뜬다(`./svc.sh status`).
+- Mac이 꺼지거나 잠들면 CI가 대기열에서 기다린다. Docker(colima)가 떠 있어야 Testcontainers가 돈다. Docker 설정은 `~/actions-runner/.env`.
+- GitHub 서버로 되돌리려면 변수를 지운다.
+- `worker-ci.yml`은 `server-ci.yml`처럼 `RUNNER_LABELS`를 따른다. Testcontainers라 Docker만 있으면 되고, `uv`는 잡이 설치한다.
+- `ios-ci.yml`의 `ios-test`는 변수와 상관없이 늘 이 Mac(`[self-hosted, macOS]`)에서 돈다. Xcode와 시뮬레이터 `iPhone 17`이 있어야 한다. `changes`는 `RUNNER_LABELS`를 따른다.
+- 지금 `RUNNER_LABELS`가 `["self-hosted","server"]`라 모든 잡이 이 Mac의 러너 셋(`chaekmeokja-mac`, `-2`, `-3`)에서 돈다. 변수를 지우면 GitHub 서버 분(무료 플랜 월 2,000분)을 쓴다. 2026-11 초에 다 썼다.
+- 모든 실행이 잡 0개, 워크플로 이름 `BuildFailed`, `startup_failure`로 끝나면 워크플로가 아니라 계정을 본다. `github.com/settings/billing`의 결제 실패 알림과 Budgets(Actions가 `Usage blocked`인지)다. 2026-11-09에는 결제 실패였고 결제 수단을 고치자 풀렸다. 시작하지 못한 실행은 다시 돌릴 수 없으니, PR 본문을 다시 저장해(`edited`) 새로 띄운다.

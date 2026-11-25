@@ -3,7 +3,7 @@ import Foundation
 
 /// 마지막 `GET /library` 응답을 사용자별 파일로 둔다. 문장 본문이 들어 있다.
 ///
-/// 파일 보호 `completeUntilFirstUserAuthentication`. 로그아웃과 `AuthEvent.loggedOut`에 지운다(spec Decisions).
+/// 파일 보호 `completeUntilFirstUserAuthentication`. 로그아웃과 `AuthEvent.loggedOut`에 지운다.
 struct LibraryCache: Sendable {
     let directory: URL
 

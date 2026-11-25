@@ -46,7 +46,7 @@ jobs:
           fi
           git diff --name-only "$BASE...$HEAD" > changed.txt
           has() { grep -qE "$1" changed.txt && echo true || echo false; }
-          echo "ios=$(has '^(ios/|\.github/workflows/ios-ci\.yml|scripts/xcresult_junit\.py)')" >> "$GITHUB_OUTPUT"
+          echo "ios=$(has '^(ios/|server/openapi\.yaml|\.github/workflows/ios-ci\.yml|scripts/xcresult_junit\.py)')" >> "$GITHUB_OUTPUT"
           cat changed.txt >> "$GITHUB_STEP_SUMMARY"
 
   # 시뮬레이터가 있는 개발 Mac의 셀프 호스티드 러너에서만 돈다. GitHub macOS 러너는 쓰지 않는다
@@ -59,7 +59,7 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v5
-      # 명령은 ios/CLAUDE.md "명령"과 같다. 시뮬레이터 이름을 바꾸면 둘을 같이 고친다
+      # 명령은 .claude/rules/ios.md "명령"과 같다. 시뮬레이터 이름을 바꾸면 둘을 같이 고친다
       - name: 포맷 검사
         run: swift format lint --strict --recursive --configuration .swift-format Chaekmeokja ChaekmeokjaTests Packages
       # 사람이 QA하는 "iPhone 17"과 따로 쓴다. 같이 쓰면 테스트 앱을 깔며 QA 중인 앱을 끈다(QA4-14)

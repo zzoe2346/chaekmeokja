@@ -22,5 +22,5 @@ run ".env.local 편집 → 막음" 2 chore/x .env.local
 run ".env.example 편집 → 허용" 0 chore/x .env.example
 run "main에 있는 마이그레이션 편집 → 막음" 2 feat/x "$mig/V1__init.sql"
 run "아직 main에 없는 마이그레이션 → 허용" 0 feat/x "$mig/V2__next.sql"
-run "그 밖의 파일 → 허용" 0 feat/x docs/dev/notes.md
+run "그 밖의 파일 → 허용" 0 feat/x docs/notes.md
 exit $fail

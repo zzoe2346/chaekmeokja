@@ -3,7 +3,7 @@ package com.chaekmeokja.reminder.application;
 import java.time.Instant;
 
 /**
- * 복습 푸시 한 통(spec "푸시 보내기"). 문장 글은 저장하지 않고 보낼 때만 담는다.
+ * 복습 푸시 한 통. 문장 글은 저장하지 않고 보낼 때만 담는다.
  *
  * @param reviewPublicId rv_…, {@code apns-collapse-id}로도 쓴다
  * @param highlightPublicId hl_…

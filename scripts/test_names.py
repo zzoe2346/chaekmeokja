@@ -92,7 +92,7 @@ _PYTEST_DISPLAY = re.compile(r'@pytest\.mark\.display\(\s*(%s)\s*\)' % _PY_LITER
 
 def pytest_display_name(line):
     """줄에 @pytest.mark.display("…")가 있으면 풀어 읽은 이름, 없으면 None.
-    워커 conftest.py가 이 글을 JUnit testcase 이름으로 바꾼다(worker-foundation spec "테스트")."""
+    워커 conftest.py가 이 글을 JUnit testcase 이름으로 바꾼다."""
     m = _PYTEST_DISPLAY.search(line)
     if not m:
         return None
@@ -133,7 +133,7 @@ def test_name(path, line):
 def verify_ids(name):
     """이름 첫머리의 Verify 번호들(int 집합). 없으면 빈 집합.
 
-    첫머리는 기능·정책 ID(`REV-03 V12`, `P-REV-01 V12`) 또는 spec이 Verify 줄에 붙인 ADR 번호(`ADR 0013 V40`)이고,
+    첫머리는 기능·정책 ID(`REV-03 V12`, `P-REV-01 V12`) 또는 Verify 줄에 붙인 ADR 번호(`ADR 0013 V40`)이고,
     V 번호는 앞 다섯 낱말 안에 있어야 한다. 설명 속에 지나가듯 쓴 V 번호는 세지 않는다.
     """
     words = name.split()

@@ -8,7 +8,7 @@ import Foundation
 enum LaunchTimeout {
     /// 시작 요청 하나를 기다리는 시간.
     ///
-    /// `/app-config`를 받기 전에 써야 해서 앱 설정으로 받지 않는다(정책 숫자 규칙의 예외, 2026-11-16-ios-qa13-start spec Decisions).
+    /// `/app-config`를 받기 전에 써야 해서 앱 설정으로 받지 않는다(정책 숫자 규칙의 예외).
     static let limit: Duration = .seconds(5)
 
     /// `operation`을 `limit`과 경주시킨다. 먼저 끝난 쪽을 쓰고 남은 쪽은 취소한다.

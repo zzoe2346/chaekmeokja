@@ -74,7 +74,7 @@ final class ActionListModel {
     private let clock: any Clock<Duration>
     private let isVoiceOverRunning: @MainActor () -> Bool
 
-    /// 실행 취소 띠를 보이는 시간. 화면 표시 시간이라 정책 값이 아니다(spec Decisions).
+    /// 실행 취소 띠를 보이는 시간. 화면 표시 시간이라 정책 값이 아니다.
     static let undoBannerDuration: Duration = .seconds(4)
     /// 실패 띠를 보이는 시간.
     static let failureBannerDuration: Duration = .seconds(2)

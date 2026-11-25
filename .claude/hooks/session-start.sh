@@ -8,7 +8,7 @@ root=$(git rev-parse --show-toplevel 2>/dev/null || echo "${CLAUDE_PROJECT_DIR:-
 
 branch=$(git -C "$root" branch --show-current 2>/dev/null)
 if [ "$branch" = "main" ]; then
-  echo "지금 main 브랜치다. 코드를 고치기 전에 작업 브랜치를 만든다(docs/dev/git.md)."
+  echo "지금 main 브랜치다. 코드를 고치기 전에 작업 브랜치를 만든다(CONTRIBUTING.md)."
 fi
 
 if command -v docker >/dev/null 2>&1; then

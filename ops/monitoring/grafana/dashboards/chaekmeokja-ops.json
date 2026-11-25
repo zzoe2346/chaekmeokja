@@ -541,7 +541,7 @@
         "x": 0,
         "y": 33
       },
-      "description": "쿼리 글은 값이 $1로 바뀐 모양만 있다(바인드 값 없음). 앞 120자. exporter 자신의 쿼리는 뺀다. 전문은 psql에서 queryid로 본다(docs/dev/ops.md)",
+      "description": "쿼리 글은 값이 $1로 바뀐 모양만 있다(바인드 값 없음). 앞 120자. exporter 자신의 쿼리는 뺀다. 전문은 psql에서 queryid로 본다",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
@@ -596,7 +596,7 @@
         "x": 12,
         "y": 33
       },
-      "description": "쿼리 글은 값이 $1로 바뀐 모양만 있다(바인드 값 없음). 앞 120자. exporter 자신의 쿼리는 뺀다. 전문은 psql에서 queryid로 본다(docs/dev/ops.md)",
+      "description": "쿼리 글은 값이 $1로 바뀐 모양만 있다(바인드 값 없음). 앞 120자. exporter 자신의 쿼리는 뺀다. 전문은 psql에서 queryid로 본다",
       "fieldConfig": {
         "defaults": {
           "unit": "s"

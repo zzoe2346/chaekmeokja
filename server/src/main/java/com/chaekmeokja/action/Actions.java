@@ -3,7 +3,7 @@ package com.chaekmeokja.action;
 import java.util.List;
 
 /**
- * 다른 모듈이 쓰는 해보기(spec "다른 모듈에 채우는 것"). 사용자·책은 내부 ID로 받는다.
+ * 다른 모듈이 쓰는 해보기. 사용자·책은 내부 ID로 받는다.
  */
 public interface Actions {
 

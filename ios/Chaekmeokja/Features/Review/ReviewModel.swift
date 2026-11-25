@@ -11,7 +11,7 @@ enum ReviewLoadState: Equatable {
     case failed
 }
 
-/// 사진 한 장의 고르기(spec "선택 규칙"). 서버 확정 규칙과 같은 모양.
+/// 사진 한 장의 고르기. 서버 확정 규칙과 같은 모양.
 struct PhotoSelection: Equatable {
     /// 겹치지 않는 범위, `start` 순.
     var ranges: [ReviewRange]

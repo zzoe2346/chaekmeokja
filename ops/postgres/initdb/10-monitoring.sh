@@ -1,5 +1,5 @@
 #!/bin/sh
-# 지표용 DB 준비(SEO-95, docs/dev/ops.md "지표와 알림"). 여러 번 돌려도 같다.
+# 지표용 DB 준비(SEO-95). 여러 번 돌려도 같다.
 # - 처음 볼륨을 만들 때 postgres 이미지가 /docker-entrypoint-initdb.d에서 한 번 돌린다.
 # - 이미 있는 볼륨에는 사람이 한 번 돌린다: docker compose exec postgres sh /docker-entrypoint-initdb.d/10-monitoring.sh
 #

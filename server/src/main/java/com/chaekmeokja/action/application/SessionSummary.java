@@ -3,7 +3,7 @@ package com.chaekmeokja.action.application;
 import java.util.List;
 
 /**
- * 오늘의 독서 요약(ACT-05·06, spec "GET /sessions/{sessionId}/summary").
+ * 오늘의 독서 요약(ACT-05·06).
  *
  * @param readSeconds 세션의 읽은 시간(초)
  * @param photoCount 세션의 사진 수

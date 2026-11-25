@@ -67,7 +67,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 			""", nativeQuery = true)
 	int writeEdit(long id, String editedText, String editMethod, boolean shownChanged, Instant now);
 
-	/** 그 사용자의 내 문장 API 대상 하나({@code confirmed}이고 지우지 않은 것, spec "대상 문장") */
+	/** 그 사용자의 내 문장 API 대상 하나({@code confirmed}이고 지우지 않은 것) */
 	@Query("""
 			SELECT h FROM Highlight h WHERE h.publicId = :publicId AND h.userId = :userId
 			  AND h.reviewStatus = 'confirmed' AND h.deletedAt IS NULL

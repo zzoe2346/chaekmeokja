@@ -8,7 +8,7 @@ import com.chaekmeokja.highlight.HighlightActions.HighlightAction;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 문장 하나(MY-03, spec "GET /highlights/{highlightId}"). 목록 항목 모양에 더한다.
+ * 문장 하나(MY-03). 목록 항목 모양에 더한다.
  *
  * @param originalText 원문. 직접 입력이면 {@code null}
  * @param editMethod {@code null}·{@code manual}·{@code ai}

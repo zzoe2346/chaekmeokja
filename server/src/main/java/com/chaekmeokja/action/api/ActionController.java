@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 저장한 해보기(MY-06·07·08, spec "GET /actions", "PATCH /actions/{actionId}"). 로그인이 필요하다.
+ * 저장한 해보기(MY-06·07·08). 로그인이 필요하다.
  */
 @RestController
 class ActionController {

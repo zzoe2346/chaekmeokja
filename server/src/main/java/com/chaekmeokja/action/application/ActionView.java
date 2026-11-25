@@ -6,7 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 저장한 해보기 하나(spec "GET /actions/{actionId}"). 목록의 항목도 같은 모양이다.
+ * 저장한 해보기 하나. 목록의 항목도 같은 모양이다.
  *
  * @param sources 근거 문장, 근거 순서. 글은 고친 글이 있으면 그것
  */

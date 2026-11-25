@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 public interface DeviceRepository extends JpaRepository<Device, String> {
 
 	/**
-	 * 기기를 이 계정에 등록하거나 덮어쓴다. 다른 계정에 있던 기기면 이 계정으로 옮긴다(spec "Decisions").
+	 * 기기를 이 계정에 등록하거나 덮어쓴다. 다른 계정에 있던 기기면 이 계정으로 옮긴다.
 	 * 한 문장(INSERT … ON CONFLICT)이라 같은 기기의 등록이 동시에 와도 행은 하나이고, 진 쪽도 실패하지 않고 덮어쓴다.
 	 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)

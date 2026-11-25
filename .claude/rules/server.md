@@ -1,6 +1,11 @@
-# server/CLAUDE.md — Spring Boot API
+---
+paths:
+  - "server/**"
+---
 
-루트 `CLAUDE.md`에 더해, `server/`에서 일할 때 지키는 규칙입니다.
+# 서버 (Spring Boot API)
+
+루트 `CLAUDE.md`에 더해, `server/`에서 일할 때 지키는 규칙이다. 테스트는 `server-tests.md`, 마이그레이션은 `migrations.md`, 위험 신호는 `risk.md`.
 
 ## 라이브러리 고르기
 
@@ -33,7 +38,10 @@ docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(Seaw
 ./gradlew bootRun           # 로컬 실행. API는 /v1 아래(예: /v1/app-config)
 ```
 
-- **OpenAPI 문서**: `docs/common/openapi.yaml`은 서버 코드로 만든다. 손으로 고치지 않는다. API(컨트롤러, 요청·응답 record)를 바꿨으면 같은 PR에서 다시 만든다. 다르면 `OpenApiExportTest`가 실패한다.
+- 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.
+- 같은 Gradle 프로젝트에서 테스트를 겹쳐 돌리지 않는다. 결과 파일과 `build/classes`가 서로 지워져, 테스트 실패가 아닌 빌드 실패(`NoSuchFileException`)가 난다. 서브에이전트도 같다.
+
+- **OpenAPI 문서**: `server/openapi.yaml`은 서버 코드로 만든다. 손으로 고치지 않는다. API(컨트롤러, 요청·응답 record)를 바꿨으면 같은 PR에서 다시 만든다. 다르면 `OpenApiExportTest`가 실패한다.
 
   ```bash
   OPENAPI_WRITE=true ./gradlew test --tests '*OpenApiExportTest' --rerun
@@ -41,6 +49,7 @@ docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(Seaw
 
   - 만들기 설정은 `src/test/java/.../common/openapi/OpenApiConfig`와 `application.yml`의 `springdoc`. springdoc은 테스트 classpath에만 있다(운영에 문서 주소 없음).
   - 응답 record의 칸은 모두 필수다. `null`이 될 수 있는 칸은 `org.jspecify.annotations.Nullable`을 붙인다(문서에서 `type: [<타입>, "null"]`). `@JsonInclude(NON_NULL)` 안의 `@Nullable` 칸은 필수가 아니다.
+  - 응답에 필수 칸을 더하면 iOS 테스트가 깨진다. openapi `required`가 늘어, 그 칸 없는 가짜 본문을 생성 클라이언트로 읽는 머지된 iOS 테스트가 디코딩에서 실패한다. 새 칸을 `@JsonInclude(NON_NULL)` + `@Nullable`로 두거나 가짜 본문을 준비 고침으로 채운다.
 
 ## 패키지 구조 (기능별)
 
@@ -67,20 +76,29 @@ src/main/java/com/chaekmeokja/
 
 ## 모듈 경계
 
-규칙은 `docs/common/architecture.md` "모듈 경계". 요점: 다른 기능 모듈은 그 모듈이 최상위 패키지에 공개한 서비스·record·이벤트만 쓰고, 모듈을 넘는 참조는 ID 값으로만 둔다. **테스트가 막는다**: `ModularityTest`(Spring Modulith `verify()`)와 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다. 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
+목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. **테스트가 막는다**: 모듈 사이는 `ModularityTest`(Spring Modulith `verify()`), 모듈 안쪽은 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다(ADR 0008). 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
+
+"모듈"은 위 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
+
+- **자기 모듈 안에서는** JPA, Repository, 엔티티를 평소처럼 쓴다. 같은 모듈 안의 `@ManyToOne` 같은 연관관계도 괜찮다.
+- **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다. 공개할 타입은 **모듈 최상위 패키지**에 둔다(예: `com.chaekmeokja.highlight.HighlightQuery`, `com.chaekmeokja.review.ReviewCompleted`). 하위 패키지(`api`, `application`, `domain`, `infra`)는 모듈 내부다.
+- **모듈을 넘는 참조는 ID 값으로만** 둔다(`Long sessionId`). 모듈을 넘는 JPA 연관관계는 만들지 않는다.
+- **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 action(해보기 제안)과 reminder(복습 일정)가 받아서 처리한다. review는 action·reminder를 모른다.
+- `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다. `common`만 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 공개된다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
+- 순환 참조를 만들지 않는다.
 
 ## 코딩 규칙
 
-- `ArchitectureRulesTest`가 막는 것: 컨트롤러 경로의 `/v1`(`common.web.ApiPathConfig`가 붙인다), API 응답 속 엔티티(DTO로 옮긴다), application 밖 `@Transactional`, `Instant.now()`·`Clock.systemUTC()` 직접 호출(주입한 `Clock`을 쓴다). 실패 메시지가 고치는 법을 말한다.
+- `ArchitectureRulesTest`가 막는 것: 컨트롤러 경로의 `/v1`(`common.web.ApiPathConfig`가 붙인다), API 응답 속 엔티티(DTO로 옮긴다), application 밖 `@Transactional`, `Instant.now()`·`Clock.systemUTC()` 직접 호출(주입한 `Clock`을 쓴다), 엔티티 public setter. 실패 메시지가 고치는 법을 말한다.
 - 에러는 `ErrorCode` enum + `BusinessException` + 전역 핸들러. 코드마다 언제 쓰는지와 앱이 할 일은 `ErrorCode`의 상수 주석.
 - 시간은 코드에서 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`.
 - 정책 숫자(사진 50장, 다시 제안 3회 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
-- `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 장부로 처리하고, 사진 등록만 `page_images.idempotency_key`로 같은 사진을 찾아 새 업로드 주소를 준다([ADR 0010](../docs/dev/decisions/0010-idempotency.md)).
+- `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 장부로 처리하고, 사진 등록만 `page_images.idempotency_key`로 같은 사진을 찾아 새 업로드 주소를 준다(ADR 0010).
 - 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
 
 ## API 규칙
 
-계약은 서버가 만드는 `docs/common/openapi.yaml`과 `ErrorCode`. 아래는 모든 엔드포인트가 같이 따르는 것.
+계약은 서버가 만드는 `server/openapi.yaml`과 `ErrorCode`. 아래는 모든 엔드포인트가 같이 따르는 것.
 
 | 항목 | 규칙 |
 | --- | --- |
@@ -88,7 +106,7 @@ src/main/java/com/chaekmeokja/
 | 성공 응답 | 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
 | 에러 응답 | HTTP 상태 + `{ code, message, details }`. `message`는 화면에 바로 띄울 문장, 앱의 분기는 `code`로 |
 | 페이지네이션 | 커서 방식 `?cursor=&limit=`. 마지막 페이지면 `nextCursor: null`. `limit`이 숫자가 아니거나 범위 밖이면 `422 VALIDATION_FAILED`(맞추어 주지 않는다), 받은 적 없는 `cursor`는 `400 BAD_REQUEST`. 커서는 불투명 문자열이고 내부 bigint를 넣지 않는다(`common.pagination`) |
-| 멱등성 | `Idempotency-Key`(클라이언트 UUID)를 받는 엔드포인트는 같은 사용자·엔드포인트·키로 다시 오면 첫 응답을 그대로 돌려준다. 처리 중이면 `409 IDEMPOTENCY_IN_PROGRESS`, 같은 키에 다른 본문이면 `422 IDEMPOTENCY_KEY_REUSED`([ADR 0010](../docs/dev/decisions/0010-idempotency.md)) |
+| 멱등성 | `Idempotency-Key`(클라이언트 UUID)를 받는 엔드포인트는 같은 사용자·엔드포인트·키로 다시 오면 첫 응답을 그대로 돌려준다. 처리 중이면 `409 IDEMPOTENCY_IN_PROGRESS`, 같은 키에 다른 본문이면 `422 IDEMPOTENCY_KEY_REUSED`(ADR 0010) |
 | ID | 외부 ID는 문자열(`bk_`, `se_`, `ph_` 같은 종류 접두어 + 임의값, `public_id` 칼럼). DB PK(bigint)는 밖으로 내보내지 않는다 |
 | 시간 | ISO 8601 UTC(`2026-10-24T01:14:00Z`). 사용자 현지 시각이 필요한 것만 `"21:00"` + `timeZone` |
 | 부분 수정 | `PATCH`는 보낸 필드만 바꾼다 |
@@ -97,13 +115,5 @@ src/main/java/com/chaekmeokja/
 ## 데이터베이스
 
 - 스키마는 Flyway 마이그레이션으로만 바꾼다. 테이블 설계의 기준도 마이그레이션이다.
-- **`main`에 들어간 마이그레이션 파일은 고치지 않는다.** 바꿀 게 있으면 새 버전 파일을 만든다.
+- 마이그레이션 파일 규칙은 `migrations.md`(마이그레이션 폴더를 다룰 때 읽힌다).
 - 워커도 이 스키마를 쓴다. 워커가 읽고 쓰는 테이블·칼럼을 바꾸면 워커 쪽 영향을 PR에 적는다.
-
-## 테스트
-
-쓰는 법, 커밋 뒤 고치기, 기계 검사, 알려진 함정은 [`docs/dev/testing.md`](../docs/dev/testing.md). 여기는 서버에서만 필요한 것.
-
-- 인수 테스트 자리와 패키지 이름은 `testing.md` "Acceptance tests".
-- 목은 `@MockitoBean`(Boot 4, 위 "Spring Boot 4 주의"), 통합 테스트는 Testcontainers PostgreSQL.
-- 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.

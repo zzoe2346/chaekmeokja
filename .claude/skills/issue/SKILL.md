@@ -31,6 +31,7 @@ disable-model-invocation: true
 
 ## 쓰는 법
 
+- 먼저 `.claude/rules/risk.md`를 읽는다. 걸리는 결정은 선택지와 장단점으로 보여 사람과 정한다.
 - Why·Change·Done when·Not doing은 사람이 정한다. 비었거나 모호하면 묻는다. 한 번에 질문 셋까지.
 - Done when은 한 줄에 하나, 고정값으로("적절히" 말고 상태 코드·문구·화면 이름). 남의 것·동시 요청·경계 같은 위험이 있으면 막히는 쪽과 되는 쪽을 한 줄에 짝으로.
 - Agent notes는 네가 쓴다. 사람이 고친 값이 이긴다.

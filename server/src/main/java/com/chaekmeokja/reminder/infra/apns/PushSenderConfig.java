@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** 키가 있으면 {@link ApnsPushSender}, 셋 중 하나라도 비면 {@link LoggingPushSender}(spec "APNs 연결") */
+/** 키가 있으면 {@link ApnsPushSender}, 셋 중 하나라도 비면 {@link LoggingPushSender} */
 @Configuration(proxyBeanMethods = false)
 class PushSenderConfig {
 

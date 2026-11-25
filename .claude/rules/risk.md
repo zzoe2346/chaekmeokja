@@ -1,11 +1,19 @@
+---
+paths:
+  - "server/src/main/**"
+  - "worker/src/**"
+  - "ios/Chaekmeokja/**"
+  - "ios/Packages/*/Sources/**"
+---
+
 # 위험한 곳
 
-백엔드를 설계하거나 코드를 볼 때, 틀리면 크게 다치는 곳을 모은 기준이다. 이 앱에 한정하지 않은 일반 기준이고, 줄마다 근거 자료를 단다(맨 아래 "근거").
+백엔드를 설계하거나 코드를 볼 때, 틀리면 크게 다치는 곳을 모은 기준이다. 이 앱에 한정하지 않은 일반 기준이고, 줄마다 근거 자료를 단다(맨 아래 "근거"). 서버·워커·iOS 소스를 다룰 때 읽히고, risk-reviewer는 먼저 이 파일을 연다.
 
-- **이슈를 쓸 때**: `/issue`는 여기 걸리는 결정을 선택지와 장단점으로 보여 사람과 정하고, 이슈 Agent notes에 `(위험: <이름>)`로 적는다. 그리고 "물어볼 질문"을 Done when의 시나리오로 바꿔, 대조군과 짝으로 적는다([`testing.md`](testing.md) "Expectations and controls").
-- **리뷰할 때**: risk-reviewer가 의심 신호에 걸린 줄마다 확인하는 테스트를 댄다. 테스트가 없는 위험이면 `/work`가 고치거나 PR 본문 Not tested에 남긴다. block 항목이면 `block`을 붙인다(`docs/dev/git.md` "머지").
-- 이 앱에서 이미 정한 설계는 ADR(`decisions/`)에 있다. 이 문서는 무엇을 의심할지만 말한다.
-- 다시 날 수 있는 테스트 함정은 [`testing.md`](testing.md) "Known pitfalls"에 둔다.
+- **이슈를 쓸 때**: `/issue`는 여기 걸리는 결정을 선택지와 장단점으로 보여 사람과 정하고, 이슈 Agent notes에 `(위험: <이름>)`로 적는다. 그리고 "물어볼 질문"을 Done when의 시나리오로 바꿔, 대조군과 짝으로 적는다(`tests.md` "Expectations and controls").
+- **리뷰할 때**: risk-reviewer가 의심 신호에 걸린 줄마다 확인하는 테스트를 댄다. 테스트가 없는 위험이면 `/work`가 고치거나 PR 본문 Not tested에 남긴다. block 항목이면 `block`을 붙인다(`CONTRIBUTING.md` "머지").
+- 이 앱에서 이미 정한 설계는 ADR(`docs/decisions/`)에 있다. 이 파일은 무엇을 의심할지만 말한다.
+- 다시 날 수 있는 테스트 함정은 `tests.md`와 폴더별 테스트 rule의 "Known pitfalls"에 둔다.
 
 ## 보안
 

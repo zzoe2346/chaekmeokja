@@ -62,7 +62,7 @@ public class MeService {
 
 	/**
 	 * 보낸 칸만 바꾼다. 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
-	 * 사용자 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다(spec "Decisions").
+	 * 사용자 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다.
 	 */
 	@Transactional
 	public Me changeSettings(String userPublicId, SettingsChange change) {

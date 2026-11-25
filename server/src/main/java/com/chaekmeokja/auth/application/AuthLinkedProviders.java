@@ -72,7 +72,7 @@ class AuthLinkedProviders implements LinkedProviders {
 	}
 
 	/**
-	 * 애플 토큰마다 한 번 해지를 부른다. 실패해도 던지지 않는다(애플 장애로 탈퇴를 못 하게 두지 않는다, spec "Decisions").
+	 * 애플 토큰마다 한 번 해지를 부른다. 실패해도 던지지 않는다(애플 장애로 탈퇴를 못 하게 두지 않는다).
 	 * 다시 시도하지 않는다(Deferred). 로그에는 예외 종류만 남긴다. 토큰·응답 본문은 남기지 않는다.
 	 */
 	@Override

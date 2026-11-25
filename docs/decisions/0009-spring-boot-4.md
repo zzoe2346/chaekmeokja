@@ -19,6 +19,6 @@ Spring Boot 4.1.x와 Spring Modulith 2.1.x로 시작한다.
 
 ## 대가와 재검토 조건
 
-- 인터넷 예제와 AI가 짜는 코드가 Boot 3 습관으로 나올 수 있다(`@MockBean`, `spring-boot-starter-web`, `com.fasterxml.jackson`). `server/CLAUDE.md`에 Boot 4 주의 사항을 적고, 빌드·테스트로 거른다.
+- 인터넷 예제와 AI가 짜는 코드가 Boot 3 습관으로 나올 수 있다(`@MockBean`, `spring-boot-starter-web`, `com.fasterxml.jackson`). `.claude/rules/server.md` "Spring Boot 4 주의"에 적고, 빌드·테스트로 거른다.
 - 뼈대 단계를 시작할 때 4.1 릴리스 노트를 확인한다(이 결정은 4.0 릴리스 노트와 마이그레이션 가이드를 읽고 내렸다).
 - 근거 자료: [Spring Boot 4.0 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes), [Spring Boot 4.0 Migration Guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide).

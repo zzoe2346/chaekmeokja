@@ -4,7 +4,7 @@
 
 ## 저장소
 
-- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `docs/`를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다(아래 "PR").
+- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `ops/`(운영), `docs/`(ADR·법률 문서)를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다(아래 "PR").
 - GitHub 비공개 저장소. 공개로 바꿀 때는 비밀 값과 개인 데이터가 없는지 다시 확인한다.
 
 ## 브랜치
@@ -43,7 +43,7 @@ test: 서재 첫 책 카드 (SEO-142)
 - 이슈 하나는 PR 하나(`/work`). 크면 이슈의 Agent notes대로 나누고, `Fixes SEO-<n>`은 마지막 PR 본문에만 적는다.
 - 설명은 `.github/pull_request_template.md`를 채운다(`/work`의 본문 틀과 같다).
 - 머지는 **Squash merge**다. PR 제목은 위 "커밋 메시지" 꼴로 쓴다. 판정과 머지는 아래 "머지".
-- 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다(`common/architecture.md` "모듈 경계").
+- 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다.
 
 ## 머지
 
@@ -57,20 +57,10 @@ test: 서재 첫 책 카드 (SEO-142)
 - 머지는 `pr-check`가 한다(자동 머지). 판정이 통과(다른 CI 초록 포함)한 PR을 `GITHUB_TOKEN`으로 squash 머지한다. 초안, main이 아닌 기준은 머지하지 않는다.
 - 비상 정지: 저장소 변수 `PR_CHECK_MERGE=false`를 두면 머지하지 않고 판정만 남긴다. 평소에는 변수를 두지 않는다.
 - 에이전트는 머지하지 않는다. `gh pr merge`와 `gh api -X PUT …/pulls/N/merge`는 hook이 막는다. `block-approved`를 붙이면 `pr-check`가 다시 돌아 머지한다. 비상 정지 중에는 사람이 웹에서 머지한다.
+- CI가 어느 러너에서 도는지는 `ops/README.md` "CI 러너".
 - **보호 없음**: 비공개 무료 저장소라 브랜치 보호(필수 검사)와 GitHub 자동 머지(`gh pr merge --auto`)를 쓸 수 없다(API 403). 그래서 사람이 웹에서 손으로 머지하면 `pr-check`를 건너뛴다. 손으로 머지할 때는 `pr-check` 상태가 초록인지 먼저 본다.
 - **봇 머지는 main 푸시 CI를 띄우지 않는다**: `GITHUB_TOKEN`으로 한 머지는 새 워크플로를 띄우지 않는다(GitHub 규칙). 그래서 `server-ci` 등의 `push: main` 실행이 돌지 않는다. PR에서 돈 CI가 그 대신이다.
 - Verification 표 꼴: `| Done when | 테스트 | 그 밖의 확인 |`. 테스트 이름은 `테스트` 칸에만 `백틱`으로 쓴다(`@DisplayName`·`@Test("…")`·`@pytest.mark.display`의 글). 다른 칸의 백틱은 보지 않는다. `테스트` 칸이 빈 줄(스크린샷 등)은 사람이 본다.
-
-## CI 러너
-
-- `server-ci.yml`의 러너는 저장소 변수 `RUNNER_LABELS`(JSON)로 고른다. 없으면 GitHub 서버(`ubuntu-latest`).
-- 개발 Mac을 셀프 호스티드 러너로 쓴다(`["self-hosted","macOS"]`). 러너는 `~/actions-runner`, launchd 서비스로 뜬다(`./svc.sh status`).
-- Mac이 꺼지거나 잠들면 CI가 대기열에서 기다린다. Docker(colima)가 떠 있어야 Testcontainers가 돈다. Docker 설정은 `~/actions-runner/.env`.
-- GitHub 서버로 되돌리려면 변수를 지운다.
-- `worker-ci.yml`은 `server-ci.yml`처럼 `RUNNER_LABELS`를 따른다. Testcontainers라 Docker만 있으면 되고, `uv`는 잡이 설치한다.
-- `ios-ci.yml`의 `ios-test`는 변수와 상관없이 늘 이 Mac(`[self-hosted, macOS]`)에서 돈다. Xcode와 시뮬레이터 `iPhone 17`이 있어야 한다. `changes`는 `RUNNER_LABELS`를 따른다.
-- 지금 `RUNNER_LABELS`가 `["self-hosted","server"]`라 모든 잡이 이 Mac의 러너 셋(`chaekmeokja-mac`, `-2`, `-3`)에서 돈다. 변수를 지우면 GitHub 서버 분(무료 플랜 월 2,000분)을 쓴다. 2026-11 초에 다 썼다.
-- 모든 실행이 잡 0개, 워크플로 이름 `BuildFailed`, `startup_failure`로 끝나면 워크플로가 아니라 계정을 본다. `github.com/settings/billing`의 결제 실패 알림과 Budgets(Actions가 `Usage blocked`인지)다. 2026-11-09에는 결제 실패였고 결제 수단을 고치자 풀렸다. 시작하지 못한 실행은 다시 돌릴 수 없으니, PR 본문을 다시 저장해(`edited`) 새로 띄운다.
 
 ## 하지 않는 것
 

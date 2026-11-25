@@ -343,7 +343,7 @@ def changes_snippet(workflow=IOS_CI):
 
 
 class IosCiChangesTest(unittest.TestCase):
-    """ios-ci의 changes가 ios/ 변경일 때만 ios-test를 돌리게 하는지."""
+    """ios-ci의 changes가 ios/·server/openapi.yaml 변경일 때만 ios-test를 돌리게 하는지."""
 
     def outputs(self, paths, with_project=True):
         r = Repo()
@@ -367,8 +367,15 @@ class IosCiChangesTest(unittest.TestCase):
     def test_docs_change_skips_ios_test(self):
         self.assertEqual(self.outputs(["docs/a.md"]), {"ios": "false"})
 
+    def test_openapi_change_runs_ios_test(self):
+        # 패키지 사본이 server/openapi.yaml과 같은지 iOS 테스트가 본다
+        self.assertEqual(self.outputs(["server/openapi.yaml"]), {"ios": "true"})
+
+    def test_other_server_change_skips_ios_test(self):
+        self.assertEqual(self.outputs(["server/src/main/java/com/chaekmeokja/A.java"]), {"ios": "false"})
+
     def test_no_app_project_yet_skips_ios_test(self):
-        self.assertEqual(self.outputs(["ios/CLAUDE.md"], with_project=False), {"ios": "false"})
+        self.assertEqual(self.outputs(["ios/Chaekmeokja/App/A.swift"], with_project=False), {"ios": "false"})
 
 
 PYPROJECT = textwrap.dedent("""\

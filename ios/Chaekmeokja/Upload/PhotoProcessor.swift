@@ -29,16 +29,16 @@ enum PhotoProcessingError: Error, Equatable {
     case unreadable
 }
 
-/// 찍은 사진 전처리(spec "전처리", CAP-04). 결과는 앱 전용 폴더에만 두고 사진 앱에 저장하지 않는다(P-CAP-05).
+/// 찍은 사진 전처리(CAP-04). 결과는 앱 전용 폴더에만 두고 사진 앱에 저장하지 않는다(P-CAP-05).
 struct PhotoProcessor: Sendable {
-    /// 긴 변 최대 픽셀(spec "전처리" 2).
+    /// 긴 변 최대 픽셀.
     static let maxLongSide: CGFloat = 2048
     static let jpegQuality: CGFloat = 0.75
     /// 흐림 점수를 재는 회색조 이미지의 긴 변.
     static let blurLongSide: CGFloat = 1024
     /// 문서 영역을 찾을 때 쓰는 이미지의 긴 변.
     static let detectionLongSide: CGFloat = 1024
-    /// 라플라시안 분산을 0~1로 펴는 계산 상수(spec Decisions). 정책 값은 `blurWarnBelow`다.
+    /// 라플라시안 분산을 0~1로 펴는 계산 상수. 정책 값은 `blurWarnBelow`다.
     static let blurScale = 100.0
 
     private let detector: any DocumentCornerDetecting

@@ -12,7 +12,7 @@ disable-model-invocation: true
 ## 1. 규칙 한 줄
 
 - 고친 것을 읽고(PR diff, 커밋, 이슈) 규칙을 한 줄로 쓴다. 예: "컨트롤러는 Repository를 쓰지 않는다".
-- 검사로 못 만드는 판단(말투 느낌, 설계 취향)이면 멈추고 그렇다고 말한다. 그런 것은 해당 폴더 `CLAUDE.md`에 한 줄로 둔다.
+- 검사로 못 만드는 판단(말투 느낌, 설계 취향)이면 멈추고 그렇다고 말한다. 그런 것은 해당 폴더 rule(`.claude/rules/`)에 한 줄로 둔다.
 
 ## 2. 둘 곳 고르기
 
@@ -33,7 +33,7 @@ disable-model-invocation: true
 
 ## 4. 글 지우기
 
-- `CLAUDE.md`, `docs/`, 스킬에서 같은 내용의 문장을 찾아 지운다(`git grep`). 두 곳에 두면 어긋난다.
+- `CLAUDE.md`, `.claude/rules/`, `docs/`, 스킬에서 같은 내용의 문장을 찾아 지운다(`git grep`). 두 곳에 두면 어긋난다.
 
 ## 5. PR
 

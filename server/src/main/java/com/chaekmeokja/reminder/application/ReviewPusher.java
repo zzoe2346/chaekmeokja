@@ -63,7 +63,7 @@ class ReviewPusher {
 		if (!profile.reviewEnabled() || !DailyReview.PENDING.equals(row.pushStatus()) || row.highlightId() == null) {
 			return;
 		}
-		// 서머타임으로 없는 현지 시각은 ZonedDateTime.of가 뒤로 민다(spec "푸시 보내기")
+		// 서머타임으로 없는 현지 시각은 ZonedDateTime.of가 뒤로 민다
 		Instant notifyAt = ZonedDateTime.of(row.reviewDate(), profile.notifyAt(), profile.zoneId()).toInstant();
 		Instant deadline = notifyAt.plus(policies.reviewPushLateLimit());
 		if (now.isBefore(notifyAt) || !now.isBefore(deadline)) {
@@ -99,7 +99,7 @@ class ReviewPusher {
 	}
 
 	/**
-	 * 기기들의 결과를 모은다(spec "푸시 보내기"). 하나라도 갔거나 갔을 수 있으면 {@code sent}. 모두 확실히 안 갔고 다시 할 수가 남았으면
+	 * 기기들의 결과를 모은다. 하나라도 갔거나 갔을 수 있으면 {@code sent}. 모두 확실히 안 갔고 다시 할 수가 남았으면
 	 * {@code pending}(다음 차례, P-RVW-05). 그 밖은 {@code failed}
 	 */
 	private String status(List<DeviceResult> results, int attempts) {

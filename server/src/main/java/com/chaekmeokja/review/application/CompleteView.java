@@ -3,7 +3,7 @@ package com.chaekmeokja.review.application;
 import java.util.List;
 
 /**
- * 되짚어 보기 완료 응답(spec "POST /sessions/{sessionId}/review/complete").
+ * 되짚어 보기 완료 응답.
  *
  * @param savedCount 확정한 문장 수(묶음은 1, P-REV-06)
  * @param sentenceCount 확정한 문장들의 문장 수 합(직접 입력은 1)

@@ -16,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code GET /library}(spec "GET /library"). {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}는
+ * {@code GET /library}. {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}는
  * reminder가, {@code recentHighlights}는 highlight가 채운다.
  */
 record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,

@@ -5,7 +5,7 @@ spring:
     # 저장소 루트의 .env(docker compose가 읽는 것)를 bootRun도 읽는다. 없으면 아래 기본값(compose 기본값과 같다)
     import: optional:file:../.env[.properties]
   datasource:
-    # logServerErrorDetail=false: 제약 위반 메시지에 값(이메일, 문장)이 실려 로그에 남지 않게 한다(루트 CLAUDE.md)
+    # logServerErrorDetail=false: 제약 위반 메시지에 값(이메일, 문장)이 실려 로그에 남지 않게 한다
     # 운영 Compose는 POSTGRES_HOST=postgres(ops/compose.yml)
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:chaekmeokja}?logServerErrorDetail=false
     username: ${POSTGRES_USER:chaekmeokja}
@@ -29,7 +29,7 @@ spring:
       republish-outstanding-events-on-restart: true
 
 # Hibernate의 SQL 오류 로그를 끈다. PostgreSQL 오류 본문에는 행의 값(책 제목 같은 사용자 글)이 들어 있을 수 있다
-# (루트 CLAUDE.md "로그에 문장 본문을 남기지 않는다"). 예외는 그대로 올라가고, 잡지 않은 것은 GlobalExceptionHandler가 남긴다
+# 로그에 사용자 글을 남기지 않는다. 예외는 그대로 올라가고, 잡지 않은 것은 GlobalExceptionHandler가 남긴다
 logging:
   level:
     org.hibernate.orm.jdbc.error: "off"
@@ -50,7 +50,7 @@ chaekmeokja:
     # 지금 이용약관·개인정보 처리방침 버전(AUTH-04). 바꾸면 앱이 확인 화면을 다시 띄운다
     terms-version: "2026-10-01"
     privacy-version: "2026-10-01"
-  # 정책 값. 기능 문서 정책 표(P-)와 같아야 한다. 앱이 쓰는 값은 GET /app-config의 policies로 나간다
+  # 정책 값(P-). 앱이 쓰는 값은 GET /app-config의 policies로 나간다
   policies:
     max-photos-per-session: 50
     blur-warn-below: 0.3 # P-CAP-02, 임시 값. 시험 촬영으로 다시 정한다
@@ -72,7 +72,7 @@ chaekmeokja:
     deletion-reason-max-length: 200 # SET-05, 한글 한 글자를 1자로 센다
     book-title-max-length: 100 # LIB-03, 한글 한 글자를 1자로 센다
     book-author-max-length: 100 # LIB-03
-    # 목록의 ?limit(server/CLAUDE.md "API 규칙"). 앱에 내려주지 않는다
+    # 목록의 ?limit. 범위 밖이면 422 VALIDATION_FAILED. 앱에 내려주지 않는다
     page-default-limit: 20
     page-max-limit: 50
     library-reading-books-limit: 20 # LIB-01, 넘으면 앱이 GET /books?status=reading으로 모두 보여 준다
@@ -147,7 +147,7 @@ chaekmeokja:
     bucket: ${S3_BUCKET:chaekmeokja-photos}
     access-key: ${S3_ACCESS_KEY:chaekmeokja}
     secret-key: ${S3_SECRET_KEY:chaekmeokja-secret}
-  # 해보기 제안의 LLM(Anthropic, spec R1). 키가 비면 서버는 뜨고 제안은 503 ACTION_UNAVAILABLE. 로컬은 .env(.env.example)
+  # 해보기 제안의 LLM(Anthropic). 키가 비면 서버는 뜨고 제안은 503 ACTION_UNAVAILABLE. 로컬은 .env(.env.example)
   llm:
     api-key: ${ANTHROPIC_API_KEY:}
     action-model: claude-haiku-5-5
@@ -171,7 +171,7 @@ chaekmeokja:
     dev-login:
       enabled: ${AUTH_DEV_LOGIN:false}
 
-# OpenAPI 문서(docs/common/openapi.yaml). springdoc은 테스트 classpath에만 있다(운영 jar에 문서 주소가 없다).
+# OpenAPI 문서(server/openapi.yaml). springdoc은 테스트 classpath에만 있다(운영 jar에 문서 주소가 없다).
 # 문서 테스트(common.openapi)만 api-docs를 켠다. 아래는 그때의 만들기 설정이다
 springdoc:
   api-docs:

@@ -20,5 +20,5 @@ OCR을 기기(Apple Vision)에서 할지, 서버 파이프라인에서 할지 �
 ## 대가와 재검토 조건
 
 - 저장 비용, 사진 개인정보, 업로드 대기가 생긴다. 원본 보관 기간 정책이 필요하다(P-DATA-02).
-- 기기 OCR과 서버 OCR을 비교하는 실험을 개발 중에 한다(`clientOcr`, [`../../open-questions.md`](../../open-questions.md)). 결과에 따라 이 결정을 다시 본다.
+- 기기 OCR과 서버 OCR을 비교하는 실험을 개발 중에 한다(`clientOcr`, Linear Backlog). 결과에 따라 이 결정을 다시 본다.
 - 2026-11-11: 비교 실험 없이 [0032](0032-ocr-on-device.md)로 대체했다. 기기와 워커가 같은 Apple Vision이다.
