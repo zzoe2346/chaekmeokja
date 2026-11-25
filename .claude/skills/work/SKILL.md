@@ -1,8 +1,7 @@
 ---
 name: work
-description: Todo의 Linear 이슈 하나를 PR 하나로 만든다. 테스트 먼저(test-writer) → 실패 확인(red_check) → 구현 → 리뷰 둘(done-reviewer·risk-reviewer) → PR. 계획 파일을 남기지 않는다. 머지는 CI의 pr-check가 한다.
+description: Todo의 Linear 이슈 하나를 PR 하나로 만든다. 테스트 먼저(test-writer) → 실패 확인(red_check) → 구현 → 리뷰 둘(done-reviewer·risk-reviewer) → PR. 계획 파일을 남기지 않는다. 머지는 CI의 pr-check가 한다. 에이전트는 사람이 Todo로 옮긴 이슈에만, blocked-by가 Done인 순서대로 부른다.
 argument-hint: "<SEO-n>"
-disable-model-invocation: true
 ---
 
 # /work $ARGUMENTS
