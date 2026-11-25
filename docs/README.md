@@ -21,11 +21,7 @@ docs/
 │   ├── ops.md               운영 절차: 맥북·Lightsail 띄우기, Cloudflare(DNS·R2·Tunnel), 옮기기
 │   ├── risk.md              위험한 곳 표(설계와 리뷰 때 본다)
 │   ├── testing.md           테스트 쓰기·고치기·기계 검사·함정
-│   ├── lessons.md           찾은 문제 수집함
-│   ├── roadmap.md           개발 순서와 상태
-│   ├── experiments.md       OCR·검출 실험 기록
-│   └── ideas.md             작업 방식 아이디어 중 나중에 할 것
-└── open-questions.md        아직 정하지 않은 것
+│   └── experiments.md       OCR·검출 실험 기록
 ```
 
 | 언제 | 볼 문서 |
