@@ -17,13 +17,13 @@
 | 대안을 비교해 고른 설계 결정 | `dev/decisions/` (ADR) |
 | 위험한 곳 | `dev/risk.md` |
 | 테스트 쓰는 법, 커밋 뒤 고치기, 테스트 함정 | `dev/testing.md` |
-| 아직 정하지 않은 것 | `open-questions.md` |
+| 아직 정하지 않은 것 | Linear Backlog 이슈 |
 
 ## 바꿀 때 같이 고칠 곳
 
 - **정책 값**: 서버 `application.yml`(`chaekmeokja.policies`)에서 바꾼다. 앱이 쓰는 값이면 `GET /app-config`로 나가고 `AppConfigApiTest`의 기대 값도 같이 고친다.
 - **동작**: Linear 이슈로 시작한다(`/issue`). API 계약을 바꾸면 이미 나간 앱이 깨지는지 이슈에 적는다.
-- **결정**: 열린 질문을 정하면 `open-questions.md`에서 지운다. 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
+- **결정**: 아직 정하지 않은 것 → Linear Backlog. 정하면 그 이슈를 닫는다. 대안을 비교한 설계 결정은 ADR에 남긴다(`dev/decisions/README.md`).
 
 ## 쓰는 법
 

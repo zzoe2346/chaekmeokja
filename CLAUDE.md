@@ -26,7 +26,7 @@
 
 - 지도는 `docs/README.md`.
 - 일은 Linear 이슈(팀 SEO)에서 시작한다. 이슈 본문(Why·Change·Done when·Not doing·Agent notes)이 intent다. `/issue`로 쓰고, iOS 화면은 `/try SEO-n`으로 먼저 고른다. 사람이 Todo로 옮기면 `/work SEO-n`이 PR 하나로 만든다. 사람이 고친 것은 `/rule-to-check`로 검사로 옮긴다.
-- 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 `docs/open-questions.md`.
+- 설계 결정은 `docs/dev/decisions/`, 위험한 곳은 `docs/dev/risk.md`, 아직 정하지 않은 것은 Linear Backlog 이슈.
 
 ## 멈추고 물어볼 때
 

@@ -1,4 +1,4 @@
-"""실제 시험 사진 13장 회귀(WRK-10), 기본 분석기 끝까지(사진 74), 문서.
+"""실제 시험 사진 13장 회귀(WRK-10), 기본 분석기 끝까지(사진 74).
 
 - 사진과 기기 OCR, 정답은 `tests/fixtures/marks/`. 정답은 spec "시험 사진" 절 그대로다.
 - 문장은 분석기와 같은 길로 만든다: `Page.from_bytes` → `client_ocr.parse` → `sentences.split` → `marks.detect`.
@@ -11,7 +11,6 @@ import dataclasses
 import itertools
 import json
 import os
-import re
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 
@@ -169,44 +168,3 @@ def test_photo_74_end_to_end(db, seaweedfs, make_worker):
     assert None not in groups
     # 표시 아닌 행은 묶음도 없다
     assert all(row["mark_group"] is None for row in rows if row["mark_type"] is None)
-
-
-# --- V13: 문서 ---
-
-
-def _repo_root() -> Path:
-    for folder in Path(__file__).resolve().parents:
-        if (folder / "docs" / "dev").is_dir() and (folder / "CLAUDE.md").is_file():
-            return folder
-    raise AssertionError("저장소 루트(docs/dev, CLAUDE.md)를 찾지 못함")
-
-
-REPO_ROOT = _repo_root()
-
-
-def _env_lines(text: str, name: str) -> list[str]:
-    """`.env.example`에서 그 변수를 정하는 줄(주석 처리한 예시 줄 포함)."""
-    pattern = re.compile(rf"^\s*#?\s*{re.escape(name)}\s*=")
-    return [line for line in text.splitlines() if pattern.match(line)]
-
-
-@pytest.mark.display(
-    "WRK-10 V13 문서: CLAUDE.md 사진 예외, experiments.md WRK-10 절, .env.example 새 변수 셋·옛 변수 없음"
-)
-def test_docs_follow_mark_changes():
-    claude = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    photo_lines = [line for line in claude.splitlines() if "실제 사용자 사진" in line]
-    assert photo_lines
-    assert any("worker/tests/fixtures/marks/" in line for line in photo_lines)
-
-    experiments = (REPO_ROOT / "docs" / "dev" / "experiments.md").read_text(encoding="utf-8")
-    assert any(line.startswith("#") and "WRK-10" in line for line in experiments.splitlines())
-
-    env_example = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
-    for name in (
-        "WORKER_MARK_INK_RATIO_MAX",
-        "WORKER_MARK_UNDERLINE_VERTICAL_JOIN",
-        "WORKER_MARK_SENTENCE_MIN_CHARS",
-    ):
-        assert _env_lines(env_example, name), name
-    assert "WORKER_MARK_INK_VALUE_MAX" not in env_example

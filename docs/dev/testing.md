@@ -1,6 +1,6 @@
 # 테스트
 
-테스트를 쓰고, 고치고, 검사하는 규칙을 모은 곳이다. 서버 명령과 Boot 4 주의는 [`server/CLAUDE.md`](../../server/CLAUDE.md), 위험한 곳의 기준은 [`risk.md`](risk.md), 실제로 찾은 문제는 [`lessons.md`](lessons.md)에 있다.
+테스트를 쓰고, 고치고, 검사하는 규칙을 모은 곳이다. 서버 명령과 Boot 4 주의는 [`server/CLAUDE.md`](../../server/CLAUDE.md), 위험한 곳의 기준은 [`risk.md`](risk.md)에 있다.
 
 ## Verify is the test
 
@@ -96,13 +96,23 @@
 - **컨텍스트는 설정마다 하나씩 캐시된다.** 가짜 빈이나 프로퍼티가 다른 테스트 바탕은 Spring 컨텍스트를 하나 더 띄우고, 테스트가 끝나도 들고 있다. 전체 실행에서만 드러난다.
   - 새 바탕을 만들기 전에 있는 바탕(`AcceptanceTest`, `ReminderSharedSettings` 등)을 쓴다. 비슷한 바탕이 여럿이면 설정을 한 클래스에 모아 컨텍스트 하나로 줄인다.
   - 캐시된 컨텍스트는 테스트 JVM 힙(`build.gradle.kts`의 `maxHeapSize`, 1GB)을 함께 쓴다. 넘치면 `OutOfMemoryError` 뒤로 다른 테스트가 DB 연결 거부로 줄줄이 실패한다.
-  - 새 바탕을 만들면 `spring.datasource.hikari.maximum-pool-size`를 작게(1~4) 둔다. 컨텍스트마다 잡은 연결 풀의 합이 테스트 DB의 연결 상한(100)을 넘으면 뒤 테스트가 연결을 못 얻는다.
+  - 새 바탕을 만들면 `spring.datasource.hikari.maximum-pool-size`를 작게(1~4) 둔다. 컨텍스트마다 잡은 연결 풀의 합이 테스트 DB의 연결 상한(100)을 넘으면 뒤 테스트가 연결을 못 얻는다. 쉬는 연결(`minimum-idle`)도 0으로 둔다. 머지된 테스트에 `@TestPropertySource`를 더할 때도 같다.
   - `@DirtiesContext`를 쓰지 않는다. 닫힌 컨텍스트가 static 컨테이너를 돌려주는 `@Bean`(`TestcontainersConfiguration`)까지 내려, 뒤의 모든 테스트가 DB 연결 거부로 실패한다. 예약 작업을 멈춰야 하면 컨텍스트는 두고 그 작업만 멈춘다.
   - 하위 바탕의 `@DynamicPropertySource`는 부모(`AcceptanceTest`)가 준 같은 키를 덮지 못한다. 덮어야 하면 `OverridingProperties`를 쓴다.
   - 다른 모듈에 같은 단순 이름의 `@Component`가 있으면 빈 이름이 겹쳐 컨텍스트가 뜨지 않는다. 모듈 이름을 붙인 클래스 이름을 쓴다.
 - **바깥 HTTP의 재시도**: 클래스패스의 Apache HttpClient(AWS SDK가 끌어옴)는 503에 POST를 1초 뒤 다시 보낸다. 첫 응답을 봐야 하면 `NoRetryApi`로 보낸다.
 - **presigned URL은 실제 시각으로 서명된다**: `TestClock`으로 바꿀 수 없고, 같은 초에 다시 서명하면 주소가 같다.
 - **실패를 일으키는 준비가 지키려는 catch까지 가는지 본다**: 안쪽에서 먼저 잡히면 바깥 catch를 지워도 통과한다. 그 catch를 지웠을 때 실패하는지 확인한다.
+- **가짜는 실제의 순서·취소·값을 흉내 낸다**: 가짜가 실제처럼 이벤트를 내지 않거나, 취소를 보지 않거나, 화면이 이미 가진 값과 같은 값을 돌려주면 테스트가 실제 버그를 못 잡는다. 하네스가 의존성을 직접 넣으면 실제 뷰가 넘기지 않아도 통과한다.
+- **소스 글자를 맞추는 테스트는 약하다**: 앱 소스의 글자를 세거나 맞추는 테스트는 연결이 빠져도 통과하고, 다른 이름 안의 글자도 세고, 문구를 바꾸면 깨진다. 화면 모델이나 동작으로 확인한다.
+- **바뀔 문구·값으로 머지된 테스트를 찾는다**: 기능이 다른 머지된 테스트도 그 문구나 값을 판정하거나 준비에 기댈 수 있다. 바뀔 글자와 보간된 문구(`"\(n)개 남기고"`)의 고정 부분으로 테스트 폴더 전체를 grep하고, 전체 테스트를 돌린다.
+- **응답에 필수 칸을 더하면 iOS 테스트가 깨진다**: openapi `required`가 늘어, 그 칸 없는 가짜 본문을 생성 클라이언트로 읽는 머지된 iOS 테스트가 디코딩에서 실패한다. 새 칸을 `@JsonInclude(NON_NULL)` + `@Nullable`로 두거나 가짜 본문을 준비 고침으로 채운다.
+- **같은 Gradle 프로젝트에서 테스트를 겹쳐 돌리지 않는다**: 결과 파일과 `build/classes`가 서로 지워져, 테스트 실패가 아닌 빌드 실패(`NoSuchFileException`)가 난다. 서브에이전트도 같다.
+- **테스트의 가짜 키는 `fake-`로 시작한다**: 진짜 키 모양이면 GitGuardian이 비밀로 잡고, 값을 바꿔도 PR의 옛 커밋 때문에 계속 빨강이다.
+- **iOS: 테스트도 `swift format lint --strict`를 지난다**: 긴 `@Test` 이름이 줄 길이에 걸린다. 테스트 커밋 전에 돌린다. 커밋 뒤에는 그 줄을 고칠 수 없다.
+- **iOS: 기기 저장소를 테스트끼리 같이 쓰지 않는다**: `UserDefaults.standard`에 남긴 값은 다음 실행까지 남는다. 값을 보는 테스트는 따로 만든 `UserDefaults(suiteName:)`를 쓴다.
+- **iOS: 시뮬레이터·패키지에서 다르게 도는 API**: `FileManager.attributesOfItem`은 파일 보호(`.protectionKey`)를 비워 주니 `URLResourceValues.fileProtection`으로 읽는다. SwiftPM 패키지 테스트는 호스트 앱이 없어 키체인이 `-34018`을 내니 키체인 테스트는 `ChaekmeokjaTests`에 둔다. `ios/Config/Info.plist`는 전처리 줄(`#if`)이 있어 그대로 파싱하면 실패한다.
+- **iOS: 생성 클라이언트는 `anyOf: [$ref, null]` 칸을 버린다**: swift-openapi-generator가 오류 없이 빼, 생성 타입으로 그 칸을 읽을 수 없다. `RawJSON.getJSON`으로 읽는다.
 - **iOS: "몇 초 안에 참이 되기"를 기다리지 않는다**: 전체 실행에서는 테스트가 함께 돌아 협력 스레드 풀과 디스크가 붐빈다. 혼자 0.1초인 테스트가 7~10초 걸려 2초 한도의 기다림이 깨졌다(CAP-01 V20, MY-02 V12). 기다릴 일이 일어났다는 것을 가짜가 continuation으로 알리게 하고 그것을 기다린다(`UploadGate.arrival()`, `KeyedHighlightListAPI.arrival(query:)`). 오지 않으면 끝나지 않으니 그 테스트에 `.timeLimit(.minutes(1))`을 둔다.
 
 ## Worker and iOS
