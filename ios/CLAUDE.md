@@ -39,7 +39,7 @@
 | 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자" | ADR 0028 |
 | 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
 | 상태 관리 | 화면마다 `@MainActor @Observable` 화면 모델. 화면 모델은 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029 |
-| API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다(SEO-15 뒤 붙인다) | ADR 0030 |
+| API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다 | ADR 0030 |
 | 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
 | 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |
 | 루트 상태 | 앱 루트 `AppModel`(`App/`)이 시작 분기와 로그인 상태를 갖고 `.environment`로 내린다. `APIService.events`를 듣고 `login`·`logout`을 부르는 곳은 여기 하나 | |
@@ -50,7 +50,7 @@
 - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유를 적는다(`Package.swift`를 고치면 `pr-check`가 block).
 - 새 로컬 패키지는 프로젝트의 패키지 참조와 `Packages` 그룹(파일 목록) 둘 다에 넣는다. 파일 목록에 없으면 테스트 계획이 그 패키지 테스트를 소리 없이 건너뛴다.
 - `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 고치면 `pr-check`가 block한다(`docs/dev/testing.md` "Worker and iOS").
-- 테스트 쓰는 법(스위트 이름, `@Test("<기능 ID> V<번호> …")`)은 `docs/dev/testing.md` "Worker and iOS".
+- 테스트 쓰는 법(스위트 이름, `@Test("<상황> → <기대>")`)은 `docs/dev/testing.md` "Worker and iOS".
 
 ## 명령
 
