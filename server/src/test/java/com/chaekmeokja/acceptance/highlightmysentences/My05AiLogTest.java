@@ -23,8 +23,8 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 고치기·AI로 고치기의 로그에 글이 없다(루트 CLAUDE.md "로그와 이벤트에 문장 본문을 남기지 않는다", spec "POST …/ai-correction"의 로그 줄,
- * Decisions "[위험: 데이터노출] 로그"). 로그는 HTTP로 볼 수 없어 {@link LogCapture}로 서버 로그를 모은다. 성공한 교정과 실패한 교정(예외 로그)을
+ * 고치기·AI로 고치기의 로그에 글이 없다(로그와 이벤트에 문장 본문을 남기지 않는다,
+ * [위험: 데이터노출]). 로그는 HTTP로 볼 수 없어 {@link LogCapture}로 서버 로그를 모은다. 성공한 교정과 실패한 교정(예외 로그)을
  * 모두 지나게 한다.
  */
 class My05AiLogTest extends TextCorrectorTest {

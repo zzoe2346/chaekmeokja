@@ -1,6 +1,6 @@
 """설정 없이 띄운 워커의 기본 분석기(WRK-09).
 
-- `WORKER_ANALYZER`가 없거나 빈 문자열이면 RuleFirst가 돈다(spec "워커" 기본 분석기).
+- `WORKER_ANALYZER`가 없거나 빈 문자열이면 RuleFirst가 돈다(기본 분석기).
 - 실제 PostgreSQL·SeaweedFS와 분석기 자식 프로세스로 돈다. "Vision 없음"은 `WORKER_VISION_FALLBACK=false`로 흉내 낸다.
 - 추천(LLM)은 부르지 않게 `ANTHROPIC_API_KEY`를 뺀다. 자식 프로세스는 테스트 프로세스의 환경을 물려받는다.
 """

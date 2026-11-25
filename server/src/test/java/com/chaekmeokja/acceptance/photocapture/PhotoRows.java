@@ -10,7 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 사진 행을 DB에서 직접 본다. 이 단위에는 사진 목록 API가 없어 "사진 행 없음"과 "{@code clientOcr}를 그대로 저장"을
- * API로 확인할 수 없기 때문이다(spec "데이터"의 {@code page_images}).
+ * API로 확인할 수 없기 때문이다({@code page_images}).
  */
 final class PhotoRows {
 
@@ -64,7 +64,7 @@ final class PhotoRows {
 
 	/**
 	 * 이 사진(ph_…)의 작업 행들({@code processing_jobs.image_id → page_images.id}). 큐를 읽는 API가 없어(가져가기는 워커)
-	 * DB로 본다(spec "데이터"의 {@code processing_jobs}).
+	 * DB로 본다({@code processing_jobs}).
 	 */
 	List<JobRow> jobsOfPhoto(String photoPublicId) {
 		return jdbc.query("""

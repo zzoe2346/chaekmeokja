@@ -7,7 +7,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 /**
- * 인수 테스트가 움직이는 서버 시계. 서버는 현재 시각을 주입한 {@link Clock}에서 얻으므로(server/CLAUDE.md "코딩 규칙"),
+ * 인수 테스트가 움직이는 서버 시계. 서버는 현재 시각을 주입한 {@link Clock}에서 얻으므로,
  * 이 시계를 {@code @Primary} 빈으로 두면 토큰 만료·자동 종료처럼 시간이 지나야 보이는 규칙을 API만으로 확인할 수 있다.
  * <p>
  * 시간은 저절로 흐르지 않는다. 테스트마다 {@link #START}로 돌아가고, {@link #advance}로만 움직인다.

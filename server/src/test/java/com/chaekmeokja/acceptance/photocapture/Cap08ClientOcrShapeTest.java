@@ -107,7 +107,7 @@ class Cap08ClientOcrShapeTest extends AcceptanceTest {
 	@Test
 	@DisplayName("CAP-08 V3 상자 x: -0.01, w: 0, x: 0.6·w: 0.5(합 1.1), y 문자열 → 각각 422 VALIDATION_FAILED, details.fields.clientOcr, 사진 행 없음 / x: 0·w: 1, x: 0.5·w: 0.5005(오차 안) → 201")
 	void boxesMustStayInsideTheImage() {
-		// 줄 상자와 단어 상자 둘 다 같은 규칙이다(spec "lines[].box, words[].box")
+		// 줄 상자와 단어 상자 둘 다 같은 규칙이다(lines[].box, words[].box)
 		expectRejected(withLineBox(Map.of("x", -0.01)), "줄 상자 x -0.01");
 		expectRejected(withWordBox(Map.of("x", -0.01)), "단어 상자 x -0.01");
 		expectRejected(withLineBox(Map.of("w", 0)), "줄 상자 w 0");

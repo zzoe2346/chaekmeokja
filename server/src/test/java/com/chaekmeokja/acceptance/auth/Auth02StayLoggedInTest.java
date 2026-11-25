@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * AUTH-02 로그인 유지. {@code POST /auth/refresh}, {@code POST /auth/logout}(docs/dev/api/auth.md).
+ * AUTH-02 로그인 유지. {@code POST /auth/refresh}, {@code POST /auth/logout}.
  * 시간에 따른 만료는 {@link PAuth01TokenLifetimeTest}가 본다.
  */
 class Auth02StayLoggedInTest extends AcceptanceTest {
@@ -80,7 +80,7 @@ class Auth02StayLoggedInTest extends AcceptanceTest {
 		TestUser user = signUp();
 
 		// 다섯 요청이 모두 살아 있는 토큰을 읽은 뒤 겹치게 한다. 그냥 동시에 보내면 이긴 쪽 커밋 뒤에 읽는 요청이 생길 수 있고,
-		// 그 요청은 재사용(탈취)이라 이긴 쪽 새 토큰까지 끊는다(spec "서버 규칙", 유예 없음)
+		// 그 요청은 재사용(탈취)이라 이긴 쪽 새 토큰까지 끊는다(유예 없음)
 		List<ApiResponse> responses = UserTokenQueue.run(dataSource, user.id(), 5,
 				i -> ApiResponse.of(refresh(user.refreshToken())));
 

@@ -21,8 +21,8 @@ class OpenApiExposureTest extends OpenApiDocs {
 	@Test
 	@DisplayName("API-04 V20 runtimeClasspath → 문서 주소를 만드는 jar(org.springdoc, swagger-core, swagger-ui) 없음 / 대조: testRuntimeClasspath → springdoc-openapi-starter-webmvc-api 있음")
 	void documentLibraryStaysOutOfProduction() throws IOException, InterruptedException {
-		// JUnit은 운영 classpath를 볼 수 없어 Gradle에 묻는다(report.md Assumptions).
-		// swagger-annotations, jsonschema-module-swagger-2(anthropic-java가 끌어옴)는 주석·스키마 모듈이라 보지 않는다(report.md Assumptions V20)
+		// JUnit은 운영 classpath를 볼 수 없어 Gradle에 묻는다.
+		// swagger-annotations, jsonschema-module-swagger-2(anthropic-java가 끌어옴)는 주석·스키마 모듈이라 보지 않는다(V20)
 		String runtime = dependencies("runtimeClasspath");
 		String testRuntime = dependencies("testRuntimeClasspath");
 

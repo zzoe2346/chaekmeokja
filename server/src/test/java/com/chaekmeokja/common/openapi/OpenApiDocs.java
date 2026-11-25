@@ -29,13 +29,13 @@ import tools.jackson.databind.json.JsonMapper;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * OpenAPI 문서 테스트의 바탕(plan.md "Shape").
+ * OpenAPI 문서 테스트의 바탕.
  * <p>
  * 문서 주소(springdoc)는 운영에서 꺼져 있고 문서 테스트에서만 켠다. 문서는 springdoc 클래스를 부르지 않고 HTTP로 받는다:
  * 로그인한 사용자의 토큰으로 {@code GET /v3/api-docs}(JSON)와 {@code GET /v3/api-docs.yaml}(파일과 같은 바이트).
  * 문서 주소는 우리 컨트롤러가 아니라 {@code /v1} 밖에 있다.
  * <p>
- * 설정이 달라 컨텍스트가 하나 더 뜬다. 연결 풀은 작게(2) 둔다(testing.md "컨텍스트는 설정마다 하나씩 캐시된다").
+ * 설정이 달라 컨텍스트가 하나 더 뜬다. 연결 풀은 작게(2) 둔다(캐시된 컨텍스트마다 풀을 잡는다).
  * 하위 클래스는 설정을 더하지 않는다(컨텍스트가 갈라진다).
  */
 @TestPropertySource(properties = { "springdoc.api-docs.enabled=true", "spring.datasource.hikari.maximum-pool-size=2" })
@@ -118,7 +118,7 @@ abstract class OpenApiDocs extends AcceptanceTest {
 
 	/**
 	 * 서버 핸들러 매핑의 엔드포인트("METHOD /경로", 경로는 {@code /v1}을 뗀 것)와 그 핸들러.
-	 * {@code /error}, {@code /actuator/**}, springdoc 자신의 핸들러는 뺀다(spec "넣지 않는 것").
+	 * {@code /error}, {@code /actuator/**}, springdoc 자신의 핸들러는 뺀다.
 	 */
 	final Map<String, HandlerMethod> serverEndpoints() {
 		Map<String, HandlerMethod> endpoints = new TreeMap<>();

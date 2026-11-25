@@ -1,7 +1,7 @@
 """기기 OCR 결과로 분석(WRK-07, WRK-08).
 
 - 실제 PostgreSQL·SeaweedFS와 분석기 자식 프로세스로 돈다. 분석기는 RuleFirst다.
-- "Vision 없음"은 `WORKER_VISION_FALLBACK=false`로 흉내 낸다(spec Verify "워커").
+- "Vision 없음"은 `WORKER_VISION_FALLBACK=false`로 흉내 낸다.
 - Vision 경로와 비교하는 판정은 macOS에서만 한다. 다른 OS에서는 그 OS의 기대(Vision을 쓰지 않음)를 본다.
 - 추천(LLM)은 부르지 않게 `ANTHROPIC_API_KEY`를 뺀다. 자식 프로세스는 테스트 프로세스의 환경을 물려받는다.
 """
@@ -280,7 +280,7 @@ def test_vision_fallback_on_mac(db, seaweedfs, make_worker):
     version_2 = with_changes(client_ocr, version=2)
     vision_on = make_worker({"WORKER_VISION_FALLBACK": "true"})
     vision_off = make_worker({"WORKER_VISION_FALLBACK": "false"})
-    # Vision이 없는 OS에서는 켜져 있어도 쓰지 않는다(spec "설정")
+    # Vision이 없는 OS에서는 켜져 있어도 쓰지 않는다
     expected_on = "ready" if ON_MAC else "low_ocr"
 
     for name, value in (("client_ocr 없음", None), ("version 2", version_2)):

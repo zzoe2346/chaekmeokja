@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * 저장소의 OpenAPI 문서({@code docs/common/openapi.yaml})의 스키마로 실제 응답 본문을 검증한다.
+ * 저장소의 OpenAPI 문서({@code server/openapi.yaml})의 스키마로 실제 응답 본문을 검증한다.
  * <p>
  * 문서는 OpenAPI 3.1이라 스키마가 JSON Schema 2020-12다. 문서 전체를 한 스키마 자원으로 넣고
  * {@code #/components/schemas/<이름>}으로 가리키므로, 스키마 안의 {@code $ref}가 같은 문서 안에서 풀린다.
@@ -28,7 +28,7 @@ import tools.jackson.databind.node.ObjectNode;
 public final class OpenApiSchemas {
 
 	/** 저장소의 OpenAPI 파일(테스트 작업 폴더 server/ 기준) */
-	public static final Path FILE = Path.of("../docs/common/openapi.yaml");
+	public static final Path FILE = Path.of("openapi.yaml");
 
 	/** 문서를 넣어 두는 자리의 이름. 실제로 가져오지 않는다 */
 	private static final String DOCUMENT_IRI = "https://chaekmeokja-api.jeongseonghun.com/openapi.json";

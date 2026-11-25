@@ -17,8 +17,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 대표 응답 스키마 검증의 준비 요청.
- * 책·세션·사진·끝내기·임시 저장·완료는 API로 하고(2026-11-05-session-reading,
- * 2026-11-05-photo-capture, 2026-11-05-review-look-back spec), 워커가 쓰는 페이지 문장만 {@link WorkerResults}로 쓴다.
+ * 책·세션·사진·끝내기·임시 저장·완료는 API로 하고,
+ * 워커가 쓰는 페이지 문장만 {@link WorkerResults}로 쓴다.
  * 워커(OCR·표시 판별)는 서버 밖에 있어 API로 만들 수 없기 때문이다. 다른 패키지의 같은 도우미는 package-private이라 따로 둔다.
  */
 final class SchemaSetup {

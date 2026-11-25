@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <ul>
  * <li>{@code reviews} 행: 단위 1에는 행을 읽는 API가 없다({@code todayReview}는 단위 2). 그날의 문장은 행의 {@code highlight_id}로 본다</li>
  * <li>문장 ID 찾기: 완료 응답은 {@code confirmed} ID만 주고 글과 짝짓지 않으며, {@code dismissed} 행은 읽는 API가 없다</li>
- * <li>사용자 행 넣기·지우기(V54): 계정 완전 삭제 작업은 미뤘다(spec Deferred). 가입하면 auth 표 행이 생겨 {@code users}를 지울 수 없으므로,
+ * <li>사용자 행 넣기·지우기(V54): 계정 완전 삭제 작업은 미뤘다. 가입하면 auth 표 행이 생겨 {@code users}를 지울 수 없으므로,
  * 다른 표에 행이 없는 사용자를 {@code users}에 바로 넣고 지운다</li>
  * </ul>
  */

@@ -148,7 +148,7 @@ struct UploadClientOcrRejectTests {
         return .some(call.request.clientOcr)
     }
 
-    /// spec 상한에서 바이트 상한만 바꾼 것.
+    /// 서버 검사 상한에서 바이트 상한만 바꾼 것.
     private static func limits(maxBytes: Int) -> ClientOcrLimits {
         ClientOcrLimits(maxBytes: maxBytes, maxLines: 300, maxWordsPerLine: 120, maxLineChars: 500)
     }

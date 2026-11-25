@@ -16,7 +16,7 @@ import org.springframework.http.MediaType;
 
 /**
  * AI로 고치기 테스트의 준비: 페이지 문장의 {@code idx}가 정해진 사진 한 장으로 되짚어 보기를 마친다
- * (spec "POST …/ai-correction"의 "맥락"은 같은 사진 페이지 문장의 {@code idx} 범위다). {@link MySentenceSetup}은 고르는 글을 0번부터 하나씩
+ * (AI로 고치기의 "맥락"은 같은 사진 페이지 문장의 {@code idx} 범위다). {@link MySentenceSetup}은 고르는 글을 0번부터 하나씩
  * 쓰므로 범위(예: 5~6)나 고르지 않은 앞뒤 문장을 둘 수 없어 따로 둔다. 책·세션·사진·끝내기·임시 저장·완료는 API로 하고, 워커가 쓰는 페이지
  * 문장만 {@link WorkerResults}로 쓴다. 표시·추천이 없는 문장이라 고르지 않은 문장은 {@code dismissed} 행이 되지 않는다.
  */

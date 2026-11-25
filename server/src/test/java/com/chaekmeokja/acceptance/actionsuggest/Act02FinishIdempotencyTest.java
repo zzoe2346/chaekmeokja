@@ -88,7 +88,7 @@ class Act02FinishIdempotencyTest extends ActionLlmTest {
 		assertThat(sameBody).isEqualTo(first);
 		assertThat(rows.items(sessionId)).isEqualTo(after);
 
-		// 본문이 달라도 저장된 해보기로 답한다(spec "처리 트랜잭션" 2: finished면 accept를 보기 전에 다시 만든다)
+		// 본문이 달라도 저장된 해보기로 답한다(finished면 accept를 보기 전에 다시 만든다)
 		JsonNode otherBody = expectJson(
 				FinishRequests.finish(user, sessionId, UUID.randomUUID().toString(), List.of()), 201);
 		assertThat(otherBody).isEqualTo(first);

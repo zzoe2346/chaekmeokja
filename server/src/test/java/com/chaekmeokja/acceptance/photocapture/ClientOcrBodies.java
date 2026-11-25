@@ -34,7 +34,7 @@ final class ClientOcrBodies {
 				line("밑줄 친 문장은 오래 남는다", box(0.08, 0.16, 0.7, 0.03), second))));
 	}
 
-	/** 이 줄들을 가진 version 1(engine, 이미지 크기는 spec 예시 값) */
+	/** 이 줄들을 가진 version 1(engine, 이미지 크기는 예시 값) */
 	static Map<String, Object> withLines(List<Map<String, Object>> lines) {
 		Map<String, Object> ocr = new LinkedHashMap<>();
 		ocr.put("version", 1);
@@ -112,7 +112,7 @@ final class ClientOcrBodies {
 
 	/**
 	 * 모양은 맞고 압축 JSON으로 직렬화하면 꼭 {@code bytes} 바이트인 version 1. 줄마다 단어 100개("abcd", 줄 글 499자 ASCII)이고, 남는 바이트는
-	 * 모르는 칸 {@code padding}의 글로 채운다(spec "모르는 칸은 받는다"). 글이 모두 ASCII라 글자 수와 바이트 수가 같다.
+	 * 모르는 칸 {@code padding}의 글로 채운다. 글이 모두 ASCII라 글자 수와 바이트 수가 같다.
 	 */
 	static Map<String, Object> ofSerializedBytes(int bytes) {
 		List<Map<String, Object>> lines = new ArrayList<>();

@@ -31,7 +31,7 @@ final class My04EmbedRows {
 
 	/**
 	 * 완료 트랜잭션 안에서 {@code Highlights.confirm}이 내는 highlight 모듈의 이벤트. highlight가 review의 {@code ReviewCompleted}를
-	 * 받으면 모듈이 순환해, 같은 내용({@code userId}, {@code sessionId}, {@code highlightIds})을 이 이벤트로 받는다(report.md Assumptions)
+	 * 받으면 모듈이 순환해, 같은 내용({@code userId}, {@code sessionId}, {@code highlightIds})을 이 이벤트로 받는다
 	 */
 	private static final String EVENT_TYPE = "com.chaekmeokja.highlight.HighlightsConfirmed";
 

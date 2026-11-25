@@ -37,7 +37,7 @@ import tools.jackson.databind.JsonNode;
 /**
  * 되짚어 보기 완료가 내는 {@code ReviewCompleted}(ADR 0013, 처리 트랜잭션 5번: "ID는 내부 ID이고 문장 글은 넣지 않는다").
  * <p>
- * 받는 쪽은 아직 없어(spec Deferred) 그 자리를 테스트용 리스너로 채운다. 요청은 실제 포트의 서버 스레드에서 돌아
+ * 받는 쪽은 아직 없어 그 자리를 테스트용 리스너로 채운다. 요청은 실제 포트의 서버 스레드에서 돌아
  * {@code @RecordApplicationEvents}(테스트 스레드에 묶임)로는 잡히지 않으므로, 모든 이벤트를 받는 리스너가 이 이름의 이벤트만 모은다.
  * 이벤트 타입은 이 단위에서 생기므로 클래스를 import하지 않고 이름과 record 칸으로 본다(구현 전에도 컴파일된다).
  * 다른 모듈은 목으로 바꾸지 않는다. DB를 보므로 인수 테스트 밖에 둔다.
@@ -122,7 +122,7 @@ class ReviewCompletedEventTest extends AcceptanceTest {
 		assertThat(printed).doesNotContain(manual);
 	}
 
-	/** 이벤트가 record면 칸 이름과 값. record가 아니면 실패한다(spec: {@code ReviewCompleted(userId, sessionId, highlightIds)}) */
+	/** 이벤트가 record면 칸 이름과 값. record가 아니면 실패한다({@code ReviewCompleted(userId, sessionId, highlightIds)}) */
 	private static Map<String, Object> fields(Object event) {
 		RecordComponent[] components = event.getClass().getRecordComponents();
 		assertThat(components).as("ReviewCompleted는 record").isNotNull();

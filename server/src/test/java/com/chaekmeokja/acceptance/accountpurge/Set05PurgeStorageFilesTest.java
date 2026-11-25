@@ -24,7 +24,7 @@ import org.springframework.context.ApplicationContext;
  * {@code purge()}가 {@code storage_deletions}에 키를 넣고, 있던 파일 지우기 작업이 지운다.
  * <p>
  * 작업은 짧은 주기로 바꾸지 않고 {@link StorageDeletionRuns}로 한 번씩 직접 부른다. 주기를 바꾸면 컨텍스트가 하나 더 뜨고 그 작업이 다른 테스트의
- * {@code storage_deletions} 줄을 지운다(docs/dev/testing.md "Known pitfalls"). 한 번에 100줄을 집으므로 함께 쓰는 DB에 다른 테스트의 줄이 쌓여
+ * {@code storage_deletions} 줄을 지운다. 한 번에 100줄을 집으므로 함께 쓰는 DB에 다른 테스트의 줄이 쌓여
  * 있어도 A의 키가 빠질 때까지 몇 번 부른다. 파일은 {@link PhotoStorageContainer#exists}로 저장소에 직접 묻는다.
  */
 class Set05PurgeStorageFilesTest extends AcceptanceTest {

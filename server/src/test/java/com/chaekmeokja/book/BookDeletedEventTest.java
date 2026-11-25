@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 책 삭제의 BookDeleted 이벤트(P-DATA-02, spec "DELETE /books/{bookId}"). 나중에 각 모듈이 붙일 리스너 자리를
+ * 책 삭제의 BookDeleted 이벤트(P-DATA-02). 나중에 각 모듈이 붙일 리스너 자리를
  * 테스트용 리스너로 채워, 같은 트랜잭션에서 받는지와 리스너가 실패하면 책 행이 남는지 본다. DB를 보므로 인수 테스트 밖에 둔다.
  */
 @Import(BookDeletedEventTest.Listener.class)

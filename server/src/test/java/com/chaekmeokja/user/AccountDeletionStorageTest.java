@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 계정 삭제가 한 트랜잭션에서 남기는 것(SET-05, spec "DELETE /me"). API로는 지운 계정을 볼 수 없어 DB를 본다.
+ * 계정 삭제가 한 트랜잭션에서 남기는 것(SET-05). API로는 지운 계정을 볼 수 없어 DB를 본다.
  * 그래서 인수 테스트(acceptance) 밖에 둔다.
  */
 class AccountDeletionStorageTest extends AcceptanceTest {

@@ -115,7 +115,7 @@ enum ReviewFixtures {
         )
     }
 
-    /// 서버 모양의 응답. `progress.total`은 사진 수, `ready`는 `ready`·`low_ocr`·`failed` 수(서버 spec).
+    /// 서버 모양의 응답. `progress.total`은 사진 수, `ready`는 `ready`·`low_ocr`·`failed` 수.
     static func review(_ photos: [ReviewPhoto], pollAfterMs: Int?) -> SessionReview {
         let ready = photos.count { [ReviewPhotoStatus.ready, .lowOcr, .failed].contains($0.status) }
         return SessionReview(

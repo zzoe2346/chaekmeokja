@@ -15,9 +15,9 @@ struct OpenAPIDocumentTests {
         .deletingLastPathComponent()  // ios
         .deletingLastPathComponent()  // 저장소 루트
     private static let packageCopy = packageRoot.appending(path: "Sources/APIClient/openapi.yaml")
-    private static let source = repoRoot.appending(path: "docs/common/openapi.yaml")
+    private static let source = repoRoot.appending(path: "server/openapi.yaml")
 
-    @Test("IOS-11 V1 패키지 사본과 docs/common/openapi.yaml은 바이트가 같고, 한 줄 바꾼 사본은 다르다고 sync_openapi.sh를 알린다")
+    @Test("IOS-11 V1 패키지 사본과 server/openapi.yaml은 바이트가 같고, 한 줄 바꾼 사본은 다르다고 sync_openapi.sh를 알린다")
     func packageCopyMatchesSource() throws {
         #expect(FileManager.default.fileExists(atPath: Self.packageCopy.path))
         #expect(FileManager.default.fileExists(atPath: Self.source.path))

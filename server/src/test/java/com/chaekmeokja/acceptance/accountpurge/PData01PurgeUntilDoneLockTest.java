@@ -25,7 +25,7 @@ import org.springframework.test.context.TestPropertySource;
  * P-DATA-01 다른 서버가 잡은 계정은 건너뛰고, 한 번의 {@code purge()}가 그 뒤 묶음까지 끝까지 지운다. 다른 서버는 다른 연결로 잡은 행({@link PurgeRows#lockUser})으로 흉내 낸다.
  * <p>
  * {@link PData01PurgeUntilDoneTest}의 컨텍스트(연결 풀 1)를 함께 쓰지 못한다. 잡은 행이 풀의 하나뿐인 연결을 쥐어 {@code purge()}가 연결을 얻지
- * 못하기 때문이다. 그래서 컨텍스트가 하나 더 뜨고, 풀은 잡는 연결과 쓰는 연결 둘만 둔다(docs/dev/testing.md "Known pitfalls").
+ * 못하기 때문이다. 그래서 컨텍스트가 하나 더 뜨고, 풀은 잡는 연결과 쓰는 연결 둘만 둔다(캐시된 컨텍스트마다 풀을 잡고 있다).
  */
 @TestPropertySource(properties = { "chaekmeokja.account-purge.batch-size=2",
 		"spring.datasource.hikari.maximum-pool-size=2", "spring.datasource.hikari.minimum-idle=0",

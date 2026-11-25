@@ -27,7 +27,7 @@ import tools.jackson.databind.JsonNode;
  * {@code 2026-10-01} 그대로다.
  * <p>
  * 설정이 다른 서버라 컨텍스트가 하나 더 뜬다. 연결 풀을 작게 두고 쉬는 연결을 남기지 않는다
- * (docs/dev/testing.md "컨텍스트는 설정마다 하나씩 캐시된다"). 옛 약관 버전의 기록은 API로 만들 수 없어(서버가 지금 버전만 받는다)
+ * (캐시된 컨텍스트마다 연결 풀을 잡는다). 옛 약관 버전의 기록은 API로 만들 수 없어(서버가 지금 버전만 받는다)
  * 지금 버전으로 확인한 행의 약관 버전을 {@link AgreementRows}로 옛 값으로 바꾼다.
  */
 @TestPropertySource(properties = { "chaekmeokja.app.terms-version=2026-12-01",

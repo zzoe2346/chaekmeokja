@@ -25,14 +25,14 @@ import tools.jackson.databind.json.JsonMapper;
  * CAP-08 V8: 앱이 {@code clientOcr}의 모양을 OpenAPI 문서로, 상한을 {@code GET /app-config}의 {@code policies}로 안다
  * (Decisions의 OpenAPI 줄).
  * <p>
- * OpenAPI는 저장소 문서({@code docs/common/openapi.yaml})를 본다. 서버가 만든 문서와 바이트가 같은지는 {@code OpenApiExportTest}가 본다. 스키마
+ * OpenAPI는 저장소 문서({@code server/openapi.yaml})를 본다. 서버가 만든 문서와 바이트가 같은지는 {@code OpenApiExportTest}가 본다. 스키마
  * 이름은 구현이 정하므로 이름에 기대지 않고 사진 등록 경로에서 {@code $ref}를 따라간다.
  * <p>
  * 상한 대조군 둘:
  * <ul>
  * <li>바깥 클래스: 테스트가 키를 주지 않은 기본 컨텍스트 → 262144, 300, 120, 500</li>
  * <li>{@link Configured}: 넷을 바꾼 컨텍스트 → 바꾼 값. {@code Cap03BlurWarnAppConfigTest}처럼 바깥 설정을 물려받지 않고({@code OVERRIDE}), 컨텍스트가
- * 하나 더 뜨므로 연결 풀을 작게 둔다(docs/dev/testing.md "컨텍스트는 설정마다 하나씩 캐시된다")</li>
+ * 하나 더 뜨므로 연결 풀을 작게 둔다(캐시된 컨텍스트마다 풀을 잡는다)</li>
  * </ul>
  */
 class Cap08ClientOcrAppConfigTest extends AcceptanceTest {
@@ -87,7 +87,7 @@ class Cap08ClientOcrAppConfigTest extends AcceptanceTest {
 			assertThat(box.path("properties").propertyNames()).as("box 칸").contains("x", "y", "w", "h");
 		}
 
-		// spec 예시 모양의 등록 본문이 문서 스키마에 맞는다
+		// 예시 모양의 등록 본문이 문서 스키마에 맞는다
 		Map<String, Object> body = new LinkedHashMap<>(PhotoRequests.body(1, 812345));
 		body.remove("replacesPhotoId");
 		body.put("clientOcr", ClientOcrBodies.valid());

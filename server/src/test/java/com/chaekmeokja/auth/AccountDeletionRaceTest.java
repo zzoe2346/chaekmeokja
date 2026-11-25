@@ -18,7 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 계정 삭제와 다른 기기의 토큰 갱신이 겹칠 때(SET-05, spec "Decisions"). {@link TokenTheftRaceTest}와 같은 경합이다:
+ * 계정 삭제와 다른 기기의 토큰 갱신이 겹칠 때(SET-05). {@link TokenTheftRaceTest}와 같은 경합이다:
  * 삭제의 "모두 폐기"가 갱신이 아직 커밋하지 않은 새 토큰을 보지 못하고 지나가면 그 토큰이 살아남는다.
  * 삭제도 {@code UserTokenLock}을 잡아야 막힌다. 한 번에 겹치지 않을 수 있어 여러 번 돌린다.
  */

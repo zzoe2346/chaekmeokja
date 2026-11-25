@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 다시 찍기의 결과를 DB에서 직접 본다. {@code replaced_by}, 순서 자리의 살아 있는 사진 수, {@code storage_deletions}는
- * 읽는 API가 없기 때문이다(spec "데이터"의 {@code page_images}·{@code storage_deletions}).
+ * 읽는 API가 없기 때문이다({@code page_images}·{@code storage_deletions}).
  */
 final class RetakeRows {
 

@@ -44,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
  * nonce = 앱이 보낸 nonce의 SHA-256 16진수), 코드 교환 {@code POST /auth/token}(client_secret은 ES256 JWT, 한 코드는 한 번만),
  * 토큰 해지 {@code POST /auth/revoke}(교환으로 준 refresh_token, token_type_hint {@code refresh_token})</li>
  * </ul>
- * 이 단계는 애플만 실제로 검증한다(docs/product/features/auth.md "단계"). 카카오·구글·네이버는 그 공급자를 붙일 때 여기에 더한다.
+ * 이 단계는 애플만 실제로 검증한다. 카카오·구글·네이버는 그 공급자를 붙일 때 여기에 더한다.
  * 토큰의 iat·exp와 client_secret 만료는 {@link TestClock}으로 본다. 서버와 같은 시계라 시간을 움직여도 어긋나지 않는다.
  * <p>
  * 서버 설정 이름({@link #serverProperties()})은 구현이 따라야 할 약속이다. 인수 테스트가 잠기면 함께 잠긴다.

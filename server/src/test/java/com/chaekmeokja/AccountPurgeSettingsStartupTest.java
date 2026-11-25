@@ -20,7 +20,7 @@ import org.springframework.context.ConfigurableApplicationContext;
  * 뜨는지(뜨면 바로 닫는다)만 본다. 검사가 어느 클래스에 있는지 모르므로 일부 설정 클래스만 묶는 {@code ApplicationContextRunner}는 쓰지 않는다.
  * <p>
  * DB는 테스트가 함께 쓰는 컨테이너({@link TestcontainersConfiguration#POSTGRES})에 주소로만 잇는다. 컨테이너를 돌려주는 빈을 이 컨텍스트에 두면
- * 컨텍스트가 닫힐 때(뜨다 실패해도 닫힌다) 컨테이너가 내려가 다른 테스트가 모두 끊긴다(docs/dev/testing.md "Known pitfalls"). 그 밖의 값:
+ * 컨텍스트가 닫힐 때(뜨다 실패해도 닫힌다) 컨테이너가 내려가 다른 테스트가 모두 끊긴다. 그 밖의 값:
  * <ul>
  * <li>예약 작업: 오늘의 복습·계정 완전 삭제를 끈다. 파일 지우기는 첫 실행이 5분 뒤라 뜬 컨텍스트를 바로 닫으면 돌지 않는다</li>
  * <li>{@code republish-outstanding-events-on-restart}: 끈다. 함께 쓰는 DB의 끝나지 않은 이벤트 기록을 이 서버가 다시 보내지 않게 한다</li>

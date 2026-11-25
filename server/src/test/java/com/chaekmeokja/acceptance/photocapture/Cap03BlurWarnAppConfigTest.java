@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
  * <ul>
  * <li>바깥 클래스: 테스트가 키를 주지 않은 기본 컨텍스트 → 0.3</li>
  * <li>{@link Configured}: 키를 0.42로 준 컨텍스트 → 0.42. 바깥 설정을 물려받지 않고({@code OVERRIDE}) {@link AcceptanceTest}와 이
- * 클래스의 값만 쓴다. 컨텍스트가 하나 더 뜨므로 연결 풀을 작게 둔다(docs/dev/testing.md "컨텍스트는 설정마다 하나씩 캐시된다")</li>
+ * 클래스의 값만 쓴다. 컨텍스트가 하나 더 뜨므로 연결 풀을 작게 둔다(캐시된 컨텍스트마다 풀을 잡는다)</li>
  * </ul>
  * 두 OpenAPI 사본이 바이트가 같은지는 기존 문서 검사가 본다. 여기서는 저장소 문서에 그 칸이 숫자로 있는지만 본다.
  */

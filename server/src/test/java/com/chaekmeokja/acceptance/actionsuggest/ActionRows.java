@@ -60,7 +60,7 @@ final class ActionRows {
 		return rows.isEmpty() ? null : rows.get(0);
 	}
 
-	/** 이 세션(se_…)의 제안 상태. 행이 없으면 {@code none}(spec "제안 상태": 행 없음과 {@code none}은 같은 뜻) */
+	/** 이 세션(se_…)의 제안 상태. 행이 없으면 {@code none}(행 없음과 {@code none}은 같은 뜻) */
 	String statusOrNone(String sessionPublicId) {
 		State state = state(sessionPublicId);
 		return state == null ? "none" : state.status();
@@ -106,7 +106,7 @@ final class ActionRows {
 
 	/**
 	 * 이 세션(se_…)의 상태 행을 {@code generating}인 채로 넣는다. 제안 받기 도중 서버가 죽어 되돌리지 못한 상태다. API로는 만들 수 없다:
-	 * 살아 있는 서버는 LLM 제한 시간이 지나면 늘 상태를 되돌리기 때문이다(spec "제안 상태"의 "실패"). 상태 행이 아직 없는 세션에만 쓴다.
+	 * 살아 있는 서버는 LLM 제한 시간이 지나면 늘 상태를 되돌리기 때문이다. 상태 행이 아직 없는 세션에만 쓴다.
 	 */
 	void insertStuckGenerating(String sessionPublicId, int attempt, java.time.Instant startedAt, int llmCallsUsed) {
 		Timestamp started = Timestamp.from(startedAt);

@@ -94,7 +94,7 @@ final class ReminderSetup {
 			.exchange(), 200);
 	}
 
-	/** spec "Verify" 머리말의 시작 설정: 알림 켬, {@code 21:00}, {@code Asia/Seoul} */
+	/** 시작 설정: 알림 켬, {@code 21:00}, {@code Asia/Seoul} */
 	static void startSettings(TestUser user) {
 		settings(user, Map.of("reviewEnabled", true, "reviewTime", "21:00", "timeZone", "Asia/Seoul"));
 	}

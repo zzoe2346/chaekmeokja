@@ -56,7 +56,7 @@ final class PushRows {
 				""", Integer.class, userPublicId);
 	}
 
-	/** 선점한 뒤 보내기 전에 죽은 것처럼 그날 행을 {@code sending}으로 둔다(spec "푸시 보내기"의 선점 UPDATE와 같은 칸) */
+	/** 선점한 뒤 보내기 전에 죽은 것처럼 그날 행을 {@code sending}으로 둔다(푸시 보내기의 선점 UPDATE와 같은 칸) */
 	void markSending(String userPublicId, LocalDate reviewDate, Instant claimedAt) {
 		int updated = jdbc.update("""
 				UPDATE reviews r SET push_status = 'sending', push_attempts = r.push_attempts + 1, push_claimed_at = ?

@@ -28,7 +28,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 같은 세션의 제안 받기가 겹칠 때(docs/dev/decisions/0014-action-suggestion-concurrency.md, spec "제안 상태"의 선점).
+ * 같은 세션의 제안 받기가 겹칠 때(ADR 0014, 제안 상태의 선점).
  * 한 요청만 LLM을 부르고, 그동안 온 요청은 {@code 409 SUGGESTION_IN_PROGRESS}다.
  */
 class Adr0014SuggestConcurrencyTest extends ActionLlmTest {

@@ -1,6 +1,6 @@
 """실제 시험 사진 13장 회귀(WRK-10), 기본 분석기 끝까지(사진 74).
 
-- 사진과 기기 OCR, 정답은 `tests/fixtures/marks/`. 정답은 spec "시험 사진" 절 그대로다.
+- 사진과 기기 OCR, 정답은 `tests/fixtures/marks/`.
 - 문장은 분석기와 같은 길로 만든다: `Page.from_bytes` → `client_ocr.parse` → `sentences.split` → `marks.detect`.
 - 끝까지 처리(V12)는 `test_default_analyzer.py`처럼 실제 PostgreSQL·SeaweedFS와 RuleFirst로, LLM 없이 돈다.
 """

@@ -8,7 +8,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 해보기 제안 인수 테스트의 바탕. 서버가 부르는 Anthropic API 주소만 {@link FakeActionSuggester}(가짜 HTTP 서버)로 바꾸고 나머지는
- * {@link AcceptanceTest}와 같다. LLM은 바깥 경계라 흉내 내도 된다(docs/dev/testing.md "Mocks and test levels").
+ * {@link AcceptanceTest}와 같다. LLM은 바깥 경계라 흉내 내도 된다.
  * <p>
  * 설정 네 개를 바꾼다:
  * <ul>

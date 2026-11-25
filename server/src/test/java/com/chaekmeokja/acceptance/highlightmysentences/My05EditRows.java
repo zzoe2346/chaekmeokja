@@ -17,7 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <ul>
  * <li>읽기: {@code text_version}·{@code edit_method}·원문 {@code text}와 작업 행은 응답에 나오지 않는다</li>
  * <li>작업 완료·작업 넣기: 워커와 되짚어 보기 완료의 리스너(다음 단위)가 하는 일이라 API가 없다</li>
- * <li>임베딩 쓰기: 워커가 아직 없어 spec "워커가 지킬 것"의 UPDATE를 그대로 한다</li>
+ * <li>임베딩 쓰기: 워커가 아직 없어 워커가 지킬 UPDATE를 그대로 한다</li>
  * </ul>
  * 문장은 내부 {@code id}로 가리킨다. 책을 지운 뒤에도 "행이 없다"를 물을 수 있게.
  */
@@ -94,7 +94,7 @@ final class My05EditRows {
 
 	/**
 	 * 이 문장에 {@code queued} {@code embed_highlight} 작업 하나를 넣는다. 되짚어 보기 완료가 작업을 넣는 리스너는 다음 단위라,
-	 * "고치기 전에 이미 작업이 있다"는 사전 상태를 API로 만들 수 없다(spec "임베딩 작업"의 행 모양 그대로).
+	 * "고치기 전에 이미 작업이 있다"는 사전 상태를 API로 만들 수 없다(임베딩 작업의 행 모양 그대로).
 	 */
 	void insertQueuedEmbedJob(long highlightId, Timestamp now) {
 		jdbc.update("""
@@ -104,7 +104,7 @@ final class My05EditRows {
 	}
 
 	/**
-	 * 워커 흉내(spec "워커가 지킬 것"): 읽은 버전이 그대로이고 지우지 않은 문장에만 임베딩을 쓴다. 바뀐 행 수를 돌려준다.
+	 * 워커 흉내: 읽은 버전이 그대로이고 지우지 않은 문장에만 임베딩을 쓴다. 바뀐 행 수를 돌려준다.
 	 */
 	int workerWritesEmbedding(long highlightId, int readVersion, String vectorLiteral) {
 		return jdbc.update("""
@@ -115,7 +115,7 @@ final class My05EditRows {
 
 	/**
 	 * 되짚어 보기 완료가 넣은 이 세션(se_…) 확정 문장의 {@code embed_highlight} 작업을 기다렸다가 지운다. 완료 리스너는 커밋 뒤
-	 * 따로 돌아(spec "임베딩 작업") 언제 끝날지 모르니, 확정 문장 수만큼 작업이 생길 때까지 기다린다. 고치기 테스트가 "작업 없음"에서
+	 * 따로 돌아 언제 끝날지 모르니, 확정 문장 수만큼 작업이 생길 때까지 기다린다. 고치기 테스트가 "작업 없음"에서
 	 * 시작하도록 하는 준비다.
 	 */
 	void clearReviewEmbedJobs(String sessionPublicId) {

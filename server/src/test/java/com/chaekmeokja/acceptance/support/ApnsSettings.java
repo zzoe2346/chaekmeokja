@@ -14,7 +14,7 @@ import org.springframework.context.ApplicationContext;
  */
 public final class ApnsSettings {
 
-	/** spec "APNs 연결"의 설정 빈 */
+	/** APNs 연결의 설정 빈 */
 	public static final String PROPERTIES = "com.chaekmeokja.reminder.infra.apns.ApnsProperties";
 
 	private final ApplicationContext context;

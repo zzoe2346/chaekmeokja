@@ -2,7 +2,7 @@
 
 - `book_page_with_ocr()`: `test_analysis.book_page`와 같은 글을 같은 자리에 그린 책 쪽과, 그 사진을 앱이 읽었을 때의
   `client_ocr`. 단어 상자는 Vision 없이 글을 그린 자리(PIL 글자 폭)에서 만든다. 그래서 Linux에서도 같다.
-- 좌표는 앱처럼 소수 4자리로 반올림한다(spec "앱" 절).
+- 좌표는 앱처럼 소수 4자리로 반올림한다.
 - `set_client_ocr`: 사진 행의 `client_ocr`를 바꾼다. 서버의 사진 등록이 넣는 칸이라 테스트가 직접 쓴다.
 """
 
