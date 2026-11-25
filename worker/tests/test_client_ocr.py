@@ -336,9 +336,10 @@ def test_logs_hold_kind_not_text(db, seaweedfs, make_worker, caplog):
     assert secret_line not in text
     assert "SECRET-OCR-LINE-55" not in text
     hangul = re.compile(r"[가-힣]")
+    # 쪽 번호 "23" 같은 숫자 줄·단어는 작업 id·ms와 겹칠 수 있어 한글이 든 것만 본다
     for line in client_ocr["lines"]:
-        assert line["text"] not in text
-        # 쪽 번호 "23" 같은 숫자 단어는 작업 id·ms와 겹칠 수 있어 한글 단어만 본다
+        if hangul.search(line["text"]):
+            assert line["text"] not in text
         for word in (w["text"] for w in line["words"] if hangul.search(w["text"])):
             assert word not in text
     coordinates = _coordinates(client_ocr)
