@@ -35,7 +35,7 @@ final class SettingsModel {
     /// 로그아웃이 막힌 사진 수. nil이면 알림이 없다.
     private(set) var logoutBlockedCount: Int?
 
-    static let permissionBannerText = "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요"
+    static var permissionBannerText: String { String(localized: .settingsPermissionBanner) }
 
     private let meAPI: any MeAPI
     private let urlOpener: any URLOpening
@@ -89,12 +89,12 @@ final class SettingsModel {
     var providerText: String {
         let provider = providers.first ?? "apple"
         let name = provider == "apple" ? "Apple" : provider
-        return "\(name)로 로그인"
+        return String(localized: .settingsProvider(name))
     }
 
     var versionText: String {
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        return "버전 \(version)"
+        return String(localized: .settingsVersion(version))
     }
 
     // MARK: 불러오기
@@ -275,7 +275,7 @@ final class SettingsModel {
         if case APIError.server(status: 422, _, let message) = error {
             return message
         }
-        return "바꾸지 못했어요. 다시 해 주세요"
+        return String(localized: .settingsChangeFailed)
     }
 
     // MARK: 로그아웃
@@ -298,7 +298,7 @@ final class SettingsModel {
     }
 
     var logoutBlockedMessage: String {
-        "사진 \(logoutBlockedCount ?? 0)장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"
+        String(localized: .settingsLogoutBlockedMessage(logoutBlockedCount ?? 0))
     }
 
     func dismissLogoutBlocked() {

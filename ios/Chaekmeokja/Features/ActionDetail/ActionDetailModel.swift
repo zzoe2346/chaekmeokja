@@ -76,7 +76,10 @@ final class ActionDetailModel {
 
     // MARK: 보이는 값
 
-    var header: String { action?.status == .done ? "해본 것" : "해볼 것" }
+    var header: String {
+        action?.status == .done
+            ? String(localized: .actionDetailHeaderDone) : String(localized: .actionDetailHeaderTodo)
+    }
 
     var content: String { action?.content ?? "" }
 
@@ -84,17 +87,21 @@ final class ActionDetailModel {
         guard let action else { return "" }
         let now = now()
         if action.status == .done, let doneAt = action.doneAt {
-            return "\(RelativeDay.dayText(for: doneAt, now: now, timeZone: timeZone))에 해봤어요"
+            return String(
+                localized: .actionDetailDoneDate(RelativeDay.dayText(for: doneAt, now: now, timeZone: timeZone)))
         }
-        return "\(RelativeDay.dayText(for: action.savedAt, now: now, timeZone: timeZone))에 저장했어요"
+        return String(
+            localized: .actionDetailSavedDate(RelativeDay.dayText(for: action.savedAt, now: now, timeZone: timeZone)))
     }
 
     var sourceCards: [SourceCard] {
         (action?.sources ?? []).enumerated().map { index, source in
-            let label = source.page.map { "\(source.bookTitle), \($0)쪽" } ?? source.bookTitle
+            let label =
+                source.page.map { String(localized: .actionDetailSourceLabel(source.bookTitle, String($0))) }
+                ?? source.bookTitle
             return SourceCard(
                 id: index,
-                text: source.deleted ? "지운 문장" : (source.text ?? ""),
+                text: source.deleted ? String(localized: .actionDetailDeletedSource) : (source.text ?? ""),
                 label: label,
                 isDeleted: source.deleted,
                 highlightId: source.deleted ? nil : source.highlightId
@@ -102,7 +109,9 @@ final class ActionDetailModel {
         }
     }
 
-    var statusButtonTitle: String { action?.status == .done ? "해볼 것으로 되돌리기" : "해봤어요" }
+    var statusButtonTitle: String {
+        action?.status == .done ? String(localized: .actionDetailMarkTodo) : String(localized: .actionDetailMarkDone)
+    }
 
     /// 요청 중과 고치는 중에는 꺼진다(두 PATCH가 겹치지 않게).
     var isStatusButtonEnabled: Bool { phase == .loaded && !isChangingStatus && !isEditing }
@@ -199,7 +208,7 @@ final class ActionDetailModel {
             self.action = updated
             onChange(.action(id: id))
         } catch {
-            statusError = "바꾸지 못했어요. 다시 해 주세요"
+            statusError = String(localized: .actionDetailStatusFailed)
         }
     }
 
@@ -251,7 +260,7 @@ final class ActionDetailModel {
             // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "찾지 못했어요"만 보인다.
             phase = .notFound
         } catch {
-            deleteError = "지우지 못했어요. 다시 해 주세요"
+            deleteError = String(localized: .actionDetailDeleteFailed)
         }
     }
 }

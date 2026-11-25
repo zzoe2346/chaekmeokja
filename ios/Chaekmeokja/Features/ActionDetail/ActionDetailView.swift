@@ -25,7 +25,7 @@ struct ActionDetailView: View {
                 ProgressView()
             }
         }
-        .navigationTitle("해보기")
+        .navigationTitle(String(localized: .actionDetailTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             let model =
@@ -62,16 +62,16 @@ private struct ActionDetailContent: View {
             ContentUnavailableView {
                 Label(model.notFoundMessage ?? "", systemImage: "questionmark.circle")
             } actions: {
-                Button("돌아가기") { dismiss() }
+                Button(String(localized: .actionDetailBack)) { dismiss() }
                     .dsPrimary()
             }
         case .failed:
             ContentUnavailableView {
-                Label("해보기를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+                Label(String(localized: .actionDetailLoadFailed), systemImage: "exclamationmark.triangle")
             } description: {
-                Text("잠시 뒤에 다시 해 주세요")
+                Text(.actionDetailRetryLater)
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .actionDetailRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
         case .loaded:
@@ -110,8 +110,8 @@ private struct ActionDetailContent: View {
         }
         // 무언가 사라지는 확인은 가운데 알림창.
         .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
-            Button("취소", role: .cancel) {}
-            Button("지우기", role: .destructive) { Task { await model.delete() } }
+            Button(String(localized: .actionDetailDeleteCancel), role: .cancel) {}
+            Button(String(localized: .actionDetailDeleteConfirm), role: .destructive) { Task { await model.delete() } }
         } message: {
             Text("해볼 것과 해본 것 목록에서 빠져요")
         }
@@ -136,7 +136,7 @@ private struct ActionDetailContent: View {
 
     private var sources: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text("이 해보기가 나온 문장")
+            Text(.actionDetailSourcesTitle)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.inkSecondary)
                 // 카드 안쪽 글자와 같은 선(QA4-10).

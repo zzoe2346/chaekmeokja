@@ -44,7 +44,7 @@ final class ReviewCardModel: Identifiable {
 
     let highlightId: String
     let reviewId: String?
-    let header = "오늘의 문장"
+    let header = String(localized: .reviewCardHeader)
     private(set) var phase: Phase = .loading
     private(set) var detail: HighlightDetail?
     private var similarItems: [SimilarHighlight] = []
@@ -94,9 +94,9 @@ final class ReviewCardModel: Identifiable {
     }
 
     private static func source(title: String?, page: Int?) -> String {
-        let title = title ?? "지운 책"
+        let title = title ?? String(localized: .reviewCardDeletedBook)
         guard let page else { return title }
-        return "\(title), \(page)쪽"
+        return String(localized: .reviewCardSource(title, String(page)))
     }
 
     /// 연관 있는 문장은 첫 하나만.
@@ -108,8 +108,8 @@ final class ReviewCardModel: Identifiable {
 
     var statusMessage: String? {
         switch phase {
-        case .deleted: "이 문장은 지워졌어요"
-        case .failed: "문장을 불러오지 못했어요"
+        case .deleted: String(localized: .reviewCardDeleted)
+        case .failed: String(localized: .reviewCardLoadFailed)
         case .loading, .loaded: nil
         }
     }

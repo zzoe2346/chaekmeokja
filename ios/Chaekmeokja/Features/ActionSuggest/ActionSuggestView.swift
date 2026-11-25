@@ -32,7 +32,7 @@ struct ActionSuggestView: View {
             }
             .animation(.smooth, value: model.phase)
             .background(DSColor.bg)
-            .navigationTitle("해보기")
+            .navigationTitle(String(localized: .actionSuggestNavigationTitle))
             .navigationSubtitle(model.headerText ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -62,7 +62,7 @@ struct ActionSuggestView: View {
             }
             .padding(DSSpacing.s4)
         case .proposed:
-            Text("해볼 것을 골라 주세요. 여러 개 골라도 돼요")
+            Text(.actionSuggestPickGuide)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s1)
@@ -93,7 +93,7 @@ struct ActionSuggestView: View {
                 if let detail = model.statusDetail {
                     Text(detail).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                 }
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .actionSuggestRetry)) { Task { await model.retry() } }
                     .dsSecondary()
             }
         }
@@ -127,7 +127,7 @@ struct ActionSuggestView: View {
                 // 남은 횟수는 다시 제안받기 바로 아래 작게 붙인다. 다 쓰면 한도 안내를 아래 한 줄로(QA10-04).
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Button("다시 제안받기") { Task { await model.regenerate() } }
+                        Button(String(localized: .actionSuggestRegenerate)) { Task { await model.regenerate() } }
                             .dsText()
                             .disabled(!model.isRegenerateEnabled)
                         if model.hasRegenerationsLeft {

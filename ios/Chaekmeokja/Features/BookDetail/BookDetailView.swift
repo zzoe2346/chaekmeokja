@@ -90,8 +90,10 @@ private struct BookDetailContent: View {
                 BookEditSheet(model: model)
             }
             .alert(model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
-                Button("취소", role: .cancel) { model.cancelDelete() }
-                Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
+                Button(String(localized: .bookDetailCancel), role: .cancel) { model.cancelDelete() }
+                Button(String(localized: .bookDetailDeleteConfirm), role: .destructive) {
+                    Task { await model.confirmDelete() }
+                }
             } message: {
                 Text(model.deleteConfirmMessage)
             }
@@ -103,7 +105,7 @@ private struct BookDetailContent: View {
                 ),
                 presenting: model.openSessionAlert
             ) { _ in
-                Button("확인") { model.dismissAlert() }
+                Button(String(localized: .bookDetailDismiss)) { model.dismissAlert() }
             } message: { alert in
                 Text(alert.message)
             }
@@ -112,11 +114,13 @@ private struct BookDetailContent: View {
     /// 더 보기 메뉴(`v2-BookMenu`).
     private var menu: some View {
         Menu("더 보기", systemImage: "ellipsis") {
-            Button("제목과 저자 고치기", systemImage: "pencil") { model.startEditing() }
+            Button(String(localized: .bookDetailMenuEdit), systemImage: "pencil") { model.startEditing() }
             Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
                 Task { await model.toggleBookStatus() }
             }
-            Button("책 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
+            Button(String(localized: .bookDetailMenuDelete), systemImage: "trash", role: .destructive) {
+                model.startDelete()
+            }
         }
         .disabled(!model.isMenuEnabled)
     }
@@ -131,16 +135,16 @@ private struct BookDetailContent: View {
             ContentUnavailableView {
                 Label(model.notFoundMessage ?? "", systemImage: "questionmark.circle")
             } actions: {
-                Button("돌아가기") { dismiss() }
+                Button(String(localized: .bookDetailBack)) { dismiss() }
                     .dsPrimary()
             }
         case .failed:
             ContentUnavailableView {
                 Label(model.failureMessage ?? "", systemImage: "exclamationmark.triangle")
             } description: {
-                Text("잠시 뒤에 다시 해 주세요")
+                Text(.bookDetailRetryLater)
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .bookDetailRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
         case .loaded:
@@ -178,7 +182,7 @@ private struct BookDetailContent: View {
                 // 표지가 아래 섹션 머리와 카드 안 글자와 같은 선에 서게(행 칸 16pt + 줄 여백 16pt).
                 .listRowInsets(EdgeInsets(top: 0, leading: DSSpacing.s4, bottom: 0, trailing: DSSpacing.s4))
             if model.showsSessions {
-                Section("독서 기록") {
+                Section(String(localized: .bookDetailSectionSessions)) {
                     ForEach(model.sessionRows) { row in
                         HStack {
                             VStack(alignment: .leading, spacing: DSSpacing.s1) {
@@ -215,7 +219,7 @@ private struct BookDetailContent: View {
                 }
             }
             if model.showsHighlightsFailure {
-                Section("이 책의 문장") {
+                Section(String(localized: .bookDetailSectionHighlights)) {
                     // 큰 글자에서는 문구와 버튼을 위아래로 둔다.
                     ViewThatFits(in: .horizontal) {
                         HStack {
@@ -231,7 +235,7 @@ private struct BookDetailContent: View {
                 }
             }
             if model.showsHighlights {
-                Section("이 책의 문장") {
+                Section(String(localized: .bookDetailSectionHighlights)) {
                     ForEach(model.highlightRows) { row in
                         Button {
                             model.selectHighlight(id: row.id)
@@ -249,7 +253,7 @@ private struct BookDetailContent: View {
                 }
             }
             if model.showsActions {
-                Section("이 책의 해보기") {
+                Section(String(localized: .bookDetailSectionActions)) {
                     ForEach(model.actionRows) { row in
                         // 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
                         Button {
@@ -287,13 +291,13 @@ private struct BookDetailContent: View {
     }
 
     private var highlightsFailureText: some View {
-        Text("문장을 불러오지 못했어요")
+        Text(.bookDetailHighlightsFailed)
             .font(.subheadline)
             .foregroundStyle(DSColor.inkSecondary)
     }
 
     private var highlightsRetryButton: some View {
-        Button("다시 해 보기") { Task { await model.retryHighlights() } }
+        Button(String(localized: .bookDetailRetry)) { Task { await model.retryHighlights() } }
             .foregroundStyle(DSColor.brand)
     }
 

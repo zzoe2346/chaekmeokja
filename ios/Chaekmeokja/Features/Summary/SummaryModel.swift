@@ -8,8 +8,8 @@ import Observation
 final class SummaryModel {
     typealias Phase = LoadPhase
 
-    static let notFoundNotice = "독서를 찾지 못했어요"
-    static let actionsFootnote = "해보기 탭에서 언제든 다시 볼 수 있어요"
+    static var notFoundNotice: String { String(localized: .summaryNotFound) }
+    static var actionsFootnote: String { String(localized: .summaryActionsFootnote) }
 
     private(set) var phase: Phase = .loading
     /// 받지 못하면 nil(제목 줄 없음).
@@ -71,18 +71,18 @@ final class SummaryModel {
     private var savedCount: Int { summary?.savedCount ?? 0 }
 
     var titleText: String {
-        savedCount > 0 ? "오늘 먹은 문장 \(savedCount)개" : "오늘의 독서를 마쳤어요"
+        savedCount > 0 ? String(localized: .summaryTitleSaved(savedCount)) : String(localized: .summaryTitleDone)
     }
 
     var readTimeText: String { ReadTime.text(seconds: summary?.readSeconds ?? 0) }
-    var photoCountText: String { "\(summary?.photoCount ?? 0)장" }
-    var savedCountText: String { "\(savedCount)개" }
+    var photoCountText: String { String(localized: .summaryPhotoCount(summary?.photoCount ?? 0)) }
+    var savedCountText: String { String(localized: .summaryItemCount(savedCount)) }
     var actions: [SessionSummaryAction] { summary?.actions ?? [] }
     var showsActions: Bool { !actions.isEmpty }
-    var actionCountText: String { "\(actions.count)개" }
+    var actionCountText: String { String(localized: .summaryItemCount(actions.count)) }
 
     var statusTitle: String? {
-        phase == .failed ? "요약을 불러오지 못했어요" : nil
+        phase == .failed ? String(localized: .summaryFailedLoad) : nil
     }
 
     // MARK: 불러오기
@@ -152,10 +152,10 @@ final class SummaryModel {
 
     var notifyTimeText: String { notifyTime.displayText }
     var notifyMinuteOptions: [Int] { timeStep.minuteOptions }
-    var notifyStepText: String { "\(timeStep.text). 설정에서 언제든 바꿔요" }
+    var notifyStepText: String { String(localized: .summaryNotifyStep(timeStep.text)) }
 
     static let notifySaveFailed = ErrorText.failed(.save)
-    static let permissionDeniedNotice = "기기에서 알림이 꺼져 있어요. 설정에서 켤 수 있어요"
+    static var permissionDeniedNotice: String { String(localized: .summaryPermissionDenied) }
 
     func toggleNotifyWheel() {
         isNotifyWheelOpen.toggle()

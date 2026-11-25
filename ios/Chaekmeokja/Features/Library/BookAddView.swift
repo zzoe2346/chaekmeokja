@@ -12,7 +12,7 @@ struct BookAddView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("책 제목", text: $model.title)
+                    TextField(String(localized: .libraryAddTitlePlaceholder), text: $model.title)
                         // 책 제목은 사전에 없는 낱말이 많다. "Yesy"를 "Yes"로 고치지 않는다(QA13-12).
                         .autocorrectionDisabled()
                         .focused($isTitleFocused)
@@ -23,18 +23,18 @@ struct BookAddView: View {
                     }
                     // 시안에 없는 링크. 그 책의 ID를 알 때만 보인다.
                     if model.showsOpenDuplicate {
-                        Button("책 보기") { model.openDuplicate() }
+                        Button(String(localized: .libraryAddOpenBook)) { model.openDuplicate() }
                             .font(.footnote.weight(.semibold))
                     }
                     if model.showsStartDuplicate {
-                        Button("그 책으로 독서 시작") { Task { await model.startDuplicate() } }
+                        Button(String(localized: .libraryStartDuplicate)) { Task { await model.startDuplicate() } }
                             .font(.footnote.weight(.semibold))
                     }
                 } header: {
-                    Text("제목")
+                    Text(.libraryAddTitleHeader)
                 }
-                Section("저자 (선택)") {
-                    TextField("저자", text: $model.author)
+                Section(String(localized: .libraryAddAuthorHeader)) {
+                    TextField(String(localized: .libraryAddAuthorPlaceholder), text: $model.author)
                         .autocorrectionDisabled()
                 }
             }
@@ -47,8 +47,8 @@ struct BookAddView: View {
                     }
                     .accessibilityLabel("닫기")
                     .confirmationDialog("적은 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("적은 내용 버리기", role: .destructive) { dismiss() }
-                        Button("계속 쓰기", role: .cancel) {}
+                        Button(String(localized: .libraryAddDiscard), role: .destructive) { dismiss() }
+                        Button(String(localized: .libraryAddKeepWriting), role: .cancel) {}
                     }
                 }
             }

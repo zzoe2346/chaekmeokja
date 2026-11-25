@@ -151,7 +151,7 @@ final class BookAddModel {
     private func showDuplicate(bookId: String?) {
         isDuplicate = true
         duplicateBookId = bookId
-        message = "이미 서재에 있는 책이에요"
+        message = String(localized: .libraryAddDuplicate)
     }
 
     private func clearRejection() {

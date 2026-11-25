@@ -16,7 +16,7 @@ struct ActionListView: View {
     /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
     @State private var changeOrigin = UUID()
 
-    init(model: ActionListModel, title: String = "해보기", isRoot: Bool = true) {
+    init(model: ActionListModel, title: String = String(localized: .actionListTitle), isRoot: Bool = true) {
         _model = State(initialValue: model)
         self.title = title
         self.isRoot = isRoot
@@ -91,7 +91,7 @@ struct ActionListView: View {
                 } description: {
                     Text(failure.detail ?? "")
                 } actions: {
-                    Button("다시 해 보기") { Task { await model.retry() } }
+                    Button(String(localized: .actionListRetry)) { Task { await model.retry() } }
                         .dsPrimary()
                 }
             }
@@ -134,10 +134,10 @@ struct ActionListView: View {
                     }
                 } label: {
                     HStack {
-                        Text("해본 것")
+                        Text(.actionListDoneSection)
                             .foregroundStyle(DSColor.ink)
                         Spacer()
-                        Text(model.doneHeader.replacingOccurrences(of: "해본 것 ", with: ""))
+                        Text(model.doneCountText)
                             .monospacedDigit()
                             .foregroundStyle(DSColor.inkSecondary)
                         Image(systemName: model.isDoneExpanded ? "chevron.up" : "chevron.down")
@@ -145,7 +145,9 @@ struct ActionListView: View {
                     }
                 }
                 .accessibilityLabel(model.doneHeader)
-                .accessibilityValue(model.isDoneExpanded ? "펼침" : "접힘")
+                .accessibilityValue(
+                    model.isDoneExpanded
+                        ? String(localized: .actionListExpanded) : String(localized: .actionListCollapsed))
                 ForEach(model.doneRows) { row in
                     ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }
@@ -198,7 +200,8 @@ struct ActionRow: View {
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.success, trigger: row.isDone) { _, new in new }
-            .accessibilityLabel(row.isDone ? "해본 것으로 표시됨" : "해본 것으로 표시")
+            .accessibilityLabel(
+                row.isDone ? String(localized: .actionListMarkedDone) : String(localized: .actionListMarkDone))
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(row.content)
                     .font(.body.weight(.semibold))
@@ -250,7 +253,7 @@ struct UndoBanner: View {
     var body: some View {
         DSToast(text) {
             if canUndo {
-                Button("실행 취소", action: onUndo)
+                Button(String(localized: .actionListUndo), action: onUndo)
                     .font(.subheadline.weight(.semibold))
                     .dsText()
                     .padding(.trailing, DSSpacing.s2)

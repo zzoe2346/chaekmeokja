@@ -35,7 +35,7 @@ struct AgreementView: View {
                 set: { if !$0 { model.dismissLogoutBlocked() } }
             )
         ) {
-            Button("확인") { model.dismissLogoutBlocked() }
+            Button(String(localized: .agreementDismiss)) { model.dismissLogoutBlocked() }
         } message: {
             Text(model.logoutBlockedMessage)
         }
@@ -46,7 +46,7 @@ struct AgreementView: View {
         VStack(spacing: DSSpacing.s2) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text("시작하기 전에")
+                    Text(.agreementTitle)
                         .font(.title.bold())
                         // 위 여백 96에서 "취소" 막대 높이만큼 뺀다
                         .padding(.top, 52)
@@ -90,7 +90,7 @@ struct AgreementView: View {
                     .foregroundStyle(DSColor.warning)
                     .frame(maxWidth: .infinity)
             }
-            Button("시작하기") {
+            Button(String(localized: .agreementStart)) {
                 Task { await model.start() }
             }
             .dsPrimary(fullWidth: true)
@@ -164,7 +164,7 @@ struct AgreementView: View {
     /// 세로로 쌓을 때는 체크 원 오른쪽 글자 줄에 맞춰 들여 쓴다.
     private func viewButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text("보기")
+            Text(.agreementView)
                 .font(.subheadline)
                 .foregroundStyle(DSColor.brand)
                 .frame(minWidth: 44, minHeight: 44, alignment: stacked ? .leading : .trailing)

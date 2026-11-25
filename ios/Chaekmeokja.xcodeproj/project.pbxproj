@@ -299,6 +299,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app;
 				PRIVACY_URL = "https:/$()/jeongseonghun.com/chaekmeokja/privacy";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 				SUPPORT_URL = "https:/$()/jeongseonghun.com/chaekmeokja/support";
@@ -335,6 +336,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app;
 				PRIVACY_URL = "https:/$()/jeongseonghun.com/chaekmeokja/privacy";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 				SUPPORT_URL = "https:/$()/jeongseonghun.com/chaekmeokja/support";

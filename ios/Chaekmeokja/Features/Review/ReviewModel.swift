@@ -215,8 +215,8 @@ final class ReviewModel {
 
     var loadMessage: String? {
         switch loadState {
-        case .offline: "연결되면 되짚어 볼 수 있어요"
-        case .failed: "불러오지 못했어요"
+        case .offline: String(localized: .reviewLoadOffline)
+        case .failed: String(localized: .reviewLoadFailed)
         case .loading, .loaded: nil
         }
     }
@@ -239,7 +239,7 @@ final class ReviewModel {
 
     /// "소화 중" 띠의 "N장 중 M장". 다 소화했으면 nil.
     var progressText: String? {
-        digestProgress.map { "\($0.total)장 중 \($0.done)장" }
+        digestProgress.map { String(localized: .reviewDigestProgress($0.total, $0.done)) }
     }
 
     private var hasDigesting: Bool {
@@ -258,8 +258,8 @@ final class ReviewModel {
     }
 
     var completeHint: String? {
-        if pendingUploads > 0 { return "다 올라가면 마칠 수 있어요. 닫아도 이어서 하기에 남아요" }
-        if hasDigesting { return "소화가 끝나면 마칠 수 있어요" }
+        if pendingUploads > 0 { return String(localized: .reviewCompleteHintUploading) }
+        if hasDigesting { return String(localized: .reviewCompleteHintDigesting) }
         return nil
     }
 
@@ -269,9 +269,9 @@ final class ReviewModel {
 
     var nextButtonText: String {
         // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
-        if photos.isEmpty { return "마치기" }
+        if photos.isEmpty { return String(localized: .reviewFinish) }
         // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다(QA13-13).
-        return index >= photos.count - 1 ? "마치기" : "다음 사진"
+        return index >= photos.count - 1 ? String(localized: .reviewFinish) : String(localized: .reviewNextPhoto)
     }
 
     var showsKeySentences: Bool {
@@ -280,8 +280,10 @@ final class ReviewModel {
     }
 
     func pageText(photoId: String) -> String {
-        guard let page = photos.first(where: { $0.photoId == photoId })?.pageNumber else { return "쪽수 넣기" }
-        return "\(page)쪽"
+        guard let page = photos.first(where: { $0.photoId == photoId })?.pageNumber else {
+            return String(localized: .reviewAddPage)
+        }
+        return String(localized: .reviewPage(String(page)))
     }
 
     // MARK: 불러오기
@@ -348,7 +350,7 @@ final class ReviewModel {
         }
         guard generation == refreshGeneration else { return }
         pendingUploads = pending
-        uploadBannerText = pending > 0 ? "\(pending)장 올리는 중" : nil
+        uploadBannerText = pending > 0 ? String(localized: .reviewUploadingCount(pending)) : nil
         replacements = found
         // 다 올라갔으면 pollAfterMs가 없어도 목록을 한 번 받아 새 사진으로 바꾼다.
         if refetch, loadState == .loaded { await fetch(conditional: false) }
@@ -554,8 +556,8 @@ final class ReviewModel {
 
     /// 묶음 안에 표시한 문장이 하나라도 있으면 그 태그를 둔다. 앞 문장이 붙어도 잃지 않게(QA7-03).
     private static func tag(for sentences: [ReviewSentence]) -> String? {
-        if sentences.contains(where: \.marked) { return "표시한 문장" }
-        if sentences.contains(where: \.recommended) { return "추천" }
+        if sentences.contains(where: \.marked) { return String(localized: .reviewTagMarked) }
+        if sentences.contains(where: \.recommended) { return String(localized: .reviewTagRecommended) }
         return nil
     }
 
@@ -865,15 +867,15 @@ enum ReviewEmptyState: Equatable {
 
     var title: String {
         switch self {
-        case .uploading: "사진을 올리고 있어요"
-        case .notUploaded: "사진이 아직 올라오지 않았어요"
+        case .uploading: String(localized: .reviewEmptyUploadingTitle)
+        case .notUploaded: String(localized: .reviewEmptyNotUploadedTitle)
         }
     }
 
     var detail: String {
         switch self {
-        case .uploading: "다 올라가면 여기서 문장을 고를 수 있어요"
-        case .notUploaded: "사진을 찍은 기기에서 앱을 열면 사진이 올라가요. 그다음 여기서 문장을 고를 수 있어요"
+        case .uploading: String(localized: .reviewEmptyUploadingDetail)
+        case .notUploaded: String(localized: .reviewEmptyNotUploadedDetail)
         }
     }
 }

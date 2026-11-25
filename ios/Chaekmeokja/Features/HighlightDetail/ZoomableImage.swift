@@ -60,7 +60,9 @@ struct ZoomableImage: View {
                     isZoomed = scale > 1
                 }
                 .accessibilityAddTraits(.isImage)
-                .accessibilityAction(named: scale > 1 ? "원래 크기로" : "크게 보기") {
+                .accessibilityAction(
+                    named: scale > 1 ? String(localized: .highlightZoomReset) : String(localized: .highlightZoomIn)
+                ) {
                     if scale > 1 {
                         reset()
                     } else {

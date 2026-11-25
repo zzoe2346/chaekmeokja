@@ -24,7 +24,7 @@ struct SummaryView: View {
                     .padding(.top, DSSpacing.s8)
                 }
                 .transition(.opacity)
-                Button("확인") { model.confirm() }
+                Button(String(localized: .summaryDismiss)) { model.confirm() }
                     .dsPrimary(fullWidth: true)
                     .padding(.bottom, DSSpacing.s6)
                     .transition(.opacity)
@@ -52,7 +52,7 @@ struct SummaryView: View {
         case .failed, .notFound:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 Text(model.statusTitle ?? "").font(.headline)
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .summaryRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -76,18 +76,18 @@ struct SummaryView: View {
         .padding(.horizontal, DSSpacing.s1)
         .padding(.bottom, DSSpacing.s3)
         statsLayout {
-            SummaryStatView(value: model.readTimeText, label: "읽은 시간")
+            SummaryStatView(value: model.readTimeText, label: String(localized: .summaryStatReadTime))
             Divider()
-            SummaryStatView(value: model.photoCountText, label: "찍은 사진")
+            SummaryStatView(value: model.photoCountText, label: String(localized: .summaryStatPhotos))
             Divider()
-            SummaryStatView(value: model.savedCountText, label: "남긴 문장")
+            SummaryStatView(value: model.savedCountText, label: String(localized: .summaryStatSaved))
         }
         .padding(.vertical, DSSpacing.s4)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         if model.showsActions {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("저장한 해보기")
+                    Text(.summaryActionsTitle)
                     Spacer()
                     Text(model.actionCountText)
                 }

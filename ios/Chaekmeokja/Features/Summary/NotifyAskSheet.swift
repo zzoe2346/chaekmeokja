@@ -15,9 +15,9 @@ struct NotifyAskSheet: View {
                         .frame(width: 56, height: 56)
                         .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
                         .accessibilityHidden(true)
-                    Text("다시 꺼내 드릴까요?")
+                    Text(.summaryNotifyTitle)
                         .font(.title2.bold())
-                    Text("남긴 문장 하나를 하루에 한 번, 정한 시간에 알림으로 보내 드려요")
+                    Text(.summaryNotifyBody)
                         .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                         .multilineTextAlignment(.center)
@@ -27,7 +27,7 @@ struct NotifyAskSheet: View {
                         model.toggleNotifyWheel()
                     } label: {
                         HStack {
-                            Text("알림 시간").foregroundStyle(DSColor.ink)
+                            Text(.summaryNotifyTime).foregroundStyle(DSColor.ink)
                             Spacer()
                             Text(model.notifyTimeText).monospacedDigit()
                         }
@@ -52,9 +52,9 @@ struct NotifyAskSheet: View {
                         .foregroundStyle(DSColor.warning)
                 }
                 VStack(spacing: DSSpacing.s1) {
-                    Button("좋아요") { Task { await model.acceptNotify() } }
+                    Button(String(localized: .summaryNotifyAccept)) { Task { await model.acceptNotify() } }
                         .dsPrimary()
-                    Button("나중에") { Task { await model.declineNotify() } }
+                    Button(String(localized: .summaryNotifyDecline)) { Task { await model.declineNotify() } }
                         .buttonStyle(.plain)
                         .frame(minHeight: 48)
                 }

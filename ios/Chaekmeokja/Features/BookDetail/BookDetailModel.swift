@@ -36,7 +36,9 @@ final class BookDetailModel {
         /// 체크 원을 채우는지. 원은 보기 전용이다(QA13-11).
         let isDone: Bool
         /// "해볼 것" 또는 "해본 것". 화면에는 그리지 않고 VoiceOver 값으로만 쓴다.
-        var statusText: String { isDone ? "해본 것" : "해볼 것" }
+        var statusText: String {
+            isDone ? String(localized: .bookDetailActionDone) : String(localized: .bookDetailActionTodo)
+        }
     }
 
     /// 지우기가 409 `BOOK_HAS_OPEN_SESSION`일 때의 알림.
@@ -157,11 +159,14 @@ final class BookDetailModel {
         return author
     }
 
-    var statusChipText: String { book?.status == .finished ? "다 읽음" : "읽는 중" }
+    var statusChipText: String {
+        book?.status == .finished
+            ? String(localized: .bookDetailStatusFinished) : String(localized: .bookDetailStatusReading)
+    }
 
     var notFoundMessage: String? { phase == .notFound ? "이 책을 찾지 못했어요" : nil }
 
-    var failureMessage: String? { phase == .failed ? "책을 불러오지 못했어요" : nil }
+    var failureMessage: String? { phase == .failed ? String(localized: .bookDetailLoadFailed) : nil }
 
     var showsSessions: Bool { !(book?.sessions.isEmpty ?? true) }
 
@@ -173,7 +178,7 @@ final class BookDetailModel {
             SessionRow(
                 id: session.id,
                 dateText: RelativeDay.dayText(for: session.startedAt, now: now, timeZone: timeZone),
-                highlightCountText: "문장 \(session.highlightCount)개",
+                highlightCountText: String(localized: .bookDetailSessionHighlightCount(session.highlightCount)),
                 readTimeText: Self.readTimeText(seconds: session.readSeconds)
             )
         }
@@ -183,7 +188,7 @@ final class BookDetailModel {
     var moreSessionsText: String? {
         guard !showsAllSessions else { return nil }
         let hidden = (book?.sessions.count ?? 0) - Self.previewCount
-        return hidden > 0 ? "기록 \(hidden)개 더 보기" : nil
+        return hidden > 0 ? String(localized: .bookDetailSessionMore(hidden)) : nil
     }
 
     func showAllSessions() {
@@ -204,7 +209,7 @@ final class BookDetailModel {
         guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {
             return nil
         }
-        return "최근 \(book.sessions.count)번만 보여요"
+        return String(localized: .bookDetailSessionLimit(book.sessions.count))
     }
 
     var showsHighlights: Bool { !highlightRows.isEmpty }
@@ -214,13 +219,15 @@ final class BookDetailModel {
 
     var highlightRows: [HighlightRow] {
         highlights.prefix(Self.previewCount).map { highlight in
-            HighlightRow(id: highlight.id, text: highlight.text, pageText: highlight.page.map { "\($0)쪽" })
+            HighlightRow(
+                id: highlight.id, text: highlight.text,
+                pageText: highlight.page.map { String(localized: .bookDetailHighlightPage(String($0))) })
         }
     }
 
     var allHighlightsText: String? {
         guard let book, book.highlightCount > highlightRows.count, showsHighlights else { return nil }
-        return "문장 \(book.highlightCount)개 모두 보기"
+        return String(localized: .bookDetailHighlightAll(book.highlightCount))
     }
 
     var showsActions: Bool { !actionRows.isEmpty }
@@ -234,19 +241,20 @@ final class BookDetailModel {
 
     var allActionsText: String? {
         guard let book, book.actionCount > actionRows.count, showsActions else { return nil }
-        return "해보기 \(book.actionCount)개 모두 보기"
+        return String(localized: .bookDetailActionAll(book.actionCount))
     }
 
     /// 문장도 해보기도 없으면 두 칸이 모두 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
     var emptyHintText: String? {
         guard book != nil, !showsHighlights, !showsHighlightsFailure, !showsActions else { return nil }
-        return "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요"
+        return String(localized: .bookDetailEmptyHint)
     }
 
     /// 읽은 분은 내림한다. 59초를 "1분"으로 보이지 않는다.
     static func readTimeText(seconds: Int) -> String {
         let minutes = seconds / 60
-        return minutes < 1 ? "1분 미만" : "\(minutes)분"
+        return minutes < 1
+            ? String(localized: .bookDetailReadTimeUnderMinute) : String(localized: .bookDetailReadTimeMinutes(minutes))
     }
 
     // MARK: 불러오기
@@ -356,7 +364,10 @@ final class BookDetailModel {
 
     // MARK: 더 보기 메뉴
 
-    var menuStatusTitle: String { book?.status == .finished ? "다시 읽는 중으로" : "다 읽음으로 표시" }
+    var menuStatusTitle: String {
+        book?.status == .finished
+            ? String(localized: .bookDetailMenuMarkReading) : String(localized: .bookDetailMenuMarkFinished)
+    }
 
     /// 요청 중에는 메뉴의 고치기·상태·지우기를 끈다(두 요청이 겹치지 않게).
     var isMenuEnabled: Bool { phase == .loaded && !isBusy }
@@ -378,7 +389,7 @@ final class BookDetailModel {
             self.book = updated
             onBookChanged()
         } catch {
-            statusError = "바꾸지 못했어요. 다시 해 주세요"
+            statusError = String(localized: .bookDetailStatusFailed)
         }
     }
 
@@ -446,7 +457,7 @@ final class BookDetailModel {
             deleteError = nil
             onBookChanged()
         } catch APIError.server(status: 409, code: "BOOK_DUPLICATE", _) {
-            editTitleError = "이미 서재에 있는 책이에요"
+            editTitleError = String(localized: .bookDetailEditDuplicate)
         } catch APIError.server(status: 422, _, let message) {
             editError = message
         } catch {
@@ -456,8 +467,8 @@ final class BookDetailModel {
 
     // MARK: 지우기
 
-    let deleteConfirmTitle = "이 책을 지울까요?"
-    let deleteConfirmMessage = "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
+    let deleteConfirmTitle = String(localized: .bookDetailDeleteConfirmTitle)
+    let deleteConfirmMessage = String(localized: .bookDetailDeleteConfirmMessage)
 
     func startDelete() {
         guard phase == .loaded, !isBusy else { return }
@@ -486,9 +497,11 @@ final class BookDetailModel {
             onBookChanged()
             onDeleted()
         } catch APIError.server(status: 409, code: "BOOK_HAS_OPEN_SESSION", _) {
-            openSessionAlert = Alert(title: "지금 이 책으로 독서하고 있어요", message: "독서를 끝낸 뒤에 지울 수 있어요")
+            openSessionAlert = Alert(
+                title: String(localized: .bookDetailDeleteOpenSessionTitle),
+                message: String(localized: .bookDetailDeleteOpenSessionMessage))
         } catch {
-            deleteError = "지우지 못했어요. 다시 해 주세요"
+            deleteError = String(localized: .bookDetailDeleteFailed)
         }
     }
 
@@ -499,7 +512,9 @@ final class BookDetailModel {
     // MARK: 독서 시작 (LIB-07)
 
     /// 다 읽은 책은 "다시 읽기 시작". 서버가 시작하며 책을 읽는 중으로 돌린다(SES-01).
-    var startReadingTitle: String { book?.status == .finished ? "다시 읽기 시작" : "이 책으로 독서 시작" }
+    var startReadingTitle: String {
+        book?.status == .finished ? String(localized: .bookDetailStartAgain) : String(localized: .bookDetailStartNew)
+    }
 
     /// 책을 불러왔고 다른 요청(고치기, 상태 바꾸기, 지우기, 시작)이 돌지 않을 때.
     var canStartReading: Bool { phase == .loaded && !isBusy }

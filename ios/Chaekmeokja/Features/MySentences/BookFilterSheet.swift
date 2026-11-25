@@ -11,14 +11,14 @@ struct BookFilterSheet: View {
                 Section {
                     row(model.allBooksOption)
                 }
-                Section("최근 읽은 순") {
+                Section(String(localized: .mySentencesBookFilterRecentSection)) {
                     ForEach(model.bookOptions) { option in
                         row(option)
                     }
                 }
             }
-            .searchable(text: $model.bookSearchText, prompt: "책 제목 찾기")
-            .navigationTitle("책으로 보기")
+            .searchable(text: $model.bookSearchText, prompt: String(localized: .mySentencesBookFilterSearchPrompt))
+            .navigationTitle(String(localized: .mySentencesBookFilterTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -20,9 +20,9 @@ struct BookEditSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("책 제목", text: $model.editTitle)
+                    TextField(String(localized: .bookDetailEditTitlePlaceholder), text: $model.editTitle)
                 } header: {
-                    Text("제목")
+                    Text(.bookDetailEditTitleHeader)
                 } footer: {
                     EditFieldFooter(
                         error: model.editTitleError,
@@ -31,9 +31,9 @@ struct BookEditSheet: View {
                     )
                 }
                 Section {
-                    TextField("저자", text: $model.editAuthor)
+                    TextField(String(localized: .bookDetailEditAuthorPlaceholder), text: $model.editAuthor)
                 } header: {
-                    Text("저자 (선택)")
+                    Text(.bookDetailEditAuthorHeader)
                 } footer: {
                     EditFieldFooter(
                         error: model.editError,
@@ -42,7 +42,7 @@ struct BookEditSheet: View {
                     )
                 }
             }
-            .navigationTitle("제목과 저자 고치기")
+            .navigationTitle(String(localized: .bookDetailMenuEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -52,11 +52,11 @@ struct BookEditSheet: View {
                     .disabled(model.isSaving)
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.cancelEditing() }
-                        Button("계속 고치기", role: .cancel) {}
+                        Button(String(localized: .bookDetailEditKeepEditing), role: .cancel) {}
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", role: .confirm) { Task { await model.saveEdit() } }
+                    Button(String(localized: .bookDetailEditSave), role: .confirm) { Task { await model.saveEdit() } }
                         .disabled(!model.canSaveEdit)
                 }
             }

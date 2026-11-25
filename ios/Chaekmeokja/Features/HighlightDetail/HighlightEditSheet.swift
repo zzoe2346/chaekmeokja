@@ -18,7 +18,7 @@ struct HighlightEditSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("문장", text: $model.editText, axis: .vertical)
+                    TextField(String(localized: .highlightEditPlaceholder), text: $model.editText, axis: .vertical)
                         .lineLimit(4...12)
                 } footer: {
                     EditFieldFooter(
@@ -38,11 +38,11 @@ struct HighlightEditSheet: View {
                     .disabled(model.isSavingEdit)
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.isEditSheetPresented = false }
-                        Button("계속 고치기", role: .cancel) {}
+                        Button(String(localized: .highlightEditKeepEditing), role: .cancel) {}
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", role: .confirm) { Task { await model.saveEdit() } }
+                    Button(String(localized: .highlightSave), role: .confirm) { Task { await model.saveEdit() } }
                         .disabled(!model.canSaveEdit)
                 }
             }

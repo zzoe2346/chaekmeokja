@@ -20,17 +20,17 @@ final class AccountDeleteModel {
 
         var title: String {
             switch self {
-            case .notUsing: "잘 안 쓰게 됐어요"
-            case .missingFeature: "필요한 기능이 없어요"
-            case .privacy: "개인정보가 걱정돼요"
-            case .hardToUse: "쓰기 어려워요"
-            case .other: "기타"
+            case .notUsing: String(localized: .accountDeleteReasonNotUsing)
+            case .missingFeature: String(localized: .accountDeleteReasonMissingFeature)
+            case .privacy: String(localized: .accountDeleteReasonPrivacy)
+            case .hardToUse: String(localized: .accountDeleteReasonHardToUse)
+            case .other: String(localized: .accountDeleteReasonOther)
             }
         }
     }
 
-    static let failedBanner = "계정을 지우지 못했어요. 다시 해 주세요"
-    static let confirmBody = "되돌릴 수 없어요"
+    static var failedBanner: String { String(localized: .accountDeleteFailedBanner) }
+    static var confirmBody: String { String(localized: .accountDeleteConfirmBody) }
 
     /// 고른 사유. nil이면 고르지 않았다.
     private(set) var reason: Reason?
@@ -87,7 +87,7 @@ final class AccountDeleteModel {
     /// 확인 본문. 안 올라간 사진이 있으면 그 수를 끝에 더한다.
     var confirmMessage: String {
         guard pendingPhotos > 0 else { return Self.confirmBody }
-        return "\(Self.confirmBody). 올리지 않은 사진 \(pendingPhotos)장도 지워져요"
+        return String(localized: .accountDeleteConfirmBodyWithPending(pendingPhotos))
     }
 
     /// "계속". 안 올라간 사진을 세고 확인을 연다.
