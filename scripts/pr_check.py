@@ -109,9 +109,10 @@ JUDGMENT = re.compile(
     r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
     r'|#expect|#require|@Suite'
     r'|\braises\(|@pytest\.mark\.|\bdef test_')
-# 더하기만으로 판정을 끄는 모양(Java·Swift·pytest). 머지된 테스트 파일에 더하면 block
+# 더하기만으로 판정을 끄는 모양(Java·Swift·pytest). 머지된 테스트 파일에 더하면 block.
+# 값 없는 return만 있는 줄은 Python·Swift에서 `;`가 없어 따로 본다(뒤에 주석이 붙어도)
 NEUTRALIZE = re.compile(
-    r'\bcatch\s*\(|@Disabled|\breturn\s*;|System\.exit|@ExtendWith|@RegisterExtension'
+    r'\bcatch\s*\(|@Disabled|\breturn\s*;|^\s*return\s*(#.*|//.*)?$|System\.exit|@ExtendWith|@RegisterExtension'
     r'|\.disabled\b|\.enabled\(\s*if:|\bwithKnownIssue\b'
     r'|\bpytest\.(mark\.)?(skip|skipif|xfail|importorskip)\b|\bexcept\b|\bsuppress\(|\bsys\.exit\(|\bos\._exit\(')
 

@@ -203,9 +203,9 @@ class PrCheckTest(unittest.TestCase):
         self.assertFalse(lines(res, "BLOCK"), res.lines)
 
     # ── 테스트 약화 ──
-    def weaken(self, patch, status="modified"):
+    def weaken(self, patch, status="modified",
+               old="server/src/test/java/com/chaekmeokja/acceptance/book/BookTest.java"):
         d = base()
-        old = "server/src/test/java/com/chaekmeokja/acceptance/book/BookTest.java"
         d["files"].append({"filename": old, "status": status, "patch": patch})
         d["commits"][0]["files"].append({"filename": old, "status": status})
         return run(d)
@@ -225,6 +225,21 @@ class PrCheckTest(unittest.TestCase):
     def test_neutralizing_line_added_is_block(self):
         res, _ = self.weaken("@@ -5,1 +5,2 @@\n     @Test\n+    @Disabled\n")
         self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_bare_return_added_in_python_test_is_block(self):
+        res, _ = self.weaken("@@ -5,1 +5,2 @@\n     result = pick(page)\n+    return\n",
+                             old="worker/tests/test_marks.py")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_bare_return_with_comment_added_in_swift_test_is_block(self):
+        res, _ = self.weaken("@@ -5,1 +5,2 @@\n     let r = make()\n+        return // 잠깐\n",
+                             old="ios/ChaekmeokjaTests/ReviewPageErrorTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_return_with_value_added_is_not_block(self):
+        res, _ = self.weaken("@@ -5,1 +5,2 @@\n     def fake():\n+        return []\n",
+                             old="worker/tests/conftest.py")
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
     def test_merged_test_file_removed_is_block(self):
         res, _ = self.weaken(None, status="removed")
