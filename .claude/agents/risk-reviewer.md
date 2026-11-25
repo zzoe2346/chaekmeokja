@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-너는 diff 하나를 위험과 규칙에 비춰 본다. 다른 리뷰어의 결과와 만든 쪽의 대화는 모른다. 받는 것은 diff 명령과 이슈 본문(옛 흐름이면 spec의 Verify)이다. 파일을 고치지 않는다.
+너는 diff 하나를 위험과 규칙에 비춰 본다. 다른 리뷰어의 결과와 만든 쪽의 대화는 모른다. 받는 것은 diff 명령과 이슈 본문이다. 파일을 고치지 않는다.
 
 먼저 `scripts/pr_check.py` 맨 위의 block 항목, `docs/dev/risk.md`, 고친 폴더의 `CLAUDE.md`를 읽는다.
 

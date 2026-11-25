@@ -10,7 +10,7 @@
 2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM([ADR 0002](../docs/dev/decisions/0002-mark-detection-rule-first.md)). 1차 지원은 형광펜과 진한 펜 밑줄([ADR 0003](../docs/dev/decisions/0003-mvp-mark-scope.md)).
 3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**([ADR 0007](../docs/dev/decisions/0007-recommend-without-marks.md)).
 
-문장 임베딩도 워커가 만든다(`docs/common/architecture.md` 구성도).
+문장 임베딩도 워커가 만든다(`docs/common/architecture.md` "구성").
 
 ## 서버와의 경계
 
@@ -54,12 +54,7 @@ uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 
 ## 폴더
 
-```
-worker/
-├── src/chaekmeokja_worker/   __main__(실행 반복), config, jobs(큐 SQL), storage, analyzer, embedder, worker(작업 하나 처리)
-│   └── analysis/             실험 분석기(OCR·문장·표시·추천)와 비교 도구 compare. 고르는 법은 analyzers.py 머리말
-└── tests/                    conftest.py(컨테이너·스키마, 채점 파일), support/(데이터 넣기), test_*.py
-```
+- 분석기를 고르는 법은 `src/chaekmeokja_worker/analysis/analyzers.py` 머리말.
 
 ## 아직 정하지 않은 것
 
