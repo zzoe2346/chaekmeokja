@@ -18,7 +18,10 @@ struct LoadPhaseTests {
             ("SummaryModel", SummaryModel.Phase.self),
         ]
         for model in shared {
-            #expect(model.type == LoadPhase.self, "\(model.name).Phase가 LoadPhase가 아니다")
+            #expect(
+                ObjectIdentifier(model.type) == ObjectIdentifier(LoadPhase.self),
+                "\(model.name).Phase가 LoadPhase가 아니다"
+            )
         }
 
         // 네 값이 모델의 Phase 이름으로 그대로 쓰인다(테스트의 .loaded·.notFound 줄)
@@ -28,6 +31,6 @@ struct LoadPhaseTests {
         #expect(LoadPhase.loaded != LoadPhase.notFound)
 
         // 대조군: deleted를 가진 문장 상세는 바꾸지 않는다
-        #expect(HighlightDetailModel.Phase.self != LoadPhase.self)
+        #expect(ObjectIdentifier(HighlightDetailModel.Phase.self) != ObjectIdentifier(LoadPhase.self))
     }
 }
