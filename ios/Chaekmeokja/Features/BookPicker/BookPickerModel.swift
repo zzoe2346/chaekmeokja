@@ -6,12 +6,16 @@ import Observation
 @MainActor
 @Observable
 final class BookPickerModel {
-    /// "마지막으로 읽은 책". 읽는 책 첫 쪽의 첫 책이 `lastReadAt`을 가지면 그 책.
-    private(set) var lastReadBook: Book?
+    /// "마지막으로 읽은 책". 읽는 책 첫 쪽의 첫 책이 `lastReadAt`을 가지면 그 책. 값은 `DataStore`에서 읽는다.
+    var lastReadBook: Book? { lastReadBookId.flatMap { store.book(id: $0) } }
     /// "읽는 중". 마지막으로 읽은 책을 뺀 나머지, 서버 순서(최근 순).
-    private(set) var readingBooks: [Book] = []
+    var readingBooks: [Book] { readingBookIds.compactMap { store.book(id: $0) } }
     private(set) var isFinishedExpanded = false
-    private(set) var finishedBooks: [Book] = []
+    var finishedBooks: [Book] { finishedBookIds.compactMap { store.book(id: $0) } }
+    /// 받은 책의 ID, 받은 순서. 책 값(제목 등)은 `DataStore`가 갖고, 다른 화면에서 고치거나 지우면 바로 바뀐다.
+    private var lastReadBookId: String?
+    private var readingBookIds: [String] = []
+    private var finishedBookIds: [String] = []
     /// 세션 시작 요청 중. 모든 줄이 꺼진다.
     private(set) var isStarting = false
     /// 시트 위 문구(404, 연결 실패, 5xx).
@@ -23,7 +27,7 @@ final class BookPickerModel {
     private var isLoadingReading = false
     private var isLoadingFinished = false
 
-    private let booksAPI: any BooksAPI
+    private let store: DataStore
     private let sessionStartAPI: any SessionStartAPI
     let finishedBookCount: Int
     private let onStarted: @MainActor (String) -> Void
@@ -34,13 +38,13 @@ final class BookPickerModel {
     ///   - onStarted: 시작한 세션 ID(201) 또는 이미 열린 세션 ID(409). 부르는 쪽이 시트를 닫고 세션 화면을 띄운다.
     ///   - onAddBook: "책 추가".
     init(
-        booksAPI: any BooksAPI,
+        store: DataStore,
         sessionStartAPI: any SessionStartAPI,
         finishedBookCount: Int,
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
         onAddBook: @escaping @MainActor () -> Void = {}
     ) {
-        self.booksAPI = booksAPI
+        self.store = store
         self.sessionStartAPI = sessionStartAPI
         self.finishedBookCount = finishedBookCount
         self.onStarted = onStarted
@@ -68,16 +72,17 @@ final class BookPickerModel {
     private func reloadReading() async {
         isLoadingReading = true
         defer { isLoadingReading = false }
-        guard let page = try? await booksAPI.books(status: .reading, cursor: nil, limit: Self.pageSize) else {
+        guard let page = try? await store.loadBooks(status: .reading, cursor: nil, limit: Self.pageSize) else {
             if lastReadBook == nil, readingBooks.isEmpty { message = String(localized: .bookPickerLoadFailed) }
             return
         }
+        let ids = page.items.map(\.id)
         if let first = page.items.first, first.lastReadAt != nil {
-            lastReadBook = first
-            readingBooks = Array(page.items.dropFirst())
+            lastReadBookId = first.id
+            readingBookIds = Array(ids.dropFirst())
         } else {
-            lastReadBook = nil
-            readingBooks = page.items
+            lastReadBookId = nil
+            readingBookIds = ids
         }
         readingNextCursor = page.nextCursor
     }
@@ -92,11 +97,11 @@ final class BookPickerModel {
         guard !isLoadingReading, let cursor = readingNextCursor else { return }
         isLoadingReading = true
         defer { isLoadingReading = false }
-        guard let page = try? await booksAPI.books(status: .reading, cursor: cursor, limit: Self.pageSize) else {
+        guard let page = try? await store.loadBooks(status: .reading, cursor: cursor, limit: Self.pageSize) else {
             return
         }
-        let known = Set(readingBooks.map(\.id) + [lastReadBook?.id].compactMap { $0 })
-        readingBooks += page.items.filter { !known.contains($0.id) }
+        let known = Set(readingBookIds + [lastReadBookId].compactMap { $0 })
+        readingBookIds += page.items.map(\.id).filter { !known.contains($0) }
         readingNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
     }
 
@@ -105,12 +110,12 @@ final class BookPickerModel {
         isFinishedExpanded = true
         isLoadingFinished = true
         defer { isLoadingFinished = false }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize) else {
+        guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize) else {
             // 못 받으면 접어 두어 다시 펼칠 때 다시 부른다.
             isFinishedExpanded = false
             return
         }
-        finishedBooks = page.items
+        finishedBookIds = page.items.map(\.id)
         finishedNextCursor = page.nextCursor
     }
 
@@ -118,11 +123,11 @@ final class BookPickerModel {
         guard isFinishedExpanded, !isLoadingFinished, let cursor = finishedNextCursor else { return }
         isLoadingFinished = true
         defer { isLoadingFinished = false }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: cursor, limit: Self.pageSize) else {
+        guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize) else {
             return
         }
-        let known = Set(finishedBooks.map(\.id))
-        finishedBooks += page.items.filter { !known.contains($0.id) }
+        let known = Set(finishedBookIds)
+        finishedBookIds += page.items.map(\.id).filter { !known.contains($0) }
         finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
     }
 

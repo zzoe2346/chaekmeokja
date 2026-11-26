@@ -40,8 +40,6 @@ struct BookDetailView: View {
                 ?? BookDetailModel(
                     id: id,
                     store: dataStore,
-                    bookDetailAPI: appModel.bookDetailAPI,
-                    bookEditAPI: appModel.bookEditAPI,
                     actionsAPI: appModel.actionsAPI,
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,

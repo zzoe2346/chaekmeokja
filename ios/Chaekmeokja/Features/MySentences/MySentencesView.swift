@@ -42,7 +42,6 @@ struct MySentencesView: View {
                 self.model
                 ?? MySentencesModel(
                     store: dataStore,
-                    booksAPI: appModel.allBooksAPI,
                     bookId: bookId
                 )
             self.model = model

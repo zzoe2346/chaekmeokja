@@ -21,6 +21,15 @@ final class DataStore {
     /// 문장 수를 다시 받아야 하는 책. 서버가 세는 값이라 앱이 고치지 않는다(ADR 0038).
     var staleHighlightCountBookIds: Set<String> = []
 
+    // MARK: 책 (DataStore+Books.swift)
+
+    /// 받은 책(목록 모양). 상세만 받은 책도 상세 값으로 넣는다. 지운 책은 빠진다.
+    var books: [String: Book] = [:]
+    /// 상세를 받은 책.
+    var bookDetails: [String: BookDetail] = [:]
+    /// 지운 책. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 서재처럼 따로 받은 목록이 거르게 둔다.
+    var deletedBookIds: Set<String> = []
+
     // MARK: 늦은 응답
 
     /// 요청마다 올리는 번호. 값마다 마지막으로 쓴 요청 번호를 두고, 그보다 앞서 시작한 요청의 응답은 버린다.
@@ -30,23 +39,39 @@ final class DataStore {
     @ObservationIgnored let highlightsAPI: any HighlightsAPI
     @ObservationIgnored let highlightDetailAPI: any HighlightDetailAPI
     @ObservationIgnored let highlightEditAPI: any HighlightEditAPI
+    // 책 API는 옛 init(`LegacyScreenInits.swift`)이 화면 모델이 받은 가짜로 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    @ObservationIgnored var booksAPI: any BooksAPI
+    @ObservationIgnored var allBooksAPI: any AllBooksAPI
+    @ObservationIgnored var bookDetailAPI: any BookDetailAPI
+    @ObservationIgnored var bookEditAPI: any BookEditAPI
 
     init(
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
-        highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI()
+        highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI(),
+        booksAPI: any BooksAPI = NoBooksAPI(),
+        allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
+        bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
+        bookEditAPI: any BookEditAPI = NoBookEditAPI()
     ) {
         self.highlightsAPI = highlightsAPI
         self.highlightDetailAPI = highlightDetailAPI
         self.highlightEditAPI = highlightEditAPI
+        self.booksAPI = booksAPI
+        self.allBooksAPI = allBooksAPI
+        self.bookDetailAPI = bookDetailAPI
+        self.bookEditAPI = bookEditAPI
     }
 
-    /// 로그아웃. 다른 사용자의 문장 본문이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
+    /// 로그아웃. 다른 사용자의 문장 본문과 책이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
     func clear() {
         highlights = [:]
         highlightExtras = [:]
         deletedHighlightIds = []
         staleHighlightCountBookIds = []
+        books = [:]
+        bookDetails = [:]
+        deletedBookIds = []
         writtenNumbers = [:]
         // 비우기 전에 시작한 요청이 늦게 와도 쓰지 않게 번호를 올린다.
         clearedNumber = nextRequestNumber()
