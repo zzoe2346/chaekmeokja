@@ -60,8 +60,9 @@ final class BookDetailModel {
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     /// 마지막 "이 책의 문장" 요청이 실패했는지. 실패와 문장 0개를 가른다.
     private var highlightsFailed = false
-    private var todoActions: [Action] = []
-    private var doneActions: [Action] = []
+    /// "이 책의 해보기" 칸의 해보기 ID. 값은 `DataStore`에서 읽어, 해보기 상세에서 상태를 바꾸면 바로 바뀐다.
+    private var todoActionIds: [String] = []
+    private var doneActionIds: [String] = []
 
     /// 고치기 시트.
     var isEditSheetPresented = false
@@ -88,7 +89,6 @@ final class BookDetailModel {
     private(set) var deleteError: String?
 
     private let store: DataStore
-    private let actionsAPI: any ActionsAPI
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
     /// "기록 N개 더 보기"를 눌렀다(QA10-10).
@@ -122,7 +122,6 @@ final class BookDetailModel {
     init(
         id: String,
         store: DataStore,
-        actionsAPI: any ActionsAPI,
         titleMaxLength: Int? = nil,
         authorMaxLength: Int? = nil,
         openRoute: @escaping @MainActor (AppRoute) -> Void,
@@ -135,7 +134,6 @@ final class BookDetailModel {
     ) {
         self.id = id
         self.store = store
-        self.actionsAPI = actionsAPI
         self.titleMaxLength = titleMaxLength
         self.authorMaxLength = authorMaxLength
         self.openRoute = openRoute
@@ -233,11 +231,12 @@ final class BookDetailModel {
 
     var showsActions: Bool { !actionRows.isEmpty }
 
-    /// 해볼 것 먼저, 그다음 해본 것, 합쳐 3줄.
+    /// 해볼 것 먼저, 그다음 해본 것, 합쳐 3줄. 줄은 받은 칸에 두고 체크는 `DataStore`의 지금 상태로 그린다.
     var actionRows: [ActionRow] {
-        let todo = todoActions.map { ActionRow(id: $0.id, content: $0.content, isDone: false) }
-        let done = doneActions.map { ActionRow(id: $0.id, content: $0.content, isDone: true) }
-        return Array((todo + done).prefix(Self.previewCount))
+        let actions = (todoActionIds + doneActionIds).compactMap { store.action(id: $0) }
+        return actions.prefix(Self.previewCount).map {
+            ActionRow(id: $0.id, content: $0.content, isDone: $0.status == .done)
+        }
     }
 
     var allActionsText: String? {
@@ -297,7 +296,7 @@ final class BookDetailModel {
         async let detail = Self.fetch { try await store.loadBook(id: id) }
         async let highlights = try? store.loadHighlights(
             bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
-        async let actions = Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
+        async let actions = Self.fetchActions(store: store, bookId: id)
         let (detailResult, highlightsResult, actionsResult) = await (detail, highlights, actions)
         // 늦게 온 앞 응답이 새 값(고친 책, 새 문장)을 덮지 않게 한다.
         guard number == loadNumber else { return }
@@ -335,22 +334,23 @@ final class BookDetailModel {
     private func loadActions() async {
         actionsLoadNumber += 1
         let number = actionsLoadNumber
-        let actions = await Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
+        let actions = await Self.fetchActions(store: store, bookId: id)
         guard number == actionsLoadNumber else { return }
         apply(actions)
     }
 
     private func apply(_ actions: (todo: ActionPage?, done: ActionPage?)) {
-        if let page = actions.todo { todoActions = page.items }
-        if let page = actions.done { doneActions = page.items }
+        if let page = actions.todo { todoActionIds = page.items.map(\.id) }
+        if let page = actions.done { doneActionIds = page.items.map(\.id) }
     }
 
     /// 해볼 것과 해본 것 3줄씩. `GET /actions`는 상태 하나만 받는다.
-    private nonisolated static func fetchActions(
-        actionsAPI: any ActionsAPI, bookId: String
+    /// 받은 해보기는 `DataStore`가 이 책의 것으로 넣는다.
+    private static func fetchActions(
+        store: DataStore, bookId: String
     ) async -> (todo: ActionPage?, done: ActionPage?) {
-        async let todo = try? actionsAPI.list(status: .todo, bookId: bookId, cursor: nil, limit: previewCount)
-        async let done = try? actionsAPI.list(status: .done, bookId: bookId, cursor: nil, limit: previewCount)
+        async let todo = try? store.loadActions(status: .todo, bookId: bookId, cursor: nil, limit: previewCount)
+        async let done = try? store.loadActions(status: .done, bookId: bookId, cursor: nil, limit: previewCount)
         return (await todo, await done)
     }
 

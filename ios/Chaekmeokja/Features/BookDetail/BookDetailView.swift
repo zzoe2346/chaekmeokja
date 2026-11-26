@@ -40,7 +40,6 @@ struct BookDetailView: View {
                 ?? BookDetailModel(
                     id: id,
                     store: dataStore,
-                    actionsAPI: appModel.actionsAPI,
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
                     openRoute: openRoute,
@@ -357,7 +356,7 @@ struct BookActionListView: View {
 
     var body: some View {
         ActionListView(
-            model: ActionListModel(actionsAPI: appModel.actionsAPI, bookId: bookId),
+            model: ActionListModel(store: appModel.dataStore, bookId: bookId),
             title: title,
             isRoot: false
         )

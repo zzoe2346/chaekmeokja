@@ -32,7 +32,7 @@ struct ActionDetailView: View {
                 self.model
                 ?? ActionDetailModel(
                     id: id,
-                    actionsAPI: appModel.actionsAPI,
+                    store: appModel.dataStore,
                     contentMaxLength: appModel.config?.actionContentMaxLength,
                     openRoute: openRoute,
                     onDeleted: actionDeleted,

@@ -72,7 +72,7 @@ struct MainTabView: View {
         case .highlights:
             MySentencesView()
         case .actions:
-            ActionListView(model: ActionListModel(actionsAPI: appModel.actionsAPI))
+            ActionListView(model: ActionListModel(store: appModel.dataStore))
         }
     }
 }

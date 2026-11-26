@@ -10,12 +10,12 @@ extension DataStore {
         highlights[id]
     }
 
-    /// 문장 상세. 상세를 받은 적 없거나 지웠으면 nil.
+    /// 문장 상세. 상세를 받은 적 없거나 지웠으면 nil. 해보기 줄의 상태와 문구는 받은 해보기에서 읽는다.
     func highlightDetail(id: String) -> HighlightDetail? {
         guard let highlight = highlights[id], let extras = highlightExtras[id] else { return nil }
         return HighlightDetail(
             id: highlight.id, text: highlight.text, page: highlight.page, savedAt: highlight.savedAt,
-            book: highlight.book, photoId: extras.photoId, actions: extras.actions)
+            book: highlight.book, photoId: extras.photoId, actions: overlayActions(extras.actions))
     }
 
     /// 지운 문장인지. 따로 받은 목록(서재의 최근 문장 등)이 거른다.

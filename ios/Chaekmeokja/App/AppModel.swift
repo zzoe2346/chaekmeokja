@@ -152,7 +152,8 @@ final class AppModel {
         self.highlightEditAPI = highlightEditAPI
         self.dataStore = DataStore(
             highlightsAPI: highlightsAPI, highlightDetailAPI: highlightDetailAPI, highlightEditAPI: highlightEditAPI,
-            booksAPI: booksAPI, allBooksAPI: allBooksAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI)
+            booksAPI: booksAPI, allBooksAPI: allBooksAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI,
+            actionsAPI: actionsAPI)
         self.actionsAPI = actionsAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI

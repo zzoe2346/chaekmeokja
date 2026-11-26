@@ -30,6 +30,15 @@ final class DataStore {
     /// 지운 책. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 서재처럼 따로 받은 목록이 거르게 둔다.
     var deletedBookIds: Set<String> = []
 
+    // MARK: 해보기 (DataStore+Actions.swift)
+
+    /// 받은 해보기. 지운 해보기는 빠진다.
+    var actions: [String: Action] = [:]
+    /// 지운 해보기. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 문장 상세의 해보기 줄이 거르게 둔다.
+    var deletedActionIds: Set<String> = []
+    /// 책으로 걸러 받은 해보기의 책(해보기 ID → 책 ID). 책을 지우면 그 책의 해보기를 함께 뺀다.
+    var actionBookIds: [String: String] = [:]
+
     // MARK: 늦은 응답
 
     /// 요청마다 올리는 번호. 값마다 마지막으로 쓴 요청 번호를 두고, 그보다 앞서 시작한 요청의 응답은 버린다.
@@ -44,6 +53,8 @@ final class DataStore {
     @ObservationIgnored var allBooksAPI: any AllBooksAPI
     @ObservationIgnored var bookDetailAPI: any BookDetailAPI
     @ObservationIgnored var bookEditAPI: any BookEditAPI
+    // 해보기 API도 옛 init이 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    @ObservationIgnored var actionsAPI: any ActionsAPI
 
     init(
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
@@ -52,7 +63,8 @@ final class DataStore {
         booksAPI: any BooksAPI = NoBooksAPI(),
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
-        bookEditAPI: any BookEditAPI = NoBookEditAPI()
+        bookEditAPI: any BookEditAPI = NoBookEditAPI(),
+        actionsAPI: any ActionsAPI = NoActionsAPI()
     ) {
         self.highlightsAPI = highlightsAPI
         self.highlightDetailAPI = highlightDetailAPI
@@ -61,9 +73,10 @@ final class DataStore {
         self.allBooksAPI = allBooksAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
+        self.actionsAPI = actionsAPI
     }
 
-    /// 로그아웃. 다른 사용자의 문장 본문과 책이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
+    /// 로그아웃. 다른 사용자의 문장 본문, 책, 해보기가 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
     func clear() {
         highlights = [:]
         highlightExtras = [:]
@@ -72,6 +85,9 @@ final class DataStore {
         books = [:]
         bookDetails = [:]
         deletedBookIds = []
+        actions = [:]
+        deletedActionIds = []
+        actionBookIds = [:]
         writtenNumbers = [:]
         // 비우기 전에 시작한 요청이 늦게 와도 쓰지 않게 번호를 올린다.
         clearedNumber = nextRequestNumber()
