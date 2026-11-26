@@ -27,7 +27,7 @@ struct SessionFlowView: View {
                     bookDetailAPI: appModel.bookDetailAPI,
                     uploadQueue: appModel.uploadQueue,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
-                    onNotFound: { [appModel] in appModel.closeSession(notice: "독서를 찾지 못했어요") },
+                    onNotFound: { [appModel] in appModel.closeSession(notice: String(localized: .sessionNotFound)) },
                     config: { [appModel] in appModel.config },
                     openURL: { url in UIApplication.shared.open(url) },
                     triggerUploads: { [appModel] in appModel.triggerUploads() }

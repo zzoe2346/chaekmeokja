@@ -59,7 +59,7 @@ struct MySentencesView: View {
 
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {
         MySentencesContent(model: model, open: open)
-            .navigationTitle("내 문장")
+            .navigationTitle(String(localized: .mySentencesTitle))
             // 문장 탭은 큰 제목, 한 책으로 연 것은 작은 제목(IOS-28).
             .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
     }
@@ -80,7 +80,9 @@ private struct MySentencesContent: View {
                 BookFilterSheet(model: model)
             }
             // 빈 상태와 불러오는 중에도 제목 그림을 둔다(QA13-10).
-            .tabObject(title: "내 문장", isShown: model.bookId == nil) { HighlightPaperObject() }
+            .tabObject(title: String(localized: .mySentencesTitle), isShown: model.bookId == nil) {
+                HighlightPaperObject()
+            }
     }
 
     @ViewBuilder
@@ -96,7 +98,7 @@ private struct MySentencesContent: View {
                 } description: {
                     if let detail = failure.detail { Text(detail) }
                 } actions: {
-                    Button("다시 해 보기") { Task { await model.retry() } }
+                    Button(String(localized: .mySentencesRetry)) { Task { await model.retry() } }
                         .dsPrimary()
                 }
             }
@@ -164,7 +166,7 @@ private struct MySentencesContent: View {
                     HStack {
                         Text(message).foregroundStyle(DSColor.inkSecondary)
                         Spacer()
-                        Button("다시 해 보기") { Task { await model.retryMore() } }
+                        Button(String(localized: .mySentencesRetry)) { Task { await model.retryMore() } }
                     }
                     .font(.subheadline)
                 }
@@ -208,7 +210,7 @@ private struct SearchField: ViewModifier {
 
     func body(content: Content) -> some View {
         if isShown {
-            content.searchable(text: text, prompt: "문장, 책 제목, 저자 검색")
+            content.searchable(text: text, prompt: String(localized: .mySentencesSearchPrompt))
         } else {
             content
         }

@@ -43,8 +43,8 @@ struct GuideSheet: View {
 
     /// 아래 주 버튼 이름. `page`는 0부터, 마지막 장만 처음과 다시 보기가 다르다.
     static func buttonTitle(page: Int, isFirstTime: Bool) -> String {
-        if page < GuidePage.all.count - 1 { return "다음" }
-        return isFirstTime ? "시작하기" : "닫기"
+        if page < GuidePage.all.count - 1 { return String(localized: .guideNext) }
+        return isFirstTime ? String(localized: .guideStart) : String(localized: .guideClose)
     }
 
     /// 주 버튼을 눌렀을 때 갈 장. 마지막 장이면 `close()`를 부르고 그 장에 머문다.
@@ -77,10 +77,10 @@ struct GuidePage: Identifiable {
     let body: String
 
     static let all: [GuidePage] = [
-        GuidePage(id: 0, title: "책에 표시하며 읽어요", body: "마음에 든 문장에\n형광펜이나 밑줄로 표시해 두세요"),
-        GuidePage(id: 1, title: "그 쪽을 찍어 두세요", body: "독서가 끝나면\n표시한 문장을 뽑아 정리해요"),
-        GuidePage(id: 2, title: "남길 문장을 골라요", body: "표시한 문장은 미리 골라져 있고,\n추천 문장도 더할 수 있어요"),
-        GuidePage(id: 3, title: "해보기와 오늘의 문장", body: "한 문장이 해볼 일이 되고,\n다시 꺼내 볼 문장이 돼요"),
+        GuidePage(id: 0, title: String(localized: .guideMarkTitle), body: String(localized: .guideMarkBody)),
+        GuidePage(id: 1, title: String(localized: .guideCaptureTitle), body: String(localized: .guideCaptureBody)),
+        GuidePage(id: 2, title: String(localized: .guidePickTitle), body: String(localized: .guidePickBody)),
+        GuidePage(id: 3, title: String(localized: .guideBranchTitle), body: String(localized: .guideBranchBody)),
     ]
 }
 
@@ -351,15 +351,15 @@ private struct PickIllustration: View {
         HStack(spacing: DSSpacing.s3) {
             thumbnail
             VStack(spacing: DSSpacing.s2) {
-                PickCard(text: "질문은 답보다 오래 남는다", checkScale: pop(t, 0.32))
+                PickCard(text: String(localized: .guideSampleQuestion), checkScale: pop(t, 0.32))
                     .scaleEffect(0.6 + 0.4 * first, anchor: .leading)
                     .offset(x: -80 * (1 - first))
                     .opacity(first * fade)
-                PickCard(text: "읽은 만큼 묻게 된다", checkScale: pop(t, 0.60))
+                PickCard(text: String(localized: .guideSampleAsk), checkScale: pop(t, 0.60))
                     .scaleEffect(0.6 + 0.4 * second, anchor: .leading)
                     .offset(x: -80 * (1 - second))
                     .opacity(second * fade)
-                PickCard(text: "기록이 생각의 지도가 된다", checkScale: nil)
+                PickCard(text: String(localized: .guideSampleMap), checkScale: nil)
                     .offset(y: 8 * (1 - third))
                     .opacity(third * fade)
             }
@@ -411,7 +411,7 @@ private struct PickCard: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 if checkScale == nil {
-                    Text("추천")
+                    Text(.guideRecommended)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(DSColor.brand)
                 }
@@ -439,7 +439,7 @@ private struct BranchIllustration: View {
         let left = ramp(t, 0.32, 0.42)
         let right = ramp(t, 0.44, 0.54)
         ZStack {
-            Text("질문은 답보다 오래 남는다")
+            Text(.guideSampleQuestion)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(DSColor.ink)
                 .frame(width: 220, height: 46)
@@ -453,14 +453,20 @@ private struct BranchIllustration: View {
                     .stroke(DSColor.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .opacity(fade)
             }
-            BranchCard(title: "해보기", systemImage: "checklist", text: "회의에서 질문 하나\n먼저 하기")
-                .position(x: 79, y: 160)
-                .offset(y: 10 * (1 - left))
-                .opacity(left * fade)
-            BranchCard(title: "오늘의 문장", systemImage: "bell", text: "알림으로 다시 꺼내 보기")
-                .position(x: 251, y: 160)
-                .offset(y: 10 * (1 - right))
-                .opacity(right * fade)
+            BranchCard(
+                title: String(localized: .guideBranchAction), systemImage: "checklist",
+                text: String(localized: .guideBranchActionText)
+            )
+            .position(x: 79, y: 160)
+            .offset(y: 10 * (1 - left))
+            .opacity(left * fade)
+            BranchCard(
+                title: String(localized: .guideBranchReminder), systemImage: "bell",
+                text: String(localized: .guideBranchReminderText)
+            )
+            .position(x: 251, y: 160)
+            .offset(y: 10 * (1 - right))
+            .opacity(right * fade)
         }
         .frame(width: 330, height: 220)
     }

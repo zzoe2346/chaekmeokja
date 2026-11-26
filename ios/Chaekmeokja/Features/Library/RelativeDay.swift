@@ -10,9 +10,9 @@ enum RelativeDay {
             calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now))
             .day ?? 0
         switch days {
-        case ...0: return "오늘"
-        case 1: return "어제"
-        case 2...6: return "\(days)일 전"
+        case ...0: return String(localized: .libraryDayToday)
+        case 1: return String(localized: .libraryDayYesterday)
+        case 2...6: return String(localized: .libraryDayDaysAgo(days))
         default:
             return dayText(for: date, now: now, timeZone: timeZone)
         }
@@ -27,8 +27,8 @@ enum RelativeDay {
         let month = parts.month ?? 0
         let day = parts.day ?? 0
         if parts.year == nowYear {
-            return "\(month)월 \(day)일"
+            return String(localized: .libraryDayMonthDay(month, day))
         }
-        return "\(parts.year ?? 0)년 \(month)월 \(day)일"
+        return String(localized: .libraryDayYearMonthDay(String(parts.year ?? 0), month, day))
     }
 }

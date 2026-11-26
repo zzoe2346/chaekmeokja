@@ -18,7 +18,7 @@ struct ActionDetailEditSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("해볼 것", text: $model.editText, axis: .vertical)
+                    TextField(String(localized: .actionDetailEditField), text: $model.editText, axis: .vertical)
                         .lineLimit(3...8)
                 } footer: {
                     EditFieldFooter(
@@ -38,11 +38,11 @@ struct ActionDetailEditSheet: View {
                     .disabled(model.isSaving)
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.cancelEditing() }
-                        Button("계속 고치기", role: .cancel) {}
+                        Button(String(localized: .actionDetailEditKeepEditing), role: .cancel) {}
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", role: .confirm) { Task { await model.saveEdit() } }
+                    Button(String(localized: .actionDetailEditSave), role: .confirm) { Task { await model.saveEdit() } }
                         .disabled(!model.canSaveEdit)
                 }
             }

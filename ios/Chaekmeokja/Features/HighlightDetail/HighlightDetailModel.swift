@@ -88,8 +88,8 @@ final class HighlightDetailModel {
     private(set) var deleteError: String?
     private(set) var isDeleting = false
 
-    static let deleteConfirmTitle = "이 문장을 지울까요?"
-    static let deleteConfirmMessage = "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요"
+    static var deleteConfirmTitle: String { String(localized: .highlightDeleteConfirmTitle) }
+    static var deleteConfirmMessage: String { String(localized: .highlightDeleteConfirmMessage) }
     private let openHighlight: @MainActor (HighlightRoute) -> Void
     private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
@@ -133,8 +133,8 @@ final class HighlightDetailModel {
 
     var statusMessage: String? {
         switch phase {
-        case .deleted: "지운 문장이에요"
-        case .failed: "문장을 불러오지 못했어요"
+        case .deleted: String(localized: .highlightStatusDeleted)
+        case .failed: String(localized: .highlightStatusFailed)
         case .loading, .loaded: nil
         }
     }
@@ -145,7 +145,7 @@ final class HighlightDetailModel {
     var sourceLine: String? {
         guard let title = bookTitle else { return nil }
         guard let page = detail?.page else { return title }
-        return "\(title), \(page)쪽"
+        return String(localized: .highlightSourceLine(title, String(page)))
     }
 
     /// 출처 줄 오른쪽 날짜 "10월 24일". 해가 다르면 연도를 붙인다.
@@ -194,18 +194,18 @@ final class HighlightDetailModel {
 
     /// 사진을 받지 못했을 때 사진 보기 문구.
     var photoErrorMessage: String? {
-        photoState == .failed ? "사진을 불러오지 못했어요" : nil
+        photoState == .failed ? String(localized: .highlightPhotoFailed) : nil
     }
 
     static func similarSource(_ item: SimilarHighlight, currentBookId: String?) -> String {
         let book: String
         if let bookId = item.bookId, bookId == currentBookId {
-            book = "같은 책"
+            book = String(localized: .highlightSimilarSameBook)
         } else {
-            book = item.bookTitle ?? "지운 책"
+            book = item.bookTitle ?? String(localized: .highlightSimilarDeletedBook)
         }
         guard let page = item.page else { return book }
-        return "\(book), \(page)쪽"
+        return String(localized: .highlightSourceLine(book, String(page)))
     }
 
     /// "10월 24일", 해가 다르면 "2025년 10월 24일". 사용자 기기 시간대로.
@@ -216,9 +216,9 @@ final class HighlightDetailModel {
         let month = parts.month ?? 0
         let day = parts.day ?? 0
         if parts.year == calendar.component(.year, from: now) {
-            return "\(month)월 \(day)일"
+            return String(localized: .highlightDateMonthDay(month, day))
         }
-        return "\(parts.year ?? 0)년 \(month)월 \(day)일"
+        return String(localized: .highlightDateFull(String(parts.year ?? 0), month, day))
     }
 
     // MARK: 동작
@@ -380,7 +380,7 @@ final class HighlightDetailModel {
     static func pageErrorMessage(_ error: any Error) -> String {
         switch error {
         case APIError.server(status: 422, _, let message): message
-        case APIError.server(status: 409, _, _): "지금은 쪽수를 고칠 수 없어요"
+        case APIError.server(status: 409, _, _): String(localized: .highlightPageConflict)
         default: ErrorText.message(for: error, failed: .save)
         }
     }
@@ -411,7 +411,7 @@ final class HighlightDetailModel {
             onChange(.deleted(id: id))
             onDismiss()
         case .failure:
-            deleteError = "지우지 못했어요. 다시 해 주세요"
+            deleteError = String(localized: .highlightDeleteFailed)
             isDeleteErrorPresented = true
         }
     }

@@ -212,7 +212,7 @@ final class ReadingModel {
 
     private func setPhotoCount(_ count: Int) {
         photoCount = count
-        photoCountText = "사진 \(count)장"
+        photoCountText = String(localized: .readingPhotoCount(count))
     }
 }
 

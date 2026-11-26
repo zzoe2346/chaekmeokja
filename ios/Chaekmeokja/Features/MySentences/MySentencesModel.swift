@@ -116,26 +116,28 @@ final class MySentencesModel {
 
     /// 머리 줄 왼쪽. 검색 중에는 "검색 결과", 책 목록을 못 받았으면 개수를 뺀다.
     var header: String {
-        if query != nil { return "검색 결과" }
-        guard let books else { return "최근에 남긴 순" }
+        if query != nil { return String(localized: .mySentencesHeaderSearch) }
+        guard let books else { return String(localized: .mySentencesHeaderRecent) }
         let count: Int
         if let bookId {
             count = books.first { $0.id == bookId }?.highlightCount ?? 0
         } else {
             count = Self.total(books)
         }
-        return "최근에 남긴 순, \(count)개"
+        return String(localized: .mySentencesHeaderRecentCount(count))
     }
 
     /// 머리 줄 오른쪽 칩. 모든 책이면 "모든 책", 한 책이면 그 제목.
     var chipTitle: String {
-        guard let bookId else { return "모든 책" }
-        return books?.first { $0.id == bookId }?.title ?? "모든 책"
+        guard let bookId else { return String(localized: .mySentencesAllBooks) }
+        return books?.first { $0.id == bookId }?.title ?? String(localized: .mySentencesAllBooks)
     }
 
     /// 시트 맨 위 "모든 책"과 합 개수.
     var allBooksOption: BookOption {
-        BookOption(bookId: nil, title: "모든 책", countText: "\(Self.total(books ?? []))개")
+        BookOption(
+            bookId: nil, title: String(localized: .mySentencesAllBooks),
+            countText: String(localized: .mySentencesCount(Self.total(books ?? []))))
     }
 
     /// 시트의 책들. 문장이 1개 이상인 책만 `GET /books` 순서대로, "책 제목 찾기"로 거른다.
@@ -144,7 +146,10 @@ final class MySentencesModel {
         return (books ?? [])
             .filter { $0.highlightCount > 0 }
             .filter { search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) }
-            .map { BookOption(bookId: $0.id, title: $0.title, countText: "\($0.highlightCount)개") }
+            .map {
+                BookOption(
+                    bookId: $0.id, title: $0.title, countText: String(localized: .mySentencesCount($0.highlightCount)))
+            }
     }
 
     /// 검색창, 정렬 줄, "모든 책"을 그리는지. 다 받은 뒤 문장이 하나도 없고 검색어와 책 거르기도 없을 때만 숨긴다(QA13-10).
@@ -157,24 +162,26 @@ final class MySentencesModel {
     var emptyState: Message? {
         guard phase == .loaded, highlights.isEmpty, searchError == nil else { return nil }
         if query != nil {
-            return Message(title: "찾는 문장이 없어요", detail: "다른 낱말로 찾아 보세요")
+            return Message(
+                title: String(localized: .mySentencesEmptySearchTitle),
+                detail: String(localized: .mySentencesEmptySearchDetail))
         }
         if bookId != nil {
-            return Message(title: "이 책에 남긴 문장이 없어요", detail: nil)
+            return Message(title: String(localized: .mySentencesEmptyBookTitle), detail: nil)
         }
-        return Message(title: "아직 남긴 문장이 없어요", detail: "독서를 하며 표시한 쪽을 찍으면 여기에 모여요")
+        return Message(title: "아직 남긴 문장이 없어요", detail: String(localized: .mySentencesEmptyAllDetail))
     }
 
     /// 첫 쪽을 못 받았을 때만.
     var failure: Message? {
         guard phase == .failed else { return nil }
-        return Message(title: "문장을 불러오지 못했어요", detail: ErrorText.retryLater)
+        return Message(title: String(localized: .mySentencesFailedTitle), detail: ErrorText.retryLater)
     }
 
     static func sourceText(book: HighlightBookLabel?, page: Int?) -> String? {
         guard let book else { return nil }
         guard let page else { return book.title }
-        return "\(book.title), \(page)쪽"
+        return String(localized: .mySentencesSourceLine(book.title, String(page)))
     }
 
     private static func total(_ books: [Book]) -> Int {
@@ -404,7 +411,7 @@ final class MySentencesModel {
             nextCursor = page.nextCursor
         } catch {
             guard number == loadNumber else { return }
-            loadMoreMessage = "더 불러오지 못했어요"
+            loadMoreMessage = String(localized: .mySentencesLoadMoreFailed)
         }
     }
 

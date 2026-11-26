@@ -37,16 +37,16 @@ struct ReviewCardView: View {
             ContentUnavailableView {
                 Label(model.statusMessage ?? "", systemImage: "trash")
             } actions: {
-                Button("확인") { model.close() }
+                Button(String(localized: .reviewCardDismiss)) { model.close() }
                     .dsPrimary()
             }
         case .failed:
             ContentUnavailableView {
                 Label(model.statusMessage ?? "", systemImage: "exclamationmark.triangle")
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .reviewCardRetry)) { Task { await model.retry() } }
                     .dsPrimary()
-                Button("확인") { model.close() }
+                Button(String(localized: .reviewCardDismiss)) { model.close() }
             }
         case .loaded:
             loaded
@@ -77,7 +77,7 @@ struct ReviewCardView: View {
                 }
                 if let similar = model.similar {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                        Text("연관 있는 문장")
+                        Text(.reviewCardSimilar)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(DSColor.inkSecondary)
                         Button {
@@ -110,7 +110,7 @@ struct ReviewCardView: View {
         }
         // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
         .safeAreaBar(edge: .bottom) {
-            Button("확인") { model.close() }
+            Button(String(localized: .reviewCardDismiss)) { model.close() }
                 .dsPrimary(fullWidth: true)
                 .padding(DSSpacing.s4)
         }

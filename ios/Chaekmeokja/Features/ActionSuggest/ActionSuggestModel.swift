@@ -27,8 +27,8 @@ final class ActionSuggestModel {
     }
 
     /// 날짜로 가르지 않는다. 어제 읽은 독서도 있다(QA13-15).
-    static let title = "이번 독서 문장으로 해볼 만한 것"
-    static let notFoundNotice = "독서를 찾지 못했어요"
+    static var title: String { String(localized: .actionSuggestTitle) }
+    static var notFoundNotice: String { String(localized: .actionSuggestNotFoundNotice) }
 
     private(set) var phase: Phase = .loading
     private(set) var cards: [Card] = []
@@ -79,21 +79,21 @@ final class ActionSuggestModel {
 
     /// 화면 맨 위 제목. 제안을 만들지 못했으면 그 사실을 말한다.
     var screenTitle: String {
-        phase == .unavailable ? "제안을 만들지 못했어요" : Self.title
+        phase == .unavailable ? String(localized: .actionSuggestUnavailableTitle) : Self.title
     }
 
     var statusTitle: String? {
         switch phase {
-        case .loading, .inProgress: "해보기를 만들고 있어요"
-        case .unavailable: "지금은 해보기를 만들지 못했어요"
-        case .failed: "해보기를 불러오지 못했어요"
+        case .loading, .inProgress: String(localized: .actionSuggestStatusMaking)
+        case .unavailable: String(localized: .actionSuggestStatusUnavailable)
+        case .failed: String(localized: .actionSuggestStatusFailed)
         case .proposed: nil
         }
     }
 
     /// 503 안내 아래 줄.
     var statusDetail: String? {
-        phase == .unavailable ? "남긴 문장은 모두 저장됐어요. 잠시 뒤에 다시 해 보거나 넘어가도 돼요" : nil
+        phase == .unavailable ? String(localized: .actionSuggestStatusUnavailableDetail) : nil
     }
 
     var selectedCount: Int { cards.filter(\.isSelected).count }
@@ -101,7 +101,10 @@ final class ActionSuggestModel {
     var isSaveEnabled: Bool { phase == .proposed && selectedCount > 0 && !isBusy }
 
     /// "2개 저장". 0개면 "저장"(꺼짐).
-    var saveTitle: String { selectedCount > 0 ? "\(selectedCount)개 저장" : "저장" }
+    var saveTitle: String {
+        selectedCount > 0
+            ? String(localized: .actionSuggestSaveCount(selectedCount)) : String(localized: .actionSuggestSave)
+    }
 
     private var contentMaxLength: Int? { config()?.actionContentMaxLength }
 
@@ -111,10 +114,10 @@ final class ActionSuggestModel {
     /// 다시 제안받기 아래 안내. 남았으면 버튼 바로 아래 작은 횟수(QA10-04), 다 쓰면 한도 안내(`v2-ActionRegenUsed`).
     var regenerationText: String {
         if regenerationsLeft > 0 {
-            return "\(regenerationsLeft)번 남음"
+            return String(localized: .actionSuggestRegenerationsLeft(regenerationsLeft))
         }
-        guard let max = config()?.maxRegenerations else { return "다시 제안을 다 썼어요" }
-        return "다시 제안은 한 번 독서에 \(max)번까지예요"
+        guard let max = config()?.maxRegenerations else { return String(localized: .actionSuggestRegenerationsUsed) }
+        return String(localized: .actionSuggestRegenerationsLimit(max))
     }
 
     /// 남은 횟수가 있고, 바꿀(고르지 않은) 카드가 있고, 도는 요청이 없을 때.
@@ -156,7 +159,8 @@ final class ActionSuggestModel {
 
     private func loadHeader() async {
         guard let summary = try? await summaryAPI.summary(sessionId: sessionId) else { return }
-        headerText = "\(ReadTime.text(seconds: summary.readSeconds)) 읽고 문장 \(summary.savedCount)개"
+        headerText = String(
+            localized: .actionSuggestHeader(ReadTime.text(seconds: summary.readSeconds), summary.savedCount))
     }
 
     private func loadSuggestions() async {
@@ -297,7 +301,7 @@ final class ActionSuggestModel {
     }
 
     static let saveFailedBanner = ErrorText.failed(.save)
-    static let inProgressBanner = "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
+    static var inProgressBanner: String { String(localized: .actionSuggestInProgressBanner) }
 
     // MARK: 다시 제안
 
@@ -362,13 +366,13 @@ final class ActionSuggestModel {
             isBusy = false
             await loadSuggestions()
         case (503, "ACTION_UNAVAILABLE"):
-            banner = "다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요"
+            banner = String(localized: .actionSuggestRegenerateUnavailableBanner)
         default:
             banner = Self.regenerateFailedBanner
         }
     }
 
-    static let regenerateFailedBanner = "다시 제안하지 못했어요. 다시 해 주세요"
+    static var regenerateFailedBanner: String { String(localized: .actionSuggestRegenerateFailedBanner) }
 
     // MARK: 고치기
 
@@ -407,11 +411,13 @@ final class ActionSuggestModel {
 enum ReadTime {
     /// 60초 미만 "1분 미만", 1시간 미만 "N분"(버림), 그 위 "N시간 M분"(M이 0이면 "N시간").
     static func text(seconds: Int) -> String {
-        if seconds < 60 { return "1분 미만" }
+        if seconds < 60 { return String(localized: .actionSuggestReadTimeUnderMinute) }
         let minutes = seconds / 60
-        if minutes < 60 { return "\(minutes)분" }
+        if minutes < 60 { return String(localized: .actionSuggestReadTimeMinutes(minutes)) }
         let hours = minutes / 60
         let rest = minutes % 60
-        return rest == 0 ? "\(hours)시간" : "\(hours)시간 \(rest)분"
+        return rest == 0
+            ? String(localized: .actionSuggestReadTimeHours(hours))
+            : String(localized: .actionSuggestReadTimeHoursMinutes(hours, rest))
     }
 }

@@ -19,7 +19,7 @@ struct LibraryView: View {
                 // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
-                .navigationTitle("서재")
+                .navigationTitle(String(localized: .libraryTitle))
                 .safeAreaInset(edge: .bottom) { startReadingBar }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -92,11 +92,11 @@ struct LibraryView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed, .notFound:
             ContentUnavailableView {
-                Label("서재를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+                Label(String(localized: .libraryLoadFailedTitle), systemImage: "exclamationmark.triangle")
             } description: {
-                Text("잠시 뒤에 다시 해 주세요")
+                Text(.libraryLoadFailedMessage)
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .libraryRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
         case .loaded:
@@ -130,7 +130,7 @@ struct LibraryView: View {
         // 첫 책 카드에서 제목을 적다가 키보드를 아래로 끌면 손가락을 따라 내려간다(LIB-08).
         // .immediately는 끌기 시작하자마자 한 번에 사라져 갑작스러웠다.
         .scrollDismissesKeyboard(.interactively)
-        .tabObject(title: "서재") { BookStackObject() }
+        .tabObject(title: String(localized: .libraryTitle)) { BookStackObject() }
     }
 
     /// 오늘의 문장. 카드 전체가 버튼 하나다(모양은 `D-Merged` 보드).
@@ -182,7 +182,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var recentSection: some View {
-        Section("최근 문장") {
+        Section(String(localized: .libraryRecentHeader)) {
             ForEach(model.recentHighlights, id: \.id) { highlight in
                 Button {
                     model.openRecentHighlight(id: highlight.id)
@@ -207,7 +207,7 @@ struct LibraryView: View {
     @ViewBuilder
     private var pendingSection: some View {
         if !model.visiblePending.isEmpty {
-            Section("이어서 하기") {
+            Section(String(localized: .libraryPendingContinue)) {
                 ForEach(model.visiblePending, id: \.sessionId) { item in
                     Button {
                         model.openPending(item)
@@ -232,7 +232,7 @@ struct LibraryView: View {
         return layout {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(model.titleText(for: item)).font(.headline)
-                Text("\(model.relativeText(for: item.endedAt)), \(item.bookTitle)")
+                Text(verbatim: "\(model.relativeText(for: item.endedAt)), \(item.bookTitle)")
                     .font(.subheadline)
                     .foregroundStyle(DSColor.inkSecondary)
             }
@@ -273,7 +273,7 @@ struct LibraryView: View {
                 }
             } header: {
                 HStack {
-                    Text("읽고 있는 책")
+                    Text(.libraryReadingHeader)
                     Spacer()
                     // 그 자리 목록 펼침은 "N권 더 보기", 편 뒤에는 "접기"(QA13-09).
                     if let more = model.allReadingBooksText {
@@ -335,7 +335,9 @@ struct LibraryView: View {
                     .frame(minHeight: DSSpacing.tapMin)
                     .contentShape(Rectangle())
                 }
-                .accessibilityValue(model.isFinishedExpanded ? "펼침" : "접힘")
+                .accessibilityValue(
+                    model.isFinishedExpanded
+                        ? String(localized: .libraryExpanded) : String(localized: .libraryCollapsed))
                 if model.isFinishedExpanded {
                     ForEach(model.finishedBooks, id: \.id) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
@@ -358,7 +360,7 @@ struct LibraryView: View {
             HStack {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(title).font(.headline)
-                    Text("문장 \(highlightCount)개")
+                    Text(.libraryHighlightCount(highlightCount))
                         .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -429,7 +431,7 @@ private struct FirstBookSection: View {
                 }
                 .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    TextField("책 제목", text: $book.title)
+                    TextField(String(localized: .libraryAddTitlePlaceholder), text: $book.title)
                         // 책 제목은 사전에 없는 낱말이 많다(QA13-12와 같은 까닭).
                         .autocorrectionDisabled()
                         .submitLabel(.go)

@@ -81,7 +81,9 @@ private struct HighlightMenu: View {
                 case .changePage:
                     Button("쪽수 고치기", systemImage: "number") { model.startPageEdit() }
                 case .delete:
-                    Button("문장 지우기", systemImage: "trash", role: .destructive) { model.startDelete() }
+                    Button(String(localized: .highlightMenuDelete), systemImage: "trash", role: .destructive) {
+                        model.startDelete()
+                    }
                 }
             }
         }
@@ -103,9 +105,9 @@ private struct HighlightDetailContent: View {
             ContentUnavailableView {
                 Label(model.statusMessage ?? "", systemImage: "exclamationmark.triangle")
             } description: {
-                Text("잠시 뒤에 다시 해 주세요")
+                Text(.highlightFailedRetryLater)
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .highlightRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
         case .loaded:
@@ -133,25 +135,27 @@ private struct HighlightDetailContent: View {
             }
             sections
         }
-        .alert("쪽수 고치기", isPresented: $model.isPageAlertPresented) {
-            TextField("쪽수", text: $model.pageText)
+        .alert(String(localized: .highlightPageAlertTitle), isPresented: $model.isPageAlertPresented) {
+            TextField(String(localized: .highlightPagePlaceholder), text: $model.pageText)
                 .keyboardType(.numberPad)
-            Button("취소", role: .cancel) {}
-            Button("저장") { Task { await model.savePage() } }
+            Button(String(localized: .highlightCancel), role: .cancel) {}
+            Button(String(localized: .highlightSave)) { Task { await model.savePage() } }
                 .disabled(!model.canSavePage)
         }
         .alert(model.pageError ?? "", isPresented: $model.isPageErrorPresented) {
-            Button("확인", role: .cancel) {}
+            Button(String(localized: .highlightDismiss), role: .cancel) {}
         }
         .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
-            Button("취소", role: .cancel) { model.cancelDelete() }
-            Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
-                .disabled(model.isDeleting)
+            Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }
+            Button(String(localized: .highlightDeleteConfirm), role: .destructive) {
+                Task { await model.confirmDelete() }
+            }
+            .disabled(model.isDeleting)
         } message: {
             Text(HighlightDetailModel.deleteConfirmMessage)
         }
         .alert(model.deleteError ?? "", isPresented: $model.isDeleteErrorPresented) {
-            Button("확인", role: .cancel) {}
+            Button(String(localized: .highlightDismiss), role: .cancel) {}
         }
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
@@ -182,7 +186,7 @@ private struct HighlightDetailContent: View {
                 }
             }
             if model.hasPhoto {
-                Text("원본")
+                Text(.highlightPhotoOriginal)
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
@@ -192,14 +196,14 @@ private struct HighlightDetailContent: View {
     @ViewBuilder
     private var sections: some View {
         if !model.actions.isEmpty {
-            Section("이 문장에서 나온 해보기") {
+            Section(String(localized: .highlightSectionActions)) {
                 ForEach(model.actions) { action in
                     actionRow(action)
                 }
             }
         }
         if !model.similar.isEmpty {
-            Section("연관 있는 문장") {
+            Section(String(localized: .highlightSectionSimilar)) {
                 ForEach(model.similar) { item in
                     Button {
                         model.selectSimilar(id: item.id)

@@ -19,7 +19,7 @@ struct CameraNotice: View {
                 .foregroundStyle(.white)
             Button(actionTitle, action: action)
                 .dsPrimary()
-            Button("닫기", action: close)
+            Button(String(localized: .captureClose), action: close)
                 .dsSecondary()
         }
         .padding(DSSpacing.s4)

@@ -21,7 +21,7 @@ struct ActionEditSheet: View {
             Form {
                 Section {
                     TextField(
-                        "해볼 것",
+                        String(localized: .actionSuggestEditField),
                         text: Binding(get: { model.editText }, set: { model.setEditText($0) }),
                         axis: .vertical
                     )
@@ -30,20 +30,20 @@ struct ActionEditSheet: View {
                     EditFieldFooter(error: nil, counter: model.editCounterText, isOverLimit: false)
                 }
             }
-            .navigationTitle("문구 고치기")
+            .navigationTitle(String(localized: .actionSuggestEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(String(localized: .actionSuggestEditCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEdit() }
                     }
                     .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
                         Button("고친 내용 버리기", role: .destructive) { model.cancelEdit() }
-                        Button("계속 고치기", role: .cancel) {}
+                        Button(String(localized: .actionSuggestEditKeepEditing), role: .cancel) {}
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", role: .confirm) { model.finishEdit() }
+                    Button(String(localized: .actionSuggestSave), role: .confirm) { model.finishEdit() }
                         .disabled(!model.isEditDoneEnabled)
                 }
             }

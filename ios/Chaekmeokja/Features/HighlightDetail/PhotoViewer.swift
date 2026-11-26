@@ -50,7 +50,7 @@ struct PhotoViewer: View {
         case .loaded(let data):
             if let image = UIImage(data: data) {
                 ZoomableImage(image: image, isZoomed: $isZoomed)
-                    .accessibilityLabel("원본 사진")
+                    .accessibilityLabel(String(localized: .highlightPhotoAccessibilityLabel))
             } else {
                 failed
             }
@@ -63,9 +63,9 @@ struct PhotoViewer: View {
 
     private var failed: some View {
         ContentUnavailableView {
-            Label(model.photoErrorMessage ?? "사진을 불러오지 못했어요", systemImage: "photo")
+            Label(model.photoErrorMessage ?? String(localized: .highlightPhotoFailed), systemImage: "photo")
         } actions: {
-            Button("다시 해 보기") { Task { await model.retryPhoto() } }
+            Button(String(localized: .highlightRetry)) { Task { await model.retryPhoto() } }
                 .dsPrimary()
         }
         .foregroundStyle(.white)

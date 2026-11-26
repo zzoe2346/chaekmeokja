@@ -144,16 +144,16 @@ final class CaptureModel {
     /// 위 띠 가운데 아래 줄. 보통 모드는 이번 독서에서 찍은 사진 수, 다시 찍기 모드는 하는 일.
     var headerDetail: String {
         switch mode {
-        case .normal: "이번 독서 사진 \(photoCount())장"
-        case .retake: "이 쪽을 다시 찍어요"
+        case .normal: String(localized: .captureHeaderPhotoCount(photoCount()))
+        case .retake: String(localized: .captureHeaderRetake)
         }
     }
 
     /// 확인 카드 둘째 줄. 보통 모드는 이번 독서에서 몇 번째 사진인지, 다시 찍기 모드는 하는 일.
     var pendingDetail: String {
         switch mode {
-        case .normal: "\(photoCount() + 1)번째 사진이에요"
-        case .retake: "이 쪽을 이 사진으로 바꿔요"
+        case .normal: String(localized: .capturePendingOrdinal(photoCount() + 1))
+        case .retake: String(localized: .capturePendingRetake)
         }
     }
 
@@ -170,8 +170,8 @@ final class CaptureModel {
 
     /// S05와 S06이 같은 문구를 쓴다.
     static func photoLimitText(_ config: AppConfig?) -> String {
-        guard let limit = config?.maxPhotosPerSession else { return "이번 독서에서는 더 찍을 수 없어요" }
-        return "이번 독서에서는 \(limit)장까지 찍을 수 있어요"
+        guard let limit = config?.maxPhotosPerSession else { return String(localized: .capturePhotoLimitNone) }
+        return String(localized: .capturePhotoLimit(limit))
     }
 
     func onAppear() async {
@@ -224,7 +224,7 @@ final class CaptureModel {
         do {
             processed = try await processor.process(data)
         } catch {
-            message = "사진을 읽지 못했어요. 다시 찍어 주세요"
+            message = String(localized: .captureFailedRead)
             return
         }
         message = nil
@@ -343,7 +343,7 @@ final class CaptureModel {
         } catch {
             // 사진 바이트와 경로가 든 오류 설명은 남기지 않는다.
             Self.log.error("사진을 저장하지 못함")
-            message = "사진을 저장하지 못했어요. 다시 해 주세요"
+            message = String(localized: .captureFailedSave)
             pending = photo
             card = shownCard
             closesAfterSave = false

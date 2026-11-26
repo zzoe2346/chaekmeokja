@@ -17,7 +17,7 @@ struct LaunchingView: View {
                     .accessibilityHidden(true)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("확인하는 중")
+            .accessibilityLabel(String(localized: .launchChecking))
     }
 }
 

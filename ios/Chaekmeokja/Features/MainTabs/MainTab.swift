@@ -6,9 +6,9 @@ enum MainTab: CaseIterable, Equatable, Hashable {
 
     var title: String {
         switch self {
-        case .library: "서재"
-        case .highlights: "문장"
-        case .actions: "해보기"
+        case .library: String(localized: .mainTabLibrary)
+        case .highlights: String(localized: .mainTabHighlights)
+        case .actions: String(localized: .mainTabActions)
         }
     }
 

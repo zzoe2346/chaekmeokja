@@ -65,13 +65,13 @@ struct CaptureView: View {
             model.photoLimitText,
             isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
         ) {
-            Button("닫기", role: .cancel) { model.dismissPhotoLimit() }
-            Button("독서 끝") { Task { await model.endReadingFromLimit() } }
+            Button(String(localized: .captureClose), role: .cancel) { model.dismissPhotoLimit() }
+            Button(String(localized: .captureEndReading)) { Task { await model.endReadingFromLimit() } }
         }
     }
 
     private var denied: some View {
-        CameraNotice(title: "카메라를 쓸 수 없어요", actionTitle: "설정 열기") {
+        CameraNotice(title: String(localized: .captureCameraDenied), actionTitle: "설정 열기") {
             model.openSettings()
         } close: {
             Task { await model.close() }
@@ -85,7 +85,7 @@ struct CaptureView: View {
             let wasFound = documentQuad != nil
             documentQuad = quad
             if quad != nil, !wasFound {
-                AccessibilityNotification.Announcement("페이지를 찾았어요").post()
+                AccessibilityNotification.Announcement(String(localized: .captureDocumentFound)).post()
             }
         }
         camera.start()
@@ -145,8 +145,9 @@ struct CaptureView: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .controlSize(.large)
-                .accessibilityLabel("손전등")
-                .accessibilityValue(isTorchOn ? "켬" : "끔")
+                .accessibilityLabel(String(localized: .captureTorch))
+                .accessibilityValue(
+                    isTorchOn ? String(localized: .captureTorchOn) : String(localized: .captureTorchOff))
             } else {
                 // 가운데 글자가 한쪽으로 쏠리지 않게 닫기 버튼만큼 비운다.
                 Color.clear.frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
@@ -166,12 +167,15 @@ struct CaptureView: View {
                     .font(.footnote)
                     .foregroundStyle(.white)
             } else if model.card == nil {
-                Text(documentQuad == nil ? "표시한 쪽이 다 들어오게 맞춰 주세요" : "페이지를 찾았어요")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, DSSpacing.s3)
-                    .padding(.vertical, DSSpacing.s1)
-                    .background(.black.opacity(0.35), in: .capsule)
+                Text(
+                    documentQuad == nil
+                        ? String(localized: .captureDocumentHint) : String(localized: .captureDocumentFound)
+                )
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, DSSpacing.s3)
+                .padding(.vertical, DSSpacing.s1)
+                .background(.black.opacity(0.35), in: .capsule)
             }
             if model.card == .blur {
                 WarningCard(
@@ -201,7 +205,7 @@ struct CaptureView: View {
                 .frame(width: 72, height: 72)
                 .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 4).padding(-6))
         }
-        .accessibilityLabel("찍기")
+        .accessibilityLabel(String(localized: .captureShutter))
         // 찍힌 순간을 손으로 느끼게 한다.
         .sensoryFeedback(.impact(weight: .medium), trigger: isCapturing) { _, new in new }
         .disabled(!model.isShutterEnabled || isCapturing)
@@ -223,7 +227,7 @@ struct CaptureView: View {
                         .scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: DSRadius.lg))
                         .overlay(alignment: .bottomTrailing) {
-                            Label("크게 보기", systemImage: "arrow.up.left.and.arrow.down.right")
+                            Label(String(localized: .captureZoomIn), systemImage: "arrow.up.left.and.arrow.down.right")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, DSSpacing.s3)
@@ -234,7 +238,7 @@ struct CaptureView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(DSSpacing.s4)
-                .accessibilityLabel("찍은 사진 크게 보기")
+                .accessibilityLabel(String(localized: .captureZoomInPhoto))
             }
         }
     }
@@ -243,7 +247,7 @@ struct CaptureView: View {
     private var confirmSheet: some View {
         VStack(spacing: DSSpacing.s4) {
             VStack(spacing: DSSpacing.s1) {
-                Text("잘 찍혔어요")
+                Text(.captureConfirmTitle)
                     .font(.title3.weight(.semibold))
                 Text(model.pendingDetail)
                     .font(.subheadline)
@@ -276,9 +280,11 @@ struct CaptureView: View {
             }
             .dsPrimary()
             HStack(spacing: DSSpacing.s2) {
-                confirmSecondary("다시 찍기", onPhoto: onPhoto) { model.retake() }
+                confirmSecondary(String(localized: .captureRetake), onPhoto: onPhoto) { model.retake() }
                 if model.showsNextPage {
-                    confirmSecondary("다음 쪽", onPhoto: onPhoto) { Task { await model.saveAndNext() } }
+                    confirmSecondary(String(localized: .captureNextPage), onPhoto: onPhoto) {
+                        Task { await model.saveAndNext() }
+                    }
                 }
             }
         }
@@ -332,7 +338,7 @@ private struct CapturedPhotoViewer<Actions: View>: View {
                         scale = 1
                         lastScale = 1
                     }
-                    .accessibilityLabel("찍은 사진")
+                    .accessibilityLabel(String(localized: .capturePhoto))
             }
         }
         .safeAreaInset(edge: .top) {
@@ -343,7 +349,7 @@ private struct CapturedPhotoViewer<Actions: View>: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .controlSize(.large)
-                .accessibilityLabel("원본 닫기")
+                .accessibilityLabel(String(localized: .captureCloseOriginal))
                 Spacer()
             }
             .padding(.horizontal, DSSpacing.s4)

@@ -19,14 +19,14 @@ struct ReviewTimeWheel: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Picker("오전 오후", selection: binding(\.isAfternoon)) {
-                Text("오전").tag(false)
-                Text("오후").tag(true)
+            Picker(String(localized: .settingsPickerAmPm), selection: binding(\.isAfternoon)) {
+                Text(.settingsPickerAm).tag(false)
+                Text(.settingsPickerPm).tag(true)
             }
-            Picker("시", selection: binding(\.hour12)) {
-                ForEach(1...12, id: \.self) { Text("\($0)").tag($0) }
+            Picker(String(localized: .settingsPickerHour), selection: binding(\.hour12)) {
+                ForEach(1...12, id: \.self) { Text(verbatim: "\($0)").tag($0) }
             }
-            Picker("분", selection: binding(\.minute)) {
+            Picker(String(localized: .settingsPickerMinute), selection: binding(\.minute)) {
                 ForEach(minuteOptions, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
             }
         }

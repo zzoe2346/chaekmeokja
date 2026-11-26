@@ -16,7 +16,7 @@ struct ReviewTimeStep: Equatable {
     }
 
     var text: String {
-        "\(minutes)분 단위로 고를 수 있어요"
+        String(localized: .settingsTimeStep(minutes))
     }
 
     /// 단위에 맞지 않는 값은 그 시의 0분으로 보인다.

@@ -25,7 +25,7 @@ final class BookPickerModel {
 
     private let booksAPI: any BooksAPI
     private let sessionStartAPI: any SessionStartAPI
-    private let finishedBookCount: Int
+    let finishedBookCount: Int
     private let onStarted: @MainActor (String) -> Void
     private let onAddBook: @MainActor () -> Void
 
@@ -51,7 +51,7 @@ final class BookPickerModel {
     private static let pageSize = 20
 
     var finishedHeaderText: String? {
-        finishedBookCount > 0 ? "다 읽은 책 \(finishedBookCount)권" : nil
+        finishedBookCount > 0 ? String(localized: .bookPickerFinishedHeader(finishedBookCount)) : nil
     }
 
     var hasAddBookRow: Bool { true }
@@ -69,7 +69,7 @@ final class BookPickerModel {
         isLoadingReading = true
         defer { isLoadingReading = false }
         guard let page = try? await booksAPI.books(status: .reading, cursor: nil, limit: Self.pageSize) else {
-            if lastReadBook == nil, readingBooks.isEmpty { message = "책을 불러오지 못했어요. 당겨서 다시 해 주세요" }
+            if lastReadBook == nil, readingBooks.isEmpty { message = String(localized: .bookPickerLoadFailed) }
             return
         }
         if let first = page.items.first, first.lastReadAt != nil {
@@ -139,7 +139,7 @@ final class BookPickerModel {
         } catch SessionStartError.alreadyOpen(let sessionId) {
             onStarted(sessionId)
         } catch APIError.server(status: 404, _, _) {
-            message = "책을 찾지 못했어요"
+            message = String(localized: .bookPickerNotFound)
             await reloadReading()
         } catch {
             message = ErrorText.message(for: error)

@@ -243,7 +243,7 @@ final class LibraryModel {
 
     var startReadingHint: String? {
         if let startFailure { return startFailure }
-        return isOffline ? "연결되면 독서를 시작할 수 있어요" : nil
+        return isOffline ? String(localized: .libraryStartOfflineHint) : nil
     }
 
     /// 책 추가 시트가 닫힌 뒤 세션 시작이 실패한 문구. 독서 시작을 다시 누르면 지운다.
@@ -259,7 +259,7 @@ final class LibraryModel {
     var morePendingText: String? {
         let count = library?.pending.count ?? 0
         guard !isPendingExpanded, count > 2 else { return nil }
-        return "\(count - 2)개 더 보기"
+        return String(localized: .libraryPendingMore(count - 2))
     }
 
     func expandPending() {
@@ -268,9 +268,9 @@ final class LibraryModel {
 
     func titleText(for item: Library.Pending) -> String {
         switch item.kind {
-        case .review: "되짚어 보기"
-        case .action: "해보기 고르기"
-        case .unknown: "이어서 하기"
+        case .review: String(localized: .libraryPendingReview)
+        case .action: String(localized: .libraryPendingAction)
+        case .unknown: String(localized: .libraryPendingContinue)
         }
     }
 
@@ -283,7 +283,7 @@ final class LibraryModel {
             } else {
                 "마치기만 남음"
             }
-        case .action: "제안 \(item.suggestionCount ?? 0)개"
+        case .action: String(localized: .libraryPendingSuggestions(item.suggestionCount ?? 0))
         case .unknown: ""
         }
     }
@@ -323,7 +323,7 @@ final class LibraryModel {
         }
         return books.map {
             CoverBook(
-                id: $0.id, title: $0.title, captionText: "문장 \($0.count)개",
+                id: $0.id, title: $0.title, captionText: String(localized: .libraryHighlightCount($0.count)),
                 paletteIndex: BookCoverPalette.index(for: $0.id), highlightCount: $0.count)
         }
     }
@@ -336,7 +336,7 @@ final class LibraryModel {
         guard let library, !showsAllReadingBooks, library.readingBookTotal > library.readingBooks.count else {
             return nil
         }
-        return "\(library.readingBookTotal - library.readingBooks.count)권 더 보기"
+        return String(localized: .libraryReadingMore(library.readingBookTotal - library.readingBooks.count))
     }
 
     /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
@@ -510,14 +510,16 @@ final class LibraryModel {
         guard showsFirstBookCard, let library else { return nil }
         if library.finishedBookCount > 0 {
             return FirstBookCard(
-                kind: .next, title: "다음 책을 골라 볼까요?", message: "다음에 읽을 책 제목을 적으면 바로 독서를 시작해요")
+                kind: .next, title: String(localized: .libraryFirstBookNextTitle),
+                message: String(localized: .libraryFirstBookNextMessage))
         }
         return FirstBookCard(
-            kind: .first, title: "첫 책을 골라 볼까요?", message: "지금 읽는 책 제목을 적으면 바로 독서를 시작해요")
+            kind: .first, title: String(localized: .libraryFirstBookFirstTitle),
+            message: String(localized: .libraryFirstBookFirstMessage))
     }
 
     /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
-    var startButtonTitle: String { showsFirstBookCard ? "추가하고 독서 시작" : "독서 시작" }
+    var startButtonTitle: String { showsFirstBookCard ? "추가하고 독서 시작" : String(localized: .libraryStartReading) }
 
     var canTapStartButton: Bool {
         showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading
@@ -574,7 +576,7 @@ final class LibraryModel {
     var todayReviewSourceText: String? {
         guard let highlight = todayReview?.highlight else { return nil }
         if let page = highlight.page {
-            return "\(highlight.bookTitle), \(page)쪽"
+            return String(localized: .librarySourceWithPage(highlight.bookTitle, String(page)))
         }
         return highlight.bookTitle
     }
@@ -591,11 +593,11 @@ final class LibraryModel {
     var todayCard: TodayCard? {
         guard let highlight = todayReview?.highlight else { return nil }
         return TodayCard(
-            title: "오늘의 문장",
+            title: String(localized: .libraryTodayTitle),
             quotedText: "\u{201C}\(highlight.text)\u{201D}",
             source: todayReviewSourceText ?? "",
-            accessibilityLabel: "오늘의 문장, \(highlight.text)",
-            accessibilityHint: "복습 카드를 열어요"
+            accessibilityLabel: String(localized: .libraryTodayAccessibilityLabel(highlight.text)),
+            accessibilityHint: String(localized: .libraryTodayAccessibilityHint)
         )
     }
 
@@ -615,12 +617,12 @@ final class LibraryModel {
     /// 최근 문장 출처 "책 제목, N쪽"(QA10-09). 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
     static func sourceText(_ highlight: Library.RecentHighlight) -> String? {
         guard let title = highlight.bookTitle else { return nil }
-        return highlight.page.map { "\(title), \($0)쪽" } ?? title
+        return highlight.page.map { String(localized: .librarySourceWithPage(title, String($0))) } ?? title
     }
 
     var finishedBooksText: String? {
         let count = library?.finishedBookCount ?? 0
-        return count > 0 ? "다 읽은 책 \(count)권" : nil
+        return count > 0 ? String(localized: .libraryFinishedCount(count)) : nil
     }
 
     var isEmptyLibrary: Bool { (library?.readingBookTotal ?? 0) == 0 }

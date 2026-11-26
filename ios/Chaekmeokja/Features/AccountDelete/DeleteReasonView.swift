@@ -62,17 +62,19 @@ private struct DeleteReasonContent: View {
                 }
                 if model.reason == .other {
                     VStack(alignment: .trailing, spacing: DSSpacing.s1) {
-                        TextField("기타 사유", text: otherText, axis: .vertical)
-                            .lineLimit(3...6)
+                        TextField(
+                            String(localized: .accountDeleteOtherReasonPlaceholder), text: otherText, axis: .vertical
+                        )
+                        .lineLimit(3...6)
                         if let counter = model.otherTextCounter {
                             Text(counter).font(.footnote).foregroundStyle(DSColor.inkSecondary)
                         }
                     }
                 }
             } header: {
-                Text("떠나는 이유를 알려 주시겠어요? (선택)")
+                Text(.accountDeleteReasonHeader)
             } footer: {
-                Text("사유는 계정과 연결하지 않고 남겨요")
+                Text(.accountDeleteReasonFooter)
             }
         }
         .listStyle(.insetGrouped)

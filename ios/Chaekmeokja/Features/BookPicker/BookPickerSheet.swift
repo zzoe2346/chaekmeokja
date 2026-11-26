@@ -18,10 +18,10 @@ struct BookPickerSheet: View {
                     }
                 }
                 if let book = model.lastReadBook {
-                    Section("마지막으로 읽은 책") { row(book) }
+                    Section(String(localized: .bookPickerSectionLastRead)) { row(book) }
                 }
                 if !model.readingBooks.isEmpty {
-                    Section("읽는 중") {
+                    Section(String(localized: .bookPickerSectionReading)) {
                         ForEach(model.readingBooks, id: \.id) { book in
                             row(book)
                                 .task {
@@ -36,9 +36,9 @@ struct BookPickerSheet: View {
                             Task { await model.expandFinished() }
                         } label: {
                             HStack {
-                                Text("다 읽은 책")
+                                Text(.bookPickerSectionFinished)
                                 Spacer()
-                                Text(header.replacingOccurrences(of: "다 읽은 책 ", with: ""))
+                                Text(.bookPickerFinishedCount(model.finishedBookCount))
                                     .foregroundStyle(DSColor.inkSecondary)
                                     .monospacedDigit()
                                 Image(systemName: model.isFinishedExpanded ? "chevron.up" : "chevron.down")
@@ -70,7 +70,7 @@ struct BookPickerSheet: View {
             }
             .refreshable { await model.refresh() }
             .disabled(model.isStarting)
-            .navigationTitle("어떤 책을 읽을까요?")
+            .navigationTitle(String(localized: .bookPickerTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

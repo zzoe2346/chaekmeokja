@@ -7,8 +7,8 @@ struct OpenSourceLicensesView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text("Noto Serif KR").font(.headline)
-                    Text("문장 본문 글꼴. SIL Open Font License 1.1")
+                    Text(verbatim: "Noto Serif KR").font(.headline)
+                    Text(.settingsLicensesNotoSerifNote)
                         .font(.subheadline)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -17,7 +17,7 @@ struct OpenSourceLicensesView: View {
                     .textSelection(.enabled)
             }
         }
-        .navigationTitle("오픈소스 라이선스")
+        .navigationTitle(String(localized: .settingsOpenSourceLicenses))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

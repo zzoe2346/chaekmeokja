@@ -42,6 +42,9 @@ struct ReviewTime: Equatable {
 
     /// "오후 9:00", "오전 12:30".
     var displayText: String {
-        "\(isAfternoon ? "오후" : "오전") \(hour12):\(String(format: "%02d", minute))"
+        let minuteText = String(format: "%02d", minute)
+        return isAfternoon
+            ? String(localized: .settingsReviewTimePm(hour12, minuteText))
+            : String(localized: .settingsReviewTimeAm(hour12, minuteText))
     }
 }

@@ -46,7 +46,7 @@ final class AgreementModel {
             try await appModel.confirmAgreements()
             errorMessage = nil
         } catch AgreementError.versionChanged {
-            errorMessage = "약관이 바뀌었어요. 확인하고 다시 시작하기를 눌러 주세요"
+            errorMessage = String(localized: .agreementVersionChanged)
         } catch {
             errorMessage = ErrorText.message(for: error, failed: .confirm)
         }
@@ -65,7 +65,7 @@ final class AgreementModel {
     }
 
     var logoutBlockedMessage: String {
-        "사진 \(logoutBlockedCount ?? 0)장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"
+        String(localized: .agreementLogoutBlockedMessage(logoutBlockedCount ?? 0))
     }
 
     func dismissLogoutBlocked() {

@@ -105,17 +105,19 @@ final class ActionListModel {
         return doneItems.map { row($0, dateOf: { $0.doneAt ?? $0.savedAt }) }
     }
 
-    var todoHeader: String { "해볼 것 \(counts.todo)개" }
-    var doneHeader: String { "해본 것 \(counts.done)개" }
+    var todoHeader: String { String(localized: .actionListTodoHeader(counts.todo)) }
+    var doneHeader: String { String(localized: .actionListDoneHeader(counts.done)) }
+    /// 해본 것 머리 오른쪽 숫자 "N개".
+    var doneCountText: String { String(localized: .actionListDoneCount(counts.done)) }
 
     var emptyState: Message? {
         guard phase == .loaded, counts.todo == 0, counts.done == 0 else { return nil }
-        return Message(title: "아직 해볼 것이 없어요", detail: "독서를 마치면 남긴 문장으로 해볼 만한 것을 제안해 드려요")
+        return Message(title: "아직 해볼 것이 없어요", detail: String(localized: .actionListEmptyDetail))
     }
 
     var failure: Message? {
         guard phase == .failed else { return nil }
-        return Message(title: "해보기를 불러오지 못했어요", detail: ErrorText.retryLater)
+        return Message(title: String(localized: .actionListLoadFailed), detail: ErrorText.retryLater)
     }
 
     // MARK: 불러오기
@@ -219,7 +221,7 @@ final class ActionListModel {
             guard number == loadNumber else { return }
             // 접어 두어 다시 펼치면 다시 부르게 한다.
             isDoneExpanded = false
-            showBanner("해보기를 불러오지 못했어요", undo: nil, for: Self.failureBannerDuration)
+            showBanner(String(localized: .actionListLoadFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -239,7 +241,7 @@ final class ActionListModel {
             moveCount(from: current.status, to: updated.status)
             onChange(.action(id: id))
         } catch {
-            showBanner("바꾸지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
+            showBanner(String(localized: .actionListToggleFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -262,7 +264,7 @@ final class ActionListModel {
             doneItems.remove(at: index)
             counts.done = max(0, counts.done - 1)
         }
-        showBanner("해보기를 지웠어요", undo: id, for: Self.undoBannerDuration)
+        showBanner(String(localized: .actionListDeleted), undo: id, for: Self.undoBannerDuration)
     }
 
     // MARK: 지우기와 실행 취소
@@ -286,13 +288,13 @@ final class ActionListModel {
         loadNumber += 1
         do {
             try await actionsAPI.deleteAction(id: id)
-            showBanner("해보기를 지웠어요", undo: id, for: Self.undoBannerDuration)
+            showBanner(String(localized: .actionListDeleted), undo: id, for: Self.undoBannerDuration)
             onChange(.action(id: id))
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
         } catch {
             putBack(removed)
-            showBanner("지우지 못했어요. 다시 해 주세요", undo: nil, for: Self.failureBannerDuration)
+            showBanner(String(localized: .actionListDeleteFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -305,7 +307,7 @@ final class ActionListModel {
             onChange(.action(id: id))
             await reload()
         } catch {
-            showBanner("되살리지 못했어요", undo: nil, for: Self.failureBannerDuration)
+            showBanner(String(localized: .actionListRestoreFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -389,7 +391,7 @@ final class ActionListModel {
         let source = action.sources.first
         let sourceText: String? =
             if let source {
-                source.deleted ? "지운 문장" : source.text.map { "“\($0)”" }
+                source.deleted ? String(localized: .actionListDeletedSource) : source.text.map { "“\($0)”" }
             } else {
                 nil
             }

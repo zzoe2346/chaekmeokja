@@ -45,11 +45,11 @@ private struct SettingsContent: View {
         switch model.phase {
         case .failed, .notFound:
             ContentUnavailableView {
-                Label("설정을 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+                Label(String(localized: .settingsLoadFailedTitle), systemImage: "exclamationmark.triangle")
             } description: {
-                Text("잠시 뒤에 다시 해 주세요")
+                Text(.settingsLoadFailedBody)
             } actions: {
-                Button("다시 해 보기") { Task { await model.retry() } }
+                Button(String(localized: .settingsRetry)) { Task { await model.retry() } }
                     .dsPrimary()
             }
         case .loading:
@@ -70,7 +70,7 @@ private struct SettingsContent: View {
                 Section {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
-                        Button("설정 열기") { model.openNotificationSettings() }
+                        Button(String(localized: .settingsOpenSystemSettings)) { model.openNotificationSettings() }
                             .dsText()
                     }
                     .padding(.vertical, DSSpacing.s1)
@@ -88,16 +88,19 @@ private struct SettingsContent: View {
                         model.openTimePicker()
                     }
                 } label: {
-                    LabeledContent("알림 시간", value: model.reviewTimeText)
+                    LabeledContent(String(localized: .settingsReviewTime), value: model.reviewTimeText)
                 }
                 .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
                 .disabled(!model.isTimeRowEnabled)
                 if model.isTimePickerOpen {
                     ReviewTimePicker(model: model)
                 }
-                LabeledContent("알림에서 문장 숨기기") {
-                    Toggle("알림에서 문장 숨기기", isOn: binding(model.hidePreview) { await model.setHidePreview($0) })
-                        .labelsHidden()
+                LabeledContent(String(localized: .settingsHidePreview)) {
+                    Toggle(
+                        String(localized: .settingsHidePreview),
+                        isOn: binding(model.hidePreview) { await model.setHidePreview($0) }
+                    )
+                    .labelsHidden()
                 }
             } header: {
                 Text("오늘의 문장 알림")
@@ -106,45 +109,47 @@ private struct SettingsContent: View {
                     if model.isTimePickerOpen {
                         Text(model.timeStepText)
                     }
-                    Text("켜면 알림에 문장 대신 “오늘의 문장이 도착했어요”만 보여요")
+                    Text(.settingsHidePreviewFooter)
                 }
             }
             // 토글은 시스템 초록이 아닌 강조색(QA10-08).
             // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다(QA13-20).
             .tint(DSColor.brand)
 
-            Section("계정") {
+            Section(String(localized: .settingsAccount)) {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(model.providerText)
                     if let email = model.emailMasked {
                         Text(email).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                     }
                 }
-                Button("로그아웃") { model.requestLogout() }
+                Button(String(localized: .settingsLogout)) { model.requestLogout() }
                     .foregroundStyle(DSColor.ink)
                     .alert(
-                        "로그아웃할까요?",
+                        String(localized: .settingsLogoutConfirmTitle),
                         isPresented: Binding(
                             get: { model.isLogoutConfirmPresented },
                             set: { if !$0 { model.cancelLogout() } }
                         )
                     ) {
-                        Button("취소", role: .cancel) { model.cancelLogout() }
-                        Button("로그아웃", role: .destructive) { Task { await model.confirmLogout() } }
+                        Button(String(localized: .settingsCancel), role: .cancel) { model.cancelLogout() }
+                        Button(String(localized: .settingsLogout), role: .destructive) {
+                            Task { await model.confirmLogout() }
+                        }
                     } message: {
                         Text("다시 로그인하면 남긴 문장을 그대로 볼 수 있어요")
                     }
             }
 
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
-            Section("도움말") {
+            Section(String(localized: .settingsHelp)) {
                 Group {
                     // 앱 밖으로 나가는 줄은 바깥 화살표, 안으로 들어가는 줄은 꺾쇠(QA6-08).
-                    externalRow("이용약관") { model.openTerms() }
-                    externalRow("개인정보 처리방침") { model.openPrivacy() }
-                    externalRow("문의하기") { model.openSupport() }
+                    externalRow(String(localized: .settingsTerms)) { model.openTerms() }
+                    externalRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
+                    externalRow(String(localized: .settingsSupport)) { model.openSupport() }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
-                    NavigationLink("오픈소스 라이선스") { OpenSourceLicensesView() }
+                    NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
                 }
                 .foregroundStyle(DSColor.ink)
             }
@@ -162,13 +167,13 @@ private struct SettingsContent: View {
         // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다(QA13-23).
         .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
         .alert(
-            "올리는 중인 사진이 있어요",
+            String(localized: .settingsLogoutBlockedTitle),
             isPresented: Binding(
                 get: { model.logoutBlockedCount != nil },
                 set: { if !$0 { model.dismissLogoutBlocked() } }
             )
         ) {
-            Button("확인") { model.dismissLogoutBlocked() }
+            Button(String(localized: .settingsDismiss)) { model.dismissLogoutBlocked() }
         } message: {
             Text(model.logoutBlockedMessage)
         }
