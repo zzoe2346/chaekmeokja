@@ -168,8 +168,11 @@ final class HighlightDetailModel {
 
     var similar: [SimilarRow] {
         let bookId = detail?.book?.id
-        return similarItems.prefix(Self.similarLimit).map { item in
-            SimilarRow(id: item.id, text: item.text, source: Self.similarSource(item, currentBookId: bookId))
+        // 다른 화면에서 고치거나 지웠으면 `DataStore`의 값을 따른다(다시 받지 않는다).
+        return similarItems.filter { !store.isHighlightDeleted(id: $0.id) }.prefix(Self.similarLimit).map { item in
+            SimilarRow(
+                id: item.id, text: store.highlight(id: item.id)?.text ?? item.text,
+                source: Self.similarSource(item, currentBookId: bookId))
         }
     }
 

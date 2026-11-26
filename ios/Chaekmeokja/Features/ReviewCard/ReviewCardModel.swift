@@ -106,10 +106,12 @@ final class ReviewCardModel: Identifiable {
         return String(localized: .reviewCardSource(title, String(page)))
     }
 
-    /// 연관 있는 문장은 첫 하나만.
+    /// 연관 있는 문장은 첫 하나만. 다른 화면에서 고치거나 지웠으면 `DataStore`의 값을 따른다(다시 받지 않는다).
     var similar: SimilarRow? {
-        similarItems.first.map {
-            SimilarRow(id: $0.id, text: $0.text, source: Self.source(title: $0.bookTitle, page: $0.page))
+        similarItems.first { !store.isHighlightDeleted(id: $0.id) }.map {
+            SimilarRow(
+                id: $0.id, text: store.highlight(id: $0.id)?.text ?? $0.text,
+                source: Self.source(title: $0.bookTitle, page: $0.page))
         }
     }
 
