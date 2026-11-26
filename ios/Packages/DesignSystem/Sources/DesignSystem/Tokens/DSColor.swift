@@ -55,4 +55,37 @@ public enum DSColor {
     public static let onBrand = DSColorToken.onBrand.color
     public static let warning = DSColorToken.warning.color
     public static let warningTint = DSColorToken.warningTint.color
+
+    // MARK: 카메라·원본 사진 보기
+
+    // 카메라 미리보기와 사진 위에 그리므로 라이트·다크가 같은 값이다.
+
+    /// 카메라·사진 보기 바탕.
+    public static let camera = Color.black
+    /// 카메라·사진 위 글자와 아이콘. 가이드 그림의 번쩍임에도 쓴다.
+    public static let onCamera = Color.white
+    /// 카메라 위 흐린 글자.
+    public static let onCameraSecondary = Color.white.opacity(0.75)
+    /// 셔터 바깥 테.
+    public static let onCameraTertiary = Color.white.opacity(0.5)
+    /// 카메라 위 덮개(옅음).
+    public static let cameraScrimLight = Color.black.opacity(0.35)
+    /// 카메라 위 덮개(보통).
+    public static let cameraScrim = Color.black.opacity(0.6)
+    /// 카메라 위 덮개(짙음).
+    public static let cameraScrimHeavy = Color.black.opacity(0.85)
+
+    // MARK: 가이드 그림의 형광펜
+
+    /// 형광펜으로 칠한 자리.
+    public static let highlighter = Color.yellow.opacity(0.55)
+    /// 형광펜 펜촉.
+    public static let highlighterTip = Color.yellow
+
+    // MARK: 앱 에셋 색
+
+    /// 시작 화면 바탕. 시작 화면 설정(Info.plist `UILaunchScreen`)이 같은 에셋을 읽어 앱 카탈로그에 둔다.
+    public static let launchBackground = Color("LaunchBackground", bundle: .main)
+    /// 로그인 화면 로고 바탕. 앱 카탈로그의 에셋.
+    public static let logoBackground = Color("LogoBackground", bundle: .main)
 }
