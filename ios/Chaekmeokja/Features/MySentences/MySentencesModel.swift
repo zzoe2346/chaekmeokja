@@ -69,9 +69,9 @@ final class MySentencesModel {
     var bookSearchText = ""
 
     private var hasAppeared = false
-    /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호와 문장 수가 오래된 책. 다시 보일 때 바뀌었으면 다시 받는다.
+    /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호와 문장 수 번호. 다시 보일 때 바뀌었으면 다시 받는다.
     private var pageVersionAtLoad = 0
-    private var staleCountBookIdsAtLoad: Set<String> = []
+    private var countVersionAtLoad = 0
     private var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
@@ -200,14 +200,17 @@ final class MySentencesModel {
     /// 오래됐으면 책 목록을 다시 받는다. 문장 글과 지움은 `DataStore`에서 읽어 이미 새 값이다(ADR 0038).
     func onAppear() async {
         let pageChanged = store.highlightPageVersion != pageVersionAtLoad
-        let countsChanged = !store.staleHighlightCountBookIds.isSubset(of: staleCountBookIdsAtLoad)
-        guard !hasAppeared || pageChanged || countsChanged else { return }
+        let countsChanged = store.highlightCountVersion != countVersionAtLoad
+        // 고른 책을 다른 화면에서 지웠으면 모든 책으로 돌아간다.
+        let filteredBookDeleted = bookId.map { store.isBookDeleted(id: $0) } ?? false
+        guard !hasAppeared || pageChanged || countsChanged || filteredBookDeleted else { return }
         let isFirst = !hasAppeared
         hasAppeared = true
         pageVersionAtLoad = store.highlightPageVersion
-        staleCountBookIdsAtLoad = store.staleHighlightCountBookIds
+        countVersionAtLoad = store.highlightCountVersion
+        if filteredBookDeleted { bookId = nil }
         // 화면의 `.task`가 취소돼도(탭 전환) 받던 것을 끝까지 받는다. 취소를 실패로 보이지 않게.
-        if isFirst || pageChanged {
+        if isFirst || pageChanged || filteredBookDeleted {
             await loadFirstPageAndBooks()
         } else {
             await loadBooks()

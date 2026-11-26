@@ -156,6 +156,7 @@ extension DataStore {
     private func remove(id: String) {
         if let bookId = highlights[id]?.book?.id {
             staleHighlightCountBookIds.insert(bookId)
+            highlightCountVersion += 1
         }
         highlights[id] = nil
         highlightExtras[id] = nil
