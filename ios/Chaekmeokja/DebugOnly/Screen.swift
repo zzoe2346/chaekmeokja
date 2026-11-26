@@ -36,6 +36,24 @@
         case actionSuggest
         /// 독서 완료 요약(S11)
         case summary
+        /// 독서 중
+        case reading
+        /// 촬영. 시뮬레이터에는 카메라가 없어 카메라 없음 안내가 뜬다
+        case capture
+        /// 되짚어 보기
+        case review
+        /// 책 추가 시트
+        case bookAdd
+        /// 책 고르기 시트
+        case bookPicker
+        /// 가이드 시트
+        case guide
+        /// 책 거르기 시트
+        case bookFilter
+        /// 오픈소스 라이선스
+        case openSourceLicenses
+        /// 시작 중
+        case launching
 
         /// 실행 인자에서 `-screen <case>`를 읽는다. 없거나 모르는 이름이면 nil.
         init?(arguments: [String]) {
