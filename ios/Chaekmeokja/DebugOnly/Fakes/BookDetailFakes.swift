@@ -186,9 +186,8 @@ struct BookDetailHarness {
         self.recorder = recorder
         self.model = BookDetailModel(
             id: id,
-            bookDetailAPI: bookDetailAPI,
-            highlightsAPI: highlightsAPI,
-            actionsAPI: actionsAPI,
+            store: DataStore(
+                highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI, actionsAPI: actionsAPI),
             openRoute: { route in recorder.routes.append(route) },
             now: { now },
             timeZone: timeZone

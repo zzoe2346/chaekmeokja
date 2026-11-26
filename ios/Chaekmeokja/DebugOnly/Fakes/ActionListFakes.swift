@@ -255,7 +255,7 @@ struct ActionListHarness {
         self.actionsAPI = actionsAPI
         let now = ActionListFixtures.now
         self.model = ActionListModel(
-            actionsAPI: actionsAPI,
+            store: DataStore(actionsAPI: actionsAPI),
             bookId: bookId,
             now: { now },
             timeZone: ActionListFixtures.seoul

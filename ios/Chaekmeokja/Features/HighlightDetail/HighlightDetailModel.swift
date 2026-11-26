@@ -2,12 +2,6 @@ import APIClient
 import Foundation
 import Observation
 
-/// S13이 문장을 고치거나 지웠다. 목록과 서재가 받아 맞춘다.
-enum HighlightChange: Equatable, Sendable {
-    case edited(id: String, text: String, page: Int?)
-    case deleted(id: String)
-}
-
 /// 문장 상세(S13) 화면 모델. 모양은 `v2-HighlightDetail`, `v2-HighlightMenu` 보드.
 @MainActor
 @Observable
@@ -73,7 +67,6 @@ final class HighlightDetailModel {
     private let store: DataStore
     private let photoLoader: PhotoImageLoader?
     private let editMaxLength: Int?
-    private let onChange: @MainActor (HighlightChange) -> Void
     private let photosAPI: any PhotosAPI
     private let onDismiss: @MainActor () -> Void
 
@@ -114,7 +107,6 @@ final class HighlightDetailModel {
         timeZone: TimeZone = .current,
         photoLoader: PhotoImageLoader? = nil,
         editMaxLength: Int? = nil,
-        onChange: @escaping @MainActor (HighlightChange) -> Void = { _ in },
         photosAPI: any PhotosAPI = NoPhotosAPI(),
         onDismiss: @escaping @MainActor () -> Void = {}
     ) {
@@ -122,7 +114,6 @@ final class HighlightDetailModel {
         self.store = store
         self.photoLoader = photoLoader
         self.editMaxLength = editMaxLength
-        self.onChange = onChange
         self.photosAPI = photosAPI
         self.onDismiss = onDismiss
         self.openHighlight = openHighlight
@@ -256,8 +247,8 @@ final class HighlightDetailModel {
         let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
         editError = nil
         do {
-            let updated = try await edit(text: text, method: .manual)
-            applyEdited(updated)
+            _ = try await edit(text: text, method: .manual)
+            didSaveEdit()
             isEditSheetPresented = false
         } catch {
             editError = Self.saveErrorMessage(error)
@@ -269,11 +260,10 @@ final class HighlightDetailModel {
         try await store.editHighlight(id: id, text: text, method: method)
     }
 
-    private func applyEdited(_ updated: HighlightDetail) {
+    private func didSaveEdit() {
         // 앞서 시작한 다시 받기가 늦게 와서 화면 상태를 바꾸지 않게 한다.
         loadNumber += 1
         showsDetail = true
-        onChange(.edited(id: updated.id, text: updated.text, page: updated.page))
     }
 
     /// 고치기 저장 실패 문구. 422는 서버 `message`.
@@ -361,7 +351,6 @@ final class HighlightDetailModel {
             guard let current = self.detail else { return }
             loadNumber += 1
             store.updateHighlightPage(id: current.id, page: saved)
-            onChange(.edited(id: current.id, text: current.text, page: saved))
         case .failure(let error):
             showPageError(Self.pageErrorMessage(error))
         }
@@ -392,7 +381,7 @@ final class HighlightDetailModel {
         isDeleteConfirmPresented = false
     }
 
-    /// 확인 알림 "지우기". 204·404면 목록에 알리고 S13을 닫는다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    /// 확인 알림 "지우기". 204·404면 `DataStore`에서 빠지고 S13을 닫는다. 요청 중에는 다시 보내지 않는다(위험: 중복).
     func confirmDelete() async {
         guard !isDeleting else { return }
         isDeleting = true
@@ -400,7 +389,6 @@ final class HighlightDetailModel {
         isDeleteConfirmPresented = false
         do {
             try await store.deleteHighlight(id: id)
-            onChange(.deleted(id: id))
             onDismiss()
         } catch {
             deleteError = String(localized: .highlightDeleteFailed)

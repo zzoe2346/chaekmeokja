@@ -275,12 +275,6 @@ final class BookDetailModel {
         await load()
     }
 
-    /// 문장 칸, 해보기 칸, 개수를 모두 다시 부른다.
-    /// 알림에는 책 id가 없어 이 책의 것인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
-    func highlightDidChange() async {
-        await load()
-    }
-
     /// S18에서 돌아옴. 해보기 칸만 다시 부른다.
     func returnedFromAction() async {
         await loadActions()

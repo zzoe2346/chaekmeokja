@@ -101,7 +101,7 @@ struct HighlightDetailHarness {
         let now = MySentencesFixtures.now
         self.model = HighlightDetailModel(
             id: id,
-            detailAPI: api,
+            store: DataStore(highlightDetailAPI: api),
             openHighlight: openHighlight,
             onSelectAction: onSelectAction,
             now: { now },

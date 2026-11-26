@@ -154,11 +154,6 @@ final class LibraryModel {
     /// 당겨서 새로 고침.
     func refresh() async { await load() }
 
-    /// S13이 문장을 고치거나 지웠다. 최근 문장·오늘의 문장이 바뀔 수 있어 `GET /library`를 한 번 다시 부른다.
-    func apply(_ change: HighlightChange) async {
-        await load()
-    }
-
     /// "오늘의 문장" 카드 누르기. 복습 카드(S16)를 연다.
     func openTodayReview() {
         guard let todayReview else { return }

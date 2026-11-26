@@ -227,22 +227,6 @@ final class MySentencesModel {
         await task.value
     }
 
-    /// 그 줄만 고치거나 뺀다. 쪽수가 바뀌었으면 true.
-    @discardableResult
-    func apply(_ change: HighlightChange) -> Bool {
-        switch change {
-        case .edited(let id, _, let page):
-            guard highlightIds.contains(id), let current = store.highlight(id: id) else { return false }
-            let pageChanged = current.page != page
-            store.apply(change)
-            return pageChanged
-        case .deleted(let id):
-            highlightIds.removeAll { $0 == id }
-            store.apply(change)
-            return false
-        }
-    }
-
     /// 줄 누르기. 문장 탭 스택에 그 문장의 S13.
     func openHighlight(id: String) {
         path.append(HighlightRoute(highlightId: id))
