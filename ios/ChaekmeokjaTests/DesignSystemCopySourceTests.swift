@@ -1,0 +1,111 @@
+import Foundation
+import Testing
+
+/// DesignSystem `Components/`가 화면 문구를 갖지 않고, 문구 검사가 그 폴더도 보며, 앱이 쓰지 않는 컴포넌트가 없는지 본다(SEO-172).
+@Suite
+struct DesignSystemCopySourceTests {
+    @Test(
+        "SEO-172 V4 DesignSystem Components 아래 .swift의 주석 밖 문자열 글자 → 한글이 든 것 0개 / 대조군: 같은 셈이 Gallery의 ComponentGallery.swift 견본에서는 한글 글자를 찾음"
+    )
+    func componentsHaveNoHangulLiterals() throws {
+        let components = DSSource.componentsURL
+        let files = try CopySupport.swiftFiles(under: components)
+        #expect(files.count >= 14, "Components/ 아래 .swift를 읽지 못했다: \(files)")
+
+        var offenders: [String] = []
+        for path in files {
+            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
+            for literal in CopySupport.literals(in: source) where CopySupport.hasHangul(literal.text) {
+                offenders.append("\(path): \(literal.text)")
+            }
+        }
+        #expect(offenders.isEmpty, "Components/의 한글 글자 \(offenders.count)개: \(offenders)")
+
+        // 대조군: 같은 셈이 견본(Gallery/)에서는 한글을 찾는다.
+        let gallery = try String(
+            contentsOf: DSSource.galleryURL.appendingPathComponent("ComponentGallery.swift"), encoding: .utf8)
+        let galleryHangul = CopySupport.literals(in: gallery).map(\.text).filter(CopySupport.hasHangul)
+        #expect(galleryHangul.count >= 10, "Gallery 견본 한글 글자: \(galleryHangul.count)개")
+    }
+
+    @Test(
+        "SEO-172 V5 문구 검사(SEO-156 V4·V5 꼴)를 DesignSystem Components 아래 .swift에 돌림 → 한글 글자와 Text 첫 인자 글자 위반 0개 / 대조군: 같은 검사가 Gallery 견본과 Text 나누기 표본에서는 위반을 찾음"
+    )
+    func copyCheckCoversComponents() throws {
+        let components = DSSource.componentsURL
+        let files = try CopySupport.swiftFiles(under: components)
+        #expect(files.count >= 14, "Components/ 아래 .swift를 읽지 못했다: \(files)")
+        #expect(files.contains("SelectRow.swift"), "Components/ 파일: \(files)")
+
+        var offenders: [String] = []
+        for path in files {
+            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
+            for text in CopySupport.violations(in: source, allowed: []) {
+                offenders.append("\(path): \(text)")
+            }
+        }
+        #expect(offenders.isEmpty, "Components/ 문구 위반 \(offenders.count)개: \(offenders)")
+
+        // 대조군: 같은 검사가 견본과 표본에서는 위반을 찾는다.
+        let gallery = try String(
+            contentsOf: DSSource.galleryURL.appendingPathComponent("ComponentGallery.swift"), encoding: .utf8)
+        #expect(!CopySupport.violations(in: gallery, allowed: []).isEmpty)
+        #expect(CopySupport.violations(in: #"Text("나누기").font(.footnote)"#, allowed: []) == ["나누기"])
+        #expect(CopySupport.violations(in: #"Label(copy.split, systemImage: "scissors")"#, allowed: []).isEmpty)
+    }
+
+    @Test(
+        "SEO-172 V6 Components의 public struct 이름: View마다 → ios/Chaekmeokja 소스(DebugOnly 빼고, 주석과 문자열 글자 뺌)에 그 이름이 1번 이상, 안 쓰인 것 0개 / 대조군: 찾은 public View 14개 이상이고 SelectRow와 DSIconTile을 포함"
+    )
+    func everyPublicComponentIsUsed() throws {
+        let components = DSSource.componentsURL
+        let files = try CopySupport.swiftFiles(under: components)
+        var names: [String] = []
+        for path in files {
+            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
+            names += DSSource.publicViewNames(in: source)
+        }
+        #expect(names.count >= 14, "찾은 public View: \(names)")
+        #expect(names.contains("SelectRow"), "찾은 public View: \(names)")
+        #expect(names.contains("DSIconTile"), "찾은 public View: \(names)")
+
+        let app = DSSource.appURL
+        let appFiles = try CopySupport.swiftFiles(under: app).filter { !$0.hasPrefix("DebugOnly/") }
+        #expect(appFiles.count >= 50, "앱 소스를 읽지 못했다: \(appFiles.count)개")
+        var appCode = ""
+        for path in appFiles {
+            let source = try String(contentsOfFile: app.appendingPathComponent(path).path, encoding: .utf8)
+            appCode += DSSource.codeWithoutStrings(source) + "\n"
+        }
+
+        let unused = names.filter { DSSource.wordCount(of: $0, in: appCode) == 0 }
+        #expect(unused.isEmpty, "앱이 쓰지 않는 DS 컴포넌트: \(unused)")
+    }
+
+    @Test(
+        "SEO-172 V7 검사 도우미 대조군 → public struct Foo<T: View>: View와 public struct Bar: View는 찾고 public struct Parts와 ButtonStyle은 찾지 않음, 주석과 문자열 속 이름은 세지 않음"
+    )
+    func helperControls() {
+        let declarations = """
+            public struct Foo<T: View>: View {
+                public struct Parts {
+                }
+            }
+            public struct Bar: View {}
+            public struct Baz: ButtonStyle {}
+            // public struct Commented: View {}
+            """
+        #expect(DSSource.publicViewNames(in: declarations) == ["Foo", "Bar"])
+
+        let usage = DSSource.codeWithoutStrings(
+            """
+            let a = "SelectRow"  // SelectRow
+            /* SelectRow */
+            MySentenceCard(row: row)
+            SentenceCard(text: text)
+            """)
+        #expect(DSSource.wordCount(of: "SelectRow", in: usage) == 0)
+        #expect(DSSource.wordCount(of: "SentenceCard", in: usage) == 1)
+        #expect(DSSource.callCount(of: "SentenceCard", in: usage) == 1)
+    }
+}

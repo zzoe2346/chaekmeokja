@@ -116,25 +116,6 @@ struct ReviewRowMotionTests {
         #expect(model.selection(photoId: "ph_1")?.ranges == [Self.range(3, 5)])
     }
 
-    // MARK: - 묶음 문장 사이 칸
-
-    @Test(
-        "REV-04 V6 ReviewView 묶음 줄에 .scaleEffect(isSelected ? 1 : 0.6) 1번, .opacity(isSelected ? 1 : 0) 1번, .opacity(isSelected ? 1 : 0.5) 1번, .frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1) 1번, Color.clear.frame(height: DSSpacing.s1) 0번. 대조군: 묶음 줄 본문(texts.enumerated() ForEach 안, .accessibilityActions 밖)에 if isSelected 0번"
-    )
-    func bundleGapAlwaysThere() throws {
-        let review = try Self.reviewSource()
-        let bundle = try Self.bundleRowSource(review)
-        #expect(Self.count(of: ".scaleEffect(isSelected ? 1 : 0.6)", in: bundle) == 1)
-        #expect(Self.count(of: ".opacity(isSelected ? 1 : 0)", in: bundle) == 1)
-        #expect(Self.count(of: ".opacity(isSelected ? 1 : 0.5)", in: bundle) == 1)
-        #expect(Self.count(of: ".frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1)", in: bundle) == 1)
-        #expect(Self.count(of: "Color.clear.frame(height: DSSpacing.s1)", in: bundle) == 0)
-
-        // 대조군: 문장 줄 본문에는 고름에 따라 조각을 넣고 빼는 분기가 없다.
-        let body = try Self.bundleSentenceBody(bundle)
-        #expect(Self.count(of: "if isSelected", in: body) == 0)
-    }
-
     @Test(
         "REV-04 V17 ReviewCutTap.action(isSelected: true) → .cut / ReviewCutTap.action(isSelected: false) → .toggle. ReviewView에 ReviewCutTap.action( 1번이고 그 결과로 model.cut(range, after: 1번, onToggle() 1번을 부른다"
     )
@@ -152,24 +133,6 @@ struct ReviewRowMotionTests {
         #expect(Self.count(of: "onToggle()", in: handler) == 1)
     }
 
-    @Test(
-        "REV-02 V18 ReviewView 묶음 줄 본문에 checkMark( 1번이고 offset == 0 분기 안, Color.clear.frame(width: Self.checkColumnWidth 1번. 대조군: 한 문장 줄(rowLabel)에도 checkMark( 1번"
-    )
-    func bundleCheckOnFirstLineOnly() throws {
-        let review = try Self.reviewSource()
-        let body = try Self.bundleSentenceBody(try Self.bundleRowSource(review))
-        #expect(Self.count(of: "checkMark(", in: body) == 1)
-        // `offset == 0` 분기 안: 본문에서 `if offset == 0` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지.
-        let firstLine = try #require(
-            Self.firstBlock(after: "if offset == 0", in: body), "묶음 줄 본문에 offset == 0 분기가 없다")
-        #expect(Self.count(of: "checkMark(", in: firstLine) == 1)
-        #expect(Self.count(of: "Color.clear.frame(width: Self.checkColumnWidth", in: body) == 1)
-
-        // 대조군: 한 문장 줄도 같은 체크를 쓴다. `func rowLabel(` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지.
-        let rowLabel = try #require(Self.firstBlock(after: "func rowLabel(", in: review), "rowLabel 본문을 찾지 못했다")
-        #expect(Self.count(of: "checkMark(", in: rowLabel) == 1)
-    }
-
     // MARK: - 체크
 
     @Test(
@@ -183,7 +146,6 @@ struct ReviewRowMotionTests {
         #expect(Self.count(of: "SelectionCard", in: review) == 0)
         #expect(Self.count(of: "showsBorder", in: review) == 0)
         #expect(Self.count(of: "Image(systemName: off.symbol)", in: review) == 0)
-        #expect(Self.count(of: "DSCheckMark(", in: review) >= 1)
     }
 
     // MARK: - 모델 준비 (ReviewBundleTests와 같다)
@@ -238,20 +200,6 @@ struct ReviewRowMotionTests {
     private static func regexCount(of pattern: String, in text: String) -> Int {
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return -1 }
         return regex.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
-    }
-
-    /// 묶음 줄: `func bundleRow(` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지(함수 본문).
-    private static func bundleRowSource(_ review: String) throws -> String {
-        try #require(Self.firstBlock(after: "func bundleRow(", in: review), "bundleRow 본문을 찾지 못했다")
-    }
-
-    /// 묶음 줄 본문: 묶음 줄 안의 `ForEach(Array(texts.enumerated())` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지(문장마다 도는 클로저).
-    /// 그 안에 `.accessibilityActions { … }`가 있으면 그 블록은 뺀다.
-    private static func bundleSentenceBody(_ bundle: String) throws -> String {
-        let body = try #require(
-            Self.firstBlock(after: "ForEach(Array(texts.enumerated())", in: bundle),
-            "묶음 줄에서 texts.enumerated() ForEach를 찾지 못했다")
-        return Self.removingBlocks(after: ".accessibilityActions", in: body)
     }
 
     // MARK: - 괄호 블록
@@ -324,19 +272,5 @@ struct ReviewRowMotionTests {
         guard let position = offsets(of: marker, in: chars).first else { return nil }
         let enclosing = braceBlocks(in: chars).filter { $0.open < position && position < $0.close }
         return enclosing.max { $0.open < $1.open }.map { inner($0, chars) }
-    }
-
-    /// `marker`부터 그 뒤 처음 여는 `{`의 짝 닫는 `}`까지를 모두 뺀다.
-    private static func removingBlocks(after marker: String, in source: String) -> String {
-        var chars = Array(source)
-        while let start = offsets(of: marker, in: chars).first {
-            let end = start + marker.count
-            guard let block = braceBlocks(in: chars).first(where: { $0.open >= end }) else {
-                chars.removeSubrange(start..<end)
-                continue
-            }
-            chars.removeSubrange(start...block.close)
-        }
-        return String(chars)
     }
 }

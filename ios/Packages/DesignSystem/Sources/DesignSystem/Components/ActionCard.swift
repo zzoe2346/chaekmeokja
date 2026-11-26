@@ -20,29 +20,35 @@ public struct ActionCard: View {
         public let edit: DSPartAction?
     }
 
-    /// 기본 머리말.
-    public static let defaultHeader = "오늘 해볼 것"
+    /// 앱이 넘기는 문구.
+    public struct Copy: Sendable {
+        /// 문구 고치기 버튼의 VoiceOver 이름.
+        public let edit: String
+        /// 고르는 카드의 VoiceOver 상태.
+        public let selected: String
+        public let unselected: String
+
+        public init(edit: String, selected: String, unselected: String) {
+            self.edit = edit
+            self.selected = selected
+            self.unselected = unselected
+        }
+    }
 
     let header: String?
     let phrase: String
     let sourceSentences: [String]
     let isSelected: Bool?
+    let copy: Copy
     let onToggle: @MainActor () -> Void
     let onEdit: (@MainActor () -> Void)?
-
-    public init(
-        phrase: String, sourceSentence: String, isSelected: Bool?, onToggle: @escaping @MainActor () -> Void = {}
-    ) {
-        self.init(
-            header: Self.defaultHeader, phrase: phrase, sourceSentences: [sourceSentence], isSelected: isSelected,
-            onToggle: onToggle)
-    }
 
     public init(
         header: String?,
         phrase: String,
         sourceSentences: [String],
         isSelected: Bool?,
+        copy: Copy,
         onToggle: @escaping @MainActor () -> Void = {},
         onEdit: (@MainActor () -> Void)? = nil
     ) {
@@ -50,13 +56,14 @@ public struct ActionCard: View {
         self.phrase = phrase
         self.sourceSentences = sourceSentences
         self.isSelected = isSelected
+        self.copy = copy
         self.onToggle = onToggle
         self.onEdit = onEdit
     }
 
     public var parts: Parts {
         let check: String? = isSelected.map { $0 ? "checkmark.circle.fill" : "circle" }
-        let state = isSelected.map { $0 ? ", 선택됨" : ", 선택 안 됨" } ?? ""
+        let state = isSelected.map { ", " + ($0 ? copy.selected : copy.unselected) } ?? ""
         let quoted = sourceSentences.map { "\u{201C}\($0)\u{201D}" }
         let spoken = ([header].compactMap { $0 } + [phrase] + sourceSentences).joined(separator: ", ")
         return Parts(
@@ -67,7 +74,7 @@ public struct ActionCard: View {
             surface: isSelected == true ? .brandTint : .surface,
             checkSymbol: check,
             tap: isSelected == nil ? nil : DSPartAction(title: spoken + state, perform: onToggle),
-            edit: onEdit.map { DSPartAction(title: "문구 고치기", perform: $0) }
+            edit: onEdit.map { DSPartAction(title: copy.edit, perform: $0) }
         )
     }
 

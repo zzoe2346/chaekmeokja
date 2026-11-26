@@ -211,9 +211,10 @@ struct DesignTokenSourceRulesTests {
                 "예외 \(exception.file) \(exception.line)를 찾지 못했다 (\(exception.reason))")
         }
         // 대조군: 숫자 대신 선 두께 토큰을 쓴다.
-        let review = Self.withoutComments(try Self.source(named: "ReviewView.swift", in: "Chaekmeokja/Features"))
+        let selectRow = Self.withoutComments(
+            try Self.source(named: "SelectRow.swift", in: "Packages/DesignSystem/Sources/DesignSystem/Components"))
         let library = Self.withoutComments(try Self.source(named: "LibraryView.swift", in: "Chaekmeokja/Features"))
-        #expect(Self.count(of: "lineWidth: DSStroke.hairline", in: review) >= 1)
+        #expect(Self.count(of: "lineWidth: DSStroke.hairline", in: selectRow) >= 1)
         #expect(Self.count(of: "lineWidth: DSStroke.regular", in: library) >= 1)
     }
 

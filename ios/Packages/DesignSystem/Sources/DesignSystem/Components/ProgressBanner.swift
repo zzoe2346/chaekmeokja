@@ -13,10 +13,15 @@ public struct ProgressBanner: View {
 
     let done: Int
     let total: Int
+    let title: String
+    let countText: (_ total: Int, _ shown: Int) -> String
 
-    public init(done: Int, total: Int) {
+    /// `countText`는 전체 장 수와 보일 끝낸 장 수(0...전체)를 받아 "3장 중 2장" 같은 글자를 만든다.
+    public init(done: Int, total: Int, title: String, countText: @escaping (_ total: Int, _ shown: Int) -> String) {
         self.done = done
         self.total = total
+        self.title = title
+        self.countText = countText
     }
 
     public var parts: Parts {
@@ -24,8 +29,8 @@ public struct ProgressBanner: View {
         let fraction = total > 0 ? Double(shown) / Double(total) : 0
         return Parts(
             isVisible: total > 0 && done < total,
-            title: "소화 중",
-            countText: "\(max(total, 0))장 중 \(shown)장",
+            title: title,
+            countText: countText(max(total, 0), shown),
             fraction: fraction
         )
     }

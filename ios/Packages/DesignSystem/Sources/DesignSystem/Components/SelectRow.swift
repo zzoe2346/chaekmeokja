@@ -1,117 +1,281 @@
 import SwiftUI
 
 /// 되짚어 보기에서 남길 문장을 고르는 행. 이어진 문장 2개 이상이면 묶음 한 행이다.
+/// 묶음은 문장마다 줄을 나누고, 문장 사이에 나누기 칸을 둔다(누르면 그 자리에서 나눔).
+/// 화면 문구는 갖지 않는다. 앱이 `Copy`로 넘긴다.
 public struct SelectRow: View {
+    /// 앱이 넘기는 문구.
+    public struct Copy: Sendable {
+        /// VoiceOver 문구 끝에 붙는 선택 상태. `nil`이면 붙이지 않는다(선택됨 특성만).
+        public let selected: String?
+        public let unselected: String?
+        /// 묶음 머리말("2문장 묶음"). 묶음일 때만 보인다.
+        public let bundleLabel: String?
+        /// 문장 사이 나누기 캡슐 글자.
+        public let split: String
+        /// VoiceOver 나누기 동작 이름, 문장 사이마다. `nil`이면 칸마다 `split`, 빈 배열이면 동작이 없다.
+        public let cutActionTitles: [String]?
+        /// 한 문장 행 위의 작은 꼬리표(추천, 직접 쓴 문장).
+        public let tag: String?
+        /// VoiceOver 문구 전체. `nil`이면 꼬리표, 문장, 머리말, 상태를 잇는다.
+        public let accessibilityLabel: String?
+        /// 문장이 비었을 때(받는 중) 대신 보이는 글자.
+        public let placeholder: String?
+
+        public init(
+            selected: String?,
+            unselected: String?,
+            bundleLabel: String?,
+            split: String,
+            cutActionTitles: [String]? = nil,
+            tag: String? = nil,
+            accessibilityLabel: String? = nil,
+            placeholder: String? = nil
+        ) {
+            self.selected = selected
+            self.unselected = unselected
+            self.bundleLabel = bundleLabel
+            self.split = split
+            self.cutActionTitles = cutActionTitles
+            self.tag = tag
+            self.accessibilityLabel = accessibilityLabel
+            self.placeholder = placeholder
+        }
+    }
+
     /// 뷰가 그리는 값.
     public struct Parts {
         public let checkSymbol: String
         public let text: String
         public let style: SentenceStyle
-        /// 묶음일 때만 "N문장 묶음".
+        /// 묶음일 때만 머리말.
         public let bundleLabel: String?
-        /// 묶음일 때만 "나누기" 버튼.
+        /// 묶음일 때만 첫 나누기 칸.
         public let splitButton: DSPartAction?
-        /// 행 전체를 누르면 고름과 풂이 바뀐다.
+        /// 문장 사이 나누기 칸, 사이마다 하나. 누르면 `onCut(칸 번호)`.
+        public let cuts: [DSPartAction]
+        /// 행을 누르면 고름과 풂이 바뀐다.
         public let rowTap: DSPartAction
         public let accessibilityText: String
-        /// VoiceOver 사용자 지정 동작. 묶음이면 "나누기".
+        /// VoiceOver 사용자 지정 동작.
         public let accessibilityActions: [DSPartAction]
-        /// 선택된 묶음만 `brand-tint` 바탕.
-        public let background: DSColorToken?
+        /// 고른 행은 `brand-tint`, 아닌 행은 `surface` 바탕.
+        public let background: DSColorToken
     }
 
     let sentences: [String]
     let isSelected: Bool
-    let onToggle: @MainActor () -> Void
-    let onSplit: @MainActor () -> Void
+    let copy: Copy
+    let style: SentenceStyle
+    let onToggle: (@MainActor () -> Void)?
+    let onCut: @MainActor (Int) -> Void
 
+    /// `onToggle`이 `nil`이면 행이 누르기를 받지 않는다(메뉴 라벨처럼 바깥이 받을 때).
     public init(
         sentences: [String],
         isSelected: Bool,
-        onToggle: @escaping @MainActor () -> Void,
-        onSplit: @escaping @MainActor () -> Void = {}
+        copy: Copy,
+        style: SentenceStyle = .body,
+        onToggle: (@MainActor () -> Void)?,
+        onCut: @escaping @MainActor (Int) -> Void = { _ in }
     ) {
         self.sentences = sentences
         self.isSelected = isSelected
+        self.copy = copy
+        self.style = style
         self.onToggle = onToggle
-        self.onSplit = onSplit
+        self.onCut = onCut
     }
 
-    /// VoiceOver가 읽는 문구. 문장 뒤에 선택 상태를 붙인다.
-    public static func accessibilityText(sentences: [String], isSelected: Bool) -> String {
-        let state = isSelected ? "선택됨" : "선택 안 됨"
-        let bundle = sentences.count >= 2 ? ", \(sentences.count)문장 묶음" : ""
-        return "\(sentences.joined(separator: " "))\(bundle), \(state)"
+    /// VoiceOver가 읽는 문구.
+    public static func accessibilityText(sentences: [String], isSelected: Bool, copy: Copy) -> String {
+        if let label = copy.accessibilityLabel { return label }
+        let text = sentences.joined(separator: " ")
+        var pieces = [copy.tag, text.isEmpty ? copy.placeholder : text].compactMap { $0 }.filter { !$0.isEmpty }
+        if sentences.count >= 2, let bundle = copy.bundleLabel { pieces.append(bundle) }
+        if let state = isSelected ? copy.selected : copy.unselected { pieces.append(state) }
+        return pieces.joined(separator: ", ")
     }
 
     public var parts: Parts {
         let isBundle = sentences.count >= 2
-        let split = isBundle ? DSPartAction(title: "나누기", perform: onSplit) : nil
-        let label = Self.accessibilityText(sentences: sentences, isSelected: isSelected)
+        let onCut = onCut
+        let cuts = (0..<max(sentences.count - 1, 0)).map { gap in
+            DSPartAction(title: copy.split) { onCut(gap) }
+        }
+        let actions: [DSPartAction] =
+            if let titles = copy.cutActionTitles {
+                zip(titles, cuts).map { title, cut in DSPartAction(title: title, perform: cut.perform) }
+            } else {
+                cuts
+            }
+        let label = Self.accessibilityText(sentences: sentences, isSelected: isSelected, copy: copy)
         return Parts(
-            checkSymbol: isSelected ? "checkmark.circle.fill" : "circle",
+            checkSymbol: DSCheckMark(isOn: isSelected).symbol,
             text: sentences.joined(separator: " "),
-            style: isSelected ? .sentence : .sentenceMuted,
-            bundleLabel: isBundle ? "\(sentences.count)문장 묶음" : nil,
-            splitButton: split,
-            rowTap: DSPartAction(title: label, perform: onToggle),
+            style: style,
+            bundleLabel: isBundle ? copy.bundleLabel : nil,
+            splitButton: cuts.first,
+            cuts: cuts,
+            rowTap: DSPartAction(title: label, perform: onToggle ?? {}),
             accessibilityText: label,
-            accessibilityActions: split.map { [$0] } ?? [],
-            background: isBundle && isSelected ? .brandTint : nil
+            accessibilityActions: actions,
+            background: isSelected ? .brandTint : .surface
         )
     }
 
+    /// 체크 칸 폭. 묶음의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
+    private static let checkColumnWidth: CGFloat = 22
+
     public var body: some View {
         let parts = parts
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            HStack(alignment: .top, spacing: DSSpacing.s3) {
-                Image(systemName: parts.checkSymbol)
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? DSColor.action : DSColor.controlOff)
-                SentenceText(parts.text, style: parts.style, color: isSelected ? .ink : .inkSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if let bundleLabel = parts.bundleLabel, let split = parts.splitButton {
-                HStack {
-                    Text(bundleLabel)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(DSColor.brand)
-                    Spacer(minLength: DSSpacing.s2)
-                    Button(action: split.perform) {
-                        // 테두리 캡슐은 작게 그리고, 누르는 곳은 44pt로 넓힌다.
-                        Text(split.title)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(DSColor.brand)
-                            .padding(.horizontal, DSSpacing.s3)
-                            .padding(.vertical, DSSpacing.s1)
-                            .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
-                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
-                            .contentShape(.rect)
-                    }
+        Group {
+            if sentences.count >= 2 {
+                bundle(parts)
+            } else if let onToggle {
+                Button(action: onToggle) { single(parts) }
                     .buttonStyle(.plain)
-                }
-                .padding(.leading, DSSpacing.s6 + DSSpacing.s3)
+            } else {
+                single(parts)
             }
         }
-        .padding(.vertical, DSSpacing.s2)
-        .padding(.horizontal, parts.bundleLabel == nil ? 0 : DSSpacing.s2)
-        .frame(minHeight: DSSpacing.tapMin)
-        .background {
-            if let background = parts.background {
-                RoundedRectangle(cornerRadius: DSRadius.md).fill(background.color)
-            }
-        }
-        .contentShape(.rect)
-        .onTapGesture { parts.rowTap.perform() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(parts.accessibilityText)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { parts.rowTap.perform() }
+        .accessibilityAddTraits(traits)
+        // 바깥이 누르기를 받는 행(메뉴 라벨)에는 기본 동작을 달지 않는다. 달면 두 번 탭이 빈 동작으로 간다.
+        .modifier(DefaultAccessibilityAction(perform: onToggle))
         .accessibilityActions {
             ForEach(parts.accessibilityActions.indices, id: \.self) { index in
                 let action = parts.accessibilityActions[index]
                 Button(action.title, action: action.perform)
             }
         }
+    }
+
+    private var traits: AccessibilityTraits {
+        switch (onToggle != nil, isSelected) {
+        case (true, true): [.isButton, .isSelected]
+        case (true, false): .isButton
+        case (false, true): .isSelected
+        case (false, false): []
+        }
+    }
+
+    /// 한 문장 행.
+    private func single(_ parts: Parts) -> some View {
+        HStack(alignment: .top, spacing: DSSpacing.s3) {
+            DSCheckMark(isOn: isSelected, font: nil)
+                .frame(width: Self.checkColumnWidth)
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                if let tag = copy.tag {
+                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                }
+                // 문장은 끝까지 보인다.
+                if parts.text.isEmpty, let placeholder = copy.placeholder {
+                    Text(placeholder).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                } else {
+                    Text(parts.text)
+                        .sentenceStyle(style)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(DSSpacing.s3)
+        .frame(minHeight: DSSpacing.tapMin)
+        .background(parts.background.color, in: .rect(cornerRadius: DSRadius.md))
+        .contentShape(.rect)
+    }
+
+    /// 묶음 행: 체크 하나, 위에 머리말, 문장 사이 나누기 칸.
+    private func bundle(_ parts: Parts) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            if let bundleLabel = parts.bundleLabel {
+                Text(bundleLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(DSColor.brand)
+                    .padding(.leading, Self.checkColumnWidth + DSSpacing.s3)
+            }
+            ForEach(Array(sentences.enumerated()), id: \.offset) { offset, text in
+                Button {
+                    parts.rowTap.perform()
+                } label: {
+                    HStack(alignment: .top, spacing: DSSpacing.s3) {
+                        if offset == 0 {
+                            DSCheckMark(isOn: isSelected, font: nil)
+                                .frame(width: Self.checkColumnWidth)
+                        } else {
+                            Color.clear.frame(width: Self.checkColumnWidth, height: 1)
+                        }
+                        Text(text)
+                            .sentenceStyle(style)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                if offset < parts.cuts.count {
+                    cutGap(parts.cuts[offset])
+                }
+            }
+        }
+        .padding(DSSpacing.s3)
+        .background(parts.background.color, in: .rect(cornerRadius: DSRadius.md))
+    }
+
+    /// 고른 묶음은 점선 가운데 나누기 캡슐(44pt), 고르지 않은 묶음은 끊기지 않은 옅은 점선만 좁게 둔다.
+    /// 고르기가 바뀌어도 뷰 구조는 그대로 두고 높이, 투명도, 크기만 바꾼다. 줄이 움직이는 동안
+    /// 조각이 따로 나타나거나 옛 자리에 남지 않게.
+    private func cutGap(_ cut: DSPartAction) -> some View {
+        Button(action: cut.perform) {
+            ZStack {
+                dashed
+                    .opacity(isSelected ? 1 : 0.5)
+                Label(cut.title, systemImage: "scissors")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DSColor.brand)
+                    .padding(.horizontal, DSSpacing.s3)
+                    .padding(.vertical, DSSpacing.s1)
+                    .background(DSColor.surface, in: Capsule())
+                    .overlay(Capsule().stroke(DSColor.brand, lineWidth: DSStroke.hairline))
+                    .padding(.horizontal, DSSpacing.s2)
+                    .background(isSelected ? DSColor.brandTint : DSColor.surface)
+                    .opacity(isSelected ? 1 : 0)
+                    .scaleEffect(isSelected ? 1 : 0.6)
+            }
+            .frame(height: isSelected ? DSSpacing.tapMin : DSSpacing.s2 * 2 + 1)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var dashed: some View {
+        DashedLine()
+            .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: DSStroke.hairline, dash: [3, 3]))
+            .frame(height: 1)
+    }
+}
+
+/// `perform`이 있을 때만 VoiceOver 기본 동작을 단다.
+private struct DefaultAccessibilityAction: ViewModifier {
+    let perform: (@MainActor () -> Void)?
+
+    func body(content: Content) -> some View {
+        if let perform {
+            content.accessibilityAction { perform() }
+        } else {
+            content
+        }
+    }
+}
+
+/// 가로 점선.
+private struct DashedLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }

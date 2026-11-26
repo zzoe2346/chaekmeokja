@@ -11,12 +11,10 @@ struct UpdateRequiredView: View {
     var body: some View {
         VStack(spacing: DSSpacing.s4) {
             Spacer()
-            Image(systemName: "arrow.down.to.line")
-                .font(.system(size: symbolSize, weight: .semibold))
-                .foregroundStyle(DSColor.brand)
-                .frame(width: tileSize, height: tileSize)
-                .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
-                .accessibilityHidden(true)
+            DSIconTile(size: tileSize) {
+                Image(systemName: "arrow.down.to.line")
+                    .font(.system(size: symbolSize, weight: .semibold))
+            }
             Text(.launchUpdateTitle)
                 .font(.title2.bold())
             Text(.launchUpdateMessage)

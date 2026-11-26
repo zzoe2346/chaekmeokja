@@ -182,6 +182,11 @@ struct CaptureView: View {
             if model.card == .blur {
                 WarningCard(
                     kind: .blurry,
+                    copy: WarningCard.Copy(
+                        title: String(localized: .captureBlurryTitle),
+                        message: String(localized: .captureBlurryMessage),
+                        primaryTitle: String(localized: .captureRetake),
+                        secondaryTitles: [.useAsIs: String(localized: .captureUseAsIs)]),
                     onPrimary: { model.retake() },
                     onSecondary: { _ in Task { await model.useAnyway() } }
                 )

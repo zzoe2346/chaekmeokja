@@ -41,6 +41,18 @@
                 "책을 덮은 뒤에도 마음에 남은 문장을 하루에 한 번 꺼내 보면, 처음 읽을 때는 보이지 않던 뜻이 천천히 드러나고, "
                 + "그 뜻이 다음 날의 작은 행동으로 이어지며, 그렇게 쌓인 하루들이 조금씩 나를 바꾼다."
             public static let source = "지어낸 책 132쪽"
+
+            /// 컴포넌트 문구 견본. 앱은 카탈로그 키로 넘긴다.
+            static let selectRow = SelectRow.Copy(
+                selected: "선택됨", unselected: "선택 안 됨", bundleLabel: "2문장 묶음", split: "나누기")
+            static let actionCard = ActionCard.Copy(edit: "문구 고치기", selected: "선택됨", unselected: "선택 안 됨")
+            static let blurry = WarningCard.Copy(
+                title: "흐리게 찍혔어요", message: "다시 찍을까요?", primaryTitle: "다시 찍기", secondaryTitles: [.useAsIs: "그대로 쓰기"])
+            static let unreadable = WarningCard.Copy(
+                title: "글자를 잘 읽지 못했어요", message: "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?",
+                primaryTitle: "다시 찍기", secondaryTitles: [.typeManually: "직접 입력하기", .skip: "건너뛰기"])
+            static let showAll = "모두 보기"
+            static let actionHeader = "오늘 해볼 것"
         }
 
         public static var sections: [Section] {
@@ -89,69 +101,145 @@
                         Cell("짧은 문장") {
                             SentenceCard(
                                 header: "오늘의 복습 문장", text: Sample.short, source: Sample.source, timeText: "3일 전",
-                                placement: .library)
+                                placement: .library, showAllTitle: Sample.showAll)
                         },
                         Cell("중간 문장") {
                             SentenceCard(
-                                text: Sample.medium, source: Sample.source, timeText: "3일 전", placement: .library)
+                                text: Sample.medium, source: Sample.source, timeText: "3일 전", placement: .library,
+                                showAllTitle: Sample.showAll)
                         },
                         Cell("긴 문장, 서재 카드") {
                             SentenceCard(
-                                text: Sample.long, source: Sample.source, timeText: "3일 전", placement: .library)
+                                text: Sample.long, source: Sample.source, timeText: "3일 전", placement: .library,
+                                showAllTitle: Sample.showAll)
                         },
                         Cell("긴 문장, 단독 화면") {
                             SentenceCard(
-                                text: Sample.long, source: Sample.source, timeText: "3일 전에 먹음", placement: .standalone)
+                                text: Sample.long, source: Sample.source, timeText: "3일 전에 먹음", placement: .standalone,
+                                showAllTitle: Sample.showAll)
+                        },
+                        Cell("내 문장 목록") {
+                            SentenceCard(
+                                text: Sample.medium, source: Sample.source, timeText: "11월 5일", placement: .list,
+                                showAllTitle: nil)
                         },
                     ]
                 ),
                 Section(
                     component: "SelectRow",
                     cells: [
-                        Cell("선택됨") { SelectRow(sentences: ["질문은 답보다 오래 남는다."], isSelected: true, onToggle: {}) },
+                        Cell("선택됨") {
+                            SelectRow(
+                                sentences: ["질문은 답보다 오래 남는다."], isSelected: true, copy: Sample.selectRow, onToggle: {})
+                        },
                         Cell("선택 안 됨") {
-                            SelectRow(sentences: ["기록이 생각의 지도가 된다."], isSelected: false, onToggle: {})
+                            SelectRow(
+                                sentences: ["기록이 생각의 지도가 된다."], isSelected: false, copy: Sample.selectRow, onToggle: {})
+                        },
+                        Cell("꼬리표") {
+                            SelectRow(
+                                sentences: ["기록이 생각의 지도가 된다."], isSelected: false,
+                                copy: SelectRow.Copy(
+                                    selected: "선택됨", unselected: "선택 안 됨", bundleLabel: nil, split: "나누기", tag: "추천"),
+                                onToggle: {})
                         },
                         Cell("2문장 묶음") {
                             SelectRow(
                                 sentences: ["기록은 기억을 대신하지 않는다.", "기록은 생각을 다시 시작하게 한다."], isSelected: true,
-                                onToggle: {})
+                                copy: Sample.selectRow, onToggle: {})
+                        },
+                        Cell("2문장 묶음, 안 고름") {
+                            SelectRow(
+                                sentences: ["기록은 기억을 대신하지 않는다.", "기록은 생각을 다시 시작하게 한다."], isSelected: false,
+                                copy: Sample.selectRow, onToggle: {})
                         },
                     ]
                 ),
                 Section(
                     component: "PhotoCell",
                     cells: [
-                        Cell("쪽 있음") { PhotoCell(thumbnail: nil, page: 132, order: 1, hint: "탭하면 원본 보기") },
-                        Cell("쪽 모름") { PhotoCell(thumbnail: nil, page: nil, order: 2, hint: "탭해서 원본 보기, 쪽수 고치기") },
+                        Cell("쪽 있음") {
+                            PhotoCell(thumbnail: nil, pageText: "132쪽", orderText: "1번째 사진", hint: "탭하면 원본 보기")
+                        },
+                        Cell("쪽 모름") {
+                            PhotoCell(
+                                thumbnail: nil, pageText: "쪽 모름", orderText: "2번째 사진", hint: "탭해서 원본 보기, 쪽수 고치기")
+                        },
                     ]
                 ),
                 Section(
                     component: "ProgressBanner",
                     cells: [
-                        Cell("처리 중") { ProgressBanner(done: 2, total: 3) },
-                        Cell("모두 끝남(보이지 않음)") { ProgressBanner(done: 3, total: 3) },
+                        Cell("처리 중") {
+                            ProgressBanner(done: 2, total: 3, title: "소화 중") { total, shown in "\(total)장 중 \(shown)장" }
+                        },
+                        Cell("모두 끝남(보이지 않음)") {
+                            ProgressBanner(done: 3, total: 3, title: "소화 중") { total, shown in "\(total)장 중 \(shown)장" }
+                        },
                     ]
                 ),
                 Section(
                     component: "ActionCard",
                     cells: [
                         Cell("고름") {
-                            ActionCard(phrase: "하루 10분 쓰기", sourceSentence: "기록은 생각을 다시 시작하게 한다.", isSelected: true)
+                            ActionCard(
+                                header: Sample.actionHeader, phrase: "하루 10분 쓰기",
+                                sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
+                                isSelected: true, copy: Sample.actionCard)
                         },
                         Cell("안 고름") {
-                            ActionCard(phrase: "자기 전에 질문 하나 적기", sourceSentence: "질문은 답보다 오래 남는다.", isSelected: false)
+                            ActionCard(
+                                header: Sample.actionHeader, phrase: "자기 전에 질문 하나 적기",
+                                sourceSentences: ["질문은 답보다 오래 남는다."],
+                                isSelected: false, copy: Sample.actionCard)
                         },
                         Cell("목록용") {
-                            ActionCard(phrase: "하루 10분 쓰기", sourceSentence: "기록은 생각을 다시 시작하게 한다.", isSelected: nil)
+                            ActionCard(
+                                header: Sample.actionHeader, phrase: "하루 10분 쓰기",
+                                sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
+                                isSelected: nil, copy: Sample.actionCard)
+                        },
+                        Cell("제안, 문구 고치기") {
+                            ActionCard(
+                                header: nil, phrase: "하루 10분 쓰기", sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
+                                isSelected: true, copy: Sample.actionCard, onEdit: {})
                         },
                     ]
                 ),
                 Section(
                     component: "WarningCard",
                     cells: [
-                        Cell("흐린 사진") { WarningCard(kind: .blurry, onPrimary: {}, onSecondary: { _ in }) },
-                        Cell("인식 실패") { WarningCard(kind: .unreadable, onPrimary: {}, onSecondary: { _ in }) },
+                        Cell("흐린 사진") {
+                            WarningCard(kind: .blurry, copy: Sample.blurry, onPrimary: {}, onSecondary: { _ in })
+                        },
+                        Cell("인식 실패") {
+                            WarningCard(
+                                kind: .unreadable, copy: Sample.unreadable, onPrimary: {}, onSecondary: { _ in })
+                        },
+                        Cell("경고 상자") {
+                            DSWarningBox {
+                                Text("제안을 만들지 못했어요").font(.headline)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        },
+                        Cell("경고 띠") {
+                            DSWarningBox(size: .compact) {
+                                Text("저장하지 못했어요").font(.subheadline).frame(maxWidth: .infinity)
+                            }
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSIconTile",
+                    cells: [
+                        Cell("큰 판") {
+                            DSIconTile(size: 72) {
+                                Image(systemName: "arrow.down.to.line").font(.largeTitle.weight(.semibold))
+                            }
+                        },
+                        Cell("작은 판") {
+                            DSIconTile(size: 56) { Image(systemName: "bell").font(.title) }
+                        },
                     ]
                 ),
                 Section(

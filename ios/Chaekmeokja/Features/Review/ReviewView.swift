@@ -133,9 +133,11 @@ struct ReviewView: View {
             .background(DSColor.warningTint)
         }
         if let progress = model.digestProgress {
-            ProgressBanner(done: progress.done, total: progress.total)
-                .padding(.horizontal, DSSpacing.s4)
-                .padding(.top, DSSpacing.s2)
+            ProgressBanner(done: progress.done, total: progress.total, title: String(localized: .reviewDigestTitle)) {
+                total, shown in String(localized: .reviewDigestProgress(total, shown))
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.top, DSSpacing.s2)
         }
     }
 
@@ -146,7 +148,7 @@ struct ReviewView: View {
         // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
         PhotoCell(
             pageText: model.pageText(photoId: photo.photoId),
-            order: photo.shotOrder,
+            orderText: String(localized: .reviewPhotoOrder(photo.shotOrder)),
             hint: String(localized: .reviewOpenOriginalHint),
             thumbnailSize: Self.thumbnailSize,
             onTap: {
@@ -188,6 +190,13 @@ struct ReviewView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 WarningCard(
                     kind: .unreadable,
+                    copy: WarningCard.Copy(
+                        title: String(localized: .reviewUnreadableTitle),
+                        message: String(localized: .reviewUnreadableMessage),
+                        primaryTitle: String(localized: .reviewRetake),
+                        secondaryTitles: [
+                            .typeManually: String(localized: .reviewManualInput), .skip: String(localized: .reviewSkip),
+                        ]),
                     disabledSecondaries: model.canAddManualText ? [] : [.typeManually],
                     onPrimary: { model.retake() },
                     onSecondary: { secondary in
@@ -285,7 +294,12 @@ struct ReviewView: View {
                     removingManualIndex = offset
                 }
             } label: {
-                rowLabel(text, isSelected: true, tag: String(localized: .reviewTagManual))
+                SelectRow(
+                    sentences: [text], isSelected: true,
+                    copy: SelectRow.Copy(
+                        selected: nil, unselected: nil, bundleLabel: nil, split: String(localized: .reviewSplit),
+                        tag: String(localized: .reviewTagManual)),
+                    onToggle: nil)
             }
             .buttonStyle(.plain)
             .alert(
@@ -311,24 +325,17 @@ struct ReviewView: View {
     @ViewBuilder
     private func rowView(_ row: ReviewRow) -> some View {
         let parts = model.sentences(in: row.range)
+        let tag = row.kind == .recommended ? String(localized: .reviewTagRecommended) : nil
+        let style: SentenceStyle = model.showsKeySentences ? .sentence : .body
         if row.range.end > row.range.start, parts.count == row.range.end - row.range.start + 1 {
-            bundleRow(
+            selectRow(
                 range: row.range, texts: parts.map(\.text), boundaries: parts.dropLast().map(\.idx),
-                isSelected: row.isSelected,
-                tag: row.kind == .recommended ? String(localized: .reviewTagRecommended) : nil,
-                style: model.showsKeySentences ? .sentence : .body
+                isSelected: row.isSelected, tag: tag, style: style
             ) { model.toggle(row.range) }
         } else {
-            Button {
-                model.toggle(row.range)
-            } label: {
-                rowLabel(
-                    row.text, isSelected: row.isSelected,
-                    tag: row.kind == .recommended ? String(localized: .reviewTagRecommended) : nil,
-                    style: model.showsKeySentences ? .sentence : .body)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(row.isSelected ? .isSelected : [])
+            selectRow(
+                range: row.range, texts: [row.text], boundaries: [], isSelected: row.isSelected, tag: tag, style: style
+            ) { model.toggle(row.range) }
             // 묶음 문장을 받아야 문장마다 줄을 나눠 보일 수 있다.
             .task(id: row.range.end > row.range.start) {
                 if row.range.end > row.range.start { await model.loadSentences() }
@@ -336,94 +343,34 @@ struct ReviewView: View {
         }
     }
 
-    /// 묶음 한 줄: 체크 하나, 위에 "N문장 묶음", 문장 사이 가위(누르면 그 자리에서 나눔).
-    private func bundleRow(
+    /// 고르는 줄 하나(DS `SelectRow`). 문장 사이 칸은 고른 묶음이면 그 자리에서 나누고, 아니면 묶음을 고른다.
+    private func selectRow(
         range: ReviewRange, texts: [String], boundaries: [Int], isSelected: Bool, tag: String?,
         style: SentenceStyle, onToggle: @escaping () -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Text(
-                tag.map { String(localized: .reviewBundleTagged($0, texts.count)) }
-                    ?? String(localized: .reviewBundle(texts.count))
-            )
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(DSColor.brand)
-            .padding(.leading, Self.checkColumnWidth + DSSpacing.s3)
-            ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
-                Button(action: onToggle) {
-                    HStack(alignment: .top, spacing: DSSpacing.s3) {
-                        if offset == 0 {
-                            checkMark(isSelected)
-                        } else {
-                            Color.clear.frame(width: Self.checkColumnWidth, height: 1)
-                        }
-                        Text(text)
-                            .sentenceStyle(style)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                    }
-                    .contentShape(Rectangle())
+        let isBundle = texts.count > 1
+        let bundleLabel =
+            tag.map { String(localized: .reviewBundleTagged($0, texts.count)) }
+            ?? String(localized: .reviewBundle(texts.count))
+        let copy = SelectRow.Copy(
+            selected: nil,
+            unselected: nil,
+            bundleLabel: isBundle ? bundleLabel : nil,
+            split: String(localized: .reviewSplit),
+            cutActionTitles: isSelected ? boundaries.indices.map { String(localized: .reviewCutAfter($0 + 1)) } : [],
+            tag: isBundle ? nil : tag,
+            accessibilityLabel: isBundle
+                ? String(localized: .reviewBundleAccessibility(texts.count, texts.joined(separator: " "))) : nil,
+            placeholder: String(localized: .reviewLoadingSentence)
+        )
+        return SelectRow(
+            sentences: texts, isSelected: isSelected, copy: copy, style: style, onToggle: onToggle,
+            onCut: { gap in
+                switch ReviewCutTap.action(isSelected: isSelected) {
+                case .cut: model.cut(range, after: boundaries[gap])
+                case .toggle: onToggle()
                 }
-                .buttonStyle(.plain)
-                if offset < boundaries.count {
-                    // 고른 묶음은 점선 가운데 "나누기" 캡슐(44pt), 고르지 않은 묶음은 끊기지 않은 옅은 점선만 좁게 둔다.
-                    // 고르기가 바뀌어도 뷰 구조는 그대로 두고 높이, 투명도, 크기만 바꾼다. 줄이 움직이는 동안
-                    // 조각이 따로 나타나거나 옛 자리에 남지 않게. 고르지 않은 묶음에서는 묶음을 고른다.
-                    Button {
-                        switch ReviewCutTap.action(isSelected: isSelected) {
-                        case .cut: model.cut(range, after: boundaries[offset])
-                        case .toggle: onToggle()
-                        }
-                    } label: {
-                        ZStack {
-                            dashed
-                                .opacity(isSelected ? 1 : 0.5)
-                            Label(String(localized: .reviewSplit), systemImage: "scissors")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(DSColor.brand)
-                                .padding(.horizontal, DSSpacing.s3)
-                                .padding(.vertical, DSSpacing.s1)
-                                .background(DSColor.surface, in: Capsule())
-                                .overlay(Capsule().stroke(DSColor.brand, lineWidth: DSStroke.hairline))
-                                .padding(.horizontal, DSSpacing.s2)
-                                .background(isSelected ? DSColor.brandTint : DSColor.surface)
-                                .opacity(isSelected ? 1 : 0)
-                                .scaleEffect(isSelected ? 1 : 0.6)
-                        }
-                        .frame(height: isSelected ? 44 : DSSpacing.s2 * 2 + 1)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .padding(DSSpacing.s3)
-        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: .reviewBundleAccessibility(texts.count, texts.joined(separator: " "))))
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { onToggle() }
-        .accessibilityActions {
-            if isSelected {
-                ForEach(Array(boundaries.enumerated()), id: \.offset) { offset, idx in
-                    Button(String(localized: .reviewCutAfter(offset + 1))) { model.cut(range, after: idx) }
-                }
-            }
-        }
-    }
-
-    private var dashed: some View {
-        DashedLine()
-            .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: DSStroke.hairline, dash: [3, 3]))
-            .frame(height: 1)
-    }
-
-    /// 체크 칸 폭. 묶음의 둘째 줄부터는 같은 폭을 비워 문장 첫 글자를 맞춘다.
-    private static let checkColumnWidth: CGFloat = 22
-
-    private func checkMark(_ isSelected: Bool) -> some View {
-        DSCheckMark(isOn: isSelected, font: nil)
-            .frame(width: Self.checkColumnWidth)
+            })
     }
 
     /// "묶기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
@@ -460,32 +407,6 @@ struct ReviewView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func rowLabel(
-        _ text: String, isSelected: Bool, tag: String?, style: SentenceStyle = .body
-    ) -> some View {
-        HStack(alignment: .top, spacing: DSSpacing.s3) {
-            checkMark(isSelected)
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                if let tag {
-                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
-                }
-                // 문장은 끝까지 보인다(REV-11).
-                // 문장 본문은 본명조(QA4-04).
-                if text.isEmpty {
-                    // 다시 들어와 문장을 받는 동안(QA7-01).
-                    Text(.reviewLoadingSentence).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
-                } else {
-                    Text(text)
-                        .sentenceStyle(style)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(DSSpacing.s3)
-        .background(isSelected ? DSColor.brandTint : DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
-    }
-
     /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).
     private var otherSentenceList: some View {
         let rows = model.pageRows
@@ -504,23 +425,11 @@ struct ReviewView: View {
                             rows[offset - 1].range, leftSelected: rows[offset - 1].isSelected, row.range,
                             rightSelected: row.isSelected, spacing: DSSpacing.s2)
                     }
-                    if row.sentences.count > 1 {
-                        bundleRow(
-                            range: row.range, texts: row.sentences.map(\.text),
-                            boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected,
-                            tag: row.tag,
-                            style: .body
-                        ) { model.tapSentence(idx: row.range.start) }
-                    } else {
-                        Button {
-                            model.tapSentence(idx: row.range.start)
-                        } label: {
-                            rowLabel(
-                                row.sentences.first?.text ?? "", isSelected: row.isSelected, tag: row.tag)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(row.isSelected ? .isSelected : [])
-                    }
+                    selectRow(
+                        range: row.range, texts: row.sentences.map(\.text),
+                        boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected, tag: row.tag,
+                        style: .body
+                    ) { model.tapSentence(idx: row.range.start) }
                 }
                 .transition(Self.rowTransition)
             }
@@ -699,16 +608,6 @@ private struct ReviewOriginalViewer: View {
         .glassEffect(in: .rect(cornerRadius: DSRadius.lg))
         .padding(.horizontal, DSSpacing.s3)
         .padding(.bottom, DSSpacing.s2)
-    }
-}
-
-/// 묶음 문장 사이 점선.
-private struct DashedLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return path
     }
 }
 

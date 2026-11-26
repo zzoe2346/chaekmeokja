@@ -132,7 +132,10 @@ private struct MySentencesContent: View {
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
-                        MySentenceCard(row: row)
+                        // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안).
+                        SentenceCard(
+                            text: row.text, source: row.sourceText, timeText: row.dateText, placement: .list,
+                            showAllTitle: nil)
                     }
                     .buttonStyle(.plain)
                     .listRowSeparator(.hidden)
@@ -193,36 +196,5 @@ private struct SearchField: ViewModifier {
         } else {
             content
         }
-    }
-}
-
-/// 문장 카드. 문장 최대 4줄, 아래 출처와 남긴 날 한 줄. 장식 따옴표와 색 막대는 두지 않는다(`D-Merged`, `Quote-Mark` 1안).
-struct MySentenceCard: View {
-    let row: MySentencesModel.Row
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(row.text)
-                .sentenceStyle(.sentence)
-                .foregroundStyle(DSColor.ink)
-                .multilineTextAlignment(.leading)
-                .lineLimit(4)
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                if let source = row.sourceText {
-                    Text(source)
-                }
-                Spacer(minLength: DSSpacing.s2)
-                Text(row.dateText)
-                    // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
-                    .layoutPriority(1)
-            }
-            .font(.caption)
-            .foregroundStyle(DSColor.inkSecondary)
-        }
-        .padding(.horizontal, DSSpacing.s5)
-        .padding(.vertical, DSSpacing.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-        .contentShape(Rectangle())
     }
 }

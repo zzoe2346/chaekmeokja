@@ -179,19 +179,6 @@ struct CopyMovedWordingTests {
     }
 
     @Test(
-        "SEO-161 V46 (REV-04 V6) ReviewView의 bundleRow 본문에 Label(String(localized: .reviewSplit), systemImage: \"scissors\") 1번, Text(.reviewSplit) 0번. 대조군: 같은 본문에 .scaleEffect(isSelected ? 1 : 0.6) 1번, dashed 1번 이상"
-    )
-    func cutCapsuleHasScissors() throws {
-        let review = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
-        let bundle = try #require(MovedCopy.block(after: "func bundleRow(", in: review), "bundleRow 본문 없음")
-        #expect(
-            MovedCopy.count(of: "Label(String(localized: .reviewSplit), systemImage: \"scissors\")", in: bundle) == 1)
-        #expect(MovedCopy.count(of: "Text(.reviewSplit)", in: bundle) == 0)
-        #expect(MovedCopy.count(of: ".scaleEffect(isSelected ? 1 : 0.6)", in: bundle) == 1)
-        #expect(MovedCopy.count(of: "dashed", in: bundle) >= 1)
-    }
-
-    @Test(
         "SEO-161 V47 (ACT-02 V9) ActionSuggestView에 Button(String(localized: .actionSuggestSkip)) 2번, 앱·DesignSystem 문자열과 카탈로그에 \"넘기기\" 0번. 대조군: 되짚어 보기 건너뛰기 kind: .unreadable 1번"
     )
     func skipWording() throws {

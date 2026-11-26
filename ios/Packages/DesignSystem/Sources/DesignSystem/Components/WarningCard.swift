@@ -1,7 +1,24 @@
 import SwiftUI
 
 /// 한 번 더 손봐야 할 때만 띄우는 안내 카드와 해결 버튼. 주요 버튼은 하나다.
+/// 화면 문구는 갖지 않는다. 앱이 `Copy`로 넘긴다.
 public struct WarningCard: View {
+    /// 앱이 넘기는 문구.
+    public struct Copy: Sendable {
+        public let title: String
+        public let message: String
+        public let primaryTitle: String
+        /// 보조 동작 글자. 없는 보조 동작은 빈 글자로 보인다.
+        public let secondaryTitles: [Secondary: String]
+
+        public init(title: String, message: String, primaryTitle: String, secondaryTitles: [Secondary: String]) {
+            self.title = title
+            self.message = message
+            self.primaryTitle = primaryTitle
+            self.secondaryTitles = secondaryTitles
+        }
+    }
+
     public enum Kind: Equatable, Sendable {
         /// 흐린 사진(촬영 직후)
         case blurry
@@ -14,22 +31,6 @@ public struct WarningCard: View {
             case .unreadable: "eye.slash"
             }
         }
-
-        public var title: String {
-            switch self {
-            case .blurry: "흐리게 찍혔어요"
-            case .unreadable: "글자를 잘 읽지 못했어요"
-            }
-        }
-
-        public var message: String {
-            switch self {
-            case .blurry: "다시 찍을까요?"
-            case .unreadable: "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?"
-            }
-        }
-
-        public var primaryTitle: String { "다시 찍기" }
 
         /// 보조 동작. 순서대로 보인다.
         public var secondaries: [Secondary] {
@@ -44,14 +45,6 @@ public struct WarningCard: View {
         case useAsIs
         case typeManually
         case skip
-
-        public var title: String {
-            switch self {
-            case .useAsIs: "그대로 쓰기"
-            case .typeManually: "직접 입력하기"
-            case .skip: "건너뛰기"
-            }
-        }
     }
 
     public struct Parts {
@@ -63,17 +56,20 @@ public struct WarningCard: View {
     }
 
     let kind: Kind
+    let copy: Copy
     let disabledSecondaries: Set<Secondary>
     let onPrimary: @MainActor () -> Void
     let onSecondary: @MainActor (Secondary) -> Void
 
     public init(
         kind: Kind,
+        copy: Copy,
         disabledSecondaries: Set<Secondary> = [],
         onPrimary: @escaping @MainActor () -> Void,
         onSecondary: @escaping @MainActor (Secondary) -> Void
     ) {
         self.kind = kind
+        self.copy = copy
         self.disabledSecondaries = disabledSecondaries
         self.onPrimary = onPrimary
         self.onSecondary = onSecondary
@@ -83,11 +79,13 @@ public struct WarningCard: View {
         let onSecondary = onSecondary
         return Parts(
             iconSymbol: kind.iconSymbol,
-            title: kind.title,
-            message: kind.message,
-            primary: DSPartAction(title: kind.primaryTitle, perform: onPrimary),
+            title: copy.title,
+            message: copy.message,
+            primary: DSPartAction(title: copy.primaryTitle, perform: onPrimary),
             secondaries: kind.secondaries.map { secondary in
-                DSPartAction(title: secondary.title, isEnabled: !disabledSecondaries.contains(secondary)) {
+                DSPartAction(
+                    title: copy.secondaryTitles[secondary] ?? "", isEnabled: !disabledSecondaries.contains(secondary)
+                ) {
                     onSecondary(secondary)
                 }
             }
@@ -114,8 +112,7 @@ public struct WarningCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(DSColor.warning)
-            .padding(DSSpacing.s4)
-            .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.lg))
+            .wrapInWarningBox()
             .accessibilityElement(children: .combine)
 
             VStack(spacing: DSSpacing.s2) {
@@ -133,5 +130,36 @@ public struct WarningCard: View {
                 }
             }
         }
+    }
+}
+
+/// 경고 바탕(`warning-tint`) 상자. 안 내용은 쓰는 화면이 정한다.
+public struct DSWarningBox<Content: View>: View {
+    public enum Size: Equatable, Sendable {
+        /// 카드: 안쪽 여백 s4, 큰 모서리.
+        case regular
+        /// 한 줄 띠: 안쪽 여백 s3, 중간 모서리.
+        case compact
+    }
+
+    let size: Size
+    let content: Content
+
+    public init(size: Size = .regular, @ViewBuilder content: () -> Content) {
+        self.size = size
+        self.content = content()
+    }
+
+    public var body: some View {
+        content
+            .padding(size == .regular ? DSSpacing.s4 : DSSpacing.s3)
+            .background(
+                DSColor.warningTint, in: .rect(cornerRadius: size == .regular ? DSRadius.lg : DSRadius.md))
+    }
+}
+
+extension View {
+    fileprivate func wrapInWarningBox() -> some View {
+        DSWarningBox { self }
     }
 }
