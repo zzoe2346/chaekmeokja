@@ -95,8 +95,9 @@ final class ActionDetailModel {
             localized: .actionDetailSavedDate(RelativeDay.dayText(for: action.savedAt, now: now, timeZone: timeZone)))
     }
 
+    /// 출처 문장 카드. 다른 화면에서 그 문장을 고치거나 지웠으면 `DataStore`의 값을 덧씌운다(다시 받지 않는다).
     var sourceCards: [SourceCard] {
-        (action?.sources ?? []).enumerated().map { index, source in
+        (action?.sources ?? []).map(overlaid).enumerated().map { index, source in
             let label =
                 source.page.map { String(localized: .actionDetailSourceLabel(source.bookTitle, String($0))) }
                 ?? source.bookTitle
@@ -108,6 +109,20 @@ final class ActionDetailModel {
                 highlightId: source.deleted ? nil : source.highlightId
             )
         }
+    }
+
+    private func overlaid(_ source: ActionSource) -> ActionSource {
+        guard let highlightId = source.highlightId, !source.deleted else { return source }
+        if store.isHighlightDeleted(id: highlightId) {
+            return ActionSource(
+                highlightId: nil, text: nil, page: source.page, bookTitle: source.bookTitle, deleted: true)
+        }
+        guard let stored = store.highlight(id: highlightId) else { return source }
+        var source = source
+        source.text = stored.text
+        source.page = stored.page
+        if let title = stored.book?.title { source.bookTitle = title }
+        return source
     }
 
     var statusButtonTitle: String {
