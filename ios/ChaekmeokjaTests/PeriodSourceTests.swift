@@ -14,8 +14,9 @@ struct PeriodSourceTests {
         let offenders = try lines.filter { try Self.periodMatches(in: $0.line) > 0 }.map { "\($0.file): \($0.line)" }
         #expect(offenders.isEmpty, "한글 뒤 마침표로 끝나는 문자열: \(offenders)")
 
-        // 대조군: 같은 셈이 물음표로 끝나는 문자열은 찾는다.
-        let questions = lines.map { Self.count(of: "어떻게 할까요?\"", in: $0.line) }.reduce(0, +)
+        // 대조군: 같은 셈이 물음표로 끝나는 문자열은 찾는다. DS 문구가 카탈로그로 옮겨 가(SEO-172) 그 글자는 Gallery 견본에 있다.
+        let questions = try Self.scopeLines(includingGallery: true)
+            .map { Self.count(of: "어떻게 할까요?\"", in: $0.line) }.reduce(0, +)
         #expect(questions == 1)
 
         // 대조군: Gallery를 넣으면 찾는다.
