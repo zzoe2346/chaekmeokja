@@ -93,7 +93,7 @@ struct ActionSuggestView: View {
                 if let detail = model.statusDetail {
                     Text(detail).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                 }
-                Button(String(localized: .actionSuggestRetry)) { Task { await model.retry() } }
+                Button(ErrorText.retry) { Task { await model.retry() } }
                     .dsSecondary()
             }
         }

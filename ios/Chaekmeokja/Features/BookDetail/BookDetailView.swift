@@ -26,7 +26,7 @@ struct BookDetailView: View {
             if let model {
                 BookDetailContent(model: model)
             } else {
-                ProgressView()
+                DSLoadingState()
             }
         }
         // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다(QA10-06).
@@ -115,24 +115,14 @@ private struct BookDetailContent: View {
     private var phaseContent: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .notFound:
-            ContentUnavailableView {
-                Label(model.notFoundMessage ?? "", systemImage: "questionmark.circle")
-            } actions: {
+            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "questionmark.circle") {
                 Button(String(localized: .bookDetailBack)) { dismiss() }
                     .dsPrimary()
             }
         case .failed:
-            ContentUnavailableView {
-                Label(model.failureMessage ?? "", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(.bookDetailRetryLater)
-            } actions: {
-                Button(String(localized: .bookDetailRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
+            LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
                 .safeAreaInset(edge: .bottom) { startReadingBar }
@@ -283,7 +273,7 @@ private struct BookDetailContent: View {
     }
 
     private var highlightsRetryButton: some View {
-        Button(String(localized: .bookDetailRetry)) { Task { await model.retryHighlights() } }
+        Button(ErrorText.retry) { Task { await model.retryHighlights() } }
             .foregroundStyle(DSColor.brand)
     }
 

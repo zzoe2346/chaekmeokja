@@ -140,7 +140,7 @@ struct ReviewLoadTests {
         await failing.model.onAppear()
 
         #expect(failing.model.loadState == .failed)
-        #expect(failing.model.loadMessage == "불러오지 못했어요")
+        #expect(failing.model.loadMessage == "되짚어 볼 문장을 불러오지 못했어요")
         #expect(failing.model.photos.isEmpty)
 
         failingAPI.script(

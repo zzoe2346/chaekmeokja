@@ -75,26 +75,14 @@ struct ActionListView: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .failed, .notFound:
             if let failure = model.failure {
-                ContentUnavailableView {
-                    Label(failure.title, systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(failure.detail ?? "")
-                } actions: {
-                    Button(String(localized: .actionListRetry)) { Task { await model.retry() } }
-                        .dsPrimary()
-                }
+                LoadFailedState(title: failure.title) { Task { await model.retry() } }
             }
         case .loaded:
             if let empty = model.emptyState {
-                ContentUnavailableView {
-                    Label(empty.title, systemImage: "checklist")
-                } description: {
-                    Text(empty.detail ?? "")
-                } actions: {
+                DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "checklist") {
                     // 빈 상태에서 다음 할 일로 잇는다(QA8-05). 독서 시작은 서재 아래 버튼이 맡는다.
                     if model.bookId == nil {
                         Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .library }
