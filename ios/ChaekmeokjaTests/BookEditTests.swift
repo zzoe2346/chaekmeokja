@@ -76,7 +76,7 @@ struct BookEditTests {
         #expect(duplicate.recorder.bookChangedCount == 0)
     }
 
-    @Test("LIB-05 V26b 저자 \"김 작가\"로 저장 → 본문 author \"김 작가\" / 422 → 서버 message, 시트 그대로")
+    @Test("LIB-05 V26b 저자 \"김 작가\"로 저장 → 본문 author \"김 작가\" / 422 → 입력한 내용을 확인해 주세요, 시트 그대로")
     func editSheetSetsAuthorAndShowsValidation() async throws {
         let api = FakeBookEditAPI(updates: [
             .success(Fixtures.book(title: "아주 작은 습관의 힘", author: "김 작가"))
@@ -97,7 +97,7 @@ struct BookEditTests {
         #expect(harness.model.authorText == "김 작가")
         #expect(!harness.model.isEditSheetPresented)
 
-        // 422 → 서버 message
+        // 422 → 앱 문구
         let invalidAPI = FakeBookEditAPI(updates: [.failure(Edit.validation)])
         let invalid = BookEditHarness(
             book: Fixtures.book(title: "아주 작은 습관의 힘", author: nil),
@@ -110,7 +110,7 @@ struct BookEditTests {
         await invalid.model.saveEdit()
 
         #expect(invalidAPI.updateCalls.count == 1)
-        #expect(invalid.model.editError == "제목은 100자까지 쓸 수 있어요")
+        #expect(invalid.model.editError == "입력한 내용을 확인해 주세요")
         #expect(invalid.model.isEditSheetPresented)
         #expect(invalid.model.editTitle == "아주 긴 제목")
         #expect(invalid.model.editAuthor == "김 작가")

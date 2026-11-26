@@ -270,7 +270,7 @@ struct LibraryFirstBookTests {
     @Test(
         """
         LIB-08 V7 409 BOOK_DUPLICATE(bk_9) → "이미 서재에 있는 책이에요", canTapStartButton false, 그 책으로 독서 시작 → \
-        POST /sessions bk_9 / 422 → "제목이 너무 길어요", POST /sessions 0번 \
+        POST /sessions bk_9 / 422 → "입력한 내용을 확인해 주세요", POST /sessions 0번 \
         / 201 뒤 POST /sessions 연결 실패 → startReadingHint "인터넷에 연결되어 있지 않아요", GET /library 1번 더
         """
     )
@@ -312,7 +312,7 @@ struct LibraryFirstBookTests {
         await rejected.model.tapStartButton()
         await BookPickerWaiting.settle()
 
-        #expect(rejected.model.firstBook.message == "제목이 너무 길어요")
+        #expect(rejected.model.firstBook.message == "입력한 내용을 확인해 주세요")
         #expect(rejected.sessionStartAPI.callCount == 0)
 
         // 201 뒤 세션 시작 연결 실패

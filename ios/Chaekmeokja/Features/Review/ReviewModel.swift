@@ -760,12 +760,13 @@ final class ReviewModel {
             savedSelections[photo.photoId] = selection
             message = nil
             return .saved
-        } catch APIError.server(409, "SESSION_CLOSED", _) {
+        } catch  where ServerErrorCode(error) == .sessionClosed {
             onClose()
             return .sessionClosed
-        } catch APIError.server(409, "REVIEW_NOT_READY", _), APIError.server(409, "INVALID_STATE", _),
-            APIError.server(422, _, _)
-        {
+        } catch APIError.server(422, _, _) {
+            await fetch(conditional: false)
+            return .reloaded
+        } catch  where [.reviewNotReady, .invalidState].contains(ServerErrorCode(error)) {
             await fetch(conditional: false)
             return .reloaded
         } catch {
@@ -835,11 +836,11 @@ final class ReviewModel {
             onRoute(next == .action ? .action(sessionId: sessionId) : .summary(sessionId: sessionId))
         } catch APIError.network {
             message = ErrorText.offline
-        } catch APIError.server(409, "IDEMPOTENCY_IN_PROGRESS", _) {
-            message = ErrorText.retryLater
-        } catch APIError.server(409, "REVIEW_NOT_READY", _), APIError.server(409, "INVALID_STATE", _) {
+        } catch  where ServerErrorCode(error) == .idempotencyInProgress {
+            message = ErrorText.message(for: error)
+        } catch  where [.reviewNotReady, .invalidState].contains(ServerErrorCode(error)) {
             await fetch(conditional: false)
-        } catch APIError.server(409, "SESSION_CLOSED", _) {
+        } catch  where ServerErrorCode(error) == .sessionClosed {
             // 다른 기기에서 마쳤다. 이 세션 키는 더 쓰지 않는다.
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)
             onClose()

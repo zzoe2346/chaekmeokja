@@ -19,7 +19,7 @@ final class FakeSettingsAPI: SettingsAPI, Sendable {
         var held: [CheckedContinuation<Void, Never>] = []
     }
 
-    static let noReply = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+    static let noReply = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
 
     private let state: Mutex<State>
     private let holdResponses: Bool
@@ -80,7 +80,7 @@ final class FakeSettingsAPI: SettingsAPI, Sendable {
 }
 
 enum SettingsChangeFixtures {
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     static func settings(reviewEnabled: Bool = true, reviewTime: String = "21:00", hidePreview: Bool) -> UserSettings {
         UserSettings(reviewEnabled: reviewEnabled, reviewTime: reviewTime, hidePreview: hidePreview)

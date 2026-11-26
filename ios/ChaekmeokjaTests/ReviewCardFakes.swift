@@ -62,7 +62,7 @@ enum ReviewCardFixtures {
     /// 2026-11-08 10:00(Asia/Seoul)
     static let now = date("2026-11-08T10:00:00+09:00")
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "문장을 찾을 수 없어요")
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
     static let book = HighlightBookLabel(id: "bk_A", title: "[책 제목]")
 
     static func date(_ text: String) -> Date {

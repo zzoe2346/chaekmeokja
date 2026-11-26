@@ -24,7 +24,7 @@ private func yieldSome() async {
 @MainActor
 struct SettingsChangeTests {
     @Test(
-        "SET-01 V10 PATCH 500 → 토글이 앞 값, 띠 \"바꾸지 못했어요. 다시 해 주세요\" / 422 → 서버 message"
+        "SET-01 V10 PATCH 500 → 토글이 앞 값, 띠 \"바꾸지 못했어요. 다시 해 주세요\" / 422 → 입력한 내용을 확인해 주세요"
     )
     func failedChangeRevertsAndShowsBanner() async throws {
         // 숨기기 켬에 500
@@ -52,7 +52,7 @@ struct SettingsChangeTests {
         #expect(review.model.reviewEnabled == true)
         #expect(review.model.banner == "바꾸지 못했어요. 다시 해 주세요")
 
-        // 422 → 서버 message
+        // 422 → 앱 문구
         let invalid = await SettingsChangeHarness.loaded(
             SettingsScreenFixtures.me(reviewEnabled: true, hidePreview: false),
             settingsAPI: FakeSettingsAPI(
@@ -64,7 +64,7 @@ struct SettingsChangeTests {
 
         #expect(invalid.settingsAPI.callCount == 1)
         #expect(invalid.model.hidePreview == false)
-        #expect(invalid.model.banner == "설정 값을 확인해 주세요")
+        #expect(invalid.model.banner == "입력한 내용을 확인해 주세요")
     }
 
     @Test(

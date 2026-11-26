@@ -71,11 +71,11 @@ struct HighlightDetailStoreTests {
     }
 
     @Test(
-        "SEO-165 V8 저장 422 → 서버 message, 시트 그대로, store의 hl_2 \"문장 2\" 그대로 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\", store 그대로. 대조군: 다시 저장 200 → store \"새 글\""
+        "SEO-165 V8 저장 422 → 입력한 내용을 확인해 주세요, 시트 그대로, store의 hl_2 \"문장 2\" 그대로 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\", store 그대로. 대조군: 다시 저장 200 → store \"새 글\""
     )
     func editFailureKeepsStore() async throws {
         for (error, message) in [
-            (Self.validationFailed, "문장은 2000자까지 쓸 수 있어요"), (Self.offline, "인터넷에 연결되어 있지 않아요"),
+            (Self.validationFailed, "입력한 내용을 확인해 주세요"), (Self.offline, "인터넷에 연결되어 있지 않아요"),
         ] {
             let server = StoreFakeHighlightServer(StoreFixtures.highlights)
             server.scriptEdit(.failure(error))
@@ -167,11 +167,11 @@ struct HighlightDetailStoreTests {
     }
 
     @Test(
-        "SEO-165 V11 쪽수 저장 422 → 서버 message, store 쪽수 2 그대로 / 409 → \"지금은 쪽수를 고칠 수 없어요\", store 그대로. 대조군: 같은 화면에서 다시 저장 200 → store 쪽수 200"
+        "SEO-165 V11 쪽수 저장 422 → 입력한 내용을 확인해 주세요, store 쪽수 2 그대로 / 409 → \"지금은 쪽수를 고칠 수 없어요\", store 그대로. 대조군: 같은 화면에서 다시 저장 200 → store 쪽수 200"
     )
     func pageFailureKeepsStore() async throws {
         for (error, message) in [
-            (Self.invalidPage, "쪽수는 1에서 9999 사이로 적어 주세요"), (Self.pageConflict, "지금은 쪽수를 고칠 수 없어요"),
+            (Self.invalidPage, "입력한 내용을 확인해 주세요"), (Self.pageConflict, "지금은 쪽수를 고칠 수 없어요"),
         ] {
             let server = StoreFakeHighlightServer(StoreFixtures.highlights)
             let store = try await Self.loadedStore(server)
@@ -382,7 +382,7 @@ private final class StorePagePhotosAPI: PhotosAPI, Sendable {
     }
 
     func imageURL(photoId: String) async throws -> PhotoImageURL {
-        throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+        throw APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
     }
 
     func changePageNumber(photoId: String, page: Int?) async throws -> Int? {
@@ -391,7 +391,7 @@ private final class StorePagePhotosAPI: PhotosAPI, Sendable {
             let number = state.calls.count
             let result: Result<Int?, APIError>
             if state.results.isEmpty {
-                result = .failure(APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요"))
+                result = .failure(APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요"))
             } else {
                 result = state.results.count > 1 ? state.results.removeFirst() : state.results[0]
             }

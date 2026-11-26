@@ -100,7 +100,7 @@ enum ReadingFixtures {
     static let tenOClock = date("2026-11-09T10:00:00Z")
     static let offline = APIError.network(.notConnectedToInternet)
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "찾을 수 없어요")
-    static let noReply = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+    static let noReply = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
 
     static func date(_ text: String) -> Date {
         ISO8601DateFormatter().date(from: text)!

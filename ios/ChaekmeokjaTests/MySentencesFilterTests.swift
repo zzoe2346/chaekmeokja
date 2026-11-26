@@ -420,7 +420,7 @@ struct MySentencesFilterTests {
             ])
     }
 
-    @Test("MY-02 V14 검색 결과 빔 → \"찾는 문장이 없어요\" / 검색 중 머리 \"검색 결과\" / 422 → 검색 칸 아래 서버 message")
+    @Test("MY-02 V14 검색 결과 빔 → \"찾는 문장이 없어요\" / 검색 중 머리 \"검색 결과\" / 422 → 검색 칸 아래 입력한 내용을 확인해 주세요")
     func showsSearchEmptyHeaderAndError() async throws {
         let api = allBooksAPI()
         api.respond(query: "없는낱말", with: .success(Fixtures.page([])))
@@ -449,6 +449,6 @@ struct MySentencesFilterTests {
         await harness.model.searchTextChanged("아주긴검색어")
 
         #expect(harness.highlightsAPI.calls.last == HighlightListCall(bookId: nil, query: "아주긴검색어", cursor: nil))
-        #expect(harness.model.searchError == "검색어는 100자까지 쓸 수 있어요")
+        #expect(harness.model.searchError == "입력한 내용을 확인해 주세요")
     }
 }

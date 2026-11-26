@@ -461,10 +461,9 @@ final class BookDetailModel {
             statusError = nil
             deleteError = nil
             onBookChanged()
-        } catch APIError.server(status: 409, code: "BOOK_DUPLICATE", _) {
-            editTitleError = String(localized: .bookDetailEditDuplicate)
-        } catch APIError.server(status: 422, _, let message) {
-            editError = message
+        } catch  where ServerErrorCode(error) == .bookDuplicate {
+            // 제목 칸 아래에 보인다.
+            editTitleError = ErrorText.message(for: error, on: .bookEdit)
         } catch {
             editError = ErrorText.message(for: error, failed: .edit)
         }
@@ -498,10 +497,10 @@ final class BookDetailModel {
             try await store.deleteBook(id: id)
             onBookChanged()
             onDeleted()
-        } catch APIError.server(status: 409, code: "BOOK_HAS_OPEN_SESSION", _) {
+        } catch  where ServerErrorCode(error) == .bookHasOpenSession {
             openSessionAlert = Alert(
                 title: String(localized: .bookDetailDeleteOpenSessionTitle),
-                message: String(localized: .bookDetailDeleteOpenSessionMessage))
+                message: ErrorText.message(for: error, on: .bookDelete))
         } catch {
             deleteError = String(localized: .bookDetailDeleteFailed)
         }

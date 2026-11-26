@@ -59,7 +59,7 @@ final class EditFakeHighlightAPI: HighlightEditAPI, Sendable {
                 return (
                     state.calls.count == 1,
                     Result<HighlightDetail, APIError>.failure(
-                        APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요"))
+                        APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요"))
                 )
             }
             let result = state.results.count > 1 ? state.results.removeFirst() : state.results[0]
@@ -79,11 +79,11 @@ final class EditFakeHighlightAPI: HighlightEditAPI, Sendable {
     }
 
     func aiCorrection(id: String) async throws -> AICorrection {
-        throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+        throw APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
     }
 
     func delete(id: String) async throws {
-        throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+        throw APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
     }
 }
 

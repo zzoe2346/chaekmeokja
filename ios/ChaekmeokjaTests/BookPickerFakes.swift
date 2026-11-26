@@ -101,7 +101,7 @@ enum BookPickerFixtures {
 
     static let offline = APIError.network(.notConnectedToInternet)
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "찾을 수 없어요")
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     /// 읽는 책 `bk_<시작>`부터 `count`권. 첫 책만 `firstLastReadAt`을 갖는다.
     static func readingBooks(from start: Int = 1, count: Int, firstLastReadAt: Date?) -> [Book] {

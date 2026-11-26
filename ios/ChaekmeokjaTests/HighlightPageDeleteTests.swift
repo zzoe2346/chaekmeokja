@@ -93,9 +93,9 @@ struct HighlightPageDeleteTests {
         #expect(harness.model.detail?.page == 200)
     }
 
-    @Test("MY-05 V34 422 → 서버 message 알림, 상세 그대로 / 409 → \"지금은 쪽수를 고칠 수 없어요\"")
+    @Test("MY-05 V34 422 → 입력한 내용을 확인해 주세요 알림, 상세 그대로 / 409 → \"지금은 쪽수를 고칠 수 없어요\"")
     func showsPageErrors() async throws {
-        // 422 → 서버 message
+        // 422 → 앱 문구
         let invalid = PageDeleteHarness(
             detail: detail(),
             photosAPI: PageDeleteFakePhotosAPI(results: [.failure(PageDeleteFixtures.invalidPage)])
@@ -107,7 +107,7 @@ struct HighlightPageDeleteTests {
 
         #expect(invalid.photosAPI.callCount == 1)
         #expect(invalid.model.isPageErrorPresented)
-        #expect(invalid.model.pageError == "쪽수는 1에서 9999 사이로 적어 주세요")
+        #expect(invalid.model.pageError == "입력한 내용을 확인해 주세요")
         #expect(invalid.model.detail == detail())
         #expect(invalid.model.dateLine == "132쪽, 10월 24일에 먹음" || invalid.model.dateLine == "10월 24일")
 

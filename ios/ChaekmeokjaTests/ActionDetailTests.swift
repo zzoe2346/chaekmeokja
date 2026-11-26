@@ -172,7 +172,7 @@ struct ActionDetailTests {
     }
 
     @Test(
-        "MY-08 V17 문구 고치기: \"  새 문구  \" → PATCH 본문 {content: \"새 문구\"}, status 키 없음, 200 → 새 문구 / 공백만 → 저장 꺼짐 / actionContentMaxLength(5로 둠) 5자 → 켜짐, 6자 → 꺼짐 / 422 → 서버 message, 입력 그대로"
+        "MY-08 V17 문구 고치기: \"  새 문구  \" → PATCH 본문 {content: \"새 문구\"}, status 키 없음, 200 → 새 문구 / 공백만 → 저장 꺼짐 / actionContentMaxLength(5로 둠) 5자 → 켜짐, 6자 → 꺼짐 / 422 → 입력한 내용을 확인해 주세요, 입력 그대로"
     )
     func editsContent() async throws {
         let api = FakeActionsAPI(
@@ -209,7 +209,7 @@ struct ActionDetailTests {
         #expect(harness.model.isEditing == false)
         #expect(harness.model.editError == nil)
 
-        // 422 → 서버 message, 입력 그대로
+        // 422 → 앱 문구, 입력 그대로
         let invalidAPI = FakeActionsAPI(
             todo: [],
             updates: [.failure(ActionDetailFixtures.validation)],
@@ -223,7 +223,7 @@ struct ActionDetailTests {
         await invalid.model.saveEdit()
 
         #expect(invalidAPI.updateCalls == [ActionUpdateCall(id: "act_1", content: "새 문구", status: nil)])
-        #expect(invalid.model.editError == "해보기는 5자까지 쓸 수 있어요")
+        #expect(invalid.model.editError == "입력한 내용을 확인해 주세요")
         #expect(invalid.model.isEditing == true)
         #expect(invalid.model.editText == "새 문구")
         #expect(invalid.model.content == "오늘 2분만 읽기")

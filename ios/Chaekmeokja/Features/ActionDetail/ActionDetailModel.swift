@@ -246,8 +246,6 @@ final class ActionDetailModel {
             loadNumber += 1
             isEditing = false
             editError = nil
-        } catch APIError.server(status: 422, _, let message) {
-            editError = message
         } catch {
             editError = ErrorText.message(for: error, failed: .edit)
         }

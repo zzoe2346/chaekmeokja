@@ -35,7 +35,7 @@ final class FakeBookListAPI: BooksAPI, Sendable {
         try state.withLock { state in
             state.calls.append(BookListCall(status: status, cursor: cursor, limit: limit))
             guard var pages = state.pages[status], !pages.isEmpty else {
-                throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 쪽이 없어요")
+                throw APIError.server(status: 500, code: "INTERNAL", message: "넣은 쪽이 없어요")
             }
             let page = pages.removeFirst()
             state.pages[status] = pages

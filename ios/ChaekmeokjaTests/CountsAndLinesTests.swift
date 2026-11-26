@@ -77,7 +77,7 @@ struct CountsAndLinesTests {
 
         // 대조군: 500
         let failAPI = FakeBookEditAPI(deletes: [
-            APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+            APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
         ])
         let fail = BookEditHarness(bookEditAPI: failAPI)
         await fail.model.onAppear()
