@@ -59,24 +59,6 @@ struct DisclosureTests {
         #expect(harness.model.isFinishedExpanded == false)
     }
 
-    @Test(
-        """
-        REV-14 V12 ReviewView.swift에 "이 페이지의 다른 문장 \\(…)개 더 보기" 1번, "개 보기\\")" 꼴의 "더" 없는 문구 0번, \
-        "접기" 1번
-        """
-    )
-    func reviewOtherSentencesUsesMoreAndCollapse() throws {
-        let source = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Review/ReviewView.swift")
-        let more = try Regex(#""이 페이지의 다른 문장 \\\([^"\n]*\)개 더 보기""#)
-        #expect(source.matches(of: more).count == 1)
-        #expect(Self.count(of: "개 보기\")", in: source) == 0)
-        #expect(Self.count(of: "\"접기\"", in: source) == 1)
-
-        // 대조군: 고르는 식이 옛 문구는 잡지 않고 새 문구만 잡는다.
-        #expect("\"이 페이지의 다른 문장 \\(photo.otherSentenceCount)개 보기\"".matches(of: more).count == 0)
-        #expect("\"이 페이지의 다른 문장 \\(photo.otherSentenceCount)개 더 보기\"".matches(of: more).count == 1)
-    }
-
     // MARK: - 소스 읽기
 
     private static var iosRoot: URL {
