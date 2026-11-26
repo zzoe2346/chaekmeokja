@@ -167,6 +167,44 @@
                     ]
                 ),
                 Section(
+                    component: "DSEmptyState",
+                    file: "DSStateViews",
+                    cells: [
+                        Cell("제목과 설명") {
+                            DSEmptyState(
+                                title: "아직 해볼 것이 없어요", detail: "독서를 마치면 해볼 것을 골라요",
+                                systemImage: "checklist")
+                        },
+                        Cell("다음 할 일 버튼") {
+                            DSEmptyState(title: "아직 남긴 문장이 없어요", systemImage: "quote.opening") {
+                                Button("서재로 가기") {}.dsSecondary()
+                            }
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSErrorState",
+                    file: "DSStateViews",
+                    cells: [
+                        Cell("다시 해 보기") {
+                            DSErrorState(title: "서재를 불러오지 못했어요", message: "잠시 뒤에 다시 해 주세요", retryTitle: "다시 해 보기") {}
+                        },
+                        Cell("보조 버튼 있음") {
+                            DSErrorState(
+                                title: "문장을 불러오지 못했어요", message: "잠시 뒤에 다시 해 주세요", retryTitle: "다시 해 보기",
+                                secondary: DSPartAction(title: "확인") {}
+                            ) {}
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSLoadingState",
+                    file: "DSStateViews",
+                    cells: [
+                        Cell("불러오는 중") { DSLoadingState().frame(height: 80) }
+                    ]
+                ),
+                Section(
                     component: "SentenceText",
                     cells: [
                         Cell("큰 문장") { SentenceText(Sample.short, style: .quoteHero, color: .ink) },
