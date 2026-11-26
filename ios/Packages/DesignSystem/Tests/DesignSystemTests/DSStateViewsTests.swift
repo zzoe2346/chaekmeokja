@@ -7,10 +7,7 @@ import Testing
 @Suite
 struct DSStateViewsTests {
     @Test(
-        """
-        SEO-171 V1 컴포넌트 보기 → DSEmptyState, DSErrorState, DSLoadingState 묶음이 file DSStateViews로 있고 \
-        칸이 1개 이상씩. 대조군: 없는 컴포넌트 이름은 묶음 없음
-        """
+        "SEO-171 V1 컴포넌트 보기 → DSEmptyState, DSErrorState, DSLoadingState 묶음이 file DSStateViews로 있고 칸이 1개 이상씩. 대조군: 없는 컴포넌트 이름은 묶음 없음"
     )
     func gallerySectionsExist() throws {
         let sections = ComponentGallery.sections
@@ -24,10 +21,7 @@ struct DSStateViewsTests {
     }
 
     @Test(
-        """
-        SEO-171 V6 DSErrorState → 넘긴 제목, 본문, 버튼 이름 그대로, 기본 그림 exclamationmark.triangle, secondary nil, \
-        버튼을 누르면 onRetry 1번 / secondary를 누르면 그 동작 1번, onRetry 0번
-        """
+        "SEO-171 V6 DSErrorState → 넘긴 제목, 본문, 버튼 이름 그대로, 기본 그림 exclamationmark.triangle, secondary nil, 버튼을 누르면 onRetry 1번 / secondary를 누르면 그 동작 1번, onRetry 0번"
     )
     func errorStatePartsAndTaps() throws {
         var retries = 0
@@ -60,10 +54,7 @@ struct DSStateViewsTests {
     }
 
     @Test(
-        """
-        SEO-171 V7 DSEmptyState → 넘긴 제목, 설명, 그림 그대로이고 설명 없이 만들면 detail nil, \
-        actions를 넘겨도 parts에 누를 곳 값 없음. 대조군: DSErrorState parts에는 누를 곳 값이 있음
-        """
+        "SEO-171 V7 DSEmptyState → 넘긴 제목, 설명, 그림 그대로이고 설명 없이 만들면 detail nil, actions를 넘겨도 parts에 누를 곳 값 없음. 대조군: DSErrorState parts에는 누를 곳 값이 있음"
     )
     func emptyStateHasNoRetry() {
         let parts = DSEmptyState(title: "아직 해볼 것이 없어요", detail: "문장을 남기면 제안해요", systemImage: "checklist")

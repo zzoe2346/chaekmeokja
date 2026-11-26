@@ -24,11 +24,7 @@ struct StateViewsSourceTests {
     ]
 
     @Test(
-        """
-        SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, \
-        LaunchFailedView는 LoadFailedState 1번에 제목 .launchFailedTitle과 wifi.slash. \
-        대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상
-        """
+        "SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, LaunchFailedView는 LoadFailedState 1번에 제목 .launchFailedTitle과 wifi.slash. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
     )
     func featuresUseStateComponents() throws {
         let result = try StateViewsSupport.featuresUsingContentUnavailable()
@@ -54,11 +50,7 @@ struct StateViewsSourceTests {
     }
 
     @Test(
-        """
-        SEO-171 V13 화면 전체 에러가 있는 12개 화면마다 LoadFailedState( 1번 이상, \
-        Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, \
-        오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상
-        """
+        "SEO-171 V13 화면 전체 에러가 있는 12개 화면마다 LoadFailedState( 1번 이상, Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
     )
     func loadFailedScreensUseSharedState() throws {
         for path in Self.loadFailedScreens {
@@ -82,10 +74,7 @@ struct StateViewsSourceTests {
     }
 
     @Test(
-        """
-        SEO-171 V9 작은 다시 해 보기 버튼을 둔 CaptureView·ReadingView·ActionSuggestView·BookDetailView·MySentencesView에 \
-        ErrorText.retry 1번 이상씩. 대조군: ErrorText.retryLater만 쓴 글은 0번
-        """
+        "SEO-171 V9 작은 다시 해 보기 버튼을 둔 CaptureView·ReadingView·ActionSuggestView·BookDetailView·MySentencesView에 ErrorText.retry 1번 이상씩. 대조군: ErrorText.retryLater만 쓴 글은 0번"
     )
     func smallRetryButtonsUseSharedKey() throws {
         for path in [
@@ -108,10 +97,7 @@ struct StateViewsSourceTests {
     }
 
     @Test(
-        """
-        SEO-171 V5 ContentUnavailableView 검사 대조군: ContentUnavailableView 호출·.search가 든 글은 걸림, \
-        주석 줄과 다른 이름 안의 글자와 DSEmptyState(는 넘김, 검사가 Features 아래 ReviewView·LaunchFailedView를 읽음
-        """
+        "SEO-171 V5 ContentUnavailableView 검사 대조군: ContentUnavailableView 호출·.search가 든 글은 걸림, 주석 줄과 다른 이름 안의 글자와 DSEmptyState(는 넘김, 검사가 Features 아래 ReviewView·LaunchFailedView를 읽음"
     )
     func contentUnavailableCheckCatchesDirectUse() throws {
         let direct = """

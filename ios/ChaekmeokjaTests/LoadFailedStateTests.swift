@@ -9,10 +9,7 @@ import Testing
 @Suite
 struct LoadFailedStateTests {
     @Test(
-        """
-        SEO-171 V3 LoadFailedState 제목만 다른 두 화면 → 둘 다 본문 잠시 뒤에 다시 해 주세요, 버튼 다시 해 보기, \
-        다시 해 보기를 누르면 onRetry 1번. 대조군: 빈 화면 DSEmptyState에는 누를 곳 값이 없음
-        """
+        "SEO-171 V3 LoadFailedState 제목만 다른 두 화면 → 둘 다 본문 잠시 뒤에 다시 해 주세요, 버튼 다시 해 보기, 다시 해 보기를 누르면 onRetry 1번. 대조군: 빈 화면 DSEmptyState에는 누를 곳 값이 없음"
     )
     func everyLoadFailureHasSameBodyAndButton() throws {
         var retries = 0
@@ -44,10 +41,7 @@ struct LoadFailedStateTests {
     }
 
     @Test(
-        """
-        SEO-171 V8 오늘의 문장처럼 secondary 닫기를 넘긴 LoadFailedState → 버튼 다시 해 보기와 닫기, \
-        닫기를 누르면 닫기 동작 1번이고 onRetry 0번 / 다시 해 보기를 누르면 onRetry 1번이고 닫기 0번
-        """
+        "SEO-171 V8 오늘의 문장처럼 secondary 닫기를 넘긴 LoadFailedState → 버튼 다시 해 보기와 닫기, 닫기를 누르면 닫기 동작 1번이고 onRetry 0번 / 다시 해 보기를 누르면 onRetry 1번이고 닫기 0번"
     )
     func secondaryActionStaysSeparate() throws {
         var retries = 0
@@ -72,10 +66,7 @@ struct LoadFailedStateTests {
     }
 
     @Test(
-        """
-        SEO-171 V12 시작 실패 LoadFailedState 제목 launch.failed.title, wifi.slash → 제목 연결하지 못했어요, \
-        그림 wifi.slash, 본문과 버튼은 다른 화면과 같음
-        """
+        "SEO-171 V12 시작 실패 LoadFailedState 제목 launch.failed.title, wifi.slash → 제목 연결하지 못했어요, 그림 wifi.slash, 본문과 버튼은 다른 화면과 같음"
     )
     func launchFailureKeepsItsTitle() {
         var retries = 0

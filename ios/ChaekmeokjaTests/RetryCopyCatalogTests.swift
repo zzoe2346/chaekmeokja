@@ -14,10 +14,7 @@ struct RetryCopyCatalogTests {
     ]
 
     @Test(
-        """
-        SEO-171 V4 카탈로그에서 ko 값이 다시 해 보기인 키 → error.retry 하나, \
-        잠시 뒤에 다시 해 주세요인 키 → error.retryLater 하나. 대조군: 값이 닫기인 키는 2개 이상
-        """
+        "SEO-171 V4 카탈로그에서 ko 값이 다시 해 보기인 키 → error.retry 하나, 잠시 뒤에 다시 해 주세요인 키 → error.retryLater 하나. 대조군: 값이 닫기인 키는 2개 이상"
     )
     func retryCopyHasOneKeyEach() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -27,10 +24,7 @@ struct RetryCopyCatalogTests {
     }
 
     @Test(
-        """
-        SEO-171 V10 지운 화면별 키 20개 → 카탈로그에 0개. \
-        대조군: error.retry, error.retryLater, launch.failed.title은 있음
-        """
+        "SEO-171 V10 지운 화면별 키 20개 → 카탈로그에 0개. 대조군: error.retry, error.retryLater, launch.failed.title은 있음"
     )
     func screenRetryKeysAreGone() throws {
         let catalog = try CopySupport.loadCatalog()
