@@ -4,9 +4,9 @@ enum SessionRoute: Hashable, Sendable {
     case reading(sessionId: String)
     /// 되짚어 보기(S08).
     case review(sessionId: String)
-    /// 해보기 제안 자리(S10, ③이 채운다).
+    /// 해보기 제안(S10).
     case action(sessionId: String)
-    /// 완료 요약 자리(S11, ③이 채운다).
+    /// 완료 요약(S11).
     case summary(sessionId: String)
 
     var sessionId: String {

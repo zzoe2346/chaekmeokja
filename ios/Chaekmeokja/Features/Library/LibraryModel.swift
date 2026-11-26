@@ -467,8 +467,7 @@ final class LibraryModel {
         presentSession(.reading(sessionId: id))
     }
 
-    /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로 간다.
-    /// 해보기 줄이 갈 화면(S10)은 아직 없어 아무것도 하지 않는다.
+    /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로, 해보기 줄은 그 세션의 해보기 제안(S10)으로 간다.
     func openPending(_ item: Library.Pending) {
         switch item.kind {
         case .review:

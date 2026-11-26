@@ -11,6 +11,7 @@ extension EnvironmentValues {
 struct ActionDetailView: View {
     let id: String
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.actionDeleted) private var actionDeleted
     @State private var model: ActionDetailModel?
@@ -30,7 +31,7 @@ struct ActionDetailView: View {
                 self.model
                 ?? ActionDetailModel(
                     id: id,
-                    store: appModel.dataStore,
+                    store: dataStore,
                     contentMaxLength: appModel.config?.actionContentMaxLength,
                     openRoute: openRoute,
                     onDeleted: actionDeleted

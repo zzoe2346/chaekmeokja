@@ -3,6 +3,7 @@ import SwiftUI
 /// 독서 세션 화면(전체 화면, 탭 숨김). `SessionRoute`에 따라 그린다.
 struct SessionFlowView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     let route: SessionRoute
 
     var body: some View {
@@ -24,7 +25,7 @@ struct SessionFlowView: View {
                 model: ReadingModel(
                     sessionId: sessionId,
                     sessionAPI: appModel.sessionReadingAPI,
-                    store: appModel.dataStore,
+                    store: dataStore,
                     uploadQueue: appModel.uploadQueue,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
                     onNotFound: { [appModel] in appModel.closeSession(notice: String(localized: .sessionNotFound)) },
@@ -70,7 +71,7 @@ struct SessionFlowView: View {
                     sessionId: sessionId,
                     summaryAPI: appModel.sessionSummaryAPI,
                     sessionAPI: appModel.sessionReadingAPI,
-                    store: appModel.dataStore,
+                    store: dataStore,
                     onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
                     meAPI: appModel.meAPI,
                     settingsAPI: appModel.settingsAPI,

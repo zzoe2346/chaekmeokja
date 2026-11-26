@@ -3,6 +3,7 @@ import SwiftUI
 /// 탭 3개. 서재는 `LibraryView`, 문장은 `MySentencesView`, 해보기는 `ActionListView`.
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -66,13 +67,13 @@ struct MainTabView: View {
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) },
                     isCovered: { [appModel] in Self.libraryIsCovered(appModel) },
-                    store: appModel.dataStore
+                    store: dataStore
                 )
             )
         case .highlights:
             MySentencesView()
         case .actions:
-            ActionListView(model: ActionListModel(store: appModel.dataStore))
+            ActionListView(model: ActionListModel(store: dataStore))
         }
     }
 }

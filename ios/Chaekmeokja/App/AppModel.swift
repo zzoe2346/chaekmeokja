@@ -49,7 +49,7 @@ final class AppModel {
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
     let highlightEditAPI: any HighlightEditAPI
-    /// 서버 데이터(문장)를 갖는 곳 하나(ADR 0038). 앱 루트가 `.environment`로 내린다. 로그아웃에 비운다.
+    /// 서버 데이터(문장, 책, 해보기)를 갖는 곳 하나(ADR 0038). 여기서 만들고 앱 루트가 `.environment`로 내린다. 화면은 `@Environment(DataStore.self)`로 받는다. 로그아웃에 비운다.
     let dataStore: DataStore
     let actionsAPI: any ActionsAPI
     let bookDetailAPI: any BookDetailAPI
