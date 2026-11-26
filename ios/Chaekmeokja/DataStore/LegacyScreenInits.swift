@@ -221,3 +221,48 @@ extension ReviewCardModel {
             timeZone: timeZone, onClose: onClose)
     }
 }
+
+extension ReadingModel {
+    convenience init(
+        sessionId: String,
+        sessionAPI: any SessionReadingAPI,
+        bookDetailAPI: any BookDetailAPI,
+        uploadQueue: UploadQueue?,
+        now: @escaping @MainActor () -> Date = { Date() },
+        onRoute: @escaping @MainActor (SessionRoute) -> Void,
+        onNotFound: @escaping @MainActor () -> Void,
+        camera: any CameraAccess = SystemCameraAccess(),
+        processor: any PhotoProcessing = PhotoProcessor(detector: VisionDocumentDetector()),
+        photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        openURL: @escaping @MainActor (URL) -> Void = { _ in },
+        triggerUploads: @escaping @MainActor () -> Void = {},
+        firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard)
+    ) {
+        self.init(
+            sessionId: sessionId, sessionAPI: sessionAPI, store: DataStore(bookDetailAPI: bookDetailAPI),
+            uploadQueue: uploadQueue, now: now, onRoute: onRoute, onNotFound: onNotFound, camera: camera,
+            processor: processor, photoLibrary: photoLibrary, config: config, openURL: openURL,
+            triggerUploads: triggerUploads, firstPhotoStore: firstPhotoStore)
+    }
+}
+
+extension SummaryModel {
+    convenience init(
+        sessionId: String,
+        summaryAPI: any SessionSummaryAPI,
+        sessionAPI: any SessionReadingAPI,
+        bookDetailAPI: any BookDetailAPI,
+        onClose: @escaping @MainActor (_ notice: String?) -> Void,
+        meAPI: any MeAPI = NoMeAPI(),
+        settingsAPI: any SettingsAPI = NoSettingsAPI(),
+        notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        registerPush: @escaping @MainActor () -> Void = {},
+        config: @escaping @MainActor () -> AppConfig? = { nil }
+    ) {
+        self.init(
+            sessionId: sessionId, summaryAPI: summaryAPI, sessionAPI: sessionAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI), onClose: onClose, meAPI: meAPI, settingsAPI: settingsAPI,
+            notificationAuthorizer: notificationAuthorizer, registerPush: registerPush, config: config)
+    }
+}

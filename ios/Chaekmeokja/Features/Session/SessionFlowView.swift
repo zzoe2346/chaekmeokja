@@ -24,7 +24,7 @@ struct SessionFlowView: View {
                 model: ReadingModel(
                     sessionId: sessionId,
                     sessionAPI: appModel.sessionReadingAPI,
-                    bookDetailAPI: appModel.bookDetailAPI,
+                    store: appModel.dataStore,
                     uploadQueue: appModel.uploadQueue,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
                     onNotFound: { [appModel] in appModel.closeSession(notice: String(localized: .sessionNotFound)) },
@@ -70,7 +70,7 @@ struct SessionFlowView: View {
                     sessionId: sessionId,
                     summaryAPI: appModel.sessionSummaryAPI,
                     sessionAPI: appModel.sessionReadingAPI,
-                    bookDetailAPI: appModel.bookDetailAPI,
+                    store: appModel.dataStore,
                     onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
                     meAPI: appModel.meAPI,
                     settingsAPI: appModel.settingsAPI,
