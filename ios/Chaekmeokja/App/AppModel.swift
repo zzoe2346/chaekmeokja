@@ -49,6 +49,8 @@ final class AppModel {
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
     let highlightEditAPI: any HighlightEditAPI
+    /// 서버 데이터(문장)를 갖는 곳 하나(ADR 0038). 앱 루트가 `.environment`로 내린다. 로그아웃에 비운다.
+    let dataStore: DataStore
     let actionsAPI: any ActionsAPI
     let bookDetailAPI: any BookDetailAPI
     let bookEditAPI: any BookEditAPI
@@ -148,6 +150,8 @@ final class AppModel {
         self.allBooksAPI = allBooksAPI
         self.highlightDetailAPI = highlightDetailAPI
         self.highlightEditAPI = highlightEditAPI
+        self.dataStore = DataStore(
+            highlightsAPI: highlightsAPI, highlightDetailAPI: highlightDetailAPI, highlightEditAPI: highlightEditAPI)
         self.actionsAPI = actionsAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
@@ -401,7 +405,7 @@ final class AppModel {
         let card = ReviewCardModel(
             highlightId: route.highlightId,
             reviewId: route.reviewId,
-            detailAPI: highlightDetailAPI,
+            store: dataStore,
             onClose: { [weak self] in self?.closeReviewCard() }
         )
         reviewCard = card
@@ -508,6 +512,7 @@ final class AppModel {
         userID = nil
         libraryCache.clear()
         photoLoader.clear()
+        dataStore.clear()
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
@@ -520,6 +525,7 @@ final class AppModel {
                 // 앞 사용자의 정리가 빠졌어도(강제 종료 등) 그 문장 본문을 남기지 않는다.
                 libraryCache.clear()
                 photoLoader.clear()
+                dataStore.clear()
             }
             userID = me.id
             configStore.saveUserID(me.id)

@@ -163,6 +163,7 @@
                 }
             }
             .environment(launch.appModel)
+            .environment(launch.appModel.dataStore)
             .task {
                 // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
                 GuideStore(defaults: .standard).markSeen()

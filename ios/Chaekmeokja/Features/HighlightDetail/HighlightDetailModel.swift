@@ -59,15 +59,17 @@ final class HighlightDetailModel {
     /// 저장 실패 문구. 입력 아래에 보인다.
     private(set) var editError: String?
     private(set) var isSavingEdit = false
-    private(set) var detail: HighlightDetail?
+    /// 문장 상세. `DataStore`에서 읽어, 다른 화면이 고치면 바로 바뀐다. 불러오지 못함·지움이면 nil.
+    var detail: HighlightDetail? { showsDetail ? store.highlightDetail(id: id) : nil }
+    /// 마지막 불러오기가 실패했으면 false. 그때는 `DataStore`에 남은 값을 보이지 않는다.
+    private var showsDetail = true
     private var similarItems: [SimilarHighlight] = []
     private var hasAppeared = false
     /// 마지막으로 시작한 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
 
-    private let detailAPI: any HighlightDetailAPI
+    private let store: DataStore
     private let photoLoader: PhotoImageLoader?
-    private let editAPI: any HighlightEditAPI
     private let editMaxLength: Int?
     private let onChange: @MainActor (HighlightChange) -> Void
     private let photosAPI: any PhotosAPI
@@ -103,22 +105,20 @@ final class HighlightDetailModel {
     ///   - onSelectAction: 해보기 줄을 누를 때(해보기 `id`). nil이면 누를 수 없다.
     init(
         id: String,
-        detailAPI: any HighlightDetailAPI,
+        store: DataStore,
         openHighlight: @escaping @MainActor (HighlightRoute) -> Void = { _ in },
         onSelectAction: (@MainActor (String) -> Void)? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         photoLoader: PhotoImageLoader? = nil,
-        editAPI: any HighlightEditAPI = NoHighlightEditAPI(),
         editMaxLength: Int? = nil,
         onChange: @escaping @MainActor (HighlightChange) -> Void = { _ in },
         photosAPI: any PhotosAPI = NoPhotosAPI(),
         onDismiss: @escaping @MainActor () -> Void = {}
     ) {
         self.id = id
-        self.detailAPI = detailAPI
+        self.store = store
         self.photoLoader = photoLoader
-        self.editAPI = editAPI
         self.editMaxLength = editMaxLength
         self.onChange = onChange
         self.photosAPI = photosAPI
@@ -266,17 +266,15 @@ final class HighlightDetailModel {
         }
     }
 
-    /// 화면의 `.task`가 취소돼도 보낸 고치기는 끝까지 받는다.
+    /// `DataStore`가 응답으로 바로 고친다. 화면의 `.task`가 취소돼도 보낸 고치기는 끝까지 받는다.
     private func edit(text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
-        let editAPI = editAPI
-        let id = id
-        return try await Task { try await editAPI.edit(id: id, text: text, method: method) }.value
+        try await store.editHighlight(id: id, text: text, method: method)
     }
 
     private func applyEdited(_ updated: HighlightDetail) {
-        // 앞서 시작한 다시 받기가 늦게 와서 고친 글을 덮지 않게 한다.
+        // 앞서 시작한 다시 받기가 늦게 와서 화면 상태를 바꾸지 않게 한다.
         loadNumber += 1
-        detail = updated
+        showsDetail = true
         onChange(.edited(id: updated.id, text: updated.text, page: updated.page))
     }
 
@@ -362,10 +360,9 @@ final class HighlightDetailModel {
         let result = await Task { try await photosAPI.changePageNumber(photoId: photoId, page: page) }.result
         switch result {
         case .success(let saved):
-            guard var current = self.detail else { return }
-            current.page = saved
+            guard let current = self.detail else { return }
             loadNumber += 1
-            self.detail = current
+            store.updateHighlightPage(id: current.id, page: saved)
             onChange(.edited(id: current.id, text: current.text, page: saved))
         case .failure(let error):
             showPageError(Self.pageErrorMessage(error))
@@ -403,14 +400,11 @@ final class HighlightDetailModel {
         isDeleting = true
         defer { isDeleting = false }
         isDeleteConfirmPresented = false
-        let editAPI = editAPI
-        let id = id
-        let result = await Task { try await editAPI.delete(id: id) }.result
-        switch result {
-        case .success, .failure(APIError.server(status: 404, _, _)):
+        do {
+            try await store.deleteHighlight(id: id)
             onChange(.deleted(id: id))
             onDismiss()
-        case .failure:
+        } catch {
             deleteError = String(localized: .highlightDeleteFailed)
             isDeleteErrorPresented = true
         }
@@ -429,24 +423,21 @@ final class HighlightDetailModel {
         loadNumber += 1
         let number = loadNumber
         if showsLoading || detail == nil { phase = .loading }
-        let detailAPI = detailAPI
+        let store = store
         let id = id
-        // 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다.
-        let task = Task {
-            async let detail = Result { try await detailAPI.detail(id: id) }
-            async let similar = Result { try await detailAPI.similar(id: id) }
-            return await (detail, similar)
-        }
-        let (detailResult, similarResult) = await task.value
+        // 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다(`DataStore`가 요청을 제 Task에서 돌린다).
+        async let detailFetch = Result { try await store.loadHighlight(id: id) }
+        async let similarFetch = Result { try await store.loadSimilarHighlights(id: id) }
+        let (detailResult, similarResult) = await (detailFetch, similarFetch)
         // 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
         guard number == loadNumber else { return }
         switch detailResult {
-        case .success(let detail):
-            self.detail = detail
+        case .success:
+            showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
             phase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
-            detail = nil
+            showsDetail = false
             similarItems = []
             phase = .deleted
         case .failure:
@@ -454,7 +445,7 @@ final class HighlightDetailModel {
                 phase = .loaded
                 return
             }
-            detail = nil
+            showsDetail = false
             similarItems = []
             phase = .failed
         }
@@ -469,31 +460,5 @@ extension Result where Failure == any Error {
         } catch {
             self = .failure(error)
         }
-    }
-}
-
-/// 고치기 API가 없는 자리(미리 보기, 읽기만 보는 테스트).
-struct NoHighlightEditAPI: HighlightEditAPI {
-    func edit(id: String, text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func aiCorrection(id: String) async throws -> AICorrection {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func delete(id: String) async throws {
-        throw APIError.unexpected(status: 0)
-    }
-}
-
-/// 문장 상세 API가 없는 자리(미리 보기, 다른 화면만 보는 테스트).
-struct NoHighlightDetailAPI: HighlightDetailAPI {
-    func detail(id: String) async throws -> HighlightDetail {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func similar(id: String) async throws -> [SimilarHighlight] {
-        throw APIError.unexpected(status: 0)
     }
 }

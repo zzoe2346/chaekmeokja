@@ -9,6 +9,7 @@ import SwiftUI
 struct MySentencesView: View {
     let bookId: String?
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openInParent
     @State private var model: MySentencesModel?
 
@@ -40,7 +41,7 @@ struct MySentencesView: View {
             let model =
                 self.model
                 ?? MySentencesModel(
-                    highlightsAPI: appModel.highlightsAPI,
+                    store: dataStore,
                     booksAPI: appModel.allBooksAPI,
                     bookId: bookId
                 )

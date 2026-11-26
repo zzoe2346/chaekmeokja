@@ -66,7 +66,8 @@ struct MainTabView: View {
                     openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) },
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) },
-                    isCovered: { [appModel] in Self.libraryIsCovered(appModel) }
+                    isCovered: { [appModel] in Self.libraryIsCovered(appModel) },
+                    store: appModel.dataStore
                 )
             )
         case .highlights:

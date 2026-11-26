@@ -91,6 +91,7 @@ struct ChaekmeokjaApp: App {
     private var liveRoot: some View {
         RootView()
             .environment(appModel)
+            .environment(appModel.dataStore)
             .task {
                 appDelegate.appModel = appModel
                 await appModel.start()
