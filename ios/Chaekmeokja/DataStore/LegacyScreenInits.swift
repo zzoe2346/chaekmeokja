@@ -1,5 +1,6 @@
 import APIClient
 import Foundation
+import UIKit
 
 // 옛 init. 화면 모델이 API를 바로 받던 모양으로, 머지된 테스트와 미리 보기 가짜가 쓴다.
 // API만 받는 init은 화면 모델마다 제 `DataStore`를 만들어 넣고, store와 API를 함께 받는 init은 받은 API를 그 store에 넣는다.
@@ -52,8 +53,10 @@ extension BookDetailModel {
     ) {
         self.init(
             id: id,
-            store: DataStore(highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI),
-            actionsAPI: actionsAPI, titleMaxLength: titleMaxLength, authorMaxLength: authorMaxLength,
+            store: DataStore(
+                highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI,
+                actionsAPI: actionsAPI),
+            titleMaxLength: titleMaxLength, authorMaxLength: authorMaxLength,
             openRoute: openRoute, onBookChanged: onBookChanged, onDeleted: onDeleted, now: now, timeZone: timeZone,
             sessionStartAPI: sessionStartAPI, presentSession: presentSession)
     }
@@ -82,6 +85,62 @@ extension BookDetailModel {
             authorMaxLength: authorMaxLength, openRoute: openRoute, onBookChanged: onBookChanged,
             onDeleted: onDeleted, now: now, timeZone: timeZone, sessionStartAPI: sessionStartAPI,
             presentSession: presentSession)
+    }
+}
+
+extension BookDetailModel {
+    /// SEO-158 모양(store와 해보기 API를 함께 받음). 받은 해보기 API를 store에 넣는다.
+    convenience init(
+        id: String,
+        store: DataStore,
+        actionsAPI: any ActionsAPI,
+        titleMaxLength: Int? = nil,
+        authorMaxLength: Int? = nil,
+        openRoute: @escaping @MainActor (AppRoute) -> Void,
+        onBookChanged: @escaping @MainActor () -> Void = {},
+        onDeleted: @escaping @MainActor () -> Void = {},
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+    ) {
+        store.actionsAPI = actionsAPI
+        self.init(
+            id: id, store: store, titleMaxLength: titleMaxLength, authorMaxLength: authorMaxLength,
+            openRoute: openRoute, onBookChanged: onBookChanged, onDeleted: onDeleted, now: now, timeZone: timeZone,
+            sessionStartAPI: sessionStartAPI, presentSession: presentSession)
+    }
+}
+
+extension ActionListModel {
+    convenience init(
+        actionsAPI: any ActionsAPI,
+        bookId: String? = nil,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        clock: any Clock<Duration> = ContinuousClock(),
+        isVoiceOverRunning: @escaping @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning }
+    ) {
+        self.init(
+            store: DataStore(actionsAPI: actionsAPI), bookId: bookId, now: now, timeZone: timeZone, clock: clock,
+            isVoiceOverRunning: isVoiceOverRunning)
+    }
+}
+
+extension ActionDetailModel {
+    convenience init(
+        id: String,
+        actionsAPI: any ActionsAPI,
+        contentMaxLength: Int?,
+        openRoute: @escaping @MainActor (AppRoute) -> Void,
+        onDeleted: @escaping @MainActor (String) -> Void,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        onChange: @escaping @MainActor (DataChange) -> Void = { _ in }
+    ) {
+        self.init(
+            id: id, store: DataStore(actionsAPI: actionsAPI), contentMaxLength: contentMaxLength,
+            openRoute: openRoute, onDeleted: onDeleted, now: now, timeZone: timeZone, onChange: onChange)
     }
 }
 

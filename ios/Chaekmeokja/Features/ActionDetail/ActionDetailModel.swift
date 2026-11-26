@@ -23,7 +23,10 @@ final class ActionDetailModel {
 
     let id: String
     private(set) var phase: Phase = .loading
-    private var action: Action?
+    /// 해보기. `DataStore`에서 읽어, 목록에서 체크하거나 지우면 다시 받지 않고 바뀐다.
+    private var action: Action? { store.action(id: id) }
+    /// 한 번 받았는지. 목록이 이미 넣은 해보기가 있어도 처음 보일 때는 출처 문장까지 받는다.
+    private var hasLoaded = false
 
     /// 해보기 고치기 시트가 열렸는지.
     private(set) var isEditing = false
@@ -39,7 +42,7 @@ final class ActionDetailModel {
     /// 삭제 실패. 상세에 그대로 남는다.
     private(set) var deleteError: String?
 
-    private let actionsAPI: any ActionsAPI
+    private let store: DataStore
     private let contentMaxLength: Int?
     private let openRoute: @MainActor (AppRoute) -> Void
     private let onDeleted: @MainActor (String) -> Void
@@ -56,7 +59,7 @@ final class ActionDetailModel {
     ///   - onChange: 상태 바꾸기, 고치기, 지우기가 성공한 뒤. 다른 화면에 알린다(`AppModel.publish`).
     init(
         id: String,
-        actionsAPI: any ActionsAPI,
+        store: DataStore,
         contentMaxLength: Int?,
         openRoute: @escaping @MainActor (AppRoute) -> Void,
         onDeleted: @escaping @MainActor (String) -> Void,
@@ -66,7 +69,7 @@ final class ActionDetailModel {
     ) {
         self.id = id
         self.onChange = onChange
-        self.actionsAPI = actionsAPI
+        self.store = store
         self.contentMaxLength = contentMaxLength
         self.openRoute = openRoute
         self.onDeleted = onDeleted
@@ -143,7 +146,7 @@ final class ActionDetailModel {
     // MARK: 불러오기
 
     func onAppear() async {
-        guard action == nil else { return }
+        guard !hasLoaded else { return }
         await load()
     }
 
@@ -154,7 +157,7 @@ final class ActionDetailModel {
     /// 다른 화면이 해보기, 문장, 책을 바꿨다(`AppModel.publish`). 상태, 문구, 출처 문장이 바뀌었을 수 있어
     /// 조용히 다시 받는다. 다른 곳에서 지웠으면 "찾지 못했어요"가 된다. 보내는 중에는 받지 않는다.
     func dataDidChange() async {
-        guard action != nil, !isChangingStatus, !isSaving, !isDeleting else { return }
+        guard hasLoaded, action != nil, !isChangingStatus, !isSaving, !isDeleting else { return }
         await load(showsLoading: false)
     }
 
@@ -163,21 +166,23 @@ final class ActionDetailModel {
         loadNumber += 1
         let number = loadNumber
         if showsLoading || action == nil { phase = .loading }
+        let hadAction = action != nil
         let result: Result<Action, any Error>
         do {
-            result = .success(try await actionsAPI.actionDetail(id: id))
+            // 받은 값은 `DataStore`가 넣는다. 404면 `DataStore`가 뺀다.
+            result = .success(try await store.loadAction(id: id))
         } catch {
             result = .failure(error)
         }
         guard number == loadNumber else { return }
         switch result {
-        case .success(let fresh):
-            action = fresh
+        case .success:
+            hasLoaded = true
             phase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             phase = .notFound
         case .failure:
-            if !showsLoading, action != nil {
+            if !showsLoading, hadAction, action != nil {
                 phase = .loaded
             } else {
                 phase = .failed
@@ -203,9 +208,9 @@ final class ActionDetailModel {
         defer { isChangingStatus = false }
         let target: ActionStatus = action.status == .done ? .todo : .done
         do {
-            let updated = try await actionsAPI.update(id: id, content: nil, status: target)
+            // 응답으로 `DataStore`를 고쳐 해보기 목록과 책 상세가 다시 받지 않고 새 상태를 보인다.
+            _ = try await store.updateAction(id: id, content: nil, status: target)
             loadNumber += 1
-            self.action = updated
             onChange(.action(id: id))
         } catch {
             statusError = String(localized: .actionDetailStatusFailed)
@@ -232,9 +237,8 @@ final class ActionDetailModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            let updated = try await actionsAPI.update(id: id, content: trimmed, status: nil)
+            _ = try await store.updateAction(id: id, content: trimmed, status: nil)
             loadNumber += 1
-            action = updated
             isEditing = false
             editError = nil
             onChange(.action(id: id))
@@ -253,7 +257,8 @@ final class ActionDetailModel {
         defer { isDeleting = false }
         deleteError = nil
         do {
-            try await actionsAPI.deleteAction(id: id)
+            // 204면 `DataStore`가 뺀다. 404도 빼고 던진다.
+            try await store.deleteAction(id: id)
             onDeleted(id)
             onChange(.action(id: id))
         } catch APIError.server(status: 404, _, _) {
