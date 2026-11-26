@@ -45,7 +45,8 @@ struct GuideCoverTests {
             cache: LibraryCache(directory: cacheDirectory.url),
             userID: LibraryFixtures.userA,
             isCovered: { MainTabView.libraryIsCovered(appModel) },
-            guideStore: GuideStore(defaults: guideStorage.defaults)
+            guideStore: GuideStore(defaults: guideStorage.defaults),
+            store: appModel.dataStore
         )
         library.presentGuideIfFirstTime()
         #expect(library.isGuidePresented == false)

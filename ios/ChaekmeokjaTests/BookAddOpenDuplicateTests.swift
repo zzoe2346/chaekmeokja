@@ -24,7 +24,8 @@ struct BookAddOpenDuplicateTests {
             userID: LibraryFixtures.userA,
             bookAddAPI: api,
             bookTitleMaxLength: 100,
-            bookAuthorMaxLength: 100
+            bookAuthorMaxLength: 100,
+            store: DataStore()
         )
     }
 

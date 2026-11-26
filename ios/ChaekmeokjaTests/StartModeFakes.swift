@@ -73,7 +73,8 @@ struct StartModeLibraryHarness {
             bookTitleMaxLength: 100,
             bookAuthorMaxLength: 100,
             sessionStartAPI: sessionStartAPI,
-            presentSession: { route in presented.record(route) }
+            presentSession: { route in presented.record(route) },
+            store: DataStore()
         )
     }
 
@@ -101,7 +102,8 @@ struct AppSessionLibraryHarness {
             libraryAPI: libraryAPI,
             cache: app.cache,
             userID: LibraryFixtures.userA,
-            presentSession: { route in appModel.presentSession(route) }
+            presentSession: { route in appModel.presentSession(route) },
+            store: appModel.dataStore
         )
     }
 }

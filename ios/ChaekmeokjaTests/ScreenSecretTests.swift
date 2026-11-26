@@ -66,7 +66,8 @@ struct ScreenSecretTests {
         let library = LibraryModel(
             libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
             cache: signedIn.cache,
-            userID: LibraryFixtures.userA
+            userID: LibraryFixtures.userA,
+            store: signedIn.model.dataStore
         )
         await library.onAppear()
         signedIn.model.handle(.loggedOut)

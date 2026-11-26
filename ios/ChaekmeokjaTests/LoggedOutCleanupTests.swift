@@ -21,7 +21,8 @@ struct LoggedOutCleanupTests {
         let library = LibraryModel(
             libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
             cache: harness.cache,
-            userID: LibraryFixtures.userA
+            userID: LibraryFixtures.userA,
+            store: harness.model.dataStore
         )
         await library.onAppear()
         let fileURL = harness.cache.fileURL(userID: LibraryFixtures.userA)
