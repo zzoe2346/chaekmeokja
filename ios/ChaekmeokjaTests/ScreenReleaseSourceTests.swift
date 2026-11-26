@@ -18,7 +18,7 @@ struct ScreenReleaseSourceTests {
                 named: "Release", containing: "PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app;", in: project))
         let debug = try #require(
             Self.configBlock(
-                named: "Debug", containing: "PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app;", in: project))
+                named: "Debug", containing: "INFOPLIST_FILE = Config/Info.plist;", in: project))
         // 동기화 폴더에서는 경로 패턴이 듣지 않아 파일 이름 패턴으로 뺀다.
         #expect(release.contains("EXCLUDED_SOURCE_FILE_NAMES = \"*Fakes.swift\";"))
         #expect(!debug.contains("EXCLUDED_SOURCE_FILE_NAMES"))

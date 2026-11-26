@@ -41,7 +41,7 @@ paths:
 | 무엇 | 정한 것 | 근거 |
 | --- | --- | --- |
 | 최소 iOS | 26.0. Liquid Glass를 `if #available` 없이 쓴다 | ADR 0027 |
-| 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자" | ADR 0028 |
+| 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자". Debug는 `com.chaekmeokja.app.dev`, "책먹자 개발"이라 정식 앱과 함께 깔린다 | ADR 0028, SEO-167 |
 | 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
 | 상태 관리 | 서버 데이터(문장, 책, 해보기)는 앱 루트가 만드는 `DataStore`(`DataStore/`, `@MainActor @Observable`) 하나가 갖고 `.environment`로 내린다. 화면마다 `@MainActor @Observable` 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고 데이터는 `DataStore`에서 ID로 읽는다. `DataStore`는 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029, ADR 0038 |
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다 | ADR 0030 |
@@ -79,11 +79,13 @@ paths:
 | --- | --- |
 | 시뮬레이터 빌드 | 위 빌드 명령에 `-derivedDataPath build/DerivedData` |
 | 설치 | `xcrun simctl install 'iPhone 17' build/DerivedData/Build/Products/Debug-iphonesimulator/Chaekmeokja.app` |
-| 화면 열기 | `xcrun simctl launch --terminate-running-process 'iPhone 17' com.chaekmeokja.app -screen library` |
+| 화면 열기 | `xcrun simctl launch --terminate-running-process 'iPhone 17' com.chaekmeokja.app.dev -screen library` |
 | 스크린샷 | `xcrun simctl io 'iPhone 17' screenshot build/library.png` |
 | 실기기 빌드 | `xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -allowProvisioningUpdates -skipPackagePluginValidation` |
 | 실기기 설치 | `xcrun devicectl list devices`로 기기 ID를 보고 `xcrun devicectl device install app --device <ID> build/DerivedData/Build/Products/Debug-iphoneos/Chaekmeokja.app` |
-| 실기기 화면 열기 | `xcrun devicectl device process launch --device <ID> com.chaekmeokja.app -screen library` |
+| 실기기 화면 열기 | `xcrun devicectl device process launch --device <ID> com.chaekmeokja.app.dev -screen library` |
+
+- 실기기 개발 앱: `/device`. 로컬 서버까지 띄워 "책먹자 개발"을 깔고 연다. `.env`는 사람이 먼저 만든다.
 
 - 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다.
 - 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.
