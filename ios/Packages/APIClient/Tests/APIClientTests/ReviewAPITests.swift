@@ -169,14 +169,14 @@ struct ReviewAPITests {
     func reviewErrors() async throws {
         let fake = ReviewFakeTransport(replies: [
             .failure(URLError(.notConnectedToInternet)),
-            .json(500, #"{ "code": "INTERNAL_ERROR", "message": "잠시 뒤에 다시 해 주세요" }"#),
+            .json(500, #"{ "code": "INTERNAL", "message": "잠시 뒤에 다시 해 주세요" }"#),
         ])
         let service = Self.makeService(fake)
 
         await #expect(throws: APIError.network(.notConnectedToInternet)) {
             _ = try await service.review(sessionId: "se_1", ifNoneMatch: nil)
         }
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             _ = try await service.review(sessionId: "se_1", ifNoneMatch: nil)
         }
         #expect(fake.callCount == 2)

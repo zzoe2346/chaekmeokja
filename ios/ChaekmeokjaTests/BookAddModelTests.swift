@@ -156,7 +156,7 @@ struct BookAddModelTests {
         #expect(offline.callCount == 2)
     }
 
-    @Test("LIB-03 V33 422 → 서버 message가 보임 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\". 둘 다 시트 그대로")
+    @Test("LIB-03 V33 422 → 입력한 내용을 확인해 주세요가 보임 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\". 둘 다 시트 그대로")
     func validationAndOfflineShowMessageAndKeepSheet() async throws {
         // 422
         let validationDirectory = TestDirectory()
@@ -169,7 +169,7 @@ struct BookAddModelTests {
         validationSheet.title = "데미안"
         await validationSheet.add()
 
-        #expect(validationSheet.message == "제목은 100자까지 쓸 수 있어요")
+        #expect(validationSheet.message == "입력한 내용을 확인해 주세요")
         #expect(!validationSheet.didFinish)
         #expect(validation.model.isBookAddPresented)
 

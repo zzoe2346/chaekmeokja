@@ -255,7 +255,7 @@ enum UploadQueueFixtures {
     static let now = ISO8601DateFormatter().date(from: "2026-11-09T03:00:00Z")!
     static let expiresAt = ISO8601DateFormatter().date(from: "2026-11-09T03:15:00Z")!
     static let offline = APIError.network(.notConnectedToInternet)
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
     static let uploadNotFound = APIError.server(
         status: 409, code: "UPLOAD_NOT_FOUND", message: "올라간 사진을 찾지 못했어요")
 

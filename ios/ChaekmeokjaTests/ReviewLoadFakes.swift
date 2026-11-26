@@ -23,7 +23,7 @@ final class FakeReviewAPI: ReviewAPI, Sendable {
         var calls: [ReviewLoadCall] = []
     }
 
-    private static let missing = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+    private static let missing = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
 
     private let state: Mutex<State>
 
@@ -72,7 +72,7 @@ enum ReviewFixtures {
     static let start = ReadingFixtures.date("2026-11-09T10:00:00Z")
     static let etag = #""e1""#
     static let offline = APIError.network(.notConnectedToInternet)
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     /// `start`에서 초만큼 지난 시각.
     static func after(seconds: Double) -> Date {

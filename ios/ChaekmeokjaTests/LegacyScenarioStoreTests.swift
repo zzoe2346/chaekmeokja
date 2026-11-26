@@ -120,7 +120,7 @@ private struct SinglePagePhotosAPI: PhotosAPI {
     let page: Int?
 
     func imageURL(photoId: String) async throws -> PhotoImageURL {
-        throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+        throw APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
     }
 
     func changePageNumber(photoId: String, page: Int?) async throws -> Int? {

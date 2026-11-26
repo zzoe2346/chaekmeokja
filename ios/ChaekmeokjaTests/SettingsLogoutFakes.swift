@@ -60,7 +60,7 @@ enum SettingsLogoutFixtures {
     static let deviceId = "D1"
     static let offline = APIError.network(.notConnectedToInternet)
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "찾을 수 없어요")
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 }
 
 /// 로그아웃 가짜를 모두 붙인 `AppModel` 하나. 사용자 `LibraryFixtures.userA`로, 토큰을 가진 채 시작한다.

@@ -199,20 +199,20 @@ final class ActionSuggestModel {
     }
 
     private func handleLoadError(_ error: APIError) {
-        guard case .server(let status, let code, _) = error else {
+        guard case .server(let status, _, _) = error else {
             phase = .failed
             return
         }
-        switch (status, code) {
+        switch (status, ServerErrorCode(error)) {
         case (404, _):
             onClose(Self.notFoundNotice)
-        case (409, "NO_HIGHLIGHTS"):
+        case (409, .noHighlights):
             onRoute(.summary(sessionId: sessionId))
-        case (409, "INVALID_STATE"):
+        case (409, .invalidState):
             onRoute(.review(sessionId: sessionId))
-        case (409, "SUGGESTION_IN_PROGRESS"):
+        case (409, .suggestionInProgress):
             phase = .inProgress
-        case (503, "ACTION_UNAVAILABLE"):
+        case (503, .actionUnavailable):
             phase = .unavailable
         default:
             phase = .failed
@@ -282,26 +282,25 @@ final class ActionSuggestModel {
     }
 
     private func handleFinishError(_ error: APIError) async {
-        guard case .server(let status, let code, _) = error else {
+        guard case .server(let status, _, _) = error else {
             banner = Self.saveFailedBanner
             return
         }
-        switch (status, code) {
+        switch (status, ServerErrorCode(error)) {
         case (404, _):
             onClose(Self.notFoundNotice)
-        case (422, "VALIDATION_FAILED"):
+        case (422, .validationFailed):
             // 다른 기기에서 바뀐 제안 등. 제안을 다시 불러오고 고름은 지운다.
             isBusy = false
             await loadSuggestions()
-        case (409, "SUGGESTION_IN_PROGRESS"):
-            banner = Self.inProgressBanner
+        case (409, .suggestionInProgress):
+            banner = ErrorText.message(for: error, on: .actionSuggest)
         default:
             banner = Self.saveFailedBanner
         }
     }
 
     static let saveFailedBanner = ErrorText.failed(.save)
-    static var inProgressBanner: String { String(localized: .actionSuggestInProgressBanner) }
 
     // MARK: 다시 제안
 
@@ -351,22 +350,22 @@ final class ActionSuggestModel {
     }
 
     private func handleRegenerateError(_ error: APIError) async {
-        guard case .server(let status, let code, _) = error else {
+        guard case .server(let status, _, _) = error else {
             banner = Self.regenerateFailedBanner
             return
         }
-        switch (status, code) {
+        switch (status, ServerErrorCode(error)) {
         case (404, _):
             onClose(Self.notFoundNotice)
-        case (409, "REGENERATE_LIMIT"):
+        case (409, .regenerateLimit):
             regenerationsLeft = 0
-        case (409, "SUGGESTION_IN_PROGRESS"):
-            banner = Self.inProgressBanner
-        case (422, "VALIDATION_FAILED"):
+        case (409, .suggestionInProgress):
+            banner = ErrorText.message(for: error, on: .actionRegenerate)
+        case (422, .validationFailed):
             isBusy = false
             await loadSuggestions()
-        case (503, "ACTION_UNAVAILABLE"):
-            banner = String(localized: .actionSuggestRegenerateUnavailableBanner)
+        case (503, .actionUnavailable):
+            banner = ErrorText.message(for: error, on: .actionRegenerate)
         default:
             banner = Self.regenerateFailedBanner
         }

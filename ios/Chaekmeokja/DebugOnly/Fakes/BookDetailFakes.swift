@@ -89,7 +89,7 @@ enum BookDetailFixtures {
     static let now = date("2026-11-08T10:00:00+09:00")
     static let offline = APIError.network(.notConnectedToInternet)
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "책을 찾을 수 없어요")
-    static let noReply = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+    static let noReply = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
 
     static func date(_ text: String) -> Date {
         ISO8601DateFormatter().date(from: text)!

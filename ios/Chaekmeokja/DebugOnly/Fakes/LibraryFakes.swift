@@ -88,7 +88,7 @@ enum LibraryFixtures {
     static let userA = "usr_A111"
     static let userB = "usr_B222"
     static let offline = APIError.network(.notConnectedToInternet)
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     static func date(_ text: String) -> Date {
         ISO8601DateFormatter().date(from: text)!

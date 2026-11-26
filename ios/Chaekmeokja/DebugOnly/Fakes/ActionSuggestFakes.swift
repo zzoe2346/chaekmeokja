@@ -65,7 +65,7 @@ struct ActionReply<Value: Sendable>: Sendable {
 /// 넣은 응답을 호출 순서대로 꺼낸다. 다 쓰면 마지막에 돌려준 결과를 문 없이 계속 돌려준다(처음부터 비었으면 500).
 struct ActionReplyQueue<Value: Sendable>: Sendable {
     private static var missing: APIError {
-        .server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+        .server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
     }
 
     private var replies: [ActionReply<Value>]
@@ -247,7 +247,7 @@ enum ActionSuggestFixtures {
     static let validation = APIError.server(status: 422, code: "VALIDATION_FAILED", message: "")
     static let unavailable = APIError.server(status: 503, code: "ACTION_UNAVAILABLE", message: "")
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "")
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
     static let offline = APIError.network(.notConnectedToInternet)
 
     /// slot 번호의 근거 문장 글.

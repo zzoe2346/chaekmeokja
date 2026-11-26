@@ -57,7 +57,7 @@ final class FakeHighlightListAPI: HighlightsAPI, Sendable {
             state.calls.append(HighlightListCall(bookId: bookId, query: query, cursor: cursor))
             if state.results.isEmpty {
                 return Result<HighlightPage, APIError>.failure(
-                    APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 쪽이 없어요"))
+                    APIError.server(status: 500, code: "INTERNAL", message: "넣은 쪽이 없어요"))
             }
             return state.results.count > 1 ? state.results.removeFirst() : state.results[0]
         }
@@ -97,7 +97,7 @@ final class FakeAllBooksAPI: AllBooksAPI, Sendable {
         try state.withLock { state in
             state.cursors.append(cursor)
             guard !state.results.isEmpty else {
-                throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 쪽이 없어요")
+                throw APIError.server(status: 500, code: "INTERNAL", message: "넣은 쪽이 없어요")
             }
             let result = state.results.count > 1 ? state.results.removeFirst() : state.results[0]
             return try result.get()
@@ -110,7 +110,7 @@ enum MySentencesFixtures {
     /// 2026-11-08 10:00(Asia/Seoul)
     static let now = date("2026-11-08T10:00:00+09:00")
     static let offline = APIError.network(.notConnectedToInternet)
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     static let bookA = HighlightBookLabel(id: "bk_A", title: "아주 작은 습관의 힘")
     static let bookB = HighlightBookLabel(id: "bk_B", title: "데미안")
