@@ -1,7 +1,7 @@
 ---
 name: device
-description: 연결된 아이폰에 "책먹자 개발"(Debug, com.chaekmeokja.app.dev)을 깔고 이 Mac의 로컬 서버에 붙여 연다. DB·저장소 → 서버 → (선택) 워커 → 빌드 → 설치 → 열기를 단계마다 확인하고, 실패한 단계에서 멈춘다.
-argument-hint: "[워커] [-screen <case>]"
+description: 연결된 아이폰에 "책먹자 개발"(Debug, com.chaekmeokja.app.dev)을 깔고 이 Mac의 로컬 서버에 붙여 연다. DB·저장소 → 서버 → 워커 → 빌드 → 설치 → 열기를 단계마다 확인하고, 실패한 단계에서 멈춘다.
+argument-hint: "[-screen <case>]"
 ---
 
 # /device $ARGUMENTS
@@ -15,7 +15,7 @@ argument-hint: "[워커] [-screen <case>]"
 - `.env`는 열지 않는다(읽기·`cat`·`grep`·`source` 모두). 있는지만 `test -f .env`로 본다. 설정이 맞는지는 서버 응답으로 본다.
 - 비밀 값을 명령 인자·환경 변수·로그·보고에 넣지 않는다. 서버와 워커가 `.env`를 직접 읽는다.
 - 이미 8080에서 도는 서버는 끄거나 다시 띄우지 않는다. 사람이 띄운 것일 수 있다. 확인만 하고 쓴다.
-- 오래 도는 것(서버, 워커)은 백그라운드나 터미널 탭에서 돌린다.
+- 오래 도는 것은 이름 붙인 터미널 탭에서 돌린다(서버 "dev server", 워커 "dev worker"). 터미널 탭 도구가 없으면 백그라운드로.
 
 ## 1. 준비
 
@@ -36,15 +36,22 @@ argument-hint: "[워커] [-screen <case>]"
 
 ## 3. 서버
 
-- `lsof -nP -iTCP:8080 -sTCP:LISTEN`이 비어 있으면 `cd server && ./gradlew bootRun`을 백그라운드로 띄운다. 비어 있지 않으면 띄우지 않는다.
+- `lsof -nP -iTCP:8080 -sTCP:LISTEN`이 비어 있으면 "dev server" 탭에서 `cd server && ./gradlew bootRun`을 띄운다. 비어 있지 않으면 띄우지 않는다.
 - 확인 (`/v1/app-config`): `curl -s -o /dev/null -w '%{http_code}' http://<HOST>:8080/v1/app-config`가 `200`. 띄운 직후면 몇 번 기다렸다가 다시 본다. 안 뜨면 bootRun 출력의 마지막 오류 줄만 말한다.
-- 확인 (개발용 로그인): `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://<HOST>:8080/v1/auth/dev/login`가 `422`(켜짐, 빈 이름이라 거절). `404`면 `.env`의 `AUTH_DEV_LOGIN`이 꺼져 있다. 사람에게 `true`로 바꾸고 서버를 다시 켜 달라고 말하고 멈춘다.
+- 확인 (개발용 로그인): `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"token":"X"}' http://<HOST>:8080/v1/auth/dev/login`가 `422`(켜짐). 이름 규칙(영문 소문자·숫자·`-`)에 안 맞는 `X`라 개발용 로그인이 거절하고 계정은 생기지 않는다. 빈 본문 `{}`는 켜짐과 상관없이 422라 쓰지 않는다. `404`면 `.env`의 `AUTH_DEV_LOGIN`이 꺼져 있다. 사람에게 `true`로 바꾸고 서버를 다시 켜 달라고 말하고 멈춘다.
 
-## 4. 워커 (선택)
+## 4. 워커
 
-- `$ARGUMENTS`에 "워커"가 있거나 사진 분석까지 볼 때만. 없으면 건너뛰고 보고에 "워커 안 띄움(사진 분석 안 됨)"을 적는다.
-- `.env`가 없으면 띄우지 않고 보고에 적는다. 있으면 `cd worker && uv run --env-file ../.env python -m chaekmeokja_worker`를 백그라운드로. `.env`는 워커가 읽는다.
-- 확인: 몇 초 뒤 프로세스가 살아 있다. 끝났으면 출력의 마지막 오류 줄만 말한다(예: `VOYAGE_API_KEY`가 비어 있음).
+사진 분석(`analyze_photo`)과 문장 임베딩(`embed_highlight`)을 한다. 없으면 찍은 사진이 분석 중에 머문다.
+
+- 이미 돌면(`pgrep -f chaekmeokja_worker`) 띄우지 않는다. 사람이 띄운 것일 수 있다.
+- `.env`가 없으면 띄우지 않고 보고에 적는다.
+- 띄우기: "dev worker" 탭에서 `cd worker && uv run --env-file ../.env python -m chaekmeokja_worker`. `.env`는 워커가 읽는다(`.claude/rules/worker.md`).
+- 확인: 몇 초 뒤 탭의 출력과 `pgrep -f chaekmeokja_worker`를 본다. 워커는 잘 뜨면 아무것도 찍지 않고 돈다. 설정이 틀리면 첫 줄에 `설정 오류: <변수 이름>`을 찍고 끝난다(값은 찍지 않는다).
+- `설정 오류: VOYAGE_API_KEY`면 사람에게 `.env`에 `VOYAGE_API_KEY`(해보기 제안·추천까지 보려면 `ANTHROPIC_API_KEY`도)를 넣어 달라고 말한다. 키 값은 받지도 넣지도 않는다. 워커 없이 5로 이어 간다. 그 밖의 오류도 그 줄만 말하고 이어 간다.
+- 키가 비었을 때(코드 동작, 보고에 한 줄로):
+  - `VOYAGE_API_KEY`가 비면 워커가 시작하지 않는다. 사진 분석과 임베딩이 둘 다 안 된다.
+  - `ANTHROPIC_API_KEY`가 비면 워커는 돈다. 문장과 표시 판별은 저장되고 추천 순위만 빈다(P-JOB-03). 서버의 해보기 제안은 503 `ACTION_UNAVAILABLE`. 워커가 잘 떴어도 이 키가 있는지는 알 수 없으니(`.env`를 읽지 않는다) 보고에 "비었으면 이렇게 됨"으로 적는다.
 
 ## 5. 빌드
 
@@ -66,7 +73,8 @@ cd ios && xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -c
 짧게, 단계마다 한 줄:
 
 - 호스트, 기기 이름
-- DB·저장소, 서버(`app-config` 200, 개발용 로그인 켜짐), 워커(띄움/안 띄움)
+- DB·저장소, 서버(`app-config` 200, 개발용 로그인 켜짐), 워커(띄움/이미 돔/못 띄움과 그 줄)
+- 키가 비었을 때 되는 것 한 줄(4의 "키가 비었을 때")
 - 설치한 앱: "책먹자 개발" `com.chaekmeokja.app.dev`
 - 사람이 할 것: 폰에서 "개발용 로그인"을 눌러 이름을 넣으면 서재가 보인다. 처음이면 폰에서 로컬 네트워크 허용, 개발자 앱 신뢰(설정 > 일반 > VPN 및 기기 관리)가 필요할 수 있다.
 
