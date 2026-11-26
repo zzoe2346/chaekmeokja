@@ -105,6 +105,7 @@ extension DataStore {
     /// 쪽수를 바꿨다(`PATCH /photos/{photoId}`의 응답).
     func updateHighlightPage(id: String, page: Int?) {
         let number = nextRequestNumber()
+        highlightPageVersion += 1
         guard claim(id, number: number), var highlight = highlights[id] else { return }
         highlight.page = page
         highlights[id] = highlight

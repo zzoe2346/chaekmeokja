@@ -20,6 +20,9 @@ final class DataStore {
     var deletedHighlightIds: Set<String> = []
     /// 문장 수를 다시 받아야 하는 책. 서버가 세는 값이라 앱이 고치지 않는다(ADR 0038).
     var staleHighlightCountBookIds: Set<String> = []
+    /// 쪽수를 바꾼 횟수. 쪽수는 사진 단위라 같은 사진의 다른 문장도 서버에서 바뀌는데, 앱은 그 문장을 모른다.
+    /// 문장 목록을 보이는 화면은 이 값이 바뀌었으면 다시 보일 때 다시 받는다.
+    var highlightPageVersion = 0
 
     // MARK: 책 (DataStore+Books.swift)
 
@@ -82,6 +85,7 @@ final class DataStore {
         highlightExtras = [:]
         deletedHighlightIds = []
         staleHighlightCountBookIds = []
+        highlightPageVersion = 0
         books = [:]
         bookDetails = [:]
         deletedBookIds = []
