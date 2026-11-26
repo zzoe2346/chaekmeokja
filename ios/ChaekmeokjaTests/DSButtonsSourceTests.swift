@@ -46,7 +46,7 @@ struct DSButtonsSourceTests {
         #expect(Self.count(of: ".dsGlass(prominent: true)", in: review) == 1)
 
         let summary = Self.withoutCommentLines(try Self.appSource(named: "SummaryView.swift"))
-        #expect(Self.count(of: ".dsPrimary()", in: summary) >= 1)
+        #expect(Self.count(of: ".dsPrimary(", in: summary) >= 1)
 
         let sentences = Self.withoutCommentLines(try Self.appSource(named: "MySentencesView.swift"))
         #expect(Self.count(of: ".dsText()", in: sentences) >= 1)
