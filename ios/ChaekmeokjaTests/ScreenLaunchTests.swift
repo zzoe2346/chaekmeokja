@@ -86,6 +86,26 @@ struct ScreenLaunchTests {
         case .summary:
             #expect(model.state == .main)
             #expect(model.presentedSession == .summary(sessionId: ScreenLaunch.sessionId))
+        case .reading:
+            #expect(model.state == .main)
+            #expect(model.presentedSession == .reading(sessionId: ScreenLaunch.sessionId))
+        case .capture:
+            #expect(launch.content == .alone(.capture))
+        case .review:
+            #expect(model.state == .main)
+            #expect(model.presentedSession == .review(sessionId: ScreenLaunch.sessionId))
+        case .bookAdd:
+            #expect(launch.content == .sheet(.bookAdd))
+        case .bookPicker:
+            #expect(launch.content == .sheet(.bookPicker))
+        case .guide:
+            #expect(launch.content == .sheet(.guide))
+        case .bookFilter:
+            #expect(launch.content == .sheet(.bookFilter))
+        case .openSourceLicenses:
+            #expect(launch.content == .alone(.openSourceLicenses))
+        case .launching:
+            #expect(model.state == .launching)
         }
     }
 
