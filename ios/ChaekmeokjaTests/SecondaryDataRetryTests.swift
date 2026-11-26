@@ -88,7 +88,7 @@ struct SecondaryDataRetryTests {
         let model = ReadingModel(
             sessionId: ReadingFixtures.sessionId,
             sessionAPI: FakeSessionReadingAPI(),
-            bookDetailAPI: bookDetailAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI),
             uploadQueue: nil,
             onRoute: { _ in },
             onNotFound: {}

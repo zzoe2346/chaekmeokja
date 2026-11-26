@@ -19,7 +19,7 @@ struct ActionUndoVoiceOverHarness {
         self.clock = clock
         let now = ActionListFixtures.now
         self.model = ActionListModel(
-            actionsAPI: actionsAPI,
+            store: DataStore(actionsAPI: actionsAPI),
             bookId: nil,
             now: { now },
             timeZone: ActionListFixtures.seoul,

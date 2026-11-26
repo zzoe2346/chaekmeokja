@@ -61,7 +61,6 @@ struct ScreenStateSecretTests {
         texts += Self.descriptions(edit.model.phase)
         texts += Self.descriptions(edit.model.detail)
         texts += Self.descriptions(edit.model.editError)
-        texts += Self.descriptions(edit.recorder.changes)
 
         // V51: .main에서 토큰 0xAB 0x01 받음, 그리고 PUT이 실패한 같은 일
         let device = DeviceRegisterHarness()

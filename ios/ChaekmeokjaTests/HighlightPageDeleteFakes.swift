@@ -168,10 +168,9 @@ final class PageDeleteFakeEditAPI: HighlightEditAPI, Sendable {
     }
 }
 
-/// 화면 모델이 보낸 `HighlightChange`와 닫힘 횟수를 남긴다.
+/// 닫힘 횟수를 남긴다.
 @MainActor
 final class PageDeleteRecorder {
-    var changes: [HighlightChange] = []
     var dismissCount = 0
 }
 
@@ -207,12 +206,10 @@ struct PageDeleteHarness {
         self.recorder = recorder
         self.model = HighlightDetailModel(
             id: detail.id,
-            detailAPI: detailAPI,
+            store: DataStore(highlightDetailAPI: detailAPI, highlightEditAPI: editAPI),
             now: { now },
             timeZone: MySentencesFixtures.seoul,
-            editAPI: editAPI,
             editMaxLength: 2000,
-            onChange: { (change: HighlightChange) in recorder.changes.append(change) },
             photosAPI: photosAPI,
             onDismiss: { recorder.dismissCount += 1 }
         )

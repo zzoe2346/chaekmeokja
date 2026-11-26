@@ -111,7 +111,7 @@ struct ReviewCardHarness {
         self.model = ReviewCardModel(
             highlightId: highlightId,
             reviewId: reviewId,
-            detailAPI: api,
+            store: DataStore(highlightDetailAPI: api),
             now: { now },
             timeZone: ReviewCardFixtures.seoul,
             onClose: { closes.closeCount += 1 }

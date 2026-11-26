@@ -162,8 +162,7 @@ struct MySentencesHarness {
         self.booksAPI = booksAPI
         let now = MySentencesFixtures.now
         self.model = MySentencesModel(
-            highlightsAPI: highlightsAPI,
-            booksAPI: booksAPI,
+            store: DataStore(highlightsAPI: highlightsAPI, allBooksAPI: booksAPI),
             bookId: bookId,
             now: { now },
             timeZone: MySentencesFixtures.seoul

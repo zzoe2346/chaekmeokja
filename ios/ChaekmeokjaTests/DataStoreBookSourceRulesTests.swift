@@ -6,11 +6,8 @@ import Testing
 /// 소스 글자 테스트는 연결이 빠져도 통과할 수 있어, 동작은 `DataStoreBookScreensTests`가 본다.
 @Suite
 struct DataStoreBookSourceRulesTests {
-    /// 아직 책을 `DataStore`로 옮기지 않은 화면 파일(`ios/Chaekmeokja/` 기준). 옮기면 여기서 뺀다.
-    private static let notMovedYet = [
-        "Features/Reading/ReadingModel.swift",
-        "Features/Summary/SummaryModel.swift",
-    ]
+    /// 아직 책을 `DataStore`로 옮기지 않은 화면 파일(`ios/Chaekmeokja/` 기준). 비어 있어야 한다(SEO-165).
+    private static let notMovedYet: [String] = []
 
     /// 옮긴 화면 모델. 예외 목록에 없어야 한다.
     private static let moved = [
@@ -29,7 +26,7 @@ struct DataStoreBookSourceRulesTests {
     func movedScreensDoNotUseOldBookAPIs() throws {
         let files = try Self.swiftFiles(under: "Features")
 
-        #expect(Self.notMovedYet == ["Features/Reading/ReadingModel.swift", "Features/Summary/SummaryModel.swift"])
+        #expect(Self.notMovedYet.isEmpty)
         // 대조군: 옮긴 화면이 실제로 스캔에 들고, 예외 목록에 없다.
         for path in Self.moved {
             #expect(files.contains(path), "\(path)")

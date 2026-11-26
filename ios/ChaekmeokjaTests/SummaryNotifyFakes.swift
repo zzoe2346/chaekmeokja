@@ -152,7 +152,7 @@ struct SummaryNotifyHarness {
             sessionId: SummaryFixtures.sessionId,
             summaryAPI: summaryAPI,
             sessionAPI: sessionAPI,
-            bookDetailAPI: bookDetailAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI),
             onClose: { notice in closes.record(notice) },
             meAPI: meAPI,
             settingsAPI: settingsAPI,

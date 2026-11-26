@@ -82,7 +82,7 @@ struct BookListHarness {
             libraryAPI: libraryAPI,
             cache: LibraryCache(directory: directory),
             userID: LibraryFixtures.userA,
-            booksAPI: booksAPI
+            store: DataStore(booksAPI: booksAPI)
         )
     }
 }

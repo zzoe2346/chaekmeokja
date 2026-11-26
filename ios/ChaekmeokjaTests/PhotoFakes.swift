@@ -232,8 +232,10 @@ struct PhotoDetailHarness {
         self.loader = loader
         self.model = HighlightDetailModel(
             id: "hl_1",
-            detailAPI: FakeHighlightDetailAPI(
-                detail: .success(HighlightDetailFixtures.detail(photoId: PhotoFixtures.photoId))
+            store: DataStore(
+                highlightDetailAPI: FakeHighlightDetailAPI(
+                    detail: .success(HighlightDetailFixtures.detail(photoId: PhotoFixtures.photoId))
+                )
             ),
             openHighlight: { _ in },
             onSelectAction: nil,

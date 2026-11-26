@@ -87,12 +87,6 @@ final class EditFakeHighlightAPI: HighlightEditAPI, Sendable {
     }
 }
 
-/// 화면 모델이 보낸 `HighlightChange`를 차례로 남긴다.
-@MainActor
-final class EditChangeRecorder {
-    var changes: [HighlightChange] = []
-}
-
 enum EditFixtures {
     static let validationFailed = APIError.server(
         status: 422, code: "VALIDATION_FAILED", message: "문장은 2000자까지 쓸 수 있어요")
@@ -105,7 +99,6 @@ struct EditHarness {
     let model: HighlightDetailModel
     let detailAPI: FakeHighlightDetailAPI
     let editAPI: EditFakeHighlightAPI
-    let recorder: EditChangeRecorder
 
     init(
         detail: HighlightDetail = HighlightDetailFixtures.detail(),
@@ -113,16 +106,12 @@ struct EditHarness {
         editMaxLength: Int? = 2000
     ) {
         let detailAPI = FakeHighlightDetailAPI(detail: .success(detail))
-        let recorder = EditChangeRecorder()
         self.detailAPI = detailAPI
         self.editAPI = editAPI
-        self.recorder = recorder
         self.model = HighlightDetailModel(
             id: detail.id,
-            detailAPI: detailAPI,
-            editAPI: editAPI,
-            editMaxLength: editMaxLength,
-            onChange: { (change: HighlightChange) in recorder.changes.append(change) }
+            store: DataStore(highlightDetailAPI: detailAPI, highlightEditAPI: editAPI),
+            editMaxLength: editMaxLength
         )
     }
 

@@ -239,8 +239,7 @@ struct MySentencesFilterTests {
         let empty = BookPage(items: [], nextCursor: nil)
         let booksAPI = HeldFirstAllBooksAPI(.success(empty), .success(Fixtures.books))
         let model = MySentencesModel(
-            highlightsAPI: allBooksAPI(),
-            booksAPI: booksAPI,
+            store: DataStore(highlightsAPI: allBooksAPI(), allBooksAPI: booksAPI),
             now: { Fixtures.now },
             timeZone: Fixtures.seoul
         )
