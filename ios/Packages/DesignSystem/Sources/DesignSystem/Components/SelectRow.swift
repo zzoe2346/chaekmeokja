@@ -142,7 +142,8 @@ public struct SelectRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(parts.accessibilityText)
         .accessibilityAddTraits(traits)
-        .accessibilityAction { parts.rowTap.perform() }
+        // 바깥이 누르기를 받는 행(메뉴 라벨)에는 기본 동작을 달지 않는다. 달면 두 번 탭이 빈 동작으로 간다.
+        .modifier(DefaultAccessibilityAction(perform: onToggle))
         .accessibilityActions {
             ForEach(parts.accessibilityActions.indices, id: \.self) { index in
                 let action = parts.accessibilityActions[index]
@@ -253,6 +254,19 @@ public struct SelectRow: View {
         DashedLine()
             .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: DSStroke.hairline, dash: [3, 3]))
             .frame(height: 1)
+    }
+}
+
+/// `perform`이 있을 때만 VoiceOver 기본 동작을 단다.
+private struct DefaultAccessibilityAction: ViewModifier {
+    let perform: (@MainActor () -> Void)?
+
+    func body(content: Content) -> some View {
+        if let perform {
+            content.accessibilityAction { perform() }
+        } else {
+            content
+        }
     }
 }
 
