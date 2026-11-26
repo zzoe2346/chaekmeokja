@@ -145,7 +145,7 @@ struct LibraryTodayCardTests {
         #expect(card.source == "[책 제목] 132쪽" || card.source == "[책 제목], 132쪽")
         #expect(card.source == harness.model.todayReviewSourceText)
         #expect(card.accessibilityLabel == "오늘의 문장, 작은 습관이 큰 차이를 만든다")
-        #expect(card.accessibilityHint == "복습 카드를 열어요")
+        #expect(card.accessibilityHint == "오늘의 문장을 열어요")
 
         // page null
         await harness.model.refresh()

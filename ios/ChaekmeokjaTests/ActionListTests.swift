@@ -350,7 +350,7 @@ struct ActionListTests {
         #expect(empty.model.phase == .loaded)
         let emptyState = try #require(empty.model.emptyState)
         #expect(emptyState.title == "아직 해볼 것이 없어요")
-        #expect(emptyState.detail == "독서를 마치면 남긴 문장으로 해볼 만한 것을 제안해 드려요")
+        #expect(emptyState.detail == "독서를 마치면 남긴 문장으로 해볼 것을 제안해 드려요")
         #expect(empty.model.todoRows.isEmpty)
         #expect(empty.model.failure == nil)
 

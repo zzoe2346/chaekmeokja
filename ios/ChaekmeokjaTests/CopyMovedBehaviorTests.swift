@@ -97,10 +97,10 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V12 (ACT-02 V19) ActionSuggestModel.title \"이번 독서 문장으로 해볼 만한 것\", \"오늘 먹은 문장으로\"가 소스와 카탈로그에 0번 / 503 → screenTitle \"제안을 만들지 못했어요\" / 제안 3개 → 늘 같은 제목. 대조군: X(role: .close)는 분기 밖, .actionSuggestSkip은 .unavailable 분기에도 있음"
+        "SEO-161 V12 (ACT-02 V19) ActionSuggestModel.title \"이번 독서 문장으로 해볼 것\", \"오늘 먹은 문장으로\"가 소스와 카탈로그에 0번 / 503 → screenTitle \"제안을 만들지 못했어요\" / 제안 3개 → 늘 같은 제목. 대조군: X(role: .close)는 분기 밖, .actionSuggestSkip은 .unavailable 분기에도 있음"
     )
     func suggestTitleTellsWhatHappened() async throws {
-        #expect(ActionSuggestModel.title == "이번 독서 문장으로 해볼 만한 것")
+        #expect(ActionSuggestModel.title == "이번 독서 문장으로 해볼 것")
         let symbols = try MovedCopy.symbolValues()
         var oldTitle = 0
         for file in try MovedCopy.swiftFiles(in: "Chaekmeokja") {
@@ -109,7 +109,7 @@ struct CopyMovedBehaviorTests {
         #expect(oldTitle == 0)
         #expect(try MovedCopy.catalogKeys(containing: "오늘 먹은 문장으로").isEmpty)
         // 대조군: 같은 셈이 새 제목은 찾는다.
-        #expect(try MovedCopy.catalogKeys(containing: "이번 독서 문장으로 해볼 만한 것").count >= 1)
+        #expect(try MovedCopy.catalogKeys(containing: "이번 독서 문장으로 해볼 것").count >= 1)
 
         let failed = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.unavailable))
         try #require(failed.model.phase == .unavailable)
@@ -119,7 +119,7 @@ struct CopyMovedBehaviorTests {
         let proposed = await ActionSuggestHarness.loaded(.success(ActionSuggestFixtures.proposed(slots: [1, 2, 3])))
         try #require(proposed.model.phase == .proposed)
         #expect(proposed.model.cards.count == 3)
-        #expect(proposed.model.screenTitle == "이번 독서 문장으로 해볼 만한 것")
+        #expect(proposed.model.screenTitle == "이번 독서 문장으로 해볼 것")
 
         let view = try MovedCopy.code("Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
         #expect(MovedCopy.count(of: "screenTitle", in: view) >= 1)
