@@ -13,7 +13,8 @@
 ## 결정
 
 - 서버 데이터(문장, 책, 해보기)는 `DataStore` 하나가 갖는다.
-  - `@MainActor @Observable` 클래스. 앱 루트(`ChaekmeokjaApp`)에서 만들고 `.environment`로 내린다.
+  - `@MainActor @Observable` 클래스. 루트 상태 `AppModel`이 만들고, 앱 루트가 `.environment`로 내린다.
+  - 화면(View)은 `@Environment(DataStore.self)`로 받아 화면 모델 init에 넘긴다. `appModel.dataStore`를 화면에서 직접 꺼내지 않는다.
   - `APIClient`를 프로토콜로 받는다. 미리 보기와 테스트는 가짜 구현을 넣는다(ADR 0029와 같음).
   - 도메인별 파일로 나눈다: `DataStore+Highlights.swift`, `DataStore+Books.swift`, `DataStore+Actions.swift`. 타입과 주인은 하나다.
 - 화면 모델은 화면 상태만 갖는다.

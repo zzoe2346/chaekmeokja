@@ -325,11 +325,11 @@ private struct BookDetailContent: View {
 struct BookActionListView: View {
     let bookId: String
     let title: String
-    @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
 
     var body: some View {
         ActionListView(
-            model: ActionListModel(store: appModel.dataStore, bookId: bookId),
+            model: ActionListModel(store: dataStore, bookId: bookId),
             title: title,
             isRoot: false
         )
