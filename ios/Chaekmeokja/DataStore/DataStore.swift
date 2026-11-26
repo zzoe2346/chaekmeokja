@@ -53,7 +53,7 @@ final class DataStore {
     }
 
     /// 마지막 `clear()` 때의 번호. 그 전에 시작한 요청의 응답은 쓰지 않는다.
-    @ObservationIgnored private var clearedNumber = 0
+    @ObservationIgnored private(set) var clearedNumber = 0
 
     /// 요청을 시작할 때 받는다.
     func nextRequestNumber() -> Int {

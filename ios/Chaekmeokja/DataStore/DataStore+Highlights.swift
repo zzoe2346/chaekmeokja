@@ -79,14 +79,17 @@ extension DataStore {
 
     // MARK: 고치기
 
-    /// `PATCH /highlights/{id}`. 응답으로 바로 고친다. 앞서 시작한 받기가 늦게 와도 덮지 않는다.
+    /// `PATCH /highlights/{id}`. 응답으로 바로 고친다. 응답 전에 시작한 받기가 늦게 와도 덮지 않는다.
+    /// 번호는 응답이 온 뒤에 받는다. 서버가 확정한 값이라, 고치기를 보낸 사이 먼저 온 받기에 밀리지 않는다.
     /// 화면의 `.task`가 취소돼도 보낸 고치기는 끝까지 받는다.
     /// - Throws: `APIError`
     func editHighlight(id: String, text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
-        let number = nextRequestNumber()
+        let startNumber = nextRequestNumber()
         let api = highlightEditAPI
         let updated = try await Task { try await api.edit(id: id, text: text, method: method) }.value
-        if claim(id, number: number) { put(updated) }
+        // 고치기를 보낸 뒤 로그아웃했으면 쓰지 않는다.
+        guard startNumber > clearedNumber else { return updated }
+        if claim(id, number: nextRequestNumber()) { put(updated) }
         return updated
     }
 
@@ -106,14 +109,16 @@ extension DataStore {
     }
 
     /// `DELETE /highlights/{id}`. 204·404면 빼고 그 책의 문장 수를 "오래됨"으로 둔다.
+    /// 번호는 응답이 온 뒤에 받는다(`editHighlight`와 같은 까닭).
     /// - Throws: 204·404가 아니면 `APIError`
     func deleteHighlight(id: String) async throws {
-        let number = nextRequestNumber()
+        let startNumber = nextRequestNumber()
         let api = highlightEditAPI
         let result = await Task { try await api.delete(id: id) }.result
         switch result {
         case .success, .failure(APIError.server(status: 404, _, _)):
-            if claim(id, number: number) { remove(id: id) }
+            guard startNumber > clearedNumber else { return }
+            if claim(id, number: nextRequestNumber()) { remove(id: id) }
         case .failure(let error):
             throw error
         }
