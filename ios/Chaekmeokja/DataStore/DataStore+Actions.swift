@@ -127,6 +127,17 @@ extension DataStore {
             }
         }.map(\.id)
         for id in ids { removeAction(id: id) }
+        // 책을 모르는 해보기(전체 목록으로 받았고 출처 문장도 받지 않음)는 출처의 책 제목으로 맞춘다.
+        // 제목이 같은 다른 책일 수 있어 지운 것으로 적지 않고 값만 뺀다. 다음 받기가 서버 값으로 다시 넣는다.
+        guard let title = books[bookId]?.title ?? bookDetails[bookId]?.title else { return }
+        let unknown = actions.values.filter { action in
+            actionBookIds[action.id] == nil
+                && action.sources.allSatisfy { source in
+                    source.highlightId.flatMap { highlights[$0] } == nil
+                }
+                && action.sources.contains { $0.bookTitle == title }
+        }.map(\.id)
+        for id in unknown { actions[id] = nil }
     }
 
     // MARK: 내부
