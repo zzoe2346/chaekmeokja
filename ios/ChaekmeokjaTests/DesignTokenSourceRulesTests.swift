@@ -107,7 +107,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "SEO-160 V4 검사 함수 → .padding(10), .padding(.top, 52), 가장자리 목록과 8, .padding(-6), spacing: 10, cornerRadius: 8, .system(size: 20), .frame(minWidth: 44, minHeight: 44)는 위반 / spacing: 0, .padding(DSSpacing.s4), .padding(.top, DSSpacing.s8), .frame(minHeight: DSSpacing.tapMin), 삼항 안의 44는 위반 아님"
+        "SEO-160 V4 검사 함수 → 숫자 padding·가장자리 padding·spacing: 10·cornerRadius: 8·.system(size: 20)·frame 44는 위반 / spacing: 0·토큰 padding·tapMin frame·삼항 안의 44는 위반 아님"
     )
     func checkerControls() {
         #expect(Self.layoutMatches(in: ".padding(10)") == [".padding(10"])
@@ -167,7 +167,7 @@ struct DesignTokenSourceRulesTests {
     ]
 
     @Test(
-        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black(단어 경계)·Color.white/black/yellow·Color(글자) → 예외(SignInView signInWithAppleButtonStyle 줄) 밖 0개. 대조군: 같은 셈이 예외 줄을 찾고, CaptureView DSColor.camera·LaunchingView DSColor.launchBackground·SignInView DSColor.logoBackground·GuideSheet DSColor.highlighter를 찾음"
+        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·logoBackground·highlighter를 찾음"
     )
     func featuresColorsUseTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")
@@ -218,7 +218,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "SEO-160 V11 색·선 검사 함수 → .foregroundStyle(.white), Color.black, Color(글자), Color.yellow.opacity(0.55), .background(.black.opacity(0.6)), lineWidth: 1.5, 줄 끝 주석 앞 Color(글자)는 위반 / .whitespaces, .whitespacesAndNewlines, DSColor.onCamera, lineWidth: DSStroke.hairline, 주석 속 Color(글자)는 위반 아님"
+        "SEO-160 V11 색·선 검사 함수 → .white·Color.black·Color(글자)·Color.yellow·.black.opacity·lineWidth: 1.5·줄 끝 주석 앞 Color(글자)는 위반 / .whitespaces·DSColor.onCamera·lineWidth 토큰·주석 속 Color(글자)는 위반 아님"
     )
     func colorAndLineCheckerControls() {
         #expect(Self.colorMatches(in: ".foregroundStyle(.white)") == [".white"])
