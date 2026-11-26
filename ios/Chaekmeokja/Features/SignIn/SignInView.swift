@@ -18,12 +18,11 @@ struct SignInView: View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Spacer()
             // 앱 아이콘과 같은 그림(먹힌 크림 책, 딥 그린 바탕). 홈 화면에서 앱으로 이어지게(QA6-07).
-            Image("AppLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 72, height: 72)
-                .background(DSColor.logoBackground, in: .rect(cornerRadius: DSRadius.lg))
-                .accessibilityHidden(true)
+            DSIconTile(size: 72, background: DSColor.logoBackground) {
+                Image("AppLogo")
+                    .resizable()
+                    .scaledToFit()
+            }
             Text("책먹자")
                 .font(.largeTitle.bold())
             Text("책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요")

@@ -4,9 +4,9 @@ import SwiftUI
 /// 썸네일은 쓰는 쪽이 그린다(기기 사진을 줄이거나 원본을 받아 줄이는 일은 화면 모델이 한다). 받기 전에는 `surface-sunken` 자리.
 public struct PhotoCell<Thumbnail: View>: View {
     public struct Parts {
-        /// "132쪽", 쪽을 모르면 "쪽 모름".
+        /// 쪽수 글. 쪽을 모를 때의 글도 쓰는 쪽이 만든다.
         public let pageText: String
-        /// "1번째 사진"
+        /// 몇 번째 사진인지 알리는 글.
         public let orderText: String
         public let hint: String
         public let chevronSymbol: String
@@ -21,14 +21,14 @@ public struct PhotoCell<Thumbnail: View>: View {
     let hasThumbnail: Bool
     let thumbnailSize: CGSize
     let pageText: String
-    let order: Int
+    let orderText: String
     let hint: String
     let onTap: @MainActor () -> Void
 
-    /// 쪽수 글을 쓰는 쪽이 만든다. 썸네일 뷰가 스스로 받아 그릴 때(되짚어 보기).
+    /// 쪽수 글과 순서 글을 쓰는 쪽이 만든다. 썸네일 뷰가 스스로 받아 그릴 때(되짚어 보기).
     public init(
         pageText: String,
-        order: Int,
+        orderText: String,
         hint: String,
         thumbnailSize: CGSize = Self.defaultThumbnailSize,
         onTap: @escaping @MainActor () -> Void = {},
@@ -38,26 +38,26 @@ public struct PhotoCell<Thumbnail: View>: View {
         self.hasThumbnail = true
         self.thumbnailSize = thumbnailSize
         self.pageText = pageText
-        self.order = order
+        self.orderText = orderText
         self.hint = hint
         self.onTap = onTap
     }
 
     fileprivate init(
-        image: Thumbnail?, page: Int?, order: Int, hint: String, onTap: @escaping @MainActor () -> Void
+        image: Thumbnail?, pageText: String, orderText: String, hint: String,
+        onTap: @escaping @MainActor () -> Void
     ) where Thumbnail == AnyView {
         self.thumbnail = image ?? AnyView(EmptyView())
         self.hasThumbnail = image != nil
         self.thumbnailSize = Self.defaultThumbnailSize
-        self.pageText = page.map { "\($0)쪽" } ?? "쪽 모름"
-        self.order = order
+        self.pageText = pageText
+        self.orderText = orderText
         self.hint = hint
         self.onTap = onTap
     }
 
     public var parts: Parts {
-        let orderText = "\(order)번째 사진"
-        return Parts(
+        Parts(
             pageText: pageText,
             orderText: orderText,
             hint: hint,
@@ -115,10 +115,11 @@ public struct PhotoCell<Thumbnail: View>: View {
 extension PhotoCell where Thumbnail == AnyView {
     /// 그림이 이미 있을 때. `thumbnail`이 `nil`이면 회색 자리만 그린다.
     public init(
-        thumbnail: Image?, page: Int?, order: Int, hint: String, onTap: @escaping @MainActor () -> Void = {}
+        thumbnail: Image?, pageText: String, orderText: String, hint: String,
+        onTap: @escaping @MainActor () -> Void = {}
     ) {
         self.init(
-            image: thumbnail.map { AnyView($0.resizable().scaledToFill()) }, page: page, order: order, hint: hint,
-            onTap: onTap)
+            image: thumbnail.map { AnyView($0.resizable().scaledToFill()) }, pageText: pageText, orderText: orderText,
+            hint: hint, onTap: onTap)
     }
 }

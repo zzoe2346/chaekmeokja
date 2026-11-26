@@ -9,12 +9,9 @@ struct NotifyAskSheet: View {
         ScrollView {
             VStack(spacing: DSSpacing.s4) {
                 VStack(spacing: DSSpacing.s3) {
-                    Image(systemName: "bell")
-                        .font(.title)
-                        .foregroundStyle(DSColor.brand)
-                        .frame(width: 56, height: 56)
-                        .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
-                        .accessibilityHidden(true)
+                    DSIconTile(size: 56) {
+                        Image(systemName: "bell").font(.title)
+                    }
                     Text(.summaryNotifyTitle)
                         .font(.title2.bold())
                     Text(.summaryNotifyBody)

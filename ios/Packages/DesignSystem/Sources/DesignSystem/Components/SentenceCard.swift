@@ -41,11 +41,16 @@ public enum SentenceLength: Equatable, Sendable {
 /// 책 문장 하나를 보여 주는 카드.
 public struct SentenceCard: View {
     public enum Placement: Equatable, Sendable {
-        /// 서재 카드. 긴 문장은 줄 수를 자르고 "모두 보기"를 단다.
+        /// 서재 카드. 긴 문장은 줄 수를 자르고 모두 보기 버튼을 단다.
         case library
         /// 문장 하나만 보는 화면(복습 카드, 문장 상세). 자르지 않는다.
         case standalone
+        /// 내 문장 목록. 따옴표 없이 `sentence` 스타일 최대 4줄, 아래 출처와 남긴 날 한 줄.
+        case list
     }
+
+    /// 내 문장 목록 카드의 줄 수.
+    static let listLineLimit = 4
 
     /// 뷰가 그리는 값.
     public struct Parts {
@@ -53,16 +58,17 @@ public struct SentenceCard: View {
         public let quotedText: String
         public let style: SentenceStyle
         public let lineLimit: Int?
-        public let source: String
+        public let source: String?
         public let timeText: String
         public let showAll: DSPartAction?
     }
 
     let header: String?
     let text: String
-    let source: String
+    let source: String?
     let timeText: String
     let placement: Placement
+    let showAllTitle: String?
     let onShowAll: @MainActor () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -70,9 +76,10 @@ public struct SentenceCard: View {
     public init(
         header: String? = nil,
         text: String,
-        source: String,
+        source: String?,
         timeText: String,
         placement: Placement,
+        showAllTitle: String?,
         onShowAll: @escaping @MainActor () -> Void = {}
     ) {
         self.header = header
@@ -80,10 +87,16 @@ public struct SentenceCard: View {
         self.source = source
         self.timeText = timeText
         self.placement = placement
+        self.showAllTitle = showAllTitle
         self.onShowAll = onShowAll
     }
 
     public func parts(isAccessibilitySize: Bool) -> Parts {
+        if placement == .list {
+            return Parts(
+                header: header, quotedText: text, style: .sentence, lineLimit: Self.listLineLimit, source: source,
+                timeText: timeText, showAll: nil)
+        }
         let tier = SentenceLength.tier(text)
         let limit = SentenceLength.lineLimit(placement: placement, tier: tier, isAccessibilitySize: isAccessibilitySize)
         return Parts(
@@ -93,12 +106,20 @@ public struct SentenceCard: View {
             lineLimit: limit,
             source: source,
             timeText: timeText,
-            showAll: limit == nil ? nil : DSPartAction(title: "모두 보기", perform: onShowAll)
+            showAll: limit == nil ? nil : showAllTitle.map { DSPartAction(title: $0, perform: onShowAll) }
         )
     }
 
     public var body: some View {
         let parts = parts(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+        if placement == .list {
+            listCard(parts)
+        } else {
+            card(parts)
+        }
+    }
+
+    private func card(_ parts: Parts) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             if let header = parts.header {
                 Text(header)
@@ -113,12 +134,12 @@ public struct SentenceCard: View {
             }
             ViewThatFits(in: .horizontal) {
                 HStack {
-                    Text(parts.source)
+                    if let source = parts.source { Text(source) }
                     Spacer(minLength: DSSpacing.s2)
                     Text(parts.timeText)
                 }
                 VStack(alignment: .leading) {
-                    Text(parts.source)
+                    if let source = parts.source { Text(source) }
                     Text(parts.timeText)
                 }
             }
@@ -128,5 +149,32 @@ public struct SentenceCard: View {
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+    }
+
+    /// 내 문장 목록 카드. 장식 따옴표와 색 막대는 두지 않는다.
+    private func listCard(_ parts: Parts) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            Text(parts.quotedText)
+                .sentenceStyle(parts.style)
+                .foregroundStyle(DSColor.ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(parts.lineLimit)
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                if let source = parts.source {
+                    Text(source)
+                }
+                Spacer(minLength: DSSpacing.s2)
+                Text(parts.timeText)
+                    // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
+                    .layoutPriority(1)
+            }
+            .font(.caption)
+            .foregroundStyle(DSColor.inkSecondary)
+        }
+        .padding(.horizontal, DSSpacing.s5)
+        .padding(.vertical, DSSpacing.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .contentShape(.rect)
     }
 }

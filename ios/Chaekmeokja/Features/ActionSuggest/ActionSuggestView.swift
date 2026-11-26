@@ -73,6 +73,10 @@ struct ActionSuggestView: View {
                     phrase: card.content,
                     sourceSentences: card.sourceTexts,
                     isSelected: card.isSelected,
+                    copy: ActionCard.Copy(
+                        edit: String(localized: .actionSuggestEditTitle),
+                        selected: String(localized: .actionSuggestCardSelected),
+                        unselected: String(localized: .actionSuggestCardUnselected)),
                     onToggle: { model.toggle(card.id) },
                     onEdit: { model.startEdit(card.id) }
                 )
@@ -84,6 +88,13 @@ struct ActionSuggestView: View {
     }
 
     private var statusCard: some View {
+        DSWarningBox {
+            statusCardContent
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var statusCardContent: some View {
         HStack(alignment: .top, spacing: DSSpacing.s3) {
             Image(systemName: "exclamationmark.triangle")
                 .foregroundStyle(DSColor.warning)
@@ -98,9 +109,6 @@ struct ActionSuggestView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DSSpacing.s4)
-        .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.lg))
-        .accessibilityElement(children: .contain)
     }
 
     private var regenerationCaption: some View {
@@ -112,11 +120,11 @@ struct ActionSuggestView: View {
     @ViewBuilder
     private var bottom: some View {
         if let banner = model.banner {
-            Text(banner)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity)
-                .padding(DSSpacing.s3)
-                .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.md))
+            DSWarningBox(size: .compact) {
+                Text(banner)
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity)
+            }
         }
         if model.phase == .proposed {
             // 주 버튼은 저장 하나. 다시 제안받기와 넘기기는 덜 쓰는 길이라 글자 버튼 한 줄(HIG Buttons, QA8-03).

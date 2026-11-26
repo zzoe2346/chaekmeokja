@@ -738,6 +738,28 @@
         }
       }
     },
+    "actionSuggest.cardSelected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택됨"
+          }
+        }
+      }
+    },
+    "actionSuggest.cardUnselected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 안 됨"
+          }
+        }
+      }
+    },
     "actionSuggest.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1871,6 +1893,28 @@
         }
       }
     },
+    "capture.blurry.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 찍을까요?"
+          }
+        }
+      }
+    },
+    "capture.blurry.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "흐리게 찍혔어요"
+          }
+        }
+      }
+    },
     "capture.cameraDenied" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2142,6 +2186,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "켬"
+          }
+        }
+      }
+    },
+    "capture.useAsIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그대로 쓰기"
           }
         }
       }
@@ -3939,6 +3994,17 @@
         }
       }
     },
+    "review.digestTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소화 중"
+          }
+        }
+      }
+    },
     "review.digesting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4247,6 +4313,17 @@
         }
       }
     },
+    "review.photoOrder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld번째 사진"
+          }
+        }
+      }
+    },
     "review.previous" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4269,6 +4346,17 @@
         }
       }
     },
+    "review.retake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 찍기"
+          }
+        }
+      }
+    },
     "review.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4276,6 +4364,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장"
+          }
+        }
+      }
+    },
+    "review.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
           }
         }
       }
@@ -4331,6 +4430,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되짚어 보기"
+          }
+        }
+      }
+    },
+    "review.unreadable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?"
+          }
+        }
+      }
+    },
+    "review.unreadable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글자를 잘 읽지 못했어요"
           }
         }
       }
