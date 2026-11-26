@@ -54,7 +54,7 @@ struct ReadingView: View {
             .dsGlass(prominent: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .disabled(model.session == nil || model.isEnding)
-            Button(model.message == nil ? String(localized: .readingEndReading) : String(localized: .readingRetry)) {
+            Button(model.message == nil ? String(localized: .readingEndReading) : ErrorText.retry) {
                 Task {
                     // 들어올 때 불러오지 못했으면 다시 불러온다.
                     if model.session == nil { await model.onAppear() } else { await model.endReading() }

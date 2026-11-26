@@ -26,7 +26,7 @@ struct CopyCatalogMoveTests {
     )
     func movedCopyUsesCatalogKeys() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(Self.rows.count == 98)
+        #expect(Self.rows.count == 97)
         for row in Self.rows {
             if let problem = Self.catalogProblem(row, in: catalog) {
                 Issue.record("\(problem)")
@@ -159,7 +159,6 @@ struct CopyCatalogMoveTests {
         Row("BookPicker/BookPickerSheet.swift", "닫기", "bookPicker.close"),
         Row("Capture/CaptureView.swift", "설정 열기", "capture.openSettings"),
         Row("Capture/CaptureView.swift", "카메라를 켤 수 없어요", "capture.cameraUnavailable"),
-        Row("Capture/CaptureView.swift", "다시 해 보기", "capture.retry"),
         Row("Capture/CaptureView.swift", "닫기", "capture.close"),
         Row("Capture/CaptureView.swift", "완료", "capture.done"),
         Row("Guide/GuideSheet.swift", "닫기", "guide.close"),
@@ -174,8 +173,6 @@ struct CopyCatalogMoveTests {
         Row("HighlightDetail/HighlightEditSheet.swift", "고친 내용 버리기", "highlight.discardConfirm"),
         Row("HighlightDetail/PhotoViewer.swift", "닫기", "highlight.photoClose"),
         Row("Launch/LaunchFailedView.swift", "연결하지 못했어요", "launch.failed.title"),
-        Row("Launch/LaunchFailedView.swift", "잠시 뒤에 다시 해 주세요", "launch.failed.message"),
-        Row("Launch/LaunchFailedView.swift", "다시 해 보기", "launch.failed.retry"),
         Row("Launch/UpdateRequiredView.swift", "이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요", "launch.update.message"),
         Row("Library/BookAddView.swift", "책 추가", "library.bookAdd.title"),
         Row("Library/BookAddView.swift", "닫기", "library.bookAdd.close"),
@@ -215,5 +212,7 @@ struct CopyCatalogMoveTests {
         Row("Settings/SettingsView.swift", "다시 로그인하면 남긴 문장을 그대로 볼 수 있어요", "settings.logoutFooter"),
         Row("Settings/SettingsView.swift", "계정 지우기", "settings.deleteAccount"),
         Row("Shared/ErrorText.swift", "인터넷에 연결되어 있지 않아요", "error.offline"),
+        Row("Shared/ErrorText.swift", "다시 해 보기", "error.retry"),
+        Row("Shared/ErrorText.swift", "잠시 뒤에 다시 해 주세요", "error.retryLater"),
     ]
 }

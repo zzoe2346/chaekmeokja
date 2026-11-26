@@ -32,8 +32,7 @@ struct MySentencesView: View {
                     screen(model, open: openInParent)
                 }
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DSLoadingState()
                     .background(DSColor.bg)
             }
         }
@@ -85,29 +84,17 @@ private struct MySentencesContent: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .failed, .notFound:
             if let failure = model.failure {
-                ContentUnavailableView {
-                    Label(failure.title, systemImage: "exclamationmark.triangle")
-                } description: {
-                    if let detail = failure.detail { Text(detail) }
-                } actions: {
-                    Button(String(localized: .mySentencesRetry)) { Task { await model.retry() } }
-                        .dsPrimary()
-                }
+                LoadFailedState(title: failure.title) { Task { await model.retry() } }
             }
         case .loaded:
             if !model.showsTools, let empty = model.emptyState {
                 // 세 탭 빈 상태와 같은 틀: 카드 없이 가운데, 다음 할 일 하나(QA13-10).
                 // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다.
                 ScrollView {
-                    ContentUnavailableView {
-                        Label(empty.title, systemImage: "quote.opening")
-                    } description: {
-                        if let detail = empty.detail { Text(detail) }
-                    } actions: {
+                    DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening") {
                         Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .library }
                             .dsSecondary()
                     }
@@ -136,14 +123,10 @@ private struct MySentencesContent: View {
                         .foregroundStyle(DSColor.warning)
                 }
                 if let empty = model.emptyState {
-                    ContentUnavailableView(
-                        empty.title,
-                        systemImage: "quote.opening",
-                        description: empty.detail.map { Text($0) }
-                    )
-                    // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다(QA1-09, QA1-12).
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                    DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening")
+                        // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다(QA1-09, QA1-12).
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
                 ForEach(model.rows) { row in
                     Button {
@@ -162,7 +145,7 @@ private struct MySentencesContent: View {
                     HStack {
                         Text(message).foregroundStyle(DSColor.inkSecondary)
                         Spacer()
-                        Button(String(localized: .mySentencesRetry)) { Task { await model.retryMore() } }
+                        Button(ErrorText.retry) { Task { await model.retryMore() } }
                     }
                     .font(.subheadline)
                 }

@@ -452,28 +452,6 @@
         }
       }
     },
-    "actionDetail.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
-    "actionDetail.retryLater" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
     "actionDetail.savedDate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -634,7 +612,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "독서를 마치면 남긴 문장으로 해볼 만한 것을 제안해 드려요"
+            "value" : "독서를 마치면 남긴 문장으로 해볼 것을 제안해 드려요"
           }
         }
       }
@@ -712,17 +690,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되살리지 못했어요"
-          }
-        }
-      }
-    },
-    "actionList.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }
@@ -1013,17 +980,6 @@
         }
       }
     },
-    "actionSuggest.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "actionSuggest.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1107,7 +1063,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 독서 문장으로 해볼 만한 것"
+            "value" : "이번 독서 문장으로 해볼 것"
           }
         }
       }
@@ -1684,28 +1640,6 @@
         }
       }
     },
-    "bookDetail.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
-    "bookDetail.retryLater" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
     "bookDetail.section.actions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2168,17 +2102,6 @@
         }
       }
     },
-    "capture.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "capture.shutter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2311,6 +2234,17 @@
         }
       }
     },
+    "error.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 해 보기"
+          }
+        }
+      }
+    },
     "error.retryLater" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2350,7 +2284,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 문장이 해볼 일이 되고,\n다시 꺼내 볼 문장이 돼요"
+            "value" : "한 문장이 해볼 것이 되고,\n다시 꺼내 볼 문장이 돼요"
           }
         }
       }
@@ -2707,17 +2641,6 @@
         }
       }
     },
-    "highlight.failed.retryLater" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
     "highlight.menu.delete" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2824,17 +2747,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "닫기"
-          }
-        }
-      }
-    },
-    "highlight.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }
@@ -2956,28 +2868,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "확인하는 중"
-          }
-        }
-      }
-    },
-    "launch.failed.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
-    "launch.failed.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }
@@ -3323,17 +3213,6 @@
         }
       }
     },
-    "library.loadFailed.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
     "library.loadFailed.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3455,17 +3334,6 @@
         }
       }
     },
-    "library.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "library.settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3538,7 +3406,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "복습 카드를 열어요"
+            "value" : "오늘의 문장을 열어요"
           }
         }
       }
@@ -3785,17 +3653,6 @@
         }
       }
     },
-    "mySentences.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "mySentences.search.prompt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3858,17 +3715,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 %lld장"
-          }
-        }
-      }
-    },
-    "reading.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }
@@ -4231,7 +4077,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "불러오지 못했어요"
+            "value" : "되짚어 볼 문장을 불러오지 못했어요"
           }
         }
       }
@@ -4423,17 +4269,6 @@
         }
       }
     },
-    "review.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "review.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4577,17 +4412,6 @@
         }
       }
     },
-    "reviewCard.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
-          }
-        }
-      }
-    },
     "reviewCard.similar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4716,17 +4540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 본문 글꼴. SIL Open Font License 1.1"
-          }
-        }
-      }
-    },
-    "settings.loadFailedBody" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잠시 뒤에 다시 해 주세요"
           }
         }
       }
@@ -4925,17 +4738,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 문장 알림 받기"
-          }
-        }
-      }
-    },
-    "settings.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }
@@ -5178,17 +4980,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld장"
-          }
-        }
-      }
-    },
-    "summary.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 해 보기"
           }
         }
       }

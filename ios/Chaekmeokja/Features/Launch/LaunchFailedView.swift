@@ -6,14 +6,7 @@ struct LaunchFailedView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label(String(localized: .launchFailedTitle), systemImage: "wifi.slash")
-        } description: {
-            Text(.launchFailedMessage)
-        } actions: {
-            Button(String(localized: .launchFailedRetry), action: onRetry)
-                .dsPrimary()
-        }
+        LoadFailedState(title: String(localized: .launchFailedTitle), systemImage: "wifi.slash", onRetry: onRetry)
     }
 }
 

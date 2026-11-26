@@ -79,22 +79,15 @@ struct ReviewView: View {
     private var content: some View {
         switch model.loadState {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .offline, .failed:
-            VStack(spacing: DSSpacing.s4) {
-                Text(model.loadMessage ?? "")
-                    .font(.headline)
-                if model.loadState == .failed {
-                    Button(String(localized: .reviewRetry)) { Task { await model.retry() } }
-                        .dsPrimary()
-                } else {
-                    Button(String(localized: .reviewClose)) { model.close() }
-                        .dsSecondary()
-                }
+            DSLoadingState()
+        case .offline:
+            // 연결이 없으면 다시 해 보기 대신 닫기. 연결되면 다시 연다(REV-01).
+            DSEmptyState(title: model.loadMessage ?? "", systemImage: "wifi.slash") {
+                Button(String(localized: .reviewClose)) { model.close() }
+                    .dsSecondary()
             }
-            .padding(DSSpacing.s4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+            LoadFailedState(title: model.loadMessage ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
         }
@@ -106,12 +99,8 @@ struct ReviewView: View {
             ScrollView {
                 if let empty = model.emptyState {
                     // 넘겨 볼 사진이 없으면 이유와 할 일을 알린다(QA4-03).
-                    ContentUnavailableView {
-                        Label(empty.title, systemImage: "icloud.and.arrow.up")
-                    } description: {
-                        Text(empty.detail)
-                    }
-                    .padding(.top, DSSpacing.s8)
+                    DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "icloud.and.arrow.up")
+                        .padding(.top, DSSpacing.s8)
                 } else if let photo = model.current {
                     VStack(alignment: .leading, spacing: DSSpacing.s4) {
                         photoCard(photo)

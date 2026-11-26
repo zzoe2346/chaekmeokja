@@ -5,6 +5,8 @@ enum ErrorText {
     static var offline: String { String(localized: .errorOffline) }
     static var offlineShowingCache: String { String(localized: .errorOfflineShowingCache) }
     static var retryLater: String { String(localized: .errorRetryLater) }
+    /// "다시 해 보기" 버튼. 모든 화면이 이 키 하나를 쓴다(SEO-171).
+    static var retry: String { String(localized: .errorRetry) }
 
     /// 실패한 동작. "○○하지 못했어요. 다시 해 주세요"의 ○○.
     enum Action {

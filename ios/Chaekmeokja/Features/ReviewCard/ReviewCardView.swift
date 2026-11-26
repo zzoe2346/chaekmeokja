@@ -26,23 +26,17 @@ struct ReviewCardView: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .deleted:
-            ContentUnavailableView {
-                Label(model.statusMessage ?? "", systemImage: "trash")
-            } actions: {
+            DSEmptyState(title: model.statusMessage ?? "", systemImage: "trash") {
                 Button(String(localized: .reviewCardDismiss)) { model.close() }
                     .dsPrimary()
             }
         case .failed:
-            ContentUnavailableView {
-                Label(model.statusMessage ?? "", systemImage: "exclamationmark.triangle")
-            } actions: {
-                Button(String(localized: .reviewCardRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-                Button(String(localized: .reviewCardDismiss)) { model.close() }
-            }
+            LoadFailedState(
+                title: model.statusMessage ?? "",
+                secondary: DSPartAction(title: String(localized: .reviewCardDismiss)) { model.close() }
+            ) { Task { await model.retry() } }
         case .loaded:
             loaded
         }

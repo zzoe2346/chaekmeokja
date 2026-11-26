@@ -13,7 +13,7 @@ struct SettingsView: View {
             if let model {
                 SettingsContent(model: model)
             } else {
-                ProgressView()
+                DSLoadingState()
             }
         }
         .navigationTitle(String(localized: .settingsTitle))
@@ -44,14 +44,7 @@ private struct SettingsContent: View {
     var body: some View {
         switch model.phase {
         case .failed, .notFound:
-            ContentUnavailableView {
-                Label(String(localized: .settingsLoadFailedTitle), systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(.settingsLoadFailedBody)
-            } actions: {
-                Button(String(localized: .settingsRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
+            LoadFailedState(title: String(localized: .settingsLoadFailedTitle)) { Task { await model.retry() } }
         case .loading:
             form.redacted(reason: .placeholder).disabled(true)
         case .loaded:

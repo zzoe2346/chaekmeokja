@@ -46,8 +46,9 @@
 | 화면 | 코드·문서 |
 | --- | --- |
 | 해보기 | `action` |
+| 해볼 것 / 해본 것 | 해보기의 상태. `doneAt` 없음 / 있음 |
 | 되짚어 보기 | `review` (S08, REV) |
-| 복습, 오늘의 복습 문장 | `reminder` 모듈, `REVIEWS` 테이블 (RVW). 되짚어 보기의 `review`와 헷갈리지 말 것 |
+| 오늘의 문장 | `reminder` 모듈, `REVIEWS` 테이블 (RVW). 되짚어 보기의 `review`와 헷갈리지 말 것 |
 | 연관 있는 문장 | `similar` |
 | 문장 | `highlight` |
 

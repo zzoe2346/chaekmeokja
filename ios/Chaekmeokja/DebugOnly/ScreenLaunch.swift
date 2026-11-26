@@ -15,6 +15,10 @@
             case gallery
             /// 스택 하나에 띄운 탭 안 화면.
             case route(AppRoute)
+            /// 앱 루트 위에 띄운 시트(책 추가, 책 고르기, 가이드, 책 거르기).
+            case sheet(Screen)
+            /// 화면 하나만 그린 것(촬영, 오픈소스 라이선스).
+            case alone(Screen)
 
             var route: AppRoute? {
                 if case .route(let route) = self { route } else { nil }
@@ -34,8 +38,9 @@
             self.appModel = Self.makeAppModel(for: screen)
         }
 
-        /// 시작 분기를 돌리고, 그 화면까지 간다.
+        /// 시작 분기를 돌리고, 그 화면까지 간다. 시작 중 화면은 시작 분기를 돌리지 않고 그대로 둔다.
         func open() async {
+            guard screen != .launching else { return }
             await appModel.start()
             switch screen {
             case .highlights:
@@ -48,10 +53,64 @@
                 appModel.presentSession(.action(sessionId: Self.sessionId))
             case .summary:
                 appModel.presentSession(.summary(sessionId: Self.sessionId))
+            case .reading:
+                appModel.presentSession(.reading(sessionId: Self.sessionId))
+            case .review:
+                appModel.presentSession(.review(sessionId: Self.sessionId))
+            case .bookFilter:
+                appModel.selectedTab = .highlights
             case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight, .action,
-                .settings, .accountDelete:
+                .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
             }
+        }
+
+        /// 시트와 촬영 화면이 쓰는 모델. 화면이 한 번 만들어 계속 쓴다.
+        private(set) lazy var captureModel = makeCaptureModel()
+        private(set) lazy var bookAddModel = makeBookAddModel()
+        private(set) lazy var bookPickerModel = makeBookPickerModel()
+        private(set) lazy var bookFilterModel = makeBookFilterModel()
+
+        /// 촬영(보통 모드). 사진 큐 없이 연다.
+        func makeCaptureModel() -> CaptureModel {
+            CaptureModel(
+                sessionId: Self.sessionId,
+                bookTitle: SessionScreenFixtures.bookTitle,
+                camera: ScreenCameraAccess(),
+                processor: PhotoProcessor(detector: VisionDocumentDetector()),
+                photoLibrary: NoPhotoLibrary(),
+                uploadQueue: nil,
+                config: { [appModel] in appModel.config },
+                photoCount: { 0 },
+                openURL: { _ in },
+                triggerUploads: {},
+                onConfirmed: {},
+                onClose: {},
+                onEndReading: {}
+            )
+        }
+
+        /// 책 추가(서재의 "책 추가").
+        func makeBookAddModel() -> BookAddModel {
+            BookAddModel(
+                bookAddAPI: appModel.bookAddAPI,
+                titleMaxLength: appModel.config?.bookTitleMaxLength,
+                authorMaxLength: appModel.config?.bookAuthorMaxLength
+            )
+        }
+
+        /// 책 고르기(서재의 "독서 시작").
+        func makeBookPickerModel() -> BookPickerModel {
+            BookPickerModel(
+                store: appModel.dataStore,
+                sessionStartAPI: appModel.sessionStartAPI,
+                finishedBookCount: SessionScreenFixtures.finishedBooks.items.count
+            )
+        }
+
+        /// 책 거르기(문장 탭의 책 칩).
+        func makeBookFilterModel() -> MySentencesModel {
+            MySentencesModel(store: appModel.dataStore)
         }
 
         private static func content(for screen: Screen) -> Content {
@@ -62,8 +121,10 @@
             case .action: .route(.action("act_1"))
             case .settings: .route(.settings)
             case .accountDelete: .route(.accountDelete)
+            case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
+            case .capture, .openSourceLicenses: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .highlights, .actions, .reviewCard,
-                .actionSuggest, .summary:
+                .actionSuggest, .summary, .reading, .review, .launching:
                 .root
             }
         }
@@ -107,6 +168,8 @@
                 urlOpener: FakeURLOpener(),
                 libraryCache: LibraryCache(directory: cacheDirectory),
                 libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
+                booksAPI: ScreenBooksAPI(
+                    reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
                 highlightsAPI: FakeHighlightListAPI(.success(MySentencesFixtures.page(highlights))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
@@ -126,6 +189,11 @@
                             highlightCount: highlights.count, actionCount: todos.count,
                             sessions: BookDetailFixtures.sessions(from: 1, count: 2)))
                 ),
+                photosAPI: ScreenPhotosAPI(),
+                imageFetcher: ScreenImageFetcher(),
+                sessionReadingAPI: ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
+                reviewAPI: ScreenReviewAPI(review: SessionScreenFixtures.review(sessionId: sessionId)),
+                reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 actionSuggestionAPI: FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
@@ -143,6 +211,7 @@
         let launch: ScreenLaunch
         @State private var isOpen = false
         @State private var path: [AppRoute] = []
+        @State private var isSheetPresented = true
 
         var body: some View {
             Group {
@@ -159,6 +228,11 @@
                             AppRouteDestination(route: route).appRouteDestinations()
                         }
                         .appRouteEnvironment(path: $path)
+                    case .sheet(let screen):
+                        RootView()
+                            .sheet(isPresented: $isSheetPresented) { sheet(screen) }
+                    case .alone(let screen):
+                        alone(screen)
                     }
                 }
             }
@@ -169,6 +243,35 @@
                 GuideStore(defaults: .standard).markSeen()
                 await launch.open()
                 isOpen = true
+            }
+        }
+
+        @ViewBuilder
+        private func sheet(_ screen: Screen) -> some View {
+            switch screen {
+            case .bookAdd:
+                BookAddView(model: launch.bookAddModel)
+            case .bookPicker:
+                BookPickerSheet(model: launch.bookPickerModel)
+            case .guide:
+                GuideSheet(isFirstTime: true)
+            case .bookFilter:
+                BookFilterSheet(model: launch.bookFilterModel)
+                    .task { await launch.bookFilterModel.openBookSheet() }
+            default:
+                EmptyView()
+            }
+        }
+
+        @ViewBuilder
+        private func alone(_ screen: Screen) -> some View {
+            switch screen {
+            case .capture:
+                CaptureView(model: launch.captureModel)
+            case .openSourceLicenses:
+                NavigationStack { OpenSourceLicensesView() }
+            default:
+                EmptyView()
             }
         }
     }
