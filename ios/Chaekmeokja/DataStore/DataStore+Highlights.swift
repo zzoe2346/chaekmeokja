@@ -47,6 +47,8 @@ extension DataStore {
         let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: cursor, limit: limit)
         for item in page.items where claim(item.id, number: number) {
             guard !deletedHighlightIds.contains(item.id) else { continue }
+            // 지운 책의 문장은 늦게 온 목록에 있어도 넣지 않는다.
+            if let bookId = item.book?.id, deletedBookIds.contains(bookId) { continue }
             highlights[item.id] = item
         }
         return page

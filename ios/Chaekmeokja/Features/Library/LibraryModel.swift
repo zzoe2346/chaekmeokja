@@ -23,7 +23,6 @@ final class LibraryModel {
     private let cache: LibraryCache
     private let userID: String
     private let isSignedIn: @MainActor () -> Bool
-    private let booksAPI: any BooksAPI
     private let bookAddAPI: any BookAddAPI
     private let openReviewCard: @MainActor (String, String?) -> Void
     private let bookTitleMaxLength: Int?
@@ -58,10 +57,13 @@ final class LibraryModel {
     /// init 끝에서 콜백을 붙인 모델로 바꾸고, 201 뒤 새로 만들어 칸을 비운다.
     private(set) var firstBook = BookAddModel(bookAddAPI: NoBookAddAPI(), titleMaxLength: nil, authorMaxLength: nil)
 
-    /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil.
-    private(set) var allReadingBooks: [Book]?
+    /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil. 값은 `DataStore`에서 읽는다.
+    var allReadingBooks: [Book]? { allReadingBookIds?.compactMap { store.book(id: $0) } }
     /// 펼친 다 읽은 책.
-    private(set) var finishedBooks: [Book] = []
+    var finishedBooks: [Book] { finishedBookIds.compactMap { store.book(id: $0) } }
+    /// 받은 책의 ID, 받은 순서. 책 값(제목 등)은 `DataStore`가 갖고, 책 상세에서 고치거나 지우면 바로 바뀐다.
+    private var allReadingBookIds: [String]?
+    private var finishedBookIds: [String] = []
     /// 다 읽은 책 칸이 펼쳐져 있는지. 머리 오른쪽 화살표가 따른다(QA13-09).
     private(set) var isFinishedExpanded = false
     /// 읽는 책을 끝까지 받아 펼쳤는지. 접어도 받은 목록은 남겨 다시 받지 않는다.
@@ -80,7 +82,6 @@ final class LibraryModel {
         cache: LibraryCache,
         userID: String,
         isSignedIn: @escaping @MainActor () -> Bool = { true },
-        booksAPI: any BooksAPI = NoBooksAPI(),
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         bookTitleMaxLength: Int? = nil,
         bookAuthorMaxLength: Int? = nil,
@@ -100,7 +101,6 @@ final class LibraryModel {
         self.cache = cache
         self.userID = userID
         self.isSignedIn = isSignedIn
-        self.booksAPI = booksAPI
         self.bookAddAPI = bookAddAPI
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
@@ -208,12 +208,12 @@ final class LibraryModel {
         case .success(let fresh):
             library = fresh
             // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
-            allReadingBooks = nil
+            allReadingBookIds = nil
             showsAllReadingBooks = false
             if isFinishedExpanded {
                 Task { await loadFirstFinishedPage() }
             } else {
-                finishedBooks = []
+                finishedBookIds = []
                 finishedNextCursor = nil
             }
             isOffline = false
@@ -293,7 +293,16 @@ final class LibraryModel {
         }
     }
 
-    var readingBooks: [Library.ReadingBook] { library?.readingBooks ?? [] }
+    /// `GET /library`의 읽는 책. 책 상세에서 제목을 고쳤으면 `DataStore`의 제목을, 지웠으면 뺀다.
+    var readingBooks: [Library.ReadingBook] {
+        (library?.readingBooks ?? []).compactMap { book in
+            guard !store.isBookDeleted(id: book.id) else { return nil }
+            guard let stored = store.book(id: book.id) else { return book }
+            var book = book
+            book.title = stored.title
+            return book
+        }
+    }
 
     /// 읽는 책 색 표지 하나.
     struct CoverBook: Equatable, Identifiable {
@@ -351,31 +360,31 @@ final class LibraryModel {
 
     /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
     func showAllReadingBooks() async {
-        if allReadingBooks != nil {
+        if allReadingBookIds != nil {
             showsAllReadingBooks = true
             return
         }
         guard !isLoadingReading else { return }
         isLoadingReading = true
         defer { isLoadingReading = false }
-        var books: [Book] = []
+        var ids: [String] = []
         var cursor: String?
         var seen: Set<String> = []
         repeat {
-            guard let page = try? await booksAPI.books(status: .reading, cursor: cursor, limit: nil) else { return }
-            books += page.items
+            guard let page = try? await store.loadBooks(status: .reading, cursor: cursor, limit: nil) else { return }
+            ids += page.items.map(\.id)
             cursor = page.nextCursor
             // 같은 커서가 다시 오면 끝없이 돌지 않게 멈춘다.
             if let next = cursor, !seen.insert(next).inserted { break }
         } while cursor != nil
-        allReadingBooks = books
+        allReadingBookIds = ids
         showsAllReadingBooks = true
     }
 
     /// "다 읽은 책" 펼침. 받은 목록이 없을 때만 첫 쪽을 받는다.
     func expandFinishedBooks() async {
         isFinishedExpanded = true
-        guard finishedBooks.isEmpty else { return }
+        guard finishedBookIds.isEmpty else { return }
         await loadFirstFinishedPage()
     }
 
@@ -386,10 +395,10 @@ final class LibraryModel {
         let number = finishedLoadNumber
         isLoadingFinished = true
         defer { if number == finishedLoadNumber { isLoadingFinished = false } }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: nil, limit: Self.pageSize),
+        guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize),
             number == finishedLoadNumber
         else { return }
-        finishedBooks = page.items
+        finishedBookIds = page.items.map(\.id)
         finishedNextCursor = page.nextCursor
     }
 
@@ -404,14 +413,14 @@ final class LibraryModel {
         let number = finishedLoadNumber
         isLoadingFinished = true
         defer { if number == finishedLoadNumber { isLoadingFinished = false } }
-        guard let page = try? await booksAPI.books(status: .finished, cursor: cursor, limit: Self.pageSize),
+        guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize),
             number == finishedLoadNumber
         else {
             return
         }
         // 쪽 사이에 목록이 바뀌어 같은 책이 다시 오면 거른다.
-        let known = Set(finishedBooks.map(\.id))
-        finishedBooks += page.items.filter { !known.contains($0.id) }
+        let known = Set(finishedBookIds)
+        finishedBookIds += page.items.map(\.id).filter { !known.contains($0) }
         finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
     }
 
@@ -424,7 +433,7 @@ final class LibraryModel {
             return
         }
         bookPicker = BookPickerModel(
-            booksAPI: booksAPI,
+            store: store,
             sessionStartAPI: sessionStartAPI,
             finishedBookCount: library.finishedBookCount,
             onStarted: { [weak self] id in self?.sessionStarted(id: id) },
@@ -661,13 +670,6 @@ enum LibrarySection: Equatable {
 /// 책 추가 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).
 struct NoBookAddAPI: BookAddAPI {
     func addBook(title: String, author: String?) async throws -> Book {
-        throw APIError.unexpected(status: 0)
-    }
-}
-
-/// 책 목록 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).
-struct NoBooksAPI: BooksAPI {
-    func books(status: BookStatus, cursor: String?, limit: Int?) async throws -> BookPage {
         throw APIError.unexpected(status: 0)
     }
 }

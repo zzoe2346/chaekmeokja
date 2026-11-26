@@ -59,7 +59,6 @@ struct MainTabView: View {
                     cache: appModel.libraryCache,
                     userID: appModel.userID ?? "",
                     isSignedIn: { [appModel] in appModel.state == .main },
-                    booksAPI: appModel.booksAPI,
                     bookAddAPI: appModel.bookAddAPI,
                     bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
                     bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,

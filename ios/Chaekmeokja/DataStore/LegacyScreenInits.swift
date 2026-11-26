@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 
 // 옛 init. 화면 모델이 API를 바로 받던 모양으로, 머지된 테스트와 미리 보기 가짜가 쓴다.
-// 화면 모델마다 제 `DataStore`를 만들어 넣는다(화면끼리 나누지 않는다).
+// API만 받는 init은 화면 모델마다 제 `DataStore`를 만들어 넣고, store와 API를 함께 받는 init은 받은 API를 그 store에 넣는다.
 // 화면 파일(`Features/`)에는 API 이름을 두지 않으려고 여기 둔다. SEO-161에서 옛 테스트와 함께 지운다.
 
 extension MySentencesModel {
@@ -15,8 +15,21 @@ extension MySentencesModel {
         searchDelay: Duration = .milliseconds(300)
     ) {
         self.init(
-            store: DataStore(highlightsAPI: highlightsAPI), booksAPI: booksAPI, bookId: bookId, now: now,
+            store: DataStore(highlightsAPI: highlightsAPI, allBooksAPI: booksAPI), bookId: bookId, now: now,
             timeZone: timeZone, searchDelay: searchDelay)
+    }
+
+    /// SEO-157 모양(store와 책 API를 함께 받음). 받은 책 API를 store에 넣는다.
+    convenience init(
+        store: DataStore,
+        booksAPI: any AllBooksAPI,
+        bookId: String? = nil,
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        searchDelay: Duration = .milliseconds(300)
+    ) {
+        store.allBooksAPI = booksAPI
+        self.init(store: store, bookId: bookId, now: now, timeZone: timeZone, searchDelay: searchDelay)
     }
 }
 
@@ -38,11 +51,78 @@ extension BookDetailModel {
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
     ) {
         self.init(
-            id: id, store: DataStore(highlightsAPI: highlightsAPI), bookDetailAPI: bookDetailAPI,
-            bookEditAPI: bookEditAPI, actionsAPI: actionsAPI, titleMaxLength: titleMaxLength,
+            id: id,
+            store: DataStore(highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI),
+            actionsAPI: actionsAPI, titleMaxLength: titleMaxLength, authorMaxLength: authorMaxLength,
+            openRoute: openRoute, onBookChanged: onBookChanged, onDeleted: onDeleted, now: now, timeZone: timeZone,
+            sessionStartAPI: sessionStartAPI, presentSession: presentSession)
+    }
+
+    /// SEO-157 모양(store와 책 API를 함께 받음). 받은 책 API를 store에 넣는다.
+    convenience init(
+        id: String,
+        store: DataStore,
+        bookDetailAPI: any BookDetailAPI,
+        bookEditAPI: (any BookEditAPI)? = nil,
+        actionsAPI: any ActionsAPI,
+        titleMaxLength: Int? = nil,
+        authorMaxLength: Int? = nil,
+        openRoute: @escaping @MainActor (AppRoute) -> Void,
+        onBookChanged: @escaping @MainActor () -> Void = {},
+        onDeleted: @escaping @MainActor () -> Void = {},
+        now: @escaping @Sendable () -> Date = { .now },
+        timeZone: TimeZone = .current,
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+    ) {
+        store.bookDetailAPI = bookDetailAPI
+        if let bookEditAPI { store.bookEditAPI = bookEditAPI }
+        self.init(
+            id: id, store: store, actionsAPI: actionsAPI, titleMaxLength: titleMaxLength,
             authorMaxLength: authorMaxLength, openRoute: openRoute, onBookChanged: onBookChanged,
             onDeleted: onDeleted, now: now, timeZone: timeZone, sessionStartAPI: sessionStartAPI,
             presentSession: presentSession)
+    }
+}
+
+extension LibraryModel {
+    convenience init(
+        libraryAPI: any LibraryAPI,
+        cache: LibraryCache,
+        userID: String,
+        isSignedIn: @escaping @MainActor () -> Bool = { true },
+        booksAPI: any BooksAPI,
+        bookAddAPI: any BookAddAPI = NoBookAddAPI(),
+        bookTitleMaxLength: Int? = nil,
+        bookAuthorMaxLength: Int? = nil,
+        openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
+        sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        isCovered: @escaping @MainActor () -> Bool = { false },
+        guideStore: GuideStore = GuideStore(defaults: .standard),
+        store: DataStore? = nil
+    ) {
+        let store = store ?? DataStore()
+        store.booksAPI = booksAPI
+        self.init(
+            libraryAPI: libraryAPI, cache: cache, userID: userID, isSignedIn: isSignedIn, bookAddAPI: bookAddAPI,
+            bookTitleMaxLength: bookTitleMaxLength, bookAuthorMaxLength: bookAuthorMaxLength,
+            openReviewCard: openReviewCard, sessionStartAPI: sessionStartAPI, presentSession: presentSession,
+            isCovered: isCovered, guideStore: guideStore, store: store)
+    }
+}
+
+extension BookPickerModel {
+    convenience init(
+        booksAPI: any BooksAPI,
+        sessionStartAPI: any SessionStartAPI,
+        finishedBookCount: Int,
+        onStarted: @escaping @MainActor (String) -> Void = { _ in },
+        onAddBook: @escaping @MainActor () -> Void = {}
+    ) {
+        self.init(
+            store: DataStore(booksAPI: booksAPI), sessionStartAPI: sessionStartAPI,
+            finishedBookCount: finishedBookCount, onStarted: onStarted, onAddBook: onAddBook)
     }
 }
 

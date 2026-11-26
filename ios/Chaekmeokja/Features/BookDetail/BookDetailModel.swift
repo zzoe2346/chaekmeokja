@@ -51,7 +51,10 @@ final class BookDetailModel {
 
     let id: String
     private(set) var phase: Phase = .loading
-    private(set) var book: BookDetail?
+    /// 책. `DataStore`에서 읽어, 고치기 응답이나 다른 화면의 바꿈이 바로 보인다.
+    var book: BookDetail? { store.bookDetail(id: id) }
+    /// 책을 한 번 받았는지. 다른 화면이 이미 넣은 책이 있어도 처음 보일 때는 문장·해보기와 함께 받는다.
+    private var hasLoadedBook = false
     /// "이 책의 문장" 칸의 문장 ID. 본문은 `DataStore`에서 읽어, 문장 상세에서 고치거나 지우면 바로 바뀐다.
     private var highlightIds: [String] = []
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
@@ -84,10 +87,8 @@ final class BookDetailModel {
     /// 지우기 실패(연결 등). 책은 그대로다.
     private(set) var deleteError: String?
 
-    private let bookDetailAPI: any BookDetailAPI
     private let store: DataStore
     private let actionsAPI: any ActionsAPI
-    private let bookEditAPI: any BookEditAPI
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
     /// "기록 N개 더 보기"를 눌렀다(QA10-10).
@@ -107,7 +108,6 @@ final class BookDetailModel {
     /// 마지막으로 시작한 해보기 칸 불러오기 번호(전체 불러오기도 올린다).
     private var actionsLoadNumber = 0
     /// 책 고치기, 상태 바꾸기가 성공한 수. 그 전에 시작한 불러오기의 책 정보는 버린다(문장, 해보기 칸은 쓴다).
-    private var bookEditNumber = 0
     /// 독서 시작 실패(연결, 5xx). 버튼 위에 보인다.
     private(set) var startReadingError: String?
 
@@ -122,8 +122,6 @@ final class BookDetailModel {
     init(
         id: String,
         store: DataStore,
-        bookDetailAPI: any BookDetailAPI,
-        bookEditAPI: any BookEditAPI = NoBookEditAPI(),
         actionsAPI: any ActionsAPI,
         titleMaxLength: Int? = nil,
         authorMaxLength: Int? = nil,
@@ -136,8 +134,6 @@ final class BookDetailModel {
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
     ) {
         self.id = id
-        self.bookDetailAPI = bookDetailAPI
-        self.bookEditAPI = bookEditAPI
         self.store = store
         self.actionsAPI = actionsAPI
         self.titleMaxLength = titleMaxLength
@@ -265,7 +261,7 @@ final class BookDetailModel {
     // MARK: 불러오기
 
     func onAppear() async {
-        guard book == nil else { return }
+        guard !hasLoadedBook else { return }
         await load()
     }
 
@@ -294,12 +290,11 @@ final class BookDetailModel {
         actionsLoadNumber += 1
         let number = loadNumber
         let actionsNumber = actionsLoadNumber
-        let editNumber = bookEditNumber
         if book == nil { phase = .loading }
-        let bookDetailAPI = bookDetailAPI
         let store = store
         let id = id
-        async let detail = Self.fetch { try await bookDetailAPI.bookDetail(id: id) }
+        // 늦게 온 책 응답이 고친 책을 덮지 않게 하는 것은 `DataStore`가 맡는다.
+        async let detail = Self.fetch { try await store.loadBook(id: id) }
         async let highlights = try? store.loadHighlights(
             bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
         async let actions = Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
@@ -307,8 +302,8 @@ final class BookDetailModel {
         // 늦게 온 앞 응답이 새 값(고친 책, 새 문장)을 덮지 않게 한다.
         guard number == loadNumber else { return }
         switch detailResult {
-        case .success(let book):
-            if editNumber == bookEditNumber { self.book = book }
+        case .success:
+            hasLoadedBook = true
             // 문장 수를 새로 받았다.
             store.markHighlightCountFresh(bookId: id)
             phase = .loaded
@@ -390,10 +385,8 @@ final class BookDetailModel {
         defer { isChangingStatus = false }
         let target: BookStatus = book.status == .finished ? .reading : .finished
         do {
-            let updated = try await bookEditAPI.updateBook(id: id, title: nil, author: .keep, status: target)
-            // 앞서 시작한 다시 받기가 늦게 와서 바꾼 상태를 덮지 않게 한다.
-            bookEditNumber += 1
-            self.book = updated
+            // 응답으로 `DataStore`를 고친다. 앞서 시작한 다시 받기가 늦게 와도 덮지 않는다.
+            _ = try await store.updateBook(id: id, title: nil, author: .keep, status: target)
             onBookChanged()
         } catch {
             statusError = String(localized: .bookDetailStatusFailed)
@@ -455,10 +448,8 @@ final class BookDetailModel {
         editError = nil
         defer { isSaving = false }
         do {
-            let updated = try await bookEditAPI.updateBook(
-                id: id, title: trimmedEditTitle, author: author, status: nil)
-            bookEditNumber += 1
-            book = updated
+            // 응답으로 `DataStore`를 고쳐 서재와 내 문장의 책 제목이 다시 받지 않고 바뀐다.
+            _ = try await store.updateBook(id: id, title: trimmedEditTitle, author: author, status: nil)
             isEditSheetPresented = false
             statusError = nil
             deleteError = nil
@@ -496,11 +487,8 @@ final class BookDetailModel {
         isDeleting = true
         defer { isDeleting = false }
         do {
-            try await bookEditAPI.deleteBook(id: id)
-            onBookChanged()
-            onDeleted()
-        } catch APIError.server(status: 404, _, _) {
-            // 이미 없는 책. 서재로 돌아가 서재를 다시 부른다.
+            // 204·404면 `DataStore`가 책과 그 책의 문장을 함께 뺀다. 404(이미 없는 책)도 지운 것으로 본다.
+            try await store.deleteBook(id: id)
             onBookChanged()
             onDeleted()
         } catch APIError.server(status: 409, code: "BOOK_HAS_OPEN_SESSION", _) {
@@ -561,25 +549,5 @@ final class BookDetailModel {
 
     func selectAction(id: String) {
         openRoute(.action(id))
-    }
-}
-
-/// 책 상세 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
-struct NoBookDetailAPI: BookDetailAPI {
-    func bookDetail(id: String) async throws -> BookDetail {
-        throw APIError.unexpected(status: 0)
-    }
-}
-
-/// 책 고치기 API가 없는 자리(미리 보기, 보기만 하는 테스트).
-struct NoBookEditAPI: BookEditAPI {
-    func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
-        -> BookDetail
-    {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func deleteBook(id: String) async throws {
-        throw APIError.unexpected(status: 0)
     }
 }

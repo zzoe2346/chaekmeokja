@@ -44,8 +44,10 @@ final class MySentencesModel {
     /// 받은 문장 중 `DataStore`에 남은 것. 다른 화면이 지우면 바로 빠지고, 고치면 바로 바뀐다.
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     private var nextCursor: String?
-    /// 끝까지 받은 책 목록. 받지 못했으면 nil.
-    private var books: [Book]?
+    /// 끝까지 받은 책 목록. 받지 못했으면 nil. 값은 `DataStore`에서 읽어, 책 상세에서 고치거나 지우면 바로 바뀐다.
+    private var books: [Book]? { bookIds?.compactMap { store.book(id: $0) } }
+    /// 끝까지 받은 책의 ID, `GET /books` 순서.
+    private var bookIds: [String]?
     /// 다음 쪽을 못 받았으면 "더 불러오지 못했어요".
     private(set) var loadMoreMessage: String?
     /// 검색이 422면 서버 `message`. 검색 칸 아래에 보인다.
@@ -78,7 +80,6 @@ final class MySentencesModel {
     private var searchTask: Task<Void, Never>?
 
     private let store: DataStore
-    private let booksAPI: any AllBooksAPI
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
     private let searchDelay: Duration
@@ -88,14 +89,12 @@ final class MySentencesModel {
     ///   - searchDelay: 입력이 멈추고 검색을 부르기까지.
     init(
         store: DataStore,
-        booksAPI: any AllBooksAPI,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         searchDelay: Duration = .milliseconds(300)
     ) {
         self.store = store
-        self.booksAPI = booksAPI
         self.bookId = bookId
         self.now = now
         self.timeZone = timeZone
@@ -272,7 +271,7 @@ final class MySentencesModel {
     /// 칩을 눌러 책 고르기 시트를 연다. 책 목록을 받지 못했으면 다시 받는다.
     func openBookSheet() async {
         isBookSheetPresented = true
-        guard books == nil else { return }
+        guard bookIds == nil else { return }
         await loadBooks()
     }
 
@@ -425,28 +424,21 @@ final class MySentencesModel {
         let number = booksLoadNumber
         let result = await Task { await fetchAllBooks() }.value
         guard number == booksLoadNumber else { return }
-        books = result
+        bookIds = result
     }
 
-    private func fetchAllBooks() async -> [Book]? {
-        var all: [Book] = []
+    private func fetchAllBooks() async -> [String]? {
+        var all: [String] = []
         var cursor: String?
         do {
             repeat {
-                let page = try await booksAPI.allBooks(cursor: cursor)
-                all.append(contentsOf: page.items)
+                let page = try await store.loadAllBooks(cursor: cursor)
+                all.append(contentsOf: page.items.map(\.id))
                 cursor = page.nextCursor
             } while cursor != nil
             return all
         } catch {
             return nil
         }
-    }
-}
-
-/// 전체 책 목록 API가 없는 자리.
-struct NoAllBooksAPI: AllBooksAPI {
-    func allBooks(cursor: String?) async throws -> BookPage {
-        throw APIError.unexpected(status: 0)
     }
 }
