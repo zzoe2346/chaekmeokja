@@ -14,8 +14,7 @@ struct SummaryView: View {
         VStack(spacing: DSSpacing.s3) {
             if model.phase == .loading {
                 // 불러오는 동안은 가운데 로딩만. 확인은 내용과 함께 나타난다.
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DSLoadingState()
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.s3) {
@@ -50,14 +49,7 @@ struct SummaryView: View {
             // 로딩은 body가 가운데에 따로 그린다.
             EmptyView()
         case .failed, .notFound:
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Text(model.statusTitle ?? "").font(.headline)
-                Button(String(localized: .summaryRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DSSpacing.s4)
-            .background(DSColor.warningTint, in: .rect(cornerRadius: DSRadius.lg))
+            LoadFailedState(title: model.statusTitle ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
         }

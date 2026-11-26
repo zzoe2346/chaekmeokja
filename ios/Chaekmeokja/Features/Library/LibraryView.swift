@@ -82,17 +82,9 @@ struct LibraryView: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .failed, .notFound:
-            ContentUnavailableView {
-                Label(String(localized: .libraryLoadFailedTitle), systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(.libraryLoadFailedMessage)
-            } actions: {
-                Button(String(localized: .libraryRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
+            LoadFailedState(title: String(localized: .libraryLoadFailedTitle)) { Task { await model.retry() } }
         case .loaded:
             sections
         }

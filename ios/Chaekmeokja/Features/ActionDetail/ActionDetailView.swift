@@ -20,7 +20,7 @@ struct ActionDetailView: View {
             if let model {
                 ActionDetailContent(model: model)
             } else {
-                ProgressView()
+                DSLoadingState()
             }
         }
         .navigationTitle(String(localized: .actionDetailTitle))
@@ -49,24 +49,14 @@ private struct ActionDetailContent: View {
     var body: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .notFound:
-            ContentUnavailableView {
-                Label(model.notFoundMessage ?? "", systemImage: "questionmark.circle")
-            } actions: {
+            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "questionmark.circle") {
                 Button(String(localized: .actionDetailBack)) { dismiss() }
                     .dsPrimary()
             }
         case .failed:
-            ContentUnavailableView {
-                Label(String(localized: .actionDetailLoadFailed), systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(.actionDetailRetryLater)
-            } actions: {
-                Button(String(localized: .actionDetailRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
+            LoadFailedState(title: String(localized: .actionDetailLoadFailed)) { Task { await model.retry() } }
         case .loaded:
             loaded
         }

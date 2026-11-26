@@ -11,7 +11,7 @@ struct DeleteReasonView: View {
             if let model {
                 DeleteReasonContent(model: model)
             } else {
-                ProgressView()
+                DSLoadingState()
             }
         }
         .navigationTitle(String(localized: .accountDeleteTitle))

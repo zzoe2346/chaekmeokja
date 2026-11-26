@@ -62,11 +62,10 @@ struct PhotoViewer: View {
     }
 
     private var failed: some View {
-        ContentUnavailableView {
-            Label(model.photoErrorMessage ?? String(localized: .highlightPhotoFailed), systemImage: "photo")
-        } actions: {
-            Button(String(localized: .highlightRetry)) { Task { await model.retryPhoto() } }
-                .dsPrimary()
+        LoadFailedState(
+            title: model.photoErrorMessage ?? String(localized: .highlightPhotoFailed), systemImage: "photo"
+        ) {
+            Task { await model.retryPhoto() }
         }
         .foregroundStyle(.white)
     }

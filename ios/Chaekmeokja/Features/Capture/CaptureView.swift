@@ -95,8 +95,7 @@ struct CaptureView: View {
 
     /// 권한은 있는데 카메라를 설정하지 못함(CAP-01). 권한 안내와 같은 틀.
     private var cameraUnavailable: some View {
-        CameraNotice(title: String(localized: .captureCameraUnavailable), actionTitle: String(localized: .captureRetry))
-        {
+        CameraNotice(title: String(localized: .captureCameraUnavailable), actionTitle: ErrorText.retry) {
             Task { await model.retryCamera() }
         } close: {
             Task { await model.close() }

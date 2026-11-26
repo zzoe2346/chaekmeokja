@@ -29,7 +29,7 @@ struct HighlightDetailView: View {
             if let model {
                 HighlightDetailContent(model: model)
             } else {
-                ProgressView()
+                DSLoadingState()
             }
         }
         // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
@@ -90,19 +90,11 @@ private struct HighlightDetailContent: View {
     var body: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DSLoadingState()
         case .deleted:
-            ContentUnavailableView(model.statusMessage ?? "", systemImage: "trash")
+            DSEmptyState(title: model.statusMessage ?? "", systemImage: "trash")
         case .failed:
-            ContentUnavailableView {
-                Label(model.statusMessage ?? "", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(.highlightFailedRetryLater)
-            } actions: {
-                Button(String(localized: .highlightRetry)) { Task { await model.retry() } }
-                    .dsPrimary()
-            }
+            LoadFailedState(title: model.statusMessage ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
         }
