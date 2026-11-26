@@ -260,7 +260,7 @@ struct CopyMovedSourceTests {
     func cameraUnavailableCopy() throws {
         let capture = try MovedCopy.code(Self.features + "Capture/CaptureView.swift")
         #expect(MovedCopy.count(of: "String(localized: .captureCameraUnavailable)", in: capture) == 1)
-        #expect(MovedCopy.count(of: "String(localized: .captureRetry)", in: capture) >= 1)
+        #expect(StateViewsSupport.retryButtonUses(in: capture) >= 1)
         #expect(MovedCopy.count(of: "retryCamera()", in: capture) >= 1)
         #expect(MovedCopy.count(of: "String(localized: .captureOpenSettings)", in: capture) == 1)
     }
@@ -384,7 +384,7 @@ struct CopyMovedSourceTests {
             let source = try MovedCopy.code(Self.features + path)
             let button = "String(localized: .\(symbol))"
             #expect(MovedCopy.count(of: button, in: source) == 1, "\(path)")
-            let emptyState = try MovedCopy.emptyStateExpression(containing: button, in: source)
+            let emptyState = try StateViewsSupport.emptyStateExpression(containing: button, in: source)
             #expect(MovedCopy.count(of: "DSColor.surface", in: emptyState) == 0, "\(path)")
             #expect(MovedCopy.count(of: "rect(cornerRadius", in: emptyState) == 0, "\(path)")
             #expect(MovedCopy.isSecondaryButton(button, in: emptyState), "\(path)")
@@ -401,7 +401,7 @@ struct CopyMovedSourceTests {
             Text(.mySentencesEmptyTitle)
             """
         let button = "String(localized: .mySentencesGoToLibrary)"
-        let cardedExpression = try MovedCopy.emptyStateExpression(containing: button, in: carded)
+        let cardedExpression = try StateViewsSupport.emptyStateExpression(containing: button, in: carded)
         #expect(MovedCopy.count(of: "DSColor.surface", in: cardedExpression) == 1)
         #expect(MovedCopy.count(of: "Text(.mySentencesEmptyTitle)", in: cardedExpression) == 0)
         #expect(MovedCopy.isSecondaryButton(button, in: cardedExpression) == false)

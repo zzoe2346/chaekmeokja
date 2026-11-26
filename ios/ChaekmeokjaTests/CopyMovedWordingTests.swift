@@ -109,8 +109,7 @@ struct CopyMovedWordingTests {
         let symbols = try MovedCopy.symbolValues()
         let source = try MovedCopy.code(Self.features + "Launch/LaunchFailedView.swift")
         for text in [
-            "String(localized: .launchFailedTitle)", "Text(.launchFailedMessage)",
-            "String(localized: .launchFailedRetry)",
+            "String(localized: .launchFailedTitle)", "LoadFailedState(",
         ] {
             #expect(MovedCopy.count(of: text, in: source) == 1, "\(text)")
         }
