@@ -634,7 +634,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "독서를 마치면 남긴 문장으로 해볼 만한 것을 제안해 드려요"
+            "value" : "독서를 마치면 남긴 문장으로 해볼 것을 제안해 드려요"
           }
         }
       }
@@ -1107,7 +1107,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 독서 문장으로 해볼 만한 것"
+            "value" : "이번 독서 문장으로 해볼 것"
           }
         }
       }
@@ -2350,7 +2350,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 문장이 해볼 일이 되고,\n다시 꺼내 볼 문장이 돼요"
+            "value" : "한 문장이 해볼 것이 되고,\n다시 꺼내 볼 문장이 돼요"
           }
         }
       }
@@ -3538,7 +3538,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "복습 카드를 열어요"
+            "value" : "오늘의 문장을 열어요"
           }
         }
       }
