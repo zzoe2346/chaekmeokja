@@ -57,7 +57,7 @@ struct PhotoViewer: View {
         case .failed:
             failed
         case .idle, .loading:
-            ProgressView().tint(.white)
+            DSLoadingState().tint(.white)
         }
     }
 
