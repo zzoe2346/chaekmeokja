@@ -38,7 +38,7 @@ struct ActionSuggestView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { model.close() }
-                        .accessibilityLabel("닫기")
+                        .accessibilityLabel(String(localized: .actionSuggestClose))
                 }
             }
         }
@@ -135,7 +135,7 @@ struct ActionSuggestView: View {
                         }
                     }
                     Spacer()
-                    Button("건너뛰기") { Task { await model.skip() } }
+                    Button(String(localized: .actionSuggestSkip)) { Task { await model.skip() } }
                         .dsText()
                         .disabled(model.isBusy)
                 }
@@ -150,7 +150,7 @@ struct ActionSuggestView: View {
             .frame(maxWidth: .infinity)
             .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
-            Button("건너뛰기") { Task { await model.skip() } }
+            Button(String(localized: .actionSuggestSkip)) { Task { await model.skip() } }
                 .dsPrimary(fullWidth: true)
                 .padding(.bottom, DSSpacing.s6)
         }

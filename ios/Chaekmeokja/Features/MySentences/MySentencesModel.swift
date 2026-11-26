@@ -170,7 +170,7 @@ final class MySentencesModel {
         if bookId != nil {
             return Message(title: String(localized: .mySentencesEmptyBookTitle), detail: nil)
         }
-        return Message(title: "아직 남긴 문장이 없어요", detail: String(localized: .mySentencesEmptyAllDetail))
+        return Message(title: String(localized: .mySentencesEmptyTitle), detail: String(localized: .mySentencesEmptyAllDetail))
     }
 
     /// 첫 쪽을 못 받았을 때만.

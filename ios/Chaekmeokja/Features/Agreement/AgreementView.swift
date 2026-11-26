@@ -21,7 +21,7 @@ struct AgreementView: View {
             content
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("취소") {
+                        Button(String(localized: .agreementCancel)) {
                             Task { await model.cancel() }
                         }
                         .disabled(!model.canCancel)
@@ -29,7 +29,7 @@ struct AgreementView: View {
                 }
         }
         .alert(
-            "올리는 중인 사진이 있어요",
+            String(localized: .agreementUploadingTitle),
             isPresented: Binding(
                 get: { model.logoutBlockedCount != nil },
                 set: { if !$0 { model.dismissLogoutBlocked() } }
@@ -50,13 +50,13 @@ struct AgreementView: View {
                         .font(.title.bold())
                         // 위 여백 96에서 "취소" 막대 높이만큼 뺀다
                         .padding(.top, 52)
-                    Text("책먹자를 쓰려면 아래 내용에 동의해 주세요")
+                    Text(.agreementHeader)
                         .foregroundStyle(DSColor.inkSecondary)
                     card {
                         checkRow(isOn: model.allAgreed, large: true) {
                             model.toggleAll()
                         } label: {
-                            Text("모두 동의해요").font(.title3.weight(.semibold))
+                            Text(.agreementAgreeAll).font(.title3.weight(.semibold))
                         }
                     }
                     .padding(.top, DSSpacing.s6)
@@ -65,20 +65,20 @@ struct AgreementView: View {
                             checkRow(isOn: model.termsAgreed) {
                                 model.termsAgreed.toggle()
                             } label: {
-                                titleRow(Text("이용약관에 동의해요"), required: Text("필수"))
+                                titleRow(Text(.agreementAgreeTerms), required: Text(.agreementRequired))
                             }
                             viewButton(action: model.openTerms)
-                                .accessibilityLabel("이용약관 보기")
+                                .accessibilityLabel(String(localized: .agreementViewTerms))
                         }
                         Divider()
                         rowLayout(alignment: .center) {
                             checkRow(isOn: model.privacyAgreed) {
                                 model.privacyAgreed.toggle()
                             } label: {
-                                titleRow(Text("개인정보 처리방침에 동의해요"), required: Text("필수"))
+                                titleRow(Text(.agreementAgreePrivacy), required: Text(.agreementRequired))
                             }
                             viewButton(action: model.openPrivacy)
-                                .accessibilityLabel("개인정보 처리방침 보기")
+                                .accessibilityLabel(String(localized: .agreementViewPrivacy))
                         }
                     }
                 }

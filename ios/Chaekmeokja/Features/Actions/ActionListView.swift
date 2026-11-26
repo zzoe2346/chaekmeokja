@@ -97,7 +97,7 @@ struct ActionListView: View {
                 } actions: {
                     // 빈 상태에서 다음 할 일로 잇는다(QA8-05). 독서 시작은 서재 아래 버튼이 맡는다.
                     if model.bookId == nil {
-                        Button("서재로 가기") { appModel.selectedTab = .library }
+                        Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .library }
                             .dsSecondary()
                     }
                 }
@@ -157,7 +157,7 @@ struct ActionListView: View {
         Button(role: .destructive) {
             Task { await model.delete(id: id) }
         } label: {
-            Label("지우기", systemImage: "trash")
+            Label(String(localized: .actionListDelete), systemImage: "trash")
         }
     }
 
@@ -252,7 +252,7 @@ struct UndoBanner: View {
                     .padding(.trailing, DSSpacing.s2)
             }
             if let onClose {
-                Button("닫기", systemImage: "xmark") { onClose() }
+                Button(String(localized: .actionListClose), systemImage: "xmark") { onClose() }
                     .labelStyle(.iconOnly)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(DSColor.inkSecondary)

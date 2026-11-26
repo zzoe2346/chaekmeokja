@@ -37,7 +37,7 @@ struct ReviewView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { Task { await model.closeReview() } }
-                            .accessibilityLabel("닫기")
+                            .accessibilityLabel(String(localized: .reviewClose))
                             .disabled(model.isSaving || model.isCompleting)
                     }
                 }
@@ -175,7 +175,7 @@ struct ReviewView: View {
     private func sentences(_ photo: ReviewPhoto) -> some View {
         if model.isReplacing(photoId: photo.photoId) {
             // 다시 찍은 사진이 등록될 때까지(REV-08).
-            Text("사진을 올리고 있어요")
+            Text(.reviewEmptyUploadingTitle)
                 .font(.subheadline)
                 .foregroundStyle(DSColor.inkSecondary)
         } else {
@@ -188,7 +188,7 @@ struct ReviewView: View {
         switch photo.status {
         case .queued, .processing, .registered, .unknown:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Text("소화 중이에요").font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                Text(.reviewDigesting).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: DSRadius.sm)
                         .fill(DSColor.surfaceSunken)
@@ -245,7 +245,7 @@ struct ReviewView: View {
                         .transition(Self.rowTransition)
                     }
                     if photo.otherSentenceCount > 0 {
-                        Button("이 페이지의 다른 문장 \(photo.otherSentenceCount)개 더 보기") {
+                        Button(String(localized: .reviewOtherSentences(photo.otherSentenceCount))) {
                             Task { await model.showOtherSentences() }
                         }
                         .font(.subheadline)
@@ -310,7 +310,7 @@ struct ReviewView: View {
                     removingManualIndex = nil
                 }
             } message: {
-                Text("이 사진에서 남길 문장에서 빠져요")
+                Text(.reviewDeletePhotoBody)
             }
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint(String(localized: .reviewManualRowHint))
@@ -389,7 +389,7 @@ struct ReviewView: View {
                         ZStack {
                             dashed
                                 .opacity(isSelected ? 1 : 0.5)
-                            Label("나누기", systemImage: "scissors")
+                            Label(String(localized: .reviewSplit), systemImage: "scissors")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(DSColor.brand)
                                 .padding(.horizontal, DSSpacing.s3)
@@ -457,7 +457,7 @@ struct ReviewView: View {
         Button {
             model.join(left, right)
         } label: {
-            Label("묶기", systemImage: "link")
+            Label(String(localized: .reviewMerge), systemImage: "link")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s3)
@@ -504,7 +504,7 @@ struct ReviewView: View {
             HStack {
                 Text(.reviewPageSentencesTitle).font(.headline)
                 Spacer()
-                Button("접기") { model.hideOtherSentences() }
+                Button(String(localized: .reviewCollapse)) { model.hideOtherSentences() }
                     .font(.subheadline)
                     .dsText()
             }
@@ -657,7 +657,7 @@ private struct ReviewOriginalViewer: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }
-                            .accessibilityLabel("닫기")
+                            .accessibilityLabel(String(localized: .reviewClose))
                     }
                 }
         }
@@ -758,15 +758,15 @@ private struct ManualInputSheet: View {
                     .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
             }
             .padding(DSSpacing.s4)
-            .navigationTitle(editingIndex == nil ? "직접 입력" : "문장 고치기")
+            .navigationTitle(editingIndex == nil ? String(localized: .reviewTagManual) : String(localized: .reviewEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: .reviewCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { onDone() }
                     }
-                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("고친 내용 버리기", role: .destructive, action: onDone)
+                    .confirmationDialog(String(localized: .reviewDiscardTitle), isPresented: $isConfirmingDiscard) {
+                        Button(String(localized: .reviewDiscardConfirm), role: .destructive, action: onDone)
                         Button(String(localized: .reviewKeepEditing), role: .cancel) {}
                     }
                 }
@@ -791,7 +791,7 @@ private struct ManualInputSheet: View {
                                     onDone()
                                 }
                             } message: {
-                                Text("이 사진에서 남길 문장에서 빠져요")
+                                Text(.reviewDeletePhotoBody)
                             }
                     }
                 }

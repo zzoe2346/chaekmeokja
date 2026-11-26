@@ -71,7 +71,7 @@ struct CaptureView: View {
     }
 
     private var denied: some View {
-        CameraNotice(title: String(localized: .captureCameraDenied), actionTitle: "설정 열기") {
+        CameraNotice(title: String(localized: .captureCameraDenied), actionTitle: String(localized: .captureOpenSettings)) {
             model.openSettings()
         } close: {
             Task { await model.close() }
@@ -93,7 +93,7 @@ struct CaptureView: View {
 
     /// 권한은 있는데 카메라를 설정하지 못함(CAP-01). 권한 안내와 같은 틀.
     private var cameraUnavailable: some View {
-        CameraNotice(title: "카메라를 켤 수 없어요", actionTitle: "다시 해 보기") {
+        CameraNotice(title: String(localized: .captureCameraUnavailable), actionTitle: String(localized: .captureRetry)) {
             Task { await model.retryCamera() }
         } close: {
             Task { await model.close() }
@@ -120,7 +120,7 @@ struct CaptureView: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .controlSize(.large)
-            .accessibilityLabel("닫기")
+            .accessibilityLabel(String(localized: .captureClose))
             VStack(spacing: DSSpacing.s1) {
                 if let title = model.bookTitle {
                     Text(title)
@@ -276,7 +276,7 @@ struct CaptureView: View {
             Button {
                 Task { await model.saveAndFinish() }
             } label: {
-                Text("완료").frame(maxWidth: .infinity)
+                Text(.captureDone).frame(maxWidth: .infinity)
             }
             .dsPrimary()
             HStack(spacing: DSSpacing.s2) {

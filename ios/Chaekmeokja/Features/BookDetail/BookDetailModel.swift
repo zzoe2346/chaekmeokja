@@ -163,7 +163,7 @@ final class BookDetailModel {
             ? String(localized: .bookDetailStatusFinished) : String(localized: .bookDetailStatusReading)
     }
 
-    var notFoundMessage: String? { phase == .notFound ? "이 책을 찾지 못했어요" : nil }
+    var notFoundMessage: String? { phase == .notFound ? String(localized: .bookDetailNotFound) : nil }
 
     var failureMessage: String? { phase == .failed ? String(localized: .bookDetailLoadFailed) : nil }
 

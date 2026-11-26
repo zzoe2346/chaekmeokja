@@ -16,7 +16,7 @@ struct SettingsView: View {
                 ProgressView()
             }
         }
-        .navigationTitle("설정")
+        .navigationTitle(String(localized: .settingsTitle))
         // 서재에서 푸시로 연다(IOS-23). 큰 제목이면 밀려 들어오는 동안 서재의 맞춤 큰 제목(책 그림 + "서재")과
         // 같은 자리에 겹쳐 그려진다(QA10-01). 다른 푸시 화면처럼 작은 제목(IOS-28).
         .navigationBarTitleDisplayMode(.inline)
@@ -77,8 +77,8 @@ private struct SettingsContent: View {
                 }
             }
             Section {
-                LabeledContent("오늘의 문장 알림 받기") {
-                    Toggle("오늘의 문장 알림 받기", isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
+                LabeledContent(String(localized: .settingsReminderToggle)) {
+                    Toggle(String(localized: .settingsReminderToggle), isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
                         .labelsHidden()
                 }
                 Button {
@@ -103,7 +103,7 @@ private struct SettingsContent: View {
                     .labelsHidden()
                 }
             } header: {
-                Text("오늘의 문장 알림")
+                Text(.settingsReminderHeader)
             } footer: {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     if model.isTimePickerOpen {
@@ -137,7 +137,7 @@ private struct SettingsContent: View {
                             Task { await model.confirmLogout() }
                         }
                     } message: {
-                        Text("다시 로그인하면 남긴 문장을 그대로 볼 수 있어요")
+                        Text(.settingsLogoutFooter)
                     }
             }
 
@@ -156,7 +156,7 @@ private struct SettingsContent: View {
 
             // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다(QA1-08).
             Section {
-                Button("계정 지우기", role: .destructive) { openRoute(.accountDelete) }
+                Button(String(localized: .settingsDeleteAccount), role: .destructive) { openRoute(.accountDelete) }
                     .frame(maxWidth: .infinity)
             } footer: {
                 Text(model.versionText)

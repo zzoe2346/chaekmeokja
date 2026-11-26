@@ -23,7 +23,7 @@ struct BookFilterSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { model.isBookSheetPresented = false }
-                        .accessibilityLabel("닫기")
+                        .accessibilityLabel(String(localized: .mySentencesBookFilterClose))
                 }
             }
         }

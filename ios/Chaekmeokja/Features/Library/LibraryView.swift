@@ -26,12 +26,12 @@ struct LibraryView: View {
                         Button {
                             model.openGuide()
                         } label: {
-                            Label("가이드", systemImage: "questionmark.circle")
+                            Label(String(localized: .libraryGuide), systemImage: "questionmark.circle")
                                 .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("설정", systemImage: "gearshape") { model.openSettings() }
+                        Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
                     }
                 }
                 #if DEBUG
@@ -276,7 +276,7 @@ struct LibraryView: View {
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
                     } else if model.showsAllReadingBooks {
-                        Button("접기") { model.hideAllReadingBooks() }
+                        Button(String(localized: .libraryCollapse)) { model.hideAllReadingBooks() }
                             .font(.subheadline)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
@@ -440,7 +440,7 @@ private struct FirstBookSection: View {
                             .foregroundStyle(DSColor.warning)
                     }
                     if book.showsStartDuplicate {
-                        Button("그 책으로 독서 시작") { Task { await book.startDuplicate() } }
+                        Button(String(localized: .libraryStartDuplicate)) { Task { await book.startDuplicate() } }
                             .font(.footnote.weight(.semibold))
                             // List 행 안의 기본 버튼은 행 전체로 탭을 받아, 카드 행의 키보드 내리기 탭에 먹힌다.
                             // borderless면 버튼이 제 자리의 탭을 먼저 받는다.

@@ -37,8 +37,8 @@ struct ActionEditSheet: View {
                     Button(String(localized: .actionSuggestEditCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEdit() }
                     }
-                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("고친 내용 버리기", role: .destructive) { model.cancelEdit() }
+                    .confirmationDialog(String(localized: .actionSuggestDiscardTitle), isPresented: $isConfirmingDiscard) {
+                        Button(String(localized: .actionSuggestDiscardConfirm), role: .destructive) { model.cancelEdit() }
                         Button(String(localized: .actionSuggestEditKeepEditing), role: .cancel) {}
                     }
                 }

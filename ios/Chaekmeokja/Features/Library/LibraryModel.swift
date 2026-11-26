@@ -289,9 +289,9 @@ final class LibraryModel {
         case .review:
             // 남은 사진이 없으면 마치기만 남았다(LIB-09).
             if let remaining = item.remainingPhotoCount, remaining > 0 {
-                "\(remaining)장 보기"
+                String(localized: .libraryPendingRemaining(remaining))
             } else {
-                "마치기만 남음"
+                String(localized: .libraryPendingFinishOnly)
             }
         case .action: String(localized: .libraryPendingSuggestions(item.suggestionCount ?? 0))
         case .unknown: ""
@@ -538,7 +538,7 @@ final class LibraryModel {
     }
 
     /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
-    var startButtonTitle: String { showsFirstBookCard ? "추가하고 독서 시작" : String(localized: .libraryStartReading) }
+    var startButtonTitle: String { showsFirstBookCard ? String(localized: .libraryBookAddAddAndStart) : String(localized: .libraryStartReading) }
 
     var canTapStartButton: Bool {
         showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading

@@ -108,7 +108,7 @@ private struct MySentencesContent: View {
                     } description: {
                         if let detail = empty.detail { Text(detail) }
                     } actions: {
-                        Button("서재로 가기") { appModel.selectedTab = .library }
+                        Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .library }
                             .dsSecondary()
                     }
                     .containerRelativeFrame(.vertical)

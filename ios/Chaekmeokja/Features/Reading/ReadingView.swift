@@ -34,7 +34,7 @@ struct ReadingView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             }
-            Text("책에 집중해 보세요")
+            Text(.readingTipFocus)
                 .font(.subheadline)
                 .foregroundStyle(DSColor.inkSecondary)
             if model.showsFirstPhotoTip { firstPhotoTip }
@@ -108,10 +108,10 @@ struct ReadingView: View {
                 .foregroundStyle(DSColor.brand)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text("표시한 쪽을 찍어 두세요")
+                Text(.readingTipCapture)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(DSColor.ink)
-                Text("끝나면 문장을 뽑아 정리해요")
+                Text(.readingTipAfter)
                     .font(.subheadline)
                     .foregroundStyle(DSColor.inkSecondary)
             }

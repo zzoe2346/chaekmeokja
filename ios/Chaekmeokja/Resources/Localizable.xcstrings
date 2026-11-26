@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "accountDelete.afterDeleteBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요"
+          }
+        }
+      }
+    },
+    "accountDelete.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
     "accountDelete.confirmBody" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19,6 +41,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되돌릴 수 없어요. 올리지 않은 사진 %lld장도 지워져요"
+          }
+        }
+      }
+    },
+    "accountDelete.confirmDelete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
+          }
+        }
+      }
+    },
+    "accountDelete.confirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 지울까요?"
+          }
+        }
+      }
+    },
+    "accountDelete.continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
           }
         }
       }
@@ -122,6 +177,28 @@
         }
       }
     },
+    "accountDelete.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 지우기"
+          }
+        }
+      }
+    },
+    "accountDelete.warningBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요"
+          }
+        }
+      }
+    },
     "actionDetail.back" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -129,6 +206,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "돌아가기"
+          }
+        }
+      }
+    },
+    "actionDetail.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해보기 지우기"
+          }
+        }
+      }
+    },
+    "actionDetail.deleteBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해볼 것과 해본 것 목록에서 빠져요"
           }
         }
       }
@@ -166,6 +265,17 @@
         }
       }
     },
+    "actionDetail.deleteTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 해보기를 지울까요?"
+          }
+        }
+      }
+    },
     "actionDetail.deletedSource" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -177,6 +287,28 @@
         }
       }
     },
+    "actionDetail.discardConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용 버리기"
+          }
+        }
+      }
+    },
+    "actionDetail.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용을 버릴까요?"
+          }
+        }
+      }
+    },
     "actionDetail.doneDate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,6 +316,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@에 해봤어요"
+          }
+        }
+      }
+    },
+    "actionDetail.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해보기 고치기"
+          }
+        }
+      }
+    },
+    "actionDetail.editCancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         }
       }
@@ -276,6 +430,28 @@
         }
       }
     },
+    "actionDetail.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        }
+      }
+    },
+    "actionDetail.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 해보기를 찾지 못했어요"
+          }
+        }
+      }
+    },
     "actionDetail.retry" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -353,6 +529,17 @@
         }
       }
     },
+    "actionList.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "actionList.collapsed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -360,6 +547,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "접힘"
+          }
+        }
+      }
+    },
+    "actionList.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
           }
         }
       }
@@ -441,6 +639,17 @@
         }
       }
     },
+    "actionList.emptyTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 해볼 것이 없어요"
+          }
+        }
+      }
+    },
     "actionList.expanded" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -448,6 +657,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "펼침"
+          }
+        }
+      }
+    },
+    "actionList.goToLibrary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서재로 가기"
           }
         }
       }
@@ -547,6 +767,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "실행 취소"
+          }
+        }
+      }
+    },
+    "actionSuggest.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "actionSuggest.discardConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용 버리기"
+          }
+        }
+      }
+    },
+    "actionSuggest.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용을 버릴까요?"
           }
         }
       }
@@ -793,6 +1046,17 @@
         }
       }
     },
+    "actionSuggest.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
+          }
+        }
+      }
+    },
     "actionSuggest.statusFailed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -859,6 +1123,50 @@
         }
       }
     },
+    "agreement.agreeAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 동의해요"
+          }
+        }
+      }
+    },
+    "agreement.agreePrivacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침에 동의해요"
+          }
+        }
+      }
+    },
+    "agreement.agreeTerms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용약관에 동의해요"
+          }
+        }
+      }
+    },
+    "agreement.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
     "agreement.dismiss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -870,6 +1178,17 @@
         }
       }
     },
+    "agreement.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책먹자를 쓰려면 아래 내용에 동의해 주세요"
+          }
+        }
+      }
+    },
     "agreement.logoutBlockedMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -877,6 +1196,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 %lld장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"
+          }
+        }
+      }
+    },
+    "agreement.required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필수"
           }
         }
       }
@@ -903,6 +1233,17 @@
         }
       }
     },
+    "agreement.uploadingTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "올리는 중인 사진이 있어요"
+          }
+        }
+      }
+    },
     "agreement.versionChanged" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -921,6 +1262,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보기"
+          }
+        }
+      }
+    },
+    "agreement.viewPrivacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침 보기"
+          }
+        }
+      }
+    },
+    "agreement.viewTerms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용약관 보기"
           }
         }
       }
@@ -976,6 +1339,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        }
+      }
+    },
+    "bookDetail.collapse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접기"
           }
         }
       }
@@ -1042,6 +1416,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금 이 책으로 독서하고 있어요"
+          }
+        }
+      }
+    },
+    "bookDetail.discardConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용 버리기"
+          }
+        }
+      }
+    },
+    "bookDetail.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용을 버릴까요?"
           }
         }
       }
@@ -1130,6 +1526,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "책 제목"
+          }
+        }
+      }
+    },
+    "bookDetail.editCancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         }
       }
@@ -1229,6 +1636,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 읽는 중으로"
+          }
+        }
+      }
+    },
+    "bookDetail.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        }
+      }
+    },
+    "bookDetail.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 책을 찾지 못했어요"
           }
         }
       }
@@ -1398,6 +1827,28 @@
         }
       }
     },
+    "bookPicker.addBook" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 추가"
+          }
+        }
+      }
+    },
+    "bookPicker.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "bookPicker.finishedCount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1497,6 +1948,17 @@
         }
       }
     },
+    "capture.cameraUnavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라를 켤 수 없어요"
+          }
+        }
+      }
+    },
     "capture.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1548,6 +2010,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "표시한 쪽이 다 들어오게 맞춰 주세요"
+          }
+        }
+      }
+    },
+    "capture.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
           }
         }
       }
@@ -1618,6 +2091,17 @@
         }
       }
     },
+    "capture.openSettings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        }
+      }
+    },
     "capture.pending.ordinal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1680,6 +2164,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 찍기"
+          }
+        }
+      }
+    },
+    "capture.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 해 보기"
           }
         }
       }
@@ -1790,6 +2285,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장하지 못했어요. 다시 해 주세요"
+          }
+        }
+      }
+    },
+    "error.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터넷에 연결되어 있지 않아요"
           }
         }
       }
@@ -1948,6 +2454,17 @@
         }
       }
     },
+    "guide.pagePosition" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4장 중 %lld번째"
+          }
+        }
+      }
+    },
     "guide.pick.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2036,6 +2553,17 @@
         }
       }
     },
+    "highlight.changePage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쪽수 고치기"
+          }
+        }
+      }
+    },
     "highlight.date.full" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2102,6 +2630,28 @@
         }
       }
     },
+    "highlight.discardConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용 버리기"
+          }
+        }
+      }
+    },
+    "highlight.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용을 버릴까요?"
+          }
+        }
+      }
+    },
     "highlight.dismiss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2135,6 +2685,28 @@
         }
       }
     },
+    "highlight.editCancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "highlight.editText" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 고치기"
+          }
+        }
+      }
+    },
     "highlight.failed.retryLater" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2153,6 +2725,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 지우기"
+          }
+        }
+      }
+    },
+    "highlight.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        }
+      }
+    },
+    "highlight.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장"
           }
         }
       }
@@ -2219,6 +2813,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "원본"
+          }
+        }
+      }
+    },
+    "highlight.photoClose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         }
       }
@@ -2355,6 +2960,39 @@
         }
       }
     },
+    "launch.failed.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠시 뒤에 다시 해 주세요"
+          }
+        }
+      }
+    },
+    "launch.failed.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 해 보기"
+          }
+        }
+      }
+    },
+    "launch.failed.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결하지 못했어요"
+          }
+        }
+      }
+    },
     "launch.update.button" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2362,6 +3000,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱 스토어에서 업데이트"
+          }
+        }
+      }
+    },
+    "launch.update.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요"
           }
         }
       }
@@ -2461,6 +3110,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "책 제목"
+          }
+        }
+      }
+    },
+    "library.bookAdd.addAndStart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가하고 독서 시작"
+          }
+        }
+      }
+    },
+    "library.bookAdd.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "library.bookAdd.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적은 내용을 버릴까요?"
+          }
+        }
+      }
+    },
+    "library.bookAdd.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 추가"
+          }
+        }
+      }
+    },
+    "library.collapse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접기"
           }
         }
       }
@@ -2597,6 +3301,17 @@
         }
       }
     },
+    "library.guide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가이드"
+          }
+        }
+      }
+    },
     "library.highlightCount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2685,6 +3400,28 @@
         }
       }
     },
+    "library.pendingFinishOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마치기만 남음"
+          }
+        }
+      }
+    },
+    "library.pendingRemaining" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld장 보기"
+          }
+        }
+      }
+    },
     "library.reading.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2725,6 +3462,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 해 보기"
+          }
+        }
+      }
+    },
+    "library.settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
           }
         }
       }
@@ -2894,6 +3642,17 @@
         }
       }
     },
+    "mySentences.bookFilterClose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "mySentences.count" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2949,6 +3708,17 @@
         }
       }
     },
+    "mySentences.emptyTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 남긴 문장이 없어요"
+          }
+        }
+      }
+    },
     "mySentences.failed.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2956,6 +3726,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "mySentences.goToLibrary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서재로 가기"
           }
         }
       }
@@ -3103,6 +3884,39 @@
         }
       }
     },
+    "reading.tipAfter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나면 문장을 뽑아 정리해요"
+          }
+        }
+      }
+    },
+    "reading.tipCapture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시한 쪽을 찍어 두세요"
+          }
+        }
+      }
+    },
+    "reading.tipFocus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책에 집중해 보세요"
+          }
+        }
+      }
+    },
     "review.addPage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3180,6 +3994,17 @@
         }
       }
     },
+    "review.collapse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접기"
+          }
+        }
+      }
+    },
     "review.completeHintDigesting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3246,6 +4071,17 @@
         }
       }
     },
+    "review.deletePhotoBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사진에서 남길 문장에서 빠져요"
+          }
+        }
+      }
+    },
     "review.digestProgress" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3257,6 +4093,39 @@
         }
       }
     },
+    "review.digesting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소화 중이에요"
+          }
+        }
+      }
+    },
+    "review.discardConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용 버리기"
+          }
+        }
+      }
+    },
+    "review.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고친 내용을 버릴까요?"
+          }
+        }
+      }
+    },
     "review.edit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3264,6 +4133,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "고치기"
+          }
+        }
+      }
+    },
+    "review.editTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 고치기"
           }
         }
       }
@@ -3411,6 +4291,17 @@
         }
       }
     },
+    "review.merge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "묶기"
+          }
+        }
+      }
+    },
     "review.nextPhoto" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3451,6 +4342,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭해서 원본 보기"
+          }
+        }
+      }
+    },
+    "review.otherSentences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 페이지의 다른 문장 %lld개 더 보기"
           }
         }
       }
@@ -3539,6 +4441,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장"
+          }
+        }
+      }
+    },
+    "review.split" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나누기"
           }
         }
       }
@@ -3741,6 +4654,17 @@
         }
       }
     },
+    "settings.deleteAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 지우기"
+          }
+        }
+      }
+    },
     "settings.dismiss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3862,6 +4786,17 @@
         }
       }
     },
+    "settings.logoutFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 로그인하면 남긴 문장을 그대로 볼 수 있어요"
+          }
+        }
+      }
+    },
     "settings.openSourceLicenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3972,6 +4907,28 @@
         }
       }
     },
+    "settings.reminderHeader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 문장 알림"
+          }
+        }
+      }
+    },
+    "settings.reminderToggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 문장 알림 받기"
+          }
+        }
+      }
+    },
     "settings.retry" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4045,6 +5002,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld분 단위로 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
           }
         }
       }

@@ -118,7 +118,7 @@ final class ActionDetailModel {
     /// 더 보기 메뉴. 상태 바꾸기·지우기·고치기 저장 요청 중에는 꺼진다.
     var isMenuEnabled: Bool { phase == .loaded && !isChangingStatus && !isDeleting && !isSaving }
 
-    var notFoundMessage: String? { phase == .notFound ? "이 해보기를 찾지 못했어요" : nil }
+    var notFoundMessage: String? { phase == .notFound ? String(localized: .actionDetailNotFound) : nil }
 
     /// 앞뒤 공백을 지운 문구가 1자 이상, 상한 이하, 지금 문구와 다를 때.
     var canSaveEdit: Bool {

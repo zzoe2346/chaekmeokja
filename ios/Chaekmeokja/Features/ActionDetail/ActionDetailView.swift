@@ -86,9 +86,9 @@ private struct ActionDetailContent: View {
         .toolbar {
             // 고치기와 지우기는 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("더 보기", systemImage: "ellipsis") {
-                    Button("해보기 고치기", systemImage: "pencil") { model.startEditing() }
-                    Button("해보기 지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                Menu(String(localized: .actionDetailMore), systemImage: "ellipsis") {
+                    Button(String(localized: .actionDetailEdit), systemImage: "pencil") { model.startEditing() }
+                    Button(String(localized: .actionDetailDelete), systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
                 }
                 .disabled(!model.isMenuEnabled)
             }
@@ -102,11 +102,11 @@ private struct ActionDetailContent: View {
             ActionDetailEditSheet(model: model)
         }
         // 무언가 사라지는 확인은 가운데 알림창.
-        .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
+        .alert(String(localized: .actionDetailDeleteTitle), isPresented: $isConfirmingDelete) {
             Button(String(localized: .actionDetailDeleteCancel), role: .cancel) {}
             Button(String(localized: .actionDetailDeleteConfirm), role: .destructive) { Task { await model.delete() } }
         } message: {
-            Text("해볼 것과 해본 것 목록에서 빠져요")
+            Text(.actionDetailDeleteBody)
         }
     }
 

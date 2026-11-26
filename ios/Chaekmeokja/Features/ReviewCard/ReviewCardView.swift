@@ -13,7 +13,7 @@ struct ReviewCardView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { model.close() }
-                            .accessibilityLabel("닫기")
+                            .accessibilityLabel(String(localized: .reviewCardDismiss))
                     }
                 }
                 .appRouteDestinations()

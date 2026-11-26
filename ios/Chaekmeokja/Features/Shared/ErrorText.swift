@@ -2,7 +2,7 @@ import APIClient
 
 /// 네트워크·서버 실패 문구. 화면 고유의 에러 코드(409 `BOOK_DUPLICATE` 등)와 422 서버 `message`는 그 화면이 먼저 잡는다.
 enum ErrorText {
-    static let offline = "인터넷에 연결되어 있지 않아요"
+    static var offline: String { String(localized: .errorOffline) }
     static var offlineShowingCache: String { String(localized: .errorOfflineShowingCache) }
     static var retryLater: String { String(localized: .errorRetryLater) }
 

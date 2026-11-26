@@ -33,7 +33,7 @@ struct HighlightDetailView: View {
             }
         }
         // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
-        .navigationTitle("문장")
+        .navigationTitle(String(localized: .highlightNavigationTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let model, model.phase == .loaded {
@@ -66,13 +66,13 @@ private struct HighlightMenu: View {
     let model: HighlightDetailModel
 
     var body: some View {
-        Menu("더 보기", systemImage: "ellipsis") {
+        Menu(String(localized: .highlightMore), systemImage: "ellipsis") {
             ForEach(model.menuItems, id: \.self) { item in
                 switch item {
                 case .editText:
-                    Button("문장 고치기", systemImage: "pencil") { model.startEdit() }
+                    Button(String(localized: .highlightEditText), systemImage: "pencil") { model.startEdit() }
                 case .changePage:
-                    Button("쪽수 고치기", systemImage: "number") { model.startPageEdit() }
+                    Button(String(localized: .highlightChangePage), systemImage: "number") { model.startPageEdit() }
                 case .delete:
                     Button(String(localized: .highlightMenuDelete), systemImage: "trash", role: .destructive) {
                         model.startDelete()

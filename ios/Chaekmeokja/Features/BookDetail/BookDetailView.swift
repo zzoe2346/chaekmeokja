@@ -99,7 +99,7 @@ private struct BookDetailContent: View {
 
     /// 더 보기 메뉴(`v2-BookMenu`).
     private var menu: some View {
-        Menu("더 보기", systemImage: "ellipsis") {
+        Menu(String(localized: .bookDetailMore), systemImage: "ellipsis") {
             Button(String(localized: .bookDetailMenuEdit), systemImage: "pencil") { model.startEditing() }
             Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
                 Task { await model.toggleBookStatus() }
@@ -187,7 +187,7 @@ private struct BookDetailContent: View {
                         Button(more) { model.showAllSessions() }
                             .foregroundStyle(DSColor.brand)
                     } else if model.showsCollapseSessions {
-                        Button("접기") { model.hideAllSessions() }
+                        Button(String(localized: .bookDetailCollapse)) { model.hideAllSessions() }
                             .foregroundStyle(DSColor.brand)
                     }
                     if let limit = model.sessionsLimitText {

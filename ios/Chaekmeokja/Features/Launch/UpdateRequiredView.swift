@@ -19,7 +19,7 @@ struct UpdateRequiredView: View {
                 .accessibilityHidden(true)
             Text(.launchUpdateTitle)
                 .font(.title2.bold())
-            Text("이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요")
+            Text(.launchUpdateMessage)
                 .font(.body)
                 .foregroundStyle(DSColor.inkSecondary)
                 .multilineTextAlignment(.center)

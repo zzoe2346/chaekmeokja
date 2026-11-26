@@ -14,7 +14,7 @@ struct DeleteReasonView: View {
                 ProgressView()
             }
         }
-        .navigationTitle("계정 지우기")
+        .navigationTitle(String(localized: .accountDeleteTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil {
@@ -37,8 +37,8 @@ private struct DeleteReasonContent: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text("계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요")
-                    Text("바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요")
+                    Text(.accountDeleteWarningBody)
+                    Text(.accountDeleteAfterDeleteBody)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
@@ -81,12 +81,12 @@ private struct DeleteReasonContent: View {
         // 다른 시트·푸시 화면처럼 "취소"는 위 왼쪽, 주 버튼은 아래에 고정(QA13-19).
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("취소") { dismiss() }
+                Button(String(localized: .accountDeleteCancel)) { dismiss() }
                     .disabled(model.isDeleting)
             }
         }
         .safeAreaBar(edge: .bottom) {
-            Button("계속") { Task { await model.requestDelete() } }
+            Button(String(localized: .accountDeleteContinue)) { Task { await model.requestDelete() } }
                 .dsPrimary(fullWidth: true)
                 .padding(.horizontal, DSSpacing.s4)
                 .padding(.bottom, DSSpacing.s2)
@@ -101,14 +101,14 @@ private struct DeleteReasonContent: View {
             }
         }
         .alert(
-            "계정을 지울까요?",
+            String(localized: .accountDeleteConfirmTitle),
             isPresented: Binding(
                 get: { model.isConfirmPresented && !model.isDeleting },
                 set: { if !$0 && !model.isDeleting { model.cancelDelete() } }
             )
         ) {
-            Button("취소", role: .cancel) { model.cancelDelete() }
-            Button("지우기", role: .destructive) { Task { await model.confirmDelete() } }
+            Button(String(localized: .accountDeleteCancel), role: .cancel) { model.cancelDelete() }
+            Button(String(localized: .accountDeleteConfirmDelete), role: .destructive) { Task { await model.confirmDelete() } }
         } message: {
             Text(model.confirmMessage)
         }

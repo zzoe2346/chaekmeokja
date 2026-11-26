@@ -26,7 +26,7 @@ struct GuideSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
-                        .accessibilityLabel("닫기")
+                        .accessibilityLabel(String(localized: .guideClose))
                 }
             }
             .safeAreaBar(edge: .bottom) {
@@ -66,7 +66,7 @@ struct GuideSheet: View {
         }
         .animation(.snappy, value: page)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("4장 중 \(page + 1)번째")
+        .accessibilityLabel(String(localized: .guidePagePosition(page + 1)))
     }
 }
 

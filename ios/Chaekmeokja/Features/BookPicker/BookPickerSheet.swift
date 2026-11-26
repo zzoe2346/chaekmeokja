@@ -62,7 +62,7 @@ struct BookPickerSheet: View {
                         Button {
                             model.addNewBook()
                         } label: {
-                            Label("책 추가", systemImage: "plus")
+                            Label(String(localized: .bookPickerAddBook), systemImage: "plus")
                                 .fontWeight(.semibold)
                         }
                     }
@@ -75,7 +75,7 @@ struct BookPickerSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
-                        .accessibilityLabel("닫기")
+                        .accessibilityLabel(String(localized: .bookPickerClose))
                 }
             }
         }
