@@ -22,7 +22,7 @@ struct SignInView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 72, height: 72)
-                .background(Color("LogoBackground"), in: .rect(cornerRadius: DSRadius.lg))
+                .background(DSColor.logoBackground, in: .rect(cornerRadius: DSRadius.lg))
                 .accessibilityHidden(true)
             Text("책먹자")
                 .font(.largeTitle.bold())

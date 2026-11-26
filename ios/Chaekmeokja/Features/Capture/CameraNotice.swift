@@ -13,10 +13,10 @@ struct CameraNotice: View {
         VStack(spacing: DSSpacing.s4) {
             Image(systemName: "camera.fill")
                 .font(.largeTitle)
-                .foregroundStyle(.white)
+                .foregroundStyle(DSColor.onCamera)
             Text(title)
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(DSColor.onCamera)
             Button(actionTitle, action: action)
                 .dsPrimary()
             Button(String(localized: .captureClose), action: close)

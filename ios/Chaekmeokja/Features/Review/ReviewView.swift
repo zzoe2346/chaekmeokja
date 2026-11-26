@@ -192,7 +192,7 @@ struct ReviewView: View {
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: DSRadius.sm)
                         .fill(DSColor.surfaceSunken)
-                        .frame(height: 44)
+                        .frame(height: DSSpacing.tapMin)
                 }
             }
         case .lowOcr, .failed:
@@ -395,7 +395,7 @@ struct ReviewView: View {
                                 .padding(.horizontal, DSSpacing.s3)
                                 .padding(.vertical, DSSpacing.s1)
                                 .background(DSColor.surface, in: Capsule())
-                                .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
+                                .overlay(Capsule().stroke(DSColor.brand, lineWidth: DSStroke.hairline))
                                 .padding(.horizontal, DSSpacing.s2)
                                 .background(isSelected ? DSColor.brandTint : DSColor.surface)
                                 .opacity(isSelected ? 1 : 0)
@@ -425,7 +425,7 @@ struct ReviewView: View {
 
     private var dashed: some View {
         DashedLine()
-            .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            .stroke(DSColor.brand.opacity(0.5), style: StrokeStyle(lineWidth: DSStroke.hairline, dash: [3, 3]))
             .frame(height: 1)
     }
 
@@ -464,7 +464,7 @@ struct ReviewView: View {
                 .padding(.vertical, DSSpacing.s1)
                 .background(DSColor.surface, in: Capsule())
                 .overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))
-                .frame(minHeight: 44)
+                .frame(minHeight: DSSpacing.tapMin)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -651,7 +651,7 @@ private struct ReviewOriginalViewer: View {
         NavigationStack {
             ZoomableImage(image: image, isZoomed: $isZoomed)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.black)
+                .background(DSColor.camera)
                 .onTapGesture { isEditingPage = false }
                 .safeAreaInset(edge: .bottom) { pageBar }
                 .toolbar {

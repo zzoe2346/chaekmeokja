@@ -31,7 +31,7 @@ struct PhotoViewer: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black)
+                .background(DSColor.camera)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { model.closePhoto() }
@@ -57,7 +57,7 @@ struct PhotoViewer: View {
         case .failed:
             failed
         case .idle, .loading:
-            ProgressView().tint(.white)
+            ProgressView().tint(DSColor.onCamera)
         }
     }
 
@@ -68,6 +68,6 @@ struct PhotoViewer: View {
             Button(String(localized: .highlightRetry)) { Task { await model.retryPhoto() } }
                 .dsPrimary()
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(DSColor.onCamera)
     }
 }

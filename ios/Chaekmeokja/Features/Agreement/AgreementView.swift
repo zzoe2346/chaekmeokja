@@ -48,8 +48,8 @@ struct AgreementView: View {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     Text(.agreementTitle)
                         .font(.title.bold())
-                        // 위 여백 96에서 "취소" 막대 높이만큼 뺀다
-                        .padding(.top, 52)
+                        // 위 여백 96(s8 세 배)에서 "취소" 막대 높이(tapMin)만큼 뺀다
+                        .padding(.top, DSSpacing.s8 * 3 - DSSpacing.tapMin)
                     Text(.agreementHeader)
                         .foregroundStyle(DSColor.inkSecondary)
                     card {
@@ -167,7 +167,9 @@ struct AgreementView: View {
             Text(.agreementView)
                 .font(.subheadline)
                 .foregroundStyle(DSColor.brand)
-                .frame(minWidth: 44, minHeight: 44, alignment: stacked ? .leading : .trailing)
+                .frame(
+                    minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin, alignment: stacked ? .leading : .trailing
+                )
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

@@ -175,7 +175,7 @@ private func pop(_ t: Double, _ start: Double) -> Double {
 }
 
 /// 그림 속 형광펜 색. 시스템 노랑을 옅게 쓴다.
-private let highlighter = Color.yellow.opacity(0.55)
+private let highlighter = DSColor.highlighter
 
 /// 220×180 좌표 안에 놓는 막대(책 쪽의 글줄).
 private struct TextBar: View {
@@ -268,8 +268,8 @@ private struct MarkIllustration: View {
     private var marker: some View {
         VStack(spacing: 0) {
             RoundedRectangle(cornerRadius: DSRadius.sm).fill(DSColor.ink).frame(width: 16, height: 32)
-            Rectangle().fill(Color.yellow).frame(width: 16, height: 8)
-            Tip().fill(Color.yellow).frame(width: 14, height: 8)
+            Rectangle().fill(DSColor.highlighterTip).frame(width: 16, height: 8)
+            Tip().fill(DSColor.highlighterTip).frame(width: 14, height: 8)
         }
         .frame(height: 48)
     }
@@ -311,7 +311,7 @@ private struct CaptureIllustration: View {
                 .scaleEffect(1.18 - 0.18 * frameIn)
                 .opacity(frameIn)
             RoundedRectangle(cornerRadius: DSRadius.md)
-                .fill(Color.white)
+                .fill(DSColor.onCamera)
                 .frame(width: 180, height: 164)
                 .position(x: 110, y: 90)
                 .opacity(flash)
@@ -393,7 +393,7 @@ private struct PickCard: View {
     let checkScale: Double?
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: DSSpacing.s2) {
             if let checkScale {
                 Circle()
                     .fill(DSColor.action)
@@ -422,7 +422,7 @@ private struct PickCard: View {
                     .minimumScaleFactor(0.8)
             }
         }
-        .padding(10)
+        .padding(DSSpacing.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
     }
@@ -494,7 +494,7 @@ private struct BranchCard: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Label(title, systemImage: systemImage)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(DSColor.brand)

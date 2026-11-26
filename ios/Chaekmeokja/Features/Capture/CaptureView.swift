@@ -19,7 +19,7 @@ struct CaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            DSColor.camera.ignoresSafeArea()
             if model.isDenied {
                 denied
             } else if model.isCameraUnavailable {
@@ -132,9 +132,9 @@ struct CaptureView: View {
                 }
                 Text(model.headerDetail)
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(DSColor.onCameraSecondary)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(DSColor.onCamera)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             if camera.hasTorch {
@@ -168,17 +168,17 @@ struct CaptureView: View {
             if let message = model.message {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DSColor.onCamera)
             } else if model.card == nil {
                 Text(
                     documentQuad == nil
                         ? String(localized: .captureDocumentHint) : String(localized: .captureDocumentFound)
                 )
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(DSColor.onCamera)
                 .padding(.horizontal, DSSpacing.s3)
                 .padding(.vertical, DSSpacing.s1)
-                .background(.black.opacity(0.35), in: .capsule)
+                .background(DSColor.cameraScrimLight, in: .capsule)
             }
             if model.card == .blur {
                 WarningCard(
@@ -204,9 +204,9 @@ struct CaptureView: View {
             }
         } label: {
             Circle()
-                .fill(.white)
+                .fill(DSColor.onCamera)
                 .frame(width: 72, height: 72)
-                .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 4).padding(-6))
+                .overlay(Circle().stroke(DSColor.onCameraTertiary, lineWidth: 4).padding(-6))
         }
         .accessibilityLabel(String(localized: .captureShutter))
         // 찍힌 순간을 손으로 느끼게 한다.
@@ -220,7 +220,7 @@ struct CaptureView: View {
     /// 미리 보기 자리를 덮는 찍은 사진. 누르면 원본 보기(CAP-09).
     private var capturedPhoto: some View {
         ZStack {
-            Color.black.opacity(0.85)
+            DSColor.cameraScrimHeavy
             if let data = model.cardImage, let image = UIImage(data: data) {
                 Button {
                     model.openOriginal()
@@ -232,10 +232,10 @@ struct CaptureView: View {
                         .overlay(alignment: .bottomTrailing) {
                             Label(String(localized: .captureZoomIn), systemImage: "arrow.up.left.and.arrow.down.right")
                                 .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(DSColor.onCamera)
                                 .padding(.horizontal, DSSpacing.s3)
                                 .padding(.vertical, DSSpacing.s1 + 2)
-                                .background(.black.opacity(0.6), in: .capsule)
+                                .background(DSColor.cameraScrim, in: .capsule)
                                 .padding(DSSpacing.s2)
                         }
                 }
@@ -326,7 +326,7 @@ private struct CapturedPhotoViewer<Actions: View>: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            DSColor.camera.ignoresSafeArea()
             if let data, let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
@@ -362,7 +362,7 @@ private struct CapturedPhotoViewer<Actions: View>: View {
                 if let message {
                     Text(message)
                         .font(.footnote)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(DSColor.onCamera)
                 }
                 actions()
             }
