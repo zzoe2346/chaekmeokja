@@ -51,7 +51,7 @@ struct TermsWordingTests {
     }
 
     @Test(
-        "SEO-168 V3 CLAUDE.md 용어표 → \"복습, 오늘의 복습 문장\" 없음, `reminder` 줄의 화면 이름이 \"오늘의 문장\". 대조군: 해보기 줄은 `action` 그대로"
+        "SEO-168 V3 CLAUDE.md 용어표 → \"복습, 오늘의 복습 문장\" 없음, reminder 줄의 화면 이름이 \"오늘의 문장\". 대조군: 해보기 줄은 action 그대로"
     )
     func termsTableNamesTodaySentence() throws {
         let table = try Self.termsTable()
@@ -66,7 +66,7 @@ struct TermsWordingTests {
     }
 
     @Test(
-        "SEO-168 V4 CLAUDE.md 용어표 → \"해볼 것\"과 \"해본 것\"을 담은 상태 줄 하나, 그 줄이 `doneAt`을 말함. 대조군: 되짚어 보기 줄은 `review` 그대로"
+        "SEO-168 V4 CLAUDE.md 용어표 → \"해볼 것\"과 \"해본 것\"을 담은 상태 줄 하나, 그 줄이 doneAt을 말함. 대조군: 되짚어 보기 줄은 review 그대로"
     )
     func termsTableHasActionStateRow() throws {
         let table = try Self.termsTable()
