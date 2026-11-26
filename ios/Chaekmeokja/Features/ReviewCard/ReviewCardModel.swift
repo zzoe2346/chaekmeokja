@@ -45,7 +45,11 @@ final class ReviewCardModel: Identifiable {
     let highlightId: String
     let reviewId: String?
     let header = String(localized: .reviewCardHeader)
-    private(set) var phase: Phase = .loading
+    /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
+    private var loadPhase: Phase = .loading
+    var phase: Phase {
+        loadPhase == .loaded && store.isHighlightDeleted(id: highlightId) ? .deleted : loadPhase
+    }
     /// 카드 문장. `DataStore`에서 읽어, 카드 안 S13에서 고치면 바로 바뀐다. 불러오지 못함·지움이면 nil.
     var detail: HighlightDetail? { showsDetail ? store.highlightDetail(id: highlightId) : nil }
     /// 마지막 불러오기가 실패했으면 false.
@@ -122,21 +126,21 @@ final class ReviewCardModel: Identifiable {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
-        phase = .loading
+        loadPhase = .loading
         let (detailResult, similarResult) = await fetch()
         switch detailResult {
         case .success:
             showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
-            phase = .loaded
+            loadPhase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             showsDetail = false
             similarItems = []
-            phase = .deleted
+            loadPhase = .deleted
         case .failure:
             showsDetail = false
             similarItems = []
-            phase = .failed
+            loadPhase = .failed
         }
     }
 

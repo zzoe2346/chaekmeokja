@@ -49,7 +49,9 @@ final class HighlightDetailModel {
     }
 
     let id: String
-    private(set) var phase: Phase = .loading
+    /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
+    private var loadPhase: Phase = .loading
+    var phase: Phase { loadPhase == .loaded && store.isHighlightDeleted(id: id) ? .deleted : loadPhase }
     private(set) var photoState: PhotoState = .idle
     /// "원본"으로 연 사진 보기.
     var isPhotoViewerPresented = false
@@ -415,7 +417,7 @@ final class HighlightDetailModel {
     private func load(showsLoading: Bool = true) async {
         loadNumber += 1
         let number = loadNumber
-        if showsLoading || detail == nil { phase = .loading }
+        if showsLoading || detail == nil { loadPhase = .loading }
         let store = store
         let id = id
         // 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다(`DataStore`가 요청을 제 Task에서 돌린다).
@@ -428,19 +430,19 @@ final class HighlightDetailModel {
         case .success:
             showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
-            phase = .loaded
+            loadPhase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             showsDetail = false
             similarItems = []
-            phase = .deleted
+            loadPhase = .deleted
         case .failure:
             if !showsLoading, detail != nil {
-                phase = .loaded
+                loadPhase = .loaded
                 return
             }
             showsDetail = false
             similarItems = []
-            phase = .failed
+            loadPhase = .failed
         }
     }
 }

@@ -22,7 +22,9 @@ final class ActionDetailModel {
     }
 
     let id: String
-    private(set) var phase: Phase = .loading
+    /// 받은 단계. 받은 뒤 다른 화면(해보기 목록 등)이 이 해보기를 지우면 `phase`가 `.notFound`가 된다.
+    private var loadPhase: Phase = .loading
+    var phase: Phase { loadPhase == .loaded && store.isActionDeleted(id: id) ? .notFound : loadPhase }
     /// 해보기. `DataStore`에서 읽어, 목록에서 체크하거나 지우면 다시 받지 않고 바뀐다.
     private var action: Action? { store.action(id: id) }
     /// 한 번 받았는지. 목록이 이미 넣은 해보기가 있어도 처음 보일 때는 출처 문장까지 받는다.
@@ -154,7 +156,7 @@ final class ActionDetailModel {
     private func load(showsLoading: Bool = true) async {
         loadNumber += 1
         let number = loadNumber
-        if showsLoading || action == nil { phase = .loading }
+        if showsLoading || action == nil { loadPhase = .loading }
         let hadAction = action != nil
         let result: Result<Action, any Error>
         do {
@@ -167,14 +169,14 @@ final class ActionDetailModel {
         switch result {
         case .success:
             hasLoaded = true
-            phase = .loaded
+            loadPhase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
-            phase = .notFound
+            loadPhase = .notFound
         case .failure:
             if !showsLoading, hadAction, action != nil {
-                phase = .loaded
+                loadPhase = .loaded
             } else {
-                phase = .failed
+                loadPhase = .failed
             }
         }
     }
@@ -249,7 +251,7 @@ final class ActionDetailModel {
             onDeleted(id)
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "찾지 못했어요"만 보인다.
-            phase = .notFound
+            loadPhase = .notFound
         } catch {
             deleteError = String(localized: .actionDetailDeleteFailed)
         }
