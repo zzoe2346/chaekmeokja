@@ -182,7 +182,7 @@ struct LibraryHarness {
     init(libraryAPI: FakeLibraryAPI, directory: URL, userID: String = LibraryFixtures.userA) {
         self.libraryAPI = libraryAPI
         self.cache = LibraryCache(directory: directory)
-        self.model = LibraryModel(libraryAPI: libraryAPI, cache: cache, userID: userID)
+        self.model = LibraryModel(libraryAPI: libraryAPI, cache: cache, userID: userID, store: DataStore())
     }
 
     /// 첫 `GET /library`가 가짜에 닿을 때까지 기다린다.
