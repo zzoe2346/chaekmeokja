@@ -37,16 +37,14 @@ extension DataStore {
 
     /// `GET /highlights`. 받은 문장을 넣고 그 쪽을 돌려준다. 화면은 순서(ID)만 갖고 본문은 여기서 읽는다.
     ///
-    /// 화면의 `.task`가 취소돼도 끝까지 받는다. 이 요청보다 뒤에 시작한 요청이 이미 쓴 문장은 덮지 않는다.
+    /// 부른 쪽이 취소하면 요청도 취소한다(검색어가 바뀌면 앞 요청을 끊는다). 끝까지 받아야 하면 부른 쪽이 제 Task에서 부른다.
+    /// 이 요청보다 뒤에 시작한 요청이 이미 쓴 문장은 덮지 않는다.
     /// - Throws: `APIError`
     func loadHighlights(
         bookId: String?, query: String?, cursor: String?, limit: Int? = nil
     ) async throws -> HighlightPage {
         let number = nextRequestNumber()
-        let api = highlightsAPI
-        let page = try await Task {
-            try await api.list(bookId: bookId, query: query, cursor: cursor, limit: limit)
-        }.value
+        let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: cursor, limit: limit)
         for item in page.items where claim(item.id, number: number) {
             guard !deletedHighlightIds.contains(item.id) else { continue }
             highlights[item.id] = item
