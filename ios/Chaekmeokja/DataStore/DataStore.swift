@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Observation
 
-/// 서버 데이터(문장, 책, 해보기)를 갖는 곳 하나(ADR 0038). 앱 루트가 만들고 `.environment`로 내린다.
+/// 서버 데이터(문장, 책, 해보기, 서재)를 갖는 곳 하나(ADR 0038). 앱 루트가 만들고 `.environment`로 내린다.
 ///
 /// 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고, 데이터는 여기서 ID로 읽는다.
 /// 고치기·지우기 응답으로 여기를 바로 고치면 그것을 보이는 화면이 다시 받지 않고 바뀐다.
@@ -45,6 +45,15 @@ final class DataStore {
     /// 책으로 걸러 받은 해보기의 책(해보기 ID → 책 ID). 책을 지우면 그 책의 해보기를 함께 뺀다.
     var actionBookIds: [String: String] = [:]
 
+    // MARK: 서재 (DataStore+Library.swift)
+
+    /// 서재(`GET /library`)로 받은 읽는 책.
+    var libraryBooks: [String: Library.ReadingBook] = [:]
+    /// 서재로 받은 최근 문장.
+    var libraryHighlights: [String: Library.RecentHighlight] = [:]
+    /// 서재로 받은 오늘의 문장.
+    var libraryTodayHighlights: [String: Library.ReviewHighlight] = [:]
+
     // MARK: 늦은 응답
 
     /// 요청마다 올리는 번호. 값마다 마지막으로 쓴 요청 번호를 두고, 그보다 앞서 시작한 요청의 응답은 버린다.
@@ -80,7 +89,7 @@ final class DataStore {
         self.actionsAPI = actionsAPI
     }
 
-    /// 로그아웃. 다른 사용자의 문장 본문, 책, 해보기가 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
+    /// 로그아웃. 다른 사용자의 문장 본문, 책, 해보기, 서재 줄이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
     func clear() {
         highlights = [:]
         highlightExtras = [:]
@@ -94,6 +103,9 @@ final class DataStore {
         actions = [:]
         deletedActionIds = []
         actionBookIds = [:]
+        libraryBooks = [:]
+        libraryHighlights = [:]
+        libraryTodayHighlights = [:]
         writtenNumbers = [:]
         // 비우기 전에 시작한 요청이 늦게 와도 쓰지 않게 번호를 올린다.
         clearedNumber = nextRequestNumber()
