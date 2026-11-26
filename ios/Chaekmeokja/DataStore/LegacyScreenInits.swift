@@ -4,7 +4,7 @@ import UIKit
 
 // 옛 init. 화면 모델이 API를 바로 받던 모양으로, 머지된 테스트와 미리 보기 가짜가 쓴다.
 // API만 받는 init은 화면 모델마다 제 `DataStore`를 만들어 넣고, store와 API를 함께 받는 init은 받은 API를 그 store에 넣는다.
-// 화면 파일(`Features/`)에는 API 이름을 두지 않으려고 여기 둔다. SEO-161에서 옛 테스트와 함께 지운다.
+// 화면 파일(`Features/`)에는 API 이름을 두지 않으려고 여기 둔다. 이 init을 쓰는 머지된 테스트가 남아 있어 지우지 않는다.
 
 extension MySentencesModel {
     convenience init(
@@ -135,12 +135,11 @@ extension ActionDetailModel {
         openRoute: @escaping @MainActor (AppRoute) -> Void,
         onDeleted: @escaping @MainActor (String) -> Void,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current,
-        onChange: @escaping @MainActor (DataChange) -> Void = { _ in }
+        timeZone: TimeZone = .current
     ) {
         self.init(
             id: id, store: DataStore(actionsAPI: actionsAPI), contentMaxLength: contentMaxLength,
-            openRoute: openRoute, onDeleted: onDeleted, now: now, timeZone: timeZone, onChange: onChange)
+            openRoute: openRoute, onDeleted: onDeleted, now: now, timeZone: timeZone)
     }
 }
 

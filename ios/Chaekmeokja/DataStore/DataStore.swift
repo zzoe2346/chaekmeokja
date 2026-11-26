@@ -48,12 +48,12 @@ final class DataStore {
     @ObservationIgnored let highlightsAPI: any HighlightsAPI
     @ObservationIgnored let highlightDetailAPI: any HighlightDetailAPI
     @ObservationIgnored let highlightEditAPI: any HighlightEditAPI
-    // 책 API는 옛 init(`LegacyScreenInits.swift`)이 화면 모델이 받은 가짜로 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    // 책 API는 옛 init(`LegacyScreenInits.swift`)이 화면 모델이 받은 가짜로 바꿔 넣을 수 있게 `var`다.
     @ObservationIgnored var booksAPI: any BooksAPI
     @ObservationIgnored var allBooksAPI: any AllBooksAPI
     @ObservationIgnored var bookDetailAPI: any BookDetailAPI
     @ObservationIgnored var bookEditAPI: any BookEditAPI
-    // 해보기 API도 옛 init이 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    // 해보기 API도 옛 init이 바꿔 넣을 수 있게 `var`다.
     @ObservationIgnored var actionsAPI: any ActionsAPI
 
     init(

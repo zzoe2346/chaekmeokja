@@ -16,6 +16,8 @@ final class LibraryModel {
     private(set) var isOffline = false
     private var isPendingExpanded = false
     private var hasAppeared = false
+    /// 마지막으로 불러올 때 문장 수가 오래됐던 책. 그 뒤 다른 화면에서 문장을 지워 늘면 다시 부른다.
+    private var staleCountBookIdsAtLoad: Set<String> = []
     /// 마지막으로 시작한 불러오기 번호. 늦게 온 옛 응답이 새 응답을 덮지 않게 한다.
     private var loadNumber = 0
 
@@ -110,10 +112,13 @@ final class LibraryModel {
 
     // MARK: 불러오기
 
-    /// 서재가 처음 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 서재가 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 다만 다른 화면에서 문장을 지워 책별 문장 수가 오래됐으면 다시 부른다. 서버가 세는 값이라 앱이 고치지 않는다(ADR 0038).
     func onAppear() async {
-        guard !hasAppeared else { return }
+        let staleCountBookIds = store.staleHighlightCountBookIds
+        guard !hasAppeared || !staleCountBookIds.isSubset(of: staleCountBookIdsAtLoad) else { return }
         hasAppeared = true
+        staleCountBookIdsAtLoad = staleCountBookIds
         presentGuideIfFirstTime()
         await load()
     }

@@ -65,8 +65,6 @@ final class ActionListModel {
     private var loadNumber = 0
 
     private let store: DataStore
-    /// 체크, 지우기, 되살리기가 성공한 뒤 다른 화면에 알린다(`AppModel.publish`). 화면이 넣는다.
-    var onChange: @MainActor (DataChange) -> Void = { _ in }
     let bookId: String?
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
@@ -135,8 +133,8 @@ final class ActionListModel {
         await reload()
     }
 
-    /// 다른 화면이 해보기, 문장, 책을 바꿨다(`AppModel.publish`). 상태, 문구, 출처 문장, 개수가 바뀌었을 수 있어
-    /// 첫 쪽을 다시 받는다. 체크나 지우기를 보내는 중이면 그 결과와 섞이지 않게 받지 않는다.
+    /// 세션 화면이 닫혔다. 세션에서 고른 해보기가 생겼을 수 있어 첫 쪽과 개수를 다시 받는다.
+    /// 체크나 지우기를 보내는 중이면 그 결과와 섞이지 않게 받지 않는다.
     func dataDidChange() async {
         guard phase == .loaded, pendingIDs.isEmpty else { return }
         await reload()
@@ -242,7 +240,6 @@ final class ActionListModel {
             // 응답으로 `DataStore`를 고친다. 줄은 자리에 두고 상태만 바뀐다.
             let updated = try await store.updateAction(id: id, content: nil, status: target)
             moveCount(from: current.status, to: updated.status)
-            onChange(.action(id: id))
         } catch {
             showBanner(String(localized: .actionListToggleFailed), undo: nil, for: Self.failureBannerDuration)
         }
@@ -293,7 +290,6 @@ final class ActionListModel {
             // 204·404면 `DataStore`가 뺀다. 해보기 상세와 문장 상세에서도 빠진다.
             try await store.deleteAction(id: id)
             showBanner(String(localized: .actionListDeleted), undo: id, for: Self.undoBannerDuration)
-            onChange(.action(id: id))
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
         } catch {
@@ -309,7 +305,6 @@ final class ActionListModel {
         do {
             // 응답으로 `DataStore`에 다시 넣는다. 띠를 먼저 숨겨 두 번 눌러도 한 번만 보낸다(위험: 중복).
             _ = try await store.restoreAction(id: id)
-            onChange(.action(id: id))
             await reload()
         } catch {
             showBanner(String(localized: .actionListRestoreFailed), undo: nil, for: Self.failureBannerDuration)

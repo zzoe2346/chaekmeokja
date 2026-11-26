@@ -235,13 +235,6 @@ final class HighlightDetailModel {
         await load()
     }
 
-    /// 다른 화면이 문장, 해보기, 책을 바꿨다(`AppModel.publish`). 이 문장의 본문, 쪽수, 책 제목, 해보기 줄,
-    /// 연관 있는 문장이 바뀌었을 수 있어 조용히 다시 받는다. 받는 동안 지금 내용을 그대로 둔다.
-    func dataDidChange() async {
-        guard hasAppeared, phase != .deleted, !isDeleting else { return }
-        await load(showsLoading: false)
-    }
-
     /// 메뉴 "문장 고치기". 지금 글을 넣고 시트를 연다.
     func startEdit() {
         guard let detail else { return }

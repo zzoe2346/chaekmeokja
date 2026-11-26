@@ -13,8 +13,6 @@ struct ActionListView: View {
     @Environment(\.openHighlight) private var openInParent
     @Environment(AppModel.self) private var appModel
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
-    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
-    @State private var changeOrigin = UUID()
 
     init(model: ActionListModel, title: String = String(localized: .actionListTitle), isRoot: Bool = true) {
         _model = State(initialValue: model)
@@ -52,12 +50,7 @@ struct ActionListView: View {
         // 빈 상태와 불러오는 중에도 서재·내 문장처럼 제목 그림을 둔다(QA13-10).
         .tabObject(title: title, isShown: isRoot) { CheckBadgeObject() }
         .onAppear {
-            model.onChange = { [appModel, changeOrigin] in appModel.publish($0, origin: changeOrigin) }
             Task { await model.appear() }
-        }
-        // 다른 화면이나 다른 탭에서 해보기, 문장, 책을 바꾸면 다시 받는다(복습 카드 시트처럼 `onAppear`가 다시 불리지 않는 때).
-        .onDataChange(origin: changeOrigin) { _ in
-            Task { await model.dataDidChange() }
         }
         // 세션에서 해보기를 고르고 세션 화면이 닫히면 새 해보기를 받는다(세션 화면이 이 탭 위에 떴을 때도).
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in

@@ -209,29 +209,6 @@ final class MySentencesModel {
         await task.value
     }
 
-    /// 다른 화면이 데이터를 바꿨다(`AppModel.publish`).
-    ///
-    /// - 문장: 그 줄만 고치거나 빼고(목록 위치를 잃지 않게) 머리 줄 개수와 책 시트를 위해 책 목록을 다시 받는다.
-    ///   쪽수가 바뀌었으면 같은 사진의 다른 문장 쪽수도 바뀌므로 첫 쪽부터 다시 받는다.
-    /// - 책: 제목이 바뀌었거나 책과 그 문장이 지워졌을 수 있어 첫 쪽과 책 목록을 다시 받는다.
-    ///   고른 책이 지워졌으면 첫 쪽이 404가 되어 모든 책으로 돌아간다.
-    /// - 해보기: 이 화면에 보이는 것이 없어 받지 않는다.
-    func dataDidChange(_ change: DataChange) async {
-        switch change {
-        case .highlight(let change):
-            let pageChanged = apply(change)
-            if pageChanged || isLoadingFirstPage {
-                await loadFirstPageAndBooks()
-            } else {
-                await loadBooks()
-            }
-        case .book:
-            await loadFirstPageAndBooks()
-        case .action:
-            break
-        }
-    }
-
     /// 그 줄만 고치거나 뺀다. 쪽수가 바뀌었으면 true.
     @discardableResult
     func apply(_ change: HighlightChange) -> Bool {

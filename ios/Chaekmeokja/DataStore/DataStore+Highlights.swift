@@ -126,7 +126,7 @@ extension DataStore {
         }
     }
 
-    // MARK: 옛 알림(SEO-161에서 지움)
+    // MARK: 옛 init(LegacyScreenInits.swift)과 머지된 테스트가 쓰는 것
 
     /// 옛 `HighlightChange`를 그대로 넣는다. 옛 init으로 만든 화면 모델이 쓴다.
     func apply(_ change: HighlightChange) {

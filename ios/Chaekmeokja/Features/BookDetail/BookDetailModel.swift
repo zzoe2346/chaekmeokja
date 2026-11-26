@@ -273,7 +273,7 @@ final class BookDetailModel {
         await load()
     }
 
-    /// 다른 화면이 문장이나 해보기를 바꿨다(`AppModel.publish`). 문장 칸, 해보기 칸, 개수가 바뀔 수 있어 다시 부른다.
+    /// 문장 칸, 해보기 칸, 개수를 모두 다시 부른다.
     /// 알림에는 책 id가 없어 이 책의 것인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
     func highlightDidChange() async {
         await load()
@@ -282,6 +282,16 @@ final class BookDetailModel {
     /// S18에서 돌아옴. 해보기 칸만 다시 부른다.
     func returnedFromAction() async {
         await loadActions()
+    }
+
+    /// 처음 보인 뒤 다시 보였다(스택 위 화면이나 다른 탭에서 돌아옴). 문장을 지워 문장 수가 오래됐으면 책을 다시 받고,
+    /// 아니면 해보기 칸만 다시 받는다. 문장 글은 `DataStore`에서 읽어 이미 새 값이다.
+    func didBecomeVisible() async {
+        if isHighlightCountStale {
+            await reload()
+        } else {
+            await returnedFromAction()
+        }
     }
 
     private func load() async {
