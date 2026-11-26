@@ -38,7 +38,7 @@
         case summary
         /// 독서 중
         case reading
-        /// 촬영. 시뮬레이터에는 카메라가 없어 카메라 없음 안내가 뜬다
+        /// 촬영
         case capture
         /// 되짚어 보기
         case review
