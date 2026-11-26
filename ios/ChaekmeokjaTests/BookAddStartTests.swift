@@ -85,7 +85,7 @@ struct BookAddStartTests {
         rejected.title = "[긴 제목]"
         await rejected.add()
 
-        #expect(rejected.message == "제목은 100자까지 쓸 수 있어요")
+        #expect(rejected.message == "입력한 내용을 확인해 주세요")
         #expect(!rejected.showsStartDuplicate)
     }
 }
