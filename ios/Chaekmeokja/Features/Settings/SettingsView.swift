@@ -78,8 +78,11 @@ private struct SettingsContent: View {
             }
             Section {
                 LabeledContent(String(localized: .settingsReminderToggle)) {
-                    Toggle(String(localized: .settingsReminderToggle), isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) })
-                        .labelsHidden()
+                    Toggle(
+                        String(localized: .settingsReminderToggle),
+                        isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) }
+                    )
+                    .labelsHidden()
                 }
                 Button {
                     if model.isTimePickerOpen {

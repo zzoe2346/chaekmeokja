@@ -46,7 +46,9 @@ struct BookAddView: View {
                         if model.isDirty { isConfirmingDiscard = true } else { dismiss() }
                     }
                     .accessibilityLabel(String(localized: .libraryBookAddClose))
-                    .confirmationDialog(String(localized: .libraryBookAddDiscardTitle), isPresented: $isConfirmingDiscard) {
+                    .confirmationDialog(
+                        String(localized: .libraryBookAddDiscardTitle), isPresented: $isConfirmingDiscard
+                    ) {
                         Button(String(localized: .libraryAddDiscard), role: .destructive) { dismiss() }
                         Button(String(localized: .libraryAddKeepWriting), role: .cancel) {}
                     }

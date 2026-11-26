@@ -538,7 +538,9 @@ final class LibraryModel {
     }
 
     /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
-    var startButtonTitle: String { showsFirstBookCard ? String(localized: .libraryBookAddAddAndStart) : String(localized: .libraryStartReading) }
+    var startButtonTitle: String {
+        showsFirstBookCard ? String(localized: .libraryBookAddAddAndStart) : String(localized: .libraryStartReading)
+    }
 
     var canTapStartButton: Bool {
         showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading

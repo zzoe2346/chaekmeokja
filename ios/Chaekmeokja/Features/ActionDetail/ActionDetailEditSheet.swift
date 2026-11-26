@@ -36,8 +36,11 @@ struct ActionDetailEditSheet: View {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEditing() }
                     }
                     .disabled(model.isSaving)
-                    .confirmationDialog(String(localized: .actionDetailDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .actionDetailDiscardConfirm), role: .destructive) { model.cancelEditing() }
+                    .confirmationDialog(String(localized: .actionDetailDiscardTitle), isPresented: $isConfirmingDiscard)
+                    {
+                        Button(String(localized: .actionDetailDiscardConfirm), role: .destructive) {
+                            model.cancelEditing()
+                        }
                         Button(String(localized: .actionDetailEditKeepEditing), role: .cancel) {}
                     }
                 }

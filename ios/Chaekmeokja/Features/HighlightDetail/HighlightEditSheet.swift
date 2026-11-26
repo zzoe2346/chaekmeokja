@@ -37,7 +37,9 @@ struct HighlightEditSheet: View {
                     }
                     .disabled(model.isSavingEdit)
                     .confirmationDialog(String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .highlightDiscardConfirm), role: .destructive) { model.isEditSheetPresented = false }
+                        Button(String(localized: .highlightDiscardConfirm), role: .destructive) {
+                            model.isEditSheetPresented = false
+                        }
                         Button(String(localized: .highlightEditKeepEditing), role: .cancel) {}
                     }
                 }

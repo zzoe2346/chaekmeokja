@@ -88,7 +88,9 @@ private struct ActionDetailContent: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu(String(localized: .actionDetailMore), systemImage: "ellipsis") {
                     Button(String(localized: .actionDetailEdit), systemImage: "pencil") { model.startEditing() }
-                    Button(String(localized: .actionDetailDelete), systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                    Button(String(localized: .actionDetailDelete), systemImage: "trash", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
                 }
                 .disabled(!model.isMenuEnabled)
             }

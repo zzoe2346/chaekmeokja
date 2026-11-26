@@ -758,7 +758,9 @@ private struct ManualInputSheet: View {
                     .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
             }
             .padding(DSSpacing.s4)
-            .navigationTitle(editingIndex == nil ? String(localized: .reviewTagManual) : String(localized: .reviewEditTitle))
+            .navigationTitle(
+                editingIndex == nil ? String(localized: .reviewTagManual) : String(localized: .reviewEditTitle)
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

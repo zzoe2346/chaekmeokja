@@ -108,7 +108,9 @@ private struct DeleteReasonContent: View {
             )
         ) {
             Button(String(localized: .accountDeleteCancel), role: .cancel) { model.cancelDelete() }
-            Button(String(localized: .accountDeleteConfirmDelete), role: .destructive) { Task { await model.confirmDelete() } }
+            Button(String(localized: .accountDeleteConfirmDelete), role: .destructive) {
+                Task { await model.confirmDelete() }
+            }
         } message: {
             Text(model.confirmMessage)
         }

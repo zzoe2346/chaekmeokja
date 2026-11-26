@@ -113,7 +113,8 @@ final class ActionListModel {
 
     var emptyState: Message? {
         guard phase == .loaded, counts.todo == 0, counts.done == 0 else { return nil }
-        return Message(title: String(localized: .actionListEmptyTitle), detail: String(localized: .actionListEmptyDetail))
+        return Message(
+            title: String(localized: .actionListEmptyTitle), detail: String(localized: .actionListEmptyDetail))
     }
 
     var failure: Message? {

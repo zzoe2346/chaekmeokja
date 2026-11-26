@@ -51,7 +51,9 @@ struct BookEditSheet: View {
                     }
                     .disabled(model.isSaving)
                     .confirmationDialog(String(localized: .bookDetailDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .bookDetailDiscardConfirm), role: .destructive) { model.cancelEditing() }
+                        Button(String(localized: .bookDetailDiscardConfirm), role: .destructive) {
+                            model.cancelEditing()
+                        }
                         Button(String(localized: .bookDetailEditKeepEditing), role: .cancel) {}
                     }
                 }
