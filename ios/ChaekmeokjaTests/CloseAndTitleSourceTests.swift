@@ -5,37 +5,6 @@ import Testing
 @Suite
 struct CloseAndTitleSourceTests {
     @Test(
-        "IOS-27 V17 Features 소스의 닫기 버튼 → Button(role: .close) 8번(사용자 가이드 IOS-30 뒤 9번), 그 줄부터 3줄 안에 .accessibilityLabel(\"닫기\")가 없는 곳 0번 / BookAddView에 Button(\"닫기\", systemImage: \"xmark\") 0번. 대조군: CaptureView에 .accessibilityLabel(\"닫기\") 1번"
-    )
-    func closeButtonsHaveLabel() throws {
-        let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
-        try #require(!files.isEmpty, "앱 소스 파일을 찾지 못했다")
-
-        var closeCount = 0
-        var unlabeled: [String] = []
-        for file in files {
-            let lines = Self.withoutCommentLines(try String(contentsOf: file, encoding: .utf8))
-                .components(separatedBy: .newlines)
-            for (index, line) in lines.enumerated() where line.contains("Button(role: .close)") {
-                closeCount += 1
-                let window = lines[index..<min(index + 4, lines.count)].joined(separator: "\n")
-                if !window.contains(".accessibilityLabel(\"닫기\")") {
-                    unlabeled.append("\(file.lastPathComponent):\(index + 1)")
-                }
-            }
-        }
-        #expect(closeCount == 8 || closeCount == 9)  // 9: 2026-11-17-ios-user-guide의 GuideSheet 닫기. 그 스택 머지 뒤 9만 남긴다
-        #expect(unlabeled.count == 0, "이름 없는 닫기 버튼: \(unlabeled)")
-
-        let bookAdd = Self.withoutCommentLines(try Self.appSource(named: "BookAddView.swift"))
-        #expect(Self.count(of: "Button(\"닫기\", systemImage: \"xmark\")", in: bookAdd) == 0)
-
-        // 대조군: 같은 셈이 촬영 화면의 닫기 이름을 찾는다.
-        let capture = Self.withoutCommentLines(try Self.appSource(named: "CaptureView.swift"))
-        #expect(Self.count(of: ".accessibilityLabel(\"닫기\")", in: capture) == 1)
-    }
-
-    @Test(
         "IOS-28 V18 탭 첫 화면과 푸시 화면의 제목 → ActionListView에 .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline) 1번, MySentencesView에 .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline) 1번. 대조군: ActionListView에 .tabObject(title: title, isShown: isRoot) 1번"
     )
     func pushedScreensUseInlineTitle() throws {

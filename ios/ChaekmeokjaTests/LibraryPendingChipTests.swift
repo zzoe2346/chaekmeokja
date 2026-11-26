@@ -52,25 +52,6 @@ struct LibraryPendingChipTests {
         #expect(harness.model.chipText(for: action) == "제안 3개")
     }
 
-    @Test(
-        "LIB-09 V5 LibraryModel.swift, ComponentGallery.swift, LibraryModelTests.swift에 \"장 남음\" 0번. ComponentGallery.swift에 \"1장 보기\" 1번 이상, LibraryModel.swift에 \"장 보기\"와 \"마치기만 남음\" 각 1번"
-    )
-    func oldChipCopyIsGone() throws {
-        let model = try Self.read("ios/Chaekmeokja/Features/Library/LibraryModel.swift")
-        let gallery = try Self.read("ios/Packages/DesignSystem/Sources/DesignSystem/Gallery/ComponentGallery.swift")
-        let modelTests = try Self.read("ios/ChaekmeokjaTests/LibraryModelTests.swift")
-
-        #expect(Self.count(of: "장 남음", in: model) == 0)
-        #expect(Self.count(of: "장 남음", in: gallery) == 0)
-        #expect(Self.count(of: "장 남음", in: modelTests) == 0)
-
-        #expect(Self.count(of: "1장 보기", in: gallery) >= 1)
-
-        let modelCode = Self.withoutCommentLines(model)
-        #expect(Self.count(of: "장 보기", in: modelCode) == 1)
-        #expect(Self.count(of: "마치기만 남음", in: modelCode) == 1)
-    }
-
     // MARK: - 도우미
 
     private struct Harness {

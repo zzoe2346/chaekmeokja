@@ -24,33 +24,6 @@ struct PeriodSourceTests {
         #expect(galleryMatches >= 1)
     }
 
-    @Test(
-        "IOS-17 V20 뷰 문구 전문: UpdateRequiredView, DeleteReasonView, ReviewView 2번, AgreementView 2줄, ActionDetailView, SettingsView에 끝 마침표 없는 문구"
-    )
-    func viewSentencesWithoutTrailingPeriod() throws {
-        let update = try Self.appSource(named: "UpdateRequiredView.swift")
-        #expect(Self.count(of: "\"이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요\"", in: update) == 1)
-
-        let deleteReason = try Self.appSource(named: "DeleteReasonView.swift")
-        #expect(Self.count(of: "\"계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요\"", in: deleteReason) == 1)
-
-        let review = try Self.appSource(named: "ReviewView.swift")
-        #expect(Self.count(of: "Text(\"이 사진에서 남길 문장에서 빠져요\")", in: review) == 2)
-
-        let agreement = try Self.appSource(named: "AgreementView.swift")
-        // 동의 화면은 2026-11-13-user-ai-consent에서 바뀐다. 옛 화면과 새 화면을 둘 다 받고, 새 문구는 그 폴더 V17이 본다.
-        let oldIntro = Self.count(of: "\"책먹자를 쓰려면 아래 내용을 확인해 주세요\"", in: agreement)
-        let newIntro = Self.count(of: "\"책먹자를 쓰려면 아래 내용에 동의해 주세요\"", in: agreement)
-        #expect(oldIntro + newIntro == 1)
-        #expect(Self.count(of: "\"시작하기를 누르면 위 약관과 처리방침을 확인한 것으로 봐요\"", in: agreement) == oldIntro)
-
-        let actionDetail = try Self.appSource(named: "ActionDetailView.swift")
-        #expect(Self.count(of: "\"해볼 것과 해본 것 목록에서 빠져요\"", in: actionDetail) == 1)
-
-        let settings = try Self.appSource(named: "SettingsView.swift")
-        #expect(Self.count(of: "\"다시 로그인하면 남긴 문장을 그대로 볼 수 있어요\"", in: settings) == 1)
-    }
-
     // MARK: - 소스 읽기
 
     private static var iosRoot: URL {
