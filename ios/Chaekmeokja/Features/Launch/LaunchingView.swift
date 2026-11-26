@@ -7,8 +7,7 @@ import SwiftUI
 /// 스피너는 그림 아래에 겹쳐 놓아 그림을 밀어 올리지 않는다(IOS-29).
 struct LaunchingView: View {
     var body: some View {
-        // 바탕은 시작 화면 설정과 같은 에셋 "LaunchBackground"(DSColor.launchBackground)
-        DSColor.launchBackground
+        DSColor.launchBackground  // 시작 화면 설정과 같은 에셋 "LaunchBackground"
             .ignoresSafeArea()
             .overlay {
                 Image("LaunchLogo")
