@@ -209,7 +209,8 @@ struct AccountDeleteHarness {
         let library = LibraryModel(
             libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
             cache: cache,
-            userID: LibraryFixtures.userA
+            userID: LibraryFixtures.userA,
+            store: model.dataStore
         )
         await library.onAppear()
     }

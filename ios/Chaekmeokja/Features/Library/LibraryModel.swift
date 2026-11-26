@@ -10,8 +10,9 @@ final class LibraryModel {
     typealias Phase = LoadPhase
 
     private(set) var phase: Phase = .loading
-    /// 보여 줄 내용(받은 값 또는 연결이 없을 때 캐시).
-    private(set) var library: Library?
+    /// 서재에만 있는 칸(이어서 하기, 책과 문장의 ID, 수). 받은 값 또는 연결이 없을 때 기기 파일의 값.
+    /// 책과 문장 값은 `DataStore`에서 ID로 읽는다(ADR 0038).
+    private var shelf: Shelf?
     /// 연결이 없어 캐시를 보이는 중.
     private(set) var isOffline = false
     private var isPendingExpanded = false
@@ -42,7 +43,7 @@ final class LibraryModel {
     /// 처음 뜬 가이드를 닫을 때 늘린다. ? 버튼이 튀어 다시 볼 곳을 알린다.
     private(set) var guideHintCount = 0
 
-    /// 문장 본문을 읽는 곳(ADR 0038). `GET /library`가 준 본문보다 `DataStore`의 것(문장 상세에서 고친 글)을 쓴다.
+    /// 서재의 책과 문장을 읽는 곳(ADR 0038). 앱 루트가 만든 하나를 받는다.
     private let store: DataStore
 
     /// 서재 스택. "최근 문장"이 S13을 쌓는다.
@@ -92,7 +93,7 @@ final class LibraryModel {
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
         isCovered: @escaping @MainActor () -> Bool = { false },
         guideStore: GuideStore = GuideStore(defaults: .standard),
-        store: DataStore = DataStore()
+        store: DataStore
     ) {
         self.store = store
         self.isCovered = isCovered
@@ -187,7 +188,8 @@ final class LibraryModel {
     private func load() async {
         loadNumber += 1
         let number = loadNumber
-        if library == nil {
+        let storeNumber = store.nextRequestNumber()
+        if shelf == nil {
             phase = .loading
         }
         let result: Result<Library, any Error>
@@ -200,12 +202,13 @@ final class LibraryModel {
         if Task.isCancelled, case .failure = result {
             // 탭을 옮겨 `.task`가 취소돼 받지 못함. 실패로 보지 않고 다음에 보일 때 다시 부른다.
             // 응답을 이미 받았으면 버리지 않고 쓴다(버리면 다음 계기까지 옛 서재가 남는다).
-            if library == nil { hasAppeared = false }
+            if shelf == nil { hasAppeared = false }
             return
         }
         switch result {
         case .success(let fresh):
-            library = fresh
+            store.putLibrary(fresh, number: storeNumber)
+            shelf = Shelf(fresh)
             // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
             allReadingBookIds = nil
             showsAllReadingBooks = false
@@ -226,14 +229,16 @@ final class LibraryModel {
                 presentSession(.reading(sessionId: openSession.id))
             }
         case .failure(APIError.network):
-            if library == nil, !userID.isEmpty, let cached = cache.load(userID: userID) {
-                library = cached
+            // 파일 값은 가장 오래된 요청이다. `DataStore`에 서버 응답이 이미 있으면 그것을 덮지 않는다.
+            if shelf == nil, !userID.isEmpty, let cached = cache.load(userID: userID) {
+                store.fillLibraryFromCache(cached)
+                shelf = Shelf(cached)
             }
-            isOffline = library != nil
-            phase = library == nil ? .failed : .loaded
+            isOffline = shelf != nil
+            phase = shelf == nil ? .failed : .loaded
         case .failure:
             isOffline = false
-            phase = library == nil ? .failed : .loaded
+            phase = shelf == nil ? .failed : .loaded
         }
     }
 
@@ -256,12 +261,12 @@ final class LibraryModel {
     // MARK: 칸
 
     var visiblePending: [Library.Pending] {
-        let pending = library?.pending ?? []
+        let pending = shelf?.pending ?? []
         return isPendingExpanded ? pending : Array(pending.prefix(2))
     }
 
     var morePendingText: String? {
-        let count = library?.pending.count ?? 0
+        let count = shelf?.pending.count ?? 0
         guard !isPendingExpanded, count > 2 else { return nil }
         return String(localized: .libraryPendingMore(count - 2))
     }
@@ -292,15 +297,9 @@ final class LibraryModel {
         }
     }
 
-    /// `GET /library`의 읽는 책. 책 상세에서 제목을 고쳤으면 `DataStore`의 제목을, 지웠으면 뺀다.
+    /// `GET /library`의 읽는 책. 값은 `DataStore`에서 읽어, 책 상세에서 고친 제목이 보이고 지운 책은 빠진다.
     var readingBooks: [Library.ReadingBook] {
-        (library?.readingBooks ?? []).compactMap { book in
-            guard !store.isBookDeleted(id: book.id) else { return nil }
-            guard let stored = store.book(id: book.id) else { return book }
-            var book = book
-            book.title = stored.title
-            return book
-        }
+        (shelf?.readingBookIds ?? []).compactMap { store.libraryBook(id: $0) }
     }
 
     /// 읽는 책 색 표지 하나.
@@ -346,10 +345,10 @@ final class LibraryModel {
 
     /// "N권 더 보기". N은 아직 보이지 않는 책 수(QA13-09).
     var allReadingBooksText: String? {
-        guard let library, !showsAllReadingBooks, library.readingBookTotal > library.readingBooks.count else {
+        guard let shelf, !showsAllReadingBooks, shelf.readingBookTotal > shelf.readingBookIds.count else {
             return nil
         }
-        return String(localized: .libraryReadingMore(library.readingBookTotal - library.readingBooks.count))
+        return String(localized: .libraryReadingMore(shelf.readingBookTotal - shelf.readingBookIds.count))
     }
 
     /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
@@ -425,16 +424,16 @@ final class LibraryModel {
 
     /// "독서 시작". 책이 하나도 없으면 책 추가 시트(시작 모드), 있으면 책 고르기 시트를 연다.
     func startReading() {
-        guard canStartReading, let library else { return }
+        guard canStartReading, let shelf else { return }
         startFailure = nil
-        if library.readingBookTotal == 0, library.finishedBookCount == 0 {
+        if shelf.readingBookTotal == 0, shelf.finishedBookCount == 0 {
             openBookAdd(mode: .addAndStart)
             return
         }
         bookPicker = BookPickerModel(
             store: store,
             sessionStartAPI: sessionStartAPI,
-            finishedBookCount: library.finishedBookCount,
+            finishedBookCount: shelf.finishedBookCount,
             onStarted: { [weak self] id in self?.sessionStarted(id: id) },
             onAddBook: { [weak self] in self?.pickerAddBook() }
         )
@@ -505,7 +504,7 @@ final class LibraryModel {
     // MARK: 첫 책 카드
 
     /// 읽는 책이 없는 서재(LIB-08). 다 읽은 책 수와 상관없다. 불러오는 중과 불러오기 실패에는 없다.
-    var showsFirstBookCard: Bool { phase == .loaded && (library?.readingBookTotal ?? 0) == 0 }
+    var showsFirstBookCard: Bool { phase == .loaded && (shelf?.readingBookTotal ?? 0) == 0 }
 
     /// 첫 책 카드의 문구. 다 읽은 책이 있으면 "다음 책" 문구.
     struct FirstBookCard: Equatable {
@@ -520,8 +519,8 @@ final class LibraryModel {
     }
 
     var firstBookCard: FirstBookCard? {
-        guard showsFirstBookCard, let library else { return nil }
-        if library.finishedBookCount > 0 {
+        guard showsFirstBookCard, let shelf else { return nil }
+        if shelf.finishedBookCount > 0 {
             return FirstBookCard(
                 kind: .next, title: String(localized: .libraryFirstBookNextTitle),
                 message: String(localized: .libraryFirstBookNextMessage))
@@ -586,7 +585,13 @@ final class LibraryModel {
     /// 목록 한 쪽 크기(서버 `?limit` 기본값).
     private static let pageSize = 20
 
-    var todayReview: Library.TodayReview? { library?.todayReview }
+    /// 오늘의 문장. 본문은 `DataStore`에서 읽어 문장 상세에서 고친 글이 보인다.
+    var todayReview: Library.TodayReview? {
+        guard let today = shelf?.todayReview, let highlight = store.libraryTodayHighlight(id: today.highlightId) else {
+            return nil
+        }
+        return Library.TodayReview(reviewId: today.reviewId, highlight: highlight)
+    }
 
     var todayReviewSourceText: String? {
         guard let highlight = todayReview?.highlight else { return nil }
@@ -606,8 +611,7 @@ final class LibraryModel {
     }
 
     var todayCard: TodayCard? {
-        guard var highlight = todayReview?.highlight else { return nil }
-        if let stored = store.highlight(id: highlight.id) { highlight.text = stored.text }
+        guard let highlight = todayReview?.highlight else { return nil }
         return TodayCard(
             title: String(localized: .libraryTodayTitle),
             quotedText: "\u{201C}\(highlight.text)\u{201D}",
@@ -628,16 +632,9 @@ final class LibraryModel {
         return sections
     }
 
-    /// 최근 문장. 지운 문장은 빼고, 본문과 쪽수는 `DataStore`에 있으면 그것으로 보인다.
+    /// 최근 문장. 값은 `DataStore`에서 읽어, 문장 상세에서 고친 본문과 쪽수가 보이고 지운 문장은 빠진다.
     var recentHighlights: [Library.RecentHighlight] {
-        (library?.recentHighlights ?? []).compactMap { recent in
-            guard !store.isHighlightDeleted(id: recent.id) else { return nil }
-            guard let stored = store.highlight(id: recent.id) else { return recent }
-            var recent = recent
-            recent.text = stored.text
-            recent.page = stored.page
-            return recent
-        }
+        (shelf?.recentHighlightIds ?? []).compactMap { store.libraryHighlight(id: $0) }
     }
 
     /// 최근 문장 출처 "책 제목, N쪽"(QA10-09). 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
@@ -647,11 +644,50 @@ final class LibraryModel {
     }
 
     var finishedBooksText: String? {
-        let count = library?.finishedBookCount ?? 0
+        let count = shelf?.finishedBookCount ?? 0
         return count > 0 ? String(localized: .libraryFinishedCount(count)) : nil
     }
 
-    var isEmptyLibrary: Bool { (library?.readingBookTotal ?? 0) == 0 }
+    var isEmptyLibrary: Bool { (shelf?.readingBookTotal ?? 0) == 0 }
+
+    /// 보이는 서재를 응답 모양으로 다시 짠 값. 화면 칸과 `DataStore`에서 읽으므로 따로 들고 있지 않는다.
+    var library: Library? {
+        guard let shelf else { return nil }
+        return Library(
+            pending: shelf.pending, pendingTotal: shelf.pendingTotal, readingBooks: readingBooks,
+            readingBookTotal: shelf.readingBookTotal, todayReview: todayReview, recentHighlights: recentHighlights,
+            finishedBookCount: shelf.finishedBookCount, openSession: shelf.openSession)
+    }
+
+    /// 서재에만 있는 칸. 책과 문장은 ID만 둔다.
+    private struct Shelf {
+        struct TodayReview {
+            let reviewId: String
+            let highlightId: String
+        }
+
+        let pending: [Library.Pending]
+        let pendingTotal: Int
+        let readingBookIds: [String]
+        let readingBookTotal: Int
+        let todayReview: TodayReview?
+        let recentHighlightIds: [String]
+        let finishedBookCount: Int
+        let openSession: OpenSession?
+
+        init(_ library: Library) {
+            pending = library.pending
+            pendingTotal = library.pendingTotal
+            readingBookIds = library.readingBooks.map(\.id)
+            readingBookTotal = library.readingBookTotal
+            todayReview = library.todayReview.map {
+                TodayReview(reviewId: $0.reviewId, highlightId: $0.highlight.id)
+            }
+            recentHighlightIds = library.recentHighlights.map(\.id)
+            finishedBookCount = library.finishedBookCount
+            openSession = library.openSession
+        }
+    }
 
     func relativeText(for date: Date, now: Date = .now) -> String {
         RelativeDay.text(for: date, now: now, timeZone: .current)

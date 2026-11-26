@@ -213,7 +213,8 @@ private struct GuideLibrary {
             cache: LibraryCache(directory: directory),
             userID: userID,
             isCovered: { cover.isCovered },
-            guideStore: GuideStore(defaults: defaults)
+            guideStore: GuideStore(defaults: defaults),
+            store: DataStore()
         )
     }
 }

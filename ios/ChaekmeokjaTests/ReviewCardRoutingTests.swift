@@ -42,7 +42,8 @@ struct ReviewCardRoutingTests {
             userID: LibraryFixtures.userA,
             openReviewCard: { highlightId, reviewId in
                 appModel.openReviewCard(highlightId: highlightId, reviewId: reviewId)
-            }
+            },
+            store: appModel.dataStore
         )
         await library.onAppear()
         try #require(library.todayReview == todayReview)

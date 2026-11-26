@@ -59,7 +59,8 @@ struct FirstBookHarness {
             bookTitleMaxLength: bookTitleMaxLength,
             bookAuthorMaxLength: 100,
             sessionStartAPI: sessionStartAPI,
-            presentSession: { route in presented.record(route) }
+            presentSession: { route in presented.record(route) },
+            store: DataStore()
         )
     }
 }

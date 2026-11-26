@@ -110,7 +110,8 @@ struct BookAddLibraryHarness {
             userID: LibraryFixtures.userA,
             bookAddAPI: bookAddAPI,
             bookTitleMaxLength: 100,
-            bookAuthorMaxLength: 100
+            bookAuthorMaxLength: 100,
+            store: DataStore()
         )
     }
 
