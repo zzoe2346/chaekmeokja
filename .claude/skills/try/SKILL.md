@@ -14,7 +14,7 @@ disable-model-invocation: true
 - `SEO-n`이 아니면 이슈를 Backlog에 짧게 만든다(Why 한 줄, Change 한 줄, 나머지 빈 틀. 틀은 `/issue`).
 - `git fetch origin` 뒤 `git worktree add .claude/worktrees/try-SEO-n -b try/SEO-n origin/main`. 이미 있으면 그대로 이어 간다.
 - 빌드는 `.claude/rules/ios.md` "명령"의 빌드 명령에 `-derivedDataPath build/DerivedData`.
-- 띄우기: iOS Simulator 도구로 패널을 먼저 열고(`attach`), 빌드한 `.app`을 설치한 뒤 `xcrun simctl launch booted com.chaekmeokja.app -screen <case>`. `-screen`이 아직 없는 빌드면 그냥 실행하고 화면까지 찾아간다.
+- 띄우기: iOS Simulator 도구로 패널을 먼저 열고(`attach`), 빌드한 `.app`을 설치한 뒤 `xcrun simctl launch booted com.chaekmeokja.app.dev -screen <case>`. `-screen`이 아직 없는 빌드면 그냥 실행하고 화면까지 찾아간다.
 
 ## 2. 반복 (자유)
 
