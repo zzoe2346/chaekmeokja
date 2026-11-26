@@ -115,7 +115,7 @@ struct DataStoreBookScreensTests {
     )
     func bookDetailReadsBookFromStore() async throws {
         let server = StoreFakeBookServer()
-        let store = StoreBookFixtures.store(server)
+        let store = StoreBookFixtures.store(server, actions: Self.emptyActions())
         let model = Self.bookDetail(store)
         await model.onAppear()
 
@@ -147,7 +147,7 @@ struct DataStoreBookScreensTests {
         }
         let server = StoreFakeBookServer()
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreBookFixtures.store(server, highlights: highlights)
+        let store = StoreBookFixtures.store(server, highlights: highlights, actions: Self.emptyActions())
         let library = Self.library(
             store, libraryAPI: FakeLibraryAPI(.success(StoreBookFixtures.library)), directory: directory,
             defaults: defaults)
@@ -195,7 +195,7 @@ struct DataStoreBookScreensTests {
     func deleteDropsBookHighlightsFromMySentences() async throws {
         let server = StoreFakeBookServer()
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreBookFixtures.store(server, highlights: highlights)
+        let store = StoreBookFixtures.store(server, highlights: highlights, actions: Self.emptyActions())
         let mySentences = Self.mySentences(store)
         let deleted = Counter()
         let detail = Self.bookDetail(store, onDeleted: { deleted.count += 1 })
@@ -229,7 +229,7 @@ struct DataStoreBookScreensTests {
     )
     func deleteConflictKeepsMySentences() async throws {
         let server = StoreFakeBookServer()
-        let store = StoreBookFixtures.store(server)
+        let store = StoreBookFixtures.store(server, actions: Self.emptyActions())
         let mySentences = Self.mySentences(store)
         let deleted = Counter()
         let detail = Self.bookDetail(store, onDeleted: { deleted.count += 1 })
@@ -262,7 +262,7 @@ struct DataStoreBookScreensTests {
     )
     func oldNotificationStillFires() async throws {
         let server = StoreFakeBookServer()
-        let store = StoreBookFixtures.store(server)
+        let store = StoreBookFixtures.store(server, actions: Self.emptyActions())
         let changed = Counter()
         let deleted = Counter()
         let detail = Self.bookDetail(
@@ -338,6 +338,12 @@ struct DataStoreBookScreensTests {
             store: store, bookId: nil, now: { now }, timeZone: StoreFixtures.seoul, searchDelay: .milliseconds(300))
     }
 
+    /// S15가 부르는 해보기 칸의 빈 가짜.
+    private static func emptyActions() -> FakeActionsAPI {
+        FakeActionsAPI(
+            todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)])
+    }
+
     private static func bookDetail(
         _ store: DataStore,
         onBookChanged: @escaping @MainActor () -> Void = {},
@@ -347,8 +353,6 @@ struct DataStoreBookScreensTests {
         return BookDetailModel(
             id: "bk_1",
             store: store,
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
             titleMaxLength: nil,
             authorMaxLength: nil,
             openRoute: { _ in },

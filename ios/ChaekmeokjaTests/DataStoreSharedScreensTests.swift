@@ -14,7 +14,7 @@ struct DataStoreSharedScreensTests {
     @Test("MY-01 S12가 store로 줄 4개 → 다른 곳에서 editHighlight(hl_2) → 그 줄 \"고친 글\", GET /highlights 0번 더. 대조군: 다른 줄 그대로")
     func mySentencesReadsStore() async throws {
         let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreFixtures.store(server)
+        let store = Self.screensStore(server)
         let model = Self.mySentences(store)
         await model.onAppear()
         try #require(model.rows.map(\.text) == ["문장 1", "문장 2", "문장 3", "문장 4"])
@@ -29,7 +29,7 @@ struct DataStoreSharedScreensTests {
     @Test("LIB-04 S15가 store로 \"이 책의 문장\" 3줄 → 다른 곳에서 editHighlight(hl_3) → 그 줄 \"고친 글\". 대조군: 다른 줄 그대로")
     func bookDetailReadsStore() async throws {
         let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreFixtures.store(server)
+        let store = Self.screensStore(server)
         let model = Self.bookDetail(store)
         await model.onAppear()
         try #require(model.highlightRows.map(\.text) == ["문장 1", "문장 2", "문장 3"])
@@ -113,7 +113,7 @@ struct DataStoreSharedScreensTests {
     )
     func editShowsOnOtherScreensBeforeRefetch() async throws {
         let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreFixtures.store(server)
+        let store = Self.screensStore(server)
         let mySentences = Self.mySentences(store)
         let book = Self.bookDetail(store)
         let detail = Self.highlightDetail(store)
@@ -152,7 +152,7 @@ struct DataStoreSharedScreensTests {
     )
     func deleteLeavesListAndMarksCountStale() async throws {
         let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreFixtures.store(server)
+        let store = Self.screensStore(server)
         let mySentences = Self.mySentences(store)
         let detail = Self.highlightDetail(store)
         await mySentences.onAppear()
@@ -194,11 +194,19 @@ struct DataStoreSharedScreensTests {
         }
     }
 
+    /// 문장 서버와, S12 책 시트·S15 책·해보기 가짜를 넣은 store.
+    private static func screensStore(_ server: StoreFakeHighlightServer) -> DataStore {
+        DataStore(
+            highlightsAPI: server, highlightDetailAPI: server, highlightEditAPI: server,
+            allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
+            bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book(highlightCount: 3))),
+            actionsAPI: FakeActionsAPI(
+                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]))
+    }
+
     private static func mySentences(_ store: DataStore) -> MySentencesModel {
         let now = StoreFixtures.now
-        return MySentencesModel(
-            store: store, booksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)), now: { now },
-            timeZone: StoreFixtures.seoul)
+        return MySentencesModel(store: store, now: { now }, timeZone: StoreFixtures.seoul)
     }
 
     private static func bookDetail(_ store: DataStore) -> BookDetailModel {
@@ -206,9 +214,6 @@ struct DataStoreSharedScreensTests {
         return BookDetailModel(
             id: "bk_1",
             store: store,
-            bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book(highlightCount: 3))),
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
             openRoute: { _ in },
             now: { now },
             timeZone: StoreFixtures.seoul

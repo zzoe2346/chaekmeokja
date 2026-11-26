@@ -83,11 +83,14 @@ struct BookDetailStartHarness {
         self.presented = presented
         self.model = BookDetailModel(
             id: id,
-            bookDetailAPI: bookDetailAPI,
-            bookEditAPI: bookEditAPI,
-            highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
+            store: DataStore(
+                highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
+                bookDetailAPI: bookDetailAPI,
+                bookEditAPI: bookEditAPI,
+                actionsAPI: FakeActionsAPI(
+                    todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]
+                )
+            ),
             openRoute: { _ in },
             now: { BookDetailFixtures.now },
             timeZone: BookDetailFixtures.seoul,

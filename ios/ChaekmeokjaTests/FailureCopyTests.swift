@@ -34,7 +34,6 @@ struct FailureCopyTests {
         #expect(failed.model.isDeleteErrorPresented == true)
         #expect(failed.model.phase == .loaded)
         #expect(failed.model.detail == Self.highlightDetail())
-        #expect(failed.recorder.changes.isEmpty)
         #expect(failed.recorder.dismissCount == 0)
 
         // 대조군: 404 → 닫힘
@@ -46,7 +45,6 @@ struct FailureCopyTests {
         gone.model.startDelete()
         await gone.model.confirmDelete()
 
-        #expect(gone.recorder.changes == [.deleted(id: "hl_1")])
         #expect(gone.recorder.dismissCount == 1)
     }
 

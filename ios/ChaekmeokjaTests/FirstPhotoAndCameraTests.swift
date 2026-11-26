@@ -294,7 +294,7 @@ private struct FirstPhotoReading {
         self.model = ReadingModel(
             sessionId: ReadingFixtures.sessionId,
             sessionAPI: sessionAPI,
-            bookDetailAPI: bookDetailAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI),
             uploadQueue: upload.queue,
             now: { clock.now },
             onRoute: { route in exits.route(route) },

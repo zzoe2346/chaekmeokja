@@ -87,7 +87,6 @@ struct HighlightEditTests {
         #expect(harness.model.detail?.text == "새 글")
         #expect(harness.model.detail == response)
         #expect(harness.model.editError == nil)
-        #expect(harness.recorder.changes == [.edited(id: "hl_1", text: "새 글", page: 132)])
     }
 
     @Test(
@@ -110,7 +109,6 @@ struct HighlightEditTests {
         held.editAPI.release()
         await first.value
         #expect(held.editAPI.editCount == 1)
-        #expect(held.recorder.changes.count == 1)
 
         // 422 → 서버 message, 시트 그대로. 대조군: 다시 저장 → PATCH 합 2번
         let invalid = EditHarness(
@@ -126,7 +124,6 @@ struct HighlightEditTests {
         #expect(invalid.model.editError == "문장은 2000자까지 쓸 수 있어요")
         #expect(invalid.model.isEditSheetPresented)
         #expect(invalid.model.editText == "새 글")
-        #expect(invalid.recorder.changes.isEmpty)
         #expect(invalid.editAPI.editCount == 1)
 
         await invalid.model.saveEdit()
@@ -145,7 +142,6 @@ struct HighlightEditTests {
         #expect(offline.model.editError == "인터넷에 연결되어 있지 않아요")
         #expect(offline.model.isEditSheetPresented)
         #expect(offline.model.editText == "새 글")
-        #expect(offline.recorder.changes.isEmpty)
         #expect(offline.editAPI.editCount == 1)
 
         await offline.model.saveEdit()

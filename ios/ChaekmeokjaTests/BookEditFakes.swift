@@ -149,11 +149,14 @@ struct BookEditHarness {
         self.recorder = recorder
         self.model = BookDetailModel(
             id: id,
-            bookDetailAPI: bookDetailAPI,
-            bookEditAPI: bookEditAPI,
-            highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
+            store: DataStore(
+                highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
+                bookDetailAPI: bookDetailAPI,
+                bookEditAPI: bookEditAPI,
+                actionsAPI: FakeActionsAPI(
+                    todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]
+                )
+            ),
             titleMaxLength: titleMaxLength,
             authorMaxLength: authorMaxLength,
             openRoute: { _ in },

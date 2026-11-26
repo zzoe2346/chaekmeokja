@@ -223,7 +223,7 @@ struct SummaryHarness {
             sessionId: sessionId,
             summaryAPI: summaryAPI,
             sessionAPI: sessionAPI,
-            bookDetailAPI: bookDetailAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI),
             onClose: { notice in closes.record(notice) }
         )
     }

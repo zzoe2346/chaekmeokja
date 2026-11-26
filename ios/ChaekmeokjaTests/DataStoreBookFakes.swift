@@ -330,6 +330,18 @@ enum StoreBookFixtures {
         finishedBookCount: 1
     )
 
+    /// 책 서버와 문장 서버를 일곱 API에, 해보기 가짜를 해보기 API에 넘긴 `DataStore`. 책 상세(S15)가 해보기 칸을 부른다.
+    @MainActor
+    static func store(
+        _ books: StoreFakeBookServer,
+        highlights: StoreFakeHighlightServer = StoreFakeHighlightServer(StoreFixtures.highlights),
+        actions: any ActionsAPI
+    ) -> DataStore {
+        DataStore(
+            highlightsAPI: highlights, highlightDetailAPI: highlights, highlightEditAPI: highlights,
+            booksAPI: books, allBooksAPI: books, bookDetailAPI: books, bookEditAPI: books, actionsAPI: actions)
+    }
+
     /// 책 서버와 문장 서버를 일곱 API에 모두 넘긴 `DataStore`.
     @MainActor
     static func store(

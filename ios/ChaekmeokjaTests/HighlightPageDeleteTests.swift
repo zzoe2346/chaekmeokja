@@ -39,7 +39,6 @@ struct HighlightPageDeleteTests {
         #expect(harness.photosAPI.calls == [PageDeletePageCall(photoId: "ph_1", page: 200)])
         #expect(harness.model.detail?.page == 200)
         #expect(harness.model.dateLine == "200쪽, 10월 24일에 먹음" || harness.model.dateLine == "10월 24일")
-        #expect(harness.recorder.changes == [.edited(id: "hl_1", text: Self.text, page: 200)])
 
         // 비우고 저장 → null
         harness.model.startPageEdit()
@@ -55,7 +54,6 @@ struct HighlightPageDeleteTests {
             ])
         #expect(harness.model.detail?.page == nil)
         #expect(harness.model.dateLine == "10월 24일에 먹음" || harness.model.dateLine == "10월 24일")
-        #expect(harness.recorder.changes.last == .edited(id: "hl_1", text: Self.text, page: nil))
     }
 
     @Test("MY-05 V64 쪽수 저장 응답 전 두 번 → PATCH /photos/{photoId} 1번. 대조군: 실패 뒤 다시 저장 → 합 2번")
@@ -82,7 +80,6 @@ struct HighlightPageDeleteTests {
         harness.photosAPI.release()
         await first.value
         #expect(harness.photosAPI.callCount == 1)
-        #expect(harness.recorder.changes.isEmpty)
 
         // 대조군: 실패 뒤 다시 저장 → 합 2번
         harness.model.pageText = "200"
@@ -94,7 +91,6 @@ struct HighlightPageDeleteTests {
                 PageDeletePageCall(photoId: "ph_1", page: 200),
             ])
         #expect(harness.model.detail?.page == 200)
-        #expect(harness.recorder.changes == [.edited(id: "hl_1", text: Self.text, page: 200)])
     }
 
     @Test("MY-05 V34 422 → 서버 message 알림, 상세 그대로 / 409 → \"지금은 쪽수를 고칠 수 없어요\"")
@@ -114,7 +110,6 @@ struct HighlightPageDeleteTests {
         #expect(invalid.model.pageError == "쪽수는 1에서 9999 사이로 적어 주세요")
         #expect(invalid.model.detail == detail())
         #expect(invalid.model.dateLine == "132쪽, 10월 24일에 먹음" || invalid.model.dateLine == "10월 24일")
-        #expect(invalid.recorder.changes.isEmpty)
 
         // 409 → 정해진 문구
         let conflict = PageDeleteHarness(
@@ -130,7 +125,6 @@ struct HighlightPageDeleteTests {
         #expect(conflict.model.isPageErrorPresented)
         #expect(conflict.model.pageError == "지금은 쪽수를 고칠 수 없어요")
         #expect(conflict.model.detail == detail())
-        #expect(conflict.recorder.changes.isEmpty)
     }
 
     // MARK: 지우기
@@ -156,7 +150,6 @@ struct HighlightPageDeleteTests {
         harness.model.cancelDelete()
         #expect(!harness.model.isDeleteConfirmPresented)
         #expect(harness.editAPI.deleteCount == 0)
-        #expect(harness.recorder.changes.isEmpty)
         #expect(harness.recorder.dismissCount == 0)
 
         // "지우기" → DELETE 1번, 204 → 닫힘
@@ -166,7 +159,6 @@ struct HighlightPageDeleteTests {
         await harness.model.confirmDelete()
 
         #expect(harness.editAPI.deleteIDs == ["hl_1"])
-        #expect(harness.recorder.changes == [.deleted(id: "hl_1")])
         #expect(harness.recorder.dismissCount == 1)
     }
 
@@ -184,7 +176,6 @@ struct HighlightPageDeleteTests {
         await gone.model.confirmDelete()
 
         #expect(gone.editAPI.deleteIDs == ["hl_1"])
-        #expect(gone.recorder.changes == [.deleted(id: "hl_1")])
         #expect(gone.recorder.dismissCount == 1)
 
         // 500 → "지우지 못했어요", 화면 그대로
@@ -201,7 +192,6 @@ struct HighlightPageDeleteTests {
         #expect(failed.model.deleteError == "지우지 못했어요. 다시 해 주세요")
         #expect(failed.model.phase == .loaded)
         #expect(failed.model.detail == detail())
-        #expect(failed.recorder.changes.isEmpty)
         #expect(failed.recorder.dismissCount == 0)
 
         // 응답 전 "지우기" 두 번 → DELETE 1번
@@ -223,7 +213,6 @@ struct HighlightPageDeleteTests {
         await first.value
 
         #expect(twice.editAPI.deleteIDs == ["hl_1"])
-        #expect(twice.recorder.changes == [.deleted(id: "hl_1")])
         #expect(twice.recorder.dismissCount == 1)
     }
 }

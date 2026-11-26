@@ -155,7 +155,7 @@ struct ActionDetailEditTests {
         )
         let deleting = ActionDetailModel(
             id: "act_1",
-            actionsAPI: deleteAPI,
+            store: DataStore(actionsAPI: deleteAPI),
             contentMaxLength: 200,
             openRoute: { _ in },
             onDeleted: { _ in },

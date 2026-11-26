@@ -42,7 +42,7 @@ struct ActionDetailHarness {
         self.recorder = recorder
         self.model = ActionDetailModel(
             id: id,
-            actionsAPI: actionsAPI,
+            store: DataStore(actionsAPI: actionsAPI),
             contentMaxLength: contentMaxLength,
             openRoute: { route in
                 recorder.routes.append(route)
