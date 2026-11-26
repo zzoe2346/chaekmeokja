@@ -90,7 +90,7 @@ struct HighlightEditTests {
     }
 
     @Test(
-        "MY-05 V28 응답 전 저장 두 번 → PATCH 1번 / 422 → 서버 message, 시트 그대로 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\", 시트 그대로. 대조군: 실패 뒤 다시 저장 → PATCH 합 2번"
+        "MY-05 V28 응답 전 저장 두 번 → PATCH 1번 / 422 → 입력한 내용을 확인해 주세요, 시트 그대로 / 연결 실패 → \"인터넷에 연결되어 있지 않아요\", 시트 그대로. 대조군: 실패 뒤 다시 저장 → PATCH 합 2번"
     )
     func blocksDoubleSaveAndKeepsSheetOnFailure() async throws {
         // 응답 전 저장 두 번
@@ -110,7 +110,7 @@ struct HighlightEditTests {
         await first.value
         #expect(held.editAPI.editCount == 1)
 
-        // 422 → 서버 message, 시트 그대로. 대조군: 다시 저장 → PATCH 합 2번
+        // 422 → 앱 문구, 시트 그대로. 대조군: 다시 저장 → PATCH 합 2번
         let invalid = EditHarness(
             editAPI: EditFakeHighlightAPI(
                 .failure(EditFixtures.validationFailed), .success(Fixtures.detail(text: "새 글")))
@@ -121,7 +121,7 @@ struct HighlightEditTests {
 
         await invalid.model.saveEdit()
 
-        #expect(invalid.model.editError == "문장은 2000자까지 쓸 수 있어요")
+        #expect(invalid.model.editError == "입력한 내용을 확인해 주세요")
         #expect(invalid.model.isEditSheetPresented)
         #expect(invalid.model.editText == "새 글")
         #expect(invalid.editAPI.editCount == 1)

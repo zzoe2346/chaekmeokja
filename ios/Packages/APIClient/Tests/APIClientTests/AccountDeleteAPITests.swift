@@ -10,7 +10,7 @@ struct AccountDeleteAPITests {
 
     private static let unauthorizedJSON = #"{"code":"UNAUTHORIZED","message":"로그인이 필요해요"}"#
     private static let refreshInvalidJSON = #"{"code":"REFRESH_TOKEN_INVALID","message":"다시 로그인해 주세요"}"#
-    private static let serverErrorJSON = #"{"code":"INTERNAL_ERROR","message":"잠시 뒤에 다시 해 주세요"}"#
+    private static let serverErrorJSON = #"{"code":"INTERNAL","message":"잠시 뒤에 다시 해 주세요"}"#
     private static let validationJSON = #"{"code":"VALIDATION_FAILED","message":"사유가 너무 길어요"}"#
 
     private static func appConfigJSON(deletionReasonMaxLength: Int) -> String {
@@ -149,7 +149,7 @@ struct AccountDeleteAPITests {
         await #expect(throws: APIError.network(.notConnectedToInternet)) {
             try await api.deleteAccount(reason: DeletionReason(code: "privacy"))
         }
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             try await api.deleteAccount(reason: DeletionReason(code: "privacy"))
         }
         await #expect(throws: APIError.server(status: 422, code: "VALIDATION_FAILED", message: "사유가 너무 길어요")) {

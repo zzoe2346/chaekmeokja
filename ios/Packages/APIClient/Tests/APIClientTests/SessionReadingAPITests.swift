@@ -104,7 +104,7 @@ struct SessionReadingAPITests {
     func endSessionNotFound() async throws {
         let fake = FakeTransport(replies: [
             .json(404, #"{ "code": "NOT_FOUND", "message": "찾을 수 없어요" }"#),
-            .json(500, #"{ "code": "INTERNAL_ERROR", "message": "잠시 뒤에 다시 해 주세요" }"#),
+            .json(500, #"{ "code": "INTERNAL", "message": "잠시 뒤에 다시 해 주세요" }"#),
         ])
         let service = Self.makeService(fake)
         let endedAt = Self.date("2026-11-09T10:00:00Z")
@@ -113,7 +113,7 @@ struct SessionReadingAPITests {
             _ = try await service.endSession(id: "se_1", endedAt: endedAt)
         }
         // 대조군: 500
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             _ = try await service.endSession(id: "se_1", endedAt: endedAt)
         }
         #expect(fake.callCount == 2)

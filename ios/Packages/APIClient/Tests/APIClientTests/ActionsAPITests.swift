@@ -243,15 +243,15 @@ struct ActionsAPITests {
     @Test("MY-06 V4 ActionsAPI.update 500 → APIError.server, list 500 → APIError.server")
     func updateAndListServerError() async throws {
         let fake = FakeTransport(replies: [
-            .json(500, Self.errorJSON(code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")),
-            .json(500, Self.errorJSON(code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")),
+            .json(500, Self.errorJSON(code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")),
+            .json(500, Self.errorJSON(code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")),
         ])
         let service = Self.service(fake)
 
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             _ = try await service.update(id: "act_1", content: nil, status: .done)
         }
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             _ = try await service.list(status: .todo, bookId: nil, cursor: nil, limit: 20)
         }
     }

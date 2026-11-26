@@ -153,7 +153,7 @@ struct LibraryAPITests {
     func libraryFailuresMapToAPIError() async throws {
         let fake = FakeTransport(replies: [
             .failure(URLError(.notConnectedToInternet)),
-            .json(500, #"{ "code": "INTERNAL_ERROR", "message": "잠시 뒤에 다시 해 주세요" }"#),
+            .json(500, #"{ "code": "INTERNAL", "message": "잠시 뒤에 다시 해 주세요" }"#),
         ])
         let service = APIService(
             baseURL: Self.baseURL, tokenStore: InMemoryTokenStore(tokens: Self.tokens), transport: fake)
@@ -161,7 +161,7 @@ struct LibraryAPITests {
         await #expect(throws: APIError.network(.notConnectedToInternet)) {
             try await service.library()
         }
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             try await service.library()
         }
     }

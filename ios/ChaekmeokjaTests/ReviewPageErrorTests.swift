@@ -9,7 +9,7 @@ import Testing
 struct ReviewPageErrorTests {
     private static let offline = APIError.network(.notConnectedToInternet)
     private static let serverError = APIError.server(
-        status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+        status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
     private func makeHarness(_ photosAPI: PageDeleteFakePhotosAPI) -> ReviewHarness {
         ReviewHarness(

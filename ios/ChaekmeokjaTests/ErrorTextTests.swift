@@ -36,7 +36,7 @@ struct ErrorTextTests {
         #expect(ErrorText.message(for: APIError.network(.timedOut), failed: .edit) == offline)
         #expect(ErrorText.message(for: APIError.network(.notConnectedToInternet), failed: .save) == offline)
 
-        let server = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "fake-message")
+        let server = APIError.server(status: 500, code: "INTERNAL", message: "fake-message")
         #expect(ErrorText.message(for: server, failed: .edit) == "고치지 못했어요. 다시 해 주세요")
     }
 
@@ -44,7 +44,7 @@ struct ErrorTextTests {
         "SEO-155 V5 동작 없이 server 500·unexpected·다른 에러 → \"잠시 뒤에 다시 해 주세요\", 동작이 있으면 그 동작의 못했어요 문구"
     )
     func nonNetworkFailures() {
-        let server = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "fake-message")
+        let server = APIError.server(status: 500, code: "INTERNAL", message: "fake-message")
         let unexpected = APIError.unexpected(status: 502)
         let other = OtherError()
 

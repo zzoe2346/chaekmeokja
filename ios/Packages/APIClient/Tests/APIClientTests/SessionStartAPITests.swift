@@ -101,7 +101,7 @@ struct SessionStartAPITests {
                 #"{ "code": "SESSION_ALREADY_OPEN", "message": "이미 읽는 중인 책이 있어요", "details": { "sessionId": "se_a", "bookId": "bk_1" } }"#
             ),
             .json(404, #"{ "code": "NOT_FOUND", "message": "찾을 수 없어요" }"#),
-            .json(500, #"{ "code": "INTERNAL_ERROR", "message": "잠시 뒤에 다시 해 주세요" }"#),
+            .json(500, #"{ "code": "INTERNAL", "message": "잠시 뒤에 다시 해 주세요" }"#),
         ])
         let service = Self.makeService(fake)
 
@@ -114,7 +114,7 @@ struct SessionStartAPITests {
         }
 
         // 대조군: 500
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             _ = try await service.startSession(bookId: "bk_2")
         }
 

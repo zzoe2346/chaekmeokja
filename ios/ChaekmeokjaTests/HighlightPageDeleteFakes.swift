@@ -56,7 +56,7 @@ final class PageDeleteFakePhotosAPI: PhotosAPI, Sendable {
         var calls: [PageDeletePageCall] = []
     }
 
-    private static let missing = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
+    private static let missing = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
 
     private let state: Mutex<State>
     private let gate: PageDeleteGate
@@ -81,7 +81,7 @@ final class PageDeleteFakePhotosAPI: PhotosAPI, Sendable {
     }
 
     func imageURL(photoId: String) async throws -> PhotoImageURL {
-        throw APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+        throw APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
     }
 
     func changePageNumber(photoId: String, page: Int?) async throws -> Int? {
@@ -112,8 +112,8 @@ final class PageDeleteFakeEditAPI: HighlightEditAPI, Sendable {
         var correctionCount = 0
     }
 
-    private static let missing = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "넣은 결과가 없어요")
-    private static let unused = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "이 테스트에서 쓰지 않아요")
+    private static let missing = APIError.server(status: 500, code: "INTERNAL", message: "넣은 결과가 없어요")
+    private static let unused = APIError.server(status: 500, code: "INTERNAL", message: "이 테스트에서 쓰지 않아요")
 
     private let state: Mutex<State>
     private let gate: PageDeleteGate
@@ -179,7 +179,7 @@ enum PageDeleteFixtures {
         status: 422, code: "VALIDATION_FAILED", message: "쪽수는 1에서 9999 사이로 적어 주세요")
     static let conflict = APIError.server(status: 409, code: "CONFLICT", message: "사진을 아직 분석하고 있어요")
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "문장을 찾을 수 없어요")
-    static let serverError = APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")
+    static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
     static let offline = APIError.network(.notConnectedToInternet)
 }
 

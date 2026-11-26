@@ -99,7 +99,7 @@ struct ActionDeleteAPITests {
         let fake = FakeTransport(replies: [
             .json(404, Self.errorJSON(code: "NOT_FOUND", message: "찾을 수 없어요")),
             .failure(URLError(.notConnectedToInternet)),
-            .json(500, Self.errorJSON(code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")),
+            .json(500, Self.errorJSON(code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")),
         ])
         let service = Self.service(fake)
 
@@ -109,7 +109,7 @@ struct ActionDeleteAPITests {
         await #expect(throws: APIError.network(.notConnectedToInternet)) {
             try await service.deleteAction(id: "act_1")
         }
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             try await service.deleteAction(id: "act_1")
         }
 

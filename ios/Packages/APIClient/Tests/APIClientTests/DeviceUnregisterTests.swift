@@ -24,7 +24,7 @@ struct DeviceUnregisterTests {
         let fake = FakeTransport(replies: [
             .empty(204),
             .json(404, Self.errorJSON(code: "NOT_FOUND", message: "찾을 수 없어요")),
-            .json(500, Self.errorJSON(code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")),
+            .json(500, Self.errorJSON(code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")),
         ])
         let service = Self.service(fake)
         let api: any DeviceUnregisterAPI = service
@@ -44,7 +44,7 @@ struct DeviceUnregisterTests {
         }
 
         // 500
-        await #expect(throws: APIError.server(status: 500, code: "INTERNAL_ERROR", message: "잠시 뒤에 다시 해 주세요")) {
+        await #expect(throws: APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")) {
             try await api.unregisterDevice(id: "D1")
         }
         #expect(fake.requests.count == 3)

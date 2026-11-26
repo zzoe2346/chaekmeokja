@@ -201,7 +201,7 @@ struct AccountDeleteTests {
     @Test(
         """
         SET-05 V27 연결 실패 / 500 → .main 그대로, 띠 "계정을 지우지 못했어요. 다시 해 주세요", 고른 사유 그대로, \
-        토큰 그대로, 큐 3장 그대로 / 422 → 서버 message
+        토큰 그대로, 큐 3장 그대로 / 422 → "입력한 내용을 확인해 주세요"
         """
     )
     func failedDeletionStaysOnReasonScreen() async throws {
@@ -231,7 +231,7 @@ struct AccountDeleteTests {
             #expect(harness.registerer.unregisterCount == 0)
         }
 
-        // 422 → 서버 message
+        // 422 → 앱 문구
         let harness = try await AccountDeleteHarness.make(
             deleteResults: [.failure(AccountDeleteFixtures.validation)])
         defer { harness.tearDown() }
@@ -245,7 +245,7 @@ struct AccountDeleteTests {
         await model.confirmDelete()
         await harness.settle()
 
-        #expect(model.banner == "사유가 너무 길어요")
+        #expect(model.banner == "입력한 내용을 확인해 주세요")
         #expect(model.reason == .other)
         #expect(model.otherText == "abc")
         #expect(harness.model.state == .main)
