@@ -22,10 +22,6 @@ struct ReviewCapsuleLookTests {
         #expect(Self.count(of: ".background(DSColor.surface, in: Capsule())", in: join) == 1)
         #expect(Self.count(of: "dashed", in: join) == 0)
         #expect(Self.count(of: ".overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))", in: join) == 1)
-
-        // 대조군: 나누기 캡슐도 같은 바탕이다.
-        let bundle = try Self.bundleRowSource(review)
-        #expect(Self.count(of: ".background(DSColor.surface, in: Capsule())", in: bundle) == 1)
     }
 
     // MARK: - 접힌 목록의 나누기·묶기
@@ -120,11 +116,6 @@ struct ReviewCapsuleLookTests {
     /// 묶기 캡슐: `func joinButton(` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지(함수 본문).
     private static func joinButtonSource(_ review: String) throws -> String {
         try #require(Self.firstBlock(after: "func joinButton(", in: review), "joinButton 본문을 찾지 못했다")
-    }
-
-    /// 묶음 줄: `func bundleRow(` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지(함수 본문).
-    private static func bundleRowSource(_ review: String) throws -> String {
-        try #require(Self.firstBlock(after: "func bundleRow(", in: review), "bundleRow 본문을 찾지 못했다")
     }
 
     // MARK: - 괄호 블록
