@@ -451,14 +451,14 @@ private struct FirstBookSection: View {
 
     private var emptySlot: some View {
         RoundedRectangle(cornerRadius: DSRadius.sm)
-            .strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            .strokeBorder(DSColor.separator, style: StrokeStyle(lineWidth: DSStroke.regular, dash: [5, 4]))
             .frame(width: Self.slotSize.width, height: Self.slotSize.height)
     }
 
     /// 가운데 칸. 강조색 점선과 +.
     private var addSlot: some View {
         RoundedRectangle(cornerRadius: DSRadius.sm)
-            .strokeBorder(DSColor.brand, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            .strokeBorder(DSColor.brand, style: StrokeStyle(lineWidth: DSStroke.regular, dash: [5, 4]))
             .frame(width: Self.slotSize.width, height: Self.slotSize.height)
             .overlay {
                 Image(systemName: "plus")

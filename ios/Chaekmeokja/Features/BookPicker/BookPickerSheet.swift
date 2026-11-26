@@ -97,7 +97,7 @@ struct BookPickerSheet: View {
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: DSSpacing.tapMin)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

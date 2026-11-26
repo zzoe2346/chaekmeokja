@@ -59,6 +59,24 @@
                     ]
                 ),
                 Section(
+                    component: "Color",
+                    file: "DSColor",
+                    cells: [
+                        Cell("카메라 바탕과 글자") {
+                            ColorSwatchRow(colors: [
+                                DSColor.camera, DSColor.onCamera, DSColor.onCameraSecondary, DSColor.onCameraTertiary,
+                            ])
+                        },
+                        Cell("카메라 덮개") {
+                            ColorSwatchRow(colors: [
+                                DSColor.cameraScrimLight, DSColor.cameraScrim, DSColor.cameraScrimHeavy,
+                            ])
+                        },
+                        Cell("형광펜") { ColorSwatchRow(colors: [DSColor.highlighter, DSColor.highlighterTip]) },
+                        Cell("앱 에셋") { ColorSwatchRow(colors: [DSColor.launchBackground, DSColor.logoBackground]) },
+                    ]
+                ),
+                Section(
                     component: "StatusChip",
                     cells: [
                         Cell("읽는 중") { StatusChip("읽는 중") },
@@ -259,6 +277,28 @@
             }
             .preferredColorScheme(colorScheme)
             .dynamicTypeSize(largestText ? .accessibility5 ... .accessibility5 : .xSmall ... .accessibility5)
+        }
+    }
+
+    /// 색 토큰 견본. 반투명 색이 보이게 체크 무늬 대신 surface와 ink 바탕을 반씩 깐다.
+    private struct ColorSwatchRow: View {
+        let colors: [Color]
+
+        var body: some View {
+            HStack(spacing: DSSpacing.s2) {
+                ForEach(colors.indices, id: \.self) { index in
+                    HStack(spacing: 0) {
+                        DSColor.surface
+                        DSColor.ink
+                    }
+                    .overlay(colors[index])
+                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                    .clipShape(.rect(cornerRadius: DSRadius.sm))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DSRadius.sm).stroke(
+                            DSColor.separator, lineWidth: DSStroke.hairline))
+                }
+            }
         }
     }
 
