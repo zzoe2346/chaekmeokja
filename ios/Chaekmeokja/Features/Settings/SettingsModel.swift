@@ -272,10 +272,7 @@ final class SettingsModel {
     }
 
     private static func failureText(_ error: any Error) -> String {
-        if case APIError.server(status: 422, _, let message) = error {
-            return message
-        }
-        return String(localized: .settingsChangeFailed)
+        ErrorText.serverText(for: error) ?? String(localized: .settingsChangeFailed)
     }
 
     // MARK: 로그아웃

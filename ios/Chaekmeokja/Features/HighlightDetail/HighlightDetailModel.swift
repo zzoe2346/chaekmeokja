@@ -266,12 +266,9 @@ final class HighlightDetailModel {
         showsDetail = true
     }
 
-    /// 고치기 저장 실패 문구. 422는 서버 `message`.
+    /// 고치기 저장 실패 문구.
     static func saveErrorMessage(_ error: any Error) -> String {
-        switch error {
-        case APIError.server(status: 422, _, let message): message
-        default: ErrorText.message(for: error, failed: .save)
-        }
+        ErrorText.message(for: error, failed: .save)
     }
 
     /// "원본" 누름. 사진 보기를 열고 그림을 받는다(받은 그림은 메모리 캐시에서).
@@ -363,7 +360,6 @@ final class HighlightDetailModel {
 
     static func pageErrorMessage(_ error: any Error) -> String {
         switch error {
-        case APIError.server(status: 422, _, let message): message
         case APIError.server(status: 409, _, _): String(localized: .highlightPageConflict)
         default: ErrorText.message(for: error, failed: .save)
         }

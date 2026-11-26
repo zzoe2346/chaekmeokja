@@ -99,10 +99,8 @@ final class BookAddModel {
             }
         } catch BookAddError.duplicate(let existingBookId) {
             showDuplicate(bookId: existingBookId)
-        } catch APIError.server(status: 409, code: "BOOK_DUPLICATE", _) {
+        } catch  where ServerErrorCode(error) == .bookDuplicate {
             showDuplicate(bookId: nil)
-        } catch APIError.server(status: 422, _, let serverMessage) where !serverMessage.isEmpty {
-            message = serverMessage
         } catch {
             message = ErrorText.message(for: error, failed: .add)
         }
@@ -151,7 +149,7 @@ final class BookAddModel {
     private func showDuplicate(bookId: String?) {
         isDuplicate = true
         duplicateBookId = bookId
-        message = String(localized: .libraryAddDuplicate)
+        message = ErrorText.text(for: .bookDuplicate, on: .bookAdd)
     }
 
     private func clearRejection() {

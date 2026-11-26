@@ -349,8 +349,8 @@ final class MySentencesModel {
             // 고른 책이 지워졌다. 모든 책으로 돌아간다.
             self.bookId = nil
             await loadFirstPage()
-        case APIError.server(status: 422, _, let message) where query != nil:
-            searchError = message
+        case APIError.server(status: 422, _, _) where query != nil:
+            searchError = ErrorText.message(for: error)
             highlightIds = []
             nextCursor = nil
             loadMoreMessage = nil
