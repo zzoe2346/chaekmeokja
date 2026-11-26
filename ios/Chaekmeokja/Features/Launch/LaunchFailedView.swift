@@ -7,11 +7,11 @@ struct LaunchFailedView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("연결하지 못했어요", systemImage: "wifi.slash")
+            Label(String(localized: .launchFailedTitle), systemImage: "wifi.slash")
         } description: {
-            Text("잠시 뒤에 다시 해 주세요")
+            Text(.launchFailedMessage)
         } actions: {
-            Button("다시 해 보기", action: onRetry)
+            Button(String(localized: .launchFailedRetry), action: onRetry)
                 .dsPrimary()
         }
     }

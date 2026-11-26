@@ -26,12 +26,12 @@ struct LibraryView: View {
                         Button {
                             model.openGuide()
                         } label: {
-                            Label("가이드", systemImage: "questionmark.circle")
+                            Label(String(localized: .libraryGuide), systemImage: "questionmark.circle")
                                 .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("설정", systemImage: "gearshape") { model.openSettings() }
+                        Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
                     }
                 }
                 #if DEBUG
@@ -61,12 +61,6 @@ struct LibraryView: View {
         // 책 상세에서 바꾸고 돌아오면(`bookDidChange`) 다시 부른다. 바뀐 것이 없으면 `onAppear`가 그냥 끝난다.
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.onAppear() } }
-        }
-        // 문장이 바뀌면 최근 문장, 오늘의 문장, 책별 문장 수를 다시 받는다.
-        // 책 바뀜은 서재 스택의 책 상세가 `bookChanged`로 따로 알리고, 해보기는 서재에 보이지 않는다.
-        .onDataChange { change in
-            guard case .highlight(let change) = change else { return }
-            Task { await model.apply(change) }
         }
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed { Task { await model.sessionDidClose() } }
@@ -282,7 +276,7 @@ struct LibraryView: View {
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
                     } else if model.showsAllReadingBooks {
-                        Button("접기") { model.hideAllReadingBooks() }
+                        Button(String(localized: .libraryCollapse)) { model.hideAllReadingBooks() }
                             .font(.subheadline)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
@@ -446,7 +440,7 @@ private struct FirstBookSection: View {
                             .foregroundStyle(DSColor.warning)
                     }
                     if book.showsStartDuplicate {
-                        Button("그 책으로 독서 시작") { Task { await book.startDuplicate() } }
+                        Button(String(localized: .libraryStartDuplicate)) { Task { await book.startDuplicate() } }
                             .font(.footnote.weight(.semibold))
                             // List 행 안의 기본 버튼은 행 전체로 탭을 받아, 카드 행의 키보드 내리기 탭에 먹힌다.
                             // borderless면 버튼이 제 자리의 탭을 먼저 받는다.

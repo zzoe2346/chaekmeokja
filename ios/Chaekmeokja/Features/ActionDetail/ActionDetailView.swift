@@ -14,8 +14,6 @@ struct ActionDetailView: View {
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.actionDeleted) private var actionDeleted
     @State private var model: ActionDetailModel?
-    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
-    @State private var changeOrigin = UUID()
 
     var body: some View {
         Group {
@@ -35,15 +33,10 @@ struct ActionDetailView: View {
                     store: appModel.dataStore,
                     contentMaxLength: appModel.config?.actionContentMaxLength,
                     openRoute: openRoute,
-                    onDeleted: actionDeleted,
-                    onChange: { [changeOrigin] in appModel.publish($0, origin: changeOrigin) }
+                    onDeleted: actionDeleted
                 )
             self.model = model
             await model.onAppear()
-        }
-        // 스택 위나 다른 탭에서 해보기, 문장, 책을 바꾸면 상태와 출처 문장을 다시 받는다.
-        .onDataChange(origin: changeOrigin) { _ in
-            if let model { Task { await model.dataDidChange() } }
         }
     }
 }
@@ -93,9 +86,11 @@ private struct ActionDetailContent: View {
         .toolbar {
             // 고치기와 지우기는 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("더 보기", systemImage: "ellipsis") {
-                    Button("해보기 고치기", systemImage: "pencil") { model.startEditing() }
-                    Button("해보기 지우기", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                Menu(String(localized: .actionDetailMore), systemImage: "ellipsis") {
+                    Button(String(localized: .actionDetailEdit), systemImage: "pencil") { model.startEditing() }
+                    Button(String(localized: .actionDetailDelete), systemImage: "trash", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
                 }
                 .disabled(!model.isMenuEnabled)
             }
@@ -109,11 +104,11 @@ private struct ActionDetailContent: View {
             ActionDetailEditSheet(model: model)
         }
         // 무언가 사라지는 확인은 가운데 알림창.
-        .alert("이 해보기를 지울까요?", isPresented: $isConfirmingDelete) {
+        .alert(String(localized: .actionDetailDeleteTitle), isPresented: $isConfirmingDelete) {
             Button(String(localized: .actionDetailDeleteCancel), role: .cancel) {}
             Button(String(localized: .actionDetailDeleteConfirm), role: .destructive) { Task { await model.delete() } }
         } message: {
-            Text("해볼 것과 해본 것 목록에서 빠져요")
+            Text(.actionDetailDeleteBody)
         }
     }
 

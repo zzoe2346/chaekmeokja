@@ -55,6 +55,8 @@ final class BookDetailModel {
     var book: BookDetail? { store.bookDetail(id: id) }
     /// 책을 한 번 받았는지. 다른 화면이 이미 넣은 책이 있어도 처음 보일 때는 문장·해보기와 함께 받는다.
     private var hasLoadedBook = false
+    /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호. 다른 화면에서 쪽수를 고쳤으면 다시 보일 때 다시 받는다.
+    private var pageVersionAtLoad = 0
     /// "이 책의 문장" 칸의 문장 ID. 본문은 `DataStore`에서 읽어, 문장 상세에서 고치거나 지우면 바로 바뀐다.
     private var highlightIds: [String] = []
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
@@ -163,7 +165,7 @@ final class BookDetailModel {
             ? String(localized: .bookDetailStatusFinished) : String(localized: .bookDetailStatusReading)
     }
 
-    var notFoundMessage: String? { phase == .notFound ? "이 책을 찾지 못했어요" : nil }
+    var notFoundMessage: String? { phase == .notFound ? String(localized: .bookDetailNotFound) : nil }
 
     var failureMessage: String? { phase == .failed ? String(localized: .bookDetailLoadFailed) : nil }
 
@@ -273,7 +275,7 @@ final class BookDetailModel {
         await load()
     }
 
-    /// 다른 화면이 문장이나 해보기를 바꿨다(`AppModel.publish`). 문장 칸, 해보기 칸, 개수가 바뀔 수 있어 다시 부른다.
+    /// 문장 칸, 해보기 칸, 개수를 모두 다시 부른다.
     /// 알림에는 책 id가 없어 이 책의 것인지 가리지 않는다. 서재(`LibraryModel.apply`)와 같은 방법.
     func highlightDidChange() async {
         await load()
@@ -284,9 +286,20 @@ final class BookDetailModel {
         await loadActions()
     }
 
+    /// 처음 보인 뒤 다시 보였다(스택 위 화면이나 다른 탭에서 돌아옴). 문장을 지워 문장 수가 오래됐거나 다른 화면에서
+    /// 쪽수를 고쳤으면(같은 사진의 다른 문장도 바뀜) 다 다시 받고, 아니면 해보기 칸만. 문장 글은 `DataStore`에서 읽어 이미 새 값이다.
+    func didBecomeVisible() async {
+        if isHighlightCountStale || store.highlightPageVersion != pageVersionAtLoad {
+            await reload()
+        } else {
+            await returnedFromAction()
+        }
+    }
+
     private func load() async {
         loadNumber += 1
         actionsLoadNumber += 1
+        pageVersionAtLoad = store.highlightPageVersion
         let number = loadNumber
         let actionsNumber = actionsLoadNumber
         if book == nil { phase = .loading }

@@ -28,16 +28,18 @@ struct HighlightEditSheet: View {
                     )
                 }
             }
-            .navigationTitle("문장 고치기")
+            .navigationTitle(String(localized: .highlightEditText))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(String(localized: .highlightEditCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { model.isEditSheetPresented = false }
                     }
                     .disabled(model.isSavingEdit)
-                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("고친 내용 버리기", role: .destructive) { model.isEditSheetPresented = false }
+                    .confirmationDialog(String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard) {
+                        Button(String(localized: .highlightDiscardConfirm), role: .destructive) {
+                            model.isEditSheetPresented = false
+                        }
                         Button(String(localized: .highlightEditKeepEditing), role: .cancel) {}
                     }
                 }

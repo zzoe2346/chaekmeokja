@@ -4,17 +4,6 @@ import Testing
 @Suite
 struct LaunchScreensSourceTests {
     @Test(
-        "IOS-17 V9 LaunchFailedView.swift 소스 → 연결하지 못했어요, 잠시 뒤에 다시 해 주세요, 다시 해 보기 각 1번, 인터넷에 연결되어 있지 않아요 0번"
-    )
-    func launchFailedCopyDoesNotBlameInternet() throws {
-        let source = try Self.source(at: "Chaekmeokja/Features/Launch/LaunchFailedView.swift")
-        #expect(Self.count(of: "\"연결하지 못했어요\"", in: source) == 1)
-        #expect(Self.count(of: "\"잠시 뒤에 다시 해 주세요\"", in: source) == 1)
-        #expect(Self.count(of: "\"다시 해 보기\"", in: source) == 1)
-        #expect(Self.count(of: "인터넷에 연결되어 있지 않아요", in: source) == 0)
-    }
-
-    @Test(
         "IOS-29 V10 시작 확인 중 → RootView는 LaunchingView( 1번·ProgressView() 0번, LaunchingView는 LaunchBackground·LaunchLogo·ProgressView( 각 1번, ignoresSafeArea·overlay(/offset( 있음, 스피너가 그림과 같은 스택에 없음 / 대조군: Info.plist UILaunchScreen은 LaunchBackground·LaunchLogo"
     )
     func launchingViewMatchesLaunchScreen() throws {

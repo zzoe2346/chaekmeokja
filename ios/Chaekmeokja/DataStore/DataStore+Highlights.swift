@@ -105,6 +105,7 @@ extension DataStore {
     /// 쪽수를 바꿨다(`PATCH /photos/{photoId}`의 응답).
     func updateHighlightPage(id: String, page: Int?) {
         let number = nextRequestNumber()
+        highlightPageVersion += 1
         guard claim(id, number: number), var highlight = highlights[id] else { return }
         highlight.page = page
         highlights[id] = highlight
@@ -126,7 +127,7 @@ extension DataStore {
         }
     }
 
-    // MARK: 옛 알림(SEO-161에서 지움)
+    // MARK: 옛 init(LegacyScreenInits.swift)과 머지된 테스트가 쓰는 것
 
     /// 옛 `HighlightChange`를 그대로 넣는다. 옛 init으로 만든 화면 모델이 쓴다.
     func apply(_ change: HighlightChange) {
@@ -155,6 +156,7 @@ extension DataStore {
     private func remove(id: String) {
         if let bookId = highlights[id]?.book?.id {
             staleHighlightCountBookIds.insert(bookId)
+            highlightCountVersion += 1
         }
         highlights[id] = nil
         highlightExtras[id] = nil

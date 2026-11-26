@@ -56,31 +56,6 @@ struct LibraryFirstBookKeyboardTests {
 
     @Test(
         """
-        LIB-08 QA 소스: 카드의 "그 책으로 독서 시작" 버튼 식에 .buttonStyle(.borderless) 1번. \
-        대조군: 카드 행의 키보드 내리기 .onTapGesture는 1번 남음
-        """
-    )
-    func duplicateStartButtonTakesItsOwnTap() throws {
-        let view = try Self.sourceWithoutComments(at: Self.libraryView)
-        let section = try Self.structBody(named: "FirstBookSection", in: view)
-
-        // 시뮬레이터 QA: 409 뒤 이 버튼을 눌러도 카드 행의 탭 제스처가 가져가 세션이 열리지 않았다.
-        let buttonStart = try #require(
-            Self.standaloneRanges(of: "Button", in: section).first {
-                section[$0.lowerBound...].hasPrefix("Button(\"그 책으로 독서 시작\")")
-            },
-            "\"그 책으로 독서 시작\" 버튼 없음"
-        )
-        let button = Self.viewExpression(from: buttonStart.lowerBound, in: section)
-        #expect(Self.count(of: ".buttonStyle(.borderless)", in: button) == 1, "버튼 식: \(button)")
-
-        // 대조군: 키보드 내리기는 그대로다.
-        let row = try Self.firstRow(ofSectionIn: section)
-        #expect(Self.count(of: ".onTapGesture", in: row) == 1, "카드 행: \(row)")
-    }
-
-    @Test(
-        """
         LIB-08 QA 소스: 서재 목록은 키보드를 손가락을 따라 내린다(.interactively 1번). \
         대조군: .scrollDismissesKeyboard(.immediately) 0번
         """

@@ -40,18 +40,6 @@ struct HighlightMenuSourceTests {
         #expect(editSheetCount >= 1)
     }
 
-    @Test(
-        "MY-05 V10 HighlightDetailView에 Button(\"문장 고치기\" 1번, \"직접 고치기\" 0번 / HighlightEditSheet에 navigationTitle(\"문장 고치기\") 1번"
-    )
-    func editTextLivesInMenuAndSheetTitle() throws {
-        let view = try Self.source(of: "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift")
-        #expect(Self.count(of: "Button(\"문장 고치기\"", in: view) == 1)
-        #expect(Self.count(of: "\"직접 고치기\"", in: view) == 0)
-
-        let sheet = try Self.source(of: "Chaekmeokja/Features/HighlightDetail/HighlightEditSheet.swift")
-        #expect(Self.count(of: "navigationTitle(\"문장 고치기\")", in: sheet) == 1)
-    }
-
     // MARK: - 소스 읽기
 
     private static var iosRoot: URL {

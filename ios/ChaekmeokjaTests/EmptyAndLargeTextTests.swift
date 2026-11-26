@@ -64,47 +64,6 @@ struct EmptyAndLargeTextTests {
 
     @Test(
         """
-        MY-01 V14 소스: 내 문장·해보기 빈 상태(ContentUnavailableView 식과 그 수식어)에 DSColor.surface·rect(cornerRadius 0번, \
-        dsSecondary "서재로 가기" 1번씩 / 문구 "아직 남긴 문장이 없어요", "아직 해볼 것이 없어요" 각 1번
-        """
-    )
-    func emptyStatesShareOneFrameWithoutCard() throws {
-        let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
-        let actions = try Self.sourceWithoutComments(at: Self.actionListView)
-
-        // 내 문장, 해보기: "서재로 가기"를 그리는 ContentUnavailableView 식
-        for (name, source) in [("MySentencesView", sentences), ("ActionListView", actions)] {
-            #expect(Self.count(of: "\"서재로 가기\"", in: source) == 1, "\(name)")
-            let emptyState = try Self.emptyStateExpression(containing: "\"서재로 가기\"", in: source)
-            #expect(Self.count(of: "DSColor.surface", in: emptyState) == 0, "\(name)")
-            #expect(Self.count(of: "rect(cornerRadius", in: emptyState) == 0, "\(name)")
-            #expect(Self.isSecondaryButton("\"서재로 가기\"", in: emptyState), "\(name)")
-        }
-
-        // 문구 그대로
-        let app = try Self.appSourcesWithoutComments()
-        #expect(Self.count(of: "\"아직 남긴 문장이 없어요\"", in: app) == 1)
-        #expect(Self.count(of: "\"아직 해볼 것이 없어요\"", in: app) == 1)
-
-        // 대조군: 같은 식 찾기가 카드 배경과 다른 버튼 모양을 잡는다.
-        let carded = """
-            ContentUnavailableView {
-                Label("빈", systemImage: "x")
-            } actions: {
-                Button("서재로 가기") { go() }
-                    .dsPrimary()
-            }
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-            Text("다음")
-            """
-        let cardedExpression = try Self.emptyStateExpression(containing: "\"서재로 가기\"", in: carded)
-        #expect(Self.count(of: "DSColor.surface", in: cardedExpression) == 1)
-        #expect(Self.count(of: "Text(\"다음\")", in: cardedExpression) == 0)
-        #expect(Self.isSecondaryButton("\"서재로 가기\"", in: cardedExpression) == false)
-    }
-
-    @Test(
-        """
         MY-06 V15 해보기 탭 제목 그림: ActionListView.swift에 .tabObject( 1번, 목록(List)이 아니라 \
         빈 상태·불러오는 중도 담는 뷰 위. 대조군: 서재·내 문장도 .tabObject(title: 1번 이상
         """

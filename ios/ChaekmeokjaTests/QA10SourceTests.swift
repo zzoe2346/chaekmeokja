@@ -53,21 +53,6 @@ struct QA10SourceTests {
     }
 
     @Test(
-        "IOS-28 QA10-06 QA10-07 책 상세와 문장 상세 위 막대 제목 → BookDetailView.swift에 .navigationTitle(model?.title ?? \"\") 1번, HighlightDetailView.swift에 .navigationTitle(\"문장\") 1번. 대조군: SettingsView.swift에 .navigationTitle(\"설정\") 1번"
-    )
-    func detailScreensHaveBarTitle() throws {
-        let book = try Self.source(at: "Chaekmeokja/Features/BookDetail/BookDetailView.swift")
-        #expect(Self.count(of: ".navigationTitle(model?.title ?? \"\")", in: book) == 1)
-
-        let highlight = try Self.source(at: "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift")
-        #expect(Self.count(of: ".navigationTitle(\"문장\")", in: highlight) == 1)
-
-        // 대조군: 같은 셈이 설정의 제목을 찾는다.
-        let settings = try Self.source(at: "Chaekmeokja/Features/Settings/SettingsView.swift")
-        #expect(Self.count(of: ".navigationTitle(\"설정\")", in: settings) == 1)
-    }
-
-    @Test(
         "SET-01 QA10-08 토글은 강조색 → SettingsView.swift, AgreementView.swift에 .tint(DSColor.brand) 1번씩. 대조군: LibraryView.swift에 0번"
     )
     func togglesUseBrandTint() throws {

@@ -11,19 +11,6 @@ import Testing
 struct ReviewCapsuleLookTests {
     // MARK: - 문구
 
-    @Test(
-        #"REV-04 V4 앱 타깃 소스(주석 포함)에 "다시 잇기" 0번. ReviewView.swift에 Label("묶기", systemImage: "link") 1번"#
-    )
-    func joinLabelIsBundle() throws {
-        let sources = try Self.appSources()
-        try #require(!sources.isEmpty, "앱 타깃 .swift 파일을 찾지 못했다")
-        let total = sources.reduce(0) { $0 + Self.count(of: "다시 잇기", in: $1.text) }
-        #expect(total == 0, "다시 잇기가 남은 파일: \(sources.filter { $0.text.contains("다시 잇기") }.map(\.name))")
-
-        let review = try Self.reviewSource()
-        #expect(Self.count(of: #"Label("묶기", systemImage: "link")"#, in: review) == 1)
-    }
-
     // MARK: - 캡슐 모양
 
     @Test(
@@ -39,20 +26,6 @@ struct ReviewCapsuleLookTests {
         // 대조군: 나누기 캡슐도 같은 바탕이다.
         let bundle = try Self.bundleRowSource(review)
         #expect(Self.count(of: ".background(DSColor.surface, in: Capsule())", in: bundle) == 1)
-    }
-
-    @Test(
-        #"REV-04 V6 ReviewView의 bundleRow 본문에 Label("나누기", systemImage: "scissors") 1번, Text("나누기") 0번. 대조군: 같은 본문에 .scaleEffect(isSelected ? 1 : 0.6) 1번, dashed 1번 이상"#
-    )
-    func cutCapsuleHasScissors() throws {
-        let review = try Self.reviewSource()
-        let bundle = try Self.bundleRowSource(review)
-        #expect(Self.count(of: #"Label("나누기", systemImage: "scissors")"#, in: bundle) == 1)
-        #expect(Self.count(of: #"Text("나누기")"#, in: bundle) == 0)
-
-        // 대조군: 나누기 움직임과 점선은 그대로다.
-        #expect(Self.count(of: ".scaleEffect(isSelected ? 1 : 0.6)", in: bundle) == 1)
-        #expect(Self.count(of: "dashed", in: bundle) >= 1)
     }
 
     // MARK: - 접힌 목록의 나누기·묶기

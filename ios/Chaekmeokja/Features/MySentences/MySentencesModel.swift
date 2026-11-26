@@ -69,6 +69,9 @@ final class MySentencesModel {
     var bookSearchText = ""
 
     private var hasAppeared = false
+    /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호와 문장 수 번호. 다시 보일 때 바뀌었으면 다시 받는다.
+    private var pageVersionAtLoad = 0
+    private var countVersionAtLoad = 0
     private var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
@@ -170,7 +173,8 @@ final class MySentencesModel {
         if bookId != nil {
             return Message(title: String(localized: .mySentencesEmptyBookTitle), detail: nil)
         }
-        return Message(title: "아직 남긴 문장이 없어요", detail: String(localized: .mySentencesEmptyAllDetail))
+        return Message(
+            title: String(localized: .mySentencesEmptyTitle), detail: String(localized: .mySentencesEmptyAllDetail))
     }
 
     /// 첫 쪽을 못 받았을 때만.
@@ -191,12 +195,26 @@ final class MySentencesModel {
 
     // MARK: 불러오기
 
-    /// 처음 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 다만 다른 화면에서 쪽수를 고쳤으면(같은 사진의 다른 문장도 바뀜) 첫 쪽과 책 목록을, 문장을 지워 책별 문장 수가
+    /// 오래됐으면 책 목록을 다시 받는다. 문장 글과 지움은 `DataStore`에서 읽어 이미 새 값이다(ADR 0038).
     func onAppear() async {
-        guard !hasAppeared else { return }
+        let pageChanged = store.highlightPageVersion != pageVersionAtLoad
+        let countsChanged = store.highlightCountVersion != countVersionAtLoad
+        // 고른 책을 다른 화면에서 지웠으면 모든 책으로 돌아간다.
+        let filteredBookDeleted = bookId.map { store.isBookDeleted(id: $0) } ?? false
+        guard !hasAppeared || pageChanged || countsChanged || filteredBookDeleted else { return }
+        let isFirst = !hasAppeared
         hasAppeared = true
+        pageVersionAtLoad = store.highlightPageVersion
+        countVersionAtLoad = store.highlightCountVersion
+        if filteredBookDeleted { bookId = nil }
         // 화면의 `.task`가 취소돼도(탭 전환) 받던 것을 끝까지 받는다. 취소를 실패로 보이지 않게.
-        await loadFirstPageAndBooks()
+        if isFirst || pageChanged || filteredBookDeleted {
+            await loadFirstPageAndBooks()
+        } else {
+            await loadBooks()
+        }
     }
 
     /// 첫 쪽과 책 목록을 함께 다시 받는다. 문장이 새로 생기면 책과 개수도 바뀌기 때문이다.
@@ -207,29 +225,6 @@ final class MySentencesModel {
             _ = await (first, books)
         }
         await task.value
-    }
-
-    /// 다른 화면이 데이터를 바꿨다(`AppModel.publish`).
-    ///
-    /// - 문장: 그 줄만 고치거나 빼고(목록 위치를 잃지 않게) 머리 줄 개수와 책 시트를 위해 책 목록을 다시 받는다.
-    ///   쪽수가 바뀌었으면 같은 사진의 다른 문장 쪽수도 바뀌므로 첫 쪽부터 다시 받는다.
-    /// - 책: 제목이 바뀌었거나 책과 그 문장이 지워졌을 수 있어 첫 쪽과 책 목록을 다시 받는다.
-    ///   고른 책이 지워졌으면 첫 쪽이 404가 되어 모든 책으로 돌아간다.
-    /// - 해보기: 이 화면에 보이는 것이 없어 받지 않는다.
-    func dataDidChange(_ change: DataChange) async {
-        switch change {
-        case .highlight(let change):
-            let pageChanged = apply(change)
-            if pageChanged || isLoadingFirstPage {
-                await loadFirstPageAndBooks()
-            } else {
-                await loadBooks()
-            }
-        case .book:
-            await loadFirstPageAndBooks()
-        case .action:
-            break
-        }
     }
 
     /// 그 줄만 고치거나 뺀다. 쪽수가 바뀌었으면 true.

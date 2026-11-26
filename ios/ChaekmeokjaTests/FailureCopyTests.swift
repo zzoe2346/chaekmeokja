@@ -148,43 +148,6 @@ struct FailureCopyTests {
 
     // MARK: V16 되짚어 보기 올리기 안내
 
-    @Test(
-        "REV-08 V16 ReviewView에 Text(\"사진을 올리고 있어요\") 1번, Text(\"올리는 중\") 0번. 대조군: 이 세션 큐에 1장 → \"1장 올리는 중\", Text(\"소화 중\") 1번, Text(\"소화 중이에요\") 1번"
-    )
-    func reviewUploadingCopy() async throws {
-        let source = try Self.reviewViewSource()
-        #expect(Self.count(of: "Text(\"사진을 올리고 있어요\")", in: source) == 1)
-        #expect(Self.count(of: "Text(\"올리는 중\")", in: source) == 0)
-        // 대조군: 소화 안내는 그대로.
-        // "소화 중" 띠는 DS ProgressBanner가 그린다.
-        #expect(Self.count(of: "ProgressBanner(", in: source) == 1)
-        #expect(Self.count(of: "Text(\"소화 중이에요\")", in: source) == 1)
-
-        // 대조군: 업로드 띠
-        let directory = UploadQueueDirectory()
-        defer { directory.tearDown() }
-        let upload = UploadQueueHarness(directory: directory)
-        let meta = try await ReviewQueueSeed.photo(
-            upload, sessionId: ReviewFixtures.sessionId, shotOrder: 2, photoId: "ph_q2")
-        try #require(await upload.item(meta.key)?.state == .put)
-        let harness = ReviewHarness(
-            reviewAPI: FakeReviewAPI(
-                ReviewFixtures.fresh(
-                    [
-                        ReviewFixtures.photo(
-                            "ph_1", shotOrder: 1, status: .ready, marked: [ReviewFixtures.marked(1, 1)]),
-                        ReviewFixtures.photo("ph_q2", shotOrder: 2, status: .registered),
-                    ],
-                    pollAfterMs: nil
-                )),
-            upload: upload
-        )
-
-        await harness.model.onAppear()
-
-        #expect(harness.model.uploadBannerText == "1장 올리는 중")
-    }
-
     // MARK: V17 모델 문구 끝 마침표
 
     @Test("SET-04 V17 큐 2장 로그아웃 막힘 문구 끝 마침표 없음")

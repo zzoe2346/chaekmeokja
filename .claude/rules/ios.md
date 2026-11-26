@@ -43,13 +43,13 @@ paths:
 | 최소 iOS | 26.0. Liquid Glass를 `if #available` 없이 쓴다 | ADR 0027 |
 | 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자" | ADR 0028 |
 | 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
-| 상태 관리 | 화면마다 `@MainActor @Observable` 화면 모델. 화면 모델은 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029 |
+| 상태 관리 | 서버 데이터(문장, 책, 해보기)는 앱 루트가 만드는 `DataStore`(`DataStore/`, `@MainActor @Observable`) 하나가 갖고 `.environment`로 내린다. 화면마다 `@MainActor @Observable` 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고 데이터는 `DataStore`에서 ID로 읽는다. `DataStore`는 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029, ADR 0038 |
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다 | ADR 0030 |
 | 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
 | 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |
 | 루트 상태 | 앱 루트 `AppModel`(`App/`)이 시작 분기와 로그인 상태를 갖고 `.environment`로 내린다. `APIService.events`를 듣고 `login`·`logout`을 부르는 곳은 여기 하나 | |
 | 업로드 큐 | `AppModel`이 갖는 `Upload/UploadQueue`(actor) 하나. 사진마다 `Photos/<userId>/<key>/`의 `photo.jpg`+`meta.json`, 폴더 목록이 곧 큐. 저장소 PUT만 백그라운드 `URLSession` | |
-| 화면 사이 데이터 | 문장, 해보기, 책을 고치면 `AppModel.publish`로 알리고, 그것을 보이는 화면은 `.onDataChange`로 조용히 다시 받는다 | ADR 0037 |
+| 화면 사이 데이터 | 고치기·지우기 응답으로 `DataStore`를 바로 고치고, 같은 데이터를 보이는 화면은 다시 받지 않고 바로 바뀐다. 서버가 세는 값(책별 문장 수 등)은 "오래됨"으로 표시하고 그 값을 보이는 화면이 다시 보일 때 받는다. 늦은 응답은 `DataStore`의 요청 번호가 막는다 | ADR 0038 |
 | CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
 
 - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유와 저장소를 `owner/repo`로 적는다(예: `apple/swift-openapi-runtime`). `Package.swift`를 고치면 `pr-check`가 block.

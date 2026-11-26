@@ -233,40 +233,7 @@ struct DataStoreActionScreensTests {
         #expect(Self.bookListCalls(server) == bookGets)
     }
 
-    // MARK: - 옛 알림
-
-    @Test(
-        "MY-07 store로 만든 S18의 상태 바꾸기 → 옛 알림 onChange [.action(act_1)], 목록 체크 → [.action(act_2)]. 대조군: PATCH 500이면 부르지 않음"
-    )
-    func oldNotificationStillFires() async throws {
-        let server = StoreFakeActionServer()
-        let store = StoreActionFixtures.store(server)
-        let detailChanges = Recorder()
-        let detail = Self.actionDetail(store, onChange: { detailChanges.changes.append($0) })
-        await detail.onAppear()
-
-        // 대조군: 실패하면 알리지 않는다.
-        server.scriptUpdate(.failure(StoreFixtures.serverError))
-        await detail.toggleStatus()
-        #expect(detailChanges.changes.isEmpty)
-
-        await detail.toggleStatus()
-        #expect(detailChanges.changes == [.action(id: "act_1")])
-
-        let listChanges = Recorder()
-        let list = Self.actionList(store)
-        list.onChange = { listChanges.changes.append($0) }
-        await list.appear()
-        await list.toggle(id: "act_2")
-        #expect(listChanges.changes == [.action(id: "act_2")])
-    }
-
     // MARK: - 도우미
-
-    @MainActor
-    private final class Recorder {
-        var changes: [DataChange] = []
-    }
 
     /// 조건이 참이 될 때까지 기다린다. 시계로 기다리지 않고 `@Observable` 값이 바뀔 때마다 다시 본다.
     /// 오지 않으면 끝나지 않으니, 부르는 테스트에 `.timeLimit`를 둔다.
@@ -300,9 +267,7 @@ struct DataStoreActionScreensTests {
         )
     }
 
-    private static func actionDetail(
-        _ store: DataStore, onChange: @escaping @MainActor (DataChange) -> Void = { _ in }
-    ) -> ActionDetailModel {
+    private static func actionDetail(_ store: DataStore) -> ActionDetailModel {
         let now = StoreFixtures.now
         return ActionDetailModel(
             id: "act_1",
@@ -311,8 +276,7 @@ struct DataStoreActionScreensTests {
             openRoute: { _ in },
             onDeleted: { _ in },
             now: { now },
-            timeZone: StoreFixtures.seoul,
-            onChange: onChange
+            timeZone: StoreFixtures.seoul
         )
     }
 

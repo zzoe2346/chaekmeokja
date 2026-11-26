@@ -47,10 +47,6 @@ struct MySentencesView: View {
             self.model = model
             await model.onAppear()
         }
-        // 문장 상세에서 문장을, 책 상세에서 책을 바꾸면 그 줄이나 목록과 개수를 다시 맞춘다.
-        .onDataChange { change in
-            Task { await model?.dataDidChange(change) }
-        }
         // 서재(LibraryView)와 같이, 세션 화면이 닫히면 새 문장을 받는다. 아직 열지 않은 탭이면 모델이 없어 처음 열 때 받는다.
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed { Task { await model?.sessionDidClose() } }
@@ -112,7 +108,7 @@ private struct MySentencesContent: View {
                     } description: {
                         if let detail = empty.detail { Text(detail) }
                     } actions: {
-                        Button("서재로 가기") { appModel.selectedTab = .library }
+                        Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .library }
                             .dsSecondary()
                     }
                     .containerRelativeFrame(.vertical)

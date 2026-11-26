@@ -20,8 +20,6 @@ struct BookDetailView: View {
     @State private var model: BookDetailModel?
     /// 처음 보인 뒤 다시 보이면(S18 등에서 돌아옴) 해보기 칸을 다시 부른다.
     @State private var hasAppeared = false
-    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
-    @State private var changeOrigin = UUID()
 
     var body: some View {
         Group {
@@ -43,11 +41,8 @@ struct BookDetailView: View {
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
                     openRoute: openRoute,
-                    // 서재는 다음에 보일 때 다시 부르고, 다른 탭(내 문장, 해보기)과 쌓인 상세는 알림으로 다시 받는다.
-                    onBookChanged: { [id, appModel, changeOrigin, bookChanged] in
-                        bookChanged()
-                        appModel.publish(.book(id: id), origin: changeOrigin)
-                    },
+                    // 서재는 다음에 보일 때 다시 부른다. 다른 화면은 `DataStore`의 책을 읽어 바로 바뀐다.
+                    onBookChanged: { [bookChanged] in bookChanged() },
                     onDeleted: { [id, bookDeleted] in bookDeleted(id) },
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) }
@@ -59,20 +54,8 @@ struct BookDetailView: View {
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed, let model { Task { await model.sessionDidClose() } }
         }
-        // 문장 상세에서 문장을, 해보기 상세나 해보기 탭에서 해보기를 바꾸면 문장 칸, 해보기 칸, 개수를 다시 받는다.
-        .onDataChange(origin: changeOrigin) { change in
-            guard change.isHighlight || change.isAction, let model else { return }
-            Task { await model.highlightDidChange() }
-        }
         .onAppear {
-            if hasAppeared, let model {
-                // 문장을 지워 문장 수가 오래됐으면 다 다시 받고, 아니면 해보기 칸만.
-                if model.isHighlightCountStale {
-                    Task { await model.reload() }
-                } else {
-                    Task { await model.returnedFromAction() }
-                }
-            }
+            if hasAppeared, let model { Task { await model.didBecomeVisible() } }
             hasAppeared = true
         }
     }
@@ -116,7 +99,7 @@ private struct BookDetailContent: View {
 
     /// 더 보기 메뉴(`v2-BookMenu`).
     private var menu: some View {
-        Menu("더 보기", systemImage: "ellipsis") {
+        Menu(String(localized: .bookDetailMore), systemImage: "ellipsis") {
             Button(String(localized: .bookDetailMenuEdit), systemImage: "pencil") { model.startEditing() }
             Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
                 Task { await model.toggleBookStatus() }
@@ -204,7 +187,7 @@ private struct BookDetailContent: View {
                         Button(more) { model.showAllSessions() }
                             .foregroundStyle(DSColor.brand)
                     } else if model.showsCollapseSessions {
-                        Button("접기") { model.hideAllSessions() }
+                        Button(String(localized: .bookDetailCollapse)) { model.hideAllSessions() }
                             .foregroundStyle(DSColor.brand)
                     }
                     if let limit = model.sessionsLimitText {

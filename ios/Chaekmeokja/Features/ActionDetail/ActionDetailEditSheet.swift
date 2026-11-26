@@ -28,16 +28,19 @@ struct ActionDetailEditSheet: View {
                     )
                 }
             }
-            .navigationTitle("해보기 고치기")
+            .navigationTitle(String(localized: .actionDetailEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(String(localized: .actionDetailEditCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEditing() }
                     }
                     .disabled(model.isSaving)
-                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("고친 내용 버리기", role: .destructive) { model.cancelEditing() }
+                    .confirmationDialog(String(localized: .actionDetailDiscardTitle), isPresented: $isConfirmingDiscard)
+                    {
+                        Button(String(localized: .actionDetailDiscardConfirm), role: .destructive) {
+                            model.cancelEditing()
+                        }
                         Button(String(localized: .actionDetailEditKeepEditing), role: .cancel) {}
                     }
                 }

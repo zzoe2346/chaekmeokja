@@ -20,6 +20,12 @@ final class DataStore {
     var deletedHighlightIds: Set<String> = []
     /// 문장 수를 다시 받아야 하는 책. 서버가 세는 값이라 앱이 고치지 않는다(ADR 0038).
     var staleHighlightCountBookIds: Set<String> = []
+    /// 쪽수를 바꾼 횟수. 쪽수는 사진 단위라 같은 사진의 다른 문장도 서버에서 바뀌는데, 앱은 그 문장을 모른다.
+    /// 문장 목록을 보이는 화면은 이 값이 바뀌었으면 다시 보일 때 다시 받는다.
+    var highlightPageVersion = 0
+    /// 문장 수를 "오래됨"으로 둔 횟수. 같은 책에서 문장을 또 지워도 오르므로, 책별 문장 수를 보이는 화면은
+    /// 이 값이 바뀌었으면 다시 보일 때 다시 받는다.
+    var highlightCountVersion = 0
 
     // MARK: 책 (DataStore+Books.swift)
 
@@ -48,12 +54,12 @@ final class DataStore {
     @ObservationIgnored let highlightsAPI: any HighlightsAPI
     @ObservationIgnored let highlightDetailAPI: any HighlightDetailAPI
     @ObservationIgnored let highlightEditAPI: any HighlightEditAPI
-    // 책 API는 옛 init(`LegacyScreenInits.swift`)이 화면 모델이 받은 가짜로 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    // 책 API는 옛 init(`LegacyScreenInits.swift`)이 화면 모델이 받은 가짜로 바꿔 넣을 수 있게 `var`다.
     @ObservationIgnored var booksAPI: any BooksAPI
     @ObservationIgnored var allBooksAPI: any AllBooksAPI
     @ObservationIgnored var bookDetailAPI: any BookDetailAPI
     @ObservationIgnored var bookEditAPI: any BookEditAPI
-    // 해보기 API도 옛 init이 바꿔 넣을 수 있게 `var`다. SEO-161에서 `let`으로.
+    // 해보기 API도 옛 init이 바꿔 넣을 수 있게 `var`다.
     @ObservationIgnored var actionsAPI: any ActionsAPI
 
     init(
@@ -82,6 +88,8 @@ final class DataStore {
         highlightExtras = [:]
         deletedHighlightIds = []
         staleHighlightCountBookIds = []
+        highlightPageVersion = 0
+        highlightCountVersion = 0
         books = [:]
         bookDetails = [:]
         deletedBookIds = []

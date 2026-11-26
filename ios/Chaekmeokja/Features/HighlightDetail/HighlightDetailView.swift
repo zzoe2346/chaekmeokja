@@ -18,8 +18,6 @@ struct HighlightDetailView: View {
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
     @State private var model: HighlightDetailModel?
-    /// 이 화면이 보낸 데이터 바뀜 알림의 표시. 자기 알림은 듣지 않는다.
-    @State private var changeOrigin = UUID()
 
     init(id: String, onSelectAction: (@MainActor (String) -> Void)? = nil) {
         self.id = id
@@ -35,7 +33,7 @@ struct HighlightDetailView: View {
             }
         }
         // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
-        .navigationTitle("문장")
+        .navigationTitle(String(localized: .highlightNavigationTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let model, model.phase == .loaded {
@@ -54,16 +52,11 @@ struct HighlightDetailView: View {
                     onSelectAction: onSelectAction,
                     photoLoader: appModel.photoLoader,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
-                    onChange: { [changeOrigin] in appModel.publish(.highlight($0), origin: changeOrigin) },
                     photosAPI: appModel.photosAPI,
                     onDismiss: { dismiss() }
                 )
             self.model = model
             await model.onAppear()
-        }
-        // 스택 위나 다른 탭에서 문장, 해보기, 책을 바꾸면 이 문장의 본문, 해보기 줄, 연관 있는 문장을 다시 받는다.
-        .onDataChange(origin: changeOrigin) { _ in
-            if let model { Task { await model.dataDidChange() } }
         }
     }
 }
@@ -73,13 +66,13 @@ private struct HighlightMenu: View {
     let model: HighlightDetailModel
 
     var body: some View {
-        Menu("더 보기", systemImage: "ellipsis") {
+        Menu(String(localized: .highlightMore), systemImage: "ellipsis") {
             ForEach(model.menuItems, id: \.self) { item in
                 switch item {
                 case .editText:
-                    Button("문장 고치기", systemImage: "pencil") { model.startEdit() }
+                    Button(String(localized: .highlightEditText), systemImage: "pencil") { model.startEdit() }
                 case .changePage:
-                    Button("쪽수 고치기", systemImage: "number") { model.startPageEdit() }
+                    Button(String(localized: .highlightChangePage), systemImage: "number") { model.startPageEdit() }
                 case .delete:
                     Button(String(localized: .highlightMenuDelete), systemImage: "trash", role: .destructive) {
                         model.startDelete()

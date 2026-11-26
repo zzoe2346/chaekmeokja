@@ -45,7 +45,11 @@ final class ReviewCardModel: Identifiable {
     let highlightId: String
     let reviewId: String?
     let header = String(localized: .reviewCardHeader)
-    private(set) var phase: Phase = .loading
+    /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
+    private var loadPhase: Phase = .loading
+    var phase: Phase {
+        loadPhase == .loaded && store.isHighlightDeleted(id: highlightId) ? .deleted : loadPhase
+    }
     /// 카드 문장. `DataStore`에서 읽어, 카드 안 S13에서 고치면 바로 바뀐다. 불러오지 못함·지움이면 nil.
     var detail: HighlightDetail? { showsDetail ? store.highlightDetail(id: highlightId) : nil }
     /// 마지막 불러오기가 실패했으면 false.
@@ -102,10 +106,12 @@ final class ReviewCardModel: Identifiable {
         return String(localized: .reviewCardSource(title, String(page)))
     }
 
-    /// 연관 있는 문장은 첫 하나만.
+    /// 연관 있는 문장은 첫 하나만. 다른 화면에서 고치거나 지웠으면 `DataStore`의 값을 따른다(다시 받지 않는다).
     var similar: SimilarRow? {
-        similarItems.first.map {
-            SimilarRow(id: $0.id, text: $0.text, source: Self.source(title: $0.bookTitle, page: $0.page))
+        similarItems.first { !store.isHighlightDeleted(id: $0.id) }.map {
+            SimilarRow(
+                id: $0.id, text: store.highlight(id: $0.id)?.text ?? $0.text,
+                source: Self.source(title: $0.bookTitle, page: $0.page))
         }
     }
 
@@ -122,46 +128,26 @@ final class ReviewCardModel: Identifiable {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
-        phase = .loading
+        loadPhase = .loading
         let (detailResult, similarResult) = await fetch()
         switch detailResult {
         case .success:
             showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
-            phase = .loaded
+            loadPhase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             showsDetail = false
             similarItems = []
-            phase = .deleted
+            loadPhase = .deleted
         case .failure:
             showsDetail = false
             similarItems = []
-            phase = .failed
+            loadPhase = .failed
         }
     }
 
     func retry() async {
         await load()
-    }
-
-    /// 카드 안 스택의 S13이나 다른 탭에서 문장, 책을 바꿨다(`AppModel.publish`). 카드 문장과 연관 있는 문장이
-    /// 바뀌었거나 지워졌을 수 있어 조용히 다시 받는다. 받는 동안과 연결 실패에는 지금 내용을 둔다.
-    func dataDidChange() async {
-        guard !isLoading, phase == .loaded else { return }
-        isLoading = true
-        defer { isLoading = false }
-        let (detailResult, similarResult) = await fetch()
-        switch detailResult {
-        case .success:
-            showsDetail = true
-            similarItems = (try? similarResult.get()) ?? []
-        case .failure(APIError.server(status: 404, _, _)):
-            showsDetail = false
-            similarItems = []
-            phase = .deleted
-        case .failure:
-            break
-        }
     }
 
     /// 상세와 연관 있는 문장을 함께 받는다. 상세는 `DataStore`에 넣는다.

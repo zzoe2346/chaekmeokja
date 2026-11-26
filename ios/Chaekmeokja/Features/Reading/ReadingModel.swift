@@ -23,7 +23,7 @@ final class ReadingModel {
 
     let sessionId: String
     private let sessionAPI: any SessionReadingAPI
-    private let bookDetailAPI: any BookDetailAPI
+    private let store: DataStore
     private let uploadQueue: UploadQueue?
     private let now: @MainActor () -> Date
     private let onRoute: @MainActor (SessionRoute) -> Void
@@ -41,7 +41,7 @@ final class ReadingModel {
     init(
         sessionId: String,
         sessionAPI: any SessionReadingAPI,
-        bookDetailAPI: any BookDetailAPI,
+        store: DataStore,
         uploadQueue: UploadQueue?,
         now: @escaping @MainActor () -> Date = { Date() },
         onRoute: @escaping @MainActor (SessionRoute) -> Void,
@@ -56,7 +56,7 @@ final class ReadingModel {
     ) {
         self.sessionId = sessionId
         self.sessionAPI = sessionAPI
-        self.bookDetailAPI = bookDetailAPI
+        self.store = store
         self.uploadQueue = uploadQueue
         self.now = now
         self.onRoute = onRoute
@@ -108,7 +108,7 @@ final class ReadingModel {
 
     private func loadBookTitleIfMissing() async {
         guard bookTitle == nil, let session else { return }
-        bookTitle = try? await bookDetailAPI.bookDetail(id: session.bookId).title
+        bookTitle = try? await store.loadBook(id: session.bookId).title
     }
 
     /// 촬영 확정 뒤(사진이 업로드 큐에 들어감). 서버를 다시 묻지 않고 앱에서 한 장 더한다.

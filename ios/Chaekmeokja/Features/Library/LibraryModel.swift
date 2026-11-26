@@ -16,6 +16,8 @@ final class LibraryModel {
     private(set) var isOffline = false
     private var isPendingExpanded = false
     private var hasAppeared = false
+    /// 마지막으로 불러올 때 문장 수가 오래됐던 책. 그 뒤 다른 화면에서 문장을 지워 늘면 다시 부른다.
+    private var countVersionAtLoad = 0
     /// 마지막으로 시작한 불러오기 번호. 늦게 온 옛 응답이 새 응답을 덮지 않게 한다.
     private var loadNumber = 0
 
@@ -110,10 +112,12 @@ final class LibraryModel {
 
     // MARK: 불러오기
 
-    /// 서재가 처음 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 서재가 보일 때. 탭을 오가도 다시 부르지 않는다.
+    /// 다만 다른 화면에서 문장을 지워 책별 문장 수가 오래됐으면 다시 부른다. 서버가 세는 값이라 앱이 고치지 않는다(ADR 0038).
     func onAppear() async {
-        guard !hasAppeared else { return }
+        guard !hasAppeared || store.highlightCountVersion != countVersionAtLoad else { return }
         hasAppeared = true
+        countVersionAtLoad = store.highlightCountVersion
         presentGuideIfFirstTime()
         await load()
     }
@@ -284,9 +288,9 @@ final class LibraryModel {
         case .review:
             // 남은 사진이 없으면 마치기만 남았다(LIB-09).
             if let remaining = item.remainingPhotoCount, remaining > 0 {
-                "\(remaining)장 보기"
+                String(localized: .libraryPendingRemaining(remaining))
             } else {
-                "마치기만 남음"
+                String(localized: .libraryPendingFinishOnly)
             }
         case .action: String(localized: .libraryPendingSuggestions(item.suggestionCount ?? 0))
         case .unknown: ""
@@ -533,7 +537,9 @@ final class LibraryModel {
     }
 
     /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
-    var startButtonTitle: String { showsFirstBookCard ? "추가하고 독서 시작" : String(localized: .libraryStartReading) }
+    var startButtonTitle: String {
+        showsFirstBookCard ? String(localized: .libraryBookAddAddAndStart) : String(localized: .libraryStartReading)
+    }
 
     var canTapStartButton: Bool {
         showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading

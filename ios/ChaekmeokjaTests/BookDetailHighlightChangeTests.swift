@@ -35,32 +35,4 @@ struct BookDetailHighlightChangeTests {
         #expect(harness.model.allHighlightsText == "문장 4개 모두 보기")
     }
 
-    @Test(
-        "LIB-04 V33 BookDetailView에 데이터 바뀜 처리(onDataChange)와 highlightDidChange()가 각각 1번 이상. 대조군: LibraryView도 같은 알림을 듣는다"
-    )
-    func viewListensForHighlightChange() throws {
-        let view = try Self.source("Chaekmeokja/Features/BookDetail/BookDetailView.swift")
-        let library = try Self.source("Chaekmeokja/Features/Library/LibraryView.swift")
-        let change = ".onDataChange"
-
-        #expect(Self.count(of: change, in: view) >= 1)
-        #expect(Self.count(of: "highlightDidChange()", in: view) >= 1)
-
-        // 대조군: 서재는 같은 알림을 듣는다.
-        #expect(Self.count(of: change, in: library) >= 1)
-    }
-
-    // MARK: - 소스 읽기
-
-    /// `ios/` 기준 경로의 파일 글자.
-    private static func source(_ path: String) throws -> String {
-        let iosRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-        return try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
-    }
 }

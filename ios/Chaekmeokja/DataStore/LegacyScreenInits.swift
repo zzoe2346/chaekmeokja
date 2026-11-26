@@ -4,7 +4,7 @@ import UIKit
 
 // 옛 init. 화면 모델이 API를 바로 받던 모양으로, 머지된 테스트와 미리 보기 가짜가 쓴다.
 // API만 받는 init은 화면 모델마다 제 `DataStore`를 만들어 넣고, store와 API를 함께 받는 init은 받은 API를 그 store에 넣는다.
-// 화면 파일(`Features/`)에는 API 이름을 두지 않으려고 여기 둔다. SEO-161에서 옛 테스트와 함께 지운다.
+// 화면 파일(`Features/`)에는 API 이름을 두지 않으려고 여기 둔다. 이 init을 쓰는 머지된 테스트가 남아 있어 지우지 않는다.
 
 extension MySentencesModel {
     convenience init(
@@ -135,12 +135,11 @@ extension ActionDetailModel {
         openRoute: @escaping @MainActor (AppRoute) -> Void,
         onDeleted: @escaping @MainActor (String) -> Void,
         now: @escaping @Sendable () -> Date = { .now },
-        timeZone: TimeZone = .current,
-        onChange: @escaping @MainActor (DataChange) -> Void = { _ in }
+        timeZone: TimeZone = .current
     ) {
         self.init(
             id: id, store: DataStore(actionsAPI: actionsAPI), contentMaxLength: contentMaxLength,
-            openRoute: openRoute, onDeleted: onDeleted, now: now, timeZone: timeZone, onChange: onChange)
+            openRoute: openRoute, onDeleted: onDeleted, now: now, timeZone: timeZone)
     }
 }
 
@@ -220,5 +219,50 @@ extension ReviewCardModel {
         self.init(
             highlightId: highlightId, reviewId: reviewId, store: DataStore(highlightDetailAPI: detailAPI), now: now,
             timeZone: timeZone, onClose: onClose)
+    }
+}
+
+extension ReadingModel {
+    convenience init(
+        sessionId: String,
+        sessionAPI: any SessionReadingAPI,
+        bookDetailAPI: any BookDetailAPI,
+        uploadQueue: UploadQueue?,
+        now: @escaping @MainActor () -> Date = { Date() },
+        onRoute: @escaping @MainActor (SessionRoute) -> Void,
+        onNotFound: @escaping @MainActor () -> Void,
+        camera: any CameraAccess = SystemCameraAccess(),
+        processor: any PhotoProcessing = PhotoProcessor(detector: VisionDocumentDetector()),
+        photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        openURL: @escaping @MainActor (URL) -> Void = { _ in },
+        triggerUploads: @escaping @MainActor () -> Void = {},
+        firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard)
+    ) {
+        self.init(
+            sessionId: sessionId, sessionAPI: sessionAPI, store: DataStore(bookDetailAPI: bookDetailAPI),
+            uploadQueue: uploadQueue, now: now, onRoute: onRoute, onNotFound: onNotFound, camera: camera,
+            processor: processor, photoLibrary: photoLibrary, config: config, openURL: openURL,
+            triggerUploads: triggerUploads, firstPhotoStore: firstPhotoStore)
+    }
+}
+
+extension SummaryModel {
+    convenience init(
+        sessionId: String,
+        summaryAPI: any SessionSummaryAPI,
+        sessionAPI: any SessionReadingAPI,
+        bookDetailAPI: any BookDetailAPI,
+        onClose: @escaping @MainActor (_ notice: String?) -> Void,
+        meAPI: any MeAPI = NoMeAPI(),
+        settingsAPI: any SettingsAPI = NoSettingsAPI(),
+        notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        registerPush: @escaping @MainActor () -> Void = {},
+        config: @escaping @MainActor () -> AppConfig? = { nil }
+    ) {
+        self.init(
+            sessionId: sessionId, summaryAPI: summaryAPI, sessionAPI: sessionAPI,
+            store: DataStore(bookDetailAPI: bookDetailAPI), onClose: onClose, meAPI: meAPI, settingsAPI: settingsAPI,
+            notificationAuthorizer: notificationAuthorizer, registerPush: registerPush, config: config)
     }
 }

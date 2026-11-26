@@ -49,7 +49,9 @@ final class HighlightDetailModel {
     }
 
     let id: String
-    private(set) var phase: Phase = .loading
+    /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
+    private var loadPhase: Phase = .loading
+    var phase: Phase { loadPhase == .loaded && store.isHighlightDeleted(id: id) ? .deleted : loadPhase }
     private(set) var photoState: PhotoState = .idle
     /// "원본"으로 연 사진 보기.
     var isPhotoViewerPresented = false
@@ -166,8 +168,11 @@ final class HighlightDetailModel {
 
     var similar: [SimilarRow] {
         let bookId = detail?.book?.id
-        return similarItems.prefix(Self.similarLimit).map { item in
-            SimilarRow(id: item.id, text: item.text, source: Self.similarSource(item, currentBookId: bookId))
+        // 다른 화면에서 고치거나 지웠으면 `DataStore`의 값을 따른다(다시 받지 않는다).
+        return similarItems.filter { !store.isHighlightDeleted(id: $0.id) }.prefix(Self.similarLimit).map { item in
+            SimilarRow(
+                id: item.id, text: store.highlight(id: item.id)?.text ?? item.text,
+                source: Self.similarSource(item, currentBookId: bookId))
         }
     }
 
@@ -233,13 +238,6 @@ final class HighlightDetailModel {
     /// 불러오지 못함의 "다시 해 보기".
     func retry() async {
         await load()
-    }
-
-    /// 다른 화면이 문장, 해보기, 책을 바꿨다(`AppModel.publish`). 이 문장의 본문, 쪽수, 책 제목, 해보기 줄,
-    /// 연관 있는 문장이 바뀌었을 수 있어 조용히 다시 받는다. 받는 동안 지금 내용을 그대로 둔다.
-    func dataDidChange() async {
-        guard hasAppeared, phase != .deleted, !isDeleting else { return }
-        await load(showsLoading: false)
     }
 
     /// 메뉴 "문장 고치기". 지금 글을 넣고 시트를 연다.
@@ -422,7 +420,7 @@ final class HighlightDetailModel {
     private func load(showsLoading: Bool = true) async {
         loadNumber += 1
         let number = loadNumber
-        if showsLoading || detail == nil { phase = .loading }
+        if showsLoading || detail == nil { loadPhase = .loading }
         let store = store
         let id = id
         // 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다(`DataStore`가 요청을 제 Task에서 돌린다).
@@ -435,19 +433,19 @@ final class HighlightDetailModel {
         case .success:
             showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
-            phase = .loaded
+            loadPhase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             showsDetail = false
             similarItems = []
-            phase = .deleted
+            loadPhase = .deleted
         case .failure:
             if !showsLoading, detail != nil {
-                phase = .loaded
+                loadPhase = .loaded
                 return
             }
             showsDetail = false
             similarItems = []
-            phase = .failed
+            loadPhase = .failed
         }
     }
 }

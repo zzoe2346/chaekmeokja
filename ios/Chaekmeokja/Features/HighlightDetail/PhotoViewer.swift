@@ -35,7 +35,7 @@ struct PhotoViewer: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { model.closePhoto() }
-                            .accessibilityLabel("닫기")
+                            .accessibilityLabel(String(localized: .highlightPhotoClose))
                     }
                 }
                 .toolbarBackground(.hidden, for: .navigationBar)

@@ -30,7 +30,7 @@ final class SummaryModel {
     @ObservationIgnored private let sessionId: String
     @ObservationIgnored private let summaryAPI: any SessionSummaryAPI
     @ObservationIgnored private let sessionAPI: any SessionReadingAPI
-    @ObservationIgnored private let bookDetailAPI: any BookDetailAPI
+    @ObservationIgnored private let store: DataStore
     @ObservationIgnored private let onClose: @MainActor (_ notice: String?) -> Void
     @ObservationIgnored private var didAppear = false
     @ObservationIgnored private var isLoading = false
@@ -46,7 +46,7 @@ final class SummaryModel {
         sessionId: String,
         summaryAPI: any SessionSummaryAPI,
         sessionAPI: any SessionReadingAPI,
-        bookDetailAPI: any BookDetailAPI,
+        store: DataStore,
         onClose: @escaping @MainActor (_ notice: String?) -> Void,
         meAPI: any MeAPI = NoMeAPI(),
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
@@ -62,7 +62,7 @@ final class SummaryModel {
         self.sessionId = sessionId
         self.summaryAPI = summaryAPI
         self.sessionAPI = sessionAPI
-        self.bookDetailAPI = bookDetailAPI
+        self.store = store
         self.onClose = onClose
     }
 
@@ -203,7 +203,7 @@ final class SummaryModel {
 
     private func loadBookTitle() async {
         guard let session = try? await sessionAPI.session(id: sessionId) else { return }
-        bookTitle = try? await bookDetailAPI.bookDetail(id: session.bookId).title
+        bookTitle = try? await store.loadBook(id: session.bookId).title
     }
 
     // MARK: 나가기

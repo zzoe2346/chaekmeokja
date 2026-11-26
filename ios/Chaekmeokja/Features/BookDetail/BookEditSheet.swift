@@ -46,12 +46,14 @@ struct BookEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(String(localized: .bookDetailEditCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEditing() }
                     }
                     .disabled(model.isSaving)
-                    .confirmationDialog("고친 내용을 버릴까요?", isPresented: $isConfirmingDiscard) {
-                        Button("고친 내용 버리기", role: .destructive) { model.cancelEditing() }
+                    .confirmationDialog(String(localized: .bookDetailDiscardTitle), isPresented: $isConfirmingDiscard) {
+                        Button(String(localized: .bookDetailDiscardConfirm), role: .destructive) {
+                            model.cancelEditing()
+                        }
                         Button(String(localized: .bookDetailEditKeepEditing), role: .cancel) {}
                     }
                 }

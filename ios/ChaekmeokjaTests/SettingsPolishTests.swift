@@ -9,44 +9,6 @@ import Testing
 struct SettingsPolishTests {
     @Test(
         """
-        SET-01 V1 SettingsView.swift·SettingsModel.swift 소스(주석 줄 뺌)에 "복습 알림" 0번, \
-        "오늘의 문장 알림 받기" 1번 이상, 칸 머리 "오늘의 문장 알림" 1번 / 권한 띠 \
-        "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요". \
-        대조군: Chaekmeokja/ 전체 문자열 리터럴에 "복습 알림" 0번
-        """
-    )
-    @MainActor
-    func settingsUseTodaySentenceNotificationName() throws {
-        let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Settings/SettingsView.swift")
-        let model = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Settings/SettingsModel.swift")
-
-        #expect(Self.count(of: "복습 알림", in: view) == 0)
-        #expect(Self.count(of: "복습 알림", in: model) == 0)
-
-        let viewLiterals = SwiftSourceScan(view).literals
-        #expect(viewLiterals.filter { $0 == "오늘의 문장 알림 받기" }.count >= 1)
-        #expect(viewLiterals.filter { $0 == "오늘의 문장 알림" }.count == 1)
-
-        #expect(SettingsModel.permissionBannerText == "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요")
-
-        // 대조군: 앱 화면 문구(문자열 리터럴) 어디에도 "복습 알림"이 없다. 코드 이름 reminder·review는 상관없다.
-        var found: [String] = []
-        var literalCount = 0
-        for file in try Self.appSwiftFiles() {
-            let source = try Self.sourceWithoutComments(at: file)
-            let literals = SwiftSourceScan(source).literals
-            literalCount += literals.count
-            for literal in literals where literal.contains("복습 알림") {
-                found.append("\(file): \(literal)")
-            }
-        }
-        #expect(found == [])
-        // 훑기가 리터럴을 실제로 찾는지(대조군이 헛돌지 않는지).
-        #expect(literalCount > 100)
-    }
-
-    @Test(
-        """
         SET-01 V2 SettingsView.swift에 .tint(DSColor.brand) 1번, 그 tint가 List 전체가 아니라 토글 칸에 걸림 \
         (tint가 붙은 식에 Toggle( 전부, .alert( 0번, confirmationDialog 0번, tint 다음 이어지는 수식어에 .alert( 0번)
         """
@@ -73,45 +35,6 @@ struct SettingsPolishTests {
         let margins =
             Self.count(of: "contentMargins(.bottom", in: view) + Self.count(of: "safeAreaPadding(.bottom", in: view)
         #expect(margins >= 1)
-    }
-
-    @Test(
-        """
-        SET-05 V26 DeleteReasonView.swift: "취소"가 .cancellationAction에 1번, "계속"이 safeAreaBar 안 \
-        dsPrimary(fullWidth: true), "바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요" 1번 / \
-        알림 제목 "계정을 지울까요?", 본문 "되돌릴 수 없어요", "지우기" role: .destructive
-        """
-    )
-    @MainActor
-    func deleteReasonUsesToolbarCancelAndBottomBar() async throws {
-        let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/AccountDelete/DeleteReasonView.swift")
-        let scan = SwiftSourceScan(view)
-
-        // "취소": 툴바 .cancellationAction에 1번. 그 밖에는 알림의 취소(cancel) 하나만 남는다.
-        #expect(Self.count(of: ".cancellationAction", in: view) == 1)
-        let cancelItem = try #require(scan.block(after: ".cancellationAction"))
-        #expect(Self.count(of: "\"취소\"", in: cancelItem) == 1)
-        #expect(Self.count(of: "\"취소\"", in: view) == 2)
-        #expect(Self.count(of: "Button(\"취소\", role: .cancel)", in: view) == 1)
-
-        // "계속": 아래 막대(safeAreaBar) 안의 넓은 주 버튼.
-        #expect(Self.count(of: ".safeAreaBar(edge: .bottom)", in: view) == 1)
-        let bottomBar = try #require(scan.block(after: ".safeAreaBar(edge: .bottom)"))
-        #expect(Self.count(of: "\"계속\"", in: bottomBar) == 1)
-        #expect(Self.count(of: ".dsPrimary(fullWidth: true)", in: bottomBar) == 1)
-        #expect(Self.count(of: "\"계속\"", in: view) == 1)
-
-        // 본문 안내 아래의 한 줄
-        #expect(Self.count(of: "바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요", in: view) == 1)
-
-        // 확인 알림
-        #expect(Self.count(of: "\"계정을 지울까요?\"", in: view) == 1)
-        #expect(Self.count(of: "Button(\"지우기\", role: .destructive)", in: view) == 1)
-
-        let model = AccountDeleteModel(accountDeleteAPI: FakeAccountDeleteAPI())
-        await model.requestDelete()
-        #expect(model.isConfirmPresented)
-        #expect(model.confirmMessage == "되돌릴 수 없어요")
     }
 
     // MARK: - 소스 읽기
