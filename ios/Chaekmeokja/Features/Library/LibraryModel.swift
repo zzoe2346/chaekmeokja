@@ -41,6 +41,9 @@ final class LibraryModel {
     /// 처음 뜬 가이드를 닫을 때 늘린다. ? 버튼이 튀어 다시 볼 곳을 알린다.
     private(set) var guideHintCount = 0
 
+    /// 문장 본문을 읽는 곳(ADR 0038). `GET /library`가 준 본문보다 `DataStore`의 것(문장 상세에서 고친 글)을 쓴다.
+    private let store: DataStore
+
     /// 서재 스택. "최근 문장"이 S13을 쌓는다.
     var path: [HighlightRoute] = []
 
@@ -85,8 +88,10 @@ final class LibraryModel {
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
         isCovered: @escaping @MainActor () -> Bool = { false },
-        guideStore: GuideStore = GuideStore(defaults: .standard)
+        guideStore: GuideStore = GuideStore(defaults: .standard),
+        store: DataStore = DataStore()
     ) {
+        self.store = store
         self.isCovered = isCovered
         self.guideStore = guideStore
         self.sessionStartAPI = sessionStartAPI
@@ -591,7 +596,8 @@ final class LibraryModel {
     }
 
     var todayCard: TodayCard? {
-        guard let highlight = todayReview?.highlight else { return nil }
+        guard var highlight = todayReview?.highlight else { return nil }
+        if let stored = store.highlight(id: highlight.id) { highlight.text = stored.text }
         return TodayCard(
             title: String(localized: .libraryTodayTitle),
             quotedText: "\u{201C}\(highlight.text)\u{201D}",
@@ -612,7 +618,17 @@ final class LibraryModel {
         return sections
     }
 
-    var recentHighlights: [Library.RecentHighlight] { library?.recentHighlights ?? [] }
+    /// 최근 문장. 지운 문장은 빼고, 본문과 쪽수는 `DataStore`에 있으면 그것으로 보인다.
+    var recentHighlights: [Library.RecentHighlight] {
+        (library?.recentHighlights ?? []).compactMap { recent in
+            guard !store.isHighlightDeleted(id: recent.id) else { return nil }
+            guard let stored = store.highlight(id: recent.id) else { return recent }
+            var recent = recent
+            recent.text = stored.text
+            recent.page = stored.page
+            return recent
+        }
+    }
 
     /// 최근 문장 출처 "책 제목, N쪽"(QA10-09). 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
     static func sourceText(_ highlight: Library.RecentHighlight) -> String? {

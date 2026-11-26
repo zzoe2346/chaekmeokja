@@ -39,8 +39,10 @@ final class MySentencesModel {
     }
 
     private(set) var phase: Phase = .loading
-    /// 받은 문장, 받은 순서(최근 순).
-    private var highlights: [Highlight] = []
+    /// 받은 문장의 ID, 받은 순서(최근 순). 본문은 `DataStore`에서 읽는다.
+    private var highlightIds: [String] = []
+    /// 받은 문장 중 `DataStore`에 남은 것. 다른 화면이 지우면 바로 빠지고, 고치면 바로 바뀐다.
+    private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     private var nextCursor: String?
     /// 끝까지 받은 책 목록. 받지 못했으면 nil.
     private var books: [Book]?
@@ -75,7 +77,7 @@ final class MySentencesModel {
     private var isLoadingFirstPage = false
     private var searchTask: Task<Void, Never>?
 
-    private let highlightsAPI: any HighlightsAPI
+    private let store: DataStore
     private let booksAPI: any AllBooksAPI
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
@@ -85,14 +87,14 @@ final class MySentencesModel {
     ///   - bookId: 한 책으로 거른 채 연다. nil이면 모든 책.
     ///   - searchDelay: 입력이 멈추고 검색을 부르기까지.
     init(
-        highlightsAPI: any HighlightsAPI,
+        store: DataStore,
         booksAPI: any AllBooksAPI,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         searchDelay: Duration = .milliseconds(300)
     ) {
-        self.highlightsAPI = highlightsAPI
+        self.store = store
         self.booksAPI = booksAPI
         self.bookId = bookId
         self.now = now
@@ -235,14 +237,14 @@ final class MySentencesModel {
     @discardableResult
     func apply(_ change: HighlightChange) -> Bool {
         switch change {
-        case .edited(let id, let text, let page):
-            guard let index = highlights.firstIndex(where: { $0.id == id }) else { return false }
-            let pageChanged = highlights[index].page != page
-            highlights[index].text = text
-            highlights[index].page = page
+        case .edited(let id, _, let page):
+            guard highlightIds.contains(id), let current = store.highlight(id: id) else { return false }
+            let pageChanged = current.page != page
+            store.apply(change)
             return pageChanged
         case .deleted(let id):
-            highlights.removeAll { $0.id == id }
+            highlightIds.removeAll { $0 == id }
+            store.apply(change)
             return false
         }
     }
@@ -350,9 +352,9 @@ final class MySentencesModel {
 
     private func loadFirstPageWork(number: Int, bookId: String?, query: String?) async {
         do {
-            let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: nil)
+            let page = try await store.loadHighlights(bookId: bookId, query: query, cursor: nil)
             guard number == loadNumber else { return }
-            highlights = page.items
+            highlightIds = page.items.map(\.id)
             nextCursor = page.nextCursor
             loadMoreMessage = nil
             searchError = nil
@@ -371,12 +373,12 @@ final class MySentencesModel {
             await loadFirstPage()
         case APIError.server(status: 422, _, let message) where query != nil:
             searchError = message
-            highlights = []
+            highlightIds = []
             nextCursor = nil
             loadMoreMessage = nil
             phase = .loaded
         default:
-            highlights = []
+            highlightIds = []
             nextCursor = nil
             loadMoreMessage = nil
             searchError = nil
@@ -405,9 +407,9 @@ final class MySentencesModel {
 
     private func loadMoreWork(cursor: String, number: Int, bookId: String?, query: String?) async {
         do {
-            let page = try await highlightsAPI.list(bookId: bookId, query: query, cursor: cursor)
+            let page = try await store.loadHighlights(bookId: bookId, query: query, cursor: cursor)
             guard number == loadNumber else { return }
-            highlights.append(contentsOf: page.items)
+            highlightIds.append(contentsOf: page.items.map(\.id))
             nextCursor = page.nextCursor
         } catch {
             guard number == loadNumber else { return }
@@ -439,13 +441,6 @@ final class MySentencesModel {
         } catch {
             return nil
         }
-    }
-}
-
-/// 문장 목록 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
-struct NoHighlightsAPI: HighlightsAPI {
-    func list(bookId: String?, query: String?, cursor: String?) async throws -> HighlightPage {
-        throw APIError.unexpected(status: 0)
     }
 }
 

@@ -52,7 +52,9 @@ final class BookDetailModel {
     let id: String
     private(set) var phase: Phase = .loading
     private(set) var book: BookDetail?
-    private var highlights: [Highlight] = []
+    /// "이 책의 문장" 칸의 문장 ID. 본문은 `DataStore`에서 읽어, 문장 상세에서 고치거나 지우면 바로 바뀐다.
+    private var highlightIds: [String] = []
+    private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     /// 마지막 "이 책의 문장" 요청이 실패했는지. 실패와 문장 0개를 가른다.
     private var highlightsFailed = false
     private var todoActions: [Action] = []
@@ -83,7 +85,7 @@ final class BookDetailModel {
     private(set) var deleteError: String?
 
     private let bookDetailAPI: any BookDetailAPI
-    private let highlightsAPI: any HighlightsAPI
+    private let store: DataStore
     private let actionsAPI: any ActionsAPI
     private let bookEditAPI: any BookEditAPI
     private let titleMaxLength: Int?
@@ -119,9 +121,9 @@ final class BookDetailModel {
     ///   - presentSession: 시작한 세션(201) 또는 이미 열린 세션(409)의 S05를 띄운다.
     init(
         id: String,
+        store: DataStore,
         bookDetailAPI: any BookDetailAPI,
         bookEditAPI: any BookEditAPI = NoBookEditAPI(),
-        highlightsAPI: any HighlightsAPI,
         actionsAPI: any ActionsAPI,
         titleMaxLength: Int? = nil,
         authorMaxLength: Int? = nil,
@@ -136,7 +138,7 @@ final class BookDetailModel {
         self.id = id
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
-        self.highlightsAPI = highlightsAPI
+        self.store = store
         self.actionsAPI = actionsAPI
         self.titleMaxLength = titleMaxLength
         self.authorMaxLength = authorMaxLength
@@ -152,6 +154,9 @@ final class BookDetailModel {
     // MARK: 보이는 값
 
     var title: String { book?.title ?? "" }
+
+    /// 이 책의 문장을 지워 문장 수를 다시 받아야 하는지(`DataStore`).
+    var isHighlightCountStale: Bool { store.isHighlightCountStale(bookId: id) }
 
     /// 저자가 없으면 nil(줄을 그리지 않는다).
     var authorText: String? {
@@ -292,10 +297,10 @@ final class BookDetailModel {
         let editNumber = bookEditNumber
         if book == nil { phase = .loading }
         let bookDetailAPI = bookDetailAPI
-        let highlightsAPI = highlightsAPI
+        let store = store
         let id = id
         async let detail = Self.fetch { try await bookDetailAPI.bookDetail(id: id) }
-        async let highlights = try? highlightsAPI.list(
+        async let highlights = try? store.loadHighlights(
             bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
         async let actions = Self.fetchActions(actionsAPI: actionsAPI, bookId: id)
         let (detailResult, highlightsResult, actionsResult) = await (detail, highlights, actions)
@@ -304,6 +309,8 @@ final class BookDetailModel {
         switch detailResult {
         case .success(let book):
             if editNumber == bookEditNumber { self.book = book }
+            // 문장 수를 새로 받았다.
+            store.markHighlightCountFresh(bookId: id)
             phase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
             phase = .notFound
@@ -316,7 +323,7 @@ final class BookDetailModel {
 
     /// "이 책의 문장"의 "다시 해 보기". 문장 칸만 다시 부른다.
     func retryHighlights() async {
-        let page = try? await highlightsAPI.list(bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
+        let page = try? await store.loadHighlights(bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
         applyHighlights(page)
     }
 
@@ -326,7 +333,7 @@ final class BookDetailModel {
             highlightsFailed = true
             return
         }
-        highlights = page.items
+        highlightIds = page.items.map(\.id)
         highlightsFailed = false
     }
 

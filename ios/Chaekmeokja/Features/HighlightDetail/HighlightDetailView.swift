@@ -14,6 +14,7 @@ struct HighlightDetailView: View {
     let id: String
     let onSelectAction: (@MainActor (String) -> Void)?
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
     @State private var model: HighlightDetailModel?
@@ -48,11 +49,10 @@ struct HighlightDetailView: View {
                 self.model
                 ?? HighlightDetailModel(
                     id: id,
-                    detailAPI: appModel.highlightDetailAPI,
+                    store: dataStore,
                     openHighlight: openHighlight,
                     onSelectAction: onSelectAction,
                     photoLoader: appModel.photoLoader,
-                    editAPI: appModel.highlightEditAPI,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
                     onChange: { [changeOrigin] in appModel.publish(.highlight($0), origin: changeOrigin) },
                     photosAPI: appModel.photosAPI,

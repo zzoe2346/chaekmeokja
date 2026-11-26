@@ -46,12 +46,15 @@ final class ReviewCardModel: Identifiable {
     let reviewId: String?
     let header = String(localized: .reviewCardHeader)
     private(set) var phase: Phase = .loading
-    private(set) var detail: HighlightDetail?
+    /// 카드 문장. `DataStore`에서 읽어, 카드 안 S13에서 고치면 바로 바뀐다. 불러오지 못함·지움이면 nil.
+    var detail: HighlightDetail? { showsDetail ? store.highlightDetail(id: highlightId) : nil }
+    /// 마지막 불러오기가 실패했으면 false.
+    private var showsDetail = false
     private var similarItems: [SimilarHighlight] = []
     /// 카드 안 스택. 연관 있는 문장이 S13을 쌓는다.
     var path: [HighlightRoute] = []
 
-    private let detailAPI: any HighlightDetailAPI
+    private let store: DataStore
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
     private let onClose: @MainActor () -> Void
@@ -63,14 +66,14 @@ final class ReviewCardModel: Identifiable {
     init(
         highlightId: String,
         reviewId: String?,
-        detailAPI: any HighlightDetailAPI,
+        store: DataStore,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         onClose: @escaping @MainActor () -> Void = {}
     ) {
         self.highlightId = highlightId
         self.reviewId = reviewId
-        self.detailAPI = detailAPI
+        self.store = store
         self.now = now
         self.timeZone = timeZone
         self.onClose = onClose
@@ -120,25 +123,18 @@ final class ReviewCardModel: Identifiable {
         isLoading = true
         defer { isLoading = false }
         phase = .loading
-        let detailAPI = detailAPI
-        let id = highlightId
-        let task = Task {
-            async let detail = Result { try await detailAPI.detail(id: id) }
-            async let similar = Result { try await detailAPI.similar(id: id) }
-            return await (detail, similar)
-        }
-        let (detailResult, similarResult) = await task.value
+        let (detailResult, similarResult) = await fetch()
         switch detailResult {
-        case .success(let detail):
-            self.detail = detail
+        case .success:
+            showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
             phase = .loaded
         case .failure(APIError.server(status: 404, _, _)):
-            detail = nil
+            showsDetail = false
             similarItems = []
             phase = .deleted
         case .failure:
-            detail = nil
+            showsDetail = false
             similarItems = []
             phase = .failed
         }
@@ -154,24 +150,28 @@ final class ReviewCardModel: Identifiable {
         guard !isLoading, phase == .loaded else { return }
         isLoading = true
         defer { isLoading = false }
-        let detailAPI = detailAPI
-        let id = highlightId
-        let (detailResult, similarResult) = await Task {
-            async let detail = Result { try await detailAPI.detail(id: id) }
-            async let similar = Result { try await detailAPI.similar(id: id) }
-            return await (detail, similar)
-        }.value
+        let (detailResult, similarResult) = await fetch()
         switch detailResult {
-        case .success(let detail):
-            self.detail = detail
+        case .success:
+            showsDetail = true
             similarItems = (try? similarResult.get()) ?? []
         case .failure(APIError.server(status: 404, _, _)):
-            detail = nil
+            showsDetail = false
             similarItems = []
             phase = .deleted
         case .failure:
             break
         }
+    }
+
+    /// 상세와 연관 있는 문장을 함께 받는다. 상세는 `DataStore`에 넣는다.
+    /// 화면의 `.task`가 취소돼도 받던 것을 끝까지 받는다(`DataStore`가 요청을 제 Task에서 돌린다).
+    private func fetch() async -> (Result<HighlightDetail, any Error>, Result<[SimilarHighlight], any Error>) {
+        let store = store
+        let id = highlightId
+        async let detail = Result { try await store.loadHighlight(id: id) }
+        async let similar = Result { try await store.loadSimilarHighlights(id: id) }
+        return await (detail, similar)
     }
 
     /// 연관 있는 문장 누르기. 카드 안 스택에 S13.

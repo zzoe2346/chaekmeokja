@@ -13,6 +13,7 @@ extension EnvironmentValues {
 struct BookDetailView: View {
     let id: String
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.bookChanged) private var bookChanged
     @Environment(\.bookDeleted) private var bookDeleted
@@ -38,9 +39,9 @@ struct BookDetailView: View {
                 self.model
                 ?? BookDetailModel(
                     id: id,
+                    store: dataStore,
                     bookDetailAPI: appModel.bookDetailAPI,
                     bookEditAPI: appModel.bookEditAPI,
-                    highlightsAPI: appModel.highlightsAPI,
                     actionsAPI: appModel.actionsAPI,
                     titleMaxLength: appModel.config?.bookTitleMaxLength,
                     authorMaxLength: appModel.config?.bookAuthorMaxLength,
@@ -68,7 +69,12 @@ struct BookDetailView: View {
         }
         .onAppear {
             if hasAppeared, let model {
-                Task { await model.returnedFromAction() }
+                // 문장을 지워 문장 수가 오래됐으면 다 다시 받고, 아니면 해보기 칸만.
+                if model.isHighlightCountStale {
+                    Task { await model.reload() }
+                } else {
+                    Task { await model.returnedFromAction() }
+                }
             }
             hasAppeared = true
         }
