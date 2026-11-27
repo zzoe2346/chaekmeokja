@@ -33,7 +33,7 @@ struct ChaekmeokjaApp: App {
             appConfigAPI: service,
             meAPI: service,
             configStore: AppConfigStore(defaults: .standard),
-            urlOpener: SystemURLOpener(),
+            urlOpener: InAppURLOpener.legalPages(system: SystemURLOpener(), presentInApp: SafariSheet.present),
             agreementAPI: service,
             libraryAPI: service,
             booksAPI: service,
