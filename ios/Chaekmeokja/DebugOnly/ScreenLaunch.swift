@@ -165,7 +165,8 @@
                 appConfigAPI: appConfigAPI,
                 meAPI: FakeMeAPI(.success(Me(id: LibraryFixtures.userA, agreements: agreements))),
                 configStore: AppConfigStore(defaults: defaults),
-                urlOpener: FakeURLOpener(),
+                // 약관 페이지는 실제 앱처럼 앱 안 시트로 띄우고, 나머지 바깥 주소는 열지 않는다.
+                urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
                 libraryCache: LibraryCache(directory: cacheDirectory),
                 libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
                 booksAPI: ScreenBooksAPI(
