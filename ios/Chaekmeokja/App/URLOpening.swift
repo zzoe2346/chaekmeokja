@@ -57,7 +57,11 @@ enum SafariSheet {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }
-        guard var top = scene?.keyWindow?.rootViewController else { return }
+        // 띄울 화면이 없으면(장면 전환 중 등) 아무 일도 안 일어나지 않게 시스템으로 연다.
+        guard var top = scene?.keyWindow?.rootViewController else {
+            UIApplication.shared.open(url)
+            return
+        }
         while let presented = top.presentedViewController {
             top = presented
         }
