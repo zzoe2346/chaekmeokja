@@ -39,3 +39,6 @@ Pods/
 
 # Node (도구용)
 node_modules/
+
+# Vercel CLI 연결 정보(SEO-177)
+.vercel/

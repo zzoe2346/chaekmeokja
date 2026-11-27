@@ -13,7 +13,8 @@
 | `server/` | Spring Boot API (Java 21) | `server.md`, `server-tests.md`, `migrations.md`, `risk.md` |
 | `worker/` | Python 분석 워커 (OCR, 표시 판별, LLM) | `worker.md`, `worker-tests.md`, `risk.md` |
 | `ios/` | SwiftUI 앱 | `ios.md`, `ios-tests.md` |
-| `docs/` | 설계 결정(ADR), 법률 문서 | `docs.md` |
+| `docs/` | 설계 결정(ADR) | `docs.md` |
+| `site/` | 처리방침·약관·지원 정적 HTML(Vercel, chaekmeokja.jeongseonghun.com) | `docs.md` |
 | `ops/` | 운영 Compose와 절차(`ops/README.md`) | `ops.md` |
 | `scripts/`, `.claude/`, `.github/` | 판정 스크립트, 훅·스킬·에이전트, CI | `checks.md` |
 
@@ -29,6 +30,7 @@
 
 - 문서가 어디 있는지는 `docs/README.md`. 제품 컨셉과 성공 지표는 Linear 책먹자 프로젝트 문서.
 - 일은 Linear 이슈(팀 SEO)에서 시작한다. 이슈 본문(Why·Change·Done when·Not doing·Agent notes)이 intent다. `/issue`로 쓰고, iOS 화면은 `/try SEO-n`으로 먼저 고른다. 사람이 Todo로 옮기면 `/work SEO-n`이 PR 하나로 만든다. 사람이 고친 것은 `/rule-to-check`로 검사로 옮긴다.
+- 처리방침·약관·지원 페이지는 `site/*.html`이 원본이다. 앱은 앱 안 시트로 연다.
 - 설계 결정은 `docs/decisions/`, 위험한 곳은 `.claude/rules/risk.md`, 아직 정하지 않은 것은 Linear Backlog 이슈.
 
 ## 멈추고 물어볼 때

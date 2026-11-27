@@ -1,11 +1,12 @@
 ---
 paths:
   - "docs/**"
+  - "site/**"
 ---
 
 # 문서 (docs/)
 
-루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙이다. `docs/`에는 ADR(`decisions/`)과 사이트에 올리는 법률 문서(`legal/`)만 둔다. 사실(API 모양, 테이블, 화면, 토큰)의 기준은 코드이고, 에이전트가 지킬 규칙은 `.claude/rules/`에 둔다. claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않는다.
+루트 `CLAUDE.md`에 더해, `docs/`의 문서를 고칠 때 지키는 규칙이다. `docs/`에는 ADR(`decisions/`)만 둔다. 처리방침·약관·지원 페이지는 루트 `site/`의 정적 HTML이다. 사실(API 모양, 테이블, 화면, 토큰)의 기준은 코드이고, 에이전트가 지킬 규칙은 `.claude/rules/`에 둔다. claude.ai의 원본 기획 문서는 기록으로만 남아 고치지 않는다.
 
 ## 한 사실은 한 곳에
 
@@ -30,7 +31,7 @@ paths:
 - **정책 값**: 서버 `application.yml`(`chaekmeokja.policies`)에서 바꾼다. 앱이 쓰는 값이면 `GET /app-config`로 나가고 `AppConfigApiTest`의 기대 값도 같이 고친다.
 - **동작**: Linear 이슈로 시작한다(`/issue`). API 계약을 바꾸면 이미 나간 앱이 깨지는지 이슈에 적는다.
 - **결정**: 아직 정하지 않은 것 → Linear Backlog. 정하면 그 이슈를 닫는다. 대안을 비교한 설계 결정은 ADR에 남긴다(`docs/decisions/README.md`).
-- **법률 문서**: `legal/`을 고치면 `pr-check`가 block한다(privacy). 원본은 여기이고, 사이트(jeongseonghun.com/chaekmeokja)에는 복사본이 있다.
+- **법률 문서**: `site/*.html`이 원본 하나다. 고치면 `pr-check`가 block한다(privacy). Vercel이 main의 `site/`를 chaekmeokja.jeongseonghun.com으로 그대로 보낸다(`vercel.json`). 앱은 Info.plist의 `TermsURL`·`PrivacyURL`·`SupportURL`을 앱 안 시트로 연다. 필수 항목은 `LegalPagesTests`가 본다.
 
 ## 쓰는 법
 

@@ -160,7 +160,7 @@ struct AgreementView: View {
         .accessibilityRemoveTraits(isOn ? [] : .isSelected)
     }
 
-    /// 보기. 누르면 Safari로 문서를 연다. 체크 값은 바꾸지 않는다.
+    /// 보기. 누르면 앱 안 Safari 시트로 문서를 연다. 체크 값은 바꾸지 않는다.
     /// 세로로 쌓을 때는 체크 원 오른쪽 글자 줄에 맞춰 들여 쓴다.
     private func viewButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {

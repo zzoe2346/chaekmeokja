@@ -126,6 +126,13 @@ class PrCheckTest(unittest.TestCase):
             self.assertTrue(need_label, path)
             self.assertTrue(lines(res, "FAIL", "block"), path)
 
+    def test_site_pages_are_privacy_block(self):
+        d = base()
+        d["files"].append({"filename": "site/privacy.html", "status": "modified", "patch": "@@ -1 +1 @@\n-a\n+b\n"})
+        res, need_label = run(d)
+        self.assertTrue(lines(res, "BLOCK", "privacy"), res.lines)
+        self.assertTrue(need_label)
+
     def test_block_path_with_approval_passes_without_new_label(self):
         d = base()
         d["pr"]["labels"] = [pr_check.APPROVED]
