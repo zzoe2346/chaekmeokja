@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// 사이트에 올리는 페이지 원본(`docs/legal/*.md`)이 필수 항목을 갖췄는지, 앱의 주소와 맞는지 본다.
-/// 문장을 통째로 비교하지 않고 필수 항목만 센다.
+/// 공개 페이지 원본(`site/*.html`)이 필수 항목을 갖췄는지, 앱의 주소와 맞는지 본다(SEO-177에서 `docs/legal/*.md`를 옮김).
+/// 문장을 통째로 비교하지 않고 필수 항목만 센다. html은 한 줄에 요소 하나다.
 @Suite
 struct LegalPagesTests {
-    /// 28조의8② 항목 줄(표 행 `| 항목 |`)
+    /// 28조의8② 항목 줄(표 행 `<tr><th>항목</th><td>`)
     private static let transferItems = [
         "받는 자",
         "나라",
@@ -24,21 +24,25 @@ struct LegalPagesTests {
     ]
 
     private static let email = "chaekmeokja@gmail.com"
-    private static let privacyURL = "https://jeongseonghun.com/chaekmeokja/privacy"
-    private static let termsURL = "https://jeongseonghun.com/chaekmeokja/terms"
-    private static let supportURL = "https://jeongseonghun.com/chaekmeokja/support"
+    private static let privacyURL = "https://chaekmeokja.jeongseonghun.com/privacy"
+    private static let termsURL = "https://chaekmeokja.jeongseonghun.com/terms"
+    private static let supportURL = "https://chaekmeokja.jeongseonghun.com/support"
+    private static let effectiveDateLine = "<p class=\"muted\">시행일: 2026-11-19</p>"
+
+    /// 옛 주소 조각. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
+    private static let oldAddress = "jeongseonghun.com" + "/chaekmeokja"
 
     @Test(
-        "LEGAL-01 V4 privacy.md: <a id=\"ai\"></a> 1번, 그 뒤 첫 ## 제목에 \"국외 이전\" / AI 절의 받는 자 넷 소절마다 28조의8② 항목 7개 / 대조군: \"나라\"를 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.md, support.md에 id=\"ai\" 0번"
+        "SEO-177 V6 (LEGAL-01 V4) privacy.html: <section id=\"ai\"> 1번, 그 안 첫 <h2> 줄에 \"국외 이전\" / AI 절의 받는 자 넷 <h3> 소절마다 28조의8② 항목 행 7개 / 대조군: \"나라\" 행을 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.html, support.html에 id=\"ai\" 0번"
     )
     func privacyAISectionHasTransferItems() throws {
-        let privacy = try Self.page("privacy.md")
+        let privacy = try Self.page("privacy.html")
 
-        #expect(Self.count(of: "<a id=\"ai\"></a>", in: privacy) == 1)
+        #expect(Self.count(of: "<section id=\"ai\">", in: privacy) == 1)
+        #expect(Self.count(of: "id=\"ai\"", in: privacy) == 1)
 
         let section = try #require(Self.aiSection(in: privacy))
-        let heading = try #require(section.first)
-        #expect(heading.hasPrefix("## "))
+        let heading = try #require(section.first { $0.contains("<h2") })
         #expect(heading.contains("국외 이전"))
 
         let subsections = Self.subsections(of: section)
@@ -52,19 +56,19 @@ struct LegalPagesTests {
 
         // 대조군: 검사 함수는 항목이 다 있는 소절은 통과시키고, "나라"가 빠진 소절은 거른다.
         let full = """
-            ### 받는 곳
-            | 항목 | 내용 |
-            | --- | --- |
-            | 받는 자 | 어떤 회사 |
-            | 나라 | 미국 |
-            | 보내는 것 | 문장 글자 |
-            | 목적 | 연관 문장 |
-            | 시기·방법 | 저장할 때. HTTPS |
-            | 보유 기간 | 처리 직후 삭제 |
-            | 거부 방법 | 아래 |
+            <h3>받는 곳</h3>
+            <table>
+            <tr><th>받는 자</th><td>어떤 회사</td></tr>
+            <tr><th>나라</th><td>미국</td></tr>
+            <tr><th>보내는 것</th><td>문장 글자</td></tr>
+            <tr><th>목적</th><td>연관 문장</td></tr>
+            <tr><th>시기·방법</th><td>저장할 때. HTTPS</td></tr>
+            <tr><th>보유 기간</th><td>처리 직후 삭제</td></tr>
+            <tr><th>거부 방법</th><td>아래</td></tr>
+            </table>
             """
         let withoutCountry = full.components(separatedBy: "\n")
-            .filter { !$0.hasPrefix("| 나라 |") }
+            .filter { !$0.contains("<tr><th>나라</th>") }
             .joined(separator: "\n")
         #expect(Self.missingItems(in: full).isEmpty)
         #expect(Self.missingItems(in: withoutCountry) == ["나라"])
@@ -72,17 +76,17 @@ struct LegalPagesTests {
         #expect(Self.count(of: "Summary in English", in: privacy) == 1)
 
         // 대조군: 앱이 여는 조각 #ai는 처리방침에만 있다.
-        let terms = try Self.page("terms.md")
-        let support = try Self.page("support.md")
+        let terms = try Self.page("terms.html")
+        let support = try Self.page("support.html")
         #expect(Self.count(of: "id=\"ai\"", in: terms) == 0)
         #expect(Self.count(of: "id=\"ai\"", in: support) == 0)
     }
 
     @Test(
-        "LEGAL-01 V5 privacy.md: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 시행일: 1번 / 대조군: terms.md에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
+        "SEO-177 V7 (LEGAL-01 V5) privacy.html: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 시행일: 1번 / 대조군: terms.html에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
     )
     func privacyHasRequiredFacts() throws {
-        let privacy = try Self.page("privacy.md")
+        let privacy = try Self.page("privacy.html")
 
         let atLeastOnce = [
             "7일",
@@ -101,7 +105,7 @@ struct LegalPagesTests {
         #expect(Self.count(of: "시행일:", in: privacy) == 1)
 
         // 대조군: 같은 셈이 약관에서는 "10일"을 찾지 않는다.
-        let terms = try Self.page("terms.md")
+        let terms = try Self.page("terms.html")
         #expect(Self.count(of: "10일", in: terms) == 0)
 
         for domain in ["privacy.claude.com", "voyageai.com", "developer.apple.com", "developers.cloudflare.com"] {
@@ -110,32 +114,33 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "LEGAL-02 V6 terms.md: 시행일 1번, 이메일 1번 이상 / support.md: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
+        "SEO-177 V8 (LEGAL-02 V6) terms.html: 시행일 1번, 이메일 1번 이상 / support.html: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴이고 <p class=\"muted\">시행일: 2026-11-19</p> 1줄 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
     )
     func termsAndSupportHaveRequiredFacts() throws {
-        let terms = try Self.page("terms.md")
+        let terms = try Self.page("terms.html")
         #expect(Self.count(of: "시행일", in: terms) == 1)
         #expect(Self.count(of: Self.email, in: terms) >= 1)
 
-        let support = try Self.page("support.md")
+        let support = try Self.page("support.html")
         for text in [Self.email, Self.privacyURL, Self.termsURL] {
             #expect(Self.count(of: text, in: support) >= 1, "\(text)")
         }
 
-        for name in ["privacy.md", "terms.md", "support.md"] {
+        for name in ["privacy.html", "terms.html", "support.html"] {
             let text = try Self.page(name)
             #expect(Self.hasValidEffectiveDate(text), "\(name)")
+            #expect(Self.count(of: Self.effectiveDateLine, in: text) == 1, "\(name)")
         }
 
         // 대조군: 검사 함수는 자리 값과 완전한 날짜만 통과시킨다.
-        #expect(Self.hasValidEffectiveDate("# 제목\n\n- 시행일: YYYY-MM-DD\n"))
-        #expect(Self.hasValidEffectiveDate("# 제목\n\n- 시행일: 2026-11-20\n"))
-        #expect(!Self.hasValidEffectiveDate("# 제목\n\n- 시행일: 2026-11\n"))
-        #expect(!Self.hasValidEffectiveDate("# 제목\n\n본문만 있음\n"))
+        #expect(Self.hasValidEffectiveDate("<h1>제목</h1>\n<p class=\"muted\">시행일: YYYY-MM-DD</p>\n"))
+        #expect(Self.hasValidEffectiveDate("<h1>제목</h1>\n<p class=\"muted\">시행일: 2026-11-20</p>\n"))
+        #expect(!Self.hasValidEffectiveDate("<h1>제목</h1>\n<p class=\"muted\">시행일: 2026-11</p>\n"))
+        #expect(!Self.hasValidEffectiveDate("<h1>제목</h1>\n<p>본문만 있음</p>\n"))
     }
 
     @Test(
-        "LEGAL-04 V8 Info.plist PrivacyURL·TermsURL·SupportURL이 jeongseonghun.com/chaekmeokja/privacy·terms·support이고 support.md의 처리방침·약관 링크와 같다"
+        "SEO-177 V9 (LEGAL-04 V8) Info.plist PrivacyURL·TermsURL·SupportURL이 https://chaekmeokja.jeongseonghun.com/privacy·terms·support이고 support.html의 <a href> 처리방침·약관 링크와 같다 / terms.html·support.html에 처리방침 주소#ai 링크 1번 이상"
     )
     func infoPlistLinksMatchSupportPage() throws {
         let privacy = try #require(Bundle.main.object(forInfoDictionaryKey: "PrivacyURL") as? String)
@@ -146,9 +151,36 @@ struct LegalPagesTests {
         #expect(terms == Self.termsURL)
         #expect(support == Self.supportURL)
 
-        let page = try Self.page("support.md")
-        #expect(Self.count(of: "](\(privacy))", in: page) >= 1)
-        #expect(Self.count(of: "](\(terms))", in: page) >= 1)
+        let page = try Self.page("support.html")
+        #expect(Self.count(of: "<a href=\"\(privacy)\">", in: page) >= 1)
+        #expect(Self.count(of: "<a href=\"\(terms)\">", in: page) >= 1)
+
+        for name in ["terms.html", "support.html"] {
+            let text = try Self.page(name)
+            #expect(Self.count(of: "href=\"\(privacy)#ai\"", in: text) >= 1, "\(name)")
+        }
+    }
+
+    @Test(
+        "SEO-177 V10 (LEGAL-04) 옛 주소(jeongseonghun.com 아래 /chaekmeokja 경로)가 ios/·site/·docs/의 글 파일에 0번 / 대조군: 같은 훑기가 새 주소 chaekmeokja.jeongseonghun.com을 ios/와 site/에서 1번 이상 찾고, 옛 주소를 넣은 글에서는 1번 센다"
+    )
+    func oldAddressIsGone() throws {
+        var oldHits: [String] = []
+        var newHits: [String: Int] = [:]
+        for folder in ["ios", "site", "docs"] {
+            for (path, text) in try Self.textFiles(in: folder) {
+                if Self.count(of: Self.oldAddress, in: text) > 0 {
+                    oldHits.append(path)
+                }
+                newHits[folder, default: 0] += Self.count(of: "chaekmeokja.jeongseonghun.com", in: text)
+            }
+        }
+        #expect(oldHits.isEmpty, "\(oldHits)")
+
+        // 대조군: 훑기가 실제로 파일을 읽는다(프로젝트 설정과 html의 새 주소를 찾는다).
+        #expect(newHits["ios", default: 0] >= 1)
+        #expect(newHits["site", default: 0] >= 1)
+        #expect(Self.count(of: Self.oldAddress, in: "주소는 https://\(Self.oldAddress)/privacy") == 1)
     }
 
     // MARK: - 페이지 읽기
@@ -160,31 +192,56 @@ struct LegalPagesTests {
             .deletingLastPathComponent()  // 저장소 루트
     }
 
-    /// `docs/legal/` 아래 페이지 하나
+    /// `site/` 아래 페이지 하나
     private static func page(_ name: String) throws -> String {
-        try String(contentsOf: repoRoot.appendingPathComponent("docs/legal/\(name)"), encoding: .utf8)
+        try String(contentsOf: repoRoot.appendingPathComponent("site/\(name)"), encoding: .utf8)
     }
 
     private static func count(of needle: String, in text: String) -> Int {
         text.components(separatedBy: needle).count - 1
     }
 
-    // MARK: - 절과 소절
-
-    /// `<a id="ai"></a>` 다음 첫 `## ` 제목부터 다음 `## ` 제목 전까지의 줄. 첫 줄이 그 제목이다.
-    private static func aiSection(in text: String) -> [String]? {
-        let lines = text.components(separatedBy: "\n")
-        guard let anchor = lines.firstIndex(where: { $0.contains("<a id=\"ai\"></a>") }) else { return nil }
-        guard let start = lines[(anchor + 1)...].firstIndex(where: { $0.hasPrefix("## ") }) else { return nil }
-        let end = lines[(start + 1)...].firstIndex(where: { $0.hasPrefix("## ") }) ?? lines.endIndex
-        return Array(lines[start..<end])
+    /// 저장소 루트 기준 폴더 아래 UTF-8로 읽히는 파일(경로, 글). 숨은 폴더와 빌드 결과(`build`, `DerivedData`)는 뺀다.
+    private static func textFiles(in folder: String) throws -> [(String, String)] {
+        let base = repoRoot.appendingPathComponent(folder)
+        let enumerator = try #require(
+            FileManager.default.enumerator(
+                at: base,
+                includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey],
+                options: [.skipsHiddenFiles]
+            )
+        )
+        var result: [(String, String)] = []
+        for case let url as URL in enumerator {
+            let values = try url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
+            if values.isDirectory == true {
+                if ["build", "DerivedData", ".build"].contains(url.lastPathComponent) {
+                    enumerator.skipDescendants()
+                }
+                continue
+            }
+            if (values.fileSize ?? 0) > 5_000_000 { continue }
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
+            result.append((url.path, text))
+        }
+        return result
     }
 
-    /// `### ` 제목마다 나눈 소절 글. 제목 줄을 포함한다.
+    // MARK: - 절과 소절
+
+    /// `<section id="ai">` 줄 다음부터 첫 `</section>` 줄 전까지의 줄.
+    private static func aiSection(in text: String) -> [String]? {
+        let lines = text.components(separatedBy: "\n")
+        guard let start = lines.firstIndex(where: { $0.contains("<section id=\"ai\">") }) else { return nil }
+        let end = lines[(start + 1)...].firstIndex(where: { $0.contains("</section>") }) ?? lines.endIndex
+        return Array(lines[(start + 1)..<end])
+    }
+
+    /// `<h3` 줄마다 나눈 소절 글. 제목 줄을 포함한다.
     private static func subsections(of lines: [String]) -> [String] {
         var result: [[String]] = []
         for line in lines {
-            if line.hasPrefix("### ") {
+            if line.contains("<h3") {
                 result.append([line])
             } else if !result.isEmpty {
                 result[result.count - 1].append(line)
@@ -193,28 +250,30 @@ struct LegalPagesTests {
         return result.map { $0.joined(separator: "\n") }
     }
 
-    /// 소절의 `| 받는 자 |` 행
+    /// 소절의 `<tr><th>받는 자</th><td>` 행
     private static func recipientRow(of subsection: String) -> String? {
-        subsection.components(separatedBy: "\n").first { $0.hasPrefix("| 받는 자 |") }
+        subsection.components(separatedBy: "\n").first { $0.contains("<tr><th>받는 자</th><td>") }
     }
 
-    /// 소절에 표 행(`| 항목 |`)이 없는 28조의8② 항목들. 순서는 `transferItems` 그대로.
+    /// 소절에 표 행(`<tr><th>항목</th><td>`)이 없는 28조의8② 항목들. 순서는 `transferItems` 그대로.
     private static func missingItems(in subsection: String) -> [String] {
         let lines = subsection.components(separatedBy: "\n")
         return transferItems.filter { item in
-            !lines.contains { $0.hasPrefix("| \(item) |") }
+            !lines.contains { $0.contains("<tr><th>\(item)</th><td>") }
         }
     }
 
     // MARK: - 시행일
 
-    /// "시행일:" 줄이 하나이고 값이 자리 값 `YYYY-MM-DD`이거나 `\d{4}-\d{2}-\d{2}` 꼴이면 참.
+    /// "시행일:" 줄이 하나이고 값(다음 `<` 전까지)이 자리 값 `YYYY-MM-DD`이거나 `\d{4}-\d{2}-\d{2}` 꼴이면 참.
     private static func hasValidEffectiveDate(_ text: String) -> Bool {
         let lines = text.components(separatedBy: "\n").filter { $0.contains("시행일:") }
         guard lines.count == 1, let line = lines.first,
             let marker = line.range(of: "시행일:")
         else { return false }
-        let value = line[marker.upperBound...].trimmingCharacters(in: .whitespaces)
+        let rest = line[marker.upperBound...]
+        let raw = rest.firstIndex(of: "<").map { rest[..<$0] } ?? rest
+        let value = raw.trimmingCharacters(in: .whitespaces)
         if value == "YYYY-MM-DD" { return true }
         return value.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil
     }
