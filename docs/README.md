@@ -1,11 +1,12 @@
 # 책먹자 문서
 
-이 폴더에는 두 가지만 둡니다.
+이 폴더에는 설계 결정만 둡니다.
 
 | 폴더 | 무엇 |
 | --- | --- |
 | `decisions/` | 대안을 비교해 고른 설계 결정(ADR). 한 결정당 한 파일. 목록은 `decisions/README.md` |
-| `legal/` | 사이트(jeongseonghun.com/chaekmeokja)에 올리는 처리방침·약관·지원 페이지 원본. 사이트에는 복사본 |
+
+처리방침·약관·지원 페이지 원본은 저장소 루트 `site/`(정적 HTML, chaekmeokja.jeongseonghun.com)에 있습니다.
 
 그 밖의 것(Linear, `server/openapi.yaml`, `.claude/rules/`, `CONTRIBUTING.md`, `ops/README.md`)이 어디 있는지는 `.claude/rules/docs.md` "한 사실은 한 곳에" 표가 기준입니다. 구성도는 루트 `README.md` "구성".
 

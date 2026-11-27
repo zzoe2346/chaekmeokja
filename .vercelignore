@@ -1,0 +1,4 @@
+# Vercel에는 site/만 보낸다(SEO-177)
+/*
+!site
+!vercel.json

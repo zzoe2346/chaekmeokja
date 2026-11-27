@@ -90,6 +90,7 @@ BLOCK_PATHS = [
     ("privacy", r'^ios/Config/Info\.plist$'),
     ("privacy", r'\.entitlements$'),
     ("privacy", r'^docs/legal/'),
+    ("privacy", r'^site/'),
     ("checks", r'^\.github/'),
     ("checks", r'^\.claude/'),
     ("checks", r'^scripts/'),
