@@ -12,7 +12,7 @@ struct AgreementRowChevronTests {
     private static let viewPath = "Chaekmeokja/Features/Agreement/AgreementView.swift"
 
     @Test(
-        "SEO-179 V2 가입 동의 줄 이름 → 카탈로그 agreement.agreeTerms \"이용약관 동의\", agreement.agreePrivacy \"개인정보 처리방침 동의\", AgreementView에 \"이용약관에 동의해요\"·\"개인정보 처리방침에 동의해요\" 0번(글자, 쓰인 심볼 값), .agreementView 0번, 문자열 글자에 \"보기\" 0번 / 대조군: \"이용약관 동의\"·\"개인정보 처리방침 동의\" 1번씩, \"보기\"가 든 쓰인 값은 접근성 이름 \"이용약관 보기\"·\"개인정보 처리방침 보기\" 둘뿐"
+        "SEO-179 V2 가입 동의 줄 이름 → 카탈로그 값 \"이용약관 동의\"·\"개인정보 처리방침 동의\", AgreementView에 옛 이름 둘과 .agreementView·글자 \"보기\" 0번 / 대조군: 새 이름 1번씩, \"보기\"가 든 값은 접근성 이름 둘뿐"
     )
     func rowNamesAreShortAndViewTextIsGone() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -51,7 +51,7 @@ struct AgreementRowChevronTests {
     }
 
     @Test(
-        "SEO-179 V4 이용약관 줄 꺾쇠 → 앱 안 시트에 /terms, 개인정보 처리방침 줄 꺾쇠 → /privacy, 시스템 opener 0번, 두 체크 값 그대로 / viewButton 본문에 Image(systemName: \"chevron.right\") 1번, termsAgreed·privacyAgreed 0번, viewButton(action: model.openTerms)·(action: model.openPrivacy) 1번씩이고 체크 버튼의 label: 안이 아님 / 대조군: 체크(termsAgreed·privacyAgreed 바꿈) → 체크만 바뀌고 시트 그대로"
+        "SEO-179 V4 줄 꺾쇠 → 앱 안 시트에 /terms·/privacy, 시스템 0번, 체크 값 그대로, viewButton 본문에 chevron.right 1번·체크 값 0번, 체크 버튼 label: 밖 / 대조군: 체크를 바꾸면 체크만 바뀌고 시트 그대로"
     )
     func chevronOpensDocumentAndRestTogglesCheck() async throws {
         let storage = TestDefaults()
@@ -101,7 +101,7 @@ struct AgreementRowChevronTests {
     }
 
     @Test(
-        "SEO-179 V5 꺾쇠 VoiceOver 이름 → 카탈로그 agreement.viewTerms \"이용약관 보기\", agreement.viewPrivacy \"개인정보 처리방침 보기\", viewButton(action: model.openTerms) 식에 .agreementViewTerms, openPrivacy 식에 .agreementViewPrivacy / viewButton 본문에 chevron.right, 누를 영역 너비·높이 DSSpacing.tapMin(44) 이상"
+        "SEO-179 V5 꺾쇠 VoiceOver 이름 → \"이용약관 보기\"·\"개인정보 처리방침 보기\"가 각 viewButton 식에 붙음, viewButton 본문에 chevron.right, 누를 영역 너비·높이 DSSpacing.tapMin(44) 이상"
     )
     func chevronHasNameAndTapArea() throws {
         let catalog = try CopySupport.loadCatalog()
