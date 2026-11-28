@@ -1118,7 +1118,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "개인정보 처리방침에 동의해요"
+            "value" : "개인정보 처리방침 동의"
           }
         }
       }
@@ -1129,7 +1129,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이용약관에 동의해요"
+            "value" : "이용약관 동의"
           }
         }
       }
@@ -1229,17 +1229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "약관이 바뀌었어요. 확인하고 다시 시작하기를 눌러 주세요"
-          }
-        }
-      }
-    },
-    "agreement.view" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보기"
           }
         }
       }
