@@ -9,12 +9,12 @@ import UIKit
 @MainActor
 struct SettingsContactMailTests {
     @Test(
-        "SEO-153 V1 설정 › 도움말 → 화면 글자에 \"문의하기\" 0번, \"개발자와 소통하기\" 줄 1번, 그 아래 \"기능 건의, 버그 제보 다 좋아요!\"가 DSColor.inkSecondary"
+        "SEO-153 V1 설정 › 도움말 → 화면 글자에 \"문의하기\" 0번, \"개발자와 소통하기\" 줄 1번, 그 아래 \"기능 건의, 버그 제보 다 좋아요\"가 DSColor.inkSecondary"
     )
     func helpSectionShowsContactRowWithCaption() throws {
         let symbols = try MovedCopy.symbolValues()
         #expect(symbols["settingsContact"] == ["개발자와 소통하기"])
-        #expect(symbols["settingsContactCaption"] == ["기능 건의, 버그 제보 다 좋아요!"])
+        #expect(symbols["settingsContactCaption"] == ["기능 건의, 버그 제보 다 좋아요"])
 
         let view = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsView.swift")
         let help = try #require(
