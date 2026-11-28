@@ -3,7 +3,6 @@ import SwiftUI
 
 /// 독서 중(S05, `v2-Reading`). 시안의 닫기 버튼은 두지 않는다(SES-03).
 /// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"(SEO-181)다. 시스템 손짓으로는 닫지 않는다.
-/// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"(SEO-181)다. 시스템 손짓으로는 닫지 않는다.
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase
