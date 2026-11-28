@@ -5,6 +5,9 @@ import SwiftUI
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppModel.self) private var appModel
+    /// try SEO-109: 사진이 있을 때 취소 확인
+    @State private var showsCancelConfirm = false
     /// 시계 글자 크기. 큰 글자 설정을 따라 커진다(H-12).
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize = 64.0
 
@@ -13,6 +16,15 @@ struct ReadingView: View {
     }
 
     var body: some View {
+        NavigationStack { content }
+    }
+
+    /// try SEO-109: 더 보기 메뉴의 독서 취소
+    private func cancelReading() {
+        appModel.dismissSession()
+    }
+
+    private var content: some View {
         VStack(spacing: DSSpacing.s4) {
             // 큰 글자에서 제목과 사진 수가 겹치지 않게 위아래로 둔다(H-12).
             VStack(spacing: DSSpacing.s1) {
@@ -78,6 +90,22 @@ struct ReadingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
         .interactiveDismissDisabled()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("더 보기", systemImage: "ellipsis") {
+                    Button("이 독서 취소", systemImage: "xmark.circle", role: .destructive) {
+                        if (model.photoCount ?? 0) > 0 { showsCancelConfirm = true } else { cancelReading() }
+                    }
+                }
+                .disabled(model.isEnding)
+            }
+        }
+        .alert("이 독서를 취소할까요?", isPresented: $showsCancelConfirm) {
+            Button("취소하고 지우기", role: .destructive) { cancelReading() }
+            Button("계속 읽기", role: .cancel) {}
+        } message: {
+            Text("찍은 사진 \(model.photoCount ?? 0)장도 함께 지워져요")
+        }
         .task { await model.onAppear() }
         .task { await model.watchUploads() }
         .fullScreenCover(
