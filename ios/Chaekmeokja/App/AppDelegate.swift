@@ -46,20 +46,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         appModel?.didFailToRegisterForRemoteNotifications()
     }
 
+    // async 모양이 아니라 completion handler 모양을 쓴다. nonisolated async 모양은 completion을 메인 스레드 밖에서 부르고,
+    // 그러면 푸시로 앱을 열 때 UIKit이 "Call must be made on main thread"로 앱을 끈다(SEO-178). 둘 다 메인에서 부른다.
+
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        Self.foregroundPresentation
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        Task { @MainActor in completionHandler(Self.foregroundPresentation) }
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        let userInfo = response.notification.request.content.userInfo
-        let route = ReviewCardRoute(userInfo: userInfo)
-        await MainActor.run {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        let route = ReviewCardRoute(userInfo: response.notification.request.content.userInfo)
+        Task { @MainActor in
+            defer { completionHandler() }
             guard let route else { return }
             guard let appModel else {
                 pendingRoute = route
