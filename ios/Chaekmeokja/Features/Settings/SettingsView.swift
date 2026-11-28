@@ -140,10 +140,10 @@ private struct SettingsContent: View {
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
             Section(String(localized: .settingsHelp)) {
                 Group {
-                    // 앱 밖으로 나가는 줄은 바깥 화살표, 안으로 들어가는 줄은 꺾쇠(QA6-08).
-                    externalRow(String(localized: .settingsTerms)) { model.openTerms() }
-                    externalRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
-                    externalRow(String(localized: .settingsSupport)) { model.openSupport() }
+                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다(SEO-179). 앞 셋은 앱 안 시트로 연다(SEO-177).
+                    sheetRow(String(localized: .settingsTerms)) { model.openTerms() }
+                    sheetRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
+                    sheetRow(String(localized: .settingsSupport)) { model.openSupport() }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
                     NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
                 }
@@ -190,13 +190,13 @@ private struct SettingsContent: View {
 }
 
 extension SettingsContent {
-    /// 앱 밖(브라우저, 메일)으로 여는 줄. 오른쪽에 바깥 화살표.
-    fileprivate func externalRow(_ title: String, action: @escaping () -> Void) -> some View {
+    /// 앱 안 시트로 문서를 여는 줄. 오른쪽 꺾쇠는 옆 `NavigationLink` 줄의 꺾쇠와 같게 그린다.
+    fileprivate func sheetRow(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
                 Text(title)
                 Spacer()
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DSColor.inkTertiary)
                     .accessibilityHidden(true)

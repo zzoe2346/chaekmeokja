@@ -148,7 +148,7 @@ struct CopyMovedSourceTests {
             #expect(MovedCopy.count(of: text, in: view) == 0, "\(text)")
         }
         // 대조군: 같은 셈이 남은 동의 줄의 값은 찾는다.
-        #expect(MovedCopy.shownCount(of: "이용약관에 동의해요", in: view, symbols: symbols) == 1)
+        #expect(MovedCopy.shownCount(of: "이용약관 동의", in: view, symbols: symbols) == 1)
 
         let model = try MovedCopy.read("Chaekmeokja/Features/Agreement/AgreementModel.swift")
         for text in ["ageConfirmed", "aiAgreed", "openAIProcessing"] {
