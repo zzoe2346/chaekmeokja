@@ -58,7 +58,7 @@ struct PushTapDelegateTests {
     }
 
     @Test(
-        "SEO-178 앱이 뒤에 떠 있는 .main에서 { highlightId: \"hl_1\", reviewId: \"rv_1\" } 푸시 누름 → completion handler가 메인 스레드에서 불림, reviewCard hl_1·rv_1. 대조군: { highlightId: \"abc\" } → completion 메인, reviewCard nil / .signIn에서 hl_1 누름 → completion 메인, reviewCard nil, state .signIn",
+        "SEO-178 앱이 뒤에 떠 있는 .main에서 hl_1·rv_1 푸시 누름 → completion 메인, reviewCard hl_1·rv_1. 대조군: highlightId abc → completion 메인, reviewCard nil / .signIn에서 hl_1 → completion 메인, reviewCard nil, state .signIn",
         .timeLimit(.minutes(1))
     )
     func backgroundTapOpensCardOnlyWhenSignedIn() async throws {
