@@ -9,7 +9,7 @@ import Testing
 @MainActor
 struct SettingsHelpChevronTests {
     @Test(
-        "SEO-179 V1 설정 › 도움말 → SettingsView(주석 뺌)에 \"arrow.up.right\" 0번, \"chevron.right\" 1번 이상, 도움말 섹션에 이용약관·개인정보 처리방침·문의하기·오픈소스 라이선스 줄 1번씩 / 대조군: 이용약관·개인정보 처리방침·문의하기 → 앱 안 시트에 /terms·/privacy·/support 차례로, 시스템 opener 0번"
+        "SEO-179 V1 설정 › 도움말 → SettingsView(주석 뺌)에 \"arrow.up.right\" 0번, \"chevron.right\" 1번 이상, 도움말 섹션에 이용약관·개인정보 처리방침·오픈소스 라이선스 줄 1번씩 / 대조군: 이용약관·개인정보 처리방침 → 앱 안 시트에 /terms·/privacy 차례로, 시스템 opener 0번"
     )
     func helpRowsEndWithChevronAndOpenInApp() throws {
         let view = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsView.swift")
@@ -19,7 +19,7 @@ struct SettingsHelpChevronTests {
         let help = try #require(
             MovedCopy.block(after: "Section(String(localized: .settingsHelp))", in: view),
             "도움말 섹션을 찾지 못했다")
-        for symbol in [".settingsTerms)", ".settingsPrivacy)", ".settingsSupport)", ".settingsOpenSourceLicenses)"] {
+        for symbol in [".settingsTerms)", ".settingsPrivacy)", ".settingsOpenSourceLicenses)"] {
             #expect(MovedCopy.count(of: symbol, in: help) == 1, "\(symbol)")
         }
 
@@ -31,12 +31,10 @@ struct SettingsHelpChevronTests {
 
         settings.openTerms()
         settings.openPrivacy()
-        settings.openSupport()
         #expect(
             harness.pages.urls == [
                 URL(string: "https://chaekmeokja.jeongseonghun.com/terms"),
                 URL(string: "https://chaekmeokja.jeongseonghun.com/privacy"),
-                URL(string: "https://chaekmeokja.jeongseonghun.com/support"),
             ]
         )
         #expect(harness.system.openedURLs.isEmpty)

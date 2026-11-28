@@ -4599,6 +4599,83 @@
         }
       }
     },
+    "settings.contact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발자와 소통하기"
+          }
+        }
+      }
+    },
+    "settings.contact.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\n\n\n---\n앱 버전: %1$@\n기기: %2$@\niOS %3$@"
+          }
+        }
+      }
+    },
+    "settings.contact.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기능 건의, 버그 제보 다 좋아요"
+          }
+        }
+      }
+    },
+    "settings.contact.copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 복사"
+          }
+        }
+      }
+    },
+    "settings.contact.no.mail.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 주소로 메일을 보내 주세요.\n%@"
+          }
+        }
+      }
+    },
+    "settings.contact.no.mail.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일을 보낼 수 없어요"
+          }
+        }
+      }
+    },
+    "settings.contact.subject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[책먹자] 개발자와 소통하기"
+          }
+        }
+      }
+    },
     "settings.deleteAccount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4892,17 +4969,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오후 %1$lld:%2$@"
-          }
-        }
-      }
-    },
-    "settings.support" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문의하기"
           }
         }
       }

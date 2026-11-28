@@ -1,5 +1,6 @@
 import APIClient
 import Foundation
+import MessageUI
 import Observation
 import UIKit
 import UserNotifications
@@ -35,6 +36,11 @@ final class SettingsModel {
     /// 로그아웃이 막힌 사진 수. nil이면 알림이 없다.
     private(set) var logoutBlockedCount: Int?
 
+    /// '개발자와 소통하기'의 앱 안 메일 작성 창.
+    private(set) var isMailComposePresented = false
+    /// 메일 계정이 없을 때 주소와 "주소 복사"를 보이는 알림.
+    private(set) var isNoMailAlertPresented = false
+
     static var permissionBannerText: String { String(localized: .settingsPermissionBanner) }
 
     private let meAPI: any MeAPI
@@ -47,6 +53,9 @@ final class SettingsModel {
     /// app-config `reviewTimeStepMinutes`. 없으면 1분 단위(코드에 정책 숫자를 두지 않는다).
     private let reviewTimeStepMinutes: Int?
     private let logout: @MainActor () async -> LogoutResult
+    /// 기기에 메일 계정이 있는지. 테스트는 가짜 답을 넣는다.
+    private let canSendMail: @MainActor () -> Bool
+    private let pasteboard: UIPasteboard
 
     /// 서버가 마지막으로 확인한 값. 실패하면 화면을 이 값으로 되돌린다.
     @ObservationIgnored private var confirmed = UserSettings()
@@ -63,9 +72,13 @@ final class SettingsModel {
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
         registerPush: @escaping @MainActor () -> Void = {},
         reviewTimeStepMinutes: Int? = nil,
-        logout: @escaping @MainActor () async -> LogoutResult = { .done }
+        logout: @escaping @MainActor () async -> LogoutResult = { .done },
+        canSendMail: @escaping @MainActor () -> Bool = { MFMailComposeViewController.canSendMail() },
+        pasteboard: UIPasteboard = .general
     ) {
         self.logout = logout
+        self.canSendMail = canSendMail
+        self.pasteboard = pasteboard
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
         self.notificationAuthorizer = notificationAuthorizer
         self.registerPush = registerPush
@@ -306,11 +319,78 @@ final class SettingsModel {
 
     func openTerms() { open(infoKey: "TermsURL") }
     func openPrivacy() { open(infoKey: "PrivacyURL") }
-    func openSupport() { open(infoKey: "SupportURL") }
 
     private func open(infoKey: String) {
         guard let url = AppLinks.url(forInfoKey: infoKey, in: bundle) else { return }
         urlOpener.open(url)
+    }
+
+    // MARK: 개발자와 소통하기 (SEO-153)
+
+    /// 받는 주소. Info.plist `SupportEmail` 한 곳에만 둔다(site/support.html의 주소와 같은지 테스트가 본다).
+    var contactAddress: String {
+        bundle.object(forInfoDictionaryKey: "SupportEmail") as? String ?? ""
+    }
+
+    /// 작성 창에 미리 채우는 값. 본문에는 앱 버전(바닥글과 같은 값)·기기 모델·iOS 버전만 넣는다.
+    /// 계정 이메일·사용자 식별자·토큰은 넣지 않는다.
+    var contactMail: ContactMailDraft {
+        ContactMailDraft(
+            recipient: contactAddress,
+            subject: String(localized: .settingsContactSubject),
+            body: ContactMailDraft.body(
+                appVersion: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+                deviceModel: ContactMailDraft.deviceModel,
+                systemVersion: UIDevice.current.systemVersion
+            )
+        )
+    }
+
+    /// '개발자와 소통하기' 줄. 메일 계정이 있으면 작성 창, 없으면 주소 알림.
+    func contactDeveloper() {
+        if canSendMail() {
+            isMailComposePresented = true
+        } else {
+            isNoMailAlertPresented = true
+        }
+    }
+
+    /// 보내거나 취소해 작성 창이 닫혔을 때.
+    func dismissMailCompose() {
+        isMailComposePresented = false
+    }
+
+    func dismissNoMailAlert() {
+        isNoMailAlertPresented = false
+    }
+
+    /// 알림의 "주소 복사".
+    func copyContactAddress() {
+        pasteboard.string = contactAddress
+    }
+}
+
+/// '개발자와 소통하기' 메일 작성 창에 미리 채우는 값.
+struct ContactMailDraft: Equatable {
+    let recipient: String
+    let subject: String
+    let body: String
+
+    /// 사용자가 쓸 빈 줄 뒤에 앱 버전·기기 모델·iOS 버전.
+    static func body(appVersion: String, deviceModel: String, systemVersion: String) -> String {
+        String(localized: .settingsContactBody(appVersion, deviceModel, systemVersion))
+    }
+
+    /// 하드웨어 식별자("iPhone17,3"). `UIDevice.model`은 "iPhone"만 준다.
+    static var deviceModel: String {
+        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] {
+            return "\(simulated) Simulator"
+        }
+        var system = utsname()
+        uname(&system)
+        return withUnsafeBytes(of: system.machine) { bytes in
+            String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+        }
     }
 }
 

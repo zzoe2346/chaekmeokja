@@ -31,7 +31,7 @@ struct InAppURLOpenerTests {
     }
 
     @Test(
-        "SEO-177 V2 설정의 이용약관·개인정보 처리방침·지원 → 앱 안 시트에 차례로 셋, 시스템 0번 / 대조군: 같은 AppModel의 App Store → 시스템으로 AppStoreURL, 앱 안 그대로"
+        "SEO-177 V2 설정의 이용약관·개인정보 처리방침 → 앱 안 시트에 차례로 둘, 시스템 0번 / 대조군: 같은 AppModel의 App Store → 시스템으로 AppStoreURL, 앱 안 그대로"
     )
     func settingsOpensLegalPagesInAppAndAppStoreOutside() async throws {
         let storage = TestDefaults()
@@ -41,12 +41,10 @@ struct InAppURLOpenerTests {
 
         settings.openTerms()
         settings.openPrivacy()
-        settings.openSupport()
         #expect(
             harness.pages.urls == [
                 InAppURLOpenerFixtures.terms,
                 InAppURLOpenerFixtures.privacy,
-                InAppURLOpenerFixtures.support,
             ]
         )
         #expect(harness.system.openedURLs.isEmpty)
@@ -56,7 +54,7 @@ struct InAppURLOpenerTests {
         let appStore = try #require(URL(string: appStoreValue))
         harness.model.openAppStore()
         #expect(harness.system.openedURLs == [appStore])
-        #expect(harness.pages.urls.count == 3)
+        #expect(harness.pages.urls.count == 2)
     }
 
     @Test(

@@ -95,26 +95,21 @@ struct SettingsScreenTests {
     }
 
     @Test(
-        "SET-06 V4 이용약관·개인정보 처리방침·문의하기 → 연 주소가 Info.plist TermsURL·PrivacyURL·SupportURL. 버전 줄이 CFBundleShortVersionString"
+        "SET-06 V4 이용약관·개인정보 처리방침 → 연 주소가 Info.plist TermsURL·PrivacyURL. 버전 줄이 CFBundleShortVersionString"
     )
     func helpRowsOpenInfoPlistLinksAndShowVersion() async throws {
         let harness = await SettingsScreenHarness.loaded(SettingsScreenFixtures.me())
 
         let termsValue = try #require(Bundle.main.object(forInfoDictionaryKey: "TermsURL") as? String)
         let privacyValue = try #require(Bundle.main.object(forInfoDictionaryKey: "PrivacyURL") as? String)
-        let supportValue = try #require(Bundle.main.object(forInfoDictionaryKey: "SupportURL") as? String)
         let terms = try #require(URL(string: termsValue))
         let privacy = try #require(URL(string: privacyValue))
-        let support = try #require(URL(string: supportValue))
 
         harness.model.openTerms()
         #expect(harness.urlOpener.openedURLs == [terms])
 
         harness.model.openPrivacy()
         #expect(harness.urlOpener.openedURLs == [terms, privacy])
-
-        harness.model.openSupport()
-        #expect(harness.urlOpener.openedURLs == [terms, privacy, support])
 
         let version = try #require(
             Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
