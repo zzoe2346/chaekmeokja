@@ -133,7 +133,7 @@ public class SessionService implements Sessions {
 
 	/**
 	 * 열린 세션을 기록 없이 지운다(SEO-180). 만료 세션을 먼저 닫으므로 자동 종료된 세션도 409다.
-	 * 세션 행을 잠근 뒤({@link #addPhoto}와 같은 순서) {@link SessionsDeleting}을 내 사진·작업을 지우고 원본 키를
+	 * 세션 행을 잠근 뒤({@link #addPhoto}와 같은 순서) {@link SessionsDeleting}을 낸다. 받은 모듈이 사진·작업을 지우고 원본 키를
 	 * {@code storage_deletions}에 남긴 다음 세션 행을 지운다. 책의 상태·마지막 읽은 시각은 되돌리지 않는다.
 	 *
 	 * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 끝난 세션이면 409 SESSION_CLOSED
