@@ -25,17 +25,20 @@ import com.chaekmeokja.session.ReviewedSession;
 import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
+import com.chaekmeokja.session.SessionsDeleting;
 import com.chaekmeokja.session.domain.ReadingSession;
 import com.chaekmeokja.session.domain.SessionRepository;
 import com.chaekmeokja.session.domain.SessionStatus;
 import com.chaekmeokja.user.UserAccounts;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 독서 세션 시작·조회·끝({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end}). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
+ * 독서 세션 시작·조회·끝·취소({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
+ * {@code POST /sessions/{id}/cancel}). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
  * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04). 다른 모듈에는 {@link Sessions}로 보인다.
  */
 @Service
@@ -56,14 +59,17 @@ public class SessionService implements Sessions {
 
 	private final Clock clock;
 
+	private final ApplicationEventPublisher events;
+
 	SessionService(SessionRepository sessions, Books books, UserAccounts userAccounts, PublicIdGenerator ids,
-			PolicyProperties policies, Clock clock) {
+			PolicyProperties policies, Clock clock, ApplicationEventPublisher events) {
 		this.sessions = sessions;
 		this.books = books;
 		this.userAccounts = userAccounts;
 		this.ids = ids;
 		this.policies = policies;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	/**
@@ -123,6 +129,28 @@ public class SessionService implements Sessions {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		session.end(requested, clock.instant(), policies.sessionAutoEndAfter());
 		return view(session);
+	}
+
+	/**
+	 * 열린 세션을 기록 없이 지운다(SEO-180). 만료 세션을 먼저 닫으므로 자동 종료된 세션도 409다.
+	 * 세션 행을 잠근 뒤({@link #addPhoto}와 같은 순서) {@link SessionsDeleting}을 낸다. 받은 모듈이 사진·작업을 지우고 원본 키를
+	 * {@code storage_deletions}에 남긴 다음 세션 행을 지운다. 책의 상태·마지막 읽은 시각은 되돌리지 않는다.
+	 *
+	 * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 끝난 세션이면 409 SESSION_CLOSED
+	 */
+	@Transactional
+	public void cancel(String userPublicId, String sessionPublicId) {
+		long userId = userId(userPublicId);
+		closeExpired(userId);
+		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (session.status() != SessionStatus.OPEN) {
+			throw new BusinessException(ErrorCode.SESSION_CLOSED);
+		}
+		// 세션의 데이터를 가진 모듈(photo·action)이 같은 트랜잭션에서 먼저 지운다
+		events.publishEvent(new SessionsDeleting(List.of(session.id())));
+		sessions.delete(session);
+		sessions.flush();
 	}
 
 	@Override

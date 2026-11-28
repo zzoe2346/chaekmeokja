@@ -972,6 +972,28 @@ paths:
       - bearerAuth: []
       tags:
       - action-suggestion-controller
+  /sessions/{sessionId}/cancel:
+    post:
+      operationId: sessionCancel
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - session-controller
   /sessions/{sessionId}/end:
     post:
       operationId: sessionEnd
