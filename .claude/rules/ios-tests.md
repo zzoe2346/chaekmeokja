@@ -14,6 +14,7 @@ paths:
 ## Known pitfalls
 
 - **테스트도 `swift format lint --strict`를 지난다**: 긴 `@Test` 이름이 줄 길이에 걸린다. 테스트 커밋 전에 돌린다. 커밋 뒤에는 그 줄을 고칠 수 없다.
+- **`@Test` 이름은 256자 이하**: xcresult가 이름을 256자까지만 남겨, 더 길면 `pr-check`가 Verification 표의 이름을 CI 결과에서 찾지 못하고("CI에서 실행되지 않았다") `red_check`는 "판정 못 함"을 낸다(SEO-178). 여러 줄로 나눠 lint를 지나도 이름 길이는 그대로다. 테스트 커밋 전에 센다.
 - **기기 저장소를 테스트끼리 같이 쓰지 않는다**: `UserDefaults.standard`에 남긴 값은 다음 실행까지 남는다. 값을 보는 테스트는 따로 만든 `UserDefaults(suiteName:)`를 쓴다.
 - **시뮬레이터·패키지에서 다르게 도는 API**: `FileManager.attributesOfItem`은 파일 보호(`.protectionKey`)를 비워 주니 `URLResourceValues.fileProtection`으로 읽는다. SwiftPM 패키지 테스트는 호스트 앱이 없어 키체인이 `-34018`을 내니 키체인 테스트는 `ChaekmeokjaTests`에 둔다. `ios/Config/Info.plist`는 전처리 줄(`#if`)이 있어 그대로 파싱하면 실패한다.
 - **생성 클라이언트는 `anyOf: [$ref, null]` 칸을 버린다**: swift-openapi-generator가 오류 없이 빼, 생성 타입으로 그 칸을 읽을 수 없다. `RawJSON.getJSON`으로 읽는다.
