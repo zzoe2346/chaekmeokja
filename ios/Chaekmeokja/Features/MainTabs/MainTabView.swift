@@ -25,7 +25,7 @@ struct MainTabView: View {
         }
     }
 
-    /// 세션 화면은 시스템 손짓으로 닫지 않는다. 닫는 것은 세션 화면 안의 버튼뿐이다(SES-03).
+    /// 세션 화면은 시스템 손짓으로 닫지 않는다. 닫는 것은 세션 화면 안의 버튼(독서 끝, 더 보기의 이 독서 취소)뿐이다(SES-03, SEO-181).
     private var sessionBinding: Binding<SessionRoute?> {
         Binding(
             get: { appModel.presentedSession },

@@ -68,6 +68,13 @@ final class BackgroundURLSessionUploader: NSObject, BackgroundUploader, URLSessi
         return tasks.contains { $0.taskDescription == key && ($0.state == .running || $0.state == .suspended) }
     }
 
+    func cancelUpload(key: String) async {
+        let tasks = await session.allTasks
+        for task in tasks where task.taskDescription == key {
+            task.cancel()
+        }
+    }
+
     // MARK: URLSessionTaskDelegate
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {

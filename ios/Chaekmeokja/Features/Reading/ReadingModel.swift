@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Observation
 
-/// 독서 중 화면(S05, `v2-Reading`) 화면 모델. 나가는 길은 "독서 끝"뿐이다(SES-03).
+/// 독서 중 화면(S05, `v2-Reading`) 화면 모델. 나가는 길은 "독서 끝"과 더 보기 메뉴의 "이 독서 취소"(SEO-181)다.
 @MainActor
 @Observable
 final class ReadingModel {
@@ -20,6 +20,12 @@ final class ReadingModel {
     private(set) var showsPhotoLimit = false
     /// 타이머 아래 첫 독서 팁(SES-02). 이 기기에서 사진을 큐에 넣은 적이 없으면 보인다.
     private(set) var showsFirstPhotoTip: Bool
+    /// "이 독서 취소"의 확인 알림(찍은 사진이 있을 때만).
+    private(set) var showsCancelConfirm = false
+    /// `POST …/cancel`을 기다리는 중.
+    private(set) var isCancelling = false
+    /// 취소가 실패한 이유. 있으면 화면이 오류 알림을 띄운다.
+    private(set) var cancelErrorMessage: String?
 
     let sessionId: String
     private let sessionAPI: any SessionReadingAPI
@@ -35,6 +41,9 @@ final class ReadingModel {
     private let openURL: @MainActor (URL) -> Void
     private let triggerUploads: @MainActor () -> Void
     private let firstPhotoStore: FirstPhotoStore
+    private let cancelAPI: any SessionCancelAPI
+    /// 독서 취소 뒤 세션 화면을 닫는다.
+    private let onCancelled: @MainActor () -> Void
     /// 처음 누른 "독서 끝" 시각. 다시 보낼 때도 이 값(SES-03).
     private var endedAt: Date?
 
@@ -52,7 +61,9 @@ final class ReadingModel {
         config: @escaping @MainActor () -> AppConfig? = { nil },
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
         triggerUploads: @escaping @MainActor () -> Void = {},
-        firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard)
+        firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard),
+        cancelAPI: any SessionCancelAPI = NoSessionCancelAPI(),
+        onCancelled: @escaping @MainActor () -> Void = {}
     ) {
         self.sessionId = sessionId
         self.sessionAPI = sessionAPI
@@ -68,6 +79,8 @@ final class ReadingModel {
         self.openURL = openURL
         self.triggerUploads = triggerUploads
         self.firstPhotoStore = firstPhotoStore
+        self.cancelAPI = cancelAPI
+        self.onCancelled = onCancelled
         self.showsFirstPhotoTip = !firstPhotoStore.hasTakenFirstPhoto
     }
 
@@ -175,7 +188,7 @@ final class ReadingModel {
 
     /// "독서 끝"과 "다시 해 보기".
     func endReading() async {
-        guard !isEnding else { return }
+        guard !isEnding, !isCancelling else { return }
         isEnding = true
         defer { isEnding = false }
         var endedAt = self.endedAt ?? now()
@@ -192,6 +205,58 @@ final class ReadingModel {
         } catch {
             message = ErrorText.message(for: error)
         }
+    }
+
+    // MARK: 독서 취소 (SEO-181)
+
+    /// 더 보기 메뉴의 "이 독서 취소". 찍은 사진이 없으면 바로 취소하고, 있으면 확인 알림만 띄운다.
+    func cancelTapped() async {
+        guard !isCancelling, !isEnding else { return }
+        if (photoCount ?? 0) > 0 {
+            showsCancelConfirm = true
+        } else {
+            await cancelReading()
+        }
+    }
+
+    /// "찍은 사진 n장도 함께 지워져요".
+    var cancelConfirmMessage: String {
+        String(localized: .readingCancelConfirmMessage(photoCount ?? 0))
+    }
+
+    /// 확인 알림의 "취소하고 지우기".
+    func confirmCancel() async {
+        showsCancelConfirm = false
+        await cancelReading()
+    }
+
+    /// 확인 알림의 "계속 읽기". 알림만 닫는다.
+    func keepReading() {
+        showsCancelConfirm = false
+    }
+
+    func dismissCancelError() {
+        cancelErrorMessage = nil
+    }
+
+    /// 서버에서 세션을 지우고, 기기 큐의 이 세션 사진도 지운 뒤 닫는다.
+    /// 404는 이미 지워진 것(앞서 보낸 취소, 다른 기기)이라 성공과 같이 닫는다. 그래서 두 번 가도 결과는 하나다.
+    private func cancelReading() async {
+        guard !isCancelling, !isEnding else { return }
+        isCancelling = true
+        defer { isCancelling = false }
+        cancelErrorMessage = nil
+        do {
+            try await cancelAPI.cancelSession(id: sessionId)
+        } catch APIError.server(status: 404, _, _) {
+            // 이미 지워졌다. 아래로 이어 간다.
+        } catch {
+            cancelErrorMessage = ErrorText.message(for: error)
+            return
+        }
+        // 아직 등록하지 않은 사진은 서버가 모르니 앱이 지운다. 올리는 중인 PUT도 멈춘다.
+        await uploadQueue?.removeSession(sessionId: sessionId)
+        onCancelled()
     }
 
     /// 독서 끝 뒤 갈 곳. 서버 상태와 기기 큐를 함께 본다.

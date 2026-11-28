@@ -31,7 +31,9 @@ struct SessionFlowView: View {
                     onNotFound: { [appModel] in appModel.closeSession(notice: String(localized: .sessionNotFound)) },
                     config: { [appModel] in appModel.config },
                     openURL: { url in UIApplication.shared.open(url) },
-                    triggerUploads: { [appModel] in appModel.triggerUploads() }
+                    triggerUploads: { [appModel] in appModel.triggerUploads() },
+                    cancelAPI: appModel.sessionCancelAPI,
+                    onCancelled: { [appModel] in appModel.dismissSession() }
                 )
             )
             .id(sessionId)

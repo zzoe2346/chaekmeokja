@@ -56,6 +56,7 @@ final class AppModel {
     let bookEditAPI: any BookEditAPI
     let sessionStartAPI: any SessionStartAPI
     let sessionReadingAPI: any SessionReadingAPI
+    let sessionCancelAPI: any SessionCancelAPI
     let reviewAPI: any ReviewAPI
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
@@ -107,6 +108,7 @@ final class AppModel {
         deviceIdentity: DeviceIdentity = DeviceIdentity(),
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         sessionReadingAPI: any SessionReadingAPI = NoSessionReadingAPI(),
+        sessionCancelAPI: any SessionCancelAPI = NoSessionCancelAPI(),
         photoUploadAPI: any PhotoUploadAPI = NoPhotoUploadAPI(),
         backgroundUploader: any BackgroundUploader = NoBackgroundUploader(),
         photoRootDirectory: URL? = nil,
@@ -127,6 +129,7 @@ final class AppModel {
         self.settingsAPI = settingsAPI
         self.deviceUnregisterAPI = deviceUnregisterAPI
         self.sessionReadingAPI = sessionReadingAPI
+        self.sessionCancelAPI = sessionCancelAPI
         self.reviewAPI = reviewAPI
         self.reviewSentencesAPI = reviewSentencesAPI
         self.reviewSaveAPI = reviewSaveAPI

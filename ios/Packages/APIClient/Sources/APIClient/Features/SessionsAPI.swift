@@ -115,6 +115,31 @@ extension APIService: SessionReadingAPI {
     }
 }
 
+/// 독서 중 화면(S05)의 독서 취소.
+public protocol SessionCancelAPI: Sendable {
+    /// `POST /sessions/{id}/cancel`. 204면 돌아온다.
+    /// - Throws: `APIError` (404 NOT_FOUND, 409 SESSION_CLOSED 등)
+    func cancelSession(id: String) async throws
+}
+
+extension APIService: SessionCancelAPI {
+    public func cancelSession(id: String) async throws {
+        let output: Operations.sessionCancel.Output
+        do {
+            output = try await client.sessionCancel(path: .init(sessionId: id))
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .noContent:
+            return
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+}
+
 extension ReadingSession {
     init(response: Components.Schemas.SessionResponse, status code: Int) throws {
         guard let status = SessionStatus(rawValue: response.status) else { throw APIError.unexpected(status: code) }

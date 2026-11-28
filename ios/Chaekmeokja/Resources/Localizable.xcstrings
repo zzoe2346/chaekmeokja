@@ -3741,6 +3741,50 @@
         }
       }
     },
+    "reading.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 독서 취소"
+          }
+        }
+      }
+    },
+    "reading.cancelAndDelete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소하고 지우기"
+          }
+        }
+      }
+    },
+    "reading.cancelConfirmMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 사진 %lld장도 함께 지워져요"
+          }
+        }
+      }
+    },
+    "reading.cancelConfirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 독서를 취소할까요?"
+          }
+        }
+      }
+    },
     "reading.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3759,6 +3803,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "독서 끝"
+          }
+        }
+      }
+    },
+    "reading.keepReading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 읽기"
+          }
+        }
+      }
+    },
+    "reading.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
           }
         }
       }
