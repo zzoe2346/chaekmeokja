@@ -47,4 +47,11 @@ class SessionController {
 				sessionService.end(principal.getName(), sessionId, request == null ? null : request.endedAt()));
 	}
 
+	/** 열린 세션을 사진과 함께 기록 없이 지운다. 204. 끝난 세션이면 409 SESSION_CLOSED */
+	@PostMapping("/{sessionId}/cancel")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void cancel(Principal principal, @PathVariable String sessionId) {
+		sessionService.cancel(principal.getName(), sessionId);
+	}
+
 }
