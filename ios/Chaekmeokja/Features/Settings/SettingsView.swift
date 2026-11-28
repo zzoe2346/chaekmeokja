@@ -140,10 +140,22 @@ private struct SettingsContent: View {
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
             Section(String(localized: .settingsHelp)) {
                 Group {
-                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다(SEO-179). 앞 셋은 앱 안 시트로 연다(SEO-177).
+                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다(SEO-179). 앞 둘은 앱 안 시트로 연다(SEO-177).
                     sheetRow(String(localized: .settingsTerms)) { model.openTerms() }
                     sheetRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
-                    sheetRow(String(localized: .settingsSupport)) { model.openSupport() }
+                    // 앱 안 메일 작성 창, 메일 계정이 없으면 주소 알림(SEO-153).
+                    Button {
+                        model.contactDeveloper()
+                    } label: {
+                        chevronRow {
+                            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                Text(.settingsContact)
+                                Text(.settingsContactCaption)
+                                    .font(.footnote)
+                                    .foregroundStyle(DSColor.inkSecondary)
+                            }
+                        }
+                    }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
                     NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
                 }
@@ -160,6 +172,27 @@ private struct SettingsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .sheet(
+            isPresented: Binding(
+                get: { model.isMailComposePresented },
+                set: { if !$0 { model.dismissMailCompose() } }
+            )
+        ) {
+            MailComposeView(draft: model.contactMail) { model.dismissMailCompose() }
+                .ignoresSafeArea()
+        }
+        .alert(
+            String(localized: .settingsContactNoMailTitle),
+            isPresented: Binding(
+                get: { model.isNoMailAlertPresented },
+                set: { if !$0 { model.dismissNoMailAlert() } }
+            )
+        ) {
+            Button(String(localized: .settingsContactCopy)) { model.copyContactAddress() }
+            Button(String(localized: .settingsDismiss), role: .cancel) { model.dismissNoMailAlert() }
+        } message: {
+            Text(.settingsContactNoMailMessage(model.contactAddress))
+        }
         // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다(QA13-23).
         .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
         .alert(
@@ -190,18 +223,23 @@ private struct SettingsContent: View {
 }
 
 extension SettingsContent {
-    /// 앱 안 시트로 문서를 여는 줄. 오른쪽 꺾쇠는 옆 `NavigationLink` 줄의 꺾쇠와 같게 그린다.
+    /// 앱 안 시트로 문서를 여는 줄.
     fileprivate func sheetRow(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack {
-                Text(title)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.inkTertiary)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
+            chevronRow { Text(title) }
         }
+    }
+
+    /// 오른쪽 끝이 꺾쇠인 줄 모양. 꺾쇠는 옆 `NavigationLink` 줄의 꺾쇠와 같게 그린다.
+    fileprivate func chevronRow(@ViewBuilder _ content: () -> some View) -> some View {
+        HStack {
+            content()
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSColor.inkTertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 }

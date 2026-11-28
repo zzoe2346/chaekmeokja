@@ -10,6 +10,8 @@
 	<string>$(PRIVACY_URL)</string>
 	<key>SupportURL</key>
 	<string>$(SUPPORT_URL)</string>
+	<key>SupportEmail</key>
+	<string>chaekmeokja@gmail.com</string>
 	<key>APIBaseURL</key>
 	<string>$(API_BASE_URL)</string>
 #if ALLOW_LOCAL_NETWORKING
