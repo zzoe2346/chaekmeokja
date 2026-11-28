@@ -42,6 +42,13 @@ protocol BackgroundUploader: Sendable {
     func startUpload(file: URL, to url: URL, headers: [String: String], key: String) async
     /// 그 키의 PUT이 아직 시스템에서 돌고 있나.
     func isUploading(key: String) async -> Bool
+    /// 그 키의 PUT을 멈춘다(독서 취소). 돌고 있지 않으면 아무것도 하지 않는다.
+    func cancelUpload(key: String) async
+}
+
+extension BackgroundUploader {
+    /// 멈출 PUT이 없는 구현(가짜, 미리 보기)의 기본.
+    func cancelUpload(key: String) async {}
 }
 
 /// 모든 사진의 업로드 큐. 폴더 목록이 곧 큐다(`Photos/<userId>/<key>/{photo.jpg, ocr.json, meta.json}`).
@@ -393,6 +400,25 @@ actor UploadQueue {
         try? FileManager.default.removeItem(at: userDirectory)
         metas = [:]
         unreadableKeys = []
+    }
+
+    /// 독서 취소(SEO-181). 그 세션 사진을 단계와 관계없이 모두 지우고, 시스템에서 올리는 중인 PUT은 멈춘다.
+    /// 아직 등록하지 않은 사진은 서버가 모르므로 여기서만 지워진다. 세션 파일도 지운다. 다른 세션 사진은 그대로.
+    func removeSession(sessionId: String) async {
+        let keys = metas.values.filter { $0.sessionId == sessionId }.map(\.key)
+        // 먼저 메모리에서 빼서, 도는 단계(등록 응답 대기 등)가 끝나도 폴더를 되살리거나 PUT을 맡기지 않게 한다.
+        for key in keys {
+            metas[key] = nil
+            finishedWhileRunning[key] = nil
+        }
+        // 파일을 읽는 PUT을 먼저 멈추고 폴더를 지운다.
+        for key in keys {
+            await uploader.cancelUpload(key: key)
+        }
+        for key in keys {
+            try? FileManager.default.removeItem(at: photoDirectory(key: key))
+        }
+        try? FileManager.default.removeItem(at: sessionFileURL(sessionId: sessionId))
     }
 
     // MARK: 지우기 (P-CAP-06)

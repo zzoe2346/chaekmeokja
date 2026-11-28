@@ -17,6 +17,7 @@ struct NoPhotoUploadAPI: PhotoUploadAPI {
 struct NoBackgroundUploader: BackgroundUploader {
     func startUpload(file: URL, to url: URL, headers: [String: String], key: String) async {}
     func isUploading(key: String) async -> Bool { false }
+    func cancelUpload(key: String) async {}
 }
 
 struct NoSessionReadingAPI: SessionReadingAPI {
@@ -25,6 +26,12 @@ struct NoSessionReadingAPI: SessionReadingAPI {
     }
 
     func endSession(id: String, endedAt: Date) async throws -> ReadingSession {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+struct NoSessionCancelAPI: SessionCancelAPI {
+    func cancelSession(id: String) async throws {
         throw APIError.unexpected(status: 0)
     }
 }

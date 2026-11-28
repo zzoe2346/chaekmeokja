@@ -2,6 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// 독서 중(S05, `v2-Reading`). 시안의 닫기 버튼은 두지 않는다(SES-03).
+/// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"(SEO-181)다. 시스템 손짓으로는 닫지 않는다.
+/// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"(SEO-181)다. 시스템 손짓으로는 닫지 않는다.
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase
@@ -13,6 +15,11 @@ struct ReadingView: View {
     }
 
     var body: some View {
+        NavigationStack { content }
+            .interactiveDismissDisabled()
+    }
+
+    private var content: some View {
         VStack(spacing: DSSpacing.s4) {
             // 큰 글자에서 제목과 사진 수가 겹치지 않게 위아래로 둔다(H-12).
             VStack(spacing: DSSpacing.s1) {
@@ -44,16 +51,14 @@ struct ReadingView: View {
                     .font(.footnote)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            Button {
-                model.openCamera()
-            } label: {
+            Button(action: { model.openCamera() }) {
                 Label(String(localized: .readingTakePhoto), systemImage: "camera.fill")
                     .padding(.horizontal, DSSpacing.s6)
             }
             // 독서 중 가장 자주 누르는 동작이라 화면의 유일한 색 입힌 유리 버튼(QA4-01).
             .dsGlass(prominent: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .disabled(model.session == nil || model.isEnding)
+            .disabled(model.session == nil || model.isEnding || model.isCancelling)
             Button(model.message == nil ? String(localized: .readingEndReading) : ErrorText.retry) {
                 Task {
                     // 들어올 때 불러오지 못했으면 다시 불러온다.
@@ -62,8 +67,8 @@ struct ReadingView: View {
             }
             .dsGlass()
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .disabled(model.isEnding || (model.session == nil && model.message == nil))
-            // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 이 화면은 독서 끝 말고 나가는 길이 없다(QA1-02).
+            .disabled(model.isEnding || model.isCancelling || (model.session == nil && model.message == nil))
+            // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 더 보기 메뉴는 세션이 없으면 꺼진다(QA1-02).
             if model.session == nil, model.message != nil {
                 Button(String(localized: .readingEndReading)) {
                     Task { await model.endReading() }
@@ -77,7 +82,34 @@ struct ReadingView: View {
         // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다. 크로스페이드 때 이음새가 보이지 않게.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
-        .interactiveDismissDisabled()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(String(localized: .readingMore), systemImage: "ellipsis") {
+                    Button(String(localized: .readingCancel), systemImage: "xmark.circle", role: .destructive) {
+                        Task { await model.cancelTapped() }
+                    }
+                }
+                .disabled(model.session == nil || model.isEnding || model.isCancelling)
+            }
+        }
+        .alert(
+            String(localized: .readingCancelConfirmTitle),
+            isPresented: Binding(get: { model.showsCancelConfirm }, set: { if !$0 { model.keepReading() } })
+        ) {
+            Button(String(localized: .readingCancelAndDelete), role: .destructive) {
+                Task { await model.confirmCancel() }
+            }
+            Button(String(localized: .readingKeepReading), role: .cancel) { model.keepReading() }
+        } message: {
+            Text(model.cancelConfirmMessage)
+        }
+        .alert(
+            model.cancelErrorMessage ?? "",
+            isPresented: Binding(
+                get: { model.cancelErrorMessage != nil }, set: { if !$0 { model.dismissCancelError() } })
+        ) {
+            Button(String(localized: .readingClose), role: .cancel) { model.dismissCancelError() }
+        }
         .task { await model.onAppear() }
         .task { await model.watchUploads() }
         .fullScreenCover(
