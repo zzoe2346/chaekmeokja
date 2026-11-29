@@ -21,6 +21,17 @@ final class BookPickerModel {
     /// 시트 위 문구(404, 연결 실패, 5xx).
     private(set) var message: String?
 
+    /// 시트 안 스택에 쌓는 화면.
+    enum Route: Hashable {
+        /// 책 추가(S04, 시작 모드)
+        case bookAdd
+    }
+
+    /// 시트 안 스택의 경로. "새 책 추가"는 시트를 바꾸지 않고 여기에 책 추가를 쌓는다(SEO-209).
+    var path: [Route] = []
+    /// 쌓은 책 추가의 화면 모델. 뒤로 갔다가 다시 쌓아도 쓰던 제목이 남는다. 시트를 닫으면 고르기 모델과 함께 버린다.
+    private(set) var bookAdd: BookAddModel?
+
     private var hasAppeared = false
     private var readingNextCursor: String?
     private var finishedNextCursor: String?
@@ -37,19 +48,24 @@ final class BookPickerModel {
     ///   - finishedBookCount: 서재의 다 읽은 책 수. 접힌 칸 제목에 쓴다.
     ///   - onStarted: 시작한 세션 ID(201) 또는 이미 열린 세션 ID(409). 부르는 쪽이 시트를 닫고 세션 화면을 띄운다.
     ///   - onAddBook: "책 추가".
+    ///   - makeBookAdd: 시트 안에 쌓을 책 추가 모델을 만든다. nil이면 쌓지 않고 `onAddBook`만 부른다.
     init(
         store: DataStore,
         sessionStartAPI: any SessionStartAPI,
         finishedBookCount: Int,
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
-        onAddBook: @escaping @MainActor () -> Void = {}
+        onAddBook: @escaping @MainActor () -> Void = {},
+        makeBookAdd: @escaping @MainActor () -> BookAddModel? = { nil }
     ) {
         self.store = store
         self.sessionStartAPI = sessionStartAPI
         self.finishedBookCount = finishedBookCount
         self.onStarted = onStarted
         self.onAddBook = onAddBook
+        self.makeBookAdd = makeBookAdd
     }
+
+    private let makeBookAdd: @MainActor () -> BookAddModel?
 
     /// 목록 한 쪽 크기(서버 `?limit` 기본값).
     private static let pageSize = 20
@@ -151,10 +167,14 @@ final class BookPickerModel {
         }
     }
 
+    /// "새 책 추가". 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다(SEO-209).
     func addNewBook() {
-        // 시작 요청 중에는 시트를 바꾸지 않는다. 응답이 오면 세션 화면이 뜬다.
+        // 시작 요청 중에는 다른 화면으로 가지 않는다. 응답이 오면 세션 화면이 뜬다.
         guard !isStarting else { return }
         onAddBook()
+        if bookAdd == nil { bookAdd = makeBookAdd() }
+        guard bookAdd != nil else { return }
+        path = [.bookAdd]
     }
 }
 

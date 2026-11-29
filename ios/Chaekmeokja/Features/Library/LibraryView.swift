@@ -16,6 +16,8 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $model.path) {
             content
+                // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+                .dsPhaseTransition(model.phase)
                 // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)

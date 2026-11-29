@@ -71,6 +71,8 @@ private struct MySentencesContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
             .modifier(SearchField(isShown: model.showsTools, text: searchBinding))
+            // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+            .dsPhaseTransition(model.phase, model.emptyState == nil)
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
             }

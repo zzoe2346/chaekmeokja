@@ -29,6 +29,8 @@ struct BookDetailView: View {
                 DSLoadingState()
             }
         }
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model?.phase)
         // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다(QA10-06).
         .navigationTitle(model?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)

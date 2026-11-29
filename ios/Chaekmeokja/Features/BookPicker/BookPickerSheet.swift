@@ -8,7 +8,8 @@ struct BookPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        // "새 책 추가"는 이 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다(SEO-209).
+        NavigationStack(path: $model.path) {
             List {
                 if let message = model.message {
                     Section {
@@ -70,6 +71,14 @@ struct BookPickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                         .accessibilityLabel(String(localized: .bookPickerClose))
+                }
+            }
+            .navigationDestination(for: BookPickerModel.Route.self) { route in
+                switch route {
+                case .bookAdd:
+                    if let bookAdd = model.bookAdd {
+                        BookAddView(model: bookAdd, isPushed: true)
+                    }
                 }
             }
         }

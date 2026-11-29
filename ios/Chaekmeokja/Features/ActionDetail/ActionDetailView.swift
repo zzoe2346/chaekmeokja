@@ -24,6 +24,8 @@ struct ActionDetailView: View {
                 DSLoadingState()
             }
         }
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model?.phase)
         .navigationTitle(String(localized: .actionDetailTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {

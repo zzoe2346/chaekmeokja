@@ -55,7 +55,9 @@ final class LibraryModel {
     /// "독서 시작"으로 연 책 고르기 시트.
     var isBookPickerPresented = false
     private(set) var bookPicker: BookPickerModel?
-    private var opensBookAddAfterPicker = false
+    /// 책 고르기 시트가 화면에 있는지. 닫으라고 한 뒤에도 다 내려갈 때(`bookPickerDidDismiss`)까지 참이다.
+    /// 시트 안에 쌓은 책 추가는 201에서 시트를 먼저 닫고 그 뒤 세션을 시작하므로 `isBookPickerPresented`로는 알 수 없다.
+    private var isBookPickerOnScreen = false
     /// 시트가 다 닫히면 띄울 세션 화면. 시트가 내려가는 동안 세션 화면을 같이 올리면 두 움직임이 겹친다.
     private var sessionAfterSheet: SessionRoute?
     /// 책 추가 시트가 화면에 있는지. 닫으라고 한 뒤에도 다 내려갈 때(`bookAddDidDismiss`)까지 참이다.
@@ -440,9 +442,10 @@ final class LibraryModel {
             sessionStartAPI: sessionStartAPI,
             finishedBookCount: shelf.finishedBookCount,
             onStarted: { [weak self] id in self?.sessionStarted(id: id) },
-            onAddBook: { [weak self] in self?.pickerAddBook() }
+            makeBookAdd: { [weak self] in self?.makePickerBookAdd() }
         )
         isBookPickerPresented = true
+        isBookPickerOnScreen = true
     }
 
     private func openBookAdd(mode: BookAddModel.Mode) {
@@ -499,19 +502,47 @@ final class LibraryModel {
         }
     }
 
-    /// 책 고르기의 "책 추가". 고르기 시트를 닫고, 닫힌 뒤(`bookPickerDidDismiss`) 책 추가 시트를 시작 모드로 연다.
-    /// 닫히는 시트가 있는 동안 연 시트는 SwiftUI가 버릴 수 있다.
-    private func pickerAddBook() {
-        opensBookAddAfterPicker = true
+    /// 책 고르기의 "새 책 추가"가 시트 안에 쌓는 책 추가(시작 모드). 시트를 바꾸지 않는다(SEO-209).
+    /// 201이면 고르기 시트를 닫고 서재를 다시 부른다. 세션 화면은 시트가 다 닫힌 뒤(`bookPickerDidDismiss`) 띄운다.
+    private func makePickerBookAdd() -> BookAddModel {
+        BookAddModel(
+            bookAddAPI: bookAddAPI,
+            titleMaxLength: bookTitleMaxLength,
+            authorMaxLength: bookAuthorMaxLength,
+            onAdded: { [weak self] in self?.pickerBookAdded() },
+            onOpenBook: { [weak self] id in self?.pickerOpenDuplicateBook(id: id) },
+            mode: .addAndStart,
+            sessionStartAPI: sessionStartAPI,
+            onStarted: { [weak self] id in self?.pickerBookAddStarted(id: id) },
+            onStartFailed: { [weak self] text in self?.startFailure = text }
+        )
+    }
+
+    /// 시트 안 책 추가의 201 뒤: 고르기 시트를 닫고 서재를 다시 불러온다. 세션 시작은 책 추가 모델이 이어서 한다.
+    private func pickerBookAdded() {
         isBookPickerPresented = false
+        Task { await load() }
+    }
+
+    /// 시트 안 책 추가의 세션 시작. 고르기 시트가 아직 화면에 있으면 닫고, 다 닫힌 뒤 세션 화면을 띄운다.
+    private func pickerBookAddStarted(id: String) {
+        guard isBookPickerOnScreen else {
+            presentSession(.reading(sessionId: id))
+            return
+        }
+        sessionStarted(id: id)
+    }
+
+    /// 시트 안 책 추가의 같은 책 안내 "책 보기". 고르기 시트를 닫고 서재 스택에 그 책 상세를 쌓는다.
+    private func pickerOpenDuplicateBook(id: String) {
+        isBookPickerPresented = false
+        openBook(id: id)
     }
 
     /// 책 고르기 시트가 다 닫혔을 때(뷰의 `onDismiss`).
     func bookPickerDidDismiss() {
+        isBookPickerOnScreen = false
         presentSessionAfterSheet()
-        guard opensBookAddAfterPicker else { return }
-        opensBookAddAfterPicker = false
-        openBookAdd(mode: .addAndStart)
     }
 
     /// 책 추가 시트가 다 닫혔을 때(뷰의 `onDismiss`).

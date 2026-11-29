@@ -14,6 +14,8 @@ struct DeleteReasonView: View {
                 DSLoadingState()
             }
         }
+        // 모델을 만들기 전 빈 자리에서 내용으로 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model == nil)
         .navigationTitle(String(localized: .accountDeleteTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
