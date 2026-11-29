@@ -263,6 +263,8 @@ final class SummaryModel {
 
     /// 방금 확정한 문장. 이 책의 문장 목록(최신순)에서 앞의 `savedCount`개를 저장 순서로 뒤집는다.
     /// 요약에는 문장 ID가 없고, 이 세션의 문장이 이 책에서 가장 최근이다. 받지 못하면 감상 단계 없이 간다.
+    /// 감상 저장은 세 칸을 통째로 덮어쓰므로, 문장마다 상세(`GET /highlights/{id}`)를 받아 이미 남긴 감상에서 시작한다.
+    /// 상세를 받지 못한 문장은 덮어쓸 수 있어 뺀다.
     private func loadFeelingItems() async {
         guard !didStartFeelingItems, savedCount > 0 else { return }
         didStartFeelingItems = true
@@ -274,7 +276,12 @@ final class SummaryModel {
             collected += page.items
             cursor = page.nextCursor
         } while collected.count < savedCount && cursor != nil
-        feelingItems = collected.prefix(savedCount).reversed().map { FeelingItem(id: $0.id, text: $0.text) }
+        var items: [FeelingItem] = []
+        for highlight in collected.prefix(savedCount).reversed() {
+            guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
+            items.append(FeelingItem(id: detail.id, text: detail.text))
+        }
+        feelingItems = items
     }
 
     // MARK: 끝 시트
@@ -367,7 +374,8 @@ final class SummaryModel {
 
     /// 닫기와 아래로 밀어 닫기. 쓰던 한 줄 감상을 저장하고, 알림 묻기가 남았으면 "나중에"와 같게 끝낸다.
     func dismissEndSheet() async {
-        guard endStep != nil else { return }
+        // 알림 저장 중에는 닫지 않는다. 결과(권한 거절 안내)를 받은 뒤 닫는다.
+        guard endStep != nil, !isNotifySaving else { return }
         let editor = currentFeelingEditor
         endStep = nil
         await editor?.saveMemo()

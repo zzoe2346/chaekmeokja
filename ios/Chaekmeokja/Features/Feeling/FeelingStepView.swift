@@ -53,7 +53,7 @@ struct FeelingStepView: View {
                 .dsTextStyle(.body)
                 .focused($isMemoFocused)
                 .padding(DSSpacing.s3)
-                .background(DSColor.bg, in: .rect(cornerRadius: DSRadius.md))
+                .background(DSColor.surfaceSunken, in: .rect(cornerRadius: DSRadius.md))
                 if isMemoFocused, let counter = editor.memoCounterText {
                     EditFieldFooter(error: nil, counter: counter, isOverLimit: false)
                 }
