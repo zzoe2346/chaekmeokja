@@ -52,7 +52,7 @@ struct LibraryView: View {
         .sheet(isPresented: $model.isGuidePresented, onDismiss: { model.guideDidDismiss() }) {
             GuideSheet(isFirstTime: model.guideOpensFirstTime)
         }
-        .sheet(isPresented: $model.isBookAddPresented) {
+        .sheet(isPresented: $model.isBookAddPresented, onDismiss: { model.bookAddDidDismiss() }) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
             }

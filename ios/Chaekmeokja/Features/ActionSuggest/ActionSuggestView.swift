@@ -30,7 +30,7 @@ struct ActionSuggestView: View {
                 VStack(spacing: DSSpacing.s2) { bottom }
                     .padding(.horizontal, DSSpacing.s4)
             }
-            .animation(.smooth, value: model.phase)
+            .dsPhaseTransition(model.phase)
             .background(DSColor.bg)
             .navigationTitle(String(localized: .actionSuggestNavigationTitle))
             .navigationSubtitle(model.headerText ?? "")

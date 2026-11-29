@@ -86,7 +86,7 @@ struct BookPickerTests {
     }
 
     @Test(
-        "SES-01 V3 책을 누름 → POST /sessions 본문 bookId가 그 책, 201 → 시트 닫힘, 세션 화면 .reading(새 ID)"
+        "SES-01 V3 책을 누름 → POST /sessions 본문 bookId가 그 책, 201 → 시트 닫힘, 시트가 다 닫힌 뒤(onDismiss) 세션 화면 .reading(새 ID). 대조군: 닫히기 전에는 세션 화면 없음"
     )
     func tappingBookStartsSession() async throws {
         let directory = TestDirectory()
@@ -112,6 +112,8 @@ struct BookPickerTests {
 
         #expect(harness.sessionStartAPI.bookIds == ["bk_2"])
         #expect(harness.model.isBookPickerPresented == false)
+        #expect(harness.presented.routes.isEmpty)
+        harness.model.bookPickerDidDismiss()
         #expect(harness.presented.routes == [.reading(sessionId: "se_new")])
     }
 
@@ -181,6 +183,8 @@ struct BookPickerTests {
         await openPicker.start(bookId: "bk_2")
 
         #expect(alreadyOpen.model.isBookPickerPresented == false)
+        #expect(alreadyOpen.presented.routes.isEmpty)
+        alreadyOpen.model.bookPickerDidDismiss()
         #expect(alreadyOpen.presented.routes == [.reading(sessionId: "se_a")])
 
         // 404

@@ -8,7 +8,7 @@ import Testing
 @Suite
 struct BookAddStartTests {
     @Test(
-        "SES-01 V7 시작 모드에서 추가 201(bk_n) → POST /sessions 본문 bookId \"bk_n\", 201 → .reading. 대조군: 보통 모드에서 201 → POST /sessions 0번"
+        "SES-01 V7 시작 모드에서 추가 201(bk_n) → POST /sessions 본문 bookId \"bk_n\", 201 → 시트 닫힘, 다 닫힌 뒤(onDismiss) .reading. 대조군: 닫히기 전 세션 화면 없음, 보통 모드에서 201 → POST /sessions 0번"
     )
     func startModeStartsSessionWithNewBook() async throws {
         let directory = TestDirectory()
@@ -19,10 +19,12 @@ struct BookAddStartTests {
 
         sheet.title = "[새 책]"
         await sheet.add()
-        await BookPickerWaiting.until { !harness.presented.routes.isEmpty }
+        await BookPickerWaiting.until { !harness.model.isBookAddPresented }
 
         #expect(harness.bookAddAPI.callCount == 1)
         #expect(harness.sessionStartAPI.bookIds == ["bk_n"])
+        #expect(harness.presented.routes.isEmpty)
+        harness.model.bookAddDidDismiss()
         #expect(harness.presented.routes == [.reading(sessionId: "se_n")])
 
         // 대조군: 보통 모드

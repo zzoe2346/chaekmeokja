@@ -31,7 +31,7 @@ struct GuideSheet: View {
             }
             .safeAreaBar(edge: .bottom) {
                 Button(Self.buttonTitle(page: page, isFirstTime: isFirstTime)) {
-                    withAnimation(.snappy) {
+                    DSMotion.perform(DSMotion.gentle) {
                         page = Self.next(page: page, close: { dismiss() })
                     }
                 }
@@ -64,7 +64,7 @@ struct GuideSheet: View {
                     .frame(width: item.id == page ? 20 : 8, height: 8)
             }
         }
-        .animation(.snappy, value: page)
+        .dsAnimation(DSMotion.press, value: page)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: .guidePagePosition(page + 1)))
     }

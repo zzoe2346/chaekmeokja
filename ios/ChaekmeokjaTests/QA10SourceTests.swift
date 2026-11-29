@@ -26,7 +26,7 @@ struct QA10SourceTests {
     }
 
     @Test(
-        "ACT-01 QA10-02 해보기 제안 묶음 폭 고정 → ActionSuggestView.swift에서 ScrollView 안 묶음(content를 담은 VStack) 바로 뒤에 .frame(maxWidth: .infinity, alignment: .leading) 1번. 대조군: .animation(.smooth, value: model.phase) 1번"
+        "ACT-01 QA10-02 해보기 제안 묶음 폭 고정 → ActionSuggestView.swift에서 ScrollView 안 묶음(content를 담은 VStack) 바로 뒤에 .frame(maxWidth: .infinity, alignment: .leading) 1번. 대조군: .dsPhaseTransition(model.phase) 1번(움직임 SOT, ADR 0039)"
     )
     func actionSuggestWidthIsFixed() throws {
         // 줄 앞뒤 공백을 지워 들여쓰기와 상관없이 세 줄이 이어지는지 본다.
@@ -36,8 +36,8 @@ struct QA10SourceTests {
             .joined(separator: "\n")
         #expect(Self.count(of: "content\n}\n.frame(maxWidth: .infinity, alignment: .leading)", in: lines) == 1)
 
-        // 대조군: 같은 셈이 단계 애니메이션 줄을 찾는다.
-        #expect(Self.count(of: ".animation(.smooth, value: model.phase)", in: lines) == 1)
+        // 대조군: 같은 셈이 단계 전환 줄을 찾는다.
+        #expect(Self.count(of: ".dsPhaseTransition(model.phase)", in: lines) == 1)
     }
 
     @Test(

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 독서 세션 화면(전체 화면, 탭 숨김). `SessionRoute`에 따라 그린다.
@@ -14,7 +15,7 @@ struct SessionFlowView: View {
                 .id(route)
                 .transition(.opacity)
         }
-        .animation(.smooth, value: route)
+        .dsAnimation(value: route)
     }
 
     @ViewBuilder

@@ -1,0 +1,109 @@
+import SwiftUI
+import UIKit
+
+// 움직임의 단일 출처. 앱의 곡선, 전환, 동작 줄이기 처리는 이 파일의 토큰, 함수, 수식어로만 만든다(ADR 0039).
+// 화면에서 `withAnimation`, `.animation(_:value:)`, 곡선 이름을 직접 쓰지 않는다.
+
+/// 움직임 토큰. 화면은 숫자 대신 이것만 쓴다.
+/// 모두 스프링이라 움직이는 중에 다시 눌러도 끊기지 않고 이어진다.
+public enum DSMotion {
+    /// 손에 바로 붙는 반응. 누름, 체크, 칩 고르기, 단계 점. 튕김 없이 빠르게.
+    public static var press: Animation { .spring(duration: 0.22, bounce: 0) }
+    /// 화면 안 상태 바뀜. 단계, 펼치기, 줄 넣고 빼기, 띠, 빈 상태, 숫자. 끝에서 아주 살짝 튕긴다.
+    public static var standard: Animation { .spring(duration: 0.5, bounce: 0.15) }
+    /// 큰 덩어리가 옆으로 바뀜. 시트 안 장 넘김, 되짚어 보기 사진 넘김. 조금 느리고 부드럽게.
+    public static var gentle: Animation { .spring(duration: 0.6, bounce: 0.1) }
+    /// 동작 줄이기에서 모든 움직임 대신 쓰는 흐려짐.
+    public static var fade: Animation { .easeInOut(duration: 0.2) }
+
+    /// 누르는 동안 크기.
+    public static var pressedScale: CGFloat { 0.97 }
+    /// 누르는 동안 불투명도. 크기가 바뀌지 않는 동작 줄이기에서도 눌린 것이 보이게 한다.
+    public static var pressedOpacity: Double { 0.85 }
+
+    /// 지금 기기에서 동작 줄이기가 켜졌는지. 뷰 밖(모델, 버튼 동작)에서 쓴다. 뷰 안에서는 환경 값을 쓴다.
+    public static var isReduced: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    /// 동작 줄이기를 따라 고른 곡선. 줄이기면 `fade`.
+    public static func resolved(_ animation: Animation, reduceMotion: Bool) -> Animation {
+        reduceMotion ? fade : animation
+    }
+
+    /// 상태를 바꾸는 쪽이 쓴다. `withAnimation` 대신 이것만 쓴다. 동작 줄이기면 흐려짐으로 바꾼다.
+    @discardableResult
+    public static func perform<Result>(
+        _ animation: Animation = standard,
+        _ body: () throws -> Result
+    ) rethrows -> Result {
+        try withAnimation(resolved(animation, reduceMotion: isReduced), body)
+    }
+}
+
+/// 나타나고 사라지는 덩어리에 붙이는 전환. 동작 줄이기면 모두 흐려짐만 남는다.
+public enum DSTransition {
+    /// 흐려지며 나타나고 사라짐. 문구, 카드 글자 바뀜, 사진 덮기, 휠.
+    public static var fade: AnyTransition { .opacity }
+    /// 아래에서 올라오고 내려감. 실행 취소 띠, 토스트, 촬영 확인 카드.
+    public static var rise: AnyTransition {
+        DSMotion.isReduced ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+    }
+    /// 펼쳐지는 줄. 위에서 살짝 내려오며 나타남.
+    public static var reveal: AnyTransition {
+        DSMotion.isReduced ? .opacity : .push(from: .top).combined(with: .opacity)
+    }
+    /// 옆으로 넘김. `forward`면 오른쪽에서 들어옴. 시트 안 장, 되짚어 보기 사진.
+    public static func page(forward: Bool) -> AnyTransition {
+        DSMotion.isReduced ? .opacity : .push(from: forward ? .trailing : .leading)
+    }
+}
+
+/// 누르는 동안 살짝 작아졌다가 떼면 스프링으로 돌아오는 버튼 모양. 카드, 목록 줄처럼 면 전체가 눌리는 곳에 쓴다.
+/// 글자 버튼은 `dsText()`, 캡슐 버튼은 `dsPrimary()` 같은 시스템 모양을 그대로 쓴다.
+public struct DSPressableButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        let isPressed = configuration.isPressed
+        configuration.label
+            .contentShape(.rect)
+            .scaleEffect(isPressed && !reduceMotion ? DSMotion.pressedScale : 1)
+            .opacity(isPressed ? DSMotion.pressedOpacity : 1)
+            .animation(DSMotion.resolved(DSMotion.press, reduceMotion: reduceMotion), value: isPressed)
+    }
+}
+
+extension View {
+    /// 누름 반응(`DSPressableButtonStyle`). `Button`, `NavigationLink`에 붙인다.
+    public func dsPressable() -> some View {
+        buttonStyle(DSPressableButtonStyle())
+    }
+
+    /// `value`가 바뀌면 이 뷰 안의 변화를 움직인다. `.animation(_:value:)` 대신 이것만 쓴다. 동작 줄이기면 흐려짐.
+    public func dsAnimation(_ animation: Animation = DSMotion.standard, value: some Equatable) -> some View {
+        modifier(DSAnimationModifier(animation: animation, value: value))
+    }
+
+    /// 불러오는 중, 실패, 빈 상태, 내용 사이를 흐려지며 바꾼다.
+    /// 화면은 `switch model.phase`로 그린 바깥에 `.dsPhaseTransition(model.phase)`를 붙인다.
+    /// 같은 단계 안에서 빈 상태와 목록이 갈리면 둘째 값(`isEmpty`)을 같이 넘긴다.
+    public func dsPhaseTransition(_ phase: some Equatable) -> some View {
+        dsAnimation(DSMotion.standard, value: phase)
+    }
+
+    /// 단계와 함께 빈 상태 같은 둘째 값이 바뀔 때도 흐려지며 바꾼다.
+    public func dsPhaseTransition(_ phase: some Equatable, _ detail: some Equatable) -> some View {
+        dsAnimation(DSMotion.standard, value: phase).dsAnimation(DSMotion.standard, value: detail)
+    }
+}
+
+private struct DSAnimationModifier<Value: Equatable>: ViewModifier {
+    let animation: Animation
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.animation(DSMotion.resolved(animation, reduceMotion: reduceMotion), value: value)
+    }
+}
