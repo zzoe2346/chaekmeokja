@@ -7,8 +7,8 @@ struct DesignSystemCopySourceTests {
     /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품(SEO-202). SEO-203, SEO-204, SEO-205가 화면에 쓰며 뺀다.
     /// 목록은 줄기만 한다(SEO-202 V21).
     static let pendingAdoption: Set<String> = [
-        "DSActionRow", "DSBottomBar", "DSBottomBarNote", "DSChevron", "DSChip", "DSDisclosureRow", "DSInlineError",
-        "DSNavRow", "DSPromptSheet", "DSStepIndicator", "SentenceRow",
+        "DSActionRow", "DSBottomBar", "DSBottomBarNote", "DSChip", "DSDisclosureRow", "DSPromptSheet",
+        "DSStepIndicator", "SentenceRow",
     ]
 
     @Test(

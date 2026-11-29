@@ -74,7 +74,8 @@ struct RadiusColorRowSourceTests {
         if let linkRow = Self.funcBody(startingWith: "func linkRow", in: agreement) {
             #expect(Self.count(of: ".font(.subheadline)", in: linkRow) == 1)
         } else {
-            #expect(Self.count(of: ".font(.subheadline)", in: agreement) >= 1)
+            // SEO-205: 가입 동의 화면은 글꼴을 직접 고르지 않고 글자 역할을 쓴다.
+            #expect(Self.count(of: ".dsTextStyle(", in: agreement) >= 1)
         }
 
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 2)

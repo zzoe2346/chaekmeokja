@@ -6,11 +6,11 @@ import Testing
 struct ColorTokenGalleryTests {
     private static let newColorTokens = [
         "camera", "onCamera", "onCameraSecondary", "onCameraTertiary", "cameraScrimLight", "cameraScrim",
-        "cameraScrimHeavy", "highlighter", "highlighterTip", "launchBackground", "logoBackground",
+        "cameraScrimHeavy", "highlighter", "highlighterTip", "launchBackground",
     ]
 
     @Test(
-        "SEO-160 V8 Gallery/ 소스 → 새 색 토큰 11개(camera…logoBackground)가 DSColor.이름으로 각각 1번 이상. 대조군: 같은 셈이 갤러리가 쓰는 DSColor.inkSecondary를 찾고, DSColor.camera가 DSColor.cameraScrim 안에서 세이지 않음"
+        "SEO-160 V8 Gallery/ 소스 → 새 색 토큰 10개(camera…launchBackground)가 DSColor.이름으로 각각 1번 이상. 대조군: 같은 셈이 갤러리가 쓰는 DSColor.inkSecondary를 찾고, DSColor.camera가 DSColor.cameraScrim 안에서 세이지 않음"
     )
     func newColorTokensAppearInGallery() throws {
         let files = try Self.galleryFiles()
