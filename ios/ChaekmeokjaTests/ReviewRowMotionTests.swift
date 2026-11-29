@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08) 줄이 잔상 없이 0.4초로 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2).
+/// 되짚어 보기(S08) 줄이 잔상 없이 `DSMotion` 곡선으로 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2, ADR 0039).
 /// 순수 함수(`ReviewJoin`, `ReviewCutTap`)와 모델은 값으로, 화면 꼴은 `ReviewView.swift` 소스(주석 줄 뺌)로 본다.
 @MainActor
 @Suite
@@ -12,27 +12,33 @@ struct ReviewRowMotionTests {
     // MARK: - 움직임 값
 
     @Test(
-        "REV-02 V1 ReviewView에 Animation.smooth(duration: 0.4) 1번, .animation(Self.rowMotion, value: model.rows) 1번, .animation(Self.rowMotion, value: model.pageRows) 1번. 대조군: .animation(.smooth, value: model.rows) 0번, .animation(.smooth, value: model.isShowingOtherSentences) 1번"
+        "REV-02 V1 고르기·묶기·나누기·펼치기 움직임 → ReviewView에 .dsAnimation(value: model.rows)·.dsAnimation(value: model.pageRows)·.dsAnimation(value: model.isShowingOtherSentences) 각 1번. 대조군: Animation.smooth·.animation(·rowMotion 0번"
     )
     func rowMotionIsSmoothPointFour() throws {
         let review = try Self.reviewSource()
-        #expect(Self.count(of: "Animation.smooth(duration: 0.4)", in: review) == 1)
-        #expect(Self.count(of: ".animation(Self.rowMotion, value: model.rows)", in: review) == 1)
-        #expect(Self.count(of: ".animation(Self.rowMotion, value: model.pageRows)", in: review) == 1)
+        #expect(Self.count(of: ".dsAnimation(value: model.rows)", in: review) == 1)
+        #expect(Self.count(of: ".dsAnimation(value: model.pageRows)", in: review) == 1)
+        #expect(Self.count(of: ".dsAnimation(value: model.isShowingOtherSentences)", in: review) == 1)
 
-        // 대조군: 줄 움직임은 기본 .smooth가 아니고, 펼치기·접기는 그대로 .smooth다.
-        #expect(Self.count(of: ".animation(.smooth, value: model.rows)", in: review) == 0)
-        #expect(Self.count(of: ".animation(.smooth, value: model.isShowingOtherSentences)", in: review) == 1)
+        // 대조군: 곡선을 직접 만들거나 직접 붙이지 않는다.
+        #expect(Self.count(of: "Animation.smooth", in: review) == 0)
+        #expect(Self.count(of: ".animation(", in: review) == 0)
+        #expect(Self.count(of: "rowMotion", in: review) == 0)
     }
 
     @Test(
-        "REV-02 V2 ReviewView에 .easeOut(duration: 0.08) 1번, .easeOut(duration: 0.24).delay(0.12) 1번, .transition(Self.rowTransition) 2번(접힌 목록, 펼친 목록)"
+        "REV-02 V2 줄이 생기고 없어짐 → ReviewView에 AnyTransition.asymmetric(insertion: DSTransition.fade, removal: .identity) 1번, .transition(Self.rowTransition) 2번(접힌 목록, 펼친 목록). 대조군: .easeOut(·.delay( 0번"
     )
     func rowTransitionTimes() throws {
         let review = try Self.reviewSource()
-        #expect(Self.count(of: ".easeOut(duration: 0.08)", in: review) == 1)
-        #expect(Self.count(of: ".easeOut(duration: 0.24).delay(0.12)", in: review) == 1)
+        #expect(
+            Self.count(of: "AnyTransition.asymmetric(insertion: DSTransition.fade, removal: .identity)", in: review)
+                == 1)
         #expect(Self.count(of: ".transition(Self.rowTransition)", in: review) == 2)
+
+        // 대조군: 전환마다 따로 곡선과 늦춤을 붙이지 않는다.
+        #expect(Self.count(of: ".easeOut(", in: review) == 0)
+        #expect(Self.count(of: ".delay(", in: review) == 0)
     }
 
     @Test(
@@ -136,12 +142,11 @@ struct ReviewRowMotionTests {
     // MARK: - 체크
 
     @Test(
-        "IOS-32 V9 ReviewView에 matchedGeometryEffect 0번, @Namespace 0번, showsCheck 0번, SelectionCard 0번, showsBorder 0번, Image(systemName: off.symbol) 0번, DSCheckMark( 1번 이상"
+        "IOS-32 V9 줄 체크는 잔상 없이 → ReviewView에 matchedGeometryEffect 0번, showsCheck 0번, SelectionCard 0번, showsBorder 0번, Image(systemName: off.symbol) 0번(@Namespace는 원본 보기 확대 전환이 쓸 수 있어 세지 않음)"
     )
     func noGhostMakingShapes() throws {
         let review = try Self.reviewSource()
         #expect(Self.count(of: "matchedGeometryEffect", in: review) == 0)
-        #expect(Self.count(of: "@Namespace", in: review) == 0)
         #expect(Self.count(of: "showsCheck", in: review) == 0)
         #expect(Self.count(of: "SelectionCard", in: review) == 0)
         #expect(Self.count(of: "showsBorder", in: review) == 0)
