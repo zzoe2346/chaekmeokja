@@ -17,8 +17,8 @@ struct MotionSourceTests {
         ("Guide/GuideSheet.swift", "TimelineView(.animation")
     ]
 
-    /// 아직 `DSMotion`으로 옮기지 않은 화면. 탭 제목 그림은 튀는 곡선을 토큰으로 바꿀지 정한 뒤 옮긴다.
-    static let pending: Set<String> = ["MainTabs/TabObjects.swift"]
+    /// 아직 `DSMotion`으로 옮기지 않은 화면. 마지막으로 남았던 탭 제목 그림을 옮겨 비었다(SEO-211). 새로 넣지 않는다.
+    static let pending: Set<String> = []
 
     @Test(
         "SOT-MOTION V1 Features/ 아래 .swift(주석 줄 뺌, pending 빼고)에 withAnimation(, .animation(, .smooth, .snappy, .easeOut, .easeIn, .spring(, .bouncy, .linear( 0번. 대조군: DSMotion.swift에 withAnimation( 1번 이상"
