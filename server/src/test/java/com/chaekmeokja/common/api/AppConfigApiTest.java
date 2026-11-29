@@ -27,7 +27,7 @@ class AppConfigApiTest {
 		    "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
 		    "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
 		    "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100, "reviewManualTextsMax": 10,
-		    "highlightEditMaxLength": 1000,
+		    "highlightEditMaxLength": 1000, "feelingMemoMaxLength": 500,
 		    "photoClientOcrMaxBytes": 262144, "photoClientOcrMaxLines": 300, "photoClientOcrMaxWordsPerLine": 120,
 		    "photoClientOcrMaxLineChars": 500
 		  }
