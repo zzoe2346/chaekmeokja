@@ -48,6 +48,11 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var photoClientOcrMaxLineChars: Int?
     /// 한 줄 감상 길이(유니코드 코드 포인트) 상한(SEO-214). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
     public var feelingMemoMaxLength: Int?
+    /// 돌림표를 보이기 전 기다림(ms, SEO-217). 옛 서버·옛 캐시에 없으면 nil이고, 그때는 기다리지 않고 곧바로 보인다.
+    public var loadingIndicatorDelayMs: Int?
+
+    /// `loadingIndicatorDelayMs`를 `Duration`으로. 없으면 nil.
+    public var loadingIndicatorDelay: Duration? { loadingIndicatorDelayMs.map { .milliseconds($0) } }
 
     public init(
         minSupportedVersion: String,
@@ -69,9 +74,11 @@ public struct AppConfig: Sendable, Equatable, Codable {
         photoClientOcrMaxLines: Int? = nil,
         photoClientOcrMaxWordsPerLine: Int? = nil,
         photoClientOcrMaxLineChars: Int? = nil,
-        feelingMemoMaxLength: Int? = nil
+        feelingMemoMaxLength: Int? = nil,
+        loadingIndicatorDelayMs: Int? = nil
     ) {
         self.feelingMemoMaxLength = feelingMemoMaxLength
+        self.loadingIndicatorDelayMs = loadingIndicatorDelayMs
         self.maxRegenerations = maxRegenerations
         self.photoClientOcrMaxBytes = photoClientOcrMaxBytes
         self.photoClientOcrMaxLines = photoClientOcrMaxLines
@@ -126,7 +133,8 @@ extension APIService: AppConfigAPI {
             photoClientOcrMaxLines: policies.photoClientOcrMaxLines,
             photoClientOcrMaxWordsPerLine: policies.photoClientOcrMaxWordsPerLine,
             photoClientOcrMaxLineChars: policies.photoClientOcrMaxLineChars,
-            feelingMemoMaxLength: policies.feelingMemoMaxLength
+            feelingMemoMaxLength: policies.feelingMemoMaxLength,
+            loadingIndicatorDelayMs: policies.loadingIndicatorDelayMs
         )
     }
 }
@@ -152,6 +160,7 @@ private struct AppConfigBody: Decodable, Sendable {
         var photoClientOcrMaxWordsPerLine: Int?
         var photoClientOcrMaxLineChars: Int?
         var feelingMemoMaxLength: Int?
+        var loadingIndicatorDelayMs: Int?
     }
 
     var minSupportedVersion: String
