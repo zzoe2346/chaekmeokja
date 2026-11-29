@@ -17,9 +17,6 @@ struct DesignTokenSourceRulesTests {
             file: "CaptureView.swift", match: ".padding(-6", count: 1,
             reason: "셔터 바깥 테를 원 밖으로 내는 음수. 간격 토큰은 양수다"),
         Exception(
-            file: "ReadingView.swift", match: ".system(size:", count: 1,
-            reason: "타이머 숫자(@ScaledMetric timerSize). 글자 스타일로 못 맞추는 큰 크기"),
-        Exception(
             file: "UpdateRequiredView.swift", match: ".system(size:", count: 1,
             reason: "업데이트 심볼(@ScaledMetric symbolSize). 글자 스타일로 못 맞추는 큰 크기"),
     ]

@@ -45,7 +45,8 @@ struct QA10SourceTests {
     )
     func actionSuggestButtonsUseSafeAreaBar() throws {
         let suggest = try Self.source(at: "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
-        #expect(Self.count(of: ".safeAreaBar(edge: .bottom)", in: suggest) == 1)
+        // 아래 버튼 자리는 공용 부품 `.dsBottomBar`가 safeAreaBar(edge: .bottom)로 그린다(SEO-204).
+        #expect(Self.count(of: ".dsBottomBar", in: suggest) == 1)
 
         // 대조군: 같은 셈이 해보기 상세의 버튼 묶음을 찾는다.
         let detail = try Self.source(at: "Chaekmeokja/Features/ActionDetail/ActionDetailView.swift")
