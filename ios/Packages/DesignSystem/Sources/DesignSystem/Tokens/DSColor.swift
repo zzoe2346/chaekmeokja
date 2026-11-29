@@ -86,6 +86,4 @@ public enum DSColor {
 
     /// 시작 화면 바탕. 시작 화면 설정(Info.plist `UILaunchScreen`)이 같은 에셋을 읽어 앱 카탈로그에 둔다.
     public static let launchBackground = Color("LaunchBackground", bundle: .main)
-    /// 로그인 화면 로고 바탕. 앱 카탈로그의 에셋.
-    public static let logoBackground = Color("LogoBackground", bundle: .main)
 }

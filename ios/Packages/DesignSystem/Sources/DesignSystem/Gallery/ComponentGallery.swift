@@ -87,7 +87,7 @@
                             ])
                         },
                         Cell("형광펜") { ColorSwatchRow(colors: [DSColor.highlighter, DSColor.highlighterTip]) },
-                        Cell("앱 에셋") { ColorSwatchRow(colors: [DSColor.launchBackground, DSColor.logoBackground]) },
+                        Cell("앱 에셋") { ColorSwatchRow(colors: [DSColor.launchBackground]) },
                     ]
                 ),
                 Section(
