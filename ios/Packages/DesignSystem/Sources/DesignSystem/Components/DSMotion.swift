@@ -107,3 +107,142 @@ private struct DSAnimationModifier<Value: Equatable>: ViewModifier {
         content.animation(DSMotion.resolved(animation, reduceMotion: reduceMotion), value: value)
     }
 }
+
+// MARK: - 사진 → 전체 화면 확대
+
+/// 사진 → 전체 화면 보기의 전환 모양. 확대 전환은 이 한 곳에만 쓴다(ADR 0039). 동작 줄이기면 흐려짐.
+public enum DSZoomStyle: Equatable {
+    /// 누른 사진 자리에서 커지고, 닫으면 그 자리로 줄어든다(시스템 확대 전환).
+    case zoom
+    /// 제자리에서 흐려지며 열고 닫는다(`DSTransition.fade`).
+    case fade
+
+    public static func resolved(reduceMotion: Bool) -> DSZoomStyle {
+        reduceMotion ? .fade : .zoom
+    }
+}
+
+extension View {
+    /// 확대 전환의 출발 자리. 누르면 전체 화면으로 여는 사진에 붙인다. 같은 `id`와 이름 공간을 `dsZoomCover`에 넘긴다.
+    /// `cornerRadius`는 그 사진의 모서리. 커지기 시작과 끝에서 모서리가 튀지 않게 한다.
+    public func dsZoomSource(
+        id: some Hashable, in namespace: Namespace.ID, cornerRadius: CGFloat = DSRadius.sm
+    ) -> some View {
+        matchedTransitionSource(id: AnyHashable(id), in: namespace) { source in
+            source.clipShape(.rect(cornerRadius: cornerRadius))
+        }
+    }
+
+    /// 확대 전환으로 띄우는 전체 화면(`fullScreenCover`). 닫으면 출발 자리로 줄어든다.
+    /// 동작 줄이기면 확대 대신 제자리에서 흐려지며 열고 닫는다(`DSTransition.fade`).
+    /// 사진 → 전체 화면 보기에만 쓴다. 화면 사이 이동과 시트는 시스템 기본이다.
+    public func dsZoomCover<Content: View>(
+        isPresented: Binding<Bool>,
+        sourceID: some Hashable,
+        in namespace: Namespace.ID,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        modifier(
+            DSZoomCoverModifier(
+                isPresented: isPresented, sourceID: AnyHashable(sourceID), namespace: namespace, cover: content))
+    }
+}
+
+private struct DSZoomCoverModifier<Cover: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let sourceID: AnyHashable
+    let namespace: Namespace.ID
+    let cover: () -> Cover
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 띄울 때 고른 모양. 띄운 동안 동작 줄이기를 바꿔도 닫을 때 같은 모양으로 닫는다.
+    @State private var style: DSZoomStyle = .zoom
+    /// 시스템 덮개가 떠 있는지. 흐려짐에서는 내용이 다 사라진 뒤에 내린다.
+    @State private var isCoverPresented = false
+    /// 흐려짐에서 덮개 안 내용이 보이는지.
+    @State private var isFadeShown = false
+
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(isPresented: coverBinding) {
+                DSZoomCoverContent(
+                    style: style, sourceID: sourceID, namespace: namespace, isFadeShown: $isFadeShown,
+                    cover: cover)
+            }
+            .onChange(of: isPresented, initial: true) { _, presented in
+                presented ? open() : close()
+            }
+    }
+
+    /// 시스템이 닫으면(확대 전환의 끌어 닫기) 부른 쪽 값도 내린다.
+    private var coverBinding: Binding<Bool> {
+        Binding(
+            get: { isCoverPresented },
+            set: { presented in
+                isCoverPresented = presented
+                if !presented { isPresented = false }
+            }
+        )
+    }
+
+    private func open() {
+        guard !isCoverPresented else { return }
+        style = DSZoomStyle.resolved(reduceMotion: reduceMotion)
+        switch style {
+        case .zoom:
+            isCoverPresented = true
+        case .fade:
+            // 덮개는 움직임 없이 띄우고, 안의 내용이 흐려지며 나타난다(`DSZoomCoverContent`).
+            isFadeShown = false
+            withoutAnimation { isCoverPresented = true }
+        }
+    }
+
+    private func close() {
+        guard isCoverPresented else { return }
+        switch style {
+        case .zoom:
+            isCoverPresented = false
+        case .fade:
+            withAnimation(DSMotion.fade) {
+                isFadeShown = false
+            } completion: {
+                withoutAnimation { isCoverPresented = false }
+            }
+        }
+    }
+
+    private func withoutAnimation(_ body: () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, body)
+    }
+}
+
+/// 덮개 안 내용. 확대면 시스템 확대 전환을 붙이고, 흐려짐이면 투명한 덮개 위에서 내용만 흐려지며 나타난다.
+private struct DSZoomCoverContent<Cover: View>: View {
+    let style: DSZoomStyle
+    let sourceID: AnyHashable
+    let namespace: Namespace.ID
+    @Binding var isFadeShown: Bool
+    let cover: () -> Cover
+
+    var body: some View {
+        switch style {
+        case .zoom:
+            cover()
+                .navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        case .fade:
+            ZStack {
+                if isFadeShown {
+                    cover()
+                        .transition(DSTransition.fade)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .presentationBackground(.clear)
+            .onAppear {
+                withAnimation(DSMotion.fade) { isFadeShown = true }
+            }
+        }
+    }
+}

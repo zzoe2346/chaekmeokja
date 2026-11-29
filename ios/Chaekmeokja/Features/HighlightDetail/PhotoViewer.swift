@@ -22,7 +22,7 @@ struct PhotoThumbnail: View {
     }
 }
 
-/// 원본 사진 보기. 전체 화면, 확대 보기(`ZoomableImage`), 닫기.
+/// 원본 사진 보기. 문장 상세의 사진 자리에서 확대 전환으로 커지는 전체 화면(`dsZoomCover`), 확대 보기(`ZoomableImage`), 닫기.
 struct PhotoViewer: View {
     @Bindable var model: HighlightDetailModel
     @State private var isZoomed = false
@@ -40,6 +40,9 @@ struct PhotoViewer: View {
                 }
                 .toolbarBackground(.hidden, for: .navigationBar)
         }
+        // 키운 사진을 끄는 손짓이 확대 전환의 끌어 닫기와 겹치지 않게, 키운 동안에는 사진만 움직인다.
+        // 닫기 버튼은 키운 채로도 같은 닫기라 원래 자리로 줄어든다.
+        .interactiveDismissDisabled(isZoomed)
         // 바탕이 늘 검정이라 닫기 유리도 다크 값으로 그린다.
         .environment(\.colorScheme, .dark)
     }
