@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 단계를 하나 고르는 막대. 위에 고른 단계의 이름과 뜻, 아래에 단계 수만큼 눈금이 있는 막대.
-/// 막대를 누르거나 끌어서 고른다. 안 골랐으면 손잡이 없이 `Copy.unselected`만 보인다. 고른 뒤에는 안 고름으로 돌아가지 않는다.
+/// 막대를 누르거나 끌어서 고른다. 끄는 동안은 지나는 단계를 보이기만 하고, 손을 뗄 때 한 번 `onSelect`를 부른다.
+/// 안 골랐으면 손잡이 없이 `Copy.unselected`만 보인다. 고른 뒤에는 안 고름으로 돌아가지 않는다.
 ///
 /// 울림(문장 상세의 내 감상, 독서 뒤 감상 시트)이 같은 부품을 쓴다. 단계 이름과 뜻은 앱이 카탈로그에서 넘긴다.
 /// 채움 색은 단계가 오를수록 옅은 `brand`에서 짙은 `brand`로 가고, 마지막 단계는 `brand` 그대로다.
@@ -46,6 +47,9 @@ public struct DSLevelSlider: View {
     let copy: Copy
     let onSelect: @MainActor (Int) -> Void
 
+    /// 끄는 동안 손가락 아래 단계. 손을 떼면 비운다.
+    @State private var draggingLevel: Int?
+
     /// 1단계 채움의 `brand` 불투명도. 마지막 단계는 1이다. 1단계도 빈 눈금과 구분되게 너무 옅게 두지 않는다.
     private static let lowestTintOpacity: Double = 0.4
     private static let thumbSize: CGFloat = 26
@@ -55,7 +59,7 @@ public struct DSLevelSlider: View {
 
     /// - Parameters:
     ///   - selection: 고른 단계(1부터). nil이면 안 고름.
-    ///   - onSelect: 단계를 고를 때(1부터). 지금 단계와 같으면 부르지 않는다.
+    ///   - onSelect: 단계를 고를 때(1부터). 끌 때는 손을 뗄 때 한 번. 지금 단계와 같으면 부르지 않는다.
     public init(levels: [Level], selection: Int?, copy: Copy, onSelect: @escaping @MainActor (Int) -> Void) {
         self.levels = levels
         self.selection = selection
@@ -69,14 +73,19 @@ public struct DSLevelSlider: View {
         return selection
     }
 
-    public var parts: Parts {
-        guard let selected else {
+    /// 그리는 단계. 끄는 동안은 손가락 아래 단계.
+    private var shown: Int? { draggingLevel ?? selected }
+
+    public var parts: Parts { parts(for: selected) }
+
+    private func parts(for level: Int?) -> Parts {
+        guard let level else {
             return Parts(
                 title: copy.unselected, meaning: nil, tickCount: levels.count, filledTickCount: 0, showsThumb: false)
         }
-        let level = levels[selected - 1]
+        let item = levels[level - 1]
         return Parts(
-            title: level.name, meaning: level.meaning, tickCount: levels.count, filledTickCount: selected,
+            title: item.name, meaning: item.meaning, tickCount: levels.count, filledTickCount: level,
             showsThumb: true)
     }
 
@@ -89,19 +98,20 @@ public struct DSLevelSlider: View {
     }
 
     private var tint: Color {
-        guard let selected else { return DSColor.controlOff }
-        guard levels.count > 1, selected < levels.count else { return DSColor.brand }
-        let ratio = Double(selected - 1) / Double(levels.count - 1)
+        guard let shown else { return DSColor.controlOff }
+        guard levels.count > 1, shown < levels.count else { return DSColor.brand }
+        let ratio = Double(shown - 1) / Double(levels.count - 1)
         return DSColor.brand.opacity(Self.lowestTintOpacity + (1 - Self.lowestTintOpacity) * ratio)
     }
 
     public var body: some View {
-        let parts = parts
+        // 끄는 동안은 손가락 아래 단계의 이름과 뜻을 보인다.
+        let parts = parts(for: shown)
         VStack(spacing: DSSpacing.s3) {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(parts.title)
                     .dsTextStyle(.itemTitle)
-                    .foregroundStyle(selected == nil ? DSColor.inkSecondary : tint)
+                    .foregroundStyle(shown == nil ? DSColor.inkSecondary : tint)
                 // 안 골랐을 때도 자리를 잡아 두어, 고르는 순간 아래가 밀리지 않게 한다.
                 Text(parts.meaning ?? levels.first?.meaning ?? "")
                     .dsTextStyle(.meta)
@@ -110,7 +120,7 @@ public struct DSLevelSlider: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentTransition(.numericText())
-            .dsAnimation(value: selection)
+            .dsAnimation(value: shown)
             .accessibilityHidden(true)
 
             track
@@ -125,9 +135,9 @@ public struct DSLevelSlider: View {
                 .accessibilityHidden(true)
             }
         }
-        .sensoryFeedback(.selection, trigger: selection)
+        .sensoryFeedback(.selection, trigger: shown)
         // 마지막 단계에 닿을 때만 성공 햅틱을 더한다.
-        .sensoryFeedback(.success, trigger: selection) { old, new in
+        .sensoryFeedback(.success, trigger: shown) { old, new in
             new == levels.count && old != levels.count
         }
     }
@@ -143,24 +153,24 @@ public struct DSLevelSlider: View {
                 Capsule().fill(DSColor.controlOff.opacity(Self.emptyTrackOpacity))
                     .frame(width: width, height: Self.trackHeight)
                     .offset(x: inset)
-                if let selected {
+                if let shown {
                     Capsule().fill(tint)
-                        .frame(width: step * CGFloat(selected - 1), height: Self.trackHeight)
+                        .frame(width: step * CGFloat(shown - 1), height: Self.trackHeight)
                         .offset(x: inset)
                 }
                 ForEach(Array(levels.indices), id: \.self) { index in
                     Circle()
-                        .fill(index < (selected ?? 0) ? tint : DSColor.controlOff)
+                        .fill(index < (shown ?? 0) ? tint : DSColor.controlOff)
                         .frame(width: Self.tickSize, height: Self.tickSize)
                         .position(x: x(index + 1), y: proxy.size.height / 2)
                 }
-                if let selected {
+                if let shown {
                     Circle()
                         .fill(DSColor.bg)
                         .overlay(Circle().strokeBorder(tint, lineWidth: DSStroke.regular))
                         .shadow(color: DSColor.separator, radius: DSStroke.regular * 2, y: DSStroke.hairline)
                         .frame(width: Self.thumbSize, height: Self.thumbSize)
-                        .position(x: x(selected), y: proxy.size.height / 2)
+                        .position(x: x(shown), y: proxy.size.height / 2)
                 }
             }
             .frame(maxHeight: .infinity)
@@ -168,10 +178,16 @@ public struct DSLevelSlider: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        guard count > 0 else { return }
+                        draggingLevel = Self.level(at: value.location.x - inset, width: width, count: count)
+                    }
+                    .onEnded { value in
+                        draggingLevel = nil
+                        guard count > 0 else { return }
                         select(Self.level(at: value.location.x - inset, width: width, count: count))
                     }
             )
-            .dsAnimation(value: selection)
+            .dsAnimation(value: shown)
         }
         .frame(height: DSSpacing.tapMin)
         .accessibilityElement()
