@@ -95,6 +95,7 @@ final class AppModel {
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
         highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI(),
+        highlightFeelingAPI: any HighlightFeelingAPI = NoHighlightFeelingAPI(),
         actionsAPI: any ActionsAPI = NoActionsAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
         bookEditAPI: any BookEditAPI = NoBookEditAPI(),
@@ -154,7 +155,7 @@ final class AppModel {
         self.dataStore = DataStore(
             highlightsAPI: highlightsAPI, highlightDetailAPI: highlightDetailAPI, highlightEditAPI: highlightEditAPI,
             booksAPI: booksAPI, allBooksAPI: allBooksAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI,
-            actionsAPI: actionsAPI)
+            actionsAPI: actionsAPI, highlightFeelingAPI: highlightFeelingAPI)
         self.actionsAPI = actionsAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI

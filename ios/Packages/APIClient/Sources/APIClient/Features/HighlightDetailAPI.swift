@@ -25,10 +25,12 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
     public var book: HighlightBookLabel?
     public var photoId: String?
     public var actions: [HighlightAction]
+    /// 내 감상(SEO-206). 남기지 않았으면 nil.
+    public var feeling: HighlightFeeling?
 
     public init(
         id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?, photoId: String?,
-        actions: [HighlightAction]
+        actions: [HighlightAction], feeling: HighlightFeeling? = nil
     ) {
         self.id = id
         self.text = text
@@ -37,6 +39,41 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
         self.book = book
         self.photoId = photoId
         self.actions = actions
+        self.feeling = feeling
+    }
+}
+
+/// 감상에서 고르는 감정 8개. 키는 openapi `HighlightFeeling.emotions`의 enum 그대로다. 화면 이름은 앱 카탈로그에 둔다.
+public typealias FeelingEmotion = Components.Schemas.HighlightFeeling.emotionsPayloadPayload
+
+/// 문장 하나의 감상(SEO-206). 문장 상세의 `feeling`.
+public struct HighlightFeeling: Sendable, Equatable, Codable {
+    /// 울림 1~5. 고르지 않았으면 nil.
+    public var rating: Int?
+    /// 고른 감정. 고른 순서.
+    public var emotions: [FeelingEmotion]
+    /// 한 줄 감상. 없으면 빈 글.
+    public var memo: String
+    public var updatedAt: Date
+
+    public init(rating: Int?, emotions: [FeelingEmotion], memo: String, updatedAt: Date) {
+        self.rating = rating
+        self.emotions = emotions
+        self.memo = memo
+        self.updatedAt = updatedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case rating, emotions, memo, updatedAt
+    }
+
+    /// 앱이 모르는 감정 키(서버가 나중에 더한 것)는 오류 없이 버린다.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        rating = try container.decodeIfPresent(Int.self, forKey: .rating)
+        emotions = try container.decode([String].self, forKey: .emotions).compactMap(FeelingEmotion.init(rawValue:))
+        memo = try container.decode(String.self, forKey: .memo)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 }
 
@@ -103,6 +140,13 @@ public protocol HighlightEditAPI: Sendable {
     func delete(id: String) async throws
 }
 
+/// 문장 감상 저장.
+public protocol HighlightFeelingAPI: Sendable {
+    /// `PUT /highlights/{id}/feeling { rating, emotions, memo }`. 통째로 덮어쓴다. 세 칸이 모두 비면 서버가 지우고
+    /// 응답의 `feeling`이 nil이다.
+    func saveFeeling(id: String, rating: Int?, emotions: [FeelingEmotion], memo: String) async throws -> HighlightDetail
+}
+
 /// 원본 사진과 쪽수.
 public protocol PhotosAPI: Sendable {
     /// `GET /photos/{photoId}/image`
@@ -157,6 +201,35 @@ extension APIService: HighlightEditAPI {
     public func delete(id: String) async throws {
         try await sendNoContent(
             method: .delete, path: "/highlights/\(RawJSON.pathSegment(id))", body: nil, operationID: "highlightDelete")
+    }
+}
+
+extension APIService: HighlightFeelingAPI {
+    public func saveFeeling(
+        id: String, rating: Int?, emotions: [FeelingEmotion], memo: String
+    ) async throws -> HighlightDetail {
+        struct Body: Encodable {
+            var rating: Int?
+            var emotions: [FeelingEmotion]
+            var memo: String
+
+            // 울림을 고르지 않았으면 `"rating": null`로 보낸다(칸을 빼지 않는다).
+            func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(rating, forKey: .rating)
+                try container.encode(emotions, forKey: .emotions)
+                try container.encode(memo, forKey: .memo)
+            }
+
+            enum CodingKeys: String, CodingKey {
+                case rating, emotions, memo
+            }
+        }
+        let body = try JSONEncoder().encode(Body(rating: rating, emotions: emotions, memo: memo))
+        // 생성 코드가 응답의 `book`·`feeling`(`anyOf: [$ref, null]`)을 빼므로 직접 읽는다.
+        return try await sendJSON(
+            HighlightDetail.self, method: .put, path: "/highlights/\(RawJSON.pathSegment(id))/feeling", body: body,
+            operationID: "highlightSaveFeeling")
     }
 }
 
