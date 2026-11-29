@@ -10,17 +10,8 @@ struct FontSourceTests {
 
     /// 아직 `DSTextStyle`로 옮기지 않은 화면. SEO-203, SEO-204, SEO-205가 옮기며 뺀다.
     static let pending: Set<String> = [
-        "ActionSuggest/ActionSuggestView.swift",
-        "BookPicker/BookPickerSheet.swift",
-        "Capture/CameraNotice.swift",
-        "Capture/CaptureView.swift",
         "Guide/GuideSheet.swift",
-        "Library/BookAddView.swift",
         "MainTabs/TabObjects.swift",
-        "Reading/ReadingView.swift",
-        "Review/ReviewView.swift",
-        "Summary/NotifyAskSheet.swift",
-        "Summary/SummaryView.swift",
     ]
 
     /// SEO-202 때 글꼴을 직접 쓰던 파일 25개. `pending`은 이 안에서 줄기만 한다. 이 목록은 늘리지 않는다.

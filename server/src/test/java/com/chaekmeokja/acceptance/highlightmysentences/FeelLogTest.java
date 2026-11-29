@@ -36,7 +36,7 @@ class FeelLogTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("FEEL V18 감상 저장·고침·memo 201자 422·세 칸 빈 지우기 중 남은 로그와 event_publication에 memo 글이 없다")
+	@DisplayName("FEEL V18 감상 저장·고침·memo 501자 422·세 칸 빈 지우기 중 남은 로그와 event_publication에 memo 글이 없다")
 	void noMemoInLogsOrEvents() {
 		WorkerResults worker = new WorkerResults(dataSource);
 		MySentenceRows rows = new MySentenceRows(dataSource);
@@ -50,7 +50,7 @@ class FeelLogTest extends AcceptanceTest {
 		String rejectedToken = UUID.randomUUID().toString().replace("-", "");
 		String saved = "로그에 남으면 안 되는 감상 " + savedToken;
 		String edited = "고쳐 쓴 감상도 남으면 안 된다 " + editedToken;
-		String rejected = "길어서 거절된 감상 " + rejectedToken + " " + "가".repeat(200);
+		String rejected = "길어서 거절된 감상 " + rejectedToken + " " + "가".repeat(500);
 
 		String logs;
 		try (LogCapture capture = LogCapture.start()) {

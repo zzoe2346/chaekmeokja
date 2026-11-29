@@ -1381,6 +1381,9 @@ components:
         deletionReasonMaxLength:
           type: integer
           format: int32
+        feelingMemoMaxLength:
+          type: integer
+          format: int32
         highlightEditMaxLength:
           type: integer
           format: int32

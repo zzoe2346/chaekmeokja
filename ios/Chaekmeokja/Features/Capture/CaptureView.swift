@@ -117,7 +117,7 @@ struct CaptureView: View {
                 Task { await model.close() }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
+                    .fontWeight(.semibold)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
@@ -126,11 +126,12 @@ struct CaptureView: View {
             VStack(spacing: DSSpacing.s1) {
                 if let title = model.bookTitle {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .dsTextStyle(.body)
+                        .fontWeight(.semibold)
                         .lineLimit(1)
                 }
                 Text(model.headerDetail)
-                    .font(.caption)
+                    .dsTextStyle(.meta)
                     .foregroundStyle(DSColor.onCameraSecondary)
             }
             .foregroundStyle(DSColor.onCamera)
@@ -142,7 +143,7 @@ struct CaptureView: View {
                     camera.setTorch(isTorchOn)
                 } label: {
                     Image(systemName: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
-                        .font(.body.weight(.semibold))
+                        .fontWeight(.semibold)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -166,14 +167,14 @@ struct CaptureView: View {
         VStack(spacing: DSSpacing.s2) {
             if let message = model.message {
                 Text(message)
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.onCamera)
             } else if model.card == nil {
                 Text(
                     documentQuad == nil
                         ? String(localized: .captureDocumentHint) : String(localized: .captureDocumentFound)
                 )
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.onCamera)
                 .padding(.horizontal, DSSpacing.s3)
                 .padding(.vertical, DSSpacing.s1)
@@ -235,7 +236,7 @@ struct CaptureView: View {
                         .clipShape(RoundedRectangle(cornerRadius: DSRadius.lg))
                         .overlay(alignment: .bottomTrailing) {
                             Label(String(localized: .captureZoomIn), systemImage: "arrow.up.left.and.arrow.down.right")
-                                .font(.footnote.weight(.semibold))
+                                .dsTextStyle(.sectionTitle)
                                 .foregroundStyle(DSColor.onCamera)
                                 .padding(.horizontal, DSSpacing.s3)
                                 .padding(.vertical, DSSpacing.s1 + 2)
@@ -252,21 +253,24 @@ struct CaptureView: View {
 
     /// 흐리지 않은 사진: 아래 띠 자리의 카드. 완료(주 버튼), 다시 찍기, 다음 쪽.
     private var confirmSheet: some View {
-        VStack(spacing: DSSpacing.s4) {
-            VStack(spacing: DSSpacing.s1) {
-                Text(.captureConfirmTitle)
-                    .font(.title3.weight(.semibold))
-                Text(model.pendingDetail)
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.inkSecondary)
+        // 카드의 버튼은 아래 버튼 자리(`DSBottomBar`)에 둔다. 좌우·아래 여백은 바가 정한다.
+        DSBottomBar {
+            VStack(spacing: DSSpacing.s4) {
+                VStack(spacing: DSSpacing.s1) {
+                    Text(.captureConfirmTitle)
+                        .dsTextStyle(.screenTitle)
+                        .fontWeight(.semibold)
+                    Text(model.pendingDetail)
+                        .dsTextStyle(.body)
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
+                .foregroundStyle(DSColor.ink)
+                .accessibilityElement(children: .combine)
+                confirmButtons(onPhoto: false)
             }
-            .foregroundStyle(DSColor.ink)
-            .accessibilityElement(children: .combine)
-            confirmButtons(onPhoto: false)
         }
-        .padding(.top, DSSpacing.s6 - 4)
-        .padding(.horizontal, DSSpacing.s4)
-        .padding(.bottom, DSSpacing.s2)
+        // 카드 위 여백: 바 위 여백(s2)에 더해 전과 같은 20pt.
+        .padding(.top, DSSpacing.s3)
         .frame(maxWidth: .infinity)
         .background {
             // 홈 표시줄 아래 화면 끝까지 카드 색을 잇는다.
@@ -351,7 +355,7 @@ private struct CapturedPhotoViewer<Actions: View>: View {
         .safeAreaInset(edge: .top) {
             HStack {
                 Button(action: onClose) {
-                    Image(systemName: "xmark").font(.body.weight(.semibold))
+                    Image(systemName: "xmark").fontWeight(.semibold)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -361,17 +365,14 @@ private struct CapturedPhotoViewer<Actions: View>: View {
             }
             .padding(.horizontal, DSSpacing.s4)
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: DSSpacing.s2) {
-                if let message {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.onCamera)
-                }
-                actions()
+        // 원본 보기의 버튼은 아래 버튼 자리(`DSBottomBar`)에 둔다.
+        .dsBottomBar {
+            if let message {
+                Text(message)
+                    .dsTextStyle(.note)
+                    .foregroundStyle(DSColor.onCamera)
             }
-            .padding(.horizontal, DSSpacing.s4)
-            .padding(.bottom, DSSpacing.s2)
+            actions()
         }
         // 바탕이 늘 검정이라 닫기 유리도 다크 값으로 그린다.
         .environment(\.colorScheme, .dark)

@@ -17,18 +17,16 @@ struct BookAddView: View {
                         .autocorrectionDisabled()
                         .focused($isTitleFocused)
                     if let message = model.message {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(DSColor.warning)
+                        DSInlineError(message)
                     }
                     // 시안에 없는 링크. 그 책의 ID를 알 때만 보인다.
                     if model.showsOpenDuplicate {
                         Button(String(localized: .libraryAddOpenBook)) { model.openDuplicate() }
-                            .font(.footnote.weight(.semibold))
+                            .dsTextStyle(.sectionTitle)
                     }
                     if model.showsStartDuplicate {
                         Button(String(localized: .libraryStartDuplicate)) { Task { await model.startDuplicate() } }
-                            .font(.footnote.weight(.semibold))
+                            .dsTextStyle(.sectionTitle)
                     }
                 } header: {
                     Text(.libraryAddTitleHeader)
@@ -55,12 +53,11 @@ struct BookAddView: View {
                 }
             }
             // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
-            .safeAreaBar(edge: .bottom) {
+            .dsBottomBar {
                 // 추가하면 바로 독서를 시작한다. 버튼이 그 일을 말한다(QA13-12).
                 Button(String(localized: .libraryBookAddAddAndStart)) { Task { await model.add() } }
                     .dsPrimary(fullWidth: true)
                     .disabled(!model.canAdd)
-                    .padding(DSSpacing.s4)
             }
         }
         .interactiveDismissDisabled(model.isDirty)
