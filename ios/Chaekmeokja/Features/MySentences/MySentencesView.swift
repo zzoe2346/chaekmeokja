@@ -119,7 +119,7 @@ private struct MySentencesContent: View {
             Section {
                 if let searchError = model.searchError {
                     Text(searchError)
-                        .font(.footnote)
+                        .dsTextStyle(.note)
                         .foregroundStyle(DSColor.warning)
                 }
                 if let empty = model.emptyState {
@@ -132,10 +132,11 @@ private struct MySentencesContent: View {
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
-                        // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안).
-                        SentenceCard(
-                            text: row.text, source: row.sourceText, timeText: row.dateText, placement: .list,
-                            showAllTitle: nil)
+                        // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안). 줄마다 카드 면에 담는다.
+                        SentenceRow(text: row.text, source: row.sourceText, timeText: row.dateText, lineLimit: 4)
+                            .padding(.horizontal, DSSpacing.s5)
+                            .padding(.vertical, DSSpacing.s3)
+                            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
                     }
                     .buttonStyle(.plain)
                     .listRowSeparator(.hidden)
@@ -150,7 +151,7 @@ private struct MySentencesContent: View {
                         Spacer()
                         Button(ErrorText.retry) { Task { await model.retryMore() } }
                     }
-                    .font(.subheadline)
+                    .dsTextStyle(.body)
                 }
             } header: {
                 // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).

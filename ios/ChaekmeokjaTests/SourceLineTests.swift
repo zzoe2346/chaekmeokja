@@ -129,16 +129,16 @@ struct SourceLineTests {
             .map { SourceLineScan(try Self.sourceWithoutComments(at: $0)) }
         #expect(scans.map { $0.codeCount(of: ".footerText") }.reduce(0, +) == 0)
 
-        // 카드는 DS SentenceCard의 목록 모양(listCard)이 그린다(SEO-172). 화면은 출처와 날짜를 따로 넘기고,
-        // listCard 안 HStack이 출처 → Spacer → 날짜 차례로 둔다.
+        // 줄은 DS SentenceRow가 그린다(SEO-203, 전에는 SentenceCard의 listCard). 화면은 출처와 날짜를 따로 넘기고,
+        // SentenceRow body 안 HStack이 출처 → Spacer → 날짜 차례로 둔다.
         let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/MySentencesView.swift")
         let passes =
-            #"(?<![A-Za-z])SentenceCard\([^)]*source: row\.sourceText,[^)]*timeText: row\.dateText,[^)]*placement: \.list"#
+            #"(?<![A-Za-z])SentenceRow\([^)]*source: row\.sourceText,[^)]*timeText: row\.dateText"#
         #expect(view.range(of: passes, options: .regularExpression) != nil)
         let sentenceCard = SourceLineScan(
             try Self.sourceWithoutComments(
-                at: "Packages/DesignSystem/Sources/DesignSystem/Components/SentenceCard.swift"))
-        let listCards = sentenceCard.blocks(after: "func listCard(").map(SourceLineScan.init)
+                at: "Packages/DesignSystem/Sources/DesignSystem/Components/SentenceRow.swift"))
+        let listCards = sentenceCard.blocks(after: "var body").map(SourceLineScan.init)
         let rowStacks = listCards.flatMap { $0.blocks(after: "HStack") }.filter { block in
             guard let source = block.range(of: "parts.source"),
                 let spacer = block.range(of: "Spacer(", range: source.upperBound..<block.endIndex)

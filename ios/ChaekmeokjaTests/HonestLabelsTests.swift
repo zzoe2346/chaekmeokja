@@ -13,7 +13,7 @@ struct HonestLabelsTests {
 
     @Test(
         """
-        LIB-04 V16 S15 해보기 줄 소스: DSCheckMark( 1번 이상(isDone으로 켬), "해본 것"·statusText 글자 줄 0번, \
+        LIB-04 V16 S15 해보기 줄 소스: DSActionRow( 1번 이상(isDone으로 켬), "해본 것"·statusText 글자 줄 0번, \
         출처 줄 0번 / 해본 것 줄 → 체크 켜짐, 해볼 것 → 꺼짐 / 원을 눌러도 상태 PATCH 0번, 줄 누르기 → S18 경로 1개
         """
     )
@@ -53,10 +53,10 @@ struct HonestLabelsTests {
         #expect(Self.count(of: "actionsAPI.update(", in: view) == 0)
         #expect(Self.count(of: "actionsAPI.update(", in: model) == 0)
 
-        // 소스: 체크 원 + 문구
-        #expect(Self.count(of: "DSCheckMark(", in: view) >= 1)
-        let checkMarks = Self.calls(named: "DSCheckMark", in: view)
-        #expect(checkMarks.contains { $0.contains("isDone") }, "DSCheckMark 호출: \(checkMarks)")
+        // 소스: 체크 원 + 문구(해보기 줄 부품 `DSActionRow`가 그린다)
+        #expect(Self.count(of: "DSActionRow(", in: view) >= 1)
+        let checkMarks = Self.calls(named: "DSActionRow", in: view)
+        #expect(checkMarks.contains { $0.contains("isDone") }, "DSActionRow 호출: \(checkMarks)")
 
         // 소스: "해본 것"/"해볼 것" 글자 줄 없음(VoiceOver 문구로만 쓸 수 있다)
         let statusLines = Self.lines(containing: ["statusText", "\"해본 것", "\"해볼 것"], in: view)
