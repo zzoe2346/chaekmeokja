@@ -529,6 +529,38 @@ paths:
       - bearerAuth: []
       tags:
       - highlight-controller
+  /highlights/{highlightId}/feeling:
+    put:
+      operationId: highlightSaveFeeling
+      parameters:
+      - in: path
+        name: highlightId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HighlightControllerFeelingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HighlightDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - highlight-controller
   /highlights/{highlightId}/similar:
     get:
       operationId: highlightSimilar
@@ -1746,6 +1778,18 @@ components:
       - content
       - id
       - status
+    HighlightControllerFeelingRequest:
+      type: object
+      properties:
+        emotions:
+          type: array
+          items:
+            type: string
+        memo:
+          type: string
+        rating:
+          type: integer
+          format: int32
     HighlightControllerSimilarResponse:
       type: object
       properties:
@@ -1770,6 +1814,10 @@ components:
           type:
           - string
           - "null"
+        feeling:
+          anyOf:
+          - $ref: "#/components/schemas/HighlightFeeling"
+          - type: "null"
         id:
           type: string
         markType:
@@ -1799,6 +1847,7 @@ components:
       - actions
       - book
       - editMethod
+      - feeling
       - id
       - markType
       - originalText
@@ -1807,6 +1856,37 @@ components:
       - savedAt
       - sentenceCount
       - text
+    HighlightFeeling:
+      type: object
+      properties:
+        emotions:
+          type: array
+          items:
+            type: string
+            enum:
+            - comfort
+            - insight
+            - empathy
+            - excitement
+            - awe
+            - reflection
+            - question
+            - resolve
+        memo:
+          type: string
+        rating:
+          type:
+          - integer
+          - "null"
+          format: int32
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - emotions
+      - memo
+      - rating
+      - updatedAt
     HighlightItem:
       type: object
       properties:

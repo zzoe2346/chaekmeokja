@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.chaekmeokja.book.BookName;
@@ -19,6 +20,7 @@ import com.chaekmeokja.common.pagination.LikePattern;
 import com.chaekmeokja.common.pagination.PageRequest;
 import com.chaekmeokja.highlight.HighlightActions;
 import com.chaekmeokja.highlight.domain.Highlight;
+import com.chaekmeokja.highlight.domain.HighlightFeelings;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
@@ -48,9 +50,12 @@ public class HighlightQueryService {
 
 	private final HighlightActions actions;
 
+	private final HighlightFeelings feelings;
+
 	HighlightQueryService(HighlightRepository highlights, Books books, Photos photos, UserAccounts userAccounts,
-			PolicyProperties policies, HighlightActions actions) {
+			PolicyProperties policies, HighlightActions actions, HighlightFeelings feelings) {
 		this.actions = actions;
+		this.feelings = feelings;
 		this.highlights = highlights;
 		this.books = books;
 		this.photos = photos;
@@ -104,7 +109,16 @@ public class HighlightQueryService {
 			.orElse(null);
 		String originalText = Highlight.MANUAL.equals(h.markType()) ? null : h.text();
 		return HighlightDetail.of(item, originalText, h.editMethod(), photoId,
-				actions.forHighlight(userId, h.id()));
+				actions.forHighlight(userId, h.id()), feeling(h.id()));
+	}
+
+	/** 저장한 감상(SEO-206). 없으면 {@code null} */
+	private HighlightFeeling feeling(long highlightId) {
+		return feelings.find(highlightId).map(r -> new HighlightFeeling(r.rating(),
+				// 저장할 때 검사한 키만 있다. 코드에서 키를 뺐다면 옛 행의 그 키는 보이지 않는다
+				r.emotions().stream().map(FeelingEmotion::of).flatMap(Optional::stream).toList(), r.memo(),
+				r.updatedAt()))
+			.orElse(null);
 	}
 
 	/**
