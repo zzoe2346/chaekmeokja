@@ -50,17 +50,16 @@ extension View {
 
 // MARK: 움직임 도우미
 
-/// 동작 줄이기를 켜면 처음부터 다 된 모습을 그린다.
-@MainActor private func play(_ reduceMotion: Bool, after seconds: Double, _ animation: Animation, _ change: () -> Void)
-    async
-{
-    if reduceMotion {
+/// `seconds` 뒤에 `change`를 `animation`(`DSMotion` 토큰)으로 움직인다.
+/// 동작 줄이기를 켜면 기다리지 않고 처음부터 다 된 모습을 그린다(튀지 않는다).
+@MainActor private func play(after seconds: Double, _ animation: Animation, _ change: () -> Void) async {
+    if DSMotion.isReduced {
         change()
         return
     }
     // 탭을 떠나 뷰가 사라지면 남은 움직임은 돌리지 않는다.
     guard (try? await Task.sleep(for: .seconds(seconds))) != nil else { return }
-    withAnimation(animation, change)
+    DSMotion.perform(animation, change)
 }
 
 // MARK: 서재
@@ -68,7 +67,6 @@ extension View {
 /// 책 세 권이 아래부터 차례로 떨어져 쌓인다.
 struct BookStackObject: View {
     @State private var landed = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let parts = ["tab_book_bottom", "tab_book_middle", "tab_book_top"]
 
@@ -84,7 +82,7 @@ struct BookStackObject: View {
         }
         .task {
             for index in parts.indices {
-                await play(reduceMotion, after: index == 0 ? 0.15 : 0.16, .spring(duration: 0.42, bounce: 0.38)) {
+                await play(after: index == 0 ? 0.15 : 0.16, DSMotion.bounce) {
                     landed = index + 1
                 }
             }
@@ -100,7 +98,6 @@ struct HighlightPaperObject: View {
     @State private var stroke: [CGFloat] = [0, 0]
     @State private var penShown = true
     @State private var penIn = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // 칠한 줄의 위치(종이 그림에서 비율).
     private let rows: [CGFloat] = [0.355, 0.638]
@@ -125,10 +122,10 @@ struct HighlightPaperObject: View {
                 }
             }
             .task {
-                await play(reduceMotion, after: 0.1, .easeOut(duration: 0.25)) { penIn = true }
-                await play(reduceMotion, after: 0.15, .easeInOut(duration: 0.45)) { stroke[0] = 1 }
-                await play(reduceMotion, after: 0.5, .easeInOut(duration: 0.45)) { stroke[1] = 1 }
-                await play(reduceMotion, after: 0.55, .easeIn(duration: 0.35)) { penShown = false }
+                await play(after: 0.1, DSMotion.press) { penIn = true }
+                await play(after: 0.15, DSMotion.standard) { stroke[0] = 1 }
+                await play(after: 0.5, DSMotion.standard) { stroke[1] = 1 }
+                await play(after: 0.55, DSMotion.press) { penShown = false }
             }
     }
 
@@ -171,7 +168,6 @@ struct HighlightPaperObject: View {
 struct CheckBadgeObject: View {
     @State private var popped = false
     @State private var drawn: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -186,8 +182,8 @@ struct CheckBadgeObject: View {
         .scaleEffect(popped ? 1 : 0.6, anchor: .bottom)
         .opacity(popped ? 1 : 0)
         .task {
-            await play(reduceMotion, after: 0.1, .spring(duration: 0.4, bounce: 0.45)) { popped = true }
-            await play(reduceMotion, after: 0.25, .easeInOut(duration: 0.45)) { drawn = 1 }
+            await play(after: 0.1, DSMotion.bounce) { popped = true }
+            await play(after: 0.25, DSMotion.standard) { drawn = 1 }
         }
     }
 }
