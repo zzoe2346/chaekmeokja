@@ -159,12 +159,12 @@ private struct HighlightDetailContent: View {
             // 출처와 날짜는 한 줄, 날짜가 오른쪽(QA13-08).
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                 if let source = model.sourceLine {
-                    Text(source).font(.subheadline.weight(.semibold))
+                    Text(source).dsTextStyle(.meta)
                 }
                 Spacer(minLength: DSSpacing.s2)
                 if let date = model.dateLine {
                     Text(date)
-                        .font(.footnote)
+                        .dsTextStyle(.meta)
                         .foregroundStyle(DSColor.inkSecondary)
                         // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
                         .layoutPriority(1)
@@ -172,7 +172,7 @@ private struct HighlightDetailContent: View {
             }
             if model.hasPhoto {
                 Text(.highlightPhotoOriginal)
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
             }
         }
@@ -193,35 +193,21 @@ private struct HighlightDetailContent: View {
                     Button {
                         model.selectSimilar(id: item.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                            Text(item.text)
-                                .sentenceStyle(.sentenceMuted)
-                                .foregroundStyle(DSColor.ink)
-                            Text(item.source)
-                                .font(.footnote)
-                                .foregroundStyle(DSColor.inkSecondary)
-                        }
+                        SentenceRow(text: item.text, source: item.source, lineLimit: nil)
                     }
                 }
             }
         }
     }
 
-    @ViewBuilder
+    /// 해보기 탭, 책 상세와 같은 줄. 원은 보기 전용, 누를 수 있으면 줄을 누르면 S18.
     private func actionRow(_ action: HighlightDetailModel.ActionRow) -> some View {
-        let label = Label {
-            Text(action.content).foregroundStyle(DSColor.ink)
-        } icon: {
-            DSCheckMark(isOn: action.isDone, font: nil)
-        }
-        if model.canSelectAction {
-            Button {
-                model.selectAction(id: action.id)
-            } label: {
-                label
-            }
-        } else {
-            label
-        }
+        DSActionRow(
+            title: action.content,
+            isDone: action.isDone,
+            copy: .init(
+                markDone: String(localized: .actionListMarkDone), markedDone: String(localized: .actionListMarkedDone)),
+            onOpen: model.canSelectAction ? { model.selectAction(id: action.id) } : nil
+        )
     }
 }

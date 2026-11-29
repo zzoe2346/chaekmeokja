@@ -94,12 +94,12 @@ struct LibraryView: View {
         List {
             if let notice = appModel.libraryNotice {
                 Label(notice, systemImage: "info.circle")
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
             }
             if let banner = model.offlineBanner {
                 Label(banner, systemImage: "wifi.slash")
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
             }
             ForEach(model.sections, id: \.self) { section in
@@ -129,7 +129,7 @@ struct LibraryView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: DSSpacing.s3) {
                         Text(card.title)
-                            .font(.footnote.weight(.semibold))
+                            .dsTextStyle(.sectionTitle)
                             .foregroundStyle(DSColor.brand)
                         Text(card.quotedText)
                             .sentenceStyle(SentenceLength.tier(card.quotedText).style)
@@ -147,7 +147,7 @@ struct LibraryView: View {
                             Spacer(minLength: DSSpacing.s2)
                             Image(systemName: "chevron.right")
                         }
-                        .font(.footnote)
+                        .dsTextStyle(.note)
                         .foregroundStyle(DSColor.brand)
                     }
                     .padding(DSSpacing.s4)
@@ -173,17 +173,8 @@ struct LibraryView: View {
                 Button {
                     model.openRecentHighlight(id: highlight.id)
                 } label: {
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        Text(highlight.text)
-                            .sentenceStyle(.sentenceMuted)
-                            .lineLimit(2)
-                        // 어느 책 몇 쪽인지(QA10-09). 옛 서버라 책 제목이 없으면 줄을 뺀다.
-                        if let source = LibraryModel.sourceText(highlight) {
-                            Text(source)
-                                .font(.caption)
-                                .foregroundStyle(DSColor.inkTertiary)
-                        }
-                    }
+                    // 어느 책 몇 쪽인지(QA10-09). 옛 서버라 책 제목이 없으면 줄을 뺀다.
+                    SentenceRow(text: highlight.text, source: LibraryModel.sourceText(highlight), lineLimit: 2)
                 }
                 .foregroundStyle(DSColor.ink)
             }
@@ -217,9 +208,9 @@ struct LibraryView: View {
             : AnyLayout(HStackLayout())
         return layout {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(model.titleText(for: item)).font(.headline)
+                Text(model.titleText(for: item)).dsTextStyle(.itemTitle)
                 Text(verbatim: "\(model.relativeText(for: item.endedAt)), \(item.bookTitle)")
-                    .font(.subheadline)
+                    .dsTextStyle(.body)
                     .foregroundStyle(DSColor.inkSecondary)
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
@@ -264,12 +255,12 @@ struct LibraryView: View {
                     // 그 자리 목록 펼침은 "N권 더 보기", 편 뒤에는 "접기"(QA13-09).
                     if let more = model.allReadingBooksText {
                         Button(more) { Task { await model.showAllReadingBooks() } }
-                            .font(.subheadline)
+                            .dsTextStyle(.body)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
                     } else if model.showsAllReadingBooks {
                         Button(String(localized: .libraryCollapse)) { model.hideAllReadingBooks() }
-                            .font(.subheadline)
+                            .dsTextStyle(.body)
                             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
                             .contentShape(Rectangle())
                     }
@@ -290,7 +281,7 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
                 BookCover(title: book.title, paletteIndex: book.paletteIndex)
                 Text(book.captionText)
-                    .font(.caption)
+                    .dsTextStyle(.meta)
                     .foregroundStyle(DSColor.inkSecondary)
             }
         }
@@ -345,9 +336,9 @@ struct LibraryView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(title).font(.headline)
+                    Text(title).dsTextStyle(.itemTitle)
                     Text(.libraryHighlightCount(highlightCount))
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
                 Spacer()
@@ -363,7 +354,7 @@ struct LibraryView: View {
         VStack(spacing: DSSpacing.s2) {
             if let hint = model.startReadingHint {
                 Text(hint)
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
             }
             // 본문 위에 떠 있는 주 동작이라 강조색 유리 버튼(화면당 하나, `Start-Button` A안).
@@ -408,11 +399,11 @@ private struct FirstBookSection: View {
                 .padding(.bottom, DSSpacing.s1)
                 VStack(spacing: DSSpacing.s2) {
                     Text(card.title)
-                        .font(.title3.weight(.bold))
+                        .dsTextStyle(.screenTitle)
                         .foregroundStyle(DSColor.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(card.message)
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
                 .multilineTextAlignment(.center)
@@ -428,12 +419,12 @@ private struct FirstBookSection: View {
                         .background(DSColor.surfaceSunken, in: .rect(cornerRadius: DSRadius.md))
                     if let message = book.message {
                         Text(message)
-                            .font(.footnote)
+                            .dsTextStyle(.note)
                             .foregroundStyle(DSColor.warning)
                     }
                     if book.showsStartDuplicate {
                         Button(String(localized: .libraryStartDuplicate)) { Task { await book.startDuplicate() } }
-                            .font(.footnote.weight(.semibold))
+                            .dsTextStyle(.sectionTitle)
                             // List 행 안의 기본 버튼은 행 전체로 탭을 받아, 카드 행의 키보드 내리기 탭에 먹힌다.
                             // borderless면 버튼이 제 자리의 탭을 먼저 받는다.
                             .buttonStyle(.borderless)
@@ -462,7 +453,7 @@ private struct FirstBookSection: View {
             .frame(width: Self.slotSize.width, height: Self.slotSize.height)
             .overlay {
                 Image(systemName: "plus")
-                    .font(.title3.weight(.semibold))
+                    .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.brand)
             }
     }
@@ -474,7 +465,7 @@ private struct FirstBookSection: View {
             .frame(width: Self.slotSize.width, height: Self.slotSize.height)
             .overlay {
                 Image(systemName: "checkmark")
-                    .font(.title3.weight(.semibold))
+                    .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.inkSecondary)
             }
     }

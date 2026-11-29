@@ -125,30 +125,29 @@ private struct BookDetailContent: View {
             LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
-                .safeAreaInset(edge: .bottom) { startReadingBar }
+                .dsBottomBar { startReadingBar }
         }
     }
 
-    /// 서재 `LibraryView.startReadingBar`와 같은 떠 있는 버튼(LIB-07, 개선 시안 1-A).
+    /// 아래 버튼 자리(`DSBottomBar`) 안의 것. 서재 `LibraryView.startReadingBar`와 같은 떠 있는 버튼(LIB-07, 개선 시안 1-A).
+    /// 여백과 간격은 바가 정한다.
+    @ViewBuilder
     private var startReadingBar: some View {
-        VStack(spacing: DSSpacing.s2) {
-            if let error = model.startReadingError {
-                Text(error)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
-            }
-            Button {
-                Task { await model.startReading() }
-            } label: {
-                Label(model.startReadingTitle, systemImage: "book.fill")
-                    .padding(.horizontal, DSSpacing.s2)
-            }
-            .dsGlass(prominent: true)
-            // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음, QA4-06).
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .disabled(!model.canStartReading)
+        if let error = model.startReadingError {
+            Text(error)
+                .dsTextStyle(.note)
+                .foregroundStyle(DSColor.warning)
         }
-        .padding(DSSpacing.s4)
+        Button {
+            Task { await model.startReading() }
+        } label: {
+            Label(model.startReadingTitle, systemImage: "book.fill")
+                .padding(.horizontal, DSSpacing.s2)
+        }
+        .dsGlass(prominent: true)
+        // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음, QA4-06).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .disabled(!model.canStartReading)
     }
 
     private var loaded: some View {
@@ -164,7 +163,7 @@ private struct BookDetailContent: View {
                             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                                 Text(row.dateText)
                                 Text(row.highlightCountText)
-                                    .font(.subheadline)
+                                    .dsTextStyle(.body)
                                     .foregroundStyle(DSColor.inkSecondary)
                             }
                             Spacer()
@@ -182,7 +181,7 @@ private struct BookDetailContent: View {
                     }
                     if let limit = model.sessionsLimitText {
                         Text(limit)
-                            .font(.footnote)
+                            .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
                     }
                 }
@@ -190,7 +189,7 @@ private struct BookDetailContent: View {
             if let hint = model.emptyHintText {
                 Section {
                     Text(hint)
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
@@ -216,7 +215,8 @@ private struct BookDetailContent: View {
                         Button {
                             model.selectHighlight(id: row.id)
                         } label: {
-                            twoLineRow(row.text, row.pageText, isSentence: true)
+                            // 이 책의 문장은 본명조(QA4-04). 아래에 쪽.
+                            SentenceRow(text: row.text, source: row.pageText, lineLimit: nil)
                         }
                         .buttonStyle(.plain)
                     }
@@ -231,17 +231,16 @@ private struct BookDetailContent: View {
             if model.showsActions {
                 Section(String(localized: .bookDetailSectionActions)) {
                     ForEach(model.actionRows) { row in
-                        // 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
-                        Button {
-                            model.selectAction(id: row.id)
-                        } label: {
-                            Label {
-                                Text(row.content).foregroundStyle(DSColor.ink)
-                            } icon: {
-                                DSCheckMark(isOn: row.isDone, font: nil)
-                            }
-                        }
-                        .buttonStyle(.plain)
+                        // 해보기 탭, 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
+                        DSActionRow(
+                            title: row.content,
+                            isDone: row.isDone,
+                            copy: .init(
+                                markDone: String(localized: .actionListMarkDone),
+                                markedDone: String(localized: .actionListMarkedDone)),
+                            onOpen: { model.selectAction(id: row.id) }
+                        )
+                        .accessibilityElement(children: .combine)
                         .accessibilityValue(row.statusText)
                     }
                     if let all = model.allActionsText {
@@ -260,7 +259,7 @@ private struct BookDetailContent: View {
             headerRow
             if let error = model.statusError ?? model.deleteError {
                 Text(error)
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.warning)
             }
         }
@@ -268,7 +267,7 @@ private struct BookDetailContent: View {
 
     private var highlightsFailureText: some View {
         Text(.bookDetailHighlightsFailed)
-            .font(.subheadline)
+            .dsTextStyle(.body)
             .foregroundStyle(DSColor.inkSecondary)
     }
 
@@ -285,39 +284,16 @@ private struct BookDetailContent: View {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 StatusChip(model.statusChipText)
                 Text(model.title)
-                    .font(.title2.weight(.bold))
+                    .dsTextStyle(.screenTitle)
                 if let author = model.authorText {
                     Text(author)
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
             Spacer()
         }
         .padding(.vertical, DSSpacing.s2)
-    }
-
-    private func twoLineRow(_ title: String, _ detail: String?, isSentence: Bool = false) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                // 이 책의 문장은 본명조(QA4-04).
-                Group {
-                    if isSentence {
-                        Text(title).sentenceStyle(.body)
-                    } else {
-                        Text(title)
-                    }
-                }
-                .foregroundStyle(DSColor.ink)
-                if let detail {
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            Spacer()
-        }
-        .contentShape(Rectangle())
     }
 }
 

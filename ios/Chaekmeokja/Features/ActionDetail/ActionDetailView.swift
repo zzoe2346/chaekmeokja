@@ -73,7 +73,7 @@ private struct ActionDetailContent: View {
         }
         .background(DSColor.bg)
         // 바 배경을 깔지 않고 iOS 26 스크롤 가장자리 효과로 밑을 지나는 글자를 흐린다(Liquid Glass, QA8-02).
-        .safeAreaBar(edge: .bottom) { buttons }
+        .dsBottomBar { buttons }
         .toolbar {
             // 고치기와 지우기는 더 보기 메뉴로(HIG Menus, QA8-01). 문장 상세(S13)와 같은 자리.
             ToolbarItem(placement: .topBarTrailing) {
@@ -106,14 +106,14 @@ private struct ActionDetailContent: View {
     private var actionCard: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(model.header)
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.brand)
             Text(model.content)
-                .font(.title2.weight(.bold))
+                .dsTextStyle(.screenTitle)
                 .foregroundStyle(DSColor.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(model.dateText)
-                .font(.footnote)
+                .dsTextStyle(.meta)
                 .foregroundStyle(DSColor.inkSecondary)
         }
         .padding(DSSpacing.s5)
@@ -123,7 +123,7 @@ private struct ActionDetailContent: View {
     private var sources: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             Text(.actionDetailSourcesTitle)
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.inkSecondary)
                 // 카드 안쪽 글자와 같은 선(QA4-10).
                 .padding(.horizontal, DSSpacing.s4)
@@ -136,7 +136,7 @@ private struct ActionDetailContent: View {
                             // 문장 본문은 본명조, 지운 문장 안내는 시스템 글꼴(QA4-04).
                             Group {
                                 if card.isDeleted {
-                                    Text(card.text).font(.body)
+                                    Text(card.text)
                                 } else {
                                     Text(card.text).sentenceStyle(.sentence)
                                 }
@@ -144,7 +144,7 @@ private struct ActionDetailContent: View {
                             .foregroundStyle(card.isDeleted ? DSColor.inkTertiary : DSColor.ink)
                             .multilineTextAlignment(.leading)
                             Text(card.label)
-                                .font(.caption)
+                                .dsTextStyle(.meta)
                                 .foregroundStyle(DSColor.inkTertiary)
                         }
                         Spacer()
@@ -163,18 +163,16 @@ private struct ActionDetailContent: View {
         }
     }
 
-    /// 아래 버튼. 배경 없이 다른 화면의 아래 버튼과 같은 모양.
+    /// 아래 버튼 자리(`DSBottomBar`) 안의 것. 여백과 간격은 바가 정한다.
+    @ViewBuilder
     private var buttons: some View {
-        VStack(spacing: DSSpacing.s2) {
-            if let error = model.statusError ?? model.deleteError {
-                Text(error)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
-            }
-            Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
-                .dsPrimary(fullWidth: true)
-                .disabled(!model.isStatusButtonEnabled)
+        if let error = model.statusError ?? model.deleteError {
+            Text(error)
+                .dsTextStyle(.note)
+                .foregroundStyle(DSColor.warning)
         }
-        .padding(DSSpacing.s4)
+        Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
+            .dsPrimary(fullWidth: true)
+            .disabled(!model.isStatusButtonEnabled)
     }
 }

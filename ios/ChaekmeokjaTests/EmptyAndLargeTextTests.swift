@@ -97,13 +97,14 @@ struct EmptyAndLargeTextTests {
 
     @Test(
         """
-        MY-01 V18 MySentencesView.swift 정렬 줄과 ActionListView.swift 메타 줄에 ViewThatFits 1번 이상씩. \
+        MY-01 V18 MySentencesView.swift 정렬 줄과 해보기 줄 부품 DSActionRow.swift 메타 줄에 ViewThatFits 1번 이상씩. \
         대조군: 두 파일에 isAccessibilitySize로 가르는 분기 0번
         """
     )
     func sortAndMetaRowsFitByWidth() throws {
         let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
-        let actions = try Self.sourceWithoutComments(at: Self.actionListView)
+        // 해보기 탭의 메타 줄은 공용 부품 `DSActionRow`가 그린다(SEO-203).
+        let actions = try Self.sourceWithoutComments(at: Self.actionRow)
 
         #expect(Self.count(of: "ViewThatFits", in: sentences) >= 1)
         #expect(Self.count(of: "ViewThatFits", in: actions) >= 1)
@@ -117,6 +118,7 @@ struct EmptyAndLargeTextTests {
     private static let libraryView = "Chaekmeokja/Features/Library/LibraryView.swift"
     private static let mySentencesView = "Chaekmeokja/Features/MySentences/MySentencesView.swift"
     private static let actionListView = "Chaekmeokja/Features/Actions/ActionListView.swift"
+    private static let actionRow = "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift"
 
     private static var iosRoot: URL {
         URL(fileURLWithPath: #filePath)

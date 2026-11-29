@@ -41,15 +41,15 @@ struct QA10SourceTests {
     }
 
     @Test(
-        "ACT-02 QA10-03 해보기 제안 아래 버튼 묶음 → ActionSuggestView.swift에 .safeAreaBar(edge: .bottom) 1번. 대조군: ActionDetailView.swift에 .safeAreaBar(edge: .bottom) 1번"
+        "ACT-02 QA10-03 해보기 제안 아래 버튼 묶음 → ActionSuggestView.swift에 .safeAreaBar(edge: .bottom) 1번. 대조군: ActionDetailView.swift에 아래 버튼 자리 .dsBottomBar { 1번"
     )
     func actionSuggestButtonsUseSafeAreaBar() throws {
         let suggest = try Self.source(at: "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
         #expect(Self.count(of: ".safeAreaBar(edge: .bottom)", in: suggest) == 1)
 
-        // 대조군: 같은 셈이 해보기 상세의 버튼 묶음을 찾는다.
+        // 대조군: 같은 셈이 해보기 상세의 버튼 묶음(`DSBottomBar`)을 찾는다.
         let detail = try Self.source(at: "Chaekmeokja/Features/ActionDetail/ActionDetailView.swift")
-        #expect(Self.count(of: ".safeAreaBar(edge: .bottom)", in: detail) == 1)
+        #expect(Self.count(of: ".dsBottomBar {", in: detail) == 1)
     }
 
     @Test(

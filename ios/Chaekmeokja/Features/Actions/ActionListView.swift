@@ -162,7 +162,7 @@ struct ActionListView: View {
     }
 }
 
-/// 해보기 줄 하나. 왼쪽 동그라미가 체크, 체크하면 취소선.
+/// 해보기 줄 하나. 왼쪽 동그라미가 체크, 체크하면 취소선. 모양은 `DSActionRow`가 그린다.
 struct ActionRow: View {
     let row: ActionListModel.Row
     /// 줄을 누름. S18로 간다.
@@ -170,56 +170,18 @@ struct ActionRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: DSSpacing.s1) {
-            // 동그라미는 첫 줄 높이에 두고, 누르는 자리는 44pt 네모로 넓힌다.
-            Button(action: onToggle) {
-                DSCheckMark(isOn: row.isDone)
-                    // 체크하면 동그라미가 체크로 바뀌며 튄다(SF Symbols 효과).
-                    .symbolEffect(.bounce, value: row.isDone)
-                    .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin, alignment: .topLeading)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .sensoryFeedback(.success, trigger: row.isDone) { _, new in new }
-            .accessibilityLabel(
-                row.isDone ? String(localized: .actionListMarkedDone) : String(localized: .actionListMarkDone))
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(row.content)
-                    .font(.body.weight(.semibold))
-                    .strikethrough(row.isDone)
-                    .foregroundStyle(row.isDone ? DSColor.inkSecondary : DSColor.ink)
-                if let source = row.sourceText {
-                    // 문장 본문은 본명조, "지운 문장" 안내는 시스템 글꼴(QA4-04).
-                    Group {
-                        if row.sourceIsSentence {
-                            Text(source).sentenceStyle(.footnote)
-                        } else {
-                            Text(source).font(.footnote)
-                        }
-                    }
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .lineLimit(1)
-                }
-                // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Text(row.bookTitle ?? "")
-                        Spacer()
-                        Text(row.dateText)
-                    }
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        Text(row.bookTitle ?? "")
-                        Text(row.dateText)
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(DSColor.inkTertiary)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onOpen)
-            .accessibilityAddTraits(.isButton)
-        }
-        .padding(.vertical, DSSpacing.s1)
+        DSActionRow(
+            title: row.content,
+            isDone: row.isDone,
+            // 문장 본문은 본명조, "지운 문장" 안내는 시스템 글꼴(QA4-04).
+            source: row.sourceText.map { DSActionRow.Source($0, isSentence: row.sourceIsSentence) },
+            leadingMeta: row.bookTitle,
+            trailingMeta: row.dateText,
+            copy: .init(
+                markDone: String(localized: .actionListMarkDone), markedDone: String(localized: .actionListMarkedDone)),
+            onToggle: onToggle,
+            onOpen: onOpen
+        )
     }
 }
 
@@ -235,14 +197,14 @@ struct UndoBanner: View {
         DSToast(text) {
             if canUndo {
                 Button(String(localized: .actionListUndo), action: onUndo)
-                    .font(.subheadline.weight(.semibold))
+                    .dsTextStyle(.itemTitle)
                     .dsText()
                     .padding(.trailing, DSSpacing.s2)
             }
             if let onClose {
                 Button(String(localized: .actionListClose), systemImage: "xmark") { onClose() }
                     .labelStyle(.iconOnly)
-                    .font(.subheadline.weight(.semibold))
+                    .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.inkSecondary)
                     .padding(.trailing, DSSpacing.s2)
             }

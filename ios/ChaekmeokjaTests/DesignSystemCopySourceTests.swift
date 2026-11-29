@@ -6,9 +6,10 @@ import Testing
 struct DesignSystemCopySourceTests {
     /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품(SEO-202). SEO-203, SEO-204, SEO-205가 화면에 쓰며 뺀다.
     /// 목록은 줄기만 한다(SEO-202 V21).
+    /// 예외: `SentenceCard`는 문장 탭이 `SentenceRow`로 옮기며(SEO-203) 화면에서 빠졌다. 문장 하나만 크게 보이는 자리에 쓸 때 뺀다.
     static let pendingAdoption: Set<String> = [
-        "DSActionRow", "DSBottomBar", "DSBottomBarNote", "DSChevron", "DSChip", "DSDisclosureRow", "DSInlineError",
-        "DSNavRow", "DSPromptSheet", "DSStepIndicator", "SentenceRow",
+        "DSBottomBar", "DSBottomBarNote", "DSChevron", "DSChip", "DSDisclosureRow", "DSInlineError", "DSNavRow",
+        "DSPromptSheet", "DSStepIndicator", "SentenceCard",
     ]
 
     @Test(
