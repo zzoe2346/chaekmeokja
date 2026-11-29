@@ -235,6 +235,78 @@ struct LegalPagesTests {
         #expect(Self.count(of: Self.siteAddress, in: moved) == 0)
     }
 
+    // MARK: - 문장 감상 (SEO-215)
+
+    /// 감상을 더할 처리방침 절의 `<h2>` 글
+    private static let collectionHeading = "1. 모으는 개인정보와 목적"
+    private static let retentionHeading = "2. 보유 기간과 파기"
+
+    /// 수집 항목 행에 모두 있어야 할 낱말(문장 감상: 울림 단계, 고른 감정, 한 줄 감상)
+    private static let feelingItems = ["문장 감상", "울림", "감정", "한 줄 감상"]
+
+    @Test(
+        "SEO-215 V1 privacy.html 1절 표 → \"문장 감상\"·\"울림\"·\"감정\"·\"한 줄 감상\"이 모두 든 <tr> 행 1개, 그 행에 <td> 3칸(항목·언제·목적) / 대조군: 한 줄 감상이 빠진 행만 있는 표 → 0개 / terms·support.html에 \"한 줄 감상\" 0번"
+    )
+    func privacyCollectsFeeling() throws {
+        let privacy = try Self.page("privacy.html")
+        let section = try #require(Self.privacySection(headed: Self.collectionHeading, in: privacy))
+
+        let rows = Self.feelingRows(in: section)
+        #expect(rows.count == 1, "\(rows)")
+        for row in rows {
+            #expect(Self.count(of: "<td>", in: row) == 3, "\(row)")
+        }
+
+        // 대조군: 감상 낱말이 하나라도 빠진 행은 거르고, 다 든 행만 센다.
+        let table = [
+            "<tr><td>책 정보(제목, 저자, 표지), 책 사진, 남긴 해보기</td><td>앱을 쓸 때</td><td>문장 정리</td></tr>",
+            "<tr><td>문장 감상(울림 단계, 고른 감정)</td><td>앱을 쓸 때</td><td>문장 다시 보기</td></tr>",
+        ]
+        #expect(Self.feelingRows(in: table).isEmpty)
+        let withFeeling =
+            table + ["<tr><td>문장 감상(울림 단계, 고른 감정, 한 줄 감상)</td><td>앱을 쓸 때</td><td>문장 다시 보기</td></tr>"]
+        #expect(Self.feelingRows(in: withFeeling).count == 1)
+
+        // 대조군: 약관·지원 페이지는 바꾸지 않는다.
+        for name in ["terms.html", "support.html"] {
+            let text = try Self.page(name)
+            #expect(Self.count(of: "한 줄 감상", in: text) == 0, "\(name)")
+        }
+    }
+
+    @Test(
+        "SEO-215 V2 privacy.html 2절 → \"감상\"이 든 <li>에 \"지운 문장\"(또는 \"문장을 지우면\")과 \"보이지 않\", \"감상\"이 든 <li>에 \"7일\"과 \"계정을 지우면\" 뒤 \"지웁\"(또는 \"지워\") / 대조군: 감상 없는 지금 2절, 지운 문장의 감상을 바로 지운다는 글 → 검사 함수가 거름"
+    )
+    func privacyRetentionCoversFeeling() throws {
+        let privacy = try Self.page("privacy.html")
+        let section = try #require(Self.privacySection(headed: Self.retentionHeading, in: privacy))
+
+        #expect(Self.feelingHiddenWithSentence(in: section))
+        #expect(Self.feelingDeletedWithAccount(in: section))
+
+        // 대조군: 감상을 말하지 않는 지금 2절의 두 줄은 거른다.
+        let before = [
+            "<li>그 밖의 정보: 계정이 있는 동안 보관합니다. 이용자가 지운 문장과 해보기는 바로 보이지 않게 합니다.</li>",
+            "<li>계정을 지우면 바로 로그인이 끊기고, 7일 안에 모든 정보를 완전히 지웁니다. 지운 정보는 되살릴 수 없습니다.</li>",
+        ]
+        #expect(!Self.feelingHiddenWithSentence(in: before))
+        #expect(!Self.feelingDeletedWithAccount(in: before))
+
+        // 대조군: 문장을 지우면 감상을 바로 지운다거나, 계정 삭제의 7일을 빼면 실제 동작과 다르다.
+        let wrong = [
+            "<li>문장 감상: 문장을 지우면 감상도 바로 지웁니다.</li>",
+            "<li>문장 감상은 계정을 지우면 바로 지웁니다.</li>",
+        ]
+        #expect(!Self.feelingHiddenWithSentence(in: wrong))
+        #expect(!Self.feelingDeletedWithAccount(in: wrong))
+
+        let right = [
+            "<li>문장 감상: 계정이 있는 동안 보관합니다. 문장을 지우면 그 감상도 보이지 않게 하고, 계정을 지우면 7일 안에 지웁니다.</li>"
+        ]
+        #expect(Self.feelingHiddenWithSentence(in: right))
+        #expect(Self.feelingDeletedWithAccount(in: right))
+    }
+
     // MARK: - 페이지 읽기
 
     private static var repoRoot: URL {
@@ -333,5 +405,80 @@ struct LegalPagesTests {
         let value = raw.trimmingCharacters(in: .whitespaces)
         if value == "YYYY-MM-DD" { return true }
         return value.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil
+    }
+
+    // MARK: - 처리방침 절과 감상
+
+    /// 처리방침을 `<section` 줄부터 `</section>` 줄까지 절마다 나눈 (이름, 줄). 이름은 절의 첫 `<h2>` 글이고 없으면 "소개".
+    /// 절 밖 줄(머리, 머리말, 닫는 태그)은 "바깥" 하나로 모아 맨 앞에 둔다.
+    private static func privacyParts(_ text: String) -> [(name: String, lines: [String])] {
+        var outside: [String] = []
+        var sections: [[String]] = []
+        var current: [String]?
+        for line in text.components(separatedBy: "\n") {
+            if var open = current {
+                open.append(line)
+                if line.contains("</section>") {
+                    sections.append(open)
+                    current = nil
+                } else {
+                    current = open
+                }
+            } else if line.contains("<section") {
+                if line.contains("</section>") {
+                    sections.append([line])
+                } else {
+                    current = [line]
+                }
+            } else {
+                outside.append(line)
+            }
+        }
+        if let open = current { sections.append(open) }
+        return [("바깥", outside)] + sections.map { (h2Text(of: $0) ?? "소개", $0) }
+    }
+
+    /// 줄들 가운데 첫 `<h2>`의 글
+    private static func h2Text(of lines: [String]) -> String? {
+        for line in lines {
+            guard let start = line.range(of: "<h2>") else { continue }
+            let rest = line[start.upperBound...]
+            let end = rest.range(of: "</h2>")?.lowerBound ?? rest.endIndex
+            return String(rest[..<end])
+        }
+        return nil
+    }
+
+    /// `<h2>` 글이 `heading`인 처리방침 절의 줄
+    private static func privacySection(headed heading: String, in text: String) -> [String]? {
+        privacyParts(text).first { $0.name == heading }?.lines
+    }
+
+    /// `feelingItems`가 모두 든 `<tr>` 줄
+    private static func feelingRows(in lines: [String]) -> [String] {
+        lines.filter { line in
+            line.contains("<tr>") && feelingItems.allSatisfy { line.contains($0) }
+        }
+    }
+
+    /// "감상"이 든 `<li>` 줄
+    private static func feelingListItems(in lines: [String]) -> [String] {
+        lines.filter { $0.contains("<li") && $0.contains("감상") }
+    }
+
+    /// 지운 문장의 감상이 보이지 않는다고 쓴 `<li>`가 있으면 참
+    private static func feelingHiddenWithSentence(in lines: [String]) -> Bool {
+        feelingListItems(in: lines).contains { line in
+            (line.contains("지운 문장") || line.contains("문장을 지우면")) && line.contains("보이지 않")
+        }
+    }
+
+    /// 계정을 지우면 7일 안에 감상을 지운다고 쓴 `<li>`가 있으면 참
+    private static func feelingDeletedWithAccount(in lines: [String]) -> Bool {
+        feelingListItems(in: lines).contains { line in
+            guard line.contains("7일"), let account = line.range(of: "계정을 지우면") else { return false }
+            let rest = line[account.upperBound...]
+            return rest.contains("지웁") || rest.contains("지워")
+        }
     }
 }
