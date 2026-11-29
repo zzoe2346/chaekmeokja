@@ -5391,6 +5391,17 @@
         }
       }
     },
+    "summary.end.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "summary.failed.load" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5398,6 +5409,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "요약을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "summary.feeling.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 했어요"
+          }
+        }
+      }
+    },
+    "summary.feeling.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 문장"
+          }
+        }
+      }
+    },
+    "summary.feeling.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
           }
         }
       }
