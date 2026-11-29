@@ -21,14 +21,12 @@ struct CheckMarkMotionSourceTests {
     }
 
     @Test(
-        "IOS-32 V12 ActionListView.swift, AgreementView.swift, BookDetailView.swift, HighlightDetailView.swift, ActionCard.swift에 DSCheckMark( 1번 이상, contentTransition 0번"
+        "IOS-32 V12 DSActionRow.swift(해보기 탭·책 상세·문장 상세의 해보기 줄), AgreementView.swift, ActionCard.swift에 DSCheckMark( 1번 이상, contentTransition 0번"
     )
     func otherScreensKeepDSCheckMark() throws {
         let paths = [
-            "Chaekmeokja/Features/Actions/ActionListView.swift",
+            "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift",
             "Chaekmeokja/Features/Agreement/AgreementView.swift",
-            "Chaekmeokja/Features/BookDetail/BookDetailView.swift",
-            "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift",
             "Packages/DesignSystem/Sources/DesignSystem/Components/ActionCard.swift",
         ]
         for path in paths {

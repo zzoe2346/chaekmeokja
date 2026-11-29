@@ -21,13 +21,13 @@ struct DesignSystemAdoptionSourceTests {
     }
 
     @Test(
-        "SEO-172 V2 MySentencesView → SentenceCard( 1번 이상, placement: .list 1번 이상 / ios/Chaekmeokja 소스 전체에 struct MySentenceCard 0번. 대조군: 같은 셈이 MySentencesView.swift의 struct MySentencesView 1번을 찾음"
+        "SEO-172 V2 MySentencesView → SentenceRow( 1번 이상, placement: .list 0번 / ios/Chaekmeokja 소스 전체에 struct MySentenceCard 0번. 대조군: 같은 셈이 MySentencesView.swift의 struct MySentencesView 1번을 찾음"
     )
     func mySentencesUseSentenceCard() throws {
         let view = try #require(
             try DSSource.feature(named: "MySentencesView.swift"), "MySentencesView.swift를 하나만 찾아야 한다")
-        #expect(DSSource.callCount(of: "SentenceCard", in: view) >= 1)
-        #expect(DSSource.count(of: "placement: .list", in: view) >= 1)
+        #expect(DSSource.callCount(of: "SentenceRow", in: view) >= 1)
+        #expect(DSSource.count(of: "placement: .list", in: view) == 0)
 
         let app = DSSource.appURL
         let files = try CopySupport.swiftFiles(under: app)
