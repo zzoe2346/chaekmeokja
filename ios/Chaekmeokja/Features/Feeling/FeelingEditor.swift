@@ -92,7 +92,7 @@ final class FeelingEditor {
 
     /// 한 줄 감상 입력을 마칠 때(포커스가 빠질 때, 화면을 떠날 때). 저장한 값과 같으면 보내지 않는다.
     func saveMemo() async {
-        guard let draft, draft.memo != saved.memo else { return }
+        guard let draft, Self.sentMemo(draft.memo) != saved.memo else { return }
         await save()
     }
 
@@ -109,7 +109,7 @@ final class FeelingEditor {
         guard let sending = draft else { return }
         saveNumber += 1
         let number = saveNumber
-        let memo = sending.memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : sending.memo
+        let memo = Self.sentMemo(sending.memo)
         do {
             _ = try await store.saveHighlightFeeling(
                 id: highlightId, rating: sending.rating, emotions: sending.emotions, memo: memo)
@@ -123,6 +123,11 @@ final class FeelingEditor {
         }
         // 응답을 기다리는 사이 더 바꾼 것(쓰는 중인 한 줄 감상 등)은 남긴다.
         if draft == sending { draft = nil }
+    }
+
+    /// 보낼 한 줄 감상. 공백뿐이면 빈 글.
+    static func sentMemo(_ memo: String) -> String {
+        memo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : memo
     }
 
     /// 서버와 같이 코드 포인트로 센다.

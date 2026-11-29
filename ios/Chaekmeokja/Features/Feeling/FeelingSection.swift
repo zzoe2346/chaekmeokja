@@ -6,6 +6,7 @@ import SwiftUI
 struct FeelingSection: View {
     @Bindable var editor: FeelingEditor
     @FocusState private var isMemoFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Section {
@@ -56,7 +57,10 @@ struct FeelingSection: View {
         } header: {
             Text(.feelingSectionTitle)
         }
-        .onDisappear { Task { await editor.saveMemo() } }
+        // 쓰는 중에 앱을 내리면 그때까지 쓴 것을 저장한다. 화면을 떠날 때는 문장 상세가 저장한다.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { Task { await editor.saveMemo() } }
+        }
         .alert(editor.error ?? "", isPresented: $editor.isErrorPresented) {
             Button(String(localized: .highlightDismiss), role: .cancel) {}
         }
