@@ -35,12 +35,15 @@ struct SummaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
         .task { await model.onAppear() }
+        // 요약의 "닫기"로 뜨는 끝 시트 하나(감상 → 알림 묻기, SEO-208). 아래로 밀어 닫으면 닫기와 같고,
+        // 세션 화면은 시트가 다 닫힌 뒤 닫는다(ADR 0039).
         .sheet(
             isPresented: Binding(
-                get: { model.isNotifyAskPresented },
-                set: { if !$0 { Task { await model.declineNotify() } } })
+                get: { model.isEndSheetPresented },
+                set: { if !$0 { Task { await model.dismissEndSheet() } } }),
+            onDismiss: model.endSheetDidDismiss
         ) {
-            NotifyAskSheet(model: model)
+            SessionEndSheet(model: model)
         }
     }
 
