@@ -15,7 +15,8 @@ extension DataStore {
         guard let highlight = highlights[id], let extras = highlightExtras[id] else { return nil }
         return HighlightDetail(
             id: highlight.id, text: highlight.text, page: highlight.page, savedAt: highlight.savedAt,
-            book: highlight.book, photoId: extras.photoId, actions: overlayActions(extras.actions))
+            book: highlight.book, photoId: extras.photoId, actions: overlayActions(extras.actions),
+            feeling: extras.feeling)
     }
 
     /// 지운 문장인지. 따로 받은 목록(서재의 최근 문장 등)이 거른다.
@@ -102,6 +103,29 @@ extension DataStore {
         return try await Task { try await api.aiCorrection(id: id) }.value
     }
 
+    /// `PUT /highlights/{id}/feeling`. 응답으로 바로 고친다. 통째로 덮어쓰는 저장이라, 같은 문장의 저장이 겹치면
+    /// 마지막으로 시작한 저장의 응답만 쓴다(먼저 보낸 저장의 응답이 늦게 와도 덮지 않는다).
+    /// 쓸 때의 번호는 `editHighlight`처럼 응답이 온 뒤에 받는다. 저장을 보낸 사이 먼저 온 받기에 밀리지 않는다.
+    /// 화면의 `.task`가 취소돼도 보낸 저장은 끝까지 받는다.
+    /// - Throws: `APIError`
+    func saveHighlightFeeling(
+        id: String, rating: Int?, emotions: [FeelingEmotion], memo: String
+    ) async throws -> HighlightDetail {
+        let startNumber = nextRequestNumber()
+        let api = highlightFeelingAPI
+        let updated = try await Task {
+            try await api.saveFeeling(id: id, rating: rating, emotions: emotions, memo: memo)
+        }.value
+        // 저장을 보낸 뒤 로그아웃했으면 쓰지 않는다.
+        guard startNumber > clearedNumber else { return updated }
+        guard claim(Self.feelingSaveKey(id), number: startNumber) else { return updated }
+        if claim(id, number: nextRequestNumber()) { put(updated) }
+        return updated
+    }
+
+    /// 감상 저장끼리의 순서를 적는 키. 문장 키(`id`)와 따로 둔다.
+    private static func feelingSaveKey(_ id: String) -> String { "feeling-save:" + id }
+
     /// 쪽수를 바꿨다(`PATCH /photos/{photoId}`의 응답).
     func updateHighlightPage(id: String, page: Int?) {
         let number = nextRequestNumber()
@@ -133,7 +157,8 @@ extension DataStore {
         deletedHighlightIds.remove(detail.id)
         highlights[detail.id] = Highlight(
             id: detail.id, text: detail.text, page: detail.page, savedAt: detail.savedAt, book: detail.book)
-        highlightExtras[detail.id] = HighlightExtras(photoId: detail.photoId, actions: detail.actions)
+        highlightExtras[detail.id] = HighlightExtras(
+            photoId: detail.photoId, actions: detail.actions, feeling: detail.feeling)
     }
 
     private func remove(id: String) {
@@ -165,6 +190,14 @@ struct NoHighlightEditAPI: HighlightEditAPI {
     }
 
     func delete(id: String) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+/// 감상 저장 API가 없는 자리(미리 보기, 읽기만 보는 테스트).
+struct NoHighlightFeelingAPI: HighlightFeelingAPI {
+    func saveFeeling(id: String, rating: Int?, emotions: [FeelingEmotion], memo: String) async throws -> HighlightDetail
+    {
         throw APIError.unexpected(status: 0)
     }
 }

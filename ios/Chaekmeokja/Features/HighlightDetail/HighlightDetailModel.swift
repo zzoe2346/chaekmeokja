@@ -69,6 +69,8 @@ final class HighlightDetailModel {
     private let editMaxLength: Int?
     private let photosAPI: any PhotosAPI
     private let onDismiss: @MainActor () -> Void
+    /// "내 감상" 칸(SEO-207). 보이는 값과 저장은 `HighlightDetailModel+Feeling.swift`.
+    let feelingEditor: FeelingEditor
 
     /// 쪽수 고치기 알림과 입력.
     var isPageAlertPresented = false
@@ -107,6 +109,7 @@ final class HighlightDetailModel {
         timeZone: TimeZone = .current,
         photoLoader: PhotoImageLoader? = nil,
         editMaxLength: Int? = nil,
+        feelingMemoMaxLength: Int? = nil,
         photosAPI: any PhotosAPI = NoPhotosAPI(),
         onDismiss: @escaping @MainActor () -> Void = {}
     ) {
@@ -114,6 +117,7 @@ final class HighlightDetailModel {
         self.store = store
         self.photoLoader = photoLoader
         self.editMaxLength = editMaxLength
+        self.feelingEditor = FeelingEditor(highlightId: id, store: store, memoMaxLength: feelingMemoMaxLength)
         self.photosAPI = photosAPI
         self.onDismiss = onDismiss
         self.openHighlight = openHighlight

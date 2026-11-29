@@ -52,12 +52,15 @@ struct HighlightDetailView: View {
                     onSelectAction: onSelectAction,
                     photoLoader: appModel.photoLoader,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
+                    feelingMemoMaxLength: appModel.config?.feelingMemoMaxLength,
                     photosAPI: appModel.photosAPI,
                     onDismiss: { dismiss() }
                 )
             self.model = model
             await model.onAppear()
         }
+        // 한 줄 감상을 쓰다 바로 뒤로 가도 저장한다(포커스가 빠지기 전에 화면이 사라질 수 있다).
+        .onDisappear { Task { await model?.saveFeelingMemo() } }
     }
 }
 
@@ -119,6 +122,7 @@ private struct HighlightDetailContent: View {
                     .disabled(!model.hasPhoto)
                     .foregroundStyle(DSColor.ink)
                 }
+                FeelingSection(editor: model.feelingEditor)
             }
             sections
         }
