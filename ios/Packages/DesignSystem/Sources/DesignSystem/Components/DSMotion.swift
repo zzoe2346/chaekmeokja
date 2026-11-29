@@ -206,7 +206,12 @@ private struct DSZoomCoverModifier<Cover: View>: ViewModifier {
             withAnimation(DSMotion.fade) {
                 isFadeShown = false
             } completion: {
-                withoutAnimation { isCoverPresented = false }
+                // 흐려지는 동안 다시 열었으면 내리지 않고 다시 보인다.
+                if isPresented {
+                    withAnimation(DSMotion.fade) { isFadeShown = true }
+                } else {
+                    withoutAnimation { isCoverPresented = false }
+                }
             }
         }
     }
