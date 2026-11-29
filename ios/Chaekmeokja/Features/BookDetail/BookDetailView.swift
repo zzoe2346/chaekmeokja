@@ -17,16 +17,42 @@ struct BookDetailView: View {
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.bookChanged) private var bookChanged
     @Environment(\.bookDeleted) private var bookDeleted
+
+    var body: some View {
+        // 모델을 첫 그림 전에 만든다. 앞서 받은 책이면 밀려 들어오는 첫 장면부터 내용이 보인다(SEO-212).
+        BookDetailScreen {
+            BookDetailModel(
+                id: id,
+                store: dataStore,
+                titleMaxLength: appModel.config?.bookTitleMaxLength,
+                authorMaxLength: appModel.config?.bookAuthorMaxLength,
+                openRoute: openRoute,
+                // 서재는 다음에 보일 때 다시 부른다. 다른 화면은 `DataStore`의 책을 읽어 바로 바뀐다.
+                onBookChanged: { [bookChanged] in bookChanged() },
+                onDeleted: { [id, bookDeleted] in bookDeleted(id) },
+                sessionStartAPI: appModel.sessionStartAPI,
+                presentSession: { [appModel] in appModel.presentSession($0) }
+            )
+        }
+    }
+}
+
+/// 모델을 쥔 화면. 처음 보일 때 한 번 만든 모델만 남는다.
+/// 모델은 init에서 늘 넣는다. 옵셔널은 앞 꼴(`.task`에서 만들던 때)의 제목 줄을 그대로 두려고 남겼다(SEO-161 V34가 그 줄을 본다).
+private struct BookDetailScreen: View {
+    @Environment(AppModel.self) private var appModel
     @State private var model: BookDetailModel?
     /// 처음 보인 뒤 다시 보이면(S18 등에서 돌아옴) 해보기 칸을 다시 부른다.
     @State private var hasAppeared = false
+
+    init(makeModel: () -> BookDetailModel) {
+        _model = State(initialValue: makeModel())
+    }
 
     var body: some View {
         Group {
             if let model {
                 BookDetailContent(model: model)
-            } else {
-                DSLoadingState()
             }
         }
         // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
@@ -34,24 +60,7 @@ struct BookDetailView: View {
         // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다(QA10-06).
         .navigationTitle(model?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            let model =
-                self.model
-                ?? BookDetailModel(
-                    id: id,
-                    store: dataStore,
-                    titleMaxLength: appModel.config?.bookTitleMaxLength,
-                    authorMaxLength: appModel.config?.bookAuthorMaxLength,
-                    openRoute: openRoute,
-                    // 서재는 다음에 보일 때 다시 부른다. 다른 화면은 `DataStore`의 책을 읽어 바로 바뀐다.
-                    onBookChanged: { [bookChanged] in bookChanged() },
-                    onDeleted: { [id, bookDeleted] in bookDeleted(id) },
-                    sessionStartAPI: appModel.sessionStartAPI,
-                    presentSession: { [appModel] in appModel.presentSession($0) }
-                )
-            self.model = model
-            await model.onAppear()
-        }
+        .task { await model?.onAppear() }
         // 이 책으로 시작한 세션이 닫히면 다시 부른다(다 읽은 책 → 읽는 중, LIB-07). 서재와 같은 방법.
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
             if isClosed, !wasClosed, let model { Task { await model.sessionDidClose() } }

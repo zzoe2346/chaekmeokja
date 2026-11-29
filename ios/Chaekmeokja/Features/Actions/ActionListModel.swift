@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 import UIKit
@@ -6,7 +7,7 @@ import UIKit
 /// 해보기(S14) 화면 모델. 모양은 `v2-MyActions`, `v2-MyActionsEmpty`, `v2-LoadError` 보드.
 ///
 /// 해볼 것 첫 쪽을 탭이 보일 때마다 다시 부른다. 해본 것은 펼칠 때 처음 부른다.
-/// 체크한 줄은 자리에 남고, 다시 불러올 때 옮겨 간다.
+/// 체크한 줄은 자리에 남고, 다시 불러올 때 옮겨 간다. 체크와 머리말 숫자는 누른 순간 바뀌고, 실패하면 되돌린다.
 @MainActor
 @Observable
 final class ActionListModel {
@@ -60,6 +61,10 @@ final class ActionListModel {
 
     /// 요청 중인 줄. 그 줄의 체크를 다시 받지 않는다.
     private var pendingIDs: Set<String> = []
+    /// 응답 전에 먼저 보이는 체크 상태. 누르는 순간 넣고, 응답이 오면 빼서 `DataStore` 값을 따른다(ADR 0039: 화면 모델 안에서만).
+    private var optimisticStatus: [String: ActionStatus] = [:]
+    /// 서버가 준 개수로 바꿀 때마다 는다. 체크 응답 전에 바뀌었으면 먼저 옮긴 숫자를 다시 고치지 않는다.
+    private var countsVersion = 0
     private var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답(첫 쪽, 다음 쪽)이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
@@ -150,13 +155,14 @@ final class ActionListModel {
     /// 접힌 "해본 것"을 펼친다. 처음 펼칠 때 첫 쪽을 부른다.
     func expandDone() async {
         guard !isDoneExpanded else { return }
-        isDoneExpanded = true
+        // 받아 둔 줄이 있으면 바로 펼쳐지고, 처음이면 받은 줄이 따로 들어온다.
+        DSMotion.perform { isDoneExpanded = true }
         await loadDoneFirstPage()
     }
 
     /// 접는다. 받은 해본 것은 그대로 둔다.
     func collapseDone() {
-        isDoneExpanded = false
+        DSMotion.perform { isDoneExpanded = false }
     }
 
     /// 줄이 보일 때. 끝 줄이면 다음 쪽을 부른다.
@@ -199,13 +205,19 @@ final class ActionListModel {
             return
         }
         guard number == loadNumber else { return }
-        todoIds = page.items.map(\.id)
-        todoCursor = page.nextCursor
-        counts = page.counts
-        phase = .loaded
-        if counts.todo == 0, counts.done > 0, !isDoneExpanded {
-            isDoneExpanded = true
+        let ids = page.items.map(\.id)
+        let expands = page.counts.todo == 0 && page.counts.done > 0 && !isDoneExpanded
+        countsVersion += 1
+        // 다시 받은 값이 같으면 움직이지 않는다. 다르면 줄, 숫자, 빈 상태가 한 번에 움직인다.
+        if ids != todoIds || page.counts != counts || phase != .loaded || expands {
+            DSMotion.perform {
+                todoIds = ids
+                counts = page.counts
+                phase = .loaded
+                if expands { isDoneExpanded = true }
+            }
         }
+        todoCursor = page.nextCursor
         if isDoneExpanded {
             await loadDoneFirstPage()
         }
@@ -216,13 +228,20 @@ final class ActionListModel {
         do {
             let page = try await store.loadActions(status: .done, bookId: bookId, cursor: nil, limit: Self.pageSize)
             guard number == loadNumber else { return }
-            doneIds = page.items.map(\.id)
+            let ids = page.items.map(\.id)
+            countsVersion += 1
+            // 다시 펼쳐 같은 쪽을 받으면 펼침 한 번만 움직인다.
+            if ids != doneIds || page.counts != counts {
+                DSMotion.perform {
+                    doneIds = ids
+                    counts = page.counts
+                }
+            }
             doneCursor = page.nextCursor
-            counts = page.counts
         } catch {
             guard number == loadNumber else { return }
             // 접어 두어 다시 펼치면 다시 부르게 한다.
-            isDoneExpanded = false
+            DSMotion.perform { isDoneExpanded = false }
             showBanner(String(localized: .actionListLoadFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
@@ -230,6 +249,8 @@ final class ActionListModel {
     // MARK: 체크
 
     /// 동그라미 체크. 지금 해본 것이면 해볼 것으로, 아니면 해본 것으로 바꾼다. 줄은 자리에 둔다.
+    /// 체크와 머리말 숫자는 누르는 순간 바뀐다. 실패하면 되돌리고 띠를 띄운다. 성공하면 그대로 둔다.
+    /// 응답 전 같은 줄을 다시 누르면 `pendingIDs`가 막고, 서버도 상태를 정해 보내는 PATCH라 두 번 와도 결과가 같다(위험: 중복).
     func toggle(id: String) async {
         guard !pendingIDs.contains(id), let current = action(id: id) else { return }
         pendingIDs.insert(id)
@@ -237,11 +258,26 @@ final class ActionListModel {
         let target: ActionStatus = current.status == .done ? .todo : .done
         // 앞서 시작한 다시 받기가 끝나 개수를 바꾼 뒤에 아래 `moveCount`가 한 번 더 옮기지 않게, 그 응답을 버린다.
         loadNumber += 1
+        let version = countsVersion
+        DSMotion.perform(DSMotion.press) {
+            optimisticStatus[id] = target
+            moveCount(from: current.status, to: target)
+        }
         do {
             // 응답으로 `DataStore`를 고친다. 줄은 자리에 두고 상태만 바뀐다.
             let updated = try await store.updateAction(id: id, content: nil, status: target)
-            moveCount(from: current.status, to: updated.status)
+            optimisticStatus[id] = nil
+            // 서버가 다른 상태를 주었을 때만 다시 움직인다. 그 사이 서버 개수를 받았으면 숫자는 그 값을 따른다.
+            if updated.status != target {
+                DSMotion.perform(DSMotion.press) {
+                    if version == countsVersion { moveCount(from: target, to: updated.status) }
+                }
+            }
         } catch {
+            DSMotion.perform(DSMotion.press) {
+                optimisticStatus[id] = nil
+                if version == countsVersion { moveCount(from: target, to: current.status) }
+            }
             showBanner(String(localized: .actionListToggleFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
@@ -258,12 +294,14 @@ final class ActionListModel {
         if path.last == .action(id) {
             path.removeLast()
         }
-        if let index = todoIds.firstIndex(of: id) {
-            todoIds.remove(at: index)
-            counts.todo = max(0, counts.todo - 1)
-        } else if let index = doneIds.firstIndex(of: id) {
-            doneIds.remove(at: index)
-            counts.done = max(0, counts.done - 1)
+        DSMotion.perform {
+            if let index = todoIds.firstIndex(of: id) {
+                todoIds.remove(at: index)
+                counts.todo = max(0, counts.todo - 1)
+            } else if let index = doneIds.firstIndex(of: id) {
+                doneIds.remove(at: index)
+                counts.done = max(0, counts.done - 1)
+            }
         }
         showBanner(String(localized: .actionListDeleted), undo: id, for: Self.undoBannerDuration)
     }
@@ -273,16 +311,18 @@ final class ActionListModel {
     /// 밀어서 "지우기". 줄을 먼저 빼고, 실패하면 제자리로 돌린다.
     func delete(id: String) async {
         guard !pendingIDs.contains(id) else { return }
-        let removed: Removed
-        if let index = todoIds.firstIndex(of: id) {
-            removed = .todo(index, todoIds.remove(at: index))
-            counts.todo = max(0, counts.todo - 1)
-        } else if let index = doneIds.firstIndex(of: id) {
-            removed = .done(index, doneIds.remove(at: index))
-            counts.done = max(0, counts.done - 1)
-        } else {
-            return
+        // 줄 빠짐, 숫자, 마지막 줄을 지웠을 때의 빈 상태가 한 번에 움직인다.
+        let removed: Removed? = DSMotion.perform {
+            if let index = todoIds.firstIndex(of: id) {
+                counts.todo = max(0, counts.todo - 1)
+                return .todo(index, todoIds.remove(at: index))
+            } else if let index = doneIds.firstIndex(of: id) {
+                counts.done = max(0, counts.done - 1)
+                return .done(index, doneIds.remove(at: index))
+            }
+            return nil
         }
+        guard let removed else { return }
         pendingIDs.insert(id)
         defer { pendingIDs.remove(id) }
         // 앞서 시작한 다시 받기가 늦게 와서 지운 줄을 되살리지 않게, 그 응답을 버린다.
@@ -294,7 +334,7 @@ final class ActionListModel {
         } catch APIError.server(status: 404, _, _) {
             // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
         } catch {
-            putBack(removed)
+            DSMotion.perform { putBack(removed) }
             showBanner(String(localized: .actionListDeleteFailed), undo: nil, for: Self.failureBannerDuration)
         }
     }
@@ -394,7 +434,7 @@ final class ActionListModel {
             sourceText: sourceText,
             bookTitle: source?.bookTitle,
             dateText: RelativeDay.text(for: date(action), now: now(), timeZone: timeZone),
-            isDone: action.status == .done
+            isDone: (optimisticStatus[action.id] ?? action.status) == .done
         )
     }
 }

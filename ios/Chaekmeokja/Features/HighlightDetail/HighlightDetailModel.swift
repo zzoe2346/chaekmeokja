@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -45,7 +46,11 @@ final class HighlightDetailModel {
     let id: String
     /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
     private var loadPhase: Phase = .loading
-    var phase: Phase { loadPhase == .loaded && store.isHighlightDeleted(id: id) ? .deleted : loadPhase }
+    var phase: Phase {
+        // 내가 지우는 동안과 닫히는 동안에는 휴지통 빈 상태로 바꾸지 않는다.
+        if isRemoving { return .loaded }
+        return loadPhase == .loaded && store.isHighlightDeleted(id: id) ? .deleted : loadPhase
+    }
     private(set) var photoState: PhotoState = .idle
     /// "원본"으로 연 사진 보기.
     var isPhotoViewerPresented = false
@@ -56,7 +61,10 @@ final class HighlightDetailModel {
     private(set) var editError: String?
     private(set) var isSavingEdit = false
     /// 문장 상세. `DataStore`에서 읽어, 다른 화면이 고치면 바로 바뀐다. 불러오지 못함·지움이면 nil.
-    var detail: HighlightDetail? { showsDetail ? store.highlightDetail(id: id) : nil }
+    /// 지우기를 누른 뒤에는 응답 전이라도 nil이다(본문이 먼저 빠지고, 실패하면 돌아온다).
+    var detail: HighlightDetail? { showsDetail && !isRemoving ? store.highlightDetail(id: id) : nil }
+    /// 지우기를 눌러 본문을 먼저 뺀 상태. 실패하면 풀고, 성공하면 닫힐 때까지 둔다(ADR 0039: 화면 모델 안에서만).
+    private var isRemoving = false
     /// 마지막 불러오기가 실패했으면 false. 그때는 `DataStore`에 남은 값을 보이지 않는다.
     private var showsDetail = true
     private var similarItems: [SimilarHighlight] = []
@@ -124,6 +132,8 @@ final class HighlightDetailModel {
         self.onSelectAction = onSelectAction
         self.now = now
         self.timeZone = timeZone
+        // 앞서 받은 상세가 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 조용히 새로 받는다.
+        if store.highlightDetail(id: id) != nil { loadPhase = .loaded }
     }
 
     // MARK: 보이는 값
@@ -227,7 +237,7 @@ final class HighlightDetailModel {
     func onAppear() async {
         guard !hasAppeared else { return }
         hasAppeared = true
-        await load()
+        await load(showsLoading: loadPhase != .loaded)
     }
 
     /// 불러오지 못함의 "다시 해 보기".
@@ -387,10 +397,13 @@ final class HighlightDetailModel {
         isDeleting = true
         defer { isDeleting = false }
         isDeleteConfirmPresented = false
+        // 응답을 기다리지 않고 본문을 먼저 뺀다. `DataStore`는 응답으로만 고친다(ADR 0038).
+        DSMotion.perform { isRemoving = true }
         do {
             try await store.deleteHighlight(id: id)
             onDismiss()
         } catch {
+            DSMotion.perform { isRemoving = false }
             deleteError = String(localized: .highlightDeleteFailed)
             isDeleteErrorPresented = true
         }

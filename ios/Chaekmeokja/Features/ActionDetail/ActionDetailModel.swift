@@ -73,6 +73,8 @@ final class ActionDetailModel {
         self.onDeleted = onDeleted
         self.now = now
         self.timeZone = timeZone
+        // 목록이 이미 넣은 해보기가 있으면 불러오는 중 없이 그것을 그리고, 출처 문장까지 조용히 다시 받는다.
+        if store.action(id: id) != nil { loadPhase = .loaded }
     }
 
     // MARK: 보이는 값
@@ -160,7 +162,7 @@ final class ActionDetailModel {
 
     func onAppear() async {
         guard !hasLoaded else { return }
-        await load()
+        await load(showsLoading: action == nil)
     }
 
     func retry() async {

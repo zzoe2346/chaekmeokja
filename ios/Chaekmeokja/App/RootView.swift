@@ -1,8 +1,5 @@
+import DesignSystem
 import SwiftUI
-
-#if DEBUG
-    import DesignSystem
-#endif
 
 /// 앱 루트. `AppModel.state`에 따라 화면을 고른다.
 struct RootView: View {
@@ -25,5 +22,7 @@ struct RootView: View {
                 MainTabView()
             }
         }
+        // 돌림표는 받은 설정의 기다림이 지나야 보인다. 설정이 없으면(옛 서버, 받기 전) 곧바로 보인다(SEO-212).
+        .environment(\.dsLoadingIndicatorDelay, appModel.config?.loadingIndicatorDelay)
     }
 }

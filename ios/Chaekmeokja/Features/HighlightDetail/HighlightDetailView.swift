@@ -17,7 +17,6 @@ struct HighlightDetailView: View {
     @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
-    @State private var model: HighlightDetailModel?
 
     init(id: String, onSelectAction: (@MainActor (String) -> Void)? = nil) {
         self.id = id
@@ -25,44 +24,48 @@ struct HighlightDetailView: View {
     }
 
     var body: some View {
-        Group {
-            if let model {
-                HighlightDetailContent(model: model)
-            } else {
-                DSLoadingState()
-            }
+        // 모델을 첫 그림 전에 만든다. 앞서 받은 문장이면 밀려 들어오는 첫 장면부터 본문이 보인다(SEO-212).
+        HighlightDetailScreen {
+            HighlightDetailModel(
+                id: id,
+                store: dataStore,
+                openHighlight: openHighlight,
+                onSelectAction: onSelectAction,
+                photoLoader: appModel.photoLoader,
+                editMaxLength: appModel.config?.highlightEditMaxLength,
+                feelingMemoMaxLength: appModel.config?.feelingMemoMaxLength,
+                photosAPI: appModel.photosAPI,
+                onDismiss: { dismiss() }
+            )
         }
-        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
-        .dsPhaseTransition(model?.phase)
-        // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
-        .navigationTitle(String(localized: .highlightNavigationTitle))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let model, model.phase == .loaded {
-                ToolbarItem(placement: .topBarTrailing) {
-                    HighlightMenu(model: model)
+    }
+}
+
+/// 모델을 쥔 화면. 처음 보일 때 한 번 만든 모델만 남는다.
+private struct HighlightDetailScreen: View {
+    @State private var model: HighlightDetailModel
+
+    init(makeModel: () -> HighlightDetailModel) {
+        _model = State(initialValue: makeModel())
+    }
+
+    var body: some View {
+        HighlightDetailContent(model: model)
+            // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+            .dsPhaseTransition(model.phase)
+            // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
+            .navigationTitle(String(localized: .highlightNavigationTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if model.phase == .loaded {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        HighlightMenu(model: model)
+                    }
                 }
             }
-        }
-        .task {
-            let model =
-                self.model
-                ?? HighlightDetailModel(
-                    id: id,
-                    store: dataStore,
-                    openHighlight: openHighlight,
-                    onSelectAction: onSelectAction,
-                    photoLoader: appModel.photoLoader,
-                    editMaxLength: appModel.config?.highlightEditMaxLength,
-                    feelingMemoMaxLength: appModel.config?.feelingMemoMaxLength,
-                    photosAPI: appModel.photosAPI,
-                    onDismiss: { dismiss() }
-                )
-            self.model = model
-            await model.onAppear()
-        }
-        // 한 줄 감상을 쓰다 바로 뒤로 가도 저장한다(포커스가 빠지기 전에 화면이 사라질 수 있다).
-        .onDisappear { Task { await model?.saveFeelingMemo() } }
+            .task { await model.onAppear() }
+            // 한 줄 감상을 쓰다 바로 뒤로 가도 저장한다(포커스가 빠지기 전에 화면이 사라질 수 있다).
+            .onDisappear { Task { await model.saveFeelingMemo() } }
     }
 }
 
