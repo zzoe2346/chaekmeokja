@@ -62,7 +62,7 @@ public record PolicyProperties(
 		@NotNull Duration actionGeneratingStaleAfter, // 오래된 generating을 가져가는 시간. 앱에 내려주지 않는다
 		@Positive int highlightSearchMaxLength, // MY-02, 검색어 q 최대 글자 수. 앱에 내려주지 않는다
 		@Positive int highlightEditMaxLength, // MY-05, 고친 글 최대 글자 수
-		@Positive int feelingMemoMaxLength, // SEO-206, 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)
+		@Positive int feelingMemoMaxLength, // SEO-206·SEO-214, 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)
 		@Positive int similarMax, // P-MY-01, 연관 있는 문장 최대 수. 앱에 내려주지 않는다
 		@Positive double similarMinScore, // P-MY-01, 이 점수 미만은 뺀다. 앱에 내려주지 않는다
 		@Positive int aiCorrectionDailyLimit, // P-MY-03, 사용자당 하루(UTC) AI 교정 횟수. 앱에 내려주지 않는다

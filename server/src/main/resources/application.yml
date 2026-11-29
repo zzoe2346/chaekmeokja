@@ -103,7 +103,7 @@ chaekmeokja:
     # 내 문장
     highlight-search-max-length: 100 # MY-02 q 길이, 앱에 내려주지 않는다
     highlight-edit-max-length: 1000 # MY-05 고친 글 길이
-    feeling-memo-max-length: 200 # SEO-206 한 줄 감상 길이, 한글 한 글자를 1자로 센다
+    feeling-memo-max-length: 500 # SEO-206·SEO-214 한 줄 감상 길이, 한글 한 글자를 1자로 센다
     similar-max: 3 # P-MY-01, 앱에 내려주지 않는다
     similar-min-score: 0.5 # P-MY-01, 실제 데이터로 조정한다. 앱에 내려주지 않는다
     ai-correction-daily-limit: 50 # P-MY-03, 사용자당 하루(UTC), 실패도 센다
