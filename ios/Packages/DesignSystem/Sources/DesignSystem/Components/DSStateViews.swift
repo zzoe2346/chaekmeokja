@@ -102,11 +102,41 @@ public struct DSErrorState: View {
 }
 
 /// 화면 전체를 불러오는 동안. 가운데 돌림표 하나.
+/// 응답이 빠르면 번쩍이지 않게 `dsLoadingIndicatorDelay`(앱 설정 값) 동안은 빈 화면이고, 그 뒤에도 안 오면 돌림표가 흐려지며 나타난다.
+/// 값이 없으면(설정을 받기 전, 칸이 없는 서버) 곧바로 보인다. 내용으로 바뀌는 것은 화면의 `.dsPhaseTransition`이 맡는다.
 public struct DSLoadingState: View {
+    @Environment(\.dsLoadingIndicatorDelay) private var delay
+    @State private var isShown = false
+
     public init() {}
 
     public var body: some View {
         ProgressView()
+            .opacity(delay == nil || isShown ? 1 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: delay) {
+                guard delay != nil, !isShown else { return }
+                guard await DSLoadingDelay.waitToShow(after: delay, clock: ContinuousClock()) else { return }
+                DSMotion.perform(DSMotion.fade) { isShown = true }
+            }
     }
+}
+
+/// 돌림표를 늦춰 보이는 기다림. `DSLoadingState`가 쓰고, 테스트가 시계를 넣어 본다.
+public enum DSLoadingDelay {
+    /// `delay`만큼 기다린 뒤 돌림표를 보일지. nil이면 기다리지 않고 true. 그 전에 취소되면(내용이 와서 사라짐) false.
+    public static func waitToShow(after delay: Duration?, clock: any Clock<Duration>) async -> Bool {
+        guard let delay else { return true }
+        do {
+            try await clock.sleep(for: delay)
+        } catch {
+            return false
+        }
+        return !Task.isCancelled
+    }
+}
+
+extension EnvironmentValues {
+    /// 돌림표를 보이기 전 기다림. 앱 루트가 `GET /app-config`의 값을 넣는다. nil이면 곧바로 보인다.
+    @Entry public var dsLoadingIndicatorDelay: Duration?
 }

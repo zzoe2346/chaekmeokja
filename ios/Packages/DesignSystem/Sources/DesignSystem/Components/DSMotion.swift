@@ -31,13 +31,18 @@ public enum DSMotion {
         reduceMotion ? fade : animation
     }
 
+    /// `perform`이 불릴 때마다 한 번 불린다. 화면 모델 테스트가 "한 번의 상태 바뀜에 움직임 한 번"을 세는 데 쓴다.
+    /// 작업 지역 값이라 그 작업(과 그 안에서 만든 `Task`) 안의 움직임만 센다. 앱에서는 늘 nil이다.
+    @TaskLocal public static var performObserver: (@Sendable () -> Void)?
+
     /// 상태를 바꾸는 쪽이 쓴다. `withAnimation` 대신 이것만 쓴다. 동작 줄이기면 흐려짐으로 바꾼다.
     @discardableResult
     public static func perform<Result>(
         _ animation: Animation = standard,
         _ body: () throws -> Result
     ) rethrows -> Result {
-        try withAnimation(resolved(animation, reduceMotion: isReduced), body)
+        performObserver?()
+        return try withAnimation(resolved(animation, reduceMotion: isReduced), body)
     }
 }
 
