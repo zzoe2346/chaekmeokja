@@ -11,11 +11,13 @@ struct CameraNotice: View {
 
     var body: some View {
         VStack(spacing: DSSpacing.s4) {
+            // 카메라 기호는 큰 제목 역할의 크기에 굵기만 보통으로.
             Image(systemName: "camera.fill")
-                .font(.largeTitle)
+                .dsTextStyle(.brandTitle)
+                .fontWeight(.regular)
                 .foregroundStyle(DSColor.onCamera)
             Text(title)
-                .font(.headline)
+                .dsTextStyle(.itemTitle)
                 .foregroundStyle(DSColor.onCamera)
             Button(actionTitle, action: action)
                 .dsPrimary()

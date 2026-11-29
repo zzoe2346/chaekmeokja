@@ -13,7 +13,7 @@ struct BookPickerSheet: View {
                 if let message = model.message {
                     Section {
                         Text(message)
-                            .font(.footnote)
+                            .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
                     }
                 }
@@ -32,21 +32,15 @@ struct BookPickerSheet: View {
                 }
                 if let header = model.finishedHeaderText {
                     Section {
-                        Button {
+                        // 서재 다 읽은 책, 해본 것과 같은 접고 펴는 줄. 펼치기만 한다.
+                        DSDisclosureRow(
+                            String(localized: .bookPickerSectionFinished),
+                            count: String(localized: .bookPickerFinishedCount(model.finishedBookCount)),
+                            isExpanded: model.isFinishedExpanded,
+                            accessibilityLabel: header
+                        ) {
                             Task { await model.expandFinished() }
-                        } label: {
-                            HStack {
-                                Text(.bookPickerSectionFinished)
-                                Spacer()
-                                Text(.bookPickerFinishedCount(model.finishedBookCount))
-                                    .foregroundStyle(DSColor.inkSecondary)
-                                    .monospacedDigit()
-                                Image(systemName: model.isFinishedExpanded ? "chevron.up" : "chevron.down")
-                                    .foregroundStyle(DSColor.inkTertiary)
-                            }
                         }
-                        .foregroundStyle(DSColor.ink)
-                        .accessibilityLabel(header)
                         if model.isFinishedExpanded {
                             ForEach(model.finishedBooks, id: \.id) { book in
                                 row(book)
@@ -88,12 +82,12 @@ struct BookPickerSheet: View {
         } label: {
             HStack(spacing: DSSpacing.s3) {
                 Text(book.title)
-                    .font(.headline)
+                    .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let lastReadAt = book.lastReadAt {
                     Text(RelativeDay.text(for: lastReadAt, now: .now, timeZone: .current))
-                        .font(.footnote)
+                        .dsTextStyle(.note)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
