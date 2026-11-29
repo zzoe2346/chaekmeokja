@@ -12,6 +12,7 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightFeelings;
+import com.chaekmeokja.highlight.domain.HighlightRepository;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -31,15 +32,18 @@ public class HighlightFeelingService {
 
 	private final HighlightQueryService queries;
 
+	private final HighlightRepository highlights;
+
 	private final HighlightFeelings feelings;
 
 	private final PolicyProperties policies;
 
 	private final Clock clock;
 
-	HighlightFeelingService(HighlightQueryService queries, HighlightFeelings feelings, PolicyProperties policies,
-			Clock clock) {
+	HighlightFeelingService(HighlightQueryService queries, HighlightRepository highlights, HighlightFeelings feelings,
+			PolicyProperties policies, Clock clock) {
 		this.queries = queries;
+		this.highlights = highlights;
 		this.feelings = feelings;
 		this.policies = policies;
 		this.clock = clock;
@@ -54,7 +58,9 @@ public class HighlightFeelingService {
 	public HighlightDetail save(String userPublicId, String highlightPublicId, @Nullable Integer rating,
 			@Nullable List<String> emotions, @Nullable String memo) {
 		long userId = queries.userId(userPublicId);
-		Highlight h = queries.target(userId, highlightPublicId);
+		// 잠가 읽는다. 문장 지우기(deleted_at)와 겹치면 지운 뒤에는 404가 되어, 지운 문장에 감상 행이 새로 생기지 않는다
+		Highlight h = highlights.findTargetForUpdate(highlightPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		Integer checkedRating = checkedRating(rating);
 		List<String> keys = checkedEmotions(emotions);
 		String checkedMemo = checkedMemo(memo);
@@ -92,6 +98,10 @@ public class HighlightFeelingService {
 	private String checkedMemo(@Nullable String memo) {
 		if (memo == null) {
 			return "";
+		}
+		// PostgreSQL text는 NUL을 받지 않는다. 저장에서 500이 나지 않게 먼저 막는다
+		if (memo.indexOf(0) >= 0) {
+			throw invalid("memo", "한 줄 감상에 쓸 수 없는 글자가 있어요");
 		}
 		int max = policies.feelingMemoMaxLength();
 		if (memo.codePointCount(0, memo.length()) > max) {
