@@ -1162,7 +1162,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "책먹자를 쓰려면 아래 내용에 동의해 주세요"
+            "value" : "인생문장을 쓰려면 아래 내용에 동의해 주세요"
           }
         }
       }
@@ -4737,7 +4737,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "[책먹자] 개발자와 소통하기"
+            "value" : "[인생문장] 개발자와 소통하기"
           }
         }
       }
@@ -5079,6 +5079,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "버전 %@"
+          }
+        }
+      }
+    },
+    "signIn.appName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인생문장"
           }
         }
       }
