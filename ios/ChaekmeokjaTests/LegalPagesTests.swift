@@ -32,6 +32,15 @@ struct LegalPagesTests {
     /// 옛 주소 조각. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
     private static let oldAddress = "jeongseonghun.com" + "/chaekmeokja"
 
+    /// 공개 페이지 셋
+    private static let pageNames = ["privacy.html", "terms.html", "support.html"]
+    /// 바뀐 앱 이름(SEO-201)
+    private static let newAppName = "인생문장"
+    /// 옛 앱 이름. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
+    private static let oldAppName = "책" + "먹자"
+    /// 페이지가 쓰는 주소(도메인은 그대로, SEO-201)
+    private static let siteAddress = "https://chaekmeokja.jeongseonghun.com"
+
     @Test(
         "SEO-177 V6 (LEGAL-01 V4) privacy.html: <section id=\"ai\"> 1번, 그 안 첫 <h2> 줄에 \"국외 이전\" / AI 절의 받는 자 넷 <h3> 소절마다 28조의8② 항목 행 7개 / 대조군: \"나라\" 행을 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.html, support.html에 id=\"ai\" 0번"
     )
@@ -83,7 +92,7 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "SEO-177 V7 (LEGAL-01 V5) privacy.html: 7일·계정이 있는 동안·책먹자 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 시행일: 1번 / 대조군: terms.html에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
+        "SEO-177 V7 (LEGAL-01 V5) privacy.html: 7일·계정이 있는 동안·인생문장 운영자·이메일·10일·118·1833-6972·사진 파일 각 1번 이상, 시행일: 1번 / 대조군: terms.html에 10일 0번 / 출처 도메인 privacy.claude.com, voyageai.com, developer.apple.com, developers.cloudflare.com 각 1번 이상"
     )
     func privacyHasRequiredFacts() throws {
         let privacy = try Self.page("privacy.html")
@@ -91,7 +100,7 @@ struct LegalPagesTests {
         let atLeastOnce = [
             "7일",
             "계정이 있는 동안",
-            "책먹자 운영자",
+            "인생문장 운영자",
             Self.email,
             "10일",
             "118",
@@ -183,6 +192,49 @@ struct LegalPagesTests {
         #expect(Self.count(of: Self.oldAddress, in: "주소는 https://\(Self.oldAddress)/privacy") == 1)
     }
 
+    @Test(
+        "SEO-201 V1 privacy·terms·support.html 각각 → \"책먹자\" 0번, \"인생문장\" 1번 이상, <title> 줄과 <h1> 줄에 \"인생문장\" / 대조군: <title>·<h1>에 책먹자가 든 글 → 같은 셈이 \"책먹자\" 2번, 그 <h1> 줄에 \"인생문장\" 없음"
+    )
+    func pagesUseNewAppName() throws {
+        for name in Self.pageNames {
+            let text = try Self.page(name)
+            #expect(Self.count(of: Self.oldAppName, in: text) == 0, "\(name)")
+            #expect(Self.count(of: Self.newAppName, in: text) >= 1, "\(name)")
+            for tag in ["<title", "<h1"] {
+                let line = try #require(Self.firstLine(containing: tag, in: text), "\(name) \(tag)")
+                #expect(line.contains(Self.newAppName), "\(name) \(tag)")
+            }
+        }
+
+        // 대조군: 옛 이름이 남은 글이면 같은 셈과 줄 찾기가 잡는다.
+        let old = "<title>\(Self.oldAppName) 지원</title>\n<h1>\(Self.oldAppName) 지원</h1>\n"
+        #expect(Self.count(of: Self.oldAppName, in: old) == 2)
+        let heading = try #require(Self.firstLine(containing: "<h1", in: old))
+        #expect(!heading.contains(Self.newAppName))
+    }
+
+    @Test(
+        "SEO-201 V2 이름만 바꾼 세 페이지 → chaekmeokja@gmail.com이 privacy 2·terms 1·support 1번, https://chaekmeokja.jeongseonghun.com이 privacy 0·terms 1·support 3번, \"인생문장\"이 옛 이름 자리 수만큼 privacy 6·terms 5·support 4번 / 대조군: 도메인을 바꾼 글 → 주소 0번"
+    )
+    func pagesKeepAddressAndEmail() throws {
+        let expected: [(name: String, email: Int, address: Int, appName: Int)] = [
+            ("privacy.html", 2, 0, 6),
+            ("terms.html", 1, 1, 5),
+            ("support.html", 1, 3, 4),
+        ]
+        for page in expected {
+            let text = try Self.page(page.name)
+            #expect(Self.count(of: Self.email, in: text) == page.email, "\(page.name)")
+            #expect(Self.count(of: Self.siteAddress, in: text) == page.address, "\(page.name)")
+            #expect(Self.count(of: Self.newAppName, in: text) == page.appName, "\(page.name)")
+        }
+
+        // 대조군: 도메인을 바꾸면 같은 셈이 주소를 찾지 못한다.
+        let support = try Self.page("support.html")
+        let moved = support.replacingOccurrences(of: "chaekmeokja.jeongseonghun.com", with: "example.com")
+        #expect(Self.count(of: Self.siteAddress, in: moved) == 0)
+    }
+
     // MARK: - 페이지 읽기
 
     private static var repoRoot: URL {
@@ -199,6 +251,11 @@ struct LegalPagesTests {
 
     private static func count(of needle: String, in text: String) -> Int {
         text.components(separatedBy: needle).count - 1
+    }
+
+    /// `needle`이 든 첫 줄
+    private static func firstLine(containing needle: String, in text: String) -> String? {
+        text.components(separatedBy: "\n").first { $0.contains(needle) }
     }
 
     /// 저장소 루트 기준 폴더 아래 UTF-8로 읽히는 파일(경로, 글). 숨은 폴더와 빌드 결과(`build`, `DerivedData`)는 뺀다.
