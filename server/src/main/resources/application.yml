@@ -60,6 +60,7 @@ chaekmeokja:
     action-content-max-length: 200
     action-restore-seconds: 600
     review-poll-ms: 2000
+    loading-indicator-delay-ms: 1000 # SEO-217 이 시간(ms) 안에 응답이 오면 앱이 로딩 돌림표를 보이지 않는다
     local-photo-cache-days: 30
     local-photo-cache-mb: 500
     # P-AUTH-01. 발급 후 딱 이 시간이 되면 만료하고 시계 오차 여유는 두지 않는다

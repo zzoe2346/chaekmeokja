@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -41,6 +42,36 @@ final class SummaryModel {
     @ObservationIgnored private let config: @MainActor () -> AppConfig?
     /// 이 화면에서 알림 묻기를 한 번 시작했다. 다시 받은 요약으로 또 묻지 않는다.
     @ObservationIgnored private var didStartNotifyAsk = false
+
+    // 끝 시트(감상 → 알림 묻기, SEO-208)
+    /// 방금 확정한 문장 하나.
+    struct FeelingItem: Identifiable, Equatable {
+        let id: String
+        let text: String
+    }
+
+    /// 끝 시트의 단계.
+    enum EndStep: Equatable {
+        /// 감상. `index`는 `feelingItems`의 자리.
+        case feeling(index: Int)
+        case notify
+    }
+
+    /// 방금 확정한 문장. 저장 순서(먼저 남긴 것 먼저). 받지 못했으면 비어 감상 단계가 없다.
+    private(set) var feelingItems: [FeelingItem] = []
+    /// 끝 시트가 보이는 단계. nil이면 끝 시트가 없다.
+    private(set) var endStep: EndStep?
+    /// 문장마다 감상 편집 상태. 끝 시트를 열 때 만든다.
+    private var feelingEditors: [String: FeelingEditor] = [:]
+    /// 끝 시트를 열 때 알림 묻기가 남아 있었다. 단계 점의 수가 시트를 닫는 동안 바뀌지 않게 둔다.
+    private var includesNotifyStep = false
+    @ObservationIgnored private var didStartFeelingItems = false
+    /// 요약을 받은 뒤 감상할 문장과 알림 묻기를 정하는 중. 그사이 닫기를 누르면 다 정한 뒤 연다.
+    @ObservationIgnored private var isPreparingEndFlow = false
+    @ObservationIgnored private var wantsEndFlow = false
+    @ObservationIgnored private var didClose = false
+    /// `GET /sessions/{id}` 한 번을 책 제목과 감상할 문장이 같이 쓴다.
+    @ObservationIgnored private var sessionTask: Task<ReadingSession?, Never>?
 
     init(
         sessionId: String,
@@ -115,7 +146,16 @@ final class SummaryModel {
         do {
             summary = try await summaryAPI.summary(sessionId: sessionId)
             phase = .loaded
+            // 감상할 문장과 알림 묻기를 다 정한 뒤 끝 시트를 열 수 있다.
+            isPreparingEndFlow = true
+            async let items: Void = loadFeelingItems()
             await summaryDidLoad()
+            await items
+            isPreparingEndFlow = false
+            if wantsEndFlow {
+                wantsEndFlow = false
+                openEndFlow()
+            }
         } catch {
             // 화면이 내려가 취소된 것은 실패가 아니다. 다시 뜨면 다시 부른다.
             if Task.isCancelled {
@@ -202,14 +242,170 @@ final class SummaryModel {
     }
 
     private func loadBookTitle() async {
-        guard let session = try? await sessionAPI.session(id: sessionId) else { return }
+        guard let session = await session() else { return }
         bookTitle = try? await store.loadBook(id: session.bookId).title
+    }
+
+    /// 세션 한 번. 같이 부르면 같은 요청을 기다린다. 받지 못했으면 다음에 다시 부른다.
+    private func session() async -> ReadingSession? {
+        if let sessionTask {
+            let session = await sessionTask.value
+            if session != nil { return session }
+        }
+        let api = sessionAPI
+        let id = sessionId
+        let task = Task<ReadingSession?, Never> { try? await api.session(id: id) }
+        sessionTask = task
+        return await task.value
+    }
+
+    // MARK: 감상할 문장
+
+    /// 방금 확정한 문장. 이 책의 문장 목록(최신순)에서 앞의 `savedCount`개를 저장 순서로 뒤집는다.
+    /// 요약에는 문장 ID가 없고, 이 세션의 문장이 이 책에서 가장 최근이다. 받지 못하면 감상 단계 없이 간다.
+    /// 감상 저장은 세 칸을 통째로 덮어쓰므로, 문장마다 상세(`GET /highlights/{id}`)를 받아 이미 남긴 감상에서 시작한다.
+    /// 상세를 받지 못한 문장은 덮어쓸 수 있어 뺀다.
+    private func loadFeelingItems() async {
+        guard !didStartFeelingItems, savedCount > 0 else { return }
+        didStartFeelingItems = true
+        guard let bookId = await session()?.bookId else { return }
+        var collected: [Highlight] = []
+        var cursor: String?
+        repeat {
+            guard let page = try? await store.loadHighlights(bookId: bookId, query: nil, cursor: cursor) else { break }
+            collected += page.items
+            cursor = page.nextCursor
+        } while collected.count < savedCount && cursor != nil
+        var items: [FeelingItem] = []
+        for highlight in collected.prefix(savedCount).reversed() {
+            guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
+            items.append(FeelingItem(id: detail.id, text: detail.text))
+        }
+        feelingItems = items
+    }
+
+    // MARK: 끝 시트
+
+    /// 끝 시트를 띄우는지. 알림 단계는 좋아요·나중에로 묻기가 끝나면 내린다.
+    var isEndSheetPresented: Bool {
+        switch endStep {
+        case .feeling: true
+        case .notify: isNotifyAskPresented
+        case nil: false
+        }
+    }
+
+    /// 감상 단계의 지금 문장.
+    var currentFeelingItem: FeelingItem? {
+        guard case .feeling(let index) = endStep, feelingItems.indices.contains(index) else { return nil }
+        return feelingItems[index]
+    }
+
+    /// 감상 단계의 지금 문장 편집 상태. 한 문장 안에서는 같은 것을 돌려준다.
+    var currentFeelingEditor: FeelingEditor? {
+        currentFeelingItem.flatMap { feelingEditors[$0.id] }
+    }
+
+    /// 감상 마지막 문장인지("다 했어요").
+    var isLastFeeling: Bool {
+        guard case .feeling(let index) = endStep else { return false }
+        return index == feelingItems.count - 1
+    }
+
+    /// 단계 점의 지금 칸(0부터). 알림 단계는 감상 문장 뒤.
+    var endStepIndex: Int {
+        switch endStep {
+        case .feeling(let index): index
+        case .notify: feelingItems.count
+        case nil: 0
+        }
+    }
+
+    /// 단계 점의 수. 감상 문장 수와 알림 묻기 한 칸.
+    var endStepCount: Int {
+        feelingItems.count + (includesNotifyStep ? 1 : 0)
+    }
+
+    private func openEndFlow() {
+        guard endStep == nil, !didClose else { return }
+        includesNotifyStep = isNotifyAskPresented
+        if !feelingItems.isEmpty {
+            let maxLength = config()?.feelingMemoMaxLength
+            feelingEditors = Dictionary(
+                feelingItems.map { ($0.id, FeelingEditor(highlightId: $0.id, store: store, memoMaxLength: maxLength)) },
+                uniquingKeysWith: { first, _ in first })
+            endStep = .feeling(index: 0)
+        } else if isNotifyAskPresented {
+            endStep = .notify
+        } else {
+            close(notice: nil)
+        }
+    }
+
+    /// "다음 문장"·"다 했어요". 바로 다음 장으로 넘기고, 넘긴 문장의 한 줄 감상을 저장한다.
+    func nextFeeling() async {
+        guard case .feeling(let index) = endStep else { return }
+        let editor = currentFeelingEditor
+        DSMotion.perform(DSMotion.gentle) {
+            if index + 1 < feelingItems.count {
+                endStep = .feeling(index: index + 1)
+            } else {
+                finishFeelings()
+            }
+        }
+        await editor?.saveMemo()
+    }
+
+    /// "건너뛰기". 감상 단계를 끝낸다. 쓰던 한 줄 감상도 보내지 않는다.
+    func skipFeelings() {
+        guard case .feeling = endStep else { return }
+        DSMotion.perform(DSMotion.gentle) { finishFeelings() }
+    }
+
+    /// 감상이 끝났다. 알림 묻기가 남았으면 같은 시트의 알림 단계로, 아니면 시트를 내린다.
+    private func finishFeelings() {
+        endStep = isNotifyAskPresented ? .notify : nil
+    }
+
+    /// 앱을 내릴 때. 쓰던 한 줄 감상을 저장한다. 단계는 그대로.
+    func saveCurrentMemo() async {
+        await currentFeelingEditor?.saveMemo()
+    }
+
+    /// 닫기와 아래로 밀어 닫기. 쓰던 한 줄 감상을 저장하고, 알림 묻기가 남았으면 "나중에"와 같게 끝낸다.
+    func dismissEndSheet() async {
+        // 알림 저장 중에는 닫지 않는다. 결과(권한 거절 안내)를 받은 뒤 닫는다.
+        guard endStep != nil, !isNotifySaving else { return }
+        let editor = currentFeelingEditor
+        endStep = nil
+        await editor?.saveMemo()
+        await declineNotify()
+    }
+
+    /// 끝 시트가 다 닫힌 뒤. 세션 화면을 닫는다(ADR 0039). 권한을 거절했으면 그 안내를 서재에 띄운다.
+    func endSheetDidDismiss() {
+        endStep = nil
+        close(notice: permissionNotice)
     }
 
     // MARK: 나가기
 
-    /// "확인". 실패 중에도 나갈 수 있다(갇히지 않게).
+    /// 요약의 "닫기". 감상할 문장이나 알림 묻기가 남았으면 끝 시트를 연다. 실패 중에도 나갈 수 있다(갇히지 않게).
     func confirm() {
-        onClose(nil)
+        guard phase == .loaded else {
+            close(notice: nil)
+            return
+        }
+        guard !isPreparingEndFlow else {
+            wantsEndFlow = true
+            return
+        }
+        openEndFlow()
+    }
+
+    private func close(notice: String?) {
+        guard !didClose else { return }
+        didClose = true
+        onClose(notice)
     }
 }
