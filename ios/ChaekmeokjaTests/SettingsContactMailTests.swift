@@ -32,7 +32,7 @@ struct SettingsContactMailTests {
     }
 
     @Test(
-        "SEO-153 V2 메일 계정 있음(canSendMail true) → contactDeveloper()에 작성 창 뜸, 받는 사람 chaekmeokja@gmail.com, 제목 \"[책먹자] 개발자와 소통하기\", 알림 안 뜸, 바깥 opener 0번 / 보내기·취소(dismissMailCompose) → 작성 창 닫힘"
+        "SEO-153 V2 메일 계정 있음(canSendMail true) → contactDeveloper()에 작성 창 뜸, 받는 사람 chaekmeokja@gmail.com, 제목 \"[인생문장] 개발자와 소통하기\", 알림 안 뜸, 바깥 opener 0번 / 보내기·취소(dismissMailCompose) → 작성 창 닫힘"
     )
     func mailAccountOpensComposeAndReturns() async throws {
         let screen = await ContactScreen.loaded(canSendMail: true)
@@ -43,7 +43,7 @@ struct SettingsContactMailTests {
         #expect(screen.model.isMailComposePresented == true)
         #expect(screen.model.isNoMailAlertPresented == false)
         #expect(screen.model.contactMail.recipient == "chaekmeokja@gmail.com")
-        #expect(screen.model.contactMail.subject == "[책먹자] 개발자와 소통하기")
+        #expect(screen.model.contactMail.subject == "[인생문장] 개발자와 소통하기")
         #expect(screen.urlOpener.openedURLs.isEmpty)
 
         // 보내기

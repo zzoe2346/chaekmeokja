@@ -142,7 +142,9 @@ struct CopyCatalogMoveTests {
         Row("Actions/ActionListView.swift", "닫기", "actionList.close"),
         Row("Agreement/AgreementView.swift", "취소", "agreement.cancel"),
         Row("Agreement/AgreementView.swift", "올리는 중인 사진이 있어요", "agreement.uploadingTitle"),
-        Row("Agreement/AgreementView.swift", "책먹자를 쓰려면 아래 내용에 동의해 주세요", "agreement.header"),
+        Row(
+            "Agreement/AgreementView.swift", "책먹자를 쓰려면 아래 내용에 동의해 주세요", "agreement.header",
+            ko: "인생문장을 쓰려면 아래 내용에 동의해 주세요"),
         Row("Agreement/AgreementView.swift", "모두 동의해요", "agreement.agreeAll"),
         Row("Agreement/AgreementView.swift", "이용약관에 동의해요", "agreement.agreeTerms", ko: "이용약관 동의"),
         Row("Agreement/AgreementView.swift", "필수", "agreement.required"),
