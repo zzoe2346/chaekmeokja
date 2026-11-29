@@ -68,6 +68,7 @@ final class DataStore {
     @ObservationIgnored let bookDetailAPI: any BookDetailAPI
     @ObservationIgnored let bookEditAPI: any BookEditAPI
     @ObservationIgnored let actionsAPI: any ActionsAPI
+    @ObservationIgnored let highlightFeelingAPI: any HighlightFeelingAPI
 
     init(
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
@@ -77,8 +78,10 @@ final class DataStore {
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
         bookEditAPI: any BookEditAPI = NoBookEditAPI(),
-        actionsAPI: any ActionsAPI = NoActionsAPI()
+        actionsAPI: any ActionsAPI = NoActionsAPI(),
+        highlightFeelingAPI: any HighlightFeelingAPI = NoHighlightFeelingAPI()
     ) {
+        self.highlightFeelingAPI = highlightFeelingAPI
         self.highlightsAPI = highlightsAPI
         self.highlightDetailAPI = highlightDetailAPI
         self.highlightEditAPI = highlightEditAPI
@@ -132,4 +135,6 @@ final class DataStore {
 struct HighlightExtras: Equatable {
     var photoId: String?
     var actions: [HighlightAction]
+    /// 내 감상. 남기지 않았으면 nil.
+    var feeling: HighlightFeeling?
 }
