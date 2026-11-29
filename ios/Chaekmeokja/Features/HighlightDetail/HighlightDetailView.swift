@@ -52,6 +52,7 @@ struct HighlightDetailView: View {
                     onSelectAction: onSelectAction,
                     photoLoader: appModel.photoLoader,
                     editMaxLength: appModel.config?.highlightEditMaxLength,
+                    feelingMemoMaxLength: appModel.config?.feelingMemoMaxLength,
                     photosAPI: appModel.photosAPI,
                     onDismiss: { dismiss() }
                 )
@@ -117,6 +118,7 @@ private struct HighlightDetailContent: View {
                     .disabled(!model.hasPhoto)
                     .foregroundStyle(DSColor.ink)
                 }
+                FeelingSection(editor: model.feelingEditor)
             }
             sections
         }
