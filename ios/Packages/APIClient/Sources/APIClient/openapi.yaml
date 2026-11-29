@@ -1387,6 +1387,9 @@ components:
         highlightEditMaxLength:
           type: integer
           format: int32
+        loadingIndicatorDelayMs:
+          type: integer
+          format: int32
         localPhotoCacheDays:
           type: integer
           format: int32

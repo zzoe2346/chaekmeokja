@@ -28,6 +28,7 @@ public record PolicyProperties(
 		@Positive int actionContentMaxLength,
 		@Positive int actionRestoreSeconds,
 		@Positive int reviewPollMs,
+		@Positive int loadingIndicatorDelayMs, // SEO-217, 응답이 이 시간(ms) 안에 오지 않을 때만 앱이 로딩 돌림표를 보인다
 		@Positive int localPhotoCacheDays,
 		@Positive int localPhotoCacheMb,
 		@NotNull Duration accessTokenTtl, // P-AUTH-01, 앱에 내려주지 않는다(응답의 expiresIn으로 안다)
