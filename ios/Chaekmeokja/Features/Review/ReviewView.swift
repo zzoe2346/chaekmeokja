@@ -120,7 +120,8 @@ struct ReviewView: View {
     /// 사진이 많아 점이 한 줄에 다 들어가지 않으면 같은 글("2 / 3")로 보인다.
     @ViewBuilder
     private var stepIndicator: some View {
-        if model.photos.count > 1 {
+        // 전의 "1 / 1"처럼 사진이 한 장이어도 보인다.
+        if !model.photos.isEmpty {
             ViewThatFits(in: .horizontal) {
                 DSStepIndicator(
                     current: model.index, total: model.photos.count, accessibilityText: model.positionText)
