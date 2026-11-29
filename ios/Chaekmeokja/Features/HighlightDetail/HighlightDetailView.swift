@@ -89,6 +89,8 @@ private struct HighlightMenu: View {
 
 private struct HighlightDetailContent: View {
     @Bindable var model: HighlightDetailModel
+    /// 사진 작은 그림 → 원본 보기 확대 전환(ADR 0039가 확대를 허락한 유일한 곳).
+    @Namespace private var photoZoom
 
     var body: some View {
         switch model.phase {
@@ -149,7 +151,7 @@ private struct HighlightDetailContent: View {
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
         }
-        .fullScreenCover(isPresented: $model.isPhotoViewerPresented) {
+        .dsZoomCover(isPresented: $model.isPhotoViewerPresented, sourceID: model.id, in: photoZoom) {
             PhotoViewer(model: model)
         }
     }
@@ -158,6 +160,7 @@ private struct HighlightDetailContent: View {
         HStack(spacing: DSSpacing.s3) {
             if model.hasPhoto {
                 PhotoThumbnail(state: model.photoState)
+                    .dsZoomSource(id: model.id, in: photoZoom)
                     .task { await model.loadThumbnail() }
             }
             // 출처와 날짜는 한 줄, 날짜가 오른쪽(QA13-08).
