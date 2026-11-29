@@ -47,7 +47,7 @@ struct DesignSystemAdoptionSourceTests {
     }
 
     @Test(
-        "SEO-172 V3 DS Components에 public struct DSIconTile 1번 / SignInView, UpdateRequiredView, NotifyAskSheet마다 DSIconTile( 1번 이상, 타일 바탕 직접 그리기 0번. 대조군: SignInView에 DSColor.logoBackground 1번 이상"
+        "SEO-172 V3 DS Components에 public struct DSIconTile 1번 / SignInView, UpdateRequiredView, NotifyAskSheet마다 DSIconTile( 1번 이상, 타일 바탕 직접 그리기 0번. 대조군: SignInView에 background: DSColor.brand 1번 이상"
     )
     func iconTileUsedByThreeScreens() throws {
         let tile = DSSource.code(
@@ -58,14 +58,12 @@ struct DesignSystemAdoptionSourceTests {
             let source = try #require(try DSSource.feature(named: name), "\(name)를 하나만 찾아야 한다")
             #expect(DSSource.callCount(of: "DSIconTile", in: source) >= 1, "\(name)의 DSIconTile(")
             #expect(DSSource.count(of: ".background(DSColor.brandTint, in:", in: source) == 0, "\(name)의 brandTint 바탕")
-            #expect(
-                DSSource.count(of: ".background(DSColor.logoBackground, in:", in: source) == 0,
-                "\(name)의 logoBackground 바탕")
+            #expect(DSSource.count(of: ".background(DSColor.brand, in:", in: source) == 0, "\(name)의 brand 바탕")
         }
 
-        // 대조군: 로그인 타일은 로고 바탕색을 타일에 넘긴다.
+        // 대조군: 로그인 타일은 로고 바탕색(brand, SEO-205)을 타일에 넘긴다.
         let signIn = try #require(try DSSource.feature(named: "SignInView.swift"))
-        #expect(DSSource.count(of: "DSColor.logoBackground", in: signIn) >= 1)
+        #expect(DSSource.regexCount(of: #"background:\s*DSColor\.brand\b"#, in: signIn) >= 1)
     }
 
     @Test(

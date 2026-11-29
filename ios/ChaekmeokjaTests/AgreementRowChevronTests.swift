@@ -51,7 +51,7 @@ struct AgreementRowChevronTests {
     }
 
     @Test(
-        "SEO-179 V4 줄 꺾쇠 → 앱 안 시트에 /terms·/privacy, 시스템 0번, 체크 값 그대로, viewButton 본문에 chevron.right 1번·체크 값 0번, 체크 버튼 label: 밖 / 대조군: 체크를 바꾸면 체크만 바뀌고 시트 그대로"
+        "SEO-179 V4 줄 꺾쇠 → 앱 안 시트에 /terms·/privacy, 시스템 0번, 체크 값 그대로, viewButton 본문에 DSChevron(.forward) 1번·체크 값 0번, 체크 버튼 label: 밖 / 대조군: 체크를 바꾸면 체크만 바뀌고 시트 그대로"
     )
     func chevronOpensDocumentAndRestTogglesCheck() async throws {
         let storage = TestDefaults()
@@ -89,7 +89,7 @@ struct AgreementRowChevronTests {
         // 꺾쇠는 체크 버튼 밖의 따로 된 버튼이다.
         let view = try MovedCopy.code(Self.viewPath)
         let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "Image(systemName: \"chevron.right\")", in: body) == 1)
+        #expect(MovedCopy.count(of: "DSChevron(.forward)", in: body) == 1)
         #expect(MovedCopy.count(of: "termsAgreed", in: body) == 0)
         #expect(MovedCopy.count(of: "privacyAgreed", in: body) == 0)
         for call in ["viewButton(action: model.openTerms)", "viewButton(action: model.openPrivacy)"] {
@@ -101,7 +101,7 @@ struct AgreementRowChevronTests {
     }
 
     @Test(
-        "SEO-179 V5 꺾쇠 VoiceOver 이름 → \"이용약관 보기\"·\"개인정보 처리방침 보기\"가 각 viewButton 식에 붙음, viewButton 본문에 chevron.right, 누를 영역 너비·높이 DSSpacing.tapMin(44) 이상"
+        "SEO-179 V5 꺾쇠 VoiceOver 이름 → \"이용약관 보기\"·\"개인정보 처리방침 보기\"가 각 viewButton 식에 붙음, viewButton 본문에 DSChevron(.forward), 누를 영역 너비·높이 DSSpacing.tapMin(44) 이상"
     )
     func chevronHasNameAndTapArea() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -123,7 +123,7 @@ struct AgreementRowChevronTests {
         }
 
         let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "\"chevron.right\"", in: body) == 1)
+        #expect(MovedCopy.count(of: "DSChevron(.forward)", in: body) == 1)
         #expect(Self.regexCount(of: #"\b(minWidth|width):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
         #expect(Self.regexCount(of: #"\b(minHeight|height):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
         #expect(DSSpacing.tapMin >= 44)

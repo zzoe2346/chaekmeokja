@@ -9,7 +9,7 @@ import UIKit
 @Suite
 struct AppAssetColorTokenTests {
     @Test(
-        "SEO-160 V7 DSColor.launchBackground를 라이트·다크로 풀면 → 라이트 #F4EDDB(244,237,219,1), 다크 #000000(0,0,0,1). DSColor.logoBackground → 두 모드 모두 #2E6B4F(46,107,79,1)"
+        "SEO-160 V7 DSColor.launchBackground를 라이트·다크로 풀면 → 라이트 #F4EDDB(244,237,219,1), 다크 #000000(0,0,0,1). 로그인 로고 바탕 DSColor.brand → 라이트 #2E6B4F(46,107,79,1) 채널 1 안쪽, 다크 #6FBF95(111,191,149,1)"
     )
     func appAssetColorValues() {
         let light = UITraitCollection(userInterfaceStyle: .light)
@@ -17,8 +17,8 @@ struct AppAssetColorTokenTests {
 
         Self.expect(DSColor.launchBackground, traits: light, rgba: (244, 237, 219, 1), "launchBackground 라이트")
         Self.expect(DSColor.launchBackground, traits: dark, rgba: (0, 0, 0, 1), "launchBackground 다크")
-        Self.expect(DSColor.logoBackground, traits: light, rgba: (46, 107, 79, 1), "logoBackground 라이트")
-        Self.expect(DSColor.logoBackground, traits: dark, rgba: (46, 107, 79, 1), "logoBackground 다크")
+        Self.expect(DSColor.brand, traits: light, rgba: (46, 107, 79, 1), "brand 라이트")
+        Self.expect(DSColor.brand, traits: dark, rgba: (111, 191, 149, 1), "brand 다크")
     }
 
     /// `color`를 `traits`로 풀어 0~255 RGB와 0~1 알파를 비교한다(채널마다 1 안쪽).

@@ -15,10 +15,7 @@ struct DesignTokenSourceRulesTests {
     private static let layoutExceptions: [Exception] = [
         Exception(
             file: "CaptureView.swift", match: ".padding(-6", count: 1,
-            reason: "셔터 바깥 테를 원 밖으로 내는 음수. 간격 토큰은 양수다"),
-        Exception(
-            file: "UpdateRequiredView.swift", match: ".system(size:", count: 1,
-            reason: "업데이트 심볼(@ScaledMetric symbolSize). 글자 스타일로 못 맞추는 큰 크기"),
+            reason: "셔터 바깥 테를 원 밖으로 내는 음수. 간격 토큰은 양수다")
     ]
 
     @Test(
@@ -43,7 +40,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "SEO-160 V2 Features/ 소스의 .padding(숫자)·.padding(.가장자리, 숫자)·spacing: 숫자(0 빼고)·cornerRadius: 숫자·.system(size: → 예외 목록(CaptureView .padding(-6), ReadingView·UpdateRequiredView .system(size:) 밖 0개. 대조군: 같은 셈이 예외 3곳을 찾고, 같은 소스에서 .padding(DSSpacing. 을 찾음"
+        "SEO-160 V2 Features/ 소스의 .padding(숫자)·.padding(.가장자리, 숫자)·spacing: 숫자(0 빼고)·cornerRadius: 숫자·.system(size: → 예외 목록(CaptureView .padding(-6)) 밖 0개. 대조군: 같은 셈이 예외 1곳을 찾고, 같은 소스에서 .padding(DSSpacing. 을 찾음"
     )
     func featuresLayoutNumbersUseTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
@@ -164,7 +161,7 @@ struct DesignTokenSourceRulesTests {
     ]
 
     @Test(
-        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·logoBackground·highlighter를 찾음"
+        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·highlighter, SignInView의 DSColor.brand를 찾음"
     )
     func featuresColorsUseTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")
@@ -182,7 +179,7 @@ struct DesignTokenSourceRulesTests {
         // 대조군: 같은 소스에서 새 색 토큰을 찾는다.
         let tokens = [
             ("CaptureView.swift", "DSColor.camera"), ("LaunchingView.swift", "DSColor.launchBackground"),
-            ("SignInView.swift", "DSColor.logoBackground"), ("GuideSheet.swift", "DSColor.highlighter"),
+            ("SignInView.swift", "DSColor.brand"), ("GuideSheet.swift", "DSColor.highlighter"),
         ]
         for (name, token) in tokens {
             let source = Self.withoutComments(try Self.source(named: name, in: "Chaekmeokja/Features"))
