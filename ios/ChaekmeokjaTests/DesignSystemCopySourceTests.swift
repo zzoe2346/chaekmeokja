@@ -4,6 +4,13 @@ import Testing
 /// DesignSystem `Components/`가 화면 문구를 갖지 않고, 문구 검사가 그 폴더도 보며, 앱이 쓰지 않는 컴포넌트가 없는지 본다(SEO-172).
 @Suite
 struct DesignSystemCopySourceTests {
+    /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품(SEO-202). SEO-203, SEO-204, SEO-205가 화면에 쓰며 뺀다.
+    /// 목록은 줄기만 한다(SEO-202 V21).
+    static let pendingAdoption: Set<String> = [
+        "DSActionRow", "DSBottomBar", "DSBottomBarNote", "DSChevron", "DSChip", "DSDisclosureRow", "DSInlineError",
+        "DSNavRow", "DSPromptSheet", "DSStepIndicator", "SentenceRow",
+    ]
+
     @Test(
         "SEO-172 V4 DesignSystem Components 아래 .swift의 주석 밖 문자열 글자 → 한글이 든 것 0개 / 대조군: 같은 셈이 Gallery의 ComponentGallery.swift 견본에서는 한글 글자를 찾음"
     )
@@ -78,8 +85,34 @@ struct DesignSystemCopySourceTests {
             appCode += DSSource.codeWithoutStrings(source) + "\n"
         }
 
-        let unused = names.filter { DSSource.wordCount(of: $0, in: appCode) == 0 }
+        let unused = names.filter { !Self.pendingAdoption.contains($0) && DSSource.wordCount(of: $0, in: appCode) == 0 }
         #expect(unused.isEmpty, "앱이 쓰지 않는 DS 컴포넌트: \(unused)")
+    }
+
+    @Test(
+        "SEO-202 V21 pendingAdoption의 이름은 모두 Components의 public View이고 앱 소스에 아직 0번(화면에 쓰면 목록에서 뺀다). 대조군: 같은 셈이 앱이 쓰는 SelectRow는 1번 이상 찾음"
+    )
+    func pendingAdoptionOnlyShrinks() throws {
+        let components = DSSource.componentsURL
+        var names: [String] = []
+        for path in try CopySupport.swiftFiles(under: components) {
+            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
+            names += DSSource.publicViewNames(in: source)
+        }
+
+        let app = DSSource.appURL
+        var appCode = ""
+        for path in try CopySupport.swiftFiles(under: app).filter({ !$0.hasPrefix("DebugOnly/") }) {
+            let source = try String(contentsOfFile: app.appendingPathComponent(path).path, encoding: .utf8)
+            appCode += DSSource.codeWithoutStrings(source) + "\n"
+        }
+
+        for name in Self.pendingAdoption.sorted() {
+            #expect(names.contains(name), "\(name)은 Components의 public View가 아니다")
+            #expect(DSSource.wordCount(of: name, in: appCode) == 0, "\(name)을 앱이 쓴다. 목록에서 뺄 것")
+        }
+        // 대조군: 같은 셈이 앱이 쓰는 컴포넌트는 찾는다.
+        #expect(DSSource.wordCount(of: "SelectRow", in: appCode) >= 1)
     }
 
     @Test(
