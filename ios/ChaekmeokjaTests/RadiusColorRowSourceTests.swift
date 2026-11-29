@@ -55,7 +55,7 @@ struct RadiusColorRowSourceTests {
     }
 
     @Test(
-        "IOS-26 V15 두 줄 행 → BookDetailView·SettingsView·AgreementView에 VStack(alignment: .leading, spacing: 2) 0번 / twoLineRow 본문 .font(.subheadline) 1번, .font(.footnote) 0번 / linkRow 본문 .font(.subheadline) 1번 / BookDetailView VStack(alignment: .leading, spacing: DSSpacing.s1) 2번 이상, Text(row.highlightCountText) 다음 줄 .font(.subheadline) / SettingsView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(email).font(.footnote) 0번. 대조군: LibraryView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상"
+        "IOS-26 V15 두 줄 행 → BookDetailView·SettingsView·AgreementView에 VStack(alignment: .leading, spacing: 2) 0번 / 문장 두 줄 행은 SentenceRow( 1번 이상, func twoLineRow 0번 / linkRow 본문 .font(.subheadline) 1번 / BookDetailView VStack(alignment: .leading, spacing: DSSpacing.s1) 2번 이상, Text(row.highlightCountText) 다음 줄 .dsTextStyle(.body) / SettingsView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(email).font(.footnote) 0번. 대조군: LibraryView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상"
     )
     func twoLineRowsUseTokens() throws {
         let detail = Self.withoutCommentLines(try Self.appSource(named: "BookDetailView.swift"))
@@ -66,9 +66,9 @@ struct RadiusColorRowSourceTests {
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: 2)", in: settings) == 0)
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: 2)", in: agreement) == 0)
 
-        let twoLineRow = try #require(Self.funcBody(startingWith: "func twoLineRow", in: detail))
-        #expect(Self.count(of: ".font(.subheadline)", in: twoLineRow) == 1)
-        #expect(Self.count(of: ".font(.footnote)", in: twoLineRow) == 0)
+        // 책 상세의 문장 두 줄 행은 공용 부품 `SentenceRow`가 그린다(SEO-203).
+        #expect(Self.count(of: "SentenceRow(", in: detail) >= 1)
+        #expect(Self.funcBody(startingWith: "func twoLineRow", in: detail) == nil)
 
         // linkRow는 2026-11-13-user-ai-consent에서 지운다(AI 처리 줄 설명이 .subheadline). 옛 화면과 새 화면을 둘 다 받는다.
         if let linkRow = Self.funcBody(startingWith: "func linkRow", in: agreement) {
@@ -84,7 +84,7 @@ struct RadiusColorRowSourceTests {
             detailLines.firstIndex { $0.trimmingCharacters(in: .whitespaces) == "Text(row.highlightCountText)" }
         )
         try #require(countLine + 1 < detailLines.count)
-        #expect(detailLines[countLine + 1].trimmingCharacters(in: .whitespaces) == ".font(.subheadline)")
+        #expect(detailLines[countLine + 1].trimmingCharacters(in: .whitespaces) == ".dsTextStyle(.body)")
 
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: settings) >= 1)
         #expect(Self.count(of: "Text(email).font(.footnote)", in: settings) == 0)

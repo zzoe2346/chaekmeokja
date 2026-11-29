@@ -53,12 +53,12 @@ struct ReviewCardView: View {
                 // 출처와 날짜는 한 줄, 날짜가 오른쪽(QA13-08).
                 HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                     if let source = model.sourceLine {
-                        Text(source).font(.subheadline.weight(.semibold))
+                        Text(source).dsTextStyle(.meta)
                     }
                     Spacer(minLength: DSSpacing.s2)
                     if let date = model.eatenLine {
                         Text(date)
-                            .font(.footnote)
+                            .dsTextStyle(.meta)
                             .foregroundStyle(DSColor.inkSecondary)
                             // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
                             .layoutPriority(1)
@@ -67,25 +67,16 @@ struct ReviewCardView: View {
                 if let similar = model.similar {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
                         Text(.reviewCardSimilar)
-                            .font(.footnote.weight(.semibold))
+                            .dsTextStyle(.sectionTitle)
                             .foregroundStyle(DSColor.inkSecondary)
                         Button {
                             model.selectSimilar()
                         } label: {
                             // 어디서 왔는지와 누르면 열린다는 것을 보인다(QA13-21). 따옴표는 위 문장에만.
                             HStack(spacing: DSSpacing.s3) {
-                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                                    Text(similar.text)
-                                        .sentenceStyle(.sentenceMuted)
-                                        .foregroundStyle(DSColor.ink)
-                                        .multilineTextAlignment(.leading)
-                                    Text(similar.source)
-                                        .font(.caption)
-                                        .foregroundStyle(DSColor.inkTertiary)
-                                }
-                                Spacer(minLength: 0)
+                                SentenceRow(text: similar.text, source: similar.source, lineLimit: nil)
                                 Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.semibold))
+                                    .dsTextStyle(.sectionTitle)
                                     .foregroundStyle(DSColor.inkTertiary)
                                     .accessibilityHidden(true)
                             }
@@ -98,10 +89,9 @@ struct ReviewCardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
-        .safeAreaBar(edge: .bottom) {
+        .dsBottomBar {
             Button(String(localized: .reviewCardDismiss)) { model.close() }
                 .dsPrimary(fullWidth: true)
-                .padding(DSSpacing.s4)
         }
     }
 }

@@ -10,23 +10,15 @@ struct FontSourceTests {
 
     /// 아직 `DSTextStyle`로 옮기지 않은 화면. SEO-203, SEO-204, SEO-205가 옮기며 뺀다.
     static let pending: Set<String> = [
-        "ActionDetail/ActionDetailView.swift",
         "ActionSuggest/ActionSuggestView.swift",
-        "Actions/ActionListView.swift",
-        "BookDetail/BookDetailView.swift",
         "BookPicker/BookPickerSheet.swift",
         "Capture/CameraNotice.swift",
         "Capture/CaptureView.swift",
         "Guide/GuideSheet.swift",
-        "HighlightDetail/EditFieldFooter.swift",
-        "HighlightDetail/HighlightDetailView.swift",
         "Library/BookAddView.swift",
-        "Library/LibraryView.swift",
         "MainTabs/TabObjects.swift",
-        "MySentences/MySentencesView.swift",
         "Reading/ReadingView.swift",
         "Review/ReviewView.swift",
-        "ReviewCard/ReviewCardView.swift",
         "Summary/NotifyAskSheet.swift",
         "Summary/SummaryView.swift",
     ]

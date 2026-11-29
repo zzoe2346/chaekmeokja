@@ -4,7 +4,7 @@ import Testing
 @Suite
 struct BookDetailStartSourceTests {
     @Test(
-        "LIB-07 V15 BookDetailView에 강조색 유리, book.fill, 글자 크기 상한, 아래 safeAreaInset이 각각 1번. 대조군: LibraryView 독서 시작 버튼에 같은 셋"
+        "LIB-07 V15 BookDetailView에 강조색 유리, book.fill, 글자 크기 상한, 아래 버튼 자리 dsBottomBar가 각각 1번. 대조군: LibraryView 독서 시작 버튼에 같은 셋"
     )
     func startButtonMatchesLibrary() throws {
         let detail = try Self.source("Chaekmeokja/Features/BookDetail/BookDetailView.swift")
@@ -14,7 +14,7 @@ struct BookDetailStartSourceTests {
         let glass = ".dsGlass(prominent: true)"
         let symbol = "\"book.fill\""
         let typeLimit = ".dynamicTypeSize(...DynamicTypeSize.accessibility1)"
-        let inset = ".safeAreaInset(edge: .bottom)"
+        let inset = ".dsBottomBar {"
 
         #expect(Self.count(of: glass, in: detail) == 1)
         #expect(Self.count(of: symbol, in: detail) == 1)

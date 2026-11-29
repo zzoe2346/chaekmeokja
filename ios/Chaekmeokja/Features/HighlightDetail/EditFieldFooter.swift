@@ -19,6 +19,6 @@ struct EditFieldFooter: View {
                     .foregroundStyle(isOverLimit ? DSColor.warning : .secondary)
             }
         }
-        .font(.footnote)
+        .dsTextStyle(.note)
     }
 }
