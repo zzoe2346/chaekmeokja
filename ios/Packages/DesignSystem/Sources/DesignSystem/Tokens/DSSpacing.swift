@@ -19,6 +19,8 @@ public enum DSRadius {
     public static let sm: CGFloat = 6
     public static let md: CGFloat = 12
     public static let lg: CGFloat = 16
+    /// 시트 안 큰 면(묻는 시트의 문장 판, 오늘의 문장 카드).
+    public static let xl: CGFloat = 24
 }
 
 /// 선 두께 토큰. 한 그림에서만 쓰는 두께는 두지 않는다.
@@ -33,4 +35,6 @@ public enum DSStroke {
 public enum DSSize {
     /// 본문 주요 버튼 높이. 애플 로그인 버튼도 같은 높이.
     public static let primaryButtonHeight: CGFloat = 50
+    /// 화면 머리의 큰 아이콘(로그인 로고, 업데이트 필요, 알림 묻기).
+    public static let heroIcon: CGFloat = 72
 }
