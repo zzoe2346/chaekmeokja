@@ -86,7 +86,8 @@ public struct DSChip: View {
             }
             .contentShape(.capsule)
         }
-        .buttonStyle(.plain)
+        // 누름 반응은 면 전체가 눌리는 부품과 같은 `dsPressable()`.
+        .dsPressable()
         .sensoryFeedback(.selection, trigger: isOn)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
