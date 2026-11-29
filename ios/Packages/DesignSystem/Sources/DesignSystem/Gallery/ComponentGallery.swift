@@ -311,6 +311,21 @@
                     ]
                 ),
                 Section(
+                    component: "DSMotion",
+                    cells: [
+                        Cell("누름 반응 카드") {
+                            Button {
+                            } label: {
+                                SentenceText(Sample.short, style: .sentence, color: .ink)
+                                    .padding(DSSpacing.s3)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
+                            }
+                            .dsPressable()
+                        }
+                    ]
+                ),
+                Section(
                     component: "SentenceText",
                     cells: [
                         Cell("큰 문장") { SentenceText(Sample.short, style: .quoteHero, color: .ink) },

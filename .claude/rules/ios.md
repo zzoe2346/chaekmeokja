@@ -51,10 +51,30 @@ paths:
 | 업로드 큐 | `AppModel`이 갖는 `Upload/UploadQueue`(actor) 하나. 사진마다 `Photos/<userId>/<key>/`의 `photo.jpg`+`meta.json`, 폴더 목록이 곧 큐. 저장소 PUT만 백그라운드 `URLSession` | |
 | 화면 사이 데이터 | 고치기·지우기 응답으로 `DataStore`를 바로 고치고, 같은 데이터를 보이는 화면은 다시 받지 않고 바로 바뀐다. 서버가 세는 값(책별 문장 수 등)은 "오래됨"으로 표시하고 그 값을 보이는 화면이 다시 보일 때 받는다. 늦은 응답은 `DataStore`의 요청 번호가 막는다 | ADR 0038 |
 | CI | `ios-ci`가 개발 Mac 셀프 호스티드 러너에서 포맷 검사와 테스트를 돌린다 | ADR 0031 |
+| 움직임 | 곡선, 전환, 동작 줄이기는 `DesignSystem`의 `DSMotion.swift` 하나에서만 만든다. 아래 "움직임" | ADR 0039 |
 
 - 원격 Swift 패키지는 로컬 패키지의 `Package.swift`에만 둔다. 앱 프로젝트에 직접 붙이지 않는다. 새 패키지는 PR에 이유와 저장소를 `owner/repo`로 적는다(예: `apple/swift-openapi-runtime`). `Package.swift`를 고치면 `pr-check`가 block.
 - 새 로컬 패키지는 프로젝트의 패키지 참조와 `Packages` 그룹(파일 목록) 둘 다에 넣는다. 파일 목록에 없으면 테스트 계획이 그 패키지 테스트를 소리 없이 건너뛴다.
 - `.swift-format`과 `Chaekmeokja.xctestplan`은 채점 파일이다. 고치면 `pr-check`가 block한다.
+
+## 움직임
+
+화면과 디자인 시스템 부품은 곡선 이름이나 숫자를 쓰지 않는다. `MotionSourceTests`가 `Features/`와 `DesignSystem`(`DSMotion.swift` 빼고)에서 `withAnimation(`, `.animation(`, `.smooth`, `.snappy`, `.easeOut`, `.spring(` 직접 사용을 막는다. 곡선이 아닌 줄만 그 테스트의 `allowed`에, 아직 옮기지 않은 화면만 `pending`에 이유와 함께 둔다. `pending`은 줄기만 한다.
+
+| 무엇 | 쓸 것 |
+| --- | --- |
+| 화면 사이 이동 | 시스템 기본(밀어 넣기, 시트) |
+| 상태를 바꾸는 쪽(버튼, 모델 함수) | `DSMotion.perform { }`. 누름·체크는 `DSMotion.perform(DSMotion.press) { }`, 옆으로 넘김은 `gentle` |
+| 값을 따라 다시 그리는 쪽 | `.dsAnimation(value:)` |
+| 불러오는 중, 실패, 빈 상태, 내용 | `.dsPhaseTransition(model.phase)`, 빈 상태까지는 `.dsPhaseTransition(model.phase, isEmpty)` |
+| 나타나고 사라지는 덩어리 | `.transition(DSTransition.fade / .rise / .reveal / .page(forward:))` |
+| 면 전체가 눌리는 카드·줄 | `.dsPressable()` |
+
+- 화면 안에서 보이는 것이 바뀌면 움직인다. 한 번의 상태 변화에는 한 번의 움직임(바깥과 안쪽이 겹쳐 두 번 흐려지지 않게).
+- 누르면 바로 반응한다. 화면 모델이 먼저 바꾸고 실패하면 되돌린다. `DataStore`는 응답으로만 고친다(ADR 0038).
+- 동작 줄이기는 위 도구가 흐려짐으로 바꾼다. 화면에서 `accessibilityReduceMotion`으로 갈래를 만들지 않는다.
+- 시트에서 다른 전체 화면(세션 화면)을 띄울 때는 시트를 닫고, 다 닫힌 뒤(`onDismiss`) 띄운다. 두 움직임이 겹치지 않는다.
+- 움직임은 테스트에서 코드 글자(곡선 이름, 숫자)로 고정하지 않는다. 곡선은 `MotionSourceTests`가, 동작은 화면 모델 테스트가 본다. 이렇게 고정한 옛 판정이 이 규칙과 부딪치면 판정을 SOT 기준으로 바꾸는 PR을 따로 올리고 사람이 승인 라벨을 붙여 머지한다(`CONTRIBUTING.md` "머지", ADR 0039).
 
 ## 명령
 

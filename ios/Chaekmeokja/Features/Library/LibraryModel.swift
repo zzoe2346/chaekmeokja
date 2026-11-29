@@ -56,6 +56,11 @@ final class LibraryModel {
     var isBookPickerPresented = false
     private(set) var bookPicker: BookPickerModel?
     private var opensBookAddAfterPicker = false
+    /// 시트가 다 닫히면 띄울 세션 화면. 시트가 내려가는 동안 세션 화면을 같이 올리면 두 움직임이 겹친다.
+    private var sessionAfterSheet: SessionRoute?
+    /// 책 추가 시트가 화면에 있는지. 닫으라고 한 뒤에도 다 내려갈 때(`bookAddDidDismiss`)까지 참이다.
+    /// 시작 모드는 201에서 시트를 먼저 닫고(`bookAdded`) 그 뒤 세션을 시작하므로 `isBookAddPresented`로는 알 수 없다.
+    private var isBookAddOnScreen = false
     /// 첫 책 카드의 제목 칸(LIB-08). 책 추가 시트와 같은 모델로 넣고 곧바로 독서를 시작한다.
     /// init 끝에서 콜백을 붙인 모델로 바꾸고, 201 뒤 새로 만들어 칸을 비운다.
     private(set) var firstBook = BookAddModel(bookAddAPI: NoBookAddAPI(), titleMaxLength: nil, authorMaxLength: nil)
@@ -453,18 +458,32 @@ final class LibraryModel {
             onStartFailed: { [weak self] text in self?.startFailure = text }
         )
         isBookAddPresented = true
+        isBookAddOnScreen = true
     }
 
-    /// 책 고르기의 시작(201) 또는 이미 열린 세션(409). 시트를 닫고 세션 화면을 띄운다.
+    /// 책 고르기의 시작(201) 또는 이미 열린 세션(409). 시트를 닫고, 다 닫힌 뒤(`bookPickerDidDismiss`) 세션 화면을 띄운다.
     private func sessionStarted(id: String) {
+        sessionAfterSheet = .reading(sessionId: id)
         isBookPickerPresented = false
-        presentSession(.reading(sessionId: id))
     }
 
-    /// 책 추가 시트의 시작(시작 모드 201 뒤, 또는 같은 책 안내의 "그 책으로 독서 시작"). 시트를 닫고 세션 화면을 띄운다.
+    /// 책 추가의 시작(시작 모드 201 뒤, 또는 같은 책 안내의 "그 책으로 독서 시작").
+    /// 시트가 아직 화면에 있으면 닫고, 다 닫힌 뒤(`bookAddDidDismiss`) 세션 화면을 띄운다.
+    /// 시트가 이미 다 내려갔거나 첫 책 카드(시트 없음)면 바로 띄운다.
     private func bookAddStarted(id: String) {
+        guard isBookAddOnScreen else {
+            presentSession(.reading(sessionId: id))
+            return
+        }
+        sessionAfterSheet = .reading(sessionId: id)
         isBookAddPresented = false
-        presentSession(.reading(sessionId: id))
+    }
+
+    /// 닫힌 시트가 맡겨 둔 세션 화면을 띄운다.
+    private func presentSessionAfterSheet() {
+        guard let route = sessionAfterSheet else { return }
+        sessionAfterSheet = nil
+        presentSession(route)
     }
 
     /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로, 해보기 줄은 그 세션의 해보기 제안(S10)으로 간다.
@@ -489,9 +508,16 @@ final class LibraryModel {
 
     /// 책 고르기 시트가 다 닫혔을 때(뷰의 `onDismiss`).
     func bookPickerDidDismiss() {
+        presentSessionAfterSheet()
         guard opensBookAddAfterPicker else { return }
         opensBookAddAfterPicker = false
         openBookAdd(mode: .addAndStart)
+    }
+
+    /// 책 추가 시트가 다 닫혔을 때(뷰의 `onDismiss`).
+    func bookAddDidDismiss() {
+        isBookAddOnScreen = false
+        presentSessionAfterSheet()
     }
 
     /// 같은 책 안내의 "책 보기". 시트를 닫고 서재 스택에 그 책 상세를 쌓는다.

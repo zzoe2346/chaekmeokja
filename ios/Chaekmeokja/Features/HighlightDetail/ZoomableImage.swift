@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -46,7 +47,7 @@ struct ZoomableImage: View {
                     including: scale > 1 ? .all : .subviews
                 )
                 .onTapGesture(count: 2) { location in
-                    withAnimation(.snappy) {
+                    DSMotion.perform(DSMotion.press) {
                         if scale > 1 {
                             reset()
                         } else {
@@ -77,7 +78,7 @@ struct ZoomableImage: View {
     private func settle(fitted: CGSize, container: CGSize) {
         lastScale = scale
         if scale <= 1 {
-            withAnimation(.snappy) { reset() }
+            DSMotion.perform(DSMotion.press) { reset() }
         } else {
             offset = ZoomMath.clampOffset(offset, scale: scale, fitted: fitted, container: container)
             lastOffset = offset

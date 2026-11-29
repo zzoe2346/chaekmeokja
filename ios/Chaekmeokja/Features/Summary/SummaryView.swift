@@ -29,7 +29,7 @@ struct SummaryView: View {
                     .transition(.opacity)
             }
         }
-        .animation(.smooth, value: model.phase)
+        .dsPhaseTransition(model.phase)
         .padding(.horizontal, DSSpacing.s4)
         .background(DSColor.bg)
         .task { await model.onAppear() }

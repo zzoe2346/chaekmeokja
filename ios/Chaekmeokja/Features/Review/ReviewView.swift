@@ -12,13 +12,9 @@ struct ReviewView: View {
     @State private var manualEdit: ManualEdit?
     @State private var manualText = ""
     @State private var removingManualIndex: Int?
-    /// 고르기·나누기·잇기 곡선. 너무 빠르면 급해 보이고, 길면 옛 줄이 남아 보인다.
-    private static let rowMotion = Animation.smooth(duration: 0.4)
-    /// 줄이 생기고 없어질 때. 없어지는 줄은 바로 지우고, 새 줄은 자리를 잡은 뒤 드러낸다.
-    private static let rowTransition = AnyTransition.asymmetric(
-        insertion: .opacity.animation(.easeOut(duration: 0.24).delay(0.12)),
-        removal: .opacity.animation(.easeOut(duration: 0.08))
-    )
+    /// 줄이 생기고 없어질 때. 묶을 때 빠지는 줄은 바로 지워 위 줄로 합쳐지는 글과 겹쳐 보이지 않게 하고,
+    /// 나눌 때 새 줄은 흐려지며 드러낸다. 줄 자리와 높이는 `dsAnimation`이 옮긴다(ADR 0039).
+    private static let rowTransition = AnyTransition.asymmetric(insertion: DSTransition.fade, removal: .identity)
 
     init(model: ReviewModel) {
         _model = State(initialValue: model)
@@ -27,7 +23,7 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             content
-                .animation(.smooth, value: model.loadState)
+                .dsPhaseTransition(model.loadState)
                 // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
@@ -253,10 +249,10 @@ struct ReviewView: View {
                 manualRows(photo)
                 manualInputButton
             }
-            // 체크, 묶기, 나누기, 펼치기를 같은 곡선으로 옮긴다. 줄이 생기고 없어질 때는 옅어지며 바뀐다.
-            .animation(Self.rowMotion, value: model.rows)
-            .animation(Self.rowMotion, value: model.pageRows)
-            .animation(.smooth, value: model.isShowingOtherSentences)
+            // 체크, 묶기, 나누기, 펼치기를 같은 곡선 하나로 옮긴다. 함께 바뀌어도 곡선이 같아 한 번만 움직인다.
+            .dsAnimation(value: model.rows)
+            .dsAnimation(value: model.pageRows)
+            .dsAnimation(value: model.isShowingOtherSentences)
             .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
             // 나갔다 다시 들어오면 고른 다른 문장의 글이 없다. 문장을 받아 채운다.
             .task(id: "\(photo.photoId)-\(model.needsSentenceTexts)") {
@@ -474,7 +470,7 @@ struct ReviewView: View {
             }
         }
         .padding(DSSpacing.s4)
-        .animation(.smooth, value: model.nextButtonText)
+        .dsAnimation(value: model.nextButtonText)
     }
 }
 
