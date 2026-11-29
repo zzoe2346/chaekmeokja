@@ -55,6 +55,14 @@
             static let actionHeader = "오늘 해볼 것"
             static let actionRow = DSActionRow.Copy(markDone: "해봤어요로 표시", markedDone: "해봤어요")
             static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
+            static let levels = [
+                DSLevelSlider.Level(name: "스쳐 감", meaning: "읽고 지나감"),
+                DSLevelSlider.Level(name: "머묾", meaning: "잠깐 멈춰 다시 읽음"),
+                DSLevelSlider.Level(name: "스며듦", meaning: "생각이 조금 바뀜"),
+                DSLevelSlider.Level(name: "새겨짐", meaning: "오래 기억하고 싶음"),
+                DSLevelSlider.Level(name: "인생문장", meaning: "평생 가져갈 문장"),
+            ]
+            static let levelSlider = DSLevelSlider.Copy(unselected: "아직 안 고름", accessibilityLabel: "울림")
         }
 
         public static var sections: [Section] {
@@ -329,6 +337,20 @@
                             }
                         },
                         Cell("더하기") { DSChip("직접 쓰기", kind: .add) {} },
+                    ]
+                ),
+                Section(
+                    component: "DSLevelSlider",
+                    cells: [
+                        Cell("안 고름") {
+                            DSLevelSlider(levels: Sample.levels, selection: nil, copy: Sample.levelSlider) { _ in }
+                        },
+                        Cell("가운데 단계") {
+                            DSLevelSlider(levels: Sample.levels, selection: 3, copy: Sample.levelSlider) { _ in }
+                        },
+                        Cell("마지막 단계") {
+                            DSLevelSlider(levels: Sample.levels, selection: 5, copy: Sample.levelSlider) { _ in }
+                        },
                     ]
                 ),
                 Section(
