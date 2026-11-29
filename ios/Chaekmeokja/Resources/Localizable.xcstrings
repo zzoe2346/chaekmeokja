@@ -2311,6 +2311,270 @@
         }
       }
     },
+    "feeling.emotion.awe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감탄"
+          }
+        }
+      }
+    },
+    "feeling.emotion.comfort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위로"
+          }
+        }
+      }
+    },
+    "feeling.emotion.empathy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공감"
+          }
+        }
+      }
+    },
+    "feeling.emotion.excitement" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설렘"
+          }
+        }
+      }
+    },
+    "feeling.emotion.insight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깨달음"
+          }
+        }
+      }
+    },
+    "feeling.emotion.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의문"
+          }
+        }
+      }
+    },
+    "feeling.emotion.reflection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반성"
+          }
+        }
+      }
+    },
+    "feeling.emotion.resolve" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결심"
+          }
+        }
+      }
+    },
+    "feeling.emotions.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 마음이었나요"
+          }
+        }
+      }
+    },
+    "feeling.level.engrave.meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오래 기억하고 싶음"
+          }
+        }
+      }
+    },
+    "feeling.level.engrave.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새겨짐"
+          }
+        }
+      }
+    },
+    "feeling.level.glance.meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽고 지나감"
+          }
+        }
+      }
+    },
+    "feeling.level.glance.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스쳐 감"
+          }
+        }
+      }
+    },
+    "feeling.level.life.meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평생 가져갈 문장"
+          }
+        }
+      }
+    },
+    "feeling.level.life.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인생문장"
+          }
+        }
+      }
+    },
+    "feeling.level.linger.meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠깐 멈춰 다시 읽음"
+          }
+        }
+      }
+    },
+    "feeling.level.linger.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "머묾"
+          }
+        }
+      }
+    },
+    "feeling.level.seep.meaning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생각이 조금 바뀜"
+          }
+        }
+      }
+    },
+    "feeling.level.seep.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스며듦"
+          }
+        }
+      }
+    },
+    "feeling.memo.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문장을 읽고 떠오른 생각"
+          }
+        }
+      }
+    },
+    "feeling.memo.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 줄 감상"
+          }
+        }
+      }
+    },
+    "feeling.rating.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "울림"
+          }
+        }
+      }
+    },
+    "feeling.rating.unselected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 고름"
+          }
+        }
+      }
+    },
+    "feeling.section.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 감상"
+          }
+        }
+      }
+    },
     "guide.branch.action" : {
       "extractionState" : "manual",
       "localizations" : {
