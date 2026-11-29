@@ -253,22 +253,24 @@ struct CaptureView: View {
 
     /// 흐리지 않은 사진: 아래 띠 자리의 카드. 완료(주 버튼), 다시 찍기, 다음 쪽.
     private var confirmSheet: some View {
-        VStack(spacing: DSSpacing.s4) {
-            VStack(spacing: DSSpacing.s1) {
-                Text(.captureConfirmTitle)
-                    .dsTextStyle(.screenTitle)
-                    .fontWeight(.semibold)
-                Text(model.pendingDetail)
-                    .dsTextStyle(.body)
-                    .foregroundStyle(DSColor.inkSecondary)
+        // 카드의 버튼은 아래 버튼 자리(`DSBottomBar`)에 둔다. 좌우·아래 여백은 바가 정한다.
+        DSBottomBar {
+            VStack(spacing: DSSpacing.s4) {
+                VStack(spacing: DSSpacing.s1) {
+                    Text(.captureConfirmTitle)
+                        .dsTextStyle(.screenTitle)
+                        .fontWeight(.semibold)
+                    Text(model.pendingDetail)
+                        .dsTextStyle(.body)
+                        .foregroundStyle(DSColor.inkSecondary)
+                }
+                .foregroundStyle(DSColor.ink)
+                .accessibilityElement(children: .combine)
+                confirmButtons(onPhoto: false)
             }
-            .foregroundStyle(DSColor.ink)
-            .accessibilityElement(children: .combine)
-            confirmButtons(onPhoto: false)
         }
-        .padding(.top, DSSpacing.s6 - 4)
-        .padding(.horizontal, DSSpacing.s4)
-        .padding(.bottom, DSSpacing.s2)
+        // 카드 위 여백: 바 위 여백(s2)에 더해 전과 같은 20pt.
+        .padding(.top, DSSpacing.s3)
         .frame(maxWidth: .infinity)
         .background {
             // 홈 표시줄 아래 화면 끝까지 카드 색을 잇는다.

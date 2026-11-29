@@ -7,11 +7,10 @@ struct NotifyAskSheet: View {
     let model: SummaryModel
 
     var body: some View {
-        DSPromptSheet {
-            NotifyAskBody(model: model)
-        } bar: {
-            NotifyAskBar(model: model)
-        }
+        DSPromptSheet(
+            content: { NotifyAskBody(model: model) },
+            bar: { NotifyAskBar(model: model) }
+        )
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(model.isNotifySaving)
     }

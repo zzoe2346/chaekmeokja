@@ -85,7 +85,7 @@ struct ActionSuggestView: View {
     }
 
     private var statusCard: some View {
-        DSWarningBox {
+        DSWarningBox(size: .regular) {
             statusCardContent
         }
         .accessibilityElement(children: .contain)
