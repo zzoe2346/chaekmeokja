@@ -221,4 +221,91 @@ struct BookPickerPushTests {
         #expect(picker.bookAdd?.mode == .addAndStart)
         #expect(harness.model.isBookPickerPresented == true)
     }
+
+    @Test(
+        "SEO-209 V12 쌓인 책 추가에서 추가 201 → 고르기 시트 닫힘, 세션 시작 응답 전에 시트가 다 내려감(onDismiss) → 그 뒤 POST /sessions 201(se_n) → 세션 화면 .reading(\"se_n\") 바로 뜸. 대조군: 응답 전에는 세션 화면 없음",
+        .timeLimit(.minutes(1))
+    )
+    func pushedBookAddPresentsSessionWhenPickerAlreadyClosed() async throws {
+        let directory = TestDirectory()
+        defer { directory.tearDown() }
+        let harness = BookPickerPushHarness(
+            bookAddAPI: FakeBookAddAPI(.success(StartModeFixtures.newBook)),
+            sessionStartAPI: FakeSessionStartAPI(holdFirst: true, .started(sessionId: "se_n")),
+            directory: directory.url
+        )
+        let picker = try #require(await harness.openPicker())
+        picker.addNewBook()
+        let sheet = try #require(picker.bookAdd)
+        sheet.title = "[새 책]"
+
+        let adding = Task { await sheet.add() }
+        await BookPickerWaiting.until { harness.sessionStartAPI.callCount == 1 }
+
+        #expect(harness.sessionStartAPI.bookIds == ["bk_n"])
+        #expect(harness.model.isBookPickerPresented == false)
+
+        // 세션 시작 응답이 오기 전에 고르기 시트가 다 내려간다.
+        harness.model.bookPickerDidDismiss()
+        // 대조군: 응답 전에는 세션 화면이 없다.
+        #expect(harness.presented.routes.isEmpty)
+
+        harness.sessionStartAPI.release()
+        await adding.value
+        await BookPickerWaiting.settle()
+
+        #expect(harness.presented.routes == [.reading(sessionId: "se_n")])
+        #expect(harness.model.isBookPickerPresented == false)
+        #expect(harness.model.isBookAddPresented == false)
+    }
+
+    @Test(
+        "SEO-209 V13 쌓인 책 추가에서 추가 201 뒤 POST /sessions 연결 실패 → 고르기 시트 닫힘, 세션 화면 없음, 서재 startReadingHint \"인터넷에 연결되어 있지 않아요\". 대조군: 세션 시작 201 → startReadingHint nil"
+    )
+    func pushedBookAddStartFailureShowsOnLibrary() async throws {
+        let directory = TestDirectory()
+        defer { directory.tearDown() }
+        let harness = BookPickerPushHarness(
+            bookAddAPI: FakeBookAddAPI(.success(StartModeFixtures.newBook)),
+            sessionStartAPI: FakeSessionStartAPI(.failure(BookPickerFixtures.offline)),
+            directory: directory.url
+        )
+        let picker = try #require(await harness.openPicker())
+        picker.addNewBook()
+        let sheet = try #require(picker.bookAdd)
+
+        sheet.title = "[새 책]"
+        await sheet.add()
+        await BookPickerWaiting.until { !harness.model.isBookPickerPresented }
+        await BookPickerWaiting.settle()
+        harness.model.bookPickerDidDismiss()
+        await BookPickerWaiting.settle()
+
+        #expect(harness.sessionStartAPI.bookIds == ["bk_n"])
+        #expect(harness.model.isBookPickerPresented == false)
+        #expect(harness.presented.routes.isEmpty)
+        #expect(harness.model.startReadingHint == "인터넷에 연결되어 있지 않아요")
+
+        // 대조군: 세션 시작이 되면 서재에 문구가 없다.
+        let controlDirectory = TestDirectory()
+        defer { controlDirectory.tearDown() }
+        let control = BookPickerPushHarness(
+            bookAddAPI: FakeBookAddAPI(.success(StartModeFixtures.newBook)),
+            sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_n")),
+            directory: controlDirectory.url
+        )
+        let controlPicker = try #require(await control.openPicker())
+        controlPicker.addNewBook()
+        let controlSheet = try #require(controlPicker.bookAdd)
+
+        controlSheet.title = "[새 책]"
+        await controlSheet.add()
+        await BookPickerWaiting.until { !control.model.isBookPickerPresented }
+        await BookPickerWaiting.settle()
+        control.model.bookPickerDidDismiss()
+        await BookPickerWaiting.settle()
+
+        #expect(control.presented.routes == [.reading(sessionId: "se_n")])
+        #expect(control.model.startReadingHint == nil)
+    }
 }
