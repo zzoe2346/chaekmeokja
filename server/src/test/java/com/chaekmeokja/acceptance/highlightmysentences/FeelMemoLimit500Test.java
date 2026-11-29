@@ -106,6 +106,8 @@ class FeelMemoLimit500Test extends AcceptanceTest {
 		List<String> names = new ArrayList<>(policies.propertyNames());
 		List<String> expectedNames = new ArrayList<>(EXISTING_POLICIES.keySet());
 		expectedNames.add("feelingMemoMaxLength");
+		// SEO-217이 더한 칸. SEO-214가 더한 칸은 위의 feelingMemoMaxLength 하나다(SEO-217 판정은 LoadingIndicatorDelayTest)
+		expectedNames.add("loadingIndicatorDelayMs");
 		assertThat(names).containsExactlyInAnyOrderElementsOf(expectedNames);
 
 		assertThat(body.get("agreements").get("termsVersion").asString()).isEqualTo("2026-10-01");

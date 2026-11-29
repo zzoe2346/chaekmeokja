@@ -25,6 +25,7 @@ class AppConfigApiTest {
 		    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 1,
 		    "manualTextMaxLength": 1000, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
 		    "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
+		    "loadingIndicatorDelayMs": 1000,
 		    "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,
 		    "bookTitleMaxLength": 100, "bookAuthorMaxLength": 100, "reviewManualTextsMax": 10,
 		    "highlightEditMaxLength": 1000, "feelingMemoMaxLength": 500,
