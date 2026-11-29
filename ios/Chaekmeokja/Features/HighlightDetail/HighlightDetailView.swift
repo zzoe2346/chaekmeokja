@@ -32,6 +32,8 @@ struct HighlightDetailView: View {
                 DSLoadingState()
             }
         }
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model?.phase)
         // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
         .navigationTitle(String(localized: .highlightNavigationTitle))
         .navigationBarTitleDisplayMode(.inline)

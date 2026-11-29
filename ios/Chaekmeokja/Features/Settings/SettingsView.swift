@@ -16,6 +16,8 @@ struct SettingsView: View {
                 DSLoadingState()
             }
         }
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model?.phase)
         .navigationTitle(String(localized: .settingsTitle))
         // 서재에서 푸시로 연다(IOS-23). 큰 제목이면 밀려 들어오는 동안 서재의 맞춤 큰 제목(책 그림 + "서재")과
         // 같은 자리에 겹쳐 그려진다(QA10-01). 다른 푸시 화면처럼 작은 제목(IOS-28).

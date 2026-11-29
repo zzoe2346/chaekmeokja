@@ -41,6 +41,8 @@ struct ActionListView: View {
         Group {
             content
         }
+        // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+        .dsPhaseTransition(model.phase, model.emptyState != nil)
         // 빈 상태, 불러오는 중, 실패도 목록과 같은 회색 묶음 배경(다른 탭과 같게).
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)

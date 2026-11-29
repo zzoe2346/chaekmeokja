@@ -8,6 +8,8 @@ struct ReviewCardView: View {
     var body: some View {
         NavigationStack(path: $model.path) {
             content
+                // 불러오는 중, 지움, 실패, 카드 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+                .dsPhaseTransition(model.phase)
                 .navigationTitle(model.header)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
