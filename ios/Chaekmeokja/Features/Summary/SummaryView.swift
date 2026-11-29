@@ -11,7 +11,7 @@ struct SummaryView: View {
     }
 
     var body: some View {
-        VStack(spacing: DSSpacing.s3) {
+        Group {
             if model.phase == .loading {
                 // 불러오는 동안은 가운데 로딩만. 확인은 내용과 함께 나타난다.
                 DSLoadingState()
@@ -20,17 +20,19 @@ struct SummaryView: View {
                     VStack(alignment: .leading, spacing: DSSpacing.s3) {
                         content
                     }
+                    .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s8)
                 }
+                // 나가는 길("닫기")은 아래 버튼 자리(`DSBottomBar`)에 둔다.
+                .dsBottomBar {
+                    Button(String(localized: .summaryDismiss)) { model.confirm() }
+                        .dsPrimary(fullWidth: true)
+                }
                 .transition(.opacity)
-                Button(String(localized: .summaryDismiss)) { model.confirm() }
-                    .dsPrimary(fullWidth: true)
-                    .padding(.bottom, DSSpacing.s6)
-                    .transition(.opacity)
             }
         }
         .dsPhaseTransition(model.phase)
-        .padding(.horizontal, DSSpacing.s4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
         .task { await model.onAppear() }
         .sheet(
@@ -59,10 +61,10 @@ struct SummaryView: View {
     private var loaded: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             if let title = model.bookTitle {
-                Text(title).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                Text(title).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
             }
             Text(model.titleText)
-                .font(.largeTitle.bold())
+                .dsTextStyle(.brandTitle)
                 .accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, DSSpacing.s1)
@@ -83,7 +85,7 @@ struct SummaryView: View {
                     Spacer()
                     Text(model.actionCountText)
                 }
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.bottom, DSSpacing.s1)
                 ForEach(model.actions, id: \.id) { action in
@@ -94,7 +96,7 @@ struct SummaryView: View {
                             .frame(width: 6, height: 6)
                             .padding(.top, DSSpacing.s2)
                             .accessibilityHidden(true)
-                        Text(action.content).font(.headline)
+                        Text(action.content).dsTextStyle(.itemTitle)
                         Spacer(minLength: 0)
                     }
                     .padding(.vertical, DSSpacing.s3)
@@ -104,13 +106,13 @@ struct SummaryView: View {
             .padding(.top, DSSpacing.s3)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
             Text(SummaryModel.actionsFootnote)
-                .font(.footnote)
+                .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.horizontal, DSSpacing.s1)
         }
         if let notice = model.permissionNotice {
             Text(notice)
-                .font(.footnote)
+                .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
                 .padding(.horizontal, DSSpacing.s1)
         }
@@ -133,11 +135,11 @@ struct SummaryStatView: View {
     var body: some View {
         VStack(spacing: DSSpacing.s1) {
             Text(value)
-                .font(.title.bold())
+                .dsTextStyle(.number)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(label).font(.footnote).foregroundStyle(DSColor.inkSecondary)
+            Text(label).dsTextStyle(.note).foregroundStyle(DSColor.inkSecondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

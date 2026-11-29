@@ -8,8 +8,7 @@ struct DesignSystemCopySourceTests {
     /// 목록은 줄기만 한다(SEO-202 V21).
     /// 예외: `SentenceCard`는 문장 탭이 `SentenceRow`로 옮기며(SEO-203) 화면에서 빠졌다. 문장 하나만 크게 보이는 자리에 쓸 때 뺀다.
     static let pendingAdoption: Set<String> = [
-        "DSBottomBar", "DSBottomBarNote", "DSChevron", "DSChip", "DSDisclosureRow", "DSInlineError", "DSNavRow",
-        "DSPromptSheet", "DSStepIndicator", "SentenceCard",
+        "DSChevron", "DSChip", "DSNavRow", "SentenceCard",
     ]
 
     @Test(

@@ -28,7 +28,6 @@ struct ReviewView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
                 .navigationTitle(String(localized: .reviewTitle))
-                .navigationSubtitle(model.positionText)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -91,6 +90,7 @@ struct ReviewView: View {
 
     private var loaded: some View {
         VStack(spacing: 0) {
+            stepIndicator
             banners
             ScrollView {
                 if let empty = model.emptyState {
@@ -111,7 +111,28 @@ struct ReviewView: View {
                 }
             )
             .accessibilityAction(named: Text(.reviewPreviousPhoto)) { Task { await model.previous() } }
-            bottom
+            // 이전·다음(마치기)은 아래 버튼 자리(`DSBottomBar`)에 둔다. 버튼 글이 바뀌면 같이 움직인다.
+            .dsBottomBar(animating: model.nextButtonText) { bottom }
+        }
+    }
+
+    /// 몇 번째 사진인지 보이는 단계 점(`DSStepIndicator`). VoiceOver는 "2 / 3"처럼 읽는다.
+    /// 사진이 많아 점이 한 줄에 다 들어가지 않으면 같은 글("2 / 3")로 보인다.
+    @ViewBuilder
+    private var stepIndicator: some View {
+        // 전의 "1 / 1"처럼 사진이 한 장이어도 보인다.
+        if !model.photos.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                DSStepIndicator(
+                    current: model.index, total: model.photos.count, accessibilityText: model.positionText)
+                Text(model.positionText)
+                    .dsTextStyle(.meta)
+                    .monospacedDigit()
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.vertical, DSSpacing.s2)
         }
     }
 
@@ -119,9 +140,9 @@ struct ReviewView: View {
     private var banners: some View {
         if let upload = model.uploadBannerText {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(upload).font(.subheadline.weight(.semibold))
+                Text(upload).dsTextStyle(.body).fontWeight(.semibold)
                 Text(.reviewUploadBannerDetail)
-                    .font(.footnote)
+                    .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,7 +184,7 @@ struct ReviewView: View {
         if model.isReplacing(photoId: photo.photoId) {
             // 다시 찍은 사진이 등록될 때까지(REV-08).
             Text(.reviewEmptyUploadingTitle)
-                .font(.subheadline)
+                .dsTextStyle(.body)
                 .foregroundStyle(DSColor.inkSecondary)
         } else {
             photoSentences(photo)
@@ -175,7 +196,7 @@ struct ReviewView: View {
         switch photo.status {
         case .queued, .processing, .registered, .unknown:
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Text(.reviewDigesting).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                Text(.reviewDigesting).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: DSRadius.sm)
                         .fill(DSColor.surfaceSunken)
@@ -214,7 +235,7 @@ struct ReviewView: View {
                         model.showsKeySentences
                             ? String(localized: .reviewKeySentencesTitle)
                             : String(localized: .reviewMarkedSentencesTitle)
-                    ).font(.headline)
+                    ).dsTextStyle(.itemTitle)
                     let rows = model.rows
                     if rows.isEmpty {
                         // 표시도 추천도 없는 페이지. 제목 아래가 비지 않게 갈 길을 알린다(QA7-04).
@@ -223,7 +244,7 @@ struct ReviewView: View {
                                 ? String(localized: .reviewNoRowsPickOthers)
                                 : String(localized: .reviewNoRowsTypeManually)
                         )
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                     }
                     // 줄 이름은 첫 문장 번호. 나누거나 이어도 위 줄은 같은 줄로 남아 늘고 준다.
@@ -242,7 +263,7 @@ struct ReviewView: View {
                         Button(String(localized: .reviewOtherSentences(photo.otherSentenceCount))) {
                             Task { await model.showOtherSentences() }
                         }
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .dsText()
                     }
                 }
@@ -273,7 +294,7 @@ struct ReviewView: View {
 
     private var manualInputButton: some View {
         Button(String(localized: .reviewManualInput)) { startManualInput() }
-            .font(.subheadline)
+            .dsTextStyle(.body)
             .dsText()
             .disabled(!model.canAddManualText)
     }
@@ -390,7 +411,7 @@ struct ReviewView: View {
             model.join(left, right)
         } label: {
             Label(String(localized: .reviewMerge), systemImage: "link")
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s3)
                 .padding(.vertical, DSSpacing.s1)
@@ -408,10 +429,10 @@ struct ReviewView: View {
         let rows = model.pageRows
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack {
-                Text(.reviewPageSentencesTitle).font(.headline)
+                Text(.reviewPageSentencesTitle).dsTextStyle(.itemTitle)
                 Spacer()
                 Button(String(localized: .reviewCollapse)) { model.hideOtherSentences() }
-                    .font(.subheadline)
+                    .dsTextStyle(.body)
                     .dsText()
             }
             ForEach(Array(rows.enumerated()), id: \.element.range.start) { offset, row in
@@ -433,17 +454,12 @@ struct ReviewView: View {
     }
 
     private var bottom: some View {
-        VStack(spacing: DSSpacing.s2) {
+        Group {
             if let message = model.message {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
+                DSInlineError(message, alignment: .center)
             }
             if let hint = model.completeHint, model.index >= model.photos.count - 1 {
-                Text(hint)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .multilineTextAlignment(.center)
+                DSBottomBarNote(hint)
             }
             if model.showsCloseWithoutSaving {
                 Button(String(localized: .reviewCloseWithoutSaving)) { model.closeWithoutSaving() }
@@ -469,8 +485,6 @@ struct ReviewView: View {
                         || (model.index >= model.photos.count - 1 && !model.canComplete))
             }
         }
-        .padding(DSSpacing.s4)
-        .dsAnimation(value: model.nextButtonText)
     }
 }
 
@@ -547,7 +561,8 @@ private struct ReviewOriginalViewer: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.camera)
                 .onTapGesture { isEditingPage = false }
-                .safeAreaInset(edge: .bottom) { pageBar }
+                // 쪽수 고치기는 아래 버튼 자리(`DSBottomBar`)에 둔다.
+                .dsBottomBar { pageBar }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }
@@ -565,20 +580,17 @@ private struct ReviewOriginalViewer: View {
         }
     }
 
+    @ViewBuilder
     private var pageBar: some View {
-        VStack(spacing: DSSpacing.s2) {
-            if let error = model.pageSaveError {
-                Text(error)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
-            }
-            pageField
+        if let error = model.pageSaveError {
+            DSInlineError(error, alignment: .center)
         }
+        pageField
     }
 
     private var pageField: some View {
         HStack(spacing: DSSpacing.s3) {
-            Text(.reviewPageLabel).font(.subheadline)
+            Text(.reviewPageLabel).dsTextStyle(.body)
             TextField(String(localized: .reviewPageEmpty), text: $pageText)
                 .keyboardType(.numberPad)
                 .focused($isEditingPage)
@@ -602,8 +614,6 @@ private struct ReviewOriginalViewer: View {
         .padding(.horizontal, DSSpacing.s4)
         .padding(.vertical, DSSpacing.s3)
         .glassEffect(in: .rect(cornerRadius: DSRadius.lg))
-        .padding(.horizontal, DSSpacing.s3)
-        .padding(.bottom, DSSpacing.s2)
     }
 }
 

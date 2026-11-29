@@ -25,7 +25,8 @@ struct DisclosureTests {
         let actionList = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Actions/ActionListView.swift")
         #expect(Self.count(of: chevron, in: actionList) >= 1)
         let bookPicker = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/BookPicker/BookPickerSheet.swift")
-        #expect(Self.count(of: chevron, in: bookPicker) >= 1)
+        // 책 고르기는 공용 부품 `DSDisclosureRow`가 펼침 상태로 화살표를 고른다(SEO-204).
+        #expect(Self.count(of: "DSDisclosureRow(", in: bookPicker) >= 1)
     }
 
     @Test("LIB-01 V9 서재 다 읽은 책 머리 누르기 → 펼침 상태 true, 다시 누르기 → false. 대조군: 누르기 전 false")

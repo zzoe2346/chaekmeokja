@@ -15,7 +15,7 @@ struct ActionSuggestView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
                     Text(model.screenTitle)
-                        .font(.title2.bold())
+                        .dsTextStyle(.screenTitle)
                         .padding(.horizontal, DSSpacing.s1)
                         .padding(.top, DSSpacing.s3)
                     content
@@ -25,11 +25,8 @@ struct ActionSuggestView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, DSSpacing.s4)
             }
-            // 바 배경을 깔지 않고 스크롤 가장자리 효과로 밑을 지나는 카드를 흐린다(QA8-02, QA10-03).
-            .safeAreaBar(edge: .bottom) {
-                VStack(spacing: DSSpacing.s2) { bottom }
-                    .padding(.horizontal, DSSpacing.s4)
-            }
+            // 아래 버튼 자리(`DSBottomBar`). 바 배경을 깔지 않고 스크롤 가장자리 효과로 밑을 지나는 카드를 흐린다(QA8-02, QA10-03).
+            .dsBottomBar { bottom }
             .dsPhaseTransition(model.phase)
             .background(DSColor.bg)
             .navigationTitle(String(localized: .actionSuggestNavigationTitle))
@@ -63,7 +60,7 @@ struct ActionSuggestView: View {
             .padding(DSSpacing.s4)
         case .proposed:
             Text(.actionSuggestPickGuide)
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s1)
             ForEach(model.cards) { card in
@@ -88,7 +85,7 @@ struct ActionSuggestView: View {
     }
 
     private var statusCard: some View {
-        DSWarningBox {
+        DSWarningBox(size: .regular) {
             statusCardContent
         }
         .accessibilityElement(children: .contain)
@@ -100,9 +97,9 @@ struct ActionSuggestView: View {
                 .foregroundStyle(DSColor.warning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Text(model.statusTitle ?? "").font(.headline)
+                Text(model.statusTitle ?? "").dsTextStyle(.itemTitle)
                 if let detail = model.statusDetail {
-                    Text(detail).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                    Text(detail).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
                 }
                 Button(ErrorText.retry) { Task { await model.retry() } }
                     .dsSecondary()
@@ -113,18 +110,15 @@ struct ActionSuggestView: View {
 
     private var regenerationCaption: some View {
         Text(model.regenerationText)
-            .font(.caption)
+            .dsTextStyle(.meta)
             .foregroundStyle(DSColor.inkSecondary)
     }
 
     @ViewBuilder
     private var bottom: some View {
         if let banner = model.banner {
-            DSWarningBox(size: .compact) {
-                Text(banner)
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity)
-            }
+            // 저장·다시 제안받기가 안 됐을 때. 버튼 바로 위에 한 줄로 알린다.
+            DSInlineError(banner, alignment: .center)
         }
         if model.phase == .proposed {
             // 주 버튼은 저장 하나. 다시 제안받기와 넘기기는 덜 쓰는 길이라 글자 버튼 한 줄(HIG Buttons, QA8-03).
@@ -147,7 +141,7 @@ struct ActionSuggestView: View {
                         .dsText()
                         .disabled(model.isBusy)
                 }
-                .font(.body.weight(.semibold))
+                .fontWeight(.semibold)
                 .padding(.horizontal, DSSpacing.s2)
                 if !model.hasRegenerationsLeft {
                     regenerationCaption
@@ -156,11 +150,9 @@ struct ActionSuggestView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.bottom, DSSpacing.s6)
         } else if model.phase == .unavailable {
             Button(String(localized: .actionSuggestSkip)) { Task { await model.skip() } }
                 .dsPrimary(fullWidth: true)
-                .padding(.bottom, DSSpacing.s6)
         }
     }
 }
