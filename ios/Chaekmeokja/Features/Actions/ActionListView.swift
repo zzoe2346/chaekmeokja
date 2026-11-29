@@ -151,16 +151,20 @@ struct ActionListView: View {
         }
     }
 
-    @ViewBuilder
+    /// 띠는 아래에서 올라오고 내려간다. 바깥 묶음이 띠 글의 바뀜을 움직여 목록 아래 여백도 함께 바뀐다.
     private var banner: some View {
-        if let text = model.bannerText {
-            UndoBanner(
-                text: text,
-                canUndo: model.canUndo,
-                onUndo: { Task { await model.undo() } },
-                onClose: voiceOverEnabled ? { model.dismissBanner() } : nil
-            )
+        VStack(spacing: 0) {
+            if let text = model.bannerText {
+                UndoBanner(
+                    text: text,
+                    canUndo: model.canUndo,
+                    onUndo: { Task { await model.undo() } },
+                    onClose: voiceOverEnabled ? { model.dismissBanner() } : nil
+                )
+                .transition(DSTransition.rise)
+            }
         }
+        .dsAnimation(value: model.bannerText)
     }
 }
 

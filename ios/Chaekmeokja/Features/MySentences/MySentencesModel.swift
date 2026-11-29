@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -318,7 +319,8 @@ final class MySentencesModel {
         let number = loadNumber
         let bookId = bookId
         let query = query
-        if highlights.isEmpty {
+        // 불러오는 중은 처음 받을 때(또는 실패 뒤 다시)만. 받아 둔 목록이나 빈 상태는 다시 받는 동안 그대로 둔다.
+        if highlights.isEmpty, phase != .loaded {
             phase = .loading
         }
         isLoadingFirstPage = true
@@ -332,11 +334,14 @@ final class MySentencesModel {
         do {
             let page = try await store.loadHighlights(bookId: bookId, query: query, cursor: nil)
             guard number == loadNumber else { return }
-            highlightIds = page.items.map(\.id)
-            nextCursor = page.nextCursor
-            loadMoreMessage = nil
-            searchError = nil
-            phase = .loaded
+            // 검색, 책 거르기, 새로 고침의 결과로 줄과 빈 상태가 바뀌면 한 번에 움직인다.
+            DSMotion.perform {
+                highlightIds = page.items.map(\.id)
+                nextCursor = page.nextCursor
+                loadMoreMessage = nil
+                searchError = nil
+                phase = .loaded
+            }
         } catch {
             guard number == loadNumber, !Self.isCancellation(error) else { return }
             await firstPageFailed(error, bookId: bookId, query: query)

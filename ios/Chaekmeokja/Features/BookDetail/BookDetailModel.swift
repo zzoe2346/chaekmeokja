@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -145,6 +146,8 @@ final class BookDetailModel {
         self.timeZone = timeZone
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
+        // 앞서 받은 책이 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 문장·해보기와 함께 조용히 새로 받는다.
+        if store.bookDetail(id: id) != nil { phase = .loaded }
     }
 
     // MARK: 보이는 값
@@ -193,7 +196,7 @@ final class BookDetailModel {
     }
 
     func showAllSessions() {
-        showsAllSessions = true
+        DSMotion.perform { showsAllSessions = true }
     }
 
     /// 기록을 편 뒤 "접기". 숨길 기록이 있을 때만(QA13-09).
@@ -202,7 +205,7 @@ final class BookDetailModel {
     }
 
     func hideAllSessions() {
-        showsAllSessions = false
+        DSMotion.perform { showsAllSessions = false }
     }
 
     /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).

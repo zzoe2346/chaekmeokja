@@ -14,33 +14,36 @@ struct ActionDetailView: View {
     @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openRoute
     @Environment(\.actionDeleted) private var actionDeleted
-    @State private var model: ActionDetailModel?
 
     var body: some View {
-        Group {
-            if let model {
-                ActionDetailContent(model: model)
-            } else {
-                DSLoadingState()
-            }
+        // 모델을 첫 그림 전에 만든다. 목록이 이미 받은 해보기면 밀려 들어오는 첫 장면부터 내용이 보인다(SEO-212).
+        ActionDetailScreen {
+            ActionDetailModel(
+                id: id,
+                store: dataStore,
+                contentMaxLength: appModel.config?.actionContentMaxLength,
+                openRoute: openRoute,
+                onDeleted: actionDeleted
+            )
         }
-        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
-        .dsPhaseTransition(model?.phase)
-        .navigationTitle(String(localized: .actionDetailTitle))
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            let model =
-                self.model
-                ?? ActionDetailModel(
-                    id: id,
-                    store: dataStore,
-                    contentMaxLength: appModel.config?.actionContentMaxLength,
-                    openRoute: openRoute,
-                    onDeleted: actionDeleted
-                )
-            self.model = model
-            await model.onAppear()
-        }
+    }
+}
+
+/// 모델을 쥔 화면. 처음 보일 때 한 번 만든 모델만 남는다.
+private struct ActionDetailScreen: View {
+    @State private var model: ActionDetailModel
+
+    init(makeModel: () -> ActionDetailModel) {
+        _model = State(initialValue: makeModel())
+    }
+
+    var body: some View {
+        ActionDetailContent(model: model)
+            // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+            .dsPhaseTransition(model.phase)
+            .navigationTitle(String(localized: .actionDetailTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .task { await model.onAppear() }
     }
 }
 

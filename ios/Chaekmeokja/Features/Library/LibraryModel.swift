@@ -279,7 +279,7 @@ final class LibraryModel {
     }
 
     func expandPending() {
-        isPendingExpanded = true
+        DSMotion.perform { isPendingExpanded = true }
     }
 
     func titleText(for item: Library.Pending) -> String {
@@ -360,13 +360,13 @@ final class LibraryModel {
 
     /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
     func hideAllReadingBooks() {
-        showsAllReadingBooks = false
+        DSMotion.perform { showsAllReadingBooks = false }
     }
 
     /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
     func showAllReadingBooks() async {
         if allReadingBookIds != nil {
-            showsAllReadingBooks = true
+            DSMotion.perform { showsAllReadingBooks = true }
             return
         }
         guard !isLoadingReading else { return }
@@ -382,13 +382,15 @@ final class LibraryModel {
             // 같은 커서가 다시 오면 끝없이 돌지 않게 멈춘다.
             if let next = cursor, !seen.insert(next).inserted { break }
         } while cursor != nil
-        allReadingBookIds = ids
-        showsAllReadingBooks = true
+        DSMotion.perform {
+            allReadingBookIds = ids
+            showsAllReadingBooks = true
+        }
     }
 
     /// "다 읽은 책" 펼침. 받은 목록이 없을 때만 첫 쪽을 받는다.
     func expandFinishedBooks() async {
-        isFinishedExpanded = true
+        DSMotion.perform { isFinishedExpanded = true }
         guard finishedBookIds.isEmpty else { return }
         await loadFirstFinishedPage()
     }
@@ -403,13 +405,17 @@ final class LibraryModel {
         guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize),
             number == finishedLoadNumber
         else { return }
-        finishedBookIds = page.items.map(\.id)
+        // 펼친 뒤 받은 줄이 툭 생기지 않고 들어온다. 같은 쪽이면 다시 움직이지 않는다.
+        let ids = page.items.map(\.id)
+        if ids != finishedBookIds {
+            DSMotion.perform { finishedBookIds = ids }
+        }
         finishedNextCursor = page.nextCursor
     }
 
     /// "다 읽은 책" 접기. 받은 목록은 남겨 다시 펼 때 받지 않는다. 서재를 다시 받으면 비운다.
     func collapseFinishedBooks() {
-        isFinishedExpanded = false
+        DSMotion.perform { isFinishedExpanded = false }
     }
 
     /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.
