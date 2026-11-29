@@ -111,8 +111,11 @@ public struct DSLoadingState: View {
     public init() {}
 
     public var body: some View {
+        let isVisible = delay == nil || isShown
         ProgressView()
-            .opacity(delay == nil || isShown ? 1 : 0)
+            .opacity(isVisible ? 1 : 0)
+            // 숨긴 동안에는 VoiceOver도 "진행 중"을 읽지 않는다.
+            .accessibilityHidden(!isVisible)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: delay) {
                 guard delay != nil, !isShown else { return }
