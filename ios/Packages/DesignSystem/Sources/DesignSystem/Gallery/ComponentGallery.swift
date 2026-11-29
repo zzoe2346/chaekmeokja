@@ -53,6 +53,8 @@
                 primaryTitle: "다시 찍기", secondaryTitles: [.typeManually: "직접 입력하기", .skip: "건너뛰기"])
             static let showAll = "모두 보기"
             static let actionHeader = "오늘 해볼 것"
+            static let actionRow = DSActionRow.Copy(markDone: "해봤어요로 표시", markedDone: "해봤어요")
+            static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
         }
 
         public static var sections: [Section] {
@@ -270,7 +272,113 @@
                     cells: [
                         Cell("글만") { DSToast("저장했어요") },
                         Cell("버튼 있음") { DSToast("해보기를 지웠어요") { Button("실행 취소") {}.dsText() } },
+                        Cell("실행 취소와 저절로 닫기") { ToastSample() },
                     ]
+                ),
+                Section(
+                    component: "DSBottomBar",
+                    cells: [
+                        Cell("주요 버튼") { DSBottomBar { Button("다음") {}.dsPrimary(fullWidth: true) } },
+                        Cell("안내 글과 글자 버튼") {
+                            DSBottomBar {
+                                DSBottomBarNote("문장을 하나 이상 고르면 마칠 수 있어요")
+                                Button("마치기") {}.dsPrimary(fullWidth: true).disabled(true)
+                                Button("건너뛰기") {}.dsText()
+                            }
+                        },
+                    ]
+                ),
+                Section(
+                    component: "SentenceRow",
+                    cells: [
+                        Cell("출처와 날짜") { SentenceRow(text: Sample.medium, source: Sample.source, timeText: "11월 8일") },
+                        Cell("긴 문장, 3줄까지") { SentenceRow(text: Sample.long, source: Sample.source) },
+                        Cell("자르지 않음") { SentenceRow(text: Sample.long, source: nil, lineLimit: nil) },
+                    ]
+                ),
+                Section(
+                    component: "DSActionRow",
+                    cells: [
+                        Cell("해볼 것") {
+                            DSActionRow(
+                                title: "하루 10분 손으로 쓰기", isDone: false, source: .init(Sample.short),
+                                leadingMeta: "지어낸 책", trailingMeta: "11월 8일", copy: Sample.actionRow, onToggle: {},
+                                onOpen: {})
+                        },
+                        Cell("해본 것") {
+                            DSActionRow(
+                                title: "하루 10분 손으로 쓰기", isDone: true, source: .init(Sample.short),
+                                leadingMeta: "지어낸 책", trailingMeta: "11월 8일", copy: Sample.actionRow, onToggle: {},
+                                onOpen: {})
+                        },
+                        Cell("지운 문장") {
+                            DSActionRow(
+                                title: "산책하며 질문 하나 떠올리기", isDone: false,
+                                source: .init("지운 문장에서 나온 해보기예요", isSentence: false), copy: Sample.actionRow)
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSChip",
+                    cells: [
+                        Cell("고름과 안 고름") {
+                            DSFlowLayout {
+                                DSChip("깨달음", kind: .choice(isOn: true)) {}
+                                DSChip("위로", kind: .choice(isOn: false)) {}
+                                DSChip("질문", kind: .choice(isOn: false)) {}
+                            }
+                        },
+                        Cell("더하기") { DSChip("직접 쓰기", kind: .add) {} },
+                    ]
+                ),
+                Section(
+                    component: "DSStepIndicator",
+                    cells: [
+                        Cell("첫 단계") { DSStepIndicator(current: 0, total: 3) },
+                        Cell("가운데 단계") { DSStepIndicator(current: 1, total: 3) },
+                        Cell("마지막 단계") { DSStepIndicator(current: 2, total: 3) },
+                    ]
+                ),
+                Section(
+                    component: "DSPromptSheet",
+                    cells: [
+                        Cell("닫기와 단계") {
+                            DSPromptSheet(close: .init(label: "닫기") {}, step: .init(current: 0, total: 2)) {
+                                Text("알림을 받을까요?").dsTextStyle(.screenTitle)
+                                Text("정한 시각에 오늘의 문장을 보내요").dsTextStyle(.body)
+                            } bar: {
+                                Button("알림 받기") {}.dsPrimary(fullWidth: true)
+                                Button("나중에") {}.dsText()
+                            }
+                            .frame(height: 320)
+                            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.xl))
+                        }
+                    ]
+                ),
+                Section(
+                    component: "DSDisclosureRow",
+                    cells: [
+                        Cell("접힘") {
+                            DSDisclosureRow("해본 것", count: "3", isExpanded: false, copy: Sample.disclosure) {}
+                        },
+                        Cell("펼침") {
+                            DSDisclosureRow("해본 것", count: "3", isExpanded: true, copy: Sample.disclosure) {}
+                        },
+                        Cell("다른 화면으로 가는 줄") { DSNavRow { Text("알림 시각") } },
+                    ]
+                ),
+                Section(
+                    component: "DSInlineError",
+                    cells: [
+                        Cell("입력 칸 아래") { DSInlineError("저장하지 못했어요. 다시 해 주세요") },
+                        Cell("버튼 위, 가운데") { DSInlineError("로그인하지 못했어요", alignment: .center) },
+                    ]
+                ),
+                Section(
+                    component: "DSTextStyle",
+                    cells: DSTextStyle.allCases.map { style in
+                        Cell(style.title) { Text("책에 표시한 문장 2026").dsTextStyle(style) }
+                    }
                 ),
                 Section(
                     component: "DSEmptyState",
@@ -402,6 +510,18 @@
                             DSColor.separator, lineWidth: DSStroke.hairline))
                 }
             }
+        }
+    }
+
+    /// 띠를 띄우는 동작 견본. 실행 취소를 누르거나 4초가 지나면 닫히고, 다시 띄우기로 되살린다.
+    private struct ToastSample: View {
+        @State private var text: String? = "해보기를 지웠어요"
+
+        var body: some View {
+            Button("다시 띄우기") { text = "해보기를 지웠어요" }
+                .dsText()
+                .frame(maxWidth: .infinity, minHeight: 120, alignment: .top)
+                .dsToast(text, undo: DSToastUndo(label: "실행 취소") {}) { text = nil }
         }
     }
 
