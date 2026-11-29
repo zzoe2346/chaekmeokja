@@ -44,8 +44,9 @@ struct AgreementView: View {
         VStack(spacing: DSSpacing.s2) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    // 시작 흐름 화면(동의, 업데이트 필요)의 머리 제목은 같은 글자 역할이다.
                     Text(.agreementTitle)
-                        .font(.title.bold())
+                        .dsTextStyle(.screenTitle)
                         // 위 여백 96(s8 세 배)에서 "취소" 막대 높이(tapMin)만큼 뺀다
                         .padding(.top, DSSpacing.s8 * 3 - DSSpacing.tapMin)
                     Text(.agreementHeader)
@@ -54,7 +55,7 @@ struct AgreementView: View {
                         checkRow(isOn: model.allAgreed, large: true) {
                             model.toggleAll()
                         } label: {
-                            Text(.agreementAgreeAll).font(.title3.weight(.semibold))
+                            Text(.agreementAgreeAll).dsTextStyle(.itemTitle)
                         }
                     }
                     .padding(.top, DSSpacing.s6)
@@ -83,10 +84,7 @@ struct AgreementView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             if let message = model.errorMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
-                    .frame(maxWidth: .infinity)
+                DSInlineError(message, alignment: .center)
             }
             Button(String(localized: .agreementStart)) {
                 Task { await model.start() }
@@ -116,7 +114,7 @@ struct AgreementView: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: DSSpacing.s2))
         return layout {
             required
-                .font(.footnote.weight(.semibold))
+                .dsTextStyle(.sectionTitle)
                 .foregroundStyle(DSColor.brand)
                 .padding(.horizontal, DSSpacing.s2)
                 .padding(.vertical, DSSpacing.s1)
@@ -151,14 +149,11 @@ struct AgreementView: View {
         .accessibilityRemoveTraits(isOn ? [] : .isSelected)
     }
 
-    /// 줄 오른쪽 꺾쇠. 누르면 앱 안 Safari 시트로 문서를 연다. 체크 값은 바꾸지 않는다.
+    /// 줄 오른쪽 꺾쇠(`DSChevron`, 설정 줄과 같은 크기와 색). 누르면 앱 안 Safari 시트로 문서를 연다. 체크 값은 바꾸지 않는다.
     /// 체크 버튼 밖의 따로 된 버튼이고, 누를 영역은 44×44pt 이상이다.
     private func viewButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: "chevron.right")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(DSColor.inkTertiary)
+            DSChevron(.forward)
                 .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin, alignment: .trailing)
                 .contentShape(.rect)
         }

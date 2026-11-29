@@ -4,21 +4,21 @@ import SwiftUI
 /// S19 업데이트 필요(`v2-UpdateRequired`).
 struct UpdateRequiredView: View {
     let onUpdate: () -> Void
-    /// 아이콘 판과 심볼 크기. 글자 크기 설정을 따른다.
-    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 34
-    @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 72
+    /// 아이콘 판 크기. 글자 크기 설정을 따른다.
+    @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = DSSize.heroIcon
 
     var body: some View {
         VStack(spacing: DSSpacing.s4) {
             Spacer()
             DSIconTile(size: tileSize) {
+                // 심볼은 큰 제목 글자 크기(34)를 따라 판과 함께 커진다.
                 Image(systemName: "arrow.down.to.line")
-                    .font(.system(size: symbolSize, weight: .semibold))
+                    .dsTextStyle(.brandTitle)
+                    .fontWeight(.semibold)
             }
             Text(.launchUpdateTitle)
-                .font(.title2.bold())
+                .dsTextStyle(.screenTitle)
             Text(.launchUpdateMessage)
-                .font(.body)
                 .foregroundStyle(DSColor.inkSecondary)
                 .multilineTextAlignment(.center)
             Spacer()

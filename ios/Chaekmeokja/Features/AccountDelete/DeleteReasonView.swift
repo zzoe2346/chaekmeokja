@@ -67,7 +67,7 @@ private struct DeleteReasonContent: View {
                         )
                         .lineLimit(3...6)
                         if let counter = model.otherTextCounter {
-                            Text(counter).font(.footnote).foregroundStyle(DSColor.inkSecondary)
+                            Text(counter).dsTextStyle(.note).foregroundStyle(DSColor.inkSecondary)
                         }
                     }
                 }

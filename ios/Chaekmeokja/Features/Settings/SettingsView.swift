@@ -86,7 +86,8 @@ private struct SettingsContent: View {
                 } label: {
                     LabeledContent(String(localized: .settingsReviewTime), value: model.reviewTimeText)
                 }
-                .foregroundStyle(model.isTimeRowEnabled ? .primary : .secondary)
+                // 꺼졌을 때는 시스템 secondaryLabel과 같은 ink-tertiary.
+                .foregroundStyle(model.isTimeRowEnabled ? DSColor.ink : DSColor.inkTertiary)
                 .disabled(!model.isTimeRowEnabled)
                 if model.isTimePickerOpen {
                     ReviewTimePicker(model: model)
@@ -116,7 +117,7 @@ private struct SettingsContent: View {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(model.providerText)
                     if let email = model.emailMasked {
-                        Text(email).font(.subheadline).foregroundStyle(DSColor.inkSecondary)
+                        Text(email).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
                     }
                 }
                 Button(String(localized: .settingsLogout)) { model.requestLogout() }
@@ -147,11 +148,11 @@ private struct SettingsContent: View {
                     Button {
                         model.contactDeveloper()
                     } label: {
-                        chevronRow {
+                        DSNavRow {
                             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                                 Text(.settingsContact)
                                 Text(.settingsContactCaption)
-                                    .font(.footnote)
+                                    .dsTextStyle(.note)
                                     .foregroundStyle(DSColor.inkSecondary)
                             }
                         }
@@ -223,23 +224,10 @@ private struct SettingsContent: View {
 }
 
 extension SettingsContent {
-    /// 앱 안 시트로 문서를 여는 줄.
+    /// 앱 안 시트로 문서를 여는 줄. 꺾쇠는 옆 `NavigationLink` 줄과 같은 `DSNavRow` 꺾쇠.
     fileprivate func sheetRow(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            chevronRow { Text(title) }
+            DSNavRow { Text(title) }
         }
-    }
-
-    /// 오른쪽 끝이 꺾쇠인 줄 모양. 꺾쇠는 옆 `NavigationLink` 줄의 꺾쇠와 같게 그린다.
-    fileprivate func chevronRow(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack {
-            content()
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DSColor.inkTertiary)
-                .accessibilityHidden(true)
-        }
-        .contentShape(Rectangle())
     }
 }

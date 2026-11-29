@@ -17,23 +17,20 @@ struct SignInView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Spacer()
-            // 앱 아이콘과 같은 그림(인생문장 글자 아이콘, 딥 그린 바탕). 홈 화면에서 앱으로 이어지게(QA6-07).
-            DSIconTile(size: 72, background: DSColor.logoBackground) {
+            // 앱 아이콘과 같은 그림(인생문장 글자 아이콘). 홈 화면에서 앱으로 이어지게(QA6-07).
+            // 그림 둘레에 비치는 타일 바탕은 브랜드 색. 라이트에서 아이콘 바탕과 같은 초록이다(SEO-205).
+            DSIconTile(size: DSSize.heroIcon, background: DSColor.brand) {
                 Image("AppLogo")
                     .resizable()
                     .scaledToFit()
             }
             Text(.signInAppName)
-                .font(.largeTitle.bold())
+                .dsTextStyle(.brandTitle)
             Text("책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요")
-                .font(.body)
                 .foregroundStyle(DSColor.inkSecondary)
             Spacer()
             if let message = model.errorMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.warning)
-                    .frame(maxWidth: .infinity)
+                DSInlineError(message, alignment: .center)
             }
             appleButton
             #if DEBUG

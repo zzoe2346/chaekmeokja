@@ -7,13 +7,14 @@ struct OpenSourceLicensesView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(verbatim: "Noto Serif KR").font(.headline)
+                    Text(verbatim: "Noto Serif KR").dsTextStyle(.itemTitle)
                     Text(.settingsLicensesNotoSerifNote)
-                        .font(.subheadline)
+                        .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
                 Text(DSFont.licenseText ?? "")
-                    .font(.footnote.monospaced())
+                    .dsTextStyle(.note)
+                    .monospaced()
                     .textSelection(.enabled)
             }
         }
