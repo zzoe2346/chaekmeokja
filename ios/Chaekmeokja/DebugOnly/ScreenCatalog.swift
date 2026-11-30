@@ -30,9 +30,9 @@
             .init(group: "서재", title: "빈 서재", screen: .library, state: .empty),
             .init(group: "서재", title: "불러오기 실패", screen: .library, state: .failed),
 
-            .init(group: "알림창·안내", title: "사진 한도(독서 중)", screen: .reading, state: .photoLimit),
-            .init(group: "알림창·안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),
-            .init(group: "알림창·안내", title: "해보기 지움 + 실행 취소", screen: .actions, state: .deletedToast),
+            .init(group: "알림창과 안내", title: "사진 한도(독서 중)", screen: .reading, state: .photoLimit),
+            .init(group: "알림창과 안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),
+            .init(group: "알림창과 안내", title: "해보기 지움 + 실행 취소", screen: .actions, state: .deletedToast),
 
             .init(group: "세션", title: "독서 중", screen: .reading),
             .init(group: "세션", title: "촬영", screen: .capture),
@@ -114,6 +114,15 @@
                 }
                 .navigationTitle("화면 상태")
             }
+            .task {
+                // `-catalogOpen review.lowOcr`: 카탈로그를 열고 그 줄을 바로 누른 것처럼 연다(누르기 없이 확인할 때).
+                let arguments = ProcessInfo.processInfo.arguments
+                if let index = arguments.firstIndex(of: "-catalogOpen"), index + 1 < arguments.count,
+                    let entry = ScreenCatalog.entries.first(where: { $0.id == arguments[index + 1] })
+                {
+                    opened = Opened(launch: ScreenLaunch(entry.screen, state: entry.state))
+                }
+            }
             .fullScreenCover(item: $opened) { opened in
                 ScreenLaunchView(launch: opened.launch)
             }
@@ -138,7 +147,7 @@
             else { return }
             let bounds = scene.screen.bounds
             let window = UIWindow(windowScene: scene)
-            window.frame = CGRect(x: 0, y: bounds.midY - 22, width: 60, height: 44)
+            window.frame = CGRect(x: 0, y: bounds.midY - 22, width: 84, height: 44)
             window.windowLevel = .alert + 1
             let controller = UIViewController()
             let button = UIButton(
@@ -154,7 +163,7 @@
                 }(),
                 primaryAction: UIAction { _ in onTap() })
             button.alpha = 0.85
-            button.frame = CGRect(x: 4, y: 6, width: 56, height: 32)
+            button.frame = CGRect(x: 4, y: 6, width: 76, height: 32)
             controller.view.addSubview(button)
             window.rootViewController = controller
             window.isHidden = false
