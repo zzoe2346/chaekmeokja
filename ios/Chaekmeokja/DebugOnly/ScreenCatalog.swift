@@ -1,0 +1,169 @@
+#if DEBUG
+    import SwiftUI
+    import UIKit
+
+    /// 카탈로그의 한 줄. 화면 하나를 상태 하나로 연다.
+    struct ScreenCatalogEntry: Identifiable, Hashable {
+        let group: String
+        let title: String
+        let screen: Screen
+        var state: ScreenState = .standard
+
+        var id: String { "\(screen.rawValue).\(state.rawValue)" }
+
+        /// 이 줄을 여는 실행 인자.
+        var arguments: String {
+            state == .standard ? "-screen \(screen.rawValue)" : "-screen \(screen.rawValue) -state \(state.rawValue)"
+        }
+    }
+
+    /// 화면×상태 목록. 앱 안 카탈로그(`-screen catalog`)와 스크린샷 갤러리 스크립트(`-catalogDump`)가 같이 읽는다.
+    enum ScreenCatalog {
+        static let entries: [ScreenCatalogEntry] = [
+            .init(group: "되짚어 보기", title: "다 읽음", screen: .review),
+            .init(group: "되짚어 보기", title: "읽는 중 섞임", screen: .review, state: .mixedDigesting),
+            .init(group: "되짚어 보기", title: "못 읽음 섞임", screen: .review, state: .lowOcr),
+            .init(group: "되짚어 보기", title: "올리는 중 2장", screen: .review, state: .uploading),
+            .init(group: "되짚어 보기", title: "모두 읽는 중", screen: .review, state: .allDigesting),
+
+            .init(group: "서재", title: "책 있음", screen: .library),
+            .init(group: "서재", title: "빈 서재", screen: .library, state: .empty),
+            .init(group: "서재", title: "불러오기 실패", screen: .library, state: .failed),
+
+            .init(group: "알림창·안내", title: "사진 한도(독서 중)", screen: .reading, state: .photoLimit),
+            .init(group: "알림창·안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),
+            .init(group: "알림창·안내", title: "해보기 지움 + 실행 취소", screen: .actions, state: .deletedToast),
+
+            .init(group: "세션", title: "독서 중", screen: .reading),
+            .init(group: "세션", title: "촬영", screen: .capture),
+            .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),
+            .init(group: "세션", title: "독서 완료 요약", screen: .summary),
+
+            .init(group: "탭과 상세", title: "문장 탭", screen: .highlights),
+            .init(group: "탭과 상세", title: "해보기 탭", screen: .actions),
+            .init(group: "탭과 상세", title: "책 상세", screen: .book),
+            .init(group: "탭과 상세", title: "문장 상세", screen: .highlight),
+            .init(group: "탭과 상세", title: "해보기 상세", screen: .action),
+            .init(group: "탭과 상세", title: "복습 카드", screen: .reviewCard),
+
+            .init(group: "시트", title: "책 추가", screen: .bookAdd),
+            .init(group: "시트", title: "책 고르기", screen: .bookPicker),
+            .init(group: "시트", title: "가이드", screen: .guide),
+            .init(group: "시트", title: "책 거르기", screen: .bookFilter),
+
+            .init(group: "시작과 설정", title: "로그인", screen: .signIn),
+            .init(group: "시작과 설정", title: "약관 확인", screen: .agreement),
+            .init(group: "시작과 설정", title: "업데이트 필요", screen: .updateRequired),
+            .init(group: "시작과 설정", title: "시작 실패", screen: .launchFailed),
+            .init(group: "시작과 설정", title: "시작 중", screen: .launching),
+            .init(group: "시작과 설정", title: "설정", screen: .settings),
+            .init(group: "시작과 설정", title: "계정 삭제 사유", screen: .accountDelete),
+            .init(group: "시작과 설정", title: "오픈소스 라이선스", screen: .openSourceLicenses),
+            .init(group: "시작과 설정", title: "컴포넌트 보기", screen: .gallery),
+        ]
+
+        /// 묶음 순서를 지킨 묶음별 줄.
+        static var groups: [(title: String, entries: [ScreenCatalogEntry])] {
+            var order: [String] = []
+            for entry in entries where !order.contains(entry.group) { order.append(entry.group) }
+            return order.map { group in (group, entries.filter { $0.group == group }) }
+        }
+
+        /// `-screen catalog`.
+        static func isRequested(_ arguments: [String]) -> Bool {
+            guard let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count else { return false }
+            return arguments[index + 1] == "catalog"
+        }
+
+        /// `-catalogDump`: 한 줄에 `묶음<TAB>제목<TAB>screen<TAB>state`를 찍고 앱을 끝낸다. 갤러리 스크립트가 읽는다.
+        static func dumpIfRequested(_ arguments: [String]) {
+            guard arguments.contains("-catalogDump") else { return }
+            let lines = entries.map { "\($0.group)\t\($0.title)\t\($0.screen.rawValue)\t\($0.state.rawValue)" }
+            FileHandle.standardOutput.write(Data((lines.joined(separator: "\n") + "\n").utf8))
+            exit(0)
+        }
+    }
+
+    /// 앱 안 상태 카탈로그. 줄을 누르면 그 상태의 진짜 화면을 전체 화면으로 열고, 왼쪽 "목록" 단추로 돌아온다.
+    struct ScreenCatalogView: View {
+        @State private var opened: Opened?
+        @State private var returnButton = CatalogReturnButton()
+
+        struct Opened: Identifiable {
+            let id = UUID()
+            let launch: ScreenLaunch
+        }
+
+        var body: some View {
+            NavigationStack {
+                List {
+                    ForEach(ScreenCatalog.groups, id: \.title) { group in
+                        Section(group.title) {
+                            ForEach(group.entries) { entry in
+                                Button {
+                                    opened = Opened(launch: ScreenLaunch(entry.screen, state: entry.state))
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(entry.title).foregroundStyle(.primary)
+                                        Text(entry.arguments).font(.caption.monospaced()).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("화면 상태")
+            }
+            .fullScreenCover(item: $opened) { opened in
+                ScreenLaunchView(launch: opened.launch)
+            }
+            .onChange(of: opened?.id) { _, id in
+                if id == nil {
+                    returnButton.hide()
+                } else {
+                    returnButton.show { opened = nil }
+                }
+            }
+        }
+    }
+
+    /// 연 화면 위, 알림창과 시트보다 위에 뜨는 작은 "목록" 단추. 화면 왼쪽 가운데의 작은 창 하나라 아래 화면 손짓을 막지 않는다.
+    @MainActor
+    final class CatalogReturnButton {
+        private var window: UIWindow?
+
+        func show(onTap: @escaping @MainActor () -> Void) {
+            guard window == nil,
+                let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
+            else { return }
+            let bounds = scene.screen.bounds
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: bounds.midY - 22, width: 60, height: 44)
+            window.windowLevel = .alert + 1
+            let controller = UIViewController()
+            let button = UIButton(
+                configuration: {
+                    var configuration = UIButton.Configuration.filled()
+                    configuration.title = "목록"
+                    configuration.image = UIImage(systemName: "chevron.left")
+                    configuration.imagePadding = 2
+                    configuration.cornerStyle = .capsule
+                    configuration.baseBackgroundColor = .systemGray
+                    configuration.buttonSize = .mini
+                    return configuration
+                }(),
+                primaryAction: UIAction { _ in onTap() })
+            button.alpha = 0.85
+            button.frame = CGRect(x: 4, y: 6, width: 56, height: 32)
+            controller.view.addSubview(button)
+            window.rootViewController = controller
+            window.isHidden = false
+            self.window = window
+        }
+
+        func hide() {
+            window?.isHidden = true
+            window = nil
+        }
+    }
+#endif

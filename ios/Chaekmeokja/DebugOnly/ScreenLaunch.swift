@@ -19,6 +19,8 @@
             case sheet(Screen)
             /// 화면 하나만 그린 것(촬영, 오픈소스 라이선스).
             case alone(Screen)
+            /// 해보기 탭에 "실행 취소" 띠가 뜬 것(`ScreenState.deletedToast`).
+            case deletedToast
 
             var route: AppRoute? {
                 if case .route(let route) = self { route } else { nil }
@@ -29,18 +31,38 @@
         static let sessionId = ActionSuggestFixtures.sessionId
 
         let screen: Screen
+        let state: ScreenState
         let appModel: AppModel
         let content: Content
+        /// 업로드 큐를 쓰는 상태(올리는 중, 사진 한도)의 사진 폴더. 나머지는 큐 없이 연다.
+        private let photoRoot: URL?
 
-        init(_ screen: Screen) {
+        init(_ screen: Screen, state: ScreenState = .standard) {
             self.screen = screen
-            self.content = Self.content(for: screen)
-            self.appModel = Self.makeAppModel(for: screen)
+            self.state = state
+            self.content = Self.content(for: screen, state: state)
+            let usesQueue = state == .uploading || state == .photoLimit
+            let photoRoot = usesQueue ? ScreenStateFixtures.photoRoot("\(screen.rawValue)-\(state.rawValue)") : nil
+            self.photoRoot = photoRoot
+            self.appModel = Self.makeAppModel(for: screen, state: state, photoRoot: photoRoot)
         }
 
         /// 시작 분기를 돌리고, 그 화면까지 간다. 시작 중 화면은 시작 분기를 돌리지 않고 그대로 둔다.
         func open() async {
             guard screen != .launching else { return }
+            // 큐는 시작 분기에서 폴더를 읽어 만들어진다. 그 전에 사진을 넣어 둔다.
+            if let photoRoot {
+                switch state {
+                case .uploading:
+                    await ScreenStateFixtures.enqueuePhotos(
+                        root: photoRoot, sessionId: Self.sessionId, count: 2, firstShotOrder: 2)
+                case .photoLimit:
+                    await ScreenStateFixtures.enqueuePhotos(
+                        root: photoRoot, sessionId: Self.sessionId, count: 1, firstShotOrder: 3)
+                default:
+                    break
+                }
+            }
             await appModel.start()
             switch screen {
             case .highlights:
@@ -63,6 +85,23 @@
                 .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
             }
+        }
+
+        /// "실행 취소" 띠 상태의 해보기 목록. VoiceOver가 켜진 것처럼 띠를 저절로 숨기지 않아 스크린샷에 남는다.
+        private(set) lazy var toastModel = ActionListModel(
+            store: appModel.dataStore, isVoiceOverRunning: { true })
+
+        /// 목록을 받은 뒤 첫 해보기를 지워 띠를 띄운다.
+        func showDeletedToast() async {
+            await toastModel.appear()
+            try? await Task.sleep(for: .milliseconds(600))
+            await toastModel.delete(id: "act_1")
+        }
+
+        /// 책 추가에 제목을 넣고 "추가"를 눌러 같은 책 안내를 띄운다.
+        func showDuplicate() async {
+            bookAddModel.title = SessionScreenFixtures.bookTitle
+            await bookAddModel.add()
         }
 
         /// 시트와 촬영 화면이 쓰는 모델. 화면이 한 번 만들어 계속 쓴다.
@@ -113,8 +152,9 @@
             MySentencesModel(store: appModel.dataStore)
         }
 
-        private static func content(for screen: Screen) -> Content {
-            switch screen {
+        private static func content(for screen: Screen, state: ScreenState) -> Content {
+            if screen == .actions, state == .deletedToast { return .deletedToast }
+            return switch screen {
             case .gallery: .gallery
             case .book: .route(.book("bk_1"))
             case .highlight: .route(.highlight("hl_1"))
@@ -129,13 +169,13 @@
             }
         }
 
-        private static func makeAppModel(for screen: Screen) -> AppModel {
-            // 화면마다 따로 둔다. 앞 실행이 남긴 설정·서재 캐시가 시작 분기를 바꾸지 않게 지우고 시작한다.
-            let suiteName = "com.chaekmeokja.screen.\(screen.rawValue)"
+        private static func makeAppModel(for screen: Screen, state: ScreenState, photoRoot: URL?) -> AppModel {
+            // 화면·상태마다 따로 둔다. 앞 실행이 남긴 설정·서재 캐시가 시작 분기를 바꾸지 않게 지우고 시작한다.
+            let suiteName = "com.chaekmeokja.screen.\(screen.rawValue).\(state.rawValue)"
             UserDefaults().removePersistentDomain(forName: suiteName)
             let defaults = UserDefaults(suiteName: suiteName) ?? .standard
             let cacheDirectory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("screen-\(screen.rawValue)", isDirectory: true)
+                .appendingPathComponent("screen-\(screen.rawValue)-\(state.rawValue)", isDirectory: true)
             try? FileManager.default.removeItem(at: cacheDirectory)
 
             let config = ActionSuggestFixtures.config()
@@ -159,6 +199,23 @@
             let dones = ActionListFixtures.dones(from: 1, count: 2)
             let highlights = MySentencesFixtures.highlights(from: 1, count: 8)
 
+            let library: Result<Library, APIError> =
+                switch state {
+                case .empty: .success(LibraryFixtures.empty(readingBookTotal: 0))
+                case .failed: .failure(LibraryFixtures.offline)
+                default: .success(LibraryFixtures.full())
+                }
+            let review: SessionReview =
+                switch state {
+                case .mixedDigesting: ScreenStateFixtures.review(sessionId: sessionId, [.ready, .processing])
+                case .lowOcr: ScreenStateFixtures.review(sessionId: sessionId, [.lowOcr, .ready])
+                case .uploading: ScreenStateFixtures.review(sessionId: sessionId, [.ready])
+                case .allDigesting: ScreenStateFixtures.review(sessionId: sessionId, [.processing, .queued])
+                default: SessionScreenFixtures.review(sessionId: sessionId)
+                }
+            let photoUploadAPI: any PhotoUploadAPI =
+                state == .photoLimit ? ScreenPhotoLimitUploadAPI() : NoPhotoUploadAPI()
+
             return AppModel(
                 appVersion: "1.0.0",
                 tokenStore: InMemoryTokenStore(tokens: tokens),
@@ -168,9 +225,10 @@
                 // 약관 페이지는 실제 앱처럼 앱 안 시트로 띄우고, 나머지 바깥 주소는 열지 않는다.
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
                 libraryCache: LibraryCache(directory: cacheDirectory),
-                libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
+                libraryAPI: FakeLibraryAPI(library),
                 booksAPI: ScreenBooksAPI(
                     reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
+                bookAddAPI: state == .duplicate ? ScreenDuplicateBookAddAPI() : NoBookAddAPI(),
                 highlightsAPI: FakeHighlightListAPI(.success(MySentencesFixtures.page(highlights))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
@@ -182,6 +240,8 @@
                 actionsAPI: FakeActionsAPI(
                     todo: [.success(ActionListFixtures.page(todos, todo: todos.count, done: dones.count))],
                     done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
+                    deletes: [.success(())],
+                    restores: [.success(ActionListFixtures.todo("act_1"))],
                     details: [.success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))]
                 ),
                 bookDetailAPI: FakeBookDetailAPI(
@@ -193,7 +253,9 @@
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
                 sessionReadingAPI: ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
-                reviewAPI: ScreenReviewAPI(review: SessionScreenFixtures.review(sessionId: sessionId)),
+                photoUploadAPI: photoUploadAPI,
+                photoRootDirectory: photoRoot,
+                reviewAPI: ScreenReviewAPI(review: review),
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 actionSuggestionAPI: FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
@@ -234,6 +296,8 @@
                             .sheet(isPresented: $isSheetPresented) { sheet(screen) }
                     case .alone(let screen):
                         alone(screen)
+                    case .deletedToast:
+                        deletedToastTabs
                     }
                 }
             }
@@ -252,6 +316,9 @@
             switch screen {
             case .bookAdd:
                 BookAddView(model: launch.bookAddModel)
+                    .task {
+                        if launch.state == .duplicate { await launch.showDuplicate() }
+                    }
             case .bookPicker:
                 BookPickerSheet(model: launch.bookPickerModel)
             case .guide:
@@ -262,6 +329,20 @@
             default:
                 EmptyView()
             }
+        }
+
+        /// 탭 바 위 띠를 보이려고 탭 셋을 그대로 그리고, 해보기 탭만 띠를 띄운 모델로 채운다.
+        private var deletedToastTabs: some View {
+            TabView(selection: .constant(MainTab.actions)) {
+                ForEach(MainTab.allCases, id: \.self) { tab in
+                    Tab(tab.title, systemImage: tab.systemImage, value: tab) {
+                        if tab == .actions {
+                            ActionListView(model: launch.toastModel)
+                        }
+                    }
+                }
+            }
+            .task { await launch.showDeletedToast() }
         }
 
         @ViewBuilder
