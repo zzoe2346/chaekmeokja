@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -28,6 +29,15 @@ final class BookAddModel {
     private var isDuplicate = false
     /// 같은 책 안내의 그 책. 서버가 `details.bookId`를 주었을 때만 있다.
     private(set) var duplicateBookId: String?
+    /// 같은 책 안내 줄에 그릴 제목. 409를 받은 제목(같은 책이라 서재의 제목과 같다).
+    private var duplicateTitle = ""
+
+    /// 같은 책 안내 줄(작은 표지, 제목, 오류 한 줄). 누르면 책 보기(SEO-231).
+    struct DuplicateBook: Equatable {
+        let bookId: String
+        let title: String
+        let paletteIndex: Int
+    }
 
     private let bookAddAPI: any BookAddAPI
     private let titleMaxLength: Int?
@@ -72,6 +82,24 @@ final class BookAddModel {
 
     /// 제목이나 저자에 공백 아닌 글자가 있는지. 닫을 때 버릴지 묻는다(LIB-03).
     var isDirty: Bool { !trimmedTitle.isEmpty || !trimmedAuthor.isEmpty }
+
+    /// 제목 칸 아래 `"<글자 수> / <최대>"`(app-config `bookTitleMaxLength`). 상한을 받지 못했으면 nil(SEO-231).
+    var titleCounterText: String? {
+        titleMaxLength.map { String(localized: .libraryAddTitleCounter(trimmedTitle.count, $0)) }
+    }
+
+    /// 제목이 상한을 넘었는지. 글자 수를 경고색으로 보인다.
+    var isTitleOverLimit: Bool { titleMaxLength.map { trimmedTitle.count > $0 } ?? false }
+
+    /// 같은 책이고 그 책의 ID를 알 때 제목 칸 아래에 보이는 그 책 줄.
+    var duplicateBook: DuplicateBook? {
+        duplicateBookId.map {
+            DuplicateBook(bookId: $0, title: duplicateTitle, paletteIndex: BookCoverPalette.index(for: $0))
+        }
+    }
+
+    /// 주 버튼 일(책 넣기, 시작 모드면 이어지는 독서 시작까지)이 도는 중. 버튼 글자 옆에 작은 돌림표(SEO-231).
+    var isBusy: Bool { isSending }
 
     /// "추가" 버튼. 길이는 서버처럼 글자 수(Character)로 센다.
     var canAdd: Bool {
@@ -148,6 +176,7 @@ final class BookAddModel {
 
     private func showDuplicate(bookId: String?) {
         isDuplicate = true
+        duplicateTitle = trimmedTitle
         duplicateBookId = bookId
         message = ErrorText.text(for: .bookDuplicate, on: .bookAdd)
     }

@@ -81,6 +81,8 @@ final class LibraryModel {
     private var finishedNextCursor: String?
     private var isLoadingReading = false
     private var isLoadingFinished = false
+    /// 다 읽은 책 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231). 펼칠 때 첫 쪽 받기는 넣지 않는다.
+    private(set) var isLoadingMoreFinished = false
     /// 마지막으로 시작한 다 읽은 책 첫 쪽 불러오기 번호.
     private var finishedLoadNumber = 0
 
@@ -439,7 +441,11 @@ final class LibraryModel {
         guard !isLoadingFinished, let cursor = finishedNextCursor else { return }
         let number = finishedLoadNumber
         isLoadingFinished = true
-        defer { if number == finishedLoadNumber { isLoadingFinished = false } }
+        isLoadingMoreFinished = true
+        defer {
+            if number == finishedLoadNumber { isLoadingFinished = false }
+            isLoadingMoreFinished = false
+        }
         guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize),
             number == finishedLoadNumber
         else {
@@ -619,6 +625,9 @@ final class LibraryModel {
 
     /// 첫 책 카드로 넣고 시작하는 중. 201 뒤 제목 칸을 새로 비워도, 세션 시작이 끝날 때까지 다른 제목을 넣지 않는다.
     private var isStartingFirstBook = false
+
+    /// 떠 있는 "추가하고 독서 시작"이 책을 넣고 독서를 시작하는 중. 버튼 글자 옆에 작은 돌림표(SEO-231).
+    var isStartButtonBusy: Bool { showsFirstBookCard && isStartingFirstBook }
 
     /// 떠 있는 버튼과 제목 칸의 이동 키. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작, 아니면 `startReading()`.
     func tapStartButton() async {

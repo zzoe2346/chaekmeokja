@@ -27,20 +27,48 @@ struct BookAddView: View {
                     // 책 제목은 사전에 없는 낱말이 많다. "Yesy"를 "Yes"로 고치지 않는다(QA13-12).
                     .autocorrectionDisabled()
                     .focused($isTitleFocused)
-                if let message = model.message {
-                    DSInlineError(message)
-                }
-                // 시안에 없는 링크. 그 책의 ID를 알 때만 보인다.
-                if model.showsOpenDuplicate {
-                    Button(String(localized: .libraryAddOpenBook)) { model.openDuplicate() }
-                        .dsTextStyle(.sectionTitle)
-                }
-                if model.showsStartDuplicate {
-                    Button(String(localized: .libraryStartDuplicate)) { Task { await model.startDuplicate() } }
-                        .dsTextStyle(.sectionTitle)
-                }
             } header: {
                 Text(.libraryAddTitleHeader)
+            } footer: {
+                // 제목 아래 글자 수. 상한은 app-config `bookTitleMaxLength`(SEO-231).
+                EditFieldFooter(error: nil, counter: model.titleCounterText, isOverLimit: model.isTitleOverLimit)
+            }
+            if let duplicate = model.duplicateBook {
+                // 같은 책: 그 책 줄(누르면 책 보기)과 꽉 찬 캡슐. 아래 주 버튼은 꺼진다(SEO-231).
+                Section {
+                    Button {
+                        model.openDuplicate()
+                    } label: {
+                        DSNavRow {
+                            HStack(spacing: DSSpacing.s3) {
+                                BookCover(.s, title: duplicate.title, paletteIndex: duplicate.paletteIndex)
+                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                    Text(duplicate.title)
+                                        .dsTextStyle(.itemTitle)
+                                        .foregroundStyle(DSColor.ink)
+                                    if let message = model.message {
+                                        Text(message)
+                                            .dsTextStyle(.note)
+                                            .foregroundStyle(DSColor.warning)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(String(localized: .libraryAddOpenBook))
+                    // 책 줄과 캡슐을 한 묶음으로 보이게 사이 선을 숨긴다.
+                    .listRowSeparator(.hidden, edges: .bottom)
+                    Button(String(localized: .libraryStartDuplicate), systemImage: "book.fill") {
+                        Task { await model.startDuplicate() }
+                    }
+                    .dsCapsule(.filled)
+                    .frame(maxWidth: .infinity)
+                }
+            } else if let message = model.message {
+                Section {
+                    DSInlineError(message)
+                }
             }
             Section(String(localized: .libraryAddAuthorHeader)) {
                 TextField(String(localized: .libraryAddAuthorPlaceholder), text: $model.author)
@@ -53,10 +81,10 @@ struct BookAddView: View {
             // 쌓인 화면은 시스템 뒤로 가기로 돌아간다. 닫기 버튼은 시트 첫 화면에만 둔다.
             if !isPushed {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
+                    // 입력 시트 위 막대는 "취소"(SEO-231). 적은 것이 있으면 버릴지 묻는다.
+                    Button(String(localized: .libraryBookAddCancel)) {
                         if model.isDirty { isConfirmingDiscard = true } else { dismiss() }
                     }
-                    .accessibilityLabel(String(localized: .libraryBookAddClose))
                     .confirmationDialog(
                         String(localized: .libraryBookAddDiscardTitle), isPresented: $isConfirmingDiscard
                     ) {
@@ -69,9 +97,14 @@ struct BookAddView: View {
         // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
         .dsBottomBar {
             // 추가하면 바로 독서를 시작한다. 버튼이 그 일을 말한다(QA13-12).
-            Button(String(localized: .libraryBookAddAddAndStart)) { Task { await model.add() } }
-                .dsPrimary(fullWidth: true)
-                .disabled(!model.canAdd)
+            // 책을 넣고 독서를 시작하는 동안 글자 옆에 작은 돌림표(SEO-231).
+            Button {
+                Task { await model.add() }
+            } label: {
+                DSBusyLabel(String(localized: .libraryBookAddAddAndStart), isBusy: model.isBusy)
+            }
+            .dsPrimary(fullWidth: true)
+            .disabled(!model.canAdd)
         }
         .interactiveDismissDisabled(model.isDirty)
         // 열면 제목 칸에 커서.

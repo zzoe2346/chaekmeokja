@@ -35,6 +35,8 @@ final class MySentencesModel {
         let title: String
         /// "N개"
         let countText: String
+        /// 줄 앞 작은 표지 색. 책마다 늘 같다("모든 책"은 표지 없음).
+        var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
 
         var id: String { bookId ?? "" }
     }
@@ -73,7 +75,8 @@ final class MySentencesModel {
     /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호와 문장 수 번호. 다시 보일 때 바뀌었으면 다시 받는다.
     private var pageVersionAtLoad = 0
     private var countVersionAtLoad = 0
-    private var isLoadingMore = false
+    /// 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231).
+    private(set) var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
     /// 마지막으로 시작한 책 목록 불러오기 번호. 늦게 온 앞 책 목록이 새 결과를 덮지 않게 한다.
@@ -155,6 +158,13 @@ final class MySentencesModel {
                 BookOption(
                     bookId: $0.id, title: $0.title, countText: String(localized: .mySentencesCount($0.highlightCount)))
             }
+    }
+
+    /// 시트 "책 제목 찾기"로 거른 책이 하나도 없을 때 한 줄. 검색어가 없거나 책이 있으면 nil(SEO-231).
+    var bookSearchEmptyText: String? {
+        let search = bookSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !search.isEmpty, bookOptions.isEmpty else { return nil }
+        return String(localized: .mySentencesBookFilterSearchEmpty)
     }
 
     /// 검색창, 정렬 줄, "모든 책"을 그리는지. 다 받은 뒤 문장이 하나도 없고 검색어와 책 거르기도 없을 때만 숨긴다(QA13-10).
