@@ -10,10 +10,7 @@ import Testing
 @MainActor
 struct TabSettingsButtonTests {
     @Test(
-        """
-        SEO-252 V3 내 문장·해보기 탭에서 설정 버튼 → 그 탭 경로 끝이 AppRoute.settings, 경로 1칸 늘어남. \
-        대조군: 서재 openSettings()도 같은 목적지
-        """
+        "SEO-252 V3 내 문장·해보기 탭에서 설정 버튼 → 그 탭 경로 끝이 AppRoute.settings, 경로 1칸 늘어남. 대조군: 서재 openSettings()도 같은 목적지"
     )
     func settingsOpensFromEveryTab() async throws {
         let sentences = MySentencesHarness(
@@ -47,10 +44,7 @@ struct TabSettingsButtonTests {
     }
 
     @Test(
-        """
-        SEO-252 V4 세 탭 윗줄 → LibraryView·MySentencesView·ActionListView에 systemImage: "gearshape" 1번씩, \
-        그 버튼 식이 model.openSettings()를 부름. 대조군: 같은 읽기가 서재의 설정 버튼 식을 찾음
-        """
+        "SEO-252 V4 세 탭 윗줄 → LibraryView·MySentencesView·ActionListView에 systemImage: \"gearshape\" 1번씩, 그 버튼 식이 model.openSettings()를 부름. 대조군: 같은 읽기가 서재의 설정 버튼 식을 찾음"
     )
     func everyTabDrawsSettingsButton() throws {
         for path in [Self.library, Self.mySentences, Self.actionList] {
@@ -73,10 +67,7 @@ struct TabSettingsButtonTests {
     }
 
     @Test(
-        """
-        SEO-252 V5 사용 안내 버튼 → MySentencesView·ActionListView에 "questionmark.circle" 0번. \
-        대조군: LibraryView에는 1번
-        """
+        "SEO-252 V5 사용 안내 버튼 → MySentencesView·ActionListView에 \"questionmark.circle\" 0번. 대조군: LibraryView에는 1번"
     )
     func guideButtonOnlyInLibrary() throws {
         for path in [Self.mySentences, Self.actionList] {

@@ -10,11 +10,7 @@ import UIKit
 @Suite
 struct DSTabTitleSizeTests {
     @Test(
-        """
-        SEO-252 V27 DSTextStyle.tabTitle.font → DSFont.serif(.semibold, size: 24, relativeTo: .title2), \
-        같은 글자를 재면 brandTitle보다 낮음, 컴포넌트 보기 DSTextStyle 칸에 "탭 제목". \
-        대조군: brandTitle은 serif(.semibold, 34, .largeTitle) 그대로
-        """
+        "SEO-252 V27 DSTextStyle.tabTitle.font → DSFont.serif(.semibold, size: 24, relativeTo: .title2), 같은 글자를 재면 brandTitle보다 낮음, 컴포넌트 보기 DSTextStyle 칸에 \"탭 제목\". 대조군: brandTitle은 serif(.semibold, 34, .largeTitle) 그대로"
     )
     func tabTitleRoleIs24() throws {
         #expect(DSTextStyle.tabTitle.font == DSFont.serif(.semibold, size: 24, relativeTo: .title2))
@@ -32,10 +28,7 @@ struct DSTabTitleSizeTests {
     }
 
     @Test(
-        """
-        SEO-252 V28 DSTabTitle.swift(주석 줄 뺌) → .dsTextStyle(.tabTitle) 1번 이상, .dsTextStyle(.brandTitle) 0번. \
-        대조군: 같은 셈이 34pt 큰 제목을 쓰던 옛 모양에서 brandTitle 1번, tabTitle 0번
-        """
+        "SEO-252 V28 DSTabTitle.swift(주석 줄 뺌) → .dsTextStyle(.tabTitle) 1번 이상, .dsTextStyle(.brandTitle) 0번. 대조군: 같은 셈이 34pt 큰 제목을 쓰던 옛 모양에서 brandTitle 1번, tabTitle 0번"
     )
     func tabTitleUsesTabRole() throws {
         let source = try Self.code()

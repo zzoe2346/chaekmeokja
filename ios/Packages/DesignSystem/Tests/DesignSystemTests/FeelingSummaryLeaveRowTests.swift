@@ -8,10 +8,7 @@ import Testing
 @Suite
 struct FeelingSummaryLeaveRowTests {
     @Test(
-        """
-        SEO-252 V23 감상 nil인 FeelingSummary → parts.leaveRowTitle "이 문장에 감상 남기기", parts.header nil 그대로. \
-        대조군: 감상이 있으면 leaveRowTitle nil, header "내 감상"
-        """
+        "SEO-252 V23 감상 nil인 FeelingSummary → parts.leaveRowTitle \"이 문장에 감상 남기기\", parts.header nil 그대로. 대조군: 감상이 있으면 leaveRowTitle nil, header \"내 감상\""
     )
     func leaveRowOnlyWithoutFeeling() {
         let empty = FeelingSummary(
@@ -28,11 +25,7 @@ struct FeelingSummaryLeaveRowTests {
     }
 
     @Test(
-        """
-        SEO-252 V24 FeelingSummary.swift 감상 남기기 줄 → Image(systemName: "pencil")을 그리는 선언 몸에 DSChevron( 1번 이상, \
-        .dsCapsule() 0번, 소제목은 DSSectionHeader(title)(parts.header로 거르지 않음). \
-        대조군: 같은 읽기가 옛 칩 버튼(systemImage: "pencil" + .dsCapsule())을 잡음
-        """
+        "SEO-252 V24 FeelingSummary.swift 감상 남기기 줄 → Image(systemName: \"pencil\")을 그리는 선언 몸에 DSChevron( 1번 이상, .dsCapsule() 0번, 소제목은 DSSectionHeader(title)(parts.header로 거르지 않음). 대조군: 같은 읽기가 옛 칩 버튼(systemImage: \"pencil\" + .dsCapsule())을 잡음"
     )
     func leaveRowIsCardRow() throws {
         let source = try Self.code()

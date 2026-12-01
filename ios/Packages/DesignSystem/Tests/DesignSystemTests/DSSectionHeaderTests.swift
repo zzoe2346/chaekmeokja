@@ -9,10 +9,7 @@ import Testing
 @Suite
 struct DSSectionHeaderTests {
     @Test(
-        """
-        SEO-252 V6 DSSectionHeader → textStyle .itemTitle(글꼴 .headline, 고딕 17 SemiBold), color .ink. \
-        대조군: 옛 소제목 역할 .sectionTitle(.footnote SemiBold)과 색 .inkSecondary·.brand와는 다름
-        """
+        "SEO-252 V6 DSSectionHeader → textStyle .itemTitle(글꼴 .headline, 고딕 17 SemiBold), color .ink. 대조군: 옛 소제목 역할 .sectionTitle(.footnote SemiBold)과 색 .inkSecondary·.brand와는 다름"
     )
     func styleAndColor() {
         _ = DSSectionHeader("이어서 하기")
@@ -28,11 +25,7 @@ struct DSSectionHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V13 VoiceOver → DSSectionHeader.swift와 DSTabTitle.swift(주석 줄 뺌)에 \
-        .accessibilityAddTraits(.isHeader) 1번 이상, DSSectionHeader.swift에 .font( 0번. \
-        대조군: 같은 셈이 머리글 표시 없는 글자에서는 0번
-        """
+        "SEO-252 V13 VoiceOver → DSSectionHeader.swift와 DSTabTitle.swift(주석 줄 뺌)에 .accessibilityAddTraits(.isHeader) 1번 이상, DSSectionHeader.swift에 .font( 0번. 대조군: 같은 셈이 머리글 표시 없는 글자에서는 0번"
     )
     func headersAreAccessibilityHeaders() throws {
         let header = try Self.code("Components/DSSectionHeader.swift")
@@ -51,10 +44,7 @@ struct DSSectionHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V14 (더함) 컴포넌트 보기 → component "DSSectionHeader", file "DSSectionHeader", 칸 1개 이상인 묶음 1개. \
-        대조군: .tabTitle 묶음도 1개
-        """
+        "SEO-252 V14 (더함) 컴포넌트 보기 → component \"DSSectionHeader\", file \"DSSectionHeader\", 칸 1개 이상인 묶음 1개. 대조군: .tabTitle 묶음도 1개"
     )
     func galleryShowsSectionHeader() throws {
         let sections = ComponentGallery.sections
