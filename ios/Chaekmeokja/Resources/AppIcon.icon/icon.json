@@ -1,30 +1,16 @@
 {
-  "fill": {
-    "automatic-gradient": "extended-srgb:0.18431,0.41961,0.30980,1.00000"
-  },
+  "fill": { "automatic-gradient": "extended-srgb:0.06667,0.06667,0.06667,1.00000" },
   "groups": [
     {
       "layers": [
-        {
-          "image-name": "title.svg",
-          "name": "인생문장",
-          "fill": {
-            "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-          }
-        }
+        { "image-name": "insaeng.svg", "name": "인생", "fill": { "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000" } },
+        { "image-name": "munjang.svg", "name": "문장", "fill": { "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000" } },
+        { "image-name": "dot.svg", "name": "점", "fill": { "solid": "extended-srgb:0.30980,0.64314,0.46275,1.00000" } }
       ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.3
-      },
+      "shadow": { "kind": "neutral", "opacity": 0.5 },
+      "translucency": { "enabled": false, "value": 0.3 },
       "specular": true
     }
   ],
-  "supported-platforms": {
-    "squares": "shared"
-  }
+  "supported-platforms": { "squares": "shared" }
 }
