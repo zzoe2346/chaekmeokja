@@ -105,6 +105,9 @@ struct ChaekmeokjaApp: App {
             .environment(appModel.dataStore)
             .task {
                 appDelegate.appModel = appModel
+                #if DEBUG
+                    DevOverlay.install(appModel: appModel)
+                #endif
                 await appModel.start()
             }
             .task {

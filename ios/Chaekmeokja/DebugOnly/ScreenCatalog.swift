@@ -168,7 +168,13 @@
 
     /// 앱 안 상태 카탈로그. 줄을 누르면 그 상태의 진짜 화면을 전체 화면으로 열고, 왼쪽 "목록" 단추로 돌아온다.
     struct ScreenCatalogView: View {
+        /// 개발 도구에서 연 카탈로그면 "닫기"를 보인다. `-screen catalog`로 열면 nil.
+        let onClose: (() -> Void)?
         @State private var model = ScreenCatalogModel()
+
+        init(onClose: (() -> Void)? = nil) {
+            self.onClose = onClose
+        }
         @State private var returnButton = CatalogReturnButton()
 
         var body: some View {
@@ -192,6 +198,13 @@
                     }
                 }
                 .navigationTitle("화면 상태")
+                .toolbar {
+                    if let onClose {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("닫기", action: onClose)
+                        }
+                    }
+                }
             }
             .task {
                 if let entry = ScreenCatalog.requestedEntry(ProcessInfo.processInfo.arguments) {
