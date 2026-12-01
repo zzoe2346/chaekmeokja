@@ -13,20 +13,25 @@ import Observation
 @MainActor
 @Observable
 final class FeelingEditor {
-    /// 화면에 보이는 감상.
+    /// 화면에 보이는 감상. 울림은 늘 있다. 고르지 않았으면 첫 단계 "스쳐 감"(SEO-260).
     struct Value: Equatable {
-        var rating: Int?
+        /// 고르지 않았을 때의 울림. 첫 단계 "스쳐 감".
+        static let defaultRating = 1
+
+        var rating: Int
         var emotions: [FeelingEmotion]
         var memo: String
 
-        init(rating: Int? = nil, emotions: [FeelingEmotion] = [], memo: String = "") {
+        init(rating: Int = defaultRating, emotions: [FeelingEmotion] = [], memo: String = "") {
             self.rating = rating
             self.emotions = emotions
             self.memo = memo
         }
 
         init(_ feeling: HighlightFeeling?) {
-            self.init(rating: feeling?.rating, emotions: feeling?.emotions ?? [], memo: feeling?.memo ?? "")
+            self.init(
+                rating: feeling?.rating ?? Self.defaultRating, emotions: feeling?.emotions ?? [],
+                memo: feeling?.memo ?? "")
         }
     }
 
@@ -54,6 +59,9 @@ final class FeelingEditor {
 
     var value: Value { draft ?? saved }
 
+    /// 화면에 바꾼 값이 있거나 서버에 저장한 감상이 있다.
+    private var hasFeeling: Bool { draft != nil || store.highlightDetail(id: highlightId)?.feeling != nil }
+
     /// 마지막으로 서버가 확정한 값.
     private var saved: Value { Value(store.highlightDetail(id: highlightId)?.feeling) }
 
@@ -64,9 +72,9 @@ final class FeelingEditor {
 
     // MARK: 동작
 
-    /// 울림을 고른다. 같은 단계면 보내지 않는다.
+    /// 울림을 고른다. 저장한 감상이 있고 같은 단계면 보내지 않는다. 감상이 없으면 기본 "스쳐 감"을 눌러도 저장한다.
     func selectRating(_ rating: Int) async {
-        guard value.rating != rating else { return }
+        guard value.rating != rating || !hasFeeling else { return }
         change { $0.rating = rating }
         await save()
     }

@@ -120,7 +120,7 @@ struct SummaryFeelingNotifyTests {
         await model.dismissEndSheet()
         await ActionSuggestWaiting.settle()
 
-        #expect(harness.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "알림 전에 쓴 글")])
+        #expect(harness.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "알림 전에 쓴 글")])
         #expect(harness.settingsAPI.calls == [Fixtures.askedOnlyChange])
         #expect(harness.authorizer.requestCallCount == 0)
         #expect(harness.push.registerCount == 0)

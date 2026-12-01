@@ -74,7 +74,7 @@ struct SummaryFeelingTests {
         #expect(model.endStepIndex == 1)
         let second = try #require(model.currentFeelingEditor)
         #expect(second.highlightId == "hl_3")
-        #expect(second.value == FeelingEditor.Value(rating: nil, emotions: [], memo: ""))
+        #expect(second.value == FeelingEditor.Value(rating: 1, emotions: [], memo: ""))
         #expect(harness.closes.notices.isEmpty)
 
         await second.selectRating(2)
@@ -160,7 +160,7 @@ struct SummaryFeelingTests {
     }
 
     @Test(
-        "SEO-208 V5 한 줄 감상을 쓰다 건너뛰기 → PUT 0번, 시트 닫힘, 세션 화면은 시트가 닫힌 뒤에 닫힘. 대조군: 같은 글로 다음 문장 → PUT 1번 (hl_2, nil, [], 글)"
+        "SEO-208 V5 한 줄 감상을 쓰다 건너뛰기 → PUT 0번, 시트 닫힘, 세션 화면은 시트가 닫힌 뒤에 닫힘. 대조군: 같은 글로 다음 문장 → PUT 1번 (hl_2, 1, [], 글)"
     )
     func skipSavesNothing() async throws {
         let skipping = await SummaryFeelingHarness.appeared(summary: Fixtures.summary(savedCount: 2))
@@ -188,7 +188,7 @@ struct SummaryFeelingTests {
 
         await next.model.nextFeeling()
 
-        #expect(next.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "쓰다 만 감상")])
+        #expect(next.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "쓰다 만 감상")])
         #expect(next.model.endStep == .feeling(index: 1))
     }
 
@@ -208,8 +208,8 @@ struct SummaryFeelingTests {
 
         #expect(
             harness.server.feelingCalls == [
-                FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "첫 글"),
-                FeelingCall(id: "hl_3", rating: nil, emotions: [], memo: "밀어 닫기 전에 쓴 글"),
+                FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "첫 글"),
+                FeelingCall(id: "hl_3", rating: 1, emotions: [], memo: "밀어 닫기 전에 쓴 글"),
             ])
         #expect(harness.server.serverFeeling(id: "hl_3")?.memo == "밀어 닫기 전에 쓴 글")
         #expect(model.endStep == nil)
