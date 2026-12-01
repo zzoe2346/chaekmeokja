@@ -97,12 +97,16 @@ struct BookAddView: View {
         }
         // 아래에 하나뿐인 주요 버튼은 가로를 채우고(QA6-05), 바 배경 없이 가장자리 효과로 흐린다(QA8-02).
         .dsBottomBar {
-            // 추가하면 바로 독서를 시작한다. 버튼이 그 일을 말한다(QA13-12).
+            // 시작 모드는 추가하면 바로 독서를 시작한다. 버튼이 그 일을 말한다(QA13-12).
+            // 서재 "읽고 있는 책" +로 연 더하기만 모드는 "책 추가"(SEO-256).
             // 책을 넣고 독서를 시작하는 동안 글자 옆에 작은 돌림표(SEO-231).
             Button {
                 Task { await model.add() }
             } label: {
-                DSBusyLabel(String(localized: .libraryBookAddAddAndStart), isBusy: model.isBusy)
+                DSBusyLabel(
+                    model.mode == .add
+                        ? String(localized: .libraryBookAddTitle) : String(localized: .libraryBookAddAddAndStart),
+                    isBusy: model.isBusy)
             }
             .dsPrimary(fullWidth: true)
             .disabled(!model.canAdd)
