@@ -402,6 +402,11 @@ final class BookDetailModel {
             ? String(localized: .bookDetailMenuMarkReading) : String(localized: .bookDetailMenuMarkFinished)
     }
 
+    /// 상태 바꾸기 항목의 SF Symbol. 다 읽음으로 표시는 체크, 다시 읽는 중으로는 되돌림 화살표(SEO-231).
+    var menuStatusIcon: String {
+        book?.status == .finished ? "arrow.uturn.backward.circle" : "checkmark.circle"
+    }
+
     /// 요청 중에는 메뉴의 고치기·상태·지우기를 끈다(두 요청이 겹치지 않게).
     var isMenuEnabled: Bool { phase == .loaded && !isBusy }
 

@@ -168,7 +168,7 @@ struct CopyMovedSourceTests {
         let files = try MovedCopy.swiftFiles(in: "Chaekmeokja/Features")
         try #require(!files.isEmpty, "앱 소스 파일을 찾지 못했다")
         let result = try MovedCopy.unlabeledCloseButtons(in: files, symbols: symbols)
-        #expect(result.closeCount == 9)
+        #expect(result.closeCount == 8)
         #expect(result.unlabeled.isEmpty, "이름 없는 닫기 버튼: \(result.unlabeled)")
 
         let bookAdd = try MovedCopy.code(Self.features + "Library/BookAddView.swift")
@@ -199,7 +199,7 @@ struct CopyMovedSourceTests {
         let symbols = try MovedCopy.symbolValues()
         let result = try MovedCopy.unlabeledCloseButtons(
             in: try MovedCopy.swiftFiles(in: "Chaekmeokja/Features"), symbols: symbols)
-        #expect(result.closeCount == 9)
+        #expect(result.closeCount == 8)
         #expect(result.unlabeled.isEmpty, "이름 없는 닫기 버튼: \(result.unlabeled)")
 
         let guide = try MovedCopy.code(Self.features + "Guide/GuideSheet.swift")
@@ -303,7 +303,7 @@ struct CopyMovedSourceTests {
         #expect(bareAdd == 0)
         #expect(MovedCopy.count(of: ".autocorrectionDisabled()", in: view) == 2)
         #expect(MovedCopy.count(of: "@FocusState", in: view) == 1)
-        #expect(MovedCopy.count(of: "role: .close", in: view) == 1)
+        #expect(MovedCopy.count(of: "role: .close", in: view) == 0)
 
         let fields = MovedCopy.calls(named: "TextField", in: view)
         let title = try #require(fields.first { $0.contains("$model.title") }, "제목 TextField 없음: \(fields)")

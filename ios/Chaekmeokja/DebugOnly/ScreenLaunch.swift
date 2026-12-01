@@ -102,10 +102,28 @@
                 await actionListModel.delete(id: "act_1")
             case .duplicate:
                 await showDuplicate()
+            case .searchEmpty:
+                showSearchEmpty()
+            case .starting:
+                // 첫 쪽의 첫 책을 누른 것처럼 시작한다. 가짜가 끝내지 않아 그 줄에 돌림표가 남는다.
+                let bookId = MySentencesFixtures.books.items[0].id
+                Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
-                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .sessionLoading, .noSentences:
+                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
+                .deleting, .adding, .sessionLoading, .noSentences:
                 break
             }
+        }
+
+        /// `.adding`: 책 추가에 제목을 넣고 "추가하고 독서 시작"을 누른다. 가짜가 끝내지 않아 버튼에 돌림표가 남는다.
+        func showAdding() {
+            bookAddModel.title = SessionScreenFixtures.bookTitle
+            Task { [bookAddModel] in await bookAddModel.add() }
+        }
+
+        /// `.searchEmpty`: 책 거르기 "책 제목 찾기"에 없는 제목을 넣는다.
+        func showSearchEmpty() {
+            bookFilterModel.bookSearchText = "찾는 책 없음"
         }
 
         /// `.duplicate`: 책 추가에 제목을 넣고 "추가"를 누른다. 칸 아래 같은 책 안내가 보인다.
@@ -216,7 +234,8 @@
 
             let todos = ActionListFixtures.todos(from: 1, count: 3)
             let dones = ActionListFixtures.dones(from: 1, count: 2)
-            let highlights = MySentencesFixtures.highlights(from: 1, count: 8)
+            // 이어 받기는 첫 쪽 끝 줄이 화면에 보여야 다음 쪽을 부른다. 줄을 줄인다.
+            let highlights = MySentencesFixtures.highlights(from: 1, count: state == .loadingMore ? 3 : 8)
 
             let library: Result<Library, APIError> =
                 switch state {
@@ -235,12 +254,51 @@
                 }
             // 지운 뒤 다시 불러오면 지운 해보기가 빠진 첫 쪽을 준다.
             var todoPages: [Result<ActionPage, APIError>] = [
-                .success(ActionListFixtures.page(todos, todo: todos.count, done: dones.count))
+                .success(
+                    ActionListFixtures.page(
+                        todos, nextCursor: state == .loadingMore ? "c_more" : nil, todo: todos.count,
+                        done: dones.count))
             ]
             if state == .deletedToast {
                 todoPages.append(.success(ScreenStateFixtures.page(todos, removing: "act_1", done: dones.count)))
             }
 
+            let booksAPI: any BooksAPI =
+                if screen == .bookPicker && state == .failed {
+                    ScreenFailingBooksAPI()
+                } else if state == .loadingMore {
+                    ScreenLoadingMoreBooksAPI(
+                        reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
+                } else {
+                    ScreenBooksAPI(reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
+                }
+            let bookAddAPI: any BookAddAPI =
+                switch state {
+                case .duplicate: ScreenDuplicateBookAddAPI()
+                case .adding: ScreenHeldBookAddAPI()
+                default: NoBookAddAPI()
+                }
+            let accountDeleteAPI: any AccountDeleteAPI =
+                switch state {
+                case .deleteFailed: ScreenFailingAccountDeleteAPI()
+                case .deleting: ScreenHeldAccountDeleteAPI()
+                default: NoAccountDeleteAPI()
+                }
+            let sessionStartAPI: any SessionStartAPI =
+                state == .starting ? ScreenHeldSessionStartAPI() : NoSessionStartAPI()
+
+            let fakeActionsAPI = FakeActionsAPI(
+                todo: todoPages,
+                done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
+                deletes: [state == .deleteFailed ? .failure(ScreenFailure.server) : .success(())],
+                details: [
+                    state == .notFound
+                        ? .failure(ScreenFailure.notFound)
+                        : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
+                ]
+            )
+            let actionsAPI: any ActionsAPI =
+                state == .loadingMore ? ScreenLoadingMoreActionsAPI(base: fakeActionsAPI) : fakeActionsAPI
             return AppModel(
                 appVersion: "1.0.0",
                 tokenStore: InMemoryTokenStore(tokens: tokens),
@@ -251,13 +309,14 @@
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
                 libraryCache: LibraryCache(directory: cacheDirectory),
                 libraryAPI: FakeLibraryAPI(library),
-                booksAPI: screen == .bookPicker && state == .failed
-                    ? ScreenFailingBooksAPI()
-                    : ScreenBooksAPI(reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
-                bookAddAPI: state == .duplicate ? ScreenDuplicateBookAddAPI() : NoBookAddAPI(),
+                booksAPI: booksAPI,
+                bookAddAPI: bookAddAPI,
                 highlightsAPI: FakeHighlightListAPI(
+                    holdCursor: state == .loadingMore ? "c_more" : nil,
                     state == .highlightsFailed
-                        ? .failure(LibraryFixtures.offline) : .success(MySentencesFixtures.page(highlights))),
+                        ? .failure(LibraryFixtures.offline)
+                        : .success(
+                            MySentencesFixtures.page(highlights, nextCursor: state == .loadingMore ? "c_more" : nil))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
                     detail: .success(HighlightDetailFixtures.detail(photoId: nil)),
@@ -266,16 +325,7 @@
                     ])
                 ),
                 highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
-                actionsAPI: FakeActionsAPI(
-                    todo: todoPages,
-                    done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
-                    deletes: [state == .deleteFailed ? .failure(ScreenFailure.server) : .success(())],
-                    details: [
-                        state == .notFound
-                            ? .failure(ScreenFailure.notFound)
-                            : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
-                    ]
-                ),
+                actionsAPI: actionsAPI,
                 bookDetailAPI: FakeBookDetailAPI(
                     state == .notFound
                         ? .failure(ScreenFailure.notFound)
@@ -288,6 +338,7 @@
                 bookEditAPI: state == .deleteFailed ? ScreenFailingBookEditAPI() : NoBookEditAPI(),
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
+                sessionStartAPI: sessionStartAPI,
                 sessionReadingAPI: state == .sessionLoading
                     ? ScreenHeldSessionReadingAPI()
                     : ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
@@ -297,7 +348,7 @@
                 reviewAPI: ScreenReviewAPI(review: review),
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
-                accountDeleteAPI: state == .deleteFailed ? ScreenFailingAccountDeleteAPI() : NoAccountDeleteAPI(),
+                accountDeleteAPI: accountDeleteAPI,
                 actionSuggestionAPI: state == .sessionLoading
                     ? ScreenHeldActionSuggestionAPI()
                     : FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
@@ -348,7 +399,8 @@
             .environment(\.screenActionListModel, launch.actionListModel)
             .environment(
                 \.screenRunsFailingAction,
-                launch.screen != .actions && (launch.state == .deleteFailed || launch.state == .cancelFailed)
+                launch.screen != .actions
+                    && (launch.state == .deleteFailed || launch.state == .cancelFailed || launch.state == .deleting)
             )
             .task {
                 // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
@@ -370,6 +422,7 @@
                 BookAddView(model: launch.bookAddModel)
                     .task {
                         if launch.state == .duplicate { await launch.showDuplicate() }
+                        if launch.state == .adding { launch.showAdding() }
                     }
             case .bookPicker:
                 BookPickerSheet(model: launch.bookPickerModel)
@@ -377,7 +430,9 @@
                 GuideSheet(isFirstTime: true)
             case .bookFilter:
                 BookFilterSheet(model: launch.bookFilterModel)
-                    .task { await launch.bookFilterModel.openBookSheet() }
+                    .task {
+                        await launch.bookFilterModel.openBookSheet()
+                    }
             default:
                 EmptyView()
             }

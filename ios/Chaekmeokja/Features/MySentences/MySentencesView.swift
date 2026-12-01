@@ -145,7 +145,12 @@ private struct MySentencesContent: View {
                     .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
                     .task { await model.rowDidAppear(id: row.id) }
                 }
-                if let message = model.loadMoreMessage {
+                // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표. 실패하면 같은 자리에 실패 줄(SEO-231).
+                if model.isLoadingMore {
+                    DSLoadingMoreRow()
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                } else if let message = model.loadMoreMessage {
                     HStack {
                         Text(message).foregroundStyle(DSColor.inkSecondary)
                         Spacer()

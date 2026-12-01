@@ -114,7 +114,7 @@ private struct BookDetailContent: View {
     private var menu: some View {
         Menu(String(localized: .bookDetailMore), systemImage: "ellipsis") {
             Button(String(localized: .bookDetailMenuEdit), systemImage: "pencil") { model.startEditing() }
-            Button(model.menuStatusTitle, systemImage: "checkmark.circle") {
+            Button(model.menuStatusTitle, systemImage: model.menuStatusIcon) {
                 Task { await model.toggleBookStatus() }
             }
             Button(String(localized: .bookDetailMenuDelete), systemImage: "trash", role: .destructive) {

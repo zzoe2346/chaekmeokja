@@ -54,6 +54,18 @@
         /// 해보기 탭에서 해보기를 지운 뒤 "실행 취소" 띠.
         case deletedToast
 
+        // 처리 중(SEO-231)
+        /// 목록 끝에서 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(문장 탭, 책 고르기).
+        case loadingMore
+        /// 책 고르기에서 책을 눌러 독서를 시작하는 중. 그 줄 오른쪽 돌림표, 목록 꺼짐.
+        case starting
+        /// 책 거르기에서 찾는 책이 없음. "찾는 책이 없어요" 한 줄.
+        case searchEmpty
+        /// 계정 지우는 중. "계속" 버튼 안 돌림표, 화면 꺼짐.
+        case deleting
+        /// 책 추가에서 책을 넣는 중. "추가하고 독서 시작" 글자 옆 돌림표.
+        case adding
+
         /// 실행 인자에서 `-state <case>`를 읽는다. 없거나 모르는 이름이면 `standard`.
         init(arguments: [String]) {
             guard let index = arguments.firstIndex(of: "-state"), index + 1 < arguments.count,

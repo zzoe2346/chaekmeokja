@@ -146,7 +146,7 @@ struct ReadingView: View {
     @ViewBuilder
     private var cover: some View {
         if let paletteIndex = model.bookPaletteIndex {
-            BookCover(title: model.bookTitle ?? "", paletteIndex: paletteIndex, size: .m)
+            BookCover(.m, title: model.bookTitle ?? "", paletteIndex: paletteIndex)
                 .accessibilityHidden(true)
         } else {
             DSColor.surfaceSunken

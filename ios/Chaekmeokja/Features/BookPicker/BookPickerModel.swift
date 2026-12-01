@@ -18,6 +18,12 @@ final class BookPickerModel {
     private var finishedBookIds: [String] = []
     /// 세션 시작 요청 중. 모든 줄이 꺼진다.
     private(set) var isStarting = false
+    /// 세션 시작 요청 중인 책. 그 줄 오른쪽에 돌림표가 돈다(SEO-231).
+    private(set) var startingBookId: String?
+    /// 읽는 중 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231). 첫 쪽 받기는 넣지 않는다.
+    private(set) var isLoadingMoreReading = false
+    /// 다 읽은 책 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231).
+    private(set) var isLoadingMoreFinished = false
     /// 시트 위 문구(404, 연결 실패, 5xx).
     private(set) var message: String?
     /// 읽는 책 첫 쪽을 받지 못했고 보일 책이 없다. "책을 불러오지 못했어요" 아래에 "다시 해 보기"를 보인다(SEO-230).
@@ -125,7 +131,11 @@ final class BookPickerModel {
     func loadMoreReading() async {
         guard !isLoadingReading, let cursor = readingNextCursor else { return }
         isLoadingReading = true
-        defer { isLoadingReading = false }
+        isLoadingMoreReading = true
+        defer {
+            isLoadingReading = false
+            isLoadingMoreReading = false
+        }
         guard let page = try? await store.loadBooks(status: .reading, cursor: cursor, limit: Self.pageSize) else {
             return
         }
@@ -151,7 +161,11 @@ final class BookPickerModel {
     func loadMoreFinished() async {
         guard isFinishedExpanded, !isLoadingFinished, let cursor = finishedNextCursor else { return }
         isLoadingFinished = true
-        defer { isLoadingFinished = false }
+        isLoadingMoreFinished = true
+        defer {
+            isLoadingFinished = false
+            isLoadingMoreFinished = false
+        }
         guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize) else {
             return
         }
@@ -165,7 +179,11 @@ final class BookPickerModel {
     func start(bookId: String) async {
         guard !isStarting else { return }
         isStarting = true
-        defer { isStarting = false }
+        startingBookId = bookId
+        defer {
+            isStarting = false
+            startingBookId = nil
+        }
         message = nil
         do {
             let session = try await sessionStartAPI.startSession(bookId: bookId)

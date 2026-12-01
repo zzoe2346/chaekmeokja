@@ -3246,6 +3246,17 @@
         }
       }
     },
+    "library.add.titleCounter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
     "library.add.titleHeader" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3279,13 +3290,13 @@
         }
       }
     },
-    "library.bookAdd.close" : {
+    "library.bookAdd.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "닫기"
+            "value" : "취소"
           }
         }
       }
@@ -3648,7 +3659,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그 책으로 독서 시작"
+            "value" : "이 책으로 독서 시작"
           }
         }
       }
@@ -3770,6 +3781,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근 읽은 순"
+          }
+        }
+      }
+    },
+    "mySentences.bookFilter.searchEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾는 책이 없어요"
           }
         }
       }
