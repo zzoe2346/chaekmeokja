@@ -69,6 +69,12 @@ final class ActionListModel {
     private(set) var loadingMoreStatus: ActionStatus?
     /// 다음 쪽을 받는 중.
     var isLoadingMore: Bool { loadingMoreStatus != nil }
+
+    /// 그 목록(해볼 것·해본 것)의 다음 쪽을 받는 중인지. 그 목록 끝에만 돌림표 줄을 둔다.
+    func isLoadingMore(_ status: ActionStatus) -> Bool {
+        loadingMoreStatus == status
+    }
+
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답(첫 쪽, 다음 쪽)이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
 

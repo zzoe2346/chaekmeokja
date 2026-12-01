@@ -419,6 +419,8 @@ final class LibraryModel {
         finishedLoadNumber += 1
         let number = finishedLoadNumber
         isLoadingFinished = true
+        // 앞 다음 쪽 받기의 결과는 버리니 그 돌림표도 지금 끈다.
+        isLoadingMoreFinished = false
         defer { if number == finishedLoadNumber { isLoadingFinished = false } }
         guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize),
             number == finishedLoadNumber
@@ -443,8 +445,10 @@ final class LibraryModel {
         isLoadingFinished = true
         isLoadingMoreFinished = true
         defer {
-            if number == finishedLoadNumber { isLoadingFinished = false }
-            isLoadingMoreFinished = false
+            if number == finishedLoadNumber {
+                isLoadingFinished = false
+                isLoadingMoreFinished = false
+            }
         }
         guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize),
             number == finishedLoadNumber

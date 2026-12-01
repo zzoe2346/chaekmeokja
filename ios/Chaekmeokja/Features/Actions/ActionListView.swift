@@ -108,7 +108,7 @@ struct ActionListView: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
                 // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
-                if model.loadingMoreStatus == .todo { DSLoadingMoreRow() }
+                if model.isLoadingMore(.todo) { DSLoadingMoreRow() }
             }
             Section {
                 // 서재 다 읽은 책, 책 고르기와 같은 펼침 줄: 이름, 개수, 접힘 ⌄ 펼침 ⌃(SEO-228).
@@ -132,7 +132,7 @@ struct ActionListView: View {
                     .task { await model.rowDidAppear(id: row.id) }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
-                if model.loadingMoreStatus == .done { DSLoadingMoreRow() }
+                if model.isLoadingMore(.done) { DSLoadingMoreRow() }
             }
         }
         .refreshable { await model.refresh() }

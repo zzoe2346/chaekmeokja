@@ -163,7 +163,8 @@ final class MySentencesModel {
     /// 시트 "책 제목 찾기"로 거른 책이 하나도 없을 때 한 줄. 검색어가 없거나 책이 있으면 nil(SEO-231).
     var bookSearchEmptyText: String? {
         let search = bookSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !search.isEmpty, bookOptions.isEmpty else { return nil }
+        // 책 목록을 아직 못 받았으면 "찾는 책이 없어요"가 아니다.
+        guard !search.isEmpty, books != nil, bookOptions.isEmpty else { return nil }
         return String(localized: .mySentencesBookFilterSearchEmpty)
     }
 

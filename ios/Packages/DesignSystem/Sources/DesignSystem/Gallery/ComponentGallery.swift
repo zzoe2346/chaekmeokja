@@ -83,12 +83,25 @@
                         Cell("캡슐, 비활성") {
                             Button("다시 시도", systemImage: "arrow.clockwise") {}.dsCapsule().disabled(true)
                         },
+                    ]
+                ),
+                Section(
+                    component: "DSBusyLabel",
+                    file: "DSButton",
+                    cells: [
                         Cell("주요, 처리 중") {
                             Button {
                             } label: {
                                 DSBusyLabel("추가하고 독서 시작", isBusy: true)
                             }
                             .dsPrimary(fullWidth: true).disabled(true)
+                        },
+                        Cell("주요, 쉼") {
+                            Button {
+                            } label: {
+                                DSBusyLabel("추가하고 독서 시작", isBusy: false)
+                            }
+                            .dsPrimary(fullWidth: true)
                         },
                     ]
                 ),
