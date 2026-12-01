@@ -102,7 +102,8 @@ struct SummaryView: View {
                     .dsTextStyle(.meta)
                     .foregroundStyle(DSColor.inkSecondary)
             }
-            .padding(.horizontal, DSSpacing.s1)
+            // 카드 안쪽 글자와 같은 선(해보기 상세와 같게).
+            .padding(.horizontal, DSSpacing.s4)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(model.actions, id: \.id) { action in
                     HStack(alignment: .top, spacing: DSSpacing.s3) {
@@ -138,7 +139,8 @@ struct SummaryView: View {
     private var recentSentences: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             DSSectionHeader(SummaryModel.recentSentencesTitle)
-                .padding(.horizontal, DSSpacing.s1)
+                // 카드 안쪽 글자와 같은 선(해보기 상세와 같게).
+                .padding(.horizontal, DSSpacing.s4)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(model.recentSentences.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Divider() }
