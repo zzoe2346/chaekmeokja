@@ -22,7 +22,7 @@ argument-hint: "<SEO-n>"
 1. `test-writer`를 새로 띄운다. 넘길 것: 이슈 본문, 같은 기능의 기존 테스트 경로, iOS·워커면 테스트가 부를 공개 이름(있는 타입은 실제 선언 줄). 구현 생각은 넘기지 않는다.
 2. 돌아온 Done when→테스트 짝 목록을 PR 본문 Verification 표의 재료로 둔다.
 3. 커밋 `test: <무엇> (SEO-n)`. 테스트 폴더 밖은 넣지 않는다.
-4. `python3 -I scripts/red_check.py <그 커밋>`. 구현 없이 통과한 테스트는 이유를 붙여 test-writer에게 다시 맡긴다. 그래도 통과하면 PR 본문 Not tested에 이유와 함께 적는다.
+4. `python3 -I scripts/red_check.py <그 커밋>`. iOS 기기는 `--device '<시뮬레이터 이름>'`이나 `RED_CHECK_DEVICE`로 고른다(없으면 `iPhone 17`). 구현 없이 통과한 테스트는 이유를 붙여 test-writer에게 다시 맡긴다. 그래도 통과하면 PR 본문 Not tested에 이유와 함께 적는다.
 
 ## 2. 구현
 

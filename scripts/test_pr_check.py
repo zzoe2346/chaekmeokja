@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -261,6 +262,85 @@ class PrCheckTest(unittest.TestCase):
                              "+        assertThat(x).isTrue();\n")
         self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
+    def test_swift_expect_line_changed_is_block(self):
+        """PR #523(SEO-228)에서 승인 없이 머지된 입력: 머지된 Swift 테스트의 `#expect` 기대값을 고쳤는데 block이 없었다"""
+        res, _ = self.weaken(
+            "@@ -16,1 +16,1 @@\n"
+            "-        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"2장 보기\")\n"
+            "+        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"사진 2장 보기\")\n",
+            old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_swift_expect_line_replaced_is_block(self):
+        """PR #523(SEO-228)에서 승인 없이 머지된 입력: `#expect`가 세는 대상을 다른 글자로 바꿨는데 block이 없었다"""
+        res, _ = self.weaken(
+            "@@ -23,2 +23,1 @@\n"
+            "-        let chevron = \"\\\"chevron.up\\\" : \\\"chevron.down\\\"\"\n"
+            "-        #expect(Self.count(of: chevron, in: library) >= 1)\n"
+            "+        #expect(Self.count(of: \"DSDisclosureRow(\", in: library) >= 1)\n",
+            old="ios/ChaekmeokjaTests/DisclosureTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_swift_require_line_changed_is_block(self):
+        """`#require`로 시작하는 줄(감싼 `try` 다음 줄)도 Swift 판정 줄이다"""
+        res, _ = self.weaken(
+            "@@ -30,2 +30,2 @@\n"
+            "         let row = try\n"
+            "-            #require(harness.model.rows.first { $0.id == \"h_1\" })\n"
+            "+            #require(harness.model.rows.first)\n",
+            old="ios/ChaekmeokjaTests/ReviewPageErrorTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_hash_comment_lines_are_still_comments(self):
+        """대조군: Python·셸의 `#` 주석 줄과 Swift의 `//` 주석 줄은 지워도 판정 줄이 아니다"""
+        for old, patch in (
+                ("worker/tests/test_marks.py",
+                 "@@ -5,2 +5,1 @@\n     result = pick(page)\n-    # assert x == 1\n"),
+                ("worker/tests/fixtures/run_marks.sh",
+                 "@@ -3,2 +3,1 @@\n curl -s localhost:8080/health\n-# expect 200\n"),
+                ("ios/ChaekmeokjaTests/LibraryPendingChipTests.swift",
+                 "@@ -18,2 +18,1 @@\n         let harness = Self.harness()\n"
+                 "-        // #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"2장 보기\")\n")):
+            res, _ = self.weaken(patch, old=old)
+            self.assertFalse(lines(res, "BLOCK", "test-weakening"), (old, res.lines))
+
+    def test_swift_expect_line_added_is_not_block(self):
+        """대조군: 머지된 Swift 테스트에 `#expect` 줄을 더하기만 하면 block이 아니다"""
+        res, _ = self.weaken(
+            "@@ -16,1 +16,2 @@\n"
+            "         #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"사진 2장 보기\")\n"
+            "+        #expect(harness.model.chipText(for: Self.review(remaining: 3)) == \"사진 3장 보기\")\n",
+            old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_merged_row_expectation_changed_is_block(self):
+        """PR #496(SEO-179)에서 승인 없이 머지된 입력: 머지된 기대값 표의 `Row(…)` 줄에 인자를 더했는데 block이 없었다"""
+        res, _ = self.weaken(
+            "@@ -140,1 +140,1 @@\n"
+            "-        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\"),\n"
+            "+        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\", ko: \"이용약관 동의\"),\n",
+            old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_merged_row_expectation_removed_is_block(self):
+        """머지된 기대값 표에서 `Row(…)` 줄을 지워도 block이다"""
+        res, _ = self.weaken(
+            "@@ -139,3 +139,2 @@\n"
+            "         Row(\"AccountDelete/DeleteReasonView.swift\", \"지우기\", \"accountDelete.confirmDelete\"),\n"
+            "-        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\"),\n"
+            "         Row(\"ActionDetail/ActionDetailEditSheet.swift\", \"해보기 고치기\", \"actionDetail.edit\"),\n",
+            old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_new_row_line_added_is_not_block(self):
+        """대조군: 머지된 기대값 표에 새 `Row(…)` 줄을 더하기만 하면 block이 아니다"""
+        res, _ = self.weaken(
+            "@@ -140,1 +140,2 @@\n"
+            "         Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\"),\n"
+            "+        Row(\"Agreement/AgreementView.swift\", \"개인정보 처리방침에 동의해요\", \"agreement.agreePrivacy\"),\n",
+            old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
+
     # ── 커밋 순서 ──
     def test_impl_commit_before_test_commit_fails(self):
         d = base()
@@ -392,6 +472,151 @@ class PrCheckTest(unittest.TestCase):
         d["pr"]["title"] = "bad title"
         self.assertFail(d, "title")
 
+
+FEEL_TEST = "server/src/test/java/com/chaekmeokja/acceptance/highlightmysentences/FeelEdgeTest.java"
+FEEL_MAIN = "server/src/main/java/com/chaekmeokja/highlight/application/FeelService.java"
+# 소스 글자는 `(\\u0000)`(백슬래시 둘). JUnit 결과와 test_names가 읽는 이름은 `(\u0000)`(백슬래시 하나 + u0000)
+FEEL_V20 = ("FEEL V20 memo에 NUL 문자(\\u0000)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
+            "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
+FEEL_TEST_HUNK = (
+    "@@ -40,0 +41,5 @@ class FeelEdgeTest extends AcceptanceTest {\n"
+    "+\n"
+    "+\t@Test\n"
+    "+\t@DisplayName(\"FEEL V20 memo에 NUL 문자(\\\\u0000)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
+    "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200\")\n"
+    "+\tvoid nulMemo() { expectError(r, 422, \"VALIDATION_FAILED\"); }\n"
+    "+\n")
+# GitHub API의 pulls/<n>/files JSON patch는 같은 줄의 `(\\u0000)`을 `(\\^@)`로 바꿔 준다(PR #506에서 본 값)
+FEEL_TEST_JSON_PATCH = (
+    "@@ -40,0 +41,5 @@ class FeelEdgeTest extends AcceptanceTest {\n"
+    "+\n"
+    "+\t@Test\n"
+    "+\t@DisplayName(\"FEEL V20 memo에 NUL 문자(\\\\^@)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
+    "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200\")\n"
+    "+\tvoid nulMemo() { expectError(r, 422, \"VALIDATION_FAILED\"); }\n"
+    "+")
+FEEL_MAIN_HUNK = "@@ -0,0 +1 @@\n+class FeelService {}\n"
+# 원문 diff(Accept: application/vnd.github.diff). git처럼 경로 순서라 main 파일이 먼저다
+FEEL_RAW_DIFF = (
+    "diff --git a/%s b/%s\n" % (FEEL_MAIN, FEEL_MAIN)
+    + "new file mode 100644\nindex 0000000..9a8b7c6\n--- /dev/null\n+++ b/%s\n" % FEEL_MAIN
+    + FEEL_MAIN_HUNK
+    + "diff --git a/%s b/%s\n" % (FEEL_TEST, FEEL_TEST)
+    + "index 1a2b3c4..5d6e7f8 100644\n--- a/%s\n+++ b/%s\n" % (FEEL_TEST, FEEL_TEST)
+    + FEEL_TEST_HUNK)
+FEEL_JSON_FILES = [
+    {"filename": FEEL_TEST, "status": "modified", "patch": FEEL_TEST_JSON_PATCH, "previous_filename": None},
+    {"filename": FEEL_MAIN, "status": "added", "patch": FEEL_MAIN_HUNK.rstrip("\n"), "previous_filename": None},
+]
+DIFF_ACCEPT = "Accept: application/vnd.github.diff"
+
+
+# GitHub가 PR 본문·제목에서 같은 이름을 바꿔 주는 꼴: `\u0000` → `\^@`(PR #525 본문을 API로 고쳐 읽어 본 값)
+FEEL_V20_IN_BODY = ("FEEL V20 memo에 NUL 문자(\\^@)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
+                    "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
+
+
+class GitHubFilesTest(unittest.TestCase):
+    """GitHub.files()가 patch를 원문 diff에서 읽는지. gh는 가짜로 바꿔 끼운다(네트워크 없음)"""
+
+    def files(self, diff_fails=False):
+        calls = []
+
+        def fake(*args, check=True, input_text=None):
+            calls.append(args)
+            if DIFF_ACCEPT in args:
+                if diff_fails:
+                    raise RuntimeError("gh api repos/o/r/pulls/7: HTTP 406: diff is too large")
+                return FEEL_RAW_DIFF
+            return "".join(json.dumps(f, ensure_ascii=False) + "\n" for f in FEEL_JSON_FILES)
+
+        with unittest.mock.patch.object(pr_check, "gh", fake):
+            files = pr_check.GitHub("o/r", 7).files()
+        return files, calls
+
+    def test_nul_escape_name_is_found_from_raw_diff(self):
+        """PR #506(SEO-206)에서 표에서 뺀 입력: 이름에 `\\u0000`이 든 FEEL V20을 pr-check가 찾지 못했다.
+        JSON patch는 `(\\^@)`로 바뀌어 오고, 원문 diff에는 소스 글자 그대로 있다"""
+        files, calls = self.files()
+        self.assertTrue([a for a in calls if DIFF_ACCEPT in a and "repos/o/r/pulls/7" in a], calls)
+        by_name = {f["filename"]: f for f in files}
+        self.assertEqual(by_name[FEEL_TEST]["patch"].rstrip("\n"), FEEL_TEST_HUNK.rstrip("\n"))
+        self.assertEqual(by_name[FEEL_MAIN]["patch"].rstrip("\n"), FEEL_MAIN_HUNK.rstrip("\n"))
+
+        d = base()
+        d["files"] = files
+        d["commits"] = [
+            {"sha": "t" * 40, "subject": "test: 감상 NUL 인수 테스트 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_TEST, "status": "modified"}]},
+            {"sha": "i" * 40, "subject": "feat: 감상 NUL 거절 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_MAIN, "status": "added"}]},
+        ]
+        d["pr"]["body"] = BODY.replace("| 내 책장이 보인다 | `내 책장 → 200` |",
+                                       "| NUL memo는 422 | `%s` |" % FEEL_V20)
+        d["junit"] = [["com.chaekmeokja.acceptance.highlightmysentences.FeelEdgeTest", FEEL_V20, "passed"]]
+        res, _ = run(d)
+        self.assertEqual(lines(res, "FAIL", "verification"), [], res.lines)
+        self.assertEqual(res.verdict(), "success", res.lines)
+
+    def test_raw_diff_failure_keeps_json_patch(self):
+        """대조군: 원문 diff 요청이 실패하면(diff가 너무 큰 PR 등) 멈추지 않고 JSON patch를 그대로 쓴다"""
+        files, _ = self.files(diff_fails=True)
+        by_name = {f["filename"]: f for f in files}
+        self.assertEqual(by_name[FEEL_TEST]["patch"], FEEL_TEST_JSON_PATCH)
+        self.assertEqual(by_name[FEEL_MAIN]["patch"], FEEL_MAIN_HUNK.rstrip("\n"))
+        d = base()
+        d["files"] = files
+        run(d)
+
+
+    def feel_pr(self, body_name):
+        r"""원문 diff로 읽은 files + 본문 Verification 표의 이름 하나 + JUnit은 소스 글자(`\u0000`) 꼴로 passed"""
+        files, _ = self.files()
+        d = base()
+        d["files"] = files
+        d["commits"] = [
+            {"sha": "t" * 40, "subject": "test: 감상 NUL 인수 테스트 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_TEST, "status": "modified"}]},
+            {"sha": "i" * 40, "subject": "feat: 감상 NUL 거절 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_MAIN, "status": "added"}]},
+        ]
+        d["pr"]["body"] = BODY.replace("| 내 책장이 보인다 | `내 책장 → 200` |",
+                                       "| NUL memo는 422 | `%s` |" % body_name)
+        d["junit"] = [["com.chaekmeokja.acceptance.highlightmysentences.FeelEdgeTest", FEEL_V20, "passed"]]
+        return run(d)
+
+    def test_body_name_as_github_gives_it_is_found(self):
+        r"""PR #525 pr-check 로그에서 본 입력: GitHub가 본문의 `\u0000`을 `\^@`로 바꿔 줘 표의 이름이
+        더한 테스트(원문 diff, `\u0000`)·JUnit 이름(`\u0000`)과 어긋났다
+        (`NOTE verification 테스트 없이 확인한 줄(사람이 본다)`)"""
+        res, _ = self.feel_pr(FEEL_V20_IN_BODY)
+        self.assertEqual(lines(res, "FAIL", "verification"), [], res.lines)
+        self.assertEqual(res.verdict(), "success", res.lines)
+
+    def test_body_name_with_other_control_char_still_fails(self):
+        r"""대조군: 본문 이름이 다른 글자(`\^A`, 곧 `\u0001`)를 가리키면 그 테스트는 이 PR이 더한 것이 아니라 FAIL이다"""
+        res, _ = self.feel_pr(FEEL_V20_IN_BODY.replace("(\\^@)", "(\\^A)"))
+        self.assertTrue(lines(res, "FAIL", "verification"), res.lines)
+        self.assertEqual(res.verdict(), "failure", res.lines)
+
+
+class GitHubTextTest(unittest.TestCase):
+    r"""github_text: 이름 안의 `\u00XX`(XX가 00~1f)를 GitHub가 본문·제목에서 바꿔 주는 꼴 `\^` + chr(0x40+XX)로 바꾼다.
+    값은 PR #525 본문을 API로 고쳐 읽어 본 실험에서 왔다"""
+
+    def test_control_escapes_become_caret_form(self):
+        g = pr_check.github_text
+        self.assertEqual(g("NUL(\\u0000)"), "NUL(\\^@)")
+        self.assertEqual(g("SOH(\\u0001)"), "SOH(\\^A)")
+        self.assertEqual(g("US(\\u001F)"), "US(\\^_)")
+        self.assertEqual(g("US(\\u001f)"), "US(\\^_)")
+        self.assertEqual(g(FEEL_V20), FEEL_V20_IN_BODY)
+
+    def test_other_text_is_unchanged(self):
+        r"""대조군: `\u007f`, 보통 글자, `\x`·`\n` 글, 보통 이름, 이미 `\^@`인 글은 그대로"""
+        g = pr_check.github_text
+        for text in ("DEL(\\u007f)", "A", "é", "\\x", "\\n", "내 책장 → 200", "NUL(\\^@)", FEEL_V20_IN_BODY):
+            self.assertEqual(g(text), text, text)
 
 class MainTest(unittest.TestCase):
     """명령으로 돌렸을 때: 종료 코드, --apply로 라벨·상태, --merge 조건"""

@@ -9,7 +9,7 @@ paths:
 공통 규칙은 `tests.md`. 명령은 `ios.md` "명령".
 
 - 테스트 파일 하나에 `@Suite` 구조체 하나, 이름은 파일 이름과 같다(`LibraryModelTests.swift` → `struct LibraryModelTests`).
-- 판정 줄: `#expect`, `#require`, `@Test`, `@Suite`, 기대값 리터럴. 있던 테스트 파일에 판정을 끄는 줄(`.disabled`, `.enabled(if:`, `withKnownIssue`, 값 없는 `return` 한 줄)을 더하지 않는다.
+- 판정 줄: `#expect`, `#require`, `@Test`, `@Suite`, 기대값 리터럴, 기대값 표의 `Row(…)` 줄. 있던 테스트 파일에 판정을 끄는 줄(`.disabled`, `.enabled(if:`, `withKnownIssue`, 값 없는 `return` 한 줄)을 더하지 않는다.
 
 ## Known pitfalls
 

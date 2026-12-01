@@ -3,8 +3,11 @@
 거기서 T가 더한 테스트(Java @DisplayName, Swift @Test("…"), 워커 @pytest.mark.display("…"))를 돌려, 모두 실패하는지 본다.
 구현 없이 통과하는 테스트는 아무것도 확인하지 않는다.
 
-쓰는 법 (저장소 루트에서. 서버·워커 테스트는 Docker, 워커는 uv도, iOS 테스트는 Xcode와 시뮬레이터 iPhone 17이 필요):
-    python3 -I scripts/red_check.py <T 커밋> [--json]
+쓰는 법 (저장소 루트에서. 서버·워커 테스트는 Docker, 워커는 uv도, iOS 테스트는 Xcode와 시뮬레이터가 필요):
+    python3 -I scripts/red_check.py <T 커밋> [--json] [--device <시뮬레이터 이름>]
+
+iOS 기기는 --device, 없으면 환경 변수 RED_CHECK_DEVICE, 둘 다 없으면 "iPhone 17"이다.
+병렬 워커는 자기 전용 시뮬레이터 이름을 준다(공용 iPhone 17을 같이 쓰면 테스트 호스트가 죽는다).
 
 iOS 테스트는 빌드가 안 되는 것(없는 타입을 부르는 테스트)도 실패로 친다. Swift는 컴파일이 안 되면 돌 수 없기 때문이다.
 워커 테스트도 같다. 모듈을 불러오지 못해 모으기에서 실패한 파일(없는 코드를 import)의 테스트는 실패로 친다.
@@ -13,6 +16,7 @@ iOS 테스트는 빌드가 안 되는 것(없는 타입을 부르는 테스트)�
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -35,11 +39,19 @@ WORKER_TEST_CMD = ["uv", "run", "pytest", "--continue-on-collection-errors",
                    "--junitxml=build/test-results/TEST-red.xml"]
 GIT = ["git", "-c", "color.ui=never", "-c", "core.quotepath=off"]
 IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/).*\.swift$')
-# .claude/rules/ios.md "명령"의 테스트 명령과 같다. 빌드 결과는 임시 worktree 안에 두어 끝나면 같이 지운다
-# (없으면 층마다 ~/Library/Developer/Xcode/DerivedData에 폴더가 하나씩 쌓인다)
-IOS_TEST_CMD = ["xcodebuild", "test", "-project", "Chaekmeokja.xcodeproj", "-scheme", "Chaekmeokja",
-                "-testPlan", "Chaekmeokja", "-destination", "platform=iOS Simulator,name=iPhone 17",
-                "-resultBundlePath", "build/test.xcresult", "-derivedDataPath", "build/DerivedData"]
+DEFAULT_DEVICE = "iPhone 17"
+DEVICE_ENV = "RED_CHECK_DEVICE"
+
+
+def ios_test_cmd(device):
+    """.claude/rules/ios.md "명령"의 테스트 명령과 같다. 빌드 결과는 임시 worktree 안에 두어 끝나면 같이 지운다
+    (없으면 층마다 ~/Library/Developer/Xcode/DerivedData에 폴더가 하나씩 쌓인다)"""
+    return ["xcodebuild", "test", "-project", "Chaekmeokja.xcodeproj", "-scheme", "Chaekmeokja",
+            "-testPlan", "Chaekmeokja", "-destination", "platform=iOS Simulator,name=%s" % device,
+            "-resultBundlePath", "build/test.xcresult", "-derivedDataPath", "build/DerivedData"]
+
+
+IOS_TEST_CMD = ios_test_cmd(DEFAULT_DEVICE)
 # 전체 iOS 테스트는 보통 10분 안에 끝난다. 남은 testmanagerd가 시뮬레이터를 잡으면 끝나지 않는다
 IOS_TEST_TIMEOUT = 1800
 
@@ -115,8 +127,8 @@ def build_failed(output):
     return "the build failed" in output or "BUILD FAILED" in output
 
 
-def run_ios(tree, added_ios):
-    """iOS 테스트 계획 전체를 돌린다. 빌드가 안 되면 더한 테스트를 모두 실패(red)로 친다"""
+def run_ios(tree, added_ios, device=DEFAULT_DEVICE):
+    """iOS 테스트 계획 전체를 device 시뮬레이터에서 돌린다. 빌드가 안 되면 더한 테스트를 모두 실패(red)로 친다"""
     ios = tree / "ios"
     if not (ios / "Chaekmeokja.xcodeproj").exists():
         # 첫 iOS 층의 테스트 커밋에는 앱 프로젝트가 아직 없다. 테스트를 빌드할 수 없으니 빌드 실패와 같다
@@ -124,7 +136,7 @@ def run_ios(tree, added_ios):
     if shutil.which("xcodebuild") is None:
         return None, "xcodebuild가 없다(Xcode 필요)"
     try:
-        p = subprocess.run(IOS_TEST_CMD, cwd=ios, capture_output=True, text=True, timeout=IOS_TEST_TIMEOUT)
+        p = subprocess.run(ios_test_cmd(device), cwd=ios, capture_output=True, text=True, timeout=IOS_TEST_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None, "iOS 테스트가 %d초 안에 끝나지 않았다(멈춤, 남은 testmanagerd가 시뮬레이터를 잡았을 수 있다)" % IOS_TEST_TIMEOUT
     output = p.stdout + p.stderr
@@ -198,11 +210,19 @@ def match(cls, name, status, added, before):
     return "red" if all(h == "red" for h in hits) else "skipped"
 
 
-def main():
+def parse_args(argv=None):
+    """명령 인자. device는 --device, 없으면 환경 변수 RED_CHECK_DEVICE, 둘 다 없으면 iPhone 17"""
     ap = argparse.ArgumentParser()
     ap.add_argument("commit")
     ap.add_argument("--json", action="store_true")
-    a = ap.parse_args()
+    ap.add_argument("--device", help="iOS 테스트를 돌릴 시뮬레이터 이름(기본: $%s 또는 %s)" % (DEVICE_ENV, DEFAULT_DEVICE))
+    a = ap.parse_args(argv)
+    a.device = a.device or os.environ.get(DEVICE_ENV) or DEFAULT_DEVICE
+    return a
+
+
+def main(argv=None):
+    a = parse_args(argv)
 
     added, before = added_tests(a.commit)
     if not added:
@@ -217,7 +237,7 @@ def main():
     status = {}
     try:
         git("worktree", "add", "--detach", str(tree), a.commit)
-        for wanted, run in [(classes, lambda: run_server(tree, classes)), (added_ios, lambda: run_ios(tree, added_ios)),
+        for wanted, run in [(classes, lambda: run_server(tree, classes)), (added_ios, lambda: run_ios(tree, added_ios, a.device)),
                             (added_worker, lambda: run_worker(tree, added_worker))]:
             if not wanted:
                 continue
