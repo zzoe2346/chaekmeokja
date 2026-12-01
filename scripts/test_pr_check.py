@@ -511,6 +511,11 @@ FEEL_JSON_FILES = [
 DIFF_ACCEPT = "Accept: application/vnd.github.diff"
 
 
+# GitHub가 PR 본문·제목에서 같은 이름을 바꿔 주는 꼴: `\u0000` → `\^@`(PR #525 본문을 API로 고쳐 읽어 본 값)
+FEEL_V20_IN_BODY = ("FEEL V20 memo에 NUL 문자(\\^@)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
+                    "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
+
+
 class GitHubFilesTest(unittest.TestCase):
     """GitHub.files()가 patch를 원문 diff에서 읽는지. gh는 가짜로 바꿔 끼운다(네트워크 없음)"""
 
@@ -563,6 +568,55 @@ class GitHubFilesTest(unittest.TestCase):
         d["files"] = files
         run(d)
 
+
+    def feel_pr(self, body_name):
+        r"""원문 diff로 읽은 files + 본문 Verification 표의 이름 하나 + JUnit은 소스 글자(`\u0000`) 꼴로 passed"""
+        files, _ = self.files()
+        d = base()
+        d["files"] = files
+        d["commits"] = [
+            {"sha": "t" * 40, "subject": "test: 감상 NUL 인수 테스트 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_TEST, "status": "modified"}]},
+            {"sha": "i" * 40, "subject": "feat: 감상 NUL 거절 (SEO-206)", "parents": 1,
+             "files": [{"filename": FEEL_MAIN, "status": "added"}]},
+        ]
+        d["pr"]["body"] = BODY.replace("| 내 책장이 보인다 | `내 책장 → 200` |",
+                                       "| NUL memo는 422 | `%s` |" % body_name)
+        d["junit"] = [["com.chaekmeokja.acceptance.highlightmysentences.FeelEdgeTest", FEEL_V20, "passed"]]
+        return run(d)
+
+    def test_body_name_as_github_gives_it_is_found(self):
+        r"""PR #525 pr-check 로그에서 본 입력: GitHub가 본문의 `\u0000`을 `\^@`로 바꿔 줘 표의 이름이
+        더한 테스트(원문 diff, `\u0000`)·JUnit 이름(`\u0000`)과 어긋났다
+        (`NOTE verification 테스트 없이 확인한 줄(사람이 본다)`)"""
+        res, _ = self.feel_pr(FEEL_V20_IN_BODY)
+        self.assertEqual(lines(res, "FAIL", "verification"), [], res.lines)
+        self.assertEqual(res.verdict(), "success", res.lines)
+
+    def test_body_name_with_other_control_char_still_fails(self):
+        r"""대조군: 본문 이름이 다른 글자(`\^A`, 곧 `\u0001`)를 가리키면 그 테스트는 이 PR이 더한 것이 아니라 FAIL이다"""
+        res, _ = self.feel_pr(FEEL_V20_IN_BODY.replace("(\\^@)", "(\\^A)"))
+        self.assertTrue(lines(res, "FAIL", "verification"), res.lines)
+        self.assertEqual(res.verdict(), "failure", res.lines)
+
+
+class GitHubTextTest(unittest.TestCase):
+    r"""github_text: 이름 안의 `\u00XX`(XX가 00~1f)를 GitHub가 본문·제목에서 바꿔 주는 꼴 `\^` + chr(0x40+XX)로 바꾼다.
+    값은 PR #525 본문을 API로 고쳐 읽어 본 실험에서 왔다"""
+
+    def test_control_escapes_become_caret_form(self):
+        g = pr_check.github_text
+        self.assertEqual(g("NUL(\\u0000)"), "NUL(\\^@)")
+        self.assertEqual(g("SOH(\\u0001)"), "SOH(\\^A)")
+        self.assertEqual(g("US(\\u001F)"), "US(\\^_)")
+        self.assertEqual(g("US(\\u001f)"), "US(\\^_)")
+        self.assertEqual(g(FEEL_V20), FEEL_V20_IN_BODY)
+
+    def test_other_text_is_unchanged(self):
+        r"""대조군: `\u007f`, 보통 글자, `\x`·`\n` 글, 보통 이름, 이미 `\^@`인 글은 그대로"""
+        g = pr_check.github_text
+        for text in ("DEL(\\u007f)", "A", "é", "\\x", "\\n", "내 책장 → 200", "NUL(\\^@)", FEEL_V20_IN_BODY):
+            self.assertEqual(g(text), text, text)
 
 class MainTest(unittest.TestCase):
     """명령으로 돌렸을 때: 종료 코드, --apply로 라벨·상태, --merge 조건"""
