@@ -74,15 +74,11 @@ struct ReadingView: View {
         } message: {
             Text(model.cancelConfirmMessage)
         }
-        .alert(
-            model.cancelErrorMessage ?? "",
-            isPresented: Binding(
-                get: { model.cancelErrorMessage != nil }, set: { if !$0 { model.dismissCancelError() } })
-        ) {
-            Button(String(localized: .readingClose), role: .cancel) { model.dismissCancelError() }
-        }
         .task { await model.onAppear() }
         .task { await model.watchUploads() }
+        #if DEBUG
+            .screenFailingAction(when: model.session != nil) { await model.confirmCancel() }
+        #endif
         .fullScreenCover(
             item: Binding(get: { model.capture.map(CapturePresentation.init) }, set: { _ in })
         ) { presentation in
@@ -111,7 +107,14 @@ struct ReadingView: View {
                 .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
         }
-        Button(action: { model.openCamera() }) {
+        // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄(SEO-230). 다음 동작(찍기, 다시 취소)이 지운다.
+        if let cancelError = model.cancelErrorMessage {
+            DSInlineError(cancelError, alignment: .center)
+        }
+        Button(action: {
+            model.dismissCancelError()
+            model.openCamera()
+        }) {
             Label(String(localized: .readingTakePhoto), systemImage: "camera.fill")
                 .padding(.horizontal, DSSpacing.s6)
         }

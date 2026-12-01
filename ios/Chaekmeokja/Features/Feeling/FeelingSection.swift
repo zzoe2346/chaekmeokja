@@ -61,14 +61,28 @@ struct FeelingSection: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { Task { await editor.saveMemo() } }
         }
-        .alert(editor.error ?? "", isPresented: $editor.isErrorPresented) {
-            Button(String(localized: .highlightDismiss), role: .cancel) {}
-        }
     }
 
     private func subtitle(_ key: LocalizedStringResource) -> some View {
         Text(key)
             .dsTextStyle(.sectionTitle)
             .foregroundStyle(DSColor.inkSecondary)
+    }
+}
+
+/// 감상 저장 실패 띠(SEO-230). 알림창 대신 화면 아래에 뜬다. `FeelingSection`을 담은 목록에 붙인다.
+private struct FeelingErrorToast: ViewModifier {
+    @Bindable var editor: FeelingEditor
+
+    func body(content: Content) -> some View {
+        content
+            .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
+    }
+}
+
+extension View {
+    /// 감상 저장 실패를 화면 아래 띠로 보인다.
+    func feelingErrorToast(_ editor: FeelingEditor) -> some View {
+        modifier(FeelingErrorToast(editor: editor))
     }
 }

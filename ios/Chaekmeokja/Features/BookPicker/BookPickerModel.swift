@@ -20,6 +20,8 @@ final class BookPickerModel {
     private(set) var isStarting = false
     /// 시트 위 문구(404, 연결 실패, 5xx).
     private(set) var message: String?
+    /// 읽는 책 첫 쪽을 받지 못했고 보일 책이 없다. "책을 불러오지 못했어요" 아래에 "다시 해 보기"를 보인다(SEO-230).
+    private(set) var isLoadFailed = false
 
     /// 시트 안 스택에 쌓는 화면.
     enum Route: Hashable {
@@ -89,9 +91,13 @@ final class BookPickerModel {
         isLoadingReading = true
         defer { isLoadingReading = false }
         guard let page = try? await store.loadBooks(status: .reading, cursor: nil, limit: Self.pageSize) else {
-            if lastReadBook == nil, readingBooks.isEmpty { message = String(localized: .bookPickerLoadFailed) }
+            if lastReadBook == nil, readingBooks.isEmpty {
+                message = String(localized: .bookPickerLoadFailed)
+                isLoadFailed = true
+            }
             return
         }
+        isLoadFailed = false
         let ids = page.items.map(\.id)
         if let first = page.items.first, first.lastReadAt != nil {
             lastReadBookId = first.id
@@ -105,6 +111,13 @@ final class BookPickerModel {
 
     /// 당겨서 새로 고침.
     func refresh() async {
+        message = nil
+        await reloadReading()
+    }
+
+    /// 불러오기 실패의 "다시 해 보기".
+    func retry() async {
+        guard !isLoadingReading else { return }
         message = nil
         await reloadReading()
     }

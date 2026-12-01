@@ -9,6 +9,10 @@ final class AppModel {
     private(set) var state: AppState = .launching {
         didSet { stateDidChange(from: oldValue) }
     }
+    /// `.launchFailed`가 연결 실패(시간 초과 포함) 때문인지.
+    private(set) var isLaunchFailedOffline = false
+    /// 시작 실패 화면 본문. 연결 실패면 "인터넷에 연결되어 있지 않아요", 그 밖은 "잠시 뒤에 다시 해 주세요"(SEO-230).
+    var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
     /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
@@ -188,7 +192,7 @@ final class AppModel {
             configStore.saveConfig(config)
         } catch {
             guard let stored = configStore.loadConfig() else {
-                state = .launchFailed
+                failLaunch(error)
                 return
             }
             config = stored
@@ -539,10 +543,25 @@ final class AppModel {
         } catch APIError.network {
             // 이미 지금 버전을 확인한 사용자만 오프라인 서재로 간다.
             userID = configStore.loadUserID()
-            enter(configStore.loadConfirmedAgreements() == config.agreements ? .main : .launchFailed)
+            if configStore.loadConfirmedAgreements() == config.agreements {
+                enter(.main)
+            } else {
+                isLaunchFailedOffline = true
+                enter(.launchFailed)
+            }
         } catch {
-            state = .launchFailed
+            failLaunch(error)
         }
+    }
+
+    /// 시작 실패. 연결 실패(시간 초과 포함)인지 적어 두어 시작 실패 화면이 연결 문구를 보이게 한다(SEO-230).
+    private func failLaunch(_ error: any Error) {
+        if case APIError.network = error {
+            isLaunchFailedOffline = true
+        } else {
+            isLaunchFailedOffline = false
+        }
+        state = .launchFailed
     }
 
     private func enter(_ next: AppState) {

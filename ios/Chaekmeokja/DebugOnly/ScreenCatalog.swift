@@ -55,6 +55,18 @@
             .init(group: "알림창과 안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),
             .init(group: "알림창과 안내", title: "해보기 지움, 실행 취소", screen: .actions, state: .deletedToast),
 
+            .init(group: "화면 안 오류", title: "독서 취소 실패", screen: .reading, state: .cancelFailed),
+            .init(group: "화면 안 오류", title: "문장 상세 지우기 실패", screen: .highlight, state: .deleteFailed),
+            .init(group: "화면 안 오류", title: "책 상세 지우기 실패", screen: .book, state: .deleteFailed),
+            .init(group: "화면 안 오류", title: "해보기 상세 지우기 실패", screen: .action, state: .deleteFailed),
+            .init(group: "화면 안 오류", title: "해보기 탭 지우기 실패", screen: .actions, state: .deleteFailed),
+            .init(group: "화면 안 오류", title: "계정 지우기 실패", screen: .accountDelete, state: .deleteFailed),
+            .init(group: "화면 안 오류", title: "책 상세 문장 칸 실패", screen: .book, state: .highlightsFailed),
+            .init(group: "화면 안 오류", title: "책 상세 404", screen: .book, state: .notFound),
+            .init(group: "화면 안 오류", title: "해보기 상세 404", screen: .action, state: .notFound),
+            .init(group: "화면 안 오류", title: "책 고르기 불러오기 실패", screen: .bookPicker, state: .failed),
+            .init(group: "화면 안 오류", title: "시작 실패(서버 오류)", screen: .launchFailed, state: .failed),
+
             .init(group: "세션", title: "독서 중", screen: .reading),
             .init(group: "세션", title: "촬영", screen: .capture),
             .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),

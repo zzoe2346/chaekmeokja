@@ -16,6 +16,11 @@ struct BookPickerSheet: View {
                         Text(message)
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
+                        // 읽는 책을 하나도 못 받았을 때만 "다시 해 보기"(SEO-230). 당겨서 새로 고침도 그대로 된다.
+                        if model.isLoadFailed {
+                            Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retry() } }
+                                .dsCapsule()
+                        }
                     }
                 }
                 if let book = model.lastReadBook {

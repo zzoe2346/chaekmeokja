@@ -146,3 +146,60 @@ enum ScreenStateFixtures {
         )
     }
 }
+
+/// `-state deleteFailed`·`cancelFailed`·`failed`의 실패 응답(SEO-230). 부르면 늘 500을 던진다.
+enum ScreenFailure {
+    static let server = APIError.server(status: 500, code: "INTERNAL", message: "fake-server-error")
+    static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "fake-not-found")
+}
+
+/// 책 고치기·지우기가 500.
+struct ScreenFailingBookEditAPI: BookEditAPI {
+    func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
+        -> BookDetail
+    {
+        throw ScreenFailure.server
+    }
+
+    func deleteBook(id: String) async throws {
+        throw ScreenFailure.server
+    }
+}
+
+/// 문장 고치기·지우기가 500.
+struct ScreenFailingHighlightEditAPI: HighlightEditAPI {
+    func edit(id: String, text: String, method: HighlightEditMethod) async throws -> HighlightDetail {
+        throw ScreenFailure.server
+    }
+
+    func aiCorrection(id: String) async throws -> AICorrection {
+        throw ScreenFailure.server
+    }
+
+    func delete(id: String) async throws {
+        throw ScreenFailure.server
+    }
+}
+
+/// `POST /sessions/{id}/cancel`이 500.
+struct ScreenFailingSessionCancelAPI: SessionCancelAPI {
+    func cancelSession(id: String) async throws {
+        throw ScreenFailure.server
+    }
+}
+
+/// 계정 지우기가 500.
+struct ScreenFailingAccountDeleteAPI: AccountDeleteAPI {
+    func deleteAccount(reason: DeletionReason?) async throws {
+        throw ScreenFailure.server
+    }
+
+    func discardTokens() {}
+}
+
+/// `GET /books`가 연결 실패(책 고르기 불러오기 실패).
+struct ScreenFailingBooksAPI: BooksAPI {
+    func books(status: BookStatus, cursor: String?, limit: Int?) async throws -> BookPage {
+        throw APIError.network(.notConnectedToInternet)
+    }
+}

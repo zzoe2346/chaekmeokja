@@ -225,7 +225,7 @@ final class ActionDetailModel {
             // "해봤어요"가 받아들여지면 화면이 success 햅틱을 낸다(SEO-228). 되돌리기와 실패는 내지 않는다.
             if target == .done { successFeedbackCount += 1 }
         } catch {
-            statusError = String(localized: .actionDetailStatusFailed)
+            statusError = ErrorText.message(for: error, failed: .change)
         }
     }
 
@@ -270,10 +270,10 @@ final class ActionDetailModel {
             try await store.deleteAction(id: id)
             onDeleted(id)
         } catch APIError.server(status: 404, _, _) {
-            // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "찾지 못했어요"만 보인다.
+            // 이미 없는 해보기. 되살릴 것이 없으니 띠 없이 "지운 해보기예요"만 보인다.
             loadPhase = .notFound
         } catch {
-            deleteError = String(localized: .actionDetailDeleteFailed)
+            deleteError = ErrorText.message(for: error, failed: .delete)
         }
     }
 }

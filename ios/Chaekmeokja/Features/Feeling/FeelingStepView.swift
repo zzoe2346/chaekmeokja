@@ -59,9 +59,8 @@ struct FeelingStepView: View {
                 }
             }
         }
-        .alert(editor.error ?? "", isPresented: $editor.isErrorPresented) {
-            Button(String(localized: .highlightDismiss), role: .cancel) {}
-        }
+        // 감상 저장 실패는 알림창이 아니라 아래 띠(SEO-230).
+        .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
     }
 
     private func subtitle(_ key: LocalizedStringResource) -> some View {

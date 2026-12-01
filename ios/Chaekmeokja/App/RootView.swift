@@ -13,7 +13,9 @@ struct RootView: View {
             case .updateRequired:
                 UpdateRequiredView(onUpdate: appModel.openAppStore)
             case .launchFailed:
-                LaunchFailedView(onRetry: { Task { await appModel.start() } })
+                LaunchFailedView(
+                    message: appModel.launchFailedMessage, isOffline: appModel.isLaunchFailedOffline,
+                    onRetry: { Task { await appModel.start() } })
             case .signIn:
                 SignInView(appModel: appModel)
             case .agreement:

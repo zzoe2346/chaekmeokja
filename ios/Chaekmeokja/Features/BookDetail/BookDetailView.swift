@@ -74,7 +74,6 @@ private struct BookDetailScreen: View {
 
 private struct BookDetailContent: View {
     @Bindable var model: BookDetailModel
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         phaseContent
@@ -106,6 +105,9 @@ private struct BookDetailContent: View {
             } message: { alert in
                 Text(alert.message)
             }
+            #if DEBUG
+                .screenFailingAction(when: model.phase == .loaded) { await model.confirmDelete() }
+            #endif
     }
 
     /// 더 보기 메뉴(`v2-BookMenu`).
@@ -128,10 +130,8 @@ private struct BookDetailContent: View {
         case .loading:
             DSLoadingState()
         case .notFound:
-            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "questionmark.circle") {
-                Button(String(localized: .bookDetailBack)) { dismiss() }
-                    .dsPrimary()
-            }
+            // 버튼 없이 뒤로 가기로 나간다(SEO-230).
+            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "trash")
         case .failed:
             LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
         case .loaded:
@@ -163,6 +163,11 @@ private struct BookDetailContent: View {
 
     private var loaded: some View {
         List {
+            // 지우기·상태 바꾸기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230).
+            if let error = model.deleteError ?? model.statusError {
+                DSInlineError(error)
+                    .listRowBackground(Color.clear)
+            }
             header
                 .listRowBackground(Color.clear)
                 // 책 색 머리는 아래 섹션 카드와 같은 너비(SEO-228).
@@ -279,20 +284,12 @@ private struct BookDetailContent: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             headerRow
-            if let error = model.statusError ?? model.deleteError {
-                Text(error)
-                    .dsTextStyle(.note)
-                    .foregroundStyle(DSColor.warning)
-                    // 머리 카드 안 글자와 같은 선.
-                    .padding(.horizontal, DSSpacing.s5)
-            }
         }
     }
 
+    /// 문장 칸만 실패하면 그 칸 자리에 한 줄(SEO-230).
     private var highlightsFailureText: some View {
-        Text(.bookDetailHighlightsFailed)
-            .dsTextStyle(.body)
-            .foregroundStyle(DSColor.inkSecondary)
+        DSInlineError(String(localized: .bookDetailHighlightsFailed))
     }
 
     /// 본문 동작은 캡슐. 아래 떠 있는 주 버튼이 있어 옅은 캡슐(SEO-228).

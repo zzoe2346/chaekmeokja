@@ -83,16 +83,16 @@ final class HighlightDetailModel {
     /// 쪽수 고치기 알림과 입력.
     var isPageAlertPresented = false
     var pageText = ""
-    /// 쪽수 저장 실패 알림.
-    var isPageErrorPresented = false
+    /// 쪽수 저장 실패. 내용 맨 위 `DSInlineError`로 보인다(SEO-230).
     private(set) var pageError: String?
+    var isPageErrorPresented: Bool { pageError != nil }
     private var isSavingPage = false
 
     /// 지우기 확인 알림.
     var isDeleteConfirmPresented = false
-    /// 지우기 실패 알림.
-    var isDeleteErrorPresented = false
+    /// 지우기 실패. 내용 맨 위 `DSInlineError`로 보인다(SEO-230).
     private(set) var deleteError: String?
+    var isDeleteErrorPresented: Bool { deleteError != nil }
     private(set) var isDeleting = false
 
     static var deleteConfirmTitle: String { String(localized: .highlightDeleteConfirmTitle) }
@@ -332,6 +332,7 @@ final class HighlightDetailModel {
     func startPageEdit() {
         guard let detail, detail.photoId != nil else { return }
         pageText = detail.page.map(String.init) ?? ""
+        pageError = nil
         isPageAlertPresented = true
     }
 
@@ -353,6 +354,7 @@ final class HighlightDetailModel {
         guard canSavePage, let detail, let photoId = detail.photoId else { return }
         let text = pageText.trimmingCharacters(in: .whitespacesAndNewlines)
         let page = text.isEmpty ? nil : Int(text)
+        pageError = nil
         isSavingPage = true
         defer { isSavingPage = false }
         let photosAPI = photosAPI
@@ -368,8 +370,8 @@ final class HighlightDetailModel {
     }
 
     private func showPageError(_ message: String) {
+        deleteError = nil
         pageError = message
-        isPageErrorPresented = true
     }
 
     static func pageErrorMessage(_ error: any Error) -> String {
@@ -397,6 +399,8 @@ final class HighlightDetailModel {
         isDeleting = true
         defer { isDeleting = false }
         isDeleteConfirmPresented = false
+        deleteError = nil
+        pageError = nil
         // 응답을 기다리지 않고 본문을 먼저 뺀다. `DataStore`는 응답으로만 고친다(ADR 0038).
         DSMotion.perform { isRemoving = true }
         do {
@@ -404,8 +408,7 @@ final class HighlightDetailModel {
             onDismiss()
         } catch {
             DSMotion.perform { isRemoving = false }
-            deleteError = String(localized: .highlightDeleteFailed)
-            isDeleteErrorPresented = true
+            deleteError = ErrorText.message(for: error, failed: .delete)
         }
     }
 
