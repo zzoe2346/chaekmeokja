@@ -195,7 +195,7 @@ struct CopyCatalogMoveTests {
         Row("Reading/ReadingView.swift", "끝나면 문장을 뽑아 정리해요", "reading.tipAfter"),
         Row("Review/ReviewView.swift", "닫기", "review.close"),
         Row("Review/ReviewView.swift", "사진을 올리고 있어요", "review.empty.uploadingTitle"),
-        Row("Review/ReviewView.swift", "소화 중이에요", "review.digesting"),
+        Row("Review/ReviewView.swift", "소화 중이에요", "review.digesting", ko: "표시한 문장을 찾고 있어요"),
         Row(
             "Review/ReviewView.swift", #"이 페이지의 다른 문장 \(photo.otherSentenceCount)개 더 보기"#, "review.otherSentences",
             ko: "이 페이지의 다른 문장 %lld개 더 보기"),

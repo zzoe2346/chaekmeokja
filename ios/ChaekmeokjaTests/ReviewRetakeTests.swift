@@ -75,7 +75,7 @@ struct ReviewRetakeTests {
         #expect(harness.model.index == 1)
         #expect(harness.model.isReplacing(photoId: "ph_2") == false)
         #expect(harness.model.replacementImageURL(photoId: "ph_2") == nil)
-        #expect(harness.model.uploadBannerText == nil)
+        #expect(harness.model.stripCells.map(\.status) == [.done, .unreadable, .done])
 
         // 대조군: 다시 찍기를 열고 찍지 않고 닫기
         harness.model.retake()
@@ -87,7 +87,7 @@ struct ReviewRetakeTests {
         #expect(await harness.upload.queue.items().isEmpty)
         #expect(harness.model.index == 1)
         #expect(harness.model.isReplacing(photoId: "ph_2") == false)
-        #expect(harness.model.uploadBannerText == nil)
+        #expect(harness.model.stripCells.map(\.status) == [.done, .unreadable, .done])
 
         // 다시 찍기 → 흐림 카드 "그대로 쓰기"로 확정
         harness.model.retake()
@@ -110,7 +110,7 @@ struct ReviewRetakeTests {
         #expect(harness.model.replacementImageURL(photoId: "ph_1") == nil)
         let imageURL = try #require(harness.model.replacementImageURL(photoId: "ph_2"))
         #expect(FileManager.default.contents(atPath: imageURL.path) == UploadQueueFixtures.jpeg)
-        #expect(harness.model.uploadBannerText == "1장 올리는 중")
+        #expect(harness.model.stripCells.map(\.status) == [.done, .uploading, .done])
 
         let queued = await harness.upload.queue.items()
         #expect(queued.count == 1)
