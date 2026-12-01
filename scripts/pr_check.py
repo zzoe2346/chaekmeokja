@@ -599,6 +599,15 @@ def read_junit(d):
     return cases
 
 
+_CONTROL_ESCAPE = re.compile(r'\\u00([01][0-9a-fA-F])')
+
+
+def github_text(name):
+    """이름을 GitHub가 PR 본문·제목에서 주는 꼴로 맞춘다. GitHub는 글자 `\\u0000`~`\\u001f`를 캐럿 표기
+    `\\^@`~`\\^_`로 바꿔 준다(PR #525에서 확인). 원문 diff와 JUnit 결과에는 그대로 있어, 세 쪽을 이 꼴로 맞춰 비교한다"""
+    return _CONTROL_ESCAPE.sub(lambda m: "\\^" + chr(0x40 + int(m.group(1), 16)), name)
+
+
 def check_verification(res, body, files, source, ci_done):
     rows = verification_names(body)
     if rows is None:
@@ -613,7 +622,8 @@ def check_verification(res, body, files, source, ci_done):
             res.add("NOTE", "verification", "테스트 없이 확인한 줄(사람이 본다): %s" % row[:80])
     if not names:
         return
-    new = added_test_names(files)
+    names = [(row, github_text(n)) for row, n in names]
+    new = {github_text(n) for n in added_test_names(files)}
     for row, n in names:
         if n not in new:
             res.add("FAIL", "verification", "이 PR이 새로 만든 테스트가 아니다(더한 @DisplayName·@Test(\"…\")·"
@@ -626,7 +636,7 @@ def check_verification(res, body, files, source, ci_done):
     d, missing = source.junit_dir(needed)
     for m in missing:
         res.add("FAIL", "verification", m)
-    cases = read_junit(d)
+    cases = {github_text(k): v for k, v in read_junit(d).items()}
     passed = 0
     for row, n in names:
         st = cases.get(re.sub(r'\(\)$', '', n))
