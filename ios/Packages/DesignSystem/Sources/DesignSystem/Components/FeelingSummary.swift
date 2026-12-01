@@ -75,8 +75,11 @@ public struct FeelingSummary: View {
                         editButton(parts.buttonTitle)
                     }
                 }
+                // 소제목은 카드 안 글자 선(`s4`)에 맞춘다(SEO-252).
+                .padding(.horizontal, DSSpacing.s4)
             } else {
                 DSSectionHeader(title)
+                    .padding(.horizontal, DSSpacing.s4)
             }
             card(parts)
         }

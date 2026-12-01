@@ -119,7 +119,9 @@ struct ReviewCardView: View {
     }
 
     /// 해보기, 연관 있는 문장 소제목. 다른 내용 화면과 같은 소제목 부품(SEO-252).
+    /// 소제목은 카드 안 글자 선(`s4`)에 맞춘다(SEO-252, 독서 끝·문장 상세와 같은 들여쓰기).
     private func sectionTitle(_ title: String) -> some View {
         DSSectionHeader(title)
+            .padding(.horizontal, DSSpacing.s4)
     }
 }
