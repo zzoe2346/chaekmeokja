@@ -308,7 +308,7 @@ final class SettingsModel {
     }
 
     var logoutBlockedMessage: String {
-        String(localized: .settingsLogoutBlockedMessage(logoutBlockedCount ?? 0))
+        String(localized: .agreementLogoutBlockedMessage(logoutBlockedCount ?? 0))
     }
 
     func dismissLogoutBlocked() {

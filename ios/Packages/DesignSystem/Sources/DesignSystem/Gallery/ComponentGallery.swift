@@ -169,7 +169,7 @@
                         },
                         Cell("긴 문장, 단독 화면") {
                             SentenceCard(
-                                text: Sample.long, source: Sample.source, timeText: "3일 전에 먹음", placement: .standalone,
+                                text: Sample.long, source: Sample.source, timeText: "3일 전", placement: .standalone,
                                 showAllTitle: Sample.showAll)
                         },
                         Cell("내 문장 목록") {
@@ -255,7 +255,7 @@
                         },
                         Cell("쪽 모름") {
                             PhotoCell(
-                                thumbnail: nil, pageText: "쪽 모름", orderText: "2번째 사진", hint: "탭해서 원본 보기, 쪽수 고치기")
+                                thumbnail: nil, pageText: "쪽 모름", orderText: "2번째 사진", hint: "원본 보기, 쪽수 고치기")
                         },
                     ]
                 ),

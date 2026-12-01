@@ -202,7 +202,7 @@ private struct SettingsContent: View {
         // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다(QA13-23).
         .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
         .alert(
-            String(localized: .settingsLogoutBlockedTitle),
+            String(localized: .agreementUploadingTitle),
             isPresented: Binding(
                 get: { model.logoutBlockedCount != nil },
                 set: { if !$0 { model.dismissLogoutBlocked() } }

@@ -119,7 +119,7 @@ public struct Library: Sendable, Equatable, Codable {
         }
     }
 
-    /// 최근에 먹은 문장 한 줄.
+    /// 최근에 남긴 문장 한 줄.
     public struct RecentHighlight: Sendable, Equatable, Codable {
         public var id: String
         public var text: String

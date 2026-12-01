@@ -4445,17 +4445,6 @@
         }
       }
     },
-    "review.loadOffline" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "연결되면 되짚어 볼 수 있어요"
-          }
-        }
-      }
-    },
     "review.loadingSentence" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5100,7 +5089,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "문장 본문 글꼴. SIL Open Font License 1.1"
+            "value" : "문장과 제목 글꼴. SIL Open Font License 1.1"
           }
         }
       }
@@ -5123,28 +5112,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로그아웃"
-          }
-        }
-      }
-    },
-    "settings.logoutBlockedMessage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사진 %lld장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요"
-          }
-        }
-      }
-    },
-    "settings.logoutBlockedTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "올리는 중인 사진이 있어요"
           }
         }
       }
@@ -5387,6 +5354,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "인생문장"
+          }
+        }
+      }
+    },
+    "signIn.continueWithApple" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple로 계속하기"
+          }
+        }
+      }
+    },
+    "signIn.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하지 못했어요. 다시 해 주세요"
+          }
+        }
+      }
+    },
+    "signIn.tagline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요"
           }
         }
       }
