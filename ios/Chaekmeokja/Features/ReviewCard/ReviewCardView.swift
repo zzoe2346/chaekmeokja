@@ -52,9 +52,9 @@ struct ReviewCardView: View {
                     .textSelection(.enabled)
                 }
                 FeelingSummary(
-                    title: String(localized: .reviewCardFeelingTitle),
+                    title: String(localized: .feelingSectionTitle),
                     editTitle: String(localized: .reviewCardFeelingEdit),
-                    emptyTitle: String(localized: .reviewCardFeelingLeave),
+                    emptyTitle: String(localized: .reviewCardFeelingLeaveRow),
                     content: model.feelingSummary,
                     onEdit: { model.editFeeling() }
                 )
@@ -109,8 +109,12 @@ struct ReviewCardView: View {
                         .foregroundStyle(DSColor.inkTertiary)
                         .accessibilityHidden(true)
                 }
+                .padding(DSSpacing.s4)
                 .contentShape(Rectangle())
             }
+            // 연관 있는 문장도 카드 안에(SEO-252). 위 감상·해보기 카드와 같은 바탕.
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
         }
     }
 

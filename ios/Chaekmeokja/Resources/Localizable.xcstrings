@@ -4907,6 +4907,17 @@
         }
       }
     },
+    "reviewCard.feeling.leaveRow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문장에 감상 남기기"
+          }
+        }
+      }
+    },
     "reviewCard.feeling.title" : {
       "extractionState" : "manual",
       "localizations" : {
