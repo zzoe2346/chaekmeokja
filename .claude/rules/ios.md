@@ -108,8 +108,27 @@ paths:
 
 - 실기기 개발 앱: `/device`. 로컬 서버까지 띄워 "책먹자 개발"을 깔고 연다. `.env`는 사람이 먼저 만든다.
 
-- 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다.
+- 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다. `ScreenCatalog.entries`에도 `.standard` 줄 하나를 더한다(아래 "상태와 카탈로그").
 - 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.
+
+### 상태와 카탈로그
+
+`-screen <case> -state <상태>`(Debug 빌드만): 같은 화면을 다른 가짜 데이터로 연다(되짚어 보기의 섞인 사진, 빈 서재, 알림창, 띠). `-state`가 없으면 기본(`standard`). 상태 목록은 `Chaekmeokja/DebugOnly/ScreenState.swift`, 화면과 상태 짝은 `ScreenCatalog.entries`.
+
+| 무엇 | 명령 |
+| --- | --- |
+| 상태 열기 | `xcrun simctl launch --terminate-running-process '<시뮬레이터>' com.chaekmeokja.app.dev -screen review -state lowOcr` |
+| 앱 안 카탈로그 | `... -screen catalog`. 묶음별 목록에서 줄을 누르면 그 상태의 진짜 화면이 열리고, 왼쪽 가운데 "목록"으로 돌아온다 |
+| 카탈로그에서 바로 열기 | `... -screen catalog -catalogOpen review.lowOcr` (줄 id는 `<screen>.<state>`) |
+| 스크린샷 갤러리 | `scripts/screen-gallery.sh '<시뮬레이터>' build/gallery`. 상태마다 라이트·다크·가장 큰 글자를 찍어 `build/gallery/index.html` 한 장. 끝나면 시뮬레이터 모드를 찍기 전 값으로 되돌린다. `ONLY='review'`, `MODES='light'`로 거른다 |
+
+- 갤러리와 카탈로그 확인은 공용 "iPhone 17" 대신 전용 시뮬레이터(`xcrun simctl create 'iPhone 17 <이름>' com.apple.CoreSimulator.SimDeviceType.iPhone-17`)에 Debug 앱을 깔아 한다. 갤러리 스크립트가 화면 모드를 바꾼다.
+- 갤러리는 CI에서 돌리지 않는다. 사람이 필요할 때 돌리고, 아티팩트로 올려 폰에서 본다.
+- 새 상태를 더하는 법
+  1. `ScreenState`에 case 하나(주석에 무엇이 보이는지).
+  2. 가짜가 필요하면 `DebugOnly/Fakes/ScreenStateFakes.swift`에. `ScreenLaunch.makeAppModel`에서 상태로 가짜를 고르고, 화면 안 동작(띠, 안내)이 필요하면 `ScreenLaunch.openState()`에서 한다.
+  3. `ScreenCatalog.entries`에 줄 하나(묶음, 화면 문구 제목, screen, state). `ScreenCatalogTests`가 빠진 `Screen` case와 상태를 잡는다.
+  4. 열었을 때 그 상태가 보이는지 화면 모델 값으로 보는 테스트(`ScreenStateTests`).
 
 ## 빌드
 

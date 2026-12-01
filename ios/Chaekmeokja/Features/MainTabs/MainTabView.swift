@@ -4,6 +4,10 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(DataStore.self) private var dataStore
+    #if DEBUG
+        /// `-screen actions -state deletedToast`가 "실행 취소" 띠를 띄워 둔 해보기 탭 모델(SEO-222). 없으면 새로 만든다.
+        @Environment(\.screenActionListModel) private var screenActionListModel
+    #endif
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -73,7 +77,14 @@ struct MainTabView: View {
         case .highlights:
             MySentencesView()
         case .actions:
-            ActionListView(model: ActionListModel(store: dataStore))
+            ActionListView(model: actionListModel())
         }
+    }
+
+    private func actionListModel() -> ActionListModel {
+        #if DEBUG
+            if let screenActionListModel { return screenActionListModel }
+        #endif
+        return ActionListModel(store: dataStore)
     }
 }
