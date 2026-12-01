@@ -7,6 +7,7 @@ import SwiftUI
 struct ReviewView: View {
     @State private var model: ReviewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var original: OriginalImage?
     /// 직접 입력 시트. `index`가 있으면 그 자리를 고친다. 자리를 시트와 함께 넘겨야 열 때 값을 놓치지 않는다.
     @State private var manualEdit: ManualEdit?
@@ -511,7 +512,11 @@ struct ReviewView: View {
         Button(String(localized: .reviewRetake)) { model.retake() }
             .dsPrimary(fullWidth: true)
             .disabled(busy)
-        HStack(spacing: DSSpacing.s6) {
+        // 아주 큰 글자에서는 두 글자 버튼을 위아래로 둔다(한 줄에 두면 버튼 글자가 쪼개진다).
+        let choices =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DSSpacing.s2)) : AnyLayout(HStackLayout(spacing: DSSpacing.s6))
+        choices {
             Button(String(localized: .reviewManualInput)) { startManualInput() }
                 .dsText()
                 .disabled(busy || !model.canAddManualText)

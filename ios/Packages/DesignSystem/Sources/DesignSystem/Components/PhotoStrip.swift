@@ -126,6 +126,8 @@ public struct PhotoStrip<Thumbnail: View>: View {
     private func badge(_ cell: CellParts) -> some View {
         Image(systemName: cell.badgeSymbol)
             .font(.caption2.weight(.bold))
+            // 칸과 동그라미는 크기가 정해져 있어 기호도 글자 크기를 따라 커지지 않게 둔다(읽는 값은 칸 라벨이 맡는다).
+            .dynamicTypeSize(.large)
             .foregroundStyle(cell.badgeColor == .brand || cell.badgeColor == .warning ? DSColor.onBrand : DSColor.ink)
             .frame(width: Self.badgeSize, height: Self.badgeSize)
             .background(badgeFill(cell), in: .circle)
