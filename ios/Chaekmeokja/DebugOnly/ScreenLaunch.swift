@@ -102,7 +102,8 @@
                 await actionListModel.delete(id: "act_1")
             case .duplicate:
                 await showDuplicate()
-            case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit:
+            case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
+                .morePending, .finishedBook:
                 break
             }
         }
@@ -220,6 +221,7 @@
                 switch state {
                 case .empty: .success(LibraryFixtures.empty(readingBookTotal: 0))
                 case .failed: .failure(LibraryFixtures.offline)
+                case .morePending: .success(ScreenStateFixtures.morePendingLibrary)
                 default: .success(LibraryFixtures.full())
                 }
             let review: SessionReview =
@@ -268,8 +270,9 @@
                 bookDetailAPI: FakeBookDetailAPI(
                     .success(
                         BookDetailFixtures.book(
+                            status: state == .finishedBook ? .finished : .reading,
                             highlightCount: highlights.count, actionCount: todos.count,
-                            sessions: BookDetailFixtures.sessions(from: 1, count: 2)))
+                            sessions: BookDetailFixtures.sessions(from: 1, count: state == .finishedBook ? 5 : 2)))
                 ),
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),

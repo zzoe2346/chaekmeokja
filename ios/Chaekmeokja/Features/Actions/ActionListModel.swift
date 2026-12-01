@@ -115,6 +115,16 @@ final class ActionListModel {
     var doneHeader: String { String(localized: .actionListDoneHeader(counts.done)) }
     /// 해본 것 머리 오른쪽 숫자 "N개".
     var doneCountText: String { String(localized: .actionListDoneCount(counts.done)) }
+    /// 해본 것 펼침 줄을 VoiceOver가 읽는 값(SEO-228).
+    var doneAccessibilityValue: String {
+        isDoneExpanded ? Self.disclosureCopy.expanded : Self.disclosureCopy.collapsed
+    }
+
+    /// 펼침 줄을 VoiceOver가 읽는 문구.
+    static var disclosureCopy: DSDisclosureRow.Copy {
+        DSDisclosureRow.Copy(
+            expanded: String(localized: .actionListExpanded), collapsed: String(localized: .actionListCollapsed))
+    }
 
     var emptyState: Message? {
         guard phase == .loaded, counts.todo == 0, counts.done == 0 else { return nil }

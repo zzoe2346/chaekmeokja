@@ -65,8 +65,11 @@ private struct SettingsContent: View {
                 Section {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
-                        Button(String(localized: .settingsOpenSystemSettings)) { model.openNotificationSettings() }
-                            .dsText()
+                        // 본문 동작은 캡슐(SEO-228).
+                        Button(String(localized: .settingsOpenSystemSettings), systemImage: "gearshape") {
+                            model.openNotificationSettings()
+                        }
+                        .dsCapsule()
                     }
                     .padding(.vertical, DSSpacing.s1)
                 }
