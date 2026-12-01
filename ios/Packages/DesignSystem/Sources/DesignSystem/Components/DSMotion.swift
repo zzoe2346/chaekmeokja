@@ -13,8 +13,6 @@ public enum DSMotion {
     public static var standard: Animation { .spring(duration: 0.5, bounce: 0.15) }
     /// 큰 덩어리가 옆으로 바뀜. 시트 안 장 넘김, 되짚어 보기 사진 넘김. 조금 느리고 부드럽게.
     public static var gentle: Animation { .spring(duration: 0.6, bounce: 0.1) }
-    /// 작은 그림이 톡 떨어지거나 튀어나옴. 탭 제목 그림(책 쌓기, 해보기 배지)에만 쓴다. 끝에서 눈에 띄게 튕긴다.
-    public static var bounce: Animation { .spring(duration: 0.42, bounce: 0.4) }
     /// 동작 줄이기에서 모든 움직임 대신 쓰는 흐려짐.
     public static var fade: Animation { .easeInOut(duration: 0.2) }
 
