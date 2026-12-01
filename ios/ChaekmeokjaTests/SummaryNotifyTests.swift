@@ -25,7 +25,7 @@ struct SummaryNotifyTests {
 
         #expect(harness.summaryAPI.calls == ["se_1", "se_1"])
         #expect(harness.model.phase == .loaded)
-        #expect(harness.model.titleText == "오늘 먹은 문장 2개")
+        #expect(harness.model.titleText == "남긴 문장 2개")
         #expect(harness.meAPI.callCount == 1)
         #expect(harness.model.isNotifyAskPresented)
 

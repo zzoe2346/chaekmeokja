@@ -296,7 +296,7 @@ struct ActionSuggestFinishTests {
         inProgress.model.toggle("sg_1")
         await inProgress.model.save()
         await ActionSuggestWaiting.until { inProgress.model.banner != nil }
-        #expect(inProgress.model.banner == "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요")
+        #expect(inProgress.model.banner == "해볼 것을 고르고 있어요. 잠시만 기다려 주세요")
         #expect(ActionFinishSetup.selectedIds(inProgress.model) == ["sg_1"])
         #expect(inProgress.closes.notices.isEmpty)
         #expect(inProgress.routes.routes.isEmpty)

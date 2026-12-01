@@ -92,7 +92,7 @@ struct ReadingFlowComponentsSourceTests {
     }
 
     @Test(
-        "SEO-204 V5 Reading·Summary·ActionSuggest·BookPicker·Capture·Review·Session 폴더와 BookAddView의 .swift(주석 뺌) → .font(. 0번, .system(size: 0번, ReadingView에 .dsTextStyle(.number) 1번 이상, timerSize 0번. 대조군: 읽은 파일 15개 이상, DSTextStyle.swift에서 .font(.를 찾음"
+        "SEO-204 V5 Reading·Summary·ActionSuggest·BookPicker·Capture·Review·Session 폴더와 BookAddView의 .swift(주석 뺌) → .font(. 0번, .system(size: 0번, ReadingView에 .dsTextStyle(.timer) 1번 이상, timerSize 0번. 대조군: 읽은 파일 15개 이상, DSTextStyle.swift에서 .font(.를 찾음"
     )
     func readingFlowUsesTextStyles() throws {
         let features = CopySupport.featuresURL
@@ -114,7 +114,7 @@ struct ReadingFlowComponentsSourceTests {
         #expect(violations.isEmpty, "\(violations.joined(separator: "\n"))")
 
         let reading = try #require(try DSSource.feature(named: "ReadingView.swift"), "ReadingView.swift를 하나만 찾아야 한다")
-        #expect(DSSource.count(of: ".dsTextStyle(.number)", in: reading) >= 1)
+        #expect(DSSource.count(of: ".dsTextStyle(.timer)", in: reading) >= 1)
         #expect(DSSource.wordCount(of: "timerSize", in: reading) == 0)
 
         // 대조군: 같은 셈이 글자 역할을 정의하는 곳에서는 글꼴 지정을 찾는다.

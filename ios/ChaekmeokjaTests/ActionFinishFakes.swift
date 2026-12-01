@@ -6,7 +6,7 @@ import Foundation
 /// 해보기 제안(S10)의 고르기·저장·고치기 테스트가 쓰는 도우미.
 enum ActionFinishSetup {
     static let saveFailedBanner = "저장하지 못했어요. 다시 해 주세요"
-    static let inProgressBanner = "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
+    static let inProgressBanner = "해볼 것을 고르고 있어요. 잠시만 기다려 주세요"
 
     /// 제안 slot 1·2·3을 띄운 화면. finish 응답은 `finish` 순서대로 준다.
     @MainActor
