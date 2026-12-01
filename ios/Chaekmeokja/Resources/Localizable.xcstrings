@@ -2168,6 +2168,17 @@
         }
       }
     },
+    "error.failed.complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마치지 못했어요. 다시 해 주세요"
+          }
+        }
+      }
+    },
     "error.failed.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2197,17 +2208,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "고치지 못했어요. 다시 해 주세요"
-          }
-        }
-      }
-    },
-    "error.failed.finish" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마치지 못했어요. 다시 해 주세요"
           }
         }
       }
@@ -4209,7 +4209,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소화가 끝나면 마칠 수 있어요"
+            "value" : "다 읽으면 마칠 수 있어요"
           }
         }
       }
@@ -4280,35 +4280,13 @@
         }
       }
     },
-    "review.digestProgress" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld장 중 %2$lld장"
-          }
-        }
-      }
-    },
-    "review.digestTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소화 중"
-          }
-        }
-      }
-    },
     "review.digesting" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소화 중이에요"
+            "value" : "표시한 문장을 찾고 있어요"
           }
         }
       }
@@ -4550,7 +4528,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭해서 원본 보기"
+            "value" : "원본 보기"
           }
         }
       }
@@ -4687,6 +4665,61 @@
         }
       }
     },
+    "review.strip.cell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld번째 사진, %2$@"
+          }
+        }
+      }
+    },
+    "review.strip.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 읽음"
+          }
+        }
+      }
+    },
+    "review.strip.reading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽는 중"
+          }
+        }
+      }
+    },
+    "review.strip.unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "못 읽음"
+          }
+        }
+      }
+    },
+    "review.strip.uploading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "올리는 중"
+          }
+        }
+      }
+    },
     "review.tagManual" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4737,7 +4770,18 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?"
+            "value" : "사진이 흐려서 표시한 문장을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "review.unreadable.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@쪽, %2$lld번째 사진"
           }
         }
       }
@@ -4749,28 +4793,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "글자를 잘 읽지 못했어요"
-          }
-        }
-      }
-    },
-    "review.uploadBannerDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "연결되면 찍은 순서 자리에 들어가요"
-          }
-        }
-      }
-    },
-    "review.uploadingCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld장 올리는 중"
           }
         }
       }

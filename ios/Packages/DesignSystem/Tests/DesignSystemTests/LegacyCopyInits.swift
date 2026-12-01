@@ -118,14 +118,3 @@ extension PhotoCell where Thumbnail == AnyView {
         )
     }
 }
-
-extension ProgressBanner {
-    init(done: Int, total: Int) {
-        self.init(
-            done: done,
-            total: total,
-            title: "소화 중",
-            countText: { total, shown in "\(total)장 중 \(shown)장" }
-        )
-    }
-}

@@ -36,10 +36,10 @@ struct ReviewLoadTests {
         #expect(harness.model.index == 0)
         #expect(harness.model.current?.photoId == "ph_1")
         #expect(harness.model.positionText == "1 / 3")
-        #expect(harness.model.progressText == "3장 중 2장")
-        #expect(harness.model.uploadBannerText == nil)
+        #expect(harness.model.stripCells.map(\.status) == [.done, .unreadable, .reading])
+        #expect(harness.model.stripCells.count == 3)
         #expect(harness.model.canComplete == false)
-        #expect(harness.model.completeHint == "소화가 끝나면 마칠 수 있어요")
+        #expect(harness.model.completeHint == "다 읽으면 마칠 수 있어요")
 
         // 대조군: 다시 부른 응답에서 processing → ready. 서버 progress는 registered까지 세어 3 / 4다
         reviewAPI.script(
@@ -60,8 +60,8 @@ struct ReviewLoadTests {
         #expect(harness.model.photos.map(\.photoId) == ["ph_1", "ph_2", "ph_3"])
         #expect(harness.model.photos.map(\.status) == [.ready, .lowOcr, .ready])
         #expect(harness.model.positionText == "1 / 3")
-        #expect(harness.model.progressText == nil)
-        #expect(harness.model.uploadBannerText == nil)
+        #expect(harness.model.stripCells.map(\.status) == [.done, .unreadable, .done])
+        #expect(harness.model.stripCells.count == 3)
         #expect(harness.model.canComplete == true)
         #expect(harness.model.completeHint == nil)
     }
@@ -92,7 +92,7 @@ struct ReviewLoadTests {
         await harness.model.onAppear()
 
         #expect(harness.model.loadState == .loaded)
-        #expect(harness.model.uploadBannerText == "1장 올리는 중")
+        #expect(harness.model.stripCells.map(\.status) == [.done, .uploading])
         #expect(harness.model.canComplete == false)
         #expect(harness.model.completeHint == "다 올라가면 마칠 수 있어요. 닫아도 이어서 하기에 남아요")
 
@@ -118,7 +118,7 @@ struct ReviewLoadTests {
         await control.model.onAppear()
 
         #expect(control.model.loadState == .loaded)
-        #expect(control.model.uploadBannerText == nil)
+        #expect(control.model.stripCells.map(\.status) == [.done])
         #expect(control.model.canComplete == true)
         #expect(control.model.completeHint == nil)
     }
