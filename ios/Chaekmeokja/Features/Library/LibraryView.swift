@@ -38,13 +38,6 @@ struct LibraryView: View {
                         Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
                     }
                 }
-                #if DEBUG
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            NavigationLink("컴포넌트 보기") { ComponentGallery() }
-                        }
-                    }
-                #endif
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { model.bookDidChange() })
