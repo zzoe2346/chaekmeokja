@@ -502,5 +502,109 @@ class WorkerCiChangesTest(unittest.TestCase):
         self.assertEqual(self.outputs([".github/workflows/worker-ci.yml"], with_project=False), {"worker": "false"})
 
 
+class NulEscapeNameTest(unittest.TestCase):
+    """PR #506(SEO-206)에서 표에서 뺀 이름: 소스 `(\\u0000)`은 JUnit 결과처럼 `(\u0000)` 글자로 읽는다(NUL로 풀지 않는다)."""
+
+    def test_nul_escape_is_read_as_text(self):
+        t = load("test_names")
+        line = ('\t@DisplayName("FEEL V20 memo에 NUL 문자(\\\\u0000)가 든 PUT → 422 VALIDATION_FAILED, '
+                'details.fields.memo, 있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")')
+        name = t.display_name(line)
+        self.assertEqual(name, "FEEL V20 memo에 NUL 문자(\\u0000)가 든 PUT → 422 VALIDATION_FAILED, "
+                               "details.fields.memo, 있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
+        self.assertNotIn("\0", name)
+
+
+class RedDeviceTest(unittest.TestCase):
+    """red_check의 iOS 기기. 병렬 워커가 전용 시뮬레이터를 쓰도록 `--device`나 RED_CHECK_DEVICE로 받는다.
+    안 주면 지금처럼 iPhone 17이다(SEO-216)."""
+
+    def setUp(self):
+        self.rc = load("red_check")
+
+    def parse(self, argv, env_device=None):
+        with unittest.mock.patch.dict(os.environ):
+            os.environ.pop("RED_CHECK_DEVICE", None)
+            if env_device is not None:
+                os.environ["RED_CHECK_DEVICE"] = env_device
+            return self.rc.parse_args(argv)
+
+    def test_default_device_is_iphone_17(self):
+        a = self.parse(["abc1234"])
+        self.assertEqual((a.commit, a.json, a.device), ("abc1234", False, "iPhone 17"))
+
+    def test_device_from_flag(self):
+        a = self.parse(["abc1234", "--device", "iPhone 16e", "--json"])
+        self.assertEqual((a.commit, a.json, a.device), ("abc1234", True, "iPhone 16e"))
+
+    def test_device_from_env(self):
+        self.assertEqual(self.parse(["abc1234"], env_device="iPhone 17 Pro").device, "iPhone 17 Pro")
+
+    def test_flag_wins_over_env(self):
+        self.assertEqual(self.parse(["abc1234", "--device", "iPhone 16e"], env_device="iPhone 17 Pro").device,
+                         "iPhone 16e")
+
+    def test_ios_test_cmd_uses_device(self):
+        cmd = self.rc.ios_test_cmd("iPhone 16e")
+        self.assertEqual(cmd[cmd.index("-destination") + 1], "platform=iOS Simulator,name=iPhone 16e")
+        # 대조군: 기기만 바뀌고 나머지는 지금 명령과 같다. 기본 기기면 지금 명령 그대로다
+        self.assertEqual(self.rc.ios_test_cmd("iPhone 17"), self.rc.IOS_TEST_CMD)
+        rest = [x for x in cmd if x != "platform=iOS Simulator,name=iPhone 16e"]
+        self.assertEqual(rest, [x for x in self.rc.IOS_TEST_CMD if x != "platform=iOS Simulator,name=iPhone 17"])
+
+    def xcodebuild_destination(self, **kw):
+        seen = []
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ios" / "Chaekmeokja.xcodeproj").mkdir(parents=True)
+
+            def fake_run(cmd, **_):
+                seen.append(list(cmd))
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            with unittest.mock.patch.object(self.rc.shutil, "which", lambda _: "/usr/bin/xcodebuild"), \
+                    unittest.mock.patch.object(self.rc.subprocess, "run", fake_run):
+                self.rc.run_ios(Path(d), [("S", "IOS-01 V1 x")], **kw)
+        builds = [c for c in seen if c and c[0] == "xcodebuild"]
+        self.assertEqual(len(builds), 1, seen)
+        return builds[0][builds[0].index("-destination") + 1]
+
+    def test_run_ios_uses_given_device(self):
+        self.assertEqual(self.xcodebuild_destination(device="iPhone 16e"), "platform=iOS Simulator,name=iPhone 16e")
+
+    def test_run_ios_default_device(self):
+        """대조군: 기기를 안 넘기면 지금처럼 iPhone 17"""
+        self.assertEqual(self.xcodebuild_destination(), "platform=iOS Simulator,name=iPhone 17")
+
+    def main_device(self, argv, env_device=None):
+        """명령으로 돌렸을 때 run_ios가 받은 기기. git·테스트 실행은 가짜로 바꿔 끼운다"""
+        got = []
+
+        def fake_run_ios(tree, added, device="iPhone 17"):
+            got.append(device)
+            return {key: "red" for key in added}, None
+
+        added = [("RootModelTests", "IOS-01 V7 루트 화면 제목")]
+        with unittest.mock.patch.dict(os.environ), \
+                unittest.mock.patch.object(sys, "argv", ["red_check.py"] + argv), \
+                unittest.mock.patch.object(self.rc, "added_tests", lambda commit: (added, {})), \
+                unittest.mock.patch.object(self.rc, "git", lambda *a: ""), \
+                unittest.mock.patch.object(self.rc.subprocess, "run",
+                                           lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", "")), \
+                unittest.mock.patch.object(self.rc, "run_ios", fake_run_ios), \
+                contextlib.redirect_stdout(open(os.devnull, "w")):
+            os.environ.pop("RED_CHECK_DEVICE", None)
+            if env_device is not None:
+                os.environ["RED_CHECK_DEVICE"] = env_device
+            code = self.rc.main()
+        self.assertEqual(code, 0)
+        return got
+
+    def test_main_passes_device_to_ios_run(self):
+        self.assertEqual(self.main_device(["abc1234", "--json", "--device", "iPhone 16e"]), ["iPhone 16e"])
+        self.assertEqual(self.main_device(["abc1234", "--json"], env_device="iPhone 17 Pro"), ["iPhone 17 Pro"])
+        # 대조군: 둘 다 없으면 iPhone 17
+        self.assertEqual(self.main_device(["abc1234", "--json"]), ["iPhone 17"])
+
+
 if __name__ == "__main__":
     unittest.main()
