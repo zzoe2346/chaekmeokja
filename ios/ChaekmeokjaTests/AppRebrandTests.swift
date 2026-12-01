@@ -25,17 +25,17 @@ struct AppRebrandTests {
         #expect(Self.setting("INFOPLIST_KEY_CFBundleDisplayName", in: debug) == "인생문장 개발")
     }
 
-    // MARK: - Done when 2: 아이콘 K7
+    // MARK: - Done when 2: 아이콘 (두 줄 "인생 / 문장.", PR #538)
 
     @Test(
-        "SEO-200 V2 AppIcon.icon → 바탕 automatic-gradient #2f6b4f, 묶음 하나·층 하나, 층 fill.solid 흰색, specular true, shadow neutral 0.5, 층 image-name 파일이 Assets/에 있음"
+        "SEO-200 V2 AppIcon.icon → 바탕 automatic-gradient #111111, 묶음 하나·층 셋(인생, 문장, 점), 인생·문장 fill.solid 흰색, 점 #4fa476, specular true, shadow neutral 0.5, 층마다 image-name 파일이 Assets/에 있음"
     )
-    func iconIsK7() throws {
+    func iconIsTwoLineWordmark() throws {
         let icon = try #require(
             try JSONSerialization.jsonObject(with: Data(Self.read(Self.iconJSON).utf8)) as? [String: Any])
 
         let fill = try #require(icon["fill"] as? [String: Any])
-        #expect(fill["automatic-gradient"] as? String == "extended-srgb:0.18431,0.41961,0.30980,1.00000")
+        #expect(fill["automatic-gradient"] as? String == "extended-srgb:0.06667,0.06667,0.06667,1.00000")
 
         let groups = try #require(icon["groups"] as? [[String: Any]])
         #expect(groups.count == 1)
@@ -46,14 +46,21 @@ struct AppRebrandTests {
         #expect(shadow["opacity"] as? Double == 0.5)
 
         let layers = try #require(group["layers"] as? [[String: Any]])
-        #expect(layers.count == 1)
-        let layer = try #require(layers.first)
-        let layerFill = try #require(layer["fill"] as? [String: Any])
-        #expect(layerFill["solid"] as? String == "extended-srgb:1.00000,1.00000,1.00000,1.00000")
+        #expect(layers.map { $0["name"] as? String } == ["인생", "문장", "점"])
+        let solids = layers.map { ($0["fill"] as? [String: Any])?["solid"] as? String }
+        #expect(
+            solids == [
+                "extended-srgb:1.00000,1.00000,1.00000,1.00000",
+                "extended-srgb:1.00000,1.00000,1.00000,1.00000",
+                "extended-srgb:0.30980,0.64314,0.46275,1.00000",
+            ])
 
-        let imageName = try #require(layer["image-name"] as? String)
         let assets = Self.iosRoot.appendingPathComponent("Chaekmeokja/Resources/AppIcon.icon/Assets")
-        #expect(FileManager.default.fileExists(atPath: assets.appendingPathComponent(imageName).path), "\(imageName)")
+        for layer in layers {
+            let imageName = try #require(layer["image-name"] as? String)
+            #expect(
+                FileManager.default.fileExists(atPath: assets.appendingPathComponent(imageName).path), "\(imageName)")
+        }
     }
 
     /// 아이콘 그림(Done when 3에서 AppLogo가 곧 아이콘 그림)에서 흰 글자가 차지하는 가로 폭을 1024 기준으로 잰다.
