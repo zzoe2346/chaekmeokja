@@ -484,6 +484,15 @@
                     ]
                 ),
                 Section(
+                    component: ".tabTitle",
+                    file: "DSTabTitle",
+                    cells: [
+                        Cell("서재") { DSTabTitleText(title: "서재") },
+                        Cell("내 문장") { DSTabTitleText(title: "내 문장") },
+                        Cell("해보기") { DSTabTitleText(title: "해보기") },
+                    ]
+                ),
+                Section(
                     component: "SentenceText",
                     cells: [
                         Cell("큰 문장") { SentenceText(Sample.short, style: .quoteHero, color: .ink) },

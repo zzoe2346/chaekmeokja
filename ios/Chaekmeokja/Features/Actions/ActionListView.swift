@@ -49,8 +49,8 @@ struct ActionListView: View {
         .navigationTitle(title)
         // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28).
         .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
-        // 빈 상태와 불러오는 중에도 서재·내 문장처럼 제목 그림을 둔다(QA13-10).
-        .tabObject(title: title, isShown: isRoot) { CheckBadgeObject() }
+        // 빈 상태와 불러오는 중에도 서재·내 문장처럼 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
+        .tabTitle(title, isShown: isRoot)
         .onAppear {
             Task { await model.appear() }
         }

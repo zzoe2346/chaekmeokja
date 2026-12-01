@@ -40,13 +40,13 @@ public enum ErrorCode {
 	/** 남긴 문장 없이 해보기 요청. 앱: 완료 요약으로 */
 	NO_HIGHLIGHTS(HttpStatus.CONFLICT, "남긴 문장이 없어요"),
 	/** 다시 제안 한도 초과. 앱: 버튼 비활성(P-ACT-02) */
-	REGENERATE_LIMIT(HttpStatus.CONFLICT, "다시 제안받기를 모두 썼어요"),
+	REGENERATE_LIMIT(HttpStatus.CONFLICT, "다시 제안을 다 썼어요"),
 	/** 허용되지 않는 상태 전이. 앱: 리소스를 다시 불러옴 */
 	INVALID_STATE(HttpStatus.CONFLICT, "지금은 할 수 없어요. 새로고침해 주세요"),
 	/** 같은 {@code Idempotency-Key} 요청을 아직 처리 중. 앱: 잠시 뒤 같은 키로 다시 보냄(ADR 0010) */
 	IDEMPOTENCY_IN_PROGRESS(HttpStatus.CONFLICT, "요청을 처리하고 있어요. 잠시 뒤 다시 시도해 주세요"),
 	/** 이 세션의 해보기 제안을 만드는 중. 앱: 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014) */
-	SUGGESTION_IN_PROGRESS(HttpStatus.CONFLICT, "해볼 것을 고르고 있어요. 잠시만 기다려 주세요"),
+	SUGGESTION_IN_PROGRESS(HttpStatus.CONFLICT, "해볼 것을 고르고 있어요"),
 	/** 삭제 복구 시간이 지남. 앱: 실행 취소 숨김 */
 	RESTORE_EXPIRED(HttpStatus.GONE, "되돌릴 수 있는 시간이 지났어요"),
 	/** 사진 크기 한도 초과. 앱: 다시 압축해 올림 */

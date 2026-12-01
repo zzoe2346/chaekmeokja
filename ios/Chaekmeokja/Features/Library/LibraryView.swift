@@ -22,6 +22,8 @@ struct LibraryView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
                 .navigationTitle(String(localized: .libraryTitle))
+                // 불러오는 중과 실패에도 큰 제목이 같은 자리에 있다(SEO-227).
+                .tabTitle(String(localized: .libraryTitle))
                 .safeAreaInset(edge: .bottom) { startReadingBar }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -118,7 +120,6 @@ struct LibraryView: View {
         // 첫 책 카드에서 제목을 적다가 키보드를 아래로 끌면 손가락을 따라 내려간다(LIB-08).
         // .immediately는 끌기 시작하자마자 한 번에 사라져 갑작스러웠다.
         .scrollDismissesKeyboard(.interactively)
-        .tabObject(title: String(localized: .libraryTitle)) { BookStackObject() }
     }
 
     /// 오늘의 문장. 카드 전체가 버튼 하나다(모양은 `D-Merged` 보드).

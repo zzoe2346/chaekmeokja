@@ -76,10 +76,8 @@ private struct MySentencesContent: View {
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
             }
-            // 빈 상태와 불러오는 중에도 제목 그림을 둔다(QA13-10).
-            .tabObject(title: String(localized: .mySentencesTitle), isShown: model.bookId == nil) {
-                HighlightPaperObject()
-            }
+            // 빈 상태와 불러오는 중에도 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
+            .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil)
     }
 
     @ViewBuilder
