@@ -145,7 +145,7 @@ struct ActionDetailTests {
         #expect(harness.recorder.routes.last?.id == "hl_3")
     }
 
-    @Test("MY-07 V16 상세 404 → \"이 해보기를 찾을 수 없어요\"")
+    @Test("MY-07 V16 상세 404 → \"지운 해보기예요\"")
     func notFoundShowsMessage() async throws {
         let api = FakeActionsAPI(todo: [], details: [.failure(ActionDetailFixtures.notFound)])
         let harness = ActionDetailHarness(id: "act_9", actionsAPI: api)
@@ -154,7 +154,7 @@ struct ActionDetailTests {
 
         #expect(api.detailCalls == ["act_9"])
         #expect(harness.model.phase == .notFound)
-        #expect(harness.model.notFoundMessage == "이 해보기를 찾지 못했어요")
+        #expect(harness.model.notFoundMessage == "지운 해보기예요")
 
         // 대조군: 200 → 찾음
         let found = ActionDetailHarness(

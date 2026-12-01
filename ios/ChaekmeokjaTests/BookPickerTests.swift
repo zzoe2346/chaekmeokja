@@ -207,7 +207,7 @@ struct BookPickerTests {
         await BookPickerWaiting.until { missing.booksAPI.calls.count > callsBefore }
         await BookPickerWaiting.settle()
 
-        #expect(missingPicker.message == "책을 찾지 못했어요")
+        #expect(missingPicker.message == "지운 책이에요")
         #expect(missing.booksAPI.calls.count == callsBefore + 1)
         #expect(missing.presented.routes.isEmpty)
 

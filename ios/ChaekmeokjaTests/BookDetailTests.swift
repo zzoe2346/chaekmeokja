@@ -287,7 +287,7 @@ struct BookDetailTests {
         #expect(withHighlights.model.emptyHintText == nil)
     }
 
-    @Test("LIB-04 V25 GET /books/{id} 404 → \"이 책을 찾을 수 없어요\" / 연결 실패 → \"책을 불러오지 못했어요\"")
+    @Test("LIB-04 V25 GET /books/{id} 404 → \"지운 책이에요\" / 연결 실패 → \"책을 불러오지 못했어요\"")
     func notFoundAndLoadFailure() async throws {
         let missing = BookDetailHarness(
             id: "bk_9",
@@ -297,7 +297,7 @@ struct BookDetailTests {
 
         #expect(missing.bookDetailAPI.calls == ["bk_9"])
         #expect(missing.model.phase == .notFound)
-        #expect(missing.model.notFoundMessage == "이 책을 찾지 못했어요")
+        #expect(missing.model.notFoundMessage == "지운 책이에요")
         #expect(missing.model.failureMessage == nil)
 
         let offline = BookDetailHarness(
