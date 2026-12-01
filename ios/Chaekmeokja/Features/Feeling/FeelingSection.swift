@@ -55,7 +55,7 @@ struct FeelingSection: View {
             }
             .padding(.vertical, DSSpacing.s1)
         } header: {
-            Text(.feelingSectionTitle)
+            DSSectionHeader(String(localized: .feelingSectionTitle))
         }
         // 쓰는 중에 앱을 내리면 그때까지 쓴 것을 저장한다. 화면을 떠날 때는 문장 상세가 저장한다.
         .onChange(of: scenePhase) { _, phase in

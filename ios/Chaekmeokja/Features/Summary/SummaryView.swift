@@ -95,15 +95,16 @@ struct SummaryView: View {
             recentSentences
         }
         if model.showsActions {
+            // 저장한 해보기 소제목과 개수는 카드 밖(SEO-252).
+            HStack(alignment: .firstTextBaseline) {
+                DSSectionHeader(String(localized: .summaryActionsTitle))
+                Text(model.actionCountText)
+                    .dsTextStyle(.meta)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            // 카드 안쪽 글자와 같은 선(해보기 상세와 같게).
+            .padding(.horizontal, DSSpacing.s4)
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(.summaryActionsTitle)
-                    Spacer()
-                    Text(model.actionCountText)
-                }
-                .dsTextStyle(.sectionTitle)
-                .foregroundStyle(DSColor.inkSecondary)
-                .padding(.bottom, DSSpacing.s1)
                 ForEach(model.actions, id: \.id) { action in
                     HStack(alignment: .top, spacing: DSSpacing.s3) {
                         // 요약은 읽기만 한다. 빈 동그라미는 체크할 수 있어 보여 점으로 둔다(QA8-04).
@@ -119,7 +120,6 @@ struct SummaryView: View {
                 }
             }
             .padding(.horizontal, DSSpacing.s4)
-            .padding(.top, DSSpacing.s3)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
             .dsCardShadow()
             Text(SummaryModel.actionsFootnote)
@@ -138,11 +138,9 @@ struct SummaryView: View {
     /// "방금 남긴 문장"(SEO-232). 감상 시트용으로 받은 문장을 읽기만 한다.
     private var recentSentences: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            Text(SummaryModel.recentSentencesTitle)
-                .dsTextStyle(.sectionTitle)
-                .foregroundStyle(DSColor.inkSecondary)
-                .padding(.horizontal, DSSpacing.s1)
-                .accessibilityAddTraits(.isHeader)
+            DSSectionHeader(SummaryModel.recentSentencesTitle)
+                // 카드 안쪽 글자와 같은 선(해보기 상세와 같게).
+                .padding(.horizontal, DSSpacing.s4)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(model.recentSentences.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Divider() }

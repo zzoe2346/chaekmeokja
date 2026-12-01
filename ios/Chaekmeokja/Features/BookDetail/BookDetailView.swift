@@ -173,7 +173,7 @@ private struct BookDetailContent: View {
                 // 책 색 머리는 아래 섹션 카드와 같은 너비(SEO-228).
                 .listRowInsets(EdgeInsets())
             if model.showsSessions {
-                Section(String(localized: .bookDetailSectionSessions)) {
+                Section {
                     ForEach(model.sessionRows) { row in
                         HStack {
                             VStack(alignment: .leading, spacing: DSSpacing.s1) {
@@ -206,6 +206,8 @@ private struct BookDetailContent: View {
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
                     }
+                } header: {
+                    DSSectionHeader(String(localized: .bookDetailSectionSessions))
                 }
             }
             if let hint = model.emptyHintText {
@@ -216,7 +218,7 @@ private struct BookDetailContent: View {
                 }
             }
             if model.showsHighlightsFailure {
-                Section(String(localized: .bookDetailSectionHighlights)) {
+                Section {
                     // 큰 글자에서는 문구와 버튼을 위아래로 둔다.
                     ViewThatFits(in: .horizontal) {
                         HStack {
@@ -229,10 +231,12 @@ private struct BookDetailContent: View {
                             highlightsRetryButton
                         }
                     }
+                } header: {
+                    DSSectionHeader(String(localized: .bookDetailSectionHighlights))
                 }
             }
             if model.showsHighlights {
-                Section(String(localized: .bookDetailSectionHighlights)) {
+                Section {
                     ForEach(model.highlightRows) { row in
                         Button {
                             model.selectHighlight(id: row.id)
@@ -251,10 +255,12 @@ private struct BookDetailContent: View {
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
                     }
+                } header: {
+                    DSSectionHeader(String(localized: .bookDetailSectionHighlights))
                 }
             }
             if model.showsActions {
-                Section(String(localized: .bookDetailSectionActions)) {
+                Section {
                     ForEach(model.actionRows) { row in
                         // 해보기 탭, 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
                         DSActionRow(
@@ -276,6 +282,8 @@ private struct BookDetailContent: View {
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
                     }
+                } header: {
+                    DSSectionHeader(String(localized: .bookDetailSectionActions))
                 }
             }
         }

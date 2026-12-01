@@ -124,6 +124,11 @@ final class ActionListModel {
     var doneHeader: String { String(localized: .actionListDoneHeader(counts.done)) }
     /// 해본 것 머리 오른쪽 숫자 "N개".
     var doneCountText: String { String(localized: .actionListDoneCount(counts.done)) }
+
+    /// 해본 것 칸의 펼침 줄 이름(SEO-252). 소제목 "해본 것" 아래, 접힘이면 "N개 보기", 펼침이면 "접기".
+    var doneToggleText: String {
+        isDoneExpanded ? String(localized: .actionListCollapse) : String(localized: .actionListDoneShow(counts.done))
+    }
     /// 해본 것 펼침 줄을 VoiceOver가 읽는 값(SEO-228).
     var doneAccessibilityValue: String {
         isDoneExpanded ? Self.disclosureCopy.expanded : Self.disclosureCopy.collapsed
@@ -303,6 +308,11 @@ final class ActionListModel {
     }
 
     // MARK: 이동
+
+    /// 윗줄 오른쪽 설정 버튼. 이 탭 경로에 서재와 같은 설정(S17)을 넣는다(SEO-252).
+    func openSettings() {
+        path.append(.settings)
+    }
 
     /// 줄을 누름. S18을 쌓는다.
     func open(id: String) {

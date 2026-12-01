@@ -22,14 +22,14 @@ struct DSTabTitleTests {
     }
 
     @Test(
-        "SEO-227 V2 DSTabTitle.swift(주석 줄 뺌) → ToolbarItem(placement: .largeTitle) 1번, .dsTextStyle(.brandTitle) 1번 이상, 다른 역할 0번, .frame(maxWidth: .infinity, alignment: .leading) 1번 이상, Image(·systemImage·.font( 0번. 대조군: 같은 셈이 옛 제목 그림 모양에서 그림과 글꼴을 찾음"
+        "SEO-227 V2 DSTabTitle.swift(주석 줄 뺌) → ToolbarItem(placement: .topBarLeading) 1번, .dsTextStyle(.tabTitle) 1번 이상, 다른 역할 0번, .frame(maxWidth: .infinity, alignment: .leading) 1번 이상, Image(·systemImage·.font( 0번. 대조군: 같은 셈이 옛 제목 그림 모양에서 그림과 글꼴을 찾음"
     )
     func tabTitleDrawsSerifTextOnly() throws {
         let source = try Self.code(Self.tabTitleFile)
 
-        #expect(Self.count(of: "ToolbarItem(placement: .largeTitle)", in: source) == 1)
-        #expect(Self.count(of: ".dsTextStyle(.brandTitle)", in: source) >= 1)
-        #expect(Self.count(of: ".dsTextStyle(.", in: source) == Self.count(of: ".dsTextStyle(.brandTitle)", in: source))
+        #expect(Self.count(of: "ToolbarItem(placement: .topBarLeading)", in: source) == 1)
+        #expect(Self.count(of: ".dsTextStyle(.tabTitle)", in: source) >= 1)
+        #expect(Self.count(of: ".dsTextStyle(.", in: source) == Self.count(of: ".dsTextStyle(.tabTitle)", in: source))
         #expect(Self.count(of: ".frame(maxWidth: .infinity, alignment: .leading)", in: source) >= 1)
         #expect(Self.found(Self.pictureWords, in: source) == [])
 
@@ -43,7 +43,7 @@ struct DSTabTitleTests {
     )
     func tabTitleDoesNotMoveOnEnter() throws {
         let source = try Self.code(Self.tabTitleFile)
-        #expect(Self.count(of: "ToolbarItem(placement: .largeTitle)", in: source) == 1)
+        #expect(Self.count(of: "ToolbarItem(placement: .topBarLeading)", in: source) == 1)
         #expect(Self.found(Self.motionWords, in: source) == [])
 
         // 대조군: 탭에 들어올 때마다 그림을 새로 만들어 움직임을 다시 틀던 옛 모양을 잡는다.

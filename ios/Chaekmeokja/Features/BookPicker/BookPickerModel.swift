@@ -82,6 +82,9 @@ final class BookPickerModel {
         finishedBookCount > 0 ? String(localized: .bookPickerFinishedHeader(finishedBookCount)) : nil
     }
 
+    /// 다 읽은 책 칸의 펼침 줄 이름 "N권 보기"(SEO-252). 소제목 "다 읽은 책" 아래. 펼치기만 한다.
+    var finishedToggleText: String { String(localized: .bookPickerFinishedShow(finishedBookCount)) }
+
     var hasAddBookRow: Bool { true }
 
     // MARK: 불러오기
