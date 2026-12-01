@@ -48,6 +48,13 @@ public struct BookTintHeader: View {
             : AnyLayout(HStackLayout(alignment: .bottom, spacing: DSSpacing.s4))
         layout {
             BookCover(title: title, paletteIndex: paletteIndex)
+                // 표지와 면이 같은 색이라 테로 표지 자리를 보인다.
+                .overlay {
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: 5, bottomLeadingRadius: 5, bottomTrailingRadius: 9, topTrailingRadius: 9
+                    )
+                    .strokeBorder(DSColor.onBookFill, lineWidth: DSStroke.regular)
+                }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 statusChip
