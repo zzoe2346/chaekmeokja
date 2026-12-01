@@ -103,7 +103,7 @@
             case .duplicate:
                 await showDuplicate()
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
-                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed:
+                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .withFeeling, .editing:
                 break
             }
         }
@@ -260,7 +260,8 @@
                         ? .failure(LibraryFixtures.offline) : .success(MySentencesFixtures.page(highlights))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
-                    detail: .success(HighlightDetailFixtures.detail(photoId: nil)),
+                    detail: state == .notFound
+                        ? .failure(ScreenFailure.notFound) : .success(ScreenStateFixtures.highlightDetail(state)),
                     similar: .success([
                         HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
                     ])
@@ -340,6 +341,7 @@
             .environment(launch.appModel)
             .environment(launch.appModel.dataStore)
             .environment(\.screenActionListModel, launch.actionListModel)
+            .environment(\.screenStartsEdit, launch.state == .editing)
             .environment(
                 \.screenRunsFailingAction,
                 launch.screen != .actions && (launch.state == .deleteFailed || launch.state == .cancelFailed)
@@ -395,6 +397,8 @@
         @Entry var screenActionListModel: ActionListModel? = nil
         /// `-state deleteFailed`·`cancelFailed`(SEO-230). 참이면 화면이 받은 뒤 실패할 동작(지우기, 독서 취소)을 한 번 한다.
         @Entry var screenRunsFailingAction = false
+        /// `-state editing`(SEO-233). 참이면 문장 상세가 받은 뒤 문장 고치기 시트를 연다.
+        @Entry var screenStartsEdit = false
     }
 
     extension View {
@@ -402,6 +406,26 @@
         /// 가짜 API가 500을 내어 화면 안 오류가 보인 채로 스크린샷을 찍는다. 그 밖의 상태와 Release에서는 아무것도 안 한다.
         func screenFailingAction(when isReady: Bool, _ action: @escaping @MainActor () async -> Void) -> some View {
             modifier(ScreenFailingAction(isReady: isReady, action: action))
+        }
+    }
+
+    extension View {
+        /// `-state editing`으로 연 화면에서만, `isReady`가 참이 되면 `action`(고치기 시트 열기)을 한 번 한다(SEO-233).
+        func screenStartsEdit(when isReady: Bool, _ action: @escaping @MainActor () -> Void) -> some View {
+            modifier(ScreenStartsEdit(isReady: isReady, action: action))
+        }
+    }
+
+    private struct ScreenStartsEdit: ViewModifier {
+        let isReady: Bool
+        let action: @MainActor () -> Void
+        @Environment(\.screenStartsEdit) private var startsEdit
+
+        func body(content: Content) -> some View {
+            content.task(id: isReady) {
+                guard startsEdit, isReady else { return }
+                action()
+            }
         }
     }
 

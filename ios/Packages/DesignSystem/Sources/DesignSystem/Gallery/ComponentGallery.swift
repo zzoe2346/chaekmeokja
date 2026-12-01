@@ -157,6 +157,44 @@
                                 text: Sample.medium, source: Sample.source, timeText: "11월 5일", placement: .list,
                                 showAllTitle: nil)
                         },
+                        Cell("단독 화면, 따옴표 끔") {
+                            SentenceCard(
+                                text: Sample.short, source: nil, timeText: "", placement: .standalone,
+                                showAllTitle: nil, quoted: false)
+                        },
+                    ]
+                ),
+                Section(
+                    component: "TodaySentenceCard",
+                    cells: [
+                        Cell("짧은 문장") {
+                            TodaySentenceCard(
+                                title: "오늘의 문장", text: Sample.short, source: Sample.source,
+                                accessibilityLabel: "오늘의 문장", accessibilityHint: "", action: {})
+                        },
+                        Cell("긴 문장") {
+                            TodaySentenceCard(
+                                title: "오늘의 문장", text: Sample.long, source: Sample.source,
+                                accessibilityLabel: "오늘의 문장", accessibilityHint: "", action: {})
+                        },
+                    ]
+                ),
+                Section(
+                    component: "FeelingSummary",
+                    cells: [
+                        Cell("감상 있음") {
+                            FeelingSummary(
+                                title: "그때 남긴 감상", editTitle: "고치기", emptyTitle: "감상 남기기",
+                                content: .init(
+                                    levelName: "새겨짐", levelMeaning: "오래 기억하고 싶음", emotions: ["위로", "결심"],
+                                    memo: "회의 전에 다시 읽을 것"),
+                                onEdit: {})
+                        },
+                        Cell("감상 없음") {
+                            FeelingSummary(
+                                title: "그때 남긴 감상", editTitle: "고치기", emptyTitle: "감상 남기기", content: nil,
+                                onEdit: {})
+                        },
                     ]
                 ),
                 Section(

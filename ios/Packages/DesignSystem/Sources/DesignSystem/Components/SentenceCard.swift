@@ -43,7 +43,7 @@ public struct SentenceCard: View {
     public enum Placement: Equatable, Sendable {
         /// 서재 카드. 긴 문장은 줄 수를 자르고 모두 보기 버튼을 단다.
         case library
-        /// 문장 하나만 보는 화면(복습 카드, 문장 상세). 자르지 않는다.
+        /// 문장 하나만 보는 화면(오늘의 문장, 문장 상세, 해보기 상세 출처). 자르지 않는다.
         case standalone
         /// 내 문장 목록. 따옴표 없이 `sentence` 스타일 최대 4줄, 아래 출처와 남긴 날 한 줄.
         case list
@@ -69,6 +69,8 @@ public struct SentenceCard: View {
     let timeText: String
     let placement: Placement
     let showAllTitle: String?
+    /// 큰따옴표로 감쌀지. 오늘의 문장은 켜고, 문장 상세와 해보기 상세 출처는 끈다(SEO-233). 목록 카드는 늘 끈다.
+    let quoted: Bool
     let onShowAll: @MainActor () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -80,6 +82,7 @@ public struct SentenceCard: View {
         timeText: String,
         placement: Placement,
         showAllTitle: String?,
+        quoted: Bool = true,
         onShowAll: @escaping @MainActor () -> Void = {}
     ) {
         self.header = header
@@ -88,6 +91,7 @@ public struct SentenceCard: View {
         self.timeText = timeText
         self.placement = placement
         self.showAllTitle = showAllTitle
+        self.quoted = quoted
         self.onShowAll = onShowAll
     }
 
@@ -101,7 +105,7 @@ public struct SentenceCard: View {
         let limit = SentenceLength.lineLimit(placement: placement, tier: tier, isAccessibilitySize: isAccessibilitySize)
         return Parts(
             header: header,
-            quotedText: "\u{201C}\(text)\u{201D}",
+            quotedText: quoted ? "\u{201C}\(text)\u{201D}" : text,
             style: tier.style,
             lineLimit: limit,
             source: source,
@@ -132,19 +136,22 @@ public struct SentenceCard: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: DSSpacing.tapMin)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    if let source = parts.source { Text(source) }
-                    Spacer(minLength: DSSpacing.s2)
-                    Text(parts.timeText)
+            // 출처도 날짜도 없으면(문장 상세는 책 줄이 따로 있다) 줄을 두지 않는다.
+            if parts.source != nil || !parts.timeText.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        if let source = parts.source { Text(source) }
+                        Spacer(minLength: DSSpacing.s2)
+                        Text(parts.timeText)
+                    }
+                    VStack(alignment: .leading) {
+                        if let source = parts.source { Text(source) }
+                        if !parts.timeText.isEmpty { Text(parts.timeText) }
+                    }
                 }
-                VStack(alignment: .leading) {
-                    if let source = parts.source { Text(source) }
-                    Text(parts.timeText)
-                }
+                .font(.caption)
+                .foregroundStyle(DSColor.inkTertiary)
             }
-            .font(.caption)
-            .foregroundStyle(DSColor.inkTertiary)
         }
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)

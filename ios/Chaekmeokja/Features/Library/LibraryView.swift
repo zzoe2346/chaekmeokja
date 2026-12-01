@@ -122,47 +122,20 @@ struct LibraryView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// 오늘의 문장. 카드 전체가 버튼 하나다(모양은 `D-Merged` 보드).
+    /// 오늘의 문장. 카드 전체가 버튼 하나다(`TodaySentenceCard`, SEO-233).
     @ViewBuilder
     private var todaySection: some View {
         if let card = model.todayCard {
             Section {
-                Button {
+                TodaySentenceCard(
+                    title: card.title,
+                    text: card.text,
+                    source: card.source,
+                    accessibilityLabel: card.accessibilityLabel,
+                    accessibilityHint: card.accessibilityHint
+                ) {
                     model.openTodayReview()
-                } label: {
-                    VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                        Text(card.title)
-                            .dsTextStyle(.sectionTitle)
-                            .foregroundStyle(DSColor.brand)
-                        Text(card.quotedText)
-                            .sentenceStyle(SentenceLength.tier(card.quotedText).style)
-                            .foregroundStyle(DSColor.ink)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(
-                                SentenceLength.lineLimit(
-                                    placement: .library,
-                                    tier: SentenceLength.tier(card.quotedText),
-                                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
-                                )
-                            )
-                        HStack {
-                            Text(card.source)
-                            Spacer(minLength: DSSpacing.s2)
-                            Image(systemName: "chevron.right")
-                        }
-                        .dsTextStyle(.note)
-                        .foregroundStyle(DSColor.brand)
-                    }
-                    .padding(DSSpacing.s4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(card.accessibilityLabel)
-                .accessibilityHint(card.accessibilityHint)
-                .accessibilityAddTraits(.isButton)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }

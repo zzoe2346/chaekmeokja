@@ -77,6 +77,28 @@ struct ScreenHeldClock: Clock {
 }
 
 enum ScreenStateFixtures {
+    /// 문장 상세·오늘의 문장이 받는 문장(SEO-233). `withFeeling`은 감상과 해보기 둘, `editing`은 사진 있는 132쪽 문장,
+    /// 그 밖은 사진 없는 문장.
+    static func highlightDetail(_ state: ScreenState) -> HighlightDetail {
+        switch state {
+        case .withFeeling:
+            var detail = HighlightDetailFixtures.detail(
+                photoId: nil,
+                actions: [
+                    HighlightAction(id: "act_1", content: "회의에서 질문 하나 먼저 하기", status: "todo"),
+                    HighlightAction(id: "act_2", content: "하루 10분 쓰기", status: "done"),
+                ])
+            detail.feeling = HighlightFeeling(
+                rating: 4, emotions: [.comfort, .resolve], memo: "회의 전에 다시 읽을 것",
+                updatedAt: HighlightDetailFixtures.defaultSavedAt)
+            return detail
+        case .editing:
+            return HighlightDetailFixtures.detail(page: 132, photoId: "ph_1")
+        default:
+            return HighlightDetailFixtures.detail(photoId: nil)
+        }
+    }
+
     /// 상태마다 따로 쓰는 사진 폴더(업로드 큐). 열 때마다 비운다.
     static func photoRoot(_ name: String) -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("screen-photos-\(name)")

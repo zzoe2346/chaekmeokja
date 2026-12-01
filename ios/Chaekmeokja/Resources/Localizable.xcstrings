@@ -2773,17 +2773,6 @@
         }
       }
     },
-    "highlight.changePage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "쪽수 고치기"
-          }
-        }
-      }
-    },
     "highlight.date.full" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2949,6 +2938,28 @@
         }
       }
     },
+    "highlight.page.hintEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비우면 쪽수 없이 저장해요"
+          }
+        }
+      }
+    },
+    "highlight.page.hintSamePhoto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 사진에서 나온 문장의 쪽수도 같이 바뀌어요"
+          }
+        }
+      }
+    },
     "highlight.page.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2956,17 +2967,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "쪽수"
-          }
-        }
-      }
-    },
-    "highlight.pageAlert.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "쪽수 고치기"
           }
         }
       }
@@ -4803,7 +4803,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 문장은 지워졌어요"
+            "value" : "지운 문장이에요"
           }
         }
       }
@@ -4826,6 +4826,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "닫기"
+          }
+        }
+      }
+    },
+    "reviewCard.feeling.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고치기"
+          }
+        }
+      }
+    },
+    "reviewCard.feeling.leave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감상 남기기"
+          }
+        }
+      }
+    },
+    "reviewCard.feeling.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그때 남긴 감상"
           }
         }
       }
