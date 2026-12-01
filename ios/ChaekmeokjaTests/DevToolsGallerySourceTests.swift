@@ -10,12 +10,7 @@ struct DevToolsGallerySourceTests {
         .deletingLastPathComponent()  // ChaekmeokjaTests
         .deletingLastPathComponent()  // ios
 
-    @Test(
-        """
-        SEO-250 V8 서재 LibraryView.swift 주석 밖 코드 → ComponentGallery 0번, topBarLeading 0번(왼쪽 위 비어 있음). \
-        대조군: 가이드 버튼 openGuide() 1번 이상 그대로
-        """
-    )
+    @Test("SEO-250 V8 서재 LibraryView.swift 주석 밖 코드 → ComponentGallery 0번, topBarLeading 0번(왼쪽 위 비어 있음). 대조군: 가이드 버튼 openGuide() 1번 이상 그대로")
     func libraryHasNoGalleryButton() throws {
         let code = try Self.codeWithoutComments("Chaekmeokja/Features/Library/LibraryView.swift")
 

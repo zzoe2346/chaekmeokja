@@ -27,13 +27,7 @@ struct DevOverlayTests {
             expected: false),
     ]
 
-    @Test(
-        """
-        SEO-250 V7 실행 인자 없음 → 버튼 띄움 / -screen library, -screen review -state lowOcr, -screen catalog → 안 띄움 \
-        / 환경에 XCTestConfigurationFilePath → 안 띄움
-        """,
-        arguments: rows
-    )
+    @Test("SEO-250 V7 실행 인자 없음 → 버튼 띄움 / -screen library, -screen review -state lowOcr, -screen catalog → 안 띄움 / 환경에 XCTestConfigurationFilePath → 안 띄움", arguments: rows)
     func shouldInstall(row: Row) {
         #expect(DevOverlay.shouldInstall(arguments: row.arguments, environment: row.environment) == row.expected)
     }

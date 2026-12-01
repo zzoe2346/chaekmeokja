@@ -10,12 +10,7 @@ import Testing
 struct DevToolsModelTests {
     // MARK: - V3 계정 바꾸기
 
-    @Test(
-        """
-        SEO-250 V3 저장한 이름 없음 → currentAccount "tester". QA 계정으로 바꾸기 → 로그아웃 뒤 개발 로그인 "tester" \
-        순서로 한 번씩, .main, 저장 이름 "tester". 대조군: 저장 이름 "reader-b" → currentAccount "reader-b"
-        """
-    )
+    @Test("SEO-250 V3 저장한 이름 없음 → currentAccount \"tester\". QA 계정으로 바꾸기 → 로그아웃 뒤 개발 로그인 \"tester\" 순서로 한 번씩, .main, 저장 이름 \"tester\". 대조군: 저장 이름 \"reader-b\" → currentAccount \"reader-b\"")
     func switchToQAAccount() async throws {
         let harness = DevToolsHarness()
         defer { harness.tearDown() }
@@ -40,12 +35,7 @@ struct DevToolsModelTests {
         #expect(saved.tools.currentAccount == "reader-b")
     }
 
-    @Test(
-        """
-        SEO-250 V3 다른 이름 "  QA2 " → 저장 이름 "qa2", 로그아웃 뒤 개발 로그인 "qa2", .main, currentAccount "qa2". \
-        대조군: 빈 이름 "   " → 호출 0번, 저장 이름 없음, 토큰 그대로, .main
-        """
-    )
+    @Test("SEO-250 V3 다른 이름 \"  QA2 \" → 저장 이름 \"qa2\", 로그아웃 뒤 개발 로그인 \"qa2\", .main, currentAccount \"qa2\". 대조군: 빈 이름 \"   \" → 호출 0번, 저장 이름 없음, 토큰 그대로, .main")
     func switchToOtherName() async throws {
         let blank = DevToolsHarness()
         defer { blank.tearDown() }
@@ -73,12 +63,7 @@ struct DevToolsModelTests {
         #expect(harness.tools.currentAccount == "qa2")
     }
 
-    @Test(
-        """
-        SEO-250 V3 개발 로그인 404(서버에서 꺼짐) → 던지지 않고 notice 한 줄, .signIn, isWorking false. \
-        대조군: 성공 → .main
-        """
-    )
+    @Test("SEO-250 V3 개발 로그인 404(서버에서 꺼짐) → 던지지 않고 notice 한 줄, .signIn, isWorking false. 대조군: 성공 → .main")
     func switchAccountFailureShowsNotice() async throws {
         let harness = DevToolsHarness(devLoginError: DevToolsFixtures.devLoginOff)
         defer { harness.tearDown() }
@@ -105,12 +90,7 @@ struct DevToolsModelTests {
 
     // MARK: - V4 사용 안내 되돌리기
 
-    @Test(
-        """
-        SEO-250 V4 가이드를 본 기기 → 서재 onAppear isGuidePresented false. resetGuide() → hasSeenGuide false, \
-        notice 한 줄, 저장 이름 "qa2" 그대로, 새 서재 onAppear → isGuidePresented true
-        """
-    )
+    @Test("SEO-250 V4 가이드를 본 기기 → 서재 onAppear isGuidePresented false. resetGuide() → hasSeenGuide false, notice 한 줄, 저장 이름 \"qa2\" 그대로, 새 서재 onAppear → isGuidePresented true")
     func resetGuideShowsGuideOnNextLibrary() async throws {
         let harness = DevToolsHarness()
         defer { harness.tearDown() }
@@ -155,12 +135,7 @@ struct DevToolsModelTests {
 
     // MARK: - V6 감상 채우기
 
-    @Test(
-        """
-        SEO-250 V6 문장 20개 → fillFeelings()는 GET /highlights(bookId nil, query nil, cursor nil, limit 15) 한 번, \
-        최근 15개(hl_01~hl_15)에 PUT 한 번씩: rating 1~5, 감정 1개 이상, memo 비지 않음. notice에 "15", hl_16은 감상 없음
-        """
-    )
+    @Test("SEO-250 V6 문장 20개 → fillFeelings()는 GET /highlights(bookId nil, query nil, cursor nil, limit 15) 한 번, 최근 15개(hl_01~hl_15)에 PUT 한 번씩: rating 1~5, 감정 1개 이상, memo 비지 않음. notice에 \"15\", hl_16은 감상 없음")
     func fillFeelingsSavesRecentFifteen() async throws {
         let harness = DevToolsHarness(highlightCount: 20)
         defer { harness.tearDown() }
@@ -187,11 +162,7 @@ struct DevToolsModelTests {
         #expect(harness.tools.isWorking == false)
     }
 
-    @Test(
-        """
-        SEO-250 V6 문장 4개 → PUT 4번, notice에 "4"이고 "15" 없음. 문장 0개 → PUT 0번, notice 한 줄
-        """
-    )
+    @Test("SEO-250 V6 문장 4개 → PUT 4번, notice에 \"4\"이고 \"15\" 없음. 문장 0개 → PUT 0번, notice 한 줄")
     func fillFeelingsWithFewerSentences() async throws {
         let few = DevToolsHarness(highlightCount: 4)
         defer { few.tearDown() }
@@ -214,13 +185,7 @@ struct DevToolsModelTests {
         #expect(none.tools.isWorking == false)
     }
 
-    @Test(
-        """
-        SEO-250 V6 감상 채우기 중 → isWorking true, 끝나면 false. 문장 목록 연결 실패 → PUT 0번, notice 한 줄, \
-        isWorking false. 3번째 PUT 500 → notice에 "15" 없음, isWorking false
-        """,
-        .timeLimit(.minutes(1))
-    )
+    @Test("SEO-250 V6 감상 채우기 중 → isWorking true, 끝나면 false. 문장 목록 연결 실패 → PUT 0번, notice 한 줄, isWorking false. 3번째 PUT 500 → notice에 \"15\" 없음, isWorking false", .timeLimit(.minutes(1)))
     func fillFeelingsWorkingAndFailure() async throws {
         let gate = UploadGate()
         let held = DevToolsHarness(highlightCount: 20, gate: gate)
@@ -258,12 +223,7 @@ struct DevToolsModelTests {
 
     // MARK: - V6 감상 지우기
 
-    @Test(
-        """
-        SEO-250 V6 감상 있는 문장 25개(한 쪽 최대 20개) → clearFeelings()는 첫 쪽 cursor nil부터 nextCursor 끝까지 받아 \
-        25개 모두 PUT(rating nil, emotions [], memo "") 한 번씩, 서버 감상 0개, notice에 "25"
-        """
-    )
+    @Test("SEO-250 V6 감상 있는 문장 25개(한 쪽 최대 20개) → clearFeelings()는 첫 쪽 cursor nil부터 nextCursor 끝까지 받아 25개 모두 PUT(rating nil, emotions [], memo \"\") 한 번씩, 서버 감상 0개, notice에 \"25\"")
     func clearFeelingsClearsAll() async throws {
         let harness = DevToolsHarness(highlightCount: 25)
         defer { harness.tearDown() }
@@ -285,11 +245,7 @@ struct DevToolsModelTests {
         #expect(harness.tools.isWorking == false)
     }
 
-    @Test(
-        """
-        SEO-250 V6 감상 지우기 중 2번째 쪽 GET 연결 실패 → 던지지 않고 notice 한 줄에 "25" 없음, isWorking false
-        """
-    )
+    @Test("SEO-250 V6 감상 지우기 중 2번째 쪽 GET 연결 실패 → 던지지 않고 notice 한 줄에 \"25\" 없음, isWorking false")
     func clearFeelingsListFailure() async throws {
         let harness = DevToolsHarness(highlightCount: 25)
         defer { harness.tearDown() }
