@@ -23,9 +23,17 @@
             else { return }
             let overlay = PassthroughWindow(windowScene: scene)
             overlay.windowLevel = .alert + 1
-            overlay.rootViewController = DevOverlayController(appModel: appModel)
+            let controller = DevOverlayController(appModel: appModel)
+            overlay.rootViewController = controller
             overlay.isHidden = false
             window = overlay
+            // `-devToolsOpen`: 누르기 없이 시트를 연 채로 시작한다(스크린샷용).
+            if process.arguments.contains("-devToolsOpen") {
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    controller.openTools(large: true)
+                }
+            }
         }
     }
 
@@ -62,7 +70,7 @@
             config.baseForegroundColor = .systemBackground
             button.configuration = config
             button.accessibilityLabel = "개발 도구"
-            button.addTarget(self, action: #selector(openTools), for: .touchUpInside)
+            button.addTarget(self, action: #selector(buttonTapped), for: .touchUpInside)
             button.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(drag(_:))))
             button.layer.shadowColor = UIColor.black.cgColor
             button.layer.shadowOpacity = 0.2
@@ -81,7 +89,11 @@
                 x: view.bounds.width - Self.size - Self.margin, y: y, width: Self.size, height: Self.size)
         }
 
-        @objc private func openTools() {
+        @objc private func buttonTapped() {
+            openTools(large: false)
+        }
+
+        func openTools(large: Bool) {
             guard presentedViewController == nil else { return }
             let model = DevToolsModel(
                 appModel: appModel, dataStore: appModel.dataStore, defaults: .standard,
@@ -91,6 +103,7 @@
             if let sheet = host.sheetPresentationController {
                 sheet.detents = [.medium(), .large()]
                 sheet.prefersGrabberVisible = true
+                if large { sheet.selectedDetentIdentifier = .large }
             }
             present(host, animated: true)
         }

@@ -47,13 +47,13 @@
         func switchAccount(to name: String) async {
             let name = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             guard !name.isEmpty else { return }
-            defaults.set(name, forKey: SignInModel.developmentNameKey)
-            accountChanges += 1
             isWorking = true
             defer { isWorking = false }
             switch await appModel.logout() {
             case .done:
-                break
+                // 로그아웃이 된 뒤에만 저장한다. 막히면 지금 계정 표시가 그대로 맞다.
+                defaults.set(name, forKey: SignInModel.developmentNameKey)
+                accountChanges += 1
             case .blocked(let count):
                 notice = "안 올라간 사진 \(count)장이 있어 로그아웃하지 못했음"
                 return
@@ -146,6 +146,7 @@
         let onClose: () -> Void
         @State private var isAskingName = false
         @State private var nameText = ""
+        @State private var isConfirmingClear = false
 
         var body: some View {
             NavigationStack {
@@ -186,9 +187,7 @@
                         Button("최근 문장 \(DevToolsModel.fillCount)개에 감상 채우기") {
                             Task { await model.fillFeelings() }
                         }
-                        Button("감상 모두 지우기", role: .destructive) {
-                            Task { await model.clearFeelings() }
-                        }
+                        Button("감상 모두 지우기", role: .destructive) { isConfirmingClear = true }
                     }
                 }
                 .disabled(model.isWorking)
@@ -200,6 +199,13 @@
                     }
                     if model.isWorking {
                         ToolbarItem(placement: .topBarTrailing) { ProgressView() }
+                    }
+                }
+                .confirmationDialog(
+                    "지금 계정의 문장 감상을 모두 지울까요", isPresented: $isConfirmingClear, titleVisibility: .visible
+                ) {
+                    Button("감상 모두 지우기", role: .destructive) {
+                        Task { await model.clearFeelings() }
                     }
                 }
                 .alert("개발 계정 이름", isPresented: $isAskingName) {
