@@ -149,6 +149,20 @@ struct LibraryView: View {
                 }
                 .foregroundStyle(DSColor.ink)
             }
+            // 나머지는 내 문장 탭에서 본다. 서재 안에 같은 목록을 따로 두지 않고 탭을 바꾼다(SEO-256).
+            Button {
+                appModel.selectedTab = .highlights
+            } label: {
+                HStack(spacing: DSSpacing.s3) {
+                    Text(.libraryRecentShowAll)
+                        .dsTextStyle(.body)
+                        .foregroundStyle(DSColor.ink)
+                    Spacer(minLength: DSSpacing.s2)
+                    DSChevron()
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         } header: {
             if let title = LibraryModel.sectionHeader(.recentHighlights) { DSSectionHeader(title) }
         }
@@ -235,9 +249,23 @@ struct LibraryView: View {
                 }
             } header: {
                 if let title = LibraryModel.sectionHeader(.reading) {
-                    DSSectionHeader(title)
-                        // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
-                        .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
+                    HStack(alignment: .center, spacing: DSSpacing.s2) {
+                        DSSectionHeader(title)
+                        // 책 추가는 소제목 오른쪽 + 하나(SEO-256). 툴바 아이콘과 같은 결: 테 없는 brand 아이콘.
+                        Button {
+                            model.addBookFromShelf()
+                        } label: {
+                            Image(systemName: "plus")
+                                .dsTextStyle(.itemTitle)
+                                .foregroundStyle(DSColor.brand)
+                                .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: .libraryBookAddTitle))
+                    }
+                    // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
+                    .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
                 }
             }
             // 표지 줄은 행 테두리가 아니라 화면 끝에서 잘리게 섹션을 화면 너비로 편다.

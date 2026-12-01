@@ -79,7 +79,7 @@ struct ActionSuggestView: View {
         }
     }
 
-    /// 만드는 중(SEO-232): 돌림표 한 줄과 제안 자리 카드. 409 `SUGGESTION_IN_PROGRESS`는 저절로 다시 부르지 않아 "다시 해 보기"를 둔다.
+    /// 만드는 중(SEO-232): 돌림표 한 줄. 제안 자리 빈 카드(스켈레톤)는 두지 않는다(SEO-256). 409 `SUGGESTION_IN_PROGRESS`는 저절로 다시 부르지 않아 "다시 해 보기"를 둔다.
     @ViewBuilder
     private var making: some View {
         HStack(spacing: DSSpacing.s2) {
@@ -91,13 +91,6 @@ struct ActionSuggestView: View {
         .padding(.horizontal, DSSpacing.s1)
         .padding(.vertical, DSSpacing.s2)
         .accessibilityElement(children: .combine)
-        ForEach(0..<model.placeholderCardCount, id: \.self) { _ in
-            RoundedRectangle(cornerRadius: DSRadius.md)
-                .fill(DSColor.surfaceSunken)
-                // 한 줄 문구와 출처 한 줄인 카드 높이쯤(76pt).
-                .frame(height: DSSpacing.tapMin + DSSpacing.s8)
-                .accessibilityHidden(true)
-        }
         if model.phase == .inProgress {
             Button(ErrorText.retry) { Task { await model.retry() } }
                 .dsSecondary()

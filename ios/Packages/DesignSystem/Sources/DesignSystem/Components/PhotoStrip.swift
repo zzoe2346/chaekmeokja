@@ -132,7 +132,8 @@ public struct PhotoStrip<Thumbnail: View>: View {
             .frame(width: Self.badgeSize, height: Self.badgeSize)
             .background(badgeFill(cell), in: .circle)
             .overlay(Circle().strokeBorder(DSColor.surface, lineWidth: DSStroke.hairline))
-            .offset(x: Self.badgeSize / 4, y: Self.badgeSize / 4)
+            // 칸 안쪽 모서리에 둔다. 칸 밖으로 밀면 줄의 위아래 끝에서 잘린다.
+            .padding(DSSpacing.s1)
             .accessibilityHidden(true)
     }
 
