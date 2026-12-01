@@ -799,7 +799,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해보기를 만들고 있어요. 잠시 뒤에 다시 해 주세요"
+            "value" : "해볼 것을 고르고 있어요. 잠시만 기다려 주세요"
           }
         }
       }
@@ -997,7 +997,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해보기를 만들고 있어요"
+            "value" : "해볼 것을 고르고 있어요"
           }
         }
       }
@@ -1965,7 +1965,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 독서 사진 %lld장"
+            "value" : "사진 %lld장"
           }
         }
       }
@@ -2009,7 +2009,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld번째 사진이에요"
+            "value" : "%lld번째 사진"
           }
         }
       }
@@ -5391,6 +5391,17 @@
         }
       }
     },
+    "summary.actionCount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해보기 %lld개"
+          }
+        }
+      }
+    },
     "summary.actionsFootnote" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5419,7 +5430,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "닫기"
+            "value" : "마치기"
           }
         }
       }
@@ -5475,17 +5486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "건너뛰기"
-          }
-        }
-      }
-    },
-    "summary.itemCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개"
           }
         }
       }
@@ -5589,6 +5589,39 @@
         }
       }
     },
+    "summary.recent.page" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@쪽"
+          }
+        }
+      }
+    },
+    "summary.recent.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 남긴 문장"
+          }
+        }
+      }
+    },
+    "summary.savedCount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개"
+          }
+        }
+      }
+    },
     "summary.stat.photos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5628,7 +5661,18 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 독서를 마쳤어요"
+            "value" : "이번 독서를 마쳤어요"
+          }
+        }
+      }
+    },
+    "summary.title.lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 독서에서"
           }
         }
       }
@@ -5639,7 +5683,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘 먹은 문장 %lld개"
+            "value" : "남긴 문장 %lld개"
           }
         }
       }

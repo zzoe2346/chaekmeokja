@@ -11,11 +11,19 @@ final class SummaryModel {
 
     static var notFoundNotice: String { String(localized: .summaryNotFound) }
     static var actionsFootnote: String { String(localized: .summaryActionsFootnote) }
+    /// 주 버튼(SEO-232).
+    static var confirmTitle: String { String(localized: .summaryDismiss) }
+    /// 방금 확정한 문장 칸의 제목(SEO-232).
+    static var recentSentencesTitle: String { String(localized: .summaryRecentTitle) }
 
     private(set) var phase: Phase = .loading
     /// 받지 못하면 nil(제목 줄 없음).
     private(set) var bookTitle: String?
+    /// 책 칩 색 번호(세션 `bookId`, SEO-232). 세션을 받지 못하면 nil(칩 없음).
+    private(set) var bookPaletteIndex: Int?
     private(set) var summary: SessionSummary?
+    /// 요약이 처음 뜬 횟수. 화면의 success 햅틱 트리거라 다시 받아도 한 번만 오른다(SEO-232).
+    private(set) var successFeedbackCount = 0
 
     // 알림 시간 묻기(`v2-SummaryNotify`, ACT-06)
     private(set) var isNotifyAskPresented = false
@@ -59,6 +67,8 @@ final class SummaryModel {
 
     /// 방금 확정한 문장. 저장 순서(먼저 남긴 것 먼저). 받지 못했으면 비어 감상 단계가 없다.
     private(set) var feelingItems: [FeelingItem] = []
+    /// 방금 확정한 문장의 쪽수(문장 ID → 쪽). 쪽수가 없는 문장은 빠진다. "방금 남긴 문장" 줄이 쓴다.
+    private(set) var feelingPages: [String: Int] = [:]
     /// 끝 시트가 보이는 단계. nil이면 끝 시트가 없다.
     private(set) var endStep: EndStep?
     /// 문장마다 감상 편집 상태. 끝 시트를 열 때 만든다.
@@ -103,16 +113,41 @@ final class SummaryModel {
 
     private var savedCount: Int { summary?.savedCount ?? 0 }
 
+    /// 제목 윗줄 "이번 독서에서". 남긴 문장이 없으면 한 줄 제목이라 nil(SEO-232).
+    var titleLeadText: String? {
+        savedCount > 0 ? String(localized: .summaryTitleLead) : nil
+    }
+
+    /// 제목 아랫줄 "남긴 문장 N개". 0개면 "이번 독서를 마쳤어요" 한 줄.
     var titleText: String {
         savedCount > 0 ? String(localized: .summaryTitleSaved(savedCount)) : String(localized: .summaryTitleDone)
     }
 
     var readTimeText: String { ReadTime.text(seconds: summary?.readSeconds ?? 0) }
     var photoCountText: String { String(localized: .summaryPhotoCount(summary?.photoCount ?? 0)) }
-    var savedCountText: String { String(localized: .summaryItemCount(savedCount)) }
+    var savedCountText: String { String(localized: .summarySavedCount(savedCount)) }
+
+    /// 숫자 칸 셋(`StatLine`): 읽은 시간, 찍은 사진, 남긴 문장.
+    var stats: [StatLine.Item] {
+        [
+            StatLine.Item(value: readTimeText, label: String(localized: .summaryStatReadTime)),
+            StatLine.Item(value: photoCountText, label: String(localized: .summaryStatPhotos)),
+            StatLine.Item(value: savedCountText, label: String(localized: .summaryStatSaved)),
+        ]
+    }
+
     var actions: [SessionSummaryAction] { summary?.actions ?? [] }
     var showsActions: Bool { !actions.isEmpty }
-    var actionCountText: String { String(localized: .summaryItemCount(actions.count)) }
+    var actionCountText: String { String(localized: .summaryActionCount(actions.count)) }
+
+    /// "방금 남긴 문장" 칸. 감상 시트용으로 받은 문장 그대로라 따로 부르지 않는다. 못 받으면 비어 칸이 없다.
+    var recentSentences: [FeelingItem] { feelingItems }
+    var showsRecentSentences: Bool { !recentSentences.isEmpty }
+
+    /// 문장 줄의 쪽수 "132쪽". 쪽수가 없으면 nil.
+    func pageText(_ item: FeelingItem) -> String? {
+        feelingPages[item.id].map { String(localized: .summaryRecentPage(String($0))) }
+    }
 
     var statusTitle: String? {
         phase == .failed ? String(localized: .summaryFailedLoad) : nil
@@ -148,6 +183,7 @@ final class SummaryModel {
         do {
             summary = try await summaryAPI.summary(sessionId: sessionId)
             phase = .loaded
+            if successFeedbackCount == 0 { successFeedbackCount = 1 }
             // 감상할 문장과 알림 묻기를 다 정한 뒤 끝 시트를 열 수 있다.
             isPreparingEndFlow = true
             async let items: Void = loadFeelingItems()
@@ -245,6 +281,7 @@ final class SummaryModel {
 
     private func loadBookTitle() async {
         guard let session = await session() else { return }
+        bookPaletteIndex = BookCoverPalette.index(for: session.bookId)
         bookTitle = try? await store.loadBook(id: session.bookId).title
     }
 
@@ -279,10 +316,13 @@ final class SummaryModel {
             cursor = page.nextCursor
         } while collected.count < savedCount && cursor != nil
         var items: [FeelingItem] = []
+        var pages: [String: Int] = [:]
         for highlight in collected.prefix(savedCount).reversed() {
             guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
             items.append(FeelingItem(id: detail.id, text: detail.text))
+            pages[detail.id] = detail.page
         }
+        feelingPages = pages
         feelingItems = items
     }
 

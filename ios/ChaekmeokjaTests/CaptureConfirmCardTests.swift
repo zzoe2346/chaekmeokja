@@ -303,7 +303,7 @@ struct CaptureConfirmCardTests {
     // MARK: 다시 찍기 모드 (REV-08)
 
     @Test(
-        "REV-08 V14 다시 찍기 모드(p-1, 3)에서 셔터 → 확인 카드, \"이 쪽을 이 사진으로 바꿔요\", 다음 쪽 없음. 완료 → 큐 1장(p-1, 3), 닫기 1번. 대조군: 보통 모드 사진 수 3 → \"4번째 사진이에요\", 다음 쪽 있음"
+        "REV-08 V14 다시 찍기 모드(p-1, 3)에서 셔터 → 확인 카드, \"이 쪽을 이 사진으로 바꿔요\", 다음 쪽 없음. 완료 → 큐 1장(p-1, 3), 닫기 1번. 대조군: 보통 모드 사진 수 3 → \"4번째 사진\", 다음 쪽 있음"
     )
     func retakeModeConfirmCard() async throws {
         let directory = UploadQueueDirectory()
@@ -331,7 +331,7 @@ struct CaptureConfirmCardTests {
         await normal.openAndShoot()
 
         #expect(normal.model.card == .thumbnail)
-        #expect(normal.model.pendingDetail == "4번째 사진이에요")
+        #expect(normal.model.pendingDetail == "4번째 사진")
         #expect(normal.model.showsNextPage)
     }
 
@@ -384,7 +384,7 @@ struct CaptureConfirmCardTests {
     // MARK: 이어 찍기와 한도 (P-CAP-04)
 
     @Test(
-        "P-CAP-04 V18 maxPhotosPerSession 3, 사진 수 2(확정마다 1 늘어남) → 셔터, 다음 쪽 → 큐 1장. 다시 셔터 → 한도, 카드 없음, 처리기 1번, 큐 1장. 대조군: 한도 4 → 확인 카드, \"4번째 사진이에요\""
+        "P-CAP-04 V18 maxPhotosPerSession 3, 사진 수 2(확정마다 1 늘어남) → 셔터, 다음 쪽 → 큐 1장. 다시 셔터 → 한도, 카드 없음, 처리기 1번, 큐 1장. 대조군: 한도 4 → 확인 카드, \"4번째 사진\""
     )
     func nextPageStillHitsLimit() async throws {
         let directory = UploadQueueDirectory()
@@ -419,7 +419,7 @@ struct CaptureConfirmCardTests {
 
         #expect(room.model.showsPhotoLimit == false)
         #expect(room.model.card == .thumbnail)
-        #expect(room.model.pendingDetail == "4번째 사진이에요")
+        #expect(room.model.pendingDetail == "4번째 사진")
     }
 
     // MARK: 막힌 셔터와 중복 (CAP-01)

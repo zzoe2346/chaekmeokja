@@ -160,9 +160,13 @@ final class CaptureModel {
     /// "다음 쪽" 버튼. 다시 찍기 모드는 한 장만 찍으므로 없다(REV-08).
     var showsNextPage: Bool { mode == .normal }
 
-    /// 카드가 떠 있으면 셔터를 막는다. 카드와 다음 사진이 섞이지 않는다.
+    /// 권한을 묻거나 카메라를 켜는 중. 화면은 이때도 닫기와 꺼진 셔터를 먼저 그린다(SEO-232).
+    var isPreparingCamera: Bool { !isPreviewing && !isDenied && !isCameraUnavailable }
+
+    /// 카드가 떠 있으면 셔터를 막는다. 카드와 다음 사진이 섞이지 않는다. 카메라를 켜는 중에도 막는다.
     var isShutterEnabled: Bool {
         card == nil && !isSaving && !isProcessing && !isDenied && !isCameraUnavailable && !showsPhotoLimit
+            && !isPreparingCamera
     }
 
     /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.

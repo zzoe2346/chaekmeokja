@@ -369,6 +369,26 @@
                         Cell("짧은 제목") { BookCover(title: "데미안", paletteIndex: 0) },
                         Cell("긴 제목") { BookCover(title: "아주 작은 습관의 힘", paletteIndex: 3) },
                         Cell("작은 표지(.s)") { BookCover(.s, title: "데미안", paletteIndex: 1) },
+                        Cell("독서 중(.m)") { BookCover(.m, title: "아주 작은 습관의 힘", paletteIndex: 3) },
+                    ]
+                ),
+                Section(
+                    component: "StatLine",
+                    cells: [
+                        Cell("독서 끝 세 칸") {
+                            StatLine([
+                                StatLine.Item(value: "58분", label: "읽은 시간"),
+                                StatLine.Item(value: "4장", label: "찍은 사진"),
+                                StatLine.Item(value: "3개", label: "남긴 문장"),
+                            ])
+                        },
+                        Cell("긴 값") {
+                            StatLine([
+                                StatLine.Item(value: "1시간 16분", label: "읽은 시간"),
+                                StatLine.Item(value: "12장", label: "찍은 사진"),
+                                StatLine.Item(value: "0개", label: "남긴 문장"),
+                            ])
+                        },
                     ]
                 ),
                 Section(
