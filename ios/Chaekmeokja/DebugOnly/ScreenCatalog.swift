@@ -55,6 +55,14 @@
             .init(group: "알림창과 안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),
             .init(group: "알림창과 안내", title: "해보기 지움, 실행 취소", screen: .actions, state: .deletedToast),
 
+            .init(group: "처리 중", title: "문장 탭 이어 받기", screen: .highlights, state: .loadingMore),
+            .init(group: "처리 중", title: "책 고르기 이어 받기", screen: .bookPicker, state: .loadingMore),
+            .init(group: "처리 중", title: "해보기 탭 이어 받기", screen: .actions, state: .loadingMore),
+            .init(group: "처리 중", title: "책 고르기 독서 시작 중", screen: .bookPicker, state: .starting),
+            .init(group: "처리 중", title: "책 추가 중", screen: .bookAdd, state: .adding),
+            .init(group: "처리 중", title: "계정 지우는 중", screen: .accountDelete, state: .deleting),
+            .init(group: "처리 중", title: "책 거르기 찾는 책 없음", screen: .bookFilter, state: .searchEmpty),
+
             .init(group: "화면 안 오류", title: "독서 취소 실패", screen: .reading, state: .cancelFailed),
             .init(group: "화면 안 오류", title: "문장 상세 지우기 실패", screen: .highlight, state: .deleteFailed),
             .init(group: "화면 안 오류", title: "책 상세 지우기 실패", screen: .book, state: .deleteFailed),

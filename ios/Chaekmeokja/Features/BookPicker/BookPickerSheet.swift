@@ -34,6 +34,8 @@ struct BookPickerSheet: View {
                                     if book.id == model.readingBooks.last?.id { await model.loadMoreReading() }
                                 }
                         }
+                        // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
+                        if model.isLoadingMoreReading { DSLoadingMoreRow() }
                     }
                 }
                 if let header = model.finishedHeaderText {
@@ -54,6 +56,7 @@ struct BookPickerSheet: View {
                                         if book.id == model.finishedBooks.last?.id { await model.loadMoreFinished() }
                                     }
                             }
+                            if model.isLoadingMoreFinished { DSLoadingMoreRow() }
                         }
                     }
                 }
@@ -95,11 +98,16 @@ struct BookPickerSheet: View {
             Task { await model.start(bookId: book.id) }
         } label: {
             HStack(spacing: DSSpacing.s3) {
+                BookCover(.s, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id))
                 Text(book.title)
                     .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let lastReadAt = book.lastReadAt {
+                if model.startingBookId == book.id {
+                    // 누른 줄 오른쪽 돌림표. 목록은 시작이 끝날 때까지 꺼진다(SEO-231).
+                    ProgressView()
+                        .controlSize(.small)
+                } else if let lastReadAt = book.lastReadAt {
                     Text(RelativeDay.text(for: lastReadAt, now: .now, timeZone: .current))
                         .dsTextStyle(.note)
                         .foregroundStyle(DSColor.inkSecondary)

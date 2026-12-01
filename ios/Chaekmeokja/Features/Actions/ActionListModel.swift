@@ -65,7 +65,16 @@ final class ActionListModel {
     private var optimisticStatus: [String: ActionStatus] = [:]
     /// 서버가 준 개수로 바꿀 때마다 는다. 체크 응답 전에 바뀌었으면 먼저 옮긴 숫자를 다시 고치지 않는다.
     private var countsVersion = 0
-    private var isLoadingMore = false
+    /// 다음 쪽을 받는 중인 칸(해볼 것, 펼친 해본 것). 그 칸 끝 줄 자리에 작은 돌림표(SEO-231).
+    private(set) var loadingMoreStatus: ActionStatus?
+    /// 다음 쪽을 받는 중.
+    var isLoadingMore: Bool { loadingMoreStatus != nil }
+
+    /// 그 목록(해볼 것·해본 것)의 다음 쪽을 받는 중인지. 그 목록 끝에만 돌림표 줄을 둔다.
+    func isLoadingMore(_ status: ActionStatus) -> Bool {
+        loadingMoreStatus == status
+    }
+
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답(첫 쪽, 다음 쪽)이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
 
@@ -179,8 +188,8 @@ final class ActionListModel {
     func rowDidAppear(id: String) async {
         guard !isLoadingMore else { return }
         if id == todoIds.last, let cursor = todoCursor {
-            isLoadingMore = true
-            defer { isLoadingMore = false }
+            loadingMoreStatus = .todo
+            defer { loadingMoreStatus = nil }
             let number = loadNumber
             if let page = try? await store.loadActions(
                 status: .todo, bookId: bookId, cursor: cursor, limit: Self.pageSize),
@@ -190,8 +199,8 @@ final class ActionListModel {
                 todoCursor = page.nextCursor
             }
         } else if isDoneExpanded, id == doneIds.last, let cursor = doneCursor {
-            isLoadingMore = true
-            defer { isLoadingMore = false }
+            loadingMoreStatus = .done
+            defer { loadingMoreStatus = nil }
             let number = loadNumber
             if let page = try? await store.loadActions(
                 status: .done, bookId: bookId, cursor: cursor, limit: Self.pageSize),

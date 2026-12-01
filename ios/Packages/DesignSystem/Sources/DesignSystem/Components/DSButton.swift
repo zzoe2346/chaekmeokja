@@ -111,6 +111,34 @@ extension View {
     }
 }
 
+/// 1초 넘게 걸리는 일을 하는 주 버튼의 라벨. 도는 동안 글자 옆에 작은 돌림표를 붙인다(SEO-231).
+/// 버튼을 끄는 것은 화면이 `.disabled`로 따로 한다. 글자는 그대로 두어 버튼 폭이 흔들리지 않는다.
+public struct DSBusyLabel: View {
+    let title: String
+    let isBusy: Bool
+
+    public init(_ title: String, isBusy: Bool) {
+        self.title = title
+        self.isBusy = isBusy
+    }
+
+    /// 돌림표를 그리는지.
+    public var showsSpinner: Bool { isBusy }
+
+    public var body: some View {
+        HStack(spacing: DSSpacing.s2) {
+            Text(title)
+            if showsSpinner {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.secondary)
+                    .transition(DSTransition.fade)
+            }
+        }
+        .dsAnimation(value: isBusy)
+    }
+}
+
 /// 본문 캡슐 버튼 두 갈래(SEO-228).
 public enum DSCapsuleKind: Equatable, Sendable {
     /// 옅음. `brand-tint` 면, `brand` 글자.

@@ -15,6 +15,12 @@ struct BookFilterSheet: View {
                     ForEach(model.bookOptions) { option in
                         row(option)
                     }
+                    // 찾는 책이 하나도 없으면 한 줄(SEO-231).
+                    if let empty = model.bookSearchEmptyText {
+                        Text(empty)
+                            .dsTextStyle(.body)
+                            .foregroundStyle(DSColor.inkSecondary)
+                    }
                 }
             }
             .searchable(text: $model.bookSearchText, prompt: String(localized: .mySentencesBookFilterSearchPrompt))
@@ -34,7 +40,11 @@ struct BookFilterSheet: View {
         Button {
             Task { await model.selectBook(option.bookId) }
         } label: {
-            HStack {
+            HStack(spacing: DSSpacing.s3) {
+                // 책 줄 앞에 작은 표지. "모든 책"은 표지 없음(SEO-231).
+                if option.bookId != nil {
+                    BookCover(.s, title: option.title, paletteIndex: option.paletteIndex)
+                }
                 Text(option.title)
                     .foregroundStyle(DSColor.ink)
                 Spacer()

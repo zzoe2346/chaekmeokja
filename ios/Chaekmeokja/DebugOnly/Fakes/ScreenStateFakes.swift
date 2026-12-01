@@ -225,3 +225,81 @@ struct ScreenFailingBooksAPI: BooksAPI {
         throw APIError.network(.notConnectedToInternet)
     }
 }
+
+/// 처리 중 상태(SEO-231)의 가짜. 응답을 끝내지 않아 돌림표가 보인 채로 스크린샷을 찍는다.
+enum ScreenHeld {
+    /// 취소될 때까지 기다린다.
+    static func wait() async {
+        try? await Task.sleep(for: .seconds(3600))
+    }
+}
+
+/// `GET /books`. 첫 쪽은 다음 쪽이 있다고 답하고, 다음 쪽은 끝내지 않는다(끝 줄 돌림표).
+struct ScreenLoadingMoreBooksAPI: BooksAPI {
+    let reading: BookPage
+    let finished: BookPage
+
+    func books(status: BookStatus, cursor: String?, limit: Int?) async throws -> BookPage {
+        guard cursor == nil else {
+            await ScreenHeld.wait()
+            throw CancellationError()
+        }
+        let page = status == .finished ? finished : reading
+        return BookPage(items: page.items, nextCursor: "c_more")
+    }
+}
+
+/// `POST /sessions`. 끝내지 않는다(책 고르기의 누른 줄 돌림표).
+struct ScreenHeldSessionStartAPI: SessionStartAPI {
+    func startSession(bookId: String) async throws -> ReadingSession {
+        await ScreenHeld.wait()
+        throw CancellationError()
+    }
+}
+
+/// `POST /books`. 끝내지 않는다(책 추가 주 버튼 돌림표).
+struct ScreenHeldBookAddAPI: BookAddAPI {
+    func addBook(title: String, author: String?) async throws -> Book {
+        await ScreenHeld.wait()
+        throw CancellationError()
+    }
+}
+
+/// `DELETE /me`. 끝내지 않는다(계정 지우기 "계속" 돌림표).
+struct ScreenHeldAccountDeleteAPI: AccountDeleteAPI {
+    func deleteAccount(reason: DeletionReason?) async throws {
+        await ScreenHeld.wait()
+        throw CancellationError()
+    }
+
+    func discardTokens() {}
+}
+
+/// `GET /actions`의 다음 쪽(커서 있음)만 끝내지 않는다(해보기 탭 끝 줄 돌림표). 나머지는 `base`에 맡긴다.
+struct ScreenLoadingMoreActionsAPI: ActionsAPI {
+    let base: any ActionsAPI
+
+    func list(status: ActionStatus, bookId: String?, cursor: String?, limit: Int) async throws -> ActionPage {
+        guard cursor == nil else {
+            await ScreenHeld.wait()
+            throw CancellationError()
+        }
+        return try await base.list(status: status, bookId: bookId, cursor: cursor, limit: limit)
+    }
+
+    func actionDetail(id: String) async throws -> Action {
+        try await base.actionDetail(id: id)
+    }
+
+    func update(id: String, content: String?, status: ActionStatus?) async throws -> Action {
+        try await base.update(id: id, content: content, status: status)
+    }
+
+    func deleteAction(id: String) async throws {
+        try await base.deleteAction(id: id)
+    }
+
+    func restoreAction(id: String) async throws -> Action {
+        try await base.restoreAction(id: id)
+    }
+}
