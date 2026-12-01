@@ -99,11 +99,11 @@ struct ActionSuggestLoadTests {
         #expect(offline.model.cards.map(\.id) == ["sg_1", "sg_2", "sg_3"])
     }
 
-    @Test("ACT-01 V7 409 SUGGESTION_IN_PROGRESS → \"해보기를 만들고 있어요\", 시간이 지나도 POST 합 1번 / 다시 해 보기 → POST 2번째")
+    @Test("ACT-01 V7 409 SUGGESTION_IN_PROGRESS → \"해볼 것을 고르고 있어요\", 시간이 지나도 POST 합 1번 / 다시 해 보기 → POST 2번째")
     func inProgressDoesNotRetryByItself() async throws {
         let harness = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.inProgress))
         #expect(harness.model.phase == .inProgress)
-        #expect(harness.model.statusTitle == "해보기를 만들고 있어요")
+        #expect(harness.model.statusTitle == "해볼 것을 고르고 있어요")
 
         await ActionSuggestWaiting.settle(milliseconds: 500)
         #expect(harness.suggestionAPI.suggestionsCalls.count == 1)

@@ -21,6 +21,9 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     case note
     /// 숫자. 요약의 큰 숫자, 시간.
     case number
+    /// 시계. 독서 중 가운데 큰 시간(SEO-232). 숫자 폭이 같아 초가 바뀌어도 글자가 흔들리지 않는다.
+    /// 가장 큰 접근성 글자의 숫자 역할보다 커서 글자 크기 설정을 따르지 않는다.
+    case timer
 
     public var font: Font {
         switch self {
@@ -32,6 +35,7 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .meta: .caption
         case .note: .footnote
         case .number: .title.bold()
+        case .timer: .system(size: 64, weight: .semibold).monospacedDigit()
         }
     }
 
@@ -46,6 +50,7 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .meta: "출처와 메타"
         case .note: "안내"
         case .number: "숫자"
+        case .timer: "시계"
         }
     }
 }

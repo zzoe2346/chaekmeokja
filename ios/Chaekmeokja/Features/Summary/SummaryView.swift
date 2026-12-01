@@ -1,10 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "확인"이 나가는 길이다.
+/// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "마치기"가 나가는 길이다.
 struct SummaryView: View {
     @State private var model: SummaryModel
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: SummaryModel) {
         _model = State(initialValue: model)
@@ -25,7 +24,7 @@ struct SummaryView: View {
                 }
                 // 나가는 길("닫기")은 아래 버튼 자리(`DSBottomBar`)에 둔다.
                 .dsBottomBar {
-                    Button(String(localized: .summaryDismiss)) { model.confirm() }
+                    Button(SummaryModel.confirmTitle) { model.confirm() }
                         .dsPrimary(fullWidth: true)
                 }
                 .transition(.opacity)
@@ -35,6 +34,8 @@ struct SummaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
         .task { await model.onAppear() }
+        // 요약이 처음 뜰 때 한 번(SEO-232).
+        .sensoryFeedback(.success, trigger: model.successFeedbackCount) { _, new in new > 0 }
         // 요약의 "닫기"로 뜨는 끝 시트 하나(감상 → 알림 묻기, SEO-208). 아래로 밀어 닫으면 닫기와 같고,
         // 세션 화면은 시트가 다 닫힌 뒤 닫는다(ADR 0039).
         .sheet(
@@ -62,25 +63,36 @@ struct SummaryView: View {
 
     @ViewBuilder
     private var loaded: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-            if let title = model.bookTitle {
-                Text(title).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            if let title = model.bookTitle, let paletteIndex = model.bookPaletteIndex {
+                // 책 칩은 그 책 색 면(SEO-232).
+                StatusChip(title, tone: .onBook)
+                    .lineLimit(1)
+                    .background(BookCoverPalette.color(at: paletteIndex), in: .capsule)
             }
-            Text(model.titleText)
-                .dsTextStyle(.brandTitle)
-                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                if let lead = model.titleLeadText {
+                    Text(lead)
+                }
+                Text(model.titleText)
+            }
+            .dsTextStyle(.brandTitle)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, DSSpacing.s1)
         .padding(.bottom, DSSpacing.s3)
-        statsLayout {
-            SummaryStatView(value: model.readTimeText, label: String(localized: .summaryStatReadTime))
-            Divider()
-            SummaryStatView(value: model.photoCountText, label: String(localized: .summaryStatPhotos))
-            Divider()
-            SummaryStatView(value: model.savedCountText, label: String(localized: .summaryStatSaved))
-        }
+        // 숫자 칸 셋(SEO-232). 칸은 여기서 놓고, 칸 사이 줄과 큰 글자의 세로 쌓기는 `StatLine`이 맡는다.
+        StatLine(cells: {
+            ForEach(model.stats, id: \.label) { item in
+                StatLine.Cell(item)
+            }
+        })
         .padding(.vertical, DSSpacing.s4)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        if model.showsRecentSentences {
+            recentSentences
+        }
         if model.showsActions {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -121,30 +133,24 @@ struct SummaryView: View {
         }
     }
 
-    /// 숫자 셋. 아주 큰 글자에서는 세 칸이 눌리지 않게 위아래로 쌓는다(H-12).
-    private var statsLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: DSSpacing.s3))
-            // 값이 줄어들어도 라벨이 같은 선에 서게 아래로 맞춘다(ACT-05).
-            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 0))
-    }
-}
-
-/// 통계 한 칸. 값은 한 줄이고, 칸보다 길면 글자를 줄인다("1시간 16분", ACT-05).
-struct SummaryStatView: View {
-    let value: String
-    let label: String
-
-    var body: some View {
-        VStack(spacing: DSSpacing.s1) {
-            Text(value)
-                .dsTextStyle(.number)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(label).dsTextStyle(.note).foregroundStyle(DSColor.inkSecondary)
+    /// "방금 남긴 문장"(SEO-232). 감상 시트용으로 받은 문장을 읽기만 한다.
+    private var recentSentences: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s1) {
+            Text(SummaryModel.recentSentencesTitle)
+                .dsTextStyle(.sectionTitle)
+                .foregroundStyle(DSColor.inkSecondary)
+                .padding(.horizontal, DSSpacing.s1)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(model.recentSentences.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider() }
+                    SentenceRow(text: item.text, source: model.pageText(item))
+                        .padding(.vertical, DSSpacing.s2)
+                }
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .padding(.top, DSSpacing.s3)
     }
 }
