@@ -31,7 +31,7 @@ class ReviewPusher {
 
 	private static final Logger log = LoggerFactory.getLogger(ReviewPusher.class);
 
-	static final String TITLE = "예전에 먹은 문장, 다시 꺼내 볼까요?";
+	static final String TITLE = "예전에 남긴 문장, 다시 꺼내 볼까요?";
 
 	/** 미리보기 숨김(RVW-02). 문장 본문은 어디에도 싣지 않는다 */
 	static final String HIDDEN_TITLE = "오늘의 문장이 도착했어요";

@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 class Rvw01PushBodyTest extends ReminderPushTest {
 
 	@Test
-	@DisplayName("RVW-01 V32 보통 → 본문 aps.alert.title \"예전에 먹은 문장, 다시 꺼내 볼까요?\", aps.alert.body = 오늘 문장(고친 글이면 고친 글), reviewId·highlightId 공개 ID")
+	@DisplayName("RVW-01 V32 보통 → 본문 aps.alert.title \"예전에 남긴 문장, 다시 꺼내 볼까요?\", aps.alert.body = 오늘 문장(고친 글이면 고친 글), reviewId·highlightId 공개 ID")
 	void bodyCarriesTodaysEditedSentenceAndPublicIds() {
 		LocalDate day = LocalDate.parse("2026-11-27");
 		Reader reader = reader(day, "원래 글은 이렇게 읽혔다");
@@ -33,7 +33,7 @@ class Rvw01PushBodyTest extends ReminderPushTest {
 		assertThat(sent).hasSize(1);
 		JsonNode body = sent.get(0).json();
 		String reviewId = push.push(reader.user().id(), day).reviewId();
-		assertThat(body.path("aps").path("alert").path("title").asString()).isEqualTo("예전에 먹은 문장, 다시 꺼내 볼까요?");
+		assertThat(body.path("aps").path("alert").path("title").asString()).isEqualTo("예전에 남긴 문장, 다시 꺼내 볼까요?");
 		assertThat(body.path("aps").path("alert").path("body").asString()).isEqualTo("고친 글로 다시 먹는 문장");
 		assertThat(body.path("reviewId").asString()).startsWith("rv_").isEqualTo(reviewId);
 		assertThat(body.path("highlightId").asString()).startsWith("hl_").isEqualTo(reader.highlightId());
