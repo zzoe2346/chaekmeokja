@@ -1,0 +1,65 @@
+import SwiftUI
+import UIKit
+
+/// 그림자 한 겹. `color`는 화면 모드로 풀리는 색이라 다크에서는 투명이다.
+public struct DSShadowLayer: Sendable {
+    public let color: UIColor
+    public let radius: CGFloat
+    public let x: CGFloat
+    public let y: CGFloat
+}
+
+/// 그림자 여러 겹.
+public struct DSShadowStyle: Sendable {
+    public let layers: [DSShadowLayer]
+}
+
+/// 그림자 토큰. 기준은 캔버스 `sot.css`의 `--shadow-*`다(SEO-249). 다크에서는 그림자 없이 면 밝기로 나눈다.
+public enum DSShadow {
+    /// 카드·묶음 면. `0 1px 2px rgba(23,32,27,.06), 0 6px 18px rgba(23,32,27,.05)`.
+    /// CSS 흐림 값은 SwiftUI `radius`의 두 배라 반으로 둔다.
+    public static let card = DSShadowStyle(layers: [
+        DSShadowLayer(color: lightOnly(alpha: 0.06), radius: 1, x: 0, y: 1),
+        DSShadowLayer(color: lightOnly(alpha: 0.05), radius: 9, x: 0, y: 6),
+    ])
+
+    /// 라이트에서만 보이는 그림자 색. 캔버스 그림자 색은 라이트 ink(#17201B)다.
+    private static func lightOnly(alpha: CGFloat) -> UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? .clear
+                : UIColor(red: 23 / 255, green: 32 / 255, blue: 27 / 255, alpha: alpha)
+        }
+    }
+}
+
+/// `style`의 겹을 차례로 그린다. 다크에서는 그리지 않아 화면 밖 렌더링을 하지 않는다.
+private struct DSShadowModifier: ViewModifier {
+    let style: DSShadowStyle
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        if colorScheme == .dark {
+            content
+        } else {
+            style.layers.reduce(AnyView(content)) { view, layer in
+                AnyView(view.shadow(color: Color(uiColor: layer.color), radius: layer.radius, x: layer.x, y: layer.y))
+            }
+        }
+    }
+}
+
+extension View {
+    /// 카드·묶음 면 그림자(`DSShadow.card`). 라이트에서만 보인다.
+    public func dsCardShadow() -> some View {
+        modifier(DSShadowModifier(style: DSShadow.card))
+    }
+
+    /// `List`·`Form` 화면 바탕. 시스템 회색 대신 종이색(`DSColor.bg`)을 깔고, 묶음 면에 카드 그림자를 준다.
+    /// 막대(탭·내비게이션) 뒤도 같은 바탕이 비치게 안전 영역 밖까지 깐다.
+    public func dsListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .dsCardShadow()
+            .background(DSColor.bg.ignoresSafeArea())
+    }
+}

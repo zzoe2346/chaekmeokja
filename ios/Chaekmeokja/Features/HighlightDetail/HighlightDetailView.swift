@@ -144,6 +144,7 @@ private struct HighlightDetailContent: View {
             }
             sections
         }
+        .dsListBackground()
         .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
             Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }
             Button(String(localized: .highlightDeleteConfirm), role: .destructive) {

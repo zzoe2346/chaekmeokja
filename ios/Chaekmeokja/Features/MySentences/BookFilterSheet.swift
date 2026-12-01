@@ -23,6 +23,7 @@ struct BookFilterSheet: View {
                     }
                 }
             }
+            .dsListBackground()
             .searchable(text: $model.bookSearchText, prompt: String(localized: .mySentencesBookFilterSearchPrompt))
             .navigationTitle(String(localized: .mySentencesBookFilterTitle))
             .navigationBarTitleDisplayMode(.inline)

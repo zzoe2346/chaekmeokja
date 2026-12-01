@@ -79,6 +79,7 @@ public struct FeelingSummary: View {
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
     @ViewBuilder

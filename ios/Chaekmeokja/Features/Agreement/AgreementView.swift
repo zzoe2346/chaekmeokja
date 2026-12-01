@@ -103,6 +103,7 @@ struct AgreementView: View {
         }
         .padding(.horizontal, DSSpacing.s4)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
     /// 필수 배지와 항목 이름(SEO-179). 배지는 이름 앞의 캡슐(바탕 brand-tint, 글자 brand)이다.

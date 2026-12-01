@@ -71,6 +71,7 @@ struct BookPickerSheet: View {
                     }
                 }
             }
+            .dsListBackground()
             .refreshable { await model.refresh() }
             .disabled(model.isStarting)
             .navigationTitle(String(localized: .bookPickerTitle))

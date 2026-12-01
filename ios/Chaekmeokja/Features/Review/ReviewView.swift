@@ -671,7 +671,7 @@ private struct ReviewOriginalViewer: View {
                 .focused($isEditingPage)
                 .multilineTextAlignment(.center)
                 .frame(width: 88, height: 36)
-                .background(.fill.tertiary, in: .rect(cornerRadius: DSRadius.sm))
+                .background(DSColor.surfaceSunken, in: .rect(cornerRadius: DSRadius.sm))
                 .accessibilityLabel(String(localized: .reviewPageLabel))
             Spacer()
             Button(String(localized: .reviewSave)) {

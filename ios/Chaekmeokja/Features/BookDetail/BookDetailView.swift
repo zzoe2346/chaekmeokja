@@ -279,6 +279,7 @@ private struct BookDetailContent: View {
                 }
             }
         }
+        .dsListBackground()
     }
 
     private var header: some View {

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 책 고치기 시트(S15 더 보기 → "제목과 저자 고치기"). 칸과 길이 규칙은 책 추가 시트(S04)와 같다.
@@ -42,6 +43,7 @@ struct BookEditSheet: View {
                     )
                 }
             }
+            .dsListBackground()
             .navigationTitle(String(localized: .bookDetailMenuEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
