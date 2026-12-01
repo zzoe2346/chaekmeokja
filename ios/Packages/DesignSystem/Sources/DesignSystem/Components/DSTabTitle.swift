@@ -26,7 +26,6 @@ private struct DSTabTitleModifier: ViewModifier {
 }
 
 /// 큰 제목 글자. 컴포넌트 보기도 이것을 그린다.
-/// 가장 큰 글자에서는 한 줄 안에서 줄어들어 오른쪽 버튼과 겹치지 않는다.
 struct DSTabTitleText: View {
     let title: String
 
@@ -35,7 +34,8 @@ struct DSTabTitleText: View {
             .dsTextStyle(.brandTitle)
             .foregroundStyle(DSColor.ink)
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            // 윗줄 항목은 글자 크기만큼 자리를 받는다. 넓이를 정하지 않으면 툴바가 좁게 잡아 글자가 잘린다.
+            .fixedSize()
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

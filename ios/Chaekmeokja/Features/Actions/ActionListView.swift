@@ -46,8 +46,11 @@ struct ActionListView: View {
         // 빈 상태, 불러오는 중, 실패도 목록과 같은 회색 묶음 배경(다른 탭과 같게).
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
+        // 빈 상태와 불러오는 중에도 서재·내 문장처럼 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
+        // 탭의 큰 제목은 윗줄 왼쪽(SEO-252). 안쪽 지정이 이기므로 아래 제목 모양 지정보다 먼저 붙인다.
+        .tabTitle(title, isShown: isRoot)
         .navigationTitle(title)
-        // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28). 탭의 큰 제목은 윗줄 왼쪽에 둔다(`tabTitle`, SEO-252).
+        // 책 상세에서 연 목록은 작은 제목(IOS-28).
         .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
         .toolbar {
             // 세 탭 모두 윗줄 오른쪽에 설정 버튼. 사용 안내는 서재에만 둔다(SEO-252).
@@ -57,8 +60,6 @@ struct ActionListView: View {
                 }
             }
         }
-        // 빈 상태와 불러오는 중에도 서재·내 문장처럼 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
-        .tabTitle(title, isShown: isRoot)
         .onAppear {
             Task { await model.appear() }
         }
