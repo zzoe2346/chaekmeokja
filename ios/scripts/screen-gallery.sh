@@ -52,11 +52,15 @@ sleep 1
 CATALOG="$(awk -F'\t' 'NF==4' "$DUMP" 2>/dev/null || true)"
 rm -f "$DUMP"
 if [[ -z "$CATALOG" ]]; then
-  echo "상태 목록을 읽지 못함. Debug 앱이 깔려 있는지 볼 것." >&2
+  echo "상태 목록을 읽지 못함. Debug 앱이 깔려 있는지, 출력 폴더가 /tmp 밖(예: build/gallery)인지 볼 것." >&2
   exit 1
 fi
 if [[ -n "$ONLY" ]]; then
   CATALOG="$(printf '%s\n' "$CATALOG" | awk -F'\t' -v re="$ONLY" '($1" "$3" "$4) ~ re')"
+  if [[ -z "$CATALOG" ]]; then
+    echo "ONLY='$ONLY'에 맞는 상태가 없음." >&2
+    exit 1
+  fi
 fi
 printf '%s\n' "$CATALOG" >"$OUT/catalog.tsv"
 
