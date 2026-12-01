@@ -101,12 +101,17 @@
                 await actionListModel.appear()
                 await actionListModel.delete(id: "act_1")
             case .duplicate:
-                // 제목을 넣고 "추가"를 누른다. 시트가 열리면 칸 아래 같은 책 안내가 보인다.
-                bookAddModel.title = SessionScreenFixtures.bookTitle
-                await bookAddModel.add()
+                await showDuplicate()
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit:
                 break
             }
+        }
+
+        /// `.duplicate`: 책 추가에 제목을 넣고 "추가"를 누른다. 칸 아래 같은 책 안내가 보인다.
+        /// 시트가 뜨며 제목 칸에 포커스가 가면 안내가 지워져, 시트가 뜬 뒤 한 번 더 부른다.
+        func showDuplicate() async {
+            bookAddModel.title = SessionScreenFixtures.bookTitle
+            await bookAddModel.add()
         }
 
         /// `.photoLimit`: 큐에 넣어 둔 사진의 등록 응답(409 `PHOTO_LIMIT_REACHED`)을 보낸다.
@@ -336,6 +341,9 @@
             switch screen {
             case .bookAdd:
                 BookAddView(model: launch.bookAddModel)
+                    .task {
+                        if launch.state == .duplicate { await launch.showDuplicate() }
+                    }
             case .bookPicker:
                 BookPickerSheet(model: launch.bookPickerModel)
             case .guide:
