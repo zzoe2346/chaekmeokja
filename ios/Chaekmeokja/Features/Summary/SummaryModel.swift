@@ -70,6 +70,8 @@ final class SummaryModel {
     @ObservationIgnored private var isPreparingEndFlow = false
     @ObservationIgnored private var wantsEndFlow = false
     @ObservationIgnored private var didClose = false
+    /// 끝 시트 닫기·밀어 닫기의 저장과 "나중에". 먼저 온 쪽이 한 번 시작한다(SEO-237).
+    @ObservationIgnored private var endSheetSaving: Task<Void, Never>?
     /// `GET /sessions/{id}` 한 번을 책 제목과 감상할 문장이 같이 쓴다.
     @ObservationIgnored private var sessionTask: Task<ReadingSession?, Never>?
 
@@ -373,19 +375,33 @@ final class SummaryModel {
     }
 
     /// 닫기와 아래로 밀어 닫기. 쓰던 한 줄 감상을 저장하고, 알림 묻기가 남았으면 "나중에"와 같게 끝낸다.
+    /// 밀어 닫으면 `endSheetDidDismiss`가 먼저 와서 이 일을 시작할 수 있다. 그때는 그 일이 끝나기를 기다린다.
     func dismissEndSheet() async {
         // 알림 저장 중에는 닫지 않는다. 결과(권한 거절 안내)를 받은 뒤 닫는다.
-        guard endStep != nil, !isNotifySaving else { return }
-        let editor = currentFeelingEditor
-        endStep = nil
-        await editor?.saveMemo()
-        await declineNotify()
+        guard !isNotifySaving else { return }
+        await (takeEndSheet() ?? endSheetSaving)?.value
     }
 
     /// 끝 시트가 다 닫힌 뒤. 세션 화면을 닫는다(ADR 0039). 권한을 거절했으면 그 안내를 서재에 띄운다.
+    /// 밀어 닫으면 시트 binding이 띄운 `dismissEndSheet`보다 이것이 먼저 온다. 그래서 여기서도 저장을 시작한다(SEO-237).
     func endSheetDidDismiss() {
+        _ = takeEndSheet()
         endStep = nil
         close(notice: permissionNotice)
+    }
+
+    /// 끝 시트를 거두고, 쓰던 한 줄 감상 저장과 "나중에"를 한 번 시작한다. 이미 거뒀으면 nil.
+    /// 편집 상태는 지금 잡는다(뒤늦게 돌면 `endStep`이 비어 잡을 수 없다).
+    private func takeEndSheet() -> Task<Void, Never>? {
+        guard endStep != nil else { return nil }
+        let editor = currentFeelingEditor
+        endStep = nil
+        let task = Task {
+            await editor?.saveMemo()
+            await declineNotify()
+        }
+        endSheetSaving = task
+        return task
     }
 
     // MARK: 나가기
