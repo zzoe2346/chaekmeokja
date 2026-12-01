@@ -64,16 +64,16 @@ struct EmptyAndLargeTextTests {
 
     @Test(
         """
-        MY-06 V15 해보기 탭 제목 그림: ActionListView.swift에 .tabObject( 1번, 목록(List)이 아니라 \
-        빈 상태·불러오는 중도 담는 뷰 위. 대조군: 서재·내 문장도 .tabObject(title: 1번 이상
+        MY-06 V15 해보기 탭 큰 제목: ActionListView.swift에 .tabTitle( 1번, 목록(List)이 아니라 \
+        빈 상태·불러오는 중도 담는 뷰 위. 대조군: 서재·내 문장도 .tabTitle( 1번 이상
         """
     )
     func actionTabTitleObjectCoversEveryPhase() throws {
         let actions = try Self.sourceWithoutComments(at: Self.actionListView)
-        #expect(Self.count(of: ".tabObject(", in: actions) == 1)
+        #expect(Self.count(of: ".tabTitle(", in: actions) == 1)
 
-        let head = try #require(Self.chainHead(ofModifier: ".tabObject(", in: actions))
-        #expect(!head.hasPrefix("List"), "tabObject가 걸린 식: \(head)")
+        let head = try #require(Self.chainHead(ofModifier: ".tabTitle(", in: actions))
+        #expect(!head.hasPrefix("List"), "tabTitle이 걸린 식: \(head)")
         if let firstLine = Self.firstLine(ofViewProperty: head, in: actions) {
             #expect(!firstLine.hasPrefix("List"), "\(head)의 첫 줄: \(firstLine)")
         }
@@ -81,8 +81,8 @@ struct EmptyAndLargeTextTests {
         // 대조군: 서재와 내 문장이 같은 방식으로 그린다.
         let library = try Self.sourceWithoutComments(at: Self.libraryView)
         let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
-        #expect(Self.count(of: ".tabObject(title:", in: library) >= 1)
-        #expect(Self.count(of: ".tabObject(title:", in: sentences) >= 1)
+        #expect(Self.count(of: ".tabTitle(", in: library) >= 1)
+        #expect(Self.count(of: ".tabTitle(", in: sentences) >= 1)
 
         // 대조군: 같은 머리 찾기가 목록에 건 것을 잡는다.
         let onList = """
@@ -90,9 +90,9 @@ struct EmptyAndLargeTextTests {
                     Text("줄")
                 }
                 .refreshable { await load() }
-                .tabObject(title: title) { CheckBadgeObject() }
+                .tabTitle(title)
             """
-        #expect(Self.chainHead(ofModifier: ".tabObject(", in: onList) == "List {")
+        #expect(Self.chainHead(ofModifier: ".tabTitle(", in: onList) == "List {")
     }
 
     @Test(
