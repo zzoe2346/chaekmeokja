@@ -98,10 +98,10 @@ private struct GuidePageView: View {
                     .accessibilityHidden(true)
                 VStack(spacing: DSSpacing.s3) {
                     Text(page.title)
-                        .font(.title2.bold())
+                        .dsTextStyle(.screenTitle)
                         .foregroundStyle(DSColor.ink)
+                    // 설명은 시스템 기본 크기(.body)라 역할을 붙이지 않는다.
                     Text(page.body)
-                        .font(.body)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
                 .multilineTextAlignment(.center)
@@ -291,7 +291,7 @@ private struct CaptureIllustration: View {
         let frameIn = ramp(t, 0, 0.25)
         let flash = 0.95 * ramp(t, 0.40, 0.46) * (1 - ramp(t, 0.46, 0.70))
         ZStack {
-            RoundedRectangle(cornerRadius: DSRadius.sm)
+            RoundedRectangle(cornerRadius: DSRadius.md)
                 .fill(DSColor.surface)
                 .frame(width: 140, height: 140)
                 .position(x: 110, y: 90)
@@ -400,7 +400,8 @@ private struct PickCard: View {
                     .frame(width: 24, height: 24)
                     .overlay {
                         Image(systemName: "checkmark")
-                            .font(.caption.weight(.bold))
+                            .dsTextStyle(.note)
+                            .fontWeight(.bold)
                             .foregroundStyle(DSColor.onAction)
                             .scaleEffect(checkScale)
                     }
@@ -412,11 +413,13 @@ private struct PickCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 if checkScale == nil {
                     Text(.guideRecommended)
-                        .font(.caption2.weight(.semibold))
+                        .dsTextStyle(.meta)
+                        .fontWeight(.semibold)
                         .foregroundStyle(DSColor.brand)
                 }
                 Text(text)
-                    .font(.subheadline.weight(checkScale == nil ? .regular : .semibold))
+                    .dsTextStyle(.body)
+                    .fontWeight(checkScale == nil ? .regular : .semibold)
                     .foregroundStyle(checkScale == nil ? DSColor.inkSecondary : DSColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -440,7 +443,8 @@ private struct BranchIllustration: View {
         let right = ramp(t, 0.44, 0.54)
         ZStack {
             Text(.guideSampleQuestion)
-                .font(.subheadline.weight(.semibold))
+                .dsTextStyle(.body)
+                .fontWeight(.semibold)
                 .foregroundStyle(DSColor.ink)
                 .frame(width: 220, height: 46)
                 .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
@@ -496,10 +500,11 @@ private struct BranchCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             Label(title, systemImage: systemImage)
-                .font(.caption.weight(.semibold))
+                .dsTextStyle(.note)
+                .fontWeight(.semibold)
                 .foregroundStyle(DSColor.brand)
             Text(text)
-                .font(.footnote)
+                .dsTextStyle(.note)
                 .foregroundStyle(DSColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }

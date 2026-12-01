@@ -216,10 +216,19 @@ final class ReviewModel {
 
     // MARK: 보이는 값
 
+    /// 첫 불러오기 실패의 제목. 연결 실패도 다른 실패와 같은 제목이다(SEO-234).
     var loadMessage: String? {
         switch loadState {
-        case .offline: String(localized: .reviewLoadOffline)
-        case .failed: String(localized: .reviewLoadFailed)
+        case .offline, .failed: String(localized: .reviewLoadFailed)
+        case .loading, .loaded: nil
+        }
+    }
+
+    /// 첫 불러오기 실패의 본문. 연결 실패면 연결 문구, 그 밖은 "잠시 뒤에 다시 해 주세요".
+    var loadDetail: String? {
+        switch loadState {
+        case .offline: ErrorText.offline
+        case .failed: ErrorText.retryLater
         case .loading, .loaded: nil
         }
     }

@@ -24,9 +24,9 @@ final class SignInModel {
         } catch let error as ASAuthorizationError where error.code == .canceled {
             errorMessage = nil
         } catch APIError.network {
-            errorMessage = "인터넷에 연결되어 있지 않아요"
+            errorMessage = ErrorText.offline
         } catch {
-            errorMessage = "로그인하지 못했어요. 다시 해 주세요"
+            errorMessage = String(localized: .signInFailed)
         }
     }
 

@@ -77,13 +77,15 @@ struct ReviewView: View {
         case .loading:
             DSLoadingState()
         case .offline:
-            // 연결이 없으면 다시 해 보기 대신 닫기. 연결되면 다시 연다(REV-01).
-            DSEmptyState(title: model.loadMessage ?? "", systemImage: "wifi.slash") {
-                Button(String(localized: .reviewClose)) { model.close() }
-                    .dsSecondary()
-            }
+            // 연결 실패도 다른 실패와 같은 오류 상태(연결 아이콘, 연결 문구, 다시 해 보기)다(SEO-234).
+            LoadFailedState(
+                title: model.loadMessage ?? "", message: model.loadDetail ?? ErrorText.offline,
+                systemImage: "wifi.slash"
+            ) { Task { await model.retry() } }
         case .failed:
-            LoadFailedState(title: model.loadMessage ?? "") { Task { await model.retry() } }
+            LoadFailedState(title: model.loadMessage ?? "", message: model.loadDetail ?? ErrorText.retryLater) {
+                Task { await model.retry() }
+            }
         case .loaded:
             loaded
         }

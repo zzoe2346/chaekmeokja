@@ -26,7 +26,7 @@ struct SignInView: View {
             }
             Text(.signInAppName)
                 .dsTextStyle(.brandTitle)
-            Text("책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요")
+            Text(.signInTagline)
                 .foregroundStyle(DSColor.inkSecondary)
             Spacer()
             if let message = model.errorMessage {
@@ -71,7 +71,7 @@ struct SignInView: View {
                     Color.clear.contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Apple로 계속하기")
+                .accessibilityLabel(String(localized: .signInContinueWithApple))
             }
             .opacity(model.isSigningIn ? 0.5 : 1)
             .disabled(model.isSigningIn)

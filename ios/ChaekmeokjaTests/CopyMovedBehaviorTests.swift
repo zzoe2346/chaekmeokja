@@ -232,7 +232,7 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V15 (REV-08 V16) ReviewView에 Text(.reviewEmptyUploadingTitle) 1번, \"올리는 중\"만인 값·글자 0번. 대조군: ProgressBanner( 1번, Text(.reviewDigesting) 1번, 이 세션 큐에 1장 → \"1장 올리는 중\""
+        "SEO-161 V15 (REV-08 V16) ReviewView에 Text(.reviewEmptyUploadingTitle) 1번, \"올리는 중\"만인 값·글자 0번. 대조군: PhotoStrip( 1번, Text(.reviewDigesting) 1번, 이 세션 큐에 1장 → 띠 마지막 칸 \"2번째 사진, 올리는 중\""
     )
     func reviewUploadingCopy() async throws {
         let source = try MovedCopy.code("Chaekmeokja/Features/Review/ReviewView.swift")
@@ -301,7 +301,7 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V17 (SEO-155 V6) Features/ 아래 .swift(SignIn·Push 폴더 빼고) → \"인터넷에 연결되어 있지 않아요\" 글자가 나오는 파일 0개, ErrorText.offline이 그 글자(카탈로그 error.offline). 대조군: 예외인 SignIn 폴더에는 글자가 있음, ErrorText.swift는 .errorOffline을 씀"
+        "SEO-161 V17 (SEO-155 V6) Features/ 아래 .swift(Push 폴더 빼고) → \"인터넷에 연결되어 있지 않아요\" 글자가 나오는 파일 0개, SignIn 폴더도 0개(SEO-234), ErrorText.offline이 그 글자(카탈로그 error.offline). 대조군: ErrorText.swift는 .errorOffline을 씀"
     )
     func offlineCopyOnlyInErrorText() throws {
         let offline = "인터넷에 연결되어 있지 않아요"
@@ -320,7 +320,7 @@ struct CopyMovedBehaviorTests {
             }
         }
         #expect(offenders.isEmpty, "글자를 직접 적었다: \(offenders)")
-        #expect(!signInHits.isEmpty)
+        #expect(signInHits.isEmpty, "SignIn 폴더에 글자를 직접 적었다: \(signInHits)")
 
         #expect(ErrorText.offline == offline)
         let catalog = try CopySupport.loadCatalog()

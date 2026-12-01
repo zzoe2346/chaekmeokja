@@ -8,7 +8,7 @@ import Testing
 @Suite
 struct ReviewLoadTests {
     @Test(
-        "REV-01 V45 사진 4장(ready, low_ocr, processing, registered), 이 세션 큐 빔 → 넘겨 볼 사진 3장(shotOrder 순), \"1 / 3\", \"소화 중\" \"3장 중 2장\", 업로드 띠 없음, 마치기 꺼짐(\"소화가 끝나면 마칠 수 있어요\"). 대조군: 다시 부른 응답에서 processing이 ready → \"소화 중\" 띠 없음, 마치기 켜짐"
+        "REV-01 V45 사진 4장(ready, low_ocr, processing, registered), 이 세션 큐 빔 → 넘겨 볼 사진 3장(shotOrder 순), \"1 / 3\", 띠 상태 [다 읽음, 못 읽음, 읽는 중], 업로드 띠 없음, 마치기 꺼짐(\"다 읽으면 마칠 수 있어요\"). 대조군: 다시 부른 응답에서 processing이 ready → 띠 [다 읽음, 못 읽음, 다 읽음], 마치기 켜짐"
     )
     func showsAnalyzedPhotosAndProgress() async throws {
         let directory = UploadQueueDirectory()
@@ -123,14 +123,14 @@ struct ReviewLoadTests {
         #expect(control.model.completeHint == nil)
     }
 
-    @Test("REV-01 V48 연결 실패 → \"연결되면 되짚어 볼 수 있어요\" / 500 → \"불러오지 못했어요\"와 다시 해 보기")
+    @Test("REV-01 V48 연결 실패 → \"되짚어 볼 문장을 불러오지 못했어요\" / 500 → \"불러오지 못했어요\"와 다시 해 보기")
     func loadFailureMessages() async throws {
         let offline = ReviewHarness(reviewAPI: FakeReviewAPI(.failure(ReviewFixtures.offline)))
 
         await offline.model.onAppear()
 
         #expect(offline.model.loadState == .offline)
-        #expect(offline.model.loadMessage == "연결되면 되짚어 볼 수 있어요")
+        #expect(offline.model.loadMessage == "되짚어 볼 문장을 불러오지 못했어요")
         #expect(offline.model.photos.isEmpty)
 
         // 500 → 불러오지 못했어요, 다시 해 보기
