@@ -75,7 +75,13 @@ private struct ActionDetailContent: View {
                 if let error = model.deleteError {
                     DSInlineError(error)
                 }
-                actionCard
+                // 해볼 것·해본 것은 카드 안 녹색 글자가 아니라 카드 밖 소제목(SEO-252).
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    DSSectionHeader(model.header)
+                        // 카드 안쪽 글자와 같은 선(QA4-10).
+                        .padding(.horizontal, DSSpacing.s4)
+                    actionCard
+                }
                 sources
             }
             .padding(DSSpacing.s4)
@@ -114,9 +120,6 @@ private struct ActionDetailContent: View {
 
     private var actionCard: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(model.header)
-                .dsTextStyle(.sectionTitle)
-                .foregroundStyle(DSColor.brand)
             Text(model.content)
                 .dsTextStyle(.screenTitle)
                 .foregroundStyle(DSColor.ink)
@@ -131,9 +134,7 @@ private struct ActionDetailContent: View {
 
     private var sources: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            Text(.actionDetailSourcesTitle)
-                .dsTextStyle(.sectionTitle)
-                .foregroundStyle(DSColor.inkSecondary)
+            DSSectionHeader(String(localized: .actionDetailSourcesTitle))
                 // 카드 안쪽 글자와 같은 선(QA4-10).
                 .padding(.horizontal, DSSpacing.s4)
             ForEach(model.sourceCards) { card in

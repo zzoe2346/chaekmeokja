@@ -196,14 +196,16 @@ private struct HighlightDetailContent: View {
     @ViewBuilder
     private var sections: some View {
         if !model.actions.isEmpty {
-            Section(String(localized: .highlightSectionActions)) {
+            Section {
                 ForEach(model.actions) { action in
                     actionRow(action)
                 }
+            } header: {
+                DSSectionHeader(String(localized: .highlightSectionActions))
             }
         }
         if !model.similar.isEmpty {
-            Section(String(localized: .highlightSectionSimilar)) {
+            Section {
                 ForEach(model.similar) { item in
                     Button {
                         model.selectSimilar(id: item.id)
@@ -211,6 +213,8 @@ private struct HighlightDetailContent: View {
                         SentenceRow(text: item.text, source: item.source, lineLimit: nil)
                     }
                 }
+            } header: {
+                DSSectionHeader(String(localized: .highlightSectionSimilar))
             }
         }
     }

@@ -55,8 +55,16 @@ struct MySentencesView: View {
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {
         MySentencesContent(model: model, open: open)
             .navigationTitle(String(localized: .mySentencesTitle))
-            // 문장 탭은 큰 제목, 한 책으로 연 것은 작은 제목(IOS-28).
+            // 문장 탭은 큰 제목, 한 책으로 연 것은 작은 제목(IOS-28). 탭의 큰 제목은 윗줄 왼쪽에 둔다(`tabTitle`, SEO-252).
             .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
+            .toolbar {
+                // 세 탭 모두 윗줄 오른쪽에 설정 버튼. 사용 안내는 서재에만 둔다(SEO-252).
+                if bookId == nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
+                    }
+                }
+            }
     }
 }
 
@@ -165,12 +173,12 @@ private struct MySentencesContent: View {
                 // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
                 ViewThatFits(in: .horizontal) {
                     HStack {
-                        Text(model.header)
+                        DSSectionHeader(model.header)
                         Spacer()
                         bookChip
                     }
                     VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        Text(model.header)
+                        DSSectionHeader(model.header)
                         bookChip
                     }
                 }

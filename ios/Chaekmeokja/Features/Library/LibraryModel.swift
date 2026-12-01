@@ -175,7 +175,7 @@ final class LibraryModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
-    /// 머리 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다.
+    /// 윗줄 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다. 내 문장·해보기 탭도 같은 목적지를 쓴다(SEO-252).
     func openSettings() {
         path.append(.settings)
     }
@@ -744,6 +744,24 @@ final class LibraryModel {
 
     /// 다 읽은 책 펼침 줄의 이름(SEO-228).
     var finishedTitleText: String { String(localized: .libraryFinishedTitle) }
+
+    /// 다 읽은 책 칸의 펼침 줄 이름(SEO-252). 소제목 "다 읽은 책" 아래, 접힘이면 "N권 보기", 펼침이면 "접기".
+    var finishedToggleText: String {
+        if isFinishedExpanded { return String(localized: .libraryCollapse) }
+        return String(localized: .libraryFinishedShow(shelf?.finishedBookCount ?? 0))
+    }
+
+    /// 칸 위 소제목(SEO-252). 카드 밖에 `DSSectionHeader`로 그린다. 빈 서재의 첫 책 카드는 소제목이 없다.
+    static func sectionHeader(_ section: LibrarySection) -> String? {
+        switch section {
+        case .pending: String(localized: .libraryPendingContinue)
+        case .todayReview: String(localized: .libraryTodayTitle)
+        case .reading: String(localized: .libraryReadingHeader)
+        case .emptyLibrary: nil
+        case .recentHighlights: String(localized: .libraryRecentHeader)
+        case .finished: String(localized: .libraryFinishedTitle)
+        }
+    }
 
     /// 다 읽은 책 펼침 줄 오른쪽 개수 "N권". 다 읽은 책이 없으면 nil.
     var finishedCountText: String? {

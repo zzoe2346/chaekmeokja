@@ -1,10 +1,13 @@
 import SwiftUI
 
 /// 서재 맨 위 오늘의 문장 카드(SEO-233). `brand-tint` 면, 모서리 xl, 안쪽 s5. 카드 전체가 버튼 하나다.
+/// 서재는 제목을 카드 밖 소제목(`DSSectionHeader`)으로 두고 카드에는 제목을 넘기지 않는다(SEO-252).
 /// 책 색은 쓰지 않는다(서재 응답의 오늘의 문장에 책 id가 없다).
 public struct TodaySentenceCard: View {
     /// 뷰가 그리는 값.
     public struct Parts: Equatable {
+        /// 카드 안 제목. 넘기지 않으면 없다.
+        public let title: String?
         public let background: DSColorToken
         public let cornerRadius: CGFloat
         public let padding: CGFloat
@@ -15,7 +18,7 @@ public struct TodaySentenceCard: View {
         public let lineLimit: Int?
     }
 
-    let title: String
+    let title: String?
     let text: String
     let source: String
     let accessibilityLabel: String
@@ -25,7 +28,7 @@ public struct TodaySentenceCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(
-        title: String,
+        title: String? = nil,
         text: String,
         source: String,
         accessibilityLabel: String,
@@ -44,6 +47,7 @@ public struct TodaySentenceCard: View {
         let quoted = "\u{201C}\(text)\u{201D}"
         let tier = SentenceLength.tier(quoted)
         return Parts(
+            title: title,
             background: .brandTint,
             cornerRadius: DSRadius.xl,
             padding: DSSpacing.s5,
@@ -58,9 +62,11 @@ public struct TodaySentenceCard: View {
         let parts = parts(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
         Button(action: action) {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                Text(title)
-                    .dsTextStyle(.sectionTitle)
-                    .foregroundStyle(DSColor.brand)
+                if let title = parts.title {
+                    Text(title)
+                        .dsTextStyle(.sectionTitle)
+                        .foregroundStyle(DSColor.brand)
+                }
                 Text(parts.quotedText)
                     .sentenceStyle(parts.style)
                     .foregroundStyle(DSColor.ink)

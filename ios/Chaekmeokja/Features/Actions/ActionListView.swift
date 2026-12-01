@@ -47,8 +47,16 @@ struct ActionListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
         .navigationTitle(title)
-        // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28).
+        // 탭 첫 화면은 큰 제목, 책 상세에서 연 목록은 작은 제목(IOS-28). 탭의 큰 제목은 윗줄 왼쪽에 둔다(`tabTitle`, SEO-252).
         .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline)
+        .toolbar {
+            // 세 탭 모두 윗줄 오른쪽에 설정 버튼. 사용 안내는 서재에만 둔다(SEO-252).
+            if isRoot {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
+                }
+            }
+        }
         // 빈 상태와 불러오는 중에도 서재·내 문장처럼 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
         .tabTitle(title, isShown: isRoot)
         .onAppear {
@@ -99,7 +107,7 @@ struct ActionListView: View {
 
     private var list: some View {
         List {
-            Section(model.todoHeader) {
+            Section {
                 ForEach(model.todoRows) { row in
                     ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }
@@ -109,12 +117,13 @@ struct ActionListView: View {
                 }
                 // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
                 if model.isLoadingMore(.todo) { DSLoadingMoreRow() }
+            } header: {
+                DSSectionHeader(model.todoHeader)
             }
             Section {
-                // 서재 다 읽은 책, 책 고르기와 같은 펼침 줄: 이름, 개수, 접힘 ⌄ 펼침 ⌃(SEO-228).
+                // 소제목 "해본 것" 아래 펼침 줄 "N개 보기 ⌄", 편 뒤에는 "접기 ⌃". 서재 다 읽은 책, 책 고르기와 같다(SEO-252).
                 DSDisclosureRow(
-                    String(localized: .actionListDoneSection),
-                    count: model.doneCountText,
+                    model.doneToggleText,
                     isExpanded: model.isDoneExpanded,
                     copy: ActionListModel.disclosureCopy,
                     accessibilityLabel: model.doneHeader
@@ -133,6 +142,8 @@ struct ActionListView: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
                 if model.isLoadingMore(.done) { DSLoadingMoreRow() }
+            } header: {
+                DSSectionHeader(String(localized: .actionListDoneSection))
             }
         }
         .dsListBackground()

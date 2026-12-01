@@ -116,13 +116,12 @@ struct LibraryView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// 오늘의 문장. 카드 전체가 버튼 하나다(`TodaySentenceCard`, SEO-233).
+    /// 오늘의 문장. 카드 전체가 버튼 하나다(`TodaySentenceCard`, SEO-233). 제목은 카드 밖 소제목(SEO-252).
     @ViewBuilder
     private var todaySection: some View {
         if let card = model.todayCard {
             Section {
                 TodaySentenceCard(
-                    title: card.title,
                     text: card.text,
                     source: card.source,
                     accessibilityLabel: card.accessibilityLabel,
@@ -132,13 +131,15 @@ struct LibraryView: View {
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+            } header: {
+                if let title = LibraryModel.sectionHeader(.todayReview) { DSSectionHeader(title) }
             }
         }
     }
 
     @ViewBuilder
     private var recentSection: some View {
-        Section(String(localized: .libraryRecentHeader)) {
+        Section {
             ForEach(model.recentHighlights, id: \.id) { highlight in
                 Button {
                     model.openRecentHighlight(id: highlight.id)
@@ -148,13 +149,15 @@ struct LibraryView: View {
                 }
                 .foregroundStyle(DSColor.ink)
             }
+        } header: {
+            if let title = LibraryModel.sectionHeader(.recentHighlights) { DSSectionHeader(title) }
         }
     }
 
     @ViewBuilder
     private var pendingSection: some View {
         if !model.visiblePending.isEmpty {
-            Section(String(localized: .libraryPendingContinue)) {
+            Section {
                 ForEach(model.visiblePending, id: \.sessionId) { item in
                     Button {
                         model.openPending(item)
@@ -175,6 +178,8 @@ struct LibraryView: View {
                         model.collapsePending()
                     }
                 }
+            } header: {
+                if let title = LibraryModel.sectionHeader(.pending) { DSSectionHeader(title) }
             }
         }
     }
@@ -229,9 +234,11 @@ struct LibraryView: View {
                     readingDisclosureRow
                 }
             } header: {
-                Text(.libraryReadingHeader)
-                    // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
-                    .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
+                if let title = LibraryModel.sectionHeader(.reading) {
+                    DSSectionHeader(title)
+                        // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
+                        .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
+                }
             }
             // 표지 줄은 행 테두리가 아니라 화면 끝에서 잘리게 섹션을 화면 너비로 편다.
             .listSectionMargins(.horizontal, isCarousel ? 0 : nil)
@@ -276,15 +283,15 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var finishedSection: some View {
-        if let finished = model.finishedBooksText {
+        if model.finishedBooksText != nil {
             Section {
-                // 해본 것(S14), 책 고르기와 같은 펼침 줄: 이름, 개수, 접힘 ⌄ 펼침 ⌃(QA13-09, SEO-228).
+                // 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기 ⌄", 편 뒤에는 "접기 ⌃"(SEO-252).
+                // VoiceOver는 줄만 들어도 무엇을 펴는지 알게 칸 이름을 앞에 붙여 읽는다.
                 DSDisclosureRow(
-                    model.finishedTitleText,
-                    count: model.finishedCountText,
+                    model.finishedToggleText,
                     isExpanded: model.isFinishedExpanded,
                     copy: LibraryModel.disclosureCopy,
-                    accessibilityLabel: finished
+                    accessibilityLabel: "\(model.finishedTitleText), \(model.finishedToggleText)"
                 ) {
                     if model.isFinishedExpanded {
                         model.collapseFinishedBooks()
@@ -304,6 +311,8 @@ struct LibraryView: View {
                     // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
                     if model.isLoadingMoreFinished { DSLoadingMoreRow() }
                 }
+            } header: {
+                if let title = LibraryModel.sectionHeader(.finished) { DSSectionHeader(title) }
             }
         }
     }

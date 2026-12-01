@@ -1,26 +1,32 @@
 import SwiftUI
 
-/// 탭 큰 제목(서재, 내 문장, 해보기). 본명조 `brandTitle` 글자만 왼쪽 정렬로 그린다(SEO-227).
-/// 시스템 `navigationTitle`만 쓰면 SF 글꼴이 되므로 큰 제목 자리(iOS 26 `ToolbarItemPlacement.largeTitle`)에 직접 그린다.
-/// 자리는 시스템이 잡으므로 검색창이 보이거나 숨어도, 목록을 올리거나 당겨도 큰 제목과 같이 움직인다.
-/// 접힌 작은 제목과 뒤로 가기 이름은 `navigationTitle`을 그대로 쓴다. 탭에 들어올 때 따로 움직이지 않는다.
+/// 탭 큰 제목(서재, 내 문장, 해보기). 본명조 `brandTitle` 글자만 윗줄 왼쪽에 그린다(SEO-227, SEO-252).
+/// 시스템 큰 제목 자리는 윗줄 아래에 한 줄을 더 차지해 내용이 내려가므로 쓰지 않는다. 윗줄(`.inline`)만 두고
+/// 가운데 작은 제목은 숨긴다. `navigationTitle`은 그대로 두어 뒤로 가기 이름으로 쓴다.
+/// 툴바 항목의 유리 배경은 제목에서 끈다. 글자 둘레에 흐린 테두리가 보이지 않는다.
 private struct DSTabTitleModifier: ViewModifier {
     let title: String
     let isShown: Bool
 
     func body(content: Content) -> some View {
-        content
-            .toolbar {
-                if isShown {
-                    ToolbarItem(placement: .largeTitle) {
+        if isShown {
+            content
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(removing: .title)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
                         DSTabTitleText(title: title)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
-            }
+        } else {
+            content
+        }
     }
 }
 
 /// 큰 제목 글자. 컴포넌트 보기도 이것을 그린다.
+/// 가장 큰 글자에서는 한 줄 안에서 줄어들어 오른쪽 버튼과 겹치지 않는다.
 struct DSTabTitleText: View {
     let title: String
 
@@ -28,6 +34,8 @@ struct DSTabTitleText: View {
         Text(title)
             .dsTextStyle(.brandTitle)
             .foregroundStyle(DSColor.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
