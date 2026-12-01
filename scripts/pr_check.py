@@ -104,11 +104,11 @@ SCHEMA_DANGER = re.compile(
     r'|\bDELETE\s+FROM\b|(?<!ON )\bUPDATE\s+\w+|\bSET\s+NOT\s+NULL\b'
     r'|\bALTER\s+COLUMN\s+\S+\s+(SET\s+DATA\s+)?TYPE\b', re.I)
 
-# 판정 줄로 보는 것. 머지된 테스트 파일에서 이런 줄을 지우거나 고치면 block
+# 판정 줄로 보는 것. 머지된 테스트 파일에서 이런 줄을 지우거나 고치면 block. `Row(`는 Swift 테스트의 기대값 표 줄이다
 JUDGMENT = re.compile(
     r'assert|expect|isEqualTo|isOk|isCreated|isNoContent|isNotFound|status\(|hasSize|contains|isEmpty|isTrue|isFalse'
     r'|jsonPath|\.value\(|@Test\b|@DisplayName|@ParameterizedTest|@RepeatedTest|advance\(|\.body\(|\.uri\('
-    r'|#expect|#require|@Suite'
+    r'|#expect|#require|@Suite|\bRow\('
     r'|\braises\(|@pytest\.mark\.|\bdef test_')
 # 더하기만으로 판정을 끄는 모양(Java·Swift·pytest). 머지된 테스트 파일에 더하면 block.
 # 값 없는 return만 있는 줄은 Python·Swift에서 `;`가 없어 따로 본다(뒤에 주석이 붙어도)
@@ -180,8 +180,20 @@ class GitHub:
         return self._pr
 
     def files(self):
-        return gh_lines("repos/%s/pulls/%d/files?per_page=100" % (self.repo, self.number),
-                        "map({filename, status, patch, previous_filename})[]")
+        """파일 목록과 patch. patch는 원문 diff에서 읽는다. JSON의 patch 값은 GitHub가 글자를 바꿔 준다
+        (소스의 `\\\\u0000`이 `\\\\^@`로 와 테스트 이름이 JUnit 결과와 어긋났다, SEO-216).
+        원문 diff를 받지 못하면(diff가 너무 큰 PR 등) JSON patch를 그대로 쓴다"""
+        files = gh_lines("repos/%s/pulls/%d/files?per_page=100" % (self.repo, self.number),
+                         "map({filename, status, patch, previous_filename})[]")
+        try:
+            diff = gh("api", "repos/%s/pulls/%d" % (self.repo, self.number), "-H", "Accept: application/vnd.github.diff")
+        except RuntimeError:
+            return files
+        raw = diff_patches(diff)
+        for f in files:
+            if f["filename"] in raw:
+                f["patch"] = raw[f["filename"]]
+        return files
 
     def commits(self):
         out = []
@@ -319,9 +331,38 @@ def patch_lines(patch):
     return removed, added, seq
 
 
-def is_comment_or_blank(line):
+def diff_patches(diff):
+    """원문 diff(git diff 모양) → {파일 경로: 첫 `@@` 줄부터의 patch}. 조각이 없는 파일(이름만 바꿈, 바이너리)과
+    따옴표로 감싼 경로는 넣지 않는다(그 파일은 JSON patch를 쓴다)"""
+    out, path, hunk = {}, None, None
+
+    def flush():
+        if path and hunk:
+            out[path] = "\n".join(hunk)
+
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            flush()
+            path, hunk = None, None
+        elif hunk is not None:
+            hunk.append(line)
+        elif line.startswith("@@"):
+            hunk = [line]
+        elif line.startswith("+++ b/"):
+            path = line[6:]
+        elif line.startswith("--- a/") and path is None:
+            path = line[6:]
+    flush()
+    return out
+
+
+def is_comment_or_blank(line, path=""):
+    """주석이나 빈 줄. `#`는 Python·셸·YAML에서만 주석이다. Swift의 `#`로 시작하는 줄은 판정(`#expect`·`#require`)이나
+    컴파일 조건(`#if`)이다(SEO-216)"""
     s = line.strip()
-    return not s or s.startswith("//") or s.startswith("#") or s.startswith("*") or s.startswith("/*")
+    if not s or s.startswith("//") or s.startswith("*") or s.startswith("/*"):
+        return True
+    return s.startswith("#") and not path.endswith(".swift")
 
 
 def norm(line):
@@ -451,11 +492,11 @@ def check_test_weakening(res, files):
                 res.add("BLOCK", "test-weakening", "%s: diff를 읽지 못했다(너무 큼)" % p)
             continue
         removed, added, _ = patch_lines(f["patch"])
-        lost = multiset_missing([norm(l) for l in removed if JUDGMENT.search(l) and not is_comment_or_blank(l)],
-                                [norm(l) for l in added if not is_comment_or_blank(l)])
+        lost = multiset_missing([norm(l) for l in removed if JUDGMENT.search(l) and not is_comment_or_blank(l, p)],
+                                [norm(l) for l in added if not is_comment_or_blank(l, p)])
         if lost:
             res.add("BLOCK", "test-weakening", "%s: 판정 줄을 지우거나 고쳤다: %s" % (p, lost[0][:80]))
-        bad = [l.strip() for l in added if NEUTRALIZE.search(l) and not is_comment_or_blank(l)]
+        bad = [l.strip() for l in added if NEUTRALIZE.search(l) and not is_comment_or_blank(l, p)]
         if bad:
             res.add("BLOCK", "test-weakening", "%s: 판정을 끌 수 있는 줄을 더했다: %s" % (p, bad[0][:80]))
 
