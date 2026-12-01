@@ -79,11 +79,17 @@ public struct FeelingSummary: View {
     @ViewBuilder
     private func contentView(_ content: Content) -> some View {
         if let levelName = content.levelName {
-            // 울림 이름 옆에 뜻. 큰 글자에서는 줄이 바뀐다.
-            let name = Text(levelName).foregroundStyle(DSColor.brand)
-            let meaning = Text(content.levelMeaning ?? "").foregroundStyle(DSColor.inkSecondary)
-            Text("\(name)  \(meaning)")
-                .dsTextStyle(.itemTitle)
+            // 울림 이름 옆에 뜻. 큰 글자에서 한 줄에 안 들어가면 뜻이 아래로 내려간다.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                    levelNameText(levelName)
+                    levelMeaningText(content.levelMeaning)
+                }
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    levelNameText(levelName)
+                    levelMeaningText(content.levelMeaning)
+                }
+            }
         }
         if !content.emotions.isEmpty {
             DSFlowLayout(spacing: DSSpacing.s2) {
@@ -95,6 +101,21 @@ public struct FeelingSummary: View {
         if let memo = content.memo {
             Text(memo)
                 .dsTextStyle(.body)
+                .foregroundStyle(DSColor.inkSecondary)
+        }
+    }
+
+    private func levelNameText(_ name: String) -> some View {
+        Text(name)
+            .dsTextStyle(.itemTitle)
+            .foregroundStyle(DSColor.brand)
+    }
+
+    @ViewBuilder
+    private func levelMeaningText(_ meaning: String?) -> some View {
+        if let meaning {
+            Text(meaning)
+                .dsTextStyle(.meta)
                 .foregroundStyle(DSColor.inkSecondary)
         }
     }
