@@ -92,8 +92,13 @@ private struct DeleteReasonContent: View {
                 if let banner = model.banner {
                     DSInlineError(banner, alignment: .center)
                 }
-                Button(String(localized: .accountDeleteContinue)) { Task { await model.requestDelete() } }
-                    .dsPrimary(fullWidth: true)
+                // 지우는 동안 버튼 글자 옆에 작은 돌림표. 화면 전체는 아래 `.disabled`가 끈다(SEO-231).
+                Button {
+                    Task { await model.requestDelete() }
+                } label: {
+                    DSBusyLabel(String(localized: .accountDeleteContinue), isBusy: model.isDeleting)
+                }
+                .dsPrimary(fullWidth: true)
             }
             .padding(.horizontal, DSSpacing.s4)
             .padding(.bottom, DSSpacing.s2)
@@ -102,11 +107,6 @@ private struct DeleteReasonContent: View {
         // 나가는 길은 위 "취소" 하나다. 뒤로 가기 단추를 숨기면 가장자리 밀기도 꺼져
         // 지우는 중에 화면을 떠나지 못한다.
         .navigationBarBackButtonHidden(true)
-        .overlay {
-            if model.isDeleting {
-                ProgressView()
-            }
-        }
         #if DEBUG
             .screenFailingAction(when: true) {
                 model.select(.notUsing)

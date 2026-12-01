@@ -125,6 +125,17 @@ public struct DSLoadingState: View {
     }
 }
 
+/// 목록 끝에서 다음 쪽을 받는 동안 끝 줄 자리의 작은 돌림표(SEO-231). 실패 줄("더 불러오지 못했어요")과 같은 자리.
+public struct DSLoadingMoreRow: View {
+    public init() {}
+
+    public var body: some View {
+        ProgressView()
+            .controlSize(.small)
+            .frame(maxWidth: .infinity, minHeight: DSSpacing.tapMin)
+    }
+}
+
 /// 돌림표를 늦춰 보이는 기다림. `DSLoadingState`가 쓰고, 테스트가 시계를 넣어 본다.
 public enum DSLoadingDelay {
     /// `delay`만큼 기다린 뒤 돌림표를 보일지. nil이면 기다리지 않고 true. 그 전에 취소되면(내용이 와서 사라짐) false.

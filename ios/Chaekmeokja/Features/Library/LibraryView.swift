@@ -334,17 +334,20 @@ struct LibraryView: View {
                                 }
                             }
                     }
+                    // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
+                    if model.isLoadingMoreFinished { DSLoadingMoreRow() }
                 }
             }
         }
     }
 
-    /// 누르면 S15.
+    /// 책 줄: 작은 표지, 제목과 문장 수, 꺾쇠. 누르면 S15.
     private func bookRow(id: String, title: String, highlightCount: Int) -> some View {
         Button {
             model.openBook(id: id)
         } label: {
-            HStack {
+            HStack(spacing: DSSpacing.s3) {
+                BookCover(.s, title: title, paletteIndex: BookCoverPalette.index(for: id))
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                     Text(title).dsTextStyle(.itemTitle)
                     Text(.libraryHighlightCount(highlightCount))
@@ -373,8 +376,13 @@ struct LibraryView: View {
                 appModel.clearLibraryNotice()
                 Task { await model.tapStartButton() }
             } label: {
-                Label(model.startButtonTitle, systemImage: "book.fill")
-                    .padding(.horizontal, DSSpacing.s2)
+                // 첫 책을 넣고 시작하는 동안 글자 옆에 작은 돌림표(SEO-231).
+                Label {
+                    DSBusyLabel(model.startButtonTitle, isBusy: model.isStartButtonBusy)
+                } icon: {
+                    Image(systemName: "book.fill")
+                }
+                .padding(.horizontal, DSSpacing.s2)
             }
             .dsGlass(prominent: true)
             // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(QA4-06).

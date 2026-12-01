@@ -86,6 +86,26 @@
                     ]
                 ),
                 Section(
+                    component: "DSBusyLabel",
+                    file: "DSButton",
+                    cells: [
+                        Cell("주요, 처리 중") {
+                            Button {
+                            } label: {
+                                DSBusyLabel("추가하고 독서 시작", isBusy: true)
+                            }
+                            .dsPrimary(fullWidth: true).disabled(true)
+                        },
+                        Cell("주요, 쉼") {
+                            Button {
+                            } label: {
+                                DSBusyLabel("추가하고 독서 시작", isBusy: false)
+                            }
+                            .dsPrimary(fullWidth: true)
+                        },
+                    ]
+                ),
+                Section(
                     component: "Color",
                     file: "DSColor",
                     cells: [
@@ -310,6 +330,7 @@
                     cells: [
                         Cell("짧은 제목") { BookCover(title: "데미안", paletteIndex: 0) },
                         Cell("긴 제목") { BookCover(title: "아주 작은 습관의 힘", paletteIndex: 3) },
+                        Cell("작은 표지(.s)") { BookCover(.s, title: "데미안", paletteIndex: 1) },
                     ]
                 ),
                 Section(
@@ -495,6 +516,13 @@
                     file: "DSStateViews",
                     cells: [
                         Cell("불러오는 중") { DSLoadingState().frame(height: 80) }
+                    ]
+                ),
+                Section(
+                    component: "DSLoadingMoreRow",
+                    file: "DSStateViews",
+                    cells: [
+                        Cell("목록 끝 이어 받기") { DSLoadingMoreRow() }
                     ]
                 ),
                 Section(
