@@ -402,19 +402,19 @@ struct InlineErrorModelTests {
     // MARK: V9 ErrorText를 거치는 상태 바꾸기·지우기 실패
 
     @Test(
-        "SEO-230 V9 ErrorText.failed(.change/.delete/.finish) → \"바꾸지·지우지·마치지 못했어요. 다시 해 주세요\", 연결 실패·시간 초과 → 연결 문구, 500 → 동작 문구. 대조군: .save는 \"저장하지 못했어요. 다시 해 주세요\""
+        "SEO-230 V9 ErrorText.failed(.change/.delete/.complete) → \"바꾸지·지우지·마치지 못했어요. 다시 해 주세요\", 연결 실패·시간 초과 → 연결 문구, 500 → 동작 문구. 대조군: .save는 \"저장하지 못했어요. 다시 해 주세요\""
     )
-    func errorTextHasChangeDeleteFinish() {
+    func errorTextHasChangeDeleteComplete() {
         #expect(ErrorText.failed(.change) == "바꾸지 못했어요. 다시 해 주세요")
         #expect(ErrorText.failed(.delete) == "지우지 못했어요. 다시 해 주세요")
-        #expect(ErrorText.failed(.finish) == "마치지 못했어요. 다시 해 주세요")
+        #expect(ErrorText.failed(.complete) == "마치지 못했어요. 다시 해 주세요")
 
         #expect(ErrorText.message(for: Fixtures.offline, failed: .delete) == "인터넷에 연결되어 있지 않아요")
         #expect(ErrorText.message(for: Fixtures.timedOut, failed: .change) == "인터넷에 연결되어 있지 않아요")
-        #expect(ErrorText.message(for: Fixtures.offline, failed: .finish) == "인터넷에 연결되어 있지 않아요")
+        #expect(ErrorText.message(for: Fixtures.offline, failed: .complete) == "인터넷에 연결되어 있지 않아요")
         #expect(ErrorText.message(for: Fixtures.serverError, failed: .delete) == "지우지 못했어요. 다시 해 주세요")
         #expect(ErrorText.message(for: Fixtures.serverError, failed: .change) == "바꾸지 못했어요. 다시 해 주세요")
-        #expect(ErrorText.message(for: Fixtures.serverError, failed: .finish) == "마치지 못했어요. 다시 해 주세요")
+        #expect(ErrorText.message(for: Fixtures.serverError, failed: .complete) == "마치지 못했어요. 다시 해 주세요")
 
         // 대조군
         #expect(ErrorText.failed(.save) == "저장하지 못했어요. 다시 해 주세요")
