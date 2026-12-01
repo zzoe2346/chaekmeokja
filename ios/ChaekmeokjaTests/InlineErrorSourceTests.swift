@@ -38,7 +38,7 @@ struct InlineErrorSourceTests {
         // 막힘 안내
         AllowedAlert(file: "Reading/ReadingView.swift", token: "photoLimitText", mustRemain: true),
         AllowedAlert(file: "Capture/CaptureView.swift", token: "photoLimitText", mustRemain: true),
-        AllowedAlert(file: "Settings/SettingsView.swift", token: "settingsLogoutBlockedTitle", mustRemain: true),
+        AllowedAlert(file: "Settings/SettingsView.swift", token: "agreementUploadingTitle", mustRemain: true),
         AllowedAlert(file: "Agreement/AgreementView.swift", token: "agreementUploadingTitle", mustRemain: true),
         AllowedAlert(file: "BookDetail/BookDetailView.swift", token: "openSessionAlert", mustRemain: true),
         AllowedAlert(file: "Settings/SettingsView.swift", token: "settingsContactNoMailTitle", mustRemain: true),

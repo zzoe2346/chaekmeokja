@@ -9,9 +9,7 @@ struct FontSourceTests {
     static let forbidden = ".font(."
 
     /// 아직 `DSTextStyle`로 옮기지 않은 화면. SEO-203, SEO-204, SEO-205가 옮기며 뺀다.
-    static let pending: Set<String> = [
-        "Guide/GuideSheet.swift"
-    ]
+    static let pending: Set<String> = []
 
     /// SEO-202 때 글꼴을 직접 쓰던 파일 25개. `pending`은 이 안에서 줄기만 한다. 이 목록은 늘리지 않는다.
     static let baseline: Set<String> = [
