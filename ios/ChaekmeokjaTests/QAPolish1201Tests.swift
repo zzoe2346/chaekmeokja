@@ -116,4 +116,20 @@ struct QAPolish1201Tests {
         #expect(store.highlight(id: "hl_1")?.feeling == HighlightFeelingBrief(rating: 3, emotions: [.awe, .resolve]))
         #expect(server.callCount(.detail) == detailsBefore)
     }
+
+    @Test(
+        "SEO-256 V7 -screen용 상세 가짜(answersRequestedID) detail(hl_9) → id hl_9, 글은 넣은 상세. 대조군: 기본 가짜 → 넣은 상세 id hl_1"
+    )
+    func screenDetailFakeAnswersRequestedID() async throws {
+        let fixture = HighlightDetailFixtures.detail(id: "hl_1", text: "작은 습관이 큰 차이를 만든다")
+        let screenFake = FakeHighlightDetailAPI(detail: .success(fixture), answersRequestedID: true)
+
+        let opened = try await screenFake.detail(id: "hl_9")
+
+        #expect(opened.id == "hl_9")
+        #expect(opened.text == "작은 습관이 큰 차이를 만든다")
+        // 대조군: 테스트가 쓰는 기본 가짜는 넣은 값 그대로
+        let plain = try await FakeHighlightDetailAPI(detail: .success(fixture)).detail(id: "hl_9")
+        #expect(plain.id == "hl_1")
+    }
 }
