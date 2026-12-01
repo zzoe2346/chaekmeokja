@@ -243,7 +243,7 @@ struct CopyMovedBehaviorTests {
             + MovedCopy.usedValues(in: source, symbols: symbols).filter { $0 == "올리는 중" }.count
         #expect(bareUploading == 0)
         // 대조군: 소화 안내는 그대로.
-        #expect(MovedCopy.count(of: "ProgressBanner(", in: source) == 1)
+        #expect(MovedCopy.count(of: "PhotoStrip(", in: source) == 1)
         #expect(MovedCopy.count(of: "Text(.reviewDigesting)", in: source) == 1)
 
         // 대조군: 업로드 띠
@@ -268,7 +268,7 @@ struct CopyMovedBehaviorTests {
 
         await harness.model.onAppear()
 
-        #expect(harness.model.uploadBannerText == "1장 올리는 중")
+        #expect(harness.model.stripCells.last?.accessibilityLabel == "2번째 사진, 올리는 중")
     }
 
     @Test(

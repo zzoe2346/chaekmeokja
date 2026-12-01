@@ -29,7 +29,7 @@ struct ReviewPollTests {
 
         #expect(reviewAPI.calls == [ReviewLoadCall(sessionId: "se_1", ifNoneMatch: nil)])
         #expect(harness.model.photos.map(\.photoId) == ["ph_1", "ph_2"])
-        #expect(harness.model.progressText == "2장 중 1장")
+        #expect(harness.model.stripCells.map(\.status) == [.done, .reading])
 
         // 2초가 되기 전 → 부르지 않음
         harness.clock.set(ReviewFixtures.after(seconds: 1.999))
@@ -52,7 +52,7 @@ struct ReviewPollTests {
         #expect(harness.model.photos.map(\.photoId) == ["ph_1", "ph_2"])
         #expect(harness.model.photos.map(\.status) == [.ready, .processing])
         #expect(harness.model.positionText == "1 / 2")
-        #expect(harness.model.progressText == "2장 중 1장")
+        #expect(harness.model.stripCells.map(\.status) == [.done, .reading])
 
         // 304 뒤에도 같은 ETag, 304를 받은 때부터 다시 잰다
         harness.clock.set(ReviewFixtures.after(seconds: 4))

@@ -189,7 +189,7 @@ struct CopyMovedWordingTests {
         #expect(literals.filter { $0.literal == "넘기기" }.isEmpty)
         #expect(try MovedCopy.catalogKeys(containing: "넘기기").isEmpty)
         let review = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
-        #expect(MovedCopy.count(of: "kind: .unreadable", in: review) == 1)
+        #expect(MovedCopy.count(of: "Button(String(localized: .reviewSkip))", in: review) == 1)
     }
 
     @Test(
