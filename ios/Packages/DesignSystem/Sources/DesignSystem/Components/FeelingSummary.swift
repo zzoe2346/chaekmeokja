@@ -56,16 +56,21 @@ public struct FeelingSummary: View {
     public var body: some View {
         let parts = parts
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                if let header = parts.header {
-                    Text(header)
-                        .dsTextStyle(.sectionTitle)
-                        .foregroundStyle(DSColor.inkSecondary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: DSSpacing.s2)
+            // 머리 옆에 캡슐. 큰 글자에서 한 줄에 안 들어가면 캡슐이 머리 아래로 내려간다.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
+                    if let header = parts.header {
+                        headerText(header)
+                        Spacer(minLength: DSSpacing.s2)
+                    }
+                    editButton(parts.buttonTitle)
                 }
-                Button(parts.buttonTitle, systemImage: "pencil", action: onEdit)
-                    .dsCapsule()
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    if let header = parts.header {
+                        headerText(header)
+                    }
+                    editButton(parts.buttonTitle)
+                }
             }
             if let content = parts.content {
                 contentView(content)
@@ -103,6 +108,18 @@ public struct FeelingSummary: View {
                 .dsTextStyle(.body)
                 .foregroundStyle(DSColor.inkSecondary)
         }
+    }
+
+    private func headerText(_ header: String) -> some View {
+        Text(header)
+            .dsTextStyle(.sectionTitle)
+            .foregroundStyle(DSColor.inkSecondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func editButton(_ title: String) -> some View {
+        Button(title, systemImage: "pencil", action: onEdit)
+            .dsCapsule()
     }
 
     private func levelNameText(_ name: String) -> some View {
