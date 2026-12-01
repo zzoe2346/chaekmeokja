@@ -485,6 +485,17 @@
         }
       }
     },
+    "actionList.collapse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접기"
+          }
+        }
+      }
+    },
     "actionList.collapsed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -558,6 +569,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "해본 것"
+          }
+        }
+      }
+    },
+    "actionList.doneShow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 보기"
           }
         }
       }
@@ -1746,6 +1768,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다 읽은 책 %lld권"
+          }
+        }
+      }
+    },
+    "bookPicker.finishedShow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld권 보기"
           }
         }
       }
@@ -3444,6 +3477,17 @@
         }
       }
     },
+    "library.finishedShow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld권 보기"
+          }
+        }
+      }
+    },
     "library.firstBook.firstMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4859,6 +4903,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "감상 남기기"
+          }
+        }
+      }
+    },
+    "reviewCard.feeling.leaveRow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문장에 감상 남기기"
           }
         }
       }

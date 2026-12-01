@@ -122,23 +122,22 @@ private struct HighlightDetailContent: View {
             }
             if let detail = model.detail {
                 Section {
-                    // 문장 하나를 크게. 문장 상세는 따옴표를 끈다(SEO-233). 출처와 날짜는 아래 책 줄에 있다.
+                    // 문장, 출처, 날짜를 한 카드에(SEO-252, 오늘의 문장 시트 첫 카드와 같은 모양). 문장 상세는 따옴표를 끈다(SEO-233).
                     SentenceCard(
-                        text: detail.text, source: nil, timeText: "", placement: .standalone, showAllTitle: nil,
-                        quoted: false
+                        text: detail.text, source: model.sourceLine, timeText: model.dateLine ?? "",
+                        placement: .standalone, showAllTitle: nil, quoted: false
                     )
                     .textSelection(.enabled)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
-                }
-                Section {
-                    Button {
-                        Task { await model.openPhoto() }
-                    } label: {
-                        bookLine
+                    if model.hasPhoto {
+                        Button {
+                            Task { await model.openPhoto() }
+                        } label: {
+                            photoRow
+                        }
+                        .foregroundStyle(DSColor.ink)
                     }
-                    .disabled(!model.hasPhoto)
-                    .foregroundStyle(DSColor.ink)
                 }
                 FeelingSection(editor: model.feelingEditor)
             }
@@ -164,46 +163,32 @@ private struct HighlightDetailContent: View {
         }
     }
 
-    private var bookLine: some View {
+    /// 사진이 있을 때만 보이는 원본 줄. 썸네일을 누르면 사진이 커진다(SEO-210).
+    private var photoRow: some View {
         HStack(spacing: DSSpacing.s3) {
-            if model.hasPhoto {
-                PhotoThumbnail(state: model.photoState)
-                    .dsZoomSource(id: model.id, in: photoZoom)
-                    .task { await model.loadThumbnail() }
-            }
-            // 출처와 날짜는 한 줄, 날짜가 오른쪽(QA13-08).
-            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
-                if let source = model.sourceLine {
-                    Text(source).dsTextStyle(.meta)
-                }
-                Spacer(minLength: DSSpacing.s2)
-                if let date = model.dateLine {
-                    Text(date)
-                        .dsTextStyle(.meta)
-                        .foregroundStyle(DSColor.inkSecondary)
-                        // 긴 책 제목이 먼저 줄고 날짜는 접히지 않는다.
-                        .layoutPriority(1)
-                }
-            }
-            if model.hasPhoto {
-                Text(.highlightPhotoOriginal)
-                    .dsTextStyle(.note)
-                    .foregroundStyle(DSColor.inkSecondary)
-            }
+            PhotoThumbnail(state: model.photoState)
+                .dsZoomSource(id: model.id, in: photoZoom)
+                .task { await model.loadThumbnail() }
+            Text(.highlightPhotoOriginal)
+                .dsTextStyle(.body)
+            Spacer(minLength: DSSpacing.s2)
+            DSChevron()
         }
     }
 
     @ViewBuilder
     private var sections: some View {
         if !model.actions.isEmpty {
-            Section(String(localized: .highlightSectionActions)) {
+            Section {
                 ForEach(model.actions) { action in
                     actionRow(action)
                 }
+            } header: {
+                DSSectionHeader(String(localized: .highlightSectionActions))
             }
         }
         if !model.similar.isEmpty {
-            Section(String(localized: .highlightSectionSimilar)) {
+            Section {
                 ForEach(model.similar) { item in
                     Button {
                         model.selectSimilar(id: item.id)
@@ -211,6 +196,8 @@ private struct HighlightDetailContent: View {
                         SentenceRow(text: item.text, source: item.source, lineLimit: nil)
                     }
                 }
+            } header: {
+                DSSectionHeader(String(localized: .highlightSectionSimilar))
             }
         }
     }

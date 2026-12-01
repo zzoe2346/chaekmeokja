@@ -24,10 +24,14 @@ struct BookPickerSheet: View {
                     }
                 }
                 if let book = model.lastReadBook {
-                    Section(String(localized: .bookPickerSectionLastRead)) { row(book) }
+                    Section {
+                        row(book)
+                    } header: {
+                        DSSectionHeader(String(localized: .bookPickerSectionLastRead))
+                    }
                 }
                 if !model.readingBooks.isEmpty {
-                    Section(String(localized: .bookPickerSectionReading)) {
+                    Section {
                         ForEach(model.readingBooks, id: \.id) { book in
                             row(book)
                                 .task {
@@ -36,14 +40,15 @@ struct BookPickerSheet: View {
                         }
                         // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
                         if model.isLoadingMoreReading { DSLoadingMoreRow() }
+                    } header: {
+                        DSSectionHeader(String(localized: .bookPickerSectionReading))
                     }
                 }
                 if let header = model.finishedHeaderText {
                     Section {
-                        // 서재 다 읽은 책, 해본 것과 같은 접고 펴는 줄. 펼치기만 한다.
+                        // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기"(SEO-252). 펼치기만 한다.
                         DSDisclosureRow(
-                            String(localized: .bookPickerSectionFinished),
-                            count: String(localized: .bookPickerFinishedCount(model.finishedBookCount)),
+                            model.finishedToggleText,
                             isExpanded: model.isFinishedExpanded,
                             accessibilityLabel: header
                         ) {
@@ -58,6 +63,8 @@ struct BookPickerSheet: View {
                             }
                             if model.isLoadingMoreFinished { DSLoadingMoreRow() }
                         }
+                    } header: {
+                        DSSectionHeader(String(localized: .bookPickerSectionFinished))
                     }
                 }
                 if model.hasAddBookRow {

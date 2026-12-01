@@ -185,11 +185,19 @@
                     ]
                 ),
                 Section(
+                    component: "DSSectionHeader",
+                    file: "DSSectionHeader",
+                    cells: [
+                        Cell("서재 소제목") { DSSectionHeader("오늘의 문장") },
+                        Cell("개수 소제목") { DSSectionHeader("해볼 것 3개") },
+                    ]
+                ),
+                Section(
                     component: "TodaySentenceCard",
                     cells: [
                         Cell("짧은 문장") {
                             TodaySentenceCard(
-                                title: "오늘의 문장", text: Sample.short, source: Sample.source,
+                                text: Sample.short, source: Sample.source,
                                 accessibilityLabel: "오늘의 문장", accessibilityHint: "", action: {})
                         },
                         Cell("긴 문장") {
