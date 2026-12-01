@@ -6,11 +6,7 @@ import Testing
 @Suite
 struct DSTabTitlePlacementTests {
     @Test(
-        """
-        SEO-252 V1 탭 큰 제목 자리 → DSTabTitle.swift에 ToolbarItem(placement: .topBarLeading) 1번, \
-        placement: .largeTitle 0번, .navigationBarTitleDisplayMode(.inline) 1번, .toolbar(removing: .title) 1번. \
-        대조군: SEO-227 모양에서는 .largeTitle 1번, 나머지 0번
-        """
+        "SEO-252 V1 탭 큰 제목 자리 → DSTabTitle.swift에 ToolbarItem(placement: .topBarLeading) 1번, placement: .largeTitle 0번, .navigationBarTitleDisplayMode(.inline) 1번, .toolbar(removing: .title) 1번. 대조군: SEO-227 모양에서는 .largeTitle 1번, 나머지 0번"
     )
     func tabTitleSitsOnTopBarLeading() throws {
         let source = try Self.code(Self.tabTitleFile)
@@ -28,10 +24,7 @@ struct DSTabTitlePlacementTests {
     }
 
     @Test(
-        """
-        SEO-252 V2 큰 제목 글자 둘레 → DSTabTitle.swift의 .topBarLeading 항목 식에 .sharedBackgroundVisibility(.hidden) \
-        1번(유리 배경 끔). 대조군: SEO-227 모양과 끄지 않은 윗줄 왼쪽 항목에서는 0번
-        """
+        "SEO-252 V2 큰 제목 글자 둘레 → DSTabTitle.swift의 .topBarLeading 항목 식에 .sharedBackgroundVisibility(.hidden) 1번(유리 배경 끔). 대조군: SEO-227 모양과 끄지 않은 윗줄 왼쪽 항목에서는 0번"
     )
     func tabTitleHasNoGlassBackground() throws {
         let source = try Self.code(Self.tabTitleFile)

@@ -10,10 +10,7 @@ import Testing
 @MainActor
 struct LibrarySectionHeaderTests {
     @Test(
-        """
-        SEO-252 V7 LibraryModel.sectionHeader → pending "이어서 하기", todayReview "오늘의 문장", \
-        reading "읽고 있는 책", recentHighlights "최근 문장", finished "다 읽은 책". 대조군: emptyLibrary nil
-        """
+        "SEO-252 V7 LibraryModel.sectionHeader → pending \"이어서 하기\", todayReview \"오늘의 문장\", reading \"읽고 있는 책\", recentHighlights \"최근 문장\", finished \"다 읽은 책\". 대조군: emptyLibrary nil"
     )
     func sectionHeaderTexts() {
         #expect(LibraryModel.sectionHeader(.pending) == "이어서 하기")
@@ -27,10 +24,7 @@ struct LibrarySectionHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V8 LibraryView 다섯 칸(pending·today·reading·recent·finished) → 칸마다 DSSectionHeader( 1번 이상, \
-        옛 소제목 모양 0개, TodaySentenceCard( 식에 title: 없음. 대조군: 같은 셈이 지금 서재 모양에서 옛 소제목을 찾음
-        """
+        "SEO-252 V8 LibraryView 다섯 칸(pending·today·reading·recent·finished) → 칸마다 DSSectionHeader( 1번 이상, 옛 소제목 모양 0개, TodaySentenceCard( 식에 title: 없음. 대조군: 같은 셈이 지금 서재 모양에서 옛 소제목을 찾음"
     )
     func librarySectionsUseSectionHeader() throws {
         let code = try SectionHeaderSource.code(Self.library)
@@ -61,10 +55,7 @@ struct LibrarySectionHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V10 다 읽은 책 3권 → 펼침 줄 "3권 보기" / 펼치면 "접기" / 접으면 "3권 보기". \
-        대조군: 5권이면 "5권 보기"
-        """
+        "SEO-252 V10 다 읽은 책 3권 → 펼침 줄 \"3권 보기\" / 펼치면 \"접기\" / 접으면 \"3권 보기\". 대조군: 5권이면 \"5권 보기\""
     )
     func finishedToggleText() async throws {
         let directory = TestDirectory()
@@ -105,10 +96,7 @@ struct LibrarySectionHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V11 LibraryView 다 읽은 책 칸 → DSDisclosureRow( 식 1개이고 그 이름이 model.finishedToggleText. \
-        대조군: 같은 읽기가 옛 줄(finishedTitleText, count:)에서는 finishedToggleText를 찾지 않음
-        """
+        "SEO-252 V11 LibraryView 다 읽은 책 칸 → DSDisclosureRow( 식 1개이고 그 이름이 model.finishedToggleText. 대조군: 같은 읽기가 옛 줄(finishedTitleText, count:)에서는 finishedToggleText를 찾지 않음"
     )
     func finishedRowUsesToggleText() throws {
         let code = try SectionHeaderSource.code(Self.library)
