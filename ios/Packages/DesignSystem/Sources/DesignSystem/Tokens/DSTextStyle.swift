@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// 글자 역할. 화면은 `.font(...)`로 글꼴을 고르지 않고 `.dsTextStyle(_:)`로 역할을 쓴다(`FontSourceTests`).
-/// 역할의 글꼴은 그 역할로 묶인 화면 글꼴 중 가장 많이 쓰던 것이다. 큰 제목만 시스템 큰 제목에 맞춰 따로 둔다(SEO-202). 문장 본문은 `.sentenceStyle(...)`를 쓴다.
+/// 역할의 글꼴은 그 역할로 묶인 화면 글꼴 중 가장 많이 쓰던 것이다(SEO-202). 큰 제목만 본명조 SemiBold로, 크기는 시스템 큰 제목(34)에 맞춘다(SEO-227).
+/// 문장 본문은 `.sentenceStyle(...)`를 쓴다.
 /// 아무 역할도 붙이지 않은 글은 시스템 기본(`.body`)이다.
 public enum DSTextStyle: CaseIterable, Equatable, Sendable {
-    /// 큰 제목. 탭 큰 제목(서재, 문장, 해보기), 로그인의 앱 이름, 독서 요약 제목. 시스템 큰 제목과 같은 크기.
+    /// 큰 제목. 탭 큰 제목(서재, 문장, 해보기), 로그인의 앱 이름, 독서 요약 제목. 본명조 SemiBold, 시스템 큰 제목과 같은 크기.
     case brandTitle
     /// 화면 제목. 내비게이션 바가 없는 화면과 시트의 머리 제목, 큰 카드 제목.
     case screenTitle
@@ -23,7 +24,7 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
 
     public var font: Font {
         switch self {
-        case .brandTitle: .largeTitle.bold()
+        case .brandTitle: DSFont.serif(.semibold, size: 34, relativeTo: .largeTitle)
         case .screenTitle: .title2.bold()
         case .sectionTitle: .footnote.weight(.semibold)
         case .itemTitle: .headline

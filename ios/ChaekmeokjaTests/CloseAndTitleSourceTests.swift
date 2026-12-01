@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct CloseAndTitleSourceTests {
     @Test(
-        "IOS-28 V18 탭 첫 화면과 푸시 화면의 제목 → ActionListView에 .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline) 1번, MySentencesView에 .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline) 1번. 대조군: ActionListView에 .tabObject(title: title, isShown: isRoot) 1번"
+        "IOS-28 V18 탭 첫 화면과 푸시 화면의 제목 → ActionListView에 .navigationBarTitleDisplayMode(isRoot ? .automatic : .inline) 1번, MySentencesView에 .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline) 1번. 대조군: 같은 파일에 .tabTitle(title, isShown: isRoot) 1번"
     )
     func pushedScreensUseInlineTitle() throws {
         let actions = Self.withoutCommentLines(try Self.appSource(named: "ActionListView.swift"))
@@ -20,7 +20,7 @@ struct CloseAndTitleSourceTests {
         )
 
         // 대조군: 같은 셈이 해보기 목록의 탭 제목 줄을 찾는다.
-        #expect(Self.count(of: ".tabObject(title: title, isShown: isRoot)", in: actions) == 1)
+        #expect(Self.count(of: ".tabTitle(title, isShown: isRoot)", in: actions) == 1)
     }
 
     // MARK: - 소스 읽기
