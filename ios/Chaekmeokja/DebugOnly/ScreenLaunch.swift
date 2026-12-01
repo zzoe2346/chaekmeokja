@@ -5,6 +5,7 @@
     import SwiftUI
 
     /// `Screen` 하나를 로그인 없이 가짜 데이터로 여는 것. 가짜는 테스트와 같이 쓰는 `DebugOnly/Fakes/`의 것이다.
+    /// `ScreenState`로 같은 화면을 다른 가짜 데이터로 연다(`-screen review -state lowOcr`).
     @MainActor
     final class ScreenLaunch {
         /// 화면 맨 아래에 그릴 것.
@@ -29,18 +30,43 @@
         static let sessionId = ActionSuggestFixtures.sessionId
 
         let screen: Screen
+        let state: ScreenState
         let appModel: AppModel
         let content: Content
+        /// `.actions` + `.deletedToast`의 해보기 탭 모델. 실제 `MainTabView`가 이 모델로 해보기 탭을 그린다.
+        private(set) var actionListModel: ActionListModel?
+        /// 업로드 큐를 쓰는 상태(올리는 중, 사진 한도)의 사진 폴더. 나머지는 지금처럼 큐 없이 연다.
+        private let photoRoot: URL?
+        /// `.photoLimit`의 사진 등록. `sendPhotoLimit()` 전까지 응답하지 않는다.
+        private let photoLimitAPI: ScreenPhotoLimitUploadAPI?
 
-        init(_ screen: Screen) {
+        init(_ screen: Screen, state: ScreenState = .standard) {
             self.screen = screen
+            self.state = state
             self.content = Self.content(for: screen)
-            self.appModel = Self.makeAppModel(for: screen)
+            let photoRoot =
+                state == .uploading || state == .photoLimit
+                ? ScreenStateFixtures.photoRoot("\(screen.rawValue)-\(state.rawValue)") : nil
+            self.photoRoot = photoRoot
+            let photoLimitAPI = state == .photoLimit ? ScreenPhotoLimitUploadAPI() : nil
+            self.photoLimitAPI = photoLimitAPI
+            self.appModel = Self.makeAppModel(
+                for: screen, state: state, photoRoot: photoRoot, photoUploadAPI: photoLimitAPI)
+            if screen == .actions, state == .deletedToast {
+                // 띠를 저절로 숨기지 않게 잠든 채 깨지 않는 시계를 쓴다(VoiceOver의 "닫기" 단추 없이).
+                actionListModel = ActionListModel(store: appModel.dataStore, clock: ScreenHeldClock())
+            }
         }
 
         /// 시작 분기를 돌리고, 그 화면까지 간다. 시작 중 화면은 시작 분기를 돌리지 않고 그대로 둔다.
         func open() async {
             guard screen != .launching else { return }
+            // 큐는 시작 분기에서 폴더를 읽어 만들어진다. 그 전에 사진을 넣어 둔다.
+            if let photoRoot {
+                await ScreenStateFixtures.enqueuePhotos(
+                    root: photoRoot, sessionId: Self.sessionId, count: state == .uploading ? 2 : 1,
+                    firstShotOrder: state == .uploading ? 2 : 3)
+            }
             await appModel.start()
             switch screen {
             case .highlights:
@@ -63,6 +89,30 @@
                 .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
             }
+            await openState()
+        }
+
+        /// 상태가 화면 안의 동작으로 보이는 것(띠, 안내)은 그 동작까지 한다.
+        private func openState() async {
+            switch state {
+            case .deletedToast:
+                // 목록을 받고 첫 해보기를 지운다. 실제 탭이 다시 불러오면 지운 줄이 빠진 쪽을 받는다.
+                guard let actionListModel else { return }
+                await actionListModel.appear()
+                await actionListModel.delete(id: "act_1")
+            case .duplicate:
+                // 제목을 넣고 "추가"를 누른다. 시트가 열리면 칸 아래 같은 책 안내가 보인다.
+                bookAddModel.title = SessionScreenFixtures.bookTitle
+                await bookAddModel.add()
+            case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit:
+                break
+            }
+        }
+
+        /// `.photoLimit`: 큐에 넣어 둔 사진의 등록 응답(409 `PHOTO_LIMIT_REACHED`)을 보낸다.
+        /// 독서 중 화면이 큐를 듣기 시작한 뒤에 불러야 알림창이 뜬다.
+        func sendPhotoLimit() {
+            photoLimitAPI?.release()
         }
 
         /// 시트와 촬영 화면이 쓰는 모델. 화면이 한 번 만들어 계속 쓴다.
@@ -129,13 +179,15 @@
             }
         }
 
-        private static func makeAppModel(for screen: Screen) -> AppModel {
-            // 화면마다 따로 둔다. 앞 실행이 남긴 설정·서재 캐시가 시작 분기를 바꾸지 않게 지우고 시작한다.
-            let suiteName = "com.chaekmeokja.screen.\(screen.rawValue)"
+        private static func makeAppModel(
+            for screen: Screen, state: ScreenState, photoRoot: URL?, photoUploadAPI: (any PhotoUploadAPI)?
+        ) -> AppModel {
+            // 화면·상태마다 따로 둔다. 앞 실행이 남긴 설정·서재 캐시가 시작 분기를 바꾸지 않게 지우고 시작한다.
+            let suiteName = "com.chaekmeokja.screen.\(screen.rawValue).\(state.rawValue)"
             UserDefaults().removePersistentDomain(forName: suiteName)
             let defaults = UserDefaults(suiteName: suiteName) ?? .standard
             let cacheDirectory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("screen-\(screen.rawValue)", isDirectory: true)
+                .appendingPathComponent("screen-\(screen.rawValue)-\(state.rawValue)", isDirectory: true)
             try? FileManager.default.removeItem(at: cacheDirectory)
 
             let config = ActionSuggestFixtures.config()
@@ -159,6 +211,28 @@
             let dones = ActionListFixtures.dones(from: 1, count: 2)
             let highlights = MySentencesFixtures.highlights(from: 1, count: 8)
 
+            let library: Result<Library, APIError> =
+                switch state {
+                case .empty: .success(LibraryFixtures.empty(readingBookTotal: 0))
+                case .failed: .failure(LibraryFixtures.offline)
+                default: .success(LibraryFixtures.full())
+                }
+            let review: SessionReview =
+                switch state {
+                case .mixedDigesting: ScreenStateFixtures.review(sessionId: sessionId, [.ready, .processing])
+                case .lowOcr: ScreenStateFixtures.review(sessionId: sessionId, [.lowOcr, .ready])
+                case .uploading: ScreenStateFixtures.review(sessionId: sessionId, [.ready])
+                case .allDigesting: ScreenStateFixtures.review(sessionId: sessionId, [.processing, .queued])
+                default: SessionScreenFixtures.review(sessionId: sessionId)
+                }
+            // 지운 뒤 다시 불러오면 지운 해보기가 빠진 첫 쪽을 준다.
+            var todoPages: [Result<ActionPage, APIError>] = [
+                .success(ActionListFixtures.page(todos, todo: todos.count, done: dones.count))
+            ]
+            if state == .deletedToast {
+                todoPages.append(.success(ScreenStateFixtures.page(todos, removing: "act_1", done: dones.count)))
+            }
+
             return AppModel(
                 appVersion: "1.0.0",
                 tokenStore: InMemoryTokenStore(tokens: tokens),
@@ -168,9 +242,10 @@
                 // 약관 페이지는 실제 앱처럼 앱 안 시트로 띄우고, 나머지 바깥 주소는 열지 않는다.
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
                 libraryCache: LibraryCache(directory: cacheDirectory),
-                libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.full())),
+                libraryAPI: FakeLibraryAPI(library),
                 booksAPI: ScreenBooksAPI(
                     reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
+                bookAddAPI: state == .duplicate ? ScreenDuplicateBookAddAPI() : NoBookAddAPI(),
                 highlightsAPI: FakeHighlightListAPI(.success(MySentencesFixtures.page(highlights))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
@@ -180,8 +255,9 @@
                     ])
                 ),
                 actionsAPI: FakeActionsAPI(
-                    todo: [.success(ActionListFixtures.page(todos, todo: todos.count, done: dones.count))],
+                    todo: todoPages,
                     done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
+                    deletes: [.success(())],
                     details: [.success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))]
                 ),
                 bookDetailAPI: FakeBookDetailAPI(
@@ -193,7 +269,9 @@
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
                 sessionReadingAPI: ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
-                reviewAPI: ScreenReviewAPI(review: SessionScreenFixtures.review(sessionId: sessionId)),
+                photoUploadAPI: photoUploadAPI ?? NoPhotoUploadAPI(),
+                photoRootDirectory: photoRoot,
+                reviewAPI: ScreenReviewAPI(review: review),
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 actionSuggestionAPI: FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
@@ -239,11 +317,17 @@
             }
             .environment(launch.appModel)
             .environment(launch.appModel.dataStore)
+            .environment(\.screenActionListModel, launch.actionListModel)
             .task {
                 // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
                 GuideStore(defaults: .standard).markSeen()
                 await launch.open()
                 isOpen = true
+                if launch.state == .photoLimit {
+                    // 독서 중 화면이 뜨고 큐를 듣기 시작한 뒤 등록 응답을 보낸다.
+                    try? await Task.sleep(for: .seconds(1.5))
+                    launch.sendPhotoLimit()
+                }
             }
         }
 
@@ -275,5 +359,10 @@
                 EmptyView()
             }
         }
+    }
+
+    extension EnvironmentValues {
+        /// `ScreenLaunch.actionListModel`. 있으면 `MainTabView`가 해보기 탭을 이 모델로 그린다.
+        @Entry var screenActionListModel: ActionListModel? = nil
     }
 #endif

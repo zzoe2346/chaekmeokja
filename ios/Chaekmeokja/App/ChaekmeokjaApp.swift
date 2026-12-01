@@ -12,13 +12,20 @@ struct ChaekmeokjaApp: App {
     #if DEBUG
         /// 실행 인자 `-screen <case>`로 연 화면. 있으면 서버 대신 가짜 데이터로 그 화면만 그린다.
         @State private var screenLaunch: ScreenLaunch?
+        /// 실행 인자 `-screen catalog`로 연 화면·상태 카탈로그.
+        @State private var showsCatalog = false
     #endif
 
     init() {
         DSFont.register()
         #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            ScreenCatalog.dumpIfRequested(arguments)
+            _showsCatalog = State(initialValue: ScreenCatalog.isRequested(arguments))
             _screenLaunch = State(
-                initialValue: Screen(arguments: ProcessInfo.processInfo.arguments).map(ScreenLaunch.init))
+                initialValue: Screen(arguments: arguments).map {
+                    ScreenLaunch($0, state: ScreenState(arguments: arguments))
+                })
         #endif
         let tokenStore = KeychainTokenStore(service: "com.chaekmeokja.app.tokens")
         let baseURL =
@@ -78,7 +85,9 @@ struct ChaekmeokjaApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-                if let screenLaunch {
+                if showsCatalog {
+                    ScreenCatalogView()
+                } else if let screenLaunch {
                     ScreenLaunchView(launch: screenLaunch)
                 } else {
                     liveRoot

@@ -1,0 +1,140 @@
+import APIClient
+import Foundation
+import Synchronization
+
+/// `-screen X -state Y`(`ScreenState`)가 쓰는 가짜. 정해 둔 값만 돌려준다.
+
+/// `POST /books`. 늘 같은 책이 있다고 답한다(409 `BOOK_DUPLICATE`, `details.bookId`).
+struct ScreenDuplicateBookAddAPI: BookAddAPI {
+    func addBook(title: String, author: String?) async throws -> Book {
+        throw BookAddError.duplicate(existingBookId: "bk_1")
+    }
+}
+
+/// 사진 등록. `release()` 전까지 응답을 미루고, 그 뒤 409 `PHOTO_LIMIT_REACHED`로 답한다.
+/// 독서 중 화면이 큐를 듣기 시작한 뒤에 응답이 가게 한다.
+final class ScreenPhotoLimitUploadAPI: PhotoUploadAPI, Sendable {
+    private let gate = ScreenGate()
+
+    func release() {
+        gate.open()
+    }
+
+    func registerPhoto(sessionId: String, idempotencyKey: String, request: PhotoRegisterRequest) async throws
+        -> PhotoRegistration
+    {
+        await gate.wait()
+        throw APIError.server(status: 409, code: "PHOTO_LIMIT_REACHED", message: "사진 한도")
+    }
+
+    func markUploaded(photoId: String) async throws {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
+/// 한 번 열리면 기다리던 쪽과 이후에 오는 쪽을 모두 보낸다.
+final class ScreenGate: Sendable {
+    private struct State {
+        var isOpen = false
+        var waiters: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let state = Mutex(State())
+
+    func open() {
+        let waiters = state.withLock { state in
+            state.isOpen = true
+            defer { state.waiters = [] }
+            return state.waiters
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let isOpen = state.withLock { state in
+                if state.isOpen { return true }
+                state.waiters.append(continuation)
+                return false
+            }
+            if isOpen { continuation.resume() }
+        }
+    }
+}
+
+/// 잠들면 취소될 때까지 깨지 않는 시계. 해보기 "실행 취소" 띠를 저절로 숨기지 않아 스크린샷에 남는다.
+struct ScreenHeldClock: Clock {
+    typealias Instant = ContinuousClock.Instant
+
+    var now: Instant { ContinuousClock.now }
+    var minimumResolution: Duration { .zero }
+
+    func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+        while true {
+            try await Task.sleep(for: .seconds(3600))
+        }
+    }
+}
+
+enum ScreenStateFixtures {
+    /// 상태마다 따로 쓰는 사진 폴더(업로드 큐). 열 때마다 비운다.
+    static func photoRoot(_ name: String) -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("screen-photos-\(name)")
+        try? FileManager.default.removeItem(at: url)
+        return url
+    }
+
+    /// 기기 업로드 큐에 사진 `count`장을 넣어 둔다. 앱 모델의 큐가 만들어질 때 폴더에서 읽는다.
+    static func enqueuePhotos(root: URL, sessionId: String, count: Int, firstShotOrder: Int) async {
+        let queue = UploadQueue(
+            rootDirectory: root, userId: LibraryFixtures.userA, api: NoPhotoUploadAPI(),
+            uploader: NoBackgroundUploader())
+        let jpeg = await SessionScreenFixtures.pageImage()
+        for offset in 0..<count {
+            _ = try? await queue.enqueue(
+                sessionId: sessionId, jpeg: jpeg, shotOrder: firstShotOrder + offset, blurScore: 0.9)
+        }
+        await queue.stop()
+    }
+
+    /// 해볼 것 첫 쪽에서 `removed`를 뺀 것. 지운 뒤 다시 불러오면 서버가 돌려줄 값.
+    static func page(_ todos: [Action], removing removed: String, done: Int) -> ActionPage {
+        let rest = todos.filter { $0.id != removed }
+        return ActionListFixtures.page(rest, todo: rest.count, done: done)
+    }
+
+    /// 되짚어 보기 응답. 사진마다 상태를 고른다.
+    static func review(sessionId: String, _ statuses: [ReviewPhotoStatus]) -> SessionReview {
+        let photos = statuses.enumerated().map { offset, status in
+            photo("ph_\(offset + 1)", shotOrder: offset + 1, page: 132 + offset, status: status)
+        }
+        let ready = photos.filter { [.ready, .lowOcr, .failed].contains($0.status) }.count
+        return SessionReview(
+            sessionId: sessionId, status: "reviewing", photos: photos,
+            progress: ReviewProgress(ready: ready, total: photos.count), pollAfterMs: nil)
+    }
+
+    private static func photo(_ photoId: String, shotOrder: Int, page: Int, status: ReviewPhotoStatus)
+        -> ReviewPhoto
+    {
+        let sentences = SessionScreenFixtures.sentences
+        guard status == .ready else {
+            return ReviewPhoto(
+                photoId: photoId, shotOrder: shotOrder, status: status,
+                pageNumber: status == .lowOcr ? page : nil,
+                sentenceCount: 0, otherSentenceCount: 0, marked: [], recommended: [])
+        }
+        let marked = shotOrder.isMultiple(of: 2) ? 1...1 : 3...4
+        let markedText = sentences.filter { marked.contains($0.idx) }.map(\.text).joined(separator: " ")
+        return ReviewPhoto(
+            photoId: photoId, shotOrder: shotOrder, status: .ready, pageNumber: page,
+            sentenceCount: sentences.count,
+            otherSentenceCount: sentences.count - marked.count - 1,
+            marked: [
+                ReviewMarked(
+                    start: marked.lowerBound, end: marked.upperBound, text: markedText, markType: "highlighter")
+            ],
+            recommended: [ReviewRecommended(start: 6, end: 6, text: sentences[5].text)]
+        )
+    }
+}
