@@ -16,7 +16,7 @@ struct HighlightMenuTests {
         )
         await withPhoto.model.onAppear()
         #expect(withPhoto.model.phase == .loaded)
-        #expect(withPhoto.model.menuItems == [.editText, .changePage, .delete])
+        #expect(withPhoto.model.menuItems == [.editText, .delete])
 
         let withoutPhoto = HighlightDetailHarness(
             api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(photoId: nil)))

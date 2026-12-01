@@ -26,7 +26,7 @@ struct CopyCatalogMoveTests {
     )
     func movedCopyUsesCatalogKeys() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(Self.rows.count == 97)
+        #expect(Self.rows.count == 96)
         for row in Self.rows {
             if let problem = Self.catalogProblem(row, in: catalog) {
                 Issue.record("\(problem)")
@@ -168,7 +168,6 @@ struct CopyCatalogMoveTests {
         Row("HighlightDetail/HighlightDetailView.swift", "문장", "highlight.navigationTitle"),
         Row("HighlightDetail/HighlightDetailView.swift", "더 보기", "highlight.more"),
         Row("HighlightDetail/HighlightDetailView.swift", "문장 고치기", "highlight.editText"),
-        Row("HighlightDetail/HighlightDetailView.swift", "쪽수 고치기", "highlight.changePage"),
         Row("HighlightDetail/HighlightEditSheet.swift", "문장 고치기", "highlight.editText"),
         Row("HighlightDetail/HighlightEditSheet.swift", "취소", "highlight.editCancel"),
         Row("HighlightDetail/HighlightEditSheet.swift", "고친 내용을 버릴까요?", "highlight.discardTitle"),

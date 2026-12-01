@@ -70,7 +70,7 @@ struct StateViewsSourceTests {
 
         let card = try MovedCopy.code(Self.features + "ReviewCard/ReviewCardView.swift")
         let cardCalls = MovedCopy.calls(named: "LoadFailedState", in: card)
-        #expect(cardCalls.filter { $0.contains("secondary:") }.count == 1, "\(cardCalls)")
+        #expect(cardCalls.filter { $0.contains("secondary:") }.count == 0, "\(cardCalls)")
     }
 
     @Test(

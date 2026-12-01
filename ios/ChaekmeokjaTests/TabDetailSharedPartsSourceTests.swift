@@ -15,7 +15,6 @@ struct TabDetailSharedPartsSourceTests {
     /// 아래 버튼 자리가 있는 상세: 해보기 상세, 되짚어 보기 카드, 책 상세.
     static let bottomBarScreens = [
         "ActionDetail/ActionDetailView.swift",
-        "ReviewCard/ReviewCardView.swift",
         "BookDetail/BookDetailView.swift",
     ]
 

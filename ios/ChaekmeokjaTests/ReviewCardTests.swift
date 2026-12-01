@@ -154,7 +154,7 @@ struct ReviewCardTests {
         await deleted.model.load()
 
         #expect(deleted.model.phase == .deleted)
-        #expect(deleted.model.statusMessage == "이 문장은 지워졌어요")
+        #expect(deleted.model.statusMessage == "지운 문장이에요")
         #expect(deleted.model.quotedText == nil)
 
         deleted.model.close()
