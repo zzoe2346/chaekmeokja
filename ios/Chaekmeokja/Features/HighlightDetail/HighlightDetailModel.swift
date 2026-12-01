@@ -16,9 +16,8 @@ final class HighlightDetailModel {
     }
 
     enum MenuItem: Equatable {
-        /// "문장 고치기". 늘 맨 위.
+        /// "문장 고치기". 늘 맨 위. 사진 있는 문장은 고치기 시트에 쪽수 줄이 있다(SEO-233).
         case editText
-        case changePage
         case delete
     }
 
@@ -80,10 +79,9 @@ final class HighlightDetailModel {
     /// "내 감상" 칸(SEO-207). 보이는 값과 저장은 `HighlightDetailModel+Feeling.swift`.
     let feelingEditor: FeelingEditor
 
-    /// 쪽수 고치기 알림과 입력.
-    var isPageAlertPresented = false
+    /// 고치기 시트의 쪽수 줄 입력(SEO-233). 사진 있는 문장만 줄이 보인다.
     var pageText = ""
-    /// 쪽수 저장 실패. 내용 맨 위 `DSInlineError`로 보인다(SEO-230).
+    /// 쪽수 저장 실패. 고치기 시트의 쪽수 줄 아래 `DSInlineError`로 보인다(SEO-233).
     private(set) var pageError: String?
     var isPageErrorPresented: Bool { pageError != nil }
     private var isSavingPage = false
@@ -163,8 +161,15 @@ final class HighlightDetailModel {
 
     var hasPhoto: Bool { detail?.photoId != nil }
 
-    var menuItems: [MenuItem] {
-        hasPhoto ? [.editText, .changePage, .delete] : [.editText, .delete]
+    /// 쪽수 고치기는 메뉴가 아니라 문장 고치기 시트의 쪽수 줄이다(SEO-233).
+    var menuItems: [MenuItem] { [.editText, .delete] }
+
+    /// 고치기 시트에 쪽수 줄을 보이는지. 쪽수는 사진에 달려 있어(`PATCH /photos/{photoId}`) 사진 있는 문장만.
+    var showsPageField: Bool { hasPhoto }
+
+    /// 쪽수 줄 아래 안내.
+    var pageHints: [String] {
+        [String(localized: .highlightPageHintEmpty), String(localized: .highlightPageHintSamePhoto)]
     }
 
     var actions: [ActionRow] {
@@ -183,13 +188,33 @@ final class HighlightDetailModel {
 
     var canSelectAction: Bool { onSelectAction != nil }
 
-    /// "저장"이 켜지는지. 앞뒤 공백을 지운 글이 1자 이상, 상한(Character) 이하, 지금 글과 다르고 요청 중이 아닐 때.
+    /// "저장"이 켜지는지. 요청 중이 아니고, 앞뒤 공백을 지운 글이 1자 이상·상한(Character) 이하이고,
+    /// 쪽수 줄이 있으면 쪽수가 빈 글 또는 1~9999이며, 글이나 쪽수 중 하나가 지금과 다를 때.
     var canSaveEdit: Bool {
-        guard !isSavingEdit, let current = detail?.text else { return false }
-        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text != current else { return false }
+        guard !isSavingEdit, !isSavingPage, let current = detail?.text else { return false }
+        let text = trimmedEditText
+        guard !text.isEmpty else { return false }
         if let editMaxLength, text.count > editMaxLength { return false }
-        return true
+        if isEditingPage, !ReviewModel.isValidPageNumber(trimmedPageText) { return false }
+        return text != current || isPageChanged
+    }
+
+    /// 시트에 아직 저장하지 않은 것이 있는지. 취소를 누르면 버릴지 묻는다.
+    var hasUnsavedEdit: Bool {
+        guard let detail else { return false }
+        return trimmedEditText != detail.text || isPageChanged
+    }
+
+    /// 고치기 시트가 쪽수 줄과 함께 열려 있는지.
+    private var isEditingPage: Bool { isEditSheetPresented && showsPageField }
+
+    private var trimmedPageText: String { pageText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// 쪽수 줄의 값이 지금 쪽수와 다른지. 글이 아니라 값으로 견준다("0132"는 132와 같다).
+    private var isPageChanged: Bool {
+        guard isEditingPage, let detail else { return false }
+        let text = trimmedPageText
+        return (text.isEmpty ? nil : Int(text)) != detail.page
     }
 
     /// 칸 아래 `"<글자 수> / <최대>"`. 앞뒤 공백을 지운 `Character` 수. 상한을 받지 못했으면 nil.
@@ -245,28 +270,40 @@ final class HighlightDetailModel {
         await load()
     }
 
-    /// 메뉴 "문장 고치기". 지금 글을 넣고 시트를 연다.
+    /// 메뉴 "문장 고치기". 지금 글과 쪽수를 넣고 시트를 연다.
     func startEdit() {
         guard let detail else { return }
         editText = detail.text
+        pageText = detail.page.map(String.init) ?? ""
         editError = nil
+        pageError = nil
         isEditSheetPresented = true
     }
 
-    /// 문장 고치기 "저장". 요청 중에는 다시 보내지 않는다(위험: 중복).
+    /// 문장 고치기 "저장". 바뀐 글을 먼저, 바뀐 쪽수를 다음에 보낸다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    /// 쪽수만 실패하면 고친 글은 저장된 채 시트를 열어 두고 쪽수 줄 아래에 문구를 보인다.
     func saveEdit() async {
-        guard canSaveEdit else { return }
+        guard canSaveEdit, let current = detail else { return }
         isSavingEdit = true
         defer { isSavingEdit = false }
-        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = trimmedEditText
+        let page = isPageChanged ? (trimmedPageText.isEmpty ? nil : Int(trimmedPageText)) : current.page
+        let sendsPage = isPageChanged
         editError = nil
-        do {
-            _ = try await edit(text: text, method: .manual)
-            didSaveEdit()
-            isEditSheetPresented = false
-        } catch {
-            editError = Self.saveErrorMessage(error)
+        pageError = nil
+        if text != current.text {
+            do {
+                _ = try await edit(text: text, method: .manual)
+                didSaveEdit()
+            } catch {
+                editError = Self.saveErrorMessage(error)
+                return
+            }
         }
+        if sendsPage, let photoId = current.photoId {
+            guard await sendPage(page, photoId: photoId) else { return }
+        }
+        isEditSheetPresented = false
     }
 
     /// `DataStore`가 응답으로 바로 고친다. 화면의 `.task`가 취소돼도 보낸 고치기는 끝까지 받는다.
@@ -328,15 +365,13 @@ final class HighlightDetailModel {
 
     // MARK: 쪽수 고치기
 
-    /// 메뉴 "쪽수 고치기". 지금 쪽수를 넣고 알림을 연다.
+    /// 쪽수부터 고치기. 메뉴 "쪽수 고치기"는 없어졌고 문장 고치기 시트의 쪽수 줄이 맡는다(SEO-233).
     func startPageEdit() {
         guard let detail, detail.photoId != nil else { return }
-        pageText = detail.page.map(String.init) ?? ""
-        pageError = nil
-        isPageAlertPresented = true
+        startEdit()
     }
 
-    /// 알림 "저장"이 켜지는지. 요청 중이 아니고, 빈 글 또는 1~9999이며, 지금 쪽수와 다를 때.
+    /// 쪽수만 "저장"이 켜지는지. 요청 중이 아니고, 빈 글 또는 1~9999이며, 지금 쪽수와 다를 때.
     /// 범위는 원본 보기(S08)와 같은 `ReviewModel.isValidPageNumber`로 본다.
     var canSavePage: Bool {
         guard !isSavingPage, let detail, detail.photoId != nil else { return false }
@@ -349,11 +384,15 @@ final class HighlightDetailModel {
     /// 더 보기 메뉴. 고치기·쪽수·지우기 요청 중에는 꺼진다.
     var isMenuEnabled: Bool { !isSavingEdit && !isSavingPage && !isDeleting }
 
-    /// 알림 "저장". 비우면 쪽수를 지운다. 요청 중에는 다시 보내지 않는다(위험: 중복).
+    /// 쪽수만 "저장". 비우면 쪽수를 지운다. 요청 중에는 다시 보내지 않는다(위험: 중복).
     func savePage() async {
         guard canSavePage, let detail, let photoId = detail.photoId else { return }
-        let text = pageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let page = text.isEmpty ? nil : Int(text)
+        let text = trimmedPageText
+        _ = await sendPage(text.isEmpty ? nil : Int(text), photoId: photoId)
+    }
+
+    /// `PATCH /photos/{photoId}`. 성공하면 `DataStore`의 쪽수를 고치고 true, 실패하면 `pageError`를 두고 false.
+    private func sendPage(_ page: Int?, photoId: String) async -> Bool {
         pageError = nil
         isSavingPage = true
         defer { isSavingPage = false }
@@ -361,11 +400,13 @@ final class HighlightDetailModel {
         let result = await Task { try await photosAPI.changePageNumber(photoId: photoId, page: page) }.result
         switch result {
         case .success(let saved):
-            guard let current = self.detail else { return }
+            guard let current = self.detail else { return true }
             loadNumber += 1
             store.updateHighlightPage(id: current.id, page: saved)
+            return true
         case .failure(let error):
             showPageError(Self.pageErrorMessage(error))
+            return false
         }
     }
 

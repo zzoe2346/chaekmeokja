@@ -66,6 +66,12 @@
         /// 책 추가에서 책을 넣는 중. "추가하고 독서 시작" 글자 옆 돌림표.
         case adding
 
+        // 오늘의 문장과 문장 상세(SEO-233)
+        /// 오늘의 문장에 그때 남긴 감상(새겨짐, 위로·결심, 한 줄 감상)과 이 문장에서 나온 해보기 둘.
+        case withFeeling
+        /// 사진 있는 문장(132쪽)의 문장 고치기 시트가 열림. 쪽수 줄과 안내 두 줄.
+        case editing
+
         /// 실행 인자에서 `-state <case>`를 읽는다. 없거나 모르는 이름이면 `standard`.
         init(arguments: [String]) {
             guard let index = arguments.firstIndex(of: "-state"), index + 1 < arguments.count,

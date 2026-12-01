@@ -30,7 +30,7 @@ struct HighlightPageDeleteTests {
 
         // 132 → 200
         harness.model.startPageEdit()
-        #expect(harness.model.isPageAlertPresented)
+        #expect(harness.model.isEditSheetPresented)
         #expect(harness.model.pageText == "132")
 
         harness.model.pageText = "200"

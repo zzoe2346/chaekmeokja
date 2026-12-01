@@ -692,9 +692,11 @@ final class LibraryModel {
         return highlight.bookTitle
     }
 
-    /// 오늘의 문장 카드(S03 맨 위 칸). 복습할 문장이 없으면 nil.
+    /// 오늘의 문장 카드(S03, `TodaySentenceCard`). 복습할 문장이 없으면 nil.
     struct TodayCard: Equatable {
         let title: String
+        /// 따옴표 없는 문장. 카드(`TodaySentenceCard`)가 따옴표를 붙인다.
+        let text: String
         let quotedText: String
         let source: String
         let accessibilityLabel: String
@@ -705,6 +707,7 @@ final class LibraryModel {
         guard let highlight = todayReview?.highlight else { return nil }
         return TodayCard(
             title: String(localized: .libraryTodayTitle),
+            text: highlight.text,
             quotedText: "\u{201C}\(highlight.text)\u{201D}",
             source: todayReviewSourceText ?? "",
             accessibilityLabel: String(localized: .libraryTodayAccessibilityLabel(highlight.text)),

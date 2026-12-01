@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -42,9 +43,18 @@ final class ReviewCardModel: Identifiable {
         let source: String
     }
 
+    /// "이 문장에서 나온 해보기" 줄. 문장 상세와 같은 모양(`DSActionRow`).
+    struct ActionRow: Equatable, Identifiable {
+        let id: String
+        let content: String
+        let isDone: Bool
+    }
+
     let highlightId: String
     let reviewId: String?
     let header = String(localized: .reviewCardHeader)
+    /// 해보기 칸 제목. 문장 상세와 같은 키(SEO-233).
+    let actionsTitle = String(localized: .highlightSectionActions)
     /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
     private var loadPhase: Phase = .loading
     var phase: Phase {
@@ -115,6 +125,33 @@ final class ReviewCardModel: Identifiable {
         }
     }
 
+    /// 그때 남긴 감상(읽기 전용, SEO-233). 감상이 없거나 세 칸 다 비었으면 nil.
+    var feelingSummary: FeelingSummary.Content? {
+        guard let feeling = detail?.feeling else { return nil }
+        let memo = feeling.memo.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard feeling.rating != nil || !feeling.emotions.isEmpty || !memo.isEmpty else { return nil }
+        let levels = FeelingCopy.levels
+        let level = feeling.rating.flatMap { levels.indices.contains($0 - 1) ? levels[$0 - 1] : nil }
+        return FeelingSummary.Content(
+            levelName: level?.name,
+            levelMeaning: level?.meaning,
+            emotions: feeling.emotions.map(FeelingCopy.emotionTitle),
+            memo: memo.isEmpty ? nil : memo
+        )
+    }
+
+    /// 감상 칸 머리. 감상이 없으면 머리 없이 "감상 남기기"만 보인다.
+    var feelingHeader: String? { feelingSummary == nil ? nil : String(localized: .reviewCardFeelingTitle) }
+
+    var feelingButtonTitle: String {
+        feelingSummary == nil ? String(localized: .reviewCardFeelingLeave) : String(localized: .reviewCardFeelingEdit)
+    }
+
+    /// 이 문장에서 나온 해보기. 다른 화면에서 고치면 `DataStore`의 값을 따른다.
+    var actions: [ActionRow] {
+        (detail?.actions ?? []).map { ActionRow(id: $0.id, content: $0.content, isDone: $0.isDone) }
+    }
+
     var statusMessage: String? {
         switch phase {
         case .deleted: String(localized: .reviewCardDeleted)
@@ -166,7 +203,17 @@ final class ReviewCardModel: Identifiable {
         path.append(HighlightRoute(highlightId: similar.id))
     }
 
-    /// "확인"과 닫기.
+    /// 감상 칸 "고치기"·"감상 남기기". 감상은 문장 상세에서 고친다. 카드 안 스택에 S13.
+    func editFeeling() {
+        path.append(.highlight(highlightId))
+    }
+
+    /// 해보기 줄 누르기. 카드 안 스택에 S18.
+    func selectAction(id: String) {
+        path.append(.action(id))
+    }
+
+    /// 위 막대 닫기.
     func close() {
         onClose()
     }

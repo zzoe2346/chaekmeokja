@@ -22,7 +22,7 @@ struct CopyMovedWordingTests {
             let values = MovedCopy.usedValues(in: code, symbols: symbols)
             discard += values.filter { $0 == "고친 내용 버리기" }.count
             discardConfirm += values.filter { $0 == "고친 내용을 버릴까요?" }.count
-            pageFix += values.filter { $0 == "쪽수 고치기" }.count
+            pageFix += values.filter { $0 == "문장 고치기" }.count
             for literal in CopySupport.literals(in: code).map(\.text)
             where ["수정", "편집", "변경"].contains(where: { literal.contains($0) }) {
                 banned.append("\(file): \(literal)")

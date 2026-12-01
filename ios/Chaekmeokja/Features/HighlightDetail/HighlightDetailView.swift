@@ -66,6 +66,7 @@ private struct HighlightDetailScreen: View {
             .task { await model.onAppear() }
             #if DEBUG
                 .screenFailingAction(when: model.phase == .loaded) { await model.confirmDelete() }
+                .screenStartsEdit(when: model.phase == .loaded) { model.startEdit() }
             #endif
             // 한 줄 감상을 쓰다 바로 뒤로 가도 저장한다(포커스가 빠지기 전에 화면이 사라질 수 있다).
             .onDisappear { Task { await model.saveFeelingMemo() } }
@@ -82,8 +83,6 @@ private struct HighlightMenu: View {
                 switch item {
                 case .editText:
                     Button(String(localized: .highlightEditText), systemImage: "pencil") { model.startEdit() }
-                case .changePage:
-                    Button(String(localized: .highlightChangePage), systemImage: "number") { model.startPageEdit() }
                 case .delete:
                     Button(String(localized: .highlightMenuDelete), systemImage: "trash", role: .destructive) {
                         model.startDelete()
@@ -115,17 +114,22 @@ private struct HighlightDetailContent: View {
 
     private var loaded: some View {
         List {
-            // 지우기·쪽수 저장 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230).
-            if let error = model.deleteError ?? model.pageError {
+            // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230). 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래(SEO-233).
+            if let error = model.deleteError {
                 Section {
                     DSInlineError(error)
                 }
             }
             if let detail = model.detail {
                 Section {
-                    Text(detail.text)
-                        .sentenceStyle(SentenceLength.tier(detail.text).style)
-                        .textSelection(.enabled)
+                    // 문장 하나를 크게. 문장 상세는 따옴표를 끈다(SEO-233). 출처와 날짜는 아래 책 줄에 있다.
+                    SentenceCard(
+                        text: detail.text, source: nil, timeText: "", placement: .standalone, showAllTitle: nil,
+                        quoted: false
+                    )
+                    .textSelection(.enabled)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
                 Section {
                     Button {
@@ -139,13 +143,6 @@ private struct HighlightDetailContent: View {
                 FeelingSection(editor: model.feelingEditor)
             }
             sections
-        }
-        .alert(String(localized: .highlightPageAlertTitle), isPresented: $model.isPageAlertPresented) {
-            TextField(String(localized: .highlightPagePlaceholder), text: $model.pageText)
-                .keyboardType(.numberPad)
-            Button(String(localized: .highlightCancel), role: .cancel) {}
-            Button(String(localized: .highlightSave)) { Task { await model.savePage() } }
-                .disabled(!model.canSavePage)
         }
         .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
             Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }

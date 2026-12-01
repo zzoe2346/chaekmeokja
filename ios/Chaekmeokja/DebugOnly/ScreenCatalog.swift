@@ -91,6 +91,9 @@
             .init(group: "탭과 상세", title: "문장 상세", screen: .highlight),
             .init(group: "탭과 상세", title: "해보기 상세", screen: .action),
             .init(group: "탭과 상세", title: "복습 카드", screen: .reviewCard),
+            .init(group: "탭과 상세", title: "오늘의 문장, 감상과 해보기", screen: .reviewCard, state: .withFeeling),
+            .init(group: "탭과 상세", title: "오늘의 문장, 지운 문장", screen: .reviewCard, state: .notFound),
+            .init(group: "탭과 상세", title: "문장 고치기, 쪽수 줄", screen: .highlight, state: .editing),
 
             .init(group: "시트", title: "책 추가", screen: .bookAdd),
             .init(group: "시트", title: "책 고르기", screen: .bookPicker),

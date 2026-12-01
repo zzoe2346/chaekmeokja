@@ -140,34 +140,42 @@ private struct ActionDetailContent: View {
                 Button {
                     model.selectSource(at: card.id)
                 } label: {
-                    HStack(spacing: DSSpacing.s3) {
-                        VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                            // 문장 본문은 본명조, 지운 문장 안내는 시스템 글꼴(QA4-04).
-                            Group {
-                                if card.isDeleted {
-                                    Text(card.text)
-                                } else {
-                                    Text(card.text).sentenceStyle(.sentence)
-                                }
-                            }
-                            .foregroundStyle(card.isDeleted ? DSColor.inkTertiary : DSColor.ink)
-                            .multilineTextAlignment(.leading)
-                            Text(card.label)
-                                .dsTextStyle(.meta)
-                                .foregroundStyle(DSColor.inkTertiary)
-                        }
-                        Spacer()
-                        if card.isSelectable {
-                            Image(systemName: "chevron.right")
-                                .foregroundStyle(DSColor.inkTertiary)
-                        }
-                    }
-                    .padding(.vertical, DSSpacing.s3)
-                    .padding(.horizontal, DSSpacing.s4)
-                    .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+                    sourceCard(card)
                 }
                 .buttonStyle(.plain)
                 .disabled(!card.isSelectable)
+            }
+        }
+    }
+
+    /// 출처 문장은 문장 상세와 같은 `SentenceCard(.standalone)` 모양, 따옴표는 끈다(SEO-233).
+    /// 지운 문장 안내는 문장이 아니라 시스템 글꼴 한 줄(QA4-04).
+    @ViewBuilder
+    private func sourceCard(_ card: ActionDetailModel.SourceCard) -> some View {
+        if card.isDeleted {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(card.text)
+                    .foregroundStyle(DSColor.inkTertiary)
+                Text(card.label)
+                    .dsTextStyle(.meta)
+                    .foregroundStyle(DSColor.inkTertiary)
+            }
+            .padding(.vertical, DSSpacing.s3)
+            .padding(.horizontal, DSSpacing.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        } else {
+            SentenceCard(
+                text: card.text, source: card.label, timeText: "", placement: .standalone, showAllTitle: nil,
+                quoted: false
+            )
+            .overlay(alignment: .trailing) {
+                if card.isSelectable {
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(DSColor.inkTertiary)
+                        .padding(.trailing, DSSpacing.s4)
+                        .accessibilityHidden(true)
+                }
             }
         }
     }
