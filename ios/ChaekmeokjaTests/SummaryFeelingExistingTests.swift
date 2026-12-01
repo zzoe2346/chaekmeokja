@@ -60,7 +60,7 @@ struct SummaryFeelingExistingTests {
 
         let second = try #require(model.currentFeelingEditor)
         #expect(second.highlightId == "hl_3")
-        #expect(second.value == FeelingEditor.Value(rating: nil, emotions: [], memo: ""))
+        #expect(second.value == FeelingEditor.Value(rating: 1, emotions: [], memo: ""))
         #expect(closes.notices.isEmpty)
     }
 

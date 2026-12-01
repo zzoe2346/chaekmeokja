@@ -29,8 +29,8 @@ struct SummaryEndSheetDismissOrderTests {
 
         #expect(
             harness.server.feelingCalls == [
-                FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "첫 글"),
-                FeelingCall(id: "hl_3", rating: nil, emotions: [], memo: "밀어 닫기 전에 쓴 글"),
+                FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "첫 글"),
+                FeelingCall(id: "hl_3", rating: 1, emotions: [], memo: "밀어 닫기 전에 쓴 글"),
             ])
         #expect(harness.server.serverFeeling(id: "hl_2")?.memo == "첫 글")
         #expect(harness.server.serverFeeling(id: "hl_3")?.memo == "밀어 닫기 전에 쓴 글")
@@ -58,7 +58,7 @@ struct SummaryEndSheetDismissOrderTests {
 
         await swipeDismiss(feeling.model)
 
-        #expect(feeling.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "알림 전에 쓴 글")])
+        #expect(feeling.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "알림 전에 쓴 글")])
         #expect(feeling.settingsAPI.calls == [Fixtures.askedOnlyChange])
         #expect(feeling.authorizer.requestCallCount == 0)
         #expect(feeling.push.registerCount == 0)
@@ -110,7 +110,7 @@ struct SummaryEndSheetDismissOrderTests {
         await ActionSuggestWaiting.settle()
         button.model.endSheetDidDismiss()
 
-        #expect(button.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "닫기 전에 쓴 글")])
+        #expect(button.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "닫기 전에 쓴 글")])
         #expect(button.server.serverFeeling(id: "hl_2")?.memo == "닫기 전에 쓴 글")
         #expect(button.closes.notices == [nil])
 
@@ -120,7 +120,7 @@ struct SummaryEndSheetDismissOrderTests {
 
         await swipeDismiss(swipe.model)
 
-        #expect(swipe.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "닫기 전에 쓴 글")])
+        #expect(swipe.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "닫기 전에 쓴 글")])
         #expect(swipe.server.serverFeeling(id: "hl_2")?.memo == "닫기 전에 쓴 글")
         #expect(swipe.closes.notices == [nil])
 
@@ -143,7 +143,7 @@ struct SummaryEndSheetDismissOrderTests {
         .timeLimit(.minutes(1))
     )
     func savesOnceWhenPathsOverlap() async throws {
-        let written = FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "한 번만 보낼 글")
+        let written = FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "한 번만 보낼 글")
 
         // 밀어 닫기: 첫 PUT을 붙잡아 두 경로가 겹치게 한다.
         let swipe = await SummaryFeelingHarness.appeared(
@@ -223,7 +223,7 @@ struct SummaryEndSheetDismissOrderTests {
 
         #expect(swipe.closes.notices == [nil])
         #expect(
-            swipe.server.feelingCalls == [FeelingCall(id: "hl_2", rating: nil, emotions: [], memo: "세션을 닫기 전에 쓴 글")])
+            swipe.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 1, emotions: [], memo: "세션을 닫기 전에 쓴 글")])
 
         // 대조군: 닫기 버튼 순서.
         let button = await SummaryFeelingHarness.appeared(summary: Fixtures.summary(savedCount: 2))

@@ -20,7 +20,7 @@ struct HighlightFeelingTests {
     }
 
     @Test(
-        "SEO-207 V10 감상 없는 문장을 열면 → 울림 nil(기본값 없음), 슬라이더 손잡이 없음·눈금 5개, 감정 0개, 한 줄 감상 \"\", 칩 8개 위로 깨달음 공감 설렘 감탄 반성 의문 결심, PUT 0번"
+        "SEO-207 V10 감상 없는 문장을 열면 → 울림 1 스쳐 감(기본값, SEO-260), 슬라이더 손잡이 있음·채운 눈금 1·눈금 5개, 감정 0개, 한 줄 감상 \"\", 칩 8개 위로 깨달음 공감 설렘 감탄 반성 의문 결심, PUT 0번"
     )
     func emptyFeelingHasNoDefaults() async throws {
         let harness = HighlightFeelingHarness(server: FeelingFakeHighlightServer(Fixtures.detail()))
@@ -29,12 +29,13 @@ struct HighlightFeelingTests {
 
         let model = harness.model
         #expect(model.phase == .loaded)
-        #expect(model.feelingRating == nil)
+        #expect(model.feelingRating == 1)
         #expect(model.feelingEmotions == [])
         #expect(model.feelingMemo == "")
         let slider = Self.slider(model)
-        #expect(!slider.showsThumb)
-        #expect(slider.filledTickCount == 0)
+        #expect(slider.title == "스쳐 감")
+        #expect(slider.showsThumb)
+        #expect(slider.filledTickCount == 1)
         #expect(slider.tickCount == 5)
         #expect(
             model.feelingEmotionChoices == [
@@ -87,7 +88,7 @@ struct HighlightFeelingTests {
     }
 
     @Test(
-        "SEO-207 V12 울림 안 고르고 결심, 위로 고름 → 감정 [결심, 위로], PUT 2번 모두 rating null, 서버 울림 nil·감정 2개. 위로 다시 누름 → [결심]. 대조군: 결심도 끔 → 감정 0개, 서버 feeling null"
+        "SEO-207 V12 울림 안 고르고 결심, 위로 고름 → 감정 [결심, 위로], PUT 2번 모두 rating 1(기본 스쳐 감, SEO-260), 서버 울림 1·감정 2개. 위로 다시 누름 → [결심]. 대조군: 결심도 끔 → 감정 0개, 감상은 울림 1로 남음"
     )
     func emotionsAreMultiSelectWithoutRating() async throws {
         let server = FeelingFakeHighlightServer(Fixtures.detail())
@@ -98,35 +99,35 @@ struct HighlightFeelingTests {
         await model.toggleEmotion(.resolve)
         await model.toggleEmotion(.comfort)
 
-        #expect(model.feelingRating == nil)
+        #expect(model.feelingRating == 1)
         #expect(model.feelingEmotions == [.resolve, .comfort])
         #expect(
             server.feelingCalls == [
-                FeelingCall(id: "hl_1", rating: nil, emotions: [.resolve], memo: ""),
-                FeelingCall(id: "hl_1", rating: nil, emotions: [.resolve, .comfort], memo: ""),
+                FeelingCall(id: "hl_1", rating: 1, emotions: [.resolve], memo: ""),
+                FeelingCall(id: "hl_1", rating: 1, emotions: [.resolve, .comfort], memo: ""),
             ])
-        #expect(server.serverFeeling(id: "hl_1")?.rating == nil)
+        #expect(server.serverFeeling(id: "hl_1")?.rating == 1)
         #expect(server.serverFeeling(id: "hl_1")?.emotions == [.resolve, .comfort])
 
         // 고른 칩을 다시 누르면 끈다.
         await model.toggleEmotion(.comfort)
 
         #expect(model.feelingEmotions == [.resolve])
-        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: nil, emotions: [.resolve], memo: ""))
+        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: 1, emotions: [.resolve], memo: ""))
 
-        // 대조군: 세 칸이 모두 비면 서버가 감상을 지운다.
+        // 대조군: 감정을 다 꺼도 울림이 늘 있어 감상은 울림 1로 남는다(SEO-260).
         await model.toggleEmotion(.resolve)
 
         #expect(model.feelingEmotions == [])
-        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: nil, emotions: [], memo: ""))
-        #expect(server.serverFeeling(id: "hl_1") == nil)
-        #expect(harness.store.highlightDetail(id: "hl_1")?.feeling == nil)
+        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: 1, emotions: [], memo: ""))
+        #expect(server.serverFeeling(id: "hl_1")?.rating == 1)
+        #expect(harness.store.highlightDetail(id: "hl_1")?.feeling?.rating == 1)
         #expect(server.callCount(.feeling) == 4)
         #expect(!model.isFeelingErrorPresented)
     }
 
     @Test(
-        "SEO-207 V13 서버에 감상(4, [깨달음, 감탄], \"다시 읽고 싶다\")이 있는 문장을 열면 → 울림 4·새겨짐, 감정 [insight, awe], 한 줄 감상 그대로. 대조군: 감상 없는 hl_2 → nil, [], \"\""
+        "SEO-207 V13 서버에 감상(4, [깨달음, 감탄], \"다시 읽고 싶다\")이 있는 문장을 열면 → 울림 4·새겨짐, 감정 [insight, awe], 한 줄 감상 그대로. 대조군: 감상 없는 hl_2 → 1(스쳐 감), [], \"\""
     )
     func openShowsSavedFeeling() async throws {
         let server = FeelingFakeHighlightServer(
@@ -148,7 +149,7 @@ struct HighlightFeelingTests {
         let empty = HighlightFeelingHarness(server: server, id: "hl_2")
         await empty.model.onAppear()
 
-        #expect(empty.model.feelingRating == nil)
+        #expect(empty.model.feelingRating == 1)
         #expect(empty.model.feelingEmotions == [])
         #expect(empty.model.feelingMemo == "")
         #expect(server.detailIDs == ["hl_1", "hl_2"])
@@ -156,14 +157,14 @@ struct HighlightFeelingTests {
     }
 
     @Test(
-        "SEO-207 V14 울림 5, 감정 공감, 한 줄 감상 \"평생 가져갈 문장\" 저장 뒤 다시 열면 → 같은 DataStore로도, 새 DataStore(GET)로도 5·[empathy]·\"평생 가져갈 문장\". 대조군: 저장 전에 연 화면은 nil·[]·\"\""
+        "SEO-207 V14 울림 5, 감정 공감, 한 줄 감상 \"평생 가져갈 문장\" 저장 뒤 다시 열면 → 같은 DataStore로도, 새 DataStore(GET)로도 5·[empathy]·\"평생 가져갈 문장\". 대조군: 저장 전에 연 화면은 1·[]·\"\""
     )
     func reopenShowsSavedFeeling() async throws {
         let server = FeelingFakeHighlightServer(Fixtures.detail())
         let harness = HighlightFeelingHarness(server: server)
         let before = harness.openFresh()
         await before.onAppear()
-        #expect(before.feelingRating == nil)
+        #expect(before.feelingRating == 1)
         #expect(before.feelingEmotions == [])
         #expect(before.feelingMemo == "")
 
