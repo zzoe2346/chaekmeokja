@@ -24,6 +24,16 @@ struct CaptureView: View {
                 denied
             } else if model.isCameraUnavailable {
                 cameraUnavailable
+            } else if model.isPreparingCamera {
+                // 권한 확인과 카메라 켜기를 기다리는 동안에도 닫기와 꺼진 셔터를 먼저 보인다(SEO-232).
+                VStack(spacing: 0) {
+                    topBar
+                    // 검은 바탕 위라 돌림표를 흰 글자색으로.
+                    DSLoadingState()
+                        .tint(DSColor.onCamera)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    bottomBar
+                }
             } else if model.isPreviewing {
                 // 카메라 앱처럼 위아래 검은 띠에 조작을 모으고, 미리 보기는 가운데에 둔다.
                 // 밝은 종이 위에서도 버튼과 글자가 묻히지 않는다(HIG Materials).

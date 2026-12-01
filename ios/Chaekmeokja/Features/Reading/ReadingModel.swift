@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -172,6 +173,14 @@ final class ReadingModel {
     func dismissPhotoLimit() {
         showsPhotoLimit = false
     }
+
+    /// 위 책 표지 색 번호(세션 `bookId`). 세션을 받기 전에는 nil이라 표지 자리만 둔다(SEO-232).
+    var bookPaletteIndex: Int? {
+        session.map { BookCoverPalette.index(for: $0.bookId) }
+    }
+
+    /// 가운데 시계 글자. 세션을 받기 전(불러오는 중, 실패)에는 "--:--"(SEO-232).
+    var timerText: String { elapsedText ?? "--:--" }
 
     /// `startedAt`부터 지금까지. 1시간 미만 `mm:ss`, 넘으면 `h:mm:ss`.
     var elapsedText: String? {

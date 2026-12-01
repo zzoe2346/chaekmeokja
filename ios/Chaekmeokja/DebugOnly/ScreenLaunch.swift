@@ -103,7 +103,7 @@
             case .duplicate:
                 await showDuplicate()
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
-                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed:
+                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .sessionLoading, .noSentences:
                 break
             }
         }
@@ -132,7 +132,7 @@
             CaptureModel(
                 sessionId: Self.sessionId,
                 bookTitle: SessionScreenFixtures.bookTitle,
-                camera: ScreenCameraAccess(),
+                camera: state == .sessionLoading ? ScreenHeldCameraAccess() : ScreenCameraAccess(),
                 processor: PhotoProcessor(detector: VisionDocumentDetector()),
                 photoLibrary: NoPhotoLibrary(),
                 uploadQueue: nil,
@@ -288,7 +288,9 @@
                 bookEditAPI: state == .deleteFailed ? ScreenFailingBookEditAPI() : NoBookEditAPI(),
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
-                sessionReadingAPI: ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
+                sessionReadingAPI: state == .sessionLoading
+                    ? ScreenHeldSessionReadingAPI()
+                    : ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
                 sessionCancelAPI: state == .cancelFailed ? ScreenFailingSessionCancelAPI() : NoSessionCancelAPI(),
                 photoUploadAPI: photoUploadAPI ?? NoPhotoUploadAPI(),
                 photoRootDirectory: photoRoot,
@@ -296,12 +298,16 @@
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 accountDeleteAPI: state == .deleteFailed ? ScreenFailingAccountDeleteAPI() : NoAccountDeleteAPI(),
-                actionSuggestionAPI: FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
+                actionSuggestionAPI: state == .sessionLoading
+                    ? ScreenHeldActionSuggestionAPI()
+                    : FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
-                        ActionSuggestFixtures.summary(actions: [
-                            ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
-                        ]))
+                        state == .noSentences
+                            ? ActionSuggestFixtures.summary(savedCount: 0)
+                            : ActionSuggestFixtures.summary(actions: [
+                                ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
+                            ]))
                 )
             )
         }

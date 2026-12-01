@@ -203,3 +203,55 @@ struct ScreenFailingBooksAPI: BooksAPI {
         throw APIError.network(.notConnectedToInternet)
     }
 }
+
+// MARK: 세션 화면 불러오는 중(SEO-232)
+
+/// 취소될 때까지 끝나지 않는다. 불러오는 중 상태를 화면에 붙잡아 둔다.
+enum ScreenHold {
+    static func forever() async throws -> Never {
+        while true {
+            try await Task.sleep(for: .seconds(3600))
+        }
+    }
+}
+
+/// `GET /sessions/{id}`가 끝나지 않는다(독서 중 "--:--", 표지 자리).
+struct ScreenHeldSessionReadingAPI: SessionReadingAPI {
+    func session(id: String) async throws -> ReadingSession {
+        try await ScreenHold.forever()
+    }
+
+    func endSession(id: String, endedAt: Date) async throws -> ReadingSession {
+        try await ScreenHold.forever()
+    }
+}
+
+/// 해보기 제안이 끝나지 않는다(만드는 중 자리 카드).
+struct ScreenHeldActionSuggestionAPI: ActionSuggestionAPI {
+    func suggestions(sessionId: String) async throws -> ActionSuggestions {
+        try await ScreenHold.forever()
+    }
+
+    func regenerate(sessionId: String, keepIds: [String]) async throws -> ActionSuggestions {
+        try await ScreenHold.forever()
+    }
+
+    func finish(sessionId: String, accept: [ActionAccept], idempotencyKey: String) async throws
+        -> [SessionSummaryAction]
+    {
+        try await ScreenHold.forever()
+    }
+}
+
+/// 카메라 권한 확인이 끝나지 않는다(찍기 준비 중: 닫기와 꺼진 셔터).
+struct ScreenHeldCameraAccess: CameraAccess {
+    func authorization() async -> CameraAuthorization {
+        try? await ScreenHold.forever()
+        return .notDetermined
+    }
+
+    func requestAccess() async -> Bool {
+        try? await ScreenHold.forever()
+        return false
+    }
+}

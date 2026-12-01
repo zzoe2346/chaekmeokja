@@ -19,25 +19,25 @@ struct ReadingView: View {
     private var content: some View {
         VStack(spacing: DSSpacing.s4) {
             // 큰 글자에서 제목과 사진 수가 겹치지 않게 위아래로 둔다(H-12).
-            VStack(spacing: DSSpacing.s1) {
-                Text(model.bookTitle ?? "")
-                    .dsTextStyle(.itemTitle)
-                    .multilineTextAlignment(.center)
-                if let photos = model.photoCountText {
-                    Text(photos)
-                        .dsTextStyle(.body)
-                        .foregroundStyle(DSColor.inkSecondary)
+            VStack(spacing: DSSpacing.s2) {
+                cover
+                VStack(spacing: DSSpacing.s1) {
+                    Text(model.bookTitle ?? "")
+                        .dsTextStyle(.itemTitle)
+                        .multilineTextAlignment(.center)
+                    if let photos = model.photoCountText {
+                        Text(photos)
+                            .dsTextStyle(.body)
+                            .foregroundStyle(DSColor.inkSecondary)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
             Spacer()
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                // 시계는 숫자 역할. 큰 글자 설정을 따라 커진다(H-12).
-                Text(model.elapsedText ?? "")
-                    .dsTextStyle(.number)
-                    .fontWeight(.semibold)
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
+                // 시계 역할(SEO-232). 세션을 받기 전에는 "--:--". 긴 시간("1:02:03")은 한 줄 안에서 줄인다.
+                Text(model.timerText)
+                    .dsTextStyle(.timer)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             }
@@ -139,6 +139,20 @@ struct ReadingView: View {
             .dsTextStyle(.body)
             .foregroundStyle(DSColor.inkSecondary)
             .disabled(model.isEnding)
+        }
+    }
+
+    /// 위 책 표지(.m, SEO-232). 세션 `bookId`로 색을 고른다. 세션을 받기 전에는 같은 크기의 빈 자리.
+    @ViewBuilder
+    private var cover: some View {
+        if let paletteIndex = model.bookPaletteIndex {
+            BookCover(title: model.bookTitle ?? "", paletteIndex: paletteIndex, size: .m)
+                .accessibilityHidden(true)
+        } else {
+            DSColor.surfaceSunken
+                .frame(width: BookCover.Size.m.frame.width, height: BookCover.Size.m.frame.height)
+                .clipShape(.rect(cornerRadius: DSRadius.sm))
+                .accessibilityHidden(true)
         }
     }
 

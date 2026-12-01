@@ -71,6 +71,10 @@
             .init(group: "세션", title: "촬영", screen: .capture),
             .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),
             .init(group: "세션", title: "독서 완료 요약", screen: .summary),
+            .init(group: "세션", title: "독서 중, 불러오는 중", screen: .reading, state: .sessionLoading),
+            .init(group: "세션", title: "촬영, 카메라 준비 중", screen: .capture, state: .sessionLoading),
+            .init(group: "세션", title: "해보기 제안, 만드는 중", screen: .actionSuggest, state: .sessionLoading),
+            .init(group: "세션", title: "독서 완료, 남긴 문장 없음", screen: .summary, state: .noSentences),
 
             .init(group: "탭과 상세", title: "문장 탭", screen: .highlights),
             .init(group: "탭과 상세", title: "해보기 탭", screen: .actions),
