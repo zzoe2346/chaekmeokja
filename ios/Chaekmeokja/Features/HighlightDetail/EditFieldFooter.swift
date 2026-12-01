@@ -16,7 +16,7 @@ struct EditFieldFooter: View {
             if let counter {
                 Text(counter)
                     .monospacedDigit()
-                    .foregroundStyle(isOverLimit ? DSColor.warning : .secondary)
+                    .foregroundStyle(isOverLimit ? DSColor.warning : DSColor.inkTertiary)
             }
         }
         .dsTextStyle(.note)

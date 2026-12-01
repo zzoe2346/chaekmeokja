@@ -21,7 +21,9 @@ paths:
 
 - 동작은 이슈의 Done when을 따른다. 빈 상태·로딩·에러도 완료 기준 문구와 컴포넌트로 만든다.
 - 화면보다 컴포넌트(`DesignSystem` 패키지)를 먼저 만들고 화면에서 쓴다.
-- 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 시안의 색 값을 하드코딩하지 않는다. 강조색은 AccentColor.
+- 시스템 글꼴, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 강조색은 AccentColor.
+- 화면은 `DSColor` 토큰만 쓰고 색 값이나 시스템 색(`Color(.system…)`, `.secondary`, `UIColor.systemGray…`)을 직접 쓰지 않는다. 토큰 값의 기준은 캔버스 `sot.css`, 값은 `DesignSystem` 에셋(라이트·다크·대비 증가)에 둔다(SEO-249).
+- `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다.
 - 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막고, 아직 옮기지 않은 파일만 `pending`에 둔다. `pending`은 줄기만 한다.
 - 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
 - 화면 문구에는 중앙점을 쓰지 않는다. 화면에서는 "해보기", 코드에서는 `action`.

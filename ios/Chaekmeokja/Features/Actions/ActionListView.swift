@@ -135,6 +135,7 @@ struct ActionListView: View {
                 if model.isLoadingMore(.done) { DSLoadingMoreRow() }
             }
         }
+        .dsListBackground()
         .refreshable { await model.refresh() }
     }
 

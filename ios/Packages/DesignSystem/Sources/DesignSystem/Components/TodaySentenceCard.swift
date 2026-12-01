@@ -77,6 +77,7 @@ public struct TodaySentenceCard: View {
             .padding(parts.padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(parts.background.color, in: .rect(cornerRadius: parts.cornerRadius))
+            .dsCardShadow()
             .contentShape(.rect(cornerRadius: parts.cornerRadius))
         }
         .dsPressable()

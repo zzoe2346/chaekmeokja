@@ -93,6 +93,7 @@ public struct ActionCard: View {
         .padding(.trailing, parts.edit == nil ? 0 : DSSpacing.s1)
         .frame(minHeight: DSSpacing.tapMin)
         .background(parts.surface.color, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
     @ViewBuilder

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 해보기 고치기 시트(S18 더 보기 → "해보기 고치기"). 틀은 문장·책 고치기 시트와 같다.
@@ -28,6 +29,7 @@ struct ActionDetailEditSheet: View {
                     )
                 }
             }
+            .dsListBackground()
             .navigationTitle(String(localized: .actionDetailEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -27,6 +27,7 @@ struct HighlightEditSheet: View {
                     pageSection
                 }
             }
+            .dsListBackground()
             .navigationTitle(String(localized: .highlightEditText))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

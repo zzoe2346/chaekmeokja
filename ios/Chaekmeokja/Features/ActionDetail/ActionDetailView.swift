@@ -164,6 +164,7 @@ private struct ActionDetailContent: View {
             .padding(.horizontal, DSSpacing.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
         } else {
             SentenceCard(
                 text: card.text, source: card.label, timeText: "", placement: .standalone, showAllTitle: nil,

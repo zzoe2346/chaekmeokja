@@ -91,6 +91,7 @@ struct ReviewCardView: View {
                 }
             }
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
         }
     }
 

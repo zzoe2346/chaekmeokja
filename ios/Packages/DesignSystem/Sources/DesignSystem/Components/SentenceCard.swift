@@ -156,6 +156,7 @@ public struct SentenceCard: View {
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
     /// 내 문장 목록 카드. 장식 따옴표와 색 막대는 두지 않는다.
@@ -182,6 +183,7 @@ public struct SentenceCard: View {
         .padding(.vertical, DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
         .contentShape(.rect)
     }
 }

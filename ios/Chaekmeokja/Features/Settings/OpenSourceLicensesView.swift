@@ -18,6 +18,7 @@ struct OpenSourceLicensesView: View {
                     .textSelection(.enabled)
             }
         }
+        .dsListBackground()
         .navigationTitle(String(localized: .settingsOpenSourceLicenses))
         .navigationBarTitleDisplayMode(.inline)
     }
