@@ -46,13 +46,17 @@ struct BookPickerSheet: View {
                 }
                 if let header = model.finishedHeaderText {
                     Section {
-                        // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기"(SEO-252). 펼치기만 한다.
+                        // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기", 편 뒤에는 "접기"(SEO-252, SEO-256).
                         DSDisclosureRow(
                             model.finishedToggleText,
                             isExpanded: model.isFinishedExpanded,
                             accessibilityLabel: header
                         ) {
-                            Task { await model.expandFinished() }
+                            if model.isFinishedExpanded {
+                                model.collapseFinished()
+                            } else {
+                                Task { await model.expandFinished() }
+                            }
                         }
                         if model.isFinishedExpanded {
                             ForEach(model.finishedBooks, id: \.id) { book in
@@ -67,16 +71,6 @@ struct BookPickerSheet: View {
                         DSSectionHeader(String(localized: .bookPickerSectionFinished))
                     }
                 }
-                if model.hasAddBookRow {
-                    Section {
-                        Button {
-                            model.addNewBook()
-                        } label: {
-                            Label(String(localized: .bookPickerAddBook), systemImage: "plus")
-                                .fontWeight(.semibold)
-                        }
-                    }
-                }
             }
             .dsListBackground()
             .refreshable { await model.refresh() }
@@ -87,6 +81,16 @@ struct BookPickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                         .accessibilityLabel(String(localized: .bookPickerClose))
+                }
+                // 책 추가는 오른쪽 위 버튼 하나(SEO-256). 목록 끝 줄로 두지 않는다.
+                if model.hasAddBookRow {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            model.addNewBook()
+                        } label: {
+                            Label(String(localized: .bookPickerAddBook), systemImage: "plus")
+                        }
+                    }
                 }
             }
             .navigationDestination(for: BookPickerModel.Route.self) { route in

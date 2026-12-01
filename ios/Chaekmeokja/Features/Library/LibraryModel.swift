@@ -480,6 +480,12 @@ final class LibraryModel {
         isBookPickerOnScreen = true
     }
 
+    /// "읽고 있는 책" 소제목 오른쪽 +(SEO-256). 책만 더하고 서재로 돌아온다. 독서는 시작하지 않는다.
+    func addBookFromShelf() {
+        guard !isBookAddPresented else { return }
+        openBookAdd(mode: .add)
+    }
+
     private func openBookAdd(mode: BookAddModel.Mode) {
         bookAdd = BookAddModel(
             bookAddAPI: bookAddAPI,

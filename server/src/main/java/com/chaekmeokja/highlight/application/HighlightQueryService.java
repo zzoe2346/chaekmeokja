@@ -114,10 +114,8 @@ public class HighlightQueryService {
 
 	/** 저장한 감상(SEO-206). 없으면 {@code null} */
 	private HighlightFeeling feeling(long highlightId) {
-		return feelings.find(highlightId).map(r -> new HighlightFeeling(r.rating(),
-				// 저장할 때 검사한 키만 있다. 코드에서 키를 뺐다면 옛 행의 그 키는 보이지 않는다
-				r.emotions().stream().map(FeelingEmotion::of).flatMap(Optional::stream).toList(), r.memo(),
-				r.updatedAt()))
+		return feelings.find(highlightId)
+			.map(r -> new HighlightFeeling(r.rating(), emotions(r.emotions()), r.memo(), r.updatedAt()))
 			.orElse(null);
 	}
 
@@ -155,11 +153,26 @@ public class HighlightQueryService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
-	/** 책 이름표와 쪽수를 붙인다 */
+	/** 책 이름표, 쪽수, 감상 요약을 붙인다. 감상은 쪽마다 한 번 더 읽는다(기본 키 조회) */
 	List<HighlightItem> items(List<Highlight> rows) {
 		Map<Long, BookName> names = books.names(rows.stream().map(Highlight::bookId).distinct().toList());
 		Map<Long, Integer> pages = pages(rows.stream().map(Highlight::sessionId).distinct().toList());
-		return rows.stream().map(h -> item(h, names.get(h.bookId()), pages.get(h.imageId()))).toList();
+		Map<Long, HighlightFeelings.Row> found = feelings.findAll(rows.stream().map(Highlight::id).toList());
+		return rows.stream()
+			.map(h -> item(h, names.get(h.bookId()), pages.get(h.imageId()), brief(found.get(h.id()))))
+			.toList();
+	}
+
+	private static HighlightItem.FeelingBrief brief(HighlightFeelings.Row row) {
+		if (row == null) {
+			return null;
+		}
+		return new HighlightItem.FeelingBrief(row.rating(), emotions(row.emotions()));
+	}
+
+	/** 저장할 때 검사한 키만 있다. 코드에서 키를 뺐다면 옛 행의 그 키는 보이지 않는다 */
+	private static List<FeelingEmotion> emotions(List<String> keys) {
+		return keys.stream().map(FeelingEmotion::of).flatMap(Optional::stream).toList();
 	}
 
 	private Map<Long, Integer> pages(Collection<Long> sessionIds) {
@@ -172,10 +185,10 @@ public class HighlightQueryService {
 			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
 	}
 
-	private static HighlightItem item(Highlight h, BookName book, Integer page) {
+	private static HighlightItem item(Highlight h, BookName book, Integer page, HighlightItem.FeelingBrief feeling) {
 		HighlightItem.BookLabel label = book == null ? null : new HighlightItem.BookLabel(book.publicId(), book.title());
 		return new HighlightItem(h.publicId(), h.shownText(), h.sentenceCount(), label, page, h.markType(),
-				h.createdAt());
+				h.createdAt(), feeling);
 	}
 
 	private String checkedQuery(String q) {

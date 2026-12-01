@@ -110,7 +110,7 @@ struct CapsuleScreensSourceTests {
     // MARK: - V4 펼치기는 목록 끝 펼침 줄
 
     @Test(
-        "SEO-228 V4 서재·책 상세·해보기 탭 → 펼침·접기를 부르는 Button 0번, DSDisclosureRow(서재 3번 이상, 다 읽은 책 줄에 finishedTitleText, 해본 것 줄에 isDoneExpanded). 서재 섹션 header에 Button 0번"
+        "SEO-228 V4 서재·책 상세·해보기 탭 → 펼침·접기 Button 0번, DSDisclosureRow(서재 3번 이상, 다 읽은 책 줄에 finishedTitleText, 해본 것 줄에 isDoneExpanded). 서재 섹션 header에 펼침 Button 0번(책 추가 +는 됨, SEO-256)"
     )
     func expandersAreDisclosureRows() throws {
         let library = try MovedCopy.code(Self.library)
@@ -140,7 +140,13 @@ struct CapsuleScreensSourceTests {
         let doneRows = Self.expressions(of: ["DSDisclosureRow"], in: actionList)
         #expect(doneRows.contains { $0.contains("isDoneExpanded") }, "\(doneRows)")
 
-        let headerButtons = Self.headerBlocks(in: library).filter { !Self.expressions(of: ["Button"], in: $0).isEmpty }
+        // 머리의 책 추가 +(SEO-256)는 펼침이 아니라 된다. 펼침·접기를 부르는 Button만 센다.
+        let libraryCalls = cases[0].calls
+        let headerButtons = Self.headerBlocks(in: library).filter { block in
+            Self.expressions(of: ["Button"], in: block).contains { button in
+                libraryCalls.contains { button.contains($0) }
+            }
+        }
         #expect(headerButtons.isEmpty, "\(headerButtons)")
 
         // 대조군: 셈이 지금 모양의 머리 버튼과 펼침 Button을 찾는다.

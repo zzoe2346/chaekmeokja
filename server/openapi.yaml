@@ -1900,6 +1900,10 @@ components:
           anyOf:
           - $ref: "#/components/schemas/HighlightItemBookLabel"
           - type: "null"
+        feeling:
+          anyOf:
+          - $ref: "#/components/schemas/HighlightItemFeelingBrief"
+          - type: "null"
         id:
           type: string
         markType:
@@ -1919,6 +1923,7 @@ components:
           type: string
       required:
       - book
+      - feeling
       - id
       - markType
       - page
@@ -1935,6 +1940,30 @@ components:
       required:
       - id
       - title
+    HighlightItemFeelingBrief:
+      type: object
+      properties:
+        emotions:
+          type: array
+          items:
+            type: string
+            enum:
+            - comfort
+            - insight
+            - empathy
+            - excitement
+            - awe
+            - reflection
+            - question
+            - resolve
+        rating:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - emotions
+      - rating
     JsonNode:
       type: object
       properties:

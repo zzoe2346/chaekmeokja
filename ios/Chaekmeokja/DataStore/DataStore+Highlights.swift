@@ -155,8 +155,10 @@ extension DataStore {
 
     private func put(_ detail: HighlightDetail) {
         deletedHighlightIds.remove(detail.id)
+        // 목록 줄의 감상 요약도 상세의 감상으로 바꾼다. 감상을 고치면 내 문장 목록이 다시 받지 않고 바로 바뀐다.
         highlights[detail.id] = Highlight(
-            id: detail.id, text: detail.text, page: detail.page, savedAt: detail.savedAt, book: detail.book)
+            id: detail.id, text: detail.text, page: detail.page, savedAt: detail.savedAt, book: detail.book,
+            feeling: detail.feeling.map { HighlightFeelingBrief(rating: $0.rating, emotions: $0.emotions) })
         highlightExtras[detail.id] = HighlightExtras(
             photoId: detail.photoId, actions: detail.actions, feeling: detail.feeling)
     }
