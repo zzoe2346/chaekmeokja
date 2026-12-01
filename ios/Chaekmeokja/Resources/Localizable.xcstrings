@@ -3675,6 +3675,17 @@
         }
       }
     },
+    "library.recentShowAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 문장에서 모두 보기"
+          }
+        }
+      }
+    },
     "library.settings" : {
       "extractionState" : "manual",
       "localizations" : {

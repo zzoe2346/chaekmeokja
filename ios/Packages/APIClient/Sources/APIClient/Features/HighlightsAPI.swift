@@ -18,13 +18,43 @@ public struct Highlight: Sendable, Equatable, Codable {
     public var page: Int?
     public var savedAt: Date
     public var book: HighlightBookLabel?
+    /// 감상 요약(울림, 감정). 남기지 않았으면 nil. 한 줄 감상은 상세에만 있다.
+    public var feeling: HighlightFeelingBrief?
 
-    public init(id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?) {
+    public init(
+        id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?,
+        feeling: HighlightFeelingBrief? = nil
+    ) {
         self.id = id
         self.text = text
         self.page = page
         self.savedAt = savedAt
         self.book = book
+        self.feeling = feeling
+    }
+}
+
+/// 목록 줄의 감상 요약. 문장 상세의 `HighlightFeeling`에서 울림과 감정만.
+public struct HighlightFeelingBrief: Sendable, Equatable, Codable {
+    /// 울림 1~5. 고르지 않았으면 nil.
+    public var rating: Int?
+    /// 고른 감정. 고른 순서.
+    public var emotions: [FeelingEmotion]
+
+    public init(rating: Int?, emotions: [FeelingEmotion]) {
+        self.rating = rating
+        self.emotions = emotions
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case rating, emotions
+    }
+
+    /// 앱이 모르는 감정 키(서버가 나중에 더한 것)는 오류 없이 버린다.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        rating = try container.decodeIfPresent(Int.self, forKey: .rating)
+        emotions = try container.decode([String].self, forKey: .emotions).compactMap(FeelingEmotion.init(rawValue:))
     }
 }
 

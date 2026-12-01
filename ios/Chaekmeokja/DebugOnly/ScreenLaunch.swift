@@ -323,7 +323,9 @@
                         ? .failure(ScreenFailure.notFound) : .success(ScreenStateFixtures.highlightDetail(state)),
                     similar: .success([
                         HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
-                    ])
+                    ]),
+                    // 서재·내 문장에서 어느 문장을 눌러도 상세가 열린다(SEO-256 QA).
+                    answersRequestedID: true
                 ),
                 highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
                 actionsAPI: actionsAPI,

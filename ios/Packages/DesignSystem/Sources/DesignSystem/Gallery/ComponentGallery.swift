@@ -226,6 +226,23 @@
                     ]
                 ),
                 Section(
+                    component: "FeelingLine",
+                    cells: [
+                        Cell("울림과 감정") {
+                            FeelingLine(.init(rating: 4, levelName: "새겨짐", emotions: ["위로", "결심"]))
+                        },
+                        Cell("감정이 많아 +N") {
+                            FeelingLine(
+                                .init(
+                                    rating: 5, levelName: "인생문장",
+                                    emotions: ["위로", "깨달음", "공감", "설렘", "감탄", "반성"]))
+                        },
+                        Cell("감정만") {
+                            FeelingLine(.init(rating: nil, levelName: nil, emotions: ["의문"]))
+                        },
+                    ]
+                ),
+                Section(
                     component: "SelectRow",
                     cells: [
                         Cell("선택됨") {

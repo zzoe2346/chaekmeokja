@@ -48,7 +48,8 @@ public struct TodaySentenceCard: View {
         let tier = SentenceLength.tier(quoted)
         return Parts(
             title: title,
-            background: .brandTint,
+            // 서재에서 묻히지 않게 한 단계 진한 면(SEO-256).
+            background: .brandTintStrong,
             cornerRadius: DSRadius.xl,
             padding: DSSpacing.s5,
             quotedText: quoted,

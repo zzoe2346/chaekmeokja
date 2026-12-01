@@ -21,6 +21,8 @@ struct ReviewCardView: View {
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path)
+        // 시트 바탕은 종이색. 흰 바탕이면 흰 카드가 묻힌다(SEO-256).
+        .presentationBackground(DSColor.bg)
         .task { if model.phase == .loading { await model.load() } }
     }
 

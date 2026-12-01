@@ -130,7 +130,10 @@ private struct HighlightDetailContent: View {
                     .textSelection(.enabled)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
-                    if model.hasPhoto {
+                }
+                // 원본 줄은 문장 카드에 붙이지 않고 따로 한 카드로 둔다(붙이면 두 모양이 어색하게 이어진다).
+                if model.hasPhoto {
+                    Section {
                         Button {
                             Task { await model.openPhoto() }
                         } label: {

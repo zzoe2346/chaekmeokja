@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -82,9 +83,13 @@ final class BookPickerModel {
         finishedBookCount > 0 ? String(localized: .bookPickerFinishedHeader(finishedBookCount)) : nil
     }
 
-    /// 다 읽은 책 칸의 펼침 줄 이름 "N권 보기"(SEO-252). 소제목 "다 읽은 책" 아래. 펼치기만 한다.
-    var finishedToggleText: String { String(localized: .bookPickerFinishedShow(finishedBookCount)) }
+    /// 다 읽은 책 칸의 펼침 줄 이름(SEO-252). 소제목 "다 읽은 책" 아래, 접힘이면 "N권 보기", 펼침이면 "접기"(SEO-256).
+    var finishedToggleText: String {
+        isFinishedExpanded
+            ? String(localized: .libraryCollapse) : String(localized: .bookPickerFinishedShow(finishedBookCount))
+    }
 
+    /// 책 추가 버튼(오른쪽 위 +, SEO-256)을 보이는지.
     var hasAddBookRow: Bool { true }
 
     // MARK: 불러오기
@@ -159,6 +164,11 @@ final class BookPickerModel {
         }
         finishedBookIds = page.items.map(\.id)
         finishedNextCursor = page.nextCursor
+    }
+
+    /// 다 읽은 책을 접는다. 다시 펼치면 첫 쪽을 다시 받는다(SEO-256: 펼친 뒤 닫히지 않던 것).
+    func collapseFinished() {
+        DSMotion.perform { isFinishedExpanded = false }
     }
 
     func loadMoreFinished() async {

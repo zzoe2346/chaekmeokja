@@ -15,6 +15,8 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case onAction = "on-action"
     case brand
     case brandTint = "brand-tint"
+    /// `brandTint`보다 한 단계 진한 초록 면. 오늘의 문장 카드(SEO-256). brand 글자와 4.5:1 이상.
+    case brandTintStrong = "brand-tint-strong"
     case onBrand = "on-brand"
     case warning
     case warningTint = "warning-tint"
@@ -62,6 +64,7 @@ public enum DSColor {
     public static let onAction = DSColorToken.onAction.color
     public static let brand = DSColorToken.brand.color
     public static let brandTint = DSColorToken.brandTint.color
+    public static let brandTintStrong = DSColorToken.brandTintStrong.color
     public static let onBrand = DSColorToken.onBrand.color
     public static let warning = DSColorToken.warning.color
     public static let warningTint = DSColorToken.warningTint.color

@@ -16,6 +16,8 @@ final class MySentencesModel {
         /// "책 제목, 132쪽", 쪽수가 없으면 "책 제목", 책이 없으면 nil.
         let source: String?
         let savedText: String
+        /// 감상 요약(울림 점과 이름, 감정 칩). 감상이 없으면 nil.
+        var feeling: FeelingLine.Content? = nil
 
         /// 카드 아래 줄 왼쪽 출처. 화면은 출처와 날짜를 따로 그려 날짜를 오른쪽에 둔다(QA13-08).
         var sourceText: String? { source }
@@ -117,9 +119,20 @@ final class MySentencesModel {
                 id: highlight.id,
                 text: highlight.text,
                 source: Self.sourceText(book: highlight.book, page: highlight.page),
-                savedText: RelativeDay.text(for: highlight.savedAt, now: now, timeZone: timeZone)
+                savedText: RelativeDay.text(for: highlight.savedAt, now: now, timeZone: timeZone),
+                feeling: Self.feeling(highlight.feeling)
             )
         }
+    }
+
+    /// 목록 줄의 감상. 울림도 감정도 없으면 nil.
+    static func feeling(_ brief: HighlightFeelingBrief?) -> FeelingLine.Content? {
+        guard let brief else { return nil }
+        let levels = FeelingCopy.levels
+        let levelName = brief.rating.flatMap { levels.indices.contains($0 - 1) ? levels[$0 - 1].name : nil }
+        let content = FeelingLine.Content(
+            rating: brief.rating, levelName: levelName, emotions: brief.emotions.map(FeelingCopy.emotionTitle))
+        return content.isEmpty ? nil : content
     }
 
     /// 머리 줄 왼쪽. 검색 중에는 "검색 결과", 책 목록을 못 받았으면 개수를 뺀다.

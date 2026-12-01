@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct TodaySentenceCardTests {
     @Test(
-        "SEO-233 V1 TodaySentenceCard.parts → 면 brandTint, 모서리 24(xl), 안쪽 20(s5), 문장은 “문장”. 대조군: 모서리는 lg가 아님"
+        "SEO-233 V1 TodaySentenceCard.parts → 면 brandTintStrong(SEO-256), 모서리 24(xl), 안쪽 20(s5), 문장은 “문장”. 대조군: 모서리는 lg가 아님"
     )
     func parts() {
         let card = TodaySentenceCard(
@@ -20,7 +20,7 @@ struct TodaySentenceCardTests {
 
         for isAccessibilitySize in [false, true] {
             let parts = card.parts(isAccessibilitySize: isAccessibilitySize)
-            #expect(parts.background == .brandTint, "접근성 크기 \(isAccessibilitySize)")
+            #expect(parts.background == .brandTintStrong, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.cornerRadius == 24, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.cornerRadius == DSRadius.xl, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.padding == 20, "접근성 크기 \(isAccessibilitySize)")

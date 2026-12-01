@@ -141,11 +141,18 @@ private struct MySentencesContent: View {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
                         // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안). 줄마다 카드 면에 담는다.
-                        SentenceRow(text: row.text, source: row.sourceText, timeText: row.dateText, lineLimit: 4)
-                            .padding(.horizontal, DSSpacing.s5)
-                            .padding(.vertical, DSSpacing.s3)
-                            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-                            .dsCardShadow()
+                        VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                            SentenceRow(text: row.text, source: row.sourceText, timeText: row.dateText, lineLimit: 4)
+                            // 감상이 있으면 아래에 울림과 감정 한 줄(SEO-256). 한 줄 감상은 상세에서만.
+                            if let feeling = row.feeling {
+                                FeelingLine(feeling)
+                                    .padding(.bottom, DSSpacing.s1)
+                            }
+                        }
+                        .padding(.horizontal, DSSpacing.s5)
+                        .padding(.vertical, DSSpacing.s3)
+                        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+                        .dsCardShadow()
                     }
                     .buttonStyle(.plain)
                     .listRowSeparator(.hidden)
