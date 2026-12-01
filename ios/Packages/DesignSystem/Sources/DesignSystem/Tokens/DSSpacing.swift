@@ -35,6 +35,8 @@ public enum DSStroke {
 public enum DSSize {
     /// 본문 주요 버튼 높이. 애플 로그인 버튼도 같은 높이.
     public static let primaryButtonHeight: CGFloat = 50
+    /// 본문 캡슐 버튼(`.dsCapsule`)의 보이는 높이. 누르는 칸은 `DSSpacing.tapMin`.
+    public static let capsuleHeight: CGFloat = 34
     /// 화면 머리의 큰 아이콘(로그인 로고, 업데이트 필요, 알림 묻기).
     public static let heroIcon: CGFloat = 72
 }

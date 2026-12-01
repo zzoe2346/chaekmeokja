@@ -109,28 +109,20 @@ struct ActionListView: View {
                 }
             }
             Section {
-                Button {
+                // 서재 다 읽은 책, 책 고르기와 같은 펼침 줄: 이름, 개수, 접힘 ⌄ 펼침 ⌃(SEO-228).
+                DSDisclosureRow(
+                    String(localized: .actionListDoneSection),
+                    count: model.doneCountText,
+                    isExpanded: model.isDoneExpanded,
+                    copy: ActionListModel.disclosureCopy,
+                    accessibilityLabel: model.doneHeader
+                ) {
                     if model.isDoneExpanded {
                         model.collapseDone()
                     } else {
                         Task { await model.expandDone() }
                     }
-                } label: {
-                    HStack {
-                        Text(.actionListDoneSection)
-                            .foregroundStyle(DSColor.ink)
-                        Spacer()
-                        Text(model.doneCountText)
-                            .monospacedDigit()
-                            .foregroundStyle(DSColor.inkSecondary)
-                        Image(systemName: model.isDoneExpanded ? "chevron.up" : "chevron.down")
-                            .foregroundStyle(DSColor.inkSecondary)
-                    }
                 }
-                .accessibilityLabel(model.doneHeader)
-                .accessibilityValue(
-                    model.isDoneExpanded
-                        ? String(localized: .actionListExpanded) : String(localized: .actionListCollapsed))
                 ForEach(model.doneRows) { row in
                     ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }

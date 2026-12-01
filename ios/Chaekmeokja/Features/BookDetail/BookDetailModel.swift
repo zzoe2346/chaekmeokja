@@ -208,6 +208,27 @@ final class BookDetailModel {
         DSMotion.perform { showsAllSessions = false }
     }
 
+    /// 기록 목록 끝 펼침 줄 이름. 접힘이면 "기록 N개 더 보기", 편 뒤에는 "접기". 숨길 기록이 없으면 nil(SEO-228).
+    /// 화면은 같은 두 갈래(`moreSessionsText`, `showsCollapseSessions`)로 줄을 그린다.
+    var sessionsDisclosureTitle: String? {
+        if let moreSessionsText { return moreSessionsText }
+        return showsCollapseSessions ? String(localized: .bookDetailCollapse) : nil
+    }
+
+    /// 펼침 줄을 VoiceOver가 읽는 문구.
+    static var disclosureCopy: DSDisclosureRow.Copy {
+        DSDisclosureRow.Copy(
+            expanded: String(localized: .bookDetailExpanded), collapsed: String(localized: .bookDetailCollapsed))
+    }
+
+    /// 기록 펼침 줄을 VoiceOver가 읽는 값.
+    var sessionsAccessibilityValue: String {
+        showsAllSessions ? Self.disclosureCopy.expanded : Self.disclosureCopy.collapsed
+    }
+
+    /// 머리 면 색 번호. 서재 표지와 같은 색(책 ID로 늘 같다).
+    var headerPaletteIndex: Int { BookCoverPalette.index(for: id) }
+
     /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
     var sessionsLimitText: String? {
         guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {

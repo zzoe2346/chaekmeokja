@@ -282,6 +282,15 @@ final class LibraryModel {
         DSMotion.perform { isPendingExpanded = true }
     }
 
+    /// 이어서 하기를 편 뒤 목록 끝 "접기". 숨길 줄이 있을 때만(SEO-228).
+    var showsCollapsePending: Bool {
+        isPendingExpanded && (shelf?.pending.count ?? 0) > 2
+    }
+
+    func collapsePending() {
+        DSMotion.perform { isPendingExpanded = false }
+    }
+
     func titleText(for item: Library.Pending) -> String {
         switch item.kind {
         case .review: String(localized: .libraryPendingReview)
@@ -302,6 +311,13 @@ final class LibraryModel {
         case .action: String(localized: .libraryPendingSuggestions(item.suggestionCount ?? 0))
         case .unknown: ""
         }
+    }
+
+    /// 칩 색. 마치기만 남은 되짚어 보기는 주의 색(SEO-228), 나머지는 기본.
+    func chipTone(for item: Library.Pending) -> StatusChip.Tone {
+        guard item.kind == .review else { return .brand }
+        if let remaining = item.remainingPhotoCount, remaining > 0 { return .brand }
+        return .warn
     }
 
     /// `GET /library`의 읽는 책. 값은 `DataStore`에서 읽어, 책 상세에서 고친 제목이 보이고 지운 책은 빠진다.
@@ -708,6 +724,26 @@ final class LibraryModel {
     var finishedBooksText: String? {
         let count = shelf?.finishedBookCount ?? 0
         return count > 0 ? String(localized: .libraryFinishedCount(count)) : nil
+    }
+
+    /// 다 읽은 책 펼침 줄의 이름(SEO-228).
+    var finishedTitleText: String { String(localized: .libraryFinishedTitle) }
+
+    /// 다 읽은 책 펼침 줄 오른쪽 개수 "N권". 다 읽은 책이 없으면 nil.
+    var finishedCountText: String? {
+        let count = shelf?.finishedBookCount ?? 0
+        return count > 0 ? String(localized: .libraryFinishedBookCount(count)) : nil
+    }
+
+    /// 다 읽은 책 펼침 줄을 VoiceOver가 읽는 값.
+    var finishedAccessibilityValue: String {
+        isFinishedExpanded ? Self.disclosureCopy.expanded : Self.disclosureCopy.collapsed
+    }
+
+    /// 펼침 줄을 VoiceOver가 읽는 문구.
+    static var disclosureCopy: DSDisclosureRow.Copy {
+        DSDisclosureRow.Copy(
+            expanded: String(localized: .libraryExpanded), collapsed: String(localized: .libraryCollapsed))
     }
 
     var isEmptyLibrary: Bool { (shelf?.readingBookTotal ?? 0) == 0 }

@@ -13,8 +13,8 @@ struct LibraryPendingChipTests {
         let harness = Self.harness()
         defer { harness.directory.tearDown() }
 
-        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == "2장 보기")
-        #expect(harness.model.chipText(for: Self.review(remaining: 1)) == "1장 보기")
+        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == "사진 2장 보기")
+        #expect(harness.model.chipText(for: Self.review(remaining: 1)) == "사진 1장 보기")
     }
 
     @Test("LIB-09 V2 pending review remainingPhotoCount 0 → 칩 \"마치기만 남음\". 대조군: 1 → \"1장 보기\"(0만 바뀐다)")
@@ -25,7 +25,7 @@ struct LibraryPendingChipTests {
         #expect(harness.model.chipText(for: Self.review(remaining: 0)) == "마치기만 남음")
 
         // 대조군
-        #expect(harness.model.chipText(for: Self.review(remaining: 1)) == "1장 보기")
+        #expect(harness.model.chipText(for: Self.review(remaining: 1)) == "사진 1장 보기")
     }
 
     @Test("LIB-09 V3 pending review remainingPhotoCount nil → 칩 \"마치기만 남음\"")

@@ -196,8 +196,17 @@ struct LibraryView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // 목록 끝 펼침 줄. 편 뒤에는 "접기"(SEO-228).
                 if let more = model.morePendingText {
-                    Button(more) { model.expandPending() }
+                    DSDisclosureRow(more, isExpanded: false, copy: LibraryModel.disclosureCopy) {
+                        model.expandPending()
+                    }
+                } else if model.showsCollapsePending {
+                    DSDisclosureRow(
+                        String(localized: .libraryCollapse), isExpanded: true, copy: LibraryModel.disclosureCopy
+                    ) {
+                        model.collapsePending()
+                    }
                 }
             }
         }
@@ -217,7 +226,7 @@ struct LibraryView: View {
                     .foregroundStyle(DSColor.inkSecondary)
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-            StatusChip(model.chipText(for: item))
+            StatusChip(model.chipText(for: item)).tone(model.chipTone(for: item))
         }
         .contentShape(Rectangle())
     }
@@ -250,29 +259,35 @@ struct LibraryView: View {
                     ForEach(model.coverBooks) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
                     }
+                    readingDisclosureRow
                 }
             } header: {
-                HStack {
-                    Text(.libraryReadingHeader)
-                    Spacer()
-                    // 그 자리 목록 펼침은 "N권 더 보기", 편 뒤에는 "접기"(QA13-09).
-                    if let more = model.allReadingBooksText {
-                        Button(more) { Task { await model.showAllReadingBooks() } }
-                            .dsTextStyle(.body)
-                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
-                            .contentShape(Rectangle())
-                    } else if model.showsAllReadingBooks {
-                        Button(String(localized: .libraryCollapse)) { model.hideAllReadingBooks() }
-                            .dsTextStyle(.body)
-                            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
-                            .contentShape(Rectangle())
-                    }
-                }
-                // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
-                .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
+                Text(.libraryReadingHeader)
+                    // 섹션이 화면 너비로 펴져도 머리는 다른 섹션 머리와 같은 선에.
+                    .padding(.horizontal, isCarousel ? DSSpacing.s4 : 0)
             }
             // 표지 줄은 행 테두리가 아니라 화면 끝에서 잘리게 섹션을 화면 너비로 편다.
             .listSectionMargins(.horizontal, isCarousel ? 0 : nil)
+            // 화면 너비로 편 표지 줄 섹션에는 줄을 둘 수 없어, 펼침 줄은 바로 아래 칸에 둔다.
+            if isCarousel, model.allReadingBooksText != nil || model.showsAllReadingBooks {
+                Section { readingDisclosureRow }
+            }
+        }
+    }
+
+    /// 읽는 책 목록 끝 펼침 줄. "N권 더 보기", 편 뒤에는 "접기"(QA13-09, SEO-228).
+    @ViewBuilder
+    private var readingDisclosureRow: some View {
+        if let more = model.allReadingBooksText {
+            DSDisclosureRow(more, isExpanded: false, copy: LibraryModel.disclosureCopy) {
+                Task { await model.showAllReadingBooks() }
+            }
+        } else if model.showsAllReadingBooks {
+            DSDisclosureRow(
+                String(localized: .libraryCollapse), isExpanded: true, copy: LibraryModel.disclosureCopy
+            ) {
+                model.hideAllReadingBooks()
+            }
         }
     }
 
@@ -296,28 +311,20 @@ struct LibraryView: View {
     private var finishedSection: some View {
         if let finished = model.finishedBooksText {
             Section {
-                // 해본 것(S14), 책 고르기와 같은 머리: 오른쪽 화살표 하나, 접힘 ⌄ 펼침 ⌃(QA13-09).
-                Button {
+                // 해본 것(S14), 책 고르기와 같은 펼침 줄: 이름, 개수, 접힘 ⌄ 펼침 ⌃(QA13-09, SEO-228).
+                DSDisclosureRow(
+                    model.finishedTitleText,
+                    count: model.finishedCountText,
+                    isExpanded: model.isFinishedExpanded,
+                    copy: LibraryModel.disclosureCopy,
+                    accessibilityLabel: finished
+                ) {
                     if model.isFinishedExpanded {
                         model.collapseFinishedBooks()
                     } else {
                         Task { await model.expandFinishedBooks() }
                     }
-                } label: {
-                    HStack {
-                        Text(finished)
-                            .foregroundStyle(DSColor.ink)
-                        Spacer()
-                        Image(systemName: model.isFinishedExpanded ? "chevron.up" : "chevron.down")
-                            .foregroundStyle(DSColor.inkSecondary)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(minHeight: DSSpacing.tapMin)
-                    .contentShape(Rectangle())
                 }
-                .accessibilityValue(
-                    model.isFinishedExpanded
-                        ? String(localized: .libraryExpanded) : String(localized: .libraryCollapsed))
                 if model.isFinishedExpanded {
                     ForEach(model.finishedBooks, id: \.id) { book in
                         bookRow(id: book.id, title: book.title, highlightCount: book.highlightCount)
@@ -426,11 +433,12 @@ private struct FirstBookSection: View {
                             .foregroundStyle(DSColor.warning)
                     }
                     if book.showsStartDuplicate {
-                        Button(String(localized: .libraryStartDuplicate)) { Task { await book.startDuplicate() } }
-                            .dsTextStyle(.sectionTitle)
-                            // List 행 안의 기본 버튼은 행 전체로 탭을 받아, 카드 행의 키보드 내리기 탭에 먹힌다.
-                            // borderless면 버튼이 제 자리의 탭을 먼저 받는다.
-                            .buttonStyle(.borderless)
+                        // 본문 동작은 캡슐. 같은 책이면 아래 시작 버튼이 꺼져 이 칸의 꽉 찬 캡슐 하나가 주 동작이다(SEO-228).
+                        // 기본 모양이 아닌 버튼이라 List 행 전체로 탭을 받지 않고 제 자리의 탭을 먼저 받는다.
+                        Button(String(localized: .libraryStartDuplicate), systemImage: "book") {
+                            Task { await book.startDuplicate() }
+                        }
+                        .dsCapsule(.filled)
                     }
                 }
             }

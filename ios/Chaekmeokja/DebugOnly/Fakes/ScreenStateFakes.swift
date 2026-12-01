@@ -97,6 +97,14 @@ enum ScreenStateFixtures {
         await queue.stop()
     }
 
+    /// `.morePending` 서재: 이어서 하기 3개 중 맨 아래가 사진을 다 본 되짚어 보기(마치기만 남음), 다 읽은 책 4권.
+    static var morePendingLibrary: Library {
+        let finishOnly = Library.Pending(
+            sessionId: "ses_1", kind: .review, bookTitle: "데미안", endedAt: LibraryFixtures.olderReview.endedAt,
+            remainingPhotoCount: 0, suggestionCount: nil)
+        return LibraryFixtures.full(pending: [LibraryFixtures.review, LibraryFixtures.action, finishOnly])
+    }
+
     /// 해볼 것 첫 쪽에서 `removed`를 뺀 것. 지운 뒤 다시 불러오면 서버가 돌려줄 값.
     static func page(_ todos: [Action], removing removed: String, done: Int) -> ActionPage {
         let rest = todos.filter { $0.id != removed }

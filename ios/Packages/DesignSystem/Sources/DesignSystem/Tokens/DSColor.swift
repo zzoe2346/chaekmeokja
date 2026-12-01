@@ -18,6 +18,12 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case onBrand = "on-brand"
     case warning
     case warningTint = "warning-tint"
+    /// 책 색 면(`BookTintHeader`) 위 글자. 책 색은 모든 변형에서 흰 글자와 4.5:1 이상이라 화면 모드와 상관없이 같다.
+    case onBook = "on-book"
+    /// 책 색 면 위 흐린 글자(저자).
+    case onBookSecondary = "on-book-secondary"
+    /// 책 색 면 위 칩 바탕.
+    case onBookFill = "on-book-fill"
 
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 시스템 색 토큰은 시스템 색, 커스텀 토큰은 패키지 에셋이다.
     public var uiColor: UIColor {
@@ -30,6 +36,9 @@ public enum DSColorToken: String, CaseIterable, Sendable {
         case .inkTertiary: .secondaryLabel
         case .controlOff: .systemGray
         case .onAction: .systemBackground
+        case .onBook: .white
+        case .onBookSecondary: .white.withAlphaComponent(0.82)
+        case .onBookFill: .white.withAlphaComponent(0.14)
         case .inkSecondary, .brand, .brandTint, .onBrand, .warning, .warningTint:
             UIColor(named: rawValue, in: .module, compatibleWith: nil) ?? .label
         }
@@ -55,6 +64,9 @@ public enum DSColor {
     public static let onBrand = DSColorToken.onBrand.color
     public static let warning = DSColorToken.warning.color
     public static let warningTint = DSColorToken.warningTint.color
+    public static let onBook = DSColorToken.onBook.color
+    public static let onBookSecondary = DSColorToken.onBookSecondary.color
+    public static let onBookFill = DSColorToken.onBookFill.color
 
     // MARK: 카메라·원본 사진 보기
 

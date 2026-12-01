@@ -78,6 +78,11 @@
                         Cell("유리") { Button("닫기") {}.dsGlass() },
                         Cell("강조 유리") { Button("촬영") {}.dsGlass(prominent: true) },
                         Cell("강조 유리, 비활성") { Button("촬영") {}.dsGlass(prominent: true).disabled(true) },
+                        Cell("캡슐") { Button("설정 열기", systemImage: "gearshape") {}.dsCapsule() },
+                        Cell("꽉 찬 캡슐") { Button("이 책으로 독서 시작", systemImage: "book.fill") {}.dsCapsule(.filled) },
+                        Cell("캡슐, 비활성") {
+                            Button("다시 시도", systemImage: "arrow.clockwise") {}.dsCapsule().disabled(true)
+                        },
                     ]
                 ),
                 Section(
@@ -96,13 +101,32 @@
                         },
                         Cell("형광펜") { ColorSwatchRow(colors: [DSColor.highlighter, DSColor.highlighterTip]) },
                         Cell("앱 에셋") { ColorSwatchRow(colors: [DSColor.launchBackground]) },
+                        Cell("책 색 위 글자와 칩") {
+                            ColorSwatchRow(colors: [DSColor.onBook, DSColor.onBookSecondary, DSColor.onBookFill])
+                        },
                     ]
                 ),
                 Section(
                     component: "StatusChip",
                     cells: [
                         Cell("읽는 중") { StatusChip("읽는 중") },
-                        Cell("1장 보기") { StatusChip("1장 보기") },
+                        Cell("1장 보기") { StatusChip("사진 1장 보기") },
+                        Cell("다 읽음") { StatusChip("다 읽음", tone: .muted) },
+                        Cell("마치기만 남음") { StatusChip("마치기만 남음", tone: .warn) },
+                    ]
+                ),
+                Section(
+                    component: "BookTintHeader",
+                    cells: [
+                        Cell("읽는 중") {
+                            BookTintHeader(
+                                title: "지어낸 책", author: "지어낸 저자", paletteIndex: 4, status: StatusChip("읽는 중"))
+                        },
+                        Cell("다 읽음, 저자 없음") {
+                            BookTintHeader(
+                                title: "오래 남는 문장", author: nil, paletteIndex: 1,
+                                status: StatusChip("다 읽음", tone: .muted))
+                        },
                     ]
                 ),
                 Section(
@@ -387,6 +411,10 @@
                             DSDisclosureRow("해본 것", count: "3", isExpanded: true, copy: Sample.disclosure) {}
                         },
                         Cell("다른 화면으로 가는 줄") { DSNavRow { Text("알림 시각") } },
+                        Cell("목록 끝 더 보기") {
+                            DSDisclosureRow("기록 3개 더 보기", isExpanded: false, copy: Sample.disclosure) {}
+                        },
+                        Cell("목록 끝 접기") { DSDisclosureRow("접기", isExpanded: true, copy: Sample.disclosure) {} },
                     ]
                 ),
                 Section(

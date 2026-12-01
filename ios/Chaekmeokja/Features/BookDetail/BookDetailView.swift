@@ -165,8 +165,8 @@ private struct BookDetailContent: View {
         List {
             header
                 .listRowBackground(Color.clear)
-                // 표지가 아래 섹션 머리와 카드 안 글자와 같은 선에 서게(행 칸 16pt + 줄 여백 16pt).
-                .listRowInsets(EdgeInsets(top: 0, leading: DSSpacing.s4, bottom: 0, trailing: DSSpacing.s4))
+                // 책 색 머리는 아래 섹션 카드와 같은 너비(SEO-228).
+                .listRowInsets(EdgeInsets())
             if model.showsSessions {
                 Section(String(localized: .bookDetailSectionSessions)) {
                     ForEach(model.sessionRows) { row in
@@ -183,12 +183,18 @@ private struct BookDetailContent: View {
                                 .foregroundStyle(DSColor.inkSecondary)
                         }
                     }
+                    // 목록 끝 펼침 줄. 접힘이면 "기록 N개 더 보기", 편 뒤에는 "접기"(SEO-228).
                     if let more = model.moreSessionsText {
-                        Button(more) { model.showAllSessions() }
-                            .foregroundStyle(DSColor.brand)
+                        DSDisclosureRow(more, isExpanded: false, copy: BookDetailModel.disclosureCopy) {
+                            model.showAllSessions()
+                        }
                     } else if model.showsCollapseSessions {
-                        Button(String(localized: .bookDetailCollapse)) { model.hideAllSessions() }
-                            .foregroundStyle(DSColor.brand)
+                        DSDisclosureRow(
+                            String(localized: .bookDetailCollapse), isExpanded: true,
+                            copy: BookDetailModel.disclosureCopy
+                        ) {
+                            model.hideAllSessions()
+                        }
                     }
                     if let limit = model.sessionsLimitText {
                         Text(limit)
@@ -231,11 +237,14 @@ private struct BookDetailContent: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    // 다른 화면으로 가는 섹션 끝 줄(SEO-228). 꺾쇠는 `DSNavRow`가 그린다.
                     if let all = model.allHighlightsText {
-                        NavigationLink(all) {
+                        NavigationLink {
                             MySentencesView(bookId: model.id)
+                        } label: {
+                            DSNavRow { Text(all) }
                         }
-                        .foregroundStyle(DSColor.brand)
+                        .navigationLinkIndicatorVisibility(.hidden)
                     }
                 }
             }
@@ -255,10 +264,12 @@ private struct BookDetailContent: View {
                         .accessibilityValue(row.statusText)
                     }
                     if let all = model.allActionsText {
-                        NavigationLink(all) {
+                        NavigationLink {
                             BookActionListView(bookId: model.id, title: model.title)
+                        } label: {
+                            DSNavRow { Text(all) }
                         }
-                        .foregroundStyle(DSColor.brand)
+                        .navigationLinkIndicatorVisibility(.hidden)
                     }
                 }
             }
@@ -272,6 +283,8 @@ private struct BookDetailContent: View {
                 Text(error)
                     .dsTextStyle(.note)
                     .foregroundStyle(DSColor.warning)
+                    // 머리 카드 안 글자와 같은 선.
+                    .padding(.horizontal, DSSpacing.s5)
             }
         }
     }
@@ -282,29 +295,20 @@ private struct BookDetailContent: View {
             .foregroundStyle(DSColor.inkSecondary)
     }
 
+    /// 본문 동작은 캡슐. 아래 떠 있는 주 버튼이 있어 옅은 캡슐(SEO-228).
     private var highlightsRetryButton: some View {
-        Button(ErrorText.retry) { Task { await model.retryHighlights() } }
-            .foregroundStyle(DSColor.brand)
+        Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retryHighlights() } }
+            .dsCapsule()
     }
 
+    /// 책 색 머리(SEO-228). 면 색은 서재 표지와 같은 책 색이다(QA4-08).
     private var headerRow: some View {
-        HStack(alignment: .bottom, spacing: DSSpacing.s3) {
-            // 서재와 같은 색 표지. 색은 책 ID로 늘 같다(QA4-08).
-            BookCover(title: model.title, paletteIndex: BookCoverPalette.index(for: model.id))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                StatusChip(model.statusChipText)
-                Text(model.title)
-                    .dsTextStyle(.screenTitle)
-                if let author = model.authorText {
-                    Text(author)
-                        .dsTextStyle(.body)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            Spacer()
-        }
-        .padding(.vertical, DSSpacing.s2)
+        BookTintHeader(
+            title: model.title,
+            author: model.authorText,
+            paletteIndex: model.headerPaletteIndex,
+            status: StatusChip(model.statusChipText)
+        )
     }
 }
 

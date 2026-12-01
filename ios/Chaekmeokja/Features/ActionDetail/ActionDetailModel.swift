@@ -208,6 +208,9 @@ final class ActionDetailModel {
 
     // MARK: 상태
 
+    /// "해봤어요"가 성공한 횟수. 화면의 `.sensoryFeedback(.success, trigger:)`가 본다.
+    private(set) var successFeedbackCount = 0
+
     /// "해봤어요" 또는 "해볼 것으로 되돌리기". 요청 중에는 꺼진다.
     func toggleStatus() async {
         guard let action, !isChangingStatus, !isEditing else { return }
@@ -219,6 +222,8 @@ final class ActionDetailModel {
             // 응답으로 `DataStore`를 고쳐 해보기 목록과 책 상세가 다시 받지 않고 새 상태를 보인다.
             _ = try await store.updateAction(id: id, content: nil, status: target)
             loadNumber += 1
+            // "해봤어요"가 받아들여지면 화면이 success 햅틱을 낸다(SEO-228). 되돌리기와 실패는 내지 않는다.
+            if target == .done { successFeedbackCount += 1 }
         } catch {
             statusError = String(localized: .actionDetailStatusFailed)
         }

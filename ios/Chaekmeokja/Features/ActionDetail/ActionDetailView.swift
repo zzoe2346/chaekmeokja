@@ -179,5 +179,7 @@ private struct ActionDetailContent: View {
         Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
             .dsPrimary(fullWidth: true)
             .disabled(!model.isStatusButtonEnabled)
+            // "해봤어요"가 받아들여지면 해보기 줄 체크와 같은 success 햅틱(SEO-228).
+            .sensoryFeedback(.success, trigger: model.successFeedbackCount)
     }
 }

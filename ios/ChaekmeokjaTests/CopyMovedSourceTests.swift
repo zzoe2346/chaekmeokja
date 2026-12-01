@@ -338,12 +338,12 @@ struct CopyMovedSourceTests {
 
         let buttonStart = try #require(
             MovedCopy.standaloneRanges(of: "Button", in: section).first {
-                section[$0.lowerBound...].hasPrefix("Button(String(localized: .libraryStartDuplicate))")
+                section[$0.lowerBound...].hasPrefix("Button(String(localized: .libraryStartDuplicate)")
             },
             ".libraryStartDuplicate 버튼 없음"
         )
         let button = MovedCopy.viewExpression(from: buttonStart.lowerBound, in: section)
-        #expect(MovedCopy.count(of: ".buttonStyle(.borderless)", in: button) == 1, "버튼 식: \(button)")
+        #expect(MovedCopy.count(of: ".dsCapsule(.filled)", in: button) == 1, "버튼 식: \(button)")
 
         let sectionStart = try #require(MovedCopy.standaloneRanges(of: "Section", in: section).first)
         let body = try #require(MovedCopy.block(after: "Section", in: String(section[sectionStart.lowerBound...])))

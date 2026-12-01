@@ -149,7 +149,9 @@ private struct MySentencesContent: View {
                     HStack {
                         Text(message).foregroundStyle(DSColor.inkSecondary)
                         Spacer()
-                        Button(ErrorText.retry) { Task { await model.retryMore() } }
+                        // 본문 동작은 캡슐(SEO-228).
+                        Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retryMore() } }
+                            .dsCapsule()
                     }
                     .dsTextStyle(.body)
                 }

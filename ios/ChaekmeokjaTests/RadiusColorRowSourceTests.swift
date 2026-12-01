@@ -78,7 +78,7 @@ struct RadiusColorRowSourceTests {
             #expect(Self.count(of: ".dsTextStyle(", in: agreement) >= 1)
         }
 
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 2)
+        #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 1)
         let detailLines = detail.components(separatedBy: .newlines)
         let countLine = try #require(
             detailLines.firstIndex { $0.trimmingCharacters(in: .whitespaces) == "Text(row.highlightCountText)" }

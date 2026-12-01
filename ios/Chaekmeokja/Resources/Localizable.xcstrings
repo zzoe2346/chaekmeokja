@@ -1321,6 +1321,17 @@
         }
       }
     },
+    "bookDetail.collapsed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접힘"
+          }
+        }
+      }
+    },
     "bookDetail.delete.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1515,6 +1526,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요"
+          }
+        }
+      }
+    },
+    "bookDetail.expanded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "펼침"
           }
         }
       }
@@ -3455,6 +3477,28 @@
         }
       }
     },
+    "library.finished.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 읽은 책"
+          }
+        }
+      }
+    },
+    "library.finishedBookCount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld권"
+          }
+        }
+      }
+    },
     "library.finishedCount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3615,7 +3659,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld장 보기"
+            "value" : "사진 %lld장 보기"
           }
         }
       }

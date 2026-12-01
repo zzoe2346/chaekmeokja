@@ -20,10 +20,10 @@ struct DisclosureTests {
         let library = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Library/LibraryView.swift")
         #expect(Self.count(of: "DisclosureGroup(", in: library) == 0)
 
-        let chevron = "\"chevron.up\" : \"chevron.down\""
-        #expect(Self.count(of: chevron, in: library) >= 1)
+        // 서재와 해보기 탭도 공용 부품 `DSDisclosureRow`가 펼침 상태로 화살표를 고른다(SEO-228).
+        #expect(Self.count(of: "DSDisclosureRow(", in: library) >= 1)
         let actionList = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Actions/ActionListView.swift")
-        #expect(Self.count(of: chevron, in: actionList) >= 1)
+        #expect(Self.count(of: "DSDisclosureRow(", in: actionList) >= 1)
         let bookPicker = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/BookPicker/BookPickerSheet.swift")
         // 책 고르기는 공용 부품 `DSDisclosureRow`가 펼침 상태로 화살표를 고른다(SEO-204).
         #expect(Self.count(of: "DSDisclosureRow(", in: bookPicker) >= 1)

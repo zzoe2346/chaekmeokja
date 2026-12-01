@@ -100,7 +100,95 @@ extension View {
     }
 
     /// 글자 버튼. 덜 쓰는 길(건너뛰기, 직접 입력하기, 실행 취소). 강조색 글자, 배경 없음.
+    /// 아래 막대(`dsBottomBar`)와 띠 안에서만 쓴다. 본문 동작은 `dsCapsule`.
     public func dsText() -> some View { buttonStyle(DSTextButtonStyle()) }
+
+    /// 본문 안 "지금 할 일" 캡슐 버튼. 라벨은 늘 아이콘을 붙인 `Label`이다(칩과 구분).
+    /// 옅음(`.tint`)이 기본이고, 꽉 찬 캡슐(`.filled`)은 그 칸에서 가장 중요한 하나만 쓴다.
+    /// 아래 막대 주 버튼이 켜진 화면에서는 옅음만 쓴다.
+    public func dsCapsule(_ kind: DSCapsuleKind = .tint) -> some View {
+        buttonStyle(DSCapsuleButtonStyle(kind: kind))
+    }
+}
+
+/// 본문 캡슐 버튼 두 갈래(SEO-228).
+public enum DSCapsuleKind: Equatable, Sendable {
+    /// 옅음. `brand-tint` 면, `brand` 글자.
+    case tint
+    /// 꽉 참. `brand` 면, `on-brand` 글자.
+    case filled
+
+    /// 뷰가 그리는 값.
+    public struct Parts: Equatable, Sendable {
+        public let foreground: DSColorToken
+        public let background: DSColorToken
+        /// 보이는 높이.
+        public let height: CGFloat
+        /// 누르는 칸 높이.
+        public let tapHeight: CGFloat
+        /// 아이콘을 늘 그리는지(`Label`을 글자와 아이콘으로).
+        public let showsIcon: Bool
+    }
+
+    public var parts: Parts {
+        switch self {
+        case .tint:
+            Parts(
+                foreground: .brand, background: .brandTint, height: DSSize.capsuleHeight,
+                tapHeight: DSSpacing.tapMin, showsIcon: true)
+        case .filled:
+            Parts(
+                foreground: .onBrand, background: .brand, height: DSSize.capsuleHeight,
+                tapHeight: DSSpacing.tapMin, showsIcon: true)
+        }
+    }
+}
+
+/// 캡슐 버튼. 보이는 높이는 34pt, 누르는 칸은 위아래로 넓혀 44pt. 모서리는 캡슐.
+/// 꺼지면 `surface-sunken` 면과 `ink-tertiary` 글자. 누름은 면 전체가 눌리는 부품과 같은 줄어듦.
+public struct DSCapsuleButtonStyle: ButtonStyle {
+    let kind: DSCapsuleKind
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(kind: DSCapsuleKind) {
+        self.kind = kind
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        let parts = kind.parts
+        let isPressed = configuration.isPressed
+        configuration.label
+            .labelStyle(DSCapsuleLabelStyle(showsIcon: parts.showsIcon))
+            .dsTextStyle(.body)
+            .fontWeight(.semibold)
+            .foregroundStyle(isEnabled ? parts.foreground.color : DSColor.inkTertiary)
+            .padding(.horizontal, DSSpacing.s3)
+            .frame(minHeight: parts.height)
+            .background(isEnabled ? parts.background.color : DSColor.surfaceSunken, in: .capsule)
+            .contentShape(.capsule)
+            .scaleEffect(isPressed && !reduceMotion ? DSMotion.pressedScale : 1)
+            .opacity(isPressed ? DSMotion.pressedOpacity : 1)
+            .dsAnimation(DSMotion.press, value: isPressed)
+            // 보이는 면은 34pt로 두고 누르는 칸만 44pt로 넓힌다.
+            .frame(minHeight: parts.tapHeight)
+            .contentShape(.rect)
+    }
+}
+
+/// 캡슐 라벨. 아이콘과 글자를 함께 그린다.
+private struct DSCapsuleLabelStyle: LabelStyle {
+    let showsIcon: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: DSSpacing.s1) {
+            if showsIcon {
+                configuration.icon
+                    .imageScale(.small)
+            }
+            configuration.title
+        }
+    }
 }
 
 /// 글자만 있는 버튼. 보이는 크기는 그대로 두고 누르는 높이만 44pt로 넓힌다.
