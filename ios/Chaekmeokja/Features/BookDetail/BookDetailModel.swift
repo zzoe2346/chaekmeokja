@@ -420,7 +420,7 @@ final class BookDetailModel {
             _ = try await store.updateBook(id: id, title: nil, author: .keep, status: target)
             onBookChanged()
         } catch {
-            statusError = String(localized: .bookDetailStatusFailed)
+            statusError = ErrorText.message(for: error, failed: .change)
         }
     }
 
@@ -526,7 +526,7 @@ final class BookDetailModel {
                 title: String(localized: .bookDetailDeleteOpenSessionTitle),
                 message: ErrorText.message(for: error, on: .bookDelete))
         } catch {
-            deleteError = String(localized: .bookDetailDeleteFailed)
+            deleteError = ErrorText.message(for: error, failed: .delete)
         }
     }
 

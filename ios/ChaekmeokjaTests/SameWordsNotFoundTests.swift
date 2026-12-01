@@ -7,7 +7,7 @@ import Testing
 @Suite
 @MainActor
 struct SameWordsNotFoundTests {
-    @Test("LIB-04 V12 책 상세 404 → \"이 책을 찾지 못했어요\", 해보기 상세 404 → \"이 해보기를 찾지 못했어요\" / 연결 실패 → \"책을 불러오지 못했어요\"")
+    @Test("LIB-04 V12 책 상세 404 → \"지운 책이에요\", 해보기 상세 404 → \"지운 해보기예요\" / 연결 실패 → \"책을 불러오지 못했어요\"")
     func notFoundMessagesUseSameWords() async throws {
         let missingBook = BookDetailHarness(
             id: "bk_9",
@@ -17,7 +17,7 @@ struct SameWordsNotFoundTests {
 
         #expect(missingBook.bookDetailAPI.calls == ["bk_9"])
         #expect(missingBook.model.phase == .notFound)
-        #expect(missingBook.model.notFoundMessage == "이 책을 찾지 못했어요")
+        #expect(missingBook.model.notFoundMessage == "지운 책이에요")
 
         let api = FakeActionsAPI(todo: [], details: [.failure(ActionDetailFixtures.notFound)])
         let missingAction = ActionDetailHarness(id: "act_9", actionsAPI: api)
@@ -25,7 +25,7 @@ struct SameWordsNotFoundTests {
 
         #expect(api.detailCalls == ["act_9"])
         #expect(missingAction.model.phase == .notFound)
-        #expect(missingAction.model.notFoundMessage == "이 해보기를 찾지 못했어요")
+        #expect(missingAction.model.notFoundMessage == "지운 해보기예요")
 
         // 대조군: 책 상세 연결 실패는 찾지 못함이 아니다.
         let offline = BookDetailHarness(

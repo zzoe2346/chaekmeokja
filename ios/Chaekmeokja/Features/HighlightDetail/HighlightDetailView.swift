@@ -64,6 +64,9 @@ private struct HighlightDetailScreen: View {
                 }
             }
             .task { await model.onAppear() }
+            #if DEBUG
+                .screenFailingAction(when: model.phase == .loaded) { await model.confirmDelete() }
+            #endif
             // 한 줄 감상을 쓰다 바로 뒤로 가도 저장한다(포커스가 빠지기 전에 화면이 사라질 수 있다).
             .onDisappear { Task { await model.saveFeelingMemo() } }
     }
@@ -112,6 +115,12 @@ private struct HighlightDetailContent: View {
 
     private var loaded: some View {
         List {
+            // 지우기·쪽수 저장 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230).
+            if let error = model.deleteError ?? model.pageError {
+                Section {
+                    DSInlineError(error)
+                }
+            }
             if let detail = model.detail {
                 Section {
                     Text(detail.text)
@@ -138,9 +147,6 @@ private struct HighlightDetailContent: View {
             Button(String(localized: .highlightSave)) { Task { await model.savePage() } }
                 .disabled(!model.canSavePage)
         }
-        .alert(model.pageError ?? "", isPresented: $model.isPageErrorPresented) {
-            Button(String(localized: .highlightDismiss), role: .cancel) {}
-        }
         .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
             Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }
             Button(String(localized: .highlightDeleteConfirm), role: .destructive) {
@@ -150,9 +156,8 @@ private struct HighlightDetailContent: View {
         } message: {
             Text(HighlightDetailModel.deleteConfirmMessage)
         }
-        .alert(model.deleteError ?? "", isPresented: $model.isDeleteErrorPresented) {
-            Button(String(localized: .highlightDismiss), role: .cancel) {}
-        }
+        // 감상 저장 실패는 화면 아래 띠(SEO-230). 칸(`Section`)에는 띠를 붙일 수 없어 목록에 붙인다.
+        .feelingErrorToast(model.feelingEditor)
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
         }

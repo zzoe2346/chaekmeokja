@@ -29,7 +29,6 @@ struct DeleteReasonView: View {
 private struct DeleteReasonContent: View {
     let model: AccountDeleteModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     private var otherText: Binding<String> {
         Binding(get: { model.otherText }, set: { model.setOtherText($0) })
@@ -88,10 +87,16 @@ private struct DeleteReasonContent: View {
             }
         }
         .safeAreaBar(edge: .bottom) {
-            Button(String(localized: .accountDeleteContinue)) { Task { await model.requestDelete() } }
-                .dsPrimary(fullWidth: true)
-                .padding(.horizontal, DSSpacing.s4)
-                .padding(.bottom, DSSpacing.s2)
+            VStack(spacing: DSSpacing.s2) {
+                // 지우기 실패는 띠가 아니라 버튼 바로 위 한 줄(SEO-230). 버튼 동작 실패라서.
+                if let banner = model.banner {
+                    DSInlineError(banner, alignment: .center)
+                }
+                Button(String(localized: .accountDeleteContinue)) { Task { await model.requestDelete() } }
+                    .dsPrimary(fullWidth: true)
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.bottom, DSSpacing.s2)
         }
         .disabled(model.isDeleting)
         // 나가는 길은 위 "취소" 하나다. 뒤로 가기 단추를 숨기면 가장자리 밀기도 꺼져
@@ -101,6 +106,17 @@ private struct DeleteReasonContent: View {
             if model.isDeleting {
                 ProgressView()
             }
+        }
+        #if DEBUG
+            .screenFailingAction(when: true) {
+                model.select(.notUsing)
+                await model.requestDelete()
+                await model.confirmDelete()
+            }
+        #endif
+        // 버튼 위 실패 한 줄은 VoiceOver가 바로 읽게 알린다(띠였을 때와 같음, H-16).
+        .onChange(of: model.banner) { _, banner in
+            if let banner { AccessibilityNotification.Announcement(banner).post() }
         }
         .alert(
             String(localized: .accountDeleteConfirmTitle),
@@ -115,19 +131,6 @@ private struct DeleteReasonContent: View {
             }
         } message: {
             Text(model.confirmMessage)
-        }
-        .safeAreaInset(edge: .bottom) {
-            if let banner = model.banner {
-                DSToast(banner)
-                    .onTapGesture { model.dismissBanner() }
-                    .task(id: banner) {
-                        // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
-                        AccessibilityNotification.Announcement(banner).post()
-                        guard !voiceOverEnabled else { return }
-                        try? await Task.sleep(for: .seconds(4))
-                        model.dismissBanner()
-                    }
-            }
         }
     }
 }

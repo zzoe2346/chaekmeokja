@@ -44,12 +44,14 @@ private struct ActionDetailScreen: View {
             .navigationTitle(String(localized: .actionDetailTitle))
             .navigationBarTitleDisplayMode(.inline)
             .task { await model.onAppear() }
+            #if DEBUG
+                .screenFailingAction(when: model.phase == .loaded) { await model.delete() }
+            #endif
     }
 }
 
 private struct ActionDetailContent: View {
     @Bindable var model: ActionDetailModel
-    @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingDelete = false
 
     var body: some View {
@@ -57,10 +59,8 @@ private struct ActionDetailContent: View {
         case .loading:
             DSLoadingState()
         case .notFound:
-            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "questionmark.circle") {
-                Button(String(localized: .actionDetailBack)) { dismiss() }
-                    .dsPrimary()
-            }
+            // 버튼 없이 뒤로 가기로 나간다(SEO-230).
+            DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "trash")
         case .failed:
             LoadFailedState(title: String(localized: .actionDetailLoadFailed)) { Task { await model.retry() } }
         case .loaded:
@@ -71,6 +71,10 @@ private struct ActionDetailContent: View {
     private var loaded: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s5) {
+                // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230).
+                if let error = model.deleteError {
+                    DSInlineError(error)
+                }
                 actionCard
                 sources
             }
@@ -171,10 +175,8 @@ private struct ActionDetailContent: View {
     /// 아래 버튼 자리(`DSBottomBar`) 안의 것. 여백과 간격은 바가 정한다.
     @ViewBuilder
     private var buttons: some View {
-        if let error = model.statusError ?? model.deleteError {
-            Text(error)
-                .dsTextStyle(.note)
-                .foregroundStyle(DSColor.warning)
+        if let error = model.statusError {
+            DSInlineError(error, alignment: .center)
         }
         Button(model.statusButtonTitle) { Task { await model.toggleStatus() } }
             .dsPrimary(fullWidth: true)

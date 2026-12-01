@@ -285,7 +285,7 @@ final class SettingsModel {
     }
 
     private static func failureText(_ error: any Error) -> String {
-        ErrorText.serverText(for: error) ?? String(localized: .settingsChangeFailed)
+        ErrorText.message(for: error, failed: .change)
     }
 
     // MARK: 로그아웃

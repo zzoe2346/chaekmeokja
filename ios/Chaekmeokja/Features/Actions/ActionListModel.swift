@@ -288,7 +288,8 @@ final class ActionListModel {
                 optimisticStatus[id] = nil
                 if version == countsVersion { moveCount(from: target, to: current.status) }
             }
-            showBanner(String(localized: .actionListToggleFailed), undo: nil, for: Self.failureBannerDuration)
+            showBanner(
+                ErrorText.message(for: error, failed: .change), undo: nil, for: Self.failureBannerDuration)
         }
     }
 
@@ -345,7 +346,8 @@ final class ActionListModel {
             // 이미 없는 해보기. 줄만 빼고 띠는 띄우지 않는다(앞 띠는 그대로).
         } catch {
             DSMotion.perform { putBack(removed) }
-            showBanner(String(localized: .actionListDeleteFailed), undo: nil, for: Self.failureBannerDuration)
+            showBanner(
+                ErrorText.message(for: error, failed: .delete), undo: nil, for: Self.failureBannerDuration)
         }
     }
 

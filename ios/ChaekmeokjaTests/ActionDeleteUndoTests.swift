@@ -183,7 +183,7 @@ struct ActionDeleteUndoTests {
     }
 
     @Test(
-        "MY-09 V13 DELETE 연결 실패 → 줄 되돌아옴, \"지우지 못했어요. 다시 해 주세요\", 띠 없음 / DELETE 404 → 줄 없음, 띠 없음"
+        "MY-09 V13 DELETE 연결 실패 → 줄 되돌아옴, \"인터넷에 연결되어 있지 않아요\", 띠 없음 / DELETE 404 → 줄 없음, 띠 없음"
     )
     func deleteFailureRestoresRowAndNotFoundRemoves() async throws {
         let api = Self.threeTodoFourDone(deletes: [.failure(Fixtures.offline)])
@@ -195,7 +195,7 @@ struct ActionDeleteUndoTests {
         #expect(api.deleteCalls == ["act_2"])
         #expect(harness.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
         #expect(harness.model.todoHeader == "해볼 것 3개")
-        #expect(harness.model.bannerText == "지우지 못했어요. 다시 해 주세요")
+        #expect(harness.model.bannerText == "인터넷에 연결되어 있지 않아요")
         #expect(harness.model.canUndo == false)
 
         // DELETE 404

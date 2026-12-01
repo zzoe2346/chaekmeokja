@@ -55,6 +55,10 @@ enum ErrorText {
         case confirm
         /// 되짚어 보기 마치기.
         case complete
+        /// 상태 바꾸기(해보기 체크, 책 다 읽음, 설정 토글).
+        case change
+        /// 지우기(문장, 책, 해보기).
+        case delete
     }
 
     static func failed(_ action: Action) -> String {
@@ -64,6 +68,8 @@ enum ErrorText {
         case .add: String(localized: .errorFailedAdd)
         case .confirm: String(localized: .errorFailedConfirm)
         case .complete: String(localized: .errorFailedComplete)
+        case .change: String(localized: .errorFailedChange)
+        case .delete: String(localized: .errorFailedDelete)
         }
     }
 

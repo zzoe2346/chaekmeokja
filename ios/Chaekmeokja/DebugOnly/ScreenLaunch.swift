@@ -52,7 +52,7 @@
             self.photoLimitAPI = photoLimitAPI
             self.appModel = Self.makeAppModel(
                 for: screen, state: state, photoRoot: photoRoot, photoUploadAPI: photoLimitAPI)
-            if screen == .actions, state == .deletedToast {
+            if screen == .actions, state == .deletedToast || state == .deleteFailed {
                 // 띠를 저절로 숨기지 않게 잠든 채 깨지 않는 시계를 쓴다(VoiceOver의 "닫기" 단추 없이).
                 actionListModel = ActionListModel(store: appModel.dataStore, clock: ScreenHeldClock())
             }
@@ -95,15 +95,15 @@
         /// 상태가 화면 안의 동작으로 보이는 것(띠, 안내)은 그 동작까지 한다.
         private func openState() async {
             switch state {
-            case .deletedToast:
-                // 목록을 받고 첫 해보기를 지운다. 실제 탭이 다시 불러오면 지운 줄이 빠진 쪽을 받는다.
+            case .deletedToast, .deleteFailed:
+                // 목록을 받고 첫 해보기를 지운다. `deleteFailed`면 가짜가 500을 내어 실패 띠가 뜬다(SEO-230). 실제 탭이 다시 불러오면 지운 줄이 빠진 쪽을 받는다.
                 guard let actionListModel else { return }
                 await actionListModel.appear()
                 await actionListModel.delete(id: "act_1")
             case .duplicate:
                 await showDuplicate()
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
-                .morePending, .finishedBook:
+                .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed:
                 break
             }
         }
@@ -200,7 +200,8 @@
             let appConfigAPI: FakeAppConfigAPI =
                 switch screen {
                 case .launchFailed:
-                    FakeAppConfigAPI(.failure(LaunchFixtures.offline))
+                    // 기본은 연결 실패, `-state failed`는 500(SEO-230).
+                    FakeAppConfigAPI(.failure(state == .failed ? ScreenFailure.server : LaunchFixtures.offline))
                 case .updateRequired:
                     FakeAppConfigAPI(
                         .success(
@@ -220,7 +221,7 @@
             let library: Result<Library, APIError> =
                 switch state {
                 case .empty: .success(LibraryFixtures.empty(readingBookTotal: 0))
-                case .failed: .failure(LibraryFixtures.offline)
+                case .failed where screen == .library: .failure(LibraryFixtures.offline)
                 case .morePending: .success(ScreenStateFixtures.morePendingLibrary)
                 default: .success(LibraryFixtures.full())
                 }
@@ -250,10 +251,13 @@
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
                 libraryCache: LibraryCache(directory: cacheDirectory),
                 libraryAPI: FakeLibraryAPI(library),
-                booksAPI: ScreenBooksAPI(
-                    reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
+                booksAPI: screen == .bookPicker && state == .failed
+                    ? ScreenFailingBooksAPI()
+                    : ScreenBooksAPI(reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks),
                 bookAddAPI: state == .duplicate ? ScreenDuplicateBookAddAPI() : NoBookAddAPI(),
-                highlightsAPI: FakeHighlightListAPI(.success(MySentencesFixtures.page(highlights))),
+                highlightsAPI: FakeHighlightListAPI(
+                    state == .highlightsFailed
+                        ? .failure(LibraryFixtures.offline) : .success(MySentencesFixtures.page(highlights))),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
                 highlightDetailAPI: FakeHighlightDetailAPI(
                     detail: .success(HighlightDetailFixtures.detail(photoId: nil)),
@@ -261,27 +265,37 @@
                         HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
                     ])
                 ),
+                highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
                 actionsAPI: FakeActionsAPI(
                     todo: todoPages,
                     done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
-                    deletes: [.success(())],
-                    details: [.success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))]
+                    deletes: [state == .deleteFailed ? .failure(ScreenFailure.server) : .success(())],
+                    details: [
+                        state == .notFound
+                            ? .failure(ScreenFailure.notFound)
+                            : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
+                    ]
                 ),
                 bookDetailAPI: FakeBookDetailAPI(
-                    .success(
-                        BookDetailFixtures.book(
-                            status: state == .finishedBook ? .finished : .reading,
-                            highlightCount: highlights.count, actionCount: todos.count,
-                            sessions: BookDetailFixtures.sessions(from: 1, count: state == .finishedBook ? 5 : 2)))
+                    state == .notFound
+                        ? .failure(ScreenFailure.notFound)
+                        : .success(
+                            BookDetailFixtures.book(
+                                status: state == .finishedBook ? .finished : .reading,
+                                highlightCount: highlights.count, actionCount: todos.count,
+                                sessions: BookDetailFixtures.sessions(from: 1, count: state == .finishedBook ? 5 : 2)))
                 ),
+                bookEditAPI: state == .deleteFailed ? ScreenFailingBookEditAPI() : NoBookEditAPI(),
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
                 sessionReadingAPI: ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
+                sessionCancelAPI: state == .cancelFailed ? ScreenFailingSessionCancelAPI() : NoSessionCancelAPI(),
                 photoUploadAPI: photoUploadAPI ?? NoPhotoUploadAPI(),
                 photoRootDirectory: photoRoot,
                 reviewAPI: ScreenReviewAPI(review: review),
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
+                accountDeleteAPI: state == .deleteFailed ? ScreenFailingAccountDeleteAPI() : NoAccountDeleteAPI(),
                 actionSuggestionAPI: FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
@@ -326,6 +340,10 @@
             .environment(launch.appModel)
             .environment(launch.appModel.dataStore)
             .environment(\.screenActionListModel, launch.actionListModel)
+            .environment(
+                \.screenRunsFailingAction,
+                launch.screen != .actions && (launch.state == .deleteFailed || launch.state == .cancelFailed)
+            )
             .task {
                 // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
                 GuideStore(defaults: .standard).markSeen()
@@ -375,5 +393,28 @@
     extension EnvironmentValues {
         /// `ScreenLaunch.actionListModel`. 있으면 `MainTabView`가 해보기 탭을 이 모델로 그린다.
         @Entry var screenActionListModel: ActionListModel? = nil
+        /// `-state deleteFailed`·`cancelFailed`(SEO-230). 참이면 화면이 받은 뒤 실패할 동작(지우기, 독서 취소)을 한 번 한다.
+        @Entry var screenRunsFailingAction = false
+    }
+
+    extension View {
+        /// `-state deleteFailed`·`cancelFailed`로 연 화면에서만, `isReady`가 참이 되면 `action`을 한 번 한다(SEO-230).
+        /// 가짜 API가 500을 내어 화면 안 오류가 보인 채로 스크린샷을 찍는다. 그 밖의 상태와 Release에서는 아무것도 안 한다.
+        func screenFailingAction(when isReady: Bool, _ action: @escaping @MainActor () async -> Void) -> some View {
+            modifier(ScreenFailingAction(isReady: isReady, action: action))
+        }
+    }
+
+    private struct ScreenFailingAction: ViewModifier {
+        let isReady: Bool
+        let action: @MainActor () async -> Void
+        @Environment(\.screenRunsFailingAction) private var runsFailingAction
+
+        func body(content: Content) -> some View {
+            content.task(id: isReady) {
+                guard runsFailingAction, isReady else { return }
+                await action()
+            }
+        }
     }
 #endif
