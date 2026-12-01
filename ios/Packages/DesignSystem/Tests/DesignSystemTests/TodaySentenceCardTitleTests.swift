@@ -6,10 +6,7 @@ import Testing
 @Suite
 struct TodaySentenceCardTitleTests {
     @Test(
-        """
-        SEO-252 V9 title 없이 만든 TodaySentenceCard → parts.title nil(카드 안 제목 글자 없음). \
-        대조군: title "오늘의 문장"을 넘기면 parts.title "오늘의 문장"
-        """
+        "SEO-252 V9 title 없이 만든 TodaySentenceCard → parts.title nil(카드 안 제목 글자 없음). 대조군: title \"오늘의 문장\"을 넘기면 parts.title \"오늘의 문장\""
     )
     func cardWithoutTitle() {
         let card = TodaySentenceCard(

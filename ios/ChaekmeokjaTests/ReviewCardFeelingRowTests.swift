@@ -6,11 +6,7 @@ import Testing
 @Suite
 struct ReviewCardFeelingRowTests {
     @Test(
-        """
-        SEO-252 V25 오늘의 문장 시트 감상 칸 → FeelingSummary( 식에 title .feelingSectionTitle("내 감상"), \
-        emptyTitle .reviewCardFeelingLeaveRow("이 문장에 감상 남기기"), onEdit model.editFeeling(). \
-        대조군: 옛 문구 reviewCard.feeling.leave "감상 남기기"는 그대로, 옛 식은 가름
-        """
+        "SEO-252 V25 오늘의 문장 시트 감상 칸 → FeelingSummary( 식에 title .feelingSectionTitle(\"내 감상\"), emptyTitle .reviewCardFeelingLeaveRow(\"이 문장에 감상 남기기\"), onEdit model.editFeeling(). 대조군: 옛 문구 reviewCard.feeling.leave \"감상 남기기\"는 그대로, 옛 식은 가름"
     )
     func feelingRowWiring() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -41,11 +37,7 @@ struct ReviewCardFeelingRowTests {
     }
 
     @Test(
-        """
-        SEO-252 V26 오늘의 문장 시트 연관 있는 문장 → similarSection 몸에 \
-        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg)) 1번 이상(카드 안). \
-        대조군: 같은 읽기가 카드 없던 옛 모양에서는 0번
-        """
+        "SEO-252 V26 오늘의 문장 시트 연관 있는 문장 → similarSection 몸에 .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg)) 1번 이상(카드 안). 대조군: 같은 읽기가 카드 없던 옛 모양에서는 0번"
     )
     func similarSitsInCard() throws {
         let code = try SectionHeaderSource.code("ReviewCard/ReviewCardView.swift")

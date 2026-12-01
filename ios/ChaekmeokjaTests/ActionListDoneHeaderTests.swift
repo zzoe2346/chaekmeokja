@@ -11,10 +11,7 @@ struct ActionListDoneHeaderTests {
     private typealias Fixtures = ActionListFixtures
 
     @Test(
-        """
-        SEO-252 V18 해본 것 4개 → 펼침 줄 "4개 보기" / 펼치면 "접기" / 접으면 "4개 보기". \
-        대조군: 해본 것 2개면 "2개 보기"
-        """
+        "SEO-252 V18 해본 것 4개 → 펼침 줄 \"4개 보기\" / 펼치면 \"접기\" / 접으면 \"4개 보기\". 대조군: 해본 것 2개면 \"2개 보기\""
     )
     func doneToggleText() async throws {
         let api = FakeActionsAPI(
@@ -47,11 +44,7 @@ struct ActionListDoneHeaderTests {
     }
 
     @Test(
-        """
-        SEO-252 V21 ActionListView 해본 것 칸 → DSSectionHeader( 식에 .actionListDoneSection, \
-        isDoneExpanded를 쓰는 DSDisclosureRow( 식 이름이 model.doneToggleText이고 .actionListDoneSection 없음. \
-        대조군: 같은 읽기가 옛 펼침 줄에서 .actionListDoneSection을 찾음
-        """
+        "SEO-252 V21 ActionListView 해본 것 칸 → DSSectionHeader( 식에 .actionListDoneSection, isDoneExpanded를 쓰는 DSDisclosureRow( 식 이름이 model.doneToggleText이고 .actionListDoneSection 없음. 대조군: 같은 읽기가 옛 펼침 줄에서 .actionListDoneSection을 찾음"
     )
     func doneSectionUsesSectionHeader() throws {
         let code = try SectionHeaderSource.code("Actions/ActionListView.swift")

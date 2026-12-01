@@ -6,11 +6,7 @@ import Testing
 @Suite
 struct SectionHeaderAdoptionTests {
     @Test(
-        """
-        SEO-252 V12 내 문장·해보기 소제목 → MySentencesView에 DSSectionHeader(model.header), \
-        ActionListView에 DSSectionHeader(model.todoHeader) 1번 이상, 두 파일 옛 소제목 모양 0개. \
-        대조군: 같은 셈이 Section(model.todoHeader)와 header 안 Text(model.header)를 찾음
-        """
+        "SEO-252 V12 내 문장·해보기 소제목 → MySentencesView에 DSSectionHeader(model.header), ActionListView에 DSSectionHeader(model.todoHeader) 1번 이상, 두 파일 옛 소제목 모양 0개. 대조군: 같은 셈이 Section(model.todoHeader)와 header 안 Text(model.header)를 찾음"
     )
     func tabListsUseSectionHeader() throws {
         let sentences = try SectionHeaderSource.code("MySentences/MySentencesView.swift")
@@ -34,11 +30,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        """
-        SEO-252 V15 소제목으로 바꾸는 표의 화면 → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), \
-        DSSectionHeader( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. \
-        대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음
-        """
+        "SEO-252 V15 소제목으로 바꾸는 표의 화면 → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), DSSectionHeader( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
     )
     func screensUseSectionHeader() throws {
         for file in Self.changed {
@@ -87,11 +79,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        """
-        SEO-252 V16 설정·책 추가·책 고치기·문장 고치기·책으로 거르기·계정 지우기 이유·감상 단계 칸 이름·해보기 제안 안내·\
-        되짚어 보기 묶기·찍기·동의 → DSSectionHeader( 0번, 머리 있는 10개 파일은 옛 모양 그대로 1개 이상. \
-        대조군: LibraryView에는 DSSectionHeader( 5번 이상
-        """
+        "SEO-252 V16 설정·책 추가·책 고치기·문장 고치기·책으로 거르기·계정 지우기 이유·감상 단계 칸 이름·해보기 제안 안내·되짚어 보기 묶기·찍기·동의 → DSSectionHeader( 0번, 머리 있는 10개 파일은 옛 모양 그대로 1개 이상. 대조군: LibraryView에는 DSSectionHeader( 5번 이상"
     )
     func formsKeepTheirHeaders() throws {
         let files = try SectionHeaderSource.featureFiles().filter(SectionHeaderSource.isUnchanged)
@@ -111,10 +99,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        """
-        SEO-252 V19 해보기 상세 → DSSectionHeader(model.header) 1번 이상이고 actionCard 몸에는 model.header 0번(카드 밖), \
-        옛 소제목 모양 0개. 대조군: 같은 읽기가 카드 안 녹색 머리 모양에서 model.header를 찾음
-        """
+        "SEO-252 V19 해보기 상세 → DSSectionHeader(model.header) 1번 이상이고 actionCard 몸에는 model.header 0번(카드 밖), 옛 소제목 모양 0개. 대조군: 같은 읽기가 카드 안 녹색 머리 모양에서 model.header를 찾음"
     )
     func actionDetailHeaderOutsideCard() throws {
         let code = try SectionHeaderSource.code("ActionDetail/ActionDetailView.swift")
@@ -140,10 +125,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        """
-        SEO-252 V20 책 고르기 다 읽은 책 → .bookPickerSectionFinished가 DSSectionHeader( 식 안에 있고 \
-        DSDisclosureRow( 식에는 없음, 옛 소제목 모양 0개. 대조군: 같은 읽기가 옛 펼침 줄 이름에서 찾음
-        """
+        "SEO-252 V20 책 고르기 다 읽은 책 → .bookPickerSectionFinished가 DSSectionHeader( 식 안에 있고 DSDisclosureRow( 식에는 없음, 옛 소제목 모양 0개. 대조군: 같은 읽기가 옛 펼침 줄 이름에서 찾음"
     )
     func bookPickerFinishedHeader() throws {
         let code = try SectionHeaderSource.code("BookPicker/BookPickerSheet.swift")

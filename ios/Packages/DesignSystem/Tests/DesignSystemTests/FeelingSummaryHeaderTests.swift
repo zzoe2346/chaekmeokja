@@ -6,11 +6,7 @@ import Testing
 @Suite
 struct FeelingSummaryHeaderTests {
     @Test(
-        """
-        SEO-252 V17 FeelingSummary.swift → DSSectionHeader( 1번 이상, 옛 소제목 모양(.sectionTitle + inkSecondary) 0개, \
-        .background(DSColor.surface 를 단 카드 식 안에 DSSectionHeader(·headerText(·parts.header 0번. \
-        대조군: 같은 읽기가 머리를 카드 안에 둔 옛 모양에서 찾음
-        """
+        "SEO-252 V17 FeelingSummary.swift → DSSectionHeader( 1번 이상, 옛 소제목 모양(.sectionTitle + inkSecondary) 0개, .background(DSColor.surface 를 단 카드 식 안에 DSSectionHeader(·headerText(·parts.header 0번. 대조군: 같은 읽기가 머리를 카드 안에 둔 옛 모양에서 찾음"
     )
     func headerSitsOutsideCard() throws {
         let source = try Self.code()
