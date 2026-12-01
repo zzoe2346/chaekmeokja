@@ -34,7 +34,7 @@ class Lib01HighlightCountsTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("LIB-01 V58 문장 7개(하나는 지움, 하나는 dismissed) → recentHighlights가 남은 것 중 최근 5개 { id, text }")
+	@DisplayName("LIB-01 V58 문장 7개(하나는 지움, 하나는 dismissed) → recentHighlights가 남은 것 중 최근 2개 { id, text }(SEO-256)")
 	void recentHighlightsSkipDeletedAndDismissed() {
 		WorkerResults worker = new WorkerResults(dataSource);
 		MySentenceRows rows = new MySentenceRows(dataSource);
@@ -58,11 +58,11 @@ class Lib01HighlightCountsTest extends AcceptanceTest {
 		JsonNode recent = library(user).get("recentHighlights");
 
 		assertThat(recent.isArray()).isTrue();
-		assertThat(ids(recent)).containsExactly(kept.get(4), kept.get(3), kept.get(2), kept.get(1), kept.get(0))
+		assertThat(ids(recent)).containsExactly(kept.get(4), kept.get(3))
 			.doesNotContain(deleted, dismissed);
 		List<String> texts = new ArrayList<>();
 		recent.forEach(item -> texts.add(item.get("text").asString()));
-		assertThat(texts).containsExactly("남은 문장 5", "남은 문장 4", "남은 문장 3", "남은 문장 2", "남은 문장 1");
+		assertThat(texts).containsExactly("남은 문장 5", "남은 문장 4");
 		for (JsonNode item : recent) {
 			assertThat(item.propertyNames()).containsExactlyInAnyOrder("id", "text", "bookTitle", "page");
 		}

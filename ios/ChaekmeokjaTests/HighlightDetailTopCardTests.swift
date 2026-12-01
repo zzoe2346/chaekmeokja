@@ -8,7 +8,7 @@ struct HighlightDetailTopCardTests {
     @Test(
         """
         SEO-252 V22 문장 상세 맨 위 → SentenceCard( 1번이고 source: model.sourceLine·timeText: model.dateLine, \
-        bookLine 0번, 사진 줄(photoRow·openPhoto)은 그 카드의 Section 안에만, model.sourceLine 1번. \
+        bookLine 0번, 사진 줄(photoRow·openPhoto)은 카드와 다른 Section(SEO-256), model.sourceLine 1번. \
         대조군: 같은 읽기가 옛 모양(source: nil, 출처만 담은 둘째 Section)을 가름
         """
     )
@@ -20,9 +20,11 @@ struct HighlightDetailTopCardTests {
         #expect(
             Self.problems(in: Self.oldShape) == [
                 "source: model.sourceLine 없음", "timeText: model.dateLine 없음", "bookLine 1번",
-                "사진 줄이 카드 밖 Section에", "model.sourceLine 0번",
+                "model.sourceLine 0번",
             ])
         #expect(Self.problems(in: Self.newShape) == [])
+        // 대조군(SEO-256): 사진 줄을 문장 카드 Section 안에 두던 모양.
+        #expect(Self.problems(in: Self.joinedShape) == ["사진 줄이 문장 카드 Section 안에"])
     }
 
     /// 맨 위가 카드 하나가 아닌 까닭들. 비면 카드 하나다.
@@ -40,7 +42,8 @@ struct HighlightDetailTopCardTests {
         if bookLines > 0 { found.append("bookLine \(bookLines)번") }
         let sections = sectionExpressions(in: code)
         let photoSections = sections.filter { $0.contains("photoRow") || $0.contains("model.openPhoto()") }
-        if photoSections.contains(where: { !$0.contains("SentenceCard(") }) { found.append("사진 줄이 카드 밖 Section에") }
+        // 원본 사진 줄은 문장 카드와 이어지지 않게 따로 카드(SEO-256).
+        if photoSections.contains(where: { $0.contains("SentenceCard(") }) { found.append("사진 줄이 문장 카드 Section 안에") }
         let sourceLines = DSSource.wordCount(of: "model.sourceLine", in: code)
         if sourceLines != 1 { found.append("model.sourceLine \(sourceLines)번") }
         return found
@@ -71,6 +74,20 @@ struct HighlightDetailTopCardTests {
         """
 
     private static let newShape = """
+        if let detail = model.detail {
+            Section {
+                SentenceCard(
+                    text: detail.text, source: model.sourceLine, timeText: model.dateLine ?? "",
+                    placement: .standalone, showAllTitle: nil, quoted: false
+                )
+            }
+            if model.hasPhoto {
+                Section { photoRow }
+            }
+        }
+        """
+
+    private static let joinedShape = """
         if let detail = model.detail {
             Section {
                 SentenceCard(
