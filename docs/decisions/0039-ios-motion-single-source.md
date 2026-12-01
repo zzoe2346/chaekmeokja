@@ -16,7 +16,7 @@
 ## 결정
 
 - 움직임은 디자인 시스템 `DSMotion.swift` 하나에서만 만든다. 화면과 다른 부품은 곡선 이름이나 숫자를 쓰지 않는다.
-  - 곡선 토큰: `press`(누름, 체크, 칩, 점), `standard`(화면 안 상태 바뀜), `gentle`(옆으로 넘김). 동작 줄이기에서는 `fade`.
+  - 곡선 토큰: `press`(누름, 체크, 칩, 점), `standard`(화면 안 상태 바뀜), `gentle`(옆으로 넘김). 동작 줄이기에서는 `fade`. SEO-211이 더했던 `bounce`는 SEO-227에서 지웠다(아래 "대가와 재검토 조건").
   - 바꾸는 쪽은 `DSMotion.perform { }`, 값을 따르는 쪽은 `.dsAnimation(value:)`, 단계는 `.dsPhaseTransition(...)`.
   - 나타남·사라짐은 `DSTransition`(`fade`, `rise`, `reveal`, `page(forward:)`).
   - 동작 줄이기 처리는 이 도구들이 맡는다. 화면이 갈래를 만들지 않는다.

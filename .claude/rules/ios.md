@@ -14,7 +14,7 @@ paths:
 | 화면 목록 | `Chaekmeokja/DebugOnly/Screen.swift`의 `Screen` enum. `-screen <case>`로 바로 연다 |
 | 화면 동작(완료 기준) | Linear 이슈의 Done when |
 | 색·글자·간격·컴포넌트 | `Packages/DesignSystem`(토큰과 컴포넌트), 컴포넌트 갤러리 |
-| 화면 모양·말투·동작의 디자인 기준 | Claude Design 캔버스 https://claude.ai/artifact/74RvDq63GZ9EouZNxkhZPY (보드 Readme·Behaviors·Voice). 아래 "화면 모양"과 "말"은 그중 코드에 들어간 것이다 |
+| 화면 모양·말투·동작의 디자인 기준 | Claude Design 캔버스 https://claude.ai/artifact/74RvDq63GZ9EouZNxkhZPY (보드 Readme·Behaviors·Voice). 아래 "화면 모양"과 "말"은 그중 코드에 들어간 것이다. 캔버스와 코드가 다르면 코드와 이 파일이 먼저이고, 캔버스는 다음 이슈의 근거다(`docs/README.md` 우선순위) |
 | 주고받는 데이터 | `server/openapi.yaml`(서버가 만든다), 서버 `ErrorCode`(에러 코드), `.claude/rules/server.md` "API 규칙" |
 
 ## 화면 만들기
@@ -42,7 +42,7 @@ paths:
 
 | 무엇 | 쓸 것 |
 | --- | --- |
-| 지금 할 일(다시 해 보기, 설정 열기, 직접 입력하기) | 캡슐 `.dsCapsule()`. 라벨은 아이콘을 붙인 `Label`. 꽉 찬 캡슐(`.filled`)은 그 칸에서 가장 중요한 하나만 |
+| 지금 할 일(다시 해 보기, 설정 열기) | 캡슐 `.dsCapsule()`. 라벨은 아이콘을 붙인 `Label`. 꽉 찬 캡슐(`.filled`)은 그 칸에서 가장 중요한 하나만 |
 | 목록 펼치기·접기 | 목록 끝 줄 `DSDisclosureRow`(이름, 개수, 꺾쇠 ⌄·⌃) |
 | 다른 화면·시트로 가기 | 목록 끝 줄 `DSNavRow`(오른쪽 꺾쇠 ›). 줄 끝 꺾쇠는 `DSChevron` |
 | 덜 쓰는 길(건너뛰기, 직접 입력하기, 실행 취소) | 글자 버튼 `.dsText()`. 아래 막대(`dsBottomBar`)와 토스트·띠 안에서만 |
@@ -62,6 +62,7 @@ paths:
 | 버튼·입력 동작 실패 | 그 버튼이나 칸 곁 `DSInlineError`. 상세에서 지우기 실패와 독서 취소 실패도 여기 |
 | 뒤에서 한 일 실패(토글, 목록 스와이프, 감상 저장) | 토스트(`DSToast`, `.dsToast`) |
 
+- 예외는 Debug 빌드의 입력 알림창 "개발용 로그인"(`SignInView`, `#if DEBUG`) 하나다.
 - 실패 문구는 `ErrorText.message(for:failed:on:)`를 거친다. 연결 실패면 연결 문구("인터넷에 연결되어 있지 않아요")가 나온다. 서버 `message`는 화면에 쓰지 않는다.
 
 ### 말
