@@ -75,6 +75,7 @@ struct BookAddView: View {
                     .autocorrectionDisabled()
             }
         }
+        .dsListBackground()
         .navigationTitle(String(localized: .libraryBookAddTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

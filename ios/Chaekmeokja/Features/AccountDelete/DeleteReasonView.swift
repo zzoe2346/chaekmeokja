@@ -78,6 +78,7 @@ private struct DeleteReasonContent: View {
                 Text(.accountDeleteReasonFooter)
             }
         }
+        .dsListBackground()
         .listStyle(.insetGrouped)
         // 다른 시트·푸시 화면처럼 "취소"는 위 왼쪽, 주 버튼은 아래에 고정(QA13-19).
         .toolbar {

@@ -90,6 +90,7 @@ struct SummaryView: View {
         })
         .padding(.vertical, DSSpacing.s4)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
         if model.showsRecentSentences {
             recentSentences
         }
@@ -120,6 +121,7 @@ struct SummaryView: View {
             .padding(.horizontal, DSSpacing.s4)
             .padding(.top, DSSpacing.s3)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
             Text(SummaryModel.actionsFootnote)
                 .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
@@ -150,6 +152,7 @@ struct SummaryView: View {
             }
             .padding(.horizontal, DSSpacing.s4)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
         }
         .padding(.top, DSSpacing.s3)
     }

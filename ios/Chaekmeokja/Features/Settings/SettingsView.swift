@@ -177,6 +177,7 @@ private struct SettingsContent: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        .dsListBackground()
         .listStyle(.insetGrouped)
         .sheet(
             isPresented: Binding(

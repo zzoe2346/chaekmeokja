@@ -25,22 +25,23 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     /// 책 색 면 위 칩 바탕.
     case onBookFill = "on-book-fill"
 
-    /// 화면 모드와 대비 설정에 따라 바뀌는 색. 시스템 색 토큰은 시스템 색, 커스텀 토큰은 패키지 에셋이다.
+    /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
+    /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다(SEO-249). 대비 증가 값은 캔버스에 없어 앱이 정했다.
     public var uiColor: UIColor {
         switch self {
-        case .bg: .systemGroupedBackground
-        case .surface: .secondarySystemGroupedBackground
-        case .surfaceSunken: .systemGray5
-        case .separator: .separator
-        case .ink, .action: .label
-        case .inkTertiary: .secondaryLabel
-        case .controlOff: .systemGray
-        case .onAction: .systemBackground
         case .onBook: .white
         case .onBookSecondary: .white.withAlphaComponent(0.82)
         case .onBookFill: .white.withAlphaComponent(0.14)
-        case .inkSecondary, .brand, .brandTint, .onBrand, .warning, .warningTint:
-            UIColor(named: rawValue, in: .module, compatibleWith: nil) ?? .label
+        default: UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
+        }
+    }
+
+    /// 에셋 이름. 주 버튼(`action`)은 캔버스대로 brand 초록이다.
+    private var assetName: String {
+        switch self {
+        case .action: DSColorToken.brand.rawValue
+        case .onAction: DSColorToken.onBrand.rawValue
+        default: rawValue
         }
     }
 

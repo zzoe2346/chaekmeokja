@@ -30,6 +30,7 @@ struct ActionEditSheet: View {
                     EditFieldFooter(error: nil, counter: model.editCounterText, isOverLimit: false)
                 }
             }
+            .dsListBackground()
             .navigationTitle(String(localized: .actionSuggestEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

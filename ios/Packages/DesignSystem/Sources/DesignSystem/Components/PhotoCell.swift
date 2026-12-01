@@ -95,6 +95,7 @@ public struct PhotoCell<Thumbnail: View>: View {
             .padding(.vertical, DSSpacing.s3)
             .frame(minHeight: DSSpacing.tapMin)
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .dsCardShadow()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
