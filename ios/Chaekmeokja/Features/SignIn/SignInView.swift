@@ -17,16 +17,29 @@ struct SignInView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
             Spacer()
-            // 앱 아이콘과 같은 그림(인생문장 글자 아이콘). 홈 화면에서 앱으로 이어지게(QA6-07).
-            // 그림 둘레에 비치는 타일 바탕은 브랜드 색. 라이트에서 아이콘 바탕과 같은 초록이다(SEO-205).
+            // 앱 아이콘과 같은 그림(검정 바탕 "인생 / 문장.", SEO-262). 홈 화면에서 앱으로 이어지게(QA6-07).
+            // 그림이 앱 이름이라 이름 글자를 따로 두지 않고, VoiceOver에는 이름을 제목으로 읽힌다.
+            // 그림이 타일 바탕(브랜드 색, SEO-205)보다 사방 1pt 크게 덮어 둥근 가장자리에 초록이 비치지 않는다.
+            // 다크에서는 검정 타일이 바탕에 묻히지 않게 가는 테두리를 두른다.
             DSIconTile(size: DSSize.heroIcon, background: DSColor.brand) {
                 Image("AppLogo")
                     .resizable()
                     .scaledToFit()
+                    .frame(width: DSSize.heroIcon + 2, height: DSSize.heroIcon + 2)
+                    .clipShape(.rect(cornerRadius: DSRadius.lg + 1))
+                    .overlay {
+                        if colorScheme == .dark {
+                            RoundedRectangle(cornerRadius: DSRadius.lg + 1)
+                                .strokeBorder(DSColor.separator, lineWidth: DSStroke.hairline)
+                        }
+                    }
             }
-            Text(.signInAppName)
-                .dsTextStyle(.brandTitle)
+            .accessibilityRepresentation {
+                Text(.signInAppName)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(.signInTagline)
+                .dsTextStyle(.body)
                 .foregroundStyle(DSColor.inkSecondary)
             Spacer()
             if let message = model.errorMessage {

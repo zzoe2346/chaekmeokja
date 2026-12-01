@@ -63,57 +63,54 @@ struct AppRebrandTests {
         }
     }
 
-    /// 아이콘 그림(Done when 3에서 AppLogo가 곧 아이콘 그림)에서 흰 글자가 차지하는 가로 폭을 1024 기준으로 잰다.
+    /// 로그인 로고는 새 아이콘 그림 그대로다(SEO-262). 점 자리는 아이콘 그림(1024) 기준 (825, 767).
     @Test(
-        "SEO-200 V3 아이콘 그림(AppLogo) 가운데 띠 → 흰 글자 가로 폭이 1024 기준 820±12 / 대조군: 같은 크기 #2f6b4f 단색 그림에서는 흰 글자가 없음"
+        "SEO-200 V3 로그인 로고(AppLogo) → 새 아이콘 그림: 네 모서리 #111111, 흰 글자 있음, (825, 767)/1024 자리 초록 #4fa476 점 (SEO-262) / 대조군: #111111 단색 그림에는 흰 글자도 초록 점도 없음"
     )
-    func glyphWidthIs820Of1024() throws {
+    func signInLogoIsTheIcon() throws {
         let logo = try #require(Self.bundleImage("AppLogo", scale: 3))
-        let bitmap = try #require(Bitmap(logo, width: logo.width, height: logo.height))
-        let span = try #require(Self.whiteSpan(in: bitmap), "흰 글자를 찾지 못했다")
-        let width = Double(span.upperBound - span.lowerBound + 1) / Double(bitmap.width) * 1024
-        #expect(abs(width - 820) <= 12, "글자 폭 \(width)")
+        let bitmap = try #require(Bitmap(logo, width: 256, height: 256))
 
-        // 대조군: 흰 글자가 없는 그림은 잴 것이 없다.
-        let solid = Bitmap(filledWith: Self.k7Green, width: bitmap.width, height: bitmap.height)
-        #expect(Self.whiteSpan(in: solid) == nil)
+        for (x, y) in [(2, 2), (253, 2), (2, 253), (253, 253)] {
+            #expect(Self.isNear(bitmap.pixel(x, y), Self.iconBlack), "(\(x), \(y))의 색 \(bitmap.pixel(x, y))")
+        }
+        #expect(Self.count(in: bitmap, near: Self.white) > 0)
+        let dot = bitmap.pixel(825 * 256 / 1024, 767 * 256 / 1024)
+        #expect(Self.isNear(dot, Self.dotGreen), "점 자리 색 \(dot)")
+
+        // 대조군
+        let solid = Bitmap(filledWith: Self.iconBlack, width: 256, height: 256)
+        #expect(Self.count(in: solid, near: Self.white) == 0)
+        #expect(Self.count(in: solid, near: Self.dotGreen) == 0)
     }
 
     // MARK: - Done when 3: 시작·로그인 로고
 
     @Test(
-        "SEO-200 V4 로그인 로고(AppLogo)와 시작 화면 로고(LaunchLogo @2x·@3x) → 64px로 맞추면 서로 같은 그림, 초록(#2f6b4f 계열) 바탕에 흰 글자 / 대조군: #2f6b4f 단색 그림은 다른 그림으로 걸림"
+        "SEO-200 V4 시작 화면 로고(LaunchLogo @2x·@3x) → 라이트는 바탕 투명·먹색 #17201B 글자·초록 #4fa476 점, 다크는 흰 #ECEFEA 글자·초록 점, 화면은 SignInView AppLogo·LaunchingView LaunchLogo (SEO-262) / 대조군: 라이트 그림에는 흰 글자, 다크 그림에는 먹색 글자 없음"
     )
-    func launchAndSignInLogosAreTheIcon() throws {
-        // 화면이 부르는 이름: 로그인은 AppLogo, 시작 화면은 LaunchLogo.
+    func launchLogoIsTheWordmark() throws {
         let signIn = DSSource.code(try Self.read("Chaekmeokja/Features/SignIn/SignInView.swift"))
         #expect(DSSource.count(of: "Image(\"AppLogo\")", in: signIn) == 1)
         let launching = DSSource.code(try Self.read("Chaekmeokja/Features/Launch/LaunchingView.swift"))
         #expect(DSSource.count(of: "\"LaunchLogo\"", in: launching) == 1)
 
-        let appLogo = try #require(Self.bundleImage("AppLogo", scale: 3))
-        let launch2x = try #require(Self.bundleImage("LaunchLogo", scale: 2))
-        let launch3x = try #require(Self.bundleImage("LaunchLogo", scale: 3))
+        for scale in [2.0, 3.0] {
+            let light = try #require(Self.bundleImage("LaunchLogo", scale: scale, style: .light))
+            let dark = try #require(Self.bundleImage("LaunchLogo", scale: scale, style: .dark))
+            let lightMap = try #require(Bitmap(light, width: light.width, height: light.height))
+            let darkMap = try #require(Bitmap(dark, width: dark.width, height: dark.height))
 
-        let side = 64
-        let app = try #require(Bitmap(appLogo, width: side, height: side))
-        let small = try #require(Bitmap(launch2x, width: side, height: side))
-        let large = try #require(Bitmap(launch3x, width: side, height: side))
-        #expect(Self.differingFraction(app, small) <= 0.02, "AppLogo ≠ LaunchLogo@2x")
-        #expect(Self.differingFraction(app, large) <= 0.02, "AppLogo ≠ LaunchLogo@3x")
+            #expect(lightMap.pixel(0, 0).alpha == 0, "@\(scale)x 라이트 모서리 \(lightMap.pixel(0, 0))")
+            #expect(Self.count(in: lightMap, near: Self.ink) > 0, "@\(scale)x 라이트 먹색 글자")
+            #expect(Self.count(in: lightMap, near: Self.dotGreen) > 0, "@\(scale)x 라이트 초록 점")
+            #expect(Self.count(in: darkMap, near: Self.inkDark) > 0, "@\(scale)x 다크 흰 글자")
+            #expect(Self.count(in: darkMap, near: Self.dotGreen) > 0, "@\(scale)x 다크 초록 점")
 
-        // 아이콘 그림인지: 글자 위아래는 초록 바탕, 가운데 띠에는 흰 글자.
-        let full = try #require(Bitmap(appLogo, width: appLogo.width, height: appLogo.height))
-        for (fx, fy) in [(0.5, 0.15), (0.5, 0.85)] {
-            let pixel = full.pixel(Int(Double(full.width) * fx), Int(Double(full.height) * fy))
-            #expect(Self.isK7Green(pixel), "(\(fx), \(fy))의 색 \(pixel)")
+            // 대조군: 두 그림이 서로 바뀌지 않았다.
+            #expect(Self.count(in: lightMap, near: Self.inkDark) == 0, "@\(scale)x 라이트에 흰 글자")
+            #expect(Self.count(in: darkMap, near: Self.ink) == 0, "@\(scale)x 다크에 먹색 글자")
         }
-        #expect(Self.whiteFraction(in: full) >= 0.03, "흰 글자 비율 \(Self.whiteFraction(in: full))")
-
-        // 대조군: 비교가 다른 그림을 가려낸다.
-        let solid = Bitmap(filledWith: Self.k7Green, width: side, height: side)
-        #expect(Self.differingFraction(app, solid) > 0.02)
-        #expect(Self.whiteFraction(in: Bitmap(filledWith: Self.k7Green, width: side, height: side)) == 0)
     }
 
     // MARK: - Done when 4: 화면 문구
@@ -209,15 +206,27 @@ struct AppRebrandTests {
     private static let appTarget = "INFOPLIST_FILE = Config/Info.plist;"
 
     /// K7 바탕색 #2f6b4f.
-    private static let k7Green = RGBA(red: 0x2f, green: 0x6b, blue: 0x4f, alpha: 255)
+    /// 새 아이콘 바탕, 점, 글자 색(SEO-262).
+    private static let iconBlack = RGBA(red: 0x11, green: 0x11, blue: 0x11, alpha: 255)
+    private static let dotGreen = RGBA(red: 0x4f, green: 0xa4, blue: 0x76, alpha: 255)
+    private static let white = RGBA(red: 0xff, green: 0xff, blue: 0xff, alpha: 255)
+    /// 시작 화면 글자 색. 앱 먹색(`ink`) 라이트·다크와 같다.
+    private static let ink = RGBA(red: 0x17, green: 0x20, blue: 0x1b, alpha: 255)
+    private static let inkDark = RGBA(red: 0xec, green: 0xef, blue: 0xea, alpha: 255)
 
     private static func read(_ path: String) throws -> String {
         try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
     }
 
     /// 앱 번들의 에셋 카탈로그 그림. 화면이 실제로 그리는 것과 같다.
-    private static func bundleImage(_ name: String, scale: CGFloat) -> CGImage? {
-        UIImage(named: name, in: .main, compatibleWith: UITraitCollection(displayScale: scale))?.cgImage
+    private static func bundleImage(
+        _ name: String, scale: CGFloat, style: UIUserInterfaceStyle = .light
+    ) -> CGImage? {
+        let traits = UITraitCollection { traits in
+            traits.displayScale = scale
+            traits.userInterfaceStyle = style
+        }
+        return UIImage(named: name, in: .main, compatibleWith: traits)?.cgImage
     }
 
     /// 사전·배열 안의 모든 문자열 값.
@@ -324,64 +333,22 @@ struct AppRebrandTests {
         }
     }
 
-    /// 두 그림(같은 크기)에서 어느 채널이든 48 넘게 다른 픽셀의 비율.
-    private static func differingFraction(_ lhs: Bitmap, _ rhs: Bitmap) -> Double {
-        guard lhs.width == rhs.width, lhs.height == rhs.height else { return 1 }
-        var differing = 0
-        for y in 0..<lhs.height {
-            for x in 0..<lhs.width {
-                let left = lhs.pixel(x, y)
-                let right = rhs.pixel(x, y)
-                let diff = max(
-                    abs(left.red - right.red), abs(left.green - right.green), abs(left.blue - right.blue),
-                    abs(left.alpha - right.alpha))
-                if diff > 48 {
-                    differing += 1
-                }
-            }
-        }
-        return Double(differing) / Double(lhs.width * lhs.height)
-    }
-
-    /// 불투명하고 #2f6b4f에서 채널마다 72 안, 초록이 가장 센 색.
-    private static func isK7Green(_ pixel: RGBA) -> Bool {
+    /// 불투명하고 채널마다 `color`에서 24 안인 색.
+    private static func isNear(_ pixel: RGBA, _ color: RGBA) -> Bool {
         pixel.alpha >= 240
-            && abs(pixel.red - k7Green.red) <= 72
-            && abs(pixel.green - k7Green.green) <= 72
-            && abs(pixel.blue - k7Green.blue) <= 72
-            && pixel.green > pixel.red && pixel.green > pixel.blue
+            && abs(pixel.red - color.red) <= 24
+            && abs(pixel.green - color.green) <= 24
+            && abs(pixel.blue - color.blue) <= 24
     }
 
-    private static func isWhite(_ pixel: RGBA, threshold: Int) -> Bool {
-        pixel.alpha >= 240 && pixel.red >= threshold && pixel.green >= threshold && pixel.blue >= threshold
-    }
-
-    /// 가운데 띠(세로 30~70%)에서 거의 흰(235 이상) 픽셀의 비율.
-    private static func whiteFraction(in bitmap: Bitmap) -> Double {
-        let rows = Int(Double(bitmap.height) * 0.3)..<Int(Double(bitmap.height) * 0.7)
-        var white = 0
-        for y in rows {
-            for x in 0..<bitmap.width where isWhite(bitmap.pixel(x, y), threshold: 235) {
-                white += 1
+    /// `color`에 가까운 픽셀 수.
+    private static func count(in bitmap: Bitmap, near color: RGBA) -> Int {
+        var count = 0
+        for y in 0..<bitmap.height {
+            for x in 0..<bitmap.width where isNear(bitmap.pixel(x, y), color) {
+                count += 1
             }
         }
-        return Double(white) / Double(max(rows.count * bitmap.width, 1))
-    }
-
-    /// 가운데 띠(세로 25~75%, 가장자리 2% 뺌)에서 흰(200 이상) 픽셀이 있는 가장 왼쪽·오른쪽 열.
-    private static func whiteSpan(in bitmap: Bitmap) -> ClosedRange<Int>? {
-        let rows = Int(Double(bitmap.height) * 0.25)..<Int(Double(bitmap.height) * 0.75)
-        let columns = Int(Double(bitmap.width) * 0.02)..<Int(Double(bitmap.width) * 0.98)
-        var left: Int?
-        var right: Int?
-        for x in columns {
-            for y in rows where isWhite(bitmap.pixel(x, y), threshold: 200) {
-                left = min(left ?? x, x)
-                right = max(right ?? x, x)
-                break
-            }
-        }
-        guard let left, let right else { return nil }
-        return left...right
+        return count
     }
 }
