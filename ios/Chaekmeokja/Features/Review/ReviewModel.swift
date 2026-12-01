@@ -122,7 +122,6 @@ final class ReviewModel {
     /// 넘겨 볼 사진: 서버 사진 중 `registered`를 뺀 것, `shotOrder` 순.
     private(set) var photos: [ReviewPhoto] = []
     private(set) var index = 0
-    private(set) var uploadBannerText: String?
     private(set) var progress: ReviewProgress?
     private(set) var message: String?
     /// 원본 보기에서 쪽수 저장이 실패했을 때 그 시트 안에 보이는 문구. 뒤 화면의 `message`와 따로 둔다.
@@ -140,6 +139,10 @@ final class ReviewModel {
 
     private var selections: [String: PhotoSelection] = [:]
     private var pendingUploads = 0
+    /// 띠 끝의 올리는 중 칸 수. 다시 찍어 올리는 사진은 제자리 칸이 올리는 중이라 빼고 센다.
+    private var tailUploads = 0
+    /// 다 읽음·못 읽음 상태일 때 화면에 띄운 사진. 열 때와 "다음 사진"이 아직 안 본 사진을 먼저 고른다.
+    private var seenPhotoIds: Set<String> = []
     private var etag: String?
     private var pollAfterMs: Int?
     private var lastFetchedAt: Date?
@@ -229,17 +232,38 @@ final class ReviewModel {
         photos.isEmpty ? "" : "\(index + 1) / \(photos.count)"
     }
 
-    /// "소화 중" 띠에 넘길 소화한 장 수. 다 소화했으면 nil.
-    var digestProgress: ReviewDigestProgress? {
-        let total = photos.count
-        let done = photos.filter { [.ready, .lowOcr, .failed].contains($0.status) }.count
-        guard total > 0, done < total else { return nil }
-        return ReviewDigestProgress(done: done, total: total)
+    /// 맨 위 사진 띠. 사진마다 한 칸(넘겨 볼 순서), 그 뒤에 이 기기에서 올리는 중인 사진 수만큼 칸.
+    var stripCells: [ReviewStripCell] {
+        var cells = photos.enumerated().map { offset, photo in
+            ReviewStripCell(
+                id: photo.photoId, order: offset + 1, photoId: photo.photoId, status: stripStatus(photo),
+                isCurrent: offset == index)
+        }
+        for number in 0..<tailUploads {
+            cells.append(
+                ReviewStripCell(
+                    id: "upload-\(number + 1)", order: photos.count + number + 1, photoId: nil, status: .uploading,
+                    isCurrent: false))
+        }
+        return cells
     }
 
-    /// "소화 중" 띠의 "N장 중 M장". 다 소화했으면 nil.
-    var progressText: String? {
-        digestProgress.map { String(localized: .reviewDigestProgress($0.total, $0.done)) }
+    private func stripStatus(_ photo: ReviewPhoto) -> ReviewStripStatus {
+        if isReplacing(photoId: photo.photoId) { return .uploading }
+        switch photo.status {
+        case .ready: return .done
+        case .lowOcr, .failed: return .unreadable
+        case .queued, .processing, .registered, .unknown: return .reading
+        }
+    }
+
+    /// 못 읽은 지금 사진의 아래 막대가 "다시 찍기 · 직접 입력하기 · 건너뛰기"인지.
+    /// 직접 쓴 문장이 생기거나 건너뛰면 평소 막대(이전 + 다음 사진)로 돌아간다.
+    var showsUnreadableBar: Bool {
+        guard let photo = current, photo.status == .lowOcr || photo.status == .failed,
+            !isReplacing(photoId: photo.photoId), let selection = selections[photo.photoId]
+        else { return false }
+        return selection.manualTexts.isEmpty && !selection.skipped
     }
 
     private var hasDigesting: Bool {
@@ -269,9 +293,30 @@ final class ReviewModel {
 
     var nextButtonText: String {
         // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
-        if photos.isEmpty { return String(localized: .reviewFinish) }
         // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다(QA13-13).
-        return index >= photos.count - 1 ? String(localized: .reviewFinish) : String(localized: .reviewNextPhoto)
+        isLastStep ? String(localized: .reviewFinish) : String(localized: .reviewNextPhoto)
+    }
+
+    /// 갈 다음 사진이 없어 주 버튼이 "마치기"인지.
+    var isLastStep: Bool {
+        nextIndex == nil
+    }
+
+    /// "다음 사진"이 갈 자리. 다 읽음·못 읽음 사진 중 아직 안 본 첫 사진, 없으면 바로 다음 자리.
+    private var nextIndex: Int? {
+        if let unseen = firstUnseenIndex(excluding: index) { return unseen }
+        return index < photos.count - 1 ? index + 1 : nil
+    }
+
+    private func firstUnseenIndex(excluding excluded: Int?) -> Int? {
+        photos.indices.first { offset in
+            offset != excluded && Self.isSelectable(photos[offset]) && !seenPhotoIds.contains(photos[offset].photoId)
+        }
+    }
+
+    private func markCurrentSeen() {
+        guard let photo = current, Self.isSelectable(photo) else { return }
+        seenPhotoIds.insert(photo.photoId)
     }
 
     var showsKeySentences: Bool {
@@ -292,6 +337,8 @@ final class ReviewModel {
         isVisible = true
         await refreshUploads()
         await fetch(conditional: false)
+        // 다시 찍어 올리는 사진은 목록을 받은 뒤에야 자리를 안다. 띠가 처음부터 그 자리를 올리는 중으로 보이게.
+        await refreshUploads(allowRefetch: false)
     }
 
     func retry() async {
@@ -330,6 +377,10 @@ final class ReviewModel {
     }
 
     func refreshUploads() async {
+        await refreshUploads(allowRefetch: true)
+    }
+
+    private func refreshUploads(allowRefetch: Bool) async {
         refreshGeneration += 1
         let generation = refreshGeneration
         let pending = await uploadQueue?.pendingCount(sessionId: sessionId) ?? 0
@@ -337,12 +388,14 @@ final class ReviewModel {
         let listed = Set(photos.map(\.photoId))
         var found: [String: URL] = [:]
         var refetch = false
+        var replacingPending = 0
         if let uploadQueue {
             for meta in await uploadQueue.items() where meta.sessionId == sessionId {
                 guard let replaced = meta.replacesPhotoId, listed.contains(replaced) else { continue }
                 found[replaced] = await uploadQueue.photoDirectory(key: meta.key)
                     .appending(path: UploadQueue.photoFile)
-                if meta.state == .uploaded, !refetchedReplacementKeys.contains(meta.key) {
+                if meta.state != .uploaded { replacingPending += 1 }
+                if allowRefetch, meta.state == .uploaded, !refetchedReplacementKeys.contains(meta.key) {
                     refetchedReplacementKeys.insert(meta.key)
                     refetch = true
                 }
@@ -350,7 +403,7 @@ final class ReviewModel {
         }
         guard generation == refreshGeneration else { return }
         pendingUploads = pending
-        uploadBannerText = pending > 0 ? String(localized: .reviewUploadingCount(pending)) : nil
+        tailUploads = max(pending - replacingPending, 0)
         replacements = found
         // 다 올라갔으면 pollAfterMs가 없어도 목록을 한 번 받아 새 사진으로 바꾼다.
         if refetch, loadState == .loaded { await fetch(conditional: false) }
@@ -430,9 +483,14 @@ final class ReviewModel {
         }
         if let currentId, let found = photos.firstIndex(where: { $0.photoId == currentId }) {
             index = found
+        } else if currentId == nil {
+            // 열 때: 다 읽은(또는 못 읽은) 사진 중 아직 안 본 첫 사진. 모두 읽는 중이면 1번째 사진.
+            index = firstUnseenIndex(excluding: nil) ?? 0
         } else {
             index = min(index, max(photos.count - 1, 0))
         }
+        // 보던 사진이 이제 다 읽혔으면 본 사진으로 친다.
+        markCurrentSeen()
     }
 
     private static func isSelectable(_ photo: ReviewPhoto) -> Bool {
@@ -443,14 +501,19 @@ final class ReviewModel {
 
     func showNext() {
         guard index < photos.count - 1 else { return }
-        leaveCurrent()
-        index += 1
+        move(to: index + 1)
     }
 
     func showPrevious() {
         guard index > 0 else { return }
+        move(to: index - 1)
+    }
+
+    private func move(to target: Int) {
+        guard photos.indices.contains(target), target != index else { return }
         leaveCurrent()
-        index -= 1
+        index = target
+        markCurrentSeen()
     }
 
     /// 사진을 떠날 때. 나눈 기록은 버리고 범위만 남긴다(REV-05).
@@ -777,12 +840,22 @@ final class ReviewModel {
 
     func next() async {
         guard !isSaving, !isCompleting else { return }
-        if index >= photos.count - 1 {
+        guard nextIndex != nil else {
             await complete()
             return
         }
-        guard await saveCurrent() == .saved else { return }
-        showNext()
+        guard await saveCurrent() == .saved, let target = nextIndex else { return }
+        move(to: target)
+    }
+
+    /// 사진 띠의 칸을 눌렀을 때. 지금 사진을 저장한 뒤 그 사진으로 간다.
+    func select(photoId: String) async {
+        guard !isSaving, !isCompleting, current?.photoId != photoId,
+            photos.contains(where: { $0.photoId == photoId })
+        else { return }
+        guard await saveCurrent() == .saved, let target = photos.firstIndex(where: { $0.photoId == photoId })
+        else { return }
+        move(to: target)
     }
 
     func previous() async {
@@ -799,7 +872,7 @@ final class ReviewModel {
         selection.ranges = []
         selection.manualTexts = []
         guard await saveCurrent(overriding: selection) == .saved else { return }
-        showNext()
+        if let target = nextIndex { move(to: target) }
     }
 
     func closeReview() async {
@@ -845,7 +918,7 @@ final class ReviewModel {
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)
             onClose()
         } catch {
-            message = ErrorText.retryLater
+            message = ErrorText.failed(.complete)
         }
     }
 
@@ -881,8 +954,37 @@ enum ReviewEmptyState: Equatable {
     }
 }
 
-/// 되짚어 보기 "소화 중" 띠의 소화한 장 수와 전체 장 수.
-struct ReviewDigestProgress: Equatable {
-    let done: Int
-    let total: Int
+/// 사진 띠 칸의 상태.
+enum ReviewStripStatus: Equatable {
+    case done
+    case reading
+    case unreadable
+    case uploading
+
+    var text: String {
+        switch self {
+        case .done: String(localized: .reviewStripDone)
+        case .reading: String(localized: .reviewStripReading)
+        case .unreadable: String(localized: .reviewStripUnreadable)
+        case .uploading: String(localized: .reviewStripUploading)
+        }
+    }
+}
+
+/// 사진 띠의 칸 하나. 올리는 중 끝 칸은 `photoId`가 없어 누를 수 없다.
+struct ReviewStripCell: Identifiable, Equatable {
+    /// 사진은 photoId, 올리는 중 칸은 "upload-<n>".
+    let id: String
+    /// 띠 자리, 1부터.
+    let order: Int
+    let photoId: String?
+    let status: ReviewStripStatus
+    let isCurrent: Bool
+
+    var isSelectable: Bool { photoId != nil }
+
+    /// VoiceOver가 읽는 "2번째 사진, 다 읽음".
+    var accessibilityLabel: String {
+        String(localized: .reviewStripCell(order, status.text))
+    }
 }

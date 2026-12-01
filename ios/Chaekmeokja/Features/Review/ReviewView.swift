@@ -91,7 +91,8 @@ struct ReviewView: View {
     private var loaded: some View {
         VStack(spacing: 0) {
             stepIndicator
-            banners
+            // 사진마다 상태를 보이는 띠. 읽는 중, 못 읽음, 올리는 중 모두 같은 자리다.
+            photoStrip
             ScrollView {
                 if let empty = model.emptyState {
                     // 넘겨 볼 사진이 없으면 이유와 할 일을 알린다(QA4-03).
@@ -99,8 +100,7 @@ struct ReviewView: View {
                         .padding(.top, DSSpacing.s8)
                 } else if let photo = model.current {
                     VStack(alignment: .leading, spacing: DSSpacing.s4) {
-                        photoCard(photo)
-                        sentences(photo)
+                        photoContent(photo)
                     }
                     .padding(DSSpacing.s4)
                 }
@@ -112,7 +112,9 @@ struct ReviewView: View {
             )
             .accessibilityAction(named: Text(.reviewPreviousPhoto)) { Task { await model.previous() } }
             // 이전·다음(마치기)은 아래 버튼 자리(`DSBottomBar`)에 둔다. 버튼 글이 바뀌면 같이 움직인다.
-            .dsBottomBar(animating: model.nextButtonText) { bottom }
+            .dsBottomBar(animating: BarState(next: model.nextButtonText, unreadable: model.showsUnreadableBar)) {
+                bottom
+            }
         }
     }
 
@@ -136,25 +138,36 @@ struct ReviewView: View {
         }
     }
 
+    /// 맨 위 사진 띠(`PhotoStrip`). 칸을 누르면 지금 사진을 저장하고 그 사진으로 간다.
     @ViewBuilder
-    private var banners: some View {
-        if let upload = model.uploadBannerText {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(upload).dsTextStyle(.body).fontWeight(.semibold)
-                Text(.reviewUploadBannerDetail)
-                    .dsTextStyle(.note)
-                    .foregroundStyle(DSColor.inkSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DSSpacing.s3)
-            .background(DSColor.warningTint)
+    private var photoStrip: some View {
+        let cells = model.stripCells
+        if !cells.isEmpty {
+            let photoIds = Set(cells.compactMap(\.photoId))
+            PhotoStrip(
+                items: cells.map { cell in
+                    PhotoStripItem(
+                        id: cell.id, status: Self.stripStatus(cell.status), isCurrent: cell.isCurrent,
+                        isEnabled: cell.isSelectable && !model.isSaving && !model.isCompleting,
+                        accessibilityLabel: cell.accessibilityLabel)
+                },
+                onSelect: { id in Task { await model.select(photoId: id) } },
+                thumbnail: { item in
+                    if photoIds.contains(item.id) {
+                        ReviewThumbnail(model: model, photoId: item.id)
+                    }
+                }
+            )
+            .padding(.bottom, DSSpacing.s2)
         }
-        if let progress = model.digestProgress {
-            ProgressBanner(done: progress.done, total: progress.total, title: String(localized: .reviewDigestTitle)) {
-                total, shown in String(localized: .reviewDigestProgress(total, shown))
-            }
-            .padding(.horizontal, DSSpacing.s4)
-            .padding(.top, DSSpacing.s2)
+    }
+
+    private static func stripStatus(_ status: ReviewStripStatus) -> PhotoStripStatus {
+        switch status {
+        case .done: .done
+        case .reading: .reading
+        case .unreadable: .unreadable
+        case .uploading: .uploading
         }
     }
 
@@ -168,64 +181,78 @@ struct ReviewView: View {
             orderText: String(localized: .reviewPhotoOrder(photo.shotOrder)),
             hint: String(localized: .reviewOpenOriginalHint),
             thumbnailSize: Self.thumbnailSize,
-            onTap: {
-                Task {
-                    if let data = await model.originalImage(photoId: photo.photoId), let image = UIImage(data: data) {
-                        original = OriginalImage(photoId: photo.photoId, image: image)
-                    }
-                }
-            },
+            onTap: { openOriginal(photo.photoId) },
             thumbnail: { ReviewThumbnail(model: model, photoId: photo.photoId) }
         )
     }
 
+    private func openOriginal(_ photoId: String) {
+        Task {
+            if let data = await model.originalImage(photoId: photoId), let image = UIImage(data: data) {
+                original = OriginalImage(photoId: photoId, image: image)
+            }
+        }
+    }
+
+    /// 사진 한 장의 본문. 못 읽은 사진은 흐린 미리보기, 그 밖은 사진 줄과 문장.
     @ViewBuilder
-    private func sentences(_ photo: ReviewPhoto) -> some View {
+    private func photoContent(_ photo: ReviewPhoto) -> some View {
         if model.isReplacing(photoId: photo.photoId) {
             // 다시 찍은 사진이 등록될 때까지(REV-08).
+            photoCard(photo)
             Text(.reviewEmptyUploadingTitle)
                 .dsTextStyle(.body)
                 .foregroundStyle(DSColor.inkSecondary)
+        } else if photo.status == .lowOcr || photo.status == .failed {
+            unreadable(photo)
         } else {
+            photoCard(photo)
             photoSentences(photo)
         }
+    }
+
+    /// 못 읽은 사진(REV-08). 흐린 사진을 크게 보여 이유를 바로 보인다. 할 일은 아래 막대에 둔다.
+    private func unreadable(_ photo: ReviewPhoto) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s3) {
+            PagePreview(
+                style: .blurred, accessibilityLabel: String(localized: .reviewOpenOriginalHint),
+                onTap: { openOriginal(photo.photoId) }
+            ) {
+                ReviewThumbnail(model: model, photoId: photo.photoId)
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(.reviewUnreadableTitle).dsTextStyle(.itemTitle)
+                Text(.reviewUnreadableMessage)
+                    .dsTextStyle(.body)
+                    .foregroundStyle(DSColor.inkSecondary)
+                Text(unreadableMeta(photo))
+                    .dsTextStyle(.meta)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+            .padding(.horizontal, DSSpacing.s1)
+            manualRows(photo)
+        }
+    }
+
+    private func unreadableMeta(_ photo: ReviewPhoto) -> String {
+        guard let page = photo.pageNumber else { return String(localized: .reviewPhotoOrder(photo.shotOrder)) }
+        return String(localized: .reviewUnreadableMeta(String(page), photo.shotOrder))
     }
 
     @ViewBuilder
     private func photoSentences(_ photo: ReviewPhoto) -> some View {
         switch photo.status {
         case .queued, .processing, .registered, .unknown:
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            // 읽는 중: 작은 돌림표 한 줄. 다 읽으면 이 자리에 문장이 올라온다.
+            HStack(spacing: DSSpacing.s2) {
+                ProgressView().controlSize(.small)
                 Text(.reviewDigesting).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-                ForEach(0..<3, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: DSRadius.sm)
-                        .fill(DSColor.surfaceSunken)
-                        .frame(height: DSSpacing.tapMin)
-                }
             }
+            .padding(.vertical, DSSpacing.s2)
+            .accessibilityElement(children: .combine)
         case .lowOcr, .failed:
-            VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                WarningCard(
-                    kind: .unreadable,
-                    copy: WarningCard.Copy(
-                        title: String(localized: .reviewUnreadableTitle),
-                        message: String(localized: .reviewUnreadableMessage),
-                        primaryTitle: String(localized: .reviewRetake),
-                        secondaryTitles: [
-                            .typeManually: String(localized: .reviewManualInput), .skip: String(localized: .reviewSkip),
-                        ]),
-                    disabledSecondaries: model.canAddManualText ? [] : [.typeManually],
-                    onPrimary: { model.retake() },
-                    onSecondary: { secondary in
-                        switch secondary {
-                        case .typeManually: startManualInput()
-                        case .skip: Task { await model.skip() }
-                        case .useAsIs: break
-                        }
-                    }
-                )
-                manualRows(photo)
-            }
+            // 못 읽은 사진은 `unreadable(_:)`이 그린다.
+            EmptyView()
         case .ready:
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 if model.isShowingOtherSentences {
@@ -259,12 +286,14 @@ struct ReviewView: View {
                         }
                         .transition(Self.rowTransition)
                     }
+                    // 목록 끝 펼침 줄(SEO-228). 펴면 "이 페이지의 문장" 목록과 "접기".
                     if photo.otherSentenceCount > 0 {
-                        Button(String(localized: .reviewOtherSentences(photo.otherSentenceCount))) {
+                        DSDisclosureRow(
+                            String(localized: .reviewOtherSentences(photo.otherSentenceCount)), isExpanded: false
+                        ) {
                             Task { await model.showOtherSentences() }
                         }
                         .dsTextStyle(.body)
-                        .dsText()
                     }
                 }
                 manualRows(photo)
@@ -292,11 +321,15 @@ struct ReviewView: View {
         manualEdit = ManualEdit(index: nil)
     }
 
+    /// 본문 안 "직접 입력하기"는 옅은 캡슐(SEO-228).
     private var manualInputButton: some View {
-        Button(String(localized: .reviewManualInput)) { startManualInput() }
-            .dsTextStyle(.body)
-            .dsText()
-            .disabled(!model.canAddManualText)
+        Button {
+            startManualInput()
+        } label: {
+            Label(String(localized: .reviewManualInput), systemImage: "square.and.pencil")
+        }
+        .dsCapsule()
+        .disabled(!model.canAddManualText)
     }
 
     @ViewBuilder
@@ -458,12 +491,43 @@ struct ReviewView: View {
             if let message = model.message {
                 DSInlineError(message, alignment: .center)
             }
-            if let hint = model.completeHint, model.index >= model.photos.count - 1 {
-                DSBottomBarNote(hint)
-            }
+            // ✕ 저장이 실패했을 때. 어느 막대에서든 보인다.
             if model.showsCloseWithoutSaving {
                 Button(String(localized: .reviewCloseWithoutSaving)) { model.closeWithoutSaving() }
                     .dsSecondary()
+            }
+            if model.showsUnreadableBar {
+                unreadableBar
+            } else {
+                stepBar
+            }
+        }
+    }
+
+    /// 못 읽은 사진의 아래 막대. 주 버튼은 "다시 찍기" 하나, 고를 것은 글자 버튼으로.
+    @ViewBuilder
+    private var unreadableBar: some View {
+        let busy = model.isSaving || model.isCompleting
+        Button(String(localized: .reviewRetake)) { model.retake() }
+            .dsPrimary(fullWidth: true)
+            .disabled(busy)
+        HStack(spacing: DSSpacing.s6) {
+            Button(String(localized: .reviewManualInput)) { startManualInput() }
+                .dsText()
+                .disabled(busy || !model.canAddManualText)
+            Button(String(localized: .reviewSkip)) { Task { await model.skip() } }
+                .dsText()
+                .disabled(busy)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// 평소 아래 막대. 이전 + 다음 사진(마지막이면 마치기).
+    @ViewBuilder
+    private var stepBar: some View {
+        Group {
+            if let hint = model.completeHint, model.isLastStep {
+                DSBottomBarNote(hint)
             }
             HStack(spacing: DSSpacing.s2) {
                 // 밀어 넘기기만으로는 앞 사진을 찾기 어렵다. 보이는 버튼도 둔다.
@@ -480,12 +544,16 @@ struct ReviewView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .dsPrimary()
-                .disabled(
-                    model.isSaving || model.isCompleting
-                        || (model.index >= model.photos.count - 1 && !model.canComplete))
+                .disabled(model.isSaving || model.isCompleting || (model.isLastStep && !model.canComplete))
             }
         }
     }
+}
+
+/// 아래 막대가 바뀌는 값. 버튼 글이나 배치가 바뀌면 같이 움직인다.
+private struct BarState: Equatable {
+    let next: String
+    let unreadable: Bool
 }
 
 /// 기기 사진이 있으면 그것, 없으면 원본을 받아 쓴다.

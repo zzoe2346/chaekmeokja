@@ -193,7 +193,7 @@
                     component: "PhotoCell",
                     cells: [
                         Cell("쪽 있음") {
-                            PhotoCell(thumbnail: nil, pageText: "132쪽", orderText: "1번째 사진", hint: "탭하면 원본 보기")
+                            PhotoCell(thumbnail: nil, pageText: "132쪽", orderText: "1번째 사진", hint: "원본 보기")
                         },
                         Cell("쪽 모름") {
                             PhotoCell(
@@ -202,13 +202,42 @@
                     ]
                 ),
                 Section(
-                    component: "ProgressBanner",
+                    component: "PhotoStrip",
                     cells: [
-                        Cell("처리 중") {
-                            ProgressBanner(done: 2, total: 3, title: "소화 중") { total, shown in "\(total)장 중 \(shown)장" }
+                        Cell("상태 넷, 지금 사진 2번째") {
+                            PhotoStrip(
+                                items: [
+                                    PhotoStripItem(
+                                        id: "1", status: .done, isCurrent: false, accessibilityLabel: "1번째 사진, 다 읽음"),
+                                    PhotoStripItem(
+                                        id: "2", status: .done, isCurrent: true, accessibilityLabel: "2번째 사진, 다 읽음"),
+                                    .init(
+                                        id: "3", status: .unreadable, isCurrent: false,
+                                        accessibilityLabel: "3번째 사진, 못 읽음"),
+                                    .init(
+                                        id: "4", status: .reading, isCurrent: false, accessibilityLabel: "4번째 사진, 읽는 중"),
+                                    PhotoStripItem(
+                                        id: "5", status: .uploading, isCurrent: false, isEnabled: false,
+                                        accessibilityLabel: "5번째 사진, 올리는 중"),
+                                ],
+                                onSelect: { _ in },
+                                thumbnail: { item in
+                                    item.status == .uploading ? Color.clear : DSColor.separator
+                                }
+                            )
+                        }
+                    ]
+                ),
+                Section(
+                    component: "PagePreview",
+                    cells: [
+                        Cell("기본") {
+                            PagePreview(accessibilityLabel: "원본 보기", onTap: {}) { DSColor.separator }
                         },
-                        Cell("모두 끝남(보이지 않음)") {
-                            ProgressBanner(done: 3, total: 3, title: "소화 중") { total, shown in "\(total)장 중 \(shown)장" }
+                        Cell("못 읽음(흐림)") {
+                            PagePreview(style: .blurred, accessibilityLabel: "원본 보기", onTap: {}) {
+                                Image(systemName: "doc.text").resizable().scaledToFit().padding(DSSpacing.s8)
+                            }
                         },
                     ]
                 ),
