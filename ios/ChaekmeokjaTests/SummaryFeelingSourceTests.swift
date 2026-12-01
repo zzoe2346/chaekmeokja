@@ -43,7 +43,8 @@ struct SummaryFeelingSourceTests {
         let highlight = try Self.code("Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift")
         #expect(
             DSSource.callCount(of: "SentenceText", in: highlight)
-                + DSSource.regexCount(of: #"\.sentenceStyle\("#, in: highlight) >= 1)
+                + DSSource.regexCount(of: #"\.sentenceStyle\("#, in: highlight)
+                + DSSource.callCount(of: "SentenceCard", in: highlight) >= 1)
     }
 
     @Test(
