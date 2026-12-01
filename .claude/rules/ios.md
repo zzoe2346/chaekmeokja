@@ -14,6 +14,7 @@ paths:
 | 화면 목록 | `Chaekmeokja/DebugOnly/Screen.swift`의 `Screen` enum. `-screen <case>`로 바로 연다 |
 | 화면 동작(완료 기준) | Linear 이슈의 Done when |
 | 색·글자·간격·컴포넌트 | `Packages/DesignSystem`(토큰과 컴포넌트), 컴포넌트 갤러리 |
+| 화면 모양·말투·동작의 디자인 기준 | Claude Design 캔버스 https://claude.ai/artifact/74RvDq63GZ9EouZNxkhZPY (보드 Readme·Behaviors·Voice). 아래 "화면 모양"과 "말"은 그중 코드에 들어간 것이다. 캔버스와 코드가 다르면 코드와 이 파일이 먼저이고, 캔버스는 다음 이슈의 근거다(`docs/README.md` 우선순위) |
 | 주고받는 데이터 | `server/openapi.yaml`(서버가 만든다), 서버 `ErrorCode`(에러 코드), `.claude/rules/server.md` "API 규칙" |
 
 ## 화면 만들기
@@ -22,9 +23,63 @@ paths:
 - 화면보다 컴포넌트(`DesignSystem` 패키지)를 먼저 만들고 화면에서 쓴다.
 - 시스템 글꼴, 시스템 시맨틱 색, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 시안의 색 값을 하드코딩하지 않는다. 강조색은 AccentColor.
 - 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막고, 아직 옮기지 않은 파일만 `pending`에 둔다. `pending`은 줄기만 한다.
-- 예외로 사용자가 먹은 문장 본문(highlight)만 본명조(`DSFont`)로 그린다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
+- 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
 - 화면 문구에는 중앙점을 쓰지 않는다. 화면에서는 "해보기", 코드에서는 `action`.
 - 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다.
+
+## 화면 모양
+
+디자인 반영(SEO-227~235) 뒤의 모양이다. 옛 모양(탭 제목 그림, 본문 글자 버튼, 실패 알림창, 옛 말)으로 되돌리지 않는다.
+
+| 무엇 | 쓸 것 | 막는 테스트 |
+| --- | --- | --- |
+| 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
+| 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 캔버스는 바탕을 종이색 `paper`로 정했지만 아직 토큰이 없다(지금 `bg`는 시스템 `systemGroupedBackground`). 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
+| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다 | |
+| 책 색 면 | `BookTintHeader`는 책 상세 머리에만 | |
+
+### 본문 버튼
+
+| 무엇 | 쓸 것 |
+| --- | --- |
+| 지금 할 일(다시 해 보기, 설정 열기) | 캡슐 `.dsCapsule()`. 라벨은 아이콘을 붙인 `Label`. 꽉 찬 캡슐(`.filled`)은 그 칸에서 가장 중요한 하나만 |
+| 목록 펼치기·접기 | 목록 끝 줄 `DSDisclosureRow`(이름, 개수, 꺾쇠 ⌄·⌃) |
+| 다른 화면·시트로 가기 | 목록 끝 줄 `DSNavRow`(오른쪽 꺾쇠 ›). 줄 끝 꺾쇠는 `DSChevron` |
+| 덜 쓰는 길(건너뛰기, 직접 입력하기, 실행 취소) | 글자 버튼 `.dsText()`. 아래 막대(`dsBottomBar`)와 토스트·띠 안에서만 |
+
+- 본문에 강조색 글자만 있는 버튼("책 보기", "N개 더 보기")을 새로 만들지 않는다. `CapsuleScreensSourceTests`가 옮긴 화면을 본다.
+- 지금 남은 예외는 두 곳이다. 새로 더하지 않는다: 내 문장 탭 위 책 거르기 풀다운(`MySentencesView.bookChip`), 되짚어 보기 다른 문장 머리의 "접기"(`ReviewView.otherSentenceList`).
+
+### 알림창과 오류
+
+알림창(`.alert`, 버리기의 `.confirmationDialog`)은 두 가지만 쓴다. 서버·연결 실패는 알림창으로 띄우지 않고 화면 안에 보인다.
+
+| 무엇 | 쓸 것 |
+| --- | --- |
+| 확인 | 되돌릴 수 없는 일 전(지우기, 버리기, 로그아웃, 독서 취소, 계정 지우기). "취소" + destructive 동사. 독서 취소만 "계속 읽기" + "취소하고 지우기"("취소"가 겹쳐서) |
+| 막힘 안내 | 지금 할 수 없는 이유(사진 한도, 올리는 중 로그아웃, 열린 독서가 있는 책 지우기, 메일 계정 없음). "닫기" + 있으면 다음 할 일 하나 |
+| 화면 전체를 못 불러옴 | `LoadFailedState`(제목, 본문, "다시 해 보기") |
+| 버튼·입력 동작 실패 | 그 버튼이나 칸 곁 `DSInlineError`. 상세에서 지우기 실패와 독서 취소 실패도 여기 |
+| 뒤에서 한 일 실패(토글, 목록 스와이프, 감상 저장) | 토스트(`DSToast`, `.dsToast`) |
+
+- 예외는 Debug 빌드의 입력 알림창 "개발용 로그인"(`SignInView`, `#if DEBUG`) 하나다.
+- 실패 문구는 `ErrorText.message(for:failed:on:)`를 거친다. 연결 실패면 연결 문구("인터넷에 연결되어 있지 않아요")가 나온다. 서버 `message`는 화면에 쓰지 않는다.
+
+### 말
+
+- 문구 원본은 `Localizable.xcstrings`(ko). 같은 말은 키 하나.
+- 앱 이름은 "인생문장"(붙여 씀). 코드 이름(`Chaekmeokja`, 번들 ID)은 그대로다.
+- 쓰지 않는 옛 말. 카탈로그 ko 값에 다시 넣지 않는다(`RemainingCopyTests`, `ReviewStripCopyTests`가 일부를 막는다).
+
+| 옛 말 | 지금 말 |
+| --- | --- |
+| 먹은 문장, 오늘 먹은 문장 | 남긴 문장, 이번 독서에서 남긴 문장 |
+| 소화 중이에요, 소화가 끝나면 | 표시한 문장을 찾고 있어요, 다 읽으면 |
+| 오늘의 독서 | 이번 독서("오늘의 문장"과 날짜 줄 "오늘"은 된다) |
+| 이번 독서 사진 N장, N번째 사진이에요 | 사진 N장, N번째 사진 |
+| 탭해서 원본 보기 | 원본 보기 |
+| 해보기를 만들고 있어요 | 해볼 것을 고르고 있어요 |
+| 책먹자(화면 문구의 앱 이름) | 인생문장 |
 
 ## 앱이 책임지는 것
 
@@ -42,7 +97,7 @@ paths:
 | 무엇 | 정한 것 | 근거 |
 | --- | --- | --- |
 | 최소 iOS | 26.0. Liquid Glass를 `if #available` 없이 쓴다 | ADR 0027 |
-| 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "책먹자". Debug는 `com.chaekmeokja.app.dev`, "책먹자 개발"이라 정식 앱과 함께 깔린다 | ADR 0028, SEO-167 |
+| 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "인생문장". Debug는 `com.chaekmeokja.app.dev`, "인생문장 개발"이라 정식 앱과 함께 깔린다 | ADR 0028, SEO-167, SEO-200 |
 | 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
 | 상태 관리 | 서버 데이터(문장, 책, 해보기)는 `AppModel`이 만드는 `DataStore`(`DataStore/`, `@MainActor @Observable`) 하나가 갖고 앱 루트가 `.environment`로 내린다. 화면(View)은 `@Environment(DataStore.self)`로 받아 화면 모델 init에 넘기고, `appModel.dataStore`를 꺼내지 않는다. 화면마다 `@MainActor @Observable` 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고 데이터는 `DataStore`에서 ID로 읽는다. `DataStore`는 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029, ADR 0038 |
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다 | ADR 0030 |
@@ -106,7 +161,7 @@ paths:
 | 실기기 설치 | `xcrun devicectl list devices`로 기기 ID를 보고 `xcrun devicectl device install app --device <ID> build/DerivedData/Build/Products/Debug-iphoneos/Chaekmeokja.app` |
 | 실기기 화면 열기 | `xcrun devicectl device process launch --device <ID> com.chaekmeokja.app.dev -screen library` |
 
-- 실기기 개발 앱: `/device`. 로컬 서버까지 띄워 "책먹자 개발"을 깔고 연다. `.env`는 사람이 먼저 만든다.
+- 실기기 개발 앱: `/device`. 로컬 서버까지 띄워 "인생문장 개발"을 깔고 연다. `.env`는 사람이 먼저 만든다.
 
 - 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다. `ScreenCatalog.entries`에도 `.standard` 줄 하나를 더한다(아래 "상태와 카탈로그").
 - 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.
