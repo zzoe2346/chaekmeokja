@@ -179,6 +179,9 @@ private struct LifeMomentCardFace: View {
                         .dsTextStyle(.itemTitle)
                         .foregroundStyle(LifeMomentView.titleColor)
                         .multilineTextAlignment(.trailing)
+                        // 큰 글자에서도 두 줄 글자는 자르지 않고, 날짜가 줄어든다.
+                        .fixedSize()
+                        .layoutPriority(1)
                         .accessibilityHidden(true)
                 }
             }
