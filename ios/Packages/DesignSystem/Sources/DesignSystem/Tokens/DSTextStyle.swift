@@ -28,6 +28,21 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     /// 가장 큰 접근성 글자의 숫자 역할보다 커서 글자 크기 설정을 따르지 않는다.
     case timer
 
+    // 결산 장(독서 끝 요약) 글자 역할. 크기·굵기는 시제품(`FlowPrototypeView` WrapStage) 그대로다.
+    // 큰 숫자 둘(`wrapHero`, `wrapHeroUnit`)만 고정 크기이고, 나머지는 같은 크기의 시스템 텍스트 스타일이라 글자 크기 설정을 따른다.
+    /// 결산 장 제목과 해보기 카드 글. 20 Bold(`title3`).
+    case wrapTitle
+    /// 울림 막대 위 개수. 20 Black(`title3`).
+    case wrapCount
+    /// 울림 막대 아래 이름. 12 Bold(`caption`).
+    case wrapBarName
+    /// 첫 장 큰 숫자(읽은 분). 120 Black, 숫자 폭 같음. 화면보다 커서 글자 크기 설정을 따르지 않는다.
+    case wrapHero
+    /// 큰 숫자 뒤 단위 "분". 40 Black.
+    case wrapHeroUnit
+    /// 결산 장 "마치기" 캡슐 글. 17 Heavy(`body`).
+    case wrapButton
+
     public var font: Font {
         switch self {
         case .brandTitle: DSFont.serif(.semibold, size: 34, relativeTo: .largeTitle)
@@ -40,6 +55,12 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .note: .footnote
         case .number: .title.bold()
         case .timer: .system(size: 64, weight: .semibold).monospacedDigit()
+        case .wrapTitle: .title3.bold()
+        case .wrapCount: .title3.weight(.black)
+        case .wrapBarName: .caption.bold()
+        case .wrapHero: .system(size: 120, weight: .black).monospacedDigit()
+        case .wrapHeroUnit: .system(size: 40, weight: .black)
+        case .wrapButton: .body.weight(.heavy)
         }
     }
 
@@ -56,6 +77,12 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .note: "안내"
         case .number: "숫자"
         case .timer: "시계"
+        case .wrapTitle: "결산 장 제목"
+        case .wrapCount: "결산 막대 숫자"
+        case .wrapBarName: "결산 막대 이름"
+        case .wrapHero: "결산 큰 숫자"
+        case .wrapHeroUnit: "결산 큰 숫자 단위"
+        case .wrapButton: "결산 마치기"
         }
     }
 }

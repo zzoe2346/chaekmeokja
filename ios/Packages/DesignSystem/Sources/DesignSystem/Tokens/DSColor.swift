@@ -31,6 +31,19 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     /// 책 색 면 위 칩 바탕.
     case onBookFill = "on-book-fill"
 
+    // 결산 장(독서 끝 요약) 울림 막대 다섯 색. 장 바탕이 화면 모드와 상관없이 같아 라이트·다크가 같은 값이다.
+    // 값은 시제품(`FlowPrototypeView` WrapStage)의 막대 색 그대로다.
+    /// 울림 1(스쳐 감) 막대.
+    case wrapLevel1 = "wrap-level-1"
+    /// 울림 2(머묾) 막대.
+    case wrapLevel2 = "wrap-level-2"
+    /// 울림 3(스며듦) 막대.
+    case wrapLevel3 = "wrap-level-3"
+    /// 울림 4(새겨짐) 막대.
+    case wrapLevel4 = "wrap-level-4"
+    /// 울림 5(인생문장) 막대.
+    case wrapLevel5 = "wrap-level-5"
+
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
     /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다(SEO-249). 대비 증가 값은 캔버스에 없어 앱이 정했다.
     public var uiColor: UIColor {
@@ -114,6 +127,21 @@ public enum DSColor {
 
     /// 시작 화면 바탕. 시작 화면 설정(Info.plist `UILaunchScreen`)이 같은 에셋을 읽어 앱 카탈로그에 둔다.
     public static let launchBackground = Color("LaunchBackground", bundle: .main)
+
+    // MARK: 결산 장
+
+    // 독서 끝 요약의 결산 장(SummaryView). 장 바탕(brand·ink·night·lifeGold)은 화면 모드와 상관없이 밝은 모드 값이고,
+    // 그 위의 글자와 부품은 아래 색을 쓴다. 값은 시제품(`FlowPrototypeView` WrapStage) 그대로다.
+
+    /// 울림 막대 다섯 색. [0]이 울림 1, [4]가 울림 5(인생문장).
+    public static let wrapLevels: [Color] = [
+        DSColorToken.wrapLevel1.color, DSColorToken.wrapLevel2.color, DSColorToken.wrapLevel3.color,
+        DSColorToken.wrapLevel4.color, DSColorToken.wrapLevel5.color,
+    ]
+    /// 짙은 장(초록·먹색·검정) 위 글자, 진행 막대, 마치기 캡슐.
+    public static let wrapOnDark = Color.white
+    /// 인생문장 카드 그림자.
+    public static let wrapShadow = Color.black.opacity(0.5)
 }
 
 // MARK: - 울림 장과 인생문장 순간 연출(SEO-284)

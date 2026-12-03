@@ -340,6 +340,32 @@ extension DSTransition {
     }
 }
 
+// MARK: - 결산 장
+
+// 독서 끝 요약의 결산 장(SummaryView). 곡선과 진동은 시제품(`FlowPrototypeView` WrapStage, `ProtoHaptics`) 그대로다.
+
+extension DSMotion {
+    /// 결산 장에 들어오면 막대가 자라고 카드가 떠오름. 느리게 크게 튕긴다.
+    public static var wrapGrow: Animation { .spring(duration: 0.8, bounce: 0.35) }
+    /// 첫 장 큰 숫자가 한 칸씩 올라감. 아주 짧게.
+    public static var wrapCount: Animation { .snappy(duration: 0.1) }
+    /// 장이 바뀔 때 아래 "마치기" 캡슐 색과 안내가 바뀜.
+    public static var wrapBar: Animation { .easeInOut(duration: 0.3) }
+    /// "위로 넘겨 다음 장" 안내가 들썩이는 한 번 오르거나 내림. `dsBob`이 되풀이한다.
+    public static var wrapHint: Animation { .easeInOut(duration: 0.7) }
+}
+
+/// 진동 세기. 화면은 `UIImpactFeedbackGenerator`를 직접 만들지 않고 `.sensoryFeedback`에 이 값을 넘긴다.
+public enum DSHaptic {
+    /// 단계 `level`(1~5)의 묵직함. 4 이상 heavy, 2~3 medium, 그 아래 light. 세기는 0.45에서 단계마다 0.11씩 오른다.
+    public static func level(_ level: Int) -> SensoryFeedback {
+        let weight: SensoryFeedback.Weight = level >= 4 ? .heavy : (level >= 2 ? .medium : .light)
+        // 백분의 일로 맞춰 0.56 같은 값이 그대로 나오게 한다.
+        let intensity = (min(1, 0.45 + Double(level) * 0.11) * 100).rounded() / 100
+        return .impact(weight: weight, intensity: intensity)
+    }
+}
+
 extension View {
     /// 나타날 때 아래에서 작게 시작해 튀어 오른다(`DSMotion.popIn`). `index`번째(0부터)는 `DSMotion.popDelay`만큼 늦게.
     /// 감정 칩처럼 여러 개가 하나씩 나올 때 쓴다. 동작 줄이기면 늦춤 없이 흐려지며 나타난다.
@@ -382,5 +408,28 @@ private struct DSPopInModifier: ViewModifier {
                 let animation = moves ? DSMotion.popIn.delay(DSMotion.popDelay(index: index)) : DSMotion.fade
                 withAnimation(animation) { isShown = true }
             }
+    }
+}
+
+extension View {
+    /// 켜져 있는 동안 위로 `distance`만큼 `animation`의 빠르기로 들썩이기를 되풀이한다. 동작 줄이기면 움직이지 않는다.
+    public func dsBob(isActive: Bool, distance: CGFloat, animation: Animation) -> some View {
+        modifier(DSBobModifier(isActive: isActive, distance: distance, animation: animation))
+    }
+}
+
+private struct DSBobModifier: ViewModifier {
+    let isActive: Bool
+    let distance: CGFloat
+    let animation: Animation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let moves = isActive && !reduceMotion
+        content.phaseAnimator([false, true]) { view, isUp in
+            view.offset(y: moves && isUp ? -distance : 0)
+        } animation: { _ in
+            animation
+        }
     }
 }

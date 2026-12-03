@@ -7,14 +7,14 @@ import UIKit
 @Suite
 struct DSTextStyleTests {
     @Test(
-        "SEO-202 V14 DSTextStyle 역할 → 10개이고 brandTitle, tabTitle, screenTitle, sectionTitle, itemTitle, body, meta, note, number, timer가 있으며 역할끼리 글꼴이 모두 다름"
+        "SEO-202 V14 DSTextStyle 역할 → 16개이고 brandTitle, tabTitle, screenTitle, sectionTitle, itemTitle, body, meta, note, number, timer와 결산 장 6개(WRAP-PROTO)가 있으며 역할끼리 글꼴이 모두 다름"
     )
     func rolesAreDistinct() {
         let all = DSTextStyle.allCases
-        #expect(all.count == 10, "역할 \(all.count)개")
+        #expect(all.count == 16, "역할 \(all.count)개")
         for role in [
             DSTextStyle.brandTitle, .tabTitle, .screenTitle, .sectionTitle, .itemTitle, .body, .meta, .note, .number,
-            .timer,
+            .timer, .wrapTitle, .wrapCount, .wrapBarName, .wrapHero, .wrapHeroUnit, .wrapButton,
         ] {
             #expect(all.contains(role), "\(role) 역할이 없다")
         }

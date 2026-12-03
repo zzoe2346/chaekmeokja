@@ -5831,6 +5831,17 @@
         }
       }
     },
+    "summary.wrap.actions.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해보면 해본 것으로 옮겨져요"
+          }
+        }
+      }
+    },
     "summary.wrap.actions.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5893,6 +5904,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "분"
+          }
+        }
+      }
+    },
+    "summary.wrap.saved.lead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 %lld개를 남겼어요"
           }
         }
       }

@@ -69,6 +69,8 @@ final class SummaryModel {
     private(set) var feelingPages: [String: Int] = [:]
     /// 방금 확정한 문장의 울림(문장 ID → 1~5). 울림을 고르지 않은 문장은 빠진다. 결산 울림 장과 인생문장 장이 쓴다.
     private(set) var feelingRatings: [String: Int] = [:]
+    /// 방금 확정한 문장의 감정(문장 ID → 고른 순서). 감상이 없는 문장은 빠진다. 인생문장 카드 아래 줄이 쓴다.
+    private(set) var feelingEmotions: [String: [FeelingEmotion]] = [:]
     /// 끝 시트가 보이는 단계. nil이면 끝 시트가 없다.
     private(set) var endStep: EndStep?
     @ObservationIgnored private var didStartFeelingItems = false
@@ -172,6 +174,59 @@ final class SummaryModel {
         return pages
     }
 
+    // MARK: 결산 장 진동(시제품 `ProtoHaptics`)
+
+    /// 결산 장에서 울리는 진동 하나.
+    enum WrapHaptic: Equatable {
+        /// 큰 숫자가 여섯 칸 오를 때마다 가볍게(selection).
+        case tick
+        /// 장에 들어와 등장할 때와 큰 숫자를 다 셌을 때. 숫자는 묵직함 단계(`DSHaptic.level`).
+        case landing(Int)
+        /// "마치기"(success).
+        case finish
+    }
+
+    /// 진동 한 번. `number`가 1씩 올라 같은 진동이 이어져도 화면이 다시 울린다.
+    struct WrapHapticEvent: Equatable {
+        let number: Int
+        let haptic: WrapHaptic
+    }
+
+    /// 마지막 진동. 화면의 `.sensoryFeedback(trigger:)`가 본다.
+    private(set) var wrapHapticEvent: WrapHapticEvent?
+
+    private func emit(_ haptic: WrapHaptic) {
+        wrapHapticEvent = WrapHapticEvent(number: (wrapHapticEvent?.number ?? 0) + 1, haptic: haptic)
+    }
+
+    /// 장에 들어와 등장이 시작될 때 화면이 부른다. 울림·해보기 장은 2단계, 인생문장 장은 5단계로 울린다.
+    /// 읽은 시간 장은 큰 숫자를 다 센 뒤 울린다(`countUpMinutes`).
+    func pageDidSettle(_ page: WrapPage) {
+        switch page {
+        case .time: break
+        case .levels, .actions: emit(.landing(2))
+        case .life: emit(.landing(5))
+        }
+    }
+
+    /// 첫 장 큰 숫자 아래 줄. "문장 N개를 남겼어요", 남긴 문장이 없으면 "이번 독서를 마쳤어요".
+    var wrapLeadText: String {
+        savedCount > 0 ? String(localized: .summaryWrapSavedLead(savedCount)) : String(localized: .summaryTitleDone)
+    }
+
+    /// 해보기 장 아래 안내.
+    static var wrapActionsNote: String { String(localized: .summaryWrapActionsNote) }
+
+    /// 인생문장 카드 아래 줄 조각: 쪽, 울림 이름, 고른 감정. 화면은 중앙점 없이 띄어 잇는다.
+    var lifeMetaParts: [String] {
+        guard let item = lifeSentence else { return [] }
+        var parts: [String] = []
+        if let page = pageText(item) { parts.append(page) }
+        if let level = lifeLevelName { parts.append(level) }
+        parts += (feelingEmotions[item.id] ?? []).map(FeelingCopy.emotionTitle)
+        return parts
+    }
+
     /// 지금 장. 화면 세로 넘김의 `scrollPosition(id:)`가 읽고, 멈추면 `showPage`로 알린다.
     private(set) var currentPage: WrapPage? = .time
     /// 장을 넘긴 횟수. 화면의 selection 햅틱 트리거.
@@ -197,19 +252,24 @@ final class SummaryModel {
     private(set) var shownMinutes = 0
 
     /// 큰 숫자를 0부터 `readMinutes`까지 올린다. 첫 장이 보일 때 화면이 부른다.
+    /// 시제품처럼 여섯 칸마다 가볍게 울리고, 다 세면 묵직하게(4단계) 한 번 울린다.
     func countUpMinutes() async {
-        for value in Self.countSteps(to: readMinutes) {
+        for (index, value) in Self.countSteps(to: readMinutes).enumerated() {
             if Task.isCancelled { return }
             shownMinutes = value
+            if index % Self.tickEvery == 0 { emit(.tick) }
             if value < readMinutes { try? await Task.sleep(for: Self.countInterval) }
         }
         shownMinutes = readMinutes
+        emit(.landing(4))
     }
 
-    /// 세어 올리는 한 칸의 간격. 칸 수가 정해져 있어 긴 독서도 1초 남짓에 끝난다.
-    private static let countInterval: Duration = .milliseconds(30)
-    /// 세어 올리는 칸 수의 위 끝.
-    private static let maxCountSteps = 40
+    /// 세어 올리는 한 칸의 간격(시제품 22ms). 칸 수가 정해져 있어 긴 독서도 1초 남짓에 끝난다.
+    private static let countInterval: Duration = .milliseconds(22)
+    /// 세어 올리는 칸 수의 위 끝. 이 분까지는 시제품처럼 1분씩 센다.
+    private static let maxCountSteps = 48
+    /// 세는 동안 가볍게 울리는 칸 간격.
+    private static let tickEvery = 6
 
     /// 0부터 `minutes`까지 세어 올라가는 값. 칸이 많으면 고르게 건너뛴다.
     static func countSteps(to minutes: Int) -> [Int] {
@@ -427,13 +487,16 @@ final class SummaryModel {
         var items: [FeelingItem] = []
         var pages: [String: Int] = [:]
         var ratings: [String: Int] = [:]
+        var emotions: [String: [FeelingEmotion]] = [:]
         for highlight in collected.prefix(savedCount).reversed() {
             guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
             items.append(FeelingItem(id: detail.id, text: detail.text))
             pages[detail.id] = detail.page
             ratings[detail.id] = detail.feeling?.rating
+            emotions[detail.id] = detail.feeling?.emotions
         }
         feelingRatings = ratings
+        feelingEmotions = emotions
         feelingPages = pages
         feelingItems = items
     }
@@ -488,6 +551,7 @@ final class SummaryModel {
             close(notice: nil)
             return
         }
+        if wrapHapticEvent?.haptic != .finish { emit(.finish) }
         guard !isPreparingEndFlow else {
             wantsEndFlow = true
             return
