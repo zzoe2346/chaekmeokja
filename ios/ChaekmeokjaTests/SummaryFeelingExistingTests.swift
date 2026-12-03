@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 감상 단계(SEO-208)가 고른 문장에 이미 감상이 있을 때: 덮어쓰지 않고 그 감상에서 시작한다. 상세를 못 받은 문장은 뺀다.
+/// 방금 남긴 문장(SEO-208) 중 상세를 못 받은 문장은 뺀다. 이미 있는 감상에서 시작하는 것은 울림 장(SEO-275, `FeelingStepExistingTests`)이 본다.
 @MainActor
 @Suite
 struct SummaryFeelingExistingTests {
@@ -35,48 +35,19 @@ struct SummaryFeelingExistingTests {
     }
 
     @Test(
-        "SEO-208 V16 고른 문장 hl_2에 이미 울림 5·한 줄 감상이 있으면 → 감상 칸이 그 값에서 시작, 감정 하나 고르면 PUT(5, [awe], 전에 쓴 글). 대조군: 감상 없는 hl_3은 빈 칸"
-    )
-    func startsFromExistingFeeling() async throws {
-        let existing = FeelingFixtures.feeling(rating: 5, emotions: [], memo: "전에 쓴 글")
-        let server = FeelingFakeHighlightServer(
-            FeelingFixtures.detail(id: Fixtures.hl2.id, text: Fixtures.hl2.text, feeling: existing),
-            FeelingFixtures.detail(id: Fixtures.hl3.id, text: Fixtures.hl3.text)
-        )
-        let (model, closes) = await Self.appeared(
-            savedCount: 2, firstPage: Fixtures.page([Fixtures.hl3, Fixtures.hl2]), server: server)
-
-        model.confirm()
-
-        let first = try #require(model.currentFeelingEditor)
-        #expect(first.highlightId == "hl_2")
-        #expect(first.value == FeelingEditor.Value(rating: 5, emotions: [], memo: "전에 쓴 글"))
-
-        await first.toggleEmotion(.awe)
-
-        #expect(server.feelingCalls == [FeelingCall(id: "hl_2", rating: 5, emotions: [.awe], memo: "전에 쓴 글")])
-
-        await model.nextFeeling()
-
-        let second = try #require(model.currentFeelingEditor)
-        #expect(second.highlightId == "hl_3")
-        #expect(second.value == FeelingEditor.Value(rating: 1, emotions: [], memo: ""))
-        #expect(closes.notices.isEmpty)
-    }
-
-    @Test(
-        "SEO-208 V17 고른 문장 중 상세 GET이 404인 hl_9 → 감상 단계에서 빠지고 hl_2만, PUT 0번. 대조군: 둘 다 받으면 hl_2·hl_3"
+        "SEO-208 V17 고른 문장 중 상세 GET이 404인 hl_9 → 방금 남긴 문장에서 빠지고 hl_2만, PUT 0번. 대조군: 둘 다 받으면 hl_2·hl_3"
     )
     func dropsSentenceWithoutDetail() async throws {
         let missing = Highlight(
             id: "hl_9", text: "지워진 문장", page: nil, savedAt: Fixtures.date("2026-11-27T10:30:00Z"), book: Fixtures.book)
+        let server = Fixtures.server()
         let (model, _) = await Self.appeared(
-            savedCount: 2, firstPage: Fixtures.page([missing, Fixtures.hl2]), server: Fixtures.server())
+            savedCount: 2, firstPage: Fixtures.page([missing, Fixtures.hl2]), server: server)
 
         #expect(model.feelingItems.map(\.id) == ["hl_2"])
+        #expect(model.recentSentences.map(\.id) == ["hl_2"])
         model.confirm()
-        #expect(model.endStepCount == 1)
-        #expect(model.currentFeelingEditor?.highlightId == "hl_2")
+        #expect(server.callCount(.feeling) == 0)
 
         let (both, _) = await Self.appeared(
             savedCount: 2, firstPage: Fixtures.page([Fixtures.hl3, Fixtures.hl2]), server: Fixtures.server())

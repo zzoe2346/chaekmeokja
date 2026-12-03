@@ -94,6 +94,18 @@ struct ScreenLaunchTests {
         case .review:
             #expect(model.state == .main)
             #expect(model.presentedSession == .review(sessionId: ScreenLaunch.sessionId))
+        case .feelingStep:
+            #expect(model.state == .main)
+            let feeling: (sessionId: String, highlightIds: [String])? =
+                if case .feeling(let sessionId, let highlightIds, _) = model.presentedSession {
+                    (sessionId, highlightIds)
+                } else {
+                    nil
+                }
+            #expect(feeling?.sessionId == ScreenLaunch.sessionId)
+            let firstId = try #require(feeling?.highlightIds.first)
+            let detail = try await model.highlightDetailAPI.detail(id: firstId)
+            #expect(!detail.text.isEmpty)
         case .bookAdd:
             #expect(launch.content == .sheet(.bookAdd))
         case .bookPicker:
