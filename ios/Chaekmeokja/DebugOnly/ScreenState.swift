@@ -72,6 +72,12 @@
         /// 사진 있는 문장(132쪽)의 문장 고치기 시트가 열림. 쪽수 줄과 안내 두 줄.
         case editing
 
+        // 독서 마침 흐름(SEO-285). 개발 도구가 시제품과 나란히 연다.
+        /// 울림 장 첫 문장의 기둥을 맨 위(인생문장)에 놓아 저장되고 인생문장 순간이 덮인 채.
+        case lifeMoment
+        /// 독서 끝 결산 장 4장: 문장 5개(울림 3, 5, 없음, 4, 5)라 인생문장이 금색, 해보기 둘.
+        case wrap
+
         /// 실행 인자에서 `-state <case>`를 읽는다. 없거나 모르는 이름이면 `standard`.
         init(arguments: [String]) {
             guard let index = arguments.firstIndex(of: "-state"), index + 1 < arguments.count,
