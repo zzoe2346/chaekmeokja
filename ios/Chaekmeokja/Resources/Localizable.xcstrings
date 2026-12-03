@@ -2553,17 +2553,6 @@
         }
       }
     },
-    "feeling.lifeMoment.mark" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인생\n문장."
-          }
-        }
-      }
-    },
     "feeling.lifeMoment.title" : {
       "extractionState" : "manual",
       "localizations" : {

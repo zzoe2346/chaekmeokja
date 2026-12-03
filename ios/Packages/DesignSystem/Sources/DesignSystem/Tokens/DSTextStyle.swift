@@ -97,8 +97,6 @@ public enum DSStageTextStyle: CaseIterable, Equatable, Sendable {
     case stageButton
     /// 인생문장 순간 제목.
     case lifeTitle
-    /// 인생문장 카드 뒷면 아래 오른쪽 "인생 문장." 글자.
-    case lifeMark
     /// 인생문장 카드 날짜.
     case lifeDate
 
@@ -112,7 +110,6 @@ public enum DSStageTextStyle: CaseIterable, Equatable, Sendable {
         case .chip: .system(size: 15, weight: .bold)
         case .stageButton: .system(size: 17, weight: .heavy)
         case .lifeTitle: .system(size: 46, weight: .black)
-        case .lifeMark: .system(size: 15, weight: .black)
         case .lifeDate: .system(size: 13)
         }
     }

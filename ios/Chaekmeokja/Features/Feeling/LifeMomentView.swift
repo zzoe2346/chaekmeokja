@@ -74,7 +74,6 @@ struct LifeMomentView: View {
     @State private var isFlipped = false
     @State private var isBurst = false
     @State private var isTitleShown = false
-    @State private var isShining = false
     /// 조각이 터질 때 떨림 차례. 바뀔 때마다 `burstFeedback`이 한 번 울린다.
     @State private var burstTick = 0
 
@@ -137,7 +136,6 @@ struct LifeMomentView: View {
             LifeMomentCardFace(item: item, isBack: false)
                 .opacity(isFlipped ? 0 : 1)
             LifeMomentCardFace(item: item, isBack: true)
-                .overlay { shine }
                 // 뒤집혀 보이는 면이라 미리 반 바퀴 돌려 둔다.
                 .rotation3DEffect(.degrees(style == .fade ? 0 : 180), axis: (x: 0, y: 1, z: 0))
                 .opacity(isFlipped ? 1 : 0)
@@ -149,22 +147,6 @@ struct LifeMomentView: View {
         .rotation3DEffect(.degrees(isFlipped && style == .flip ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
         .scaleEffect(isFlipped || style == .fade ? 1 : Self.frontScale)
         .accessibilityElement(children: .combine)
-    }
-
-    /// 카드 위를 비스듬히 지나가는 금빛 줄.
-    private var shine: some View {
-        GeometryReader { proxy in
-            LinearGradient(
-                colors: [.clear, Self.titleColor.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing
-            )
-            .frame(width: proxy.size.width * 0.5)
-            .rotationEffect(.degrees(20))
-            .offset(x: isShining ? proxy.size.width * 1.3 : -proxy.size.width * 0.8)
-        }
-        .clipShape(.rect(cornerRadius: DSRadius.xl))
-        .opacity(isShining ? 1 : 0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     private func play() async {
@@ -186,7 +168,6 @@ struct LifeMomentView: View {
             DSMotion.perform(DSMotion.burst) { isBurst = true }
             await rumble()
             DSMotion.perform(DSMotion.popLarge) { isTitleShown = true }
-            DSMotion.perform(DSMotion.shine) { isShining = true }
         }
     }
 
@@ -200,7 +181,7 @@ struct LifeMomentView: View {
     }
 }
 
-/// 인생문장 카드 한 면. 앞면은 흰 종이 카드에 문장만, 뒷면은 짙은 초록 검정 바탕·금색 테두리에 날짜와 "인생 문장." 글자.
+/// 인생문장 카드 한 면. 앞면은 흰 종이 카드에 문장만, 뒷면은 짙은 초록 검정 바탕·금색 테두리에 날짜.
 private struct LifeMomentCardFace: View {
     let item: FeelingStepModel.Item
     let isBack: Bool
@@ -215,20 +196,9 @@ private struct LifeMomentCardFace: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
             if isBack {
-                HStack(alignment: .bottom) {
-                    Text(Date.now, format: .dateTime.year().month().day())
-                        .dsTextStyle(.lifeDate)
-                        .foregroundStyle(DSColor.inkSecondary)
-                    Spacer()
-                    Text(.feelingLifeMomentMark)
-                        .dsTextStyle(.lifeMark)
-                        .foregroundStyle(DSColor.ink)
-                        .multilineTextAlignment(.trailing)
-                        // 큰 글자에서도 두 줄 글자는 자르지 않고, 날짜가 줄어든다.
-                        .fixedSize()
-                        .layoutPriority(1)
-                        .accessibilityHidden(true)
-                }
+                Text(Date.now, format: .dateTime.year().month().day())
+                    .dsTextStyle(.lifeDate)
+                    .foregroundStyle(DSColor.inkSecondary)
             }
         }
         .padding(DSSpacing.s6)
