@@ -340,6 +340,17 @@ public enum ReviewNext: String, Sendable, Equatable {
     case summary
 }
 
+/// 마치기 응답. 갈 곳과 이번에 확정한 문장 ID(읽은 순서). 0개면 비어 있다(SEO-275).
+public struct ReviewCompletion: Sendable, Equatable {
+    public let next: ReviewNext
+    public let highlightIds: [String]
+
+    public init(next: ReviewNext, highlightIds: [String]) {
+        self.next = next
+        self.highlightIds = highlightIds
+    }
+}
+
 /// 되짚어 보기 저장과 마치기.
 public protocol ReviewSaveAPI: Sendable {
     /// `PUT /sessions/{sessionId}/review/photos/{photoId}`.
@@ -348,6 +359,17 @@ public protocol ReviewSaveAPI: Sendable {
     /// `POST /sessions/{sessionId}/review/complete`, 헤더 `Idempotency-Key`.
     /// - Throws: `APIError`
     func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext
+    /// `POST /sessions/{sessionId}/review/complete`. 갈 곳과 확정한 문장 ID를 함께 읽는다(SEO-275).
+    /// - Throws: `APIError`
+    func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion
+}
+
+extension ReviewSaveAPI {
+    /// 문장 ID를 읽지 않는 구현은 갈 곳만 돌려준다. 문장 ID가 비어 울림 장 없이 간다.
+    public func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion {
+        ReviewCompletion(
+            next: try await completeReview(sessionId: sessionId, idempotencyKey: idempotencyKey), highlightIds: [])
+    }
 }
 
 extension APIService: ReviewSaveAPI {
@@ -366,8 +388,13 @@ extension APIService: ReviewSaveAPI {
     }
 
     public func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
+        try await finishReview(sessionId: sessionId, idempotencyKey: idempotencyKey).next
+    }
+
+    public func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion {
         struct Body: Decodable {
             var next: String
+            var highlightIds: [String]?
         }
         // 사진 등록과 같이 원시 요청으로 `Idempotency-Key`를 붙인다.
         let (status, data) = try await rawSend(
@@ -378,6 +405,7 @@ extension APIService: ReviewSaveAPI {
         guard let body = try? RawJSON.decoder.decode(Body.self, from: data) else {
             throw APIError.unexpected(status: status)
         }
-        return ReviewNext(rawValue: body.next) ?? .summary
+        return ReviewCompletion(
+            next: ReviewNext(rawValue: body.next) ?? .summary, highlightIds: body.highlightIds ?? [])
     }
 }

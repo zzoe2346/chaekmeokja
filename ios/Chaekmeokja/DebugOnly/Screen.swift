@@ -32,6 +32,8 @@
         case accountDelete
         /// 복습 카드(S16)
         case reviewCard
+        /// 울림 장(되짚어 보기 뒤 문장마다 울림, SEO-275)
+        case feelingStep
         /// 해보기 제안(S10)
         case actionSuggest
         /// 독서 완료 요약(S11)

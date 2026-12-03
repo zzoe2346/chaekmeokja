@@ -162,7 +162,7 @@ struct SectionHeaderAdoptionTests {
     private static let keptHeaders = [
         "Settings/SettingsView.swift", "Library/BookAddView.swift", "BookDetail/BookEditSheet.swift",
         "HighlightDetail/HighlightEditSheet.swift", "MySentences/BookFilterSheet.swift",
-        "AccountDelete/DeleteReasonView.swift", "Agreement/AgreementView.swift", "Feeling/FeelingStepView.swift",
+        "AccountDelete/DeleteReasonView.swift", "Agreement/AgreementView.swift",
         "ActionSuggest/ActionSuggestView.swift", "Review/ReviewView.swift",
     ]
 }
