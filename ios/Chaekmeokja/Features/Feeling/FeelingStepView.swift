@@ -33,12 +33,22 @@ struct FeelingStepView: View {
                     // 장마다 새 뷰로 두어 기둥이 새로 시작하고, 새 장이 옆에서 밀려 들어온다.
                     .id(item.id)
                     .transition(DSTransition.page(forward: true))
+                    // 인생문장 순간이 덮인 동안 아래 장은 VoiceOver에서도 가린다.
+                    .accessibilityHidden(model.lifeMoment != nil)
+            }
+            if let moment = model.lifeMoment {
+                // 인생문장 순간(SEO-277). 장 위에 덮이고, 닫으면 같은 장의 칩 화면이 그대로 있다.
+                LifeMomentView(item: moment) { model.closeLifeMoment() }
+                    .contentShape(.rect)
+                    .transition(DSTransition.fade)
+                    .zIndex(1)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { glow }
         .background(Self.background)
         .environment(\.colorScheme, Self.colorScheme)
+        .sensoryFeedback(.success, trigger: model.lifeMomentFeedbackCount) { _, new in new > 0 }
         .task { await model.onAppear() }
     }
 
