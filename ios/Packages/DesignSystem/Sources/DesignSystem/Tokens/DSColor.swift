@@ -143,3 +143,28 @@ public enum DSColor {
     /// 인생문장 카드 그림자.
     public static let wrapShadow = Color.black.opacity(0.5)
 }
+
+// MARK: - 울림 장과 인생문장 순간 연출(SEO-284)
+
+/// 울림 장(늘 어두운 색 모드)에만 쓰는 색. 장이 화면 모드와 상관없이 어두워서 값이 하나다.
+/// 기준은 시제품(`FlowPrototypeView`)의 색이다. 같은 값의 토큰(어두운 모드 `brand`·`surface`·`separator`·`inkSecondary`)이
+/// 있으면 그것을 쓰고, 없는 것만 여기 둔다.
+extension DSColor {
+    /// 아직 밝아지지 않은 문장 단어. 검은 바탕 위 흐린 회녹색.
+    public static let nightDimInk = Color(red: 0x5A / 255, green: 0x61 / 255, blue: 0x5C / 255)
+    /// 인생문장 단계에서 밝아진 문장 단어. 금빛이 도는 흰색.
+    public static let lifeGoldInk = Color(red: 0xFF / 255, green: 0xF6 / 255, blue: 0xDA / 255)
+    /// 인생문장 카드 뒷면. 아주 짙은 초록 검정.
+    public static let lifeCardBack = Color(red: 0x17 / 255, green: 0x20 / 255, blue: 0x1B / 255)
+    /// 흐르는 바탕(3×3 메시 그라디언트)의 점 색. 위 줄은 검정에 가깝고 아래로 갈수록 짙은 초록이 비친다.
+    public static let nightFlow: [Color] = [
+        nightFlowTop, nightFlowTop, nightFlowTop,
+        Color(red: 0x12 / 255, green: 0x18 / 255, blue: 0x15 / 255),
+        Color(red: 0x14 / 255, green: 0x20 / 255, blue: 0x1A / 255),
+        Color(red: 0x12 / 255, green: 0x18 / 255, blue: 0x15 / 255),
+        Color(red: 0x13 / 255, green: 0x24 / 255, blue: 0x1B / 255),
+        Color(red: 0x18 / 255, green: 0x33 / 255, blue: 0x26 / 255),
+        Color(red: 0x13 / 255, green: 0x24 / 255, blue: 0x1B / 255),
+    ]
+    private static let nightFlowTop = Color(red: 0x0F / 255, green: 0x12 / 255, blue: 0x10 / 255)
+}
