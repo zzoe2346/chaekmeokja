@@ -61,11 +61,33 @@ struct FeelingStepView: View {
 
 /// 울림 장 한 장. 위에 몇 번째 장, 큰 문장, 아래 왼쪽 단계 이름·뜻·칩, 오른쪽 빛 기둥, 맨 아래 다음과 건너뛰기.
 private struct FeelingStepCard: View {
+    /// 단계 이름이 칸보다 길 때 줄이는 한도.
+    private static let nameMinimumScale: CGFloat = 0.5
+
     let model: FeelingStepModel
     let item: FeelingStepModel.Item
     let editor: FeelingEditor
 
     var body: some View {
+        // 큰 글자에서 한 화면에 다 들어가지 않을 때만 스크롤로 감싼다. 들어가면 기둥 끌기가 스크롤과 겹치지 않는다.
+        ViewThatFits(in: .vertical) {
+            page
+            ScrollView { page }
+        }
+        .dsBottomBar(animating: model.showsNextButton) {
+            if model.showsNextButton {
+                Button(model.nextButtonTitle) { model.next() }
+                    .dsPrimary(fullWidth: true)
+                    .transition(DSTransition.fade)
+            }
+            Button(String(localized: .feelingStepSkip)) { model.skip() }
+                .dsText()
+        }
+        // 감상 저장 실패는 알림창이 아니라 아래 띠(SEO-230).
+        .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s4) {
             Text(model.progressText)
                 .dsTextStyle(.meta)
@@ -74,6 +96,7 @@ private struct FeelingStepCard: View {
             Text(item.text)
                 .sentenceStyle(SentenceLength.tier(item.text).style)
                 .foregroundStyle(DSColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Spacer(minLength: DSSpacing.s4)
@@ -83,11 +106,15 @@ private struct FeelingStepCard: View {
                     Text(model.levelName ?? String(localized: .feelingStepPrompt))
                         .dsTextStyle(.number)
                         .foregroundStyle(DSColor.ink)
+                        // 가장 큰 글자에서도 단계 이름은 한 줄로 줄여 보인다.
+                        .lineLimit(1)
+                        .minimumScaleFactor(Self.nameMinimumScale)
                         .id(model.levelName)
                         .transition(DSTransition.rise)
                     Text(model.levelMeaning ?? String(localized: .feelingStepPromptDetail))
                         .dsTextStyle(.body)
                         .foregroundStyle(DSColor.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if model.showsEmotions {
                         chips
                             .padding(.top, DSSpacing.s3)
@@ -109,17 +136,7 @@ private struct FeelingStepCard: View {
         }
         .padding(.horizontal, DSSpacing.s6)
         .padding(.top, DSSpacing.s4)
-        .dsBottomBar(animating: model.showsNextButton) {
-            if model.showsNextButton {
-                Button(model.nextButtonTitle) { model.next() }
-                    .dsPrimary(fullWidth: true)
-                    .transition(DSTransition.fade)
-            }
-            Button(String(localized: .feelingStepSkip)) { model.skip() }
-                .dsText()
-        }
-        // 감상 저장 실패는 알림창이 아니라 아래 띠(SEO-230).
-        .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
+        .padding(.bottom, DSSpacing.s4)
     }
 
     private var chips: some View {
