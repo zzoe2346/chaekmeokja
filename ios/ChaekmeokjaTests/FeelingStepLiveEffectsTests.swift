@@ -139,7 +139,8 @@ struct FeelingStepLiveEffectsTests {
         #expect(model.sentenceWords == texts.map { Word(text: $0, tone: .gold) })
 
         // 대조군: 놓고 넘긴 다음 장은 아직 안 골라 모두 흐리다.
-        let release = try #require(tracking.release())
+        let released = tracking.release()
+        let release = try #require(released)
         model.track(tracking)
         await model.release(release)
         model.closeLifeMoment()
@@ -181,7 +182,8 @@ struct FeelingStepLiveEffectsTests {
         #expect(model.levelName == "새겨짐")
 
         // 놓은 4단계도 금색이 아니다.
-        let release = try #require(tracking.release())
+        let released = tracking.release()
+        let release = try #require(released)
         model.track(tracking)
         await model.release(release)
 
@@ -204,7 +206,8 @@ struct FeelingStepLiveEffectsTests {
 
         #expect(harness.server.callCount(.feeling) == 0)
 
-        let release = try #require(tracking.release())
+        let released = tracking.release()
+        let release = try #require(released)
         model.track(tracking)
         await model.release(release)
 
@@ -243,7 +246,8 @@ struct FeelingStepLiveEffectsTests {
         #expect(harness.server.callCount(.feeling) == 0)
 
         // 대조군: 놓으면 순간이 나온다.
-        let release = try #require(tracking.release())
+        let released = tracking.release()
+        let release = try #require(released)
         model.track(tracking)
         await model.release(release)
 
