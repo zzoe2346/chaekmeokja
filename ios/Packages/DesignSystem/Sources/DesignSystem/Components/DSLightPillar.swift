@@ -76,10 +76,12 @@ public struct DSLightPillar: View {
             return Release(before: before, after: next)
         }
 
-        /// 바깥에서 바인딩 값을 바꿨을 때 맞춘다. 햅틱은 울리지 않는다.
+        /// 바깥에서 바인딩 값을 바꿨을 때 맞춘다. 햅틱은 울리지 않는다(`hapticCount`를 이어받는다).
         mutating func sync(selection: Int?) {
             guard !isDragging else { return }
+            let haptics = hapticCount
             self = Tracking(selection: selection, count: count)
+            hapticCount = haptics
         }
 
         private mutating func show(_ next: Int) {
