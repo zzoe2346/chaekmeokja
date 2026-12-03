@@ -7,7 +7,7 @@ import Testing
 @Suite
 struct SummaryStatSourceTests {
     @Test(
-        "ACT-05 V9 StatLine.swift에 HStackLayout(alignment: .bottom 1번, struct Cell 1번, .lineLimit(1) 1번 이상, .minimumScaleFactor( 1번 이상, SummaryView에 StatLine( 1번 이상, struct SummaryStatView 0번. 대조군: ReadTime.text(seconds: 4560) == \"1시간 16분\""
+        "ACT-05 V9 StatLine.swift에 HStackLayout(alignment: .bottom 1번, struct Cell 1번, .lineLimit(1) 1번 이상, .minimumScaleFactor( 1번 이상, SummaryView에 struct SummaryStatView 0번(결산 장은 시제품대로 큰 숫자만, WRAP-PROTO). 대조군: ReadTime.text(seconds: 4560) == \"1시간 16분\""
     )
     func statRowShape() throws {
         let statLine = Self.withoutCommentLines(try Self.designSystemSource(named: "StatLine.swift"))
@@ -17,7 +17,6 @@ struct SummaryStatSourceTests {
         #expect(Self.count(of: ".minimumScaleFactor(", in: statLine) >= 1)
 
         let summary = Self.withoutCommentLines(try Self.appSource(named: "SummaryView.swift"))
-        #expect(Self.count(of: "StatLine(", in: summary) >= 1)
         #expect(Self.count(of: "struct SummaryStatView", in: summary) == 0)
 
         // 대조군: 긴 값의 글자는 지금도 이렇다.
