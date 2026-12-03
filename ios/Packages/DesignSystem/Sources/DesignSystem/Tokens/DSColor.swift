@@ -20,6 +20,10 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case onBrand = "on-brand"
     case warning
     case warningTint = "warning-tint"
+    /// 인생문장(울림 마지막 단계) 면. 인생문장에만 쓴다(SEO-274). 글자는 `ink`.
+    case lifeGold = "life-gold"
+    /// 인생문장 테두리와 빛 기둥 채움 끝(SEO-274).
+    case lifeGoldLine = "life-gold-line"
     /// 책 색 면(`BookTintHeader`) 위 글자. 책 색은 모든 변형에서 흰 글자와 4.5:1 이상이라 화면 모드와 상관없이 같다.
     case onBook = "on-book"
     /// 책 색 면 위 흐린 글자(저자).
@@ -68,6 +72,8 @@ public enum DSColor {
     public static let onBrand = DSColorToken.onBrand.color
     public static let warning = DSColorToken.warning.color
     public static let warningTint = DSColorToken.warningTint.color
+    public static let lifeGold = DSColorToken.lifeGold.color
+    public static let lifeGoldLine = DSColorToken.lifeGoldLine.color
     public static let onBook = DSColorToken.onBook.color
     public static let onBookSecondary = DSColorToken.onBookSecondary.color
     public static let onBookFill = DSColorToken.onBookFill.color

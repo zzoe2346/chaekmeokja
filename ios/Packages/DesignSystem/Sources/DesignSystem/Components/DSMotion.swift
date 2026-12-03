@@ -15,6 +15,8 @@ public enum DSMotion {
     public static var gentle: Animation { .spring(duration: 0.6, bounce: 0.1) }
     /// 동작 줄이기에서 모든 움직임 대신 쓰는 흐려짐.
     public static var fade: Animation { .easeInOut(duration: 0.2) }
+    /// "끌어 보세요"를 알리는 들썩임의 한 번 오르거나 내림. `dsNudge`가 되풀이한다.
+    public static var nudge: Animation { .easeInOut(duration: 0.8) }
 
     /// 누르는 동안 크기.
     public static var pressedScale: CGFloat { 0.97 }
@@ -100,6 +102,28 @@ extension View {
     /// 단계와 함께 빈 상태 같은 둘째 값이 바뀔 때도 흐려지며 바꾼다.
     public func dsPhaseTransition(_ phase: some Equatable, _ detail: some Equatable) -> some View {
         dsAnimation(DSMotion.standard, value: phase).dsAnimation(DSMotion.standard, value: detail)
+    }
+}
+
+extension View {
+    /// 켜져 있는 동안 위로 `distance`만큼 살짝 들썩이기를 되풀이한다(끌어 올릴 손잡이). 동작 줄이기면 움직이지 않는다.
+    public func dsNudge(isActive: Bool, distance: CGFloat) -> some View {
+        modifier(DSNudgeModifier(isActive: isActive, distance: distance))
+    }
+}
+
+private struct DSNudgeModifier: ViewModifier {
+    let isActive: Bool
+    let distance: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let moves = isActive && !reduceMotion
+        content.phaseAnimator([false, true]) { view, isUp in
+            view.offset(y: moves && isUp ? -distance : 0)
+        } animation: { _ in
+            DSMotion.nudge
+        }
     }
 }
 

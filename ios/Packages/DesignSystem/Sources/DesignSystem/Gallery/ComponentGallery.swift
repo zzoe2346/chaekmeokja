@@ -511,6 +511,20 @@
                     ]
                 ),
                 Section(
+                    component: "DSLightPillar",
+                    cells: [
+                        Cell("안 고름") {
+                            DSLightPillar(levels: Sample.levels, selection: .constant(nil), copy: Sample.levelSlider)
+                        },
+                        Cell("가운데 단계") {
+                            DSLightPillar(levels: Sample.levels, selection: .constant(3), copy: Sample.levelSlider)
+                        },
+                        Cell("인생문장(금색)") {
+                            DSLightPillar(levels: Sample.levels, selection: .constant(5), copy: Sample.levelSlider)
+                        },
+                    ]
+                ),
+                Section(
                     component: "DSStepIndicator",
                     cells: [
                         Cell("첫 단계") { DSStepIndicator(current: 0, total: 3) },
