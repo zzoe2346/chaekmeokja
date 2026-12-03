@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// 고르는 칩. 고른 것은 `brand-tint` 면, `brand` 글자와 체크, 안 고른 것은 가는 테두리.
+/// 고르는 칩. 고른 것은 `brand-tint` 면과 `brand` 글자로 색만 바뀌고, 안 고른 것은 가는 테두리.
 /// 여러 개 중에 고르는 자리가 쓴다. 상태만 알리는 칩은 `StatusChip`.
 ///
-/// 글자 굵기는 고르기 전후가 같다. 굵기가 바뀌면 칩 너비가 바뀌어 옆 칩이 밀린다.
+/// 글자 굵기와 기호는 고르기 전후가 같다(고른 칩에 기호를 붙이지 않는다, SEO-281). 바뀌면 칩 너비가 바뀌어 옆 칩이 밀린다.
 public struct DSChip: View {
     public enum Kind: Equatable, Sendable {
         /// 고를 수 있는 칩.
@@ -37,7 +37,7 @@ public struct DSChip: View {
         case .choice(let isOn):
             isOn
                 ? Parts(
-                    foreground: .brand, fill: .brandTint, stroke: nil, isDashed: false, symbol: "checkmark",
+                    foreground: .brand, fill: .brandTint, stroke: nil, isDashed: false, symbol: nil,
                     minHeight: DSSpacing.tapMin)
                 : Parts(
                     foreground: .ink, fill: nil, stroke: .separator, isDashed: false, symbol: nil,
