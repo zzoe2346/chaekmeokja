@@ -18,6 +18,13 @@
         private let dataStore: DataStore
         private let defaults: UserDefaults
         private let onOpenCatalog: @MainActor () -> Void
+        private let onOpenPrototype: @MainActor (FlowPrototypeRequest) -> Void
+
+        // 독서 마침 흐름 시제품 설정.
+        var prototypeCount = 3
+        var prototypeSlow = false
+        var prototypeHaptics = true
+        var prototypeUsesMine = false
 
         /// 계정을 바꾸면 늘어난다. `currentAccount`를 화면이 다시 읽게 한다.
         private var accountChanges = 0
@@ -33,12 +40,14 @@
 
         init(
             appModel: AppModel, dataStore: DataStore, defaults: UserDefaults,
-            openCatalog: @escaping @MainActor () -> Void
+            openCatalog: @escaping @MainActor () -> Void,
+            openPrototype: @escaping @MainActor (FlowPrototypeRequest) -> Void = { _ in }
         ) {
             self.appModel = appModel
             self.dataStore = dataStore
             self.defaults = defaults
             self.onOpenCatalog = openCatalog
+            self.onOpenPrototype = openPrototype
         }
 
         // MARK: 계정
@@ -81,6 +90,28 @@
 
         func openCatalog() {
             onOpenCatalog()
+        }
+
+        // MARK: 시제품
+
+        /// 독서 마침 흐름 시제품을 연다. 내 문장을 쓰면 최근 문장을 받고, 못 받으면 예시 문장을 쓴다. 저장은 하지 않는다.
+        func openPrototype(_ start: ProtoStart) async {
+            var sentences = Array(FlowPrototypeRequest.samples.prefix(prototypeCount))
+            if prototypeUsesMine {
+                isWorking = true
+                defer { isWorking = false }
+                if let items = try? await dataStore.loadHighlights(
+                    bookId: nil, query: nil, cursor: nil, limit: prototypeCount
+                ).items, !items.isEmpty {
+                    sentences = items.map { ProtoSentence(text: $0.text, page: "내 문장") }
+                } else {
+                    notice = "내 문장을 받지 못해 예시 문장으로 열었음"
+                }
+            }
+            onOpenPrototype(
+                FlowPrototypeRequest(
+                    sentences: sentences, start: start, slowness: prototypeSlow ? 1.8 : 1,
+                    haptics: prototypeHaptics))
         }
 
         // MARK: 감상
@@ -181,6 +212,22 @@
                         Text("가짜 데이터 화면")
                     } footer: {
                         Text("카탈로그는 -screen catalog와 같은 목록. 서버를 부르지 않음. 위 \"닫기\"로 돌아옴")
+                    }
+
+                    Section {
+                        ForEach(ProtoStart.allCases) { start in
+                            Button(start.rawValue) {
+                                Task { await model.openPrototype(start) }
+                            }
+                        }
+                        Stepper("문장 \(model.prototypeCount)개", value: $model.prototypeCount, in: 1...5)
+                        Toggle("느리게 (영상 찍기용)", isOn: $model.prototypeSlow)
+                        Toggle("햅틱", isOn: $model.prototypeHaptics)
+                        Toggle("내 최근 문장 쓰기", isOn: $model.prototypeUsesMine)
+                    } header: {
+                        Text("독서 마침 흐름 시제품")
+                    } footer: {
+                        Text("서버에 저장하지 않음. 빛 기둥을 끌어올려 울림, 맨 위면 인생문장 순간, 결산은 위로 넘김. 오른쪽 위 X로 닫음")
                     }
 
                     Section("감상") {
