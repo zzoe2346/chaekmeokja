@@ -123,6 +123,10 @@ final class FeelingStepModel {
         guard let item = currentItem, let editor else { return }
         releasedIds.insert(item.id)
         await editor.selectRating(release.after)
+        // 저장하지 못했고 서버에도 감상이 없으면 놓기 전으로 되돌린다(칩과 다음 버튼을 거둔다). 실패는 띠로 알린다.
+        if editor.isErrorPresented, store.highlightDetail(id: item.id)?.feeling == nil {
+            releasedIds.remove(item.id)
+        }
     }
 
     func toggleEmotion(_ emotion: FeelingEmotion) async {
