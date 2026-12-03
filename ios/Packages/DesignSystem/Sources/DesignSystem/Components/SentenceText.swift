@@ -41,6 +41,10 @@ struct SentenceText: UIViewRepresentable {
             self.init(
                 text, textStyle: .title2, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
                 lineLimit: lineLimit, serif: style.serif)
+        case .stage, .stageCard:
+            self.init(
+                text, textStyle: .title1, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
+                lineLimit: lineLimit, serif: style.serif)
         case .sentence:
             self.init(
                 text, textStyle: .body, weight: .semibold, lineSpacing: style.lineSpacing, color: color,
