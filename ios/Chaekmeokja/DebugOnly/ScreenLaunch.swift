@@ -28,6 +28,8 @@
 
         /// 해보기 제안과 완료 요약이 여는 세션.
         static let sessionId = ActionSuggestFixtures.sessionId
+        /// 울림 장이 여는 방금 확정한 문장. 상세 가짜는 받은 ID로 답한다.
+        static let feelingHighlightIds = ["hl_1", "hl_2", "hl_3"]
 
         let screen: Screen
         let state: ScreenState
@@ -75,6 +77,9 @@
                 appModel.selectedTab = .actions
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
+            case .feelingStep:
+                appModel.presentSession(
+                    .feeling(sessionId: Self.sessionId, highlightIds: Self.feelingHighlightIds, next: .action))
             case .actionSuggest:
                 appModel.presentSession(.action(sessionId: Self.sessionId))
             case .summary:
@@ -198,7 +203,7 @@
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .highlights, .actions, .reviewCard,
-                .actionSuggest, .summary, .reading, .review, .launching:
+                .feelingStep, .actionSuggest, .summary, .reading, .review, .launching:
                 .root
             }
         }

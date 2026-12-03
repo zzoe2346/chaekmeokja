@@ -97,6 +97,12 @@ public enum DSColor {
     /// 카메라 위 덮개(짙음).
     public static let cameraScrimHeavy = Color.black.opacity(0.85)
 
+    // MARK: 울림 장
+
+    /// 울림 장(되짚어 보기 뒤 문장마다 울림을 남기는 단계, SEO-275) 바탕. 이 흐름에만 쓴다.
+    /// 화면 모드와 상관없이 검정이고, 그 위의 글자와 부품은 어두운 모드 토큰을 쓴다.
+    public static let night = Color.black
+
     // MARK: 가이드 그림의 형광펜
 
     /// 형광펜으로 칠한 자리.

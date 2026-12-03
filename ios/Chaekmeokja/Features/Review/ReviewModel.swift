@@ -912,10 +912,16 @@ final class ReviewModel {
         guard saved else { return }
         let key = await uploadQueue?.completeKey(sessionId: sessionId) ?? UUID().uuidString.lowercased()
         do {
-            let next = try await saveAPI.completeReview(sessionId: sessionId, idempotencyKey: key)
+            let completion = try await saveAPI.finishReview(sessionId: sessionId, idempotencyKey: key)
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)
             message = nil
-            onRoute(next == .action ? .action(sessionId: sessionId) : .summary(sessionId: sessionId))
+            // 방금 확정한 문장이 있으면 해보기 제안 전에 문장마다 울림 장(SEO-275).
+            if completion.highlightIds.isEmpty {
+                onRoute(.after(completion.next, sessionId: sessionId))
+            } else {
+                onRoute(
+                    .feeling(sessionId: sessionId, highlightIds: completion.highlightIds, next: completion.next))
+            }
         } catch APIError.network {
             message = ErrorText.offline
         } catch  where ServerErrorCode(error) == .idempotencyInProgress {

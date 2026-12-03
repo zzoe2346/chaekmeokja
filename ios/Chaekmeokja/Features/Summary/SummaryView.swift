@@ -36,7 +36,7 @@ struct SummaryView: View {
         .task { await model.onAppear() }
         // 요약이 처음 뜰 때 한 번(SEO-232).
         .sensoryFeedback(.success, trigger: model.successFeedbackCount) { _, new in new > 0 }
-        // 요약의 "닫기"로 뜨는 끝 시트 하나(감상 → 알림 묻기, SEO-208). 아래로 밀어 닫으면 닫기와 같고,
+        // 요약의 "닫기"로 뜨는 끝 시트 하나(알림 묻기, SEO-208). 아래로 밀어 닫으면 닫기와 같고,
         // 세션 화면은 시트가 다 닫힌 뒤 닫는다(ADR 0039).
         .sheet(
             isPresented: Binding(
@@ -135,7 +135,7 @@ struct SummaryView: View {
         }
     }
 
-    /// "방금 남긴 문장"(SEO-232). 감상 시트용으로 받은 문장을 읽기만 한다.
+    /// "방금 남긴 문장"(SEO-232). 요약을 받을 때 같이 받은 문장을 읽기만 한다.
     private var recentSentences: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s1) {
             DSSectionHeader(SummaryModel.recentSentencesTitle)

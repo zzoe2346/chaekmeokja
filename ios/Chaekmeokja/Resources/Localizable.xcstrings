@@ -2575,6 +2575,61 @@
         }
       }
     },
+    "feeling.step.finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 독서 보기"
+          }
+        }
+      }
+    },
+    "feeling.step.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 문장"
+          }
+        }
+      }
+    },
+    "feeling.step.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌어올려 보세요"
+          }
+        }
+      }
+    },
+    "feeling.step.promptDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "얼마나 울렸는지 손으로 채워요"
+          }
+        }
+      }
+    },
+    "feeling.step.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
+          }
+        }
+      }
+    },
     "guide.branch.action" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5519,39 +5574,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "요약을 불러오지 못했어요"
-          }
-        }
-      }
-    },
-    "summary.feeling.done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다 했어요"
-          }
-        }
-      }
-    },
-    "summary.feeling.next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 문장"
-          }
-        }
-      }
-    },
-    "summary.feeling.skip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰기"
           }
         }
       }
