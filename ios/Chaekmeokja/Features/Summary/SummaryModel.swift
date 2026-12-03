@@ -67,6 +67,8 @@ final class SummaryModel {
     private(set) var feelingItems: [FeelingItem] = []
     /// 방금 확정한 문장의 쪽수(문장 ID → 쪽). 쪽수가 없는 문장은 빠진다. "방금 남긴 문장" 줄이 쓴다.
     private(set) var feelingPages: [String: Int] = [:]
+    /// 방금 확정한 문장의 울림(문장 ID → 1~5). 울림을 고르지 않은 문장은 빠진다. 결산 울림 장과 인생문장 장이 쓴다.
+    private(set) var feelingRatings: [String: Int] = [:]
     /// 끝 시트가 보이는 단계. nil이면 끝 시트가 없다.
     private(set) var endStep: EndStep?
     @ObservationIgnored private var didStartFeelingItems = false
@@ -146,6 +148,120 @@ final class SummaryModel {
     var statusTitle: String? {
         phase == .failed ? String(localized: .summaryFailedLoad) : nil
     }
+
+    // MARK: 결산 장(SEO-278)
+
+    /// 위로 한 장씩 넘기는 결산 장.
+    enum WrapPage: Hashable, CaseIterable {
+        /// 읽은 시간.
+        case time
+        /// 남긴 문장의 울림 막대 5개.
+        case levels
+        /// 이번 독서의 인생문장(울림이 가장 높은 문장).
+        case life
+        /// 문장에서 꺼낸 해보기.
+        case actions
+    }
+
+    /// 보이는 장, 순서대로. 읽은 시간 장은 늘 있다. 방금 남긴 문장이 없으면 울림·인생문장 장이 없고,
+    /// 해보기가 없으면 해보기 장이 없다.
+    var wrapPages: [WrapPage] {
+        var pages: [WrapPage] = [.time]
+        if !feelingItems.isEmpty { pages += [.levels, .life] }
+        if showsActions { pages.append(.actions) }
+        return pages
+    }
+
+    /// 지금 장. 화면 세로 넘김의 `scrollPosition(id:)`가 읽고, 멈추면 `showPage`로 알린다.
+    private(set) var currentPage: WrapPage? = .time
+    /// 장을 넘긴 횟수. 화면의 selection 햅틱 트리거.
+    private(set) var pageFeedbackCount = 0
+
+    /// 스크롤이 멈춘 장. 다른 장이면 지금 장을 바꾸고 햅틱을 한 번 울린다.
+    func showPage(_ page: WrapPage?) {
+        guard let page, page != currentPage else { return }
+        currentPage = page
+        pageFeedbackCount += 1
+    }
+
+    /// 위 진행 막대. 장마다 한 칸, 지금 장까지 찬다.
+    var progressFilled: [Bool] {
+        let pages = wrapPages
+        let current = pages.firstIndex(of: currentPage ?? .time) ?? 0
+        return pages.indices.map { $0 <= current }
+    }
+
+    /// 첫 장의 큰 숫자. 읽은 시간을 분으로(버림).
+    var readMinutes: Int { (summary?.readSeconds ?? 0) / 60 }
+    /// 지금 보이는 큰 숫자. 0에서 `readMinutes`까지 세어 올라간다.
+    private(set) var shownMinutes = 0
+
+    /// 큰 숫자를 0부터 `readMinutes`까지 올린다. 첫 장이 보일 때 화면이 부른다.
+    func countUpMinutes() async {
+        for value in Self.countSteps(to: readMinutes) {
+            if Task.isCancelled { return }
+            shownMinutes = value
+            if value < readMinutes { try? await Task.sleep(for: Self.countInterval) }
+        }
+        shownMinutes = readMinutes
+    }
+
+    /// 세어 올리는 한 칸의 간격. 칸 수가 정해져 있어 긴 독서도 1초 남짓에 끝난다.
+    private static let countInterval: Duration = .milliseconds(30)
+    /// 세어 올리는 칸 수의 위 끝.
+    private static let maxCountSteps = 40
+
+    /// 0부터 `minutes`까지 세어 올라가는 값. 칸이 많으면 고르게 건너뛴다.
+    static func countSteps(to minutes: Int) -> [Int] {
+        guard minutes > 0 else { return [0] }
+        let steps = min(minutes, maxCountSteps)
+        return (0...steps).map { minutes * $0 / steps }
+    }
+
+    /// 울림 막대 5개. [0]이 울림 1(스쳐 감), [4]가 울림 5(인생문장). 울림을 고르지 않은 문장은 세지 않는다.
+    var levelCounts: [Int] {
+        let ratings = feelingItems.compactMap { feelingRatings[$0.id] }
+        return (1...5).map { level in ratings.filter { $0 == level }.count }
+    }
+
+    /// 인생문장 장의 문장. 울림이 가장 높은 문장 하나, 같으면 먼저 남긴 문장. 울림이 없는 문장은 가장 낮게 친다.
+    var lifeSentence: FeelingItem? {
+        var best: FeelingItem?
+        var bestRating = -1
+        for item in feelingItems {
+            let rating = feelingRatings[item.id] ?? 0
+            if rating > bestRating {
+                best = item
+                bestRating = rating
+            }
+        }
+        return best
+    }
+
+    /// 인생문장 장 문장의 울림. 고르지 않았으면 nil.
+    var lifeSentenceRating: Int? { lifeSentence.flatMap { feelingRatings[$0.id] } }
+    /// 울림 5(인생문장)라 금색 테두리를 쓰는지.
+    var isLifeSentenceGold: Bool { lifeSentenceRating == 5 }
+
+    /// 인생문장 장의 제목. 울림 5면 "이번 독서의 인생문장", 아니면 "가장 크게 울린 문장".
+    var lifeTitle: String {
+        isLifeSentenceGold ? String(localized: .summaryWrapLifeTitle) : String(localized: .summaryWrapBestTitle)
+    }
+
+    /// 인생문장의 울림 이름(예: "인생문장"). 울림을 고르지 않았으면 nil.
+    var lifeLevelName: String? {
+        lifeSentenceRating.flatMap { rating in
+            FeelingCopy.levels.indices.contains(rating - 1) ? FeelingCopy.levels[rating - 1].name : nil
+        }
+    }
+
+    /// 울림 장 제목 "남긴 문장 N개의 울림".
+    var levelsTitle: String { String(localized: .summaryWrapLevelsTitle(feelingItems.count)) }
+    /// 울림 막대 이름 5개.
+    var levelNames: [String] { FeelingCopy.levels.map(\.name) }
+
+    /// 첫 장 숫자 칸 둘: 찍은 사진, 남긴 문장. 읽은 시간은 큰 숫자로 따로 보인다.
+    var wrapStats: [StatLine.Item] { Array(stats.dropFirst()) }
 
     // MARK: 불러오기
 
@@ -310,11 +426,14 @@ final class SummaryModel {
         } while collected.count < savedCount && cursor != nil
         var items: [FeelingItem] = []
         var pages: [String: Int] = [:]
+        var ratings: [String: Int] = [:]
         for highlight in collected.prefix(savedCount).reversed() {
             guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
             items.append(FeelingItem(id: detail.id, text: detail.text))
             pages[detail.id] = detail.page
+            ratings[detail.id] = detail.feeling?.rating
         }
+        feelingRatings = ratings
         feelingPages = pages
         feelingItems = items
     }
