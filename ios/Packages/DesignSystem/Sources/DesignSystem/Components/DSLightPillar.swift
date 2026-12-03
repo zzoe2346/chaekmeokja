@@ -96,6 +96,45 @@ public struct DSLightPillar: View {
         }
     }
 
+    /// 단계가 바뀔 때 한 번 울리는 진동(SEO-284). 낮은 단계는 약하게, 높을수록 세게. 시제품(`ProtoHaptics.level`) 값이다.
+    public struct Haptic: Equatable, Sendable {
+        /// 진동 무게. 순서대로 세다.
+        public enum Weight: Int, Comparable, Sendable {
+            case light, medium, heavy
+
+            public static func < (lhs: Weight, rhs: Weight) -> Bool { lhs.rawValue < rhs.rawValue }
+        }
+
+        public let weight: Weight
+        /// 세기(0...1).
+        public let intensity: Double
+
+        public init(weight: Weight, intensity: Double) {
+            self.weight = weight
+            self.intensity = intensity
+        }
+
+        var feedback: SensoryFeedback {
+            switch weight {
+            case .light: .impact(weight: .light, intensity: intensity)
+            case .medium: .impact(weight: .medium, intensity: intensity)
+            case .heavy: .impact(weight: .heavy, intensity: intensity)
+            }
+        }
+    }
+
+    /// 단계 진동의 가장 약한 세기와, 단계 하나(5단계 기준)마다 더하는 세기.
+    private static let hapticBase: Double = 0.45
+    private static let hapticStep: Double = 0.11
+
+    /// `level`단계(1부터)의 진동. 단계 5개 기준으로 1은 가볍게, 2·3은 보통, 4·5는 묵직하게. 세기는 단계마다 커진다.
+    /// 단계 수가 다르면 같은 비율로 맞춘다.
+    public static func haptic(forLevel level: Int, count: Int) -> Haptic {
+        let scaled = count > 0 ? Double(level) * 5 / Double(count) : Double(level)
+        let weight: Haptic.Weight = scaled >= 4 ? .heavy : (scaled >= 2 ? .medium : .light)
+        return Haptic(weight: weight, intensity: min(1, hapticBase + scaled * hapticStep))
+    }
+
     /// 손가락 y(기둥 위가 0)의 채움 비율. `lowestProgress...1`로 묶는다.
     public static func progress(atY y: CGFloat, height: CGFloat) -> Double {
         guard height > 0 else { return 1 }
@@ -125,6 +164,14 @@ public struct DSLightPillar: View {
     private static let handleSink: CGFloat = 34
     /// 채움이 없을 때 손잡이가 바닥에서 뜨는 높이.
     private static let handleFloor: CGFloat = 6
+    /// 손잡이 그림자.
+    private static let handleShadowOpacity: Double = 0.35
+    private static let handleShadowRadius: CGFloat = 8
+    private static let handleShadowY: CGFloat = 3
+    /// 기둥 면의 짙기. 아래 바탕(흐르는 빛)이 조금 비친다.
+    private static let trackOpacity: Double = 0.9
+    /// 끄는 동안 채움 끝 빛 번짐.
+    private static let draggingGlowRadius: CGFloat = 22
     private static let nudgeDistance: CGFloat = 10
     private static let draggingHandleScale: CGFloat = 1.12
     private static let tickWidth: CGFloat = 26
@@ -138,6 +185,7 @@ public struct DSLightPillar: View {
     let copy: DSLevelSlider.Copy
     let height: CGFloat
     let onRelease: @MainActor (Release) -> Void
+    let onTrack: @MainActor (Tracking) -> Void
 
     @State private var tracking: Tracking
 
@@ -145,18 +193,21 @@ public struct DSLightPillar: View {
     ///   - selection: 고른 단계(1부터). nil이면 안 고름. 놓을 때 고른 단계를 쓴다.
     ///   - height: 기둥 높이.
     ///   - onRelease: 놓을 때(VoiceOver 조절 때도) 한 번. 놓기 전과 뒤 값.
+    ///   - onTrack: 끄는 동안 손가락 아래 단계나 채움이 바뀔 때마다, 그리고 놓을 때. 화면이 손가락을 따라 바뀌게 한다(SEO-284).
     public init(
         levels: [DSLevelSlider.Level],
         selection: Binding<Int?>,
         copy: DSLevelSlider.Copy,
         height: CGFloat = DSLightPillar.defaultHeight,
-        onRelease: @escaping @MainActor (DSLightPillar.Release) -> Void = { _ in }
+        onRelease: @escaping @MainActor (DSLightPillar.Release) -> Void = { _ in },
+        onTrack: @escaping @MainActor (DSLightPillar.Tracking) -> Void = { _ in }
     ) {
         self.levels = levels
         self._selection = selection
         self.copy = copy
         self.height = height
         self.onRelease = onRelease
+        self.onTrack = onTrack
         self._tracking = State(initialValue: Tracking(selection: selection.wrappedValue, count: levels.count))
     }
 
@@ -171,7 +222,7 @@ public struct DSLightPillar: View {
         let fill = tracking.progress * height
         ZStack(alignment: .bottom) {
             RoundedRectangle(cornerRadius: DSRadius.xl)
-                .fill(DSColor.surfaceSunken)
+                .fill(DSColor.surface.opacity(Self.trackOpacity))
                 .overlay(
                     RoundedRectangle(cornerRadius: DSRadius.xl).strokeBorder(
                         DSColor.separator, lineWidth: DSStroke.regular))
@@ -181,7 +232,7 @@ public struct DSLightPillar: View {
                 .frame(height: fill)
                 .shadow(
                     color: fillTop.opacity(tracking.level == nil ? 0 : Self.glowOpacity),
-                    radius: tracking.isDragging ? DSSpacing.s5 : DSSpacing.s3)
+                    radius: tracking.isDragging ? Self.draggingGlowRadius : DSSpacing.s3)
 
             ticks
             handle(fill: fill)
@@ -192,11 +243,14 @@ public struct DSLightPillar: View {
             DragGesture(minimumDistance: 0)
                 .onChanged { value in tracking.drag(toY: value.location.y, height: height) }
                 .onEnded { _ in
-                    let release = DSMotion.perform { tracking.release() }
+                    let release = DSMotion.perform(DSMotion.settle) { tracking.release() }
                     commit(release)
                 }
         )
-        .sensoryFeedback(.selection, trigger: tracking.hapticCount)
+        .sensoryFeedback(trigger: tracking.hapticCount) { _, _ in
+            tracking.level.map { Self.haptic(forLevel: $0, count: levels.count).feedback }
+        }
+        .onChange(of: tracking) { _, new in onTrack(new) }
         .accessibilityElement()
         .accessibilityLabel(copy.accessibilityLabel)
         .accessibilityValue(Self.accessibilityValue(level: tracking.level, levels: levels, copy: copy))
@@ -237,16 +291,19 @@ public struct DSLightPillar: View {
     /// 채움 끝의 손잡이. 고르기 전에는 위로 살짝 들썩이며 끌어올리라고 알린다.
     private func handle(fill: CGFloat) -> some View {
         Capsule()
-            .fill(DSColor.surface)
+            .fill(DSColor.ink)
             .frame(width: Self.width - Self.handleInset, height: Self.handleHeight)
             .overlay {
                 Image(systemName: "chevron.up")
                     .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(DSColor.ink)
+                    .foregroundStyle(DSColor.surface)
             }
-            .shadow(color: DSColor.separator, radius: DSSpacing.s2, y: DSStroke.regular * 2)
+            .shadow(
+                color: DSColor.night.opacity(Self.handleShadowOpacity), radius: Self.handleShadowRadius,
+                y: Self.handleShadowY
+            )
             .scaleEffect(tracking.isDragging ? Self.draggingHandleScale : 1)
-            .dsAnimation(DSMotion.press, value: tracking.isDragging)
+            .dsAnimation(DSMotion.grab, value: tracking.isDragging)
             .offset(y: -max(Self.handleFloor, fill - Self.handleSink))
             .dsNudge(isActive: tracking.level == nil && !tracking.isDragging, distance: Self.nudgeDistance)
             .accessibilityHidden(true)

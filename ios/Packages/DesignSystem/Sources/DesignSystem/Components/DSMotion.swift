@@ -286,3 +286,101 @@ private struct DSZoomCoverContent<Cover: View>: View {
         }
     }
 }
+
+// MARK: - 울림 장과 인생문장 순간 연출(SEO-284)
+
+extension DSMotion {
+    /// 튀어 오름. 울림 단계 이름이 바뀔 때. 빠르게 넘쳤다가 돌아온다.
+    public static var pop: Animation { .spring(duration: 0.35, bounce: 0.45) }
+    /// 나타나며 튀어 오름. 감정 칩이 하나씩 나올 때(`dsPopIn`). `pop`보다 조금 길고 더 튄다.
+    public static var popIn: Animation { .spring(duration: 0.45, bounce: 0.5) }
+    /// 크게 튀어 오름. 인생문장 제목이 커지며 나타날 때.
+    public static var popLarge: Animation { .spring(duration: 0.6, bounce: 0.45) }
+    /// 눌러 고를 때 통통 튐. 감정 칩을 켜고 끌 때.
+    public static var popPress: Animation { .spring(duration: 0.3, bounce: 0.5) }
+    /// 끌기 시작할 때 손잡이가 커짐. 살짝 튄다.
+    public static var grab: Animation { .spring(duration: 0.25, bounce: 0.3) }
+    /// 놓은 뒤 제자리로 맞춰짐. 빛 기둥을 놓으면 채움이 단계 높이로 내려앉고 칩이 나올 때.
+    public static var settle: Animation { .spring(duration: 0.45, bounce: 0.3) }
+    /// 장 넘김. 울림 장이 다음 문장으로 넘어갈 때.
+    public static var stage: Animation { .spring(duration: 0.55, bounce: 0.12) }
+    /// 바탕이 어두워짐. 인생문장 순간이 덮일 때.
+    public static var dim: Animation { .easeInOut(duration: 0.4) }
+
+    /// 칩이 하나씩 튀어 오를 때 앞 칩과의 간격(초).
+    public static var popStagger: Double { 0.045 }
+    /// `index`번째(0부터) 칩이 튀어 오르기 시작하는 늦춤(초).
+    public static func popDelay(index: Int) -> Double { Double(max(index, 0)) * popStagger }
+
+    /// 흐르는 바탕(`DSDriftClock`)이 한쪽으로 기우는 최대 폭. 그라디언트 점 좌표(0...1) 단위.
+    public static var driftAmplitude: Double { 0.06 }
+    /// 흐르는 바탕의 빠르기(초당 라디안). 한 번 오가는 데 10초쯤.
+    static var driftSpeed: Double { 0.6 }
+
+    /// 흐르는 바탕의 `time`(초) 때 기울기. `-driftAmplitude...driftAmplitude`. 동작 줄이기면 늘 0(멈춤).
+    public static func drift(at time: TimeInterval, reduceMotion: Bool) -> Double {
+        reduceMotion ? 0 : sin(time * driftSpeed) * driftAmplitude
+    }
+}
+
+extension DSTransition {
+    /// 튀어 오르며 나타나고 흐려지며 사라짐. 울림 단계 이름. 작게 아래에서 시작해 제자리로 커진다.
+    public static var pop: AnyTransition {
+        DSMotion.isReduced
+            ? .opacity
+            : .asymmetric(
+                insertion: .scale(scale: 0.6, anchor: .leading).combined(with: .opacity)
+                    .combined(with: .offset(y: DSSpacing.s3)),
+                removal: .opacity)
+    }
+
+    /// 아래에서 올라오며 나타남. 울림 장의 다음 버튼.
+    public static var lift: AnyTransition {
+        DSMotion.isReduced ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+    }
+}
+
+extension View {
+    /// 나타날 때 아래에서 작게 시작해 튀어 오른다(`DSMotion.popIn`). `index`번째(0부터)는 `DSMotion.popDelay`만큼 늦게.
+    /// 감정 칩처럼 여러 개가 하나씩 나올 때 쓴다. 동작 줄이기면 늦춤 없이 흐려지며 나타난다.
+    public func dsPopIn(index: Int = 0) -> some View {
+        modifier(DSPopInModifier(index: index))
+    }
+}
+
+/// 천천히 흐르는 바탕의 시계. 매 화면 그릴 때 `DSMotion.drift` 값을 넘긴다. 동작 줄이기면 멈추고 0을 넘긴다.
+public struct DSDriftClock<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let content: (Double) -> Content
+
+    public init(@ViewBuilder content: @escaping (Double) -> Content) {
+        self.content = content
+    }
+
+    public var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            content(DSMotion.drift(at: context.date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
+        }
+    }
+}
+
+private struct DSPopInModifier: ViewModifier {
+    private static let startOffset: CGFloat = 26
+    private static let startScale: CGFloat = 0.6
+
+    let index: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isShown = false
+
+    func body(content: Content) -> some View {
+        let moves = !reduceMotion
+        content
+            .offset(y: isShown || !moves ? 0 : Self.startOffset)
+            .scaleEffect(isShown || !moves ? 1 : Self.startScale)
+            .opacity(isShown ? 1 : 0)
+            .onAppear {
+                let animation = moves ? DSMotion.popIn.delay(DSMotion.popDelay(index: index)) : DSMotion.fade
+                withAnimation(animation) { isShown = true }
+            }
+    }
+}

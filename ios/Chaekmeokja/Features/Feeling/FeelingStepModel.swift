@@ -17,6 +17,27 @@ final class FeelingStepModel {
         let text: String
     }
 
+    /// 문장 단어 하나와 그 밝기(SEO-284). 기둥을 끌어올린 만큼 앞 단어부터 밝아진다.
+    struct Word: Equatable {
+        enum Tone: Equatable {
+            /// 아직 밝아지지 않음.
+            case dim
+            /// 밝아짐.
+            case lit
+            /// 인생문장 단계에서 금빛으로 밝아짐.
+            case gold
+        }
+
+        let text: String
+        let tone: Tone
+    }
+
+    /// 아래 빛의 크기(가장 작을 때와, 끝까지 끌어올렸을 때 더해지는 만큼)와 짙기. 시제품 값(SEO-284).
+    private static let glowMinScale: Double = 0.35
+    private static let glowScaleRange: Double = 1.35
+    private static let glowMinOpacity: Double = 0.25
+    private static let glowOpacityRange: Double = 0.5
+
     private(set) var phase: LoadPhase = .loading
     /// 울림을 남길 문장. 마치기 응답 순서(읽은 순서). 상세를 받지 못한 문장은 뺀다(감상을 덮어쓸 수 있어서).
     private(set) var items: [Item] = []
@@ -24,8 +45,13 @@ final class FeelingStepModel {
     private(set) var index = 0
     /// 인생문장 순간이 보이는 문장(SEO-277). 기둥을 마지막 단계에 놓고 저장되면 그 문장, "감정 고르기"를 누르면 nil.
     private(set) var lifeMoment: Item?
-    /// 인생문장 순간이 나온 횟수. 화면의 `.sensoryFeedback(.success, trigger:)`가 본다.
+    /// 인생문장 순간이 나온 횟수. 떨림은 순간(`LifeMomentView`)이 조각이 터질 때 울린다.
     private(set) var lifeMomentFeedbackCount = 0
+    /// 인생문장이 아닌 단계를 놓아 저장된 횟수. 화면의 `.sensoryFeedback(.success, trigger:)`가 본다.
+    private(set) var releaseFeedbackCount = 0
+    /// 끄는 동안 손가락 아래 단계와 채움 비율(SEO-284). 끌지 않을 때는 nil이고, 놓은 단계(`pillarSelection`)를 보인다.
+    private var liveLevel: Int?
+    private var liveProgress: Double?
 
     @ObservationIgnored private let sessionId: String
     @ObservationIgnored private let highlightIds: [String]
@@ -89,13 +115,44 @@ final class FeelingStepModel {
         editor?.value.emotions.contains(emotion) ?? false
     }
 
-    /// 놓은 단계 이름. 놓기 전 nil.
+    /// 보이는 단계. 끄는 동안은 손가락 아래 단계, 아니면 놓은 단계. 둘 다 없으면 nil.
+    var displayedLevel: Int? { liveLevel ?? pillarSelection }
+
+    /// 기둥 채움 비율(0...1). 끄는 동안은 손가락 높이, 놓은 뒤에는 단계 높이, 안 골랐으면 0.
+    var fillProgress: Double {
+        if let liveProgress { return liveProgress }
+        guard let rating = pillarSelection, !levels.isEmpty else { return 0 }
+        return Double(rating) / Double(levels.count)
+    }
+
+    /// 아래에서 차오르는 빛의 크기 배율. 채움을 따라 커진다.
+    var glowScale: Double { Self.glowMinScale + Self.glowScaleRange * fillProgress }
+    /// 아래에서 차오르는 빛의 짙기. 안 골랐으면 0.
+    var glowOpacity: Double {
+        displayedLevel == nil ? 0 : Self.glowMinOpacity + Self.glowOpacityRange * fillProgress
+    }
+
+    /// 보이는 단계가 마지막(인생문장)인지. 단계 이름, 빛, 다음 버튼이 금색이 된다.
+    var isLifeLevel: Bool { displayedLevel != nil && displayedLevel == levels.count }
+
+    /// 지금 장 문장의 단어. 채움 비율만큼 앞에서부터 밝아지고(인생문장이면 금빛) 나머지는 흐리다.
+    var sentenceWords: [Word] {
+        guard let item = currentItem else { return [] }
+        let words = item.text.split(separator: " ").map(String.init)
+        let lit = Int((Double(words.count) * fillProgress).rounded(.up))
+        let litTone: Word.Tone = isLifeLevel ? .gold : .lit
+        return words.enumerated().map { offset, word in
+            Word(text: word, tone: offset < lit ? litTone : .dim)
+        }
+    }
+
+    /// 보이는 단계 이름. 끄는 동안 바로 바뀐다. 고르기 전 nil.
     var levelName: String? { level?.name }
-    /// 놓은 단계 뜻. 놓기 전 nil.
+    /// 보이는 단계 뜻. 고르기 전 nil.
     var levelMeaning: String? { level?.meaning }
 
     private var level: DSLevelSlider.Level? {
-        guard let rating = pillarSelection, levels.indices.contains(rating - 1) else { return nil }
+        guard let rating = displayedLevel, levels.indices.contains(rating - 1) else { return nil }
         return levels[rating - 1]
     }
 
@@ -121,18 +178,31 @@ final class FeelingStepModel {
 
     // MARK: 동작
 
+    /// 기둥을 끄는 동안(SEO-284). 손가락 아래 단계와 채움을 보인다. 저장은 놓을 때만 한다. 끄는 중이 아니면 무시한다.
+    func track(_ tracking: DSLightPillar.Tracking) {
+        guard tracking.isDragging else { return }
+        liveLevel = tracking.level
+        liveProgress = tracking.progress
+    }
+
     /// 기둥을 놓았다. 놓은 단계를 바로 저장한다.
     /// 마지막 단계(인생문장)면 저장된 뒤 인생문장 순간을 띄운다(SEO-277). 순간이 보일 때는 이미 그 단계가 서버에 있다.
     func release(_ release: DSLightPillar.Release) async {
         guard let item = currentItem, let editor else { return }
         releasedIds.insert(item.id)
+        // 끄던 값을 거두고 놓은 단계를 보인다. 같은 순간에 바꿔 이름이 고르기 전으로 깜빡이지 않는다.
+        liveLevel = nil
+        liveProgress = nil
         await editor.selectRating(release.after)
         let savedRating = store.highlightDetail(id: item.id)?.feeling?.rating
         // 저장하지 못했고 서버에도 감상이 없으면 놓기 전으로 되돌린다(칩과 다음 버튼을 거둔다). 실패는 띠로 알린다.
         if editor.isErrorPresented, savedRating == nil {
             releasedIds.remove(item.id)
         }
-        guard release.after == levels.count, savedRating == release.after, currentItem == item else { return }
+        guard release.after == levels.count, savedRating == release.after, currentItem == item else {
+            if savedRating == release.after { releaseFeedbackCount += 1 }
+            return
+        }
         lifeMomentFeedbackCount += 1
         DSMotion.perform { lifeMoment = item }
     }
@@ -152,7 +222,11 @@ final class FeelingStepModel {
     func next() {
         guard !didRoute, hasReleased else { return }
         if index + 1 < items.count {
-            DSMotion.perform(DSMotion.gentle) { index += 1 }
+            DSMotion.perform(DSMotion.stage) {
+                liveLevel = nil
+                liveProgress = nil
+                index += 1
+            }
         } else {
             finish()
         }

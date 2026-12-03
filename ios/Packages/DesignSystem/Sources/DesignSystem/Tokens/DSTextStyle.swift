@@ -74,3 +74,53 @@ extension Font {
         style.font
     }
 }
+
+// MARK: - 연출 글자 역할(SEO-284)
+
+/// 울림 장과 인생문장 순간처럼 한 장 가득 보이는 연출 화면의 글자 역할. 크기와 굵기는 시제품(`FlowPrototypeView`) 값이다.
+/// 한 장 안에서 크기가 맞물려 있어 글자 크기 설정을 따르지 않는다. 넘치면 쓰는 곳이 줄인다(`minimumScaleFactor`).
+/// 화면은 `DSTextStyle`처럼 `.dsTextStyle(_:)`로 쓴다.
+public enum DSStageTextStyle: CaseIterable, Equatable, Sendable {
+    /// 울림 단계 이름(머묾, 인생문장). 아주 굵고 크게.
+    case levelName
+    /// 고르기 전 단계 이름 자리("끌어올려 보세요").
+    case levelPrompt
+    /// 장 머리(몇 번째 장), 인생문장 순간의 윗줄.
+    case stageMeta
+    /// 단계 뜻.
+    case stageDetail
+    /// 아래 안내 한 줄, 인생문장 순간의 버튼 위 안내.
+    case stageHint
+    /// 감정 칩 이름.
+    case chip
+    /// 연출 화면의 꽉 찬 버튼(다음 문장, 감정 고르기).
+    case stageButton
+    /// 인생문장 순간 제목.
+    case lifeTitle
+    /// 인생문장 카드 뒷면 아래 오른쪽 "인생 문장." 글자.
+    case lifeMark
+    /// 인생문장 카드 날짜.
+    case lifeDate
+
+    public var font: Font {
+        switch self {
+        case .levelName: .system(size: 42, weight: .black)
+        case .levelPrompt: .system(size: 28, weight: .black)
+        case .stageMeta: .system(size: 15, weight: .semibold)
+        case .stageDetail: .system(size: 15)
+        case .stageHint: .system(size: 13)
+        case .chip: .system(size: 15, weight: .bold)
+        case .stageButton: .system(size: 17, weight: .heavy)
+        case .lifeTitle: .system(size: 46, weight: .black)
+        case .lifeMark: .system(size: 15, weight: .black)
+        case .lifeDate: .system(size: 13)
+        }
+    }
+}
+
+extension View {
+    /// 연출 글자 역할의 글꼴을 입힌다. 색은 쓰는 곳이 정한다.
+    public func dsTextStyle(_ style: DSStageTextStyle) -> some View {
+        self.font(style.font)
+    }
+}

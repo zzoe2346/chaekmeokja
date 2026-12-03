@@ -1,8 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// 인생문장 순간(SEO-277). 울림 장에서 기둥을 마지막 단계(인생문장)에 놓으면 울림 장 위에 덮인다.
-/// 바탕이 어두워지고, 문장 카드가 금색 테두리의 검은 카드로 뒤집히며 조각이 터지고, "인생문장" 제목이 나온다.
+/// 인생문장 순간(SEO-277, SEO-284). 울림 장에서 기둥을 마지막 단계(인생문장)에 놓으면 울림 장 위에 덮인다.
+/// 바탕이 어두워지고, 흰 문장 카드가 금색 테두리의 검은 카드로 뒤집히며 조각이 터지고 묵직한 떨림이 잦아든 뒤
+/// "인생문장" 제목이 튀어 오른다. 모양과 순서는 시제품(`FlowPrototypeView`의 `LifeMomentStage`)을 따른다.
 /// "감정 고르기"를 누르면 닫혀 같은 장의 칩 화면으로 돌아간다.
 ///
 /// 동작 줄이기면 뒤집기·조각·빛 줄 없이 검은 카드와 제목이 흐려지며 나타난다(`Style.fade`).
@@ -28,12 +29,31 @@ struct LifeMomentView: View {
         reduceMotion ? .fade : .flip
     }
 
+    /// 조각이 터질 때의 떨림. 1은 묵직하게 한 번, 2부터는 잦아드는 딱딱한 떨림(`burstTicks`번).
+    static func burstFeedback(tick: Int) -> SensoryFeedback? {
+        guard tick > 0 else { return nil }
+        if tick == 1 { return .impact(weight: .heavy, intensity: 1) }
+        let fading = max(burstFadeFloor, burstFadeStart - Double(tick - 2) * burstFadeStep)
+        return .impact(flexibility: .rigid, intensity: fading)
+    }
+
     /// 놓은 뒤 순간이 시작하기까지, 어두워진 뒤 뒤집기까지, 뒤집기 뒤 조각이 터지기까지(초).
     private static let startDelay: Duration = .seconds(0.2)
     private static let flipDelay: Duration = .seconds(0.35)
     private static let burstDelay: Duration = .seconds(0.38)
-    /// 어두워진 바탕의 짙기.
+    /// 잦아드는 떨림의 횟수와 간격, 첫 세기, 한 번마다 줄어드는 세기, 가장 약한 세기.
+    private static let burstTicks = 7
+    private static let burstInterval: Duration = .milliseconds(55)
+    private static let burstFadeStart: Double = 0.9
+    private static let burstFadeStep: Double = 0.11
+    private static let burstFadeFloor: Double = 0.2
+    /// 바탕의 짙기. 덮이자마자 반쯤 어둡고, 순간이 시작하면 거의 검정이 된다.
+    private static let veilOpacity: Double = 0.6
     private static let dimOpacity: Double = 0.96
+    /// 제목 위 여백.
+    private static let titleTop: CGFloat = 70
+    /// 카드 뒷면 테두리 두께.
+    static let borderWidth: CGFloat = 2
     /// 뒤집기 전 카드 크기.
     private static let frontScale: CGFloat = 0.96
     /// 카드 높이.
@@ -55,42 +75,55 @@ struct LifeMomentView: View {
     @State private var isBurst = false
     @State private var isTitleShown = false
     @State private var isShining = false
+    /// 조각이 터질 때 떨림 차례. 바뀔 때마다 `burstFeedback`이 한 번 울린다.
+    @State private var burstTick = 0
 
     var body: some View {
         ZStack {
             DSColor.night
-                .opacity(isDim ? Self.dimOpacity : 0)
+                .opacity(isDim ? Self.dimOpacity : Self.veilOpacity)
                 .ignoresSafeArea()
 
             VStack(spacing: DSSpacing.s6) {
                 titleBlock
+                    .padding(.top, Self.titleTop)
                 ZStack {
                     LifeMomentPieces(isBurst: isBurst)
                     card
                 }
                 .frame(height: Self.cardHeight)
                 Spacer(minLength: DSSpacing.s4)
-                Button(Self.chooseEmotionTitle, action: onChooseEmotion)
-                    .dsPrimary(fullWidth: true)
-                    .opacity(isTitleShown ? 1 : 0)
-                    // 연출이 끝나 보이기 전에는 눌리지 않는다.
-                    .allowsHitTesting(isTitleShown)
+                VStack(spacing: DSSpacing.s3) {
+                    Text(.feelingLifeMomentKeep)
+                        .dsTextStyle(.stageDetail)
+                        .foregroundStyle(DSColor.inkSecondary)
+                    Button(action: onChooseEmotion) {
+                        Text(Self.chooseEmotionTitle)
+                            .dsTextStyle(.stageButton)
+                    }
+                    .dsPrimary(fullWidth: true, tint: Self.titleColor)
+                }
+                .opacity(isTitleShown ? 1 : 0)
+                // 연출이 끝나 보이기 전에는 눌리지 않는다.
+                .allowsHitTesting(isTitleShown)
             }
             .padding(.horizontal, DSSpacing.s6)
-            .padding(.top, DSSpacing.s8)
-            .padding(.bottom, DSSpacing.s4)
+            .padding(.bottom, DSSpacing.s3)
         }
+        .sensoryFeedback(trigger: burstTick) { _, tick in Self.burstFeedback(tick: tick) }
         .task { await play() }
     }
 
     private var titleBlock: some View {
         VStack(spacing: DSSpacing.s1) {
             Text(.feelingLifeMomentEyebrow)
-                .dsTextStyle(.note)
+                .dsTextStyle(.stageMeta)
                 .foregroundStyle(DSColor.inkSecondary)
             Text(Self.title)
-                .dsTextStyle(.brandTitle)
+                .dsTextStyle(.lifeTitle)
                 .foregroundStyle(Self.titleColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
         .scaleEffect(isTitleShown || style == .fade ? 1 : Self.titleStartScale)
         .opacity(isTitleShown ? 1 : 0)
@@ -137,47 +170,59 @@ struct LifeMomentView: View {
     private func play() async {
         switch style {
         case .fade:
-            // 움직임 없이 검은 카드와 제목이 한 번에 흐려지며 나타난다.
+            // 움직임 없이 검은 카드와 제목이 한 번에 흐려지며 나타난다. 떨림은 그대로 울린다.
             DSMotion.perform {
                 isDim = true
                 isFlipped = true
                 isTitleShown = true
             }
+            await rumble()
         case .flip:
             try? await Task.sleep(for: Self.startDelay)
-            DSMotion.perform { isDim = true }
+            DSMotion.perform(DSMotion.dim) { isDim = true }
             try? await Task.sleep(for: Self.flipDelay)
             DSMotion.perform(DSMotion.flip) { isFlipped = true }
             try? await Task.sleep(for: Self.burstDelay)
             DSMotion.perform(DSMotion.burst) { isBurst = true }
-            DSMotion.perform { isTitleShown = true }
+            await rumble()
+            DSMotion.perform(DSMotion.popLarge) { isTitleShown = true }
             DSMotion.perform(DSMotion.shine) { isShining = true }
+        }
+    }
+
+    /// 묵직하게 한 번, 이어서 잦아드는 떨림.
+    private func rumble() async {
+        burstTick = 1
+        for _ in 0..<Self.burstTicks {
+            try? await Task.sleep(for: Self.burstInterval)
+            burstTick += 1
         }
     }
 }
 
-/// 인생문장 카드 한 면. 앞면은 지금 장처럼 문장만, 뒷면은 검은 바탕·금색 테두리에 날짜와 "인생 문장." 글자.
+/// 인생문장 카드 한 면. 앞면은 흰 종이 카드에 문장만, 뒷면은 짙은 초록 검정 바탕·금색 테두리에 날짜와 "인생 문장." 글자.
 private struct LifeMomentCardFace: View {
     let item: FeelingStepModel.Item
     let isBack: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s3) {
-            Text(item.text)
-                .sentenceStyle(SentenceLength.tier(item.text).style)
+            Text(verbatim: "\u{201C}\(item.text)\u{201D}")
+                .sentenceStyle(.stageCard)
                 .foregroundStyle(DSColor.ink)
                 .minimumScaleFactor(0.5)
+                .accessibilityLabel(item.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
             if isBack {
                 HStack(alignment: .bottom) {
                     Text(Date.now, format: .dateTime.year().month().day())
-                        .dsTextStyle(.meta)
+                        .dsTextStyle(.lifeDate)
                         .foregroundStyle(DSColor.inkSecondary)
                     Spacer()
                     Text(.feelingLifeMomentMark)
-                        .dsTextStyle(.itemTitle)
-                        .foregroundStyle(LifeMomentView.titleColor)
+                        .dsTextStyle(.lifeMark)
+                        .foregroundStyle(DSColor.ink)
                         .multilineTextAlignment(.trailing)
                         // 큰 글자에서도 두 줄 글자는 자르지 않고, 날짜가 줄어든다.
                         .fixedSize()
@@ -188,13 +233,15 @@ private struct LifeMomentCardFace: View {
         }
         .padding(DSSpacing.s6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(isBack ? DSColor.night : DSColor.surface, in: .rect(cornerRadius: DSRadius.xl))
+        .background(isBack ? DSColor.lifeCardBack : DSColor.surface, in: .rect(cornerRadius: DSRadius.xl))
         .overlay {
             if isBack {
                 RoundedRectangle(cornerRadius: DSRadius.xl)
-                    .stroke(LifeMomentView.border, lineWidth: DSStroke.regular)
+                    .stroke(LifeMomentView.border, lineWidth: LifeMomentView.borderWidth)
             }
         }
+        // 앞면은 검은 장 위의 흰 종이 카드라 밝은 색 모드 토큰(흰 면, 짙은 글자)을 쓴다.
+        .environment(\.colorScheme, isBack ? .dark : .light)
     }
 }
 
@@ -210,6 +257,7 @@ private struct LifeMomentPieces: View {
 
     private static let count = 22
     private static let colors: [Color] = [DSColor.lifeGold, DSColor.brand, DSColor.ink, DSColor.lifeGoldLine]
+    private static let cornerRadius: CGFloat = 2
 
     /// 화면을 다시 찍어도 같은 모양이 나오게 조각 번호로 정한 흩어짐.
     private static let pieces: [Piece] = (0..<count).map { index in
@@ -229,7 +277,7 @@ private struct LifeMomentPieces: View {
     var body: some View {
         ZStack {
             ForEach(Self.pieces) { piece in
-                Rectangle()
+                RoundedRectangle(cornerRadius: Self.cornerRadius)
                     .fill(piece.color)
                     .frame(width: piece.size.width, height: piece.size.height)
                     .rotationEffect(.degrees(isBurst ? piece.spin : 0))

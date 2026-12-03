@@ -29,6 +29,8 @@ private struct DSButtonModifier: ViewModifier {
     let kind: DSButtonKind
     var fullWidth = false
     var onSurface = false
+    /// 주요 버튼 면 색. nil이면 `action`.
+    var tint: Color?
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
@@ -54,7 +56,7 @@ private struct DSButtonModifier: ViewModifier {
         case .primary:
             content
                 .buttonStyle(.borderedProminent)
-                .tint(DSColor.action)
+                .tint(tint ?? DSColor.action)
                 .foregroundStyle(DSColor.onAction)
                 .controlSize(.large)
                 .frame(minHeight: kind.minHeight)
@@ -84,6 +86,12 @@ extension View {
     /// 화면 아래에 하나뿐인 주요 버튼. 좌우 여백 안에서 가로를 채운다(QA6-05).
     public func dsPrimary(fullWidth: Bool) -> some View {
         modifier(DSButtonModifier(kind: .primary, fullWidth: fullWidth))
+    }
+
+    /// 면 색을 바꾼 화면 아래 주요 버튼. 울림 장의 인생문장 단계처럼 그 장의 색을 따를 때만 쓴다(SEO-284).
+    /// 글자는 `onAction`이라 `tint`는 밝은 색(금색, 어두운 모드의 brand)이어야 한다.
+    public func dsPrimary(fullWidth: Bool, tint: Color) -> some View {
+        modifier(DSButtonModifier(kind: .primary, fullWidth: fullWidth, tint: tint))
     }
 
     /// 본문 보조 버튼.
