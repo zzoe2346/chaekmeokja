@@ -193,6 +193,8 @@ private struct SummaryWrap: View {
         }
         .padding(.horizontal, DSSpacing.s6)
         .padding(.bottom, DSWrapLayout.finishBottom)
+        // 늘 떠 있는 아래 칸이라 장 아래 여백(`contentBottom`)을 넘지 않게 글자 크기를 묶는다(독서 중 떠 있는 버튼과 같음).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .dsAnimation(DSMotion.wrapBar, value: current)
     }
 
@@ -262,6 +264,8 @@ private struct SummaryWrap: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            // 막대 다섯 칸은 가로 폭이 정해져 있어 이름이 잘리지 않게 글자 크기를 묶는다. 읽는 글은 이름 전체다.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             // 글자가 커지면 막대 칸도 같이 길어진다(장이 늘어난다).
             .frame(minHeight: DSWrapLayout.barChart, alignment: .bottom)
         }

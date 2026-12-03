@@ -551,7 +551,7 @@ final class SummaryModel {
             close(notice: nil)
             return
         }
-        emit(.finish)
+        if wrapHapticEvent?.haptic != .finish { emit(.finish) }
         guard !isPreparingEndFlow else {
             wantsEndFlow = true
             return
