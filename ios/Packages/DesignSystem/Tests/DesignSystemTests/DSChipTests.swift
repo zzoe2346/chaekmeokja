@@ -7,7 +7,7 @@ import UIKit
 @Suite
 struct DSChipTests {
     @Test(
-        "SEO-202 V4 DSChip 고른 칩 → brand 글자, brandTint 면, 테두리 없음, checkmark, 높이 44. 대조군: 안 고른 칩 → ink 글자, 면 없음, separator 테두리, 기호 없음, 같은 높이 44"
+        "SEO-202 V4 DSChip 고른 칩 → brand 글자, brandTint 면, 테두리 없음, 기호 없음, 높이 44. 대조군: 안 고른 칩 → ink 글자, 면 없음, separator 테두리, 기호 없음, 같은 높이 44"
     )
     func choiceParts() {
         let on = DSChip("깨달음", kind: .choice(isOn: true)) {}.parts
@@ -15,7 +15,7 @@ struct DSChipTests {
         #expect(on.fill == .brandTint)
         #expect(on.stroke == nil)
         #expect(!on.isDashed)
-        #expect(on.symbol == "checkmark")
+        #expect(on.symbol == nil)
         #expect(on.minHeight == 44)
 
         let off = DSChip("위로", kind: .choice(isOn: false)) {}.parts

@@ -5,6 +5,48 @@
     import Observation
     import SwiftUI
 
+    /// 독서 마침 흐름의 단계(SEO-285). 단계마다 시제품과 프로덕션 화면(가짜 데이터)을 나란히 연다.
+    enum FlowCompareStage: String, CaseIterable, Identifiable {
+        case feeling
+        case lifeMoment
+        case wrap
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .feeling: "울림 장"
+            case .lifeMoment: "인생문장 순간"
+            case .wrap: "결산 장"
+            }
+        }
+
+        /// 시제품을 여는 곳.
+        var prototypeStart: ProtoStart {
+            switch self {
+            case .feeling: .feeling
+            case .lifeMoment: .life
+            case .wrap: .wrap
+            }
+        }
+
+        /// 프로덕션 화면. `-screen`·`-state`와 카탈로그 줄이 같다.
+        var productionScreen: Screen {
+            switch self {
+            case .feeling, .lifeMoment: .feelingStep
+            case .wrap: .summary
+            }
+        }
+
+        var productionState: ScreenState {
+            switch self {
+            case .feeling: .standard
+            case .lifeMoment: .lifeMoment
+            case .wrap: .wrap
+            }
+        }
+    }
+
     /// 개발 도구 시트의 화면 모델(Debug 빌드만). 있는 API만 쓴다.
     @MainActor
     @Observable
@@ -19,6 +61,7 @@
         private let defaults: UserDefaults
         private let onOpenCatalog: @MainActor () -> Void
         private let onOpenPrototype: @MainActor (FlowPrototypeRequest) -> Void
+        private let onOpenProduction: @MainActor (Screen, ScreenState) -> Void
 
         // 독서 마침 흐름 시제품 설정.
         var prototypeCount = 3
@@ -41,13 +84,15 @@
         init(
             appModel: AppModel, dataStore: DataStore, defaults: UserDefaults,
             openCatalog: @escaping @MainActor () -> Void,
-            openPrototype: @escaping @MainActor (FlowPrototypeRequest) -> Void = { _ in }
+            openPrototype: @escaping @MainActor (FlowPrototypeRequest) -> Void = { _ in },
+            openProduction: @escaping @MainActor (Screen, ScreenState) -> Void = { _, _ in }
         ) {
             self.appModel = appModel
             self.dataStore = dataStore
             self.defaults = defaults
             self.onOpenCatalog = openCatalog
             self.onOpenPrototype = openPrototype
+            self.onOpenProduction = openProduction
         }
 
         // MARK: 계정
@@ -112,6 +157,11 @@
                 FlowPrototypeRequest(
                     sentences: sentences, start: start, slowness: prototypeSlow ? 1.8 : 1,
                     haptics: prototypeHaptics))
+        }
+
+        /// 그 단계의 프로덕션 화면을 가짜 데이터로 연다(`ScreenLaunch`). 서버를 부르지 않는다.
+        func openProduction(_ stage: FlowCompareStage) {
+            onOpenProduction(stage.productionScreen, stage.productionState)
         }
 
         // MARK: 감상
@@ -212,6 +262,24 @@
                         Text("가짜 데이터 화면")
                     } footer: {
                         Text("카탈로그는 -screen catalog와 같은 목록. 서버를 부르지 않음. 위 \"닫기\"로 돌아옴")
+                    }
+
+                    Section {
+                        ForEach(FlowCompareStage.allCases) { stage in
+                            LabeledContent(stage.title) {
+                                HStack(spacing: 16) {
+                                    Button("시제품") {
+                                        Task { await model.openPrototype(stage.prototypeStart) }
+                                    }
+                                    Button("프로덕션") { model.openProduction(stage) }
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                        }
+                    } header: {
+                        Text("시제품과 프로덕션 비교")
+                    } footer: {
+                        Text("프로덕션은 가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
                     }
 
                     Section {

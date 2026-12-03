@@ -79,8 +79,10 @@
             .init(group: "세션", title: "촬영", screen: .capture),
             .init(group: "세션", title: "울림 장", screen: .feelingStep),
             .init(group: "세션", title: "울림 장, 이미 남긴 감상", screen: .feelingStep, state: .withFeeling),
+            .init(group: "세션", title: "울림 장, 인생문장 순간", screen: .feelingStep, state: .lifeMoment),
             .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),
             .init(group: "세션", title: "독서 완료 요약", screen: .summary),
+            .init(group: "세션", title: "독서 끝 결산, 울림과 해보기", screen: .summary, state: .wrap),
             .init(group: "세션", title: "독서 중, 불러오는 중", screen: .reading, state: .sessionLoading),
             .init(group: "세션", title: "촬영, 카메라 준비 중", screen: .capture, state: .sessionLoading),
             .init(group: "세션", title: "해보기 제안, 만드는 중", screen: .actionSuggest, state: .sessionLoading),
@@ -243,26 +245,29 @@
     final class CatalogReturnButton {
         private var window: UIWindow?
 
-        func show(onTap: @escaping @MainActor () -> Void) {
+        func show(
+            title: String = "목록", accessibilityLabel: String = "목록으로", onTap: @escaping @MainActor () -> Void
+        ) {
             guard window == nil,
                 let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
             else { return }
             let bounds = scene.screen.bounds
             let window = UIWindow(windowScene: scene)
-            window.frame = CGRect(x: 0, y: bounds.midY - 22, width: 84, height: 44)
+            let width: CGFloat = title.count > 2 ? 112 : 84
+            window.frame = CGRect(x: 0, y: bounds.midY - 22, width: width, height: 44)
             window.windowLevel = .alert + 1
             let controller = UIViewController()
             var configuration = UIButton.Configuration.filled()
-            configuration.title = "목록"
+            configuration.title = title
             configuration.image = UIImage(systemName: "chevron.left")
             configuration.imagePadding = 2
             configuration.cornerStyle = .capsule
             configuration.baseBackgroundColor = .systemGray
             configuration.buttonSize = .mini
             let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in onTap() })
-            button.accessibilityLabel = "목록으로"
+            button.accessibilityLabel = accessibilityLabel
             button.alpha = 0.85
-            button.frame = CGRect(x: 4, y: 6, width: 76, height: 32)
+            button.frame = CGRect(x: 4, y: 6, width: width - 8, height: 32)
             controller.view.addSubview(button)
             window.rootViewController = controller
             window.isHidden = false

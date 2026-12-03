@@ -18,7 +18,7 @@
             case route(AppRoute)
             /// 앱 루트 위에 띄운 시트(책 추가, 책 고르기, 가이드, 책 거르기).
             case sheet(Screen)
-            /// 화면 하나만 그린 것(촬영, 오픈소스 라이선스).
+            /// 화면 하나만 그린 것(촬영, 오픈소스 라이선스, 인생문장 순간의 울림 장).
             case alone(Screen)
 
             var route: AppRoute? {
@@ -41,11 +41,13 @@
         private let photoRoot: URL?
         /// `.photoLimit`의 사진 등록. `sendPhotoLimit()` 전까지 응답하지 않는다.
         private let photoLimitAPI: ScreenPhotoLimitUploadAPI?
+        /// `.feelingStep` + `.lifeMoment`의 울림 장 모델(SEO-285). 세션 흐름 없이 이 모델로 울림 장 하나만 그린다.
+        private(set) var feelingStepModel: FeelingStepModel?
 
         init(_ screen: Screen, state: ScreenState = .standard) {
             self.screen = screen
             self.state = state
-            self.content = Self.content(for: screen)
+            self.content = Self.content(for: screen, state: state)
             let photoRoot =
                 state == .uploading || state == .photoLimit
                 ? ScreenStateFixtures.photoRoot("\(screen.rawValue)-\(state.rawValue)") : nil
@@ -57,6 +59,11 @@
             if screen == .actions, state == .deletedToast || state == .deleteFailed {
                 // 띠를 저절로 숨기지 않게 잠든 채 깨지 않는 시계를 쓴다(VoiceOver의 "닫기" 단추 없이).
                 actionListModel = ActionListModel(store: appModel.dataStore, clock: ScreenHeldClock())
+            }
+            if screen == .feelingStep, state == .lifeMoment {
+                feelingStepModel = FeelingStepModel(
+                    sessionId: Self.sessionId, highlightIds: Self.feelingHighlightIds, next: .action,
+                    store: appModel.dataStore, onRoute: { _ in }, config: { [appModel] in appModel.config })
             }
         }
 
@@ -77,6 +84,8 @@
                 appModel.selectedTab = .actions
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
+            case .feelingStep where state == .lifeMoment:
+                break
             case .feelingStep:
                 appModel.presentSession(
                     .feeling(sessionId: Self.sessionId, highlightIds: Self.feelingHighlightIds, next: .action))
@@ -113,9 +122,15 @@
                 // 첫 쪽의 첫 책을 누른 것처럼 시작한다. 가짜가 끝내지 않아 그 줄에 돌림표가 남는다.
                 let bookId = MySentencesFixtures.books.items[0].id
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
+            case .lifeMoment:
+                // 첫 문장의 기둥을 맨 위에 놓는다. 가짜가 저장을 받아 인생문장 순간이 뜬다.
+                guard let feelingStepModel else { return }
+                await feelingStepModel.onAppear()
+                let rating = feelingStepModel.levels.count
+                await feelingStepModel.release(DSLightPillar.Release(before: nil, after: rating))
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
-                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing:
+                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap:
                 break
             }
         }
@@ -192,8 +207,9 @@
             MySentencesModel(store: appModel.dataStore)
         }
 
-        private static func content(for screen: Screen) -> Content {
+        private static func content(for screen: Screen, state: ScreenState) -> Content {
             switch screen {
+            case .feelingStep where state == .lifeMoment: .alone(.feelingStep)
             case .gallery: .gallery
             case .book: .route(.book("bk_1"))
             case .highlight: .route(.highlight("hl_1"))
@@ -302,6 +318,15 @@
                         : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
                 ]
             )
+            // 울림 장과 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
+            let feelingServer: ScreenFeelingServer? =
+                if screen == .feelingStep {
+                    FlowCompareFixtures.feelingServer(state)
+                } else if state == .wrap {
+                    ScreenFeelingServer(FlowCompareFixtures.wrapDetails)
+                } else {
+                    nil
+                }
             let actionsAPI: any ActionsAPI =
                 state == .loadingMore ? ScreenLoadingMoreActionsAPI(base: fakeActionsAPI) : fakeActionsAPI
             return AppModel(
@@ -316,23 +341,28 @@
                 libraryAPI: FakeLibraryAPI(library),
                 booksAPI: booksAPI,
                 bookAddAPI: bookAddAPI,
-                highlightsAPI: FakeHighlightListAPI(
-                    holdCursor: state == .loadingMore ? "c_more" : nil,
-                    state == .highlightsFailed
-                        ? .failure(LibraryFixtures.offline)
-                        : .success(
-                            MySentencesFixtures.page(highlights, nextCursor: state == .loadingMore ? "c_more" : nil))),
+                highlightsAPI: state == .wrap
+                    ? FakeHighlightListAPI(.success(FlowCompareFixtures.wrapPage))
+                    : FakeHighlightListAPI(
+                        holdCursor: state == .loadingMore ? "c_more" : nil,
+                        state == .highlightsFailed
+                            ? .failure(LibraryFixtures.offline)
+                            : .success(
+                                MySentencesFixtures.page(highlights, nextCursor: state == .loadingMore ? "c_more" : nil)
+                            )),
                 allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
-                highlightDetailAPI: FakeHighlightDetailAPI(
-                    detail: state == .notFound
-                        ? .failure(ScreenFailure.notFound) : .success(ScreenStateFixtures.highlightDetail(state)),
-                    similar: .success([
-                        HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
-                    ]),
-                    // 서재·내 문장에서 어느 문장을 눌러도 상세가 열린다(SEO-256 QA).
-                    answersRequestedID: true
-                ),
+                highlightDetailAPI: feelingServer
+                    ?? FakeHighlightDetailAPI(
+                        detail: state == .notFound
+                            ? .failure(ScreenFailure.notFound) : .success(ScreenStateFixtures.highlightDetail(state)),
+                        similar: .success([
+                            HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
+                        ]),
+                        // 서재·내 문장에서 어느 문장을 눌러도 상세가 열린다(SEO-256 QA).
+                        answersRequestedID: true
+                    ),
                 highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
+                highlightFeelingAPI: feelingServer ?? NoHighlightFeelingAPI(),
                 actionsAPI: actionsAPI,
                 bookDetailAPI: FakeBookDetailAPI(
                     state == .notFound
@@ -362,11 +392,13 @@
                     : FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
-                        state == .noSentences
-                            ? ActionSuggestFixtures.summary(savedCount: 0)
-                            : ActionSuggestFixtures.summary(actions: [
-                                ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
-                            ]))
+                        state == .wrap
+                            ? FlowCompareFixtures.wrapSummary
+                            : state == .noSentences
+                                ? ActionSuggestFixtures.summary(savedCount: 0)
+                                : ActionSuggestFixtures.summary(actions: [
+                                    ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
+                                ]))
                 )
             )
         }
@@ -452,6 +484,8 @@
             switch screen {
             case .capture:
                 CaptureView(model: launch.captureModel)
+            case .feelingStep:
+                if let model = launch.feelingStepModel { FeelingStepView(model: model) }
             case .openSourceLicenses:
                 NavigationStack { OpenSourceLicensesView() }
             default:
