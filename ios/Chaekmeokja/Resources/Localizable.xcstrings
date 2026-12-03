@@ -5775,6 +5775,83 @@
           }
         }
       }
+    },
+    "summary.wrap.actions.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장에서 꺼낸 해보기"
+          }
+        }
+      }
+    },
+    "summary.wrap.best.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 크게 울린 문장"
+          }
+        }
+      }
+    },
+    "summary.wrap.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위로 넘겨 다음 장"
+          }
+        }
+      }
+    },
+    "summary.wrap.levels.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남긴 문장 %lld개의 울림"
+          }
+        }
+      }
+    },
+    "summary.wrap.life.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 독서의 인생문장"
+          }
+        }
+      }
+    },
+    "summary.wrap.minutes.unit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분"
+          }
+        }
+      }
+    },
+    "summary.wrap.time.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 독서 시간"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
