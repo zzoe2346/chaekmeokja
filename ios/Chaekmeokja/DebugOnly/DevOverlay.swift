@@ -28,6 +28,13 @@
             overlay.isHidden = false
             window = overlay
             // `-devToolsOpen`: 누르기 없이 시트를 연 채로 시작한다(스크린샷용).
+            // `-flowPrototype [feeling|life|wrap] [-protoSlow]`: 독서 마침 흐름 시제품을 바로 연다.
+            if process.arguments.contains("-flowPrototype") {
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    controller.openPrototype(.fromArguments(process.arguments))
+                }
+            }
             if process.arguments.contains("-devToolsOpen") {
                 Task {
                     try? await Task.sleep(for: .seconds(1))
@@ -97,7 +104,8 @@
             guard presentedViewController == nil else { return }
             let model = DevToolsModel(
                 appModel: appModel, dataStore: appModel.dataStore, defaults: .standard,
-                openCatalog: { [weak self] in self?.openCatalog() })
+                openCatalog: { [weak self] in self?.openCatalog() },
+                openPrototype: { [weak self] request in self?.openPrototype(request) })
             let host = UIHostingController(
                 rootView: DevToolsView(model: model) { [weak self] in self?.dismiss(animated: true) })
             if let sheet = host.sheetPresentationController {
@@ -114,6 +122,22 @@
                 guard let self else { return }
                 let host = UIHostingController(
                     rootView: ScreenCatalogView { [weak self] in self?.dismiss(animated: true) })
+                host.modalPresentationStyle = .fullScreen
+                self.present(host, animated: true)
+            }
+            if presentedViewController != nil {
+                dismiss(animated: true, completion: present)
+            } else {
+                present()
+            }
+        }
+
+        /// 시트를 닫은 뒤 독서 마침 흐름 시제품을 전체 화면으로 연다. 시제품의 X로 원래 화면에 돌아온다.
+        func openPrototype(_ request: FlowPrototypeRequest) {
+            let present = { [weak self] in
+                guard let self else { return }
+                let host = UIHostingController(
+                    rootView: FlowPrototypeView(request: request) { [weak self] in self?.dismiss(animated: true) })
                 host.modalPresentationStyle = .fullScreen
                 self.present(host, animated: true)
             }
