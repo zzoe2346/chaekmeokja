@@ -55,6 +55,7 @@
     private final class DevOverlayController: UIViewController {
         private let appModel: AppModel
         private let button = UIButton(type: .system)
+        private let returnButton = CatalogReturnButton()
         private static let size: CGFloat = 44
         private static let margin: CGFloat = 12
         private static let positionKey = "devOverlayButtonY"
@@ -105,7 +106,8 @@
             let model = DevToolsModel(
                 appModel: appModel, dataStore: appModel.dataStore, defaults: .standard,
                 openCatalog: { [weak self] in self?.openCatalog() },
-                openPrototype: { [weak self] request in self?.openPrototype(request) })
+                openPrototype: { [weak self] request in self?.openPrototype(request) },
+                openProduction: { [weak self] screen, state in self?.openProduction(screen, state: state) })
             let host = UIHostingController(
                 rootView: DevToolsView(model: model) { [weak self] in self?.dismiss(animated: true) })
             if let sheet = host.sheetPresentationController {
@@ -140,6 +142,28 @@
                     rootView: FlowPrototypeView(request: request) { [weak self] in self?.dismiss(animated: true) })
                 host.modalPresentationStyle = .fullScreen
                 self.present(host, animated: true)
+            }
+            if presentedViewController != nil {
+                dismiss(animated: true, completion: present)
+            } else {
+                present()
+            }
+        }
+
+        /// 시트를 닫은 뒤 프로덕션 화면(가짜 데이터)을 전체 화면으로 연다(SEO-285).
+        /// 왼쪽 가운데 "개발 도구" 단추로 닫고 개발 도구 시트를 다시 연다.
+        private func openProduction(_ screen: Screen, state: ScreenState) {
+            let present = { [weak self] in
+                guard let self else { return }
+                let host = UIHostingController(rootView: ScreenLaunchView(launch: ScreenLaunch(screen, state: state)))
+                host.modalPresentationStyle = .fullScreen
+                self.present(host, animated: true) {
+                    self.returnButton.show(title: "개발 도구", accessibilityLabel: "개발 도구로") { [weak self] in
+                        guard let self else { return }
+                        self.returnButton.hide()
+                        self.dismiss(animated: true) { self.openTools(large: true) }
+                    }
+                }
             }
             if presentedViewController != nil {
                 dismiss(animated: true, completion: present)
