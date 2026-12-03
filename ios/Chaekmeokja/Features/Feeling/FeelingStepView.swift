@@ -57,6 +57,8 @@ struct FeelingStepView: View {
         .background(Self.background)
         .environment(\.colorScheme, Self.colorScheme)
         .sensoryFeedback(.success, trigger: model.releaseFeedbackCount) { _, new in new > 0 }
+        // 다음 장으로 넘길 때 부드럽게 한 번.
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: model.index)
         .task { await model.onAppear() }
     }
 
