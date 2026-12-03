@@ -48,7 +48,8 @@ struct LifeMomentView: View {
     let item: FeelingStepModel.Item
     let onChooseEmotion: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 띄울 때 고른 움직임 모양. 동작 줄이기면 흐려짐.
+    @State private var style = LifeMomentView.resolved(reduceMotion: DSMotion.isReduced)
     @State private var isDim = false
     @State private var isFlipped = false
     @State private var isBurst = false
@@ -72,6 +73,8 @@ struct LifeMomentView: View {
                 Button(Self.chooseEmotionTitle, action: onChooseEmotion)
                     .dsPrimary(fullWidth: true)
                     .opacity(isTitleShown ? 1 : 0)
+                    // 연출이 끝나 보이기 전에는 눌리지 않는다.
+                    .allowsHitTesting(isTitleShown)
             }
             .padding(.horizontal, DSSpacing.s6)
             .padding(.top, DSSpacing.s8)
@@ -83,13 +86,13 @@ struct LifeMomentView: View {
     private var titleBlock: some View {
         VStack(spacing: DSSpacing.s1) {
             Text(.feelingLifeMomentEyebrow)
-                .dsTextStyle(.sectionTitle)
+                .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
             Text(Self.title)
                 .dsTextStyle(.brandTitle)
                 .foregroundStyle(Self.titleColor)
         }
-        .scaleEffect(isTitleShown || reduceMotion ? 1 : Self.titleStartScale)
+        .scaleEffect(isTitleShown || style == .fade ? 1 : Self.titleStartScale)
         .opacity(isTitleShown ? 1 : 0)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -103,15 +106,15 @@ struct LifeMomentView: View {
             LifeMomentCardFace(item: item, isBack: true)
                 .overlay { shine }
                 // 뒤집혀 보이는 면이라 미리 반 바퀴 돌려 둔다.
-                .rotation3DEffect(.degrees(reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
+                .rotation3DEffect(.degrees(style == .fade ? 0 : 180), axis: (x: 0, y: 1, z: 0))
                 .opacity(isFlipped ? 1 : 0)
         }
         .shadow(
             color: DSColor.night.opacity(isFlipped ? Self.shadowOpacity : 0), radius: Self.shadowRadius,
             y: Self.shadowY
         )
-        .rotation3DEffect(.degrees(isFlipped && !reduceMotion ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-        .scaleEffect(isFlipped || reduceMotion ? 1 : Self.frontScale)
+        .rotation3DEffect(.degrees(isFlipped && style == .flip ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .scaleEffect(isFlipped || style == .fade ? 1 : Self.frontScale)
         .accessibilityElement(children: .combine)
     }
 
@@ -132,7 +135,7 @@ struct LifeMomentView: View {
     }
 
     private func play() async {
-        switch Self.resolved(reduceMotion: reduceMotion) {
+        switch style {
         case .fade:
             // 움직임 없이 검은 카드와 제목이 한 번에 흐려지며 나타난다.
             DSMotion.perform {
@@ -186,7 +189,7 @@ private struct LifeMomentCardFace: View {
         .overlay {
             if isBack {
                 RoundedRectangle(cornerRadius: DSRadius.xl)
-                    .stroke(LifeMomentView.border, lineWidth: 2)
+                    .stroke(LifeMomentView.border, lineWidth: DSStroke.regular)
             }
         }
     }
@@ -223,7 +226,7 @@ private struct LifeMomentPieces: View {
     var body: some View {
         ZStack {
             ForEach(Self.pieces) { piece in
-                RoundedRectangle(cornerRadius: 2)
+                Rectangle()
                     .fill(piece.color)
                     .frame(width: piece.size.width, height: piece.size.height)
                     .rotationEffect(.degrees(isBurst ? piece.spin : 0))
