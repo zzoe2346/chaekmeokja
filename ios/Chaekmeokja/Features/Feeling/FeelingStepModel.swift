@@ -22,6 +22,10 @@ final class FeelingStepModel {
     private(set) var items: [Item] = []
     /// 지금 장(0부터).
     private(set) var index = 0
+    /// 인생문장 순간이 보이는 문장(SEO-277). 기둥을 마지막 단계에 놓고 저장되면 그 문장, "감정 고르기"를 누르면 nil.
+    private(set) var lifeMoment: Item?
+    /// 인생문장 순간이 나온 횟수. 화면의 `.sensoryFeedback(.success, trigger:)`가 본다.
+    private(set) var lifeMomentFeedbackCount = 0
 
     @ObservationIgnored private let sessionId: String
     @ObservationIgnored private let highlightIds: [String]
@@ -118,15 +122,25 @@ final class FeelingStepModel {
     // MARK: 동작
 
     /// 기둥을 놓았다. 놓은 단계를 바로 저장한다.
-    /// 5단계(인생문장)를 놓은 순간은 여기서 안다(SEO-277이 인생문장 순간을 끼울 자리).
+    /// 마지막 단계(인생문장)면 저장된 뒤 인생문장 순간을 띄운다(SEO-277). 순간이 보일 때는 이미 그 단계가 서버에 있다.
     func release(_ release: DSLightPillar.Release) async {
         guard let item = currentItem, let editor else { return }
         releasedIds.insert(item.id)
         await editor.selectRating(release.after)
+        let savedRating = store.highlightDetail(id: item.id)?.feeling?.rating
         // 저장하지 못했고 서버에도 감상이 없으면 놓기 전으로 되돌린다(칩과 다음 버튼을 거둔다). 실패는 띠로 알린다.
-        if editor.isErrorPresented, store.highlightDetail(id: item.id)?.feeling == nil {
+        if editor.isErrorPresented, savedRating == nil {
             releasedIds.remove(item.id)
         }
+        guard release.after == levels.count, savedRating == release.after, currentItem == item else { return }
+        lifeMomentFeedbackCount += 1
+        DSMotion.perform { lifeMoment = item }
+    }
+
+    /// 인생문장 순간의 "감정 고르기". 같은 장의 칩 화면으로 돌아간다(기둥은 마지막 단계 그대로).
+    func closeLifeMoment() {
+        guard lifeMoment != nil else { return }
+        DSMotion.perform { lifeMoment = nil }
     }
 
     func toggleEmotion(_ emotion: FeelingEmotion) async {

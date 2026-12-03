@@ -17,6 +17,12 @@ public enum DSMotion {
     public static var fade: Animation { .easeInOut(duration: 0.2) }
     /// "끌어 보세요"를 알리는 들썩임의 한 번 오르거나 내림. `dsNudge`가 되풀이한다.
     public static var nudge: Animation { .easeInOut(duration: 0.8) }
+    /// 인생문장 카드가 뒤집힘(SEO-277). 느리게 돌고 끝에서 튕긴다.
+    public static var flip: Animation { .spring(duration: 0.8, bounce: 0.25) }
+    /// 인생문장 조각이 터져 흩어짐(SEO-277). 빠르게 나가 천천히 멈춘다.
+    public static var burst: Animation { .easeOut(duration: 1.2) }
+    /// 인생문장 카드 위를 빛 줄이 지나감(SEO-277). 같은 빠르기로 끝없이 되풀이한다.
+    public static var shine: Animation { .linear(duration: 2.4).repeatForever(autoreverses: false) }
 
     /// 누르는 동안 크기.
     public static var pressedScale: CGFloat { 0.97 }
