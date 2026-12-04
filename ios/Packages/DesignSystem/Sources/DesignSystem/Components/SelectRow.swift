@@ -17,6 +17,8 @@ public struct SelectRow: View {
         public let cutActionTitles: [String]?
         /// 한 문장 행 위의 작은 꼬리표(추천, 직접 쓴 문장).
         public let tag: String?
+        /// 꼬리표를 `DSAIBadge`로 그린다(왼쪽 "AI" 딱지). AI가 고른 추천 문장.
+        public let tagIsAI: Bool
         /// VoiceOver 문구 전체. `nil`이면 꼬리표, 문장, 머리말, 상태를 잇는다.
         public let accessibilityLabel: String?
         /// 문장이 비었을 때(받는 중) 대신 보이는 글자.
@@ -29,6 +31,7 @@ public struct SelectRow: View {
             split: String,
             cutActionTitles: [String]? = nil,
             tag: String? = nil,
+            tagIsAI: Bool = false,
             accessibilityLabel: String? = nil,
             placeholder: String? = nil
         ) {
@@ -38,6 +41,7 @@ public struct SelectRow: View {
             self.split = split
             self.cutActionTitles = cutActionTitles
             self.tag = tag
+            self.tagIsAI = tagIsAI
             self.accessibilityLabel = accessibilityLabel
             self.placeholder = placeholder
         }
@@ -91,7 +95,10 @@ public struct SelectRow: View {
     public static func accessibilityText(sentences: [String], isSelected: Bool, copy: Copy) -> String {
         if let label = copy.accessibilityLabel { return label }
         let text = sentences.joined(separator: " ")
-        var pieces = [copy.tag, text.isEmpty ? copy.placeholder : text].compactMap { $0 }.filter { !$0.isEmpty }
+        var pieces = [
+            copy.tag.map { copy.tagIsAI ? DSAIBadge.accessibilityText(label: $0) : $0 },
+            text.isEmpty ? copy.placeholder : text,
+        ].compactMap { $0 }.filter { !$0.isEmpty }
         if sentences.count >= 2, let bundle = copy.bundleLabel { pieces.append(bundle) }
         if let state = isSelected ? copy.selected : copy.unselected { pieces.append(state) }
         return pieces.joined(separator: ", ")
@@ -168,7 +175,11 @@ public struct SelectRow: View {
                 .frame(width: Self.checkColumnWidth)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 if let tag = copy.tag {
-                    Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                    if copy.tagIsAI {
+                        DSAIBadge(label: tag)
+                    } else {
+                        Text(tag).font(.caption).foregroundStyle(DSColor.inkSecondary)
+                    }
                 }
                 // 문장은 끝까지 보인다.
                 if parts.text.isEmpty, let placeholder = copy.placeholder {

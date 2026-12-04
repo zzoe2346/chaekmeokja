@@ -110,7 +110,7 @@
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
-                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap:
+                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap, .fullFlow:
                 break
             }
         }
@@ -299,7 +299,7 @@
             )
             // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
             let feelingServer: ScreenFeelingServer? =
-                if state == .wrap {
+                if state == .wrap || state == .fullFlow {
                     ScreenFeelingServer(SummaryWrapScreenFixtures.wrapDetails)
                 } else {
                     nil
@@ -318,7 +318,7 @@
                 libraryAPI: FakeLibraryAPI(library),
                 booksAPI: booksAPI,
                 bookAddAPI: bookAddAPI,
-                highlightsAPI: state == .wrap
+                highlightsAPI: state == .wrap || state == .fullFlow
                     ? FakeHighlightListAPI(.success(SummaryWrapScreenFixtures.wrapPage))
                     : FakeHighlightListAPI(
                         holdCursor: state == .loadingMore ? "c_more" : nil,
@@ -362,14 +362,23 @@
                 photoRootDirectory: photoRoot,
                 reviewAPI: ScreenReviewAPI(review: review),
                 reviewSentencesAPI: ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
+                // 한 번에 흐름만 마치기를 받는다. 다른 상태는 지금처럼 마치기가 실패한다.
+                reviewSaveAPI: state == .fullFlow ? ScreenReviewSaveAPI() : NoReviewSaveAPI(),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 accountDeleteAPI: accountDeleteAPI,
                 actionSuggestionAPI: state == .sessionLoading
                     ? ScreenHeldActionSuggestionAPI()
-                    : FakeActionSuggestionAPI(suggestions: [.success(ActionSuggestFixtures.proposed())]),
+                    : FakeActionSuggestionAPI(
+                        suggestions: [.success(ActionSuggestFixtures.proposed())],
+                        regenerate: [
+                            .success(ActionSuggestFixtures.proposed(prefix: "다시 고른 해보기", regenerationsLeft: 1))
+                        ],
+                        finish: [
+                            .success([ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2)])
+                        ]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
-                        state == .wrap
+                        state == .wrap || state == .fullFlow
                             ? SummaryWrapScreenFixtures.wrapSummary
                             : state == .noSentences
                                 ? ActionSuggestFixtures.summary(savedCount: 0)

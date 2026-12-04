@@ -196,6 +196,7 @@
                     Section {
                         Button("되짚어 보기 (고른 문장 아래 별 단계 버튼)") { model.openScreen(.review, .standard) }
                         Button("결산 (한 장)") { model.openScreen(.summary, .wrap) }
+                        Button("독서부터 결산까지 한 번에 (가짜 데이터)") { model.openScreen(.reading, .fullFlow) }
                     } header: {
                         Text("독서 마침 화면")
                     } footer: {

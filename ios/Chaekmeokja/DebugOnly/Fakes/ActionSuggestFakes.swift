@@ -328,7 +328,8 @@ struct ActionSuggestHarness {
         suggestionAPI: FakeActionSuggestionAPI,
         summaryAPI: FakeSessionSummaryAPI = FakeSessionSummaryAPI(.success(ActionSuggestFixtures.summary())),
         sessionId: String = ActionSuggestFixtures.sessionId,
-        config: AppConfig? = ActionSuggestFixtures.config()
+        config: AppConfig? = ActionSuggestFixtures.config(),
+        asksFirst: Bool = false
     ) {
         let routes = ActionRouteRecorder()
         let closes = ActionCloseRecorder()
@@ -342,7 +343,8 @@ struct ActionSuggestHarness {
             summaryAPI: summaryAPI,
             onRoute: { route in routes.record(route) },
             onClose: { notice in closes.record(notice) },
-            config: { config }
+            config: { config },
+            asksFirst: asksFirst
         )
     }
 

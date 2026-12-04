@@ -423,6 +423,8 @@ struct ReviewView: View {
             split: String(localized: .reviewSplit),
             cutActionTitles: isSelected ? boundaries.indices.map { String(localized: .reviewCutAfter($0 + 1)) } : [],
             tag: isBundle ? nil : tag,
+            // 추천 문장은 AI(LLM 순위)가 골랐다. 꼬리표 왼쪽에 "AI" 딱지를 단다.
+            tagIsAI: tag == String(localized: .reviewTagRecommended),
             accessibilityLabel: isBundle
                 ? String(localized: .reviewBundleAccessibility(texts.count, texts.joined(separator: " "))) : nil,
             placeholder: String(localized: .reviewLoadingSentence)

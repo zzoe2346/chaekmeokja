@@ -694,6 +694,50 @@
         }
       }
     },
+    "actionSuggest.aiLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제안"
+          }
+        }
+      }
+    },
+    "actionSuggest.askAccept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제안 받기"
+          }
+        }
+      }
+    },
+    "actionSuggest.askBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰면 해볼 것 없이 독서를 마쳐요"
+          }
+        }
+      }
+    },
+    "actionSuggest.askTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 문장으로 해볼 것을 AI가 골라 드릴까요?"
+          }
+        }
+      }
+    },
     "actionSuggest.cardSelected" : {
       "extractionState" : "manual",
       "localizations" : {

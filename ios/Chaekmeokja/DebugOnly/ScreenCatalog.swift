@@ -80,6 +80,7 @@
             .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),
             .init(group: "세션", title: "독서 완료 요약", screen: .summary),
             .init(group: "세션", title: "독서 끝 결산, 울림과 해보기", screen: .summary, state: .wrap),
+            .init(group: "세션", title: "독서부터 결산까지 한 번에", screen: .reading, state: .fullFlow),
             .init(group: "세션", title: "독서 중, 불러오는 중", screen: .reading, state: .sessionLoading),
             .init(group: "세션", title: "촬영, 카메라 준비 중", screen: .capture, state: .sessionLoading),
             .init(group: "세션", title: "해보기 제안, 만드는 중", screen: .actionSuggest, state: .sessionLoading),

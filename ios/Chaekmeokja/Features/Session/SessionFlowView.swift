@@ -69,7 +69,8 @@ struct SessionFlowView: View {
                     summaryAPI: appModel.sessionSummaryAPI,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
                     onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
-                    config: { [appModel] in appModel.config }
+                    config: { [appModel] in appModel.config },
+                    asksFirst: appModel.actionAsksFirst
                 )
             )
             .id(sessionId)

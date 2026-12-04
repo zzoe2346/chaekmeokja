@@ -135,6 +135,13 @@
                     ]
                 ),
                 Section(
+                    component: "DSAIBadge",
+                    cells: [
+                        Cell("추천") { DSAIBadge(label: "추천") },
+                        Cell("제안") { DSAIBadge(label: "제안") },
+                    ]
+                ),
+                Section(
                     component: "BookTintHeader",
                     cells: [
                         Cell("읽는 중") {

@@ -15,6 +15,8 @@ final class AppModel {
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
+    /// 해보기 제안을 받을지 먼저 묻는지. 되짚어 보기 마치기 뒤에만 참이다(서재 "이어서 하기"는 이미 받은 제안).
+    private(set) var actionAsksFirst = false
     /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
     private(set) var libraryNotice: String?
     /// 떠 있는 복습 카드(S16).
@@ -379,12 +381,14 @@ final class AppModel {
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
     func presentSession(_ route: SessionRoute) {
         guard presentedSession == nil else { return }
+        actionAsksFirst = false
         presentedSession = route
     }
 
     /// 세션 화면 안에서 경로를 바꾼다(독서 끝 → 되짚어 보기 등). 떠 있지 않으면 무시한다.
     func routeSession(_ route: SessionRoute) {
-        guard presentedSession != nil else { return }
+        guard let current = presentedSession else { return }
+        if case .review = current, case .action = route { actionAsksFirst = true }
         presentedSession = route
     }
 
