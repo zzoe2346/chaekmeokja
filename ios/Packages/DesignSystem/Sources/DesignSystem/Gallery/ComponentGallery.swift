@@ -256,6 +256,11 @@
                         Cell("인생문장") {
                             DSStarRating(levels: Sample.levels, selection: 5, accessibilityLabel: "울림") { _ in }
                         },
+                        Cell("별 줄, 스며듦") {
+                            DSStarRating(levels: Sample.levels, selection: 3, style: .stars, accessibilityLabel: "울림") {
+                                _ in
+                            }
+                        },
                     ]
                 ),
                 Section(
