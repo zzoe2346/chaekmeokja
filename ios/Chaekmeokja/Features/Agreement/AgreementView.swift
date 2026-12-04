@@ -47,8 +47,8 @@ struct AgreementView: View {
                     // 시작 흐름 화면(동의, 업데이트 필요)의 머리 제목은 같은 글자 역할이다.
                     Text(.agreementTitle)
                         .dsTextStyle(.screenTitle)
-                        // 위 여백 96(s8 세 배)에서 "취소" 막대 높이(tapMin)만큼 뺀다
-                        .padding(.top, DSSpacing.s8 * 3 - DSSpacing.tapMin)
+                        // 로그인 화면 위 시트라 "취소" 막대 바로 아래에서 시작한다(첫 진입 T1).
+                        .padding(.top, DSSpacing.s2)
                     Text(.agreementHeader)
                         .foregroundStyle(DSColor.inkSecondary)
                     card {
@@ -58,7 +58,7 @@ struct AgreementView: View {
                             Text(.agreementAgreeAll).dsTextStyle(.itemTitle)
                         }
                     }
-                    .padding(.top, DSSpacing.s6)
+                    .padding(.top, DSSpacing.s4)
                     card {
                         HStack(spacing: DSSpacing.s2) {
                             checkRow(isOn: model.termsAgreed) {

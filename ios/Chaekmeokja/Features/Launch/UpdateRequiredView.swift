@@ -27,6 +27,8 @@ struct UpdateRequiredView: View {
         }
         .padding(.horizontal, DSSpacing.s4)
         .padding(.bottom, DSSpacing.s6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.bg)
     }
 }
 

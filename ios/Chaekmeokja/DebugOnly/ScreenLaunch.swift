@@ -110,7 +110,8 @@
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
-                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap, .fullFlow:
+                .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap, .fullFlow,
+                .firstEntry:
                 break
             }
         }
@@ -229,8 +230,9 @@
                 default:
                     FakeAppConfigAPI(.success(config))
                 }
-            let agreements = screen == .agreement ? nil : LaunchFixtures.currentAgreements
+            let agreements = screen == .agreement || state == .firstEntry ? nil : LaunchFixtures.currentAgreements
             let tokens = screen == .signIn ? nil : LaunchFixtures.tokens
+            let tokenStore = InMemoryTokenStore(tokens: tokens)
 
             let todos = ActionListFixtures.todos(from: 1, count: 3)
             let dones = ActionListFixtures.dones(from: 1, count: 2)
@@ -239,7 +241,7 @@
 
             let library: Result<Library, APIError> =
                 switch state {
-                case .empty: .success(LibraryFixtures.empty(readingBookTotal: 0))
+                case .empty, .firstEntry: .success(LibraryFixtures.empty(readingBookTotal: 0))
                 case .failed where screen == .library: .failure(LibraryFixtures.offline)
                 case .morePending: .success(ScreenStateFixtures.morePendingLibrary)
                 default: .success(LibraryFixtures.full())
@@ -308,12 +310,13 @@
                 state == .loadingMore ? ScreenLoadingMoreActionsAPI(base: fakeActionsAPI) : fakeActionsAPI
             return AppModel(
                 appVersion: "1.0.0",
-                tokenStore: InMemoryTokenStore(tokens: tokens),
+                tokenStore: tokenStore,
                 appConfigAPI: appConfigAPI,
                 meAPI: FakeMeAPI(.success(Me(id: LibraryFixtures.userA, agreements: agreements))),
                 configStore: AppConfigStore(defaults: defaults),
                 // 약관 페이지는 실제 앱처럼 앱 안 시트로 띄우고, 나머지 바깥 주소는 열지 않는다.
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
+                agreementAPI: state == .firstEntry ? ScreenAgreementAPI() : NoAgreementAPI(),
                 libraryCache: LibraryCache(directory: cacheDirectory),
                 libraryAPI: FakeLibraryAPI(library),
                 booksAPI: booksAPI,
@@ -351,6 +354,11 @@
                                 sessions: BookDetailFixtures.sessions(from: 1, count: state == .finishedBook ? 5 : 2)))
                 ),
                 bookEditAPI: state == .deleteFailed ? ScreenFailingBookEditAPI() : NoBookEditAPI(),
+                // 첫 진입 흐름은 로그인이 늘 된다. Apple 창도 띄우지 않는다.
+                authAPI: state == .firstEntry ? ScreenAuthAPI(tokenStore: tokenStore) : NoAuthAPI(),
+                appleSignIn: state == .firstEntry
+                    ? AppleSignIn(authorizer: ScreenAppleAuthorizer())
+                    : AppleSignIn(authorizer: SystemAppleAuthorizer()),
                 photosAPI: ScreenPhotosAPI(),
                 imageFetcher: ScreenImageFetcher(),
                 sessionStartAPI: sessionStartAPI,

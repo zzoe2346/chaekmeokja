@@ -11,7 +11,10 @@ struct LaunchFailedView: View {
     var body: some View {
         LoadFailedState(
             title: String(localized: .launchFailedTitle), message: message,
-            systemImage: isOffline ? "wifi.slash" : "exclamationmark.triangle", onRetry: onRetry)
+            systemImage: isOffline ? "wifi.slash" : "exclamationmark.triangle", onRetry: onRetry
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.bg)
     }
 }
 

@@ -103,6 +103,7 @@
             .init(group: "시트", title: "책 거르기", screen: .bookFilter),
 
             .init(group: "시작과 설정", title: "로그인", screen: .signIn),
+            .init(group: "시작과 설정", title: "로그인부터 첫 서재까지 한 번에", screen: .signIn, state: .firstEntry),
             .init(group: "시작과 설정", title: "약관 확인", screen: .agreement),
             .init(group: "시작과 설정", title: "업데이트 필요", screen: .updateRequired),
             .init(group: "시작과 설정", title: "시작 실패", screen: .launchFailed),
