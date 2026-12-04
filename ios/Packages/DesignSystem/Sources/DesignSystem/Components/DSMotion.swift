@@ -312,7 +312,7 @@ extension DSMotion {
     /// `index`번째(0부터) 칩이 튀어 오르기 시작하는 늦춤(초).
     public static func popDelay(index: Int) -> Double { Double(max(index, 0)) * popStagger }
 
-    /// 흐르는 바탕(`DSDriftClock`)이 한쪽으로 기우는 최대 폭. 그라디언트 점 좌표(0...1) 단위.
+    /// 흐르는 바탕이 한쪽으로 기우는 최대 폭. 그라디언트 점 좌표(0...1) 단위.
     public static var driftAmplitude: Double { 0.06 }
     /// 흐르는 바탕의 빠르기(초당 라디안). 한 번 오가는 데 10초쯤.
     static var driftSpeed: Double { 0.6 }
@@ -371,22 +371,6 @@ extension View {
     /// 감정 칩처럼 여러 개가 하나씩 나올 때 쓴다. 동작 줄이기면 늦춤 없이 흐려지며 나타난다.
     public func dsPopIn(index: Int = 0) -> some View {
         modifier(DSPopInModifier(index: index))
-    }
-}
-
-/// 천천히 흐르는 바탕의 시계. 매 화면 그릴 때 `DSMotion.drift` 값을 넘긴다. 동작 줄이기면 멈추고 0을 넘긴다.
-public struct DSDriftClock<Content: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let content: (Double) -> Content
-
-    public init(@ViewBuilder content: @escaping (Double) -> Content) {
-        self.content = content
-    }
-
-    public var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            content(DSMotion.drift(at: context.date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
-        }
     }
 }
 

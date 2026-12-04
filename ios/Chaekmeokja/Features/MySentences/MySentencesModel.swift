@@ -125,13 +125,12 @@ final class MySentencesModel {
         }
     }
 
-    /// 목록 줄의 감상. 울림도 감정도 없으면 nil.
+    /// 목록 줄의 울림 별. 울림이 없으면 nil. 감정은 보이지 않는다.
     static func feeling(_ brief: HighlightFeelingBrief?) -> FeelingLine.Content? {
         guard let brief else { return nil }
         let levels = FeelingCopy.levels
         let levelName = brief.rating.flatMap { levels.indices.contains($0 - 1) ? levels[$0 - 1].name : nil }
-        let content = FeelingLine.Content(
-            rating: brief.rating, levelName: levelName, emotions: brief.emotions.map(FeelingCopy.emotionTitle))
+        let content = FeelingLine.Content(rating: brief.rating, levelName: levelName)
         return content.isEmpty ? nil : content
     }
 

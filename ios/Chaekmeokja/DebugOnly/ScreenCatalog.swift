@@ -77,9 +77,6 @@
 
             .init(group: "세션", title: "독서 중", screen: .reading),
             .init(group: "세션", title: "촬영", screen: .capture),
-            .init(group: "세션", title: "울림 장", screen: .feelingStep),
-            .init(group: "세션", title: "울림 장, 이미 남긴 감상", screen: .feelingStep, state: .withFeeling),
-            .init(group: "세션", title: "울림 장, 인생문장 순간", screen: .feelingStep, state: .lifeMoment),
             .init(group: "세션", title: "해보기 제안", screen: .actionSuggest),
             .init(group: "세션", title: "독서 완료 요약", screen: .summary),
             .init(group: "세션", title: "독서 끝 결산, 울림과 해보기", screen: .summary, state: .wrap),

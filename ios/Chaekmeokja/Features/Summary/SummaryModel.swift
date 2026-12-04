@@ -217,13 +217,12 @@ final class SummaryModel {
     /// 해보기 장 아래 안내.
     static var wrapActionsNote: String { String(localized: .summaryWrapActionsNote) }
 
-    /// 인생문장 카드 아래 줄 조각: 쪽, 울림 이름, 고른 감정. 화면은 중앙점 없이 띄어 잇는다.
+    /// 인생문장 카드 아래 줄 조각: 쪽, 울림 이름. 화면은 중앙점 없이 띄어 잇는다.
     var lifeMetaParts: [String] {
         guard let item = lifeSentence else { return [] }
         var parts: [String] = []
         if let page = pageText(item) { parts.append(page) }
         if let level = lifeLevelName { parts.append(level) }
-        parts += (feelingEmotions[item.id] ?? []).map(FeelingCopy.emotionTitle)
         return parts
     }
 

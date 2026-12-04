@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 상세의 "내 감상" 칸. 울림 슬라이더, 감정 칩, 한 줄 감상. 고르면 바로 저장하고, 한 줄 감상은 입력을 마치면 저장한다.
+/// 문장 상세의 "내 감상" 칸. 울림 단계 버튼 다섯 개(위에 별)와 한 줄 감상. 고르면 바로 저장하고, 한 줄 감상은 입력을 마치면 저장한다.
 /// 소제목 옆에 도움말을 두지 않는다(SEO-207).
 struct FeelingSection: View {
     @Bindable var editor: FeelingEditor
@@ -12,27 +12,12 @@ struct FeelingSection: View {
         Section {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 subtitle(.feelingRatingTitle)
-                DSLevelSlider(
-                    levels: FeelingCopy.levels, selection: editor.value.rating, copy: FeelingCopy.sliderCopy
+                DSStarRating(
+                    levels: FeelingCopy.levels, selection: editor.value.rating,
+                    accessibilityLabel: String(localized: .feelingRatingTitle)
                 ) { rating in
                     Task { await editor.selectRating(rating) }
                 }
-            }
-            .padding(.vertical, DSSpacing.s1)
-
-            VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                subtitle(.feelingEmotionsTitle)
-                DSFlowLayout(spacing: DSSpacing.s2) {
-                    ForEach(editor.emotionChoices, id: \.self) { emotion in
-                        DSChip(
-                            FeelingCopy.emotionTitle(emotion),
-                            kind: .choice(isOn: editor.value.emotions.contains(emotion))
-                        ) {
-                            Task { await editor.toggleEmotion(emotion) }
-                        }
-                    }
-                }
-                .dsAnimation(DSMotion.press, value: editor.value.emotions)
             }
             .padding(.vertical, DSSpacing.s1)
 

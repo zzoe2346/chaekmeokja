@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -177,6 +178,10 @@ final class ReviewModel {
     private let photoLibrary: any PhotoLibrarySaving
     private let openURL: @MainActor (URL) -> Void
     private let triggerUploads: @MainActor () -> Void
+    /// 체크한 문장마다 고른 울림(1~5). 키는 `levelKey`. 마치기 응답의 문장 ID에 저장한다.
+    private(set) var levelRatings: [String: Int] = [:]
+    /// 마치기 뒤 문장 하나의 울림 저장(`PUT /highlights/{id}/feeling`). 실패는 다음 단계를 막지 않는다.
+    private let saveFeeling: @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void
 
     init(
         sessionId: String,
@@ -194,8 +199,10 @@ final class ReviewModel {
         processor: any PhotoProcessing = PhotoProcessor(detector: VisionDocumentDetector()),
         photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
-        triggerUploads: @escaping @MainActor () -> Void = {}
+        triggerUploads: @escaping @MainActor () -> Void = {},
+        saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in }
     ) {
+        self.saveFeeling = saveFeeling
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
         self.photosAPI = photosAPI
@@ -752,6 +759,7 @@ final class ReviewModel {
             guard selection.manualTexts.indices.contains(index) else { return }
             selection.manualTexts.remove(at: index)
         }
+        shiftManualLevels(removedAt: index)
     }
 
     // MARK: 사진 카드
@@ -915,13 +923,9 @@ final class ReviewModel {
             let completion = try await saveAPI.finishReview(sessionId: sessionId, idempotencyKey: key)
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)
             message = nil
-            // 방금 확정한 문장이 있으면 해보기 제안 전에 문장마다 울림 장(SEO-275).
-            if completion.highlightIds.isEmpty {
-                onRoute(.after(completion.next, sessionId: sessionId))
-            } else {
-                onRoute(
-                    .feeling(sessionId: sessionId, highlightIds: completion.highlightIds, next: completion.next))
-            }
+            // 고르면서 남긴 울림을 방금 확정한 문장에 저장하고 바로 다음 단계로 간다.
+            await saveLevels(highlightIds: completion.highlightIds)
+            onRoute(.after(completion.next, sessionId: sessionId))
         } catch APIError.network {
             message = ErrorText.offline
         } catch  where ServerErrorCode(error) == .idempotencyInProgress {
@@ -1001,5 +1005,86 @@ struct ReviewStripCell: Identifiable, Equatable {
     /// VoiceOver가 읽는 "2번째 사진, 다 읽음".
     var accessibilityLabel: String {
         String(localized: .reviewStripCell(order, status.text))
+    }
+}
+
+// MARK: 고르는 자리의 울림(시안 G)
+
+extension ReviewModel {
+    /// 고른 줄의 울림 키. 사진과 범위로 정한다.
+    private static func levelKey(photoId: String, range: ReviewRange) -> String {
+        "\(photoId)|r\(range.start)-\(range.end)"
+    }
+
+    /// 직접 쓴 문장의 울림 키. 사진 안 순서로 정한다.
+    private static func levelKey(photoId: String, manualIndex: Int) -> String {
+        "\(photoId)|m\(manualIndex)"
+    }
+
+    /// 지금 사진에서 고른 줄의 울림. 안 골랐으면 nil.
+    func level(for range: ReviewRange) -> Int? {
+        guard let photoId = current?.photoId else { return nil }
+        return levelRatings[Self.levelKey(photoId: photoId, range: range)]
+    }
+
+    /// 지금 사진에서 직접 쓴 문장의 울림. 안 골랐으면 nil.
+    func level(manualIndex: Int) -> Int? {
+        guard let photoId = current?.photoId else { return nil }
+        return levelRatings[Self.levelKey(photoId: photoId, manualIndex: manualIndex)]
+    }
+
+    /// 고른 줄의 울림을 고른다. 같은 단계를 다시 누르면 지운다.
+    func setLevel(_ level: Int, for range: ReviewRange) {
+        guard let photoId = current?.photoId else { return }
+        setLevel(level, key: Self.levelKey(photoId: photoId, range: range))
+    }
+
+    /// 직접 쓴 문장의 울림을 고른다. 같은 단계를 다시 누르면 지운다.
+    func setLevel(_ level: Int, manualIndex: Int) {
+        guard let photoId = current?.photoId else { return }
+        setLevel(level, key: Self.levelKey(photoId: photoId, manualIndex: manualIndex))
+    }
+
+    private func setLevel(_ level: Int, key: String) {
+        DSMotion.perform(DSMotion.press) {
+            if levelRatings[key] == level {
+                levelRatings[key] = nil
+            } else {
+                levelRatings[key] = level
+            }
+        }
+    }
+
+    /// 직접 쓴 문장을 지우면 뒤 문장의 울림을 한 칸씩 당긴다.
+    fileprivate func shiftManualLevels(removedAt index: Int) {
+        guard let photoId = current?.photoId else { return }
+        let count = selection(photoId: photoId)?.manualTexts.count ?? 0
+        levelRatings[Self.levelKey(photoId: photoId, manualIndex: index)] = nil
+        for later in index..<count {
+            levelRatings[Self.levelKey(photoId: photoId, manualIndex: later)] =
+                levelRatings[Self.levelKey(photoId: photoId, manualIndex: later + 1)]
+        }
+        levelRatings[Self.levelKey(photoId: photoId, manualIndex: count)] = nil
+    }
+
+    /// 서버가 마치기 응답에 주는 순서(사진 `shotOrder` → 범위 시작, 직접 입력은 그 사진 끝)대로 고른 줄의 키를 늘어놓는다.
+    private var confirmedLevelKeys: [String] {
+        photos.flatMap { photo -> [String] in
+            guard let selection = selections[photo.photoId], !selection.skipped else { return [] }
+            let ranges = selection.ranges.sorted { $0.start < $1.start }
+                .map { Self.levelKey(photoId: photo.photoId, range: $0) }
+            let manuals = selection.manualTexts.indices.map { Self.levelKey(photoId: photo.photoId, manualIndex: $0) }
+            return ranges + manuals
+        }
+    }
+
+    /// 방금 확정한 문장에 고른 울림을 저장한다. 줄 수가 응답과 다르면 어느 줄이 어느 문장인지 알 수 없어 저장하지 않는다.
+    fileprivate func saveLevels(highlightIds: [String]) async {
+        let keys = confirmedLevelKeys
+        guard keys.count == highlightIds.count else { return }
+        for (key, highlightId) in zip(keys, highlightIds) {
+            guard let rating = levelRatings[key] else { continue }
+            try? await saveFeeling(highlightId, rating)
+        }
     }
 }

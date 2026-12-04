@@ -8,7 +8,6 @@ enum SectionHeaderSource {
 
     /// 건드리지 않는 곳(대조군). 폴더는 `/`로 끝난다.
     /// 입력·설정 양식 머리, 그리고 소제목이 아닌 글자(찍기·동의 안내, 해보기 제안 안내 문장, 되짚어 보기 "묶기").
-    /// 울림 장(`Feeling/FeelingStepView.swift`)은 SEO-275에서 칸 이름이 없어져 빠졌다(옛 소제목 모양 0개).
     static let unchanged = [
         "Settings/", "AccountDelete/", "Capture/", "Agreement/",
         "Library/BookAddView.swift", "BookDetail/BookEditSheet.swift",

@@ -36,8 +36,7 @@ struct FeelingSectionSourceTests {
     func subtitlesHaveNoHelp() throws {
         let (files, code) = try Self.feelingCode()
         #expect(!files.isEmpty, "Features/Feeling/ 아래 .swift가 없다")
-        #expect(DSSource.callCount(of: "DSLevelSlider", in: code) >= 1)
-        #expect(DSSource.callCount(of: "DSChip", in: code) >= 1)
+        #expect(DSSource.callCount(of: "DSStarRating", in: code) >= 1)
 
         #expect(Self.helpCount(in: code) == 0, "Features/Feeling에 도움말이 있다")
 
@@ -50,22 +49,6 @@ struct FeelingSectionSourceTests {
         // 대조군: 같은 셈이 도움말 기호를 쓰는 화면은 찾는다.
         let library = DSSource.code(try DSSource.read("Chaekmeokja/Features/Library/LibraryView.swift"))
         #expect(Self.helpCount(in: library) >= 1)
-    }
-
-    @Test(
-        "SEO-207 V26 Features/Feeling 소스 → 감정 칩은 DSChip .choice만, 더하기 칩(kind: .add, 직접 쓰기) 0번. 대조군: 같은 셈이 ComponentGallery의 직접 쓰기 칩은 찾음"
-    )
-    func emotionChipsHaveNoAddChip() throws {
-        let (files, code) = try Self.feelingCode()
-        #expect(!files.isEmpty, "Features/Feeling/ 아래 .swift가 없다")
-        let addChip = #"kind:\s*\.add\b"#
-
-        #expect(DSSource.regexCount(of: #"\.choice\("#, in: code) >= 1)
-        #expect(DSSource.regexCount(of: addChip, in: code) == 0)
-
-        let gallery = DSSource.code(
-            try DSSource.read("Packages/DesignSystem/Sources/DesignSystem/Gallery/ComponentGallery.swift"))
-        #expect(DSSource.regexCount(of: addChip, in: gallery) >= 1)
     }
 
     @Test(

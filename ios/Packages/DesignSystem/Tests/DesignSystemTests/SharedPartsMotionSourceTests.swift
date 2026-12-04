@@ -12,7 +12,7 @@ struct SharedPartsMotionSourceTests {
 
     /// 이 이슈가 더하는 공개 타입. 이 타입을 선언한 파일을 본다.
     private static let newTypes = [
-        "DSBottomBar", "DSBottomBarNote", "SentenceRow", "DSActionRow", "DSChip", "DSFlowLayout",
+        "DSBottomBar", "DSBottomBarNote", "SentenceRow", "DSActionRow", "DSFlowLayout",
         "DSStepIndicator", "DSPromptSheet", "DSDisclosureRow", "DSChevron", "DSNavRow", "DSInlineError",
         "DSToastUndo", "DSToastBehavior", "DSToastTiming", "DSTextStyle",
     ]

@@ -125,17 +125,17 @@ final class ReviewCardModel: Identifiable {
         }
     }
 
-    /// 그때 남긴 감상(읽기 전용, SEO-233). 감상이 없거나 세 칸 다 비었으면 nil.
+    /// 그때 남긴 감상(읽기 전용, SEO-233). 울림과 한 줄 감상만. 둘 다 비었으면 nil. 감정은 보이지 않는다.
     var feelingSummary: FeelingSummary.Content? {
         guard let feeling = detail?.feeling else { return nil }
         let memo = feeling.memo.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard feeling.rating != nil || !feeling.emotions.isEmpty || !memo.isEmpty else { return nil }
+        guard feeling.rating != nil || !memo.isEmpty else { return nil }
         let levels = FeelingCopy.levels
         let level = feeling.rating.flatMap { levels.indices.contains($0 - 1) ? levels[$0 - 1] : nil }
         return FeelingSummary.Content(
             levelName: level?.name,
             levelMeaning: level?.meaning,
-            emotions: feeling.emotions.map(FeelingCopy.emotionTitle),
+            emotions: [],
             memo: memo.isEmpty ? nil : memo
         )
     }

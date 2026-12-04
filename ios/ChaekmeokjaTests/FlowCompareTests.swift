@@ -13,15 +13,14 @@ struct FlowCompareTests {
     // MARK: - V1 개발 도구의 단계 줄
 
     @Test(
-        "SEO-285 V1 비교 단계 → 울림 장, 인생문장 순간, 결산 장 순서 3줄. 시제품 시작은 feeling, life, wrap이고 프로덕션은 feelingStep standard, feelingStep lifeMoment, summary wrap"
+        "SEO-285 V1 비교 단계 → 결산 장 1줄(울림 장·인생문장 순간은 빠짐). 시제품 시작은 wrap, 프로덕션은 summary wrap"
     )
-    func stagesListThreeRows() {
-        #expect(FlowCompareStage.allCases == [.feeling, .lifeMoment, .wrap])
-        #expect(FlowCompareStage.allCases.map(\.title) == ["울림 장", "인생문장 순간", "결산 장"])
-        #expect(FlowCompareStage.allCases.map(\.prototypeStart) == [.feeling, .life, .wrap])
-        #expect(FlowCompareStage.allCases.map(\.productionScreen) == [.feelingStep, .feelingStep, .summary])
-        #expect(FlowCompareStage.allCases.map(\.productionState) == [.standard, .lifeMoment, .wrap])
-        #expect(Set(FlowCompareStage.allCases.map(\.id)).count == 3)
+    func stagesListWrapOnly() {
+        #expect(FlowCompareStage.allCases == [.wrap])
+        #expect(FlowCompareStage.allCases.map(\.title) == ["결산 장"])
+        #expect(FlowCompareStage.allCases.map(\.prototypeStart) == [.wrap])
+        #expect(FlowCompareStage.allCases.map(\.productionScreen) == [.summary])
+        #expect(FlowCompareStage.allCases.map(\.productionState) == [.wrap])
     }
 
     @Test(
@@ -61,90 +60,6 @@ struct FlowCompareTests {
             #expect(opener.prototypeStarts == [stage.prototypeStart], "\(stage.title)")
             #expect(opener.productions.isEmpty, "\(stage.title)")
         }
-    }
-
-    // MARK: - V2 프로덕션 울림 장
-
-    @Test(
-        "SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 3에 놓음 → 저장되어 감상 rating 3, 칩·다음 버튼이 보이고 인생문장 순간 nil. 세 문장은 본문이 서로 다르다"
-    )
-    func feelingStepSavesRelease() async throws {
-        let launch = ScreenLaunch(.feelingStep)
-        await launch.open()
-        let model = Self.feelingModel(launch)
-        await model.onAppear()
-        #expect(model.currentItem?.id == "hl_1")
-
-        await model.release(DSLightPillar.Release(before: nil, after: 3))
-
-        #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 3)
-        #expect(model.showsNextButton)
-        #expect(model.showsEmotions)
-        #expect(model.pillarSelection == 3)
-        #expect(model.lifeMoment == nil)
-
-        var texts: [String] = []
-        for id in ScreenLaunch.feelingHighlightIds {
-            let detail = try await launch.appModel.highlightDetailAPI.detail(id: id)
-            texts.append(detail.text)
-        }
-        #expect(Set(texts).count == 3, "세 문장 본문: \(texts)")
-    }
-
-    @Test("SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 5에 놓음 → 저장되어 rating 5, 인생문장 순간 hl_1, 성공 햅틱 1번")
-    func feelingStepFiveShowsLifeMoment() async throws {
-        let launch = ScreenLaunch(.feelingStep)
-        await launch.open()
-        let model = Self.feelingModel(launch)
-        await model.onAppear()
-
-        await model.release(DSLightPillar.Release(before: nil, after: 5))
-
-        #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 5)
-        #expect(model.lifeMoment?.id == "hl_1")
-        #expect(model.lifeMomentFeedbackCount == 1)
-    }
-
-    @Test("SEO-285 V2 (더함) -screen feelingStep -state withFeeling에서 첫 문장 기둥을 2에 놓음 → 저장되어 rating 2, 칩·다음 버튼이 보임")
-    func feelingStepWithFeelingSavesRelease() async throws {
-        let launch = ScreenLaunch(.feelingStep, state: .withFeeling)
-        await launch.open()
-        let model = Self.feelingModel(launch)
-        await model.onAppear()
-        let before = launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating
-
-        await model.release(DSLightPillar.Release(before: before, after: 2))
-
-        #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 2)
-        #expect(model.showsNextButton)
-        #expect(model.showsEmotions)
-    }
-
-    @Test(
-        "SEO-285 V2 -screen feelingStep -state lifeMoment → 울림 장 하나만 열리고 인생문장 순간 hl_1, 저장된 rating 5. 대조군: standard → 앱 루트에 울림 장 세션, 따로 연 울림 장 모델 없음"
-    )
-    func lifeMomentStateOpensMoment() async throws {
-        let launch = ScreenLaunch(.feelingStep, state: .lifeMoment)
-        await launch.open()
-
-        #expect(launch.content == .alone(.feelingStep))
-        let model = try #require(launch.feelingStepModel)
-        #expect(model.lifeMoment != nil)
-        #expect(model.lifeMoment?.id == "hl_1")
-        #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 5)
-
-        // 대조군
-        let standard = ScreenLaunch(.feelingStep)
-        await standard.open()
-        #expect(standard.content == .root)
-        #expect(standard.feelingStepModel == nil)
-        let isFeeling =
-            if case .feeling(let sessionId, _, _) = standard.appModel.presentedSession {
-                sessionId == ScreenLaunch.sessionId
-            } else {
-                false
-            }
-        #expect(isFeeling)
     }
 
     // MARK: - V3 프로덕션 결산 장
@@ -192,14 +107,11 @@ struct FlowCompareTests {
     // MARK: - V6 실행 인자와 카탈로그
 
     @Test(
-        "SEO-285 V6 -state lifeMoment, -state wrap이 읽히고, 카탈로그에 feelingStep lifeMoment, summary wrap 줄이 있다. 단계마다 프로덕션 화면·상태 줄이 카탈로그에 있다"
+        "SEO-285 V6 -state wrap이 읽히고, 카탈로그에 summary wrap 줄이 있다. 단계마다 프로덕션 화면·상태 줄이 카탈로그에 있다"
     )
     func catalogHasProductionEntries() {
-        let lifeMoment = ["Chaekmeokja", "-screen", "feelingStep", "-state", "lifeMoment"]
-        #expect(ScreenState(arguments: lifeMoment) == .lifeMoment)
         #expect(ScreenState(arguments: ["Chaekmeokja", "-screen", "summary", "-state", "wrap"]) == .wrap)
         let entries = ScreenCatalog.entries
-        #expect(entries.contains { $0.screen == .feelingStep && $0.state == .lifeMoment })
         #expect(entries.contains { $0.screen == .summary && $0.state == .wrap })
         for stage in FlowCompareStage.allCases {
             #expect(
@@ -218,17 +130,6 @@ struct FlowCompareTests {
             openCatalog: {},
             openPrototype: { request in opener.prototypeStarts.append(request.start) },
             openProduction: { screen, state in opener.productions.append((screen, state)) }
-        )
-    }
-
-    /// 실제 화면(`SessionFlowView`)처럼 앱의 `DataStore`로 만든 울림 장 모델.
-    private static func feelingModel(_ launch: ScreenLaunch) -> FeelingStepModel {
-        FeelingStepModel(
-            sessionId: ScreenLaunch.sessionId,
-            highlightIds: ScreenLaunch.feelingHighlightIds,
-            next: .action,
-            store: launch.appModel.dataStore,
-            onRoute: { _ in }
         )
     }
 

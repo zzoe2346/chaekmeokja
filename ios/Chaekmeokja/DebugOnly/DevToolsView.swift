@@ -7,16 +7,12 @@
 
     /// 독서 마침 흐름의 단계(SEO-285). 단계마다 시제품과 프로덕션 화면(가짜 데이터)을 나란히 연다.
     enum FlowCompareStage: String, CaseIterable, Identifiable {
-        case feeling
-        case lifeMoment
         case wrap
 
         var id: String { rawValue }
 
         var title: String {
             switch self {
-            case .feeling: "울림 장"
-            case .lifeMoment: "인생문장 순간"
             case .wrap: "결산 장"
             }
         }
@@ -24,8 +20,6 @@
         /// 시제품을 여는 곳.
         var prototypeStart: ProtoStart {
             switch self {
-            case .feeling: .feeling
-            case .lifeMoment: .life
             case .wrap: .wrap
             }
         }
@@ -33,15 +27,12 @@
         /// 프로덕션 화면. `-screen`·`-state`와 카탈로그 줄이 같다.
         var productionScreen: Screen {
             switch self {
-            case .feeling, .lifeMoment: .feelingStep
             case .wrap: .summary
             }
         }
 
         var productionState: ScreenState {
             switch self {
-            case .feeling: .standard
-            case .lifeMoment: .lifeMoment
             case .wrap: .wrap
             }
         }
@@ -164,6 +155,11 @@
             onOpenProduction(stage.productionScreen, stage.productionState)
         }
 
+        /// 화면 하나를 가짜 데이터로 연다(`ScreenLaunch`). 서버를 부르지 않는다.
+        func openScreen(_ screen: Screen, _ state: ScreenState) {
+            onOpenProduction(screen, state)
+        }
+
         // MARK: 감상
 
         /// 최근 문장 `fillCount`개에 울림·감정·한 줄 감상을 무작위로 저장한다.
@@ -265,6 +261,14 @@
                     }
 
                     Section {
+                        Button("되짚어 보기 (고른 문장 아래 울림 칩)") { model.openScreen(.review, .standard) }
+                    } header: {
+                        Text("고르면서 울림 남기기")
+                    } footer: {
+                        Text("가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
+                    }
+
+                    Section {
                         ForEach(FlowCompareStage.allCases) { stage in
                             LabeledContent(stage.title) {
                                 HStack(spacing: 16) {
@@ -283,7 +287,8 @@
                     }
 
                     Section {
-                        ForEach(ProtoStart.allCases) { start in
+                        // 울림·인생문장 순간 시제품은 쓰지 않기로 해 결산만 연다.
+                        ForEach([ProtoStart.wrap]) { start in
                             Button(start.rawValue) {
                                 Task { await model.openPrototype(start) }
                             }

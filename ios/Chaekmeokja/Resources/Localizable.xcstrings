@@ -2520,50 +2520,6 @@
         }
       }
     },
-    "feeling.lifeMoment.chooseEmotion" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감정 고르기"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.eyebrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평생 가져갈 문장"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.keep" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문장은 카드로 간직돼요"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인생문장"
-          }
-        }
-      }
-    },
     "feeling.memo.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2615,72 +2571,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 감상"
-          }
-        }
-      }
-    },
-    "feeling.step.finish" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 독서 보기"
-          }
-        }
-      }
-    },
-    "feeling.step.hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빛 기둥을 끌어올리고 손을 떼면 저장돼요"
-          }
-        }
-      }
-    },
-    "feeling.step.next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 문장"
-          }
-        }
-      }
-    },
-    "feeling.step.prompt" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끌어올려 보세요"
-          }
-        }
-      }
-    },
-    "feeling.step.promptDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "얼마나 울렸는지 손으로 채워요"
-          }
-        }
-      }
-    },
-    "feeling.step.skip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰기"
           }
         }
       }

@@ -123,7 +123,7 @@ struct WrapProtoTests {
     }
 
     @Test(
-        "WRAP-PROTO V5 인생문장이 132쪽·울림 5·감정 깨달음·위로 → 카드 아래 조각 [\"132쪽\",\"인생문장\",\"깨달음\",\"위로\"], 조각에 \"·\" 없음. 대조군: 쪽수 없고 울림 4·감정 없음 → [\"새겨짐\"]"
+        "WRAP-PROTO V5 인생문장이 132쪽·울림 5·감정 깨달음·위로 → 카드 아래 조각 [\"132쪽\",\"인생문장\"](감정은 보이지 않음), 조각에 \"·\" 없음. 대조군: 쪽수 없고 울림 4·감정 없음 → [\"새겨짐\"]"
     )
     func lifeMetaParts() async {
         let sentences = [
@@ -137,7 +137,7 @@ struct WrapProtoTests {
         let harness = await WrapProtoHarness.appeared(summary: Fixtures.summary(savedCount: 2), sentences: sentences)
 
         #expect(harness.model.lifeSentence?.id == "hl_b")
-        #expect(harness.model.lifeMetaParts == ["132쪽", "인생문장", "깨달음", "위로"])
+        #expect(harness.model.lifeMetaParts == ["132쪽", "인생문장"])
         #expect(harness.model.lifeMetaParts.allSatisfy { !$0.contains("·") })
 
         // 대조군: 쪽수가 없으면 쪽 조각이 없고, 감정이 없으면 울림 이름만.

@@ -28,8 +28,6 @@
 
         /// 해보기 제안과 완료 요약이 여는 세션.
         static let sessionId = ActionSuggestFixtures.sessionId
-        /// 울림 장이 여는 방금 확정한 문장. 상세 가짜는 받은 ID로 답한다.
-        static let feelingHighlightIds = ["hl_1", "hl_2", "hl_3"]
 
         let screen: Screen
         let state: ScreenState
@@ -41,8 +39,6 @@
         private let photoRoot: URL?
         /// `.photoLimit`의 사진 등록. `sendPhotoLimit()` 전까지 응답하지 않는다.
         private let photoLimitAPI: ScreenPhotoLimitUploadAPI?
-        /// `.feelingStep` + `.lifeMoment`의 울림 장 모델(SEO-285). 세션 흐름 없이 이 모델로 울림 장 하나만 그린다.
-        private(set) var feelingStepModel: FeelingStepModel?
 
         init(_ screen: Screen, state: ScreenState = .standard) {
             self.screen = screen
@@ -59,11 +55,6 @@
             if screen == .actions, state == .deletedToast || state == .deleteFailed {
                 // 띠를 저절로 숨기지 않게 잠든 채 깨지 않는 시계를 쓴다(VoiceOver의 "닫기" 단추 없이).
                 actionListModel = ActionListModel(store: appModel.dataStore, clock: ScreenHeldClock())
-            }
-            if screen == .feelingStep, state == .lifeMoment {
-                feelingStepModel = FeelingStepModel(
-                    sessionId: Self.sessionId, highlightIds: Self.feelingHighlightIds, next: .action,
-                    store: appModel.dataStore, onRoute: { _ in }, config: { [appModel] in appModel.config })
             }
         }
 
@@ -84,11 +75,6 @@
                 appModel.selectedTab = .actions
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
-            case .feelingStep where state == .lifeMoment:
-                break
-            case .feelingStep:
-                appModel.presentSession(
-                    .feeling(sessionId: Self.sessionId, highlightIds: Self.feelingHighlightIds, next: .action))
             case .actionSuggest:
                 appModel.presentSession(.action(sessionId: Self.sessionId))
             case .summary:
@@ -122,12 +108,6 @@
                 // 첫 쪽의 첫 책을 누른 것처럼 시작한다. 가짜가 끝내지 않아 그 줄에 돌림표가 남는다.
                 let bookId = MySentencesFixtures.books.items[0].id
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
-            case .lifeMoment:
-                // 첫 문장의 기둥을 맨 위에 놓는다. 가짜가 저장을 받아 인생문장 순간이 뜬다.
-                guard let feelingStepModel else { return }
-                await feelingStepModel.onAppear()
-                let rating = feelingStepModel.levels.count
-                await feelingStepModel.release(DSLightPillar.Release(before: nil, after: rating))
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .empty, .failed, .photoLimit,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
                 .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap:
@@ -209,7 +189,6 @@
 
         private static func content(for screen: Screen, state: ScreenState) -> Content {
             switch screen {
-            case .feelingStep where state == .lifeMoment: .alone(.feelingStep)
             case .gallery: .gallery
             case .book: .route(.book("bk_1"))
             case .highlight: .route(.highlight("hl_1"))
@@ -219,7 +198,7 @@
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .highlights, .actions, .reviewCard,
-                .feelingStep, .actionSuggest, .summary, .reading, .review, .launching:
+                .actionSuggest, .summary, .reading, .review, .launching:
                 .root
             }
         }
@@ -318,11 +297,9 @@
                         : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
                 ]
             )
-            // 울림 장과 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
+            // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
             let feelingServer: ScreenFeelingServer? =
-                if screen == .feelingStep {
-                    FlowCompareFixtures.feelingServer(state)
-                } else if state == .wrap {
+                if state == .wrap {
                     ScreenFeelingServer(FlowCompareFixtures.wrapDetails)
                 } else {
                     nil
@@ -484,8 +461,6 @@
             switch screen {
             case .capture:
                 CaptureView(model: launch.captureModel)
-            case .feelingStep:
-                if let model = launch.feelingStepModel { FeelingStepView(model: model) }
             case .openSourceLicenses:
                 NavigationStack { OpenSourceLicensesView() }
             default:

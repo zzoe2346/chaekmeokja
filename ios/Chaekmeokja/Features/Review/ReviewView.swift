@@ -286,6 +286,14 @@ struct ReviewView: View {
                                     rightSelected: row.isSelected, spacing: DSSpacing.s3)
                             }
                             rowView(row)
+                            // 고른 줄 아래 울림 단계 버튼(시안 G). 누르기만 하고 끌지 않는다.
+                            if row.isSelected {
+                                ReviewLevelStars(selection: model.level(for: row.range)) { level in
+                                    model.setLevel(level, for: row.range)
+                                }
+                                .padding(.top, DSSpacing.s2)
+                                .transition(DSTransition.reveal)
+                            }
                         }
                         .transition(Self.rowTransition)
                     }
@@ -371,6 +379,9 @@ struct ReviewView: View {
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint(String(localized: .reviewManualRowHint))
             .accessibilityAction(named: Text(.reviewDelete)) { removingManualIndex = offset }
+            ReviewLevelStars(selection: model.level(manualIndex: offset)) { level in
+                model.setLevel(level, manualIndex: offset)
+            }
         }
     }
 
@@ -483,6 +494,14 @@ struct ReviewView: View {
                         boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected, tag: row.tag,
                         style: .body
                     ) { model.tapSentence(idx: row.range.start) }
+                    // 펼친 목록에서도 고른 줄 아래 울림 단계 버튼. 접힌 목록과 같은 값을 쓴다.
+                    if row.isSelected {
+                        ReviewLevelStars(selection: model.level(for: row.range)) { level in
+                            model.setLevel(level, for: row.range)
+                        }
+                        .padding(.top, DSSpacing.s2)
+                        .transition(DSTransition.reveal)
+                    }
                 }
                 .transition(Self.rowTransition)
             }
@@ -783,4 +802,18 @@ private struct ManualInputSheet: View {
 private struct RetakePresentation: Identifiable {
     let model: CaptureModel
     var id: ObjectIdentifier { ObjectIdentifier(model) }
+}
+
+/// 고른 문장 아래 울림 단계 버튼 다섯 개(시안 G). 버튼 위에 단계만큼 별. 같은 버튼을 다시 누르면 지운다(모델이 정한다).
+/// 다섯 단계 모두 같은 색이다.
+private struct ReviewLevelStars: View {
+    let selection: Int?
+    let onSelect: (Int) -> Void
+
+    var body: some View {
+        DSStarRating(
+            levels: FeelingCopy.levels, selection: selection,
+            accessibilityLabel: String(localized: .feelingRatingTitle)
+        ) { onSelect($0) }
+    }
 }

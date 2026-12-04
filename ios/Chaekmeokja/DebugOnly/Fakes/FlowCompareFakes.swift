@@ -63,16 +63,6 @@ enum FlowCompareFixtures {
             photoId: nil, actions: [], feeling: feeling)
     }
 
-    /// 울림 장 세 문장(`ScreenLaunch.feelingHighlightIds`). `withFeeling`이면 첫 문장에 이미 남긴 감상(울림 4).
-    static func feelingServer(_ state: ScreenState) -> ScreenFeelingServer {
-        var details = (0..<3).map { detail($0) }
-        if state == .withFeeling {
-            details[0].feeling = HighlightFeeling(
-                rating: 4, emotions: [.comfort, .resolve], memo: "회의 전에 다시 읽을 것", updatedAt: start)
-        }
-        return ScreenFeelingServer(details)
-    }
-
     /// 결산 장 다섯 문장의 상세. 울림 3, 5, 없음, 4, 5.
     static var wrapDetails: [HighlightDetail] {
         wrapRatings.enumerated().map { index, rating in

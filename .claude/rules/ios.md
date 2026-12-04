@@ -37,7 +37,7 @@ paths:
 | --- | --- | --- |
 | 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
 | 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 캔버스는 바탕을 종이색 `paper`로 정했지만 아직 토큰이 없다(지금 `bg`는 시스템 `systemGroupedBackground`). 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
-| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 예외로 되짚어 보기와 해보기 제안 사이의 울림 장(`.feeling`, `FeelingStepView`)만 검은 바탕(`DSColor.night`)에 어두운 색 모드를 쓴다(SEO-275). 또 독서 끝 요약(`SummaryView`)은 위로 한 장씩 넘기는 결산 장이고, 장마다 색 바탕(`brand`·`ink`·`night`·`lifeGold`, 밝은 모드 값으로 고정)을 상태 표시줄까지 깐다. 글자와 부품은 결산 장 토큰(`DSColor.wrap…`, `DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `FeelingStepBackgroundTests`, `WrapProtoSourceTests` |
+| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 해보기 제안으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 위로 한 장씩 넘기는 결산 장이고, 장마다 색 바탕(`brand`·`ink`·`night`·`lifeGold`, 밝은 모드 값으로 고정)을 상태 표시줄까지 깐다. 글자와 부품은 결산 장 토큰(`DSColor.wrap…`, `DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
 | 책 색 면 | `BookTintHeader`는 책 상세 머리에만 | |
 
 ### 본문 버튼

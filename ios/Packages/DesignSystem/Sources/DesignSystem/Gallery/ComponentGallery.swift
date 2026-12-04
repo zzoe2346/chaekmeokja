@@ -228,17 +228,33 @@
                 Section(
                     component: "FeelingLine",
                     cells: [
-                        Cell("울림과 감정") {
-                            FeelingLine(.init(rating: 4, levelName: "새겨짐", emotions: ["위로", "결심"]))
+                        Cell("새겨짐") { FeelingLine(.init(rating: 4, levelName: "새겨짐")) },
+                        Cell("인생문장") { FeelingLine(.init(rating: 5, levelName: "인생문장")) },
+                    ]
+                ),
+                Section(
+                    component: "DSFlowLayout",
+                    cells: [
+                        Cell("줄 넘김") {
+                            DSFlowLayout(spacing: DSSpacing.s2) {
+                                ForEach(["첫 번째", "두 번째 조각", "세 번째", "네 번째 조각", "다섯"], id: \.self) { word in
+                                    Text(word).dsTextStyle(.meta)
+                                }
+                            }
+                        }
+                    ]
+                ),
+                Section(
+                    component: "DSStarRating",
+                    cells: [
+                        Cell("안 고름") {
+                            DSStarRating(levels: Sample.levels, selection: nil, accessibilityLabel: "울림") { _ in }
                         },
-                        Cell("감정이 많아 +N") {
-                            FeelingLine(
-                                .init(
-                                    rating: 5, levelName: "인생문장",
-                                    emotions: ["위로", "깨달음", "공감", "설렘", "감탄", "반성"]))
+                        Cell("스며듦") {
+                            DSStarRating(levels: Sample.levels, selection: 3, accessibilityLabel: "울림") { _ in }
                         },
-                        Cell("감정만") {
-                            FeelingLine(.init(rating: nil, levelName: nil, emotions: ["의문"]))
+                        Cell("인생문장") {
+                            DSStarRating(levels: Sample.levels, selection: 5, accessibilityLabel: "울림") { _ in }
                         },
                     ]
                 ),
@@ -484,19 +500,6 @@
                     ]
                 ),
                 Section(
-                    component: "DSChip",
-                    cells: [
-                        Cell("고름과 안 고름") {
-                            DSFlowLayout {
-                                DSChip("깨달음", kind: .choice(isOn: true)) {}
-                                DSChip("위로", kind: .choice(isOn: false)) {}
-                                DSChip("질문", kind: .choice(isOn: false)) {}
-                            }
-                        },
-                        Cell("더하기") { DSChip("직접 쓰기", kind: .add) {} },
-                    ]
-                ),
-                Section(
                     component: "DSLevelSlider",
                     cells: [
                         Cell("안 고름") {
@@ -507,20 +510,6 @@
                         },
                         Cell("마지막 단계") {
                             DSLevelSlider(levels: Sample.levels, selection: 5, copy: Sample.levelSlider) { _ in }
-                        },
-                    ]
-                ),
-                Section(
-                    component: "DSLightPillar",
-                    cells: [
-                        Cell("안 고름") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(nil), copy: Sample.levelSlider)
-                        },
-                        Cell("가운데 단계") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(3), copy: Sample.levelSlider)
-                        },
-                        Cell("인생문장(금색)") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(5), copy: Sample.levelSlider)
                         },
                     ]
                 ),
