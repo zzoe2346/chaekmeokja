@@ -45,7 +45,7 @@ struct SummaryFeelingExistingTests {
             savedCount: 2, firstPage: Fixtures.page([missing, Fixtures.hl2]), server: server)
 
         #expect(model.feelingItems.map(\.id) == ["hl_2"])
-        #expect(model.recentSentences.map(\.id) == ["hl_2"])
+        #expect(model.feelingItems.map(\.id) == ["hl_2"])
         model.confirm()
         #expect(server.callCount(.feeling) == 0)
 

@@ -5,48 +5,6 @@
     import Observation
     import SwiftUI
 
-    /// 독서 마침 흐름의 단계(SEO-285). 단계마다 시제품과 프로덕션 화면(가짜 데이터)을 나란히 연다.
-    enum FlowCompareStage: String, CaseIterable, Identifiable {
-        case feeling
-        case lifeMoment
-        case wrap
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .feeling: "울림 장"
-            case .lifeMoment: "인생문장 순간"
-            case .wrap: "결산 장"
-            }
-        }
-
-        /// 시제품을 여는 곳.
-        var prototypeStart: ProtoStart {
-            switch self {
-            case .feeling: .feeling
-            case .lifeMoment: .life
-            case .wrap: .wrap
-            }
-        }
-
-        /// 프로덕션 화면. `-screen`·`-state`와 카탈로그 줄이 같다.
-        var productionScreen: Screen {
-            switch self {
-            case .feeling, .lifeMoment: .feelingStep
-            case .wrap: .summary
-            }
-        }
-
-        var productionState: ScreenState {
-            switch self {
-            case .feeling: .standard
-            case .lifeMoment: .lifeMoment
-            case .wrap: .wrap
-            }
-        }
-    }
-
     /// 개발 도구 시트의 화면 모델(Debug 빌드만). 있는 API만 쓴다.
     @MainActor
     @Observable
@@ -60,14 +18,7 @@
         private let dataStore: DataStore
         private let defaults: UserDefaults
         private let onOpenCatalog: @MainActor () -> Void
-        private let onOpenPrototype: @MainActor (FlowPrototypeRequest) -> Void
         private let onOpenProduction: @MainActor (Screen, ScreenState) -> Void
-
-        // 독서 마침 흐름 시제품 설정.
-        var prototypeCount = 3
-        var prototypeSlow = false
-        var prototypeHaptics = true
-        var prototypeUsesMine = false
 
         /// 계정을 바꾸면 늘어난다. `currentAccount`를 화면이 다시 읽게 한다.
         private var accountChanges = 0
@@ -84,14 +35,12 @@
         init(
             appModel: AppModel, dataStore: DataStore, defaults: UserDefaults,
             openCatalog: @escaping @MainActor () -> Void,
-            openPrototype: @escaping @MainActor (FlowPrototypeRequest) -> Void = { _ in },
             openProduction: @escaping @MainActor (Screen, ScreenState) -> Void = { _, _ in }
         ) {
             self.appModel = appModel
             self.dataStore = dataStore
             self.defaults = defaults
             self.onOpenCatalog = openCatalog
-            self.onOpenPrototype = openPrototype
             self.onOpenProduction = openProduction
         }
 
@@ -137,31 +86,11 @@
             onOpenCatalog()
         }
 
-        // MARK: 시제품
+        // MARK: 가짜 데이터 화면
 
-        /// 독서 마침 흐름 시제품을 연다. 내 문장을 쓰면 최근 문장을 받고, 못 받으면 예시 문장을 쓴다. 저장은 하지 않는다.
-        func openPrototype(_ start: ProtoStart) async {
-            var sentences = Array(FlowPrototypeRequest.samples.prefix(prototypeCount))
-            if prototypeUsesMine {
-                isWorking = true
-                defer { isWorking = false }
-                if let items = try? await dataStore.loadHighlights(
-                    bookId: nil, query: nil, cursor: nil, limit: prototypeCount
-                ).items, !items.isEmpty {
-                    sentences = items.map { ProtoSentence(text: $0.text, page: "내 문장") }
-                } else {
-                    notice = "내 문장을 받지 못해 예시 문장으로 열었음"
-                }
-            }
-            onOpenPrototype(
-                FlowPrototypeRequest(
-                    sentences: sentences, start: start, slowness: prototypeSlow ? 1.8 : 1,
-                    haptics: prototypeHaptics))
-        }
-
-        /// 그 단계의 프로덕션 화면을 가짜 데이터로 연다(`ScreenLaunch`). 서버를 부르지 않는다.
-        func openProduction(_ stage: FlowCompareStage) {
-            onOpenProduction(stage.productionScreen, stage.productionState)
+        /// 화면 하나를 가짜 데이터로 연다(`ScreenLaunch`). 서버를 부르지 않는다.
+        func openScreen(_ screen: Screen, _ state: ScreenState) {
+            onOpenProduction(screen, state)
         }
 
         // MARK: 감상
@@ -265,37 +194,13 @@
                     }
 
                     Section {
-                        ForEach(FlowCompareStage.allCases) { stage in
-                            LabeledContent(stage.title) {
-                                HStack(spacing: 16) {
-                                    Button("시제품") {
-                                        Task { await model.openPrototype(stage.prototypeStart) }
-                                    }
-                                    Button("프로덕션") { model.openProduction(stage) }
-                                }
-                                .buttonStyle(.borderless)
-                            }
-                        }
+                        Button("되짚어 보기 (고른 문장 아래 별 단계 버튼)") { model.openScreen(.review, .standard) }
+                        Button("결산 (한 장)") { model.openScreen(.summary, .wrap) }
+                        Button("독서부터 결산까지 한 번에 (가짜 데이터)") { model.openScreen(.reading, .fullFlow) }
                     } header: {
-                        Text("시제품과 프로덕션 비교")
+                        Text("독서 마침 화면")
                     } footer: {
-                        Text("프로덕션은 가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
-                    }
-
-                    Section {
-                        ForEach(ProtoStart.allCases) { start in
-                            Button(start.rawValue) {
-                                Task { await model.openPrototype(start) }
-                            }
-                        }
-                        Stepper("문장 \(model.prototypeCount)개", value: $model.prototypeCount, in: 1...5)
-                        Toggle("느리게 (영상 찍기용)", isOn: $model.prototypeSlow)
-                        Toggle("햅틱", isOn: $model.prototypeHaptics)
-                        Toggle("내 최근 문장 쓰기", isOn: $model.prototypeUsesMine)
-                    } header: {
-                        Text("독서 마침 흐름 시제품")
-                    } footer: {
-                        Text("서버에 저장하지 않음. 빛 기둥을 끌어올려 울림, 맨 위면 인생문장 순간, 결산은 위로 넘김. 오른쪽 위 X로 닫음")
+                        Text("가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
                     }
 
                     Section("감상") {

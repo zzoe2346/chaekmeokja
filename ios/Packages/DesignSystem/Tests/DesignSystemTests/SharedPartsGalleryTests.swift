@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct SharedPartsGalleryTests {
     private static let newSections = [
-        "DSBottomBar", "SentenceRow", "DSActionRow", "DSChip", "DSStepIndicator", "DSPromptSheet",
+        "DSBottomBar", "SentenceRow", "DSActionRow", "DSStepIndicator", "DSPromptSheet",
         "DSDisclosureRow", "DSInlineError", "DSTextStyle",
     ]
 

@@ -7,9 +7,7 @@ struct DesignSystemCopySourceTests {
     /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품(SEO-202). SEO-203, SEO-204, SEO-205가 화면에 쓰며 뺀다.
     /// 목록은 줄기만 한다(SEO-202 V21).
     /// 예외: `SentenceCard`는 문장 탭이 `SentenceRow`로 옮기며(SEO-203) 화면에서 빠졌다. 문장 하나만 크게 보이는 자리에 쓸 때 뺀다.
-    /// 예외: `StatLine.Cell`은 독서 끝 요약이 결산 장을 시제품대로 그리며(큰 숫자만, WRAP-PROTO) 화면에서 빠졌다.
-    /// 요약 모델의 `stats`(`StatLine.Item`)는 머지된 테스트가 써서 남았다. 숫자 칸을 다시 쓰거나 `StatLine`을 지울 때 뺀다.
-    static let pendingAdoption: Set<String> = ["Cell"]
+    static let pendingAdoption: Set<String> = []
 
     @Test(
         "SEO-172 V4 DesignSystem Components 아래 .swift의 주석 밖 문자열 글자 → 한글이 든 것 0개 / 대조군: 같은 셈이 Gallery의 ComponentGallery.swift 견본에서는 한글 글자를 찾음"

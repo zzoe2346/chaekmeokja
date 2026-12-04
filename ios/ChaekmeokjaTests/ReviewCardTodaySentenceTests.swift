@@ -34,7 +34,7 @@ struct ReviewCardTodaySentenceTests {
     }
 
     @Test(
-        "SEO-233 V2 감상(울림 4, 위로·결심, 한 줄 감상) 있는 문장 → feelingSummary 새겨짐·오래 기억하고 싶음·[위로, 결심]·한 줄 감상, 머리 \"그때 남긴 감상\", 버튼 \"고치기\" / 누름 → path [문장 상세 hl_1]"
+        "SEO-233 V2 감상(울림 4, 위로·결심, 한 줄 감상) 있는 문장 → feelingSummary 새겨짐·오래 기억하고 싶음·감정 없음·한 줄 감상 / 감상 누름 → path [문장 상세 hl_1]"
     )
     func showsFeelingSummaryAndOpensDetail() async throws {
         let harness = Self.harness(
@@ -47,10 +47,9 @@ struct ReviewCardTodaySentenceTests {
         let summary = try #require(model.feelingSummary)
         #expect(summary.levelName == "새겨짐")
         #expect(summary.levelMeaning == "오래 기억하고 싶음")
-        #expect(summary.emotions == ["위로", "결심"])
+        // 감정은 보이지 않는다(감정 태그를 뺌).
+        #expect(summary.emotions.isEmpty)
         #expect(summary.memo == "회의 전에 다시 읽을 것")
-        #expect(model.feelingHeader == "그때 남긴 감상")
-        #expect(model.feelingButtonTitle == "고치기")
         #expect(model.path.isEmpty)
 
         model.editFeeling()
@@ -60,9 +59,9 @@ struct ReviewCardTodaySentenceTests {
     }
 
     @Test(
-        "SEO-233 V2 감상 nil → feelingSummary nil, 머리 없음, 버튼 \"감상 남기기\", 누름 → path [문장 상세 hl_1] / 세 칸 다 빈 감상 → 감상 nil과 같음"
+        "SEO-233 V2 감상 nil → feelingSummary nil, 누름 → path [문장 상세 hl_1] / 세 칸 다 빈 감상 → 감상 nil과 같음"
     )
-    func emptyFeelingShowsLeaveButton() async throws {
+    func emptyFeelingOpensDetail() async throws {
         let cases: [(String, HighlightFeeling?)] = [
             ("감상 nil", nil),
             ("세 칸 빈 감상", Self.feeling(rating: nil, emotions: [], memo: "")),
@@ -75,8 +74,6 @@ struct ReviewCardTodaySentenceTests {
             let model = harness.model
             try #require(model.phase == .loaded, "\(name)")
             #expect(model.feelingSummary == nil, "\(name)")
-            #expect(model.feelingHeader == nil, "\(name)")
-            #expect(model.feelingButtonTitle == "감상 남기기", "\(name)")
             #expect(model.path.isEmpty, "\(name)")
 
             model.editFeeling()

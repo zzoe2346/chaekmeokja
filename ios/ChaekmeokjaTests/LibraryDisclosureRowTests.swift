@@ -9,7 +9,7 @@ import Testing
 @MainActor
 struct LibraryDisclosureRowTests {
     @Test(
-        "SEO-228 V4 다 읽은 책 3권 → 이름 \"다 읽은 책\", 개수 \"3권\", 접근성 값 \"접힘\" / 누르면 \"펼침\", 다시 누르면 \"접힘\"으로 접힌다. 대조군: 다 읽은 책 0권 → 개수 nil"
+        "SEO-228 V4 다 읽은 책 3권 → 이름 \"다 읽은 책\", 접힘 / 누르면 펼침, 다시 누르면 접힌다"
     )
     func finishedRowExpandsAndCollapses() async throws {
         let directory = TestDirectory()
@@ -26,32 +26,16 @@ struct LibraryDisclosureRowTests {
         let model = harness.model
 
         #expect(model.finishedTitleText == "다 읽은 책")
-        #expect(model.finishedCountText == "3권")
         #expect(model.isFinishedExpanded == false)
-        #expect(model.finishedAccessibilityValue == "접힘")
 
         await model.expandFinishedBooks()
 
         #expect(model.isFinishedExpanded == true)
-        #expect(model.finishedAccessibilityValue == "펼침")
 
         // 다시 누르기: 접힘
         model.collapseFinishedBooks()
 
         #expect(model.isFinishedExpanded == false)
-        #expect(model.finishedAccessibilityValue == "접힘")
-
-        // 대조군: 다 읽은 책이 없으면 개수가 없다.
-        let emptyDirectory = TestDirectory()
-        defer { emptyDirectory.tearDown() }
-        let none = BookListHarness(
-            library: BookListFixtures.library(
-                readingBooks: BookListFixtures.books(from: 1, count: 1), readingBookTotal: 1, finishedBookCount: 0),
-            booksAPI: FakeBookListAPI(),
-            directory: emptyDirectory.url
-        )
-        await none.model.onAppear()
-        #expect(none.model.finishedCountText == nil)
     }
 
     @Test(

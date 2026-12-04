@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 끝 요약을 위로 넘기는 결산 장(SEO-278): 장 순서, 진행 막대, 햅틱, 읽은 시간, 울림, 인생문장, 해보기, 마치기.
+/// 독서 끝 한 장 결산(SEO-278): 보이는 칸, 읽은 시간, 울림, 인생문장, 해보기, 마치기.
 @MainActor
 @Suite
 struct SummaryWrapTests {
@@ -14,51 +14,6 @@ struct SummaryWrapTests {
     /// 지난 문장 하나와 이번 독서 문장 5개(울림 3, 5, 없음, 5, 1).
     private static var allSentences: [SummaryWrapSentence] {
         [Fixtures.older] + Fixtures.thisSession
-    }
-
-    @Test(
-        "SEO-278 V1 문장 5개·해보기 2개 → 장 time·levels·life·actions, 처음 time, 막대 [참,거짓,거짓,거짓], 햅틱 0. levels로 넘기면 막대 둘째까지·햅틱 1, 같은 장·nil은 그대로, life 햅틱 2, actions면 막대 다 참·햅틱 3, time으로 돌아가면 햅틱 4"
-    )
-    func pagesMoveOneByOne() async {
-        let harness = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
-        let model = harness.model
-
-        #expect(model.wrapPages == [.time, .levels, .life, .actions])
-        #expect(model.currentPage == .time)
-        #expect(model.progressFilled == [true, false, false, false])
-        #expect(model.pageFeedbackCount == 0)
-
-        model.showPage(.levels)
-
-        #expect(model.currentPage == .levels)
-        #expect(model.progressFilled == [true, true, false, false])
-        #expect(model.pageFeedbackCount == 1)
-
-        // 같은 장에 다시 멈추거나 nil이면 그대로.
-        model.showPage(.levels)
-        model.showPage(nil)
-
-        #expect(model.currentPage == .levels)
-        #expect(model.progressFilled == [true, true, false, false])
-        #expect(model.pageFeedbackCount == 1)
-
-        model.showPage(.life)
-
-        #expect(model.progressFilled == [true, true, true, false])
-        #expect(model.pageFeedbackCount == 2)
-
-        model.showPage(.actions)
-
-        #expect(model.currentPage == .actions)
-        #expect(model.progressFilled == [true, true, true, true])
-        #expect(model.pageFeedbackCount == 3)
-
-        model.showPage(.time)
-
-        #expect(model.currentPage == .time)
-        #expect(model.progressFilled == [true, false, false, false])
-        #expect(model.pageFeedbackCount == 4)
     }
 
     @Test(
@@ -117,14 +72,13 @@ struct SummaryWrapTests {
         #expect(none.model.feelingItems.isEmpty)
         #expect(none.model.levelCounts == [0, 0, 0, 0, 0])
         #expect(none.model.wrapPages == [.time, .actions])
-        #expect(none.model.progressFilled == [true, false])
         #expect(none.model.lifeSentence == nil)
         #expect(none.model.lifeSentenceRating == nil)
-        #expect(none.model.isLifeSentenceGold == false)
+        #expect(none.model.isLifeLevel == false)
     }
 
     @Test(
-        "SEO-278 V5 울림 5인 문장이 둘(hl_b 먼저, hl_d 나중) → 인생문장은 hl_b, 울림 5, 금색 테두리. 지난 독서의 울림 5 문장은 고르지 않음. 대조군: 가장 높은 울림이 4면 그 문장, 금색 아님"
+        "SEO-278 V5 울림 5인 문장이 둘(hl_b 먼저, hl_d 나중) → 인생문장은 hl_b, 울림 5. 지난 독서의 울림 5 문장은 고르지 않음. 대조군: 가장 높은 울림이 4면 그 문장, 인생문장 아님"
     )
     func lifeSentenceIsHighestFirstSaved() async {
         let harness = await SummaryWrapHarness.appeared(
@@ -132,9 +86,9 @@ struct SummaryWrapTests {
 
         #expect(harness.model.lifeSentence == Item(id: "hl_b", text: "먼저 남긴 울림 5"))
         #expect(harness.model.lifeSentenceRating == 5)
-        #expect(harness.model.isLifeSentenceGold)
+        #expect(harness.model.isLifeLevel)
 
-        // 대조군: 울림 2·4·4 → 먼저 남긴 울림 4, 금색 아님.
+        // 대조군: 울림 2·4·4 → 먼저 남긴 울림 4, 인생문장 아님.
         let four = [
             SummaryWrapSentence(id: "hl_p", text: "울림 2 문장", savedAt: "2026-11-27T11:00:00Z", rating: 2),
             SummaryWrapSentence(id: "hl_q", text: "먼저 남긴 울림 4", savedAt: "2026-11-27T11:10:00Z", rating: 4),
@@ -145,7 +99,7 @@ struct SummaryWrapTests {
 
         #expect(notGold.model.lifeSentence == Item(id: "hl_q", text: "먼저 남긴 울림 4"))
         #expect(notGold.model.lifeSentenceRating == 4)
-        #expect(notGold.model.isLifeSentenceGold == false)
+        #expect(notGold.model.isLifeLevel == false)
         #expect(notGold.model.levelCounts == [0, 1, 0, 2, 0])
     }
 
@@ -163,7 +117,6 @@ struct SummaryWrapTests {
             summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
 
         #expect(noActions.model.wrapPages == [.time, .levels, .life])
-        #expect(noActions.model.progressFilled == [true, false, false])
         #expect(noActions.model.wrapPages.contains(.actions) == false)
 
         // 문장도 해보기도 없으면 읽은 시간 장 하나.
@@ -171,7 +124,6 @@ struct SummaryWrapTests {
             summary: Fixtures.summary(savedCount: 0), sentences: Self.allSentences)
 
         #expect(onlyTime.model.wrapPages == [.time])
-        #expect(onlyTime.model.progressFilled == [true])
     }
 
     @Test(
@@ -183,8 +135,6 @@ struct SummaryWrapTests {
         let first = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
 
-        #expect(first.model.currentPage == .time)
-
         first.model.confirm()
 
         #expect(first.closes.notices == [nil])
@@ -192,7 +142,6 @@ struct SummaryWrapTests {
 
         let last = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
-        last.model.showPage(.actions)
 
         last.model.confirm()
 
@@ -203,7 +152,6 @@ struct SummaryWrapTests {
         let asking = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions, askNotification: true),
             sentences: Self.allSentences)
-        asking.model.showPage(.actions)
 
         asking.model.confirm()
 

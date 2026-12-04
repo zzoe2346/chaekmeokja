@@ -41,79 +41,55 @@ public enum DSSize {
     public static let heroIcon: CGFloat = 72
 }
 
-/// 결산 장(독서 끝 요약, SummaryView) 배치 값. 시제품(`FlowPrototypeView` WrapStage) 그대로다.
-/// 이 장에만 쓰는 값이라 간격 토큰(`DSSpacing`)과 따로 둔다.
+/// 한 장 결산(독서 끝 요약, SummaryView) 배치 값. 캔버스 시안 DA1(검은 머리 + 초록 인생문장 카드) 그대로다.
+/// 이 화면에만 쓰는 값이라 간격 토큰(`DSSpacing`)과 따로 둔다.
 public enum DSWrapLayout {
-    /// 장 맨 위(상태 표시줄 칸 포함)에서 내용까지.
-    public static let pageTop: CGFloat = 60
-    /// 첫 장(읽은 시간) 내용 위 여백.
-    public static let timeTop: CGFloat = 70
-    /// 나머지 장 내용 위 여백.
-    public static let contentTop: CGFloat = 50
-    /// 장 내용 아래 여백. 아래 안내와 "마치기" 캡슐에 가리지 않게.
-    public static let contentBottom: CGFloat = 150
-    /// 첫 장 줄 사이.
-    public static let timeGap: CGFloat = 8
-    /// 큰 숫자와 "분" 사이.
+    /// 검은 머리 위 여백(상태 표시줄 아래부터).
+    public static let heroTop: CGFloat = 8
+    /// 검은 머리 아래 여백. 인생문장 카드가 이만큼 안에서 걸친다.
+    public static let heroBottom: CGFloat = 52
+    /// 검은 머리 줄 사이.
+    public static let heroGap: CGFloat = 4
+    /// 큰 숫자와 "분 읽고" 사이.
     public static let unitGap: CGFloat = 2
-    /// 큰 숫자 아래 줄 위 여백.
-    public static let leadTop: CGFloat = 14
-    /// 울림·인생문장 장 줄 사이.
-    public static let sectionGap: CGFloat = 18
-    /// 해보기 장 줄 사이, 인생문장 카드 안 줄 사이, 아래 안내와 캡슐 사이.
-    public static let itemGap: CGFloat = 14
-    /// 울림 막대 사이.
-    public static let barGap: CGFloat = 10
-    /// 막대와 숫자·이름 사이.
-    public static let barLabelGap: CGFloat = 8
-    /// 0개 막대도 보이는 높이.
-    public static let barMin: CGFloat = 24
-    /// 가장 많은 막대가 더 자라는 높이.
-    public static let barRange: CGFloat = 200
-    /// 막대 칸 전체 높이(숫자·이름 포함). 글자가 커지면 더 늘어난다.
-    public static let barChart: CGFloat = 300
-    /// 막대 모서리.
-    public static let barRadius: CGFloat = 10
+    /// 인생문장 카드가 검은 머리 위로 올라가는 거리.
+    public static let cardOverlap: CGFloat = 36
+    /// 카드 사이.
+    public static let cardGap: CGFloat = 10
+    /// 흰 카드 안쪽 여백.
+    public static let cardPadding: CGFloat = 16
+    /// 흰 카드 모서리.
+    public static let cardRadius: CGFloat = 20
     /// 인생문장 카드 안쪽 여백.
-    public static let cardPadding: CGFloat = 26
+    public static let lifePadding: CGFloat = 18
     /// 인생문장 카드 모서리.
-    public static let cardRadius: CGFloat = 24
-    /// 인생문장 카드 테 두께.
-    public static let cardLine: CGFloat = 2
+    public static let lifeRadius: CGFloat = 22
+    /// 인생문장 카드 안 줄 사이.
+    public static let lifeGap: CGFloat = 10
     /// 인생문장 카드 그림자 번짐.
-    public static let cardShadowRadius: CGFloat = 30
+    public static let lifeShadowRadius: CGFloat = 12
     /// 인생문장 카드 그림자 내림.
-    public static let cardShadowY: CGFloat = 20
+    public static let lifeShadowY: CGFloat = 8
+    /// 인생문장 카드 그림자 진하기.
+    public static let lifeShadowOpacity: Double = 0.18
     /// 인생문장 카드가 떠오르기 전 크기.
-    public static let cardStartScale: CGFloat = 0.5
-    /// 해보기 카드 안쪽 여백.
-    public static let actionPadding: CGFloat = 20
-    /// 해보기 카드 모서리.
-    public static let actionRadius: CGFloat = 20
-    /// 해보기 카드가 떠오르기 전 내려간 거리.
-    public static let actionStartOffset: CGFloat = 30
-    /// 위 진행 막대 두께.
-    public static let progressHeight: CGFloat = 3
-    /// 위 진행 막대 칸 사이.
-    public static let progressGap: CGFloat = 4
-    /// 위 진행 막대 위 여백(상태 표시줄 아래).
-    public static let progressTop: CGFloat = 8
-    /// 지나지 않은 진행 칸의 불투명도.
-    public static let progressDim: Double = 0.25
-    /// 아래 안내 글자의 불투명도.
-    public static let hintOpacity: Double = 0.75
-    /// 큰 숫자 아래 줄과 막대 이름의 불투명도.
-    public static let leadOpacity: Double = 0.85
-    /// 해보기 장 아래 안내의 불투명도.
-    public static let noteOpacity: Double = 0.9
-    /// 안내 화살표와 글 사이.
-    public static let hintGap: CGFloat = 2
-    /// 안내가 들썩이는 거리.
-    public static let hintBob: CGFloat = 6
-    /// "마치기" 캡슐 높이.
-    public static let finishHeight: CGFloat = 54
-    /// "마치기" 캡슐 아래 여백.
-    public static let finishBottom: CGFloat = 12
-    /// 장 안이 화면보다 길 때, 다음 장으로 넘어가려면 장 끝을 지나 더 끌어야 하는 거리(화면 높이 비율).
-    public static let pageAdvanceRatio: CGFloat = 0.15
+    public static let cardStartScale: CGFloat = 0.92
+    /// 인생문장이 길면 보이는 줄 수. 한 화면에 들어가게.
+    public static let quoteLines = 4
+    /// 울림 줄 사이.
+    public static let levelGap: CGFloat = 6
+    /// 울림 줄의 별 칸 폭.
+    public static let starsWidth: CGFloat = 72
+    /// 울림 줄의 이름 칸 폭.
+    public static let levelNameWidth: CGFloat = 52
+    /// 울림 막대 두께.
+    public static let barHeight: CGFloat = 8
+    /// 해보기 줄 위아래 여백.
+    public static let actionRowPadding: CGFloat = 10
+    /// 해보기 줄 동그라미 크기.
+    public static let checkSize: CGFloat = 20
+    /// 해보기가 많으면 보이는 줄 수. 나머지는 "해보기" 탭에서 본다.
+    public static let maxActions = 3
+    /// 짙은 바탕 위 흐린 글자의 불투명도.
+    public static let dimOpacity: Double = 0.72
 }

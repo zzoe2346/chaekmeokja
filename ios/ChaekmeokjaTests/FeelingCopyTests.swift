@@ -20,20 +20,8 @@ struct FeelingCopyTests {
             levels.map(\.meaning) == [
                 "읽고 지나감", "잠깐 멈춰 다시 읽음", "생각이 조금 바뀜", "오래 기억하고 싶음", "평생 가져갈 문장",
             ])
-        #expect(levels[0] == DSLevelSlider.Level(name: "스쳐 감", meaning: "읽고 지나감"))
-        #expect(levels[4] == DSLevelSlider.Level(name: "인생문장", meaning: "평생 가져갈 문장"))
+        #expect(levels[0] == DSStarRating.Level(name: "스쳐 감", meaning: "읽고 지나감"))
+        #expect(levels[4] == DSStarRating.Level(name: "인생문장", meaning: "평생 가져갈 문장"))
     }
 
-    @Test(
-        "SEO-207 V2 감정 칩 이름 → comfort 위로, insight 깨달음, empathy 공감, excitement 설렘, awe 감탄, reflection 반성, question 의문, resolve 결심. allCases 차례로 8개"
-    )
-    func emotionTitles() {
-        #expect(
-            FeelingEmotion.allCases.map { FeelingCopy.emotionTitle($0) } == [
-                "위로", "깨달음", "공감", "설렘", "감탄", "반성", "의문", "결심",
-            ])
-        #expect(FeelingCopy.emotionTitle(.comfort) == "위로")
-        #expect(FeelingCopy.emotionTitle(.awe) == "감탄")
-        #expect(FeelingCopy.emotionTitle(.resolve) == "결심")
-    }
 }

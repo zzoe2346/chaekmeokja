@@ -15,14 +15,6 @@ public enum DSMotion {
     public static var gentle: Animation { .spring(duration: 0.6, bounce: 0.1) }
     /// 동작 줄이기에서 모든 움직임 대신 쓰는 흐려짐.
     public static var fade: Animation { .easeInOut(duration: 0.2) }
-    /// "끌어 보세요"를 알리는 들썩임의 한 번 오르거나 내림. `dsNudge`가 되풀이한다.
-    public static var nudge: Animation { .easeInOut(duration: 0.8) }
-    /// 인생문장 카드가 뒤집힘(SEO-277). 느리게 돌고 끝에서 튕긴다.
-    public static var flip: Animation { .spring(duration: 0.8, bounce: 0.25) }
-    /// 인생문장 조각이 터져 흩어짐(SEO-277). 빠르게 나가 천천히 멈춘다.
-    public static var burst: Animation { .easeOut(duration: 1.2) }
-    /// 인생문장 카드 위를 빛 줄이 지나감(SEO-277). 같은 빠르기로 끝없이 되풀이한다.
-    public static var shine: Animation { .linear(duration: 2.4).repeatForever(autoreverses: false) }
 
     /// 누르는 동안 크기.
     public static var pressedScale: CGFloat { 0.97 }
@@ -108,28 +100,6 @@ extension View {
     /// 단계와 함께 빈 상태 같은 둘째 값이 바뀔 때도 흐려지며 바꾼다.
     public func dsPhaseTransition(_ phase: some Equatable, _ detail: some Equatable) -> some View {
         dsAnimation(DSMotion.standard, value: phase).dsAnimation(DSMotion.standard, value: detail)
-    }
-}
-
-extension View {
-    /// 켜져 있는 동안 위로 `distance`만큼 살짝 들썩이기를 되풀이한다(끌어 올릴 손잡이). 동작 줄이기면 움직이지 않는다.
-    public func dsNudge(isActive: Bool, distance: CGFloat) -> some View {
-        modifier(DSNudgeModifier(isActive: isActive, distance: distance))
-    }
-}
-
-private struct DSNudgeModifier: ViewModifier {
-    let isActive: Bool
-    let distance: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        let moves = isActive && !reduceMotion
-        content.phaseAnimator([false, true]) { view, isUp in
-            view.offset(y: moves && isUp ? -distance : 0)
-        } animation: { _ in
-            DSMotion.nudge
-        }
     }
 }
 
@@ -287,72 +257,15 @@ private struct DSZoomCoverContent<Cover: View>: View {
     }
 }
 
-// MARK: - 울림 장과 인생문장 순간 연출(SEO-284)
+// MARK: - 결산
+
+// 독서 끝 요약의 한 장 결산(SummaryView)이 쓰는 곡선과 진동.
 
 extension DSMotion {
-    /// 튀어 오름. 울림 단계 이름이 바뀔 때. 빠르게 넘쳤다가 돌아온다.
-    public static var pop: Animation { .spring(duration: 0.35, bounce: 0.45) }
-    /// 나타나며 튀어 오름. 감정 칩이 하나씩 나올 때(`dsPopIn`). `pop`보다 조금 길고 더 튄다.
-    public static var popIn: Animation { .spring(duration: 0.45, bounce: 0.5) }
-    /// 크게 튀어 오름. 인생문장 제목이 커지며 나타날 때.
-    public static var popLarge: Animation { .spring(duration: 0.6, bounce: 0.45) }
-    /// 눌러 고를 때 통통 튐. 감정 칩을 켜고 끌 때.
-    public static var popPress: Animation { .spring(duration: 0.3, bounce: 0.5) }
-    /// 끌기 시작할 때 손잡이가 커짐. 살짝 튄다.
-    public static var grab: Animation { .spring(duration: 0.25, bounce: 0.3) }
-    /// 놓은 뒤 제자리로 맞춰짐. 빛 기둥을 놓으면 채움이 단계 높이로 내려앉고 칩이 나올 때.
-    public static var settle: Animation { .spring(duration: 0.45, bounce: 0.3) }
-    /// 장 넘김. 울림 장이 다음 문장으로 넘어갈 때.
-    public static var stage: Animation { .spring(duration: 0.55, bounce: 0.12) }
-    /// 바탕이 어두워짐. 인생문장 순간이 덮일 때.
-    public static var dim: Animation { .easeInOut(duration: 0.4) }
-
-    /// 칩이 하나씩 튀어 오를 때 앞 칩과의 간격(초).
-    public static var popStagger: Double { 0.045 }
-    /// `index`번째(0부터) 칩이 튀어 오르기 시작하는 늦춤(초).
-    public static func popDelay(index: Int) -> Double { Double(max(index, 0)) * popStagger }
-
-    /// 흐르는 바탕(`DSDriftClock`)이 한쪽으로 기우는 최대 폭. 그라디언트 점 좌표(0...1) 단위.
-    public static var driftAmplitude: Double { 0.06 }
-    /// 흐르는 바탕의 빠르기(초당 라디안). 한 번 오가는 데 10초쯤.
-    static var driftSpeed: Double { 0.6 }
-
-    /// 흐르는 바탕의 `time`(초) 때 기울기. `-driftAmplitude...driftAmplitude`. 동작 줄이기면 늘 0(멈춤).
-    public static func drift(at time: TimeInterval, reduceMotion: Bool) -> Double {
-        reduceMotion ? 0 : sin(time * driftSpeed) * driftAmplitude
-    }
-}
-
-extension DSTransition {
-    /// 튀어 오르며 나타나고 흐려지며 사라짐. 울림 단계 이름. 작게 아래에서 시작해 제자리로 커진다.
-    public static var pop: AnyTransition {
-        DSMotion.isReduced
-            ? .opacity
-            : .asymmetric(
-                insertion: .scale(scale: 0.6, anchor: .leading).combined(with: .opacity)
-                    .combined(with: .offset(y: DSSpacing.s3)),
-                removal: .opacity)
-    }
-
-    /// 아래에서 올라오며 나타남. 울림 장의 다음 버튼.
-    public static var lift: AnyTransition {
-        DSMotion.isReduced ? .opacity : .move(edge: .bottom).combined(with: .opacity)
-    }
-}
-
-// MARK: - 결산 장
-
-// 독서 끝 요약의 결산 장(SummaryView). 곡선과 진동은 시제품(`FlowPrototypeView` WrapStage, `ProtoHaptics`) 그대로다.
-
-extension DSMotion {
-    /// 결산 장에 들어오면 막대가 자라고 카드가 떠오름. 느리게 크게 튕긴다.
+    /// 결산이 뜨면 막대가 자라고 인생문장 카드가 떠오름. 느리게 크게 튕긴다.
     public static var wrapGrow: Animation { .spring(duration: 0.8, bounce: 0.35) }
-    /// 첫 장 큰 숫자가 한 칸씩 올라감. 아주 짧게.
+    /// 큰 숫자가 한 칸씩 올라감. 아주 짧게.
     public static var wrapCount: Animation { .snappy(duration: 0.1) }
-    /// 장이 바뀔 때 아래 "마치기" 캡슐 색과 안내가 바뀜.
-    public static var wrapBar: Animation { .easeInOut(duration: 0.3) }
-    /// "위로 넘겨 다음 장" 안내가 들썩이는 한 번 오르거나 내림. `dsBob`이 되풀이한다.
-    public static var wrapHint: Animation { .easeInOut(duration: 0.7) }
 }
 
 /// 진동 세기. 화면은 `UIImpactFeedbackGenerator`를 직접 만들지 않고 `.sensoryFeedback`에 이 값을 넘긴다.
@@ -363,73 +276,5 @@ public enum DSHaptic {
         // 백분의 일로 맞춰 0.56 같은 값이 그대로 나오게 한다.
         let intensity = (min(1, 0.45 + Double(level) * 0.11) * 100).rounded() / 100
         return .impact(weight: weight, intensity: intensity)
-    }
-}
-
-extension View {
-    /// 나타날 때 아래에서 작게 시작해 튀어 오른다(`DSMotion.popIn`). `index`번째(0부터)는 `DSMotion.popDelay`만큼 늦게.
-    /// 감정 칩처럼 여러 개가 하나씩 나올 때 쓴다. 동작 줄이기면 늦춤 없이 흐려지며 나타난다.
-    public func dsPopIn(index: Int = 0) -> some View {
-        modifier(DSPopInModifier(index: index))
-    }
-}
-
-/// 천천히 흐르는 바탕의 시계. 매 화면 그릴 때 `DSMotion.drift` 값을 넘긴다. 동작 줄이기면 멈추고 0을 넘긴다.
-public struct DSDriftClock<Content: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let content: (Double) -> Content
-
-    public init(@ViewBuilder content: @escaping (Double) -> Content) {
-        self.content = content
-    }
-
-    public var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            content(DSMotion.drift(at: context.date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
-        }
-    }
-}
-
-private struct DSPopInModifier: ViewModifier {
-    private static let startOffset: CGFloat = 26
-    private static let startScale: CGFloat = 0.6
-
-    let index: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isShown = false
-
-    func body(content: Content) -> some View {
-        let moves = !reduceMotion
-        content
-            .offset(y: isShown || !moves ? 0 : Self.startOffset)
-            .scaleEffect(isShown || !moves ? 1 : Self.startScale)
-            .opacity(isShown ? 1 : 0)
-            .onAppear {
-                let animation = moves ? DSMotion.popIn.delay(DSMotion.popDelay(index: index)) : DSMotion.fade
-                withAnimation(animation) { isShown = true }
-            }
-    }
-}
-
-extension View {
-    /// 켜져 있는 동안 위로 `distance`만큼 `animation`의 빠르기로 들썩이기를 되풀이한다. 동작 줄이기면 움직이지 않는다.
-    public func dsBob(isActive: Bool, distance: CGFloat, animation: Animation) -> some View {
-        modifier(DSBobModifier(isActive: isActive, distance: distance, animation: animation))
-    }
-}
-
-private struct DSBobModifier: ViewModifier {
-    let isActive: Bool
-    let distance: CGFloat
-    let animation: Animation
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        let moves = isActive && !reduceMotion
-        content.phaseAnimator([false, true]) { view, isUp in
-            view.offset(y: moves && isUp ? -distance : 0)
-        } animation: { _ in
-            animation
-        }
     }
 }

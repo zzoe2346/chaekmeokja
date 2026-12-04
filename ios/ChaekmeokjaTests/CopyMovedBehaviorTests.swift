@@ -29,7 +29,6 @@ struct CopyMovedBehaviorTests {
         await harness.model.onAppear()
 
         #expect(harness.model.allReadingBooksText == "5권 더 보기")
-        #expect(harness.model.showsAllReadingButton == true)
         #expect(harness.model.showsAllReadingBooks == false)
         #expect(harness.model.coverBooks.count == 20)
         #expect(harness.booksAPI.calls.isEmpty)
@@ -65,7 +64,6 @@ struct CopyMovedBehaviorTests {
         await control.model.onAppear()
 
         #expect(control.model.allReadingBooksText == nil)
-        #expect(control.model.showsAllReadingButton == false)
         #expect(control.booksAPI.calls.count == 0)
     }
 

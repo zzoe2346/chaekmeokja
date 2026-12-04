@@ -95,7 +95,7 @@ struct SessionScreenStateTests {
             onClose: { _ in }
         )
         await model.onAppear()
-        #expect(model.titleText == "이번 독서를 마쳤어요")
+        #expect(model.wrapLeadText == "이번 독서를 마쳤어요")
 
         // 대조군
         let standard = await Self.opened(.summary)

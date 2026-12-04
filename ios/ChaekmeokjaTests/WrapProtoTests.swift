@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 결산 장을 시제품(`WrapStage`, `ProtoHaptics`)대로(WRAP-PROTO): 장마다 진동, 세기 진동, 마치기 진동, 첫 장·인생문장·해보기 문구.
+/// 결산을 시제품(`WrapStage`, `ProtoHaptics`)대로(WRAP-PROTO): 세기 진동, 마치기 진동, 결산 문구.
 @MainActor
 @Suite
 struct WrapProtoTests {
@@ -13,44 +13,6 @@ struct WrapProtoTests {
 
     private static var allSentences: [SummaryWrapSentence] {
         [Fixtures.older] + Fixtures.thisSession
-    }
-
-    @Test(
-        "WRAP-PROTO V1 장에 들어와 등장이 시작되면 → levels landing(2), life landing(5), actions landing(2), 같은 levels 다시 landing(2)이고 번호가 1씩 오름. 대조군: time은 진동 없음(값 그대로)"
-    )
-    func pageEntryHaptics() async {
-        let harness = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
-        let model = harness.model
-        let before = model.wrapHapticEvent
-
-        // 대조군: 읽은 시간 장은 등장할 때 울리지 않는다(세기 끝에 울린다).
-        model.pageDidSettle(.time)
-
-        #expect(model.wrapHapticEvent == before)
-
-        let base = before?.number ?? 0
-
-        model.pageDidSettle(.levels)
-
-        #expect(model.wrapHapticEvent == Event(number: base + 1, haptic: .landing(2)))
-
-        model.pageDidSettle(.life)
-
-        #expect(model.wrapHapticEvent == Event(number: base + 2, haptic: .landing(5)))
-
-        model.pageDidSettle(.actions)
-
-        #expect(model.wrapHapticEvent == Event(number: base + 3, haptic: .landing(2)))
-
-        // 같은 장에 다시 들어와도 번호가 올라 다시 울린다.
-        model.pageDidSettle(.levels)
-
-        #expect(model.wrapHapticEvent == Event(number: base + 4, haptic: .landing(2)))
-
-        model.pageDidSettle(.time)
-
-        #expect(model.wrapHapticEvent == Event(number: base + 4, haptic: .landing(2)))
     }
 
     @Test(
@@ -123,53 +85,17 @@ struct WrapProtoTests {
     }
 
     @Test(
-        "WRAP-PROTO V5 인생문장이 132쪽·울림 5·감정 깨달음·위로 → 카드 아래 조각 [\"132쪽\",\"인생문장\",\"깨달음\",\"위로\"], 조각에 \"·\" 없음. 대조군: 쪽수 없고 울림 4·감정 없음 → [\"새겨짐\"]"
-    )
-    func lifeMetaParts() async {
-        let sentences = [
-            WrapProtoSentence(
-                id: "hl_a", text: "울림 3 문장", savedAt: "2026-11-27T10:10:00Z", rating: 3, page: 40,
-                emotions: [.comfort]),
-            WrapProtoSentence(
-                id: "hl_b", text: "이번 독서의 인생문장", savedAt: "2026-11-27T10:20:00Z", rating: 5, page: 132,
-                emotions: [.insight, .comfort]),
-        ]
-        let harness = await WrapProtoHarness.appeared(summary: Fixtures.summary(savedCount: 2), sentences: sentences)
-
-        #expect(harness.model.lifeSentence?.id == "hl_b")
-        #expect(harness.model.lifeMetaParts == ["132쪽", "인생문장", "깨달음", "위로"])
-        #expect(harness.model.lifeMetaParts.allSatisfy { !$0.contains("·") })
-
-        // 대조군: 쪽수가 없으면 쪽 조각이 없고, 감정이 없으면 울림 이름만.
-        let plain = [
-            WrapProtoSentence(
-                id: "hl_p", text: "쪽 없는 울림 4", savedAt: "2026-11-27T11:00:00Z", rating: 4, page: nil,
-                emotions: [])
-        ]
-        let noPage = await WrapProtoHarness.appeared(summary: Fixtures.summary(savedCount: 1), sentences: plain)
-
-        #expect(noPage.model.lifeSentence?.id == "hl_p")
-        #expect(noPage.model.lifeMetaParts == ["새겨짐"])
-    }
-
-    @Test("WRAP-PROTO V6 해보기 장 아래 안내 → \"해보면 해본 것으로 옮겨져요\"")
-    func actionsNote() {
-        #expect(SummaryModel.wrapActionsNote == "해보면 해본 것으로 옮겨져요")
-    }
-
-    @Test(
-        "WRAP-PROTO V7 결산 장 문구(첫 장 아래 줄, 울림 장 제목, 인생문장 제목·조각, 해보기 안내) → \"지난번\"·\"보다\" 없음. 대조군: 문구를 실제로 읽음(빈 글 아님)"
+        "WRAP-PROTO V7 결산 문구(머리 아래 줄, 울림 칸 제목, 인생문장 제목, 해보기 개수) → \"지난번\"·\"보다\" 없음. 대조군: 문구를 실제로 읽음(빈 글 아님)"
     )
     func noComparisonInWrapCopy() async {
         let harness = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
         let model = harness.model
         let texts =
-            [model.wrapLeadText, model.levelsTitle, model.lifeTitle, SummaryModel.wrapActionsNote]
-            + model.lifeMetaParts
+            [model.wrapLeadText, model.levelsTitle, model.lifeTitle, model.wrapActionCountText]
 
         // 대조군
-        #expect(texts.count >= 5)
+        #expect(texts.count == 4)
         #expect(texts.allSatisfy { !$0.isEmpty })
 
         let comparing = texts.filter { $0.contains("지난번") || $0.contains("보다") }

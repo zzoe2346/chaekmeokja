@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "마치기"가 나가는 길이다.
-/// 요약을 받으면 위로 한 장씩 넘기는 결산 장(SEO-278)을 시제품(`FlowPrototypeView` WrapStage)대로 그린다.
+/// 요약을 받으면 한 장 결산(캔버스 시안 DA1)을 그린다. 검은 머리의 큰 숫자, 그 위에 걸친 초록 인생문장 카드, 울림 막대, 해보기.
 struct SummaryView: View {
     @State private var model: SummaryModel
 
@@ -48,87 +48,57 @@ struct SummaryView: View {
         }
     }
 
-    /// 불러오지 못했을 때의 "마치기". 결산 장의 "마치기"는 장 색을 따르는 캡슐이다(`SummaryWrap`).
+    /// 불러오지 못했을 때의 "마치기".
     private var confirmButton: some View {
         Button(SummaryModel.confirmTitle) { model.confirm() }
             .dsPrimary(fullWidth: true)
     }
 }
 
-// MARK: - 결산 장
+// MARK: - 한 장 결산
 
-/// 장마다 바탕과 글자색. 결산 장은 화면 모드와 상관없이 밝은 모드 값으로 그린다(시제품과 같은 색).
-/// 이 흐름에서만 색·검은 바탕을 쓴다(`ios.md` "세션 네 단계").
-extension SummaryModel.WrapPage {
-    /// 장 바탕. 초록 → 먹색 → 검정 → 금색.
-    fileprivate var paper: Color {
-        switch self {
-        case .time: DSColor.brand
-        case .levels: DSColor.ink
-        case .life: DSColor.night
-        case .actions: DSColor.lifeGold
-        }
-    }
-
-    /// 장 위 글자와 진행 막대, "마치기" 캡슐 색. 짙은 장은 흰색, 금색 장은 먹색.
-    fileprivate var ink: Color {
-        self == .actions ? DSColor.ink : DSColor.wrapOnDark
-    }
-}
-
-/// 위로 한 장씩 넘기는 결산(SEO-278). 위에 진행 막대, 아래에 넘김 안내와 "마치기" 캡슐이 늘 있다.
-/// 장 바탕은 상태 표시줄 칸까지 덮는다. 장 안 내용이 화면보다 길면 그 장이 길어지고, 장 끝까지 읽은 뒤 넘어간다.
+/// 한 장 결산(캔버스 시안 DA1). 스크롤 없이 한눈에 보이게 짠다. 글자를 크게 키워 넘치면 그때만 스크롤된다.
+/// 결산은 화면 모드와 상관없이 밝은 모드 값으로 그린다(검은 머리와 초록 카드가 시안과 같은 색).
 private struct SummaryWrap: View {
     let model: SummaryModel
 
-    /// 지금 장의 막대가 자라고 카드가 떠올랐는지. 장을 넘기면 다시 접혔다가 자란다(시제품과 같음).
+    /// 막대가 자라고 인생문장 카드가 떠올랐는지.
     @State private var grown = false
-    /// 장마다 잰 높이. 긴 장 안에서 멈추게 넘김(`WrapPaging`)이 쓴다.
-    @State private var heights: [SummaryModel.WrapPage: CGFloat] = [:]
-
-    private var current: SummaryModel.WrapPage { model.currentPage ?? .time }
-    private var isLast: Bool { model.wrapPages.last == current }
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView(.vertical) {
-                VStack(spacing: 0) {
-                    ForEach(model.wrapPages, id: \.self) { page in
-                        pageContent(page)
-                            .foregroundStyle(page.ink)
-                            .padding(.horizontal, DSSpacing.s6)
-                            .padding(.top, DSWrapLayout.pageTop)
-                            .padding(.bottom, DSWrapLayout.contentBottom)
-                            // 한 장은 적어도 화면 높이. 내용이 길면 더 길어진다.
-                            .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
-                            .background(page.paper)
-                            .onGeometryChange(for: CGFloat.self) {
-                                $0.size.height
-                            } action: {
-                                heights[page] = $0
-                            }
-                            .id(page)
-                    }
+        ScrollView {
+            VStack(spacing: DSWrapLayout.cardGap) {
+                hero
+                VStack(spacing: DSWrapLayout.cardGap) {
+                    if model.wrapPages.contains(.life) { lifeCard }
+                    if model.wrapPages.contains(.levels) { levelsCard }
+                    if model.wrapPages.contains(.actions) { actionsCard }
                 }
-                .scrollTargetLayout()
+                .padding(.horizontal, DSSpacing.s4)
+                .padding(.top, model.wrapPages.contains(.life) ? -DSWrapLayout.cardOverlap - DSWrapLayout.cardGap : 0)
             }
-            .scrollTargetBehavior(WrapPaging(heights: model.wrapPages.map { heights[$0] ?? proxy.size.height }))
-            .scrollPosition(id: Binding(get: { model.currentPage }, set: { model.showPage($0) }))
-            .scrollIndicators(.hidden)
-            .ignoresSafeArea()
+            .padding(.bottom, DSSpacing.s4)
         }
-        .ignoresSafeArea()
-        // 상태 표시줄 칸과 넘기는 사이 빈 곳도 지금 장의 색으로 칠한다.
-        .background(current.paper.ignoresSafeArea())
-        .overlay(alignment: .top) { progress }
-        .overlay(alignment: .bottom) { bottom }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .dsBottomBar {
+            Button(SummaryModel.confirmTitle) { model.confirm() }
+                .dsPrimary(fullWidth: true)
+        }
+        // 상태 표시줄 칸은 검은 머리와 같은 색, 그 아래는 바탕색.
+        .background {
+            GeometryReader { proxy in
+                VStack(spacing: 0) {
+                    DSColor.ink.frame(height: proxy.safeAreaInsets.top)
+                    DSColor.bg
+                }
+                .ignoresSafeArea()
+            }
+        }
         .environment(\.colorScheme, .light)
-        // 장을 넘길 때마다 가볍게 한 번.
-        .sensoryFeedback(.selection, trigger: model.pageFeedbackCount)
-        // 장 등장, 큰 숫자 세기, 마치기의 진동(시제품 `ProtoHaptics`).
+        // 큰 숫자 세기와 마치기의 진동(시제품 `ProtoHaptics`).
         .sensoryFeedback(trigger: model.wrapHapticEvent) { _, event in event.map(Self.feedback) }
-        .onChange(of: current) { grown = false }
-        .task(id: current) { await enter(current) }
+        .task { await enter() }
     }
 
     private static func feedback(_ event: SummaryModel.WrapHapticEvent) -> SensoryFeedback {
@@ -139,86 +109,30 @@ private struct SummaryWrap: View {
         }
     }
 
-    /// 넘김이 멈춘 뒤 조금 기다렸다가 튕기며 자란다. 첫 장이면 큰 숫자를 0부터 센다.
-    private func enter(_ page: SummaryModel.WrapPage) async {
+    /// 뜨고 조금 기다렸다가 막대가 자라고 카드가 떠오른다. 큰 숫자는 0부터 센다.
+    private func enter() async {
         try? await Task.sleep(for: .milliseconds(150))
         guard !Task.isCancelled else { return }
         DSMotion.perform(DSMotion.wrapGrow) { grown = true }
-        model.pageDidSettle(page)
-        if page == .time { await model.countUpMinutes() }
+        await model.countUpMinutes()
     }
 
-    /// 위 진행 막대. 장마다 한 칸, 지금 장까지 찬다.
-    private var progress: some View {
-        HStack(spacing: DSWrapLayout.progressGap) {
-            ForEach(Array(model.progressFilled.enumerated()), id: \.offset) { _, filled in
-                Capsule()
-                    .fill(filled ? current.ink : current.ink.opacity(DSWrapLayout.progressDim))
-                    .frame(height: DSWrapLayout.progressHeight)
-            }
-        }
-        .padding(.horizontal, DSSpacing.s6)
-        .padding(.top, DSWrapLayout.progressTop)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
+    // MARK: 검은 머리
 
-    /// 아래 넘김 안내와 "마치기" 캡슐. 캡슐은 지금 장의 글자색으로 채우고 글자는 장 바탕색이다.
-    private var bottom: some View {
-        VStack(spacing: DSWrapLayout.itemGap) {
-            if !isLast {
-                VStack(spacing: DSWrapLayout.hintGap) {
-                    Image(systemName: "chevron.up")
-                        .dsTextStyle(.wrapBarName)
-                    Text(.summaryWrapHint)
-                        .dsTextStyle(.note)
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: DSWrapLayout.heroGap) {
+            HStack {
+                if let title = model.bookTitle {
+                    Text(title)
+                        .lineLimit(1)
                 }
-                .foregroundStyle(current.ink.opacity(DSWrapLayout.hintOpacity))
-                .dsBob(isActive: true, distance: DSWrapLayout.hintBob, animation: DSMotion.wrapHint)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .transition(DSTransition.fade)
+                Spacer(minLength: DSSpacing.s2)
+                if let date = model.sessionDate {
+                    Text(date, format: .dateTime.month().day())
+                }
             }
-            Button {
-                model.confirm()
-            } label: {
-                Text(SummaryModel.confirmTitle)
-                    .dsTextStyle(.wrapButton)
-                    .foregroundStyle(current.paper)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: DSWrapLayout.finishHeight)
-                    .background(current.ink, in: .capsule)
-            }
-            .dsPressable()
-        }
-        .padding(.horizontal, DSSpacing.s6)
-        .padding(.bottom, DSWrapLayout.finishBottom)
-        // 늘 떠 있는 아래 칸이라 장 아래 여백(`contentBottom`)을 넘지 않게 글자 크기를 묶는다(독서 중 떠 있는 버튼과 같음).
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .dsAnimation(DSMotion.wrapBar, value: current)
-    }
-
-    @ViewBuilder
-    private func pageContent(_ page: SummaryModel.WrapPage) -> some View {
-        switch page {
-        case .time: timePage
-        case .levels: levelsPage
-        case .life: lifePage
-        case .actions: actionsPage
-        }
-    }
-
-    private func title(_ text: String) -> some View {
-        Text(text)
-            .dsTextStyle(.wrapTitle)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    // MARK: 읽은 시간
-
-    private var timePage: some View {
-        VStack(alignment: .leading, spacing: DSWrapLayout.timeGap) {
-            title(String(localized: .summaryWrapTimeTitle))
+            .dsTextStyle(.meta)
+            .foregroundStyle(DSColor.wrapOnDark.opacity(DSWrapLayout.dimOpacity))
             HStack(alignment: .lastTextBaseline, spacing: DSWrapLayout.unitGap) {
                 Text(model.shownMinutes, format: .number)
                     .dsTextStyle(.wrapHero)
@@ -232,147 +146,156 @@ private struct SummaryWrap: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(model.readTimeText)
             Text(model.wrapLeadText)
-                .opacity(DSWrapLayout.leadOpacity)
-                .padding(.top, DSWrapLayout.leadTop)
+                .dsTextStyle(.wrapTitle)
+                .accessibilityAddTraits(.isHeader)
         }
-        .padding(.top, DSWrapLayout.timeTop)
-    }
-
-    // MARK: 울림
-
-    private var levelsPage: some View {
-        let counts = model.levelCounts
-        let names = model.levelNames
-        let top = max(1, counts.max() ?? 1)
-        return VStack(alignment: .leading, spacing: DSWrapLayout.sectionGap) {
-            title(model.levelsTitle)
-            HStack(alignment: .bottom, spacing: DSWrapLayout.barGap) {
-                ForEach(counts.indices, id: \.self) { index in
-                    VStack(spacing: DSWrapLayout.barLabelGap) {
-                        Text(counts[index], format: .number)
-                            .dsTextStyle(.wrapCount)
-                        RoundedRectangle(cornerRadius: DSWrapLayout.barRadius)
-                            .fill(DSColor.wrapLevels[index % DSColor.wrapLevels.count])
-                            .frame(height: grown ? barHeight(counts[index], top: top) : 0)
-                        Text(names.indices.contains(index) ? names[index] : "")
-                            .dsTextStyle(.wrapBarName)
-                            .opacity(DSWrapLayout.leadOpacity)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            // 막대 다섯 칸은 가로 폭이 정해져 있어 이름이 잘리지 않게 글자 크기를 묶는다. 읽는 글은 이름 전체다.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            // 글자가 커지면 막대 칸도 같이 길어진다(장이 늘어난다).
-            .frame(minHeight: DSWrapLayout.barChart, alignment: .bottom)
-        }
-        .padding(.top, DSWrapLayout.contentTop)
-    }
-
-    private func barHeight(_ count: Int, top: Int) -> CGFloat {
-        DSWrapLayout.barMin + CGFloat(count) / CGFloat(top) * DSWrapLayout.barRange
+        .foregroundStyle(DSColor.wrapOnDark)
+        .padding(.horizontal, DSSpacing.s5)
+        .padding(.top, DSWrapLayout.heroTop)
+        .padding(.bottom, model.wrapPages.contains(.life) ? DSWrapLayout.heroBottom : DSSpacing.s6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // 바탕색 칠은 상태 표시줄 칸까지 덮는다.
+        .background(DSColor.ink)
     }
 
     // MARK: 인생문장
 
-    private var lifePage: some View {
-        VStack(alignment: .leading, spacing: DSWrapLayout.sectionGap) {
-            title(model.lifeTitle)
-            if let item = model.lifeSentence {
-                VStack(alignment: .leading, spacing: DSWrapLayout.itemGap) {
-                    // 사용자가 남긴 문장을 따옴표로 감싼다(시제품대로).
-                    Text(verbatim: "“\(item.text)”")
-                        .sentenceStyle(.wrapQuote)
-                        .foregroundStyle(DSColor.wrapOnDark)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !model.lifeMetaParts.isEmpty {
-                        // 쪽, 울림 이름, 감정을 중앙점 없이 띄어 잇는다(`ios.md` "말").
-                        Text(model.lifeMetaParts.joined(separator: "  "))
-                            .dsTextStyle(.note)
-                            .foregroundStyle(DSColor.lifeGold)
+    @ViewBuilder
+    private var lifeCard: some View {
+        if let item = model.lifeSentence {
+            VStack(alignment: .leading, spacing: DSWrapLayout.lifeGap) {
+                HStack(spacing: DSSpacing.s1) {
+                    if let rating = model.lifeSentenceRating {
+                        stars(rating)
                     }
+                    Text(model.lifeTitle)
+                        .dsTextStyle(.note)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                .padding(DSWrapLayout.cardPadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(DSColor.ink, in: .rect(cornerRadius: DSWrapLayout.cardRadius))
-                .overlay {
-                    // 울림 5(인생문장)만 금색 테(SEO-278).
-                    if model.isLifeSentenceGold {
-                        RoundedRectangle(cornerRadius: DSWrapLayout.cardRadius)
-                            .stroke(DSColor.lifeGoldLine, lineWidth: DSWrapLayout.cardLine)
-                    }
+                .foregroundStyle(DSColor.onBrand.opacity(DSWrapLayout.dimOpacity))
+                // 사용자가 남긴 문장을 따옴표로 감싼다(시제품대로).
+                Text(verbatim: "“\(item.text)”")
+                    .sentenceStyle(.quoteHero)
+                    .lineLimit(DSWrapLayout.quoteLines)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let page = model.pageText(item) {
+                    Text(page)
+                        .dsTextStyle(.meta)
+                        .foregroundStyle(DSColor.onBrand.opacity(DSWrapLayout.dimOpacity))
                 }
-                .shadow(color: DSColor.wrapShadow, radius: DSWrapLayout.cardShadowRadius, y: DSWrapLayout.cardShadowY)
-                .scaleEffect(grown ? 1 : DSWrapLayout.cardStartScale)
-                .opacity(grown ? 1 : 0)
             }
+            .foregroundStyle(DSColor.onBrand)
+            .padding(DSWrapLayout.lifePadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DSColor.brand, in: .rect(cornerRadius: DSWrapLayout.lifeRadius))
+            .shadow(
+                color: DSColor.ink.opacity(DSWrapLayout.lifeShadowOpacity), radius: DSWrapLayout.lifeShadowRadius,
+                y: DSWrapLayout.lifeShadowY
+            )
+            .scaleEffect(grown ? 1 : DSWrapLayout.cardStartScale)
+            .opacity(grown ? 1 : 0)
         }
-        .padding(.top, DSWrapLayout.contentTop)
+    }
+
+    // MARK: 울림
+
+    private var levelsCard: some View {
+        let counts = model.levelCounts
+        let names = model.levelNames
+        let top = max(1, counts.max() ?? 1)
+        return VStack(alignment: .leading, spacing: DSWrapLayout.levelGap) {
+            cardTitle(model.levelsTitle)
+            ForEach(counts.indices, id: \.self) { index in
+                let name = names.indices.contains(index) ? names[index] : ""
+                HStack(spacing: DSSpacing.s2) {
+                    stars(index + 1)
+                        .foregroundStyle(DSColor.brand)
+                        .frame(width: DSWrapLayout.starsWidth, alignment: .leading)
+                    Text(name)
+                        .dsTextStyle(.meta)
+                        .foregroundStyle(DSColor.inkSecondary)
+                        .lineLimit(1)
+                        .frame(width: DSWrapLayout.levelNameWidth, alignment: .leading)
+                    bar(fraction: CGFloat(counts[index]) / CGFloat(top))
+                    Text(counts[index], format: .number)
+                        .dsTextStyle(.meta)
+                        .bold()
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(name) \(String(localized: .summaryWrapActionsCount(counts[index])))")
+            }
+            // 별·이름 칸 폭이 정해져 있어 글자 크기를 묶는다.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .padding(DSWrapLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface, in: .rect(cornerRadius: DSWrapLayout.cardRadius))
+    }
+
+    private func bar(fraction: CGFloat) -> some View {
+        Capsule()
+            .fill(DSColor.surfaceSunken)
+            .frame(height: DSWrapLayout.barHeight)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(DSColor.brand)
+                        .frame(width: grown ? proxy.size.width * fraction : 0)
+                }
+            }
+            .clipShape(.capsule)
     }
 
     // MARK: 해보기
 
-    private var actionsPage: some View {
-        VStack(alignment: .leading, spacing: DSWrapLayout.itemGap) {
-            title(String(localized: .summaryWrapActionsTitle))
-            ForEach(model.actions, id: \.id) { action in
-                Text(action.content)
-                    .dsTextStyle(.wrapTitle)
-                    .foregroundStyle(DSColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(DSWrapLayout.actionPadding)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(DSColor.surface, in: .rect(cornerRadius: DSWrapLayout.actionRadius))
-                    .offset(y: grown ? 0 : DSWrapLayout.actionStartOffset)
-                    .opacity(grown ? 1 : 0)
+    private var actionsCard: some View {
+        let shown = Array(model.actions.prefix(DSWrapLayout.maxActions))
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                cardTitle(String(localized: .summaryWrapActionsTitle))
+                Spacer(minLength: DSSpacing.s2)
+                Text(model.wrapActionCountText)
+                    .dsTextStyle(.note)
+                    .foregroundStyle(DSColor.inkTertiary)
             }
-            Text(SummaryModel.wrapActionsNote)
-                .dsTextStyle(.body)
-                .opacity(DSWrapLayout.noteOpacity)
+            .padding(.bottom, DSSpacing.s1)
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, action in
+                if index > 0 { Divider().overlay(DSColor.separator) }
+                HStack(spacing: DSSpacing.s3) {
+                    Image(systemName: "circle")
+                        .foregroundStyle(DSColor.inkTertiary)
+                        .frame(width: DSWrapLayout.checkSize, height: DSWrapLayout.checkSize)
+                        .accessibilityHidden(true)
+                    Text(action.content)
+                        .dsTextStyle(.body)
+                        .foregroundStyle(DSColor.ink)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, DSWrapLayout.actionRowPadding)
+            }
         }
-        .padding(.top, DSWrapLayout.contentTop)
+        .padding(DSWrapLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface, in: .rect(cornerRadius: DSWrapLayout.cardRadius))
     }
-}
 
-/// 결산 장 넘김. 장마다 맨 위에서 멈추고(시스템 `.paging`처럼 한 번에 한 장), 화면보다 긴 장은 그 안에서 자유롭게 움직이다가
-/// 장 끝에서 한 번 멈춘 뒤 더 끌면 다음 장으로 넘어간다. 장 안 내용이 잘리지 않게 한다.
-private struct WrapPaging: ScrollTargetBehavior {
-    /// 장 높이, 장 순서대로.
-    let heights: [CGFloat]
+    // MARK: 공통
 
-    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
-        let screen = context.containerSize.height
-        guard screen > 0, !heights.isEmpty else { return }
-        var tops: [CGFloat] = []
-        var y: CGFloat = 0
-        for height in heights {
-            tops.append(y)
-            y += height
-        }
-        let start = context.originalTarget.rect.minY
-        let proposed = target.rect.minY
-        let index = tops.lastIndex { $0 <= start + 1 } ?? 0
-        let low = tops[index]
-        let high = low + max(0, heights[index] - screen)
-        let push = screen * DSWrapLayout.pageAdvanceRatio
+    private func cardTitle(_ text: String) -> some View {
+        DSSectionHeader(text)
+    }
 
-        if proposed > high {
-            // 장 끝까지 오지 않았으면 장 끝에서 먼저 멈춘다. 장 끝에서 충분히 끌었으면 다음 장 맨 위.
-            if start < high - 1 || proposed <= high + push || index + 1 >= tops.count {
-                target.rect.origin.y = high
-            } else {
-                target.rect.origin.y = tops[index + 1]
-            }
-        } else if proposed < low {
-            // 장 맨 위가 아니었으면 맨 위에서 멈춘다. 맨 위에서 충분히 끌었으면 앞 장의 끝.
-            if start > low + 1 || proposed >= low - push || index == 0 {
-                target.rect.origin.y = low
-            } else {
-                target.rect.origin.y = tops[index - 1] + max(0, heights[index - 1] - screen)
+    /// 채운 별 `count`개.
+    private func stars(_ count: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<max(0, min(count, 5)), id: \.self) { _ in
+                Image(systemName: "star.fill")
             }
         }
+        .dsTextStyle(.wrapBarName)
+        .imageScale(.small)
+        .accessibilityHidden(true)
     }
 }

@@ -7,6 +7,8 @@ import Observation
 @Observable
 final class ActionSuggestModel {
     enum Phase: Equatable {
+        /// 되짚어 보기에서 막 왔다. AI 제안을 받을지 먼저 묻는다. 받기 전에는 제안(LLM)을 부르지 않는다.
+        case asking
         case loading
         case proposed
         /// 409 `SUGGESTION_IN_PROGRESS`. 저절로 다시 부르지 않는다.
@@ -58,6 +60,8 @@ final class ActionSuggestModel {
     @ObservationIgnored private var didFinish = false
     /// 화면이 다시 나타나도(`.task`가 다시 돌아도) 다시 부르지 않는다. 고른 것을 잃지 않게 한다.
     @ObservationIgnored private var didAppear = false
+    /// 들어오자마자 제안을 부르지 않고 먼저 묻는다(되짚어 보기 마치기 뒤). 서재 "이어서 하기"는 이미 받은 제안이라 묻지 않는다.
+    @ObservationIgnored private let asksFirst: Bool
 
     init(
         sessionId: String,
@@ -65,8 +69,11 @@ final class ActionSuggestModel {
         summaryAPI: any SessionSummaryAPI,
         onRoute: @escaping @MainActor (SessionRoute) -> Void,
         onClose: @escaping @MainActor (_ notice: String?) -> Void,
-        config: @escaping @MainActor () -> AppConfig? = { nil }
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        asksFirst: Bool = false
     ) {
+        self.asksFirst = asksFirst
+        if asksFirst { phase = .asking }
         self.sessionId = sessionId
         self.suggestionAPI = suggestionAPI
         self.summaryAPI = summaryAPI
@@ -79,28 +86,24 @@ final class ActionSuggestModel {
 
     /// 화면 맨 위 제목. 제안을 만들지 못했으면 그 사실을 말한다.
     var screenTitle: String {
-        phase == .unavailable ? String(localized: .actionSuggestUnavailableTitle) : Self.title
+        switch phase {
+        case .asking: String(localized: .actionSuggestAskTitle)
+        case .unavailable: String(localized: .actionSuggestUnavailableTitle)
+        case .loading, .proposed, .inProgress, .failed: Self.title
+        }
     }
+
+    /// 제목 위 "AI 제안" 꼬리표. 제안을 만들지 못했을 때는 두지 않는다.
+    var showsAIBadge: Bool { phase != .unavailable && phase != .failed }
 
     var statusTitle: String? {
         switch phase {
         case .loading, .inProgress: String(localized: .actionSuggestStatusMaking)
         case .unavailable: String(localized: .actionSuggestStatusUnavailable)
         case .failed: String(localized: .actionSuggestStatusFailed)
-        case .proposed: nil
+        case .proposed, .asking: nil
         }
     }
-
-    /// 만드는 중(불러오는 중, 409 `SUGGESTION_IN_PROGRESS`)에 제안 자리에 두는 빈 카드 수(SEO-232).
-    var placeholderCardCount: Int {
-        switch phase {
-        case .loading, .inProgress: Self.placeholderCards
-        case .proposed, .unavailable, .failed: 0
-        }
-    }
-
-    /// 자리 카드 수. 서버가 한 번에 주는 제안 수와 같은 모양으로 보인다(정책 값이 아니라 화면 모양).
-    private static let placeholderCards = 3
 
     /// 503 안내 아래 줄.
     var statusDetail: String? {
@@ -152,9 +155,19 @@ final class ActionSuggestModel {
     func onAppear() async {
         guard !didAppear else { return }
         didAppear = true
+        guard !asksFirst else {
+            await loadHeader()
+            return
+        }
         async let header: Void = loadHeader()
         await loadSuggestions()
         await header
+    }
+
+    /// 묻는 화면의 "제안 받기". 이때 처음 제안(LLM)을 부른다.
+    func acceptSuggestions() async {
+        guard phase == .asking else { return }
+        await loadSuggestions()
     }
 
     /// "다시 해 보기". 부제를 못 받았으면 함께 다시 받는다(제안과 같이 실패했을 수 있다).
@@ -237,11 +250,12 @@ final class ActionSuggestModel {
         onClose(nil)
     }
 
-    /// "건너뛰기". 첫 제안을 만들지 못했으면 finish 없이 요약으로 간다(상태가 `none`이라 finish는 409).
+    /// "건너뛰기". 묻는 화면이거나 첫 제안을 만들지 못했으면 finish 없이 요약으로 간다(상태가 `none`이라 finish는 409).
+    /// 제안을 받지 않은 독서는 서재 "이어서 하기"에 남지 않는다(고르다 만 제안이 없다).
     /// 제안이 있으면 `finish {accept: []}`.
     func skip() async {
         switch phase {
-        case .unavailable:
+        case .asking, .unavailable:
             onRoute(.summary(sessionId: sessionId))
         case .proposed:
             await finish(accept: [])

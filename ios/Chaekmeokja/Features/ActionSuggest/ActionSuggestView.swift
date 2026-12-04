@@ -14,10 +14,16 @@ struct ActionSuggestView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    if model.showsAIBadge {
+                        // 제안은 AI(LLM)가 만든다. 되짚어 보기 추천 문장과 같은 꼬리표.
+                        DSAIBadge(label: String(localized: .actionSuggestAiLabel))
+                            .padding(.horizontal, DSSpacing.s1)
+                            .padding(.top, DSSpacing.s3)
+                    }
                     Text(model.screenTitle)
                         .dsTextStyle(.screenTitle)
                         .padding(.horizontal, DSSpacing.s1)
-                        .padding(.top, DSSpacing.s3)
+                        .padding(.top, model.showsAIBadge ? 0 : DSSpacing.s3)
                     content
                 }
                 // 폭을 화면에 고정한다. 없으면 만드는 중(좁은 한 줄)에서 제안 카드로 바뀔 때
@@ -51,6 +57,11 @@ struct ActionSuggestView: View {
     @ViewBuilder
     private var content: some View {
         switch model.phase {
+        case .asking:
+            Text(.actionSuggestAskBody)
+                .dsTextStyle(.body)
+                .foregroundStyle(DSColor.inkSecondary)
+                .padding(.horizontal, DSSpacing.s1)
         case .loading, .inProgress:
             making
         case .proposed:
@@ -165,9 +176,31 @@ struct ActionSuggestView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-        } else if model.phase == .unavailable {
-            Button(String(localized: .actionSuggestSkip)) { Task { await model.skip() } }
-                .dsPrimary(fullWidth: true)
+        } else if model.phase == .asking || model.phase == .unavailable {
+            // 묻는 화면: 받을지 먼저 묻는다. 건너뛰면 제안(LLM)을 부르지 않고 독서 끝으로 간다.
+            // 만들지 못함(503): 건너뛰기 하나가 주 버튼이다.
+            VStack(spacing: DSSpacing.s2) {
+                if model.phase == .asking {
+                    Button(String(localized: .actionSuggestAskAccept)) { Task { await model.acceptSuggestions() } }
+                        .dsPrimary(fullWidth: true)
+                }
+                Button(String(localized: .actionSuggestSkip)) { Task { await model.skip() } }
+                    .modifier(SkipButtonStyle(isPrimary: model.phase == .unavailable))
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// 제안이 없을 때의 건너뛰기. 묻는 화면은 덜 쓰는 길이라 글자 버튼, 만들지 못함(503)은 주 버튼.
+private struct SkipButtonStyle: ViewModifier {
+    let isPrimary: Bool
+
+    func body(content: Content) -> some View {
+        if isPrimary {
+            content.dsPrimary(fullWidth: true)
+        } else {
+            content.dsText().fontWeight(.semibold)
         }
     }
 }

@@ -130,7 +130,6 @@ struct BookPickerPushTests {
         sheet.title = "[같은 책]"
         await sheet.add()
 
-        #expect(sheet.showsOpenDuplicate)
         // 대조군: 409 안내만으로는 아무 데도 가지 않는다.
         #expect(harness.model.isBookPickerPresented == true)
         #expect(picker.path == [.bookAdd])

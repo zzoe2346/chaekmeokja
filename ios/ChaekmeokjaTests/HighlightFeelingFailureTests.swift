@@ -11,7 +11,7 @@ struct HighlightFeelingFailureTests {
     private typealias Fixtures = FeelingFixtures
 
     @Test(
-        "SEO-207 V19 감상(2, [위로], \"처음 감상\")에서 울림 5 PUT 실패 → 2로 되돌림, 오류 알림 / 감정 감탄 실패 → [comfort] / 한 줄 감상 실패 → \"처음 감상\". 대조군: 다시 울림 5 성공 → 5, 서버 5, 알림 없음",
+        "SEO-207 V19 감상(2, [위로], \"처음 감상\")에서 울림 5 PUT 실패 → 2로 되돌림, 오류 알림 / 한 줄 감상 실패 → \"처음 감상\". 대조군: 다시 울림 5 성공 → 5, 서버 5, 알림 없음",
         .timeLimit(.minutes(1))
     )
     func failureRevertsToSavedValues() async throws {
@@ -41,18 +41,8 @@ struct HighlightFeelingFailureTests {
         #expect(!(model.feelingError ?? "").isEmpty)
         model.isFeelingErrorPresented = false
 
-        // 감정
-        server.failFeeling(call: 2, Fixtures.validationFailed)
-        await model.toggleEmotion(.awe)
-
-        #expect(
-            server.feelingCalls.last == FeelingCall(id: "hl_1", rating: 2, emotions: [.comfort, .awe], memo: "처음 감상"))
-        #expect(model.feelingEmotions == [.comfort])
-        #expect(model.isFeelingErrorPresented)
-        model.isFeelingErrorPresented = false
-
         // 한 줄 감상
-        server.failFeeling(call: 3, Fixtures.serverError)
+        server.failFeeling(call: 2, Fixtures.serverError)
         model.setFeelingMemo("고친 감상")
         await model.saveFeelingMemo()
 
@@ -65,7 +55,7 @@ struct HighlightFeelingFailureTests {
         // 대조군: 실패 뒤 다시 하면 저장된다.
         await model.selectRating(5)
 
-        #expect(server.callCount(.feeling) == 4)
+        #expect(server.callCount(.feeling) == 3)
         #expect(model.feelingRating == 5)
         #expect(server.serverFeeling(id: "hl_1")?.rating == 5)
         #expect(harness.store.highlightDetail(id: "hl_1")?.feeling?.rating == 5)

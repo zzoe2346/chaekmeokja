@@ -4,7 +4,7 @@ import UIKit
 
 @testable import DesignSystem
 
-/// 결산 장을 시제품대로(WRAP-PROTO) 새로 둔 토큰: 진동 세기, 글자 역할, 장 색, 인생문장 카드 문장.
+/// 한 장 결산(WRAP-PROTO) 토큰: 진동 세기, 글자 역할, 검은 머리 위 글자색.
 @MainActor
 @Suite
 struct WrapTokensTests {
@@ -23,10 +23,10 @@ struct WrapTokensTests {
     }
 
     @Test(
-        "WRAP-PROTO V10 새 글자 역할 wrapTitle·wrapCount·wrapBarName·wrapHero·wrapHeroUnit·wrapButton → allCases에 있고 모든 역할과 글꼴이 다름. 같은 글자를 재면 wrapHero > wrapHeroUnit > wrapTitle > wrapBarName"
+        "WRAP-PROTO V10 결산 글자 역할 wrapTitle·wrapBarName·wrapHero·wrapHeroUnit → allCases에 있고 모든 역할과 글꼴이 다름. 같은 글자를 재면 wrapHero > wrapHeroUnit > wrapTitle > wrapBarName"
     )
     func wrapTextStyles() {
-        let roles: [DSTextStyle] = [.wrapTitle, .wrapCount, .wrapBarName, .wrapHero, .wrapHeroUnit, .wrapButton]
+        let roles: [DSTextStyle] = [.wrapTitle, .wrapBarName, .wrapHero, .wrapHeroUnit]
         for role in roles {
             #expect(DSTextStyle.allCases.contains(role), "\(role)")
         }
@@ -47,38 +47,11 @@ struct WrapTokensTests {
         #expect(title > barName, "\(title) \(barName)")
     }
 
-    @Test(
-        "WRAP-PROTO V11 wrap-level-1~5 → 라이트·다크 모두 #9CC5AE, #7DB396, #4F8E6D, #6FBF95, #E8D9A6, DSColor.wrapLevels 5개 같은 순서. wrapOnDark 흰색, wrapShadow 검정 투명도 0.5"
-    )
+    @Test("WRAP-PROTO V11 wrapOnDark → 다크에서도 흰색, 불투명")
     func wrapColors() {
-        let tokens: [DSColorToken] = [.wrapLevel1, .wrapLevel2, .wrapLevel3, .wrapLevel4, .wrapLevel5]
-        let values = [0x9CC5AE, 0x7DB396, 0x4F8E6D, 0x6FBF95, 0xE8D9A6]
-
-        #expect(
-            tokens.map(\.rawValue) == ["wrap-level-1", "wrap-level-2", "wrap-level-3", "wrap-level-4", "wrap-level-5"])
-        #expect(tokens.map { Self.rgba($0.uiColor, .light).hex } == values)
-        #expect(tokens.map { Self.rgba($0.uiColor, .dark).hex } == values)
-
-        #expect(DSColor.wrapLevels.count == 5)
-        #expect(DSColor.wrapLevels.map { Self.rgba(UIColor($0), .light).hex } == values)
-        #expect(DSColor.wrapLevels.map { Self.rgba(UIColor($0), .dark).hex } == values)
-
         let onDark = Self.rgba(UIColor(DSColor.wrapOnDark), .dark)
         #expect(onDark.hex == 0xFFFFFF)
         #expect(onDark.alpha == 1)
-
-        let shadow = Self.rgba(UIColor(DSColor.wrapShadow), .light)
-        #expect(shadow.hex == 0x000000)
-        #expect(abs(shadow.alpha - 0.5) < 0.01)
-    }
-
-    @Test(
-        "WRAP-PROTO V12 SentenceStyle.wrapQuote → 본명조 SemiBold, 기본 크기 27, quoteHero와 글꼴이 다름"
-    )
-    func wrapQuoteStyle() {
-        #expect(SentenceStyle.wrapQuote.serif == .semibold)
-        #expect(SentenceStyle.wrapQuote.baseSize == 27)
-        #expect(SentenceStyle.wrapQuote.font != SentenceStyle.quoteHero.font)
     }
 
     // MARK: - 도우미

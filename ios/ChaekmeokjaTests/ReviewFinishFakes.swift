@@ -1,11 +1,10 @@
 import APIClient
-import DesignSystem
 import Foundation
 import Synchronization
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기를 마친 뒤 문장마다 울림을 남기는 장(SEO-275) 테스트가 쓰는 가짜와 도우미.
+/// 되짚어 보기 마치기(문장 ID까지 받는 `finishReview`)와 고른 울림 저장 테스트가 쓰는 가짜와 도우미.
 
 /// 마치기 응답의 `highlightIds`까지 돌려주는 `ReviewSaveAPI` 가짜.
 ///
@@ -58,13 +57,29 @@ final class FakeReviewFinishAPI: ReviewSaveAPI, Sendable {
     }
 }
 
-/// `FakeReviewFinishAPI`를 받는 `ReviewModel` 하나. 다 소화한 사진 한 장의 세션이라 마치기를 할 수 있다.
+/// 마치기 뒤 문장마다 남긴 울림 저장(`saveFeeling`) 호출을 순서대로 남긴다.
+@MainActor
+final class ReviewFeelingRecorder {
+    struct Call: Equatable {
+        let highlightId: String
+        let rating: Int
+    }
+
+    private(set) var calls: [Call] = []
+
+    func save(_ highlightId: String, _ rating: Int) {
+        calls.append(Call(highlightId: highlightId, rating: rating))
+    }
+}
+
+/// `FakeReviewFinishAPI`를 받는 `ReviewModel` 하나. 다 소화한 사진 한 장(표시 [3,4]·[7,7])의 세션이라 마치기를 할 수 있다.
 @MainActor
 struct ReviewFinishHarness {
     let model: ReviewModel
     let saveAPI: FakeReviewFinishAPI
     let upload: UploadQueueHarness
     let routes: ReviewRouteRecorder
+    let feelings: ReviewFeelingRecorder
 
     init(saveAPI: FakeReviewFinishAPI, upload: UploadQueueHarness, sessionId: String = "se_1") {
         let photosAPI = NoPhotosAPI()
@@ -73,9 +88,11 @@ struct ReviewFinishHarness {
         let clock = CleanupClock(ReviewFixtures.start)
         let closes = ReviewCloseRecorder()
         let routes = ReviewRouteRecorder()
+        let feelings = ReviewFeelingRecorder()
         self.saveAPI = saveAPI
         self.upload = upload
         self.routes = routes
+        self.feelings = feelings
         self.model = ReviewModel(
             sessionId: sessionId,
             reviewAPI: FakeReviewAPI(
@@ -88,60 +105,8 @@ struct ReviewFinishHarness {
             sentencesAPI: NoReviewSentencesAPI(),
             config: { nil },
             saveAPI: saveAPI,
-            onRoute: { routes.route($0) }
+            onRoute: { routes.route($0) },
+            saveFeeling: { highlightId, rating in feelings.save(highlightId, rating) }
         )
-    }
-}
-
-enum FeelingStepFixtures {
-    static let sessionId = "se_1"
-
-    static let firstText = "작은 습관이 큰 차이를 만든다"
-    static let secondText = "새는 알에서 나오려고 투쟁한다"
-    static let thirdText = "지난 독서에서 남긴 문장"
-
-    /// hl_2·hl_3·hl_1을 아는 감상 서버 가짜. 감상은 없다.
-    static func server() -> FeelingFakeHighlightServer {
-        FeelingFakeHighlightServer(
-            FeelingFixtures.detail(id: "hl_2", text: firstText),
-            FeelingFixtures.detail(id: "hl_3", text: secondText),
-            FeelingFixtures.detail(id: "hl_1", text: thirdText)
-        )
-    }
-
-    /// 기둥을 `after` 단계에 놓음.
-    static func release(_ after: Int, before: Int? = nil) -> DSLightPillar.Release {
-        DSLightPillar.Release(before: before, after: after)
-    }
-}
-
-/// 감상 서버 가짜를 넘긴 울림 장 화면 모델 하나. 경로는 `routes`에 남는다.
-@MainActor
-struct FeelingStepHarness {
-    let model: FeelingStepModel
-    let server: FeelingFakeHighlightServer
-    let routes: ReviewRouteRecorder
-
-    init(highlightIds: [String], next: ReviewNext = .action, server: FeelingFakeHighlightServer) {
-        let routes = ReviewRouteRecorder()
-        self.server = server
-        self.routes = routes
-        self.model = FeelingStepModel(
-            sessionId: FeelingStepFixtures.sessionId,
-            highlightIds: highlightIds,
-            next: next,
-            store: FeelingFixtures.store(server),
-            onRoute: { routes.route($0) }
-        )
-    }
-
-    /// 화면을 띄우고 `onAppear()`(문장 상세 받기)가 끝나기를 기다린다.
-    static func appeared(
-        highlightIds: [String], next: ReviewNext = .action,
-        server: FeelingFakeHighlightServer = FeelingStepFixtures.server()
-    ) async -> FeelingStepHarness {
-        let harness = FeelingStepHarness(highlightIds: highlightIds, next: next, server: server)
-        await harness.model.onAppear()
-        return harness
     }
 }

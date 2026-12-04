@@ -151,7 +151,7 @@ struct SectionHeaderAdoptionTests {
     private static let feelingSection = "Feeling/FeelingSection.swift"
 
     /// 소제목을 `DSSectionHeader`로 바꾸는 화면(이슈 표). 감상 칸(`FeelingSection`)은 따로 본다.
-    /// 독서 끝 요약(`SummaryView`)은 결산 장을 시제품대로 그리며 장 제목을 결산 장 글자 역할(`wrapTitle`)로 바꿔 뺐다(WRAP-PROTO).
+    /// 독서 끝 요약(`SummaryView`)은 한 장 결산이라 칸 제목을 결산 글자 역할로 그려 뺐다(WRAP-PROTO).
     /// 옛 소제목 모양 0개는 아래 "다른 Features 파일" 셈이 그대로 본다.
     private static let changed = [
         "Library/LibraryView.swift", "MySentences/MySentencesView.swift", "Actions/ActionListView.swift",

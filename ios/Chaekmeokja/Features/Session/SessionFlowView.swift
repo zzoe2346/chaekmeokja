@@ -53,19 +53,11 @@ struct SessionFlowView: View {
                     saveAPI: appModel.reviewSaveAPI,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
                     openURL: { url in UIApplication.shared.open(url) },
-                    triggerUploads: { [appModel] in appModel.triggerUploads() }
-                )
-            )
-            .id(sessionId)
-        case .feeling(let sessionId, let highlightIds, let next):
-            FeelingStepView(
-                model: FeelingStepModel(
-                    sessionId: sessionId,
-                    highlightIds: highlightIds,
-                    next: next,
-                    store: dataStore,
-                    onRoute: { [appModel] next in appModel.routeSession(next) },
-                    config: { [appModel] in appModel.config }
+                    triggerUploads: { [appModel] in appModel.triggerUploads() },
+                    saveFeeling: { [dataStore] highlightId, rating in
+                        _ = try await dataStore.saveHighlightFeeling(
+                            id: highlightId, rating: rating, emotions: [], memo: "")
+                    }
                 )
             )
             .id(sessionId)
@@ -77,7 +69,8 @@ struct SessionFlowView: View {
                     summaryAPI: appModel.sessionSummaryAPI,
                     onRoute: { [appModel] next in appModel.routeSession(next) },
                     onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
-                    config: { [appModel] in appModel.config }
+                    config: { [appModel] in appModel.config },
+                    asksFirst: appModel.actionAsksFirst
                 )
             )
             .id(sessionId)

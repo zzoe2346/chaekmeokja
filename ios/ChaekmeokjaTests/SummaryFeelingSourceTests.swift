@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// 독서 끝 시트(SEO-208) 중 화면 모델로 볼 수 없는 것: 시트 틀과 알림 묻기, 시트 하나와 다 닫힌 뒤 닫기.
-/// 감상 장은 SEO-275에서 빠졌다(울림 장 소스는 `FeelingStepSourceTests`).
+/// 감상 장은 SEO-275에서 빠졌다. 울림은 되짚어 보기에서 문장을 고르며 남긴다.
 /// 소스 글자를 보는 판정이라 약하다(`tests.md`). 줄마다 같은 셈이 다른 파일에서는 찾는 대조군을 둔다.
 @Suite
 struct SummaryFeelingSourceTests {

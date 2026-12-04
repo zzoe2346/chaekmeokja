@@ -69,34 +69,16 @@ struct QAPolish1201Tests {
     }
 
     @Test(
-        "SEO-256 V3 목록 감상 rating 4, [comfort, resolve] → 점 4, \"새겨짐\", [\"위로\", \"결심\"]. 대조군: 감상 없음·울림과 감정 둘 다 없음 → nil"
+        "SEO-256 V3 목록 감상 rating 4, [comfort, resolve] → 별 4, \"새겨짐\", 감정은 보이지 않음. 대조군: 감상 없음·울림 없음(감정만 있음) → nil"
     )
     func listFeelingContent() {
         let content = MySentencesModel.feeling(HighlightFeelingBrief(rating: 4, emotions: [.comfort, .resolve]))
 
-        #expect(content == FeelingLine.Content(rating: 4, levelName: "새겨짐", emotions: ["위로", "결심"]))
+        #expect(content == FeelingLine.Content(rating: 4, levelName: "새겨짐"))
         // 대조군
         #expect(MySentencesModel.feeling(nil) == nil)
         #expect(MySentencesModel.feeling(HighlightFeelingBrief(rating: nil, emotions: [])) == nil)
-        #expect(
-            MySentencesModel.feeling(HighlightFeelingBrief(rating: nil, emotions: [.question]))
-                == FeelingLine.Content(rating: nil, levelName: nil, emotions: ["의문"]))
-    }
-
-    @Test(
-        "SEO-256 V4 감정 6개를 칩 2개만 보이게 나누기 → 앞 2개와 +4. 대조군: 6개 다 → 남은 수 0"
-    )
-    func feelingChipsSplit() {
-        let emotions = ["위로", "깨달음", "공감", "설렘", "감탄", "반성"]
-
-        let two = FeelingLine.split(emotions, shown: 2)
-        #expect(two.shown == ["위로", "깨달음"])
-        #expect(two.rest == 4)
-
-        // 대조군
-        let all = FeelingLine.split(emotions, shown: 6)
-        #expect(all.shown == emotions)
-        #expect(all.rest == 0)
+        #expect(MySentencesModel.feeling(HighlightFeelingBrief(rating: nil, emotions: [.question])) == nil)
     }
 
     @Test(

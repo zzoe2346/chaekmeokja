@@ -249,12 +249,10 @@ struct InlineErrorSourceTests {
     }
 
     @Test(
-        "SEO-230 V10 FeelingSection·FeelingStepView → editor.error 알림창 0개, editor.error를 .dsToast(로 보임. 대조군: 감정 고르기(toggleEmotion) 1번 그대로"
+        "SEO-230 V10 FeelingSection → editor.error 알림창 0개, editor.error를 .dsToast(로 보임. 대조군: 울림 고르기(selectRating) 1번 그대로"
     )
     func feelingErrorIsToast() throws {
-        for path in [
-            "Chaekmeokja/Features/Feeling/FeelingSection.swift", "Chaekmeokja/Features/Feeling/FeelingStepView.swift",
-        ] {
+        for path in ["Chaekmeokja/Features/Feeling/FeelingSection.swift"] {
             let view = try MovedCopy.code(path)
 
             #expect(Source.alertArguments(in: view).isEmpty, "\(path)")
@@ -262,7 +260,7 @@ struct InlineErrorSourceTests {
             #expect(toasts.contains { $0.contains("editor.error") }, "\(path)")
 
             // 대조군
-            #expect(MovedCopy.count(of: "toggleEmotion(", in: view) == 1, "\(path)")
+            #expect(MovedCopy.count(of: "selectRating(", in: view) == 1, "\(path)")
         }
     }
 }

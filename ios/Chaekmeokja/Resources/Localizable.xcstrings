@@ -540,17 +540,6 @@
         }
       }
     },
-    "actionList.doneCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개"
-          }
-        }
-      }
-    },
     "actionList.doneHeader" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -701,6 +690,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "실행 취소"
+          }
+        }
+      }
+    },
+    "actionSuggest.aiLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제안"
+          }
+        }
+      }
+    },
+    "actionSuggest.askAccept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제안 받기"
+          }
+        }
+      }
+    },
+    "actionSuggest.askBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰면 해볼 것 없이 독서를 마쳐요"
+          }
+        }
+      }
+    },
+    "actionSuggest.askTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 문장으로 해볼 것을 AI가 골라 드릴까요?"
           }
         }
       }
@@ -2311,105 +2344,6 @@
         }
       }
     },
-    "feeling.emotion.awe" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감탄"
-          }
-        }
-      }
-    },
-    "feeling.emotion.comfort" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "위로"
-          }
-        }
-      }
-    },
-    "feeling.emotion.empathy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공감"
-          }
-        }
-      }
-    },
-    "feeling.emotion.excitement" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설렘"
-          }
-        }
-      }
-    },
-    "feeling.emotion.insight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "깨달음"
-          }
-        }
-      }
-    },
-    "feeling.emotion.question" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "의문"
-          }
-        }
-      }
-    },
-    "feeling.emotion.reflection" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "반성"
-          }
-        }
-      }
-    },
-    "feeling.emotion.resolve" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "결심"
-          }
-        }
-      }
-    },
-    "feeling.emotions.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "어떤 마음이었나요"
-          }
-        }
-      }
-    },
     "feeling.level.engrave.meaning" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2520,50 +2454,6 @@
         }
       }
     },
-    "feeling.lifeMoment.chooseEmotion" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감정 고르기"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.eyebrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평생 가져갈 문장"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.keep" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문장은 카드로 간직돼요"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인생문장"
-          }
-        }
-      }
-    },
     "feeling.memo.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2597,17 +2487,6 @@
         }
       }
     },
-    "feeling.rating.unselected" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 안 고름"
-          }
-        }
-      }
-    },
     "feeling.section.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2615,72 +2494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 감상"
-          }
-        }
-      }
-    },
-    "feeling.step.finish" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 독서 보기"
-          }
-        }
-      }
-    },
-    "feeling.step.hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빛 기둥을 끌어올리고 손을 떼면 저장돼요"
-          }
-        }
-      }
-    },
-    "feeling.step.next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 문장"
-          }
-        }
-      }
-    },
-    "feeling.step.prompt" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끌어올려 보세요"
-          }
-        }
-      }
-    },
-    "feeling.step.promptDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "얼마나 울렸는지 손으로 채워요"
-          }
-        }
-      }
-    },
-    "feeling.step.skip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰기"
           }
         }
       }
@@ -3561,17 +3374,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다 읽은 책"
-          }
-        }
-      }
-    },
-    "library.finishedBookCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld권"
           }
         }
       }
@@ -5567,39 +5369,6 @@
         }
       }
     },
-    "summary.actionCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 %lld개"
-          }
-        }
-      }
-    },
-    "summary.actionsFootnote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 탭에서 언제든 다시 볼 수 있어요"
-          }
-        }
-      }
-    },
-    "summary.actionsTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장한 해보기"
-          }
-        }
-      }
-    },
     "summary.dismiss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5743,61 +5512,6 @@
         }
       }
     },
-    "summary.recent.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "방금 남긴 문장"
-          }
-        }
-      }
-    },
-    "summary.savedCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개"
-          }
-        }
-      }
-    },
-    "summary.stat.photos" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍은 사진"
-          }
-        }
-      }
-    },
-    "summary.stat.readTime" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽은 시간"
-          }
-        }
-      }
-    },
-    "summary.stat.saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남긴 문장"
-          }
-        }
-      }
-    },
     "summary.title.done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5809,35 +5523,13 @@
         }
       }
     },
-    "summary.title.lead" : {
+    "summary.wrap.actions.count" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 독서에서"
-          }
-        }
-      }
-    },
-    "summary.title.saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남긴 문장 %lld개"
-          }
-        }
-      }
-    },
-    "summary.wrap.actions.note" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보면 해본 것으로 옮겨져요"
+            "value" : "%lld개"
           }
         }
       }
@@ -5860,17 +5552,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가장 크게 울린 문장"
-          }
-        }
-      }
-    },
-    "summary.wrap.hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "위로 넘겨 다음 장"
           }
         }
       }
@@ -5903,7 +5584,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "분"
+            "value" : "분 읽고"
           }
         }
       }
@@ -5915,17 +5596,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 %lld개를 남겼어요"
-          }
-        }
-      }
-    },
-    "summary.wrap.time.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 독서 시간"
           }
         }
       }

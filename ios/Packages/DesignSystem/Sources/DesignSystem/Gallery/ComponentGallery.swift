@@ -56,13 +56,12 @@
             static let actionRow = DSActionRow.Copy(markDone: "해봤어요로 표시", markedDone: "해봤어요")
             static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
             static let levels = [
-                DSLevelSlider.Level(name: "스쳐 감", meaning: "읽고 지나감"),
-                DSLevelSlider.Level(name: "머묾", meaning: "잠깐 멈춰 다시 읽음"),
-                DSLevelSlider.Level(name: "스며듦", meaning: "생각이 조금 바뀜"),
-                DSLevelSlider.Level(name: "새겨짐", meaning: "오래 기억하고 싶음"),
-                DSLevelSlider.Level(name: "인생문장", meaning: "평생 가져갈 문장"),
+                DSStarRating.Level(name: "스쳐 감", meaning: "읽고 지나감"),
+                DSStarRating.Level(name: "머묾", meaning: "잠깐 멈춰 다시 읽음"),
+                DSStarRating.Level(name: "스며듦", meaning: "생각이 조금 바뀜"),
+                DSStarRating.Level(name: "새겨짐", meaning: "오래 기억하고 싶음"),
+                DSStarRating.Level(name: "인생문장", meaning: "평생 가져갈 문장"),
             ]
-            static let levelSlider = DSLevelSlider.Copy(unselected: "아직 안 고름", accessibilityLabel: "울림")
         }
 
         public static var sections: [Section] {
@@ -133,6 +132,13 @@
                         Cell("1장 보기") { StatusChip("사진 1장 보기") },
                         Cell("다 읽음") { StatusChip("다 읽음", tone: .muted) },
                         Cell("마치기만 남음") { StatusChip("마치기만 남음", tone: .warn) },
+                    ]
+                ),
+                Section(
+                    component: "DSAIBadge",
+                    cells: [
+                        Cell("추천") { DSAIBadge(label: "추천") },
+                        Cell("제안") { DSAIBadge(label: "제안") },
                     ]
                 ),
                 Section(
@@ -228,17 +234,33 @@
                 Section(
                     component: "FeelingLine",
                     cells: [
-                        Cell("울림과 감정") {
-                            FeelingLine(.init(rating: 4, levelName: "새겨짐", emotions: ["위로", "결심"]))
+                        Cell("새겨짐") { FeelingLine(.init(rating: 4, levelName: "새겨짐")) },
+                        Cell("인생문장") { FeelingLine(.init(rating: 5, levelName: "인생문장")) },
+                    ]
+                ),
+                Section(
+                    component: "DSFlowLayout",
+                    cells: [
+                        Cell("줄 넘김") {
+                            DSFlowLayout(spacing: DSSpacing.s2) {
+                                ForEach(["첫 번째", "두 번째 조각", "세 번째", "네 번째 조각", "다섯"], id: \.self) { word in
+                                    Text(word).dsTextStyle(.meta)
+                                }
+                            }
+                        }
+                    ]
+                ),
+                Section(
+                    component: "DSStarRating",
+                    cells: [
+                        Cell("안 고름") {
+                            DSStarRating(levels: Sample.levels, selection: nil, accessibilityLabel: "울림") { _ in }
                         },
-                        Cell("감정이 많아 +N") {
-                            FeelingLine(
-                                .init(
-                                    rating: 5, levelName: "인생문장",
-                                    emotions: ["위로", "깨달음", "공감", "설렘", "감탄", "반성"]))
+                        Cell("스며듦") {
+                            DSStarRating(levels: Sample.levels, selection: 3, accessibilityLabel: "울림") { _ in }
                         },
-                        Cell("감정만") {
-                            FeelingLine(.init(rating: nil, levelName: nil, emotions: ["의문"]))
+                        Cell("인생문장") {
+                            DSStarRating(levels: Sample.levels, selection: 5, accessibilityLabel: "울림") { _ in }
                         },
                     ]
                 ),
@@ -398,25 +420,6 @@
                     ]
                 ),
                 Section(
-                    component: "StatLine",
-                    cells: [
-                        Cell("독서 끝 세 칸") {
-                            StatLine([
-                                StatLine.Item(value: "58분", label: "읽은 시간"),
-                                StatLine.Item(value: "4장", label: "찍은 사진"),
-                                StatLine.Item(value: "3개", label: "남긴 문장"),
-                            ])
-                        },
-                        Cell("긴 값") {
-                            StatLine([
-                                StatLine.Item(value: "1시간 16분", label: "읽은 시간"),
-                                StatLine.Item(value: "12장", label: "찍은 사진"),
-                                StatLine.Item(value: "0개", label: "남긴 문장"),
-                            ])
-                        },
-                    ]
-                ),
-                Section(
                     component: "DSCheckMark",
                     cells: [
                         Cell("켬") { DSCheckMark(isOn: true) },
@@ -480,47 +483,6 @@
                             DSActionRow(
                                 title: "산책하며 질문 하나 떠올리기", isDone: false,
                                 source: .init("지운 문장에서 나온 해보기예요", isSentence: false), copy: Sample.actionRow)
-                        },
-                    ]
-                ),
-                Section(
-                    component: "DSChip",
-                    cells: [
-                        Cell("고름과 안 고름") {
-                            DSFlowLayout {
-                                DSChip("깨달음", kind: .choice(isOn: true)) {}
-                                DSChip("위로", kind: .choice(isOn: false)) {}
-                                DSChip("질문", kind: .choice(isOn: false)) {}
-                            }
-                        },
-                        Cell("더하기") { DSChip("직접 쓰기", kind: .add) {} },
-                    ]
-                ),
-                Section(
-                    component: "DSLevelSlider",
-                    cells: [
-                        Cell("안 고름") {
-                            DSLevelSlider(levels: Sample.levels, selection: nil, copy: Sample.levelSlider) { _ in }
-                        },
-                        Cell("가운데 단계") {
-                            DSLevelSlider(levels: Sample.levels, selection: 3, copy: Sample.levelSlider) { _ in }
-                        },
-                        Cell("마지막 단계") {
-                            DSLevelSlider(levels: Sample.levels, selection: 5, copy: Sample.levelSlider) { _ in }
-                        },
-                    ]
-                ),
-                Section(
-                    component: "DSLightPillar",
-                    cells: [
-                        Cell("안 고름") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(nil), copy: Sample.levelSlider)
-                        },
-                        Cell("가운데 단계") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(3), copy: Sample.levelSlider)
-                        },
-                        Cell("인생문장(금색)") {
-                            DSLightPillar(levels: Sample.levels, selection: .constant(5), copy: Sample.levelSlider)
                         },
                     ]
                 ),
