@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 상세의 "내 감상" 칸. 울림 별 다섯 개(옆에 단계 이름)와 한 줄 감상. 고르면 바로 저장하고, 한 줄 감상은 입력을 마치면 저장한다.
+/// 문장 상세의 "내 감상" 칸. 울림 단계 버튼 다섯 개(위에 별)와 한 줄 감상. 고르면 바로 저장하고, 한 줄 감상은 입력을 마치면 저장한다.
 /// 소제목 옆에 도움말을 두지 않는다(SEO-207).
 struct FeelingSection: View {
     @Bindable var editor: FeelingEditor
@@ -13,7 +13,7 @@ struct FeelingSection: View {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 subtitle(.feelingRatingTitle)
                 DSStarRating(
-                    levels: FeelingCopy.levels, selection: editor.value.rating, style: .stars,
+                    levels: FeelingCopy.levels, selection: editor.value.rating,
                     accessibilityLabel: String(localized: .feelingRatingTitle)
                 ) { rating in
                     Task { await editor.selectRating(rating) }
