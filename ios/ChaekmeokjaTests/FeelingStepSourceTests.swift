@@ -16,7 +16,7 @@ struct FeelingStepSourceTests {
     private static let darkScheme = #"\.environment\(\s*\\\.colorScheme,\s*(Self\.colorScheme|\.dark)\s*\)"#
 
     @Test(
-        "SEO-275 V18 FeelingStepView → DSLightPillar(levels:) 1번 이상, .environment(\\.colorScheme, …) 어두운 모드, model.toggleEmotion( 1번, TextField 1번(한 줄 감상), .sectionTitle·DSLevelSlider 0번. 대조군: 같은 셈이 FeelingSection에서 .sectionTitle·TextField·DSLevelSlider를 찾음"
+        "SEO-275 V18 FeelingStepView → DSLightPillar(levels:) 1번 이상, .environment(\\.colorScheme, …) 어두운 모드, model.toggleEmotion( 1번, TextField 1번 이상(한 줄 감상), .sectionTitle·DSLevelSlider 0번. 대조군: 같은 셈이 FeelingSection에서 .sectionTitle·TextField·DSLevelSlider를 찾음"
     )
     func feelingStepUsesPillarWithoutSubtitles() throws {
         let step = try Self.code(Self.stepViewPath)
@@ -25,7 +25,7 @@ struct FeelingStepSourceTests {
         #expect(DSSource.regexCount(of: Self.darkScheme, in: step) >= 1)
         #expect(DSSource.count(of: "model.toggleEmotion(", in: step) == 1)
         #expect(DSSource.count(of: ".dsTextStyle(.sectionTitle)", in: step) == 0)
-        #expect(DSSource.callCount(of: "TextField", in: step) == 1)
+        #expect(DSSource.callCount(of: "TextField", in: step) >= 1)
         #expect(DSSource.callCount(of: "DSLevelSlider", in: step) == 0)
 
         // 대조군: 문장 상세 "내 감상" 칸은 칸 이름과 한 줄 감상, 슬라이더를 그대로 둔다.

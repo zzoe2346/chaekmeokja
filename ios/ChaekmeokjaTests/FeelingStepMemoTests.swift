@@ -82,4 +82,24 @@ struct FeelingStepMemoTests {
         #expect(harness.server.feelingCalls.last == FeelingCall(id: "hl_2", rating: 5, emotions: [], memo: "평생"))
         #expect(harness.routes.routes == [.action(sessionId: "se_1")])
     }
+
+    @Test(
+        "SEO-275 V22 개발 도구가 감상 칸 모양을 focus로 두면 → FeelingMemoStyle.current는 .focus, sheet면 .sheet. 대조군: 값이 없거나 모르는 값이면 .inline"
+    )
+    func memoStyleFromDevTools() {
+        let suite = "FeelingStepMemoTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(FeelingMemoStyle.current(defaults) == .inline)
+
+        defaults.set("focus", forKey: FeelingMemoStyle.defaultsKey)
+        #expect(FeelingMemoStyle.current(defaults) == .focus)
+
+        defaults.set("sheet", forKey: FeelingMemoStyle.defaultsKey)
+        #expect(FeelingMemoStyle.current(defaults) == .sheet)
+
+        defaults.set("other", forKey: FeelingMemoStyle.defaultsKey)
+        #expect(FeelingMemoStyle.current(defaults) == .inline)
+    }
 }

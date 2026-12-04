@@ -122,42 +122,91 @@ private struct FeelingStepCard: View {
     private static let pillarHeight: CGFloat = DSLightPillar.defaultHeight
     private static let pillarHeightWithChips: CGFloat = 250
 
+    /// 한 줄 감상 칸의 스크롤 위치 이름.
+    private static let memoAnchor = "memo"
+
     let model: FeelingStepModel
     let item: FeelingStepModel.Item
     let editor: FeelingEditor
+    /// 한 줄 감상 칸 모양. 장을 열 때 한 번 읽는다.
+    @State private var memoStyle = FeelingMemoStyle.current()
+    @FocusState private var isMemoFocused: Bool
+    @State private var isMemoSheetShown = false
+    /// 장이 화면보다 커서 스크롤해야 하는지(큰 글자, 늘어난 감상 칸).
+    @State private var overflows = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// B(쓰기 모드)에서 쓰는 중이면 기둥과 칩, 다음 버튼을 거두고 문장과 칸만 남긴다.
+    private var isWriting: Bool { memoStyle == .focus && isMemoFocused }
 
     var body: some View {
-        // 큰 글자에서 한 화면에 다 들어가지 않을 때만 스크롤로 감싼다. 들어가면 기둥 끌기가 스크롤과 겹치지 않는다.
-        ViewThatFits(in: .vertical) {
-            page
-            ScrollView { page }
-        }
-        .dsBottomBar(animating: model.showsNextButton) {
-            if model.showsMemo {
-                FeelingStepMemoField(model: model)
-                    .transition(DSTransition.fade)
-            }
-            if model.showsNextButton {
-                Button {
-                    model.next()
-                } label: {
-                    Text(model.nextButtonTitle)
-                        .dsTextStyle(.stageButton)
+        // 장은 스크롤 화면 하나로 둔다. 높이에 따라 다른 화면으로 바꾸면 키보드가 올라올 때 칸이 다시 만들어져
+        // 포커스가 풀린다. 스크롤은 넘칠 때와 쓰는 중에만 켜서, 평소에는 기둥 끌기가 스크롤과 겹치지 않는다.
+        GeometryReader { proxy in
+            ScrollViewReader { reader in
+                ScrollView {
+                    page
+                        .frame(minHeight: proxy.size.height)
                 }
-                .dsPrimary(fullWidth: true, tint: FeelingStepView.nextTint(isLife: model.isLifeLevel))
-                .dsAnimation(value: model.isLifeLevel)
-                .transition(DSTransition.lift)
-            } else {
-                Text(.feelingStepHint)
-                    .dsTextStyle(.stageHint)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .transition(DSTransition.fade)
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDisabled(!(overflows || isMemoFocused))
+                .scrollDismissesKeyboard(.interactively)
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentSize.height > geometry.containerSize.height + 1
+                } action: { _, overflow in
+                    overflows = overflow
+                }
+                .onChange(of: isMemoFocused) { _, focused in
+                    if focused {
+                        DSMotion.perform { reader.scrollTo(Self.memoAnchor, anchor: .bottom) }
+                    } else {
+                        Task { await model.saveMemo() }
+                    }
+                }
             }
-            Button(String(localized: .feelingStepSkip)) { model.skip() }
-                .dsText()
+        }
+        .dsBottomBar(animating: model.showsNextButton || isMemoFocused) {
+            if isMemoFocused {
+                // 쓰는 중에는 다음 버튼 대신 키보드를 내리는 글자 버튼만.
+                Button(String(localized: .captureDone)) { isMemoFocused = false }
+                    .dsText()
+                    .transition(DSTransition.fade)
+            } else {
+                bottomButtons
+            }
+        }
+        .dsAnimation(DSMotion.settle, value: isWriting)
+        // 쓰는 중에 앱을 내리면 그때까지 쓴 것을 저장한다.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { Task { await model.saveMemo() } }
+        }
+        .sheet(isPresented: $isMemoSheetShown, onDismiss: { Task { await model.saveMemo() } }) {
+            FeelingMemoSheet(model: model, sentence: item.text)
         }
         // 감상 저장 실패는 알림창이 아니라 아래 띠(SEO-230).
         .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
+    }
+
+    @ViewBuilder
+    private var bottomButtons: some View {
+        if model.showsNextButton {
+            Button {
+                model.next()
+            } label: {
+                Text(model.nextButtonTitle)
+                    .dsTextStyle(.stageButton)
+            }
+            .dsPrimary(fullWidth: true, tint: FeelingStepView.nextTint(isLife: model.isLifeLevel))
+            .dsAnimation(value: model.isLifeLevel)
+            .transition(DSTransition.lift)
+        } else {
+            Text(.feelingStepHint)
+                .dsTextStyle(.stageHint)
+                .foregroundStyle(DSColor.inkSecondary)
+                .transition(DSTransition.fade)
+        }
+        Button(String(localized: .feelingStepSkip)) { model.skip() }
+            .dsText()
     }
 
     private var page: some View {
@@ -171,38 +220,66 @@ private struct FeelingStepCard: View {
 
             Spacer(minLength: DSSpacing.s2)
 
-            HStack(alignment: .bottom, spacing: DSSpacing.s4) {
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    levelTitle
-                    Text(model.levelMeaning ?? String(localized: .feelingStepPromptDetail))
-                        .dsTextStyle(.stageDetail)
-                        .foregroundStyle(DSColor.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if model.showsEmotions {
-                        chips
-                            .padding(.top, DSSpacing.s3)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .dsAnimation(DSMotion.pop, value: model.displayedLevel)
-                .dsAnimation(DSMotion.settle, value: model.showsEmotions)
+            if !isWriting {
+                levelRow
+                    .transition(DSTransition.fade)
+            }
 
-                DSLightPillar(
-                    levels: model.levels,
-                    selection: Binding(get: { model.pillarSelection }, set: { _ in }),
-                    copy: FeelingCopy.sliderCopy,
-                    height: model.showsEmotions ? Self.pillarHeightWithChips : Self.pillarHeight
-                ) { release in
-                    Task { await model.release(release) }
-                } onTrack: { tracking in
-                    model.track(tracking)
-                }
-                .dsAnimation(DSMotion.settle, value: model.showsEmotions)
+            // 칸은 쓰기 모드에서도 같은 자리에 둔다. 자리가 바뀌면 칸이 다시 만들어져 포커스가 풀린다.
+            if model.showsMemo {
+                memoArea
+                    .id(Self.memoAnchor)
+                    .transition(DSTransition.fade)
             }
         }
         .padding(.horizontal, DSSpacing.s6)
         .padding(.top, DSSpacing.s4)
         .padding(.bottom, DSSpacing.s3)
+    }
+
+    /// 단계 이름·뜻·칩과 오른쪽 빛 기둥.
+    private var levelRow: some View {
+        HStack(alignment: .bottom, spacing: DSSpacing.s4) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                levelTitle
+                Text(model.levelMeaning ?? String(localized: .feelingStepPromptDetail))
+                    .dsTextStyle(.stageDetail)
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if model.showsEmotions {
+                    chips
+                        .padding(.top, DSSpacing.s3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsAnimation(DSMotion.pop, value: model.displayedLevel)
+            .dsAnimation(DSMotion.settle, value: model.showsEmotions)
+
+            DSLightPillar(
+                levels: model.levels,
+                selection: Binding(get: { model.pillarSelection }, set: { _ in }),
+                copy: FeelingCopy.sliderCopy,
+                height: model.showsEmotions ? Self.pillarHeightWithChips : Self.pillarHeight
+            ) { release in
+                Task { await model.release(release) }
+            } onTrack: { tracking in
+                model.track(tracking)
+            }
+            .dsAnimation(DSMotion.settle, value: model.showsEmotions)
+        }
+    }
+
+    /// 한 줄 감상. A·B는 바로 쓰는 칸, C는 누르면 쓰기 시트가 올라오는 미리보기.
+    @ViewBuilder
+    private var memoArea: some View {
+        switch memoStyle {
+        case .inline:
+            FeelingStepMemoField(model: model, isFocused: $isMemoFocused, lines: 1...6)
+        case .focus:
+            FeelingStepMemoField(model: model, isFocused: $isMemoFocused, lines: isWriting ? 4...12 : 1...3)
+        case .sheet:
+            FeelingStepMemoPreview(memo: model.editor?.value.memo ?? "") { isMemoSheetShown = true }
+        }
     }
 
     /// 큰 문장. 끌어올린 만큼 앞 단어부터 밝아지고(인생문장이면 금빛) 나머지는 흐리다.
@@ -298,15 +375,30 @@ private struct FeelingStepChip: View {
     }
 }
 
-/// 울림 장의 한 줄 감상 칸. 놓은 뒤 칩과 함께 보이고, 쓰지 않아도 다음으로 간다.
-/// 입력을 마치면(포커스가 빠지면, 앱을 내리면) 저장한다. 다음·건너뛰기를 누르면 모델이 보낸다.
-/// 아래 막대 안에 두어 키보드가 올라와도 장이 칸을 다시 만들지 않는다(포커스가 풀리지 않는다).
-private struct FeelingStepMemoField: View {
-    private static let fieldOpacity: Double = 0.85
+/// 울림 장 한 줄 감상 칸의 겉모양. 검은 바탕 위 흐린 면과 가는 테두리.
+private struct FeelingMemoBox: ViewModifier {
+    private static let fillOpacity: Double = 0.85
 
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, DSSpacing.s4)
+            .padding(.vertical, DSSpacing.s3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DSColor.surface.opacity(Self.fillOpacity), in: .rect(cornerRadius: DSRadius.lg))
+            .overlay(
+                RoundedRectangle(cornerRadius: DSRadius.lg)
+                    .strokeBorder(DSColor.separator, lineWidth: DSStroke.regular)
+            )
+    }
+}
+
+/// 울림 장의 한 줄 감상 칸(A·B). 놓은 뒤 칩 아래에 보이고, 쓰지 않아도 다음으로 간다.
+/// 쓰는 만큼 아래로 늘어나고 `lines`의 끝에서 멈춘 뒤 칸 안에서 스크롤된다. 저장은 화면(포커스가 빠질 때, 앱을 내릴 때)과
+/// 모델(다음, 건너뛰기)이 한다.
+private struct FeelingStepMemoField: View {
     let model: FeelingStepModel
-    @FocusState private var isFocused: Bool
-    @Environment(\.scenePhase) private var scenePhase
+    let isFocused: FocusState<Bool>.Binding
+    let lines: ClosedRange<Int>
 
     var body: some View {
         TextField(
@@ -314,22 +406,72 @@ private struct FeelingStepMemoField: View {
             text: Binding(get: { model.editor?.value.memo ?? "" }, set: { model.setMemo($0) }),
             axis: .vertical
         )
-        .lineLimit(1...3)
+        .lineLimit(lines)
         .dsTextStyle(.body)
         .foregroundStyle(DSColor.ink)
-        .focused($isFocused)
-        .padding(.horizontal, DSSpacing.s4)
-        .padding(.vertical, DSSpacing.s3)
-        .background(DSColor.surface.opacity(Self.fieldOpacity), in: .rect(cornerRadius: DSRadius.lg))
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.lg).strokeBorder(DSColor.separator, lineWidth: DSStroke.regular)
-        )
+        .focused(isFocused)
+        .modifier(FeelingMemoBox())
         .accessibilityLabel(String(localized: .feelingMemoTitle))
-        .onChange(of: isFocused) { _, focused in
-            if !focused { Task { await model.saveMemo() } }
+    }
+}
+
+/// 울림 장의 한 줄 감상 미리보기(C). 누르면 쓰기 시트가 올라온다. 쓴 글이 있으면 세 줄까지 보인다.
+private struct FeelingStepMemoPreview: View {
+    private static let previewLines = 3
+
+    let memo: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(memo.isEmpty ? String(localized: .feelingStepMemoPlaceholder) : memo)
+                .dsTextStyle(.body)
+                .foregroundStyle(memo.isEmpty ? DSColor.inkSecondary : DSColor.ink)
+                .lineLimit(Self.previewLines)
+                .multilineTextAlignment(.leading)
+                .modifier(FeelingMemoBox())
+                .contentShape(.rect)
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active { Task { await model.saveMemo() } }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: .feelingMemoTitle))
+        .accessibilityValue(memo)
+    }
+}
+
+/// 한 줄 감상 쓰기 시트(C). 위에 문장, 아래 칸. 열리면 바로 쓸 수 있고 "완료"나 내려 닫으면 저장한다.
+private struct FeelingMemoSheet: View {
+    let model: FeelingStepModel
+    let sentence: String
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.s4) {
+            HStack {
+                Spacer()
+                Button(String(localized: .captureDone)) { dismiss() }
+                    .dsText()
+            }
+            Text(verbatim: "\u{201C}\(sentence)\u{201D}")
+                .sentenceStyle(.body)
+                .foregroundStyle(DSColor.inkSecondary)
+                .lineLimit(3)
+            TextField(
+                String(localized: .feelingStepMemoPlaceholder),
+                text: Binding(get: { model.editor?.value.memo ?? "" }, set: { model.setMemo($0) }),
+                axis: .vertical
+            )
+            .lineLimit(5...)
+            .dsTextStyle(.body)
+            .foregroundStyle(DSColor.ink)
+            .focused($isFocused)
+            .accessibilityLabel(String(localized: .feelingMemoTitle))
+            Spacer(minLength: 0)
         }
+        .padding(DSSpacing.s6)
+        .presentationDetents([.medium, .large])
+        .presentationBackground(DSColor.surface)
+        .environment(\.colorScheme, FeelingStepView.colorScheme)
+        .onAppear { isFocused = true }
     }
 }
