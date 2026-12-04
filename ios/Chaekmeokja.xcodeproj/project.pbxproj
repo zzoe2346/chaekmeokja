@@ -277,7 +277,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/ChaekmeokjaDebug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = B4L2ZJB37S;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				API_BASE_URL = "http:/$()/$(DEV_API_HOST)/v1";
 				DEV_API_HOST = "jeongseonghun-ui-MacBookAir-9.local:8080";
@@ -316,7 +316,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/Chaekmeokja.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = B4L2ZJB37S;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				API_BASE_URL = "https:/$()/chaekmeokja-api.jeongseonghun.com/v1";
 				APP_STORE_URL = "https:/$()/apps.apple.com/app/id6836292561";
@@ -350,7 +350,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = B4L2ZJB37S;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app.tests;
@@ -367,7 +367,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = B4L2ZJB37S;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chaekmeokja.app.tests;

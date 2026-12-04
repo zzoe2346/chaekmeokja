@@ -228,8 +228,6 @@
         @State private var isAskingName = false
         @State private var nameText = ""
         @State private var isConfirmingClear = false
-        /// 울림 장 한 줄 감상 칸 모양(A·B·C). 울림 장을 새로 열 때 읽힌다.
-        @AppStorage(FeelingMemoStyle.defaultsKey) private var memoStyle: FeelingMemoStyle = .inline
 
         var body: some View {
             NavigationStack {
@@ -300,21 +298,6 @@
                         Text("서버에 저장하지 않음. 빛 기둥을 끌어올려 울림, 맨 위면 인생문장 순간, 결산은 위로 넘김. 오른쪽 위 X로 닫음")
                     }
 
-                    Section {
-                        Picker("감상 칸", selection: $memoStyle) {
-                            ForEach(FeelingMemoStyle.allCases) { style in
-                                Text(style.devTitle).tag(style)
-                            }
-                        }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                        Button("울림 장 열기 (가짜 데이터)") { model.openProduction(.feeling) }
-                    } header: {
-                        Text("울림 장 감상 칸")
-                    } footer: {
-                        Text("고른 뒤 울림 장을 새로 열면 바뀜. 기둥을 놓아야 칸이 보임. Release는 늘 A")
-                    }
-
                     Section("감상") {
                         Button("최근 문장 \(DevToolsModel.fillCount)개에 감상 채우기") {
                             Task { await model.fillFeelings() }
@@ -350,19 +333,6 @@
                         Task { await model.switchAccount(to: name) }
                     }
                 }
-            }
-        }
-    }
-#endif
-
-#if DEBUG
-    extension FeelingMemoStyle {
-        /// 개발 도구에 보이는 이름.
-        var devTitle: String {
-            switch self {
-            case .inline: "A. 칩 아래 칸 (스크롤)"
-            case .focus: "B. 쓰기 모드 (기둥과 칩이 빠짐)"
-            case .sheet: "C. 따로 쓰는 시트"
             }
         }
     }

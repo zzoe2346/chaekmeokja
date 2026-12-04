@@ -96,6 +96,8 @@ final class FeelingStepModel {
     var showsEmotions: Bool { hasReleased }
     /// 한 줄 감상 칸. 칩과 함께 놓은 뒤에 보인다. 쓰지 않아도 다음으로 갈 수 있다.
     var showsMemo: Bool { hasReleased }
+    /// 한 줄 감상을 쓰는 중(쓰기 모드). 화면이 칸 포커스로 정한다. 바탕 흐름을 멈추는 데 쓴다.
+    var isWriting = false
 
     /// 기둥의 단계. 놓기 전(감상 없음)이면 nil.
     var pillarSelection: Int? { hasReleased ? editor?.value.rating : nil }

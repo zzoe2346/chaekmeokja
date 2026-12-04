@@ -302,6 +302,13 @@ extension DSMotion {
     public static var grab: Animation { .spring(duration: 0.25, bounce: 0.3) }
     /// 놓은 뒤 제자리로 맞춰짐. 빛 기둥을 놓으면 채움이 단계 높이로 내려앉고 칩이 나올 때.
     public static var settle: Animation { .spring(duration: 0.45, bounce: 0.3) }
+    /// 키보드와 같이 움직임. 키보드가 오르내릴 때 함께 바뀌는 것(울림 장 쓰기 모드에서 기둥과 칩이 빠질 때).
+    /// iOS 키보드의 튀지 않는 스프링을 흉내 내어 두 움직임이 따로 놀지 않는다.
+    public static var keyboard: Animation { .interpolatingSpring(mass: 3, stiffness: 1000, damping: 500) }
+    /// 쓰기 모드의 두 단계 사이 늦춤. 먼저 흐려지는 것(`writingFade`)이 끝난 뒤 자리를 접는다.
+    public static var writingStep: Duration { .milliseconds(120) }
+    /// 쓰기 모드에 들 때 칸 둘레를 비우는 빠른 흐림. 키보드가 막대를 밀어 올리기 전에 끝난다.
+    public static var writingFade: Animation { .easeOut(duration: 0.1) }
     /// 장 넘김. 울림 장이 다음 문장으로 넘어갈 때.
     public static var stage: Animation { .spring(duration: 0.55, bounce: 0.12) }
     /// 바탕이 어두워짐. 인생문장 순간이 덮일 때.
@@ -377,14 +384,17 @@ extension View {
 /// 천천히 흐르는 바탕의 시계. 매 화면 그릴 때 `DSMotion.drift` 값을 넘긴다. 동작 줄이기면 멈추고 0을 넘긴다.
 public struct DSDriftClock<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let isPaused: Bool
     private let content: (Double) -> Content
 
-    public init(@ViewBuilder content: @escaping (Double) -> Content) {
+    /// `isPaused`면 흐름을 그 자리에 멈춘다(그리기를 줄여야 할 때, 예: 글을 쓰는 동안).
+    public init(isPaused: Bool = false, @ViewBuilder content: @escaping (Double) -> Content) {
+        self.isPaused = isPaused
         self.content = content
     }
 
     public var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        TimelineView(.animation(paused: reduceMotion || isPaused)) { context in
             content(DSMotion.drift(at: context.date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
         }
     }
