@@ -56,13 +56,12 @@
             static let actionRow = DSActionRow.Copy(markDone: "해봤어요로 표시", markedDone: "해봤어요")
             static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
             static let levels = [
-                DSLevelSlider.Level(name: "스쳐 감", meaning: "읽고 지나감"),
-                DSLevelSlider.Level(name: "머묾", meaning: "잠깐 멈춰 다시 읽음"),
-                DSLevelSlider.Level(name: "스며듦", meaning: "생각이 조금 바뀜"),
-                DSLevelSlider.Level(name: "새겨짐", meaning: "오래 기억하고 싶음"),
-                DSLevelSlider.Level(name: "인생문장", meaning: "평생 가져갈 문장"),
+                DSStarRating.Level(name: "스쳐 감", meaning: "읽고 지나감"),
+                DSStarRating.Level(name: "머묾", meaning: "잠깐 멈춰 다시 읽음"),
+                DSStarRating.Level(name: "스며듦", meaning: "생각이 조금 바뀜"),
+                DSStarRating.Level(name: "새겨짐", meaning: "오래 기억하고 싶음"),
+                DSStarRating.Level(name: "인생문장", meaning: "평생 가져갈 문장"),
             ]
-            static let levelSlider = DSLevelSlider.Copy(unselected: "아직 안 고름", accessibilityLabel: "울림")
         }
 
         public static var sections: [Section] {
@@ -414,25 +413,6 @@
                     ]
                 ),
                 Section(
-                    component: "StatLine",
-                    cells: [
-                        Cell("독서 끝 세 칸") {
-                            StatLine([
-                                StatLine.Item(value: "58분", label: "읽은 시간"),
-                                StatLine.Item(value: "4장", label: "찍은 사진"),
-                                StatLine.Item(value: "3개", label: "남긴 문장"),
-                            ])
-                        },
-                        Cell("긴 값") {
-                            StatLine([
-                                StatLine.Item(value: "1시간 16분", label: "읽은 시간"),
-                                StatLine.Item(value: "12장", label: "찍은 사진"),
-                                StatLine.Item(value: "0개", label: "남긴 문장"),
-                            ])
-                        },
-                    ]
-                ),
-                Section(
                     component: "DSCheckMark",
                     cells: [
                         Cell("켬") { DSCheckMark(isOn: true) },
@@ -496,20 +476,6 @@
                             DSActionRow(
                                 title: "산책하며 질문 하나 떠올리기", isDone: false,
                                 source: .init("지운 문장에서 나온 해보기예요", isSentence: false), copy: Sample.actionRow)
-                        },
-                    ]
-                ),
-                Section(
-                    component: "DSLevelSlider",
-                    cells: [
-                        Cell("안 고름") {
-                            DSLevelSlider(levels: Sample.levels, selection: nil, copy: Sample.levelSlider) { _ in }
-                        },
-                        Cell("가운데 단계") {
-                            DSLevelSlider(levels: Sample.levels, selection: 3, copy: Sample.levelSlider) { _ in }
-                        },
-                        Cell("마지막 단계") {
-                            DSLevelSlider(levels: Sample.levels, selection: 5, copy: Sample.levelSlider) { _ in }
                         },
                     ]
                 ),

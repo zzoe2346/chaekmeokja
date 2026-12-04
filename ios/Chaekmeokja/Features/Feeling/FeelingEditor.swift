@@ -38,8 +38,6 @@ final class FeelingEditor {
     let highlightId: String
     /// 한 줄 감상 상한(코드 포인트, `GET /app-config`의 `feelingMemoMaxLength`). 받지 못했으면 nil이고 앱이 막지 않는다.
     let memoMaxLength: Int?
-    /// 고를 수 있는 감정. openapi enum 순서 그대로 8개. 직접 쓰기는 없다.
-    let emotionChoices: [FeelingEmotion] = FeelingEmotion.allCases
 
     private(set) var error: String?
     var isErrorPresented = false
@@ -76,18 +74,6 @@ final class FeelingEditor {
     func selectRating(_ rating: Int) async {
         guard value.rating != rating || !hasFeeling else { return }
         change { $0.rating = rating }
-        await save()
-    }
-
-    /// 감정 칩을 켜고 끈다. 고른 순서를 지킨다.
-    func toggleEmotion(_ emotion: FeelingEmotion) async {
-        change { value in
-            if let index = value.emotions.firstIndex(of: emotion) {
-                value.emotions.remove(at: index)
-            } else {
-                value.emotions.append(emotion)
-            }
-        }
         await save()
     }
 

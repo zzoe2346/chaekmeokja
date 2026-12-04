@@ -23,7 +23,7 @@ struct SummaryTests {
         #expect(sessionIndex < bookIndex)
         #expect(harness.model.phase == .loaded)
         #expect(harness.model.bookTitle == "요약 화면의 책")
-        #expect(harness.model.titleText == "남긴 문장 3개")
+        #expect(harness.model.wrapLeadText == "문장 3개를 남겼어요")
 
         let noBook = SummaryHarness(book: [.failure(SummaryFixtures.serverError)])
         await noBook.model.onAppear()
@@ -31,10 +31,8 @@ struct SummaryTests {
         #expect(noBook.bookDetailAPI.calls == ["bk_7"])
         #expect(noBook.model.phase == .loaded)
         #expect(noBook.model.bookTitle == nil)
-        #expect(noBook.model.titleText == "남긴 문장 3개")
+        #expect(noBook.model.wrapLeadText == "문장 3개를 남겼어요")
         #expect(noBook.model.readTimeText == "58분")
-        #expect(noBook.model.photoCountText == "4장")
-        #expect(noBook.model.savedCountText == "3개")
         #expect(noBook.model.statusTitle == nil)
         #expect(noBook.closes.notices.isEmpty)
 
@@ -44,7 +42,7 @@ struct SummaryTests {
         #expect(noSession.bookDetailAPI.calls.isEmpty)
         #expect(noSession.model.phase == .loaded)
         #expect(noSession.model.bookTitle == nil)
-        #expect(noSession.model.titleText == "남긴 문장 3개")
+        #expect(noSession.model.wrapLeadText == "문장 3개를 남겼어요")
         #expect(noSession.model.readTimeText == "58분")
         #expect(noSession.model.statusTitle == nil)
         #expect(noSession.closes.notices.isEmpty)
@@ -57,12 +55,9 @@ struct SummaryTests {
             SummaryFixtures.summary(readSeconds: 3480, photoCount: 4, savedCount: 3, actions: actions))
 
         #expect(harness.model.phase == .loaded)
-        #expect(harness.model.titleText == "남긴 문장 3개")
+        #expect(harness.model.wrapLeadText == "문장 3개를 남겼어요")
         #expect(harness.model.readTimeText == "58분")
-        #expect(harness.model.photoCountText == "4장")
-        #expect(harness.model.savedCountText == "3개")
         #expect(harness.model.showsActions)
-        #expect(harness.model.actionCountText == "해보기 2개")
         #expect(harness.model.actions.map(\.content) == ["저장한 해보기 1", "저장한 해보기 2"])
         #expect(harness.model.actions.map(\.id) == ["ac_1", "ac_2"])
     }
@@ -85,7 +80,7 @@ struct SummaryTests {
         let harness = await SummaryHarness.loaded(SummaryFixtures.summary(savedCount: 0, actions: []))
 
         #expect(harness.model.phase == .loaded)
-        #expect(harness.model.titleText == "이번 독서를 마쳤어요")
+        #expect(harness.model.wrapLeadText == "이번 독서를 마쳤어요")
         #expect(harness.model.showsActions == false)
         #expect(harness.model.actions.isEmpty)
     }

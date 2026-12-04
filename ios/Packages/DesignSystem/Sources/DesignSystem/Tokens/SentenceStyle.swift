@@ -8,28 +8,20 @@ public enum SentenceStyle: Sendable {
     case body
     /// 카드 안에 출처로 붙는 작은 문장(해보기의 출처 문장).
     case footnote
-    /// 연출 화면 한 장 가득 보이는 문장(울림 장, SEO-284). 본명조 SemiBold 29, 줄 간격 8. 글자 크기 설정은 `title`을 따른다.
-    case stage
-    /// 연출 화면의 카드 안 문장(인생문장 카드, SEO-284). 본명조 SemiBold 26.
-    case stageCard
-    /// 결산 장 인생문장 카드의 문장. 시제품(`FlowPrototypeView` WrapStage)대로 본명조 SemiBold 27.
-    case wrapQuote
 
     /// 글자 크기 설정의 기준이 되는 iOS 텍스트 스타일.
     public var textStyle: Font.TextStyle {
         switch self {
         case .quoteHero: .title2
-        case .stage, .stageCard: .title
         case .sentence, .sentenceMuted, .body: .body
         case .footnote: .footnote
-        case .wrapQuote: .title
         }
     }
 
     /// 본명조 굵기. 굵게 쓰는 문장은 SemiBold(넣은 굵기 중 가장 굵음).
     public var serif: DSFont.Serif {
         switch self {
-        case .quoteHero, .sentence, .stage, .stageCard, .wrapQuote: .semibold
+        case .quoteHero, .sentence: .semibold
         case .sentenceMuted, .body, .footnote: .regular
         }
     }
@@ -38,11 +30,8 @@ public enum SentenceStyle: Sendable {
     var baseSize: CGFloat {
         switch self {
         case .quoteHero: 22
-        case .stage: 29
-        case .stageCard: 26
         case .sentence, .sentenceMuted, .body: 17
         case .footnote: 13
-        case .wrapQuote: 27
         }
     }
 
@@ -53,11 +42,8 @@ public enum SentenceStyle: Sendable {
     public var lineSpacing: CGFloat {
         switch self {
         case .quoteHero: 4
-        case .stage: 8
-        case .stageCard: 6
         case .sentence, .sentenceMuted, .body: 3
         case .footnote: 2
-        case .wrapQuote: 0
         }
     }
 }

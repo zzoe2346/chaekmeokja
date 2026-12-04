@@ -300,7 +300,7 @@
             // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
             let feelingServer: ScreenFeelingServer? =
                 if state == .wrap {
-                    ScreenFeelingServer(FlowCompareFixtures.wrapDetails)
+                    ScreenFeelingServer(SummaryWrapScreenFixtures.wrapDetails)
                 } else {
                     nil
                 }
@@ -319,7 +319,7 @@
                 booksAPI: booksAPI,
                 bookAddAPI: bookAddAPI,
                 highlightsAPI: state == .wrap
-                    ? FakeHighlightListAPI(.success(FlowCompareFixtures.wrapPage))
+                    ? FakeHighlightListAPI(.success(SummaryWrapScreenFixtures.wrapPage))
                     : FakeHighlightListAPI(
                         holdCursor: state == .loadingMore ? "c_more" : nil,
                         state == .highlightsFailed
@@ -370,7 +370,7 @@
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
                         state == .wrap
-                            ? FlowCompareFixtures.wrapSummary
+                            ? SummaryWrapScreenFixtures.wrapSummary
                             : state == .noSentences
                                 ? ActionSuggestFixtures.summary(savedCount: 0)
                                 : ActionSuggestFixtures.summary(actions: [

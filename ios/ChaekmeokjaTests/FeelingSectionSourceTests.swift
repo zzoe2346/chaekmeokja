@@ -31,7 +31,7 @@ struct FeelingSectionSourceTests {
     }
 
     @Test(
-        "SEO-207 V25 Features/Feeling 소스 → 도움말(questionmark, info.circle, .help, .popover, TipView) 0번, 문구에 울림·어떤 마음이었나요·한 줄 감상. 대조군: 같은 셈이 LibraryView에서는 찾음"
+        "SEO-207 V25 Features/Feeling 소스 → 도움말(questionmark, info.circle, .help, .popover, TipView) 0번, 문구에 울림·한 줄 감상. 대조군: 같은 셈이 LibraryView에서는 찾음"
     )
     func subtitlesHaveNoHelp() throws {
         let (files, code) = try Self.feelingCode()
@@ -43,7 +43,6 @@ struct FeelingSectionSourceTests {
         let catalog = try CopySupport.loadCatalog()
         let values = catalog.koValues.values.flatMap { $0 }
         #expect(values.contains("울림"))
-        #expect(values.contains { $0.contains("어떤 마음이었나요") })
         #expect(values.contains("한 줄 감상"))
 
         // 대조군: 같은 셈이 도움말 기호를 쓰는 화면은 찾는다.

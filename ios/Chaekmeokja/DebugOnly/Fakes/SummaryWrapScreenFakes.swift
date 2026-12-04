@@ -2,8 +2,7 @@ import APIClient
 import Foundation
 import Synchronization
 
-/// 개발 도구에서 독서 마침 흐름의 프로덕션 화면(울림 장, 인생문장 순간, 결산 장)을 여는 가짜(SEO-285).
-/// 문장은 시제품(`FlowPrototypeRequest.samples`)과 같은 본문이라 나란히 비교할 수 있다.
+// 개발 도구와 카탈로그가 결산 화면(`-screen summary -state wrap`)을 여는 가짜(SEO-285).
 
 /// `GET /highlights/{id}`와 `PUT /highlights/{id}/feeling`을 한 상태로 답하는 가짜.
 ///
@@ -40,7 +39,7 @@ final class ScreenFeelingServer: HighlightDetailAPI, HighlightFeelingAPI, Sendab
     }
 }
 
-enum FlowCompareFixtures {
+enum SummaryWrapScreenFixtures {
     /// 시제품 예시 문장과 같은 본문과 쪽수.
     private static let samples: [(text: String, page: Int)] = [
         ("질문은 답보다 오래 남는다", 132),

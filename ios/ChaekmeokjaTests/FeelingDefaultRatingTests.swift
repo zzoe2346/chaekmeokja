@@ -37,7 +37,7 @@ struct FeelingDefaultRatingTests {
     }
 
     @Test(
-        "SEO-260 V2 울림 null로 저장된 감상([위로], \"메모\")을 열면 → 울림 1, 감정 결심을 더하면 PUT (1, [위로, 결심], \"메모\"). 대조군: 울림 3을 고르면 PUT 울림 3"
+        "SEO-260 V2 울림 null로 저장된 감상([위로], \"메모\")을 열면 → 울림 1. 울림 3을 고르면 PUT (3, [위로], \"메모\")로 감정과 한 줄 감상은 그대로"
     )
     func nullRatingShowsAndSendsDefault() async throws {
         let server = FeelingFakeHighlightServer(
@@ -47,15 +47,8 @@ struct FeelingDefaultRatingTests {
 
         #expect(harness.model.feelingRating == 1)
 
-        await harness.model.toggleEmotion(.resolve)
-
-        #expect(
-            server.feelingCalls == [FeelingCall(id: "hl_1", rating: 1, emotions: [.comfort, .resolve], memo: "메모")])
-
-        // 대조군: 고른 울림은 그대로 보낸다.
         await harness.model.selectRating(3)
 
-        #expect(
-            server.feelingCalls.last == FeelingCall(id: "hl_1", rating: 3, emotions: [.comfort, .resolve], memo: "메모"))
+        #expect(server.feelingCalls == [FeelingCall(id: "hl_1", rating: 3, emotions: [.comfort], memo: "메모")])
     }
 }

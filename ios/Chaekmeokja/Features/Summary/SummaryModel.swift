@@ -10,17 +10,12 @@ final class SummaryModel {
     typealias Phase = LoadPhase
 
     static var notFoundNotice: String { String(localized: .summaryNotFound) }
-    static var actionsFootnote: String { String(localized: .summaryActionsFootnote) }
     /// 주 버튼(SEO-232).
     static var confirmTitle: String { String(localized: .summaryDismiss) }
-    /// 방금 확정한 문장 칸의 제목(SEO-232).
-    static var recentSentencesTitle: String { String(localized: .summaryRecentTitle) }
 
     private(set) var phase: Phase = .loading
     /// 받지 못하면 nil(제목 줄 없음).
     private(set) var bookTitle: String?
-    /// 책 칩 색 번호(세션 `bookId`, SEO-232). 세션을 받지 못하면 nil(칩 없음).
-    private(set) var bookPaletteIndex: Int?
     private(set) var summary: SessionSummary?
     /// 요약이 처음 뜬 횟수. 화면의 success 햅틱 트리거라 다시 받아도 한 번만 오른다(SEO-232).
     private(set) var successFeedbackCount = 0
@@ -63,14 +58,12 @@ final class SummaryModel {
         case notify
     }
 
-    /// 방금 확정한 문장. 저장 순서(먼저 남긴 것 먼저). "방금 남긴 문장" 칸이 쓴다. 받지 못했으면 비어 칸이 없다.
+    /// 방금 확정한 문장. 저장 순서(먼저 남긴 것 먼저). 결산의 울림·인생문장 칸이 쓴다. 받지 못했으면 비어 칸이 없다.
     private(set) var feelingItems: [FeelingItem] = []
-    /// 방금 확정한 문장의 쪽수(문장 ID → 쪽). 쪽수가 없는 문장은 빠진다. "방금 남긴 문장" 줄이 쓴다.
+    /// 방금 확정한 문장의 쪽수(문장 ID → 쪽). 쪽수가 없는 문장은 빠진다. 인생문장 카드가 쓴다.
     private(set) var feelingPages: [String: Int] = [:]
-    /// 방금 확정한 문장의 울림(문장 ID → 1~5). 울림을 고르지 않은 문장은 빠진다. 결산 울림 장과 인생문장 장이 쓴다.
+    /// 방금 확정한 문장의 울림(문장 ID → 1~5). 울림을 고르지 않은 문장은 빠진다. 결산 울림·인생문장 칸이 쓴다.
     private(set) var feelingRatings: [String: Int] = [:]
-    /// 방금 확정한 문장의 감정(문장 ID → 고른 순서). 감상이 없는 문장은 빠진다. 인생문장 카드 아래 줄이 쓴다.
-    private(set) var feelingEmotions: [String: [FeelingEmotion]] = [:]
     /// 끝 시트가 보이는 단계. nil이면 끝 시트가 없다.
     private(set) var endStep: EndStep?
     @ObservationIgnored private var didStartFeelingItems = false
@@ -111,36 +104,10 @@ final class SummaryModel {
 
     private var savedCount: Int { summary?.savedCount ?? 0 }
 
-    /// 제목 윗줄 "이번 독서에서". 남긴 문장이 없으면 한 줄 제목이라 nil(SEO-232).
-    var titleLeadText: String? {
-        savedCount > 0 ? String(localized: .summaryTitleLead) : nil
-    }
-
-    /// 제목 아랫줄 "남긴 문장 N개". 0개면 "이번 독서를 마쳤어요" 한 줄.
-    var titleText: String {
-        savedCount > 0 ? String(localized: .summaryTitleSaved(savedCount)) : String(localized: .summaryTitleDone)
-    }
-
     var readTimeText: String { ReadTime.text(seconds: summary?.readSeconds ?? 0) }
-    var photoCountText: String { String(localized: .summaryPhotoCount(summary?.photoCount ?? 0)) }
-    var savedCountText: String { String(localized: .summarySavedCount(savedCount)) }
-
-    /// 숫자 칸 셋(`StatLine`): 읽은 시간, 찍은 사진, 남긴 문장.
-    var stats: [StatLine.Item] {
-        [
-            StatLine.Item(value: readTimeText, label: String(localized: .summaryStatReadTime)),
-            StatLine.Item(value: photoCountText, label: String(localized: .summaryStatPhotos)),
-            StatLine.Item(value: savedCountText, label: String(localized: .summaryStatSaved)),
-        ]
-    }
 
     var actions: [SessionSummaryAction] { summary?.actions ?? [] }
     var showsActions: Bool { !actions.isEmpty }
-    var actionCountText: String { String(localized: .summaryActionCount(actions.count)) }
-
-    /// "방금 남긴 문장" 칸. 못 받으면 비어 칸이 없다.
-    var recentSentences: [FeelingItem] { feelingItems }
-    var showsRecentSentences: Bool { !recentSentences.isEmpty }
 
     /// 문장 줄의 쪽수 "132쪽". 쪽수가 없으면 nil.
     func pageText(_ item: FeelingItem) -> String? {
@@ -151,11 +118,11 @@ final class SummaryModel {
         phase == .failed ? String(localized: .summaryFailedLoad) : nil
     }
 
-    // MARK: 결산 장(SEO-278)
+    // MARK: 결산(SEO-278, 한 장)
 
-    /// 위로 한 장씩 넘기는 결산 장.
+    /// 한 장 결산의 칸.
     enum WrapPage: Hashable, CaseIterable {
-        /// 읽은 시간.
+        /// 읽은 시간(검은 머리).
         case time
         /// 남긴 문장의 울림 막대 5개.
         case levels
@@ -165,8 +132,8 @@ final class SummaryModel {
         case actions
     }
 
-    /// 보이는 장, 순서대로. 읽은 시간 장은 늘 있다. 방금 남긴 문장이 없으면 울림·인생문장 장이 없고,
-    /// 해보기가 없으면 해보기 장이 없다.
+    /// 보이는 칸, 순서대로. 읽은 시간 칸은 늘 있다. 방금 남긴 문장이 없으면 울림·인생문장 칸이 없고,
+    /// 해보기가 없으면 해보기 칸이 없다.
     var wrapPages: [WrapPage] {
         var pages: [WrapPage] = [.time]
         if !feelingItems.isEmpty { pages += [.levels, .life] }
@@ -174,13 +141,13 @@ final class SummaryModel {
         return pages
     }
 
-    // MARK: 결산 장 진동(시제품 `ProtoHaptics`)
+    // MARK: 결산 진동(시제품 `ProtoHaptics`)
 
-    /// 결산 장에서 울리는 진동 하나.
+    /// 결산에서 울리는 진동 하나.
     enum WrapHaptic: Equatable {
         /// 큰 숫자가 여섯 칸 오를 때마다 가볍게(selection).
         case tick
-        /// 장에 들어와 등장할 때와 큰 숫자를 다 셌을 때. 숫자는 묵직함 단계(`DSHaptic.level`).
+        /// 큰 숫자를 다 셌을 때. 숫자는 묵직함 단계(`DSHaptic.level`).
         case landing(Int)
         /// "마치기"(success).
         case finish
@@ -199,51 +166,16 @@ final class SummaryModel {
         wrapHapticEvent = WrapHapticEvent(number: (wrapHapticEvent?.number ?? 0) + 1, haptic: haptic)
     }
 
-    /// 장에 들어와 등장이 시작될 때 화면이 부른다. 울림·해보기 장은 2단계, 인생문장 장은 5단계로 울린다.
-    /// 읽은 시간 장은 큰 숫자를 다 센 뒤 울린다(`countUpMinutes`).
-    func pageDidSettle(_ page: WrapPage) {
-        switch page {
-        case .time: break
-        case .levels, .actions: emit(.landing(2))
-        case .life: emit(.landing(5))
-        }
-    }
-
     /// 첫 장 큰 숫자 아래 줄. "문장 N개를 남겼어요", 남긴 문장이 없으면 "이번 독서를 마쳤어요".
     var wrapLeadText: String {
         savedCount > 0 ? String(localized: .summaryWrapSavedLead(savedCount)) : String(localized: .summaryTitleDone)
     }
 
-    /// 해보기 장 아래 안내.
-    static var wrapActionsNote: String { String(localized: .summaryWrapActionsNote) }
+    /// 해보기 칸 머리의 개수 "2개".
+    var wrapActionCountText: String { String(localized: .summaryWrapActionsCount(actions.count)) }
 
-    /// 인생문장 카드 아래 줄 조각: 쪽, 울림 이름. 화면은 중앙점 없이 띄어 잇는다.
-    var lifeMetaParts: [String] {
-        guard let item = lifeSentence else { return [] }
-        var parts: [String] = []
-        if let page = pageText(item) { parts.append(page) }
-        if let level = lifeLevelName { parts.append(level) }
-        return parts
-    }
-
-    /// 지금 장. 화면 세로 넘김의 `scrollPosition(id:)`가 읽고, 멈추면 `showPage`로 알린다.
-    private(set) var currentPage: WrapPage? = .time
-    /// 장을 넘긴 횟수. 화면의 selection 햅틱 트리거.
-    private(set) var pageFeedbackCount = 0
-
-    /// 스크롤이 멈춘 장. 다른 장이면 지금 장을 바꾸고 햅틱을 한 번 울린다.
-    func showPage(_ page: WrapPage?) {
-        guard let page, page != currentPage else { return }
-        currentPage = page
-        pageFeedbackCount += 1
-    }
-
-    /// 위 진행 막대. 장마다 한 칸, 지금 장까지 찬다.
-    var progressFilled: [Bool] {
-        let pages = wrapPages
-        let current = pages.firstIndex(of: currentPage ?? .time) ?? 0
-        return pages.indices.map { $0 <= current }
-    }
+    /// 머리의 날짜(세션을 시작한 날). 세션을 받지 못하면 nil.
+    private(set) var sessionDate: Date?
 
     /// 첫 장의 큰 숫자. 읽은 시간을 분으로(버림).
     var readMinutes: Int { (summary?.readSeconds ?? 0) / 60 }
@@ -299,28 +231,18 @@ final class SummaryModel {
 
     /// 인생문장 장 문장의 울림. 고르지 않았으면 nil.
     var lifeSentenceRating: Int? { lifeSentence.flatMap { feelingRatings[$0.id] } }
-    /// 울림 5(인생문장)라 금색 테두리를 쓰는지.
-    var isLifeSentenceGold: Bool { lifeSentenceRating == 5 }
+    /// 고른 문장이 울림 5(인생문장)인지. 칸 제목이 바뀐다.
+    var isLifeLevel: Bool { lifeSentenceRating == 5 }
 
     /// 인생문장 장의 제목. 울림 5면 "이번 독서의 인생문장", 아니면 "가장 크게 울린 문장".
     var lifeTitle: String {
-        isLifeSentenceGold ? String(localized: .summaryWrapLifeTitle) : String(localized: .summaryWrapBestTitle)
-    }
-
-    /// 인생문장의 울림 이름(예: "인생문장"). 울림을 고르지 않았으면 nil.
-    var lifeLevelName: String? {
-        lifeSentenceRating.flatMap { rating in
-            FeelingCopy.levels.indices.contains(rating - 1) ? FeelingCopy.levels[rating - 1].name : nil
-        }
+        isLifeLevel ? String(localized: .summaryWrapLifeTitle) : String(localized: .summaryWrapBestTitle)
     }
 
     /// 울림 장 제목 "남긴 문장 N개의 울림".
     var levelsTitle: String { String(localized: .summaryWrapLevelsTitle(feelingItems.count)) }
     /// 울림 막대 이름 5개.
     var levelNames: [String] { FeelingCopy.levels.map(\.name) }
-
-    /// 첫 장 숫자 칸 둘: 찍은 사진, 남긴 문장. 읽은 시간은 큰 숫자로 따로 보인다.
-    var wrapStats: [StatLine.Item] { Array(stats.dropFirst()) }
 
     // MARK: 불러오기
 
@@ -450,7 +372,7 @@ final class SummaryModel {
 
     private func loadBookTitle() async {
         guard let session = await session() else { return }
-        bookPaletteIndex = BookCoverPalette.index(for: session.bookId)
+        sessionDate = session.startedAt
         bookTitle = try? await store.loadBook(id: session.bookId).title
     }
 
@@ -486,16 +408,13 @@ final class SummaryModel {
         var items: [FeelingItem] = []
         var pages: [String: Int] = [:]
         var ratings: [String: Int] = [:]
-        var emotions: [String: [FeelingEmotion]] = [:]
         for highlight in collected.prefix(savedCount).reversed() {
             guard let detail = try? await store.loadHighlight(id: highlight.id) else { continue }
             items.append(FeelingItem(id: detail.id, text: detail.text))
             pages[detail.id] = detail.page
             ratings[detail.id] = detail.feeling?.rating
-            emotions[detail.id] = detail.feeling?.emotions
         }
         feelingRatings = ratings
-        feelingEmotions = emotions
         feelingPages = pages
         feelingItems = items
     }

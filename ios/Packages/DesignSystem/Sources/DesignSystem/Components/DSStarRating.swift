@@ -5,10 +5,21 @@ import SwiftUI
 /// 같은 버튼을 다시 누르면 그 단계로 `onSelect`를 다시 부른다. 지울지 말지는 화면이 정한다.
 /// 다섯 단계 모두 같은 색이다. 마지막 단계(인생문장)도 따로 칠하지 않는다.
 public struct DSStarRating: View {
+    /// 단계 하나의 이름과 뜻.
+    public struct Level: Equatable, Sendable {
+        public let name: String
+        public let meaning: String
+
+        public init(name: String, meaning: String) {
+            self.name = name
+            self.meaning = meaning
+        }
+    }
+
     private static let minHeight: CGFloat = 52
     private static let starSize: CGFloat = 9
 
-    let levels: [DSLevelSlider.Level]
+    let levels: [Level]
     let selection: Int?
     let accessibilityLabel: String
     let onSelect: @MainActor (Int) -> Void
@@ -19,7 +30,7 @@ public struct DSStarRating: View {
     ///   - accessibilityLabel: VoiceOver 묶음 이름(예: 울림).
     ///   - onSelect: 버튼을 눌렀을 때.
     public init(
-        levels: [DSLevelSlider.Level], selection: Int?, accessibilityLabel: String,
+        levels: [Level], selection: Int?, accessibilityLabel: String,
         onSelect: @escaping @MainActor (Int) -> Void
     ) {
         self.levels = levels
@@ -40,7 +51,7 @@ public struct DSStarRating: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    private func button(value: Int, level: DSLevelSlider.Level) -> some View {
+    private func button(value: Int, level: Level) -> some View {
         let isOn = selection == value
         return Button {
             onSelect(value)

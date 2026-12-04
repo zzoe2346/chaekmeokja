@@ -28,20 +28,16 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     /// 가장 큰 접근성 글자의 숫자 역할보다 커서 글자 크기 설정을 따르지 않는다.
     case timer
 
-    // 결산 장(독서 끝 요약) 글자 역할. 크기·굵기는 시제품(`FlowPrototypeView` WrapStage) 그대로다.
-    // 큰 숫자 둘(`wrapHero`, `wrapHeroUnit`)만 고정 크기이고, 나머지는 같은 크기의 시스템 텍스트 스타일이라 글자 크기 설정을 따른다.
-    /// 결산 장 제목과 해보기 카드 글. 20 Bold(`title3`).
+    // 한 장 결산(독서 끝 요약) 글자 역할. 크기는 캔버스 시안 DA1이다.
+    // 큰 숫자 둘(`wrapHero`, `wrapHeroUnit`)만 고정 크기이고, 나머지는 시스템 텍스트 스타일이라 글자 크기 설정을 따른다.
+    /// 큰 숫자 아래 "문장 N개를 남겼어요". 20 Bold(`title3`).
     case wrapTitle
-    /// 울림 막대 위 개수. 20 Black(`title3`).
-    case wrapCount
-    /// 울림 막대 아래 이름. 12 Bold(`caption`).
+    /// 울림 줄과 인생문장 카드의 별. 12 Bold(`caption`).
     case wrapBarName
-    /// 첫 장 큰 숫자(읽은 분). 120 Black, 숫자 폭 같음. 화면보다 커서 글자 크기 설정을 따르지 않는다.
+    /// 결산 머리 큰 숫자(읽은 분). 76 Heavy, 숫자 폭 같음. 한 화면에 들어가게 글자 크기 설정을 따르지 않는다.
     case wrapHero
-    /// 큰 숫자 뒤 단위 "분". 40 Black.
+    /// 큰 숫자 뒤 "분 읽고". 24 Semibold.
     case wrapHeroUnit
-    /// 결산 장 "마치기" 캡슐 글. 17 Heavy(`body`).
-    case wrapButton
 
     public var font: Font {
         switch self {
@@ -56,11 +52,9 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .number: .title.bold()
         case .timer: .system(size: 64, weight: .semibold).monospacedDigit()
         case .wrapTitle: .title3.bold()
-        case .wrapCount: .title3.weight(.black)
         case .wrapBarName: .caption.bold()
-        case .wrapHero: .system(size: 120, weight: .black).monospacedDigit()
-        case .wrapHeroUnit: .system(size: 40, weight: .black)
-        case .wrapButton: .body.weight(.heavy)
+        case .wrapHero: .system(size: 76, weight: .heavy).monospacedDigit()
+        case .wrapHeroUnit: .system(size: 24, weight: .semibold)
         }
     }
 
@@ -77,12 +71,10 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .note: "안내"
         case .number: "숫자"
         case .timer: "시계"
-        case .wrapTitle: "결산 장 제목"
-        case .wrapCount: "결산 막대 숫자"
-        case .wrapBarName: "결산 막대 이름"
+        case .wrapTitle: "결산 머리 줄"
+        case .wrapBarName: "결산 별"
         case .wrapHero: "결산 큰 숫자"
         case .wrapHeroUnit: "결산 큰 숫자 단위"
-        case .wrapButton: "결산 마치기"
         }
     }
 }
@@ -99,52 +91,5 @@ extension Font {
     /// 글자 역할의 글꼴. 화면은 `.dsTextStyle(_:)`를 쓴다.
     static func dsTextStyle(_ style: DSTextStyle) -> Font {
         style.font
-    }
-}
-
-// MARK: - 연출 글자 역할(SEO-284)
-
-/// 울림 장과 인생문장 순간처럼 한 장 가득 보이는 연출 화면의 글자 역할. 크기와 굵기는 시제품(`FlowPrototypeView`) 값이다.
-/// 한 장 안에서 크기가 맞물려 있어 글자 크기 설정을 따르지 않는다. 넘치면 쓰는 곳이 줄인다(`minimumScaleFactor`).
-/// 화면은 `DSTextStyle`처럼 `.dsTextStyle(_:)`로 쓴다.
-public enum DSStageTextStyle: CaseIterable, Equatable, Sendable {
-    /// 울림 단계 이름(머묾, 인생문장). 아주 굵고 크게.
-    case levelName
-    /// 고르기 전 단계 이름 자리("끌어올려 보세요").
-    case levelPrompt
-    /// 장 머리(몇 번째 장), 인생문장 순간의 윗줄.
-    case stageMeta
-    /// 단계 뜻.
-    case stageDetail
-    /// 아래 안내 한 줄, 인생문장 순간의 버튼 위 안내.
-    case stageHint
-    /// 감정 칩 이름.
-    case chip
-    /// 연출 화면의 꽉 찬 버튼(다음 문장, 감정 고르기).
-    case stageButton
-    /// 인생문장 순간 제목.
-    case lifeTitle
-    /// 인생문장 카드 날짜.
-    case lifeDate
-
-    public var font: Font {
-        switch self {
-        case .levelName: .system(size: 42, weight: .black)
-        case .levelPrompt: .system(size: 28, weight: .black)
-        case .stageMeta: .system(size: 15, weight: .semibold)
-        case .stageDetail: .system(size: 15)
-        case .stageHint: .system(size: 13)
-        case .chip: .system(size: 15, weight: .bold)
-        case .stageButton: .system(size: 17, weight: .heavy)
-        case .lifeTitle: .system(size: 46, weight: .black)
-        case .lifeDate: .system(size: 13)
-        }
-    }
-}
-
-extension View {
-    /// 연출 글자 역할의 글꼴을 입힌다. 색은 쓰는 곳이 정한다.
-    public func dsTextStyle(_ style: DSStageTextStyle) -> some View {
-        self.font(style.font)
     }
 }

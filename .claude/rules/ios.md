@@ -37,7 +37,7 @@ paths:
 | --- | --- | --- |
 | 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
 | 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 캔버스는 바탕을 종이색 `paper`로 정했지만 아직 토큰이 없다(지금 `bg`는 시스템 `systemGroupedBackground`). 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
-| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 해보기 제안으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 위로 한 장씩 넘기는 결산 장이고, 장마다 색 바탕(`brand`·`ink`·`night`·`lifeGold`, 밝은 모드 값으로 고정)을 상태 표시줄까지 깐다. 글자와 부품은 결산 장 토큰(`DSColor.wrap…`, `DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
+| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 해보기 제안으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 스크롤 없이 한눈에 보이는 한 장 결산이다(캔버스 시안 DA1). 검은 머리(`ink`, 상태 표시줄까지)에 큰 숫자, 그 위에 걸친 초록(`brand`) 인생문장 카드, 흰 카드의 울림 막대와 해보기 순서이고 밝은 모드 값으로 고정한다. 글자와 부품은 결산 토큰(`DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
 | 책 색 면 | `BookTintHeader`는 책 상세 머리에만 | |
 
 ### 본문 버튼
@@ -51,7 +51,7 @@ paths:
 
 - 본문에 강조색 글자만 있는 버튼("책 보기", "N개 더 보기")을 새로 만들지 않는다. `CapsuleScreensSourceTests`가 옮긴 화면을 본다.
 - 지금 남은 예외는 두 곳이다. 새로 더하지 않는다: 내 문장 탭 위 책 거르기 풀다운(`MySentencesView.bookChip`), 되짚어 보기 다른 문장 머리의 "접기"(`ReviewView.otherSentenceList`).
-- 결산 장(`SummaryView`)의 "마치기"는 `.dsPrimary` 대신 장 글자색으로 채운 넓은 캡슐(글자는 장 바탕색)이고, 장 제목은 `DSSectionHeader` 대신 `wrapTitle` 글자 역할이다(시제품대로, WRAP-PROTO). 불러오지 못했을 때의 "마치기"는 `.dsPrimary`다.
+- 한 장 결산(`SummaryView`)의 "마치기"는 다른 독서 흐름 화면처럼 `.dsBottomBar` 안의 `.dsPrimary`이고, 카드 제목은 `DSSectionHeader`다(WRAP-PROTO). 불러오지 못했을 때의 "마치기"도 같다.
 
 ### 알림창과 오류
 

@@ -18,7 +18,7 @@ struct SummaryEndSheetNotifyOnlyTests {
             summary: Fixtures.summary(savedCount: 2, askNotification: true))
         let model = asking.model
 
-        #expect(model.recentSentences.map(\.id) == ["hl_2", "hl_3"])
+        #expect(model.feelingItems.map(\.id) == ["hl_2", "hl_3"])
         #expect(model.endStep == nil)
         #expect(model.isEndSheetPresented == false)
 
@@ -40,7 +40,7 @@ struct SummaryEndSheetNotifyOnlyTests {
         // 대조군: 물을 필요가 없으면 끝 시트 없이 닫힌다.
         let quiet = await SummaryFeelingHarness.appeared(summary: Fixtures.summary(savedCount: 2))
 
-        #expect(quiet.model.recentSentences.map(\.id) == ["hl_2", "hl_3"])
+        #expect(quiet.model.feelingItems.map(\.id) == ["hl_2", "hl_3"])
 
         quiet.model.confirm()
 
