@@ -140,13 +140,6 @@ final class ReviewCardModel: Identifiable {
         )
     }
 
-    /// 감상 칸 머리. 감상이 없으면 머리 없이 "감상 남기기"만 보인다.
-    var feelingHeader: String? { feelingSummary == nil ? nil : String(localized: .reviewCardFeelingTitle) }
-
-    var feelingButtonTitle: String {
-        feelingSummary == nil ? String(localized: .reviewCardFeelingLeave) : String(localized: .reviewCardFeelingEdit)
-    }
-
     /// 이 문장에서 나온 해보기. 다른 화면에서 고치면 `DataStore`의 값을 따른다.
     var actions: [ActionRow] {
         (detail?.actions ?? []).map { ActionRow(id: $0.id, content: $0.content, isDone: $0.isDone) }

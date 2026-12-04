@@ -9,10 +9,10 @@ import Testing
 @Suite
 struct SessionActionSuggestMakingTests {
     @Test(
-        "SEO-232 V3 제안 응답을 막아 둔 동안(.loading) → statusTitle \"해볼 것을 고르고 있어요\", 자리 카드 3개, 카드 0개 / 제안 3개가 옴 → statusTitle nil, 자리 카드 0개",
+        "SEO-232 V3 제안 응답을 막아 둔 동안(.loading) → statusTitle \"해볼 것을 고르고 있어요\", 카드 0개 / 제안 3개가 옴 → statusTitle nil, 카드 3개",
         .timeLimit(.minutes(1))
     )
-    func loadingShowsPlaceholderCards() async {
+    func loadingShowsStatusTitle() async {
         let gate = UploadGate()
         let routes = ActionRouteRecorder()
         let closes = ActionCloseRecorder()
@@ -31,7 +31,6 @@ struct SessionActionSuggestMakingTests {
 
         #expect(model.phase == .loading)
         #expect(model.statusTitle == "해볼 것을 고르고 있어요")
-        #expect(model.placeholderCardCount == 3)
         #expect(model.cards.isEmpty)
 
         gate.open()
@@ -39,30 +38,26 @@ struct SessionActionSuggestMakingTests {
 
         #expect(model.phase == .proposed)
         #expect(model.statusTitle == nil)
-        #expect(model.placeholderCardCount == 0)
         #expect(model.cards.map(\.id) == ["sg_1", "sg_2", "sg_3"])
         #expect(routes.routes.isEmpty)
         #expect(closes.notices.isEmpty)
     }
 
     @Test(
-        "SEO-232 V3 첫 제안 409 SUGGESTION_IN_PROGRESS → statusTitle \"해볼 것을 고르고 있어요\", 자리 카드 3개. 대조군: 503 ACTION_UNAVAILABLE·연결 실패 → 자리 카드 0개"
+        "SEO-232 V3 첫 제안 409 SUGGESTION_IN_PROGRESS → statusTitle \"해볼 것을 고르고 있어요\". 대조군: 503 ACTION_UNAVAILABLE·연결 실패 → 다른 단계"
     )
-    func inProgressShowsPlaceholderCards() async {
+    func inProgressShowsStatusTitle() async {
         let inProgress = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.inProgress))
 
         #expect(inProgress.model.phase == .inProgress)
         #expect(inProgress.model.statusTitle == "해볼 것을 고르고 있어요")
-        #expect(inProgress.model.placeholderCardCount == 3)
 
         // 대조군
         let unavailable = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.unavailable))
         #expect(unavailable.model.phase == .unavailable)
-        #expect(unavailable.model.placeholderCardCount == 0)
 
         let offline = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.offline))
         #expect(offline.model.phase == .failed)
-        #expect(offline.model.placeholderCardCount == 0)
     }
 
     @Test(

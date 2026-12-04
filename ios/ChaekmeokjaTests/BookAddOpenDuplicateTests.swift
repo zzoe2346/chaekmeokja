@@ -40,7 +40,6 @@ struct BookAddOpenDuplicateTests {
 
         #expect(sheet.message == "이미 서재에 있는 책이에요")
         #expect(sheet.duplicateBookId == "bk_1")
-        #expect(sheet.showsOpenDuplicate)
         #expect(!sheet.canAdd)
 
         sheet.openDuplicate()
@@ -54,7 +53,6 @@ struct BookAddOpenDuplicateTests {
 
         #expect(plain.message == "이미 서재에 있는 책이에요")
         #expect(plain.duplicateBookId == nil)
-        #expect(!plain.showsOpenDuplicate)
         plain.openDuplicate()
         #expect(plainRecorder.openedIds.isEmpty)
     }
@@ -74,7 +72,6 @@ struct BookAddOpenDuplicateTests {
 
         sheet.title = "데미안"
         await sheet.add()
-        #expect(sheet.showsOpenDuplicate)
         sheet.openDuplicate()
 
         #expect(!library.isBookAddPresented)
@@ -93,7 +90,6 @@ struct BookAddOpenDuplicateTests {
         plainSheet.title = "데미안"
         await plainSheet.add()
         #expect(plainSheet.message == "이미 서재에 있는 책이에요")
-        #expect(!plainSheet.showsOpenDuplicate)
         plainSheet.openDuplicate()
 
         #expect(plainLibrary.isBookAddPresented)

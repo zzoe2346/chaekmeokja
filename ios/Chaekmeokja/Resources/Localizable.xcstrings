@@ -540,17 +540,6 @@
         }
       }
     },
-    "actionList.doneCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개"
-          }
-        }
-      }
-    },
     "actionList.doneHeader" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3341,17 +3330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다 읽은 책"
-          }
-        }
-      }
-    },
-    "library.finishedBookCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld권"
           }
         }
       }

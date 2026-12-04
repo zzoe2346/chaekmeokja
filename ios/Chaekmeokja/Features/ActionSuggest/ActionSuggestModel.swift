@@ -91,17 +91,6 @@ final class ActionSuggestModel {
         }
     }
 
-    /// 만드는 중(불러오는 중, 409 `SUGGESTION_IN_PROGRESS`)에 제안 자리에 두는 빈 카드 수(SEO-232).
-    var placeholderCardCount: Int {
-        switch phase {
-        case .loading, .inProgress: Self.placeholderCards
-        case .proposed, .unavailable, .failed: 0
-        }
-    }
-
-    /// 자리 카드 수. 서버가 한 번에 주는 제안 수와 같은 모양으로 보인다(정책 값이 아니라 화면 모양).
-    private static let placeholderCards = 3
-
     /// 503 안내 아래 줄.
     var statusDetail: String? {
         phase == .unavailable ? String(localized: .actionSuggestStatusUnavailableDetail) : nil

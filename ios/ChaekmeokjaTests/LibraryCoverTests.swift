@@ -25,7 +25,6 @@ struct LibraryCoverTests {
 
         await harness.model.onAppear()
 
-        #expect(harness.model.showsAllReadingButton == true)
         #expect(harness.model.coverBooks.map(\.id) == ["bk_1", "bk_2"])
         #expect(harness.booksAPI.calls.isEmpty)
 
@@ -44,7 +43,6 @@ struct LibraryCoverTests {
         for cover in covers {
             #expect(cover.paletteIndex == BookCoverPalette.index(for: cover.id))
         }
-        #expect(harness.model.showsAllReadingButton == false)
 
         // 대조군: 받은 수와 전체 수가 같음
         let controlDirectory = TestDirectory()
@@ -57,7 +55,6 @@ struct LibraryCoverTests {
 
         await control.model.onAppear()
 
-        #expect(control.model.showsAllReadingButton == false)
         #expect(control.model.coverBooks.count == 2)
         #expect(control.booksAPI.calls.isEmpty)
     }

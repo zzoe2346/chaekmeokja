@@ -365,9 +365,6 @@ final class LibraryModel {
         }
     }
 
-    /// 칸 머리 오른쪽 "N권 더 보기". 받은 책보다 전체가 많고 펼치지 않았을 때만.
-    var showsAllReadingButton: Bool { allReadingBooksText != nil }
-
     /// "N권 더 보기". N은 아직 보이지 않는 책 수(QA13-09).
     var allReadingBooksText: String? {
         guard let shelf, !showsAllReadingBooks, shelf.readingBookTotal > shelf.readingBookIds.count else {
@@ -767,17 +764,6 @@ final class LibraryModel {
         case .recentHighlights: String(localized: .libraryRecentHeader)
         case .finished: String(localized: .libraryFinishedTitle)
         }
-    }
-
-    /// 다 읽은 책 펼침 줄 오른쪽 개수 "N권". 다 읽은 책이 없으면 nil.
-    var finishedCountText: String? {
-        let count = shelf?.finishedBookCount ?? 0
-        return count > 0 ? String(localized: .libraryFinishedBookCount(count)) : nil
-    }
-
-    /// 다 읽은 책 펼침 줄을 VoiceOver가 읽는 값.
-    var finishedAccessibilityValue: String {
-        isFinishedExpanded ? Self.disclosureCopy.expanded : Self.disclosureCopy.collapsed
     }
 
     /// 펼침 줄을 VoiceOver가 읽는 문구.

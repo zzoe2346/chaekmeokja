@@ -230,14 +230,12 @@ struct ScreenStateTests {
         #expect(!sheet.title.isEmpty)
         #expect(sheet.message == "이미 서재에 있는 책이에요")
         #expect(sheet.duplicateBookId != nil)
-        #expect(sheet.showsOpenDuplicate)
 
         let standard = ScreenLaunch(.bookAdd)
         await standard.open()
         #expect(standard.bookAddModel.title.isEmpty)
         #expect(standard.bookAddModel.message == nil)
         #expect(standard.bookAddModel.duplicateBookId == nil)
-        #expect(!standard.bookAddModel.showsOpenDuplicate)
     }
 
     @Test("SEO-222 V3 -screen actions -state deletedToast → 앱 루트의 해보기 탭, 목록에 act_1 없음, 띠 \"해보기를 지웠어요\"와 실행 취소")

@@ -134,9 +134,6 @@ final class BookAddModel {
         }
     }
 
-    /// "책 보기" 링크. 같은 책의 ID를 알 때만 보인다.
-    var showsOpenDuplicate: Bool { duplicateBookId != nil }
-
     func openDuplicate() {
         guard let duplicateBookId else { return }
         onOpenBook(duplicateBookId)
