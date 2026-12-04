@@ -3,8 +3,9 @@ import DesignSystem
 import SwiftUI
 
 /// 울림 장(SEO-275, SEO-284). 되짚어 보기를 마친 뒤 방금 확정한 문장마다 한 장. 검은 바탕에 큰 문장, 오른쪽 빛 기둥.
-/// 기둥을 끄는 동안 손가락을 따라 단계 이름과 뜻, 문장 단어의 밝기, 아래 빛이 바뀌고, 놓으면 감정 칩과 다음 버튼이 나타난다.
-/// 한 줄 감상은 여기서 쓰지 않는다(문장 상세 "내 감상"). 모양과 움직임은 시제품(`FlowPrototypeView`의 `HoldFeelingStage`)을 따른다.
+/// 기둥을 끄는 동안 손가락을 따라 단계 이름과 뜻, 문장 단어의 밝기, 아래 빛이 바뀌고, 놓으면 감정 칩, 한 줄 감상 칸,
+/// 다음 버튼이 나타난다. 한 줄 감상은 쓰지 않아도 넘어간다. 마지막 단계(인생문장)를 놓으면 금색과 묵직한 떨림만 있고
+/// 따로 카드를 띄우지 않는다. 모양과 움직임은 시제품(`FlowPrototypeView`의 `HoldFeelingStage`)을 따른다.
 ///
 /// 세션 흐름에서 이 장만 검은 바탕이다(`.claude/rules/ios.md` "세션 네 단계"). 검은 바탕 위에서 토큰이 어두운 값을 쓰게
 /// 색 모드를 어둡게 고정한다.
@@ -21,11 +22,27 @@ struct FeelingStepView: View {
     /// 아래에서 차오르는 빛 색. 인생문장이면 금색.
     static func glowTint(isLife: Bool) -> Color { isLife ? DSColor.lifeGold : DSColor.brand }
 
+    /// 인생문장을 놓았을 때의 떨림. 1은 묵직하게 한 번, 2부터는 잦아드는 딱딱한 떨림(`lifeTicks`번).
+    static func lifeFeedback(tick: Int) -> SensoryFeedback? {
+        guard tick > 0 else { return nil }
+        if tick == 1 { return .impact(weight: .heavy, intensity: 1) }
+        let fading = max(lifeFadeFloor, lifeFadeStart - Double(tick - 2) * lifeFadeStep)
+        return .impact(flexibility: .rigid, intensity: fading)
+    }
+
     /// 아래에서 차오르는 빛의 크기.
     private static let glowSize: CGFloat = 560
     private static let glowRadius: CGFloat = 260
+    /// 잦아드는 떨림의 횟수와 간격, 첫 세기, 한 번마다 줄어드는 세기, 가장 약한 세기.
+    private static let lifeTicks = 7
+    private static let lifeTickInterval: Duration = .milliseconds(55)
+    private static let lifeFadeStart: Double = 0.9
+    private static let lifeFadeStep: Double = 0.11
+    private static let lifeFadeFloor: Double = 0.2
 
     @State private var model: FeelingStepModel
+    /// 인생문장 떨림 차례. 바뀔 때마다 `lifeFeedback`이 한 번 울린다.
+    @State private var lifeTick = 0
 
     init(model: FeelingStepModel) {
         _model = State(initialValue: model)
@@ -40,15 +57,6 @@ struct FeelingStepView: View {
                     // 장마다 새 뷰로 두어 기둥이 새로 시작하고, 새 장이 옆에서 밀려 들어온다.
                     .id(item.id)
                     .transition(DSTransition.page(forward: true))
-                    // 인생문장 순간이 덮인 동안 아래 장은 VoiceOver에서도 가린다.
-                    .accessibilityHidden(model.lifeMoment != nil)
-            }
-            if let moment = model.lifeMoment {
-                // 인생문장 순간(SEO-277). 장 위에 덮이고, 닫으면 같은 장의 칩 화면이 그대로 있다.
-                LifeMomentView(item: moment) { model.closeLifeMoment() }
-                    .contentShape(.rect)
-                    .transition(DSTransition.fade)
-                    .zIndex(1)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -57,9 +65,22 @@ struct FeelingStepView: View {
         .background(Self.background)
         .environment(\.colorScheme, Self.colorScheme)
         .sensoryFeedback(.success, trigger: model.releaseFeedbackCount) { _, new in new > 0 }
+        .sensoryFeedback(trigger: lifeTick) { _, tick in Self.lifeFeedback(tick: tick) }
+        .task(id: model.lifeFeedbackCount) { await rumble() }
         // 다음 장으로 넘길 때 부드럽게 한 번.
         .sensoryFeedback(.impact(flexibility: .soft), trigger: model.index)
         .task { await model.onAppear() }
+    }
+
+    /// 인생문장을 놓으면 묵직하게 한 번, 이어서 잦아드는 떨림. 처음 뜰 때(횟수 0)는 울리지 않는다.
+    private func rumble() async {
+        guard model.lifeFeedbackCount > 0 else { return }
+        lifeTick = 1
+        for _ in 0..<Self.lifeTicks {
+            try? await Task.sleep(for: Self.lifeTickInterval)
+            lifeTick += 1
+        }
+        lifeTick = 0
     }
 
     /// 천천히 흐르는 바탕과 아래에서 차오르는 빛. 빛은 끌어올린 만큼 커지고 짙어진다. 인생문장은 금색.
@@ -112,6 +133,10 @@ private struct FeelingStepCard: View {
             ScrollView { page }
         }
         .dsBottomBar(animating: model.showsNextButton) {
+            if model.showsMemo {
+                FeelingStepMemoField(model: model)
+                    .transition(DSTransition.fade)
+            }
             if model.showsNextButton {
                 Button {
                     model.next()
@@ -270,5 +295,41 @@ private struct FeelingStepChip: View {
         .dsAnimation(DSMotion.popPress, value: isOn)
         .sensoryFeedback(.selection, trigger: isOn)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// 울림 장의 한 줄 감상 칸. 놓은 뒤 칩과 함께 보이고, 쓰지 않아도 다음으로 간다.
+/// 입력을 마치면(포커스가 빠지면, 앱을 내리면) 저장한다. 다음·건너뛰기를 누르면 모델이 보낸다.
+/// 아래 막대 안에 두어 키보드가 올라와도 장이 칸을 다시 만들지 않는다(포커스가 풀리지 않는다).
+private struct FeelingStepMemoField: View {
+    private static let fieldOpacity: Double = 0.85
+
+    let model: FeelingStepModel
+    @FocusState private var isFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        TextField(
+            String(localized: .feelingStepMemoPlaceholder),
+            text: Binding(get: { model.editor?.value.memo ?? "" }, set: { model.setMemo($0) }),
+            axis: .vertical
+        )
+        .lineLimit(1...3)
+        .dsTextStyle(.body)
+        .foregroundStyle(DSColor.ink)
+        .focused($isFocused)
+        .padding(.horizontal, DSSpacing.s4)
+        .padding(.vertical, DSSpacing.s3)
+        .background(DSColor.surface.opacity(Self.fieldOpacity), in: .rect(cornerRadius: DSRadius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: DSRadius.lg).strokeBorder(DSColor.separator, lineWidth: DSStroke.regular)
+        )
+        .accessibilityLabel(String(localized: .feelingMemoTitle))
+        .onChange(of: isFocused) { _, focused in
+            if !focused { Task { await model.saveMemo() } }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { Task { await model.saveMemo() } }
+        }
     }
 }

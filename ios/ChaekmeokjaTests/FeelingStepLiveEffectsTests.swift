@@ -143,7 +143,6 @@ struct FeelingStepLiveEffectsTests {
         let release = try #require(released)
         model.track(tracking)
         await model.release(release)
-        model.closeLifeMoment()
         model.next()
 
         #expect(model.currentItem?.id == "hl_3")
@@ -218,7 +217,7 @@ struct FeelingStepLiveEffectsTests {
         #expect(model.levelName == "새겨짐")
         #expect(model.showsEmotions)
         #expect(model.showsNextButton)
-        #expect(model.lifeMoment == nil)
+        #expect(model.lifeFeedbackCount == 0)
 
         // 놓은 뒤 다시 끌면 화면은 손가락을 따르지만 저장은 놓을 때만.
         tracking.drag(toY: 297, height: Self.height)
@@ -231,7 +230,7 @@ struct FeelingStepLiveEffectsTests {
     }
 
     @Test(
-        "SEO-284 V11 (더함) 끄는 동안 5단계(y 33)에 머물러도 → 인생문장 순간 nil, 햅틱 0번, PUT 0번. 대조군: 놓으면 순간 hl_2, 햅틱 1번, PUT rating 5 1번"
+        "SEO-284 V11 (더함) 끄는 동안 5단계(y 33)에 머물러도 → 인생문장 떨림 0번, PUT 0번. 대조군: 놓으면 떨림 1번, PUT rating 5 1번"
     )
     func lifeMomentWaitsForRelease() async throws {
         let harness = await FeelingStepHarness.appeared(highlightIds: ["hl_2", "hl_3"])
@@ -241,8 +240,7 @@ struct FeelingStepLiveEffectsTests {
         tracking.drag(toY: 33, height: Self.height)
         model.track(tracking)
 
-        #expect(model.lifeMoment == nil)
-        #expect(model.lifeMomentFeedbackCount == 0)
+        #expect(model.lifeFeedbackCount == 0)
         #expect(harness.server.callCount(.feeling) == 0)
 
         // 대조군: 놓으면 순간이 나온다.
@@ -251,8 +249,7 @@ struct FeelingStepLiveEffectsTests {
         model.track(tracking)
         await model.release(release)
 
-        #expect(model.lifeMoment?.id == "hl_2")
-        #expect(model.lifeMomentFeedbackCount == 1)
+        #expect(model.lifeFeedbackCount == 1)
         #expect(harness.server.feelingCalls == [FeelingCall(id: "hl_2", rating: 5, emotions: [], memo: "")])
     }
 

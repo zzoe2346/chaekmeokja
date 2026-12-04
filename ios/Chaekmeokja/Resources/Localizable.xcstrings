@@ -2520,50 +2520,6 @@
         }
       }
     },
-    "feeling.lifeMoment.chooseEmotion" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감정 고르기"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.eyebrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평생 가져갈 문장"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.keep" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문장은 카드로 간직돼요"
-          }
-        }
-      }
-    },
-    "feeling.lifeMoment.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인생문장"
-          }
-        }
-      }
-    },
     "feeling.memo.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2637,6 +2593,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빛 기둥을 끌어올리고 손을 떼면 저장돼요"
+          }
+        }
+      }
+    },
+    "feeling.step.memoPlaceholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "떠오른 생각을 한 줄 남겨도 좋아요"
           }
         }
       }

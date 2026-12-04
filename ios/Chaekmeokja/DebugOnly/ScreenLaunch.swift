@@ -123,7 +123,7 @@
                 let bookId = MySentencesFixtures.books.items[0].id
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .lifeMoment:
-                // 첫 문장의 기둥을 맨 위에 놓는다. 가짜가 저장을 받아 인생문장 순간이 뜬다.
+                // 첫 문장의 기둥을 맨 위에 놓는다. 가짜가 저장을 받아 금색 인생문장 단계와 떨림이 나온다.
                 guard let feelingStepModel else { return }
                 await feelingStepModel.onAppear()
                 let rating = feelingStepModel.levels.count

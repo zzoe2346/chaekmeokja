@@ -5,8 +5,8 @@ import Observation
 
 /// 울림 장(SEO-275). 되짚어 보기를 마친 뒤, 해보기 제안 전에 방금 확정한 문장마다 한 장씩 빛 기둥으로 울림을 남긴다.
 ///
-/// 기둥을 놓으면 그 단계를 바로 저장하고, 그때부터 감정 칩과 다음 버튼이 보인다. 이미 감상이 있는 문장은 저장된 단계와
-/// 칩으로 시작한다. 저장은 문장 상세 "내 감상" 칸과 같은 `FeelingEditor`가 한다(요청 번호로 늦은 응답을 막는다).
+/// 기둥을 놓으면 그 단계를 바로 저장하고, 그때부터 감정 칩, 고르지 않아도 되는 한 줄 감상 칸, 다음 버튼이 보인다.
+/// 이미 감상이 있는 문장은 저장된 단계와 칩, 글로 시작한다. 한 줄 감상은 입력을 마치거나 장을 넘길 때 저장한다. 저장은 문장 상세 "내 감상" 칸과 같은 `FeelingEditor`가 한다(요청 번호로 늦은 응답을 막는다).
 /// 끝 장의 다음과 건너뛰기는 마치기 응답이 정한 곳(`next`)으로 간다. 건너뛰면 남은 장은 저장하지 않는다.
 @MainActor
 @Observable
@@ -43,10 +43,8 @@ final class FeelingStepModel {
     private(set) var items: [Item] = []
     /// 지금 장(0부터).
     private(set) var index = 0
-    /// 인생문장 순간이 보이는 문장(SEO-277). 기둥을 마지막 단계에 놓고 저장되면 그 문장, "감정 고르기"를 누르면 nil.
-    private(set) var lifeMoment: Item?
-    /// 인생문장 순간이 나온 횟수. 떨림은 순간(`LifeMomentView`)이 조각이 터질 때 울린다.
-    private(set) var lifeMomentFeedbackCount = 0
+    /// 마지막 단계(인생문장)를 놓아 저장된 횟수. 화면이 묵직한 떨림을 울린다. 카드 연출은 없다(금색과 떨림만).
+    private(set) var lifeFeedbackCount = 0
     /// 인생문장이 아닌 단계를 놓아 저장된 횟수. 화면의 `.sensoryFeedback(.success, trigger:)`가 본다.
     private(set) var releaseFeedbackCount = 0
     /// 끄는 동안 손가락 아래 단계와 채움 비율(SEO-284). 끌지 않을 때는 nil이고, 놓은 단계(`pillarSelection`)를 보인다.
@@ -96,6 +94,8 @@ final class FeelingStepModel {
 
     var showsNextButton: Bool { hasReleased }
     var showsEmotions: Bool { hasReleased }
+    /// 한 줄 감상 칸. 칩과 함께 놓은 뒤에 보인다. 쓰지 않아도 다음으로 갈 수 있다.
+    var showsMemo: Bool { hasReleased }
 
     /// 기둥의 단계. 놓기 전(감상 없음)이면 nil.
     var pillarSelection: Int? { hasReleased ? editor?.value.rating : nil }
@@ -186,7 +186,7 @@ final class FeelingStepModel {
     }
 
     /// 기둥을 놓았다. 놓은 단계를 바로 저장한다.
-    /// 마지막 단계(인생문장)면 저장된 뒤 인생문장 순간을 띄운다(SEO-277). 순간이 보일 때는 이미 그 단계가 서버에 있다.
+    /// 마지막 단계(인생문장)가 저장되면 묵직한 떨림(`lifeFeedbackCount`), 그 밖의 단계는 성공 떨림(`releaseFeedbackCount`).
     func release(_ release: DSLightPillar.Release) async {
         guard let item = currentItem, let editor else { return }
         releasedIds.insert(item.id)
@@ -199,18 +199,12 @@ final class FeelingStepModel {
         if editor.isErrorPresented, savedRating == nil {
             releasedIds.remove(item.id)
         }
-        guard release.after == levels.count, savedRating == release.after, currentItem == item else {
-            if savedRating == release.after { releaseFeedbackCount += 1 }
-            return
+        guard savedRating == release.after, currentItem == item else { return }
+        if release.after == levels.count {
+            lifeFeedbackCount += 1
+        } else {
+            releaseFeedbackCount += 1
         }
-        lifeMomentFeedbackCount += 1
-        DSMotion.perform { lifeMoment = item }
-    }
-
-    /// 인생문장 순간의 "감정 고르기". 같은 장의 칩 화면으로 돌아간다(기둥은 마지막 단계 그대로).
-    func closeLifeMoment() {
-        guard lifeMoment != nil else { return }
-        DSMotion.perform { lifeMoment = nil }
     }
 
     func toggleEmotion(_ emotion: FeelingEmotion) async {
@@ -218,9 +212,22 @@ final class FeelingStepModel {
         await editor?.toggleEmotion(emotion)
     }
 
-    /// "다음 문장"·"이번 독서 보기". 놓기 전에는 아무 일도 하지 않는다. 저장은 놓을 때와 칩을 누를 때 이미 했다.
+    /// 한 줄 감상 입력. 놓기 전에는 받지 않는다. 보내지는 않는다(`saveMemo`).
+    func setMemo(_ text: String) {
+        guard hasReleased else { return }
+        editor?.setMemo(text)
+    }
+
+    /// 한 줄 감상 입력을 마칠 때(포커스가 빠질 때, 앱을 내릴 때). 저장한 글과 같으면 보내지 않는다.
+    func saveMemo() async {
+        await editor?.saveMemo()
+    }
+
+    /// "다음 문장"·"이번 독서 보기". 놓기 전에는 아무 일도 하지 않는다. 단계와 칩은 이미 저장했고,
+    /// 쓰던 한 줄 감상은 여기서 보낸다(기다리지 않는다).
     func next() {
         guard !didRoute, hasReleased else { return }
+        sendMemo()
         if index + 1 < items.count {
             DSMotion.perform(DSMotion.stage) {
                 liveLevel = nil
@@ -232,9 +239,17 @@ final class FeelingStepModel {
         }
     }
 
-    /// "건너뛰기". 남은 장을 저장하지 않고 다음으로 간다.
+    /// "건너뛰기". 남은 장을 저장하지 않고 다음으로 간다. 이 장에 쓰던 한 줄 감상은 보낸다.
     func skip() {
+        guard !didRoute else { return }
+        sendMemo()
         finish()
+    }
+
+    /// 지금 장에 쓰던 한 줄 감상을 보낸다. 저장은 `FeelingEditor`의 Task가 끝까지 한다.
+    private func sendMemo() {
+        guard let editor else { return }
+        Task { await editor.saveMemo() }
     }
 
     private func finish() {

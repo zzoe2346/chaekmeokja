@@ -66,7 +66,7 @@ struct FlowCompareTests {
     // MARK: - V2 프로덕션 울림 장
 
     @Test(
-        "SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 3에 놓음 → 저장되어 감상 rating 3, 칩·다음 버튼이 보이고 인생문장 순간 nil. 세 문장은 본문이 서로 다르다"
+        "SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 3에 놓음 → 저장되어 감상 rating 3, 칩·다음 버튼이 보이고 인생문장 떨림 0번. 세 문장은 본문이 서로 다르다"
     )
     func feelingStepSavesRelease() async throws {
         let launch = ScreenLaunch(.feelingStep)
@@ -81,7 +81,7 @@ struct FlowCompareTests {
         #expect(model.showsNextButton)
         #expect(model.showsEmotions)
         #expect(model.pillarSelection == 3)
-        #expect(model.lifeMoment == nil)
+        #expect(model.lifeFeedbackCount == 0)
 
         var texts: [String] = []
         for id in ScreenLaunch.feelingHighlightIds {
@@ -91,7 +91,7 @@ struct FlowCompareTests {
         #expect(Set(texts).count == 3, "세 문장 본문: \(texts)")
     }
 
-    @Test("SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 5에 놓음 → 저장되어 rating 5, 인생문장 순간 hl_1, 성공 햅틱 1번")
+    @Test("SEO-285 V2 -screen feelingStep 가짜에서 첫 문장 기둥을 5에 놓음 → 저장되어 rating 5, 금색 단계 인생문장, 인생문장 떨림 1번")
     func feelingStepFiveShowsLifeMoment() async throws {
         let launch = ScreenLaunch(.feelingStep)
         await launch.open()
@@ -101,8 +101,8 @@ struct FlowCompareTests {
         await model.release(DSLightPillar.Release(before: nil, after: 5))
 
         #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 5)
-        #expect(model.lifeMoment?.id == "hl_1")
-        #expect(model.lifeMomentFeedbackCount == 1)
+        #expect(model.isLifeLevel)
+        #expect(model.lifeFeedbackCount == 1)
     }
 
     @Test("SEO-285 V2 (더함) -screen feelingStep -state withFeeling에서 첫 문장 기둥을 2에 놓음 → 저장되어 rating 2, 칩·다음 버튼이 보임")
@@ -121,7 +121,7 @@ struct FlowCompareTests {
     }
 
     @Test(
-        "SEO-285 V2 -screen feelingStep -state lifeMoment → 울림 장 하나만 열리고 인생문장 순간 hl_1, 저장된 rating 5. 대조군: standard → 앱 루트에 울림 장 세션, 따로 연 울림 장 모델 없음"
+        "SEO-285 V2 -screen feelingStep -state lifeMoment → 울림 장 하나만 열리고 첫 장 hl_1이 금색 단계 인생문장, 저장된 rating 5. 대조군: standard → 앱 루트에 울림 장 세션, 따로 연 울림 장 모델 없음"
     )
     func lifeMomentStateOpensMoment() async throws {
         let launch = ScreenLaunch(.feelingStep, state: .lifeMoment)
@@ -129,8 +129,8 @@ struct FlowCompareTests {
 
         #expect(launch.content == .alone(.feelingStep))
         let model = try #require(launch.feelingStepModel)
-        #expect(model.lifeMoment != nil)
-        #expect(model.lifeMoment?.id == "hl_1")
+        #expect(model.currentItem?.id == "hl_1")
+        #expect(model.isLifeLevel)
         #expect(launch.appModel.dataStore.highlightDetail(id: "hl_1")?.feeling?.rating == 5)
 
         // 대조군
