@@ -16,10 +16,15 @@ struct RootView: View {
                 LaunchFailedView(
                     message: appModel.launchFailedMessage, isOffline: appModel.isLaunchFailedOffline,
                     onRetry: { Task { await appModel.start() } })
-            case .signIn:
+            case .signIn, .agreement:
+                // 약관은 로그인 화면 위 시트다(첫 진입 T1). 두 상태가 같은 갈래라 로그인 화면이 다시 그려지지 않는다.
                 SignInView(appModel: appModel)
-            case .agreement:
-                AgreementView(appModel: appModel, urlOpener: appModel.urlOpener)
+                    .sheet(isPresented: .constant(appModel.state == .agreement)) {
+                        AgreementView(appModel: appModel, urlOpener: appModel.urlOpener)
+                            .presentationDetents([.medium, .large])
+                            // 내려 닫기는 막는다. 닫기는 "취소"(로그아웃) 하나라, 안 올라간 사진이 있으면 시트에 남아 알린다.
+                            .interactiveDismissDisabled()
+                    }
             case .main:
                 MainTabView()
             }

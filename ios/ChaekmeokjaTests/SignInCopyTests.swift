@@ -11,12 +11,12 @@ import Testing
 struct SignInCopyTests {
     private static let view = "Chaekmeokja/Features/SignIn/SignInView.swift"
     private static let model = "Chaekmeokja/Features/SignIn/SignInModel.swift"
-    private static let tagline = "책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요"
+    private static let tagline = "밑줄과 형광펜은 알아서 찾고\nAI가 추천한 문장 중에서 골라 담아요"
     private static let failed = "로그인하지 못했어요. 다시 해 주세요"
     private static let offline = "인터넷에 연결되어 있지 않아요"
 
     @Test(
-        "SEO-234 V1 카탈로그 signIn.tagline → \"책에 표시한 문장을 모아 두고\\n해볼 것으로 이어 가요\", SignInView가 그 키를 씀, SignInView·SignInModel 문자열 글자(주석, #if DEBUG 안 뺌)에 한글 0개. 대조군: DEBUG 안까지 읽으면 한글 글자가 있음"
+        "SEO-234 V1 카탈로그 signIn.tagline → \"밑줄과 형광펜은 알아서 찾고\\nAI가 추천한 문장 중에서 골라 담아요\", SignInView가 그 키를 씀, SignInView·SignInModel 문자열 글자(주석, #if DEBUG 안 뺌)에 한글 0개. 대조군: DEBUG 안까지 읽으면 한글 글자가 있음"
     )
     func taglineMovedToCatalog() throws {
         let catalog = try CopySupport.loadCatalog()

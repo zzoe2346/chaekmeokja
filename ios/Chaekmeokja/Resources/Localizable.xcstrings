@@ -5358,13 +5358,24 @@
         }
       }
     },
+    "signIn.headline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍으면, 문장이 모여요."
+          }
+        }
+      }
+    },
     "signIn.tagline" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "책에 표시한 문장을 모아 두고\n해볼 것으로 이어 가요"
+            "value" : "밑줄과 형광펜은 알아서 찾고\nAI가 추천한 문장 중에서 골라 담아요"
           }
         }
       }

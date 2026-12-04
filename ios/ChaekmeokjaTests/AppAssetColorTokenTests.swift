@@ -9,14 +9,14 @@ import UIKit
 @Suite
 struct AppAssetColorTokenTests {
     @Test(
-        "SEO-160 V7 DSColor.launchBackground를 라이트·다크로 풀면 → 라이트 #F4EDDB(244,237,219,1), 다크 #000000(0,0,0,1). 로그인 로고 바탕 DSColor.brand → 라이트 #2E6B4F(46,107,79,1) 채널 1 안쪽, 다크 #6FBF95(111,191,149,1)"
+        "SEO-160 V7 DSColor.launchBackground를 라이트·다크로 풀면 → 라이트 #F3F3EE(243,243,238,1), 다크 #0F1210(15,18,16,1)(서재 바탕 bg와 같음). 로그인 로고 바탕 DSColor.brand → 라이트 #2E6B4F(46,107,79,1) 채널 1 안쪽, 다크 #6FBF95(111,191,149,1)"
     )
     func appAssetColorValues() {
         let light = UITraitCollection(userInterfaceStyle: .light)
         let dark = UITraitCollection(userInterfaceStyle: .dark)
 
-        Self.expect(DSColor.launchBackground, traits: light, rgba: (244, 237, 219, 1), "launchBackground 라이트")
-        Self.expect(DSColor.launchBackground, traits: dark, rgba: (0, 0, 0, 1), "launchBackground 다크")
+        Self.expect(DSColor.launchBackground, traits: light, rgba: (243, 243, 238, 1), "launchBackground 라이트")
+        Self.expect(DSColor.launchBackground, traits: dark, rgba: (15, 18, 16, 1), "launchBackground 다크")
         Self.expect(DSColor.brand, traits: light, rgba: (46, 107, 79, 1), "brand 라이트")
         Self.expect(DSColor.brand, traits: dark, rgba: (111, 191, 149, 1), "brand 다크")
     }

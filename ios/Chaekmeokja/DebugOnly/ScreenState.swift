@@ -78,6 +78,10 @@
         /// 독서 중부터 결산까지 가짜 서버로 이어 간다. 독서 끝 → 되짚어 보기 → 마치기 → 해보기(먼저 묻기) → 결산(한 장).
         case fullFlow
 
+        // 첫 진입(로그인 L2, 약관 T1).
+        /// 로그인부터 첫 서재까지 가짜 서버로 이어 간다. 로그인(Apple·개발용 모두 가짜) → 약관 시트 → 빈 서재.
+        case firstEntry
+
         /// 실행 인자에서 `-state <case>`를 읽는다. 없거나 모르는 이름이면 `standard`.
         init(arguments: [String]) {
             guard let index = arguments.firstIndex(of: "-state"), index + 1 < arguments.count,

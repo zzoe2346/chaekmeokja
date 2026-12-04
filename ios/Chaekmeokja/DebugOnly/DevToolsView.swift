@@ -194,6 +194,14 @@
                     }
 
                     Section {
+                        Button("로그인부터 첫 서재까지 한 번에 (가짜 데이터)") { model.openScreen(.signIn, .firstEntry) }
+                    } header: {
+                        Text("첫 진입 화면")
+                    } footer: {
+                        Text("로그인 → 약관 시트 → 빈 서재. Apple로 계속하기도 가짜로 바로 됨. 서버를 부르지 않음")
+                    }
+
+                    Section {
                         Button("되짚어 보기 (고른 문장 아래 별 단계 버튼)") { model.openScreen(.review, .standard) }
                         Button("결산 (한 장)") { model.openScreen(.summary, .wrap) }
                         Button("독서부터 결산까지 한 번에 (가짜 데이터)") { model.openScreen(.reading, .fullFlow) }
