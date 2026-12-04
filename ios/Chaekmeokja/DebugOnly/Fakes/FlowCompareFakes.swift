@@ -40,6 +40,52 @@ final class ScreenFeelingServer: HighlightDetailAPI, HighlightFeelingAPI, Sendab
     }
 }
 
+/// 개발 도구에서 고르는 울림 장 문장 길이. 긴 문장에서 글자 크기와 쓰기 모드를 확인한다.
+/// `UserDefaults`의 `feelingLength`에 둔다. 시뮬레이터는 `-feelingLength veryLong`처럼 실행 인자로도 넘긴다.
+enum FeelingSentenceLength: String, CaseIterable, Identifiable {
+    /// 세 장이 아주 김, 4줄쯤, 짧음 순서. 인생문장을 놓고 열면 첫 장(아주 김)이 보인다.
+    case mixed
+    case short
+    case medium
+    case long
+    case veryLong
+
+    static let defaultsKey = "feelingLength"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mixed: "섞어서 (아주 김 → 4줄 → 짧음)"
+        case .short: "짧음 (1~2줄)"
+        case .medium: "중간 (4줄쯤)"
+        case .long: "김 (7줄쯤)"
+        case .veryLong: "아주 김 (12줄쯤)"
+        }
+    }
+
+    static var current: FeelingSentenceLength {
+        UserDefaults.standard.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .short
+    }
+
+    /// 울림 장 세 문장의 본문. 짧음이면 시제품과 같은 본문.
+    func texts(short: [String]) -> [String] {
+        switch self {
+        case .mixed: [Self.veryLongText, Self.mediumText, short[0]]
+        case .short: short
+        case .medium: Array(repeating: Self.mediumText, count: short.count)
+        case .long: Array(repeating: Self.longText, count: short.count)
+        case .veryLong: Array(repeating: Self.veryLongText, count: short.count)
+        }
+    }
+
+    private static let mediumText = "하루에 한 쪽이라도 꾸준히 읽는 사람은 일 년 뒤에 전혀 다른 질문을 품고 있는 자신을 발견하게 된다"
+    private static let longText =
+        "우리가 책에 밑줄을 긋는 순간은 문장이 좋아서라기보다 그 문장이 오래 묵혀 둔 내 생각에 처음으로 이름을 붙여 주었기 때문이고, 그래서 밑줄은 결국 나에 대한 기록이 된다"
+    private static let veryLongText =
+        "어떤 책은 처음 읽을 때 아무 말도 하지 않다가 몇 해가 지나 다시 펼쳤을 때 비로소 말을 걸어오는데, 그것은 책이 바뀌어서가 아니라 그사이 내가 겪은 일들이 문장 사이의 빈자리를 채울 만큼 쌓였기 때문이며, 그래서 다시 읽기는 언제나 나를 다시 읽는 일이 된다"
+}
+
 enum FlowCompareFixtures {
     /// 시제품 예시 문장과 같은 본문과 쪽수.
     private static let samples: [(text: String, page: Int)] = [
@@ -66,6 +112,10 @@ enum FlowCompareFixtures {
     /// 울림 장 세 문장(`ScreenLaunch.feelingHighlightIds`). `withFeeling`이면 첫 문장에 이미 남긴 감상(울림 4).
     static func feelingServer(_ state: ScreenState) -> ScreenFeelingServer {
         var details = (0..<3).map { detail($0) }
+        let texts = FeelingSentenceLength.current.texts(short: details.map(\.text))
+        for index in details.indices {
+            details[index].text = texts[index]
+        }
         if state == .withFeeling {
             details[0].feeling = HighlightFeeling(
                 rating: 4, emotions: [.comfort, .resolve], memo: "회의 전에 다시 읽을 것", updatedAt: start)

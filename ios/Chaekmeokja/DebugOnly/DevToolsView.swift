@@ -160,6 +160,25 @@
         }
 
         /// 그 단계의 프로덕션 화면을 가짜 데이터로 연다(`ScreenLaunch`). 서버를 부르지 않는다.
+        /// 울림 장 문장 길이. 고른 값은 `UserDefaults`에 남아 다음에 열 때도 쓴다.
+        var feelingLength: FeelingSentenceLength {
+            get {
+                _ = feelingLengthChanges
+                return defaults.string(forKey: FeelingSentenceLength.defaultsKey)
+                    .flatMap(FeelingSentenceLength.init(rawValue:)) ?? .short
+            }
+            set {
+                defaults.set(newValue.rawValue, forKey: FeelingSentenceLength.defaultsKey)
+                feelingLengthChanges += 1
+            }
+        }
+        private var feelingLengthChanges = 0
+
+        /// 고른 길이의 문장으로 울림 장을 연다. `released`면 첫 장의 기둥을 맨 위(인생문장)에 놓고 연다.
+        func openFeelingStep(released: Bool) {
+            onOpenProduction(.feelingStep, released ? .lifeMoment : .standard)
+        }
+
         func openProduction(_ stage: FlowCompareStage) {
             onOpenProduction(stage.productionScreen, stage.productionState)
         }
@@ -280,6 +299,20 @@
                         Text("시제품과 프로덕션 비교")
                     } footer: {
                         Text("프로덕션은 가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
+                    }
+
+                    Section {
+                        Picker("문장 길이", selection: $model.feelingLength) {
+                            ForEach(FeelingSentenceLength.allCases) { length in
+                                Text(length.title).tag(length)
+                            }
+                        }
+                        Button("열기 (기둥 놓기 전)") { model.openFeelingStep(released: false) }
+                        Button("열기 (인생문장에 놓음, 감상 칸 보임)") { model.openFeelingStep(released: true) }
+                    } header: {
+                        Text("울림 장 문장 길이")
+                    } footer: {
+                        Text("긴 문장의 글자 크기(29·24·20)와 감상 칸 쓰기 모드를 볼 때. 가짜 데이터라 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
                     }
 
                     Section {

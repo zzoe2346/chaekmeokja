@@ -127,6 +127,13 @@ private struct FeelingStepCard: View {
     private static let restingLines = 1...3
     private static let writingLines = 4...12
 
+    /// 문장 크기 후보. 앞에서부터 문장 자리에 들어가는 첫 크기를 쓴다. 모두 넘치면 마지막 크기로 두고 장을 스크롤한다.
+    private static let sentenceSizes: [SentenceStyle] = [.stage, .stageCompact, .stageSmall]
+    /// 문장 자리. 장 높이에서 문장이 차지해도 되는 몫.
+    private static let sentenceShare: CGFloat = 0.4
+    /// 쓰기 모드에서 문장이 보이는 줄 수. 넘치면 끝을 줄인다.
+    private static let writingSentenceLines = 3
+
     let model: FeelingStepModel
     let item: FeelingStepModel.Item
     let editor: FeelingEditor
@@ -139,6 +146,10 @@ private struct FeelingStepCard: View {
     @State private var isRowHidden = false
     /// 쓰기 모드 2단계: 흐려진 기둥과 칩의 자리를 접어 칸이 문장 쪽으로 오른다. 키보드와 같은 곡선으로 움직인다.
     @State private var isWriting = false
+    /// 문장 크기 후보마다 잰 문장 높이. 문장 자리에 들어가는 가장 큰 크기를 고른다.
+    @State private var sentenceHeights: [SentenceStyle: CGFloat] = [:]
+    /// 키보드가 없을 때의 장 높이. 쓰는 중에는 바꾸지 않아 키보드 때문에 문장 크기가 바뀌지 않는다.
+    @State private var restingHeight: CGFloat = 0
 
     var body: some View {
         // 장은 스크롤 화면 하나로 둔다. 높이에 따라 다른 화면으로 바꾸면 키보드가 올라올 때 칸이 다시 만들어져
@@ -151,6 +162,8 @@ private struct FeelingStepCard: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDisabled(!(overflows || isMemoFocused))
             .scrollDismissesKeyboard(.interactively)
+            // 막대를 접은 쓰기 모드에서는 가장자리 흐림 띠가 칸을 가로지르지 않게 끈다.
+            .scrollEdgeEffectHidden(isWriting, for: .bottom)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentSize.height > geometry.containerSize.height + 1
             } action: { _, overflow in
@@ -161,6 +174,9 @@ private struct FeelingStepCard: View {
                 if !focused { Task { await model.saveMemo() } }
             }
             .task(id: isMemoFocused) { await enterOrLeaveWriting(isMemoFocused) }
+            .onChange(of: proxy.size.height, initial: true) { _, height in
+                if !isMemoFocused { restingHeight = height }
+            }
         }
         .dsBottomBar(animating: model.showsNextButton) {
             bottomButtons
@@ -173,10 +189,17 @@ private struct FeelingStepCard: View {
         .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
     }
 
-    /// 아래 막대. 쓰는 중에는 다음 버튼과 건너뛰기를 흐리고 다음 버튼 자리에 "완료"를 둔다.
-    /// 막대 높이를 그대로 두어 키보드가 오르내릴 때 장이 다시 배치되지 않는다.
+    /// 아래 막대. 칸을 누르면 다음 버튼과 건너뛰기를 먼저 흐리고, 쓰기 모드에서는 막대를 통째로 접어
+    /// 키보드 위 자리를 감상 칸에 준다. "완료"는 칸 위로 옮긴다.
     @ViewBuilder
     private var bottomButtons: some View {
+        if !isWriting {
+            barButtons
+        }
+    }
+
+    @ViewBuilder
+    private var barButtons: some View {
         if model.showsNextButton {
             Button {
                 model.next()
@@ -189,14 +212,6 @@ private struct FeelingStepCard: View {
             .opacity(isMemoFocused ? 0 : 1)
             .allowsHitTesting(!isMemoFocused)
             .dsAnimation(DSMotion.writingFade, value: isMemoFocused)
-            // "완료"는 칩 자리가 접힌 뒤에 나온다. 먼저 나오면 키보드에 밀려 올라가며 칩 위에 겹친다.
-            .overlay {
-                Button(String(localized: .captureDone)) { isMemoFocused = false }
-                    .dsText()
-                    .opacity(isWriting ? 1 : 0)
-                    .allowsHitTesting(isMemoFocused)
-                    .dsAnimation(DSMotion.fade, value: isWriting)
-            }
             .transition(DSTransition.lift)
         } else {
             Text(.feelingStepHint)
@@ -248,6 +263,14 @@ private struct FeelingStepCard: View {
                 .accessibilityHidden(isRowHidden)
 
             // 칸은 쓰기 모드에서도 같은 자리에 둔다. 자리가 바뀌면 칸이 다시 만들어져 포커스가 풀린다.
+            // 쓰기 모드의 "완료". 막대를 접었으므로 칸 바로 위 오른쪽에 둔다.
+            if isWriting {
+                Button(String(localized: .captureDone)) { isMemoFocused = false }
+                    .dsText()
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(DSTransition.fade)
+            }
+
             if model.showsMemo {
                 memoArea
                     .transition(DSTransition.fade)
@@ -297,14 +320,46 @@ private struct FeelingStepCard: View {
     }
 
     /// 큰 문장. 끌어올린 만큼 앞 단어부터 밝아지고(인생문장이면 금빛) 나머지는 흐리다.
+    /// 쓰기 모드에서는 작은 크기 세 줄로 줄여 감상 칸에 자리를 내준다.
     private var sentence: some View {
         Text(Self.attributed(model.sentenceWords))
-            .sentenceStyle(.stage)
+            .sentenceStyle(isWriting ? .stageSmall : fittedSentenceStyle)
+            .lineLimit(isWriting ? Self.writingSentenceLines : nil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentTransition(.interpolate)
             .dsAnimation(DSMotion.press, value: model.sentenceWords)
             .accessibilityLabel(item.text)
+            .background { sentenceMeasures }
+    }
+
+    /// 문장 자리(장 높이의 `sentenceShare`)에 들어가는 가장 큰 문장 크기.
+    private var fittedSentenceStyle: SentenceStyle {
+        Self.fittedSentenceStyle(heights: sentenceHeights, room: restingHeight * Self.sentenceShare)
+    }
+
+    static func fittedSentenceStyle(heights: [SentenceStyle: CGFloat], room: CGFloat) -> SentenceStyle {
+        guard room > 0 else { return sentenceSizes[0] }
+        return sentenceSizes.first { (heights[$0] ?? .infinity) <= room } ?? sentenceSizes[sentenceSizes.count - 1]
+    }
+
+    /// 크기 후보마다 문장을 보이지 않게 그려 높이를 잰다. 자리를 차지하지 않는다.
+    private var sentenceMeasures: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Self.sentenceSizes, id: \.self) { style in
+                Text(Self.attributed(model.sentenceWords))
+                    .sentenceStyle(style)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: { height in
+                        sentenceHeights[style] = height
+                    }
+            }
+        }
+        .hidden()
+        .accessibilityHidden(true)
     }
 
     /// 단계 이름. 고르기 전에는 "끌어올려 보세요". 바뀔 때마다 튀어 오른다.
