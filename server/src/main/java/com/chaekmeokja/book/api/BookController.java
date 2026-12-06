@@ -2,7 +2,9 @@ package com.chaekmeokja.book.api;
 
 import java.security.Principal;
 
+import com.chaekmeokja.book.application.BookSearchService;
 import com.chaekmeokja.book.application.BookService;
+import com.chaekmeokja.book.application.NewBook;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.PageRequest;
@@ -28,10 +30,13 @@ class BookController {
 
 	private final BookService bookService;
 
+	private final BookSearchService bookSearchService;
+
 	private final PolicyProperties policies;
 
-	BookController(BookService bookService, PolicyProperties policies) {
+	BookController(BookService bookService, BookSearchService bookSearchService, PolicyProperties policies) {
 		this.bookService = bookService;
+		this.bookSearchService = bookSearchService;
 		this.policies = policies;
 	}
 
@@ -39,7 +44,14 @@ class BookController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	BookResponse add(Principal principal, @RequestBody AddBookRequest request) {
-		return BookResponse.from(bookService.add(principal.getName(), request.title(), request.author()));
+		return BookResponse.from(bookService.add(principal.getName(), new NewBook(request.title(), request.author(),
+				request.isbn(), request.publisher(), request.coverUrl())));
+	}
+
+	/** 책 찾기(카카오). 제목으로 찾아 고를 책을 준다. 키가 없거나 카카오가 실패하면 503 BOOK_SEARCH_UNAVAILABLE */
+	@GetMapping("/search")
+	BookSearchResponse search(Principal principal, @RequestParam(required = false) String query) {
+		return BookSearchResponse.from(bookSearchService.search(principal.getName(), query));
 	}
 
 	/** LIB-01. limit은 숫자가 아니어도 422로 답하려고 문자열로 받는다 */

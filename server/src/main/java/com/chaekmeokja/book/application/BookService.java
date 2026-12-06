@@ -68,13 +68,19 @@ public class BookService {
 	/**
 	 * 같은 책(비교용 키가 같은 책)이 이미 있으면 409 BOOK_DUPLICATE와 그 책 ID. 동시에 와도 유일 인덱스가 하나만 넣는다.
 	 *
-	 * @throws BusinessException 제목·저자가 틀리면 422 VALIDATION_FAILED(아무것도 넣지 않는다)
+	 * 책 찾기로 고른 책이면 ISBN·출판사·표지 주소도 함께 둔다(모두 선택). 같은 책 비교에는 쓰지 않는다.
+	 *
+	 * @throws BusinessException 칸이 틀리면 422 VALIDATION_FAILED(아무것도 넣지 않는다)
 	 */
 	@Transactional
-	public BookSummary add(String userPublicId, String title, String author) {
+	public BookSummary add(String userPublicId, NewBook book) {
 		Map<String, String> invalid = new LinkedHashMap<>();
-		String cleanTitle = BookText.title(title, policies.bookTitleMaxLength(), invalid);
-		String cleanAuthor = BookText.author(author, policies.bookAuthorMaxLength(), invalid);
+		String cleanTitle = BookText.title(book.title(), policies.bookTitleMaxLength(), invalid);
+		String cleanAuthor = BookText.author(book.author(), policies.bookAuthorMaxLength(), invalid);
+		String isbn = BookText.optional("isbn", "ISBN", book.isbn(), policies.bookIsbnMaxLength(), invalid);
+		String publisher = BookText.optional("publisher", "출판사", book.publisher(), policies.bookPublisherMaxLength(),
+				invalid);
+		String coverUrl = BookText.coverUrl(book.coverUrl(), policies.bookCoverUrlMaxLength(), invalid);
 		if (!invalid.isEmpty()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
 		}
@@ -82,7 +88,8 @@ public class BookService {
 		String titleKey = BookKey.of(cleanTitle);
 		String authorKey = BookKey.of(cleanAuthor);
 		String publicId = ids.generate(IdPrefix.BOOK);
-		if (books.insertIfAbsent(publicId, userId, cleanTitle, cleanAuthor, titleKey, authorKey, clock.instant()) == 0) {
+		if (books.insertIfAbsent(publicId, userId, cleanTitle, cleanAuthor, titleKey, authorKey, coverUrl, isbn, publisher,
+				clock.instant()) == 0) {
 			// 넣지 못했으면 같은 책이 이미 커밋돼 있다(READ COMMITTED라 이 문장에서 보인다)
 			throw books.findByUserIdAndTitleKeyAndAuthorKey(userId, titleKey, authorKey)
 				.map(BookService::duplicate)

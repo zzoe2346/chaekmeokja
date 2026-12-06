@@ -82,13 +82,13 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 
 	}
 
-	/** 책 한 권의 모양({@code GET /books}의 항목과 같다) */
+	/** 책 한 권의 모양({@code GET /books}의 항목과 같다). {@code coverUrl}은 있을 때만 내보낸다 */
 	record ReadingBook(String id, String title, @Nullable String author, String status, int highlightCount, @Nullable Instant lastReadAt,
-			Instant createdAt) {
+			Instant createdAt, @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String coverUrl) {
 
 		static ReadingBook from(BookSummary book, int highlightCount) {
 			return new ReadingBook(book.id(), book.title(), book.author(), book.status(), highlightCount, book.lastReadAt(),
-					book.createdAt());
+					book.createdAt(), book.coverUrl());
 		}
 
 	}

@@ -336,7 +336,7 @@ private struct HomeHero: View {
             Button {
                 model.openBook(id: book.id)
             } label: {
-                BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex)
+                BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverUrl)
                     .dsShadow(DSShadow.cover)
             }
             .buttonStyle(.plain)

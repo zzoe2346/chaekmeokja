@@ -83,6 +83,21 @@ public abstract class AcceptanceTest {
 		FakeApns.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
 	}
 
+	/**
+	 * 카카오 책 검색: 실제 카카오에 갈 수 없어 {@link FakeKakaoBooks}(HTTP 서버)로 주소와 가짜 키를 돌린다. 모든 컨텍스트가 같은 가짜를
+	 * 써서 컨텍스트가 늘지 않는다. 개발자 환경의 실제 키({@code KAKAO_REST_API_KEY})도 끼지 않는다.
+	 */
+	@DynamicPropertySource
+	static void fakeKakaoBooks(DynamicPropertyRegistry registry) {
+		FakeKakaoBooks.shared().serverProperties().forEach((key, value) -> registry.add(key, () -> value));
+	}
+
+	/** 가짜 카카오의 답과 기록을 테스트마다 지운다 */
+	@BeforeEach
+	void resetFakeKakaoBooks() {
+		FakeKakaoBooks.shared().reset();
+	}
+
 	/** 가짜 APNs의 응답 모드와 기록을 테스트마다 지운다 */
 	@BeforeEach
 	void resetFakeApns() {

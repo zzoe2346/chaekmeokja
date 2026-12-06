@@ -108,8 +108,10 @@ struct ShelfView: View {
         VStack(spacing: DSSpacing.s2) {
             VStack(spacing: 0) {
                 grid(books) { book in
-                    BookCover(title: book.title, paletteIndex: BookCoverPalette.index(for: book.id))
-                        .dsShadow(DSShadow.shelfBook)
+                    BookCover(
+                        title: book.title, paletteIndex: BookCoverPalette.index(for: book.id), imageURL: book.coverUrl
+                    )
+                    .dsShadow(DSShadow.shelfBook)
                 }
                 .padding(.horizontal, DSSpacing.s2)
                 BookShelfPlank()

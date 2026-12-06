@@ -45,6 +45,7 @@ struct ChaekmeokjaApp: App {
             libraryAPI: service,
             booksAPI: service,
             bookAddAPI: service,
+            bookSearchAPI: service,
             highlightsAPI: service,
             allBooksAPI: service,
             highlightDetailAPI: service,

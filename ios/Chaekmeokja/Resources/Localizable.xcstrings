@@ -3246,6 +3246,17 @@
         }
       }
     },
+    "library.add.searchHeader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색한 책"
+          }
+        }
+      }
+    },
     "library.add.titleCounter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5380,17 +5391,6 @@
         }
       }
     },
-    "shelf.bookLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, 문장 %2$lld개"
-          }
-        }
-      }
-    },
     "shelf.addBook" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5398,6 +5398,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "책 추가"
+          }
+        }
+      }
+    },
+    "shelf.bookLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, 문장 %2$lld개"
           }
         }
       }

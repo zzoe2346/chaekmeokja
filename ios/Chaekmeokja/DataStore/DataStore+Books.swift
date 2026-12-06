@@ -118,7 +118,7 @@ extension DataStore {
         let lastReadAt = books[detail.id]?.lastReadAt
         books[detail.id] = Book(
             id: detail.id, title: detail.title, author: detail.author, highlightCount: detail.highlightCount,
-            lastReadAt: lastReadAt)
+            lastReadAt: lastReadAt, coverUrl: detail.coverUrl ?? books[detail.id]?.coverUrl)
     }
 
     /// 그 책 문장의 책 제목을 고친다. 고치기 전에 시작한 문장 받기가 옛 제목으로 덮지 않게 번호를 적는다.

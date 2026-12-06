@@ -36,6 +36,7 @@ final class ShelfModel {
     private let bookAddAPI: any BookAddAPI
     private let bookTitleMaxLength: Int?
     private let bookAuthorMaxLength: Int?
+    private let bookSearchAPI: (any BookSearchAPI)?
 
     /// 책 추가 시트(S04). 위 + 버튼이 연다. 책만 더하고 독서는 시작하지 않는다.
     var isBookAddPresented = false
@@ -47,8 +48,10 @@ final class ShelfModel {
         store: DataStore,
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         bookTitleMaxLength: Int? = nil,
-        bookAuthorMaxLength: Int? = nil
+        bookAuthorMaxLength: Int? = nil,
+        bookSearchAPI: (any BookSearchAPI)? = nil
     ) {
+        self.bookSearchAPI = bookSearchAPI
         self.store = store
         self.bookAddAPI = bookAddAPI
         self.bookTitleMaxLength = bookTitleMaxLength
@@ -170,7 +173,8 @@ final class ShelfModel {
             titleMaxLength: bookTitleMaxLength,
             authorMaxLength: bookAuthorMaxLength,
             onAdded: { [weak self] in self?.bookAdded() },
-            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) }
+            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
+            bookSearchAPI: bookSearchAPI
         )
         isBookAddPresented = true
     }

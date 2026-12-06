@@ -45,6 +45,13 @@ public class Book {
 
 	private Instant lastReadAt;
 
+	/** 책 찾기에서 고른 책의 표지 주소(https). 직접 입력한 책은 {@code null} */
+	private String coverUrl;
+
+	private String isbn;
+
+	private String publisher;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -119,6 +126,21 @@ public class Book {
 	/** 아직 읽기 시작하지 않았으면 {@code null} */
 	public Instant lastReadAt() {
 		return lastReadAt;
+	}
+
+	/** 없으면 {@code null} */
+	public String coverUrl() {
+		return coverUrl;
+	}
+
+	/** 없으면 {@code null} */
+	public String isbn() {
+		return isbn;
+	}
+
+	/** 없으면 {@code null} */
+	public String publisher() {
+		return publisher;
 	}
 
 	public Instant createdAt() {

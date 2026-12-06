@@ -28,11 +28,14 @@ public struct BookDetail: Sendable, Equatable, Codable {
     /// 이 책의 세션 전체 수. `sessions`는 최근 몇 번만 온다.
     public var sessionTotal: Int
     public var sessions: [BookSession]
+    /// 표지 그림 주소. 옛 서버·옛 캐시와 직접 넣은 책은 nil(색 표지).
+    public var coverUrl: URL?
 
     public init(
         id: String, title: String, author: String?, status: BookStatus, highlightCount: Int, actionCount: Int,
-        sessionTotal: Int, sessions: [BookSession]
+        sessionTotal: Int, sessions: [BookSession], coverUrl: URL? = nil
     ) {
+        self.coverUrl = coverUrl
         self.id = id
         self.title = title
         self.author = author

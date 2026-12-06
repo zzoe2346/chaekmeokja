@@ -1,6 +1,8 @@
 import SwiftUI
+import UIKit
 
-/// 책 제목으로 만든 색 표지. 표지 사진은 쓰지 않는다. 색은 `BookCoverPalette`에서 책마다 늘 같다.
+/// 책 표지. 기본은 책 제목으로 만든 색 표지이고, 색은 `BookCoverPalette`에서 책마다 늘 같다.
+/// `imageURL`(책 검색으로 넣은 책의 표지 그림)이 있으면 그림을 받아 덮는다. 받기 전과 받지 못하면 색 표지 그대로다.
 public struct BookCover: View {
     /// 표지 크기. 큰 것(`.l`)은 서재 읽고 있는 책 칸, 중간(`.m`)은 독서 중 위 표지(SEO-232),
     /// 작은 것(`.s`)은 책 줄 앞(책 고르기, 책 거르기, 다 읽은 책, 같은 책 안내).
@@ -93,16 +95,20 @@ public struct BookCover: View {
     let size: Size
     let title: String
     let paletteIndex: Int
+    let imageURL: URL?
+    @State private var picture: UIImage?
 
-    public init(_ size: Size = .l, title: String, paletteIndex: Int) {
+    public init(_ size: Size = .l, title: String, paletteIndex: Int, imageURL: URL? = nil) {
         self.size = size
         self.title = title
         self.paletteIndex = paletteIndex
+        self.imageURL = imageURL
+        _picture = State(initialValue: imageURL.flatMap(CoverImageStore.cached))
     }
 
     public var body: some View {
         Group {
-            if size.showsTitle {
+            if size.showsTitle, picture == nil {
                 Text(title)
                     .font(size.titleFont)
                     .foregroundStyle(.white)
@@ -120,9 +126,24 @@ public struct BookCover: View {
         .background(alignment: .leading) {
             ZStack(alignment: .leading) {
                 BookCoverPalette.color(at: paletteIndex)
+                if let picture {
+                    Image(uiImage: picture)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                }
                 DSColor.coverSpine.frame(width: size.spineShade)
             }
             .clipShape(shape)
+        }
+        .dsAnimation(value: picture != nil)
+        .task(id: imageURL) {
+            guard let imageURL else {
+                picture = nil
+                return
+            }
+            if let loaded = await CoverImageStore.image(for: imageURL) { picture = loaded }
         }
     }
 
@@ -130,5 +151,47 @@ public struct BookCover: View {
         UnevenRoundedRectangle(
             topLeadingRadius: size.spineRadius, bottomLeadingRadius: size.spineRadius,
             bottomTrailingRadius: size.edgeRadius, topTrailingRadius: size.edgeRadius)
+    }
+}
+
+/// 책 표지 그림을 받아 기기에 둔다. 서버는 그림 주소만 갖고, 그림은 앱이 처음 볼 때 한 번 받는다.
+/// 디스크 캐시(앱 Caches 폴더, iOS가 공간이 모자라면 지울 수 있다)와 메모리 캐시를 함께 쓴다.
+/// 지워져도 서버에 주소가 있으니 다시 받는다. `https`만 받는다.
+public enum CoverImageStore {
+    /// 디스크 캐시 크기.
+    static let diskCapacity = 100 * 1024 * 1024
+
+    private static let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("CoverImages", isDirectory: true)
+        config.urlCache = URLCache(memoryCapacity: 0, diskCapacity: diskCapacity, directory: directory)
+        config.requestCachePolicy = .returnCacheDataElseLoad
+        config.timeoutIntervalForRequest = 15
+        return URLSession(configuration: config)
+    }()
+
+    private nonisolated(unsafe) static let memory: NSCache<NSURL, UIImage> = {
+        let cache = NSCache<NSURL, UIImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+
+    /// 이미 받아 메모리에 있는 그림. 화면이 처음 그릴 때 색 표지가 번쩍이지 않게 쓴다.
+    public static func cached(_ url: URL) -> UIImage? {
+        memory.object(forKey: url as NSURL)
+    }
+
+    /// 그림을 받는다. 디스크 캐시에 있으면 받지 않는다. 받지 못하면 nil(색 표지가 남는다).
+    public static func image(for url: URL) async -> UIImage? {
+        if let cached = cached(url) { return cached }
+        guard url.scheme == "https" else { return nil }
+        let request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad)
+        guard let (data, response) = try? await session.data(for: request),
+            (response as? HTTPURLResponse)?.statusCode == 200,
+            let image = UIImage(data: data)
+        else { return nil }
+        memory.setObject(image, forKey: url as NSURL)
+        return image
     }
 }

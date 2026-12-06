@@ -307,6 +307,32 @@ paths:
       - bearerAuth: []
       tags:
       - book-controller
+  /books/search:
+    get:
+      operationId: bookSearch
+      parameters:
+      - in: query
+        name: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookSearchResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - book-controller
   /books/{bookId}:
     delete:
       operationId: bookDelete
@@ -1307,6 +1333,12 @@ components:
       properties:
         author:
           type: string
+        coverUrl:
+          type: string
+        isbn:
+          type: string
+        publisher:
+          type: string
         title:
           type: string
     AgreementRequest:
@@ -1334,6 +1366,8 @@ components:
       properties:
         agreements:
           $ref: "#/components/schemas/AppConfigResponseAgreements"
+        bookSearchEnabled:
+          type: boolean
         latestVersion:
           type: string
         minSupportedVersion:
@@ -1455,6 +1489,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -1520,6 +1556,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -1544,6 +1582,33 @@ components:
       - id
       - lastReadAt
       - status
+      - title
+    BookSearchResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookSearchResponseItem"
+      required:
+      - items
+    BookSearchResponseItem:
+      type: object
+      properties:
+        authors:
+          type: array
+          items:
+            type: string
+        coverUrl:
+          type: string
+        isbn:
+          type: string
+        publisher:
+          type: string
+        title:
+          type: string
+      required:
+      - authors
       - title
     ClientOcr:
       type: object
@@ -2118,6 +2183,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time

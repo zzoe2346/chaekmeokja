@@ -39,6 +39,12 @@ public record PolicyProperties(
 		@Positive int deletionReasonMaxLength, // SET-05, 계정 삭제 사유 text 최대 글자 수
 		@Positive int bookTitleMaxLength, // LIB-03, 한글 한 글자를 1자로
 		@Positive int bookAuthorMaxLength, // LIB-03
+		@Positive int bookIsbnMaxLength, // 책 찾기에서 고른 책의 ISBN 최대 글자 수. 앱에 내려주지 않는다
+		@Positive int bookPublisherMaxLength, // 책 찾기에서 고른 책의 출판사 최대 글자 수. 앱에 내려주지 않는다
+		@Positive int bookCoverUrlMaxLength, // 표지 주소 최대 글자 수. 앱에 내려주지 않는다
+		@Positive int bookSearchQueryMaxLength, // 책 찾기 검색어 최대 글자 수. 앱에 내려주지 않는다
+		@Positive int bookSearchResultLimit, // 책 찾기 결과 최대 수. 앱에 내려주지 않는다
+		@Positive int bookSearchPerMinute, // 책 찾기 사용자당 1분 호출 수(서버 한 대 기준). 앱에 내려주지 않는다
 		@Positive int pageDefaultLimit, // 목록 limit을 보내지 않았을 때, 앱에 내려주지 않는다
 		@Positive int pageMaxLimit, // 목록 limit 최대값, 앱에 내려주지 않는다
 		@Positive int libraryReadingBooksLimit, // LIB-01, 서재 홈의 읽는 책 최대 권수

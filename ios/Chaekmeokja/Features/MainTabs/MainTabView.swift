@@ -67,6 +67,7 @@ struct MainTabView: View {
                     bookAddAPI: appModel.bookAddAPI,
                     bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
                     bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,
+                    bookSearchAPI: appModel.bookSearch,
                     openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) },
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) },
@@ -80,7 +81,8 @@ struct MainTabView: View {
                     store: dataStore,
                     bookAddAPI: appModel.bookAddAPI,
                     bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
-                    bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength
+                    bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength,
+                    bookSearchAPI: appModel.bookSearch
                 )
             )
         case .highlights:
