@@ -22,6 +22,8 @@
         case highlights
         /// 해보기 탭(S14)
         case actions
+        /// 기록 탭 시제품(시안 고르기)
+        case stats
         /// 책 상세(S15)
         case book
         /// 문장 상세(S13)

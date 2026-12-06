@@ -75,6 +75,8 @@
                 appModel.selectedTab = .library
             case .actions:
                 appModel.selectedTab = .actions
+            case .stats:
+                appModel.selectedTab = .stats
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
             case .actionSuggest:
@@ -200,7 +202,7 @@
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
-            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions,
+            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions, .stats,
                 .reviewCard,
                 .actionSuggest, .summary, .reading, .review, .launching:
                 .root
