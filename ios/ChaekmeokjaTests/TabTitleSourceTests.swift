@@ -12,7 +12,7 @@ struct TabTitleSourceTests {
     func threeTabsUseTextOnlyTabTitle() throws {
         let symbols = try MovedCopy.symbolValues()
         for (path, expected) in [
-            (Self.libraryView, "서재"), (Self.mySentencesView, "내 문장"), (Self.actionListView, "해보기"),
+            (Self.libraryView, "서재"), (Self.mySentencesView, "문장"), (Self.actionListView, "해보기"),
         ] {
             let source = try MovedCopy.code(path)
             #expect(MovedCopy.count(of: ".tabTitle(", in: source) == 1, "\(path)")
