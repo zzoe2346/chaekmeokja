@@ -16,6 +16,10 @@
         case uploading
         /// 사진 둘 다 읽는 중.
         case allDigesting
+        /// 사진 둘 다 AI 추천을 받기 전. "AI 추천 받기"를 누르면 약 2초 뒤 추천 둘이 온다.
+        case recommendButton
+        /// `recommendButton`과 같고, 화면이 열린 3초 뒤 첫 사진을 스스로 누른 것처럼 한다(녹화용).
+        case recommendButtonAuto
 
         // 서재
         /// 책이 없는 서재.

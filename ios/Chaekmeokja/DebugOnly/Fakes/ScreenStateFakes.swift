@@ -169,6 +169,104 @@ enum ScreenStateFixtures {
     }
 }
 
+/// `-state recommendButton`·`recommendButtonAuto`: AI 추천을 버튼으로 받는 가짜 서버. 사진 둘 다 추천을 받기 전(`none`).
+/// 받기를 누르면 고르는 중(`pending`)이고, 누른 지 `delay` 뒤 추천 둘(6번, 8번)이 온다. 고르는 동안 다시 받기 간격을 준다.
+/// `autoAfter`가 있으면 처음 받은 때부터 그만큼 뒤에 첫 사진을 스스로 누른 것처럼 한다(녹화용, 누르지 않아도 흐름이 보인다).
+final class ScreenRecommendServer: ReviewAPI, ReviewRecommendAPI, ReviewSentencesAPI, Sendable {
+    private struct State {
+        var openedAt: Date?
+        var requestedAt: [String: Date] = [:]
+    }
+
+    static let recommendedIdx = [6, 8]
+    private static let pollAfterMs = 500
+
+    private let state = Mutex(State())
+    private let delay: TimeInterval
+    private let autoAfter: TimeInterval?
+    private let now: @Sendable () -> Date
+
+    init(delay: TimeInterval = 2, autoAfter: TimeInterval? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
+        self.delay = delay
+        self.autoAfter = autoAfter
+        self.now = now
+    }
+
+    func review(sessionId: String, ifNoneMatch: String?) async throws -> ReviewFetch {
+        let time = now()
+        let requested = state.withLock { state in
+            let opened = state.openedAt ?? time
+            state.openedAt = opened
+            if let autoAfter, state.requestedAt["ph_1"] == nil, time.timeIntervalSince(opened) >= autoAfter {
+                state.requestedAt["ph_1"] = opened.addingTimeInterval(autoAfter)
+            }
+            return state.requestedAt
+        }
+        let pages: [(id: String, page: Int, marked: ClosedRange<Int>)] = [
+            ("ph_1", 132, 3...4), ("ph_2", 133, 1...1),
+        ]
+        let photos = pages.enumerated().map { offset, photo in
+            Self.photo(
+                photo.id, shotOrder: offset + 1, page: photo.page, marked: photo.marked,
+                recommendation: recommendation(requestedAt: requested[photo.id], time: time))
+        }
+        // 고르는 중이거나 스스로 누를 때를 기다리는 동안 다시 받게 한다.
+        let waiting = autoAfter != nil && requested["ph_1"] == nil
+        let pending = photos.contains { $0.recommendation == .pending }
+        let review = SessionReview(
+            sessionId: sessionId, status: "reviewing", photos: photos,
+            progress: ReviewProgress(ready: photos.count, total: photos.count),
+            pollAfterMs: pending || waiting ? Self.pollAfterMs : nil)
+        return .fresh(review, etag: nil)
+    }
+
+    func requestRecommendation(sessionId: String, photoId: String) async throws -> ReviewRecommendation {
+        let time = now()
+        let requestedAt = state.withLock { state in
+            let at = state.requestedAt[photoId] ?? time
+            state.requestedAt[photoId] = at
+            return at
+        }
+        return recommendation(requestedAt: requestedAt, time: time)
+    }
+
+    func sentences(photoId: String) async throws -> [ReviewSentence] {
+        let requestedAt = state.withLock { $0.requestedAt[photoId] }
+        let done = recommendation(requestedAt: requestedAt, time: now()) == .done
+        let marked = photoId == "ph_2" ? 1...1 : 3...4
+        return SessionScreenFixtures.sentences.map {
+            ReviewSentence(
+                idx: $0.idx, text: $0.text, marked: marked.contains($0.idx),
+                recommended: done && Self.recommendedIdx.contains($0.idx))
+        }
+    }
+
+    private func recommendation(requestedAt: Date?, time: Date) -> ReviewRecommendation {
+        guard let requestedAt else { return .none }
+        return time.timeIntervalSince(requestedAt) >= delay ? .done : .pending
+    }
+
+    private static func photo(
+        _ photoId: String, shotOrder: Int, page: Int, marked: ClosedRange<Int>, recommendation: ReviewRecommendation
+    ) -> ReviewPhoto {
+        let sentences = SessionScreenFixtures.sentences
+        let markedText = sentences.filter { marked.contains($0.idx) }.map(\.text).joined(separator: " ")
+        let recommended =
+            recommendation == .done
+            ? recommendedIdx.map { ReviewRecommended(start: $0, end: $0, text: sentences[$0 - 1].text) } : []
+        return ReviewPhoto(
+            photoId: photoId, shotOrder: shotOrder, status: .ready, pageNumber: page,
+            sentenceCount: sentences.count,
+            otherSentenceCount: sentences.count - marked.count - recommended.count,
+            marked: [
+                ReviewMarked(
+                    start: marked.lowerBound, end: marked.upperBound, text: markedText, markType: "highlighter")
+            ],
+            recommended: recommended,
+            recommendation: recommendation)
+    }
+}
+
 /// `-state deleteFailed`·`cancelFailed`·`failed`의 실패 응답(SEO-230). 부르면 늘 500을 던진다.
 enum ScreenFailure {
     static let server = APIError.server(status: 500, code: "INTERNAL", message: "fake-server-error")

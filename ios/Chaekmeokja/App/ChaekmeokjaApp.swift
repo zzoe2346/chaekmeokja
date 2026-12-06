@@ -69,6 +69,7 @@ struct ChaekmeokjaApp: App {
             reviewAPI: service,
             reviewSentencesAPI: service,
             reviewSaveAPI: service,
+            reviewRecommendAPI: service,
             settingsAPI: service,
             deviceUnregisterAPI: service,
             accountDeleteAPI: service,

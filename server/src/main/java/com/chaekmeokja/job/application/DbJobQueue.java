@@ -37,6 +37,12 @@ class DbJobQueue implements JobQueue {
 
 	@Override
 	@Transactional(propagation = Propagation.MANDATORY)
+	public void enqueueRankPhoto(long imageId) {
+		jobs.insertRankPhoto(imageId, clock.instant());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
 	public void cancelFor(Collection<Long> imageIds) {
 		if (!imageIds.isEmpty()) {
 			jobs.deleteByImageIds(imageIds);

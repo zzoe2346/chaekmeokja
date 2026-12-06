@@ -266,8 +266,10 @@ struct ReviewView: View {
                             ? String(localized: .reviewKeySentencesTitle)
                             : String(localized: .reviewMarkedSentencesTitle)
                     ).dsTextStyle(.itemTitle)
+                    // AI 추천 자리. 누를 때만 고른다. 고르는 동안 한 줄, 도착하면 흐려지며 사라지고 카드가 차례로 나타난다.
+                    recommendSlot
                     let rows = model.rows
-                    if rows.isEmpty {
+                    if rows.isEmpty && model.recommendSlot != .pending {
                         // 표시도 추천도 없는 페이지. 제목 아래가 비지 않게 갈 길을 알린다(QA7-04).
                         Text(
                             photo.otherSentenceCount > 0
@@ -314,12 +316,56 @@ struct ReviewView: View {
             .dsAnimation(value: model.rows)
             .dsAnimation(value: model.pageRows)
             .dsAnimation(value: model.isShowingOtherSentences)
+            .dsAnimation(value: model.recommendSlot)
+            .dsAnimation(value: model.recommendError)
             .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
             // 나갔다 다시 들어오면 고른 다른 문장의 글이 없다. 문장을 받아 채운다.
             .task(id: "\(photo.photoId)-\(model.needsSentenceTexts)") {
                 if model.needsSentenceTexts { await model.loadSentences() }
             }
+            // 막 도착한 추천 카드를 하나씩 드러낸다.
+            .task(id: model.revealingPhotoId) { await model.revealArrivedRecommendations() }
         }
+    }
+
+    /// 문장 목록 위 AI 추천 자리: 받기 버튼, 고르는 중 줄, 찾지 못함 글자, 받기 실패 문구.
+    @ViewBuilder
+    private var recommendSlot: some View {
+        switch model.recommendSlot {
+        case .button:
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                Button {
+                    Task { await model.requestRecommendation() }
+                } label: {
+                    Label(String(localized: .reviewRecommendButton), systemImage: "sparkles")
+                }
+                .dsCapsule()
+                if let error = model.recommendError {
+                    DSInlineError(error)
+                }
+            }
+            .transition(DSTransition.fade)
+        case .pending:
+            recommendPendingRow
+                .transition(DSTransition.fade)
+        case .notFound:
+            Text(.reviewRecommendNotFound)
+                .dsTextStyle(.note)
+                .foregroundStyle(DSColor.inkSecondary)
+                .transition(DSTransition.fade)
+        case .hidden:
+            EmptyView()
+        }
+    }
+
+    /// AI 추천을 고르는 중인 자리 표시 줄. 읽는 중 줄과 같은 모양(작은 돌림표와 글자).
+    private var recommendPendingRow: some View {
+        HStack(spacing: DSSpacing.s2) {
+            ProgressView().controlSize(.small)
+            Text(.reviewRecommendPending).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+        }
+        .padding(.vertical, DSSpacing.s2)
+        .accessibilityElement(children: .combine)
     }
 
     private func editManualText(at index: Int, _ text: String) {

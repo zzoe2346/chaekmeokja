@@ -37,6 +37,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
@@ -276,6 +277,16 @@ public class PhotoService implements Photos {
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
+	public String requestRecommendation(long imageId) {
+		if (images.markRankPending(imageId, clock.instant()) == 1) {
+			jobs.enqueueRankPhoto(imageId);
+			return "pending";
+		}
+		return images.rankStatus(imageId);
+	}
+
+	@Override
 	@Transactional
 	public void changePageNumber(long userId, String photoPublicId, Integer pageNumber) {
 		images.findOwnedForUpdate(photoPublicId, userId)
@@ -317,7 +328,7 @@ public class PhotoService implements Photos {
 
 	static PhotoRef ref(PageImage image) {
 		return new PhotoRef(image.id(), image.publicId(), image.sessionId(), image.shotOrder(), image.pageNumber(),
-				image.status().value());
+				image.status().value(), image.rankStatus());
 	}
 
 	private PhotoView view(PageImage image) {

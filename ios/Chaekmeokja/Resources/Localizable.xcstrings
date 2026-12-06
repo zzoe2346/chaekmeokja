@@ -4599,6 +4599,39 @@
         }
       }
     },
+    "review.recommendButton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 추천 받기"
+          }
+        }
+      }
+    },
+    "review.recommendNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천할 문장을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "review.recommendPending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 추천을 고르는 중"
+          }
+        }
+      }
+    },
     "review.retake" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.chaekmeokja.review.application.CompleteView;
 import com.chaekmeokja.review.application.DraftView;
+import com.chaekmeokja.review.application.RecommendationView;
 import com.chaekmeokja.review.application.ReviewService;
 import com.chaekmeokja.review.application.ReviewView;
 import com.chaekmeokja.review.application.SentencesView;
@@ -49,6 +50,16 @@ class ReviewController {
 			return null;
 		}
 		return ResponseEntity.ok().eTag(etag).body(view);
+	}
+
+	/**
+	 * AI 추천 받기. 200 + 지금 추천 상태({@code pending}, 이미 끝났으면 {@code done}). 여러 번 불러도 작업은 하나다. 결과는 조회의
+	 * {@code recommended}로 온다({@code pollAfterMs}로 다시 부른다)
+	 */
+	@PostMapping("/sessions/{sessionId}/review/photos/{photoId}/recommendation")
+	RecommendationView requestRecommendation(Principal principal, @PathVariable String sessionId,
+			@PathVariable String photoId) {
+		return reviewService.requestRecommendation(principal.getName(), sessionId, photoId);
 	}
 
 	/** REV-04·05·10·13. 200 + 저장한 선택 */

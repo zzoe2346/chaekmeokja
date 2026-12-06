@@ -45,6 +45,8 @@
             .init(group: "되짚어 보기", title: "못 읽음 섞임", screen: .review, state: .lowOcr),
             .init(group: "되짚어 보기", title: "올리는 중 2장", screen: .review, state: .uploading),
             .init(group: "되짚어 보기", title: "모두 읽는 중", screen: .review, state: .allDigesting),
+            .init(group: "되짚어 보기", title: "AI 추천 받기", screen: .review, state: .recommendButton),
+            .init(group: "되짚어 보기", title: "AI 추천 스스로 받기", screen: .review, state: .recommendButtonAuto),
 
             .init(group: "서재", title: "책 있음", screen: .library),
             .init(group: "서재", title: "빈 서재", screen: .library, state: .empty),

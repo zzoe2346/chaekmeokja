@@ -20,6 +20,12 @@ public interface JobQueue {
 	 */
 	void enqueueEmbedHighlight(long highlightId);
 
+	/**
+	 * 그 사진의 {@code rank_photo} 작업(AI 추천 순위)을 넣는다({@code queued}, {@code attempts = 0}, {@code run_after = 지금}).
+	 * 이미 있으면 처음 대기로 되돌린다(사진당 하나).
+	 */
+	void enqueueRankPhoto(long imageId);
+
 	/** 그 사진들의 작업을 모두 지운다. 분석 중이었으면 워커의 쓰기가 0행으로 버려진다(ADR 0011) */
 	void cancelFor(Collection<Long> imageIds);
 
