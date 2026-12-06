@@ -286,7 +286,7 @@ private struct HomeHero: View {
                 emptyCover(ink: inkSecondary)
                     .padding(.top, DSSpacing.s1)
                 Text(card.title)
-                    .dsTextStyle(.tabTitle)
+                    .dsTextStyle(.coverTitle)
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, DSSpacing.s5)
@@ -344,7 +344,7 @@ private struct HomeHero: View {
             .padding(.top, DSSpacing.s1)
             VStack(spacing: DSSpacing.s1) {
                 Text(book.title)
-                    .dsTextStyle(.tabTitle)
+                    .dsTextStyle(.coverTitle)
                     .foregroundStyle(BookCoverPalette.heroInk(at: book.paletteIndex))
                     .multilineTextAlignment(.center)
                 Text(book.statsText)

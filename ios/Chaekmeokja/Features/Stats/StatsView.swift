@@ -30,25 +30,30 @@ private struct StatsContent: View {
     let model: StatsModel
 
     var body: some View {
-        switch model.phase {
-        case .failed, .notFound:
-            LoadFailedState(title: String(localized: .statsLoadFailed)) { Task { await model.retry() } }
-        case .loading:
-            DSLoadingState()
-        case .loaded:
-            ScrollView {
-                VStack(spacing: 0) {
-                    StatsHeader(model: model)
-                    cards
-                        .padding(.horizontal, DSSpacing.s4)
-                        .padding(.top, DSSpacing.s4)
-                        .padding(.bottom, DSSpacing.s6)
-                        .opacity(model.isSwitching ? 0.5 : 1)
+        Group {
+            switch model.phase {
+            case .failed, .notFound:
+                LoadFailedState(title: String(localized: .statsLoadFailed)) { Task { await model.retry() } }
+            case .loading:
+                DSLoadingState()
+            case .loaded:
+                ScrollView {
+                    VStack(spacing: 0) {
+                        StatsHeader(model: model)
+                        cards
+                            .padding(.horizontal, DSSpacing.s4)
+                            .padding(.top, DSSpacing.s4)
+                            .padding(.bottom, DSSpacing.s6)
+                            .opacity(model.isSwitching ? 0.5 : 1)
+                    }
+                    .dsAnimation(value: model.stats)
                 }
-                .dsAnimation(value: model.stats)
             }
-            .background(DSColor.bg)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.bg)
+        // 윗줄(기록, 달 옮기기)은 다른 탭의 큰 제목처럼 제자리에 있고, 큰 숫자와 선만 그 아래로 스크롤된다.
+        .safeAreaInset(edge: .top, spacing: 0) { StatsTopBar(model: model) }
     }
 
     private var cards: some View {
@@ -78,16 +83,10 @@ private struct StatsHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            HStack {
-                Text(.statsTitle).dsTextStyle(.tabTitle)
-                Spacer()
-                StatsMonthSwitcher(model: model)
-            }
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                 Text(verbatim: "\(model.stats?.sentenceCount ?? 0)").dsTextStyle(.wrapHero)
                 Text(.statsHeaderSentences).dsTextStyle(.wrapTitle)
             }
-            .padding(.top, DSSpacing.s2)
             Text(model.summaryText)
                 .dsTextStyle(.note)
                 .foregroundStyle(DSColor.wrapOnDark.opacity(0.75))
@@ -110,6 +109,26 @@ private struct StatsHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // 검은 면을 위로 길게 깔아 상태 표시줄 밑과 당겨 내렸을 때도 검게 보이게 한다. 머리와 함께 스크롤된다.
         .background { DSColor.ink.padding(.top, StatsLayout.headerBleedTop) }
+        .environment(\.colorScheme, .light)
+    }
+}
+
+/// 고정 윗줄. 다른 탭 큰 제목과 같은 높이(44)에 "기록"과 달 옮기기를 둔다. 검은 면은 상태 표시줄까지 덮는다.
+private struct StatsTopBar: View {
+    let model: StatsModel
+
+    var body: some View {
+        HStack {
+            Text(.statsTitle).dsTextStyle(.tabTitle).accessibilityAddTraits(.isHeader)
+            Spacer()
+            if model.phase == .loaded {
+                StatsMonthSwitcher(model: model)
+            }
+        }
+        .foregroundStyle(DSColor.wrapOnDark)
+        .padding(.horizontal, DSSpacing.s4)
+        .frame(height: DSSpacing.tapMin)
+        .background { DSColor.ink.ignoresSafeArea(edges: .top) }
         .environment(\.colorScheme, .light)
     }
 }

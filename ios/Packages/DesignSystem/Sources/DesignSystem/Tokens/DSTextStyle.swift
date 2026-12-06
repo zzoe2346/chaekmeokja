@@ -2,14 +2,17 @@ import SwiftUI
 
 /// 글자 역할. 화면은 `.font(...)`로 글꼴을 고르지 않고 `.dsTextStyle(_:)`로 역할을 쓴다(`FontSourceTests`).
 /// 역할의 글꼴은 그 역할로 묶인 화면 글꼴 중 가장 많이 쓰던 것이다(SEO-202). 큰 제목만 본명조 SemiBold로, 크기는 시스템 큰 제목(34)에 맞춘다(SEO-227).
-/// 탭 윗줄 제목은 같은 본명조를 24로 줄여 쓴다(SEO-252).
+/// 탭 윗줄 제목은 본명조 900을 24로 쓴다. 홈의 앱 이름(`AppWordmark`)과 같은 굵기다(SEO-252).
 /// 문장 본문은 `.sentenceStyle(...)`를 쓴다.
 /// 아무 역할도 붙이지 않은 글은 시스템 기본(`.body`)이다.
 public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     /// 큰 제목. 로그인의 앱 이름, 독서 요약 제목. 본명조 SemiBold, 시스템 큰 제목과 같은 크기.
     case brandTitle
-    /// 탭 제목. 서재, 내 문장, 해보기 윗줄 왼쪽 제목(SEO-252). 본명조 SemiBold 24, 글자 크기 설정은 `title2`를 따른다.
+    /// 탭 제목. 서재, 문장, 해보기, 기록 윗줄 왼쪽 제목(SEO-252). 본명조 900 24, 글자 크기 설정은 `title2`를 따른다.
+    /// 900 글꼴 파일에는 탭 제목과 앱 이름 글자만 있으므로 다른 글에는 쓰지 않는다(책 제목은 `coverTitle`).
     case tabTitle
+    /// 표지 책 제목. 홈 히어로의 큰 책 제목. 본명조 SemiBold 24, 글자 크기 설정은 `title2`를 따른다.
+    case coverTitle
     /// 화면 제목. 내비게이션 바가 없는 화면과 시트의 머리 제목, 큰 카드 제목.
     case screenTitle
     /// 섹션 제목. 카드와 시트 안에서 칸 하나에 붙는 이름.
@@ -42,7 +45,8 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     public var font: Font {
         switch self {
         case .brandTitle: DSFont.serif(.semibold, size: 34, relativeTo: .largeTitle)
-        case .tabTitle: DSFont.serif(.semibold, size: 24, relativeTo: .title2)
+        case .tabTitle: DSFont.serif(.black, size: 24, relativeTo: .title2)
+        case .coverTitle: DSFont.serif(.semibold, size: 24, relativeTo: .title2)
         case .screenTitle: .title2.bold()
         case .sectionTitle: .footnote.weight(.semibold)
         case .itemTitle: .headline
@@ -63,6 +67,7 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         switch self {
         case .brandTitle: "큰 제목"
         case .tabTitle: "탭 제목"
+        case .coverTitle: "표지 책 제목"
         case .screenTitle: "화면 제목"
         case .sectionTitle: "섹션 제목"
         case .itemTitle: "항목 제목"
