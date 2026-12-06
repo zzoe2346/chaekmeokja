@@ -59,7 +59,7 @@ struct ScreenStateCapsuleTests {
 
         #expect(launch.state == .morePending)
         #expect(launch.content == .root)
-        #expect(launch.appModel.selectedTab == .library)
+        #expect(launch.appModel.selectedTab == .home)
         let model = await Self.library(launch, suite: "com.chaekmeokja.test.screenState.morePending")
 
         #expect(model.visiblePending.count == 2)
