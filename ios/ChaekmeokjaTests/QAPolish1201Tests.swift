@@ -40,35 +40,6 @@ struct QAPolish1201Tests {
     }
 
     @Test(
-        "SEO-256 V2 서재 addBookFromShelf → 책 추가 시트(더하기만 모드 add), 책 고르기 없음. 대조군: 책 없는 서재 독서 시작 → addAndStart"
-    )
-    func shelfPlusOpensBookAdd() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let harness = BookPickerLibraryHarness(
-            library: LibraryFixtures.empty(readingBookTotal: 0, finishedBookCount: 0),
-            directory: directory.url
-        )
-        await harness.model.onAppear()
-
-        harness.model.addBookFromShelf()
-
-        #expect(harness.model.isBookAddPresented == true)
-        #expect(harness.model.isBookPickerPresented == false)
-        let bookAdd = try #require(harness.model.bookAdd)
-        #expect(bookAdd.mode == .add)
-
-        // 대조군: 같은 빈 서재의 독서 시작은 시작 모드
-        let control = BookPickerLibraryHarness(
-            library: LibraryFixtures.empty(readingBookTotal: 0, finishedBookCount: 0),
-            directory: directory.url
-        )
-        await control.model.onAppear()
-        control.model.startReading()
-        #expect(try #require(control.model.bookAdd).mode == .addAndStart)
-    }
-
-    @Test(
         "SEO-256 V3 목록 감상 rating 4, [comfort, resolve] → 별 4, \"새겨짐\", 감정은 보이지 않음. 대조군: 감상 없음·울림 없음(감정만 있음) → nil"
     )
     func listFeelingContent() {

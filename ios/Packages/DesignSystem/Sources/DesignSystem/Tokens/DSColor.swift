@@ -26,6 +26,10 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case onBookSecondary = "on-book-secondary"
     /// 책 색 면 위 칩 바탕.
     case onBookFill = "on-book-fill"
+    /// 서재 책장 선반 면. 따뜻한 나무색.
+    case shelf
+    /// 선반 아래 두께(한 단계 진한 면).
+    case shelfEdge = "shelf-edge"
 
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
     /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다(SEO-249). 대비 증가 값은 캔버스에 없어 앱이 정했다.
@@ -71,6 +75,10 @@ public enum DSColor {
     public static let onBook = DSColorToken.onBook.color
     public static let onBookSecondary = DSColorToken.onBookSecondary.color
     public static let onBookFill = DSColorToken.onBookFill.color
+    public static let shelf = DSColorToken.shelf.color
+    public static let shelfEdge = DSColorToken.shelfEdge.color
+    /// 큰 표지 왼쪽 책등 그늘. 표지 색 위에 겹치는 반투명 검정이라 화면 모드와 상관없이 같다.
+    public static let coverSpine = Color.black.opacity(0.16)
 
     // MARK: 카메라·원본 사진 보기
 

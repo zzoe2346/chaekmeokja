@@ -330,31 +330,7 @@ struct CopyMovedSourceTests {
     }
 
     @Test(
-        "SEO-161 V32 (LIB-08 QA) FirstBookSection의 .libraryStartDuplicate 버튼 식에 .buttonStyle(.borderless) 1번. 대조군: 카드 행의 키보드 내리기 .onTapGesture 1번"
-    )
-    func duplicateStartButtonTakesItsOwnTap() throws {
-        let view = try MovedCopy.code(Self.features + "Library/LibraryView.swift")
-        let section = try MovedCopy.structBody(named: "FirstBookSection", in: view)
-
-        let buttonStart = try #require(
-            MovedCopy.standaloneRanges(of: "Button", in: section).first {
-                section[$0.lowerBound...].hasPrefix("Button(String(localized: .libraryStartDuplicate)")
-            },
-            ".libraryStartDuplicate 버튼 없음"
-        )
-        let button = MovedCopy.viewExpression(from: buttonStart.lowerBound, in: section)
-        #expect(MovedCopy.count(of: ".dsCapsule(.filled)", in: button) == 1, "버튼 식: \(button)")
-
-        let sectionStart = try #require(MovedCopy.standaloneRanges(of: "Section", in: section).first)
-        let body = try #require(MovedCopy.block(after: "Section", in: String(section[sectionStart.lowerBound...])))
-        let inside = body.dropFirst().drop { $0.isWhitespace }
-        try #require(inside.hasPrefix("VStack"), "Section 첫 행이 VStack이 아님: \(inside.prefix(80))")
-        let row = MovedCopy.viewExpression(from: inside.startIndex, in: body)
-        #expect(MovedCopy.count(of: ".onTapGesture", in: row) == 1, "카드 행: \(row)")
-    }
-
-    @Test(
-        "SEO-161 V33 (LIB-08 V9·MY-01 V14) \"아직 읽는 책이 없어요\"가 앱 소스와 카탈로그에 0번, LibraryView에 .libraryBookAddAddAndStart 0번·LibraryModel에 1번 / 내 문장·해보기 빈 상태(ContentUnavailableView 식)에 DSColor.surface·rect(cornerRadius 0번, …GoToLibrary가 dsSecondary로 1번씩, .mySentencesEmptyTitle·.actionListEmptyTitle 1번씩. 대조군: 식 찾기가 카드 배경과 다른 버튼 모양을 잡음"
+        "SEO-161 V33 (LIB-08 V9·MY-01 V14) \"아직 읽는 책이 없어요\"가 앱 소스와 카탈로그에 0번, LibraryView에 .libraryBookAddAddAndStart 0번·BookAddView에 1번 / 내 문장·해보기 빈 상태(ContentUnavailableView 식)에 DSColor.surface·rect(cornerRadius 0번, …GoToLibrary가 dsSecondary로 1번씩, .mySentencesEmptyTitle·.actionListEmptyTitle 1번씩. 대조군: 식 찾기가 카드 배경과 다른 버튼 모양을 잡음"
     )
     func emptyStatesAndFirstBookTitle() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -373,7 +349,7 @@ struct CopyMovedSourceTests {
         #expect(actionsTitle == 1)
 
         let view = try MovedCopy.code(Self.features + "Library/LibraryView.swift")
-        let model = try MovedCopy.code(Self.features + "Library/LibraryModel.swift")
+        let model = try MovedCopy.code(Self.features + "Library/BookAddView.swift")
         #expect(MovedCopy.count(of: ".libraryBookAddAddAndStart", in: view) == 0)
         #expect(MovedCopy.count(of: "String(localized: .libraryBookAddAddAndStart)", in: model) == 1)
 

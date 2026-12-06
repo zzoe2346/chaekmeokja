@@ -37,29 +37,6 @@ struct CountsAndLinesTests {
         #expect(zero.model.doneHeader == "해본 것 2개")
     }
 
-    @Test("IOS-20 V5 문장 4개인 읽는 책 → 표지 \"문장 4개\" / 1개 → \"문장 1개\"")
-    func coverCaptionHasUnit() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let books = [
-            Book(id: "bk_4", title: "책 4", author: nil, highlightCount: 4),
-            Book(id: "bk_1", title: "책 1", author: nil, highlightCount: 1),
-        ]
-        let harness = BookListHarness(
-            library: BookListFixtures.library(readingBooks: books, readingBookTotal: 2),
-            booksAPI: FakeBookListAPI(),
-            directory: directory.url
-        )
-
-        await harness.model.onAppear()
-
-        let covers = harness.model.coverBooks
-        let four = try #require(covers.first { $0.id == "bk_4" })
-        #expect(four.captionText == "문장 4개")
-        let one = try #require(covers.first { $0.id == "bk_1" })
-        #expect(one.captionText == "문장 1개")
-    }
-
     @Test(
         "LIB-05 V7 책 지우기 409 BOOK_HAS_OPEN_SESSION → 알림 제목 \"지금 이 책으로 독서하고 있어요\", 본문 \"독서를 끝낸 뒤에 지울 수 있어요\". 대조군: 500 → 알림 없음, \"지우지 못했어요. 다시 해 주세요\""
     )

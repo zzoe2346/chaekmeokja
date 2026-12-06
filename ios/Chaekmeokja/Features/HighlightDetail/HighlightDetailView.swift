@@ -117,6 +117,7 @@ private struct HighlightDetailContent: View {
             // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230). 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래(SEO-233).
             if let error = model.deleteError {
                 Section {
+                    DSCardTitle(String(localized: .highlightSectionActions))
                     DSInlineError(error)
                 }
             }
@@ -186,12 +187,11 @@ private struct HighlightDetailContent: View {
                 ForEach(model.actions) { action in
                     actionRow(action)
                 }
-            } header: {
-                DSSectionHeader(String(localized: .highlightSectionActions))
             }
         }
         if !model.similar.isEmpty {
             Section {
+                DSCardTitle(String(localized: .highlightSectionSimilar))
                 ForEach(model.similar) { item in
                     Button {
                         model.selectSimilar(id: item.id)
@@ -199,8 +199,6 @@ private struct HighlightDetailContent: View {
                         SentenceRow(text: item.text, source: item.source, lineLimit: nil)
                     }
                 }
-            } header: {
-                DSSectionHeader(String(localized: .highlightSectionSimilar))
             }
         }
     }

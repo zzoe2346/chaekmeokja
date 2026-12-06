@@ -96,7 +96,7 @@ struct ActionListView: View {
                 DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "checklist") {
                     // 빈 상태에서 다음 할 일로 잇는다(QA8-05). 독서 시작은 서재 아래 버튼이 맡는다.
                     if model.bookId == nil {
-                        Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .library }
+                        Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .home }
                             .dsSecondary()
                     }
                 }
@@ -109,6 +109,7 @@ struct ActionListView: View {
     private var list: some View {
         List {
             Section {
+                DSCardTitle(model.todoHeader)
                 ForEach(model.todoRows) { row in
                     ActionRow(row: row, onOpen: { open(row.id) }) {
                         Task { await model.toggle(id: row.id) }
@@ -118,10 +119,9 @@ struct ActionListView: View {
                 }
                 // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
                 if model.isLoadingMore(.todo) { DSLoadingMoreRow() }
-            } header: {
-                DSSectionHeader(model.todoHeader)
             }
             Section {
+                DSCardTitle(String(localized: .actionListDoneSection))
                 // 소제목 "해본 것" 아래 펼침 줄 "N개 보기 ⌄", 편 뒤에는 "접기 ⌃". 서재 다 읽은 책, 책 고르기와 같다(SEO-252).
                 DSDisclosureRow(
                     model.doneToggleText,
@@ -143,8 +143,6 @@ struct ActionListView: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(row.id) }
                 }
                 if model.isLoadingMore(.done) { DSLoadingMoreRow() }
-            } header: {
-                DSSectionHeader(String(localized: .actionListDoneSection))
             }
         }
         .dsListBackground()

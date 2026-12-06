@@ -27,35 +27,6 @@ struct LibraryFirstBookKeyboardTests {
 
     @Test(
         """
-        LIB-08 V14 소스: 카드 행에 .contentShape와 .onTapGesture 각 1번, 그 안에서 제목 칸 포커스를 false로 둠. \
-        대조군: 제목 TextField 식에 onTapGesture 0번, FirstBookSection에 dsGlass·book.fill 0번
-        """
-    )
-    func cardRowTapClearsTitleFocus() throws {
-        let view = try Self.sourceWithoutComments(at: Self.libraryView)
-        let section = try Self.structBody(named: "FirstBookSection", in: view)
-
-        // 제목 칸 포커스: @FocusState 하나를 제목 칸이 쓴다.
-        let focusName = try #require(Self.focusStateName(in: section), "FirstBookSection에 @FocusState 없음")
-        let fieldStart = try #require(Self.standaloneRanges(of: "TextField", in: section).first, "TextField 없음")
-        let field = Self.viewExpression(from: fieldStart.lowerBound, in: section)
-        #expect(field.contains(".focused($\(focusName)"), "TextField 식: \(field)")
-
-        // 카드 행: Section { … }의 첫 행
-        let row = try Self.firstRow(ofSectionIn: section)
-        #expect(Self.count(of: ".contentShape", in: row) == 1, "카드 행: \(row)")
-        #expect(Self.count(of: ".onTapGesture", in: row) == 1, "카드 행: \(row)")
-        let tap = try #require(Self.block(after: ".onTapGesture", in: row), "onTapGesture 클로저 없음")
-        #expect(Self.assignsFalse(to: focusName, in: tap), "onTapGesture 식: \(tap)")
-
-        // 대조군: 제목 칸을 누르는 것은 칸이 받는다. 떠 있는 버튼은 카드에 없다.
-        #expect(Self.count(of: "onTapGesture", in: field) == 0, "TextField 식: \(field)")
-        #expect(Self.count(of: "dsGlass", in: section) == 0)
-        #expect(Self.count(of: "book.fill", in: section) == 0)
-    }
-
-    @Test(
-        """
         LIB-08 QA 소스: 서재 목록은 키보드를 손가락을 따라 내린다(.interactively 1번). \
         대조군: .scrollDismissesKeyboard(.immediately) 0번
         """

@@ -71,6 +71,8 @@
             switch screen {
             case .highlights:
                 appModel.selectedTab = .highlights
+            case .shelf:
+                appModel.selectedTab = .library
             case .actions:
                 appModel.selectedTab = .actions
             case .reviewCard:
@@ -198,7 +200,8 @@
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
-            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .highlights, .actions, .reviewCard,
+            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions,
+                .reviewCard,
                 .actionSuggest, .summary, .reading, .review, .launching:
                 .root
             }
@@ -271,6 +274,9 @@
                 } else if state == .loadingMore {
                     ScreenLoadingMoreBooksAPI(
                         reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
+                } else if screen == .shelf && state == .empty {
+                    ScreenBooksAPI(
+                        reading: BookPage(items: [], nextCursor: nil), finished: BookPage(items: [], nextCursor: nil))
                 } else {
                     ScreenBooksAPI(reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
                 }

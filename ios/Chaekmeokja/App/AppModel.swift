@@ -23,7 +23,7 @@ final class AppModel {
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
     private(set) var pendingReviewCard: ReviewCardRoute?
-    var selectedTab: MainTab = .library
+    var selectedTab: MainTab = .home
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
     private(set) var config: AppConfig?
     /// 로그인한 사용자 ID(`GET /me`, 연결이 없으면 기기에 둔 값). 서재 캐시 이름에 쓴다.
@@ -407,10 +407,10 @@ final class AppModel {
         libraryNotice = nil
     }
 
-    /// 카드의 "확인"과 닫기. 서재로 돌아간다.
+    /// 카드의 "확인"과 닫기. 홈으로 돌아간다.
     func closeReviewCard() {
         reviewCard = nil
-        selectedTab = .library
+        selectedTab = .home
     }
 
     private func show(_ route: ReviewCardRoute) {
@@ -575,7 +575,7 @@ final class AppModel {
             return
         }
         if next == .main, state != .main {
-            selectedTab = .library
+            selectedTab = .home
         }
         state = next
     }

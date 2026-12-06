@@ -44,11 +44,11 @@ struct ActionListDoneHeaderTests {
     }
 
     @Test(
-        "SEO-252 V21 ActionListView 해본 것 칸 → DSSectionHeader( 식에 .actionListDoneSection, isDoneExpanded를 쓰는 DSDisclosureRow( 식 이름이 model.doneToggleText이고 .actionListDoneSection 없음. 대조군: 같은 읽기가 옛 펼침 줄에서 .actionListDoneSection을 찾음"
+        "SEO-252 V21 ActionListView 해본 것 칸 → 카드 안 DSCardTitle( 식에 .actionListDoneSection, isDoneExpanded를 쓰는 DSDisclosureRow( 식 이름이 model.doneToggleText이고 .actionListDoneSection 없음. 대조군: 같은 읽기가 옛 펼침 줄에서 .actionListDoneSection을 찾음"
     )
     func doneSectionUsesSectionHeader() throws {
         let code = try SectionHeaderSource.code("Actions/ActionListView.swift")
-        let headers = MovedCopy.calls(named: "DSSectionHeader", in: code)
+        let headers = MovedCopy.calls(named: "DSCardTitle", in: code)
         #expect(headers.contains { $0.contains(".actionListDoneSection") }, "\(headers)")
 
         let rows = MovedCopy.calls(named: "DSDisclosureRow", in: code).filter { $0.contains("isDoneExpanded") }

@@ -8,7 +8,7 @@ struct PaperBackgroundSourceTests {
     private static let componentsFolder = "Packages/DesignSystem/Sources/DesignSystem/Components"
 
     @Test(
-        "SEO-249 V6 Features/에서 List { 나 Form { 가 있는 파일 → 모두 .dsListBackground() 1번 이상. 대조군: 같은 셈이 LibraryView·MySentencesView·ActionListView·SettingsView·BookDetailView·HighlightDetailView를 List 화면으로 찾음"
+        "SEO-249 V6 Features/에서 List { 나 Form { 가 있는 파일 → 모두 .dsListBackground() 1번 이상. 대조군: 같은 셈이 BookPickerSheet·MySentencesView·ActionListView·SettingsView·BookDetailView·HighlightDetailView를 List 화면으로 찾음"
     )
     func listScreensUsePaperBackground() throws {
         let files = try Self.swiftFiles(in: Self.featuresFolder)
@@ -26,9 +26,9 @@ struct PaperBackgroundSourceTests {
         }
         #expect(offenders.isEmpty, ".dsListBackground()가 없는 List·Form 화면 \(offenders.count)개: \(offenders)")
 
-        // 대조군: 같은 셈이 서재·문장·해보기·설정·상세의 List 화면을 실제로 찾는다.
+        // 대조군: 같은 셈이 책 고르기·문장·해보기·설정·상세의 List 화면을 실제로 찾는다.
         let expected = [
-            "LibraryView.swift", "MySentencesView.swift", "ActionListView.swift", "SettingsView.swift",
+            "BookPickerSheet.swift", "MySentencesView.swift", "ActionListView.swift", "SettingsView.swift",
             "BookDetailView.swift", "HighlightDetailView.swift",
         ]
         for name in expected {

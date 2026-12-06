@@ -9,14 +9,17 @@ public struct BookCover: View {
         case s
         /// 독서 중 위 표지. 64×92pt, 제목을 표지 안에 쓴다.
         case m
-        /// 서재 읽고 있는 책 칸. 제목을 표지 안에 쓴다.
+        /// 서재 책장 칸. 제목을 표지 안에 쓴다.
         case l
+        /// 홈 히어로의 읽고 있는 책. 112×164pt, 제목을 본명조로 쓴다.
+        case xl
 
         public var width: CGFloat {
             switch self {
             case .s: 36
             case .m: 64
             case .l: 92
+            case .xl: 112
             }
         }
 
@@ -25,6 +28,7 @@ public struct BookCover: View {
             case .s: 52
             case .m: 92
             case .l: 132
+            case .xl: 164
             }
         }
 
@@ -35,7 +39,12 @@ public struct BookCover: View {
         public var showsTitle: Bool { self != .s }
 
         /// 책등 쪽(왼쪽) 모서리.
-        var spineRadius: CGFloat { self == .l ? 5 : 3 }
+        var spineRadius: CGFloat {
+            switch self {
+            case .s, .m: 3
+            case .l, .xl: 5
+            }
+        }
 
         /// 펼치는 쪽(오른쪽) 모서리.
         var edgeRadius: CGFloat {
@@ -43,14 +52,42 @@ public struct BookCover: View {
             case .s: 6
             case .m: 7
             case .l: 9
+            case .xl: 10
             }
         }
 
-        var titleFont: Font { self == .l ? .subheadline.weight(.bold) : .caption2.weight(.bold) }
+        var titleFont: Font {
+            switch self {
+            case .s, .m: .caption2.weight(.bold)
+            case .l: .subheadline.weight(.bold)
+            case .xl: DSFont.serif(.semibold, size: 20, relativeTo: .title3)
+            }
+        }
 
-        var horizontalPadding: CGFloat { self == .l ? 9 : 7 }
+        var horizontalPadding: CGFloat {
+            switch self {
+            case .s, .m: 7
+            case .l: 9
+            case .xl: 14
+            }
+        }
 
-        var verticalPadding: CGFloat { self == .l ? 10 : 8 }
+        var verticalPadding: CGFloat {
+            switch self {
+            case .s, .m: 8
+            case .l: 10
+            case .xl: 16
+            }
+        }
+
+        /// 책등 그늘 너비. 큰 표지만 왼쪽에 어두운 띠를 둬 책처럼 보인다.
+        var spineShade: CGFloat {
+            switch self {
+            case .s, .m: 0
+            case .l: 5
+            case .xl: 6
+            }
+        }
     }
 
     let size: Size
@@ -78,12 +115,20 @@ public struct BookCover: View {
                 Color.clear.accessibilityHidden(true)
             }
         }
+        .padding(.leading, size.spineShade)
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .background(
-            BookCoverPalette.color(at: paletteIndex),
-            in: UnevenRoundedRectangle(
-                topLeadingRadius: size.spineRadius, bottomLeadingRadius: size.spineRadius,
-                bottomTrailingRadius: size.edgeRadius, topTrailingRadius: size.edgeRadius)
-        )
+        .background(alignment: .leading) {
+            ZStack(alignment: .leading) {
+                BookCoverPalette.color(at: paletteIndex)
+                DSColor.coverSpine.frame(width: size.spineShade)
+            }
+            .clipShape(shape)
+        }
+    }
+
+    private var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: size.spineRadius, bottomLeadingRadius: size.spineRadius,
+            bottomTrailingRadius: size.edgeRadius, topTrailingRadius: size.edgeRadius)
     }
 }

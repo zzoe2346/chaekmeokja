@@ -103,7 +103,7 @@ private struct MySentencesContent: View {
                 // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다.
                 ScrollView {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening") {
-                        Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .library }
+                        Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .home }
                             .dsSecondary()
                     }
                     .containerRelativeFrame(.vertical)

@@ -23,9 +23,9 @@ paths:
 - 화면보다 컴포넌트(`DesignSystem` 패키지)를 먼저 만들고 화면에서 쓴다.
 - 시스템 글꼴, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 강조색은 AccentColor.
 - 화면은 `DSColor` 토큰만 쓰고 색 값이나 시스템 색(`Color(.system…)`, `.secondary`, `UIColor.systemGray…`)을 직접 쓰지 않는다. 토큰 값의 기준은 캔버스 `sot.css`, 값은 `DesignSystem` 에셋(라이트·다크·대비 증가)에 둔다(SEO-249).
-- `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다.
+- `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다. 그 밖의 그림자는 `DSShadow` 토큰(`.cover` 홈 큰 표지, `.shelfBook` 책장 표지)을 `.dsShadow(_:)`로만 쓴다.
 - 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막고, 아직 옮기지 않은 파일만 `pending`에 둔다. `pending`은 줄기만 한다.
-- 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
+- 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 홈 윗줄 앱 이름은 `AppWordmark`(윗줄 왼쪽 `ToolbarItem`, 본명조 900)이고, 900 글꼴 파일은 "인생문장" 네 글자만 담는다. 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
 - 화면 문구에는 중앙점을 쓰지 않는다. 화면에서는 "해보기", 코드에서는 `action`.
 - 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다.
 
@@ -38,7 +38,11 @@ paths:
 | 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
 | 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 캔버스는 바탕을 종이색 `paper`로 정했지만 아직 토큰이 없다(지금 `bg`는 시스템 `systemGroupedBackground`). 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
 | 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 해보기 제안으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 스크롤 없이 한눈에 보이는 한 장 결산이다(캔버스 시안 DA1). 검은 머리(`ink`, 상태 표시줄까지)에 큰 숫자, 그 위에 걸친 초록(`brand`) 인생문장 카드, 흰 카드의 울림 막대와 해보기 순서이고 밝은 모드 값으로 고정한다. 글자와 부품은 결산 토큰(`DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
-| 책 색 면 | `BookTintHeader`는 책 상세 머리에만 | |
+| 탭 | 홈·서재·문장·해보기 네 개(`MainTab`). 첫 탭은 홈 | `MainTabTests` |
+| 홈 | 윗줄 `AppWordmark` + 큰 표지 히어로(읽는 책을 옆으로 넘기고, 초록 "이 책으로 독서 시작" 하나가 보이는 책으로 시작. 다른 독서 시작 버튼은 두지 않는다), 그 아래 이어서 하기·오늘의 문장·최근 문장 카드. 해보기와 다 읽은 책은 두지 않는다 | `LibraryTodayCardTests`, `HomeHeroTests` |
+| 서재 | 표지 책장(`ShelfView`). "읽는 중 / 다 읽음" 캡슐, 3권씩 `BookShelfPlank` 선반, 윗줄 + 책 추가 | `ShelfModelTests` |
+| 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`)과 복습 카드, 문장 탭 목록 머리(책 거르기)에만 | `LibrarySectionHeaderTests` |
+| 책 색 면 | `BookTintHeader`는 책 상세 머리에만. 홈 히어로 바탕은 `BookCoverPalette.heroTint`(표지 색을 옅게 편 면) | |
 
 ### 본문 버튼
 
@@ -158,7 +162,7 @@ paths:
 | --- | --- |
 | 시뮬레이터 빌드 | 위 빌드 명령에 `-derivedDataPath build/DerivedData` |
 | 설치 | `xcrun simctl install 'iPhone 17' build/DerivedData/Build/Products/Debug-iphonesimulator/Chaekmeokja.app` |
-| 화면 열기 | `xcrun simctl launch --terminate-running-process 'iPhone 17' com.chaekmeokja.app.dev -screen library` |
+| 화면 열기 | `xcrun simctl launch --terminate-running-process 'iPhone 17' com.chaekmeokja.app.dev -screen library`(홈 탭). 서재 탭 책장은 `-screen shelf` |
 | 스크린샷 | `xcrun simctl io 'iPhone 17' screenshot build/library.png` |
 | 실기기 빌드 | `xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -allowProvisioningUpdates -skipPackagePluginValidation` |
 | 실기기 설치 | `xcrun devicectl list devices`로 기기 ID를 보고 `xcrun devicectl device install app --device <ID> build/DerivedData/Build/Products/Debug-iphoneos/Chaekmeokja.app` |
