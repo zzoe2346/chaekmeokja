@@ -98,7 +98,8 @@ public struct ActionCard: View {
 
     @ViewBuilder
     private func main(_ parts: Parts) -> some View {
-        let content = HStack(alignment: .top, spacing: DSSpacing.s3) {
+        // 카드 끝 → 원 16pt(아래 padding), 원 → 글자 `DSCheckMark.textGap`.
+        let content = HStack(alignment: .top, spacing: DSCheckMark.textGap) {
             if parts.checkSymbol != nil {
                 DSCheckMark(isOn: isSelected == true)
             }
