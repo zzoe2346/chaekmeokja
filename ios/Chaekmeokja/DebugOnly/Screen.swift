@@ -22,6 +22,8 @@
         case highlights
         /// 해보기 탭(S14)
         case actions
+        /// 기록 탭. 이번 달 기록, 지난달은 빈 달
+        case stats
         /// 책 상세(S15)
         case book
         /// 문장 상세(S13)

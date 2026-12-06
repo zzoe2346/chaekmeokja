@@ -48,4 +48,10 @@ public interface Highlights {
 	 */
 	List<ReviewHighlight> forReview(long userId, Collection<Long> highlightIds);
 
+
+	/**
+	 * {@code [from, to)} 안에 남긴 내 문장(confirmed, 지우지 않음)의 책·시각·울림. 기록 탭의 달별 기록이 쓴다.
+	 */
+	List<HighlightStamp> stamps(long userId, Instant from, Instant to);
+
 }

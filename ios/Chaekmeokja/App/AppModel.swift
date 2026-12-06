@@ -75,6 +75,7 @@ final class AppModel {
     let reviewSaveAPI: any ReviewSaveAPI
     let actionSuggestionAPI: any ActionSuggestionAPI
     let sessionSummaryAPI: any SessionSummaryAPI
+    let statsAPI: any StatsAPI
     let settingsAPI: any SettingsAPI
     private let deviceUnregisterAPI: any DeviceUnregisterAPI
     private let accountDeleteAPI: any AccountDeleteAPI
@@ -135,11 +136,13 @@ final class AppModel {
         accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
         actionSuggestionAPI: any ActionSuggestionAPI = NoActionSuggestionAPI(),
         sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI(),
+        statsAPI: any StatsAPI = NoStatsAPI(),
         launchClock: any Clock<Duration> = ContinuousClock()
     ) {
         self.launchClock = launchClock
         self.actionSuggestionAPI = actionSuggestionAPI
         self.sessionSummaryAPI = sessionSummaryAPI
+        self.statsAPI = statsAPI
         self.accountDeleteAPI = accountDeleteAPI
         self.settingsAPI = settingsAPI
         self.deviceUnregisterAPI = deviceUnregisterAPI
@@ -641,6 +644,11 @@ extension AppModel {
             reviewTimeStepMinutes: config?.reviewTimeStepMinutes,
             logout: { [weak self] in await self?.logout() ?? .ignored }
         )
+    }
+
+    /// 기록 탭 화면 모델.
+    func makeStatsModel() -> StatsModel {
+        StatsModel(api: statsAPI)
     }
 
     /// 계정 삭제 사유 화면 모델.

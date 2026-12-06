@@ -20,6 +20,7 @@ import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
+import com.chaekmeokja.session.ReadSpan;
 import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.ReviewedSession;
 import com.chaekmeokja.session.EndedRef;
@@ -294,6 +295,24 @@ public class SessionService implements Sessions {
 	public long endedCount(long userId, long bookId) {
 		closeExpired(userId);
 		return sessions.countByUserIdAndBookIdAndStatusNot(userId, bookId, SessionStatus.OPEN);
+	}
+
+	@Override
+	@Transactional
+	public List<ReadSpan> readSpans(long userId, Instant from, Instant to) {
+		closeExpired(userId);
+		return sessions
+			.findByUserIdAndStatusNotAndStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(userId,
+					SessionStatus.OPEN, from, to)
+			.stream()
+			.map(s -> new ReadSpan(s.bookId(), s.startedAt(), s.readSeconds()))
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<Instant> firstStartedAt(long userId) {
+		return sessions.findFirstByUserIdOrderByStartedAtAsc(userId).map(ReadingSession::startedAt);
 	}
 
 	/**

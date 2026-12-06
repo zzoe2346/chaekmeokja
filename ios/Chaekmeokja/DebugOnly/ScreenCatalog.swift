@@ -52,6 +52,9 @@
             .init(group: "홈", title: "이어서 하기 더 보기", screen: .library, state: .morePending),
             .init(group: "서재", title: "책장", screen: .shelf),
             .init(group: "서재", title: "빈 책장", screen: .shelf, state: .empty),
+            .init(group: "기록", title: "이번 달 기록", screen: .stats),
+            .init(group: "기록", title: "빈 달", screen: .stats, state: .empty),
+            .init(group: "기록", title: "불러오기 실패", screen: .stats, state: .failed),
 
             .init(group: "알림창과 안내", title: "사진 한도(독서 중)", screen: .reading, state: .photoLimit),
             .init(group: "알림창과 안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),

@@ -75,6 +75,8 @@
                 appModel.selectedTab = .library
             case .actions:
                 appModel.selectedTab = .actions
+            case .stats:
+                appModel.selectedTab = .stats
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
             case .actionSuggest:
@@ -200,10 +202,30 @@
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
-            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions,
+            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions, .stats,
                 .reviewCard,
                 .actionSuggest, .summary, .reading, .review, .launching:
                 .root
+            }
+        }
+
+        /// 기록 탭 가짜. 기본은 11월(지난달 10월은 빈 달), `empty`는 빈 이번 달, `failed`는 못 받음.
+        private static func screenStatsAPI(state: ScreenState) -> FakeStatsAPI {
+            switch state {
+            case .empty:
+                FakeStatsAPI(
+                    current: "2026-11",
+                    months: [
+                        "2026-11": .success(StatsFixtures.empty(month: "2026-11", daysInMonth: 30, nextMonth: nil))
+                    ])
+            case .failed:
+                FakeStatsAPI(current: "2026-11", months: [:])
+            default:
+                FakeStatsAPI(
+                    current: "2026-11",
+                    months: [
+                        "2026-11": .success(StatsFixtures.november()), "2026-10": .success(StatsFixtures.empty()),
+                    ])
             }
         }
 
@@ -399,7 +421,8 @@
                                 : ActionSuggestFixtures.summary(actions: [
                                     ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
                                 ]))
-                )
+                ),
+                statsAPI: screenStatsAPI(state: state)
             )
         }
     }

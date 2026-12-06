@@ -139,6 +139,26 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 
 	}
 
+	/** 기간 안에 남긴 내 문장의 책·시각·울림(기록 탭). 세는 규칙은 {@link #countByBookIds}와 같다 */
+	@Query(value = """
+			SELECT h.book_id AS bookId, h.created_at AS createdAt, f.rating AS rating FROM highlights h
+			LEFT JOIN highlight_feelings f ON f.highlight_id = h.id
+			WHERE h.user_id = :userId AND h.review_status = 'confirmed' AND h.deleted_at IS NULL
+			  AND h.created_at >= :from AND h.created_at < :to
+			""", nativeQuery = true)
+	List<Stamp> stamps(long userId, Instant from, Instant to);
+
+	/** 기록 탭 한 줄 */
+	interface Stamp {
+
+		Long getBookId();
+
+		Instant getCreatedAt();
+
+		Integer getRating();
+
+	}
+
 	/** 내부 ID별 수 한 줄 */
 	interface IdCount {
 
