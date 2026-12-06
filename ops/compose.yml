@@ -99,6 +99,8 @@ services:
       APNS_ENVIRONMENT: ${APNS_ENVIRONMENT:-production}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ACTION_SUGGEST_ENABLED: ${ACTION_SUGGEST_ENABLED:-true}
+      # 책 찾기(카카오 책 검색). 비면 서버는 뜨고 책 찾기만 503 BOOK_SEARCH_UNAVAILABLE
+      KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:-}
       # 운영에서는 개발용 로그인을 켜지 않는다. .env 값과 상관없이 false로 박는다
       AUTH_DEV_LOGIN: "false"
       # 운영 프로필(application-ops.yml): 지표는 관리 포트 8081에만, 8080의 헬스 체크는 /healthz. .env로 끄지 않게 박는다
