@@ -22,12 +22,21 @@ struct ShelfView: View {
                 .tabTitle(String(localized: .libraryTitle))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
+                        Button(String(localized: .shelfAddBook), systemImage: "plus") { model.addBook() }
+                    }
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
                     }
                 }
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { Task { await model.refresh() } })
+        .sheet(isPresented: $model.isBookAddPresented) {
+            if let bookAdd = model.bookAdd {
+                BookAddView(model: bookAdd)
+            }
+        }
         .task { await model.onAppear() }
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.refresh() } }

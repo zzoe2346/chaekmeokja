@@ -24,8 +24,13 @@ struct LibraryView: View {
                 .background(DSColor.bg)
                 // 쌓인 화면의 뒤로 가기 이름. 윗줄은 다른 탭처럼 고정이고 왼쪽에 앱 이름(900)을 둔다.
                 .navigationTitle(String(localized: .mainTabHome))
-                .wordmarkTitle(String(localized: .homeAppName))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(removing: .title)
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        AppWordmark(String(localized: .homeAppName))
+                    }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { guideButton }
                     ToolbarItem(placement: .topBarTrailing) { settingsButton }
                 }
@@ -115,7 +120,6 @@ struct LibraryView: View {
                         case .pending: pendingSection
                         case .todayReview: todaySection
                         // 읽는 책은 위 히어로가, 다 읽은 책은 서재 탭이 보인다.
-                        case .reading, .emptyLibrary, .finished: EmptyView()
                         case .recentHighlights: recentSection
                         }
                     }
@@ -260,26 +264,10 @@ private struct HomeHero: View {
         let ink = book.map { BookCoverPalette.heroInk(at: $0.paletteIndex) } ?? DSColor.ink
         let inkSecondary = book.map { BookCoverPalette.heroInkSecondary(at: $0.paletteIndex) } ?? DSColor.inkSecondary
         VStack(spacing: DSSpacing.s4) {
-            if let book {
-                Button {
-                    model.openBook(id: book.id)
-                } label: {
-                    BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex)
-                        .dsShadow(DSShadow.cover)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: .homeHeroCoverLabel(book.title)))
-                .padding(.top, DSSpacing.s1)
-                VStack(spacing: DSSpacing.s1) {
-                    Text(book.title)
-                        .dsTextStyle(.tabTitle)
-                        .foregroundStyle(ink)
-                        .multilineTextAlignment(.center)
-                    if let stats = model.heroStatsText {
-                        Text(stats)
-                            .dsTextStyle(.body)
-                            .foregroundStyle(inkSecondary)
-                    }
+            if book != nil {
+                pager
+                if model.heroBooks.count > 1 {
+                    dots(ink: ink)
                 }
                 Button {
                     appModel.clearLibraryNotice()
@@ -292,9 +280,8 @@ private struct HomeHero: View {
                     }
                     .padding(.horizontal, DSSpacing.s3)
                 }
-                .dsPrimary(fullWidth: false, tint: DSColor.ink)
+                .dsPrimary(fullWidth: false)
                 .disabled(!model.canStartReading || model.isStartingHeroBook)
-                .padding(.top, DSSpacing.s1)
             } else if let card = model.firstBookCard {
                 emptyCover(ink: inkSecondary)
                     .padding(.top, DSSpacing.s1)
@@ -302,6 +289,7 @@ private struct HomeHero: View {
                     .dsTextStyle(.tabTitle)
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, DSSpacing.s5)
                 Button {
                     appModel.clearLibraryNotice()
                     model.startReading()
@@ -309,7 +297,7 @@ private struct HomeHero: View {
                     Label(String(localized: .homeHeroEmptyPick), systemImage: "book")
                         .padding(.horizontal, DSSpacing.s3)
                 }
-                .dsPrimary(fullWidth: false, tint: DSColor.ink)
+                .dsPrimary(fullWidth: false)
                 .disabled(!model.canStartReading)
                 .padding(.top, DSSpacing.s1)
             }
@@ -318,12 +306,66 @@ private struct HomeHero: View {
                     .dsTextStyle(.note)
                     .foregroundStyle(inkSecondary)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, DSSpacing.s5)
             }
         }
-        .padding(.horizontal, DSSpacing.s5)
         .padding(.vertical, DSSpacing.s6)
         .frame(maxWidth: .infinity)
         .dsAnimation(value: book)
+    }
+
+    /// 읽는 책을 한 장씩 옆으로 넘기는 칸. 넘기면 보이는 책이 바뀌고 바탕 색과 버튼이 그 책을 따른다.
+    private var pager: some View {
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(model.heroBooks) { book in
+                    page(book)
+                        .containerRelativeFrame(.horizontal)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
+        .scrollPosition(id: Binding(get: { model.heroBook?.id }, set: { model.selectHeroBook(id: $0) }))
+    }
+
+    /// 히어로 한 장: 큰 표지(누르면 책 상세), 제목, 모은 문장 수.
+    private func page(_ book: LibraryModel.HeroBook) -> some View {
+        VStack(spacing: DSSpacing.s4) {
+            Button {
+                model.openBook(id: book.id)
+            } label: {
+                BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex)
+                    .dsShadow(DSShadow.cover)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: .homeHeroCoverLabel(book.title)))
+            .padding(.top, DSSpacing.s1)
+            VStack(spacing: DSSpacing.s1) {
+                Text(book.title)
+                    .dsTextStyle(.tabTitle)
+                    .foregroundStyle(BookCoverPalette.heroInk(at: book.paletteIndex))
+                    .multilineTextAlignment(.center)
+                Text(book.statsText)
+                    .dsTextStyle(.body)
+                    .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
+            }
+        }
+        .padding(.horizontal, DSSpacing.s5)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// 몇 번째 책인지 점. 보이는 책은 진한 점.
+    private func dots(ink: Color) -> some View {
+        HStack(spacing: DSSpacing.s2) {
+            ForEach(model.heroBooks) { book in
+                Circle()
+                    .fill(book.id == model.heroBook?.id ? ink : DSColor.controlOff)
+                    .frame(width: DSStepIndicator.dotSize, height: DSStepIndicator.dotSize)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     /// 읽는 책이 없을 때 큰 표지 자리. 점선과 +.

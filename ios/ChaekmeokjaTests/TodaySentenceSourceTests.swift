@@ -35,7 +35,7 @@ struct TodaySentenceSourceTests {
     }
 
     @Test(
-        "SEO-233 V5 따옴표: ReviewCardView에 SentenceCard( 1번 이상과 quoted: true, HighlightDetailView에 SentenceCard( 1번 이상과 quoted: false, ActionDetailView에 SentenceCard( 1번 이상과 .standalone / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
+        "SEO-233 V5 따옴표: ReviewCardView에 SentenceCard( 1번 이상과 quoted: true, HighlightDetailView에 SentenceCard( 1번 이상과 quoted: false, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
     )
     func sentenceCardsQuotedPerScreen() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
@@ -46,8 +46,7 @@ struct TodaySentenceSourceTests {
         #expect(DSSource.count(of: "quoted: true", in: review) >= 1, "ReviewCardView")
         #expect(DSSource.callCount(of: "SentenceCard", in: detail) >= 1, "HighlightDetailView")
         #expect(DSSource.count(of: "quoted: false", in: detail) >= 1, "HighlightDetailView")
-        #expect(DSSource.callCount(of: "SentenceCard", in: action) >= 1, "ActionDetailView")
-        #expect(DSSource.count(of: ".standalone", in: action) >= 1, "ActionDetailView")
+        #expect(DSSource.callCount(of: "SentenceRow", in: action) >= 1, "ActionDetailView")
 
         // 대조군: 부품 호출 표본은 찾고, 앞에 글자가 붙은 이름과 주석은 세지 않는다.
         let sample = "SentenceCard(text: text, source: source, timeText: d, placement: .standalone, showAllTitle: nil)"

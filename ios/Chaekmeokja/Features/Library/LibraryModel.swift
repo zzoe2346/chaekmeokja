@@ -64,29 +64,6 @@ final class LibraryModel {
     /// 책 추가 시트가 화면에 있는지. 닫으라고 한 뒤에도 다 내려갈 때(`bookAddDidDismiss`)까지 참이다.
     /// 시작 모드는 201에서 시트를 먼저 닫고(`bookAdded`) 그 뒤 세션을 시작하므로 `isBookAddPresented`로는 알 수 없다.
     private var isBookAddOnScreen = false
-    /// 첫 책 카드의 제목 칸(LIB-08). 책 추가 시트와 같은 모델로 넣고 곧바로 독서를 시작한다.
-    /// init 끝에서 콜백을 붙인 모델로 바꾸고, 201 뒤 새로 만들어 칸을 비운다.
-    private(set) var firstBook = BookAddModel(bookAddAPI: NoBookAddAPI(), titleMaxLength: nil, authorMaxLength: nil)
-
-    /// "N권 더 보기"로 끝까지 받은 읽는 책. 펼치기 전에는 nil. 값은 `DataStore`에서 읽는다.
-    var allReadingBooks: [Book]? { allReadingBookIds?.compactMap { store.book(id: $0) } }
-    /// 펼친 다 읽은 책.
-    var finishedBooks: [Book] { finishedBookIds.compactMap { store.book(id: $0) } }
-    /// 받은 책의 ID, 받은 순서. 책 값(제목 등)은 `DataStore`가 갖고, 책 상세에서 고치거나 지우면 바로 바뀐다.
-    private var allReadingBookIds: [String]?
-    private var finishedBookIds: [String] = []
-    /// 다 읽은 책 칸이 펼쳐져 있는지. 머리 오른쪽 화살표가 따른다(QA13-09).
-    private(set) var isFinishedExpanded = false
-    /// 읽는 책을 끝까지 받아 펼쳤는지. 접어도 받은 목록은 남겨 다시 받지 않는다.
-    private(set) var showsAllReadingBooks = false
-    private var finishedNextCursor: String?
-    private var isLoadingReading = false
-    private var isLoadingFinished = false
-    /// 다 읽은 책 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231). 펼칠 때 첫 쪽 받기는 넣지 않는다.
-    private(set) var isLoadingMoreFinished = false
-    /// 마지막으로 시작한 다 읽은 책 첫 쪽 불러오기 번호.
-    private var finishedLoadNumber = 0
-
     /// - Parameters:
     ///   - userID: 캐시 이름. 비어 있으면 캐시를 읽지도 쓰지도 않는다(사용자를 가를 수 없다).
     ///   - isSignedIn: 응답이 왔을 때 아직 로그인해 있는지. 로그아웃 뒤 온 응답은 캐시에 쓰지 않는다.
@@ -118,7 +95,6 @@ final class LibraryModel {
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
         self.openReviewCard = openReviewCard
-        self.firstBook = makeFirstBook()
     }
 
     // MARK: 불러오기
@@ -219,15 +195,6 @@ final class LibraryModel {
         case .success(let fresh):
             store.putLibrary(fresh, number: storeNumber)
             shelf = Shelf(fresh)
-            // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
-            allReadingBookIds = nil
-            showsAllReadingBooks = false
-            if isFinishedExpanded {
-                Task { await loadFirstFinishedPage() }
-            } else {
-                finishedBookIds = []
-                finishedNextCursor = nil
-            }
             isOffline = false
             phase = .loaded
             if !userID.isEmpty, isSignedIn() {
@@ -328,137 +295,6 @@ final class LibraryModel {
         (shelf?.readingBookIds ?? []).compactMap { store.libraryBook(id: $0) }
     }
 
-    /// 읽는 책 색 표지 하나.
-    struct CoverBook: Equatable, Identifiable {
-        let id: String
-        let title: String
-        /// "문장 N"
-        let captionText: String
-        let paletteIndex: Int
-        let highlightCount: Int
-    }
-
-    /// 표지를 가로로 넘길지, 큰 글자에서 세로 줄로 그릴지.
-    enum CoverLayout: Equatable {
-        case carousel
-        case list
-    }
-
-    /// 고정 크기 표지 안에서 큰 제목이 잘리므로 손쉬운 사용 글자 크기에서는 세로 줄로 그린다.
-    static func coverLayout(isAccessibilitySize: Bool) -> CoverLayout {
-        isAccessibilitySize ? .list : .carousel
-    }
-
-    /// 받은 읽는 책, 펼친 뒤에는 그 뒤에 새로 받은 책을 겹치지 않게 붙인다.
-    var coverBooks: [CoverBook] {
-        var books = readingBooks.map { (id: $0.id, title: $0.title, count: $0.highlightCount) }
-        if showsAllReadingBooks, let all = allReadingBooks {
-            // 쪽 사이에 목록이 밀려 같은 책이 두 번 와도 표지는 하나만 둔다.
-            var known = Set(books.map(\.id))
-            for book in all where known.insert(book.id).inserted {
-                books.append((id: book.id, title: book.title, count: book.highlightCount))
-            }
-        }
-        return books.map {
-            CoverBook(
-                id: $0.id, title: $0.title, captionText: String(localized: .libraryHighlightCount($0.count)),
-                paletteIndex: BookCoverPalette.index(for: $0.id), highlightCount: $0.count)
-        }
-    }
-
-    /// "N권 더 보기". N은 아직 보이지 않는 책 수(QA13-09).
-    var allReadingBooksText: String? {
-        guard let shelf, !showsAllReadingBooks, shelf.readingBookTotal > shelf.readingBookIds.count else {
-            return nil
-        }
-        return String(localized: .libraryReadingMore(shelf.readingBookTotal - shelf.readingBookIds.count))
-    }
-
-    /// 읽는 책 "접기". 받은 목록은 남겨 두어 다시 펼 때 받지 않는다.
-    func hideAllReadingBooks() {
-        DSMotion.perform { showsAllReadingBooks = false }
-    }
-
-    /// 읽는 책을 `nextCursor`가 nil일 때까지 받아 펼친다. 실패하면 펼치지 않는다.
-    func showAllReadingBooks() async {
-        if allReadingBookIds != nil {
-            DSMotion.perform { showsAllReadingBooks = true }
-            return
-        }
-        guard !isLoadingReading else { return }
-        isLoadingReading = true
-        defer { isLoadingReading = false }
-        var ids: [String] = []
-        var cursor: String?
-        var seen: Set<String> = []
-        repeat {
-            guard let page = try? await store.loadBooks(status: .reading, cursor: cursor, limit: nil) else { return }
-            ids += page.items.map(\.id)
-            cursor = page.nextCursor
-            // 같은 커서가 다시 오면 끝없이 돌지 않게 멈춘다.
-            if let next = cursor, !seen.insert(next).inserted { break }
-        } while cursor != nil
-        DSMotion.perform {
-            allReadingBookIds = ids
-            showsAllReadingBooks = true
-        }
-    }
-
-    /// "다 읽은 책" 펼침. 받은 목록이 없을 때만 첫 쪽을 받는다.
-    func expandFinishedBooks() async {
-        DSMotion.perform { isFinishedExpanded = true }
-        guard finishedBookIds.isEmpty else { return }
-        await loadFirstFinishedPage()
-    }
-
-    /// 서재를 다시 받을 때마다 부른다. 앞 요청이 돌고 있어도 새로 부르고, 늦게 온 앞 응답은 버린다
-    /// (앞 요청을 기다리면 그 사이 바뀐 문장 수가 빠진다).
-    private func loadFirstFinishedPage() async {
-        finishedLoadNumber += 1
-        let number = finishedLoadNumber
-        isLoadingFinished = true
-        // 앞 다음 쪽 받기의 결과는 버리니 그 돌림표도 지금 끈다.
-        isLoadingMoreFinished = false
-        defer { if number == finishedLoadNumber { isLoadingFinished = false } }
-        guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize),
-            number == finishedLoadNumber
-        else { return }
-        // 펼친 뒤 받은 줄이 툭 생기지 않고 들어온다. 같은 쪽이면 다시 움직이지 않는다.
-        let ids = page.items.map(\.id)
-        if ids != finishedBookIds {
-            DSMotion.perform { finishedBookIds = ids }
-        }
-        finishedNextCursor = page.nextCursor
-    }
-
-    /// "다 읽은 책" 접기. 받은 목록은 남겨 다시 펼 때 받지 않는다. 서재를 다시 받으면 비운다.
-    func collapseFinishedBooks() {
-        DSMotion.perform { isFinishedExpanded = false }
-    }
-
-    /// 다 읽은 책 목록 끝에 닿음. 다음 쪽이 없으면 부르지 않는다.
-    func loadMoreFinishedBooks() async {
-        guard !isLoadingFinished, let cursor = finishedNextCursor else { return }
-        let number = finishedLoadNumber
-        isLoadingFinished = true
-        isLoadingMoreFinished = true
-        defer {
-            if number == finishedLoadNumber {
-                isLoadingFinished = false
-                isLoadingMoreFinished = false
-            }
-        }
-        guard let page = try? await store.loadBooks(status: .finished, cursor: cursor, limit: Self.pageSize),
-            number == finishedLoadNumber
-        else {
-            return
-        }
-        // 쪽 사이에 목록이 바뀌어 같은 책이 다시 오면 거른다.
-        let known = Set(finishedBookIds)
-        finishedBookIds += page.items.map(\.id).filter { !known.contains($0) }
-        finishedNextCursor = page.nextCursor == cursor ? nil : page.nextCursor
-    }
-
     /// "독서 시작". 책이 하나도 없으면 책 추가 시트(시작 모드), 있으면 책 고르기 시트를 연다.
     func startReading() {
         guard canStartReading, let shelf else { return }
@@ -476,12 +312,6 @@ final class LibraryModel {
         )
         isBookPickerPresented = true
         isBookPickerOnScreen = true
-    }
-
-    /// "읽고 있는 책" 소제목 오른쪽 +(SEO-256). 책만 더하고 서재로 돌아온다. 독서는 시작하지 않는다.
-    func addBookFromShelf() {
-        guard !isBookAddPresented else { return }
-        openBookAdd(mode: .add)
     }
 
     private func openBookAdd(mode: BookAddModel.Mode) {
@@ -622,55 +452,6 @@ final class LibraryModel {
             message: String(localized: .libraryFirstBookFirstMessage))
     }
 
-    /// 떠 있는 버튼 이름. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작한다.
-    var startButtonTitle: String {
-        showsFirstBookCard ? String(localized: .libraryBookAddAddAndStart) : String(localized: .libraryStartReading)
-    }
-
-    var canTapStartButton: Bool {
-        showsFirstBookCard ? !isOffline && !isStartingFirstBook && firstBook.canAdd : canStartReading
-    }
-
-    /// 첫 책 카드로 넣고 시작하는 중. 201 뒤 제목 칸을 새로 비워도, 세션 시작이 끝날 때까지 다른 제목을 넣지 않는다.
-    private var isStartingFirstBook = false
-
-    /// 떠 있는 "추가하고 독서 시작"이 책을 넣고 독서를 시작하는 중. 버튼 글자 옆에 작은 돌림표(SEO-231).
-    var isStartButtonBusy: Bool { showsFirstBookCard && isStartingFirstBook }
-
-    /// 떠 있는 버튼과 제목 칸의 이동 키. 첫 책 카드가 보이면 카드의 제목으로 넣고 시작, 아니면 `startReading()`.
-    func tapStartButton() async {
-        guard showsFirstBookCard else {
-            startReading()
-            return
-        }
-        guard canTapStartButton else { return }
-        startFailure = nil
-        isStartingFirstBook = true
-        defer { isStartingFirstBook = false }
-        await firstBook.add()
-    }
-
-    private func makeFirstBook() -> BookAddModel {
-        BookAddModel(
-            bookAddAPI: bookAddAPI,
-            titleMaxLength: bookTitleMaxLength,
-            authorMaxLength: bookAuthorMaxLength,
-            onAdded: { [weak self] in self?.firstBookAdded() },
-            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
-            mode: .addAndStart,
-            sessionStartAPI: sessionStartAPI,
-            onStarted: { [weak self] id in self?.bookAddStarted(id: id) },
-            onStartFailed: { [weak self] text in self?.startFailure = text }
-        )
-    }
-
-    /// 첫 책 카드의 201 뒤: 제목 칸을 비우고 서재를 다시 불러온다. 읽는 책이 1권이 되어 카드가 사라진다.
-    /// 세션 시작은 앞 모델이 이어서 한다.
-    private func firstBookAdded() {
-        firstBook = makeFirstBook()
-        Task { await load() }
-    }
-
     /// 201 뒤: 시트를 닫고 서재를 다시 불러온다.
     private func bookAdded() {
         isBookAddPresented = false
@@ -721,36 +502,54 @@ final class LibraryModel {
 
     // MARK: 홈 히어로
 
-    /// 홈 맨 위 큰 표지의 책. 서재 응답의 읽는 책 첫 권(서버가 최근에 읽은 순으로 준다).
-    struct HeroBook: Equatable {
+    /// 홈 맨 위 큰 표지의 책 하나. 읽는 책이 여러 권이면 옆으로 넘겨 고른다.
+    struct HeroBook: Equatable, Identifiable {
         let id: String
         let title: String
         let paletteIndex: Int
         let highlightCount: Int
+
+        /// "모은 문장 N개"
+        var statsText: String { String(localized: .homeHeroStats(highlightCount)) }
     }
 
+    /// 히어로에서 넘겨 볼 책. 서재 응답의 읽는 책 순서(서버가 최근에 읽은 순으로 준다).
+    var heroBooks: [HeroBook] {
+        readingBooks.map {
+            HeroBook(
+                id: $0.id, title: $0.title, paletteIndex: BookCoverPalette.index(for: $0.id),
+                highlightCount: $0.highlightCount)
+        }
+    }
+
+    /// 넘겨서 고른 책 ID. 그 책이 목록에서 빠지면(다 읽음, 지움) 첫 권으로 돌아간다.
+    private var selectedHeroBookId: String?
+
+    /// 지금 보이는 히어로 책. "이 책으로 독서 시작"이 이 책으로 연다.
     var heroBook: HeroBook? {
-        guard let book = readingBooks.first else { return nil }
-        return HeroBook(
-            id: book.id, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id),
-            highlightCount: book.highlightCount)
+        let books = heroBooks
+        return books.first { $0.id == selectedHeroBookId } ?? books.first
     }
 
-    /// 히어로 바탕. 읽는 책이 있으면 그 표지 색을 옅게 편 면, 없으면 `surfaceSunken`.
+    /// 히어로를 옆으로 넘김. 모르는 ID면 바꾸지 않는다.
+    func selectHeroBook(id: String?) {
+        guard let id, heroBooks.contains(where: { $0.id == id }), id != heroBook?.id else { return }
+        selectedHeroBookId = id
+        startFailure = nil
+    }
+
+    /// 히어로 바탕. 보이는 책의 표지 색을 옅게 편 면, 읽는 책이 없으면 `surfaceSunken`.
     var heroTint: Color {
         heroBook.map { BookCoverPalette.heroTint(at: $0.paletteIndex) } ?? DSColor.surfaceSunken
     }
 
-    /// "모은 문장 N개"
-    var heroStatsText: String? {
-        guard let heroBook else { return nil }
-        return String(localized: .homeHeroStats(heroBook.highlightCount))
-    }
+    /// 보이는 책의 "모은 문장 N개"
+    var heroStatsText: String? { heroBook?.statsText }
 
     /// 히어로 "이 책으로 독서 시작"이 세션을 여는 중. 버튼 글자 옆에 작은 돌림표.
     private(set) var isStartingHeroBook = false
 
-    /// 히어로 "이 책으로 독서 시작". 책 고르기 없이 히어로 책으로 세션을 열고 독서 중 화면을 띄운다.
+    /// 히어로 "이 책으로 독서 시작". 책 고르기 없이 지금 보이는 히어로 책으로 세션을 열고 독서 중 화면을 띄운다.
     /// 이미 열린 세션이 있으면(409) 그 세션으로 간다. 실패하면 버튼 아래 안내(`startReadingHint`).
     func startHeroBook() async {
         guard canStartReading, !isStartingHeroBook, let book = heroBook else { return }
@@ -772,9 +571,7 @@ final class LibraryModel {
         var sections: [LibrarySection] = []
         if !visiblePending.isEmpty { sections.append(.pending) }
         if todayReview != nil { sections.append(.todayReview) }
-        sections.append(isEmptyLibrary ? .emptyLibrary : .reading)
         if !recentHighlights.isEmpty { sections.append(.recentHighlights) }
-        if finishedBooksText != nil { sections.append(.finished) }
         return sections
     }
 
@@ -789,29 +586,12 @@ final class LibraryModel {
         return highlight.page.map { String(localized: .librarySourceWithPage(title, String($0))) } ?? title
     }
 
-    var finishedBooksText: String? {
-        let count = shelf?.finishedBookCount ?? 0
-        return count > 0 ? String(localized: .libraryFinishedCount(count)) : nil
-    }
-
-    /// 다 읽은 책 펼침 줄의 이름(SEO-228).
-    var finishedTitleText: String { String(localized: .libraryFinishedTitle) }
-
-    /// 다 읽은 책 칸의 펼침 줄 이름(SEO-252). 소제목 "다 읽은 책" 아래, 접힘이면 "N권 보기", 펼침이면 "접기".
-    var finishedToggleText: String {
-        if isFinishedExpanded { return String(localized: .libraryCollapse) }
-        return String(localized: .libraryFinishedShow(shelf?.finishedBookCount ?? 0))
-    }
-
-    /// 칸 위 소제목(SEO-252). 카드 밖에 `DSSectionHeader`로 그린다. 빈 서재의 첫 책 카드는 소제목이 없다.
-    static func sectionHeader(_ section: LibrarySection) -> String? {
+    /// 카드 안 맨 위 소제목(`DSCardTitle`).
+    static func sectionHeader(_ section: LibrarySection) -> String {
         switch section {
         case .pending: String(localized: .libraryPendingContinue)
         case .todayReview: String(localized: .libraryTodayTitle)
-        case .reading: String(localized: .libraryReadingHeader)
-        case .emptyLibrary: nil
         case .recentHighlights: String(localized: .libraryRecentHeader)
-        case .finished: String(localized: .libraryFinishedTitle)
         }
     }
 
@@ -871,10 +651,7 @@ final class LibraryModel {
 enum LibrarySection: Equatable {
     case pending
     case todayReview
-    case reading
-    case emptyLibrary
     case recentHighlights
-    case finished
 }
 
 /// 책 추가 API가 없는 자리(미리 보기, 서재 칸만 보는 테스트).

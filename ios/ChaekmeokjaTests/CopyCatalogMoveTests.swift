@@ -181,7 +181,7 @@ struct CopyCatalogMoveTests {
         Row("Library/BookAddView.swift", "추가하고 독서 시작", "library.bookAdd.addAndStart"),
         Row("Library/LibraryModel.swift", #"\(remaining)장 보기"#, "library.pendingRemaining", ko: "사진 %lld장 보기"),
         Row("Library/LibraryModel.swift", "마치기만 남음", "library.pendingFinishOnly"),
-        Row("Library/LibraryModel.swift", "추가하고 독서 시작", "library.bookAdd.addAndStart"),
+        Row("Library/BookAddView.swift", "추가하고 독서 시작", "library.bookAdd.addAndStart"),
         Row("Library/LibraryView.swift", "가이드", "library.guide"),
         Row("Library/LibraryView.swift", "설정", "library.settings"),
         Row("Library/LibraryView.swift", "접기", "library.collapse"),

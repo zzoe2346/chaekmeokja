@@ -3637,7 +3637,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 문장에서 모두 보기"
+            "value" : "문장 탭에서 모두 보기"
           }
         }
       }
@@ -5387,6 +5387,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, 문장 %2$lld개"
+          }
+        }
+      }
+    },
+    "shelf.addBook" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 추가"
           }
         }
       }

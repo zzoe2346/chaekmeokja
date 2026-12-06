@@ -9,36 +9,6 @@ import Testing
 @MainActor
 struct LibraryDisclosureRowTests {
     @Test(
-        "SEO-228 V4 다 읽은 책 3권 → 이름 \"다 읽은 책\", 접힘 / 누르면 펼침, 다시 누르면 접힌다"
-    )
-    func finishedRowExpandsAndCollapses() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let harness = BookListHarness(
-            library: BookListFixtures.library(
-                readingBooks: BookListFixtures.books(from: 1, count: 1), readingBookTotal: 1, finishedBookCount: 3),
-            booksAPI: FakeBookListAPI(finished: [
-                BookPage(items: BookListFixtures.books(from: 101, count: 3), nextCursor: nil)
-            ]),
-            directory: directory.url
-        )
-        await harness.model.onAppear()
-        let model = harness.model
-
-        #expect(model.finishedTitleText == "다 읽은 책")
-        #expect(model.isFinishedExpanded == false)
-
-        await model.expandFinishedBooks()
-
-        #expect(model.isFinishedExpanded == true)
-
-        // 다시 누르기: 접힘
-        model.collapseFinishedBooks()
-
-        #expect(model.isFinishedExpanded == false)
-    }
-
-    @Test(
         "SEO-228 V7 이어서 하기 3개 → 2줄, 접기 없음 / 더 보기 → 3줄, 접기 있음 / 접기 → 2줄, 더 보기 다시. 대조군: 2개면 접기도 더 보기도 없다"
     )
     func pendingExpandsAndCollapses() async throws {

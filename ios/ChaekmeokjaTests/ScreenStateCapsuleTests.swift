@@ -64,7 +64,7 @@ struct ScreenStateCapsuleTests {
 
         #expect(model.visiblePending.count == 2)
         #expect(model.morePendingText != nil)
-        #expect(model.finishedBooksText != nil)
+        #expect((model.library?.finishedBookCount ?? 0) > 0)
         model.expandPending()
         #expect(model.visiblePending.count == 3)
         #expect(model.showsCollapsePending == true)

@@ -75,7 +75,14 @@ struct MainTabView: View {
                 )
             )
         case .library:
-            ShelfView(model: ShelfModel(store: dataStore))
+            ShelfView(
+                model: ShelfModel(
+                    store: dataStore,
+                    bookAddAPI: appModel.bookAddAPI,
+                    bookTitleMaxLength: appModel.config?.bookTitleMaxLength,
+                    bookAuthorMaxLength: appModel.config?.bookAuthorMaxLength
+                )
+            )
         case .highlights:
             MySentencesView()
         case .actions:

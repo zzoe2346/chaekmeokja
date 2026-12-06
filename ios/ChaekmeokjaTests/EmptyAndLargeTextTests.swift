@@ -115,7 +115,7 @@ struct EmptyAndLargeTextTests {
 
     // MARK: - 소스 읽기
 
-    private static let libraryView = "Chaekmeokja/Features/Library/LibraryView.swift"
+    private static let libraryView = "Chaekmeokja/Features/Shelf/ShelfView.swift"
     private static let mySentencesView = "Chaekmeokja/Features/MySentences/MySentencesView.swift"
     private static let actionListView = "Chaekmeokja/Features/Actions/ActionListView.swift"
     private static let actionRow = "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift"

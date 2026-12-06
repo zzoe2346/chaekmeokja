@@ -33,9 +33,26 @@ final class ShelfModel {
     private var finishedIds: [String] = []
     private var loadNumber = 0
     private let store: DataStore
+    private let bookAddAPI: any BookAddAPI
+    private let bookTitleMaxLength: Int?
+    private let bookAuthorMaxLength: Int?
 
-    init(store: DataStore) {
+    /// 책 추가 시트(S04). 위 + 버튼이 연다. 책만 더하고 독서는 시작하지 않는다.
+    var isBookAddPresented = false
+    private(set) var bookAdd: BookAddModel?
+
+    /// - Parameters:
+    ///   - bookTitleMaxLength: `GET /app-config`의 `bookTitleMaxLength`. 책 추가 시트에 넘긴다.
+    init(
+        store: DataStore,
+        bookAddAPI: any BookAddAPI = NoBookAddAPI(),
+        bookTitleMaxLength: Int? = nil,
+        bookAuthorMaxLength: Int? = nil
+    ) {
         self.store = store
+        self.bookAddAPI = bookAddAPI
+        self.bookTitleMaxLength = bookTitleMaxLength
+        self.bookAuthorMaxLength = bookAuthorMaxLength
     }
 
     // MARK: 불러오기
@@ -141,6 +158,34 @@ final class ShelfModel {
 
     func openSettings() {
         path.append(.settings)
+    }
+
+    // MARK: 책 추가
+
+    /// 위 + 버튼. 시트가 이미 떠 있으면 다시 열지 않는다.
+    func addBook() {
+        guard !isBookAddPresented else { return }
+        bookAdd = BookAddModel(
+            bookAddAPI: bookAddAPI,
+            titleMaxLength: bookTitleMaxLength,
+            authorMaxLength: bookAuthorMaxLength,
+            onAdded: { [weak self] in self?.bookAdded() },
+            onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) }
+        )
+        isBookAddPresented = true
+    }
+
+    /// 201. 시트를 닫고, 새 책이 읽는 중 칸에 꽂히게 다시 받는다.
+    private func bookAdded() {
+        isBookAddPresented = false
+        DSMotion.perform { filter = .reading }
+        Task { await load() }
+    }
+
+    /// 같은 책 안내의 "책 보기". 시트를 닫고 그 책 상세를 쌓는다.
+    private func openDuplicateBook(id: String) {
+        isBookAddPresented = false
+        openBook(id: id)
     }
 }
 

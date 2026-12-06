@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct QA10SourceTests {
     @Test(
-        "IOS-28 QA10-01 탭 스택에 푸시하는 화면(AppRouteDestination) 다섯 곳 작은 제목 → HighlightDetailView, ActionDetailView, BookDetailView, SettingsView, DeleteReasonView에 .navigationBarTitleDisplayMode(.inline) 1번씩. 대조군: LibraryView에 0번"
+        "IOS-28 QA10-01 탭 스택에 푸시하는 화면(AppRouteDestination) 다섯 곳 작은 제목 → HighlightDetailView, ActionDetailView, BookDetailView, SettingsView, DeleteReasonView에 .navigationBarTitleDisplayMode(.inline) 1번씩. 대조군: 서재 ShelfView에 0번"
     )
     func pushedRouteScreensUseInlineTitle() throws {
         let inline = ".navigationBarTitleDisplayMode(.inline)"
@@ -21,7 +21,7 @@ struct QA10SourceTests {
         }
 
         // 대조군: 탭 첫 화면인 서재는 큰 제목(맞춤 큰 제목 자리)을 쓴다.
-        let library = try Self.source(at: "Chaekmeokja/Features/Library/LibraryView.swift")
+        let library = try Self.source(at: "Chaekmeokja/Features/Shelf/ShelfView.swift")
         #expect(Self.count(of: inline, in: library) == 0)
     }
 
