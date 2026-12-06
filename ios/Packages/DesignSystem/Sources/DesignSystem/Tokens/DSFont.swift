@@ -10,8 +10,9 @@ public enum DSFont {
     public enum Serif: String, CaseIterable, Sendable {
         case regular = "NotoSerifKR-Regular"
         case semibold = "NotoSerifKR-SemiBold"
-        /// 앱 이름 "인생문장" 글자(900). 앱 아이콘·로고와 같은 굵기다. 가변 글꼴의 900 인스턴스에서
-        /// "인생문장" 네 글자만 남겨 작게 넣었으므로 다른 글자에는 쓰지 않는다.
+        /// 앱 이름 "인생문장"과 탭 제목(홈 서재 문장 해보기 기록) 글자(900). 앱 아이콘·로고와 같은 굵기다.
+        /// 가변 글꼴의 900 인스턴스에서 이 글자들만 남겨 작게 넣었으므로 다른 글자에는 쓰지 않는다.
+        /// 탭 제목을 바꾸면 글꼴 파일에 그 글자를 더한다(`TabTitleGlyphTests`가 본다).
         case black = "NotoSerifKR-Black"
 
         /// 글꼴 파일 확장자.

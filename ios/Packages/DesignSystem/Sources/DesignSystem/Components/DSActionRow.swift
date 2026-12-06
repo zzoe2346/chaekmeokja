@@ -45,6 +45,9 @@ public struct DSActionRow: View {
     let onToggle: (@MainActor () -> Void)?
     let onOpen: (@MainActor () -> Void)?
 
+    /// 보이는 원의 짧은 변. 누르는 칸을 44pt로 넓히는 데 쓴다.
+    @State private var markSide: CGFloat = 0
+
     public init(
         title: String, isDone: Bool, source: Source? = nil, leadingMeta: String? = nil, trailingMeta: String? = nil,
         copy: Copy, onToggle: (@MainActor () -> Void)? = nil, onOpen: (@MainActor () -> Void)? = nil
@@ -67,8 +70,9 @@ public struct DSActionRow: View {
 
     public var body: some View {
         let parts = parts
-        // 체크 칸은 누르는 영역(44pt)을 지키되 보이는 원을 가운데에 두어, 원과 문구 사이를 좁힌다.
-        HStack(alignment: .top, spacing: DSSpacing.s1) {
+        // 원은 줄 맨 앞(카드 끝 → 원은 카드 안쪽 여백 16pt), 원 → 문구는 `DSCheckMark.textGap`.
+        // 누르는 칸은 자리를 차지하지 않고 원 둘레 여백까지 넓혀 44pt를 지킨다.
+        HStack(alignment: .top, spacing: DSCheckMark.textGap) {
             check(parts)
             content(parts)
         }
@@ -82,8 +86,12 @@ public struct DSActionRow: View {
         let mark = DSCheckMark(isOn: isDone)
             // 체크하면 동그라미가 체크로 바뀌며 튄다(SF Symbols 효과).
             .symbolEffect(.bounce, value: isDone)
-            .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin, alignment: .top)
-            .contentShape(.rect)
+            .onGeometryChange(for: CGFloat.self) {
+                min($0.size.width, $0.size.height)
+            } action: {
+                markSide = $0
+            }
+            .contentShape(Rectangle().inset(by: -DSCheckMark.tapOutset(markSide: markSide)))
         if let onToggle {
             Button(action: onToggle) { mark }
                 .buttonStyle(.plain)

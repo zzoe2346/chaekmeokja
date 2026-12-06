@@ -89,6 +89,8 @@ struct MainTabView: View {
             MySentencesView()
         case .actions:
             ActionListView(model: actionListModel())
+        case .stats:
+            StatsView()
         }
     }
 

@@ -82,13 +82,19 @@ public struct BookCover: View {
             }
         }
 
-        /// 책등 그늘 너비. 큰 표지만 왼쪽에 어두운 띠를 둬 책처럼 보인다.
+        /// 책등 그늘 너비. 큰 색 표지만 왼쪽에 어두운 띠를 둬 책처럼 보인다.
         var spineShade: CGFloat {
             switch self {
             case .s, .m: 0
             case .l: 5
             case .xl: 6
             }
+        }
+
+        /// 그릴 책등 그늘 너비. 표지 그림(사진)을 덮었으면 띠를 그리지 않는다. 사진에 띠지처럼 보여서다.
+        /// 그림을 받기 전이나 받지 못해 색 표지가 보일 때는 `spineShade` 그대로다.
+        func spineShade(showsPicture: Bool) -> CGFloat {
+            showsPicture ? 0 : spineShade
         }
     }
 
@@ -107,6 +113,7 @@ public struct BookCover: View {
     }
 
     public var body: some View {
+        let spineShade = size.spineShade(showsPicture: picture != nil)
         Group {
             if size.showsTitle, picture == nil {
                 Text(title)
@@ -121,7 +128,7 @@ public struct BookCover: View {
                 Color.clear.accessibilityHidden(true)
             }
         }
-        .padding(.leading, size.spineShade)
+        .padding(.leading, spineShade)
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .background(alignment: .leading) {
             ZStack(alignment: .leading) {
@@ -133,7 +140,9 @@ public struct BookCover: View {
                         .frame(width: size.width, height: size.height)
                         .accessibilityHidden(true)
                 }
-                DSColor.coverSpine.frame(width: size.spineShade)
+                if spineShade > 0 {
+                    DSColor.coverSpine.frame(width: spineShade)
+                }
             }
             .clipShape(shape)
         }

@@ -22,6 +22,16 @@ public struct DSCheckMark: View {
 
     public var symbol: String { isOn ? Self.onSymbol : Self.offSymbol }
 
+    /// 원과 옆 글자 사이. 해보기 체크 원은 어디서나 카드(면) 끝 → 원 16pt(카드 안쪽 여백),
+    /// 원 → 글자 이 값이다.
+    public static let textGap: CGFloat = DSSpacing.s3
+
+    /// 보이는 원(가로세로 중 짧은 변 `markSide`)을 누르는 칸이 `DSSpacing.tapMin` 이상이 되도록
+    /// 원 둘레 사방에 더할 여백. 원은 작게 보여도 누르는 칸은 넓힌다. 원이 이미 크면 0.
+    public static func tapOutset(markSide: CGFloat) -> CGFloat {
+        max(0, (DSSpacing.tapMin - markSide) / 2)
+    }
+
     public var color: DSColorToken { isOn ? .brand : .controlOff }
 
     /// 채운 체크의 크기. 안 고르면 작게 줄여 숨긴다. 동작 줄이기에서는 크기를 바꾸지 않는다.

@@ -59,6 +59,11 @@ struct ScreenLaunchTests {
             #expect(model.selectedTab == .actions)
             let page = try await model.actionsAPI.list(status: .todo, bookId: nil, cursor: nil, limit: 20)
             #expect(!page.items.isEmpty)
+        case .stats:
+            #expect(model.state == .main)
+            #expect(model.selectedTab == .stats)
+            let stats = try await model.statsAPI.monthlyStats(month: nil)
+            #expect(stats.readDays > 0)
         case .book:
             let route = try #require(launch.content.route)
             #expect(route.screen == .book)
