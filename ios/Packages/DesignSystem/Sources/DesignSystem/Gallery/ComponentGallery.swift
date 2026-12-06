@@ -417,6 +417,25 @@
                         Cell("긴 제목") { BookCover(title: "아주 작은 습관의 힘", paletteIndex: 3) },
                         Cell("작은 표지(.s)") { BookCover(.s, title: "데미안", paletteIndex: 1) },
                         Cell("독서 중(.m)") { BookCover(.m, title: "아주 작은 습관의 힘", paletteIndex: 3) },
+                        Cell("홈 히어로(.xl)") {
+                            BookCover(.xl, title: "데미안", paletteIndex: 0).dsShadow(DSShadow.cover)
+                        },
+                    ]
+                ),
+                Section(
+                    component: "BookShelfPlank",
+                    cells: [
+                        Cell("표지 줄과 선반") {
+                            VStack(spacing: 0) {
+                                HStack(alignment: .bottom, spacing: 16) {
+                                    BookCover(title: "데미안", paletteIndex: 0).dsShadow(DSShadow.shelfBook)
+                                    BookCover(title: "소년이 온다", paletteIndex: 2).dsShadow(DSShadow.shelfBook)
+                                }
+                                .padding(.horizontal, 6)
+                                BookShelfPlank()
+                            }
+                            .frame(width: 240)
+                        }
                     ]
                 ),
                 Section(

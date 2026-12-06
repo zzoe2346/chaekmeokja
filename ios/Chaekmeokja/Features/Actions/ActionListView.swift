@@ -96,7 +96,7 @@ struct ActionListView: View {
                 DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "checklist") {
                     // 빈 상태에서 다음 할 일로 잇는다(QA8-05). 독서 시작은 서재 아래 버튼이 맡는다.
                     if model.bookId == nil {
-                        Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .library }
+                        Button(String(localized: .actionListGoToLibrary)) { appModel.selectedTab = .home }
                             .dsSecondary()
                     }
                 }

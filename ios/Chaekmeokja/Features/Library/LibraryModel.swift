@@ -2,6 +2,7 @@ import APIClient
 import DesignSystem
 import Foundation
 import Observation
+import SwiftUI
 
 /// 서재(S03) 화면 모델. 칸을 그릴 값과 불러오기 상태를 갖는다.
 @MainActor
@@ -218,6 +219,8 @@ final class LibraryModel {
         case .success(let fresh):
             store.putLibrary(fresh, number: storeNumber)
             shelf = Shelf(fresh)
+            // 홈 히어로의 해볼 것과 해본 것 수. 세션 뒤에 늘었을 수 있어 서재를 받을 때마다 다시 받는다.
+            Task { await loadHeroActions(force: true) }
             // 서재가 바뀌었으니 펼친 목록은 다시 받는다.
             allReadingBookIds = nil
             showsAllReadingBooks = false
@@ -716,6 +719,70 @@ final class LibraryModel {
             accessibilityLabel: String(localized: .libraryTodayAccessibilityLabel(highlight.text)),
             accessibilityHint: String(localized: .libraryTodayAccessibilityHint)
         )
+    }
+
+    // MARK: 홈 히어로
+
+    /// 홈 맨 위 큰 표지의 책. 서재 응답의 읽는 책 첫 권(서버가 최근에 읽은 순으로 준다).
+    struct HeroBook: Equatable {
+        let id: String
+        let title: String
+        let paletteIndex: Int
+        let highlightCount: Int
+    }
+
+    var heroBook: HeroBook? {
+        guard let book = readingBooks.first else { return nil }
+        return HeroBook(
+            id: book.id, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id),
+            highlightCount: book.highlightCount)
+    }
+
+    /// 히어로 바탕. 읽는 책이 있으면 그 표지 색을 옅게 편 면, 없으면 `surfaceSunken`.
+    var heroTint: Color {
+        heroBook.map { BookCoverPalette.heroTint(at: $0.paletteIndex) } ?? DSColor.surfaceSunken
+    }
+
+    /// 히어로 책의 해본 것 수. `GET /actions?bookId=`의 `counts.done`. 받기 전이나 실패하면 0.
+    private(set) var heroDoneCount = 0
+    /// 히어로 책의 해볼 것 하나(가장 위). 값은 `DataStore`에서 읽어 해보기 상세에서 고친 글이 보인다.
+    private var heroTodoId: String?
+    /// 마지막으로 히어로 해보기를 받은 책. 같은 책이면 서재를 다시 받을 때마다 부르지 않는다.
+    private var heroActionsBookId: String?
+
+    var heroTodo: Action? {
+        guard let heroTodoId, let action = store.action(id: heroTodoId), action.doneAt == nil else { return nil }
+        return action
+    }
+
+    /// "모은 문장 N개, 해본 것 N개"
+    var heroStatsText: String? {
+        guard let heroBook else { return nil }
+        return String(localized: .homeHeroStats(heroBook.highlightCount, heroDoneCount))
+    }
+
+    /// 히어로 책의 해볼 것과 해본 것 수를 받는다. 실패하면 줄을 숨기고 수는 0.
+    func loadHeroActions(force: Bool = false) async {
+        guard let book = heroBook else {
+            heroTodoId = nil
+            heroDoneCount = 0
+            heroActionsBookId = nil
+            return
+        }
+        guard force || heroActionsBookId != book.id else { return }
+        heroActionsBookId = book.id
+        guard let page = try? await store.loadActions(status: .todo, bookId: book.id, cursor: nil, limit: 1),
+            heroBook?.id == book.id
+        else { return }
+        DSMotion.perform {
+            heroTodoId = page.items.first?.id
+            heroDoneCount = page.counts.done
+        }
+    }
+
+    /// 해볼 것 줄 누르기. 홈 스택에 해보기 상세(S18).
+    func openAction(id: String) {
+        path.append(.action(id))
     }
 
     /// 그릴 칸과 순서. 빈 칸은 넣지 않는다.

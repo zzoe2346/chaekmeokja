@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 탭 3개. 서재는 `LibraryView`, 문장은 `MySentencesView`, 해보기는 `ActionListView`.
+/// 탭 4개. 홈은 `LibraryView`, 서재는 `ShelfView`, 문장은 `MySentencesView`, 해보기는 `ActionListView`.
 struct MainTabView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(DataStore.self) private var dataStore
@@ -57,7 +57,7 @@ struct MainTabView: View {
     @ViewBuilder
     private func content(for tab: MainTab) -> some View {
         switch tab {
-        case .library:
+        case .home:
             LibraryView(
                 model: LibraryModel(
                     libraryAPI: appModel.libraryAPI,
@@ -74,6 +74,8 @@ struct MainTabView: View {
                     store: dataStore
                 )
             )
+        case .library:
+            ShelfView(model: ShelfModel(store: dataStore))
         case .highlights:
             MySentencesView()
         case .actions:

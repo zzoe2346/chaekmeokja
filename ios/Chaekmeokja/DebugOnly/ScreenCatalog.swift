@@ -46,10 +46,12 @@
             .init(group: "되짚어 보기", title: "올리는 중 2장", screen: .review, state: .uploading),
             .init(group: "되짚어 보기", title: "모두 읽는 중", screen: .review, state: .allDigesting),
 
-            .init(group: "서재", title: "책 있음", screen: .library),
-            .init(group: "서재", title: "빈 서재", screen: .library, state: .empty),
-            .init(group: "서재", title: "불러오기 실패", screen: .library, state: .failed),
-            .init(group: "서재", title: "이어서 하기 더 보기", screen: .library, state: .morePending),
+            .init(group: "홈", title: "책 있음", screen: .library),
+            .init(group: "홈", title: "읽는 책 없음", screen: .library, state: .empty),
+            .init(group: "홈", title: "불러오기 실패", screen: .library, state: .failed),
+            .init(group: "홈", title: "이어서 하기 더 보기", screen: .library, state: .morePending),
+            .init(group: "서재", title: "책장", screen: .shelf),
+            .init(group: "서재", title: "빈 책장", screen: .shelf, state: .empty),
 
             .init(group: "알림창과 안내", title: "사진 한도(독서 중)", screen: .reading, state: .photoLimit),
             .init(group: "알림창과 안내", title: "같은 책(책 추가)", screen: .bookAdd, state: .duplicate),

@@ -14,8 +14,10 @@
         case updateRequired
         /// 시작 실패
         case launchFailed
-        /// 서재 탭(S03)
+        /// 홈 탭(S03). 읽고 있는 책 히어로와 오늘 할 것. 옛 서재 화면을 이어 받아 이름은 그대로 둔다.
         case library
+        /// 서재 탭. 표지 책장(`ShelfView`)
+        case shelf
         /// 문장 탭(S12)
         case highlights
         /// 해보기 탭(S14)

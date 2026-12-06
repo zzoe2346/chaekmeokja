@@ -612,7 +612,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "서재로 가기"
+            "value" : "홈으로 가기"
           }
         }
       }
@@ -3081,6 +3081,72 @@
         }
       }
     },
+    "home.appName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인생문장"
+          }
+        }
+      }
+    },
+    "home.hero.capture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 찍기"
+          }
+        }
+      }
+    },
+    "home.hero.coverLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 표지"
+          }
+        }
+      }
+    },
+    "home.hero.emptyPick" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 고르기"
+          }
+        }
+      }
+    },
+    "home.hero.stats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모은 문장 %1$lld개, 해본 것 %2$lld개"
+          }
+        }
+      }
+    },
+    "home.todo.badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해볼 것"
+          }
+        }
+      }
+    },
     "launch.checking" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3719,6 +3785,17 @@
         }
       }
     },
+    "mainTab.home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈"
+          }
+        }
+      }
+    },
     "mainTab.library" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3879,7 +3956,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "서재로 가기"
+            "value" : "홈으로 가기"
           }
         }
       }
@@ -5321,6 +5398,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "버전 %@"
+          }
+        }
+      }
+    },
+    "shelf.bookLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, 문장 %2$lld개"
+          }
+        }
+      }
+    },
+    "shelf.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 %lld"
+          }
+        }
+      }
+    },
+    "shelf.empty.finishedMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 상세에서 다 읽음으로 바꾸면 여기에 꽂혀요"
+          }
+        }
+      }
+    },
+    "shelf.empty.finishedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 다 읽은 책이 없어요"
+          }
+        }
+      }
+    },
+    "shelf.empty.goHome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈으로 가기"
+          }
+        }
+      }
+    },
+    "shelf.empty.readingMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에서 책을 골라 독서를 시작하면 여기에 꽂혀요"
+          }
+        }
+      }
+    },
+    "shelf.empty.readingTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책장이 비어 있어요"
+          }
+        }
+      }
+    },
+    "shelf.filter.finished" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 읽음 %lld"
+          }
+        }
+      }
+    },
+    "shelf.filter.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 거르기"
+          }
+        }
+      }
+    },
+    "shelf.filter.reading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽는 중 %lld"
           }
         }
       }
