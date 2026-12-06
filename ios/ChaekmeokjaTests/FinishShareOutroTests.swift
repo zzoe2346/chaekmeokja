@@ -27,11 +27,11 @@ struct FinishShareOutroTests {
     }
 
     @Test(
-        "FINISH-SHARE V12 끝 장면 판을 그림 → 본 장면 끝 0.25초 전에는 끝 장면이 없고, 끝 장면 뒤 1.5초에는 판이 그려짐(앱 아이콘과 배지 그림이 번들에 있음). 대조군: 번들에 없는 이름은 nil"
+        "FINISH-SHARE V12 끝 장면 판을 그림 → 본 장면 끝 0.25초 전에는 끝 장면이 없고, 끝 장면 뒤 1.5초에는 판이 그려짐(앱 아이콘 그림이 번들에 있고, App Store 배지 그림은 없음). 대조군: 번들에 없는 이름은 nil"
     )
     func outroAssetsExist() {
         #expect(UIImage(named: "AppLogo") != nil)
-        #expect(UIImage(named: "AppStoreBadge") != nil)
+        #expect(UIImage(named: "AppStoreBadge") == nil)
         let card = FinishShareCard(style: .s6, data: FinishShareFixtures.data)
         let end = FinishSharePolicy.boardLength(.s6) + 1.5
         #expect(FinishShareMaker.frame(card: card, cover: nil, time: end) != nil)
