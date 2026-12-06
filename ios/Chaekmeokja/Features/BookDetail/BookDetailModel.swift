@@ -69,6 +69,23 @@ final class BookDetailModel {
 
     /// 고치기 시트.
     var isEditSheetPresented = false
+
+    /// 독서 기록 줄을 눌러 여는 그 독서의 결산(다시 보기). 닫으면 nil.
+    struct SummaryTarget: Identifiable, Equatable {
+        let id: String
+    }
+
+    var summaryTarget: SummaryTarget?
+
+    /// 독서 기록 줄을 누름. 그 독서의 결산을 연다(기록은 끝난 독서만 온다).
+    func openSummary(sessionId: String) {
+        guard summaryTarget == nil else { return }
+        summaryTarget = SummaryTarget(id: sessionId)
+    }
+
+    func closeSummary() {
+        summaryTarget = nil
+    }
     var editTitle = "" {
         // 고른 책의 제목을 고치면 다른 책이다. 고른 표지를 버린다.
         didSet { if let editPicked, editTitle != editPicked.title { self.editPicked = nil } }

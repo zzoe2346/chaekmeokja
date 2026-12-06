@@ -77,8 +77,12 @@ final class CaptureModel {
     /// 확인 카드의 사진을 눌러 연 원본 보기(CAP-09, `v2-CaptureOriginal`).
     private(set) var showsOriginal = false
 
+    /// 찍은 직후 고르기 시트. 닫히면 nil.
+    private(set) var pick: CapturePickModel?
+
     let sessionId: String
-    let mode: CaptureMode
+    /// 고르기 시트의 "다시 찍기"는 보통 촬영 안에서 한 장만 다시 찍기 모드가 된다(`retakesInline`).
+    private(set) var mode: CaptureMode
     /// 위 띠 가운데에 보일 책 제목. 모르면 nil.
     let bookTitle: String?
     private let camera: any CameraAccess
@@ -94,6 +98,13 @@ final class CaptureModel {
     private let onConfirmed: @MainActor () async -> Void
     private let onClose: @MainActor () -> Void
     private let onEndReading: @MainActor () async -> Void
+    private let pickServices: CapturePickServices?
+    /// 미리 정한 카메라 설정을 화면이 바꾸지 않게 한다(카메라 없는 시뮬레이터의 가짜 화면).
+    private let keepsCameraSetup: Bool
+    /// 고르기 시트에서 연 다시 찍기. 한 장을 확정하면 보통 촬영으로 돌아가 카메라에 남는다.
+    private var retakesInline = false
+    /// 방금 확정한 사진의 큐 키. 고르기 시트가 이 사진의 `photoId`를 기다린다.
+    private var confirmedKey: String?
 
     private static let log = Logger(subsystem: "com.chaekmeokja.app", category: "capture")
 
@@ -121,8 +132,12 @@ final class CaptureModel {
         triggerUploads: @escaping @MainActor () -> Void,
         onConfirmed: @escaping @MainActor () async -> Void,
         onClose: @escaping @MainActor () -> Void,
-        onEndReading: @escaping @MainActor () async -> Void
+        onEndReading: @escaping @MainActor () async -> Void,
+        pickServices: CapturePickServices? = nil,
+        keepsCameraSetup: Bool = false
     ) {
+        self.pickServices = pickServices
+        self.keepsCameraSetup = keepsCameraSetup
         self.sessionId = sessionId
         self.mode = mode
         self.bookTitle = bookTitle
@@ -157,8 +172,13 @@ final class CaptureModel {
         }
     }
 
-    /// "다음 쪽" 버튼. 다시 찍기 모드는 한 장만 찍으므로 없다(REV-08).
-    var showsNextPage: Bool { mode == .normal }
+    /// "다음 쪽" 버튼. 다시 찍기 모드는 한 장만 찍으므로 없다(REV-08). 고르기 시트에서 연 다시 찍기는 카메라에 남으니 있다.
+    var showsNextPage: Bool { mode == .normal || retakesInline }
+
+    /// 확인 카드의 "이 쪽 문장 고르기" 줄. 보통 촬영의 확인 카드에만 있다(흐림 카드, 되짚어 보기의 다시 찍기에는 없다).
+    var showsPickRow: Bool {
+        card == .thumbnail && pickServices != nil && (mode == .normal || retakesInline)
+    }
 
     /// 권한을 묻거나 카메라를 켜는 중. 화면은 이때도 닫기와 꺼진 셔터를 먼저 그린다(SEO-232).
     var isPreparingCamera: Bool { !isPreviewing && !isDenied && !isCameraUnavailable }
@@ -195,6 +215,7 @@ final class CaptureModel {
 
     /// 화면이 가진 진짜 카메라로 바꾼다. `onAppear()` 앞에 부른다.
     func useCameraSetup(_ setup: any CameraSetup) {
+        guard !keepsCameraSetup else { return }
         cameraSetup = setup
     }
 
@@ -251,10 +272,67 @@ final class CaptureModel {
     }
 
     /// "다음 쪽": 저장하고 카메라에 남는다. 다시 찍기 모드는 한 장만 찍으므로 닫는다.
+    /// 고르기 시트에서 연 다시 찍기는 보통 촬영으로 돌아가 남는다.
     func saveAndNext() async {
         guard card == .thumbnail else { return }
         guard await confirmPending() else { return }
-        if mode != .normal { finish() }
+        if retakesInline {
+            endInlineRetake()
+        } else if mode != .normal {
+            finish()
+        }
+    }
+
+    // MARK: 찍은 직후 고르기
+
+    /// "이 쪽 문장 고르기": "다음 쪽"처럼 사진을 확정해 올리기 시작하고, 카메라 위에 고르기 시트를 띄운다.
+    func pickSentences() async {
+        guard showsPickRow, let pickServices else { return }
+        let ordinalText: String =
+            switch mode {
+            case .normal: String(localized: .capturePendingOrdinal(photoCount() + 1))
+            case .retake(_, let shotOrder): String(localized: .capturePendingOrdinal(shotOrder))
+            }
+        let image = cardImage
+        confirmedKey = nil
+        guard await confirmPending(), let key = confirmedKey else { return }
+        if retakesInline { endInlineRetake() }
+        pick = CapturePickModel(
+            sessionId: sessionId, queueKey: key, ordinalText: ordinalText, image: image, services: pickServices,
+            config: config, now: now)
+    }
+
+    /// "나중에 고르기"와 찾는 중의 "다음 쪽": 시트만 닫고 카메라에 남는다. 고른 것은 남기지 않는다.
+    func pickLater() {
+        pick = nil
+    }
+
+    /// "고르고 다음 쪽": 고른 것을 남기고 시트를 닫아 카메라로.
+    func keepPicksAndNext() async {
+        guard let pick else { return }
+        await pick.save()
+        self.pick = nil
+    }
+
+    /// "완료": 고른 것을 남기고 촬영을 끝낸다(확인 카드의 "완료"와 같은 곳으로 간다).
+    func keepPicksAndFinish() async {
+        guard let pick else { return }
+        await pick.save()
+        self.pick = nil
+        finish()
+    }
+
+    /// 못 읽은 사진의 "다시 찍기": 시트를 닫고 그 사진을 다시 찍기 모드로 찍는다. 확정하면 보통 촬영으로 돌아온다.
+    func retakeFromPick() {
+        guard let pick, pick.phase == .unreadable, let photo = pick.photo else { return }
+        self.pick = nil
+        mode = .retake(replacesPhotoId: photo.photoId, shotOrder: photo.shotOrder)
+        retakesInline = true
+    }
+
+    private func endInlineRetake() {
+        retakesInline = false
+        mode = .normal
     }
 
     func retake() {
@@ -322,6 +400,8 @@ final class CaptureModel {
         isSaving = true
         defer { isSaving = false }
         guard let uploadQueue else {
+            // 큐 없는 미리 보기·가짜 화면. 고르기 시트가 기다릴 키만 만든다.
+            confirmedKey = UUID().uuidString.lowercased()
             clearCard()
             return true
         }
@@ -336,7 +416,7 @@ final class CaptureModel {
             replacesPhotoId = photoId
         }
         do {
-            try await uploadQueue.enqueue(
+            let meta = try await uploadQueue.enqueue(
                 sessionId: sessionId,
                 jpeg: photo.jpeg,
                 shotOrder: shotOrder,
@@ -344,6 +424,7 @@ final class CaptureModel {
                 replacesPhotoId: replacesPhotoId,
                 clientOcrLimits: config()?.clientOcrLimits
             )
+            confirmedKey = meta.key
         } catch {
             // 사진 바이트와 경로가 든 오류 설명은 남기지 않는다.
             Self.log.error("사진을 저장하지 못함")

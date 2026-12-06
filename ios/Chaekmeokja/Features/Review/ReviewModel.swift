@@ -208,6 +208,10 @@ final class ReviewModel {
     private(set) var recommendErrors: [String: String] = [:]
     /// 받기 요청 직후 다시 받기를 원했는데 다른 받기가 돌고 있었다. 그것이 끝나면 한 번 더 받는다.
     private var refetchAfterFetch = false
+    /// 이 사진 하나만 본다(찍은 직후 고르기 시트). nil이면 세션의 모든 사진.
+    private let focusPhotoId: String?
+    /// 찍을 때 고른 문장(photoId → 범위). 처음 고르기를 만들 때 서버 draft가 없으면 이 값으로 미리 고른다.
+    private var capturePicks: [String: [ReviewRange]] = [:]
 
     init(
         sessionId: String,
@@ -228,8 +232,10 @@ final class ReviewModel {
         triggerUploads: @escaping @MainActor () -> Void = {},
         saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in },
         revealStep: Duration = .milliseconds(350),
-        recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI()
+        recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI(),
+        focusPhotoId: String? = nil
     ) {
+        self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
         self.revealStep = revealStep
@@ -283,7 +289,7 @@ final class ReviewModel {
         var cells = photos.enumerated().map { offset, photo in
             ReviewStripCell(
                 id: photo.photoId, order: offset + 1, photoId: photo.photoId, status: stripStatus(photo),
-                isCurrent: offset == index)
+                isCurrent: offset == index, pickedAtCapture: capturePicks[photo.photoId] != nil)
         }
         for number in 0..<tailUploads {
             cells.append(
@@ -325,6 +331,13 @@ final class ReviewModel {
     var emptyState: ReviewEmptyState? {
         guard loadState == .loaded, photos.isEmpty else { return nil }
         return pendingUploads > 0 ? .uploading : .notUploaded
+    }
+
+    /// 사진 줄 아래 "사진 N장 중 찍을 때 고른 사진 M장". 찍을 때 고른 사진이 없으면 nil.
+    var capturePickSummary: String? {
+        let picked = photos.count { capturePicks[$0.photoId] != nil }
+        guard picked > 0 else { return nil }
+        return String(localized: .reviewCapturePickSummary(photos.count, picked))
     }
 
     var completeHint: String? {
@@ -426,6 +439,13 @@ final class ReviewModel {
         hiddenRecommendations[photoId] = nil
     }
 
+    /// 표시도 추천도 없는 다 읽은 사진이고 그 페이지 문장이 있으면, 누르지 않아도 그 페이지의 전체 문장을 펼친 채로 고른다.
+    /// 추천이 오면(추천 줄이 생기면) 지금처럼 추천 줄과 펼침 줄 모양으로 돌아간다. 고른 문장은 그대로 둔다.
+    var opensPageSentences: Bool {
+        guard let current, current.status == .ready, !isReplacing(photoId: current.photoId) else { return false }
+        return current.marked.isEmpty && current.recommended.isEmpty && current.otherSentenceCount > 0
+    }
+
     var showsKeySentences: Bool {
         guard let current, current.status == .ready else { return false }
         return current.marked.isEmpty
@@ -442,6 +462,9 @@ final class ReviewModel {
 
     func onAppear() async {
         isVisible = true
+        if focusPhotoId == nil, let uploadQueue {
+            capturePicks = await uploadQueue.capturePicks(sessionId: sessionId)
+        }
         await refreshUploads()
         await fetch(conditional: false)
         // 다시 찍어 올리는 사진은 목록을 받은 뒤에야 자리를 안다. 띠가 처음부터 그 자리를 올리는 중으로 보이게.
@@ -586,7 +609,9 @@ final class ReviewModel {
     private func apply(_ review: SessionReview) {
         let currentId = current?.photoId
         let wasRecommending = Set(photos.filter { $0.status == .ready && $0.recommendation == .pending }.map(\.photoId))
-        photos = review.photos.filter { $0.status != .registered }.sorted { $0.shotOrder < $1.shotOrder }
+        photos = review.photos
+            .filter { $0.status != .registered && (focusPhotoId == nil || $0.photoId == focusPhotoId) }
+            .sorted { $0.shotOrder < $1.shotOrder }
         // 받기를 누른 사진은 늦게 온 옛 응답(`none`)이어도 고르는 중으로 둔다.
         for offset in photos.indices
         where photos[offset].recommendation == .none && requestedRecommendPhotoIds.contains(photos[offset].photoId) {
@@ -601,8 +626,15 @@ final class ReviewModel {
         // 처음 받은 사진만 처음 선택을 만든다. 이미 고르던 것은 그대로.
         for photo in photos where selections[photo.photoId] == nil && Self.isSelectable(photo) {
             let selection = PhotoSelection(photo: photo)
-            selections[photo.photoId] = selection
             savedSelections[photo.photoId] = selection
+            // 서버 draft가 없으면 찍을 때 고른 것으로 시작한다. 저장한 값과 달라 사진을 떠날 때 저장된다.
+            if photo.draft == nil, photo.status == .ready, let picked = capturePicks[photo.photoId] {
+                var preselected = selection
+                preselected.ranges = picked.sorted { $0.start < $1.start }
+                selections[photo.photoId] = preselected
+            } else {
+                selections[photo.photoId] = selection
+            }
         }
         if let currentId, let found = photos.firstIndex(where: { $0.photoId == currentId }) {
             index = found
@@ -1048,7 +1080,7 @@ final class ReviewModel {
         isCompleting = true
         defer { isCompleting = false }
         let saved = await saveCurrentWhileCompleting()
-        guard saved else { return }
+        guard saved, await savePickedPhotos() else { return }
         let key = await uploadQueue?.completeKey(sessionId: sessionId) ?? UUID().uuidString.lowercased()
         do {
             let completion = try await saveAPI.finishReview(sessionId: sessionId, idempotencyKey: key)
@@ -1075,6 +1107,25 @@ final class ReviewModel {
     /// 마치기 안의 저장. `isCompleting` 동안이라 `isSaving` 막기를 따로 둔다.
     private func saveCurrentWhileCompleting() async -> Bool {
         await saveCurrent() == .saved
+    }
+
+    /// 찍을 때 고른 사진 중 아직 저장하지 않은 것(넘겨 보지 않은 사진)을 마치기 전에 저장한다. 하나라도 실패하면 머문다.
+    private func savePickedPhotos() async -> Bool {
+        for photo in photos where capturePicks[photo.photoId] != nil && Self.isSelectable(photo) {
+            guard let selection = selections[photo.photoId], selection != savedSelections[photo.photoId] else {
+                continue
+            }
+            let draft = ReviewDraftRequest(
+                selections: selection.ranges, manualTexts: selection.manualTexts, skipped: selection.skipped)
+            do {
+                try await saveAPI.saveDraft(sessionId: sessionId, photoId: photo.photoId, draft: draft)
+                savedSelections[photo.photoId] = selection
+            } catch {
+                message = ErrorText.failed(.save)
+                return false
+            }
+        }
+        return true
     }
 }
 
@@ -1130,12 +1181,16 @@ struct ReviewStripCell: Identifiable, Equatable {
     let photoId: String?
     let status: ReviewStripStatus
     let isCurrent: Bool
+    /// 찍을 때 문장을 고른 사진. 칸에 체크를 단다.
+    var pickedAtCapture = false
 
     var isSelectable: Bool { photoId != nil }
 
-    /// VoiceOver가 읽는 "2번째 사진, 다 읽음".
+    /// VoiceOver가 읽는 "2번째 사진, 다 읽음". 찍을 때 고른 사진은 끝에 "찍을 때 고름".
     var accessibilityLabel: String {
-        String(localized: .reviewStripCell(order, status.text))
+        pickedAtCapture
+            ? String(localized: .reviewStripCellPicked(order, status.text))
+            : String(localized: .reviewStripCell(order, status.text))
     }
 }
 

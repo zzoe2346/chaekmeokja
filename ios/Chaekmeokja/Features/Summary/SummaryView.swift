@@ -50,7 +50,7 @@ struct SummaryView: View {
 
     /// 불러오지 못했을 때의 "마치기".
     private var confirmButton: some View {
-        Button(SummaryModel.confirmTitle) { model.confirm() }
+        Button(model.confirmButtonTitle) { model.confirm() }
             .dsPrimary(fullWidth: true)
     }
 }
@@ -64,6 +64,11 @@ private struct SummaryWrap: View {
 
     /// 막대가 자라고 인생문장 카드가 떠올랐는지.
     @State private var grown = false
+    #if DEBUG
+        /// `-screen summary -state share…`: 결산이 뜨면 그 시안으로 공유 시트를 열고, `shareS1` 등은 영상까지 만든다.
+        @Environment(\.screenOpensShare) private var screenOpensShare
+        @Environment(\.screenMakesShare) private var screenMakesShare
+    #endif
 
     var body: some View {
         ScrollView {
@@ -73,6 +78,7 @@ private struct SummaryWrap: View {
                     if model.wrapPages.contains(.life) { lifeCard }
                     if model.wrapPages.contains(.levels) { levelsCard }
                     if model.wrapPages.contains(.actions) { actionsCard }
+                    if model.canShare { shareButton }
                 }
                 .padding(.horizontal, DSSpacing.s4)
                 .padding(.top, model.wrapPages.contains(.life) ? -DSWrapLayout.cardOverlap - DSWrapLayout.cardGap : 0)
@@ -82,7 +88,7 @@ private struct SummaryWrap: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
         .dsBottomBar {
-            Button(SummaryModel.confirmTitle) { model.confirm() }
+            Button(model.confirmButtonTitle) { model.confirm() }
                 .dsPrimary(fullWidth: true)
         }
         // 상태 표시줄 칸은 검은 머리와 같은 색, 그 아래는 바탕색.
@@ -99,6 +105,26 @@ private struct SummaryWrap: View {
         // 큰 숫자 세기와 마치기의 진동(시제품 `ProtoHaptics`).
         .sensoryFeedback(trigger: model.wrapHapticEvent) { _, event in event.map(Self.feedback) }
         .task { await enter() }
+        // 결산 공유 시트(시안과 문장 고르기, 영상 만들기, iOS 공유 시트).
+        .finishShareSheet(model: model.share) { model.closeShare() }
+        #if DEBUG
+            .task(id: model.canShare) {
+                guard let style = screenOpensShare, model.canShare else { return }
+                model.openShare(style: style)
+                if screenMakesShare { await model.share?.share(presents: false) }
+            }
+        #endif
+    }
+
+    /// "공유하기". 결산을 짧은 영상으로 만들어 보낸다.
+    private var shareButton: some View {
+        Button {
+            model.openShare()
+        } label: {
+            Label(String(localized: .finishShareShare), systemImage: "square.and.arrow.up")
+        }
+        .dsCapsule()
+        .padding(.top, DSSpacing.s2)
     }
 
     private static func feedback(_ event: SummaryModel.WrapHapticEvent) -> SensoryFeedback {

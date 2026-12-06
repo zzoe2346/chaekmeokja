@@ -1,6 +1,8 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Synchronization
+import UIKit
 
 /// `-screen X -state Y`(`ScreenState`)가 쓰는 가짜. 정해 둔 값만 돌려준다.
 
@@ -451,5 +453,50 @@ struct ScreenLoadingMoreActionsAPI: ActionsAPI {
 
     func restoreAction(id: String) async throws -> Action {
         try await base.restoreAction(id: id)
+    }
+}
+
+// MARK: - 표지 그림(`coverPicture`)
+
+extension ScreenStateFixtures {
+    /// 가짜 표지 그림 주소. 받지 않는다(`preloadCoverPicture()`가 그림을 미리 넣는다).
+    static let coverPictureURL = URL(string: "https://example.invalid/covers/bk_1.jpg")!
+
+    /// `coverPicture` 상태면 책에 표지 그림 주소를 붙인다. 다른 상태는 그대로.
+    static func withCoverPicture(_ book: BookDetail, _ state: ScreenState) -> BookDetail {
+        guard state == .coverPicture else { return book }
+        var pictured = book
+        pictured.coverUrl = coverPictureURL
+        return pictured
+    }
+
+    /// 표지 그림을 그려 `CoverImageStore`에 넣는다. 화면이 그림을 받지 않고 바로 그린다.
+    static func preloadCoverPicture() {
+        CoverImageStore.preload(coverPicture, for: coverPictureURL)
+    }
+
+    /// 책 표지처럼 보이는 그림 하나(남색 면, 해, 흰 제목).
+    static var coverPicture: UIImage {
+        let size = CGSize(width: 320, height: 460)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(red: 0.12, green: 0.18, blue: 0.32, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor(red: 0.96, green: 0.62, blue: 0.26, alpha: 1).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 90, y: 230, width: 140, height: 140))
+            let title = NSAttributedString(
+                string: "아주 작은\n습관의 힘",
+                attributes: [
+                    .font: UIFont.systemFont(ofSize: 40, weight: .heavy),
+                    .foregroundColor: UIColor.white,
+                ])
+            title.draw(in: CGRect(x: 28, y: 40, width: 264, height: 120))
+            let author = NSAttributedString(
+                string: "제임스 클리어",
+                attributes: [
+                    .font: UIFont.systemFont(ofSize: 20, weight: .medium),
+                    .foregroundColor: UIColor(white: 1, alpha: 0.8),
+                ])
+            author.draw(at: CGPoint(x: 28, y: 400))
+        }
     }
 }

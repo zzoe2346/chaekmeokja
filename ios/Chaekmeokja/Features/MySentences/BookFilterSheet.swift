@@ -44,7 +44,7 @@ struct BookFilterSheet: View {
             HStack(spacing: DSSpacing.s3) {
                 // 책 줄 앞에 작은 표지. "모든 책"은 표지 없음(SEO-231).
                 if option.bookId != nil {
-                    BookCover(.s, title: option.title, paletteIndex: option.paletteIndex)
+                    BookCover(.s, title: option.title, paletteIndex: option.paletteIndex, imageURL: option.coverURL)
                 }
                 Text(option.title)
                     .foregroundStyle(DSColor.ink)
