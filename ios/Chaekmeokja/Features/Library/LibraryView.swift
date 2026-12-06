@@ -2,7 +2,7 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 홈 탭(S03). 오늘 할 것을 모은다: 읽고 있는 책 히어로, 이어서 하기, 오늘의 문장, 해볼 것, 최근 문장.
+/// 홈 탭(S03). 오늘 할 것을 모은다: 읽고 있는 책 히어로, 이어서 하기, 오늘의 문장, 최근 문장.
 /// 모양은 홈 시안(`Main.dc.html`, 디자인 캔버스 9rXWWy9EK9QjZocTCqJcqz). 책을 보는 곳은 서재 탭(`ShelfView`)이다.
 /// 화면 모델은 서재 시절부터 쓰던 `LibraryModel`이다(`GET /library`).
 struct LibraryView: View {
@@ -22,9 +22,9 @@ struct LibraryView: View {
                 .dsPhaseTransition(model.phase)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
-                // 쌓인 화면의 뒤로 가기 이름. 홈 위 막대는 감추고 히어로가 앱 이름과 버튼을 그린다.
+                // 쌓인 화면의 뒤로 가기 이름. 윗줄은 다른 탭처럼 고정이고 왼쪽에 앱 이름(900)을 둔다.
                 .navigationTitle(String(localized: .mainTabHome))
-                .toolbar(model.phase == .loaded ? .hidden : .visible, for: .navigationBar)
+                .wordmarkTitle(String(localized: .homeAppName))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) { guideButton }
                     ToolbarItem(placement: .topBarTrailing) { settingsButton }
@@ -92,24 +92,13 @@ struct LibraryView: View {
     }
 
     private var sections: some View {
-        // 히어로 바탕이 상태 막대 밑까지 깔리게 스크롤을 위 안전 영역 밖까지 펴고, 그만큼 히어로 안을 내린다.
-        GeometryReader { proxy in
-            homeScroll(topInset: proxy.safeAreaInsets.top)
-                .ignoresSafeArea(.container, edges: .top)
-        }
-    }
-
-    private func homeScroll(topInset: CGFloat) -> some View {
         ScrollView {
             VStack(spacing: 0) {
-                HomeHero(model: model, guideButton: guideButton, settingsButton: settingsButton)
-                    .padding(.top, topInset)
-                    .background(alignment: .bottom) {
-                        UnevenRoundedRectangle(
-                            bottomLeadingRadius: DSRadius.xl, bottomTrailingRadius: DSRadius.xl
-                        )
-                        .fill(model.heroTint)
-                    }
+                // 히어로는 표지 색을 옅게 편 둥근 카드. 다른 탭처럼 고정 윗줄 아래에서 스크롤된다.
+                HomeHero(model: model)
+                    .background(model.heroTint, in: .rect(cornerRadius: DSRadius.xl))
+                    .padding(.horizontal, DSSpacing.s4)
+                    .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
                     if let notice = appModel.libraryNotice {
                         Label(notice, systemImage: "info.circle")
@@ -140,68 +129,37 @@ struct LibraryView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// 칸 하나: 소제목과 흰 카드.
+    /// 칸 하나: 흰 카드. 소제목은 카드 안 맨 위에 둔다.
     private func homeCard(_ header: String?, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            if let header { DSSectionHeader(header) }
-            VStack(alignment: .leading, spacing: 0) {
-                content()
+        VStack(alignment: .leading, spacing: 0) {
+            if let header {
+                Text(header)
+                    .dsTextStyle(.sectionTitle)
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, DSSpacing.s4)
+                    .padding(.top, DSSpacing.s4)
             }
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-            .dsCardShadow()
+            content()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
-    /// 오늘의 문장과 그 아래 해볼 것 한 줄. 카드 전체가 버튼 하나다(`TodaySentenceCard`, SEO-233).
+    /// 오늘의 문장. 카드 전체가 버튼 하나이고 제목은 카드 안에 둔다(`TodaySentenceCard`, SEO-233).
     @ViewBuilder
     private var todaySection: some View {
         if let card = model.todayCard {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                if let title = LibraryModel.sectionHeader(.todayReview) { DSSectionHeader(title) }
-                TodaySentenceCard(
-                    text: card.text,
-                    source: card.source,
-                    accessibilityLabel: card.accessibilityLabel,
-                    accessibilityHint: card.accessibilityHint
-                ) {
-                    model.openTodayReview()
-                }
-                todoRow
+            TodaySentenceCard(
+                title: card.title,
+                text: card.text,
+                source: card.source,
+                accessibilityLabel: card.accessibilityLabel,
+                accessibilityHint: card.accessibilityHint
+            ) {
+                model.openTodayReview()
             }
-        } else {
-            todoRow
-        }
-    }
-
-    /// 히어로 책의 해볼 것 하나. 누르면 해보기 상세.
-    @ViewBuilder
-    private var todoRow: some View {
-        if let action = model.heroTodo {
-            Button {
-                model.openAction(id: action.id)
-            } label: {
-                HStack(spacing: DSSpacing.s3) {
-                    Image(systemName: "circle")
-                        .foregroundStyle(DSColor.inkTertiary)
-                    Text(action.content)
-                        .dsTextStyle(.body)
-                        .foregroundStyle(DSColor.ink)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                    Spacer(minLength: DSSpacing.s2)
-                    Text(.homeTodoBadge)
-                        .dsTextStyle(.meta)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(DSColor.brand)
-                }
-                .padding(.horizontal, DSSpacing.s4)
-                .frame(maxWidth: .infinity, minHeight: DSSpacing.tapMin + DSSpacing.s4, alignment: .leading)
-                .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-                .dsCardShadow()
-                .contentShape(.rect(cornerRadius: DSRadius.lg))
-            }
-            .dsPressable()
-            .transition(DSTransition.fade)
         }
     }
 
@@ -294,12 +252,10 @@ struct LibraryView: View {
     }
 }
 
-/// 홈 맨 위 히어로. 읽고 있는 책의 큰 표지와 그 표지 색을 옅게 편 바탕, 제목, 모은 문장 수, "문장 찍기".
+/// 홈 맨 위 히어로. 읽고 있는 책의 큰 표지와 그 표지 색을 옅게 편 바탕, 제목, 모은 문장 수, "이 책으로 독서 시작".
 /// 읽는 책이 없으면 빈 표지 자리와 "책 고르기".
-private struct HomeHero<Guide: View, Settings: View>: View {
+private struct HomeHero: View {
     let model: LibraryModel
-    let guideButton: Guide
-    let settingsButton: Settings
     @Environment(AppModel.self) private var appModel
 
     var body: some View {
@@ -307,17 +263,6 @@ private struct HomeHero<Guide: View, Settings: View>: View {
         let ink = book.map { BookCoverPalette.heroInk(at: $0.paletteIndex) } ?? DSColor.ink
         let inkSecondary = book.map { BookCoverPalette.heroInkSecondary(at: $0.paletteIndex) } ?? DSColor.inkSecondary
         VStack(spacing: DSSpacing.s4) {
-            HStack(spacing: 0) {
-                Text(.homeAppName)
-                    .dsTextStyle(.tabTitle)
-                    .foregroundStyle(ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: DSSpacing.s2)
-                guideButton.labelStyle(.iconOnly).frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-                settingsButton.labelStyle(.iconOnly).frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-            }
-            .foregroundStyle(ink)
-            .tint(ink)
             if let book {
                 Button {
                     model.openBook(id: book.id)
@@ -339,7 +284,20 @@ private struct HomeHero<Guide: View, Settings: View>: View {
                             .foregroundStyle(inkSecondary)
                     }
                 }
-                startButton(title: String(localized: .homeHeroCapture), systemImage: "camera")
+                Button {
+                    appModel.clearLibraryNotice()
+                    Task { await model.startHeroBook() }
+                } label: {
+                    Label {
+                        DSBusyLabel(String(localized: .libraryStartDuplicate), isBusy: model.isStartingHeroBook)
+                    } icon: {
+                        Image(systemName: "book.fill")
+                    }
+                    .padding(.horizontal, DSSpacing.s3)
+                }
+                .dsPrimary(fullWidth: false, tint: DSColor.ink)
+                .disabled(!model.canStartReading || model.isStartingHeroBook)
+                .padding(.top, DSSpacing.s1)
             } else if let card = model.firstBookCard {
                 emptyCover(ink: inkSecondary)
                     .padding(.top, DSSpacing.s1)
@@ -347,7 +305,16 @@ private struct HomeHero<Guide: View, Settings: View>: View {
                     .dsTextStyle(.tabTitle)
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.center)
-                startButton(title: String(localized: .homeHeroEmptyPick), systemImage: "book")
+                Button {
+                    appModel.clearLibraryNotice()
+                    model.startReading()
+                } label: {
+                    Label(String(localized: .homeHeroEmptyPick), systemImage: "book")
+                        .padding(.horizontal, DSSpacing.s3)
+                }
+                .dsPrimary(fullWidth: false, tint: DSColor.ink)
+                .disabled(!model.canStartReading)
+                .padding(.top, DSSpacing.s1)
             }
             if let hint = model.startReadingHint {
                 Text(hint)
@@ -357,24 +324,9 @@ private struct HomeHero<Guide: View, Settings: View>: View {
             }
         }
         .padding(.horizontal, DSSpacing.s5)
-        .padding(.top, DSSpacing.s1)
-        .padding(.bottom, DSSpacing.s6)
+        .padding(.vertical, DSSpacing.s6)
         .frame(maxWidth: .infinity)
         .dsAnimation(value: book)
-    }
-
-    /// 히어로의 주 동작. 독서 시작과 같은 곳으로 간다(책 고르기 시트, 책이 없으면 책 추가).
-    private func startButton(title: String, systemImage: String) -> some View {
-        Button {
-            appModel.clearLibraryNotice()
-            model.startReading()
-        } label: {
-            Label(title, systemImage: systemImage)
-                .padding(.horizontal, DSSpacing.s3)
-        }
-        .dsPrimary(fullWidth: false, tint: DSColor.ink)
-        .disabled(!model.canStartReading)
-        .padding(.top, DSSpacing.s1)
     }
 
     /// 읽는 책이 없을 때 큰 표지 자리. 점선과 +.

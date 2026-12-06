@@ -423,6 +423,12 @@
                     ]
                 ),
                 Section(
+                    component: "AppWordmark",
+                    cells: [
+                        Cell("앱 이름 900") { AppWordmark("인생문장") }
+                    ]
+                ),
+                Section(
                     component: "BookShelfPlank",
                     cells: [
                         Cell("표지 줄과 선반") {

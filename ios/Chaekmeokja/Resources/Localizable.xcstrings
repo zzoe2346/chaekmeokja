@@ -3092,17 +3092,6 @@
         }
       }
     },
-    "home.hero.capture" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장 찍기"
-          }
-        }
-      }
-    },
     "home.hero.coverLabel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3131,18 +3120,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모은 문장 %1$lld개, 해본 것 %2$lld개"
-          }
-        }
-      }
-    },
-    "home.todo.badge" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
+            "value" : "모은 문장 %lld개"
           }
         }
       }
