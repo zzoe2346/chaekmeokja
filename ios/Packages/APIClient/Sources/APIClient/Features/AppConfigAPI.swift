@@ -50,6 +50,8 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var feelingMemoMaxLength: Int?
     /// 돌림표를 보이기 전 기다림(ms, SEO-217). 옛 서버·옛 캐시에 없으면 nil이고, 그때는 기다리지 않고 곧바로 보인다.
     public var loadingIndicatorDelayMs: Int?
+    /// 책 추가에서 책 검색을 쓰는지. 서버에 검색 키가 있을 때만 true. 옛 서버·옛 캐시에 없으면 nil이고, 그때는 쓰지 않는다.
+    public var bookSearchEnabled: Bool?
 
     /// `loadingIndicatorDelayMs`를 `Duration`으로. 없으면 nil.
     public var loadingIndicatorDelay: Duration? { loadingIndicatorDelayMs.map { .milliseconds($0) } }
@@ -75,8 +77,10 @@ public struct AppConfig: Sendable, Equatable, Codable {
         photoClientOcrMaxWordsPerLine: Int? = nil,
         photoClientOcrMaxLineChars: Int? = nil,
         feelingMemoMaxLength: Int? = nil,
-        loadingIndicatorDelayMs: Int? = nil
+        loadingIndicatorDelayMs: Int? = nil,
+        bookSearchEnabled: Bool? = nil
     ) {
+        self.bookSearchEnabled = bookSearchEnabled
         self.feelingMemoMaxLength = feelingMemoMaxLength
         self.loadingIndicatorDelayMs = loadingIndicatorDelayMs
         self.maxRegenerations = maxRegenerations
@@ -134,7 +138,8 @@ extension APIService: AppConfigAPI {
             photoClientOcrMaxWordsPerLine: policies.photoClientOcrMaxWordsPerLine,
             photoClientOcrMaxLineChars: policies.photoClientOcrMaxLineChars,
             feelingMemoMaxLength: policies.feelingMemoMaxLength,
-            loadingIndicatorDelayMs: policies.loadingIndicatorDelayMs
+            loadingIndicatorDelayMs: policies.loadingIndicatorDelayMs,
+            bookSearchEnabled: body.bookSearchEnabled
         )
     }
 }
@@ -166,4 +171,5 @@ private struct AppConfigBody: Decodable, Sendable {
     var minSupportedVersion: String
     var agreements: Agreements
     var policies: Policies
+    var bookSearchEnabled: Bool?
 }

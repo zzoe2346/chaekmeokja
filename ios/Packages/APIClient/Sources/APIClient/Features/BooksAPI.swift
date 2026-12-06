@@ -14,8 +14,13 @@ public struct Book: Sendable, Equatable {
     public var highlightCount: Int
     /// 마지막으로 읽은 때. 읽은 적이 없으면 nil.
     public var lastReadAt: Date?
+    /// 책 검색으로 넣은 책의 표지 그림 주소. 직접 넣은 책은 nil(색 표지).
+    public var coverUrl: URL?
 
-    public init(id: String, title: String, author: String?, highlightCount: Int, lastReadAt: Date? = nil) {
+    public init(
+        id: String, title: String, author: String?, highlightCount: Int, lastReadAt: Date? = nil, coverUrl: URL? = nil
+    ) {
+        self.coverUrl = coverUrl
         self.id = id
         self.title = title
         self.author = author
@@ -71,7 +76,8 @@ extension Book {
             title: response.title,
             author: response.author,
             highlightCount: Int(response.highlightCount),
-            lastReadAt: response.lastReadAt
+            lastReadAt: response.lastReadAt,
+            coverUrl: response.coverUrl.flatMap(URL.init(string:))
         )
     }
 }

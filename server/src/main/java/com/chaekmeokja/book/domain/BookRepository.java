@@ -61,12 +61,14 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	 */
 	@Modifying
 	@Query(value = """
-			INSERT INTO books (public_id, user_id, title, author, title_key, author_key, status, created_at, updated_at)
-			VALUES (:publicId, :userId, :title, :author, :titleKey, :authorKey, 'reading', :now, :now)
+			INSERT INTO books (public_id, user_id, title, author, title_key, author_key, status, cover_url, isbn, publisher,
+			                   created_at, updated_at)
+			VALUES (:publicId, :userId, :title, :author, :titleKey, :authorKey, 'reading', :coverUrl, :isbn, :publisher,
+			        :now, :now)
 			ON CONFLICT (user_id, title_key, author_key) DO NOTHING
 			""", nativeQuery = true)
 	int insertIfAbsent(String publicId, Long userId, String title, String author, String titleKey, String authorKey,
-			Instant now);
+			String coverUrl, String isbn, String publisher, Instant now);
 
 	/** 제목이나 저자가 이 LIKE 무늬({@code \\}로 이스케이프한 것)에 맞는 그 사용자의 책 ID */
 	@Query(value = """

@@ -107,7 +107,7 @@ struct BookPickerSheet: View {
             Task { await model.start(bookId: book.id) }
         } label: {
             HStack(spacing: DSSpacing.s3) {
-                BookCover(.s, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id))
+                BookCover(.s, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverUrl)
                 Text(book.title)
                     .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.ink)
@@ -127,4 +127,9 @@ struct BookPickerSheet: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+extension Book {
+    /// 색 표지 칸. 책 ID로 늘 같다.
+    fileprivate var paletteIndex: Int { BookCoverPalette.index(for: id) }
 }

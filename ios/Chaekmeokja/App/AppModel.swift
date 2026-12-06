@@ -51,6 +51,13 @@ final class AppModel {
     let libraryAPI: any LibraryAPI
     let booksAPI: any BooksAPI
     let bookAddAPI: any BookAddAPI
+    /// 책 검색 연결. 실제로 쓰는지는 app-config `bookSearchEnabled`가 정한다(`bookSearch`).
+    let bookSearchService: (any BookSearchAPI)?
+
+    /// 책 추가 시트가 쓸 책 검색. 서버가 검색을 켰다고 할 때(app-config `bookSearchEnabled`)만 있다.
+    var bookSearch: (any BookSearchAPI)? {
+        config?.bookSearchEnabled == true ? bookSearchService : nil
+    }
     let highlightsAPI: any HighlightsAPI
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
@@ -97,6 +104,7 @@ final class AppModel {
         libraryAPI: any LibraryAPI = NoLibraryAPI(),
         booksAPI: any BooksAPI = NoBooksAPI(),
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
+        bookSearchAPI: (any BookSearchAPI)? = nil,
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
@@ -154,6 +162,7 @@ final class AppModel {
         self.libraryAPI = libraryAPI
         self.booksAPI = booksAPI
         self.bookAddAPI = bookAddAPI
+        self.bookSearchService = bookSearchAPI
         self.highlightsAPI = highlightsAPI
         self.allBooksAPI = allBooksAPI
         self.highlightDetailAPI = highlightDetailAPI

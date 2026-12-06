@@ -15,7 +15,11 @@ final class BookAddModel {
 
     let mode: Mode
     var title = "" {
-        didSet { clearRejection() }
+        didSet {
+            clearRejection()
+            // 고른 책의 제목을 고치면 다른 책이다. 표지와 ISBN을 버린다.
+            if let picked, title != picked.title { self.picked = nil }
+        }
     }
     var author = "" {
         didSet { clearRejection() }
@@ -39,6 +43,11 @@ final class BookAddModel {
         let paletteIndex: Int
     }
 
+    /// 책 찾기. nil이면(app-config `bookSearchEnabled`가 꺼짐) 직접 입력만 한다.
+    let bookSearch: BookSearchModel?
+    /// 검색 결과에서 고른 책. 넣을 때 표지 주소, ISBN, 출판사를 함께 보낸다.
+    private(set) var picked: FoundBook?
+
     private let bookAddAPI: any BookAddAPI
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
@@ -55,6 +64,7 @@ final class BookAddModel {
     ///   - onOpenBook: 같은 책 안내의 "책 보기". 부르는 쪽이 시트를 닫고 그 책 상세(S15)를 연다.
     ///   - onStarted: 세션을 시작했거나(201) 이미 열린 세션이 있을 때(409) 그 세션 ID로 부른다.
     ///   - onStartFailed: 시트가 닫힌 뒤(시작 모드 201 뒤) 세션 시작이 실패했을 때 보일 문구로 부른다.
+    ///   - bookSearchAPI: 책 검색. nil이면(app-config `bookSearchEnabled`가 꺼짐) 직접 입력만 한다.
     init(
         bookAddAPI: any BookAddAPI,
         titleMaxLength: Int?,
@@ -64,8 +74,10 @@ final class BookAddModel {
         mode: Mode = .add,
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
-        onStartFailed: @escaping @MainActor (String) -> Void = { _ in }
+        onStartFailed: @escaping @MainActor (String) -> Void = { _ in },
+        bookSearchAPI: (any BookSearchAPI)? = nil
     ) {
+        self.bookSearch = bookSearchAPI.map(BookSearchModel.init(api:))
         self.onStartFailed = onStartFailed
         self.mode = mode
         self.sessionStartAPI = sessionStartAPI
@@ -117,7 +129,8 @@ final class BookAddModel {
         do {
             let book = try await bookAddAPI.addBook(
                 title: trimmedTitle,
-                author: trimmedAuthor.isEmpty ? nil : trimmedAuthor
+                author: trimmedAuthor.isEmpty ? nil : trimmedAuthor,
+                found: picked
             )
             didFinish = true
             // 책은 이미 서재에 들어갔다. 시트를 닫고 서재를 다시 부른 뒤 시작한다.
@@ -133,6 +146,29 @@ final class BookAddModel {
             message = ErrorText.message(for: error, failed: .add)
         }
     }
+
+    /// 검색을 쓰는지. 제목 칸 옆 검색 버튼을 그린다.
+    var isSearchEnabled: Bool { bookSearch != nil }
+
+    /// 제목 칸 아래 검색 결과.
+    var searchResults: [FoundBook] { bookSearch?.results ?? [] }
+
+    /// 검색 버튼(키보드 검색). 제목 칸의 말로 찾는다. 이미 고른 책이면 찾지 않는다.
+    func search() async {
+        guard let bookSearch, picked == nil else { return }
+        await bookSearch.search(title)
+    }
+
+    /// 검색 결과 한 권을 고른다. 제목과 저자를 채우고 목록을 닫는다.
+    func pick(_ book: FoundBook) {
+        picked = book
+        title = book.title
+        author = book.authors.joined(separator: ", ")
+        bookSearch?.clear()
+    }
+
+    /// 고른 책의 표지 주소. 제목 칸 옆 작은 표지에 쓴다.
+    var pickedCoverURL: URL? { picked?.coverUrl }
 
     func openDuplicate() {
         guard let duplicateBookId else { return }

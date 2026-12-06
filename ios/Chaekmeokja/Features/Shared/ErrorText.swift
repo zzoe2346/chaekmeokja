@@ -30,6 +30,8 @@ enum ServerErrorCode: String, CaseIterable, Sendable {
     case rateLimited = "RATE_LIMITED"
     case actionUnavailable = "ACTION_UNAVAILABLE"
     case aiCorrectionUnavailable = "AI_CORRECTION_UNAVAILABLE"
+    /// 503 책 찾기를 쓸 수 없음. 책 추가는 결과 목록 없이 직접 입력으로 이어 간다.
+    case bookSearchUnavailable = "BOOK_SEARCH_UNAVAILABLE"
     case `internal` = "INTERNAL"
 
     /// 서버 에러의 코드. 서버 에러가 아니거나 표에 없는 코드면 nil.
@@ -113,7 +115,7 @@ enum ErrorText {
             .accountExists, .sessionAlreadyOpen, .sessionClosed, .photoLimitReached, .uploadNotFound,
             .reviewNotReady, .noHighlights, .regenerateLimit, .invalidState, .idempotencyInProgress,
             .restoreExpired, .photoTooLarge, .invalidSelection, .idempotencyKeyReused, .rateLimited,
-            .aiCorrectionUnavailable, .internal:
+            .aiCorrectionUnavailable, .bookSearchUnavailable, .internal:
             .common
         }
     }

@@ -1453,6 +1453,28 @@
         }
       }
     },
+    "bookDetail.edit.publisherHeader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출판사 (선택)"
+          }
+        }
+      }
+    },
+    "bookDetail.edit.publisherPlaceholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출판사"
+          }
+        }
+      }
+    },
     "bookDetail.edit.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3242,6 +3264,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "책 보기"
+          }
+        }
+      }
+    },
+    "library.add.searchButton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 찾기"
+          }
+        }
+      }
+    },
+    "library.add.searchEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾은 책이 없어요. 제목을 직접 넣어 주세요"
+          }
+        }
+      }
+    },
+    "library.add.searchHeader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색한 책"
           }
         }
       }
@@ -5380,17 +5435,6 @@
         }
       }
     },
-    "shelf.bookLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, 문장 %2$lld개"
-          }
-        }
-      }
-    },
     "shelf.addBook" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5398,6 +5442,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "책 추가"
+          }
+        }
+      }
+    },
+    "shelf.bookLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, 문장 %2$lld개"
           }
         }
       }

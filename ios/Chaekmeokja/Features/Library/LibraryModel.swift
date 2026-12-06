@@ -31,6 +31,7 @@ final class LibraryModel {
     private let openReviewCard: @MainActor (String, String?) -> Void
     private let bookTitleMaxLength: Int?
     private let bookAuthorMaxLength: Int?
+    private let bookSearchAPI: (any BookSearchAPI)?
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
     /// 복습 카드나 세션 화면이 서재를 덮고 있는지. 덮여 있으면 가이드를 저절로 띄우지 않는다.
@@ -75,6 +76,7 @@ final class LibraryModel {
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
         bookTitleMaxLength: Int? = nil,
         bookAuthorMaxLength: Int? = nil,
+        bookSearchAPI: (any BookSearchAPI)? = nil,
         openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
@@ -94,6 +96,7 @@ final class LibraryModel {
         self.bookAddAPI = bookAddAPI
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
+        self.bookSearchAPI = bookSearchAPI
         self.openReviewCard = openReviewCard
     }
 
@@ -324,7 +327,8 @@ final class LibraryModel {
             mode: mode,
             sessionStartAPI: sessionStartAPI,
             onStarted: { [weak self] id in self?.bookAddStarted(id: id) },
-            onStartFailed: { [weak self] text in self?.startFailure = text }
+            onStartFailed: { [weak self] text in self?.startFailure = text },
+            bookSearchAPI: bookSearchAPI
         )
         isBookAddPresented = true
         isBookAddOnScreen = true
@@ -380,7 +384,8 @@ final class LibraryModel {
             mode: .addAndStart,
             sessionStartAPI: sessionStartAPI,
             onStarted: { [weak self] id in self?.pickerBookAddStarted(id: id) },
-            onStartFailed: { [weak self] text in self?.startFailure = text }
+            onStartFailed: { [weak self] text in self?.startFailure = text },
+            bookSearchAPI: bookSearchAPI
         )
     }
 
@@ -508,6 +513,8 @@ final class LibraryModel {
         let title: String
         let paletteIndex: Int
         let highlightCount: Int
+        /// 표지 그림 주소. 없으면 색 표지.
+        var coverUrl: URL?
 
         /// "모은 문장 N개"
         var statsText: String { String(localized: .homeHeroStats(highlightCount)) }
@@ -518,7 +525,7 @@ final class LibraryModel {
         readingBooks.map {
             HeroBook(
                 id: $0.id, title: $0.title, paletteIndex: BookCoverPalette.index(for: $0.id),
-                highlightCount: $0.highlightCount)
+                highlightCount: $0.highlightCount, coverUrl: $0.coverUrl)
         }
     }
 

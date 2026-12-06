@@ -77,7 +77,8 @@ class OpenApiNullabilityConfig {
 				continue;
 			}
 			boolean nullable = component.getAnnotatedType().isAnnotationPresent(Nullable.class);
-			boolean omitsNull = recordOmitsNull || omitsNull(component.getAnnotation(JsonInclude.class));
+			// 칸에 붙인 @JsonInclude는 RECORD_COMPONENT 대상이 아니라 접근자 메서드(와 필드)에만 남는다
+			boolean omitsNull = recordOmitsNull || omitsNull(component.getAccessor().getAnnotation(JsonInclude.class));
 			if (nullable && omitsNull) {
 				continue;
 			}

@@ -1,6 +1,7 @@
 package com.chaekmeokja.common.api;
 
 import com.chaekmeokja.common.config.AppVersionProperties;
+import com.chaekmeokja.common.config.BookSearchProperties;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.web.PublicApi;
 
@@ -17,9 +18,9 @@ class AppConfigController {
 
 	private final AppConfigResponse response;
 
-	AppConfigController(AppVersionProperties app, PolicyProperties policies) {
+	AppConfigController(AppVersionProperties app, PolicyProperties policies, BookSearchProperties bookSearch) {
 		// 설정은 시작할 때 정해지고 바뀌지 않으므로 응답을 한 번만 만든다
-		this.response = AppConfigResponse.from(app, policies);
+		this.response = AppConfigResponse.from(app, policies, bookSearch);
 	}
 
 	@PublicApi

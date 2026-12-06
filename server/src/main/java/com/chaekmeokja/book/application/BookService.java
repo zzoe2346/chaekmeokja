@@ -68,13 +68,19 @@ public class BookService {
 	/**
 	 * 같은 책(비교용 키가 같은 책)이 이미 있으면 409 BOOK_DUPLICATE와 그 책 ID. 동시에 와도 유일 인덱스가 하나만 넣는다.
 	 *
-	 * @throws BusinessException 제목·저자가 틀리면 422 VALIDATION_FAILED(아무것도 넣지 않는다)
+	 * 책 찾기로 고른 책이면 ISBN·출판사·표지 주소도 함께 둔다(모두 선택). 같은 책 비교에는 쓰지 않는다.
+	 *
+	 * @throws BusinessException 칸이 틀리면 422 VALIDATION_FAILED(아무것도 넣지 않는다)
 	 */
 	@Transactional
-	public BookSummary add(String userPublicId, String title, String author) {
+	public BookSummary add(String userPublicId, NewBook book) {
 		Map<String, String> invalid = new LinkedHashMap<>();
-		String cleanTitle = BookText.title(title, policies.bookTitleMaxLength(), invalid);
-		String cleanAuthor = BookText.author(author, policies.bookAuthorMaxLength(), invalid);
+		String cleanTitle = BookText.title(book.title(), policies.bookTitleMaxLength(), invalid);
+		String cleanAuthor = BookText.author(book.author(), policies.bookAuthorMaxLength(), invalid);
+		String isbn = BookText.optional("isbn", "ISBN", book.isbn(), policies.bookIsbnMaxLength(), invalid);
+		String publisher = BookText.optional("publisher", "출판사", book.publisher(), policies.bookPublisherMaxLength(),
+				invalid);
+		String coverUrl = BookText.coverUrl(book.coverUrl(), policies.bookCoverUrlMaxLength(), invalid);
 		if (!invalid.isEmpty()) {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
 		}
@@ -82,7 +88,8 @@ public class BookService {
 		String titleKey = BookKey.of(cleanTitle);
 		String authorKey = BookKey.of(cleanAuthor);
 		String publicId = ids.generate(IdPrefix.BOOK);
-		if (books.insertIfAbsent(publicId, userId, cleanTitle, cleanAuthor, titleKey, authorKey, clock.instant()) == 0) {
+		if (books.insertIfAbsent(publicId, userId, cleanTitle, cleanAuthor, titleKey, authorKey, coverUrl, isbn, publisher,
+				clock.instant()) == 0) {
 			// 넣지 못했으면 같은 책이 이미 커밋돼 있다(READ COMMITTED라 이 문장에서 보인다)
 			throw books.findByUserIdAndTitleKeyAndAuthorKey(userId, titleKey, authorKey)
 				.map(BookService::duplicate)
@@ -128,7 +135,7 @@ public class BookService {
 	}
 
 	/**
-	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
+	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 표지 주소·ISBN·출판사도 보낸 칸만 바꾼다(책 찾기에서 고르면 셋을 함께 보낸다). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
 	 * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다.
 	 *
 	 * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
@@ -139,6 +146,10 @@ public class BookService {
 		String title = change.titleSent() ? BookText.title(change.title(), policies.bookTitleMaxLength(), invalid) : null;
 		String author = change.authorSent() ? BookText.author(change.author(), policies.bookAuthorMaxLength(), invalid)
 				: null;
+		String isbn = BookText.optional("isbn", "ISBN", change.isbn(), policies.bookIsbnMaxLength(), invalid);
+		String publisher = BookText.optional("publisher", "출판사", change.publisher(), policies.bookPublisherMaxLength(),
+				invalid);
+		String coverUrl = BookText.coverUrl(change.coverUrl(), policies.bookCoverUrlMaxLength(), invalid);
 		BookStatus status = change.status() == null ? null : BookStatus.fromValue(change.status());
 		if (change.status() != null && status == null) {
 			invalid.put("status", "reading이나 finished로 보내 주세요");
@@ -150,6 +161,10 @@ public class BookService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		if (change.titleSent() || change.authorSent()) {
 			rename(book, change.titleSent() ? title : book.title(), change.authorSent() ? author : book.author());
+		}
+		if (change.coverUrlSent() || change.isbnSent() || change.publisherSent()) {
+			book.changeCatalog(change.coverUrlSent() ? coverUrl : book.coverUrl(), change.isbnSent() ? isbn : book.isbn(),
+					change.publisherSent() ? publisher : book.publisher(), clock.instant());
 		}
 		if (status == BookStatus.FINISHED) {
 			book.finish(clock.instant());

@@ -84,8 +84,11 @@ public struct Library: Sendable, Equatable, Codable {
         public var id: String
         public var title: String
         public var highlightCount: Int
+        /// 표지 그림 주소. 옛 서버·옛 캐시와 직접 넣은 책은 nil(색 표지).
+        public var coverUrl: URL?
 
-        public init(id: String, title: String, highlightCount: Int) {
+        public init(id: String, title: String, highlightCount: Int, coverUrl: URL? = nil) {
+            self.coverUrl = coverUrl
             self.id = id
             self.title = title
             self.highlightCount = highlightCount
