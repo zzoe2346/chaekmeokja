@@ -47,6 +47,14 @@
             .init(group: "되짚어 보기", title: "모두 읽는 중", screen: .review, state: .allDigesting),
             .init(group: "되짚어 보기", title: "AI 추천 받기", screen: .review, state: .recommendButton),
             .init(group: "되짚어 보기", title: "AI 추천 스스로 받기", screen: .review, state: .recommendButtonAuto),
+            .init(group: "되짚어 보기", title: "찍을 때 고른 사진 있음", screen: .review, state: .capturePicked),
+            .init(group: "되짚어 보기", title: "표시 없는 사진", screen: .review, state: .noMarks),
+
+            .init(group: "찍은 직후 고르기", title: "확인 카드 고르기 줄", screen: .capture, state: .pickRow),
+            .init(group: "찍은 직후 고르기", title: "시트 찾는 중", screen: .capture, state: .pickFinding),
+            .init(group: "찍은 직후 고르기", title: "시트 고르기", screen: .capture, state: .pickChoosing),
+            .init(group: "찍은 직후 고르기", title: "시트 못 읽음", screen: .capture, state: .pickUnreadable),
+            .init(group: "찍은 직후 고르기", title: "시트 표시 없는 사진", screen: .capture, state: .noMarks),
 
             .init(group: "홈", title: "책 있음", screen: .library),
             .init(group: "홈", title: "읽는 책 없음", screen: .library, state: .empty),
@@ -89,9 +97,18 @@
             .init(group: "세션", title: "독서 끝 결산, 울림과 해보기", screen: .summary, state: .wrap),
             .init(group: "세션", title: "독서부터 결산까지 한 번에", screen: .reading, state: .fullFlow),
             .init(group: "세션", title: "독서 중, 불러오는 중", screen: .reading, state: .sessionLoading),
+            .init(group: "세션", title: "독서 중, 표지 그림 있는 책", screen: .reading, state: .coverPicture),
             .init(group: "세션", title: "촬영, 카메라 준비 중", screen: .capture, state: .sessionLoading),
             .init(group: "세션", title: "해보기 제안, 만드는 중", screen: .actionSuggest, state: .sessionLoading),
             .init(group: "세션", title: "독서 완료, 남긴 문장 없음", screen: .summary, state: .noSentences),
+
+            .init(group: "결산 공유", title: "공유 시트", screen: .summary, state: .share),
+            .init(group: "결산 공유", title: "S1 컷 셋, 영상 만듦", screen: .summary, state: .shareS1),
+            .init(group: "결산 공유", title: "S2 형광펜, 영상 만듦", screen: .summary, state: .shareS2),
+            .init(group: "결산 공유", title: "S3 표지 속으로, 영상 만듦", screen: .summary, state: .shareS3),
+            .init(group: "결산 공유", title: "S4 분할 포스터, 영상 만듦", screen: .summary, state: .shareS4),
+            .init(group: "결산 공유", title: "S5 카드 넘김, 영상 만듦", screen: .summary, state: .shareS5),
+            .init(group: "결산 공유", title: "S6 초록 다듬기, 영상 만듦", screen: .summary, state: .shareS6),
 
             .init(group: "탭과 상세", title: "문장 탭", screen: .highlights),
             .init(group: "탭과 상세", title: "해보기 탭", screen: .actions),

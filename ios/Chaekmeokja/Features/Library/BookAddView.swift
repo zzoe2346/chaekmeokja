@@ -61,7 +61,7 @@ struct BookAddView: View {
                     } label: {
                         DSNavRow {
                             HStack(spacing: DSSpacing.s3) {
-                                BookCover(.s, title: duplicate.title, paletteIndex: duplicate.paletteIndex)
+                                duplicateCover(duplicate)
                                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
                                     Text(duplicate.title)
                                         .dsTextStyle(.itemTitle)
@@ -134,5 +134,12 @@ struct BookAddView: View {
         .interactiveDismissDisabled(model.isDirty)
         // 열면 제목 칸에 커서.
         .onAppear { isTitleFocused = true }
+    }
+}
+
+extension BookAddView {
+    /// 같은 책 줄의 작은 표지. 표지 그림 주소가 있으면 덮는다.
+    fileprivate func duplicateCover(_ book: BookAddModel.DuplicateBook) -> some View {
+        BookCover(.s, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverURL)
     }
 }

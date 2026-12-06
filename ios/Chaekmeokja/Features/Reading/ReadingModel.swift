@@ -9,6 +9,8 @@ import Observation
 final class ReadingModel {
     private(set) var session: ReadingSession?
     private(set) var bookTitle: String?
+    /// 위 표지에 덮을 표지 그림 주소(책 검색으로 넣은 책). 없으면 색 표지만 그린다.
+    private(set) var bookCoverURL: URL?
     /// "사진 N장". 들어올 때 서버 `photoCount` + 큐의 등록 안 된 사진 수로 맞추고, 그 뒤는 앱에서 센다.
     private(set) var photoCountText: String?
     private(set) var isEnding = false
@@ -45,6 +47,8 @@ final class ReadingModel {
     private let cancelAPI: any SessionCancelAPI
     /// 독서 취소 뒤 세션 화면을 닫는다.
     private let onCancelled: @MainActor () -> Void
+    /// 촬영 확인 카드의 "이 쪽 문장 고르기". 없으면 그 줄이 없다.
+    private let pickServices: CapturePickServices?
     /// 처음 누른 "독서 끝" 시각. 다시 보낼 때도 이 값(SES-03).
     private var endedAt: Date?
 
@@ -64,8 +68,10 @@ final class ReadingModel {
         triggerUploads: @escaping @MainActor () -> Void = {},
         firstPhotoStore: FirstPhotoStore = FirstPhotoStore(defaults: .standard),
         cancelAPI: any SessionCancelAPI = NoSessionCancelAPI(),
-        onCancelled: @escaping @MainActor () -> Void = {}
+        onCancelled: @escaping @MainActor () -> Void = {},
+        pickServices: CapturePickServices? = nil
     ) {
+        self.pickServices = pickServices
         self.sessionId = sessionId
         self.sessionAPI = sessionAPI
         self.store = store
@@ -111,18 +117,21 @@ final class ReadingModel {
         session = loaded
         _ = await uploadQueue?.alignShotOrder(sessionId: sessionId, serverPhotoCount: loaded.photoCount)
         await recountPhotos()
-        await loadBookTitleIfMissing()
+        await loadBookIfMissing()
     }
 
     /// 앞으로 옴. 타이머는 `elapsedText`가 부를 때마다 시각으로 센다.
     /// 들어올 때 책 제목만 못 받았으면 여기서 다시 받는다(그 화면엔 "다시 해 보기"가 없다).
     func sceneBecameActive() async {
-        await loadBookTitleIfMissing()
+        await loadBookIfMissing()
     }
 
-    private func loadBookTitleIfMissing() async {
+    /// 책 제목과 표지 그림 주소. 둘 다 `GET /books/{id}` 한 번에서 온다.
+    private func loadBookIfMissing() async {
         guard bookTitle == nil, let session else { return }
-        bookTitle = try? await store.loadBook(id: session.bookId).title
+        guard let book = try? await store.loadBook(id: session.bookId) else { return }
+        bookTitle = book.title
+        bookCoverURL = book.coverUrl
     }
 
     /// 촬영 확정 뒤(사진이 업로드 큐에 들어감). 서버를 다시 묻지 않고 앱에서 한 장 더한다.
@@ -152,7 +161,8 @@ final class ReadingModel {
             triggerUploads: triggerUploads,
             onConfirmed: { [weak self] in await self?.photoAdded() },
             onClose: { [weak self] in self?.capture = nil },
-            onEndReading: { [weak self] in await self?.endReading() }
+            onEndReading: { [weak self] in await self?.endReading() },
+            pickServices: pickServices
         )
     }
 

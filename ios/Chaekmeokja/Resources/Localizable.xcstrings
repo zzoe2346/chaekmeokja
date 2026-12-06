@@ -1739,6 +1739,17 @@
         }
       }
     },
+    "bookDetail.sessionOpenHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 독서의 결산을 엽니다"
+          }
+        }
+      }
+    },
     "bookDetail.start.again" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2146,6 +2157,72 @@
         }
       }
     },
+    "capture.pick.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 쪽에서 문장을 찾지 못했어요. 독서를 마칠 때 직접 입력할 수 있어요"
+          }
+        }
+      }
+    },
+    "capture.pick.findingDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통 몇 초 걸려요"
+          }
+        }
+      }
+    },
+    "capture.pick.later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 고르기"
+          }
+        }
+      }
+    },
+    "capture.pick.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르고 다음 쪽"
+          }
+        }
+      }
+    },
+    "capture.pick.row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 쪽 문장 고르기"
+          }
+        }
+      }
+    },
+    "capture.pick.unreadableDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 찍으면 더 잘 읽을 수 있어요"
+          }
+        }
+      }
+    },
     "capture.retake" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2516,6 +2593,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 감상"
+          }
+        }
+      }
+    },
+    "finishShare.caption.date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 독서"
+          }
+        }
+      }
+    },
+    "finishShare.caption.today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 독서"
+          }
+        }
+      }
+    },
+    "finishShare.countValue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개"
+          }
+        }
+      }
+    },
+    "finishShare.headline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘도 한 쪽\n더 읽었어요"
+          }
+        }
+      }
+    },
+    "finishShare.readTime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 읽음"
+          }
+        }
+      }
+    },
+    "finishShare.share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유하기"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유할 파일을 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.imageFallback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상을 만들지 못해 이미지로 공유해요"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.making" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상을 만들고 있어요"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.quote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소개할 문장"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.styles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디자인"
+          }
+        }
+      }
+    },
+    "finishShare.sheet.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결산 공유"
+          }
+        }
+      }
+    },
+    "finishShare.stat.actions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해볼 것"
+          }
+        }
+      }
+    },
+    "finishShare.stat.photos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 쪽"
+          }
+        }
+      }
+    },
+    "finishShare.stat.sentences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남긴 문장"
+          }
+        }
+      }
+    },
+    "finishShare.stat.time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 시간"
+          }
+        }
+      }
+    },
+    "finishShare.storeSearch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에서 '%@' 검색"
+          }
+        }
+      }
+    },
+    "finishShare.style.s1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컷 셋"
+          }
+        }
+      }
+    },
+    "finishShare.style.s2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "형광펜"
+          }
+        }
+      }
+    },
+    "finishShare.style.s3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표지 속으로"
+          }
+        }
+      }
+    },
+    "finishShare.style.s4" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분할 포스터"
+          }
+        }
+      }
+    },
+    "finishShare.style.s5" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드 넘김"
+          }
+        }
+      }
+    },
+    "finishShare.style.s6" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초록 다듬기"
           }
         }
       }
@@ -4280,6 +4621,17 @@
         }
       }
     },
+    "review.capturePickSummary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 %1$lld장 중 찍을 때 고른 사진 %2$lld장"
+          }
+        }
+      }
+    },
     "review.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4804,6 +5156,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld번째 사진, %2$@"
+          }
+        }
+      }
+    },
+    "review.strip.cellPicked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld번째 사진, %2$@, 찍을 때 고름"
           }
         }
       }
@@ -6168,6 +6531,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@쪽"
+          }
+        }
+      }
+    },
+    "summary.revisitClose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         }
       }

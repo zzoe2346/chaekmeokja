@@ -145,8 +145,10 @@ public class ReviewService implements Reviews {
 	 * 여러 번 보내도 결과가 같다.
 	 *
 	 * @param body 요청 본문 그대로
-	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code reviewing}이
-	 * 아니거나 사진이 {@code replaced}면 409 INVALID_STATE, 분석 전이면 409 REVIEW_NOT_READY, 범위가 틀리면 422 INVALID_SELECTION,
+	 * 읽는 중({@code open}) 세션도 받는다. 찍은 직후 고르기 시트가 독서를 마치기 전에 부른다.
+	 *
+	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code open}·
+	 * {@code reviewing}이 아니거나 사진이 {@code replaced}면 409 INVALID_STATE, 분석 전이면 409 REVIEW_NOT_READY, 범위가 틀리면 422 INVALID_SELECTION,
 	 * 그 밖의 칸이 틀리면 422 VALIDATION_FAILED
 	 */
 	@Transactional
@@ -201,7 +203,7 @@ public class ReviewService implements Reviews {
 		if (session.reviewCompleted()) {
 			throw new BusinessException(ErrorCode.SESSION_CLOSED);
 		}
-		if (!"reviewing".equals(session.status())) {
+		if (!"open".equals(session.status()) && !"reviewing".equals(session.status())) {
 			throw new BusinessException(ErrorCode.INVALID_STATE);
 		}
 		PhotoRef photo = photos.find(userId, photoPublicId)

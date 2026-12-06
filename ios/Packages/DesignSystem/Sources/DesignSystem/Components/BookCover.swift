@@ -191,6 +191,13 @@ public enum CoverImageStore {
         memory.object(forKey: url as NSURL)
     }
 
+    #if DEBUG
+        /// 그림을 받지 않고 메모리에 넣는다. 가짜 화면(`-screen`)이 표지 그림을 보이게 쓴다.
+        public static func preload(_ image: UIImage, for url: URL) {
+            memory.setObject(image, forKey: url as NSURL)
+        }
+    #endif
+
     /// 그림을 받는다. 디스크 캐시에 있으면 받지 않는다. 받지 못하면 nil(색 표지가 남는다).
     public static func image(for url: URL) async -> UIImage? {
         if let cached = cached(url) { return cached }

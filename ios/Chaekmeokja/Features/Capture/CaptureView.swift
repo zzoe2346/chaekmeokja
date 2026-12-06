@@ -71,6 +71,13 @@ struct CaptureView: View {
         .fullScreenCover(
             isPresented: Binding(get: { model.showsOriginal }, set: { if !$0 { model.closeOriginal() } })
         ) { originalViewer }
+        .sheet(
+            isPresented: Binding(get: { model.pick != nil }, set: { if !$0 { model.pickLater() } })
+        ) {
+            if let pick = model.pick {
+                CapturePickSheet(model: model, pick: pick)
+            }
+        }
         .alert(
             model.photoLimitText,
             isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
@@ -276,6 +283,9 @@ struct CaptureView: View {
                 }
                 .foregroundStyle(DSColor.ink)
                 .accessibilityElement(children: .combine)
+                if model.showsPickRow {
+                    pickRow
+                }
                 confirmButtons(onPhoto: false)
             }
         }
@@ -288,6 +298,30 @@ struct CaptureView: View {
                 .fill(DSColor.surface)
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+
+    /// 확인 카드 상태 줄의 높이와 모서리. 이 줄에서만 쓰는 화면 크기 상수다.
+    private static let pickRowHeight: CGFloat = 52
+    private static let pickRowRadius: CGFloat = 14
+
+    /// 제목과 버튼 사이 "이 쪽 문장 고르기" 줄. 누르면 다음 쪽처럼 확정하고 고르기 시트를 띄운다.
+    private var pickRow: some View {
+        Button {
+            Task { await model.pickSentences() }
+        } label: {
+            DSNavRow {
+                Label(String(localized: .capturePickRow), systemImage: "text.badge.checkmark")
+                    .dsTextStyle(.body)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(DSColor.brand)
+            }
+            .padding(.horizontal, DSSpacing.s4)
+            .frame(minHeight: Self.pickRowHeight)
+            .background(DSColor.brandTint, in: RoundedRectangle(cornerRadius: Self.pickRowRadius))
+            .contentShape(RoundedRectangle(cornerRadius: Self.pickRowRadius))
+        }
+        .buttonStyle(.plain)
+        .dsPressable()
     }
 
     /// 완료를 가로로 길게, 그 아래 다시 찍기와 다음 쪽. 다시 찍기 모드는 다음 쪽이 없다.

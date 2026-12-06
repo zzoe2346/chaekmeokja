@@ -656,6 +656,29 @@ actor UploadQueue {
         readSessionFile(sessionId: sessionId).file?.completeKey
     }
 
+    /// 찍은 직후 고른 문장(사진 한 장). 같은 사진은 덮어쓴다. 되짚어 보기가 이 값으로 미리 고른다.
+    /// 세션 파일에 두어 앱을 껐다 켜도 남고, 독서 취소(`removeSession`)에 함께 지워진다.
+    func saveCapturePick(sessionId: String, photoId: String, ranges: [ReviewRange]) {
+        let read = readSessionFile(sessionId: sessionId)
+        guard read.canWrite else { return }
+        var file = read.file ?? SessionFile()
+        var picks = file.capturePicks ?? [:]
+        picks[photoId] = ranges.sorted { $0.start < $1.start }
+        file.capturePicks = picks
+        writeSessionFile(file, sessionId: sessionId)
+    }
+
+    /// 그 세션에서 찍을 때 고른 문장(photoId → 범위).
+    func capturePicks(sessionId: String) -> [String: [ReviewRange]] {
+        readSessionFile(sessionId: sessionId).file?.capturePicks ?? [:]
+    }
+
+    /// 다 올라간(`uploaded`) 그 키 사진의 `photoId`. 아직이면 nil.
+    func uploadedPhotoId(key: String) -> String? {
+        guard let meta = metas[key], meta.state == .uploaded else { return nil }
+        return meta.photoId
+    }
+
     private func queuedNextShotOrder(_ sessionId: String) -> Int {
         (metas.values.filter { $0.sessionId == sessionId }.map(\.shotOrder).max() ?? 0) + 1
     }
@@ -695,4 +718,8 @@ struct SessionFile: Codable, Equatable, Sendable {
     var endedAt: Date?
     /// 마치기 `Idempotency-Key`. 200을 받을 때까지 같은 키(REV-12).
     var completeKey: String?
+    /// 찍은 직후 고른 문장(photoId → 범위). 저장과 확정은 되짚어 보기 끝에서 한다.
+    var capturePicks: [String: [ReviewRange]]?
 }
+
+extension UploadQueue: CapturePickStore {}

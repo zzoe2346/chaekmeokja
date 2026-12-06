@@ -41,6 +41,8 @@ final class BookAddModel {
         let bookId: String
         let title: String
         let paletteIndex: Int
+        /// 표지 그림 주소. 서재의 그 책 표지, 모르면 고른 검색 결과의 표지. 둘 다 없으면 색 표지.
+        var coverURL: URL?
     }
 
     /// 책 찾기. nil이면(app-config `bookSearchEnabled`가 꺼짐) 직접 입력만 한다.
@@ -53,6 +55,7 @@ final class BookAddModel {
     private let authorMaxLength: Int?
     private let onAdded: @MainActor () -> Void
     private let onOpenBook: @MainActor (String) -> Void
+    private let coverURL: @MainActor (String) -> URL?
     private let sessionStartAPI: any SessionStartAPI
     private let onStarted: @MainActor (String) -> Void
     private let onStartFailed: @MainActor (String) -> Void
@@ -65,6 +68,7 @@ final class BookAddModel {
     ///   - onStarted: 세션을 시작했거나(201) 이미 열린 세션이 있을 때(409) 그 세션 ID로 부른다.
     ///   - onStartFailed: 시트가 닫힌 뒤(시작 모드 201 뒤) 세션 시작이 실패했을 때 보일 문구로 부른다.
     ///   - bookSearchAPI: 책 검색. nil이면(app-config `bookSearchEnabled`가 꺼짐) 직접 입력만 한다.
+    ///   - coverURL: 책 ID로 서재에 있는 책의 표지 그림 주소. 같은 책 줄의 표지에 쓴다.
     init(
         bookAddAPI: any BookAddAPI,
         titleMaxLength: Int?,
@@ -75,8 +79,10 @@ final class BookAddModel {
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
         onStartFailed: @escaping @MainActor (String) -> Void = { _ in },
-        bookSearchAPI: (any BookSearchAPI)? = nil
+        bookSearchAPI: (any BookSearchAPI)? = nil,
+        coverURL: @escaping @MainActor (String) -> URL? = { _ in nil }
     ) {
+        self.coverURL = coverURL
         self.bookSearch = bookSearchAPI.map(BookSearchModel.init(api:))
         self.onStartFailed = onStartFailed
         self.mode = mode
@@ -106,7 +112,9 @@ final class BookAddModel {
     /// 같은 책이고 그 책의 ID를 알 때 제목 칸 아래에 보이는 그 책 줄.
     var duplicateBook: DuplicateBook? {
         duplicateBookId.map {
-            DuplicateBook(bookId: $0, title: duplicateTitle, paletteIndex: BookCoverPalette.index(for: $0))
+            DuplicateBook(
+                bookId: $0, title: duplicateTitle, paletteIndex: BookCoverPalette.index(for: $0),
+                coverURL: coverURL($0) ?? picked?.coverUrl)
         }
     }
 

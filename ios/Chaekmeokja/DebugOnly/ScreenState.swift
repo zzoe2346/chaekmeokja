@@ -20,6 +20,21 @@
         case recommendButton
         /// `recommendButton`과 같고, 화면이 열린 3초 뒤 첫 사진을 스스로 누른 것처럼 한다(녹화용).
         case recommendButtonAuto
+        /// 찍을 때 1번째 사진에서 추천 문장(6번)만 골라 둠. 그 사진은 미리 골라져 있고 사진 줄에 체크,
+        /// 아래에 "사진 2장 중 찍을 때 고른 사진 1장".
+        case capturePicked
+        /// 표시한 문장이 없는 사진. 되짚어 보기는 첫 사진, 촬영은 고르기 시트가 그 페이지의 전체 문장을 펼친 채로 보인다.
+        case noMarks
+
+        // 찍은 직후 고르기(촬영)
+        /// 확인 카드에 "이 쪽 문장 고르기" 줄.
+        case pickRow
+        /// 고르기 시트, 표시한 문장을 찾는 중.
+        case pickFinding
+        /// 고르기 시트, 표시한 문장 카드를 고른다.
+        case pickChoosing
+        /// 고르기 시트, 글자를 잘 읽지 못함.
+        case pickUnreadable
 
         // 서재
         /// 책이 없는 서재.
@@ -47,6 +62,8 @@
         /// 불러오는 중에 머묾. 독서 중은 세션 조회가 끝나지 않아 표지 자리와 시계 "--:--",
         /// 찍기는 카메라 권한 확인이 끝나지 않아 닫기와 꺼진 셔터, 해보기 제안은 만드는 중 자리 카드 3개.
         case sessionLoading
+        /// 독서 중인 책에 표지 그림이 있음(책 검색으로 넣은 책). 그림은 받지 않고 미리 넣어 둔 가짜 그림.
+        case coverPicture
         /// 남긴 문장 0개인 독서 끝. 제목 "이번 독서를 마쳤어요" 한 줄, "방금 남긴 문장" 칸 없음.
         case noSentences
 
@@ -82,9 +99,39 @@
         /// 독서 중부터 결산까지 가짜 서버로 이어 간다. 독서 끝 → 되짚어 보기 → 마치기 → 해보기(먼저 묻기) → 결산(한 장).
         case fullFlow
 
+        // 결산 공유(독서 끝 결산의 "공유하기"). 결산 장 가짜로 결산을 열고 공유 시트를 띄운다.
+        /// 공유 시트만 연다(첫 시안, 문장 5개).
+        case share
+        /// 그 시안을 고르고 영상까지 만든다(iOS 공유 시트는 띄우지 않음). 시안 영상 찍기에 쓴다.
+        case shareS1
+        case shareS2
+        case shareS3
+        case shareS4
+        case shareS5
+        case shareS6
+
         // 첫 진입(로그인 L2, 약관 T1).
         /// 로그인부터 첫 서재까지 가짜 서버로 이어 간다. 로그인(Apple·개발용 모두 가짜) → 약관 시트 → 빈 서재.
         case firstEntry
+
+        /// 결산 공유 상태의 시안. 다른 상태는 nil.
+        var shareStyle: FinishShareStyle? {
+            switch self {
+            case .share, .shareS1: .s1
+            case .shareS2: .s2
+            case .shareS3: .s3
+            case .shareS4: .s4
+            case .shareS5: .s5
+            case .shareS6: .s6
+            default: nil
+            }
+        }
+
+        /// 공유 시트를 연 뒤 영상까지 만드는지.
+        var makesShare: Bool { shareStyle != nil && self != .share }
+
+        /// 결산 장 가짜(문장 5개와 울림, 해보기 둘)로 여는 상태.
+        var usesWrapFixtures: Bool { self == .wrap || self == .fullFlow || shareStyle != nil }
 
         /// 실행 인자에서 `-state <case>`를 읽는다. 없거나 모르는 이름이면 `standard`.
         init(arguments: [String]) {
