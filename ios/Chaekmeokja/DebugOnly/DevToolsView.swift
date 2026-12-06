@@ -4,6 +4,7 @@
     import Foundation
     import Observation
     import SwiftUI
+    import UIKit
 
     /// 개발 도구 시트의 화면 모델(Debug 빌드만). 있는 API만 쓴다.
     @MainActor
@@ -92,6 +93,77 @@
         func openScreen(_ screen: Screen, _ state: ScreenState) {
             onOpenProduction(screen, state)
         }
+
+        // MARK: 결산 공유
+
+        /// 가짜 결산 조건(표지 그림, 남긴 문장 수, 해보기, 독서 시간).
+        var shareOptions = FinishShareFakeOptions()
+        /// 열린 공유 시트. 실제 결산과 같은 시트다.
+        private(set) var share: FinishShareModel?
+
+        /// 고른 조건의 가짜 결산 값.
+        var fakeShareData: FinishShareData { FinishShareFixtures.data(shareOptions) }
+
+        /// 고른 조건의 가짜 표지 그림(앱이 그린 것). 표지 그림 없음이면 nil(색 표지).
+        func fakeShareCover() -> UIImage? {
+            shareOptions.hasCover ? FinishShareFixtures.coverImage() : nil
+        }
+
+        /// 고른 조건의 가짜 결산으로 공유 시트를 연다. 서버를 부르지 않는다.
+        func openFakeShare() {
+            share = FinishShareModel(data: fakeShareData, cover: fakeShareCover(), loadCover: { _ in nil })
+        }
+
+        /// 로그인한 계정의 가장 최근 끝난 독서 결산으로 공유 시트를 연다. 책 목록, 책 상세(세션), 세션 요약,
+        /// 그 책 문장 목록만 부른다(결산 화면과 같은 API).
+        func openRecentShare() async {
+            isWorking = true
+            defer { isWorking = false }
+            do {
+                var books: [Book] = []
+                for status in [BookStatus.reading, .finished] {
+                    books += try await appModel.booksAPI.books(status: status, cursor: nil, limit: Self.recentBookLimit)
+                        .items
+                }
+                let recent = books.filter { $0.lastReadAt != nil }
+                    .sorted { ($0.lastReadAt ?? .distantPast) > ($1.lastReadAt ?? .distantPast) }
+                    .prefix(Self.recentBookLimit)
+                var latest: (book: BookDetail, session: BookSession)?
+                for book in recent {
+                    let detail = try await dataStore.loadBook(id: book.id)
+                    guard let session = detail.sessions.max(by: { $0.endedAt < $1.endedAt }) else { continue }
+                    if latest.map({ session.endedAt > $0.session.endedAt }) ?? true {
+                        latest = (detail, session)
+                    }
+                }
+                guard let latest else {
+                    notice = "끝난 독서가 없음. 먼저 독서를 한 번 마칠 것"
+                    return
+                }
+                let summary = try await appModel.sessionSummaryAPI.summary(sessionId: latest.session.id)
+                var sentences: [FinishShareData.Sentence] = []
+                if summary.savedCount > 0 {
+                    // 결산 화면처럼 이 책 문장(최신순)의 앞 savedCount개를 저장 순서로 뒤집는다.
+                    let page = try await dataStore.loadHighlights(
+                        bookId: latest.book.id, query: nil, cursor: nil, limit: summary.savedCount)
+                    sentences = page.items.prefix(summary.savedCount).reversed()
+                        .map { FinishShareData.Sentence(text: $0.text, rating: $0.feeling?.rating) }
+                }
+                share = FinishShareModel(
+                    data: FinishShareData.make(
+                        sessionDate: latest.session.startedAt, summary: summary, book: latest.book,
+                        bookId: latest.book.id, fallbackTitle: nil, sentences: sentences))
+            } catch {
+                notice = "최근 독서를 받지 못했음. 서버가 켜져 있는지 볼 것"
+            }
+        }
+
+        func closeShare() {
+            share = nil
+        }
+
+        /// 최근 독서를 찾을 때 볼 책 수(읽는 중, 다 읽은 책 각각).
+        static let recentBookLimit = 10
 
         // MARK: 감상
 
@@ -211,6 +283,37 @@
                         Text("가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
                     }
 
+                    Section {
+                        Button("공유 시트 열기 (가짜 결산)") { model.openFakeShare() }
+                        Toggle("표지 그림 있음", isOn: $model.shareOptions.hasCover)
+                        Picker("남긴 문장", selection: $model.shareOptions.sentences) {
+                            Text("0개").tag(FinishShareFakeOptions.Sentences.none)
+                            Text("1개").tag(FinishShareFakeOptions.Sentences.one)
+                            Text("여러 개 (긴 문장 포함)").tag(FinishShareFakeOptions.Sentences.many)
+                        }
+                        Toggle("해보기 있음", isOn: $model.shareOptions.hasActions)
+                        Picker("독서 시간", selection: $model.shareOptions.readLength) {
+                            Text("3분").tag(FinishShareFakeOptions.ReadLength.short)
+                            Text("58분").tag(FinishShareFakeOptions.ReadLength.standard)
+                            Text("2시간 10분").tag(FinishShareFakeOptions.ReadLength.long)
+                        }
+                        Button("내 최근 독서로 열기") {
+                            Task { await model.openRecentShare() }
+                        }
+                        ForEach(FinishShareStyle.allCases) { style in
+                            NavigationLink("\(style.rawValue) \(style.title) 미리보기") {
+                                FinishShareStylePreview(
+                                    style: style, data: model.fakeShareData, cover: model.fakeShareCover())
+                            }
+                        }
+                    } header: {
+                        Text("결산 공유")
+                    } footer: {
+                        Text(
+                            "가짜 결산은 위 조건으로 실제 결산과 같은 공유 시트를 엶(시안, 소개할 문장 고르기, 공유하기). 서버를 부르지 않음. 최근 독서는 지금 계정의 가장 최근 끝난 독서 결산. 미리보기는 위 조건으로 시안 하나를 되풀이 재생"
+                        )
+                    }
+
                     Section("감상") {
                         Button("최근 문장 \(DevToolsModel.fillCount)개에 감상 채우기") {
                             Task { await model.fillFeelings() }
@@ -219,6 +322,7 @@
                     }
                 }
                 .disabled(model.isWorking)
+                .finishShareSheet(model: model.share) { model.closeShare() }
                 .navigationTitle("개발 도구")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

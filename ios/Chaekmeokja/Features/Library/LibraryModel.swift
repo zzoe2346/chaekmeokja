@@ -328,7 +328,8 @@ final class LibraryModel {
             sessionStartAPI: sessionStartAPI,
             onStarted: { [weak self] id in self?.bookAddStarted(id: id) },
             onStartFailed: { [weak self] text in self?.startFailure = text },
-            bookSearchAPI: bookSearchAPI
+            bookSearchAPI: bookSearchAPI,
+            coverURL: { [weak self] id in self?.readingBooks.first { $0.id == id }?.coverUrl }
         )
         isBookAddPresented = true
         isBookAddOnScreen = true
@@ -385,7 +386,8 @@ final class LibraryModel {
             sessionStartAPI: sessionStartAPI,
             onStarted: { [weak self] id in self?.pickerBookAddStarted(id: id) },
             onStartFailed: { [weak self] text in self?.startFailure = text },
-            bookSearchAPI: bookSearchAPI
+            bookSearchAPI: bookSearchAPI,
+            coverURL: { [weak self] id in self?.readingBooks.first { $0.id == id }?.coverUrl }
         )
     }
 

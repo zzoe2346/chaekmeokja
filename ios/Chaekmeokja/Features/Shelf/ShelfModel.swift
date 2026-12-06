@@ -174,7 +174,8 @@ final class ShelfModel {
             authorMaxLength: bookAuthorMaxLength,
             onAdded: { [weak self] in self?.bookAdded() },
             onOpenBook: { [weak self] id in self?.openDuplicateBook(id: id) },
-            bookSearchAPI: bookSearchAPI
+            bookSearchAPI: bookSearchAPI,
+            coverURL: { [store] id in store.book(id: id)?.coverUrl }
         )
         isBookAddPresented = true
     }

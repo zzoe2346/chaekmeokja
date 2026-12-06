@@ -37,6 +37,8 @@ final class MySentencesModel {
         let title: String
         /// "N개"
         let countText: String
+        /// 줄 앞 작은 표지에 덮을 표지 그림 주소. 없으면 색 표지.
+        var coverURL: URL?
         /// 줄 앞 작은 표지 색. 책마다 늘 같다("모든 책"은 표지 없음).
         var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
 
@@ -168,7 +170,8 @@ final class MySentencesModel {
             .filter { search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) }
             .map {
                 BookOption(
-                    bookId: $0.id, title: $0.title, countText: String(localized: .mySentencesCount($0.highlightCount)))
+                    bookId: $0.id, title: $0.title, countText: String(localized: .mySentencesCount($0.highlightCount)),
+                    coverURL: $0.coverUrl)
             }
     }
 

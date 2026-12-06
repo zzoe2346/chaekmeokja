@@ -147,7 +147,8 @@ struct SummaryFeelingHarness {
         morePages: [String: Result<HighlightPage, APIError>] = [:],
         settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
-        config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500)
+        config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500),
+        isRevisit: Bool = false
     ) {
         let log = SummaryCallLog()
         let closes = ActionCloseRecorder()
@@ -189,7 +190,8 @@ struct SummaryFeelingHarness {
                 log.record("register push")
                 push.register()
             },
-            config: { config }
+            config: { config },
+            isRevisit: isRevisit
         )
     }
 
@@ -201,11 +203,12 @@ struct SummaryFeelingHarness {
         morePages: [String: Result<HighlightPage, APIError>] = [:],
         settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
-        config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500)
+        config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500),
+        isRevisit: Bool = false
     ) async -> SummaryFeelingHarness {
         let harness = SummaryFeelingHarness(
             summary: summary, session: session, firstPage: firstPage, morePages: morePages, settings: settings,
-            authorizer: authorizer, config: config)
+            authorizer: authorizer, config: config, isRevisit: isRevisit)
         await harness.model.onAppear()
         return harness
     }

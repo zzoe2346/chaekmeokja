@@ -86,6 +86,10 @@ private struct BookDetailContent: View {
             .sheet(isPresented: $model.isEditSheetPresented) {
                 BookEditSheet(model: model)
             }
+            // 독서 기록 줄로 여는 지난 독서의 결산.
+            .fullScreenCover(item: $model.summaryTarget) { target in
+                SummaryRevisitView(sessionId: target.id) { model.closeSummary() }
+            }
             .alert(model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
                 Button(String(localized: .bookDetailCancel), role: .cancel) { model.cancelDelete() }
                 Button(String(localized: .bookDetailDeleteConfirm), role: .destructive) {
@@ -177,18 +181,27 @@ private struct BookDetailContent: View {
                 Section {
                     DSCardTitle(String(localized: .bookDetailSectionSessions))
                     ForEach(model.sessionRows) { row in
-                        HStack {
-                            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                                Text(row.dateText)
-                                Text(row.highlightCountText)
-                                    .dsTextStyle(.body)
-                                    .foregroundStyle(DSColor.inkSecondary)
+                        // 누르면 그 독서의 결산을 다시 본다.
+                        Button {
+                            model.openSummary(sessionId: row.id)
+                        } label: {
+                            DSNavRow {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                        Text(row.dateText)
+                                            .foregroundStyle(DSColor.ink)
+                                        Text(row.highlightCountText)
+                                            .dsTextStyle(.body)
+                                            .foregroundStyle(DSColor.inkSecondary)
+                                    }
+                                    Spacer()
+                                    Text(row.readTimeText)
+                                        .monospacedDigit()
+                                        .foregroundStyle(DSColor.inkSecondary)
+                                }
                             }
-                            Spacer()
-                            Text(row.readTimeText)
-                                .monospacedDigit()
-                                .foregroundStyle(DSColor.inkSecondary)
                         }
+                        .accessibilityHint(String(localized: .bookDetailSessionOpenHint))
                     }
                     // 목록 끝 펼침 줄. 접힘이면 "기록 N개 더 보기", 편 뒤에는 "접기"(SEO-228).
                     if let more = model.moreSessionsText {

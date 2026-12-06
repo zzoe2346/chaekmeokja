@@ -142,11 +142,11 @@ struct ReadingView: View {
         }
     }
 
-    /// 위 책 표지(.m, SEO-232). 세션 `bookId`로 색을 고른다. 세션을 받기 전에는 같은 크기의 빈 자리.
+    /// 위 책 표지(.m, SEO-232). 세션 `bookId`로 색을 고르고, 표지 그림이 있으면 덮는다. 세션을 받기 전에는 같은 크기의 빈 자리.
     @ViewBuilder
     private var cover: some View {
         if let paletteIndex = model.bookPaletteIndex {
-            BookCover(.m, title: model.bookTitle ?? "", paletteIndex: paletteIndex)
+            BookCover(.m, title: model.bookTitle ?? "", paletteIndex: paletteIndex, imageURL: model.bookCoverURL)
                 .accessibilityHidden(true)
         } else {
             DSColor.surfaceSunken

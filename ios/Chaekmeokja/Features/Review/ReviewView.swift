@@ -147,6 +147,7 @@ struct ReviewView: View {
         let cells = model.stripCells
         if !cells.isEmpty {
             let photoIds = Set(cells.compactMap(\.photoId))
+            let pickedIds = Set(cells.filter(\.pickedAtCapture).compactMap(\.photoId))
             PhotoStrip(
                 items: cells.map { cell in
                     PhotoStripItem(
@@ -158,11 +159,34 @@ struct ReviewView: View {
                 thumbnail: { item in
                     if photoIds.contains(item.id) {
                         ReviewThumbnail(model: model, photoId: item.id)
+                            .overlay(alignment: .topLeading) {
+                                // 찍을 때 문장을 고른 사진. 읽는 값은 칸 라벨이 맡는다.
+                                if pickedIds.contains(item.id) { pickedMark }
+                            }
                     }
                 }
             )
             .padding(.bottom, DSSpacing.s2)
+            if let summary = model.capturePickSummary {
+                Label(summary, systemImage: "checkmark.circle.fill")
+                    .dsTextStyle(.meta)
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, DSSpacing.s4)
+                    .padding(.bottom, DSSpacing.s2)
+            }
         }
+    }
+
+    /// 사진 칸 왼쪽 위 체크. 찍을 때 고른 사진.
+    private var pickedMark: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(DSColor.onBrand, DSColor.brand)
+            .dsTextStyle(.meta)
+            .dynamicTypeSize(.large)
+            .padding(DSSpacing.s1)
+            .accessibilityHidden(true)
     }
 
     private static func stripStatus(_ status: ReviewStripStatus) -> PhotoStripStatus {
@@ -260,6 +284,20 @@ struct ReviewView: View {
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 if model.isShowingOtherSentences {
                     otherSentenceList
+                } else if model.opensPageSentences {
+                    // 표시도 추천도 없는 사진: 누르지 않아도 그 페이지의 전체 문장을 펼친 채로 고른다.
+                    // AI 추천은 그대로 받을 수 있고, 추천이 오면 추천 줄과 펼침 줄 모양으로 돌아간다.
+                    Text(.reviewPageSentencesTitle).dsTextStyle(.itemTitle)
+                    recommendSlot
+                    if model.otherSentences.isEmpty {
+                        HStack(spacing: DSSpacing.s2) {
+                            ProgressView().controlSize(.small)
+                            Text(.reviewLoadingSentence).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+                        }
+                        .padding(.vertical, DSSpacing.s2)
+                        .accessibilityElement(children: .combine)
+                    }
+                    pageSentenceRows
                 } else {
                     Text(
                         model.showsKeySentences
@@ -318,6 +356,7 @@ struct ReviewView: View {
             .dsAnimation(value: model.isShowingOtherSentences)
             .dsAnimation(value: model.recommendSlot)
             .dsAnimation(value: model.recommendError)
+            .dsAnimation(value: model.opensPageSentences)
             .sensoryFeedback(.selection, trigger: model.selection(photoId: photo.photoId)?.ranges)
             // 나갔다 다시 들어오면 고른 다른 문장의 글이 없다. 문장을 받아 채운다.
             .task(id: "\(photo.photoId)-\(model.needsSentenceTexts)") {
@@ -325,6 +364,10 @@ struct ReviewView: View {
             }
             // 막 도착한 추천 카드를 하나씩 드러낸다.
             .task(id: model.revealingPhotoId) { await model.revealArrivedRecommendations() }
+            // 표시 없는 사진은 펼칠 문장을 바로 받는다.
+            .task(id: "\(photo.photoId)-open-\(model.opensPageSentences)") {
+                if model.opensPageSentences { await model.loadSentences() }
+            }
         }
     }
 
@@ -521,8 +564,7 @@ struct ReviewView: View {
 
     /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).
     private var otherSentenceList: some View {
-        let rows = model.pageRows
-        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
+        VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack {
                 Text(.reviewPageSentencesTitle).dsTextStyle(.itemTitle)
                 Spacer()
@@ -530,6 +572,14 @@ struct ReviewView: View {
                     .dsTextStyle(.body)
                     .dsText()
             }
+            pageSentenceRows
+        }
+    }
+
+    /// 펼친 페이지 문장 줄. 다른 문장 목록과 표시 없는 사진의 처음 펼친 목록이 같이 쓴다.
+    private var pageSentenceRows: some View {
+        let rows = model.pageRows
+        return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             ForEach(Array(rows.enumerated()), id: \.element.range.start) { offset, row in
                 VStack(alignment: .leading, spacing: 0) {
                     if offset > 0 {

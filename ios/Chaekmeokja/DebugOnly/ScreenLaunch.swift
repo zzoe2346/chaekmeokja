@@ -45,7 +45,7 @@
             self.state = state
             self.content = Self.content(for: screen, state: state)
             let photoRoot =
-                state == .uploading || state == .photoLimit
+                state == .uploading || state == .photoLimit || (screen == .review && state == .capturePicked)
                 ? ScreenStateFixtures.photoRoot("\(screen.rawValue)-\(state.rawValue)") : nil
             self.photoRoot = photoRoot
             let photoLimitAPI = state == .photoLimit ? ScreenPhotoLimitUploadAPI() : nil
@@ -62,11 +62,14 @@
         func open() async {
             guard screen != .launching else { return }
             // 큐는 시작 분기에서 폴더를 읽어 만들어진다. 그 전에 사진을 넣어 둔다.
-            if let photoRoot {
+            if let photoRoot, state == .capturePicked {
+                await CapturePickScreenFixtures.seedPicks(root: photoRoot, sessionId: Self.sessionId)
+            } else if let photoRoot {
                 await ScreenStateFixtures.enqueuePhotos(
                     root: photoRoot, sessionId: Self.sessionId, count: state == .uploading ? 2 : 1,
                     firstShotOrder: state == .uploading ? 2 : 3)
             }
+            if state == .coverPicture { ScreenStateFixtures.preloadCoverPicture() }
             await appModel.start()
             switch screen {
             case .highlights:
@@ -113,10 +116,11 @@
                 let bookId = MySentencesFixtures.books.items[0].id
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .recommendButton,
-                .recommendButtonAuto, .empty, .failed, .photoLimit,
+                .recommendButtonAuto, .capturePicked, .noMarks, .pickRow, .pickFinding, .pickChoosing,
+                .pickUnreadable, .empty, .failed, .photoLimit,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
                 .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap, .fullFlow,
-                .firstEntry:
+                .firstEntry, .coverPicture, .share, .shareS1, .shareS2, .shareS3, .shareS4, .shareS5, .shareS6:
                 break
             }
         }
@@ -151,8 +155,55 @@
         private(set) lazy var bookPickerModel = makeBookPickerModel()
         private(set) lazy var bookFilterModel = makeBookFilterModel()
 
-        /// 촬영(보통 모드). 사진 큐 없이 연다.
+        /// 촬영에서 찍은 직후 고르기를 보이는 상태.
+        var isPickState: Bool {
+            screen == .capture && [.pickRow, .pickFinding, .pickChoosing, .pickUnreadable, .noMarks].contains(state)
+        }
+
+        /// 고르기 상태: 셔터를 누른 것처럼 확인 카드를 띄우고, 시트 상태면 "이 쪽 문장 고르기"를 누른다.
+        func openPickState() async {
+            guard isPickState else { return }
+            let model = captureModel
+            await model.onAppear()
+            await model.shutter(Data())
+            guard state != .pickRow else { return }
+            await model.pickSentences()
+        }
+
+        /// 촬영(보통 모드). 사진 큐 없이 연다. 고르기 상태는 카메라 없이 확인 카드와 시트를 보이게 가짜를 넣는다.
         func makeCaptureModel() -> CaptureModel {
+            guard isPickState else { return makePlainCaptureModel() }
+            let photosAPI = ScreenPhotosAPI()
+            let services = CapturePickServices(
+                reviewAPI: ScreenReviewAPI(
+                    review: CapturePickScreenFixtures.review(sessionId: Self.sessionId, state: state)),
+                sentencesAPI: ScreenReviewSentencesAPI(
+                    sentences: state == .noMarks
+                        ? CapturePickScreenFixtures.unmarkedSentences : SessionScreenFixtures.sentences),
+                recommendAPI: NoReviewRecommendAPI(),
+                photosAPI: photosAPI,
+                imageLoader: PhotoImageLoader(photosAPI: photosAPI, fetcher: ScreenImageFetcher()),
+                store: ScreenCapturePickStore())
+            return CaptureModel(
+                sessionId: Self.sessionId,
+                bookTitle: SessionScreenFixtures.bookTitle,
+                camera: ScreenCameraAccess(),
+                processor: ScreenPhotoProcessor(),
+                photoLibrary: NoPhotoLibrary(),
+                uploadQueue: nil,
+                config: { [appModel] in appModel.config },
+                photoCount: { 2 },
+                openURL: { _ in },
+                triggerUploads: {},
+                onConfirmed: {},
+                onClose: {},
+                onEndReading: {},
+                pickServices: services,
+                keepsCameraSetup: true
+            )
+        }
+
+        private func makePlainCaptureModel() -> CaptureModel {
             CaptureModel(
                 sessionId: Self.sessionId,
                 bookTitle: SessionScreenFixtures.bookTitle,
@@ -278,6 +329,7 @@
                 case .lowOcr: ScreenStateFixtures.review(sessionId: sessionId, [.lowOcr, .ready])
                 case .uploading: ScreenStateFixtures.review(sessionId: sessionId, [.ready])
                 case .allDigesting: ScreenStateFixtures.review(sessionId: sessionId, [.processing, .queued])
+                case .noMarks: CapturePickScreenFixtures.noMarksReview(sessionId: sessionId)
                 default: SessionScreenFixtures.review(sessionId: sessionId)
                 }
             // AI 추천을 버튼으로 받는 상태는 조회와 받기와 문장이 한 가짜 서버를 본다.
@@ -337,7 +389,7 @@
             )
             // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
             let feelingServer: ScreenFeelingServer? =
-                if state == .wrap || state == .fullFlow {
+                if state.usesWrapFixtures {
                     ScreenFeelingServer(SummaryWrapScreenFixtures.wrapDetails)
                 } else {
                     nil
@@ -357,7 +409,7 @@
                 libraryAPI: FakeLibraryAPI(library),
                 booksAPI: booksAPI,
                 bookAddAPI: bookAddAPI,
-                highlightsAPI: state == .wrap || state == .fullFlow
+                highlightsAPI: state.usesWrapFixtures
                     ? FakeHighlightListAPI(.success(SummaryWrapScreenFixtures.wrapPage))
                     : FakeHighlightListAPI(
                         holdCursor: state == .loadingMore ? "c_more" : nil,
@@ -383,11 +435,16 @@
                 bookDetailAPI: FakeBookDetailAPI(
                     state == .notFound
                         ? .failure(ScreenFailure.notFound)
-                        : .success(
-                            BookDetailFixtures.book(
-                                status: state == .finishedBook ? .finished : .reading,
-                                highlightCount: highlights.count, actionCount: todos.count,
-                                sessions: BookDetailFixtures.sessions(from: 1, count: state == .finishedBook ? 5 : 2)))
+                        : state.shareStyle != nil
+                            ? .success(FinishShareFixtures.book())
+                            : .success(
+                                ScreenStateFixtures.withCoverPicture(
+                                    BookDetailFixtures.book(
+                                        status: state == .finishedBook ? .finished : .reading,
+                                        highlightCount: highlights.count, actionCount: todos.count,
+                                        sessions: BookDetailFixtures.sessions(
+                                            from: 1, count: state == .finishedBook ? 5 : 2)),
+                                    state))
                 ),
                 bookEditAPI: state == .deleteFailed ? ScreenFailingBookEditAPI() : NoBookEditAPI(),
                 // 첫 진입 흐름은 로그인이 늘 된다. Apple 창도 띄우지 않는다.
@@ -406,7 +463,9 @@
                 photoRootDirectory: photoRoot,
                 reviewAPI: recommendServer ?? ScreenReviewAPI(review: review),
                 reviewSentencesAPI: recommendServer
-                    ?? ScreenReviewSentencesAPI(sentences: SessionScreenFixtures.sentences),
+                    ?? ScreenReviewSentencesAPI(
+                        sentences: state == .noMarks
+                            ? CapturePickScreenFixtures.unmarkedSentences : SessionScreenFixtures.sentences),
                 // 한 번에 흐름만 마치기를 받는다. 다른 상태는 지금처럼 마치기가 실패한다.
                 reviewSaveAPI: state == .fullFlow ? ScreenReviewSaveAPI() : NoReviewSaveAPI(),
                 reviewRecommendAPI: recommendServer ?? NoReviewRecommendAPI(),
@@ -424,7 +483,7 @@
                         ]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
-                        state == .wrap || state == .fullFlow
+                        state.usesWrapFixtures
                             ? SummaryWrapScreenFixtures.wrapSummary
                             : state == .noSentences
                                 ? ActionSuggestFixtures.summary(savedCount: 0)
@@ -471,6 +530,8 @@
             .environment(launch.appModel.dataStore)
             .environment(\.screenActionListModel, launch.actionListModel)
             .environment(\.screenStartsEdit, launch.state == .editing)
+            .environment(\.screenOpensShare, launch.state.shareStyle)
+            .environment(\.screenMakesShare, launch.state.makesShare)
             .environment(
                 \.screenRunsFailingAction,
                 launch.screen != .actions
@@ -517,6 +578,7 @@
             switch screen {
             case .capture:
                 CaptureView(model: launch.captureModel)
+                    .task { await launch.openPickState() }
             case .openSourceLicenses:
                 NavigationStack { OpenSourceLicensesView() }
             default:
@@ -532,6 +594,10 @@
         @Entry var screenRunsFailingAction = false
         /// `-state editing`(SEO-233). 참이면 문장 상세가 받은 뒤 문장 고치기 시트를 연다.
         @Entry var screenStartsEdit = false
+        /// `-state share`, `shareS1` 등. 있으면 결산이 뜬 뒤 그 시안으로 공유 시트를 연다.
+        @Entry var screenOpensShare: FinishShareStyle? = nil
+        /// `-state shareS1` 등. 참이면 공유 시트를 연 뒤 영상까지 만든다(iOS 공유 시트는 띄우지 않음).
+        @Entry var screenMakesShare = false
     }
 
     extension View {

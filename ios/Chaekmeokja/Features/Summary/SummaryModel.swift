@@ -13,6 +13,12 @@ final class SummaryModel {
     /// 주 버튼(SEO-232).
     static var confirmTitle: String { String(localized: .summaryDismiss) }
 
+    /// 지난 독서를 책 상세에서 다시 보는 중. 알림 묻기 같은 독서 직후의 일을 하지 않고, 아래 버튼은 "닫기"다.
+    let isRevisit: Bool
+
+    /// 아래 버튼 글자. 독서 직후는 "마치기", 다시 보기는 "닫기".
+    var confirmButtonTitle: String { isRevisit ? String(localized: .summaryRevisitClose) : Self.confirmTitle }
+
     private(set) var phase: Phase = .loading
     /// 받지 못하면 nil(제목 줄 없음).
     private(set) var bookTitle: String?
@@ -43,6 +49,8 @@ final class SummaryModel {
     @ObservationIgnored private let notificationAuthorizer: any NotificationAuthorizing
     @ObservationIgnored private let registerPush: @MainActor () -> Void
     @ObservationIgnored private let config: @MainActor () -> AppConfig?
+    /// 결산 공유 영상 만들기. 테스트는 가짜로 바꾼다.
+    @ObservationIgnored private let shareMaker: @MainActor () -> any FinishShareMaking
     /// 이 화면에서 알림 묻기를 한 번 시작했다. 다시 받은 요약으로 또 묻지 않는다.
     @ObservationIgnored private var didStartNotifyAsk = false
 
@@ -86,8 +94,12 @@ final class SummaryModel {
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
         registerPush: @escaping @MainActor () -> Void = {},
-        config: @escaping @MainActor () -> AppConfig? = { nil }
+        config: @escaping @MainActor () -> AppConfig? = { nil },
+        shareMaker: @escaping @MainActor () -> any FinishShareMaking = { FinishShareMaker() },
+        isRevisit: Bool = false
     ) {
+        self.isRevisit = isRevisit
+        self.shareMaker = shareMaker
         self.meAPI = meAPI
         self.settingsAPI = settingsAPI
         self.notificationAuthorizer = notificationAuthorizer
@@ -174,6 +186,9 @@ final class SummaryModel {
     /// 해보기 칸 머리의 개수 "2개".
     var wrapActionCountText: String { String(localized: .summaryWrapActionsCount(actions.count)) }
 
+    /// 이 독서의 책. 결산 공유가 책의 제목, 저자, 표지를 `DataStore`에서 읽는다.
+    @ObservationIgnored private var bookId: String?
+
     /// 머리의 날짜(세션을 시작한 날). 세션을 받지 못하면 nil.
     private(set) var sessionDate: Date?
 
@@ -244,6 +259,37 @@ final class SummaryModel {
     /// 울림 막대 이름 5개.
     var levelNames: [String] { FeelingCopy.levels.map(\.name) }
 
+    // MARK: 결산 공유
+
+    /// 열린 결산 공유 시트. nil이면 닫혀 있다.
+    private(set) var share: FinishShareModel?
+
+    /// "공유하기"를 보이는지. 요약과 책 제목, 방금 남긴 문장까지 받았을 때만(문장 시안이 문장을 쓴다).
+    var canShare: Bool { phase == .loaded && summary != nil && bookTitle != nil && sentencesReady }
+
+    /// 방금 남긴 문장 받기가 끝났는지(받지 못했거나 남긴 문장이 없어도 끝난 것).
+    private(set) var sentencesReady = false
+
+    /// 공유 영상에 들어갈 값. 이번 독서 요약, 방금 남긴 문장과 그 울림, 책 제목과 표지로 만든다.
+    var shareData: FinishShareData? {
+        guard let summary else { return nil }
+        return FinishShareData.make(
+            sessionDate: sessionDate, summary: summary, book: bookId.flatMap(store.bookDetail(id:)), bookId: bookId,
+            fallbackTitle: bookTitle,
+            sentences: feelingItems.map { FinishShareData.Sentence(text: $0.text, rating: feelingRatings[$0.id]) })
+    }
+
+    /// "공유하기". 공유 시트를 연다. 시안은 첫 시안(`style`이 있으면 그 시안)에서 시작하고, 시트에서 고른다.
+    func openShare(style: FinishShareStyle = .first) {
+        guard canShare, share == nil, let data = shareData else { return }
+        share = FinishShareModel(data: data, style: style, maker: shareMaker())
+    }
+
+    /// 공유 시트 닫기.
+    func closeShare() {
+        share = nil
+    }
+
     // MARK: 불러오기
 
     /// 화면이 뜰 때. 요약과 책 제목을 함께 받는다. 다시 나타나도 다시 부르지 않는다.
@@ -301,7 +347,8 @@ final class SummaryModel {
 
     /// 요약을 그린 뒤. 처음 문장을 남긴 세션이면 알림 시간을 한 번 묻는다.
     private func summaryDidLoad() async {
-        guard summary?.askNotification == true, !didStartNotifyAsk else { return }
+        // 다시 보기에서는 묻지 않는다. 독서 직후에 한 번만 묻는다.
+        guard !isRevisit, summary?.askNotification == true, !didStartNotifyAsk else { return }
         didStartNotifyAsk = true
         // 받지 못하면 켜져 있지 않은 것으로 보고 묻는다. 놓치면 다시 묻지 않으므로 묻는 쪽으로 틀린다.
         let me = try? await meAPI.me()
@@ -373,6 +420,7 @@ final class SummaryModel {
     private func loadBookTitle() async {
         guard let session = await session() else { return }
         sessionDate = session.startedAt
+        bookId = session.bookId
         bookTitle = try? await store.loadBook(id: session.bookId).title
     }
 
@@ -395,8 +443,13 @@ final class SummaryModel {
     /// 요약에는 문장 ID가 없고, 이 세션의 문장이 이 책에서 가장 최근이다. 받지 못하면 칸이 없다.
     /// 문장마다 상세(`GET /highlights/{id}`)를 받아 쪽수를 읽는다. 상세를 받지 못한 문장은 뺀다.
     private func loadFeelingItems() async {
-        guard !didStartFeelingItems, savedCount > 0 else { return }
+        guard !didStartFeelingItems else { return }
+        guard savedCount > 0 else {
+            sentencesReady = true
+            return
+        }
         didStartFeelingItems = true
+        defer { sentencesReady = true }
         guard let bookId = await session()?.bookId else { return }
         var collected: [Highlight] = []
         var cursor: String?

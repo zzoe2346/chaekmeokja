@@ -35,7 +35,8 @@ struct SessionFlowView: View {
                     openURL: { url in UIApplication.shared.open(url) },
                     triggerUploads: { [appModel] in appModel.triggerUploads() },
                     cancelAPI: appModel.sessionCancelAPI,
-                    onCancelled: { [appModel] in appModel.dismissSession() }
+                    onCancelled: { [appModel] in appModel.dismissSession() },
+                    pickServices: appModel.capturePickServices
                 )
             )
             .id(sessionId)
