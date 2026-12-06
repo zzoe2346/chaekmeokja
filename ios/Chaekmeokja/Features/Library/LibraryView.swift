@@ -133,10 +133,7 @@ struct LibraryView: View {
     private func homeCard(_ header: String?, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
-                Text(header)
-                    .dsTextStyle(.sectionTitle)
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .accessibilityAddTraits(.isHeader)
+                DSCardTitle(header)
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s4)
             }

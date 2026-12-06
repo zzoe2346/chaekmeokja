@@ -75,13 +75,8 @@ private struct ActionDetailContent: View {
                 if let error = model.deleteError {
                     DSInlineError(error)
                 }
-                // 해볼 것·해본 것은 카드 안 녹색 글자가 아니라 카드 밖 소제목(SEO-252).
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    DSSectionHeader(model.header)
-                        // 카드 안쪽 글자와 같은 선(QA4-10).
-                        .padding(.horizontal, DSSpacing.s4)
-                    actionCard
-                }
+                // 해볼 것·해본 것은 카드 안 맨 위 소제목(`DSCardTitle`).
+                actionCard
                 sources
             }
             .padding(DSSpacing.s4)
@@ -120,6 +115,7 @@ private struct ActionDetailContent: View {
 
     private var actionCard: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
+            DSCardTitle(model.header)
             Text(model.content)
                 .dsTextStyle(.screenTitle)
                 .foregroundStyle(DSColor.ink)
@@ -132,27 +128,33 @@ private struct ActionDetailContent: View {
         .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
     }
 
+    /// 나온 문장. 흰 카드 하나에 소제목과 문장 줄들을 담는다. 홈·책 상세의 카드와 같은 모양.
     private var sources: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            DSSectionHeader(String(localized: .actionDetailSourcesTitle))
-                // 카드 안쪽 글자와 같은 선(QA4-10).
+        VStack(alignment: .leading, spacing: 0) {
+            DSCardTitle(String(localized: .actionDetailSourcesTitle))
                 .padding(.horizontal, DSSpacing.s4)
-            ForEach(model.sourceCards) { card in
+                .padding(.top, DSSpacing.s4)
+            ForEach(Array(model.sourceCards.enumerated()), id: \.element.id) { index, card in
+                if index > 0 { Divider().padding(.leading, DSSpacing.s4) }
                 Button {
                     model.selectSource(at: card.id)
                 } label: {
-                    sourceCard(card)
+                    sourceRow(card)
+                        .padding(DSSpacing.s4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .disabled(!card.isSelectable)
             }
         }
+        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
     }
 
-    /// 출처 문장은 문장 상세와 같은 `SentenceCard(.standalone)` 모양, 따옴표는 끈다(SEO-233).
-    /// 지운 문장 안내는 문장이 아니라 시스템 글꼴 한 줄(QA4-04).
+    /// 출처 문장 한 줄. 문장은 본명조 `SentenceRow`, 따옴표 없음. 지운 문장 안내는 시스템 글꼴 한 줄(QA4-04).
     @ViewBuilder
-    private func sourceCard(_ card: ActionDetailModel.SourceCard) -> some View {
+    private func sourceRow(_ card: ActionDetailModel.SourceCard) -> some View {
         if card.isDeleted {
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
                 Text(card.text)
@@ -161,23 +163,10 @@ private struct ActionDetailContent: View {
                     .dsTextStyle(.meta)
                     .foregroundStyle(DSColor.inkTertiary)
             }
-            .padding(.vertical, DSSpacing.s3)
-            .padding(.horizontal, DSSpacing.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-            .dsCardShadow()
         } else {
-            SentenceCard(
-                text: card.text, source: card.label, timeText: "", placement: .standalone, showAllTitle: nil,
-                quoted: false
-            )
-            .overlay(alignment: .trailing) {
-                if card.isSelectable {
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(DSColor.inkTertiary)
-                        .padding(.trailing, DSSpacing.s4)
-                        .accessibilityHidden(true)
-                }
+            HStack(spacing: DSSpacing.s3) {
+                SentenceRow(text: card.text, source: card.label, lineLimit: nil)
+                if card.isSelectable { DSChevron() }
             }
         }
     }

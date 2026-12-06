@@ -423,6 +423,20 @@
                     ]
                 ),
                 Section(
+                    component: "DSCardTitle",
+                    cells: [
+                        Cell("카드 안 소제목") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                DSCardTitle("이어서 하기")
+                                Text("되짚어 보기").dsTextStyle(.itemTitle)
+                            }
+                            .padding(16)
+                            .frame(width: 240)
+                            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+                        }
+                    ]
+                ),
+                Section(
                     component: "AppWordmark",
                     cells: [
                         Cell("앱 이름 900") { AppWordmark("인생문장") }
