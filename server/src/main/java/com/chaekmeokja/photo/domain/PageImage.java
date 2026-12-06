@@ -69,6 +69,13 @@ public class PageImage {
 
 	private Instant uploadedAt;
 
+	/**
+	 * 추천 상태({@code none}·{@code pending}·{@code done}). {@code pending}은 {@link PageImageRepository#markRankPending}이,
+	 * {@code done}은 워커가 쓴다. 엔티티로는 쓰지 않는다(넣을 때는 DB 기본값 {@code none})
+	 */
+	@Column(insertable = false, updatable = false)
+	private String rankStatus;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -160,6 +167,11 @@ public class PageImage {
 
 	public PhotoStatus status() {
 		return status;
+	}
+
+	/** 추천 상태({@code none}·{@code pending}·{@code done}) */
+	public String rankStatus() {
+		return rankStatus == null ? "none" : rankStatus;
 	}
 
 	public String storageKey() {

@@ -35,6 +35,19 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 	/** 그 세션들의 사진 전부(다시 찍기로 바뀐 것도). 세션 지우기에서 쓴다 */
 	List<PageImage> findAllBySessionIdIn(Collection<Long> sessionIds);
 
+	/**
+	 * 추천 상태가 {@code none}이면 {@code pending}으로(AI 추천 받기). 1이면 바꿈, 0이면 이미 받았거나 받는 중. 동시에 두 번 와도 행
+	 * 잠금 뒤 조건을 다시 보아 하나만 1이다
+	 */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "UPDATE page_images SET rank_status = 'pending', updated_at = :now WHERE id = :id AND rank_status = 'none'",
+			nativeQuery = true)
+	int markRankPending(long id, java.time.Instant now);
+
+	/** 그 사진의 추천 상태 */
+	@Query(value = "SELECT rank_status FROM page_images WHERE id = :id", nativeQuery = true)
+	String rankStatus(long id);
+
 	/** 그 세션들의 사진을 한 문장으로 지운다(자기 참조 {@code replaced_by}도 함께) */
 	@Modifying(flushAutomatically = true)
 	@Query("delete from PageImage p where p.sessionId in :sessionIds")

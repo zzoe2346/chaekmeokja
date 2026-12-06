@@ -57,7 +57,8 @@ struct SessionFlowView: View {
                     saveFeeling: { [dataStore] highlightId, rating in
                         _ = try await dataStore.saveHighlightFeeling(
                             id: highlightId, rating: rating, emotions: [], memo: "")
-                    }
+                    },
+                    recommendAPI: appModel.reviewRecommendAPI
                 )
             )
             .id(sessionId)

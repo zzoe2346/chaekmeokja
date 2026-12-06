@@ -24,6 +24,20 @@ public enum ReviewPhotoStatus: String, Sendable, Equatable {
     case unknown
 }
 
+/// 사진의 AI 추천 상태(서버 `recommendation`). 추천은 사용자가 누를 때만 고른다.
+public enum ReviewRecommendation: String, Sendable, Equatable {
+    /// 아직 받지 않음. "AI 추천 받기" 버튼을 보인다.
+    case none
+    /// 고르는 중. 다시 받는다(`pollAfterMs`).
+    case pending
+    /// 끝. `recommended`가 비었으면 추천할 문장을 찾지 못한 것.
+    case done
+    /// 받을 수 없는 사진(다 읽지 못했거나 문장이 없음).
+    case unavailable
+    /// 모르는 값. 버튼을 보이지 않는다.
+    case unknown
+}
+
 /// 표시한 문장 묶음.
 public struct ReviewMarked: Sendable, Equatable {
     public var start: Int
@@ -78,6 +92,8 @@ public struct ReviewPhoto: Sendable, Equatable {
     public var marked: [ReviewMarked]
     public var recommended: [ReviewRecommended]
     public var draft: ReviewDraft?
+    /// AI 추천 상태. `done`일 때만 `recommended`가 찬다.
+    public var recommendation: ReviewRecommendation
 
     public init(
         photoId: String,
@@ -88,7 +104,8 @@ public struct ReviewPhoto: Sendable, Equatable {
         otherSentenceCount: Int = 0,
         marked: [ReviewMarked] = [],
         recommended: [ReviewRecommended] = [],
-        draft: ReviewDraft? = nil
+        draft: ReviewDraft? = nil,
+        recommendation: ReviewRecommendation = .done
     ) {
         self.photoId = photoId
         self.shotOrder = shotOrder
@@ -99,6 +116,7 @@ public struct ReviewPhoto: Sendable, Equatable {
         self.marked = marked
         self.recommended = recommended
         self.draft = draft
+        self.recommendation = recommendation
     }
 }
 
@@ -197,6 +215,8 @@ private struct ReviewBody: Decodable {
         var marked: [Marked]
         var recommended: [Recommended]
         var draft: Draft?
+        /// 이 칸이 없던 서버는 추천을 분석과 함께 줬다(늘 `done`).
+        var recommendation: String?
     }
     struct Progress: Decodable {
         var ready: Int
@@ -233,7 +253,9 @@ private struct ReviewBody: Decodable {
                             skipped: draft.skipped,
                             updatedAt: draft.updatedAt
                         )
-                    }
+                    },
+                    recommendation: photo.recommendation.map { ReviewRecommendation(rawValue: $0) ?? .unknown }
+                        ?? .done
                 )
             },
             progress: ReviewProgress(ready: progress.ready, total: progress.total),
@@ -307,6 +329,35 @@ extension APIService: ReviewSentencesAPI {
             return body.sentences
                 .map { ReviewSentence(idx: Int($0.idx), text: $0.text, marked: $0.marked, recommended: $0.recommended) }
                 .sorted { $0.idx < $1.idx }
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
+    }
+}
+
+/// AI 추천 받기.
+public protocol ReviewRecommendAPI: Sendable {
+    /// `POST /sessions/{sessionId}/review/photos/{photoId}/recommendation`. 여러 번 불러도 서버 작업은 하나다.
+    /// 결과는 되짚어 보기 조회의 `recommended`로 온다.
+    /// - Returns: 지금 추천 상태(`pending`, 이미 끝났으면 `done`)
+    /// - Throws: `APIError`
+    func requestRecommendation(sessionId: String, photoId: String) async throws -> ReviewRecommendation
+}
+
+extension APIService: ReviewRecommendAPI {
+    public func requestRecommendation(sessionId: String, photoId: String) async throws -> ReviewRecommendation {
+        let output: Operations.reviewRequestRecommendation.Output
+        do {
+            output = try await client.reviewRequestRecommendation(
+                path: .init(sessionId: sessionId, photoId: photoId))
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else { throw APIError.unexpected(status: 200) }
+            return ReviewRecommendation(rawValue: body.recommendation) ?? .unknown
         case .default(let statusCode, let response):
             guard case .json(let body) = response.body else { throw APIError.unexpected(status: statusCode) }
             throw APIError.from(statusCode: statusCode, body: body)

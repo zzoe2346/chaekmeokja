@@ -20,7 +20,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from chaekmeokja_worker.analysis.analyzers import LlmPickAnalyzer, OcrOnlyAnalyzer, RuleFirstAnalyzer
+from chaekmeokja_worker.analysis.analyzers import LlmPickAnalyzer, OcrOnlyAnalyzer, RuleFirstAnalyzer, with_ranks
 from chaekmeokja_worker.analyzer import AnalysisResult, is_valid
 
 ANALYZERS = {
@@ -59,6 +59,9 @@ def main(argv: list[str] | None = None) -> None:
             started = time.monotonic()
             try:
                 result = analyzer.analyze(data)
+                # 워커는 추천을 누를 때만 따로 고른다(rank_photo). 비교 도구는 바로 붙여 한 장에 그린다
+                if result.sentences and analyzer.llm.available:
+                    result = with_ranks(result, analyzer.rank([s.raw_text for s in result.sentences]))
                 error = None if is_valid(result) else "invalid_result"
             except Exception as exc:  # 도구라서 어떤 실패든 표에 적고 다음으로 간다
                 result, error = None, type(exc).__name__

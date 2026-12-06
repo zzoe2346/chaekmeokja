@@ -73,6 +73,7 @@ final class AppModel {
     let reviewAPI: any ReviewAPI
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
+    let reviewRecommendAPI: any ReviewRecommendAPI
     let actionSuggestionAPI: any ActionSuggestionAPI
     let sessionSummaryAPI: any SessionSummaryAPI
     let statsAPI: any StatsAPI
@@ -131,6 +132,7 @@ final class AppModel {
         reviewAPI: any ReviewAPI = NoReviewAPI(),
         reviewSentencesAPI: any ReviewSentencesAPI = NoReviewSentencesAPI(),
         reviewSaveAPI: any ReviewSaveAPI = NoReviewSaveAPI(),
+        reviewRecommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI(),
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI(),
         accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
@@ -151,6 +153,7 @@ final class AppModel {
         self.reviewAPI = reviewAPI
         self.reviewSentencesAPI = reviewSentencesAPI
         self.reviewSaveAPI = reviewSaveAPI
+        self.reviewRecommendAPI = reviewRecommendAPI
         self.photoUploadAPI = photoUploadAPI
         self.backgroundUploader = backgroundUploader
         self.photoRootDirectory = photoRootDirectory

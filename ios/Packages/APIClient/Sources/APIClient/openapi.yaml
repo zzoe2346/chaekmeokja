@@ -1215,6 +1215,37 @@ paths:
       - bearerAuth: []
       tags:
       - review-controller
+  /sessions/{sessionId}/review/photos/{photoId}/recommendation:
+    post:
+      operationId: reviewRequestRecommendation
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: photoId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - review-controller
   /sessions/{sessionId}/summary:
     get:
       operationId: actionSuggestionSummary
@@ -2560,6 +2591,13 @@ components:
       - sessionId
       - shotOrder
       - status
+    RecommendationView:
+      type: object
+      properties:
+        recommendation:
+          type: string
+      required:
+      - recommendation
     RefreshResponse:
       type: object
       properties:
@@ -2687,6 +2725,8 @@ components:
           - "null"
           format: int32
         photoId:
+          type: string
+        recommendation:
           type: string
         recommended:
           type: array

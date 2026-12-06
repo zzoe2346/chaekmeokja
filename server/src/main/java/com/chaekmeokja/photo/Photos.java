@@ -25,4 +25,13 @@ public interface Photos {
 	 */
 	void changePageNumber(long userId, String photoPublicId, Integer pageNumber);
 
+	/**
+	 * AI 추천 받기. 추천 상태가 {@code none}이면 {@code pending}으로 바꾸고 {@code rank_photo} 작업을 넣는다(부른 쪽 트랜잭션). 이미
+	 * {@code pending}·{@code done}이면 아무것도 하지 않는다. 사진 상태 검사는 부른 쪽이 한다.
+	 *
+	 * @param imageId 사진의 내부 ID({@link PhotoRef#id()})
+	 * @return 지금 추천 상태({@code pending}·{@code done})
+	 */
+	String requestRecommendation(long imageId);
+
 }

@@ -20,6 +20,7 @@ from chaekmeokja_worker.config import Settings
 
 ANALYZE_PHOTO = "analyze_photo"
 EMBED_HIGHLIGHT = "embed_highlight"
+RANK_PHOTO = "rank_photo"
 
 Connect = Callable[[], psycopg.Connection]
 
@@ -33,6 +34,8 @@ class ClaimedJob:
     image_id: int | None = None
     storage_key: str | None = None
     client_ocr: dict | None = None  # 앱이 보낸 기기 OCR(`page_images.client_ocr`). 분석기가 다시 검사한다
+    # rank_photo: 그 사진의 페이지 문장 글, idx 순(0부터)
+    texts: tuple[str, ...] = ()
     # embed_highlight
     highlight_id: int | None = None
     text: str | None = None
@@ -54,16 +57,18 @@ WITH expired AS (
     RETURNING j.job_type, j.image_id
 )
 UPDATE page_images p
-SET status = 'failed', updated_at = now()
+SET status = CASE WHEN f.job_type = 'analyze_photo' THEN 'failed' ELSE p.status END,
+    rank_status = CASE WHEN f.job_type = 'rank_photo' THEN 'done' ELSE p.rank_status END,
+    updated_at = now()
 FROM failed f
-WHERE f.job_type = 'analyze_photo' AND p.id = f.image_id
+WHERE f.job_type IN ('analyze_photo', 'rank_photo') AND p.id = f.image_id
 """
 
 # 2·3. 가져갈 수 있는 것 하나를 집어 임대한다. 두 종류는 같은 순서(run_after, id)로 섞어 가져간다
 _CLAIM_ONE = """
 WITH next AS (
     SELECT id FROM processing_jobs
-    WHERE job_type IN ('analyze_photo', 'embed_highlight')
+    WHERE job_type IN ('analyze_photo', 'embed_highlight', 'rank_photo')
       AND ((status = 'queued' AND run_after <= now())
         OR (status = 'processing' AND locked_until <= now() AND attempts < %(max_attempts)s))
     ORDER BY run_after, id
@@ -86,6 +91,8 @@ WHERE id = %(image_id)s
 RETURNING storage_key, client_ocr
 """
 
+_READ_SENTENCES = "SELECT raw_text FROM page_sentences WHERE image_id = %(image_id)s ORDER BY idx"
+
 _READ_HIGHLIGHT = """
 SELECT coalesce(edited_text, text), text_version, deleted_at IS NOT NULL
 FROM highlights WHERE id = %(highlight_id)s
@@ -107,11 +114,23 @@ VALUES (%(image_id)s, %(idx)s, %(raw_text)s, %(bbox)s, %(llm_rank)s, %(llm_promp
         %(mark_type)s, %(mark_group)s, %(mark_detected_by)s, now())
 """
 
-# ready, 또는 분석기가 글자를 잘 못 읽었다고 하면 low_ocr(P-REV-03)
+# ready, 또는 분석기가 글자를 잘 못 읽었다고 하면 low_ocr(P-REV-03). 추천은 고르지 않는다(사용자가 누를 때 rank_photo)
 _PHOTO_DONE = """
 UPDATE page_images SET status = %(status)s, ocr_confidence = %(ocr_confidence)s, updated_at = now()
 WHERE id = %(image_id)s
 """
+
+# 추천 순위 쓰기. 다시 해도 같도록 먼저 비우고 고른 것만 채운다
+_CLEAR_RANKS = """
+UPDATE page_sentences SET llm_rank = NULL, llm_prompt_version = NULL WHERE image_id = %(image_id)s
+"""
+
+_WRITE_RANK = """
+UPDATE page_sentences SET llm_rank = %(llm_rank)s, llm_prompt_version = %(llm_prompt_version)s
+WHERE image_id = %(image_id)s AND idx = %(idx)s
+"""
+
+_RANK_DONE = "UPDATE page_images SET rank_status = 'done', updated_at = now() WHERE id = %(image_id)s"
 
 # 실패 쓰기. 횟수가 남았으면 간격 뒤 다시 대기, 다 썼으면 끝(P-JOB-02)
 _RETRY_JOB = """
@@ -192,6 +211,9 @@ class JobQueue:
             if row is None:
                 return None
             job_id, job_type, attempts, image_id, highlight_id = row
+            if job_type == RANK_PHOTO:
+                texts = tuple(r[0] for r in conn.execute(_READ_SENTENCES, {"image_id": image_id}).fetchall())
+                return ClaimedJob(id=job_id, job_type=job_type, attempts=attempts, image_id=image_id, texts=texts)
             if job_type == ANALYZE_PHOTO:
                 photo = conn.execute(_START_PHOTO, {"image_id": image_id}).fetchone()
                 return ClaimedJob(
@@ -259,8 +281,40 @@ class JobQueue:
                 },
             )
 
+    def complete_rank(self, job: ClaimedJob, ranks: list[int], prompt_version: str | None = None) -> bool:
+        """작업 done, 그 사진 문장의 추천 순위를 `ranks`(문장 번호, 중요한 순서)로 바꾸고 추천 상태 done.
+
+        한 트랜잭션으로 쓴다.
+        `ranks`가 비면 순위 없이 끝난다(추천 없음). 시도 번호가 내 것이 아니면 아무것도 쓰지 않고 False.
+        """
+        try:
+            with self._transaction() as conn:
+                if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
+                    raise _NotMine
+                conn.execute(_CLEAR_RANKS, {"image_id": job.image_id})
+                if ranks:
+                    with conn.cursor() as cur:
+                        cur.executemany(
+                            _WRITE_RANK,
+                            [
+                                {
+                                    "image_id": job.image_id,
+                                    "idx": idx,
+                                    "llm_rank": position + 1,
+                                    "llm_prompt_version": prompt_version,
+                                }
+                                for position, idx in enumerate(ranks)
+                            ],
+                        )
+                conn.execute(_RANK_DONE, {"image_id": job.image_id})
+        except _NotMine:
+            return False
+        return True
+
     def fail(self, job: ClaimedJob, kind: str) -> bool:
         """실패 쓰기. 횟수가 남았으면 작업(과 사진) queued, 다 썼으면 failed. `kind`는 정해진 실패 종류만.
+
+        rank_photo는 사진 상태를 건드리지 않는다. 다 썼으면 추천 상태만 done(추천 없음).
 
         시도 번호가 내 것이 아니면 아무것도 쓰지 않고 False. DB 예외는 되돌린 뒤 그대로 낸다.
         """
@@ -286,6 +340,9 @@ class JobQueue:
             if job.job_type == ANALYZE_PHOTO:
                 status = "queued" if retry else "failed"
                 conn.execute(_PHOTO_STATUS, {"status": status, "image_id": job.image_id})
+            elif job.job_type == RANK_PHOTO and not retry:
+                # 마지막 실패: 추천 없이 조용히 끝낸다(P-JOB-03). 문장은 그대로다
+                conn.execute(_RANK_DONE, {"image_id": job.image_id})
 
     def complete_embed(self, job: ClaimedJob, vector: list[float] | None, model: str | None = None) -> bool:
         """작업 done과 문장 임베딩을 한 트랜잭션으로 쓴다. `vector`가 None이면(지운 문장) 작업만 done.

@@ -135,8 +135,9 @@ public class ReviewService implements Reviews {
 			.toList();
 		int ready = (int) refs.stream().filter(r -> ANALYZED.contains(r.status())).count();
 		boolean analyzing = refs.stream().anyMatch(r -> ANALYZING.contains(r.status()));
+		boolean recommending = items.stream().anyMatch(p -> ReviewView.Recommendation.PENDING.equals(p.recommendation()));
 		return new ReviewView(session.publicId(), session.status(), new ReviewView.Progress(refs.size(), ready),
-				analyzing ? policies.reviewPollMs() : null, items);
+				analyzing || recommending ? policies.reviewPollMs() : null, items);
 	}
 
 	/**
@@ -183,6 +184,43 @@ public class ReviewService implements Reviews {
 			photos.changePageNumber(userId, photoPublicId, request.pageNumber());
 		}
 		return codec.view(draft);
+	}
+
+	/**
+	 * AI 추천 받기. 사진의 추천 상태가 {@code none}이면 {@code pending}으로 바꾸고 워커 작업({@code rank_photo})을 넣는다. 이미
+	 * {@code pending}·{@code done}이면 그대로 200(여러 번 눌러도 작업은 하나). 한 트랜잭션에서 세션 행을 잠그고 검사한다.
+	 *
+	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code reviewing}이
+	 * 아니거나 사진이 {@code replaced}·{@code low_ocr}·{@code failed}이거나 문장이 없으면 409 INVALID_STATE, 분석 전이면 409
+	 * REVIEW_NOT_READY
+	 */
+	@Transactional
+	public RecommendationView requestRecommendation(String userPublicId, String sessionPublicId, String photoPublicId) {
+		long userId = userId(userPublicId);
+		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
+		if (session.reviewCompleted()) {
+			throw new BusinessException(ErrorCode.SESSION_CLOSED);
+		}
+		if (!"reviewing".equals(session.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		PhotoRef photo = photos.find(userId, photoPublicId)
+			.filter(p -> p.sessionId() == session.id())
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if ("replaced".equals(photo.status())) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		if (!ANALYZED.contains(photo.status())) {
+			throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
+		}
+		String now = recommendation(photo, sheets(List.of(photo)).get(photo.id()));
+		if (ReviewView.Recommendation.UNAVAILABLE.equals(now)) {
+			throw new BusinessException(ErrorCode.INVALID_STATE);
+		}
+		if (ReviewView.Recommendation.DONE.equals(now)) {
+			return new RecommendationView(now);
+		}
+		return new RecommendationView(photos.requestRecommendation(photo.id()));
 	}
 
 	/**
@@ -321,13 +359,28 @@ public class ReviewService implements Reviews {
 			.stream()
 			.map(g -> new ReviewView.Marked(g.range().start(), g.range().end(), sheet.text(g.range()), g.markType()))
 			.toList();
-		List<ReviewView.Recommended> recommended = sheet.recommended()
-			.stream()
-			.map(r -> new ReviewView.Recommended(r.start(), r.end(), sheet.text(r)))
-			.toList();
+		// 추천은 사용자가 누를 때만 고른다. 끝나기 전에는 문장만 보이고 추천은 비운다
+		String recommendation = recommendation(ref, sheet);
+		List<ReviewView.Recommended> recommended = !ReviewView.Recommendation.DONE.equals(recommendation) ? List.of()
+				: sheet.recommended().stream().map(r -> new ReviewView.Recommended(r.start(), r.end(), sheet.text(r))).toList();
 		int other = sheet.sentenceCount() - sheet.markedSentenceCount() - recommended.size();
 		return new ReviewView.Photo(ref.publicId(), ref.shotOrder(), ref.pageNumber(), ref.status(),
-				sheet.sentenceCount(), other, marked, recommended, draft);
+				sheet.sentenceCount(), other, marked, recommended, draft, recommendation);
+	}
+
+	/**
+	 * 사진의 AI 추천 상태. 문장을 보이는 사진({@code ready}, 문장 있음)만 받을 수 있다. {@code none}인데 순위가 이미 있으면(이 기능 전
+	 * 워커가 분석 때 고른 것) {@code done}으로 본다
+	 */
+	private static String recommendation(PhotoRef ref, PageSheet sheet) {
+		if (!"ready".equals(ref.status()) || sheet.sentenceCount() == 0) {
+			return ReviewView.Recommendation.UNAVAILABLE;
+		}
+		if (ReviewView.Recommendation.NONE.equals(ref.rankStatus())
+				&& sheet.sentences().stream().anyMatch(s -> s.llmRank() != null)) {
+			return ReviewView.Recommendation.DONE;
+		}
+		return ref.rankStatus();
 	}
 
 	@Override

@@ -12,7 +12,9 @@
 처리방침(`docs/legal/privacy.md` AI 절)은 "사진 파일은 보내지 않음"이므로,
 운영에서 이 분석기를 켜려면 처리방침을 먼저 고친다.
 
-셋 다 같은 OCR과 문장 나누기를 쓰고, 키가 있으면 추천 순위(글만 보는 LLM, ADR 0007)를 붙인다.
+셋 다 같은 OCR과 문장 나누기를 쓴다. 추천 순위(글만 보는 LLM, ADR 0007)는 분석에서 고르지 않는다(LLM 호출 없음).
+사용자가 되짚어 보기에서 "AI 추천 받기"를 누르면 서버가 넣은 `rank_photo` 작업이 `Llm.rank`로 고른다.
+`compare.py`는 `rank`와 `with_ranks`로 바로 붙여 본다.
 
 OCR은 앱이 보낸 기기 OCR 결과(`client_ocr`, ADR 0032)다. 없거나 못 쓰면 `WORKER_VISION_FALLBACK`(기본 켬)이고
 Vision이 있는 OS(macOS)일 때만 Apple Vision으로 대신하고, 아니면 문장 없이 `low_ocr`(WRK-08).
@@ -26,8 +28,7 @@ from __future__ import annotations
 
 import logging
 import os
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from chaekmeokja_worker.analysis import client_ocr as client_ocr_rules
 from chaekmeokja_worker.analysis import marks, sentences
@@ -80,14 +81,11 @@ class _Base:
                 ocr_confidence=confidence or 0.0, low_ocr=True, client_ocr_status=status, ocr_engine=engine
             )
 
-        texts = [s.text for s in found]
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            ranked = pool.submit(self._rank, texts)
-            detected = self.detect(page, found)
-            ranks = ranked.result()
+        detected = self.detect(page, found)
+        built = _build(found, detected, [])
         return AnalysisResult(
             ocr_confidence=confidence,
-            sentences=_build(found, detected, ranks),
+            sentences=built,
             client_ocr_status=status,
             ocr_engine=engine,
         )
@@ -104,7 +102,8 @@ class _Base:
     def detect(self, page: Page, found: list[PageSentence]) -> Detected:
         return Detected({})
 
-    def _rank(self, texts: list[str]) -> list[int]:
+    def rank(self, texts: list[str]) -> list[int]:
+        """도구용(`compare.py`). 키가 없거나 실패하면 빈 목록."""
         if not self.llm.available:
             return []
         try:
@@ -139,6 +138,20 @@ class LlmPickAnalyzer(_Base):
             log.warning("pick failed kind=%s sentences=%d", failure.kind, len(found))
             return Detected({})
         return Detected({idx: (kind, LLM) for idx, kind in kinds.items()})
+
+
+def with_ranks(result: AnalysisResult, ranks: list[int]) -> AnalysisResult:
+    """분석 결과의 문장에 추천 순위를 붙인다(도구가 한 번에 볼 때)."""
+    rank_of = {idx: position + 1 for position, idx in enumerate(ranks)}
+    sentences = tuple(
+        replace(
+            s,
+            llm_rank=rank_of.get(idx),
+            llm_prompt_version=RANK_PROMPT_VERSION if idx in rank_of else None,
+        )
+        for idx, s in enumerate(result.sentences)
+    )
+    return replace(result, sentences=sentences)
 
 
 def _build(found: list[PageSentence], detected: Detected, ranks: list[int]) -> tuple[Sentence, ...]:

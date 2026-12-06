@@ -8,6 +8,8 @@ package com.chaekmeokja.photo;
  * @param sessionId 세션의 내부 ID
  * @param pageNumber 없으면 {@code null}
  * @param status 사진 상태 값({@code PhotoStatus})
+ * @param rankStatus 추천 상태({@code none}: 받지 않음, {@code pending}: 고르는 중, {@code done}: 끝)
  */
-public record PhotoRef(long id, String publicId, long sessionId, int shotOrder, Integer pageNumber, String status) {
+public record PhotoRef(long id, String publicId, long sessionId, int shotOrder, Integer pageNumber, String status,
+		String rankStatus) {
 }

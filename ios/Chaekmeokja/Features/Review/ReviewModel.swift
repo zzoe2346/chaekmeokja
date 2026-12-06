@@ -91,6 +91,18 @@ struct PhotoSelection: Equatable {
     }
 }
 
+/// 지금 사진의 AI 추천 자리(문장 목록 위). 추천은 사용자가 누를 때만 고른다.
+enum ReviewRecommendSlot: Equatable {
+    /// 아무것도 두지 않음(받을 수 없는 사진이거나, 추천 카드가 이미 보임).
+    case hidden
+    /// "AI 추천 받기" 버튼.
+    case button
+    /// "AI 추천을 고르는 중" 줄.
+    case pending
+    /// 다 골랐는데 추천할 문장이 없음. 작은 글자 한 줄.
+    case notFound
+}
+
 /// 되짚어 보기 화면의 문장 줄 하나.
 struct ReviewRow: Identifiable, Equatable {
     enum Kind: Equatable {
@@ -182,6 +194,20 @@ final class ReviewModel {
     private(set) var levelRatings: [String: Int] = [:]
     /// 마치기 뒤 문장 하나의 울림 저장(`PUT /highlights/{id}/feeling`). 실패는 다음 단계를 막지 않는다.
     private let saveFeeling: @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void
+    /// 막 도착해 아직 드러내지 않은 추천(사진 ID → 범위, 드러낼 순서). 화면이 `revealArrivedRecommendations()`로
+    /// 하나씩 드러낸다. 사진을 떠나면 비운다(남은 추천은 바로 보인다).
+    private(set) var hiddenRecommendations: [String: [ReviewRange]] = [:]
+    /// 도착한 추천 카드 사이 간격.
+    private let revealStep: Duration
+    private let recommendAPI: any ReviewRecommendAPI
+    /// 이 화면에서 "AI 추천 받기"를 누른 사진. 늦게 온 옛 응답(`none`)이 버튼을 되살리지 않게 고르는 중으로 둔다.
+    private var requestedRecommendPhotoIds: Set<String> = []
+    /// 받기 요청이 도는 사진. 같은 사진에 두 번 보내지 않는다.
+    private var requestingRecommendPhotoIds: Set<String> = []
+    /// 받기 요청이 실패한 사진의 문구(버튼 곁). 다시 누르면 지운다.
+    private(set) var recommendErrors: [String: String] = [:]
+    /// 받기 요청 직후 다시 받기를 원했는데 다른 받기가 돌고 있었다. 그것이 끝나면 한 번 더 받는다.
+    private var refetchAfterFetch = false
 
     init(
         sessionId: String,
@@ -200,9 +226,13 @@ final class ReviewModel {
         photoLibrary: any PhotoLibrarySaving = NoPhotoLibrary(),
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
         triggerUploads: @escaping @MainActor () -> Void = {},
-        saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in }
+        saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in },
+        revealStep: Duration = .milliseconds(350),
+        recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI()
     ) {
+        self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
+        self.revealStep = revealStep
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
         self.photosAPI = photosAPI
@@ -335,6 +365,67 @@ final class ReviewModel {
         seenPhotoIds.insert(photo.photoId)
     }
 
+    /// 지금 사진의 AI 추천 자리. 다 읽은 사진만 받을 수 있다.
+    var recommendSlot: ReviewRecommendSlot {
+        guard let current, current.status == .ready, !isReplacing(photoId: current.photoId) else { return .hidden }
+        if requestingRecommendPhotoIds.contains(current.photoId) { return .pending }
+        switch current.recommendation {
+        case .none: return .button
+        case .pending: return .pending
+        case .done: return current.recommended.isEmpty ? .notFound : .hidden
+        case .unavailable, .unknown: return .hidden
+        }
+    }
+
+    /// 지금 사진의 받기 실패 문구.
+    var recommendError: String? {
+        current.flatMap { recommendErrors[$0.photoId] }
+    }
+
+    /// "AI 추천 받기". 누르면 바로 고르는 중 줄로 바뀌고, 서버가 고르는 동안 `pollAfterMs`로 다시 받는다.
+    /// 결과를 기다리지 않고 다른 사진으로 넘어가거나 마칠 수 있다. 실패하면 버튼으로 돌아가고 곁에 문구.
+    func requestRecommendation() async {
+        guard let photo = current, recommendSlot == .button else { return }
+        let photoId = photo.photoId
+        recommendErrors[photoId] = nil
+        requestingRecommendPhotoIds.insert(photoId)
+        defer { requestingRecommendPhotoIds.remove(photoId) }
+        do {
+            let state = try await recommendAPI.requestRecommendation(sessionId: sessionId, photoId: photoId)
+            guard state == .pending || state == .done else { return }
+            // 이미 끝났어도 고르는 중으로 두고 다시 받는다. 받은 추천은 도착처럼 하나씩 드러난다.
+            requestedRecommendPhotoIds.insert(photoId)
+            if let found = photos.firstIndex(where: { $0.photoId == photoId }), photos[found].recommendation == .none {
+                photos[found].recommendation = .pending
+            }
+        } catch {
+            recommendErrors[photoId] = ErrorText.message(for: error)
+            return
+        }
+        if isFetching {
+            refetchAfterFetch = true
+        } else {
+            await fetch(conditional: false)
+        }
+    }
+
+    /// 지금 사진에 막 도착해 하나씩 드러낼 추천이 있으면 그 사진 ID. 화면의 `.task(id:)`가 본다.
+    var revealingPhotoId: String? {
+        guard let photoId = current?.photoId, !(hiddenRecommendations[photoId] ?? []).isEmpty else { return nil }
+        return photoId
+    }
+
+    /// 막 도착한 추천을 `revealStep` 간격으로 하나씩 드러낸다(자리 표시 줄이 사라진 뒤 차례로). 취소되면 남은 것을 바로 보인다.
+    func revealArrivedRecommendations() async {
+        guard let photoId = revealingPhotoId else { return }
+        while !(hiddenRecommendations[photoId] ?? []).isEmpty {
+            try? await Task.sleep(for: revealStep)
+            if Task.isCancelled { break }
+            hiddenRecommendations[photoId]?.removeFirst()
+        }
+        hiddenRecommendations[photoId] = nil
+    }
+
     var showsKeySentences: Bool {
         guard let current, current.status == .ready else { return false }
         return current.marked.isEmpty
@@ -461,6 +552,15 @@ final class ReviewModel {
 
     private func fetch(conditional: Bool) async {
         guard !isFetching else { return }
+        await fetchOnce(conditional: conditional)
+        // 받는 동안 추천 받기가 끝났으면 그 요청 뒤의 목록을 한 번 더 받는다.
+        if refetchAfterFetch {
+            refetchAfterFetch = false
+            await fetchOnce(conditional: false)
+        }
+    }
+
+    private func fetchOnce(conditional: Bool) async {
         isFetching = true
         defer { isFetching = false }
         do {
@@ -485,7 +585,14 @@ final class ReviewModel {
 
     private func apply(_ review: SessionReview) {
         let currentId = current?.photoId
+        let wasRecommending = Set(photos.filter { $0.status == .ready && $0.recommendation == .pending }.map(\.photoId))
         photos = review.photos.filter { $0.status != .registered }.sorted { $0.shotOrder < $1.shotOrder }
+        // 받기를 누른 사진은 늦게 온 옛 응답(`none`)이어도 고르는 중으로 둔다.
+        for offset in photos.indices
+        where photos[offset].recommendation == .none && requestedRecommendPhotoIds.contains(photos[offset].photoId) {
+            photos[offset].recommendation = .pending
+        }
+        let arrived = photos.filter { wasRecommending.contains($0.photoId) && $0.recommendation == .done }
         progress = review.progress
         pollAfterMs = review.pollAfterMs
         // 서버 목록에서 옛 사진이 빠졌으면 그 자리는 이제 서버 상태를 따른다.
@@ -507,6 +614,26 @@ final class ReviewModel {
         }
         // 보던 사진이 이제 다 읽혔으면 본 사진으로 친다.
         markCurrentSeen()
+        arrive(recommendationsFor: arrived)
+    }
+
+    /// 추천을 고르던 사진에 추천이 왔다(없으면 고르는 중 줄이 "찾지 못했어요"로 바뀐다). 받아 둔 문장의 추천 꼬리표를
+    /// 고치고, 지금 보는 사진이면 카드를 숨겨 두었다가 하나씩 드러낸다. 다른 사진이면 움직임 없이 값만 바뀐다.
+    /// 고른 문장은 그대로이고 꼬리표만 붙는다(추천을 미리 고르지 않는다).
+    private func arrive(recommendationsFor arrived: [ReviewPhoto]) {
+        for photo in arrived {
+            let ranges = photo.recommended.map { ReviewRange(start: $0.start, end: $0.end) }
+            if var cached = sentencesByPhoto[photo.photoId] {
+                for offset in cached.indices {
+                    let idx = cached[offset].idx
+                    cached[offset].recommended = ranges.contains { $0.start <= idx && idx <= $0.end }
+                }
+                sentencesByPhoto[photo.photoId] = cached
+            }
+            if photo.photoId == current?.photoId, !ranges.isEmpty {
+                hiddenRecommendations[photo.photoId] = ranges
+            }
+        }
     }
 
     private static func isSelectable(_ photo: ReviewPhoto) -> Bool {
@@ -537,6 +664,7 @@ final class ReviewModel {
         if let photoId = current?.photoId {
             splitRecords[photoId] = nil
             pieces[photoId] = nil
+            hiddenRecommendations[photoId] = nil
         }
         isShowingOtherSentences = false
     }
@@ -677,9 +805,12 @@ final class ReviewModel {
     /// 화면 줄: 선택 범위와, 그와 겹치지 않는 표시·추천 묶음. `start` 순.
     var rows: [ReviewRow] {
         guard let photo = current, let selection = selections[photo.photoId] else { return [] }
+        // 막 도착해 아직 드러내지 않은 추천은 없는 것처럼 둔다(하나씩 흐려지며 나타나게).
+        let hidden = hiddenRecommendations[photo.photoId] ?? []
         let known: [(ReviewRange, String, ReviewRow.Kind)] =
             photo.marked.map { (ReviewRange(start: $0.start, end: $0.end), $0.text, .marked) }
-            + photo.recommended.map { (ReviewRange(start: $0.start, end: $0.end), $0.text, .recommended) }
+            + photo.recommended.map { (ReviewRange(start: $0.start, end: $0.end), $0.text, ReviewRow.Kind.recommended) }
+            .filter { !hidden.contains($0.0) }
         func text(for range: ReviewRange) -> String {
             if let match = known.first(where: { $0.0 == range }) { return match.1 }
             let parts = sentences(in: range).map(\.text)

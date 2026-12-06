@@ -33,6 +33,20 @@ public interface ProcessingJobRepository extends JpaRepository<ProcessingJob, Lo
 			""", nativeQuery = true)
 	int insertEmbedHighlight(long highlightId, Instant now);
 
+	/**
+	 * 사진 추천 작업을 넣는다(AI 추천 받기). 그 사진의 작업이 이미 있으면 처음 대기로 되돌린다(부분 유일 인덱스
+	 * {@code ux_processing_jobs_rank}). 시도 번호가 0이 되어 그 전 시도의 늦은 쓰기는 0행이다(ADR 0011)
+	 */
+	@Modifying
+	@Query(value = """
+			INSERT INTO processing_jobs (job_type, image_id, status, attempts, run_after, created_at, updated_at)
+			VALUES ('rank_photo', :imageId, 'queued', 0, :now, :now, :now)
+			ON CONFLICT (image_id) WHERE job_type = 'rank_photo'
+			DO UPDATE SET status = 'queued', attempts = 0, run_after = :now, locked_until = NULL, last_error = NULL,
+			              updated_at = :now
+			""", nativeQuery = true)
+	int insertRankPhoto(long imageId, Instant now);
+
 	@Modifying(flushAutomatically = true)
 	@Query("delete from ProcessingJob j where j.imageId in :imageIds")
 	int deleteByImageIds(Collection<Long> imageIds);

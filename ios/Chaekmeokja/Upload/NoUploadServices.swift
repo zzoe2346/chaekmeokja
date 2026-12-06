@@ -50,6 +50,13 @@ struct NoReviewSentencesAPI: ReviewSentencesAPI {
     }
 }
 
+/// AI 추천 받기 API가 없는 자리.
+struct NoReviewRecommendAPI: ReviewRecommendAPI {
+    func requestRecommendation(sessionId: String, photoId: String) async throws -> ReviewRecommendation {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
 /// 되짚어 보기 저장 API가 없는 자리.
 struct NoReviewSaveAPI: ReviewSaveAPI {
     func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {

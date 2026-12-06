@@ -13,7 +13,7 @@ paths:
 
 1. 앱이 보낸 OCR(`client_ocr`)을 읽어 페이지 문장 목록을 만든다. 못 쓰면 Vision(macOS, `WORKER_VISION_FALLBACK`) 또는 `low_ocr`(ADR 0032).
 2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM(ADR 0002). 1차 지원은 형광펜과 진한 펜 밑줄(ADR 0003).
-3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**(ADR 0007). 고른 순위와 프롬프트 버전은 `page_sentences`에 남기고, 서버가 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 정한 수만큼 추천으로 준다(P-REV-02, 서버 `review-recommended-max`).
+3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**(ADR 0007). 고른 순위와 프롬프트 버전은 `page_sentences`에 남기고, 서버가 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 정한 수만큼 추천으로 준다(P-REV-02, 서버 `review-recommended-max`). 추천은 분석에서 고르지 않는다(LLM 호출 없음). 사용자가 되짚어 보기에서 "AI 추천 받기"를 누르면 서버가 사진의 `rank_status`를 `pending`으로 하고 `rank_photo` 작업을 넣는다. 워커가 순위를 채운 뒤 `done`으로 바꾼다. 키가 없거나 마지막 시도까지 실패하면 순위 없이 `done`.
 
 문장 임베딩도 워커가 만든다(`embed_highlight` 작업).
 
@@ -27,6 +27,7 @@ paths:
 | 작업 | 쓰는 표와 칸 |
 | --- | --- |
 | `analyze_photo` | 페이지 문장(`page_sentences`, 표시 종류·묶음 번호 포함), 사진 상태·`ocr_confidence`(`page_images`), 작업(`processing_jobs`) |
+| `rank_photo` | 그 사진 `page_sentences`의 `llm_rank`·`llm_prompt_version`, 사진의 `rank_status`(`page_images`), 작업(`processing_jobs`) |
 | `embed_highlight` | `highlights`의 `embedding`·`embedding_model`·`embedded_text_version`만, 작업(`processing_jobs`) |
 
 - 이 밖의 표나 칸에 쓰지 않는다. `tests/test_boundaries.py`가 `src/`의 SQL을 검사한다.

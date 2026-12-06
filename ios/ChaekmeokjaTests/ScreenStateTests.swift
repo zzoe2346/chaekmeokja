@@ -142,6 +142,71 @@ struct ScreenStateTests {
         #expect(review.photos.allSatisfy { $0.status == .processing || $0.status == .queued })
     }
 
+    @Test(
+        "LATE-REC -screen review -state recommendButton → 사진 둘 다 추천 none·추천 0개, pollAfterMs nil. 받기 → pending, 다시 받으면 ph_1 pending·pollAfterMs 500. 대조군: standard는 추천 done"
+    )
+    func reviewRecommendButton() async throws {
+        let launch = ScreenLaunch(.review, state: .recommendButton)
+        await launch.open()
+
+        #expect(launch.state == .recommendButton)
+        Self.expectReviewPresented(launch)
+        let before = try await Self.review(launch)
+        #expect(before.photos.map(\.recommendation) == [.none, .none])
+        #expect(before.photos.allSatisfy { $0.recommended.isEmpty })
+        #expect(before.pollAfterMs == nil)
+
+        let requested = try await launch.appModel.reviewRecommendAPI.requestRecommendation(
+            sessionId: ScreenLaunch.sessionId, photoId: "ph_1")
+
+        #expect(requested == .pending)
+        let after = try await Self.review(launch)
+        #expect(after.photos.map(\.recommendation) == [.pending, .none])
+        #expect(after.pollAfterMs == 500)
+
+        let standard = ScreenLaunch(.review)
+        await standard.open()
+        #expect(try await Self.review(standard).photos.allSatisfy { $0.recommendation == .done })
+    }
+
+    @Test(
+        "LATE-REC 추천 가짜 서버: 받기 1.9초 뒤 pending, 2초 뒤 done·추천 [6, 8]·다른 문장 4·pollAfterMs nil, 문장 6·8 추천 꼬리표 / 스스로 받기(3초): 처음 none·pollAfterMs 500, 3초 뒤 pending, 5초 뒤 done"
+    )
+    func recommendServerTiming() async throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let clock = CleanupClock(start)
+        func at(_ seconds: TimeInterval) { clock.set(start.addingTimeInterval(seconds)) }
+        func photo1(_ server: ScreenRecommendServer) async throws -> (ReviewPhoto, Int?) {
+            guard case .fresh(let review, _) = try await server.review(sessionId: "se_1", ifNoneMatch: nil) else {
+                throw CancellationError()
+            }
+            return (try #require(review.photos.first), review.pollAfterMs)
+        }
+
+        let server = ScreenRecommendServer(now: { clock.now })
+        #expect(try await server.requestRecommendation(sessionId: "se_1", photoId: "ph_1") == .pending)
+        at(1.9)
+        #expect(try await photo1(server).0.recommendation == .pending)
+        at(2)
+        let (done, poll) = try await photo1(server)
+        #expect(done.recommendation == .done)
+        #expect(done.recommended.map(\.start) == [6, 8])
+        #expect(done.otherSentenceCount == 4)
+        #expect(poll == nil)
+        let tagged = try await server.sentences(photoId: "ph_1").filter(\.recommended).map(\.idx)
+        #expect(tagged == [6, 8])
+
+        at(0)
+        let auto = ScreenRecommendServer(autoAfter: 3, now: { clock.now })
+        let (first, firstPoll) = try await photo1(auto)
+        #expect(first.recommendation == .none)
+        #expect(firstPoll == 500)
+        at(3)
+        #expect(try await photo1(auto).0.recommendation == .pending)
+        at(5)
+        #expect(try await photo1(auto).0.recommendation == .done)
+    }
+
     // MARK: V3 서재 상태
 
     @Test("SEO-222 V3 -screen library -state empty → 서재 탭, 읽는 책 0권. 대조군: standard → 책 있음")
