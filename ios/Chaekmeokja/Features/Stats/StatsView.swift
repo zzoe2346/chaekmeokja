@@ -6,12 +6,13 @@ import SwiftUI
 
 /// 고를 수 있는 시안. A·B·C는 캔버스 그대로, 나머지는 C 머리에 A·B 카드를 섞은 것.
 enum StatsVariant: String, CaseIterable, Identifiable {
-    case a, b, c, cA, cB, all, future
+    case pick, a, b, c, cA, cB, all, future
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
+        case .pick: "추천"
         case .a: "A 링"
         case .b: "B 달력"
         case .c: "C 결산"
@@ -22,10 +23,11 @@ enum StatsVariant: String, CaseIterable, Identifiable {
         }
     }
 
-    var usesWrapHeader: Bool { [.c, .cA, .cB, .all].contains(self) }
+    var usesWrapHeader: Bool { [.pick, .c, .cA, .cB, .all].contains(self) }
 
     var cards: [StatsCard] {
         switch self {
+        case .pick: [.ring, .calendar, .feelings, .time, .books]
         case .a: [.ring, .tiles, .weekly]
         case .b: [.summary, .calendar, .feelings]
         case .c: [.timeOfDay, .books]
@@ -38,7 +40,7 @@ enum StatsVariant: String, CaseIterable, Identifiable {
 }
 
 enum StatsCard: Hashable {
-    case ring, tiles, weekly, summary, calendar, feelings, timeOfDay, books
+    case ring, tiles, weekly, time, summary, calendar, feelings, timeOfDay, books
     case goals, progress, genre, reminder
 }
 
@@ -77,9 +79,9 @@ enum StatsSample {
 }
 
 struct StatsView: View {
-    @AppStorage("proto.statsVariant") private var variantRaw = StatsVariant.cA.rawValue
+    @AppStorage("proto.statsVariant") private var variantRaw = StatsVariant.pick.rawValue
 
-    private var variant: StatsVariant { StatsVariant(rawValue: variantRaw) ?? .cA }
+    private var variant: StatsVariant { StatsVariant(rawValue: variantRaw) ?? .pick }
 
     var body: some View {
         ScrollView {
@@ -100,13 +102,6 @@ struct StatsView: View {
             }
             .dsAnimation(value: variant)
         }
-        .background(alignment: .top) {
-            // 결산 머리를 위로 당겨도 검은 면이 상태 표시줄까지 이어지게 깐다.
-            if variant.usesWrapHeader {
-                DSColor.ink.frame(height: 400).ignoresSafeArea(edges: .top)
-                    .environment(\.colorScheme, .light)
-            }
-        }
         .background(DSColor.bg)
         .safeAreaInset(edge: .bottom) { picker }
     }
@@ -114,7 +109,7 @@ struct StatsView: View {
     private var picker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DSSpacing.s2) {
-                ForEach(StatsVariant.allCases) { option in
+                ForEach(StatsVariant.allCases.filter { $0 != .future }) { option in
                     let isOn = option == variant
                     Button {
                         DSMotion.perform { variantRaw = option.rawValue }
@@ -142,6 +137,7 @@ struct StatsView: View {
         case .ring: StatsRingHero()
         case .tiles: StatsTiles()
         case .weekly: StatsColumns(title: "주마다 읽은 시간", note: "평균 2시간 25분", rows: StatsSample.weekly)
+        case .time: StatsTimeCard()
         case .summary: StatsSummaryRow()
         case .calendar: StatsCalendar()
         case .feelings: StatsFeelings()
@@ -236,7 +232,8 @@ private struct StatsWrapHeader: View {
         .padding(.top, DSSpacing.s2)
         .padding(.bottom, DSSpacing.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.ink)
+        // 검은 면을 위로 길게 깔아 상태 표시줄 밑과 당겨 내렸을 때도 검게 보이게 한다. 머리와 함께 스크롤된다.
+        .background { DSColor.ink.padding(.top, -800) }
         .environment(\.colorScheme, .light)
     }
 }
@@ -439,22 +436,62 @@ private struct StatsColumns: View {
     let rows: [(String, Int)]
 
     var body: some View {
-        let top = rows.map(\.1).max() ?? 1
         StatsCardBox(title: title, note: note) {
-            HStack(alignment: .bottom, spacing: 14) {
-                ForEach(rows, id: \.0) { row in
-                    let isTop = row.1 == top
-                    VStack(spacing: DSSpacing.s1) {
-                        Text(verbatim: StatsSample.clock(row.1))
-                            .dsTextStyle(isTop ? .wrapBarName : .meta)
-                            .foregroundStyle(isTop ? DSColor.brand : DSColor.inkTertiary)
-                        UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6)
-                            .fill(isTop ? DSColor.brand : DSColor.brandTintStrong)
-                            .frame(height: 96 * Double(row.1) / Double(top))
-                        Text(verbatim: row.0).dsTextStyle(.meta).foregroundStyle(DSColor.inkTertiary)
-                    }
-                    .frame(maxWidth: .infinity)
+            StatsColumnBars(rows: rows)
+        }
+    }
+}
+
+/// 추천 조합의 "언제 읽었나" 카드. 주마다와 시간대를 한 카드에서 바꿔 본다.
+private struct StatsTimeCard: View {
+    @State private var byWeek = true
+
+    var body: some View {
+        StatsCardBox(title: "언제 읽었나", note: byWeek ? "3주에 가장 많이" : "저녁에 가장 많이") {
+            HStack(spacing: 2) {
+                toggle("주마다", isOn: byWeek) { byWeek = true }
+                toggle("시간대", isOn: !byWeek) { byWeek = false }
+            }
+            .padding(3)
+            .background(DSColor.surfaceSunken, in: Capsule())
+            StatsColumnBars(rows: byWeek ? StatsSample.weekly : StatsSample.timeOfDay)
+        }
+    }
+
+    private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            DSMotion.perform(DSMotion.press, action)
+        } label: {
+            Text(verbatim: title)
+                .dsTextStyle(.sectionTitle)
+                .padding(.horizontal, DSSpacing.s3)
+                .frame(minHeight: 30)
+                .foregroundStyle(isOn ? DSColor.ink : DSColor.inkSecondary)
+                .background(isOn ? DSColor.surface : .clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+private struct StatsColumnBars: View {
+    let rows: [(String, Int)]
+
+    var body: some View {
+        let top = rows.map(\.1).max() ?? 1
+        HStack(alignment: .bottom, spacing: 14) {
+            ForEach(rows, id: \.0) { row in
+                let isTop = row.1 == top
+                VStack(spacing: DSSpacing.s1) {
+                    Text(verbatim: StatsSample.clock(row.1))
+                        .dsTextStyle(isTop ? .wrapBarName : .meta)
+                        .foregroundStyle(isTop ? DSColor.brand : DSColor.inkTertiary)
+                    UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6)
+                        .fill(isTop ? DSColor.brand : DSColor.brandTintStrong)
+                        .frame(height: 96 * Double(row.1) / Double(top))
+                    Text(verbatim: row.0).dsTextStyle(.meta).foregroundStyle(DSColor.inkTertiary)
                 }
+                .frame(maxWidth: .infinity)
             }
         }
     }
