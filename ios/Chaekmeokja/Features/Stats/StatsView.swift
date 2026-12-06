@@ -221,8 +221,10 @@ private struct StatsCardBox<Content: View>: View {
         }
         .padding(DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.lg))
-        .dsCardShadow()
+        // 그림자는 카드 면에만 준다. 카드 전체에 주면 달력 칸과 글자마다 그림자를 따로 그려 스크롤이 무거워진다.
+        .background {
+            RoundedRectangle(cornerRadius: DSRadius.lg).fill(DSColor.surface).dsCardShadow()
+        }
     }
 }
 
