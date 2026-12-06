@@ -47,15 +47,17 @@ public enum DSShadow {
 }
 
 /// `style`의 겹을 차례로 그린다. 다크에서는 그리지 않아 화면 밖 렌더링을 하지 않는다.
+/// `composite`면 라이트에서만 내용을 한 덩어리로 합친 뒤 그린다.
 private struct DSShadowModifier: ViewModifier {
     let style: DSShadowStyle
+    var composite = false
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if colorScheme == .dark {
             content
         } else {
-            style.layers.reduce(AnyView(content)) { view, layer in
+            style.layers.reduce(composite ? AnyView(content.compositingGroup()) : AnyView(content)) { view, layer in
                 AnyView(view.shadow(color: Color(uiColor: layer.color), radius: layer.radius, x: layer.x, y: layer.y))
             }
         }
@@ -64,8 +66,10 @@ private struct DSShadowModifier: ViewModifier {
 
 extension View {
     /// 카드·묶음 면 그림자(`DSShadow.card`). 라이트에서만 보인다.
+    /// 카드를 한 덩어리로 합친 뒤 그린다. 합치지 않으면 안의 글자·칸마다 그림자를 따로 그려
+    /// 스크롤이 무거워지고 글자에 그림자가 진다.
     public func dsCardShadow() -> some View {
-        modifier(DSShadowModifier(style: DSShadow.card))
+        modifier(DSShadowModifier(style: DSShadow.card, composite: true))
     }
 
     /// 그림자 토큰 하나(`DSShadow.cover`, `.shelfBook` 등). 라이트에서만 보인다.
@@ -76,9 +80,10 @@ extension View {
 
     /// `List`·`Form` 화면 바탕. 시스템 회색 대신 종이색(`DSColor.bg`)을 깔고, 묶음 면에 카드 그림자를 준다.
     /// 막대(탭·내비게이션) 뒤도 같은 바탕이 비치게 안전 영역 밖까지 깐다.
+    /// `List`는 UIKit 목록이라 안의 줄마다 그림자가 지지 않는다. 합치면 목록 전체를 한 장으로 그리게 되어 합치지 않는다.
     public func dsListBackground() -> some View {
         scrollContentBackground(.hidden)
-            .dsCardShadow()
+            .modifier(DSShadowModifier(style: DSShadow.card))
             .background(DSColor.bg.ignoresSafeArea())
     }
 }
