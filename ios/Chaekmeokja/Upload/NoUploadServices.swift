@@ -95,3 +95,9 @@ struct NoSessionSummaryAPI: SessionSummaryAPI {
         throw APIError.unexpected(status: 0)
     }
 }
+
+struct NoStatsAPI: StatsAPI {
+    func monthlyStats(month: String?) async throws -> MonthlyStats {
+        throw APIError.unexpected(status: 0)
+    }
+}

@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.highlight.HighlightRef;
+import com.chaekmeokja.highlight.HighlightStamp;
 import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.HighlightsConfirmed;
@@ -155,6 +156,15 @@ public class HighlightService implements Highlights {
 	@Transactional(readOnly = true)
 	public Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds) {
 		return sessionIds.isEmpty() ? Map.of() : counts(highlights.countBySessionIds(userId, sessionIds));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<HighlightStamp> stamps(long userId, Instant from, Instant to) {
+		return highlights.stamps(userId, from, to)
+			.stream()
+			.map(s -> new HighlightStamp(s.getBookId(), s.getCreatedAt(), s.getRating()))
+			.toList();
 	}
 
 	@Override

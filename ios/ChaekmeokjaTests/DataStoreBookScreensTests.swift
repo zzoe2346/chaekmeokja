@@ -29,24 +29,18 @@ struct DataStoreBookScreensTests {
         await model.onAppear()
 
         // 대조군: store가 아직 모르는 책은 서재 응답의 제목.
-        #expect(model.coverBooks.map(\.title) == ["아주 작은 습관의 힘", "데미안"])
-
-        await model.expandFinishedBooks()
-        try #require(model.finishedBooks.map(\.id) == ["bk_3"])
-        #expect(server.listStatuses == [.finished])
+        #expect(model.readingBooks.map(\.title) == ["아주 작은 습관의 힘", "데미안"])
 
         _ = try await store.updateBook(id: "bk_2", title: "새 제목", author: .keep, status: nil)
         _ = try await store.updateBook(id: "bk_3", title: "다 읽은 새 제목", author: .keep, status: nil)
 
-        #expect(model.coverBooks.map(\.id) == ["bk_1", "bk_2"])
-        #expect(model.coverBooks.map(\.title) == ["아주 작은 습관의 힘", "새 제목"])
-        #expect(model.finishedBooks.map(\.title) == ["다 읽은 새 제목"])
+        #expect(model.readingBooks.map(\.id) == ["bk_1", "bk_2"])
+        #expect(model.readingBooks.map(\.title) == ["아주 작은 습관의 힘", "새 제목"])
 
         try await store.deleteBook(id: "bk_2")
 
-        #expect(model.coverBooks.map(\.id) == ["bk_1"])
+        #expect(model.readingBooks.map(\.id) == ["bk_1"])
         #expect(libraryAPI.callCount == 1)
-        #expect(server.listStatuses == [.finished])
     }
 
     @Test(
@@ -158,7 +152,7 @@ struct DataStoreBookScreensTests {
         await detail.onAppear()
 
         // 대조군: 저장 전.
-        #expect(library.coverBooks.map(\.title) == ["아주 작은 습관의 힘", "데미안"])
+        #expect(library.readingBooks.map(\.title) == ["아주 작은 습관의 힘", "데미안"])
         #expect(mySentences.bookOptions.map(\.title) == ["아주 작은 습관의 힘", "데미안"])
         #expect(mySentences.rows.first?.source == "아주 작은 습관의 힘, 1쪽")
 
@@ -170,12 +164,12 @@ struct DataStoreBookScreensTests {
         let saving = Task { await detail.saveEdit() }
         await server.arrival(.update, calls: 1)
         await Self.waitUntil {
-            library.coverBooks.map(\.title) == ["새 제목", "데미안"]
+            library.readingBooks.map(\.title) == ["새 제목", "데미안"]
                 && mySentences.bookOptions.map(\.title) == ["새 제목", "데미안"]
         }
 
         #expect(server.updateCalls.map(\.title) == ["새 제목"])
-        #expect(library.coverBooks.map(\.title) == ["새 제목", "데미안"])
+        #expect(library.readingBooks.map(\.title) == ["새 제목", "데미안"])
         #expect(mySentences.bookOptions.map(\.title) == ["새 제목", "데미안"])
         #expect(mySentences.rows.first?.source == "새 제목, 1쪽")
         #expect(mySentences.rows.last?.source == "데미안, 4쪽")
@@ -184,7 +178,7 @@ struct DataStoreBookScreensTests {
         server.releaseAll()
         highlights.releaseAll()
         await saving.value
-        #expect(library.coverBooks.map(\.title) == ["새 제목", "데미안"])
+        #expect(library.readingBooks.map(\.title) == ["새 제목", "데미안"])
         #expect(mySentences.bookOptions.map(\.title) == ["새 제목", "데미안"])
     }
 

@@ -45,6 +45,13 @@ public class Book {
 
 	private Instant lastReadAt;
 
+	/** 책 찾기에서 고른 책의 표지 주소(https). 직접 입력한 책은 {@code null} */
+	private String coverUrl;
+
+	private String isbn;
+
+	private String publisher;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -64,6 +71,14 @@ public class Book {
 		this.author = author;
 		this.titleKey = BookKey.of(title);
 		this.authorKey = BookKey.of(author);
+		this.updatedAt = now;
+	}
+
+	/** 책 찾기에서 고른 책의 표지 주소·ISBN·출판사로 바꾼다. 값은 부르는 쪽이 검사한 것이고 {@code null}은 지운다 */
+	public void changeCatalog(String coverUrl, String isbn, String publisher, Instant now) {
+		this.coverUrl = coverUrl;
+		this.isbn = isbn;
+		this.publisher = publisher;
 		this.updatedAt = now;
 	}
 
@@ -119,6 +134,21 @@ public class Book {
 	/** 아직 읽기 시작하지 않았으면 {@code null} */
 	public Instant lastReadAt() {
 		return lastReadAt;
+	}
+
+	/** 없으면 {@code null} */
+	public String coverUrl() {
+		return coverUrl;
+	}
+
+	/** 없으면 {@code null} */
+	public String isbn() {
+		return isbn;
+	}
+
+	/** 없으면 {@code null} */
+	public String publisher() {
+		return publisher;
 	}
 
 	public Instant createdAt() {

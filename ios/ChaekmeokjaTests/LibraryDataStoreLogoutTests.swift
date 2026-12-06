@@ -114,7 +114,7 @@ struct LibraryDataStoreLogoutTests {
 
         #expect(libraryB.phase == .failed)
         #expect(libraryB.recentHighlights.isEmpty)
-        #expect(libraryB.coverBooks.isEmpty)
+        #expect(libraryB.readingBooks.isEmpty)
         #expect(!app.dataStore.hasLibrary)
     }
 

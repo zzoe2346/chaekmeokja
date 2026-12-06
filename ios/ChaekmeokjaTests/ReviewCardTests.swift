@@ -132,7 +132,7 @@ struct ReviewCardTests {
         confirmed.close()
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
 
         // 문장 탭에서 연 카드의 닫기 → 같음
         app.model.selectedTab = .highlights
@@ -143,7 +143,7 @@ struct ReviewCardTests {
         closed.close()
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
     }
 
     @Test("RVW-03 V43 상세 404 → \"이 문장은 지워졌어요\"와 확인 / 500 → \"문장을 불러오지 못했어요\", 다시 해 보기에 200 → 카드")

@@ -8,11 +8,11 @@ struct ErrorCodeSourceTests {
     private static let oldInternalCode = "INTERNAL" + "_ERROR"
 
     @Test(
-        "SEO-174 V13 Features 아래 swift 파일(Shared/ErrorText.swift 빼고)에 서버 코드 28개의 따옴표 문자열 → 0개. 대조군: ErrorText.swift에는 28개가 다 있음"
+        "SEO-174 V13 Features 아래 swift 파일(Shared/ErrorText.swift 빼고)에 서버 코드 29개의 따옴표 문자열 → 0개. 대조군: ErrorText.swift에는 29개가 다 있음"
     )
     func codeStringsOnlyInTable() throws {
         let names = try Self.serverCodeNames()
-        try #require(names.count == 28)
+        try #require(names.count == 29)
 
         let features = Self.iosRoot.appendingPathComponent("Chaekmeokja/Features")
         let tablePath = "Chaekmeokja/Features/Shared/ErrorText.swift"

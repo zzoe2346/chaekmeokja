@@ -71,8 +71,12 @@
             switch screen {
             case .highlights:
                 appModel.selectedTab = .highlights
+            case .shelf:
+                appModel.selectedTab = .library
             case .actions:
                 appModel.selectedTab = .actions
+            case .stats:
+                appModel.selectedTab = .stats
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
             case .actionSuggest:
@@ -199,9 +203,30 @@
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
-            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .highlights, .actions, .reviewCard,
+            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions, .stats,
+                .reviewCard,
                 .actionSuggest, .summary, .reading, .review, .launching:
                 .root
+            }
+        }
+
+        /// 기록 탭 가짜. 기본은 11월(지난달 10월은 빈 달), `empty`는 빈 이번 달, `failed`는 못 받음.
+        private static func screenStatsAPI(state: ScreenState) -> FakeStatsAPI {
+            switch state {
+            case .empty:
+                FakeStatsAPI(
+                    current: "2026-11",
+                    months: [
+                        "2026-11": .success(StatsFixtures.empty(month: "2026-11", daysInMonth: 30, nextMonth: nil))
+                    ])
+            case .failed:
+                FakeStatsAPI(current: "2026-11", months: [:])
+            default:
+                FakeStatsAPI(
+                    current: "2026-11",
+                    months: [
+                        "2026-11": .success(StatsFixtures.november()), "2026-10": .success(StatsFixtures.empty()),
+                    ])
             }
         }
 
@@ -279,6 +304,9 @@
                 } else if state == .loadingMore {
                     ScreenLoadingMoreBooksAPI(
                         reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
+                } else if screen == .shelf && state == .empty {
+                    ScreenBooksAPI(
+                        reading: BookPage(items: [], nextCursor: nil), finished: BookPage(items: [], nextCursor: nil))
                 } else {
                     ScreenBooksAPI(reading: MySentencesFixtures.books, finished: SessionScreenFixtures.finishedBooks)
                 }
@@ -403,7 +431,8 @@
                                 : ActionSuggestFixtures.summary(actions: [
                                     ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
                                 ]))
-                )
+                ),
+                statsAPI: screenStatsAPI(state: state)
             )
         }
     }

@@ -38,7 +38,7 @@ struct LibraryTodayCardTests {
         )
     }
 
-    @Test("IOS-19 V1 칸 순서: 이어서 하기, 오늘의 문장, 읽는 책, 최근 문장, 다 읽은 책")
+    @Test("IOS-19 V1 홈 칸 순서: 이어서 하기, 오늘의 문장, 최근 문장. 읽는 책은 위 히어로가 맡는다")
     func sectionOrder() async throws {
         let directory = TestDirectory()
         defer { directory.tearDown() }
@@ -55,23 +55,23 @@ struct LibraryTodayCardTests {
 
         try #require(harness.model.phase == .loaded)
         #expect(
-            harness.model.sections == [.pending, .todayReview, .reading, .recentHighlights, .finished]
+            harness.model.sections == [.pending, .todayReview, .recentHighlights]
         )
 
         // pending [] → 오늘의 문장이 첫 칸
         await harness.model.refresh()
 
         #expect(harness.model.sections.first == .todayReview)
-        #expect(harness.model.sections == [.todayReview, .reading, .recentHighlights, .finished])
+        #expect(harness.model.sections == [.todayReview, .recentHighlights])
 
-        // todayReview null → 오늘의 문장 칸 없음, 읽고 있는 책이 첫 칸
+        // todayReview null → 오늘의 문장 칸 없음, 최근 문장이 첫 칸
         await harness.model.refresh()
 
         #expect(!harness.model.sections.contains(.todayReview))
-        #expect(harness.model.sections.first == .reading)
+        #expect(harness.model.sections.first == .recentHighlights)
     }
 
-    @Test("IOS-19 V2 빈 서재에 오늘의 문장 → [오늘의 문장, 빈 서재, …]. 대조군: 없음 → [빈 서재, …]")
+    @Test("IOS-19 V2 읽는 책 없는 홈에 오늘의 문장 → 첫 칸 오늘의 문장. 대조군: 없음 → 오늘의 문장 칸 없음")
     func emptyLibraryKeepsTodayFirst() async throws {
         let directory = TestDirectory()
         defer { directory.tearDown() }
@@ -86,12 +86,11 @@ struct LibraryTodayCardTests {
         await harness.model.onAppear()
 
         try #require(harness.model.phase == .loaded)
-        #expect(Array(harness.model.sections.prefix(2)) == [.todayReview, .emptyLibrary])
+        #expect(harness.model.sections.first == .todayReview)
 
         // 대조군: todayReview null
         await harness.model.refresh()
 
-        #expect(harness.model.sections.first == .emptyLibrary)
         #expect(!harness.model.sections.contains(.todayReview))
     }
 

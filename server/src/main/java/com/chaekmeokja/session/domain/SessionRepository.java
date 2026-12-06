@@ -36,6 +36,13 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 
 	long countByUserIdAndStatus(Long userId, SessionStatus status);
 
+	/** 시작 시각이 {@code [from, to)} 안이고 그 상태가 아닌 세션, 시작 시각 순(기록 탭) */
+	List<ReadingSession> findByUserIdAndStatusNotAndStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(
+			Long userId, SessionStatus status, Instant from, Instant to);
+
+	/** 처음 시작한 세션(기록 탭) */
+	Optional<ReadingSession> findFirstByUserIdOrderByStartedAtAsc(Long userId);
+
 	long countByUserIdAndBookIdAndStatusNot(Long userId, Long bookId, SessionStatus status);
 
 	/**

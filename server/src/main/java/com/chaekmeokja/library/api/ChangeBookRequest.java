@@ -24,7 +24,9 @@ final class ChangeBookRequest {
 		}
 		Map<String, String> invalid = new LinkedHashMap<>();
 		BookChange change = new BookChange(body.has("title"), string(body, "title", invalid), body.has("author"),
-				string(body, "author", invalid), string(body, "status", invalid));
+				string(body, "author", invalid), string(body, "status", invalid), body.has("coverUrl"),
+				string(body, "coverUrl", invalid), body.has("isbn"), string(body, "isbn", invalid),
+				body.has("publisher"), string(body, "publisher", invalid));
 		if (body.has("status") && body.get("status").isNull()) {
 			invalid.put("status", "reading이나 finished로 보내 주세요");
 		}

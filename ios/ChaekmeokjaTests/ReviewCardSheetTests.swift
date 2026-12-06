@@ -49,7 +49,7 @@ struct ReviewCardSheetTests {
         binding.wrappedValue = nil
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
 
         // X → 같음
         app.model.selectedTab = .actions
@@ -60,7 +60,7 @@ struct ReviewCardSheetTests {
         xClosed.close()
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
 
         // "확인" → 같음
         app.model.selectedTab = .actions
@@ -71,7 +71,7 @@ struct ReviewCardSheetTests {
         confirmed.close()
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
 
         // 대조군: 문장 탭에서 연 카드를 밀어 닫음 → 서재 탭
         app.model.selectedTab = .highlights
@@ -84,7 +84,7 @@ struct ReviewCardSheetTests {
         highlightsBinding.wrappedValue = nil
 
         #expect(app.model.reviewCard == nil)
-        #expect(app.model.selectedTab == .library)
+        #expect(app.model.selectedTab == .home)
     }
 
     @Test("IOS-22 V13 시트 안 연관 문장 누름 → 카드 안 스택에 S13(hl_21), 시트 그대로")

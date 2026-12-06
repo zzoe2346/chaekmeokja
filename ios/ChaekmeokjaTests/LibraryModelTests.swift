@@ -29,7 +29,7 @@ struct LibraryModelTests {
         #expect(model.readingBooks.count == 1)
         #expect(model.todayReview != nil)
         #expect(model.recentHighlights.count == 2)
-        #expect(model.finishedBooksText == "다 읽은 책 4권")
+        #expect(model.library?.finishedBookCount == 4)
         #expect(!model.isEmptyLibrary)
 
         // 대조군: 네 칸이 모두 빔
@@ -47,7 +47,7 @@ struct LibraryModelTests {
         #expect(empty.model.morePendingText == nil)
         #expect(empty.model.todayReview == nil)
         #expect(empty.model.recentHighlights.isEmpty)
-        #expect(empty.model.finishedBooksText == nil)
+        #expect(empty.model.library?.finishedBookCount == 0)
         #expect(empty.model.readingBooks.count == 1)
     }
 
@@ -96,13 +96,13 @@ struct LibraryModelTests {
 
         #expect(harness.model.phase == .loaded)
         #expect(harness.model.isEmptyLibrary)
-        #expect(harness.model.finishedBooksText == nil)
+        #expect(harness.model.library?.finishedBookCount == 0)
 
         // 대조군: 다 읽은 책이 있음
         await harness.model.refresh()
 
         #expect(harness.model.isEmptyLibrary)
-        #expect(harness.model.finishedBooksText == "다 읽은 책 2권")
+        #expect(harness.model.library?.finishedBookCount == 2)
     }
 
     @Test(

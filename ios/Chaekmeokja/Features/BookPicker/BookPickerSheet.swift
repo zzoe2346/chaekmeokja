@@ -13,6 +13,7 @@ struct BookPickerSheet: View {
             List {
                 if let message = model.message {
                     Section {
+                        DSCardTitle(String(localized: .bookPickerSectionLastRead))
                         Text(message)
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
@@ -26,12 +27,11 @@ struct BookPickerSheet: View {
                 if let book = model.lastReadBook {
                     Section {
                         row(book)
-                    } header: {
-                        DSSectionHeader(String(localized: .bookPickerSectionLastRead))
                     }
                 }
                 if !model.readingBooks.isEmpty {
                     Section {
+                        DSCardTitle(String(localized: .bookPickerSectionReading))
                         ForEach(model.readingBooks, id: \.id) { book in
                             row(book)
                                 .task {
@@ -40,12 +40,11 @@ struct BookPickerSheet: View {
                         }
                         // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
                         if model.isLoadingMoreReading { DSLoadingMoreRow() }
-                    } header: {
-                        DSSectionHeader(String(localized: .bookPickerSectionReading))
                     }
                 }
                 if let header = model.finishedHeaderText {
                     Section {
+                        DSCardTitle(String(localized: .bookPickerSectionFinished))
                         // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기", 편 뒤에는 "접기"(SEO-252, SEO-256).
                         DSDisclosureRow(
                             model.finishedToggleText,
@@ -67,8 +66,6 @@ struct BookPickerSheet: View {
                             }
                             if model.isLoadingMoreFinished { DSLoadingMoreRow() }
                         }
-                    } header: {
-                        DSSectionHeader(String(localized: .bookPickerSectionFinished))
                     }
                 }
             }
@@ -110,7 +107,7 @@ struct BookPickerSheet: View {
             Task { await model.start(bookId: book.id) }
         } label: {
             HStack(spacing: DSSpacing.s3) {
-                BookCover(.s, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id))
+                BookCover(.s, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverUrl)
                 Text(book.title)
                     .dsTextStyle(.itemTitle)
                     .foregroundStyle(DSColor.ink)
@@ -130,4 +127,9 @@ struct BookPickerSheet: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+extension Book {
+    /// 색 표지 칸. 책 ID로 늘 같다.
+    fileprivate var paletteIndex: Int { BookCoverPalette.index(for: id) }
 }

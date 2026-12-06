@@ -262,11 +262,9 @@ private struct SummaryWrap: View {
             .padding(.bottom, DSSpacing.s1)
             ForEach(Array(shown.enumerated()), id: \.element.id) { index, action in
                 if index > 0 { Divider().overlay(DSColor.separator) }
-                HStack(spacing: DSSpacing.s3) {
-                    Image(systemName: "circle")
-                        .foregroundStyle(DSColor.inkTertiary)
-                        .frame(width: DSWrapLayout.checkSize, height: DSWrapLayout.checkSize)
-                        .accessibilityHidden(true)
+                // 다른 해보기 줄과 같은 체크 원: 카드 끝 → 원 16pt(카드 안쪽 여백), 원 → 글자 textGap.
+                HStack(alignment: .top, spacing: DSCheckMark.textGap) {
+                    DSCheckMark(isOn: false)
                     Text(action.content)
                         .dsTextStyle(.body)
                         .foregroundStyle(DSColor.ink)

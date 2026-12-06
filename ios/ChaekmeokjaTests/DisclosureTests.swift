@@ -29,37 +29,6 @@ struct DisclosureTests {
         #expect(Self.count(of: "DSDisclosureRow(", in: bookPicker) >= 1)
     }
 
-    @Test("LIB-01 V9 서재 다 읽은 책 머리 누르기 → 펼침 상태 true, 다시 누르기 → false. 대조군: 누르기 전 false")
-    func libraryFinishedHeaderToggles() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let harness = BookListHarness(
-            library: BookListFixtures.library(
-                readingBooks: BookListFixtures.books(from: 1, count: 1),
-                readingBookTotal: 1,
-                finishedBookCount: 3
-            ),
-            booksAPI: FakeBookListAPI(finished: [
-                BookPage(items: BookListFixtures.books(from: 101, count: 3), nextCursor: nil)
-            ]),
-            directory: directory.url
-        )
-
-        await harness.model.onAppear()
-        #expect(harness.model.isFinishedExpanded == false)
-
-        // 머리 누르기: 펼침
-        await harness.model.expandFinishedBooks()
-
-        #expect(harness.model.isFinishedExpanded == true)
-        #expect(harness.model.finishedBooks.map(\.id) == BookListFixtures.books(from: 101, count: 3).map(\.id))
-
-        // 다시 누르기: 접힘
-        harness.model.collapseFinishedBooks()
-
-        #expect(harness.model.isFinishedExpanded == false)
-    }
-
     // MARK: - 소스 읽기
 
     private static var iosRoot: URL {

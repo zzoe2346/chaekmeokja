@@ -1,5 +1,6 @@
 package com.chaekmeokja.session;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collection;
 import java.util.List;
@@ -79,5 +80,14 @@ public interface Sessions {
 
 	/** 그 사용자의 세션 공개 ID(se_…)별 내부 ID. 없거나 남의 세션은 빠진다 */
 	Map<String, Long> idsOf(long userId, Collection<String> sessionPublicIds);
+
+
+	/**
+	 * 시작 시각이 {@code [from, to)} 안인 끝난 세션(열린 세션 빼고). 시작 시각 순. 기록 탭의 달별 기록이 쓴다.
+	 */
+	List<ReadSpan> readSpans(long userId, Instant from, Instant to);
+
+	/** 처음 시작한 세션의 시각. 세션이 없으면 비어 있다. 기록 탭이 지난달로 갈 수 있는지 볼 때 쓴다 */
+	Optional<Instant> firstStartedAt(long userId);
 
 }

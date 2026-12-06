@@ -67,25 +67,6 @@ struct CapsuleScreensSourceTests {
         #expect(DSSource.regexCount(of: Self.tintCapsule, in: "Button(x) {}.dsCapsule(.filled)") == 0)
     }
 
-    @Test(
-        "SEO-228 V2 서재 FirstBookSection의 \"그 책으로 독서 시작\" 버튼 → .dsCapsule(.filled), 그 칸에 꽉 찬 캡슐 1번. 아래 막대 주 버튼이 있는 책 상세 → .dsCapsule(.filled) 0번"
-    )
-    func filledCapsuleOnlyOnce() throws {
-        let library = try MovedCopy.code(Self.library)
-        let section = try MovedCopy.structBody(named: "FirstBookSection", in: library)
-        let duplicate = Self.expressions(of: ["Button"], in: section).filter {
-            $0.contains(".libraryStartDuplicate")
-        }
-        #expect(duplicate.count == 1, "\(duplicate)")
-        #expect(duplicate.allSatisfy { MovedCopy.count(of: ".dsCapsule(.filled)", in: $0) == 1 }, "\(duplicate)")
-        #expect(MovedCopy.count(of: ".dsCapsule(.filled)", in: section) == 1)
-
-        let bookDetail = try MovedCopy.code(Self.bookDetail)
-        #expect(MovedCopy.count(of: ".dsCapsule(.filled)", in: bookDetail) == 0)
-        // 대조군: 책 상세에는 아래 막대 주 버튼이 있다.
-        #expect(MovedCopy.count(of: ".dsGlass(prominent: true)", in: bookDetail) >= 1)
-    }
-
     // MARK: - V3 모두 보기는 이동 줄
 
     @Test(
@@ -110,7 +91,7 @@ struct CapsuleScreensSourceTests {
     // MARK: - V4 펼치기는 목록 끝 펼침 줄
 
     @Test(
-        "SEO-228 V4 서재·책 상세·해보기 탭 → 펼침·접기 Button 0번, DSDisclosureRow(서재 3번 이상, 다 읽은 책 줄에 finishedTitleText, 해본 것 줄에 isDoneExpanded). 서재 섹션 header에 펼침 Button 0번(책 추가 +는 됨, SEO-256)"
+        "SEO-228 V4 홈·책 상세·해보기 탭 → 펼침·접기 Button 0번, DSDisclosureRow(홈 1번 이상, 이어서 하기 줄에 expandPending(), 해본 것 줄에 isDoneExpanded). 홈 섹션 header에 펼침 Button 0번"
     )
     func expandersAreDisclosureRows() throws {
         let library = try MovedCopy.code(Self.library)
@@ -120,9 +101,8 @@ struct CapsuleScreensSourceTests {
             (
                 "LibraryView", library,
                 [
-                    "expandPending()", "collapsePending()", "expandFinishedBooks()", "collapseFinishedBooks()",
-                    "showAllReadingBooks()", "hideAllReadingBooks()",
-                ], 3
+                    "expandPending()", "collapsePending()",
+                ], 1
             ),
             ("BookDetailView", bookDetail, ["showAllSessions()", "hideAllSessions()"], 1),
             ("ActionListView", actionList, ["expandDone()", "collapseDone()"], 1),
@@ -136,7 +116,7 @@ struct CapsuleScreensSourceTests {
         }
 
         let libraryRows = Self.expressions(of: ["DSDisclosureRow"], in: library)
-        #expect(libraryRows.contains { $0.contains("finishedTitleText") }, "\(libraryRows)")
+        #expect(libraryRows.contains { $0.contains("expandPending()") }, "\(libraryRows)")
         let doneRows = Self.expressions(of: ["DSDisclosureRow"], in: actionList)
         #expect(doneRows.contains { $0.contains("isDoneExpanded") }, "\(doneRows)")
 

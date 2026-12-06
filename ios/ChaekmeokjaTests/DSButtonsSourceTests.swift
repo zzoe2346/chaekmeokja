@@ -53,7 +53,7 @@ struct DSButtonsSourceTests {
     }
 
     @Test(
-        "IOS-27 V16 ReadingView에 .dynamicTypeSize(...DynamicTypeSize.accessibility1) 2번, CaptureView에 1번이고 그 1번이 var topBarContent 본문 안. 대조군: LibraryView에 1번"
+        "IOS-27 V16 ReadingView에 .dynamicTypeSize(...DynamicTypeSize.accessibility1) 2번, CaptureView에 1번이고 그 1번이 var topBarContent 본문 안. 대조군: BookDetailView에 1번"
     )
     func floatingButtonsCapTextSize() throws {
         let cap = ".dynamicTypeSize(...DynamicTypeSize.accessibility1)"
@@ -67,9 +67,9 @@ struct DSButtonsSourceTests {
             Self.memberBody(startingWith: "var topBarContent", in: capture), "var topBarContent 본문을 찾지 못했다")
         #expect(Self.count(of: cap, in: topBar) == 1)
 
-        // 대조군: 서재 "독서 시작"은 이미 상한이 있다.
-        let library = Self.withoutCommentLines(try Self.appSource(named: "LibraryView.swift"))
-        #expect(Self.count(of: cap, in: library) == 1)
+        // 대조군: 책 상세 "독서 시작"은 이미 상한이 있다.
+        let detail = Self.withoutCommentLines(try Self.appSource(named: "BookDetailView.swift"))
+        #expect(Self.count(of: cap, in: detail) == 1)
     }
 
     // MARK: - 소스 읽기

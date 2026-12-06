@@ -417,6 +417,45 @@
                         Cell("긴 제목") { BookCover(title: "아주 작은 습관의 힘", paletteIndex: 3) },
                         Cell("작은 표지(.s)") { BookCover(.s, title: "데미안", paletteIndex: 1) },
                         Cell("독서 중(.m)") { BookCover(.m, title: "아주 작은 습관의 힘", paletteIndex: 3) },
+                        Cell("홈 히어로(.xl)") {
+                            BookCover(.xl, title: "데미안", paletteIndex: 0).dsShadow(DSShadow.cover)
+                        },
+                    ]
+                ),
+                Section(
+                    component: "DSCardTitle",
+                    cells: [
+                        Cell("카드 안 소제목") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                DSCardTitle("이어서 하기")
+                                Text("되짚어 보기").dsTextStyle(.itemTitle)
+                            }
+                            .padding(16)
+                            .frame(width: 240)
+                            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+                        }
+                    ]
+                ),
+                Section(
+                    component: "AppWordmark",
+                    cells: [
+                        Cell("앱 이름 900") { AppWordmark("인생문장") }
+                    ]
+                ),
+                Section(
+                    component: "BookShelfPlank",
+                    cells: [
+                        Cell("표지 줄과 선반") {
+                            VStack(spacing: 0) {
+                                HStack(alignment: .bottom, spacing: 16) {
+                                    BookCover(title: "데미안", paletteIndex: 0).dsShadow(DSShadow.shelfBook)
+                                    BookCover(title: "소년이 온다", paletteIndex: 2).dsShadow(DSShadow.shelfBook)
+                                }
+                                .padding(.horizontal, 6)
+                                BookShelfPlank()
+                            }
+                            .frame(width: 240)
+                        }
                     ]
                 ),
                 Section(

@@ -217,7 +217,7 @@ struct ScreenStateTests {
         #expect(launch.state == .empty)
         #expect(launch.content == .root)
         #expect(launch.appModel.state == .main)
-        #expect(launch.appModel.selectedTab == .library)
+        #expect(launch.appModel.selectedTab == .home)
         let library = try await launch.appModel.libraryAPI.library()
         #expect(library.readingBooks.isEmpty)
         #expect(library.readingBookTotal == 0)
@@ -237,7 +237,7 @@ struct ScreenStateTests {
         #expect(launch.state == .failed)
         #expect(launch.content == .root)
         #expect(launch.appModel.state == .main)
-        #expect(launch.appModel.selectedTab == .library)
+        #expect(launch.appModel.selectedTab == .home)
         await #expect(throws: (any Error).self) {
             _ = try await launch.appModel.libraryAPI.library()
         }

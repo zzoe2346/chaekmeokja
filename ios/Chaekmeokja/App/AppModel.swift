@@ -23,7 +23,7 @@ final class AppModel {
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
     private(set) var pendingReviewCard: ReviewCardRoute?
-    var selectedTab: MainTab = .library
+    var selectedTab: MainTab = .home
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
     private(set) var config: AppConfig?
     /// 로그인한 사용자 ID(`GET /me`, 연결이 없으면 기기에 둔 값). 서재 캐시 이름에 쓴다.
@@ -51,6 +51,13 @@ final class AppModel {
     let libraryAPI: any LibraryAPI
     let booksAPI: any BooksAPI
     let bookAddAPI: any BookAddAPI
+    /// 책 검색 연결. 실제로 쓰는지는 app-config `bookSearchEnabled`가 정한다(`bookSearch`).
+    let bookSearchService: (any BookSearchAPI)?
+
+    /// 책 추가 시트가 쓸 책 검색. 서버가 검색을 켰다고 할 때(app-config `bookSearchEnabled`)만 있다.
+    var bookSearch: (any BookSearchAPI)? {
+        config?.bookSearchEnabled == true ? bookSearchService : nil
+    }
     let highlightsAPI: any HighlightsAPI
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
@@ -69,6 +76,7 @@ final class AppModel {
     let reviewRecommendAPI: any ReviewRecommendAPI
     let actionSuggestionAPI: any ActionSuggestionAPI
     let sessionSummaryAPI: any SessionSummaryAPI
+    let statsAPI: any StatsAPI
     let settingsAPI: any SettingsAPI
     private let deviceUnregisterAPI: any DeviceUnregisterAPI
     private let accountDeleteAPI: any AccountDeleteAPI
@@ -98,6 +106,7 @@ final class AppModel {
         libraryAPI: any LibraryAPI = NoLibraryAPI(),
         booksAPI: any BooksAPI = NoBooksAPI(),
         bookAddAPI: any BookAddAPI = NoBookAddAPI(),
+        bookSearchAPI: (any BookSearchAPI)? = nil,
         highlightsAPI: any HighlightsAPI = NoHighlightsAPI(),
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
@@ -129,11 +138,13 @@ final class AppModel {
         accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
         actionSuggestionAPI: any ActionSuggestionAPI = NoActionSuggestionAPI(),
         sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI(),
+        statsAPI: any StatsAPI = NoStatsAPI(),
         launchClock: any Clock<Duration> = ContinuousClock()
     ) {
         self.launchClock = launchClock
         self.actionSuggestionAPI = actionSuggestionAPI
         self.sessionSummaryAPI = sessionSummaryAPI
+        self.statsAPI = statsAPI
         self.accountDeleteAPI = accountDeleteAPI
         self.settingsAPI = settingsAPI
         self.deviceUnregisterAPI = deviceUnregisterAPI
@@ -157,6 +168,7 @@ final class AppModel {
         self.libraryAPI = libraryAPI
         self.booksAPI = booksAPI
         self.bookAddAPI = bookAddAPI
+        self.bookSearchService = bookSearchAPI
         self.highlightsAPI = highlightsAPI
         self.allBooksAPI = allBooksAPI
         self.highlightDetailAPI = highlightDetailAPI
@@ -410,10 +422,10 @@ final class AppModel {
         libraryNotice = nil
     }
 
-    /// 카드의 "확인"과 닫기. 서재로 돌아간다.
+    /// 카드의 "확인"과 닫기. 홈으로 돌아간다.
     func closeReviewCard() {
         reviewCard = nil
-        selectedTab = .library
+        selectedTab = .home
     }
 
     private func show(_ route: ReviewCardRoute) {
@@ -578,7 +590,7 @@ final class AppModel {
             return
         }
         if next == .main, state != .main {
-            selectedTab = .library
+            selectedTab = .home
         }
         state = next
     }
@@ -635,6 +647,11 @@ extension AppModel {
             reviewTimeStepMinutes: config?.reviewTimeStepMinutes,
             logout: { [weak self] in await self?.logout() ?? .ignored }
         )
+    }
+
+    /// 기록 탭 화면 모델.
+    func makeStatsModel() -> StatsModel {
+        StatsModel(api: statsAPI)
     }
 
     /// 계정 삭제 사유 화면 모델.

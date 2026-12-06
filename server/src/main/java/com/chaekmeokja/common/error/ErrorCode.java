@@ -63,6 +63,8 @@ public enum ErrorCode {
 	ACTION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 해볼 것을 고르지 못했어요"),
 	/** AI 교정 LLM 실패·시간 초과. 앱: "지금은 고치지 못했어요", 직접 고치기는 그대로 가능(MY-05) */
 	AI_CORRECTION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 고치지 못했어요"),
+	/** 책 찾기(카카오)를 못 씀: 키 없음, 카카오 오류·시간 초과. 앱: 직접 입력 칸을 보인다 */
+	BOOK_SEARCH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 책을 찾지 못했어요"),
 	/** 위에 없는 서버 오류. 앱: 응답 헤더의 {@code X-Request-Id}로 로그를 찾는다 */
 	INTERNAL(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 문제가 생겼어요. 다시 시도해 주세요");
 

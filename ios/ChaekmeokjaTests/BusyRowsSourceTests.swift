@@ -30,13 +30,12 @@ struct BusyRowsSourceTests {
     // MARK: - V1 목록 끝 돌림표
 
     @Test(
-        "SEO-231 V1 문장 탭·책 고르기(읽는 중, 다 읽은 책)·서재 다 읽은 책·해보기 목록 소스 → DSLoadingMoreRow()를 각 이어 받기 값과 함께 씀. 대조군: 이어 받기가 없는 설정 화면은 0번"
+        "SEO-231 V1 문장 탭·책 고르기(읽는 중, 다 읽은 책)·해보기 목록 소스 → DSLoadingMoreRow()를 각 이어 받기 값과 함께 씀. 대조군: 이어 받기가 없는 설정 화면은 0번"
     )
     func loadingMoreRowsUseTheComponent() throws {
         let checks: [(path: String, flags: [String], rows: Int)] = [
             (Self.mySentences, ["isLoadingMore"], 1),
             (Self.bookPicker, ["isLoadingMoreReading", "isLoadingMoreFinished"], 2),
-            (Self.library, ["isLoadingMoreFinished"], 1),
             (Self.actionList, ["isLoadingMore"], 1),
         ]
         for check in checks {
@@ -70,18 +69,18 @@ struct BusyRowsSourceTests {
     // MARK: - V3 작은 표지
 
     @Test(
-        "SEO-231 V3 책 고르기·책 거르기·서재(다 읽은 책) 소스 → BookCover(.s, …)를 씀. 대조군: 서재의 읽고 있는 책 칸은 큰 표지라 BookCover( 수가 BookCover(.s 수보다 많음"
+        "SEO-231 V3 책 고르기·책 거르기 소스 → BookCover(.s, …)를 씀. 대조군: 홈 히어로는 큰 표지라 BookCover(.s 0번, BookCover( 1번 이상"
     )
     func bookRowsUseSmallCover() throws {
-        for path in [Self.bookPicker, Self.bookFilter, Self.library] {
+        for path in [Self.bookPicker, Self.bookFilter] {
             let code = try Self.code(path)
             #expect(DSSource.count(of: "BookCover(.s", in: code) >= 1, "\(path)")
         }
 
         // 대조군
         let library = try Self.code(Self.library)
-        #expect(
-            DSSource.callCount(of: "BookCover", in: library) > DSSource.count(of: "BookCover(.s", in: library))
+        #expect(DSSource.callCount(of: "BookCover", in: library) >= 1)
+        #expect(DSSource.count(of: "BookCover(.s", in: library) == 0)
     }
 
     // MARK: - V5 책 추가 위 막대와 카운터
@@ -160,7 +159,7 @@ struct BusyRowsSourceTests {
     // MARK: - V9 주 버튼 돌림표
 
     @Test(
-        "SEO-231 V9 책 추가 주 버튼 → DSBusyLabel(…, isBusy: model.isBusy), 서재 떠 있는 버튼 → DSBusyLabel과 isStartButtonBusy. 대조군: 주 버튼이 없는 책 거르기 시트는 DSBusyLabel 0번"
+        "SEO-231 V9 책 추가 주 버튼 → DSBusyLabel(…, isBusy: model.isBusy), 홈 \"이 책으로 독서 시작\" → DSBusyLabel과 isStartingHeroBook. 대조군: 주 버튼이 없는 책 거르기 시트는 DSBusyLabel 0번"
     )
     func busyPrimaryButtons() throws {
         let bookAdd = try Self.code(Self.bookAdd)
@@ -171,11 +170,11 @@ struct BusyRowsSourceTests {
         #expect(addLabels.contains { DSSource.count(of: "isBusy: model.isBusy", in: $0) == 1 })
 
         let library = try Self.code(Self.library)
-        let startButtons = Self.buttons(in: library).filter { $0.contains("tapStartButton()") }
+        let startButtons = Self.buttons(in: library).filter { $0.contains("startHeroBook()") }
         try #require(startButtons.count >= 1)
         let startLabels = startButtons.flatMap { MovedCopy.calls(named: "DSBusyLabel", in: $0) }
         #expect(startLabels.count >= 1)
-        #expect(startLabels.contains { DSSource.wordCount(of: "isStartButtonBusy", in: $0) == 1 })
+        #expect(startLabels.contains { DSSource.wordCount(of: "isStartingHeroBook", in: $0) == 1 })
 
         // 대조군
         let filter = try Self.code(Self.bookFilter)

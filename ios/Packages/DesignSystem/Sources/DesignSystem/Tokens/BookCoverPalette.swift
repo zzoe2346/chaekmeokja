@@ -24,6 +24,55 @@ public enum BookCoverPalette {
     }
 
     public static func color(at index: Int) -> Color { Color(uiColor: uiColor(at: index)) }
+
+    // MARK: 홈 히어로
+
+    /// 홈 히어로 바탕. 표지 색을 옅게 편 면이다. 라이트는 흰색 쪽으로 84%, 다크는 검정 쪽으로 60% 섞는다.
+    public static func heroTint(at index: Int) -> Color {
+        Color(
+            uiColor: dynamic(index) { cover, isDark in
+                isDark ? mix(cover, toward: .black, amount: 0.6) : mix(cover, toward: .white, amount: 0.84)
+            })
+    }
+
+    /// 히어로 바탕 위 글자(책 제목, 앱 이름). 라이트는 표지 색을 45%로 어둡게, 다크는 흰색 쪽으로 88%.
+    public static func heroInk(at index: Int) -> Color {
+        Color(
+            uiColor: dynamic(index) { cover, isDark in
+                isDark ? mix(cover, toward: .white, amount: 0.88) : mix(cover, toward: .black, amount: 0.55)
+            })
+    }
+
+    /// 히어로 바탕 위 흐린 글자(문장 수). 라이트는 표지 색을 70%로, 다크는 흰색 쪽으로 65%.
+    public static func heroInkSecondary(at index: Int) -> Color {
+        Color(
+            uiColor: dynamic(index) { cover, isDark in
+                isDark ? mix(cover, toward: .white, amount: 0.65) : mix(cover, toward: .black, amount: 0.3)
+            })
+    }
+
+    /// 화면 모드에 맞춰 푼 표지 색으로 새 색을 만든다.
+    private static func dynamic(_ index: Int, _ make: @escaping @Sendable (UIColor, Bool) -> UIColor) -> UIColor {
+        UIColor { traits in
+            make(uiColor(at: index).resolvedColor(with: traits), traits.userInterfaceStyle == .dark)
+        }
+    }
+
+    /// `color`를 `target` 쪽으로 `amount`(0~1)만큼 섞는다.
+    static func mix(_ color: UIColor, toward target: UIColor, amount: CGFloat) -> UIColor {
+        var r1: CGFloat = 0
+        var g1: CGFloat = 0
+        var b1: CGFloat = 0
+        var a1: CGFloat = 0
+        var r2: CGFloat = 0
+        var g2: CGFloat = 0
+        var b2: CGFloat = 0
+        var a2: CGFloat = 0
+        color.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        target.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(
+            red: r1 + (r2 - r1) * amount, green: g1 + (g2 - g1) * amount, blue: b1 + (b2 - b1) * amount, alpha: 1)
+    }
 }
 
 /// WCAG 2 대비 비율.

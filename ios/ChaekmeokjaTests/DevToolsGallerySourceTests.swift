@@ -11,13 +11,14 @@ struct DevToolsGallerySourceTests {
         .deletingLastPathComponent()  // ios
 
     @Test(
-        "SEO-250 V8 서재 LibraryView.swift 주석 밖 코드 → ComponentGallery 0번, topBarLeading 0번(왼쪽 위 비어 있음). 대조군: 가이드 버튼 openGuide() 1번 이상 그대로"
+        "SEO-250 V8 서재 LibraryView.swift 주석 밖 코드 → ComponentGallery 0번, topBarLeading 1번(왼쪽 위는 앱 이름 AppWordmark만). 대조군: 가이드 버튼 openGuide() 1번 이상 그대로"
     )
     func libraryHasNoGalleryButton() throws {
         let code = try Self.codeWithoutComments("Chaekmeokja/Features/Library/LibraryView.swift")
 
         #expect(Self.count("ComponentGallery", in: code) == 0)
-        #expect(Self.count("topBarLeading", in: code) == 0)
+        #expect(Self.count("topBarLeading", in: code) == 1)
+        #expect(Self.count("AppWordmark(", in: code) == 1)
         #expect(Self.count("model.openGuide()", in: code) >= 1)
     }
 

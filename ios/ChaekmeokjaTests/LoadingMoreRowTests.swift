@@ -151,55 +151,6 @@ struct LoadingMoreRowTests {
     }
 
     @Test(
-        "SEO-231 V1 서재 다 읽은 책 펼침 뒤 끝, cursor=c1 다음 쪽을 받는 동안 → isLoadingMoreFinished true, 받은 뒤 false, 25권. 대조군: expandFinishedBooks() 첫 쪽 받는 중 → false",
-        .timeLimit(.minutes(1))
-    )
-    func libraryFinishedLoadingMore() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let firstGate = UploadGate()
-        let nextGate = UploadGate()
-        let api = GatedBookListAPI(
-            base: FakeBookListAPI(finished: [
-                BookPage(items: BookListFixtures.books(from: 101, count: 20), nextCursor: "c1"),
-                BookPage(items: BookListFixtures.books(from: 121, count: 5), nextCursor: nil),
-            ]),
-            status: .finished, firstPage: firstGate, nextPage: nextGate
-        )
-        let model = LibraryModel(
-            libraryAPI: FakeLibraryAPI(
-                .success(
-                    BookListFixtures.library(
-                        readingBooks: BookListFixtures.books(from: 1, count: 1), readingBookTotal: 1,
-                        finishedBookCount: 25))),
-            cache: LibraryCache(directory: directory.url),
-            userID: LibraryFixtures.userA,
-            store: DataStore(booksAPI: api)
-        )
-        await model.onAppear()
-        #expect(model.isLoadingMoreFinished == false)
-
-        // 대조군: 펼쳐 첫 쪽을 받는 중
-        let expanding = Task { await model.expandFinishedBooks() }
-        await firstGate.arrival()
-        #expect(model.isLoadingMoreFinished == false)
-        firstGate.open()
-        await expanding.value
-        try #require(model.finishedBooks.count == 20)
-
-        let loading = Task { await model.loadMoreFinishedBooks() }
-        await nextGate.arrival()
-
-        #expect(model.isLoadingMoreFinished == true)
-
-        nextGate.open()
-        await loading.value
-
-        #expect(model.isLoadingMoreFinished == false)
-        #expect(model.finishedBooks.count == 25)
-    }
-
-    @Test(
         "SEO-231 V1 책별 해보기 목록(bookId bk_1) 끝 줄이 보여 cursor=c1을 받는 동안 → isLoadingMore true, 받은 뒤 false, 25줄. 대조군: 첫 쪽 받는 중 false / nextCursor null → false",
         .timeLimit(.minutes(1))
     )

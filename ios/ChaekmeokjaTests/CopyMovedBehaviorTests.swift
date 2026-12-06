@@ -10,64 +10,6 @@ import Testing
 @MainActor
 struct CopyMovedBehaviorTests {
     @Test(
-        "SEO-161 V10 (LIB-01 V10) readingBooks 20권, readingBookTotal 25 → \"5권 더 보기\", 누르면 nextCursor null까지 받아 25권 / 접기 → 20권, GET /books 0번 더, LibraryView에 .libraryCollapse 1번 이상. 대조군: readingBookTotal 20 → 버튼 없음, GET 0번"
-    )
-    func readingBooksExpandAndCollapse() async throws {
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let firstTwenty = BookListFixtures.books(from: 1, count: 20)
-        let harness = BookListHarness(
-            library: BookListFixtures.library(readingBooks: firstTwenty, readingBookTotal: 25),
-            booksAPI: FakeBookListAPI(reading: [
-                BookPage(items: Array(firstTwenty.prefix(10)), nextCursor: "r1"),
-                BookPage(items: Array(firstTwenty.suffix(10)), nextCursor: "r2"),
-                BookPage(items: BookListFixtures.books(from: 21, count: 5), nextCursor: nil),
-            ]),
-            directory: directory.url
-        )
-
-        await harness.model.onAppear()
-
-        #expect(harness.model.allReadingBooksText == "5권 더 보기")
-        #expect(harness.model.showsAllReadingBooks == false)
-        #expect(harness.model.coverBooks.count == 20)
-        #expect(harness.booksAPI.calls.isEmpty)
-
-        await harness.model.showAllReadingBooks()
-
-        let calls = harness.booksAPI.calls
-        #expect(calls.count == 3)
-        #expect(calls.allSatisfy { $0.status == .reading })
-        #expect(calls.map(\.cursor) == [nil, "r1", "r2"])
-        #expect(harness.model.showsAllReadingBooks == true)
-        #expect(harness.model.coverBooks.map(\.id) == BookListFixtures.books(from: 1, count: 25).map(\.id))
-
-        harness.model.hideAllReadingBooks()
-
-        #expect(harness.model.showsAllReadingBooks == false)
-        #expect(harness.model.coverBooks.map(\.id) == firstTwenty.map(\.id))
-        #expect(harness.booksAPI.calls.count == 3)
-        #expect(harness.model.allReadingBooksText == "5권 더 보기")
-
-        let view = try MovedCopy.code("Chaekmeokja/Features/Library/LibraryView.swift")
-        #expect(MovedCopy.count(of: "String(localized: .libraryCollapse)", in: view) >= 1)
-
-        // 대조군: 받은 수와 전체 수가 같음
-        let controlDirectory = TestDirectory()
-        defer { controlDirectory.tearDown() }
-        let control = BookListHarness(
-            library: BookListFixtures.library(readingBooks: firstTwenty, readingBookTotal: 20),
-            booksAPI: FakeBookListAPI(),
-            directory: controlDirectory.url
-        )
-
-        await control.model.onAppear()
-
-        #expect(control.model.allReadingBooksText == nil)
-        #expect(control.booksAPI.calls.count == 0)
-    }
-
-    @Test(
         "SEO-161 V11 (LIB-04 V11) 기록 5개(3개 보임) → \"기록 2개 더 보기\" / 누르면 5개 / 접기 → ses_1~ses_3, \"기록 2개 더 보기\" 다시 보임, BookDetailView에 .bookDetailCollapse 1번 이상"
     )
     func sessionsExpandAndCollapse() async throws {
@@ -148,52 +90,6 @@ struct CopyMovedBehaviorTests {
             """
         let gatedHeads = MovedCopy.enclosingHeads(ofFirstLineContaining: "role: .close", in: gated)
         #expect(gatedHeads.contains(where: MovedCopy.isBranchHead))
-    }
-
-    @Test(
-        "SEO-161 V13 (LIB-08 V13) FirstBookSection에 TextField 1번, \"저자\" 0번, .autocorrectionDisabled() 1번, Button( 은 .libraryStartDuplicate 하나, .onSubmit 1번이고 그 안에 tapStartButton(). 대조군: 제목 \"\" → tapStartButton() 뒤 POST /books 0번"
-    )
-    func firstBookSectionHasTitleFieldOnly() async throws {
-        let view = try MovedCopy.code("Chaekmeokja/Features/Library/LibraryView.swift")
-        let section = try MovedCopy.structBody(named: "FirstBookSection", in: view)
-        let symbols = try MovedCopy.symbolValues()
-
-        #expect(MovedCopy.count(of: "TextField", in: section) == 1)
-        #expect(MovedCopy.shownCount(of: "저자", in: section, symbols: symbols) == 0)
-        #expect(MovedCopy.count(of: ".autocorrectionDisabled()", in: section) == 1)
-        // 대조군: 같은 셈이 책 추가 화면의 저자 칸은 찾는다.
-        let bookAdd = try MovedCopy.code("Chaekmeokja/Features/Library/BookAddView.swift")
-        #expect(MovedCopy.shownCount(of: "저자", in: bookAdd, symbols: symbols) >= 1)
-
-        let buttons = MovedCopy.standaloneRanges(of: "Button(", in: section)
-        #expect(buttons.count == 1)
-        #expect(MovedCopy.standaloneRanges(of: "Button {", in: section).isEmpty)
-        let buttonStart = try #require(buttons.first)
-        let button = MovedCopy.viewExpression(from: buttonStart.lowerBound, in: section)
-        #expect(button.contains("String(localized: .libraryStartDuplicate)"), "Button 식: \(button)")
-
-        #expect(MovedCopy.count(of: ".onSubmit", in: section) == 1)
-        let submit = try #require(MovedCopy.block(after: ".onSubmit", in: section))
-        #expect(submit.contains("tapStartButton()"), "onSubmit 식: \(submit)")
-
-        // 대조군: 제목이 비면 이동 키나 버튼으로도 POST /books가 가지 않는다.
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let bookAddAPI = FakeBookAddAPI(.success(StartModeFixtures.newBook))
-        let harness = FirstBookHarness(
-            libraryAPI: FakeLibraryAPI(.success(FirstBookFixtures.noBooks)),
-            bookAddAPI: bookAddAPI,
-            directory: directory.url
-        )
-        await harness.model.onAppear()
-        try #require(harness.model.showsFirstBookCard)
-
-        harness.model.firstBook.title = ""
-        await harness.model.tapStartButton()
-        await BookPickerWaiting.settle()
-
-        #expect(bookAddAPI.callCount == 0)
-        #expect(harness.sessionStartAPI.callCount == 0)
     }
 
     @Test(

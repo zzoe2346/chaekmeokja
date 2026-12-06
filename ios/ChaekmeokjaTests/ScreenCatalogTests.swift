@@ -85,7 +85,7 @@ struct ScreenCatalogTests {
         #expect(library.state == .empty)
         await library.open()
         #expect(library.appModel.state == .main)
-        #expect(library.appModel.selectedTab == .library)
+        #expect(library.appModel.selectedTab == .home)
         let books = try await library.appModel.libraryAPI.library()
         #expect(books.readingBooks.isEmpty)
 

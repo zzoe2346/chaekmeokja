@@ -13,16 +13,16 @@ struct ErrorCodeTableTests {
     private static let retryLater = "잠시 뒤에 다시 해 주세요"
 
     @Test(
-        "SEO-174 V1 ErrorCode.java의 상수 28개 → ServerErrorCode가 rawValue마다 있고 allCases 28개, 이름 집합이 같음. 대조군: 서버에 없는 옛 코드 INTERNAL 뒤 _ERROR와 FAKE_UNKNOWN_CODE는 nil"
+        "SEO-174 V1 ErrorCode.java의 상수 29개 → ServerErrorCode가 rawValue마다 있고 allCases 29개, 이름 집합이 같음. 대조군: 서버에 없는 옛 코드 INTERNAL 뒤 _ERROR와 FAKE_UNKNOWN_CODE는 nil"
     )
     func everyServerCodeHasCase() throws {
         let names = try Self.serverCodeNames()
 
-        #expect(names.count == 28)
+        #expect(names.count == 29)
         for name in names {
             #expect(ServerErrorCode(rawValue: name) != nil, "\(name)")
         }
-        #expect(ServerErrorCode.allCases.count == 28)
+        #expect(ServerErrorCode.allCases.count == 29)
         #expect(Set(ServerErrorCode.allCases.map(\.rawValue)) == Set(names))
 
         // 대조군: 서버에 없는 코드 글자는 표에 없다. 아래 글자는 테스트 폴더에 그대로 두지 않으려고 이어 붙인다.
@@ -31,7 +31,7 @@ struct ErrorCodeTableTests {
     }
 
     @Test(
-        "SEO-174 V2 코드 28개와 화면 칸 없음·각 화면 칸마다 표 entry → text면 빈 문구가 아니고 서버 문구도 아님, VALIDATION_FAILED는 text 입력한 내용을 확인해 주세요"
+        "SEO-174 V2 코드 29개와 화면 칸 없음·각 화면 칸마다 표 entry → text면 빈 문구가 아니고 서버 문구도 아님, VALIDATION_FAILED는 text 입력한 내용을 확인해 주세요"
     )
     func everyEntryIsAppText() throws {
         let screens: [ErrorText.Screen?] = [nil] + ErrorText.Screen.allCases.map { $0 }
@@ -52,7 +52,7 @@ struct ErrorCodeTableTests {
     }
 
     @Test(
-        "SEO-174 V3 코드 28개 각각 서버 message 테스트용 서버 문구로 message(for:) → 동작·화면 칸이 있든 없든 서버 문구가 아님, 422 VALIDATION_FAILED는 입력한 내용을 확인해 주세요"
+        "SEO-174 V3 코드 29개 각각 서버 message 테스트용 서버 문구로 message(for:) → 동작·화면 칸이 있든 없든 서버 문구가 아님, 422 VALIDATION_FAILED는 입력한 내용을 확인해 주세요"
     )
     func messageNeverShowsServerText() {
         let screens: [ErrorText.Screen?] = [nil] + ErrorText.Screen.allCases.map { $0 }

@@ -1,3 +1,4 @@
+import APIClient
 import DesignSystem
 import SwiftUI
 
@@ -23,15 +24,34 @@ struct BookAddView: View {
     private var form: some View {
         Form {
             Section {
-                TextField(String(localized: .libraryAddTitlePlaceholder), text: $model.title)
-                    // 책 제목은 사전에 없는 낱말이 많다. "Yesy"를 "Yes"로 고치지 않는다(QA13-12).
-                    .autocorrectionDisabled()
-                    .focused($isTitleFocused)
+                HStack(spacing: DSSpacing.s3) {
+                    TextField(String(localized: .libraryAddTitlePlaceholder), text: $model.title)
+                        // 책 제목은 사전에 없는 낱말이 많다. "Yesy"를 "Yes"로 고치지 않는다(QA13-12).
+                        .autocorrectionDisabled()
+                        .focused($isTitleFocused)
+                        // 키보드 "검색"도 검색 버튼과 같다. 글자를 칠 때마다 찾지 않는다.
+                        .submitLabel(model.isSearchEnabled ? .search : .done)
+                        .onSubmit { Task { await model.search() } }
+                    // 검색에서 고른 책은 제목 옆에 작은 표지를 보인다.
+                    if let picked = model.picked {
+                        BookCover(
+                            .s, title: picked.title, paletteIndex: BookCoverPalette.index(for: picked.id),
+                            imageURL: picked.coverUrl)
+                    } else if let search = model.bookSearch {
+                        BookSearchButton(search: search, query: model.title) {
+                            Task { await model.search() }
+                        }
+                    }
+                }
             } header: {
                 Text(.libraryAddTitleHeader)
             } footer: {
                 // 제목 아래 글자 수. 상한은 app-config `bookTitleMaxLength`(SEO-231).
                 EditFieldFooter(error: nil, counter: model.titleCounterText, isOverLimit: model.isTitleOverLimit)
+            }
+            if let search = model.bookSearch {
+                // 책 검색 결과. 고르면 제목과 저자를 채우고 표지를 함께 넣는다.
+                BookSearchResults(search: search) { model.pick($0) }
             }
             if let duplicate = model.duplicateBook {
                 // 같은 책: 그 책 줄(누르면 책 보기)과 꽉 찬 캡슐. 아래 주 버튼은 꺼진다(SEO-231).

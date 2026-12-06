@@ -18,7 +18,7 @@ struct ScreenLaunchTests {
 
         #expect(launch.content == .root)
         #expect(launch.appModel.state == .main)
-        #expect(launch.appModel.selectedTab == .library)
+        #expect(launch.appModel.selectedTab == .home)
         let library = try await launch.appModel.libraryAPI.library()
         #expect(!library.readingBooks.isEmpty)
         #expect(library.readingBookTotal > 0)
@@ -45,6 +45,9 @@ struct ScreenLaunchTests {
             #expect(model.state == .launchFailed)
         case .library:
             #expect(model.state == .main)
+            #expect(model.selectedTab == .home)
+        case .shelf:
+            #expect(model.state == .main)
             #expect(model.selectedTab == .library)
         case .highlights:
             #expect(model.state == .main)
@@ -56,6 +59,11 @@ struct ScreenLaunchTests {
             #expect(model.selectedTab == .actions)
             let page = try await model.actionsAPI.list(status: .todo, bookId: nil, cursor: nil, limit: 20)
             #expect(!page.items.isEmpty)
+        case .stats:
+            #expect(model.state == .main)
+            #expect(model.selectedTab == .stats)
+            let stats = try await model.statsAPI.monthlyStats(month: nil)
+            #expect(stats.readDays > 0)
         case .book:
             let route = try #require(launch.content.route)
             #expect(route.screen == .book)

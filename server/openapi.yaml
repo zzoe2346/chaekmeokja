@@ -307,6 +307,32 @@ paths:
       - bearerAuth: []
       tags:
       - book-controller
+  /books/search:
+    get:
+      operationId: bookSearch
+      parameters:
+      - in: query
+        name: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookSearchResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - book-controller
   /books/{bookId}:
     delete:
       operationId: bookDelete
@@ -1246,6 +1272,32 @@ paths:
       - bearerAuth: []
       tags:
       - action-suggestion-controller
+  /stats/monthly:
+    get:
+      operationId: statsMonthly
+      parameters:
+      - in: query
+        name: month
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyStats"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - stats-controller
 components:
   schemas:
     AcceptedSuggestion:
@@ -1338,6 +1390,12 @@ components:
       properties:
         author:
           type: string
+        coverUrl:
+          type: string
+        isbn:
+          type: string
+        publisher:
+          type: string
         title:
           type: string
     AgreementRequest:
@@ -1365,6 +1423,8 @@ components:
       properties:
         agreements:
           $ref: "#/components/schemas/AppConfigResponseAgreements"
+        bookSearchEnabled:
+          type: boolean
         latestVersion:
           type: string
         minSupportedVersion:
@@ -1486,6 +1546,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -1499,6 +1561,8 @@ components:
           - string
           - "null"
           format: date-time
+        publisher:
+          type: string
         sessionTotal:
           type: integer
           format: int64
@@ -1551,6 +1615,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -1575,6 +1641,33 @@ components:
       - id
       - lastReadAt
       - status
+      - title
+    BookSearchResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookSearchResponseItem"
+      required:
+      - items
+    BookSearchResponseItem:
+      type: object
+      properties:
+        authors:
+          type: array
+          items:
+            type: string
+        coverUrl:
+          type: string
+        isbn:
+          type: string
+        publisher:
+          type: string
+        title:
+          type: string
+      required:
+      - authors
       - title
     ClientOcr:
       type: object
@@ -2149,6 +2242,8 @@ components:
           type:
           - string
           - "null"
+        coverUrl:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -2344,6 +2439,123 @@ components:
       - reviewEnabled
       - reviewTime
       - timeZone
+    MonthlyStats:
+      type: object
+      properties:
+        bookCount:
+          type: integer
+          format: int32
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStatsBookLine"
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStatsDay"
+        daysInMonth:
+          type: integer
+          format: int32
+        feelings:
+          type: array
+          items:
+            type: integer
+            format: int32
+        longestStreak:
+          type: integer
+          format: int32
+        month:
+          type: string
+        nextMonth:
+          type:
+          - string
+          - "null"
+        previousMonth:
+          type:
+          - string
+          - "null"
+        readDays:
+          type: integer
+          format: int32
+        readSeconds:
+          type: integer
+          format: int64
+        sentenceCount:
+          type: integer
+          format: int32
+        sessionCount:
+          type: integer
+          format: int32
+        timeOfDay:
+          $ref: "#/components/schemas/MonthlyStatsTimeOfDay"
+        timeZone:
+          type: string
+      required:
+      - bookCount
+      - books
+      - days
+      - daysInMonth
+      - feelings
+      - longestStreak
+      - month
+      - nextMonth
+      - previousMonth
+      - readDays
+      - readSeconds
+      - sentenceCount
+      - sessionCount
+      - timeOfDay
+      - timeZone
+    MonthlyStatsBookLine:
+      type: object
+      properties:
+        id:
+          type: string
+        sentences:
+          type: integer
+          format: int32
+        title:
+          type: string
+      required:
+      - id
+      - sentences
+      - title
+    MonthlyStatsDay:
+      type: object
+      properties:
+        day:
+          type: integer
+          format: int32
+        readSeconds:
+          type: integer
+          format: int64
+        sentences:
+          type: integer
+          format: int32
+      required:
+      - day
+      - readSeconds
+      - sentences
+    MonthlyStatsTimeOfDay:
+      type: object
+      properties:
+        afternoon:
+          type: integer
+          format: int64
+        evening:
+          type: integer
+          format: int64
+        morning:
+          type: integer
+          format: int64
+        night:
+          type: integer
+          format: int64
+      required:
+      - afternoon
+      - evening
+      - morning
+      - night
     PhotoImage:
       type: object
       properties:
