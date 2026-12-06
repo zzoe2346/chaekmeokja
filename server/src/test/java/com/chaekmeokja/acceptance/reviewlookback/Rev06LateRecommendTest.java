@@ -82,6 +82,30 @@ class Rev06LateRecommendTest extends AcceptanceTest {
 	}
 
 	@Test
+	@DisplayName("LATE-REC 독서를 마치기 전(open) 세션의 ready 사진에 받기 → 200 pending, rank_photo 1개, 조회 pending·pollAfterMs 2000. 대조: 마친 뒤 되짚어 보기(reviewing)에서도 같은 사진은 pending, 작업 그대로 1개")
+	void requestRecommendationWhileReading() {
+		TestUser user = signUp();
+		String sessionId = ReviewSetup.startSession(user);
+		String photoId = ReviewSetup.registerPhoto(user, sessionId, 1);
+		new WorkerResults(dataSource).finish(photoId, "ready", unrankedStandard());
+
+		JsonNode requested = expectJson(request(user, sessionId, photoId), 200);
+
+		assertThat(requested.get("recommendation").asString()).isEqualTo("pending");
+		assertThat(rankJobs(photoId)).isEqualTo(1);
+		JsonNode pending = ReviewRequests.review(user, sessionId);
+		assertThat(pending.get("status").asString()).isEqualTo("open");
+		assertThat(ReviewRequests.photo(pending, photoId).get("recommendation").asString()).isEqualTo("pending");
+		assertThat(pending.get("pollAfterMs").asInt()).isEqualTo(2000);
+
+		ReviewSetup.endSession(user, sessionId);
+
+		JsonNode afterEnd = expectJson(request(user, sessionId, photoId), 200);
+		assertThat(afterEnd.get("recommendation").asString()).isEqualTo("pending");
+		assertThat(rankJobs(photoId)).isEqualTo(1);
+	}
+
+	@Test
 	@DisplayName("LATE-REC 같은 사진에 받기 동시 다섯 번 → 모두 200 pending, rank_photo 작업 1개")
 	void concurrentRequestsMakeOneJob() {
 		TestUser user = signUp();
