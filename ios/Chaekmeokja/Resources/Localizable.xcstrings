@@ -2784,17 +2784,6 @@
         }
       }
     },
-    "finishShare.storeBadge" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store에서 다운로드하기"
-          }
-        }
-      }
-    },
     "finishShare.storeSearch" : {
       "extractionState" : "manual",
       "localizations" : {

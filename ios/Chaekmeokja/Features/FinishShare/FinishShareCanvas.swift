@@ -312,12 +312,6 @@ struct ShareOutro: View {
                     .dsShareText(.outroSearch)
                     .foregroundStyle(DSShareColor.onDarkSecondary)
                     .motion(clock.show(0.4))
-                Image("AppStoreBadge")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: DSShareLayout.outroBadgeHeight)
-                    .accessibilityLabel(String(localized: .finishShareStoreBadge))
-                    .motion(clock.show(0.5))
             }
         }
         .frame(width: DSShareLayout.width, height: DSShareLayout.height)

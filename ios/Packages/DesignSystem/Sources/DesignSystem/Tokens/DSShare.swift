@@ -180,10 +180,8 @@ public enum DSShareLayout {
     /// 끝 장면 앱 아이콘 한 변과 모서리.
     public static let outroIcon: CGFloat = 84
     public static let outroIconRadius: CGFloat = 19
-    /// 끝 장면 줄 사이(아이콘, 앱 이름, 검색 안내, 배지).
+    /// 끝 장면 줄 사이(아이콘, 앱 이름, 검색 안내).
     public static let outroGap: CGFloat = 14
-    /// 끝 장면 공식 App Store 배지 높이(배지 지침의 최소 높이 이상).
-    public static let outroBadgeHeight: CGFloat = 40
     /// 별 사이.
     public static let starGap: CGFloat = 2
     /// 숫자 칸 사이.
