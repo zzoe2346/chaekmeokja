@@ -31,7 +31,8 @@ struct BookDetailView: View {
                 onBookChanged: { [bookChanged] in bookChanged() },
                 onDeleted: { [id, bookDeleted] in bookDeleted(id) },
                 sessionStartAPI: appModel.sessionStartAPI,
-                presentSession: { [appModel] in appModel.presentSession($0) }
+                presentSession: { [appModel] in appModel.presentSession($0) },
+                bookSearchAPI: appModel.bookSearch
             )
         }
     }
@@ -309,7 +310,8 @@ private struct BookDetailContent: View {
             title: model.title,
             author: model.authorText,
             paletteIndex: model.headerPaletteIndex,
-            status: StatusChip(model.statusChipText)
+            status: StatusChip(model.statusChipText),
+            coverURL: model.book?.coverUrl
         )
     }
 }

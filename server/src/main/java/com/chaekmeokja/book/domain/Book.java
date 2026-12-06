@@ -74,6 +74,14 @@ public class Book {
 		this.updatedAt = now;
 	}
 
+	/** 책 찾기에서 고른 책의 표지 주소·ISBN·출판사로 바꾼다. 값은 부르는 쪽이 검사한 것이고 {@code null}은 지운다 */
+	public void changeCatalog(String coverUrl, String isbn, String publisher, Instant now) {
+		this.coverUrl = coverUrl;
+		this.isbn = isbn;
+		this.publisher = publisher;
+		this.updatedAt = now;
+	}
+
 	/** 다 읽음(LIB-05). 이미 다 읽은 책이어도 된다 */
 	public void finish(Instant now) {
 		changeStatus(BookStatus.FINISHED, now);

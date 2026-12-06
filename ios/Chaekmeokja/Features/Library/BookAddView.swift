@@ -29,11 +29,18 @@ struct BookAddView: View {
                         // 책 제목은 사전에 없는 낱말이 많다. "Yesy"를 "Yes"로 고치지 않는다(QA13-12).
                         .autocorrectionDisabled()
                         .focused($isTitleFocused)
+                        // 키보드 "검색"도 검색 버튼과 같다. 글자를 칠 때마다 찾지 않는다.
+                        .submitLabel(model.isSearchEnabled ? .search : .done)
+                        .onSubmit { Task { await model.search() } }
                     // 검색에서 고른 책은 제목 옆에 작은 표지를 보인다.
                     if let picked = model.picked {
                         BookCover(
                             .s, title: picked.title, paletteIndex: BookCoverPalette.index(for: picked.id),
                             imageURL: picked.coverUrl)
+                    } else if let search = model.bookSearch {
+                        BookSearchButton(search: search, query: model.title) {
+                            Task { await model.search() }
+                        }
                     }
                 }
             } header: {
@@ -42,18 +49,9 @@ struct BookAddView: View {
                 // 제목 아래 글자 수. 상한은 app-config `bookTitleMaxLength`(SEO-231).
                 EditFieldFooter(error: nil, counter: model.titleCounterText, isOverLimit: model.isTitleOverLimit)
             }
-            if !model.searchResults.isEmpty {
+            if let search = model.bookSearch {
                 // 책 검색 결과. 고르면 제목과 저자를 채우고 표지를 함께 넣는다.
-                Section(String(localized: .libraryAddSearchHeader)) {
-                    ForEach(model.searchResults) { book in
-                        Button {
-                            model.pick(book)
-                        } label: {
-                            FoundBookRow(book: book)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                BookSearchResults(search: search) { model.pick($0) }
             }
             if let duplicate = model.duplicateBook {
                 // 같은 책: 그 책 줄(누르면 책 보기)과 꽉 찬 캡슐. 아래 주 버튼은 꺼진다(SEO-231).
@@ -136,46 +134,5 @@ struct BookAddView: View {
         .interactiveDismissDisabled(model.isDirty)
         // 열면 제목 칸에 커서.
         .onAppear { isTitleFocused = true }
-        // 글자를 멈추고 잠시 뒤 찾는다. 더 치면 앞 검색은 취소된다.
-        .task(id: model.title) {
-            guard model.isSearchEnabled else { return }
-            try? await Task.sleep(for: Self.searchDelay)
-            guard !Task.isCancelled else { return }
-            await model.search()
-        }
-    }
-
-    /// 검색 전 기다림. 한 글자마다 서버를 부르지 않는다.
-    private static let searchDelay: Duration = .milliseconds(350)
-}
-
-/// 책 검색 결과 한 줄: 작은 표지, 제목, 저자와 출판사.
-private struct FoundBookRow: View {
-    let book: FoundBook
-
-    var body: some View {
-        HStack(spacing: DSSpacing.s3) {
-            BookCover(
-                .s, title: book.title, paletteIndex: BookCoverPalette.index(for: book.id), imageURL: book.coverUrl)
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(book.title)
-                    .dsTextStyle(.itemTitle)
-                    .foregroundStyle(DSColor.ink)
-                    .lineLimit(2)
-                if !byline.isEmpty {
-                    Text(byline)
-                        .dsTextStyle(.note)
-                        .foregroundStyle(DSColor.inkSecondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(Rectangle())
-    }
-
-    private var byline: String {
-        ([book.authors.joined(separator: ", ")] + [book.publisher ?? ""]).filter { !$0.isEmpty }.joined(
-            separator: "  ")
     }
 }

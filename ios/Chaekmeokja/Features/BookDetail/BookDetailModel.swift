@@ -69,8 +69,15 @@ final class BookDetailModel {
 
     /// 고치기 시트.
     var isEditSheetPresented = false
-    var editTitle = ""
+    var editTitle = "" {
+        // 고른 책의 제목을 고치면 다른 책이다. 고른 표지를 버린다.
+        didSet { if let editPicked, editTitle != editPicked.title { self.editPicked = nil } }
+    }
     var editAuthor = ""
+    /// 책 찾기. nil이면(app-config `bookSearchEnabled`가 꺼짐) 제목과 저자만 고친다.
+    let editSearch: BookSearchModel?
+    /// 고치기 시트에서 책 찾기로 고른 책. 저장하면 표지 주소·ISBN·출판사를 함께 바꾼다.
+    private(set) var editPicked: FoundBook?
     private(set) var isSaving = false
     /// 409 `BOOK_DUPLICATE`면 제목 아래 "이미 서재에 있는 책이에요".
     private(set) var editTitleError: String?
@@ -133,8 +140,10 @@ final class BookDetailModel {
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
-        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in }
+        presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        bookSearchAPI: (any BookSearchAPI)? = nil
     ) {
+        self.editSearch = bookSearchAPI.map(BookSearchModel.init(api:))
         self.id = id
         self.store = store
         self.titleMaxLength = titleMaxLength
@@ -426,7 +435,8 @@ final class BookDetailModel {
     /// 고치기라서 제목이나 저자 중 하나는 처음 값과 달라야 한다.
     var canSaveEdit: Bool {
         guard isEditSheetPresented, !isBusy, !trimmedEditTitle.isEmpty else { return false }
-        guard trimmedEditTitle != initialEditTitle || trimmedEditAuthor != initialEditAuthor else { return false }
+        guard editPicked != nil || trimmedEditTitle != initialEditTitle || trimmedEditAuthor != initialEditAuthor
+        else { return false }
         if let titleMaxLength, trimmedEditTitle.count > titleMaxLength { return false }
         if let authorMaxLength, trimmedEditAuthor.count > authorMaxLength { return false }
         return true
@@ -456,14 +466,32 @@ final class BookDetailModel {
         initialEditAuthor = editAuthor.trimmingCharacters(in: .whitespacesAndNewlines)
         editTitleError = nil
         editError = nil
+        editPicked = nil
+        editSearch?.clear()
         isEditSheetPresented = true
+    }
+
+    /// 고치기 시트 제목 칸 옆 표지. 고른 책이 있으면 그 표지, 없으면 지금 표지.
+    var editCoverURL: URL? { editPicked?.coverUrl ?? (editPicked == nil ? book?.coverUrl : nil) }
+
+    /// 고치기 시트의 검색 버튼(키보드 검색). 제목 칸의 말로 찾는다.
+    func searchForEdit() async {
+        await editSearch?.search(editTitle)
+    }
+
+    /// 고치기 시트에서 찾은 책을 고른다. 제목과 저자를 채우고, 저장하면 표지도 바뀐다.
+    func pickForEdit(_ found: FoundBook) {
+        editPicked = found
+        editTitle = found.title
+        editAuthor = found.authors.joined(separator: ", ")
+        editSearch?.clear()
     }
 
     func cancelEditing() {
         isEditSheetPresented = false
     }
 
-    /// `PATCH {title, author}`. 저자가 비면 `author: null`로 지운다.
+    /// `PATCH {title, author}`. 저자가 비면 `author: null`로 지운다. 찾은 책을 골랐으면 표지 칸도 함께 보낸다.
     func saveEdit() async {
         guard canSaveEdit else { return }
         let author: BookAuthorChange = trimmedEditAuthor.isEmpty ? .clear : .set(trimmedEditAuthor)
@@ -473,7 +501,8 @@ final class BookDetailModel {
         defer { isSaving = false }
         do {
             // 응답으로 `DataStore`를 고쳐 서재와 내 문장의 책 제목이 다시 받지 않고 바뀐다.
-            _ = try await store.updateBook(id: id, title: trimmedEditTitle, author: author, status: nil)
+            _ = try await store.updateBook(
+                id: id, title: trimmedEditTitle, author: author, status: nil, found: editPicked)
             isEditSheetPresented = false
             statusError = nil
             deleteError = nil

@@ -14,7 +14,7 @@ struct BookSearchAddTests {
         coverUrl: URL(string: "https://search1.kakaocdn.net/thumb/demian.jpg"))
 
     @Test(
-        "제목 \"데미안\" → 검색 1번, 결과 고름 → 제목 \"데미안\", 저자 \"헤르만 헤세\", 추가 본문에 ISBN·표지. 대조군: 한 글자는 검색 안 함"
+        "제목 \"데미안\" 검색 누름 → 검색 1번, 결과 고름 → 제목·저자 채움, 추가 본문에 ISBN·표지. 대조군: 누르기 전 0번, 같은 말 다시 눌러도 1번"
     )
     func pickFillsAndSendsCover() async throws {
         let search = FakeBookSearchAPI(.success([Self.found]))
@@ -22,16 +22,17 @@ struct BookSearchAddTests {
         let model = BookAddModel(
             bookAddAPI: add, titleMaxLength: 100, authorMaxLength: 100, bookSearchAPI: search)
 
-        // 대조군
-        model.title = "데"
-        await model.search()
-        #expect(search.queries == [])
-        #expect(model.searchResults == [])
-
+        // 대조군: 글자를 쳐도 누르기 전에는 부르지 않는다.
         model.title = "데미안"
+        #expect(search.queries == [])
+
         await model.search()
         #expect(search.queries == ["데미안"])
         #expect(model.searchResults.map(\.title) == ["데미안"])
+
+        // 대조군: 같은 말을 다시 눌러도 부르지 않는다.
+        await model.search()
+        #expect(search.queries == ["데미안"])
 
         model.pick(Self.found)
         #expect(model.title == "데미안")

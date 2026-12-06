@@ -76,16 +76,40 @@ public protocol BookEditAPI: Sendable {
     /// - Throws: `APIError`. 409 `BOOK_DUPLICATE`, 422, 404
     func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
         -> BookDetail
+    /// 위와 같고, `found`가 있으면 책 찾기에서 고른 책의 표지 주소·ISBN·출판사를 함께 바꾼다(없는 칸은 null로 지운다).
+    func updateBook(
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+    ) async throws -> BookDetail
     /// `DELETE /books/{id}`. 204.
     /// - Throws: `APIError`. 409 `BOOK_HAS_OPEN_SESSION`, 404
     func deleteBook(id: String) async throws
+}
+
+extension BookEditAPI {
+    /// 책 찾기를 모르는 가짜와 옛 구현은 고른 책 정보를 버린다.
+    public func updateBook(
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+    ) async throws -> BookDetail {
+        try await updateBook(id: id, title: title, author: author, status: status)
+    }
 }
 
 extension APIService: BookEditAPI {
     public func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
         -> BookDetail
     {
+        try await updateBook(id: id, title: title, author: author, status: status, found: nil)
+    }
+
+    public func updateBook(
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+    ) async throws -> BookDetail {
         var body: [String: Any] = [:]
+        if let found {
+            body["coverUrl"] = found.coverUrl?.absoluteString ?? NSNull()
+            body["isbn"] = found.isbn ?? NSNull()
+            body["publisher"] = found.publisher ?? NSNull()
+        }
         if let title { body["title"] = title }
         switch author {
         case .keep: break

@@ -1,3 +1,4 @@
+import APIClient
 import DesignSystem
 import SwiftUI
 
@@ -15,13 +16,31 @@ struct BookEditSheet: View {
         _initialAuthor = State(initialValue: model.editAuthor)
     }
 
-    private var isDirty: Bool { model.editTitle != initialTitle || model.editAuthor != initialAuthor }
+    private var isDirty: Bool {
+        model.editPicked != nil || model.editTitle != initialTitle || model.editAuthor != initialAuthor
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: .bookDetailEditTitlePlaceholder), text: $model.editTitle)
+                    HStack(spacing: DSSpacing.s3) {
+                        TextField(String(localized: .bookDetailEditTitlePlaceholder), text: $model.editTitle)
+                            .autocorrectionDisabled()
+                            .submitLabel(model.editSearch == nil ? .done : .search)
+                            .onSubmit { Task { await model.searchForEdit() } }
+                        if let search = model.editSearch {
+                            BookSearchButton(search: search, query: model.editTitle) {
+                                Task { await model.searchForEdit() }
+                            }
+                        }
+                        // 지금 표지, 또는 찾아서 고른 책의 표지.
+                        if model.editSearch != nil {
+                            BookCover(
+                                .s, title: model.editTitle, paletteIndex: BookCoverPalette.index(for: model.id),
+                                imageURL: model.editCoverURL)
+                        }
+                    }
                 } header: {
                     Text(.bookDetailEditTitleHeader)
                 } footer: {
@@ -30,6 +49,10 @@ struct BookEditSheet: View {
                         counter: model.editTitleCounterText,
                         isOverLimit: model.isEditTitleOverLimit
                     )
+                }
+                if let search = model.editSearch {
+                    // 찾은 책. 고르면 제목·저자를 채우고 저장할 때 표지도 바꾼다.
+                    BookSearchResults(search: search) { model.pickForEdit($0) }
                 }
                 Section {
                     TextField(String(localized: .bookDetailEditAuthorPlaceholder), text: $model.editAuthor)

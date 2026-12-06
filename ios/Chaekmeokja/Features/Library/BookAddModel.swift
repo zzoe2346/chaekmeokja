@@ -43,15 +43,12 @@ final class BookAddModel {
         let paletteIndex: Int
     }
 
-    /// 책 검색 결과(제목 칸 아래 목록). 검색을 끄거나 고르면 빈다.
-    private(set) var searchResults: [FoundBook] = []
+    /// 책 찾기. nil이면(app-config `bookSearchEnabled`가 꺼짐) 직접 입력만 한다.
+    let bookSearch: BookSearchModel?
     /// 검색 결과에서 고른 책. 넣을 때 표지 주소, ISBN, 출판사를 함께 보낸다.
     private(set) var picked: FoundBook?
-    /// 마지막으로 검색한 말. 같은 말을 다시 찾지 않는다.
-    private var searchedQuery = ""
 
     private let bookAddAPI: any BookAddAPI
-    private let bookSearchAPI: (any BookSearchAPI)?
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
     private let onAdded: @MainActor () -> Void
@@ -80,7 +77,7 @@ final class BookAddModel {
         onStartFailed: @escaping @MainActor (String) -> Void = { _ in },
         bookSearchAPI: (any BookSearchAPI)? = nil
     ) {
-        self.bookSearchAPI = bookSearchAPI
+        self.bookSearch = bookSearchAPI.map(BookSearchModel.init(api:))
         self.onStartFailed = onStartFailed
         self.mode = mode
         self.sessionStartAPI = sessionStartAPI
@@ -150,29 +147,16 @@ final class BookAddModel {
         }
     }
 
-    /// 검색을 쓰는지. 제목 칸 아래 결과 목록을 그린다.
-    var isSearchEnabled: Bool { bookSearchAPI != nil }
+    /// 검색을 쓰는지. 제목 칸 옆 검색 버튼을 그린다.
+    var isSearchEnabled: Bool { bookSearch != nil }
 
-    /// 제목 칸의 말로 책을 찾는다. 화면이 글자를 멈추고 잠시 뒤 부른다.
-    /// 두 글자 미만이거나 이미 고른 책이면 찾지 않는다. 실패하면 결과를 비우고 직접 입력을 그대로 둔다.
+    /// 제목 칸 아래 검색 결과.
+    var searchResults: [FoundBook] { bookSearch?.results ?? [] }
+
+    /// 검색 버튼(키보드 검색). 제목 칸의 말로 찾는다. 이미 고른 책이면 찾지 않는다.
     func search() async {
-        guard let bookSearchAPI else { return }
-        let query = trimmedTitle
-        guard picked == nil, query.count >= 2 else {
-            searchResults = []
-            searchedQuery = ""
-            return
-        }
-        guard query != searchedQuery else { return }
-        searchedQuery = query
-        do {
-            let found = try await bookSearchAPI.searchBooks(query: query)
-            guard !Task.isCancelled, query == trimmedTitle else { return }
-            searchResults = found
-        } catch {
-            searchResults = []
-            searchedQuery = ""
-        }
+        guard let bookSearch, picked == nil else { return }
+        await bookSearch.search(title)
     }
 
     /// 검색 결과 한 권을 고른다. 제목과 저자를 채우고 목록을 닫는다.
@@ -180,8 +164,7 @@ final class BookAddModel {
         picked = book
         title = book.title
         author = book.authors.joined(separator: ", ")
-        searchResults = []
-        searchedQuery = ""
+        bookSearch?.clear()
     }
 
     /// 고른 책의 표지 주소. 제목 칸 옆 작은 표지에 쓴다.
