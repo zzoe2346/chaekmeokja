@@ -1453,6 +1453,28 @@
         }
       }
     },
+    "bookDetail.edit.publisherHeader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출판사 (선택)"
+          }
+        }
+      }
+    },
+    "bookDetail.edit.publisherPlaceholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출판사"
+          }
+        }
+      }
+    },
     "bookDetail.edit.save" : {
       "extractionState" : "manual",
       "localizations" : {

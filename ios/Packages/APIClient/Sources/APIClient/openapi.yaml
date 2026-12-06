@@ -1504,6 +1504,8 @@ components:
           - string
           - "null"
           format: date-time
+        publisher:
+          type: string
         sessionTotal:
           type: integer
           format: int64

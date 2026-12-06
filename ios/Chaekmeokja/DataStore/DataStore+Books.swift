@@ -68,12 +68,14 @@ extension DataStore {
     /// 번호는 응답이 온 뒤에 받는다(`editHighlight`와 같은 까닭). 응답 전에 시작한 받기가 늦게 와도 덮지 않는다.
     /// - Throws: `APIError`. 409 `BOOK_DUPLICATE`, 422, 404
     func updateBook(
-        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook? = nil
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook? = nil,
+        publisher: BookTextChange = .keep
     ) async throws -> BookDetail {
         let startNumber = nextRequestNumber()
         let api = bookEditAPI
         let updated = try await Task {
-            try await api.updateBook(id: id, title: title, author: author, status: status, found: found)
+            try await api.updateBook(
+                id: id, title: title, author: author, status: status, found: found, publisher: publisher)
         }.value
         // 고치기를 보낸 뒤 로그아웃했으면 쓰지 않는다.
         guard startNumber > clearedNumber else { return updated }

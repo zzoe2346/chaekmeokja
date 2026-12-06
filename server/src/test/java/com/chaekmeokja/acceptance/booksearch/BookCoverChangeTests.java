@@ -99,4 +99,23 @@ class BookCoverChangeTests extends BookSearchTest {
 		expectError(patch(other, bookId, Map.of("coverUrl", NEW_COVER)), 404, "NOT_FOUND");
 	}
 
+	@Test
+	@DisplayName("표지가 있는 책에 publisher만 PATCH → GET /books/{id} publisher 새 값, coverUrl 그대로 / 대조: publisher 빈 문자열이면 publisher 키 없음")
+	void patchPublisherOnly() {
+		TestUser user = signUp();
+		String bookId = addPlain(user, "책");
+		expectJson(patch(user, bookId, Map.of("coverUrl", OLD_COVER)), 200);
+
+		JsonNode changed = expectJson(patch(user, bookId, Map.of("publisher", "민음사")), 200);
+		assertThat(changed.get("publisher").asString()).isEqualTo("민음사");
+		assertThat(changed.get("coverUrl").asString()).isEqualTo(OLD_COVER);
+		JsonNode detail = expectJson(user.api().get().uri("/books/{id}", bookId).exchange(), 200);
+		assertThat(detail.get("publisher").asString()).isEqualTo("민음사");
+
+		// 대조군
+		JsonNode cleared = expectJson(patch(user, bookId, Map.of("publisher", "")), 200);
+		assertThat(cleared.has("publisher")).isFalse();
+		assertThat(cleared.get("coverUrl").asString()).isEqualTo(OLD_COVER);
+	}
+
 }

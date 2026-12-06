@@ -30,12 +30,15 @@ public struct BookDetail: Sendable, Equatable, Codable {
     public var sessions: [BookSession]
     /// 표지 그림 주소. 옛 서버·옛 캐시와 직접 넣은 책은 nil(색 표지).
     public var coverUrl: URL?
+    /// 출판사. 없으면 nil.
+    public var publisher: String?
 
     public init(
         id: String, title: String, author: String?, status: BookStatus, highlightCount: Int, actionCount: Int,
-        sessionTotal: Int, sessions: [BookSession], coverUrl: URL? = nil
+        sessionTotal: Int, sessions: [BookSession], coverUrl: URL? = nil, publisher: String? = nil
     ) {
         self.coverUrl = coverUrl
+        self.publisher = publisher
         self.id = id
         self.title = title
         self.author = author
@@ -70,15 +73,20 @@ public enum BookAuthorChange: Sendable, Equatable {
     case set(String)
 }
 
+/// 저자처럼 비우면 지우는 글자 칸(출판사)의 바꾸기.
+public typealias BookTextChange = BookAuthorChange
+
 /// 책 고치기·상태 바꾸기·지우기(S15 더 보기 메뉴).
 public protocol BookEditAPI: Sendable {
     /// `PATCH /books/{id}`. nil인 `title`·`status`와 `.keep`인 `author`는 본문에 넣지 않는다.
     /// - Throws: `APIError`. 409 `BOOK_DUPLICATE`, 422, 404
     func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
         -> BookDetail
-    /// 위와 같고, `found`가 있으면 책 찾기에서 고른 책의 표지 주소·ISBN·출판사를 함께 바꾼다(없는 칸은 null로 지운다).
+    /// 위와 같고, `found`가 있으면 책 찾기에서 고른 책의 표지 주소·ISBN으로 바꾼다(없는 칸은 null로 지운다).
+    /// `publisher`는 저자처럼 `.keep`이면 보내지 않는다.
     func updateBook(
-        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?,
+        publisher: BookTextChange
     ) async throws -> BookDetail
     /// `DELETE /books/{id}`. 204.
     /// - Throws: `APIError`. 409 `BOOK_HAS_OPEN_SESSION`, 404
@@ -86,9 +94,10 @@ public protocol BookEditAPI: Sendable {
 }
 
 extension BookEditAPI {
-    /// 책 찾기를 모르는 가짜와 옛 구현은 고른 책 정보를 버린다.
+    /// 책 찾기를 모르는 가짜와 옛 구현은 고른 책 정보와 출판사를 버린다.
     public func updateBook(
-        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?,
+        publisher: BookTextChange
     ) async throws -> BookDetail {
         try await updateBook(id: id, title: title, author: author, status: status)
     }
@@ -98,17 +107,22 @@ extension APIService: BookEditAPI {
     public func updateBook(id: String, title: String?, author: BookAuthorChange, status: BookStatus?) async throws
         -> BookDetail
     {
-        try await updateBook(id: id, title: title, author: author, status: status, found: nil)
+        try await updateBook(id: id, title: title, author: author, status: status, found: nil, publisher: .keep)
     }
 
     public func updateBook(
-        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?
+        id: String, title: String?, author: BookAuthorChange, status: BookStatus?, found: FoundBook?,
+        publisher: BookTextChange
     ) async throws -> BookDetail {
         var body: [String: Any] = [:]
         if let found {
             body["coverUrl"] = found.coverUrl?.absoluteString ?? NSNull()
             body["isbn"] = found.isbn ?? NSNull()
-            body["publisher"] = found.publisher ?? NSNull()
+        }
+        switch publisher {
+        case .keep: break
+        case .clear: body["publisher"] = NSNull()
+        case .set(let value): body["publisher"] = value
         }
         if let title { body["title"] = title }
         switch author {

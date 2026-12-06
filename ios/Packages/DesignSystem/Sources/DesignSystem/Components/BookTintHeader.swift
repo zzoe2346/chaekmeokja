@@ -19,10 +19,16 @@ public struct BookTintHeader: View {
     let status: StatusChip
     /// 책 찾기로 넣은 책의 표지 그림 주소. 없으면 색 표지.
     let coverURL: URL?
+    /// 출판사. 저자 아래 한 줄. 없으면 줄이 없다.
+    let publisher: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    public init(title: String, author: String?, paletteIndex: Int, status: StatusChip, coverURL: URL? = nil) {
+    public init(
+        title: String, author: String?, paletteIndex: Int, status: StatusChip, coverURL: URL? = nil,
+        publisher: String? = nil
+    ) {
         self.coverURL = coverURL
+        self.publisher = publisher
         self.title = title
         self.author = author
         self.paletteIndex = paletteIndex
@@ -67,6 +73,11 @@ public struct BookTintHeader: View {
                 if let author {
                     Text(author)
                         .dsTextStyle(.body)
+                        .foregroundStyle(parts.authorColor.color)
+                }
+                if let publisher {
+                    Text(publisher)
+                        .dsTextStyle(.note)
                         .foregroundStyle(parts.authorColor.color)
                 }
             }

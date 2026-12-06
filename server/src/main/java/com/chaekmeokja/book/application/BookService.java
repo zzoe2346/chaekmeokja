@@ -135,7 +135,7 @@ public class BookService {
 	}
 
 	/**
-	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 표지 주소·ISBN·출판사는 셋을 함께 바꾼다(책 찾기에서 다른 책을 고름). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
+	 * 보낸 칸만 바꾼다(LIB-05, LIB-06). 표지 주소·ISBN·출판사도 보낸 칸만 바꾼다(책 찾기에서 고르면 셋을 함께 보낸다). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
 	 * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다.
 	 *
 	 * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
@@ -162,8 +162,9 @@ public class BookService {
 		if (change.titleSent() || change.authorSent()) {
 			rename(book, change.titleSent() ? title : book.title(), change.authorSent() ? author : book.author());
 		}
-		if (change.catalogSent()) {
-			book.changeCatalog(coverUrl, isbn, publisher, clock.instant());
+		if (change.coverUrlSent() || change.isbnSent() || change.publisherSent()) {
+			book.changeCatalog(change.coverUrlSent() ? coverUrl : book.coverUrl(), change.isbnSent() ? isbn : book.isbn(),
+					change.publisherSent() ? publisher : book.publisher(), clock.instant());
 		}
 		if (status == BookStatus.FINISHED) {
 			book.finish(clock.instant());

@@ -311,7 +311,8 @@ private struct BookDetailContent: View {
             author: model.authorText,
             paletteIndex: model.headerPaletteIndex,
             status: StatusChip(model.statusChipText),
-            coverURL: model.book?.coverUrl
+            coverURL: model.book?.coverUrl,
+            publisher: model.book?.publisher
         )
     }
 }

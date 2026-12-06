@@ -23,10 +23,10 @@ final class ChangeBookRequest {
 			throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", Map.of()));
 		}
 		Map<String, String> invalid = new LinkedHashMap<>();
-		boolean catalogSent = body.has("coverUrl") || body.has("isbn") || body.has("publisher");
 		BookChange change = new BookChange(body.has("title"), string(body, "title", invalid), body.has("author"),
-				string(body, "author", invalid), string(body, "status", invalid), catalogSent,
-				string(body, "coverUrl", invalid), string(body, "isbn", invalid), string(body, "publisher", invalid));
+				string(body, "author", invalid), string(body, "status", invalid), body.has("coverUrl"),
+				string(body, "coverUrl", invalid), body.has("isbn"), string(body, "isbn", invalid),
+				body.has("publisher"), string(body, "publisher", invalid));
 		if (body.has("status") && body.get("status").isNull()) {
 			invalid.put("status", "reading이나 finished로 보내 주세요");
 		}

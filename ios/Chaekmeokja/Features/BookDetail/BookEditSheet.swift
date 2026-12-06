@@ -8,16 +8,19 @@ struct BookEditSheet: View {
     /// 시트를 열 때의 제목과 저자. 고쳤는지 이것과 견준다.
     @State private var initialTitle: String
     @State private var initialAuthor: String
+    @State private var initialPublisher: String
     @State private var isConfirmingDiscard = false
 
     init(model: BookDetailModel) {
         self.model = model
         _initialTitle = State(initialValue: model.editTitle)
         _initialAuthor = State(initialValue: model.editAuthor)
+        _initialPublisher = State(initialValue: model.editPublisher)
     }
 
     private var isDirty: Bool {
         model.editPicked != nil || model.editTitle != initialTitle || model.editAuthor != initialAuthor
+            || model.editPublisher != initialPublisher
     }
 
     var body: some View {
@@ -64,6 +67,12 @@ struct BookEditSheet: View {
                         counter: model.editAuthorCounterText,
                         isOverLimit: model.isEditAuthorOverLimit
                     )
+                }
+                Section {
+                    TextField(String(localized: .bookDetailEditPublisherPlaceholder), text: $model.editPublisher)
+                        .autocorrectionDisabled()
+                } header: {
+                    Text(.bookDetailEditPublisherHeader)
                 }
             }
             .dsListBackground()

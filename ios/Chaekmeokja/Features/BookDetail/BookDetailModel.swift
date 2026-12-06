@@ -74,6 +74,8 @@ final class BookDetailModel {
         didSet { if let editPicked, editTitle != editPicked.title { self.editPicked = nil } }
     }
     var editAuthor = ""
+    /// 출판사(선택). 비우고 저장하면 지운다.
+    var editPublisher = ""
     /// 책 찾기. nil이면(app-config `bookSearchEnabled`가 꺼짐) 제목과 저자만 고친다.
     let editSearch: BookSearchModel?
     /// 고치기 시트에서 책 찾기로 고른 책. 저장하면 표지 주소·ISBN·출판사를 함께 바꾼다.
@@ -86,6 +88,7 @@ final class BookDetailModel {
     /// 고치기를 시작할 때의 제목과 저자. 같은 값이면 저장이 꺼진다.
     private var initialEditTitle = ""
     private var initialEditAuthor = ""
+    private var initialEditPublisher = ""
 
     private var isChangingStatus = false
     /// 상태 바꾸기 실패.
@@ -430,12 +433,15 @@ final class BookDetailModel {
 
     private var trimmedEditTitle: String { editTitle.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedEditAuthor: String { editAuthor.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var trimmedEditPublisher: String { editPublisher.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// 책 추가 시트와 같은 규칙: 제목은 앞뒤 공백을 지우고 1자 이상, 두 칸 모두 상한 이하.
     /// 고치기라서 제목이나 저자 중 하나는 처음 값과 달라야 한다.
     var canSaveEdit: Bool {
         guard isEditSheetPresented, !isBusy, !trimmedEditTitle.isEmpty else { return false }
-        guard editPicked != nil || trimmedEditTitle != initialEditTitle || trimmedEditAuthor != initialEditAuthor
+        guard
+            editPicked != nil || trimmedEditTitle != initialEditTitle || trimmedEditAuthor != initialEditAuthor
+                || trimmedEditPublisher != initialEditPublisher
         else { return false }
         if let titleMaxLength, trimmedEditTitle.count > titleMaxLength { return false }
         if let authorMaxLength, trimmedEditAuthor.count > authorMaxLength { return false }
@@ -462,6 +468,8 @@ final class BookDetailModel {
         guard let book, phase == .loaded else { return }
         editTitle = book.title
         editAuthor = book.author ?? ""
+        editPublisher = book.publisher ?? ""
+        initialEditPublisher = editPublisher.trimmingCharacters(in: .whitespacesAndNewlines)
         initialEditTitle = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         initialEditAuthor = editAuthor.trimmingCharacters(in: .whitespacesAndNewlines)
         editTitleError = nil
@@ -484,6 +492,7 @@ final class BookDetailModel {
         editPicked = found
         editTitle = found.title
         editAuthor = found.authors.joined(separator: ", ")
+        editPublisher = found.publisher ?? ""
         editSearch?.clear()
     }
 
@@ -495,6 +504,10 @@ final class BookDetailModel {
     func saveEdit() async {
         guard canSaveEdit else { return }
         let author: BookAuthorChange = trimmedEditAuthor.isEmpty ? .clear : .set(trimmedEditAuthor)
+        // 출판사는 바뀌었을 때만 보낸다. 고른 책이 있으면 그 책의 것(고쳤으면 고친 것)을 보낸다.
+        let publisher: BookTextChange =
+            editPicked == nil && trimmedEditPublisher == initialEditPublisher
+            ? .keep : (trimmedEditPublisher.isEmpty ? .clear : .set(trimmedEditPublisher))
         isSaving = true
         editTitleError = nil
         editError = nil
@@ -502,7 +515,7 @@ final class BookDetailModel {
         do {
             // 응답으로 `DataStore`를 고쳐 서재와 내 문장의 책 제목이 다시 받지 않고 바뀐다.
             _ = try await store.updateBook(
-                id: id, title: trimmedEditTitle, author: author, status: nil, found: editPicked)
+                id: id, title: trimmedEditTitle, author: author, status: nil, found: editPicked, publisher: publisher)
             isEditSheetPresented = false
             statusError = nil
             deleteError = nil
