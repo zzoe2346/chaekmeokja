@@ -21,8 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-03 문장 하나를 자세히 본다: 문장 전체, 원문, 고친 방법, 원본 사진 ID, 책·쪽수, 남긴 날짜, 그리고 대상 문장 밖은 404. 해보기는
- * {@link My03HighlightActionsTest}.
+ * MY-03 문장 하나를 자세히 본다: 문장 전체, 원문, 고친 방법, 원본 사진 ID, 책·쪽수, 남긴 날짜, 그리고 대상 문장 밖은 404.
  */
 class My03HighlightDetailTest extends AcceptanceTest {
 
@@ -30,7 +29,7 @@ class My03HighlightDetailTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("MY-03 V15 고치지 않은 문장 → originalText = 원문, editMethod: null, photoId(ph_), actions: []")
+	@DisplayName("MY-03 V15 고치지 않은 문장 → originalText = 원문, editMethod: null, photoId(ph_), actions 칸 없음")
 	void detailOfUneditedSentence() {
 		WorkerResults worker = new WorkerResults(dataSource);
 		MySentenceRows rows = new MySentenceRows(dataSource);
@@ -47,8 +46,7 @@ class My03HighlightDetailTest extends AcceptanceTest {
 		assertThat(body.has("editMethod")).isTrue();
 		assertThat(body.get("editMethod").isNull()).isTrue();
 		assertThat(body.get("photoId").asString()).startsWith("ph_").isEqualTo(c.photoId());
-		assertThat(body.get("actions").isArray()).isTrue();
-		assertThat(body.get("actions")).isEmpty();
+		assertThat(body.has("actions")).isFalse();
 
 		// 목록 항목 모양도 함께 준다
 		assertThat(body.get("sentenceCount").asInt()).isEqualTo(1);

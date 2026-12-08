@@ -55,7 +55,7 @@ class LibrarySchemaTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("API-03 V15 서재 pending 줄 스키마 → suggestionCount·photoCount는 required에 없고 type·sessionId는 있다. 되짚어 보기 줄만 있는 실제 GET /library 응답 → 검증 통과 / 대조: suggestionCount를 required에 넣은 스키마 → 검증 실패")
+	@DisplayName("API-03 V15 서재 pending 줄 스키마 → photoCount는 required에 없고 type·sessionId는 있다. 되짚어 보기 줄만 있는 실제 GET /library 응답 → 검증 통과 / 대조: 본문에 없는 칸(suggestionCount)을 required에 넣은 스키마 → 검증 실패")
 	void pendingOptionalFields() {
 		ObjectNode document = OpenApiSchemas.document();
 		String schemaName = DocumentSchemas.okResponse(document, "/library", "get");
@@ -64,7 +64,7 @@ class LibrarySchemaTest extends AcceptanceTest {
 
 		assertThat(DocumentSchemas.required(pending)).as(pendingName + "의 required")
 			.contains("type", "sessionId")
-			.doesNotContain("suggestionCount", "photoCount");
+			.doesNotContain("photoCount");
 
 		// 되짚어 보기 줄: 사진 한 장을 찍고 끝낸 reviewing 세션
 		TestUser user = signUp();
@@ -78,7 +78,6 @@ class LibrarySchemaTest extends AcceptanceTest {
 		JsonNode row = body.get("pending").get(0);
 		assertThat(row.get("type").asString()).isEqualTo("review");
 		assertThat(row.get("sessionId").asString()).isEqualTo(sessionId);
-		assertThat(row.has("suggestionCount")).isFalse();
 
 		assertThat(OpenApiSchemas.validate(document, schemaName, body)).as("되짚어 보기 줄만 있는 서재 본문의 검증 오류").isEmpty();
 

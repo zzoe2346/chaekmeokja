@@ -82,7 +82,7 @@ struct ReviewSecretLogTests {
         model.addManualText(Self.manualText)
         try #require(model.selection(photoId: "ph_v65")?.manualTexts == [Self.manualText])
         await model.complete()
-        try #require(harness.routes.routes == [.action(sessionId: "se_1")])
+        try #require(harness.routes.routes == [.summary(sessionId: "se_1")])
         let sent = try #require(saveAPI.saveCalls.first?.draft)
         try #require(sent.manualTexts == [Self.manualText])
 

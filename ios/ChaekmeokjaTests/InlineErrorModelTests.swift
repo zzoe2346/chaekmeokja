@@ -38,30 +38,6 @@ struct InlineErrorModelTests {
         return harness.model.statusError
     }
 
-    /// 해보기 상세에서 지웠을 때의 `deleteError`.
-    private static func actionDeleteError(_ error: APIError) async -> String? {
-        let api = FakeActionsAPI(
-            todo: [], deletes: [.failure(error)], details: [.success(ActionListFixtures.todo("act_1"))])
-        let harness = ActionDetailHarness(actionsAPI: api)
-        await harness.model.onAppear()
-        await harness.model.delete()
-        #expect(api.deleteCalls == ["act_1"])
-        #expect(harness.model.phase == .loaded)
-        #expect(harness.recorder.deletedIDs.isEmpty)
-        return harness.model.deleteError
-    }
-
-    /// 해보기 상세에서 "해봤어요"를 눌렀을 때의 `statusError`.
-    private static func actionStatusError(_ error: APIError) async -> String? {
-        let api = FakeActionsAPI(
-            todo: [], updates: [.failure(error)], details: [.success(ActionListFixtures.todo("act_1"))])
-        let harness = ActionDetailHarness(actionsAPI: api)
-        await harness.model.onAppear()
-        await harness.model.toggleStatus()
-        #expect(api.updateCalls.count == 1)
-        return harness.model.statusError
-    }
-
     /// 문장 상세에서 지우기를 확인했을 때의 `deleteError`와 `isDeleteErrorPresented`.
     private static func highlightDelete(_ error: APIError) async -> (message: String?, isPresented: Bool) {
         let harness = PageDeleteHarness(editAPI: PageDeleteFakeEditAPI(results: [.failure(error)]))
@@ -72,31 +48,6 @@ struct InlineErrorModelTests {
         #expect(harness.model.phase == .loaded)
         #expect(harness.recorder.dismissCount == 0)
         return (harness.model.deleteError, harness.model.isDeleteErrorPresented)
-    }
-
-    /// 해볼 것 act_1~3이 있는 해보기 탭에서 act_2를 밀어 지웠을 때.
-    private static func listDelete(_ result: Result<Void, APIError>) async -> ActionDeleteUndoHarness {
-        let todos = ActionListFixtures.todos(from: 1, count: 3)
-        let api = FakeActionsAPI(
-            todo: [.success(ActionListFixtures.page(todos, todo: 3, done: 0))], deletes: [result])
-        let harness = ActionDeleteUndoHarness(actionsAPI: api)
-        await harness.model.appear()
-        await harness.model.delete(id: "act_2")
-        #expect(api.deleteCalls == ["act_2"])
-        return harness
-    }
-
-    /// 해보기 탭에서 act_2를 체크했을 때의 띠.
-    private static func listToggleBanner(_ error: APIError) async -> String? {
-        let todos = ActionListFixtures.todos(from: 1, count: 3)
-        let harness = ActionListHarness(
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(ActionListFixtures.page(todos, todo: 3, done: 0))], updates: [.failure(error)]))
-        await harness.model.appear()
-        await harness.model.toggle(id: "act_2")
-        #expect(harness.actionsAPI.updateCalls.count == 1)
-        #expect(harness.model.todoRows.first { $0.id == "act_2" }?.isDone == false)
-        return harness.model.bannerText
     }
 
     /// 설정에서 미리 보기 숨기기를 켰을 때의 띠.
@@ -181,27 +132,6 @@ struct InlineErrorModelTests {
         #expect(highlight.isPresented == true)
 
         #expect(await Self.bookDeleteError(Fixtures.serverError) == "지우지 못했어요. 다시 해 주세요")
-        #expect(await Self.actionDeleteError(Fixtures.serverError) == "지우지 못했어요. 다시 해 주세요")
-    }
-
-    // MARK: V3 해보기 탭 밀어서 지우기 실패
-
-    @Test(
-        "SEO-230 V3 해보기 탭 밀어서 지우기 500 → 띠 \"지우지 못했어요. 다시 해 주세요\", 실행 취소 없음, 줄 되돌아옴. 대조군: 204 → 띠 \"해보기를 지웠어요\", 실행 취소 있음"
-    )
-    func listDeleteFailureToastHasNoUndo() async throws {
-        let failed = await Self.listDelete(.failure(Fixtures.serverError))
-
-        #expect(failed.model.bannerText == "지우지 못했어요. 다시 해 주세요")
-        #expect(failed.model.canUndo == false)
-        #expect(failed.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-
-        // 대조군: 204
-        let deleted = await Self.listDelete(.success(()))
-
-        #expect(deleted.model.bannerText == "해보기를 지웠어요")
-        #expect(deleted.model.canUndo == true)
-        #expect(deleted.model.todoRows.map(\.id) == ["act_1", "act_3"])
     }
 
     // MARK: V4 계정 지우기 실패
@@ -270,13 +200,6 @@ struct InlineErrorModelTests {
         #expect(missingBook.model.phase == .notFound)
         #expect(missingBook.model.notFoundMessage == "지운 책이에요")
 
-        let missingAPI = FakeActionsAPI(todo: [], details: [.failure(Fixtures.notFound)])
-        let missingAction = ActionDetailHarness(id: "act_9", actionsAPI: missingAPI)
-        await missingAction.model.onAppear()
-
-        #expect(missingAction.model.phase == .notFound)
-        #expect(missingAction.model.notFoundMessage == "지운 해보기예요")
-
         // 대조군
         let offlineBook = BookDetailHarness(bookDetailAPI: FakeBookDetailAPI(.failure(Fixtures.offline)))
         await offlineBook.model.onAppear()
@@ -284,13 +207,6 @@ struct InlineErrorModelTests {
         #expect(offlineBook.model.phase == .failed)
         #expect(offlineBook.model.notFoundMessage == nil)
         #expect(offlineBook.model.failureMessage == "책을 불러오지 못했어요")
-
-        let foundAPI = FakeActionsAPI(todo: [], details: [.success(ActionListFixtures.todo("act_1"))])
-        let found = ActionDetailHarness(actionsAPI: foundAPI)
-        await found.model.onAppear()
-
-        #expect(found.model.phase == .loaded)
-        #expect(found.model.notFoundMessage == nil)
     }
 
     @Test(
@@ -426,34 +342,22 @@ struct InlineErrorModelTests {
     )
     func detailFailuresGoThroughErrorText() async throws {
         #expect(await Self.bookDeleteError(Fixtures.offline) == Self.offlineText)
-        #expect(await Self.actionDeleteError(Fixtures.offline) == Self.offlineText)
         #expect(await Self.highlightDelete(Fixtures.offline).message == Self.offlineText)
         #expect(await Self.bookStatusError(Fixtures.offline) == Self.offlineText)
-        #expect(await Self.actionStatusError(Fixtures.offline) == Self.offlineText)
 
         // 대조군: 500
         #expect(await Self.bookDeleteError(Fixtures.serverError) == Self.deleteFailedText)
-        #expect(await Self.actionDeleteError(Fixtures.serverError) == Self.deleteFailedText)
         #expect(await Self.highlightDelete(Fixtures.serverError).message == Self.deleteFailedText)
         #expect(await Self.bookStatusError(Fixtures.serverError) == Self.changeFailedText)
-        #expect(await Self.actionStatusError(Fixtures.serverError) == Self.changeFailedText)
     }
 
     @Test(
         "SEO-230 V9 해보기 탭 밀어서 지우기·체크와 설정 토글 연결 실패 → 띠 \"인터넷에 연결되어 있지 않아요\", 실행 취소 없음. 대조군: 500 → \"지우지 못했어요. 다시 해 주세요\" / \"바꾸지 못했어요. 다시 해 주세요\""
     )
     func listAndSettingsFailuresGoThroughErrorText() async throws {
-        let offlineDelete = await Self.listDelete(.failure(Fixtures.offline))
-        #expect(offlineDelete.model.bannerText == Self.offlineText)
-        #expect(offlineDelete.model.canUndo == false)
-        #expect(offlineDelete.model.todoRows.map(\.id) == ["act_1", "act_2", "act_3"])
-        #expect(await Self.listToggleBanner(Fixtures.offline) == Self.offlineText)
         #expect(await Self.settingsBanner(Fixtures.offline) == Self.offlineText)
 
         // 대조군: 500
-        let serverDelete = await Self.listDelete(.failure(Fixtures.serverError))
-        #expect(serverDelete.model.bannerText == Self.deleteFailedText)
-        #expect(await Self.listToggleBanner(Fixtures.serverError) == Self.changeFailedText)
         #expect(await Self.settingsBanner(Fixtures.serverError) == Self.changeFailedText)
     }
 }

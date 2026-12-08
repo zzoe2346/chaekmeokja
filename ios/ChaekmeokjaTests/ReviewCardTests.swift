@@ -116,7 +116,7 @@ struct ReviewCardTests {
         #expect(harness.model.path == [HighlightRoute(highlightId: "hl_21")])
         #expect(harness.closes.closeCount == 0)
 
-        // "확인"(해보기 탭에 있을 때 온 카드) → 카드 닫힘, 서재 탭
+        // "확인"(기록 탭에 있을 때 온 카드) → 카드 닫힘, 서재 탭
         let storage = TestDefaults()
         defer { storage.tearDown() }
         let directory = TestDirectory()
@@ -124,7 +124,7 @@ struct ReviewCardTests {
         let app = ReviewCardAppHarness(defaults: storage.defaults, directory: directory.url)
         await app.model.start()
         try #require(app.model.state == .main)
-        app.model.selectedTab = .actions
+        app.model.selectedTab = .stats
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
         let confirmed = try #require(app.model.reviewCard)

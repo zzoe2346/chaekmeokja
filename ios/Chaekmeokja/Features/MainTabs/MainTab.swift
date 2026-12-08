@@ -5,7 +5,6 @@ enum MainTab: CaseIterable, Equatable, Hashable {
     /// 책을 보는 곳. 표지 책장(`ShelfView`).
     case library
     case highlights
-    case actions
     /// 한 달 동안 읽은 날, 읽은 시간, 남긴 문장(`StatsView`).
     case stats
 
@@ -14,7 +13,6 @@ enum MainTab: CaseIterable, Equatable, Hashable {
         case .home: String(localized: .mainTabHome)
         case .library: String(localized: .mainTabLibrary)
         case .highlights: String(localized: .mainTabHighlights)
-        case .actions: String(localized: .mainTabActions)
         case .stats: String(localized: .mainTabStats)
         }
     }
@@ -24,7 +22,6 @@ enum MainTab: CaseIterable, Equatable, Hashable {
         case .home: "house"
         case .library: "books.vertical"
         case .highlights: "quote.opening"
-        case .actions: "checklist"
         case .stats: "chart.bar.xaxis"
         }
     }

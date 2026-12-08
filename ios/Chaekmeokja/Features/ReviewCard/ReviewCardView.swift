@@ -41,7 +41,7 @@ struct ReviewCardView: View {
         }
     }
 
-    /// 문장 카드 → 그때 남긴 감상 → 이 문장에서 나온 해보기 → 연관 있는 문장. 아래 "닫기" 버튼은 없다(SEO-233).
+    /// 문장 카드 → 그때 남긴 감상 → 연관 있는 문장. 아래 "닫기" 버튼은 없다(SEO-233).
     private var loaded: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.s5) {
@@ -60,40 +60,12 @@ struct ReviewCardView: View {
                     content: model.feelingSummary,
                     onEdit: { model.editFeeling() }
                 )
-                if !model.actions.isEmpty {
-                    actionsSection
-                }
                 if let similar = model.similar {
                     similarSection(similar)
                 }
             }
             .padding(DSSpacing.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// 문장 상세와 같은 줄(`DSActionRow`). 원은 보기 전용, 줄을 누르면 해보기 상세(S18).
-    private var actionsSection: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.s2) {
-            sectionTitle(model.actionsTitle)
-            VStack(spacing: 0) {
-                ForEach(model.actions) { action in
-                    DSActionRow(
-                        title: action.content,
-                        isDone: action.isDone,
-                        copy: .init(
-                            markDone: String(localized: .actionListMarkDone),
-                            markedDone: String(localized: .actionListMarkedDone)),
-                        onOpen: { model.selectAction(id: action.id) }
-                    )
-                    .padding(.horizontal, DSSpacing.s4)
-                    if action.id != model.actions.last?.id {
-                        Divider().padding(.leading, DSSpacing.s4)
-                    }
-                }
-            }
-            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
-            .dsCardShadow()
         }
     }
 
@@ -114,13 +86,13 @@ struct ReviewCardView: View {
                 .padding(DSSpacing.s4)
                 .contentShape(Rectangle())
             }
-            // 연관 있는 문장도 카드 안에(SEO-252). 위 감상·해보기 카드와 같은 바탕.
+            // 연관 있는 문장도 카드 안에(SEO-252). 위 감상 카드와 같은 바탕.
             .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
             .dsCardShadow()
         }
     }
 
-    /// 해보기, 연관 있는 문장 소제목. 다른 내용 화면과 같은 소제목 부품(SEO-252).
+    /// 연관 있는 문장 소제목. 다른 내용 화면과 같은 소제목 부품(SEO-252).
     /// 소제목은 카드 안 글자 선(`s4`)에 맞춘다(SEO-252, 독서 끝·문장 상세와 같은 들여쓰기).
     private func sectionTitle(_ title: String) -> some View {
         DSSectionHeader(title)

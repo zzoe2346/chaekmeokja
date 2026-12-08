@@ -40,7 +40,7 @@ enum FinishSharePolicy {
     static let maxQuoteCharacters = 100
     /// 긴 문장을 판에 맞게 줄일 때 가장 작은 배율.
     static let minQuoteScale: CGFloat = 0.5
-    /// 결산 숫자 칸 수의 위 끝(읽은 시간, 남긴 문장, 찍은 쪽, 해볼 것 중 0이 아닌 앞의 것).
+    /// 결산 숫자 칸 수의 위 끝(읽은 시간, 남긴 문장, 찍은 쪽 중 0이 아닌 앞의 것).
     static let maxStats = 3
     /// "소개할 문장" 고르기를 보이는 문장 수의 아래 끝.
     static let quotePickerMinimum = 2

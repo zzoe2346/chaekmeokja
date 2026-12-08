@@ -66,18 +66,4 @@ struct DesignSystemAdoptionSourceTests {
         #expect(DSSource.regexCount(of: #"background:\s*DSColor\.brand\b"#, in: signIn) >= 1)
     }
 
-    @Test(
-        "SEO-172 V8 ActionSuggestView → DSWarningBox( 1번 이상, DSColor.warningTint 0번 / 대조군: DS WarningCard.swift에는 DSColor.warningTint 1번 이상"
-    )
-    func actionSuggestUsesWarningBox() throws {
-        let suggest = try #require(
-            try DSSource.feature(named: "ActionSuggestView.swift"), "ActionSuggestView.swift를 하나만 찾아야 한다")
-        #expect(DSSource.callCount(of: "DSWarningBox", in: suggest) >= 1)
-        #expect(DSSource.count(of: "DSColor.warningTint", in: suggest) == 0)
-
-        // 대조군: 경고 바탕은 DS 안에서 그린다.
-        let card = DSSource.code(
-            try DSSource.read("Packages/DesignSystem/Sources/DesignSystem/Components/WarningCard.swift"))
-        #expect(DSSource.count(of: "DSColor.warningTint", in: card) >= 1)
-    }
 }

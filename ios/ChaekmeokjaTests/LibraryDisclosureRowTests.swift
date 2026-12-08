@@ -42,7 +42,7 @@ struct LibraryDisclosureRowTests {
         defer { twoDirectory.tearDown() }
         let two = LibraryHarness(
             libraryAPI: FakeLibraryAPI(
-                .success(LibraryFixtures.full(pending: [LibraryFixtures.review, LibraryFixtures.action]))),
+                .success(LibraryFixtures.full(pending: [LibraryFixtures.review, LibraryFixtures.olderReview]))),
             directory: twoDirectory.url
         )
         await two.model.onAppear()

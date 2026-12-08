@@ -138,20 +138,20 @@ struct SummaryFeelingHarness {
     let settingsAPI: SummaryNotifyFakeSettingsAPI
     let authorizer: SettingsPermissionFakeAuthorizer
     let push: SettingsPermissionFakePush
-    let closes: ActionCloseRecorder
+    let closes: SessionCloseRecorder
 
     init(
         summary: SessionSummary,
-        session: [ActionReply<ReadingSession>] = [.success(SummaryFixtures.session())],
+        session: [FakeReply<ReadingSession>] = [.success(SummaryFixtures.session())],
         firstPage: Result<HighlightPage, APIError> = .success(SummaryFeelingFixtures.newestFirst),
         morePages: [String: Result<HighlightPage, APIError>] = [:],
-        settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
+        settings: [FakeReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
         config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500),
         isRevisit: Bool = false
     ) {
         let log = SummaryCallLog()
-        let closes = ActionCloseRecorder()
+        let closes = SessionCloseRecorder()
         let push = SettingsPermissionFakePush()
         let summaryAPI = SummaryFakeSummaryAPI(log: log, [.success(summary)])
         let sessionAPI = SummaryFakeSessionAPI(log: log, session)
@@ -198,10 +198,10 @@ struct SummaryFeelingHarness {
     /// 화면을 띄우고 `onAppear()`가 끝나기를 기다린다(감상할 문장과 알림 묻기 판단까지).
     static func appeared(
         summary: SessionSummary,
-        session: [ActionReply<ReadingSession>] = [.success(SummaryFixtures.session())],
+        session: [FakeReply<ReadingSession>] = [.success(SummaryFixtures.session())],
         firstPage: Result<HighlightPage, APIError> = .success(SummaryFeelingFixtures.newestFirst),
         morePages: [String: Result<HighlightPage, APIError>] = [:],
-        settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
+        settings: [FakeReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
         config: AppConfig? = SummaryFeelingFixtures.config(feelingMemoMaxLength: 500),
         isRevisit: Bool = false

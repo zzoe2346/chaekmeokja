@@ -84,10 +84,10 @@ public enum DSWrapLayout {
     public static let levelNameWidth: CGFloat = 52
     /// 울림 막대 두께.
     public static let barHeight: CGFloat = 8
-    /// 해보기 줄 위아래 여백.
-    public static let actionRowPadding: CGFloat = 10
-    /// 해보기가 많으면 보이는 줄 수. 나머지는 "해보기" 탭에서 본다.
-    public static let maxActions = 3
+    /// 남긴 문장 줄 위아래 여백.
+    public static let sentenceRowPadding: CGFloat = 10
+    /// 남긴 문장이 많으면 보이는 줄 수. 나머지는 "문장" 탭에서 본다.
+    public static let maxSentences = 5
     /// 짙은 바탕 위 흐린 글자의 불투명도.
     public static let dimOpacity: Double = 0.72
 }

@@ -54,11 +54,6 @@ struct ScreenLaunchTests {
             #expect(model.selectedTab == .highlights)
             let page = try await model.highlightsAPI.list(bookId: nil, query: nil, cursor: nil)
             #expect(!page.items.isEmpty)
-        case .actions:
-            #expect(model.state == .main)
-            #expect(model.selectedTab == .actions)
-            let page = try await model.actionsAPI.list(status: .todo, bookId: nil, cursor: nil, limit: 20)
-            #expect(!page.items.isEmpty)
         case .stats:
             #expect(model.state == .main)
             #expect(model.selectedTab == .stats)
@@ -74,11 +69,6 @@ struct ScreenLaunchTests {
             #expect(route.screen == .highlight)
             let detail = try await model.highlightDetailAPI.detail(id: route.id)
             #expect(!detail.text.isEmpty)
-        case .action:
-            let route = try #require(launch.content.route)
-            #expect(route.screen == .action)
-            let action = try await model.actionsAPI.actionDetail(id: route.id)
-            #expect(!action.content.isEmpty)
         case .settings:
             #expect(launch.content.route == .settings)
             #expect(model.state == .main)
@@ -88,9 +78,6 @@ struct ScreenLaunchTests {
         case .reviewCard:
             #expect(model.state == .main)
             #expect(model.reviewCard != nil)
-        case .actionSuggest:
-            #expect(model.state == .main)
-            #expect(model.presentedSession == .action(sessionId: ScreenLaunch.sessionId))
         case .summary:
             #expect(model.state == .main)
             #expect(model.presentedSession == .summary(sessionId: ScreenLaunch.sessionId))

@@ -26,7 +26,7 @@ struct CopyCatalogMoveTests {
     )
     func movedCopyUsesCatalogKeys() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(Self.rows.count == 96)
+        #expect(Self.rows.count == 78)
         for row in Self.rows {
             if let problem = Self.catalogProblem(row, in: catalog) {
                 Issue.record("\(problem)")
@@ -115,31 +115,13 @@ struct CopyCatalogMoveTests {
     static let rows: [Row] = [
         Row("AccountDelete/DeleteReasonView.swift", "계정 지우기", "accountDelete.title"),
         Row(
-            "AccountDelete/DeleteReasonView.swift", "계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요",
+            "AccountDelete/DeleteReasonView.swift", "계정을 지우면 남긴 문장과 찍은 사진이 모두 지워지고 되돌릴 수 없어요",
             "accountDelete.warningBody"),
         Row("AccountDelete/DeleteReasonView.swift", "바로 로그인이 끊기고, 7일 안에 모든 기록이 지워져요", "accountDelete.afterDeleteBody"),
         Row("AccountDelete/DeleteReasonView.swift", "취소", "accountDelete.cancel"),
         Row("AccountDelete/DeleteReasonView.swift", "계속", "accountDelete.continue"),
         Row("AccountDelete/DeleteReasonView.swift", "계정을 지울까요?", "accountDelete.confirmTitle"),
         Row("AccountDelete/DeleteReasonView.swift", "지우기", "accountDelete.confirmDelete"),
-        Row("ActionDetail/ActionDetailEditSheet.swift", "해보기 고치기", "actionDetail.edit"),
-        Row("ActionDetail/ActionDetailEditSheet.swift", "취소", "actionDetail.editCancel"),
-        Row("ActionDetail/ActionDetailEditSheet.swift", "고친 내용을 버릴까요?", "actionDetail.discardTitle"),
-        Row("ActionDetail/ActionDetailEditSheet.swift", "고친 내용 버리기", "actionDetail.discardConfirm"),
-        Row("ActionDetail/ActionDetailModel.swift", "이 해보기를 찾지 못했어요", "actionDetail.notFound", ko: "지운 해보기예요"),
-        Row("ActionDetail/ActionDetailView.swift", "더 보기", "actionDetail.more"),
-        Row("ActionDetail/ActionDetailView.swift", "해보기 고치기", "actionDetail.edit"),
-        Row("ActionDetail/ActionDetailView.swift", "해보기 지우기", "actionDetail.delete"),
-        Row("ActionDetail/ActionDetailView.swift", "이 해보기를 지울까요?", "actionDetail.deleteTitle"),
-        Row("ActionDetail/ActionDetailView.swift", "해볼 것과 해본 것 목록에서 빠져요", "actionDetail.deleteBody"),
-        Row("ActionSuggest/ActionEditSheet.swift", "고친 내용을 버릴까요?", "actionSuggest.discardTitle"),
-        Row("ActionSuggest/ActionEditSheet.swift", "고친 내용 버리기", "actionSuggest.discardConfirm"),
-        Row("ActionSuggest/ActionSuggestView.swift", "닫기", "actionSuggest.close"),
-        Row("ActionSuggest/ActionSuggestView.swift", "건너뛰기", "actionSuggest.skip"),
-        Row("Actions/ActionListModel.swift", "아직 해볼 것이 없어요", "actionList.emptyTitle"),
-        Row("Actions/ActionListView.swift", "홈으로 가기", "actionList.goToLibrary"),
-        Row("Actions/ActionListView.swift", "지우기", "actionList.delete"),
-        Row("Actions/ActionListView.swift", "닫기", "actionList.close"),
         Row("Agreement/AgreementView.swift", "취소", "agreement.cancel"),
         Row("Agreement/AgreementView.swift", "올리는 중인 사진이 있어요", "agreement.uploadingTitle"),
         Row(
@@ -174,7 +156,7 @@ struct CopyCatalogMoveTests {
         Row("HighlightDetail/HighlightEditSheet.swift", "고친 내용 버리기", "highlight.discardConfirm"),
         Row("HighlightDetail/PhotoViewer.swift", "닫기", "highlight.photoClose"),
         Row("Launch/LaunchFailedView.swift", "연결하지 못했어요", "launch.failed.title"),
-        Row("Launch/UpdateRequiredView.swift", "이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요", "launch.update.message"),
+        Row("Launch/UpdateRequiredView.swift", "이 버전은 더 이상 쓸 수 없어요. 남긴 문장은 그대로 있어요", "launch.update.message"),
         Row("Library/BookAddView.swift", "책 추가", "library.bookAdd.title"),
         Row("Library/BookAddView.swift", "취소", "library.bookAdd.cancel"),
         Row("Library/BookAddView.swift", "적은 내용을 버릴까요?", "library.bookAdd.discardTitle"),

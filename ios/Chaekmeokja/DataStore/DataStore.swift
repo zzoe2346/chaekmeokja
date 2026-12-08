@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Observation
 
-/// 서버 데이터(문장, 책, 해보기, 서재)를 갖는 곳 하나(ADR 0038). 앱 루트가 만들고 `.environment`로 내린다.
+/// 서버 데이터(문장, 책, 서재)를 갖는 곳 하나(ADR 0038). 앱 루트가 만들고 `.environment`로 내린다.
 ///
 /// 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고, 데이터는 여기서 ID로 읽는다.
 /// 고치기·지우기 응답으로 여기를 바로 고치면 그것을 보이는 화면이 다시 받지 않고 바뀐다.
@@ -14,7 +14,7 @@ final class DataStore {
 
     /// 받은 문장(목록 모양). 지운 문장은 빠진다.
     var highlights: [String: Highlight] = [:]
-    /// 상세를 받은 문장의 사진과 해보기 줄.
+    /// 상세를 받은 문장의 사진과 감상.
     var highlightExtras: [String: HighlightExtras] = [:]
     /// 지운 문장. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 서재처럼 따로 받은 목록이 거르게 둔다.
     var deletedHighlightIds: Set<String> = []
@@ -35,15 +35,6 @@ final class DataStore {
     var bookDetails: [String: BookDetail] = [:]
     /// 지운 책. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 서재처럼 따로 받은 목록이 거르게 둔다.
     var deletedBookIds: Set<String> = []
-
-    // MARK: 해보기 (DataStore+Actions.swift)
-
-    /// 받은 해보기. 지운 해보기는 빠진다.
-    var actions: [String: Action] = [:]
-    /// 지운 해보기. 지운 뒤 늦게 온 목록 응답이 되살리지 않게, 문장 상세의 해보기 줄이 거르게 둔다.
-    var deletedActionIds: Set<String> = []
-    /// 책으로 걸러 받은 해보기의 책(해보기 ID → 책 ID). 책을 지우면 그 책의 해보기를 함께 뺀다.
-    var actionBookIds: [String: String] = [:]
 
     // MARK: 서재 (DataStore+Library.swift)
 
@@ -67,7 +58,6 @@ final class DataStore {
     @ObservationIgnored let allBooksAPI: any AllBooksAPI
     @ObservationIgnored let bookDetailAPI: any BookDetailAPI
     @ObservationIgnored let bookEditAPI: any BookEditAPI
-    @ObservationIgnored let actionsAPI: any ActionsAPI
     @ObservationIgnored let highlightFeelingAPI: any HighlightFeelingAPI
 
     init(
@@ -78,7 +68,6 @@ final class DataStore {
         allBooksAPI: any AllBooksAPI = NoAllBooksAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
         bookEditAPI: any BookEditAPI = NoBookEditAPI(),
-        actionsAPI: any ActionsAPI = NoActionsAPI(),
         highlightFeelingAPI: any HighlightFeelingAPI = NoHighlightFeelingAPI()
     ) {
         self.highlightFeelingAPI = highlightFeelingAPI
@@ -89,10 +78,9 @@ final class DataStore {
         self.allBooksAPI = allBooksAPI
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
-        self.actionsAPI = actionsAPI
     }
 
-    /// 로그아웃. 다른 사용자의 문장 본문, 책, 해보기, 서재 줄이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
+    /// 로그아웃. 다른 사용자의 문장 본문, 책, 서재 줄이 메모리에 남지 않게 모두 비운다. (위험: 데이터노출)
     func clear() {
         highlights = [:]
         highlightExtras = [:]
@@ -103,9 +91,6 @@ final class DataStore {
         books = [:]
         bookDetails = [:]
         deletedBookIds = []
-        actions = [:]
-        deletedActionIds = []
-        actionBookIds = [:]
         libraryBooks = [:]
         libraryHighlights = [:]
         libraryTodayHighlights = [:]
@@ -134,7 +119,6 @@ final class DataStore {
 /// 상세에만 있는 칸.
 struct HighlightExtras: Equatable {
     var photoId: String?
-    var actions: [HighlightAction]
     /// 내 감상. 남기지 않았으면 nil.
     var feeling: HighlightFeeling?
 }

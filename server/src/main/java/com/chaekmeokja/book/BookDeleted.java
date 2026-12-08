@@ -1,7 +1,7 @@
 package com.chaekmeokja.book;
 
 /**
- * 책을 지웠다(LIB-05, P-DATA-02). 그 책의 데이터를 가진 모듈(session, photo, highlight, action, reminder)이 받아
+ * 책을 지웠다(LIB-05, P-DATA-02). 그 책의 데이터를 가진 모듈(session, photo, highlight, reminder)이 받아
  * 자기 행을 지운다.
  * <p>
  * Spring 동기 이벤트로, {@code books} 행을 잠근 뒤({@code FOR UPDATE}) 지우기 전에 같은 트랜잭션에서 나간다. 리스너는

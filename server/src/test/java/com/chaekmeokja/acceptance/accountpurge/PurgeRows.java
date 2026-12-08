@@ -11,7 +11,6 @@ import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import javax.sql.DataSource;
 
@@ -23,9 +22,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>
  * API로 만들 수 없어 직접 쓰는 것:
  * <ul>
- * <li>해보기·출처·제안 상태({@link #insertAction}): 해보기 제안은 LLM을 부르는데, 이 패키지는 {@code AcceptanceTest} 컨텍스트를 그대로 써서
- * (컨텍스트를 늘리지 않으려고) LLM 가짜가 없다. 칸은 V10__action.sql 그대로다</li>
- * <li>AI 교정 횟수({@link #insertAiUsage}): 같은 이유(LLM)</li>
+ * <li>AI 교정 횟수({@link #insertAiUsage}): AI 교정은 LLM을 부르는데, 이 패키지는 {@code AcceptanceTest} 컨텍스트를 그대로 써서
+ * (컨텍스트를 늘리지 않으려고) LLM 가짜가 없다</li>
  * <li>워커가 임대한 작업({@link #leaseAnalyzeJob}): 워커가 쓰는 상태라 API가 없다(ADR 0011)</li>
  * <li>지우기 실패({@link #blockSessionDelete}): 테스트 DB 트리거. 실패를 일으키는 API가 없다</li>
  * <li>다른 서버가 잡은 계정({@link #lockUser}): 다른 연결로 {@code users} 행을 잡는다</li>
@@ -54,10 +52,6 @@ final class PurgeRows {
 		BY_USER.put("review_drafts",
 				"SELECT count(*) FROM review_drafts d JOIN page_images p ON p.id = d.image_id WHERE p.user_id = ?");
 		BY_USER.put("highlights", "SELECT count(*) FROM highlights WHERE user_id = ?");
-		BY_USER.put("action_items", "SELECT count(*) FROM action_items WHERE user_id = ?");
-		BY_USER.put("action_sources",
-				"SELECT count(*) FROM action_sources s JOIN action_items a ON a.id = s.action_id WHERE a.user_id = ?");
-		BY_USER.put("action_suggestion_states", "SELECT count(*) FROM action_suggestion_states WHERE user_id = ?");
 		BY_USER.put("ai_correction_usage", "SELECT count(*) FROM ai_correction_usage WHERE user_id = ?");
 		BY_USER.put("reviews", "SELECT count(*) FROM reviews WHERE user_id = ?");
 		BY_USER.put("idempotency_keys", "SELECT count(*) FROM idempotency_keys WHERE user_id = ?");
@@ -98,14 +92,13 @@ final class PurgeRows {
 	}
 
 	/** 지우기 전에 받아 두는 이 사용자 행의 ID들. 사용자 행이 사라진 뒤 ID로 남은 행을 찾는다 */
-	record Owned(List<Long> imageIds, List<Long> highlightIds, List<Long> actionIds, List<Long> jobIds,
+	record Owned(List<Long> imageIds, List<Long> highlightIds, List<Long> jobIds,
 			List<String> storageKeys) {
 	}
 
 	Owned owned(long userId) {
 		return new Owned(jdbc.queryForList("SELECT id FROM page_images WHERE user_id = ?", Long.class, userId),
 				jdbc.queryForList("SELECT id FROM highlights WHERE user_id = ?", Long.class, userId),
-				jdbc.queryForList("SELECT id FROM action_items WHERE user_id = ?", Long.class, userId),
 				jdbc.queryForList("""
 						SELECT id FROM processing_jobs
 						WHERE image_id IN (SELECT id FROM page_images WHERE user_id = ?)
@@ -148,28 +141,6 @@ final class PurgeRows {
 	long purgeableAccounts(Instant now) {
 		return jdbc.queryForObject("SELECT count(*) FROM users WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
 				Long.class, Timestamp.from(now.minus(PURGE_AFTER)));
-	}
-
-	/** 이 세션(se_…)에 해보기 하나(저장한 {@code todo}), 그 출처 문장 하나, 제안 상태({@code finished})를 넣는다 */
-	void insertAction(long userId, String sessionPublicId, String highlightPublicId, String content, Instant at) {
-		Map<String, Object> session = jdbc.queryForMap("SELECT id, book_id FROM reading_sessions WHERE public_id = ?",
-				sessionPublicId);
-		long highlightId = jdbc.queryForObject("SELECT id FROM highlights WHERE public_id = ?", Long.class,
-				highlightPublicId);
-		Timestamp time = Timestamp.from(at);
-		jdbc.update("""
-				INSERT INTO action_suggestion_states (session_id, user_id, status, attempt, generated_at, created_at, updated_at)
-				VALUES (?, ?, 'finished', 1, ?, ?, ?)
-				""", session.get("id"), userId, time, time, time);
-		long actionId = jdbc.queryForObject("""
-				INSERT INTO action_items
-				    (public_id, user_id, session_id, book_id, slot, status, content, original_content, saved_at, created_at, updated_at)
-				VALUES (?, ?, ?, ?, 1, 'todo', ?, ?, ?, ?, ?)
-				RETURNING id
-				""", Long.class, "ac_" + UUID.randomUUID().toString().replace("-", ""), userId, session.get("id"),
-				session.get("book_id"), content, content, time, time, time);
-		jdbc.update("INSERT INTO action_sources (action_id, highlight_id, position) VALUES (?, ?, 0)", actionId,
-				highlightId);
 	}
 
 	/** 이 사용자의 그날(UTC) AI 교정 횟수 행 */

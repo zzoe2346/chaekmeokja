@@ -1,15 +1,11 @@
 package com.chaekmeokja.library.application;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.chaekmeokja.action.Actions;
-import com.chaekmeokja.action.PendingAction;
 import com.chaekmeokja.book.BookChange;
 import com.chaekmeokja.book.BookCounts;
 import com.chaekmeokja.book.BookSummary;
@@ -23,7 +19,6 @@ import com.chaekmeokja.highlight.RecentHighlight;
 import com.chaekmeokja.highlight.ReviewHighlight;
 import com.chaekmeokja.reminder.TodayReviews;
 import com.chaekmeokja.review.Reviews;
-import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
@@ -35,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서재 홈({@code GET /library}, LIB-01)과 책 상세({@code GET·PATCH /books/{bookId}}, LIB-04). 다른 모듈의 공개
  * 인터페이스를 모아 응답을 만든다. 표가 없다.
- * book·session·review·action·highlight·reminder(오늘의 복습)를 부른다.
+ * book·session·review·highlight·reminder(오늘의 복습)를 부른다.
  */
 @Service
 public class LibraryService {
@@ -50,14 +45,12 @@ public class LibraryService {
 
 	private final PolicyProperties policies;
 
-	private final Actions actions;
-
 	private final Highlights highlights;
 
 	private final TodayReviews todayReviews;
 
 	LibraryService(Books books, Sessions sessions, Reviews reviews, UserAccounts userAccounts, PolicyProperties policies,
-			Actions actions, Highlights highlights, TodayReviews todayReviews) {
+			Highlights highlights, TodayReviews todayReviews) {
 		this.todayReviews = todayReviews;
 		this.highlights = highlights;
 		this.books = books;
@@ -65,7 +58,6 @@ public class LibraryService {
 		this.reviews = reviews;
 		this.userAccounts = userAccounts;
 		this.policies = policies;
-		this.actions = actions;
 	}
 
 	/**
@@ -78,7 +70,7 @@ public class LibraryService {
 		BookCounts counts = books.countByStatus(userId);
 		var openSession = sessions.openSession(userId).orElse(null);
 		List<BookSummary> reading = books.readingBooks(userId, policies.libraryReadingBooksLimit());
-		return new Library(openSession, pending(userId), sessions.reviewingCount(userId) + actions.pendingCount(userId), reading, counts.reading(),
+		return new Library(openSession, pendingReviews(userId), sessions.reviewingCount(userId), reading, counts.reading(),
 				counts.finished(), recentHighlights(userId),
 				byPublicId(books.idsOf(userId, reading.stream().map(BookSummary::id).toList()),
 						ids -> highlights.countByBook(userId, ids)),
@@ -128,35 +120,6 @@ public class LibraryService {
 		return detail(userId, books.change(userId, bookPublicId, change));
 	}
 
-	/** REV-13·ACT-07. 되짚어 보기 줄과 해보기 줄을 끝난 시각 최근 순으로 섞어 {@code library-pending-limit}개 */
-	private List<PendingLine> pending(long userId) {
-		int limit = policies.libraryPendingLimit();
-		List<PendingLine> lines = new ArrayList<>(pendingReviews(userId));
-		lines.addAll(pendingSuggestions(userId, limit));
-		lines.sort(Comparator.comparing(PendingLine::endedAt).reversed());
-		return List.copyOf(lines.subList(0, Math.min(limit, lines.size())));
-	}
-
-	/** ACT-07. 고르다 만 제안이 있는 세션과 그 책 제목 */
-	private List<PendingSuggestion> pendingSuggestions(long userId, int limit) {
-		List<PendingAction> pending = actions.pending(userId, limit);
-		if (pending.isEmpty()) {
-			return List.of();
-		}
-		Map<Long, EndedRef> ended = sessions.ended(pending.stream().map(PendingAction::sessionId).toList())
-			.stream()
-			.collect(Collectors.toMap(EndedRef::id, e -> e));
-		Map<Long, String> titles = books.titles(ended.values().stream().map(EndedRef::bookId).distinct().toList());
-		return pending.stream()
-			.filter(p -> ended.containsKey(p.sessionId()))
-			.map(p -> {
-				EndedRef session = ended.get(p.sessionId());
-				return new PendingSuggestion(session.publicId(), titles.get(session.bookId()), p.suggestionCount(),
-						session.endedAt());
-			})
-			.toList();
-	}
-
 	/** REV-13. 세션·임시 저장·책 제목을 한 번씩 모아 읽는다 */
 	private List<PendingReview> pendingReviews(long userId) {
 		List<ReviewingSession> reviewing = sessions.reviewing(userId, policies.libraryPendingLimit());
@@ -175,7 +138,7 @@ public class LibraryService {
 		List<EndedSession> ended = sessions.recentEnded(userId, owned.id(), policies.bookDetailSessionsLimit());
 		int highlightCount = highlights.countByBook(userId, List.of(owned.id())).getOrDefault(owned.id(), 0);
 		return new BookDetail(owned.book(), ended, sessions.endedCount(userId, owned.id()),
-				actions.countForBook(userId, owned.id()), highlightCount,
+				highlightCount,
 				byPublicId(sessions.idsOf(userId, ended.stream().map(EndedSession::id).toList()),
 						ids -> highlights.countBySession(userId, ids)));
 	}

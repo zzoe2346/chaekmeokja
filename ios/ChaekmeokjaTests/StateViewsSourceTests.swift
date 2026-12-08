@@ -10,11 +10,9 @@ struct StateViewsSourceTests {
     /// 화면 전체 불러오기 실패를 그리는 파일(`Features/` 기준).
     private static let loadFailedScreens = [
         "Settings/SettingsView.swift",
-        "ActionDetail/ActionDetailView.swift",
         "BookDetail/BookDetailView.swift",
         "ReviewCard/ReviewCardView.swift",
         "Library/LibraryView.swift",
-        "Actions/ActionListView.swift",
         "HighlightDetail/HighlightDetailView.swift",
         "HighlightDetail/PhotoViewer.swift",
         "Review/ReviewView.swift",
@@ -80,7 +78,6 @@ struct StateViewsSourceTests {
         for path in [
             "Capture/CaptureView.swift",
             "Reading/ReadingView.swift",
-            "ActionSuggest/ActionSuggestView.swift",
             "BookDetail/BookDetailView.swift",
             "MySentences/MySentencesView.swift",
         ] {

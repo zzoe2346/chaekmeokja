@@ -79,7 +79,7 @@ class Lib04BookSessionsTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("LIB-04 V17 세션 없는 책 → sessions [], sessionTotal 0, 나머지 칸(id, title, author, status, highlightCount, lastReadAt, createdAt, actionCount)은 기존과 같다")
+	@DisplayName("LIB-04 V17 세션 없는 책 → sessions [], sessionTotal 0, 나머지 칸(id, title, author, status, highlightCount, lastReadAt, createdAt)은 기존과 같다")
 	void bookWithoutSessions() {
 		TestUser user = signUp();
 		String bookId = addWithAuthor(user, "세션 없는 책", "저자");
@@ -92,7 +92,7 @@ class Lib04BookSessionsTest extends AcceptanceTest {
 		JsonNode book = expectJson(BookRequests.get(user, bookId), 200);
 
 		assertThat(book.propertyNames()).containsExactlyInAnyOrder("id", "title", "author", "status", "highlightCount",
-				"lastReadAt", "createdAt", "sessions", "actionCount", "sessionTotal");
+				"lastReadAt", "createdAt", "sessions", "sessionTotal");
 		assertThat(book.get("sessions").isArray()).isTrue();
 		assertThat(book.get("sessions")).isEmpty();
 		assertThat(book.get("sessionTotal").asInt()).isZero();
@@ -104,7 +104,6 @@ class Lib04BookSessionsTest extends AcceptanceTest {
 		assertThat(book.get("highlightCount").asInt()).isZero();
 		assertThat(book.get("lastReadAt").isNull()).isTrue();
 		assertThat(book.get("createdAt").asString()).isEqualTo("2026-11-02T00:00:00Z");
-		assertThat(book.get("actionCount").asInt()).isZero();
 	}
 
 	/** {@code POST /books}로 저자가 있는 책을 추가한다. sessionreading의 BookRequests는 제목만 받는다 */

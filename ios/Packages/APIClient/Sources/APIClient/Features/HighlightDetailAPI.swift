@@ -1,21 +1,5 @@
 import Foundation
 
-/// 문장에서 나온 해보기 하나.
-public struct HighlightAction: Sendable, Equatable, Codable {
-    public var id: String
-    public var content: String
-    /// `todo`, `done` 등 서버 값 그대로.
-    public var status: String
-
-    public init(id: String, content: String, status: String) {
-        self.id = id
-        self.content = content
-        self.status = status
-    }
-
-    public var isDone: Bool { status == "done" }
-}
-
 /// 문장 상세(S13, S16).
 public struct HighlightDetail: Sendable, Equatable, Codable {
     public var id: String
@@ -24,13 +8,12 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
     public var savedAt: Date
     public var book: HighlightBookLabel?
     public var photoId: String?
-    public var actions: [HighlightAction]
     /// 내 감상(SEO-206). 남기지 않았으면 nil.
     public var feeling: HighlightFeeling?
 
     public init(
         id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?, photoId: String?,
-        actions: [HighlightAction], feeling: HighlightFeeling? = nil
+        feeling: HighlightFeeling? = nil
     ) {
         self.id = id
         self.text = text
@@ -38,7 +21,6 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
         self.savedAt = savedAt
         self.book = book
         self.photoId = photoId
-        self.actions = actions
         self.feeling = feeling
     }
 }

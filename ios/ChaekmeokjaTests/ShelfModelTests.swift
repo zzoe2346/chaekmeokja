@@ -29,7 +29,7 @@ struct ShelfModelTests {
         // 대조군: 3권씩 끊는다.
         let four = (1...4).map {
             BookDetail(
-                id: "bk_r\($0)", title: "책 \($0)", author: nil, status: .reading, highlightCount: 0, actionCount: 0,
+                id: "bk_r\($0)", title: "책 \($0)", author: nil, status: .reading, highlightCount: 0,
                 sessionTotal: 0, sessions: [])
         }
         let fourModel = ShelfModel(store: StoreBookFixtures.store(StoreFakeBookServer(four, lastReadAt: [:])))

@@ -10,7 +10,6 @@ public enum IdPrefix {
 	SESSION("se"),
 	PHOTO("ph"),
 	HIGHLIGHT("hl"),
-	ACTION("ac"),
 	/** 오늘의 복습 한 행(reminder의 reviews). 되짚어 보기와 다르다 */
 	DAILY_REVIEW("rv");
 

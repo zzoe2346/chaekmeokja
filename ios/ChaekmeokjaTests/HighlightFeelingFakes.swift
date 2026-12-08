@@ -216,7 +216,6 @@ enum FeelingFixtures {
             savedAt: base.savedAt,
             book: base.book,
             photoId: base.photoId,
-            actions: base.actions,
             feeling: feeling
         )
     }

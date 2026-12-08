@@ -62,15 +62,10 @@ enum SummaryWrapFixtures {
     }
 
     static func summary(
-        readSeconds: Int = 3480, savedCount: Int, actions: [SessionSummaryAction] = [],
-        askNotification: Bool = false
+        readSeconds: Int = 3480, savedCount: Int, askNotification: Bool = false
     ) -> SessionSummary {
         SummaryFixtures.summary(
-            readSeconds: readSeconds, savedCount: savedCount, actions: actions, askNotification: askNotification)
-    }
-
-    static var twoActions: [SessionSummaryAction] {
-        [SummaryFixtures.savedAction(1), SummaryFixtures.savedAction(2)]
+            readSeconds: readSeconds, savedCount: savedCount, askNotification: askNotification)
     }
 }
 
@@ -78,12 +73,12 @@ enum SummaryWrapFixtures {
 @MainActor
 struct SummaryWrapHarness {
     let model: SummaryModel
-    let closes: ActionCloseRecorder
+    let closes: SessionCloseRecorder
 
     /// `sentences`는 저장 순서(오래된 것 먼저). 이 책 문장 목록은 서버처럼 최신순 한 쪽으로 준다.
     init(summary: SessionSummary, sentences: [SummaryWrapSentence]) {
         let log = SummaryCallLog()
-        let closes = ActionCloseRecorder()
+        let closes = SessionCloseRecorder()
         let newestFirst = sentences.reversed().map(SummaryWrapFixtures.highlight)
         let detailAPI = SummaryWrapFakeDetailAPI(sentences.map(SummaryWrapFixtures.detail))
         let store = DataStore(

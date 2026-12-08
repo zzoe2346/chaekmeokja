@@ -147,7 +147,7 @@ final class DevToolsFakeHighlightServer: HighlightsAPI, HighlightFeelingAPI, Sen
             return .success(
                 HighlightDetail(
                     id: highlight.id, text: highlight.text, page: highlight.page, savedAt: highlight.savedAt,
-                    book: highlight.book, photoId: nil, actions: [], feeling: feeling))
+                    book: highlight.book, photoId: nil, feeling: feeling))
         }
         if let gate {
             await gate.wait()

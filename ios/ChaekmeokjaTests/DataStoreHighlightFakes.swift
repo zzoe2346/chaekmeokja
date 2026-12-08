@@ -291,14 +291,14 @@ enum StoreFixtures {
     static func detail(of highlight: Highlight) -> HighlightDetail {
         HighlightDetail(
             id: highlight.id, text: highlight.text, page: highlight.page, savedAt: highlight.savedAt,
-            book: highlight.book, photoId: "ph_\(highlight.id)", actions: [])
+            book: highlight.book, photoId: "ph_\(highlight.id)")
     }
 
     static func detail(id: String, text: String) -> HighlightDetail {
         let highlight = highlights.first { $0.id == id } ?? highlights[0]
         return HighlightDetail(
             id: id, text: text, page: highlight.page, savedAt: highlight.savedAt, book: highlight.book,
-            photoId: "ph_\(id)", actions: [])
+            photoId: "ph_\(id)")
     }
 
     /// 서버 가짜를 세 API에 모두 넘긴 `DataStore`.

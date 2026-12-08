@@ -13,10 +13,6 @@ struct SectionHeaderAdoptionTests {
         #expect(DSSource.count(of: "DSSectionHeader(model.header)", in: sentences) >= 1)
         #expect(SectionHeaderSource.oldHeaderCount(in: sentences) == 0)
 
-        let actions = try SectionHeaderSource.code("Actions/ActionListView.swift")
-        #expect(DSSource.count(of: "DSCardTitle(model.todoHeader)", in: actions) >= 1)
-        #expect(SectionHeaderSource.oldHeaderCount(in: actions) == 0)
-
         // 대조군: 지금 두 화면의 머리 모양을 센다.
         #expect(SectionHeaderSource.oldHeaderCount(in: "Section(model.todoHeader) { rows }") == 1)
         let oldHeader = """
@@ -100,32 +96,6 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        "SEO-252 V19 해보기 상세 → actionCard 몸 맨 위에 DSCardTitle(model.header) 1번(카드 안), 카드 밖 DSSectionHeader 0번, 옛 소제목 모양 0개. 대조군: 같은 읽기가 카드 안 녹색 머리 모양에서 model.header를 찾음"
-    )
-    func actionDetailHeaderOutsideCard() throws {
-        let code = try SectionHeaderSource.code("ActionDetail/ActionDetailView.swift")
-        #expect(DSSource.callCount(of: "DSSectionHeader", in: code) == 0)
-        let card = try SectionHeaderSource.body(after: "private var actionCard: some View", in: code)
-        #expect(DSSource.count(of: "DSCardTitle(model.header)", in: card) == 1)
-        #expect(SectionHeaderSource.oldHeaderCount(in: code) == 0)
-
-        // 대조군
-        let old = """
-            private var actionCard: some View {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(model.header)
-                        .dsTextStyle(.sectionTitle)
-                        .foregroundStyle(DSColor.brand)
-                    Text(model.content)
-                }
-                .background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))
-            }
-            """
-        let oldCard = try SectionHeaderSource.body(after: "private var actionCard: some View", in: old)
-        #expect(DSSource.count(of: "model.header", in: oldCard) == 1)
-    }
-
-    @Test(
         "SEO-252 V20 책 고르기 다 읽은 책 → .bookPickerSectionFinished가 카드 안 DSCardTitle( 식 안에 있고 DSDisclosureRow( 식에는 없음, 옛 소제목 모양 0개. 대조군: 같은 읽기가 옛 펼침 줄 이름에서 찾음"
     )
     func bookPickerFinishedHeader() throws {
@@ -155,9 +125,9 @@ struct SectionHeaderAdoptionTests {
     /// 독서 끝 요약(`SummaryView`)은 한 장 결산이라 칸 제목을 결산 글자 역할로 그려 뺐다(WRAP-PROTO).
     /// 옛 소제목 모양 0개는 아래 "다른 Features 파일" 셈이 그대로 본다.
     private static let changed = [
-        "Library/LibraryView.swift", "MySentences/MySentencesView.swift", "Actions/ActionListView.swift",
+        "Library/LibraryView.swift", "MySentences/MySentencesView.swift",
         "BookDetail/BookDetailView.swift", "HighlightDetail/HighlightDetailView.swift",
-        "ActionDetail/ActionDetailView.swift", "ReviewCard/ReviewCardView.swift", "BookPicker/BookPickerSheet.swift",
+        "ReviewCard/ReviewCardView.swift", "BookPicker/BookPickerSheet.swift",
         feelingSection,
     ]
 
@@ -166,6 +136,6 @@ struct SectionHeaderAdoptionTests {
         "Settings/SettingsView.swift", "Library/BookAddView.swift", "BookDetail/BookEditSheet.swift",
         "HighlightDetail/HighlightEditSheet.swift", "MySentences/BookFilterSheet.swift",
         "AccountDelete/DeleteReasonView.swift", "Agreement/AgreementView.swift",
-        "ActionSuggest/ActionSuggestView.swift", "Review/ReviewView.swift",
+        "Review/ReviewView.swift",
     ]
 }

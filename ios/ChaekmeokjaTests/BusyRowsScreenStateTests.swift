@@ -102,34 +102,6 @@ struct BusyRowsScreenStateTests {
         #expect(standardPicker.isLoadingMoreFinished == false)
     }
 
-    @Test(
-        "SEO-231 -screen actions -state loadingMore → 해보기 탭 끝 줄이 보이면 다음 쪽이 오지 않아 isLoadingMore true로 남음, 카탈로그 줄. 대조군: standard → 끝 줄이 보여도 false",
-        .timeLimit(.minutes(1))
-    )
-    func actionsLoadingMore() async throws {
-        let launch = await Self.opened(.actions, state: .loadingMore)
-        #expect(launch.appModel.selectedTab == .actions)
-        let list = ActionListModel(store: launch.appModel.dataStore)
-        await list.appear()
-        let lastID = try #require(list.todoRows.last?.id)
-
-        Task { await list.rowDidAppear(id: lastID) }
-        await Self.until { list.isLoadingMore }
-        await BookPickerWaiting.settle()
-
-        #expect(list.isLoadingMore == true)
-        #expect(Self.hasEntry(.actions, .loadingMore))
-
-        // 대조군
-        let standard = await Self.opened(.actions)
-        let standardList = ActionListModel(store: standard.appModel.dataStore)
-        await standardList.appear()
-        let standardLastID = try #require(standardList.todoRows.last?.id)
-        await standardList.rowDidAppear(id: standardLastID)
-
-        #expect(standardList.isLoadingMore == false)
-    }
-
     // MARK: starting
 
     @Test(

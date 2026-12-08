@@ -181,7 +181,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 
 	/**
 	 * 계정 완전 삭제(P-DATA-01) 때 그 계정에 남은 문장을 지운다. 문장은 사진을 지울 때 대개 함께 지워져 있다
-	 * ({@code image_id ON DELETE CASCADE}). 해보기 출처와 임베딩 작업은 함께 지워지고, 복습의 문장 칸은 비워진다
+	 * ({@code image_id ON DELETE CASCADE}). 임베딩 작업은 함께 지워지고, 복습의 문장 칸은 비워진다
 	 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query(value = "DELETE FROM highlights WHERE user_id = :userId", nativeQuery = true)

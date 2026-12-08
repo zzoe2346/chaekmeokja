@@ -238,7 +238,6 @@ struct PhotoDetailHarness {
                 )
             ),
             openHighlight: { _ in },
-            onSelectAction: nil,
             now: { now },
             timeZone: MySentencesFixtures.seoul,
             photoLoader: loader

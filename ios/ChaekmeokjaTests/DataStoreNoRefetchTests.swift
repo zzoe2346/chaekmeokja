@@ -15,7 +15,7 @@ struct DataStoreNoRefetchTests {
     func editDoesNotRefetchHighlights() async throws {
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
         let books = StoreFakeBookServer()
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let book = Self.bookDetail(store)
         let mySentences = Self.mySentences(store)
         let detail = Self.highlightDetail(store, id: "hl_2")
@@ -52,7 +52,7 @@ struct DataStoreNoRefetchTests {
     func deleteRefetchesBookOnlyWhenVisible() async throws {
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
         let books = StoreFakeBookServer()
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let book = Self.bookDetail(store)
         let detail = Self.highlightDetail(store, id: "hl_2")
         await book.onAppear()
@@ -80,7 +80,7 @@ struct DataStoreNoRefetchTests {
     func deleteRefetchesBookOnce() async throws {
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
         let books = StoreFakeBookServer()
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let book = Self.bookDetail(store)
         let detail = Self.highlightDetail(store, id: "hl_2")
         await book.onAppear()

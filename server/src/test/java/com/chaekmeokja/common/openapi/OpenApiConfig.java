@@ -56,7 +56,7 @@ class OpenApiConfig {
 	}
 
 	/**
-	 * operationId를 "컨트롤러 이름 + 메서드 이름"으로 둔다({@code ActionController.list} → {@code actionList}).
+	 * operationId를 "컨트롤러 이름 + 메서드 이름"으로 둔다({@code HighlightController.list} → {@code highlightList}).
 	 * 기본값은 메서드 이름에 {@code _1}, {@code _2}가 붙고, 컨트롤러를 더하면 번호가 밀려 iOS 생성 코드의 이름이 바뀐다.
 	 */
 	@Bean

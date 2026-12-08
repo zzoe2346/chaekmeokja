@@ -21,14 +21,6 @@ struct TabSettingsButtonTests {
         #expect(sentences.path.last == AppRoute.settings)
         #expect(sentences.path.count == sentencesBefore + 1)
 
-        let actions = ActionListHarness(
-            actionsAPI: FakeActionsAPI(todo: [], done: [])
-        ).model
-        let actionsBefore = actions.path.count
-        actions.openSettings()
-        #expect(actions.path.last == AppRoute.settings)
-        #expect(actions.path.count == actionsBefore + 1)
-
         // 대조군: 서재 설정 버튼과 같은 목적지다.
         let directory = TestDirectory()
         defer { directory.tearDown() }
@@ -40,14 +32,13 @@ struct TabSettingsButtonTests {
         library.model.openSettings()
         #expect(library.model.path.last == AppRoute.settings)
         #expect(sentences.path.last == library.model.path.last)
-        #expect(actions.path.last == library.model.path.last)
     }
 
     @Test(
         "SEO-252 V4 세 탭 윗줄 → LibraryView·MySentencesView·ActionListView에 systemImage: \"gearshape\" 1번씩, 그 버튼 식이 model.openSettings()를 부름. 대조군: 같은 읽기가 서재의 설정 버튼 식을 찾음"
     )
     func everyTabDrawsSettingsButton() throws {
-        for path in [Self.library, Self.mySentences, Self.actionList] {
+        for path in [Self.library, Self.mySentences] {
             let code = try SectionHeaderSource.code(path)
             #expect(DSSource.count(of: #"systemImage: "gearshape""#, in: code) == 1, "\(path)")
             let buttons = MovedCopy.calls(named: "Button", in: code).filter { $0.contains(#""gearshape""#) }
@@ -70,7 +61,7 @@ struct TabSettingsButtonTests {
         "SEO-252 V5 사용 안내 버튼 → MySentencesView·ActionListView에 \"questionmark.circle\" 0번. 대조군: LibraryView에는 1번"
     )
     func guideButtonOnlyInLibrary() throws {
-        for path in [Self.mySentences, Self.actionList] {
+        for path in [Self.mySentences] {
             let code = try SectionHeaderSource.code(path)
             #expect(DSSource.count(of: #""questionmark.circle""#, in: code) == 0, "\(path)")
             #expect(DSSource.count(of: #"systemImage: "gearshape""#, in: code) == 1, "\(path)")
@@ -83,5 +74,4 @@ struct TabSettingsButtonTests {
 
     private static let library = "Library/LibraryView.swift"
     private static let mySentences = "MySentences/MySentencesView.swift"
-    private static let actionList = "Actions/ActionListView.swift"
 }

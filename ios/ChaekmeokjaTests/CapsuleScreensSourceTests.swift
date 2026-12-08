@@ -9,8 +9,6 @@ struct CapsuleScreensSourceTests {
     private static let features = "Chaekmeokja/Features/"
     private static let bookDetail = features + "BookDetail/BookDetailView.swift"
     private static let library = features + "Library/LibraryView.swift"
-    private static let actionList = features + "Actions/ActionListView.swift"
-    private static let actionDetail = features + "ActionDetail/ActionDetailView.swift"
     private static let settings = features + "Settings/SettingsView.swift"
     private static let mySentences = features + "MySentences/MySentencesView.swift"
 
@@ -24,7 +22,7 @@ struct CapsuleScreensSourceTests {
     )
     func noBrandTextButtons() throws {
         for path in [
-            Self.bookDetail, Self.library, Self.actionList, Self.actionDetail, Self.settings, Self.mySentences,
+            Self.bookDetail, Self.library, Self.settings, Self.mySentences,
         ] {
             let code = try MovedCopy.code(path)
             let offenders = Self.expressions(of: ["Button", "NavigationLink"], in: code).filter {
@@ -96,7 +94,6 @@ struct CapsuleScreensSourceTests {
     func expandersAreDisclosureRows() throws {
         let library = try MovedCopy.code(Self.library)
         let bookDetail = try MovedCopy.code(Self.bookDetail)
-        let actionList = try MovedCopy.code(Self.actionList)
         let cases: [(name: String, code: String, calls: [String], minimum: Int)] = [
             (
                 "LibraryView", library,
@@ -105,7 +102,6 @@ struct CapsuleScreensSourceTests {
                 ], 1
             ),
             ("BookDetailView", bookDetail, ["showAllSessions()", "hideAllSessions()"], 1),
-            ("ActionListView", actionList, ["expandDone()", "collapseDone()"], 1),
         ]
         for item in cases {
             let buttons = Self.expressions(of: ["Button"], in: item.code).filter { button in
@@ -117,8 +113,6 @@ struct CapsuleScreensSourceTests {
 
         let libraryRows = Self.expressions(of: ["DSDisclosureRow"], in: library)
         #expect(libraryRows.contains { $0.contains("expandPending()") }, "\(libraryRows)")
-        let doneRows = Self.expressions(of: ["DSDisclosureRow"], in: actionList)
-        #expect(doneRows.contains { $0.contains("isDoneExpanded") }, "\(doneRows)")
 
         // 머리의 책 추가 +(SEO-256)는 펼침이 아니라 된다. 펼침·접기를 부르는 Button만 센다.
         let libraryCalls = cases[0].calls
@@ -157,24 +151,6 @@ struct CapsuleScreensSourceTests {
 
         // 대조군
         #expect(DSSource.callCount(of: "BookTintHeader", in: "MyBookTintHeader(title: t)") == 0)
-    }
-
-    // MARK: - V8 해봤어요 햅틱
-
-    @Test(
-        "SEO-228 V8 ActionDetailView → .sensoryFeedback(.success 1번 이상이고 모두 successFeedbackCount를 본다. 대조군: 셈이 다른 trigger는 가려냄"
-    )
-    func markDoneHaptic() throws {
-        let code = try MovedCopy.code(Self.actionDetail)
-        let feedbacks = Self.modifierArguments(named: ".sensoryFeedback(.success", in: code)
-        #expect(!feedbacks.isEmpty)
-        #expect(feedbacks.allSatisfy { $0.contains("successFeedbackCount") }, "\(feedbacks)")
-
-        // 대조군
-        let other = Self.modifierArguments(
-            named: ".sensoryFeedback(.success", in: "x.sensoryFeedback(.success, trigger: model.isDone)")
-        #expect(other.count == 1)
-        #expect(!other.allSatisfy { $0.contains("successFeedbackCount") })
     }
 
     // MARK: - 도우미

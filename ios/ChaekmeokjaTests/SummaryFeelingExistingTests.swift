@@ -13,9 +13,9 @@ struct SummaryFeelingExistingTests {
     /// 정한 서버와 문장 목록 첫 쪽으로 `SummaryModel`을 만들고 `onAppear()`까지 기다린다.
     private static func appeared(
         savedCount: Int, firstPage: HighlightPage, server: FeelingFakeHighlightServer
-    ) async -> (model: SummaryModel, closes: ActionCloseRecorder) {
+    ) async -> (model: SummaryModel, closes: SessionCloseRecorder) {
         let log = SummaryCallLog()
-        let closes = ActionCloseRecorder()
+        let closes = SessionCloseRecorder()
         let store = DataStore(
             highlightsAPI: SummaryFeelingFakeHighlightsAPI(log: log, first: .success(firstPage)),
             highlightDetailAPI: server,

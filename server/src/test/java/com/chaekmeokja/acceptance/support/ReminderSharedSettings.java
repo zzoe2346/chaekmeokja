@@ -24,7 +24,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * 장면이다. 키 없는 바탕이라 APNs와 한 컨텍스트에 둔다. 이 컨텍스트의 다른 테스트는 책 찾기를 쓰지 않는다</li>
  * <li>{@code chaekmeokja.reminder.batch-size}: 운영 500을 {@link ReminderSmallBatchTest#BATCH_SIZE}로. 사용자 5명으로 여러 묶음을 만든다(V42)</li>
  * <li>{@code spring.datasource.hikari.maximum-pool-size}: 2. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 테스트 DB의 연결 상한(100)을 넘지 않게
- * 한다({@link ActionLlmTest}와 같은 이유). 이 바탕의 테스트는 동시 요청을 보내지 않아 둘이면 된다</li>
+ * 한다({@link TextCorrectorTest}와 같은 이유). 이 바탕의 테스트는 동시 요청을 보내지 않아 둘이면 된다</li>
  * </ul>
  * DB는 다른 테스트와 같이 쓰므로 한 번의 작업이 훑는 사용자는 그 테스트가 만든 사람보다 많다. 테스트는 자기가 만든 사용자만 확인한다.
  */

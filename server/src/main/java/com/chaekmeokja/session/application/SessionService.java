@@ -23,7 +23,6 @@ import com.chaekmeokja.session.OpenSession;
 import com.chaekmeokja.session.ReadSpan;
 import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.ReviewedSession;
-import com.chaekmeokja.session.EndedRef;
 import com.chaekmeokja.session.ReviewingSession;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.SessionsDeleting;
@@ -148,7 +147,7 @@ public class SessionService implements Sessions {
 		if (session.status() != SessionStatus.OPEN) {
 			throw new BusinessException(ErrorCode.SESSION_CLOSED);
 		}
-		// 세션의 데이터를 가진 모듈(photo·action)이 같은 트랜잭션에서 먼저 지운다
+		// 세션의 데이터를 가진 모듈(photo)이 같은 트랜잭션에서 먼저 지운다
 		events.publishEvent(new SessionsDeleting(List.of(session.id())));
 		sessions.delete(session);
 		sessions.flush();
@@ -216,19 +215,6 @@ public class SessionService implements Sessions {
 		return sessions.findByUserIdAndStatusOrderByEndedAtDescIdDesc(userId, SessionStatus.REVIEWING, Limit.of(limit))
 			.stream()
 			.map(s -> new ReviewingSession(s.id(), s.publicId(), s.bookId(), s.photoCount(), s.endedAt()))
-			.toList();
-	}
-
-	@Override
-	@Transactional(readOnly = true)
-	public List<EndedRef> ended(Collection<Long> sessionIds) {
-		if (sessionIds.isEmpty()) {
-			return List.of();
-		}
-		return sessions.findAllById(sessionIds)
-			.stream()
-			.filter(s -> s.endedAt() != null)
-			.map(s -> new EndedRef(s.id(), s.publicId(), s.bookId(), s.endedAt()))
 			.toList();
 	}
 

@@ -28,7 +28,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
 		Set<String> doc = docEndpoints(jsonDoc());
 
 		assertThat(server).as("서버 엔드포인트(문서 경로 꼴)").contains("GET /app-config", "POST /auth/{provider}/login",
-				"POST /auth/refresh", "PATCH /actions/{actionId}");
+				"POST /auth/refresh", "POST /sessions/{sessionId}/end");
 		assertSameEndpoints(server, doc);
 
 		Set<String> oneMissing = new TreeSet<>(server);
@@ -64,13 +64,13 @@ class OpenApiDocumentTest extends OpenApiDocs {
 			}
 		}
 
-		assertThat(bodyEndpoints).as("본문을 받는 엔드포인트가 있다(로그인·갱신·해보기 고치기 등)").isGreaterThanOrEqualTo(3);
+		assertThat(bodyEndpoints).as("본문을 받는 엔드포인트가 있다(로그인·갱신·세션 끝내기 등)").isGreaterThanOrEqualTo(3);
 		assertThat(missingBody).as("requestBody 스키마가 없는 엔드포인트").isEmpty();
 		assertThat(missing2xx).as("2xx 응답이 없는 엔드포인트").isEmpty();
 	}
 
 	@Test
-	@DisplayName("API-01 V5 요청 본문 required: 로그인 → [token], 갱신 → [refreshToken] / 대조: PATCH /actions/{actionId} → required 없음")
+	@DisplayName("API-01 V5 요청 본문 required: 로그인 → [token], 갱신 → [refreshToken] / 대조: POST /sessions/{sessionId}/end → required 없음")
 	void requestBodyRequiredFollowsValidation() {
 		JsonNode doc = jsonDoc();
 
@@ -79,9 +79,9 @@ class OpenApiDocumentTest extends OpenApiDocs {
 		JsonNode refresh = requestBodySchema(doc, "POST /auth/refresh");
 		assertThat(required(refresh)).isEqualTo(List.of("refreshToken"));
 
-		JsonNode change = requestBodySchema(doc, "PATCH /actions/{actionId}");
+		JsonNode change = requestBodySchema(doc, "POST /sessions/{sessionId}/end");
 		assertThat(change.path("properties").isObject() && !change.path("properties").isEmpty())
-			.as("PATCH /actions/{actionId} 본문 스키마에 칸이 있다").isTrue();
+			.as("POST /sessions/{sessionId}/end 본문 스키마에 칸이 있다").isTrue();
 		assertThat(required(change)).isEmpty();
 	}
 

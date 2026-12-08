@@ -294,12 +294,12 @@ enum StoreBookFixtures {
     static let books: [BookDetail] = [
         BookDetail(
             id: "bk_1", title: "아주 작은 습관의 힘", author: "제임스 클리어", status: .reading, highlightCount: 3,
-            actionCount: 0, sessionTotal: 0, sessions: []),
-        BookDetail(
-            id: "bk_2", title: "데미안", author: "헤르만 헤세", status: .reading, highlightCount: 1, actionCount: 0,
             sessionTotal: 0, sessions: []),
         BookDetail(
-            id: "bk_3", title: "어린 왕자", author: nil, status: .finished, highlightCount: 0, actionCount: 0,
+            id: "bk_2", title: "데미안", author: "헤르만 헤세", status: .reading, highlightCount: 1,
+            sessionTotal: 0, sessions: []),
+        BookDetail(
+            id: "bk_3", title: "어린 왕자", author: nil, status: .finished, highlightCount: 0,
             sessionTotal: 0, sessions: []),
     ]
 
@@ -329,18 +329,6 @@ enum StoreBookFixtures {
         recentHighlights: [],
         finishedBookCount: 1
     )
-
-    /// 책 서버와 문장 서버를 일곱 API에, 해보기 가짜를 해보기 API에 넘긴 `DataStore`. 책 상세(S15)가 해보기 칸을 부른다.
-    @MainActor
-    static func store(
-        _ books: StoreFakeBookServer,
-        highlights: StoreFakeHighlightServer = StoreFakeHighlightServer(StoreFixtures.highlights),
-        actions: any ActionsAPI
-    ) -> DataStore {
-        DataStore(
-            highlightsAPI: highlights, highlightDetailAPI: highlights, highlightEditAPI: highlights,
-            booksAPI: books, allBooksAPI: books, bookDetailAPI: books, bookEditAPI: books, actionsAPI: actions)
-    }
 
     /// 책 서버와 문장 서버를 일곱 API에 모두 넘긴 `DataStore`.
     @MainActor

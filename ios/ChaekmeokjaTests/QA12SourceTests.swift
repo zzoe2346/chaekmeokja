@@ -12,10 +12,6 @@ struct QA12SourceTests {
         #expect(Self.count(of: "DSCheckMark(", in: view) == 1)
         #expect(Self.count(of: "checkmark.circle.fill", in: view) == 0)
         #expect(Self.count(of: "DSColor.action", in: view) == 0)
-
-        // 대조군: 해보기 목록이 쓰는 줄 부품도 같은 원형 체크를 쓴다.
-        let actions = try Self.source(at: "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift")
-        #expect(Self.count(of: "DSCheckMark(", in: actions) >= 1)
     }
 
     private static var iosRoot: URL {

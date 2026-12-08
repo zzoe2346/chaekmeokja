@@ -9,7 +9,7 @@ import Synchronization
 /// `PUT …/review/photos/{photoId}`·`POST …/review/complete` 가짜.
 ///
 /// - 저장: 넣은 결과를 차례로, 다 쓰면 성공(200).
-/// - 마치기: 넣은 결과를 차례로, 다 쓰면 `next` `action`.
+/// - 마치기: 넣은 결과를 차례로, 다 쓰면 성공.
 /// - `holdComplete(_:)`로 문을 걸면 마치기 호출을 기록한 뒤 문이 열릴 때까지 붙잡는다.
 /// - 저장과 마치기를 부른 순서를 `events`에 남긴다("save:<photoId>", "complete:<sessionId>").
 final class FakeReviewSaveAPI: ReviewSaveAPI, Sendable {
@@ -26,7 +26,7 @@ final class FakeReviewSaveAPI: ReviewSaveAPI, Sendable {
 
     private struct State {
         var saveScript: [Result<Void, APIError>] = []
-        var completeScript: [Result<ReviewNext, APIError>] = []
+        var completeScript: [Result<Void, APIError>] = []
         var saveCalls: [SaveCall] = []
         var completeCalls: [CompleteCall] = []
         var events: [String] = []
@@ -56,7 +56,7 @@ final class FakeReviewSaveAPI: ReviewSaveAPI, Sendable {
     }
 
     /// 마치기 결과를 차례로 쓰도록 뒤에 더한다.
-    func scriptComplete(_ results: Result<ReviewNext, APIError>...) {
+    func scriptComplete(_ results: Result<Void, APIError>...) {
         state.withLock { $0.completeScript.append(contentsOf: results) }
     }
 
@@ -74,12 +74,12 @@ final class FakeReviewSaveAPI: ReviewSaveAPI, Sendable {
         try result.get()
     }
 
-    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
-        let (result, gate) = state.withLock { state -> (Result<ReviewNext, APIError>, UploadGate?) in
+    func completeReview(sessionId: String, idempotencyKey: String) async throws {
+        let (result, gate) = state.withLock { state -> (Result<Void, APIError>, UploadGate?) in
             state.completeCalls.append(CompleteCall(sessionId: sessionId, idempotencyKey: idempotencyKey))
             state.events.append("complete:\(sessionId)")
-            let result: Result<ReviewNext, APIError> =
-                state.completeScript.isEmpty ? .success(.action) : state.completeScript.removeFirst()
+            let result: Result<Void, APIError> =
+                state.completeScript.isEmpty ? .success(()) : state.completeScript.removeFirst()
             return (result, state.completeGate)
         }
         if let gate {

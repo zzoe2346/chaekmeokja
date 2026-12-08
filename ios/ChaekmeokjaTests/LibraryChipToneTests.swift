@@ -22,7 +22,6 @@ struct LibraryChipToneTests {
 
         // 대조군: 다른 칩 문구는 그대로.
         #expect(model.chipText(for: Self.review(remaining: 0)) == "마치기만 남음")
-        #expect(model.chipText(for: LibraryFixtures.action) == "제안 3개")
     }
 
     @Test(
@@ -38,7 +37,6 @@ struct LibraryChipToneTests {
 
         // 대조군
         #expect(model.chipTone(for: Self.review(remaining: 2)) == .brand)
-        #expect(model.chipTone(for: LibraryFixtures.action) == .brand)
     }
 
     // MARK: - 도우미
@@ -56,8 +54,7 @@ struct LibraryChipToneTests {
             kind: .review,
             bookTitle: "아주 작은 습관의 힘",
             endedAt: LibraryFixtures.date("2026-11-08T00:30:00Z"),
-            remainingPhotoCount: remaining,
-            suggestionCount: nil
+            remainingPhotoCount: remaining
         )
     }
 }

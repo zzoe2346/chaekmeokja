@@ -90,11 +90,7 @@ class LoadingIndicatorDelayTest extends AcceptanceTest {
 		Map<String, Number> policies = new LinkedHashMap<>();
 		policies.put("maxPhotosPerSession", 50);
 		policies.put("blurWarnBelow", 0.3);
-		policies.put("maxActionSuggestions", 3);
-		policies.put("maxRegenerations", 1);
 		policies.put("manualTextMaxLength", 1000);
-		policies.put("actionContentMaxLength", 200);
-		policies.put("actionRestoreSeconds", 600);
 		policies.put("reviewPollMs", 2000);
 		policies.put("localPhotoCacheDays", 30);
 		policies.put("localPhotoCacheMB", 500);

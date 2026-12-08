@@ -39,7 +39,7 @@ struct ReviewCardSheetTests {
         try #require(app.model.state == .main)
 
         // 아래로 밀어 닫기(바인딩 set nil)
-        app.model.selectedTab = .actions
+        app.model.selectedTab = .stats
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
         let swiped = try #require(app.model.reviewCard)
@@ -52,7 +52,7 @@ struct ReviewCardSheetTests {
         #expect(app.model.selectedTab == .home)
 
         // X → 같음
-        app.model.selectedTab = .actions
+        app.model.selectedTab = .stats
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
         let xClosed = try #require(app.model.reviewCard)
@@ -63,7 +63,7 @@ struct ReviewCardSheetTests {
         #expect(app.model.selectedTab == .home)
 
         // "확인" → 같음
-        app.model.selectedTab = .actions
+        app.model.selectedTab = .stats
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
         let confirmed = try #require(app.model.reviewCard)

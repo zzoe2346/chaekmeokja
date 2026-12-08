@@ -10,10 +10,8 @@ struct LoadPhaseTests {
     func sharedPhaseIsLoadPhase() {
         let shared: [(name: String, type: Any.Type)] = [
             ("SettingsModel", SettingsModel.Phase.self),
-            ("ActionDetailModel", ActionDetailModel.Phase.self),
             ("BookDetailModel", BookDetailModel.Phase.self),
             ("LibraryModel", LibraryModel.Phase.self),
-            ("ActionListModel", ActionListModel.Phase.self),
             ("MySentencesModel", MySentencesModel.Phase.self),
             ("SummaryModel", SummaryModel.Phase.self),
         ]

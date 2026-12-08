@@ -12,7 +12,6 @@ struct BusyRowsSourceTests {
     private static let bookPicker = features + "BookPicker/BookPickerSheet.swift"
     private static let library = features + "Library/LibraryView.swift"
     private static let bookAdd = features + "Library/BookAddView.swift"
-    private static let actionList = features + "Actions/ActionListView.swift"
     private static let bookDetail = features + "BookDetail/BookDetailView.swift"
     private static let deleteReason = features + "AccountDelete/DeleteReasonView.swift"
     private static let settings = features + "Settings/SettingsView.swift"
@@ -36,7 +35,6 @@ struct BusyRowsSourceTests {
         let checks: [(path: String, flags: [String], rows: Int)] = [
             (Self.mySentences, ["isLoadingMore"], 1),
             (Self.bookPicker, ["isLoadingMoreReading", "isLoadingMoreFinished"], 2),
-            (Self.actionList, ["isLoadingMore"], 1),
         ]
         for check in checks {
             let code = try Self.code(check.path)

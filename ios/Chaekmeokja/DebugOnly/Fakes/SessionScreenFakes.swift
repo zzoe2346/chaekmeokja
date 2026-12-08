@@ -29,11 +29,11 @@ struct ScreenReviewAPI: ReviewAPI {
     }
 }
 
-/// 되짚어 보기 임시 저장과 마치기. 마치기는 늘 해보기 제안으로 간다(`-state fullFlow`).
+/// 되짚어 보기 임시 저장과 마치기. 마치기는 늘 결산으로 간다(`-state fullFlow`).
 struct ScreenReviewSaveAPI: ReviewSaveAPI {
     func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {}
 
-    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext { .action }
+    func completeReview(sessionId: String, idempotencyKey: String) async throws {}
 }
 
 /// `GET /photos/{id}/sentences`. 어느 사진이든 같은 문장.

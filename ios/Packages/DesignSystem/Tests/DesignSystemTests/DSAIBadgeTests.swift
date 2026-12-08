@@ -1,5 +1,6 @@
-import DesignSystem
 import Testing
+
+@testable import DesignSystem
 
 /// AI가 고른 것에 붙이는 꼬리표. 추천 문장 줄은 VoiceOver가 "AI 추천"으로 읽는다.
 @MainActor

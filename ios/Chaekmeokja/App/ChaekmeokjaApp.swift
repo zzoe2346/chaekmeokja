@@ -51,7 +51,6 @@ struct ChaekmeokjaApp: App {
             highlightDetailAPI: service,
             highlightEditAPI: service,
             highlightFeelingAPI: service,
-            actionsAPI: service,
             bookDetailAPI: service,
             bookEditAPI: service,
             authAPI: service,
@@ -74,7 +73,6 @@ struct ChaekmeokjaApp: App {
             settingsAPI: service,
             deviceUnregisterAPI: service,
             accountDeleteAPI: service,
-            actionSuggestionAPI: service,
             sessionSummaryAPI: service,
             statsAPI: service
         )

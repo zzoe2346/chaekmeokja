@@ -48,10 +48,10 @@ argument-hint: "[-screen <case>]"
 - `.env`가 없으면 띄우지 않고 보고에 적는다.
 - 띄우기: "dev worker" 탭에서 `cd worker && uv run --env-file ../.env python -m chaekmeokja_worker`. `.env`는 워커가 읽는다(`.claude/rules/worker.md`).
 - 확인: 몇 초 뒤 탭의 출력과 `pgrep -f chaekmeokja_worker`를 본다. 워커는 잘 뜨면 아무것도 찍지 않고 돈다. 설정이 틀리면 첫 줄에 `설정 오류: <변수 이름>`을 찍고 끝난다(값은 찍지 않는다).
-- `설정 오류: VOYAGE_API_KEY`면 사람에게 `.env`에 `VOYAGE_API_KEY`(해보기 제안·추천까지 보려면 `ANTHROPIC_API_KEY`도)를 넣어 달라고 말한다. 키 값은 받지도 넣지도 않는다. 워커 없이 5로 이어 간다. 그 밖의 오류도 그 줄만 말하고 이어 간다.
+- `설정 오류: VOYAGE_API_KEY`면 사람에게 `.env`에 `VOYAGE_API_KEY`(AI로 고치기·추천까지 보려면 `ANTHROPIC_API_KEY`도)를 넣어 달라고 말한다. 키 값은 받지도 넣지도 않는다. 워커 없이 5로 이어 간다. 그 밖의 오류도 그 줄만 말하고 이어 간다.
 - 키가 비었을 때(코드 동작, 보고에 한 줄로):
   - `VOYAGE_API_KEY`가 비면 워커가 시작하지 않는다. 사진 분석과 임베딩이 둘 다 안 된다.
-  - `ANTHROPIC_API_KEY`가 비면 워커는 돈다. 문장과 표시 판별은 저장되고 추천 순위만 빈다(P-JOB-03). 서버의 해보기 제안은 503 `ACTION_UNAVAILABLE`. 워커가 잘 떴어도 이 키가 있는지는 알 수 없으니(`.env`를 읽지 않는다) 보고에 "비었으면 이렇게 됨"으로 적는다.
+  - `ANTHROPIC_API_KEY`가 비면 워커는 돈다. 문장과 표시 판별은 저장되고 추천 순위만 빈다(P-JOB-03). 서버의 AI로 고치기는 503 `AI_CORRECTION_UNAVAILABLE`. 워커가 잘 떴어도 이 키가 있는지는 알 수 없으니(`.env`를 읽지 않는다) 보고에 "비었으면 이렇게 됨"으로 적는다.
 
 ## 5. 빌드
 

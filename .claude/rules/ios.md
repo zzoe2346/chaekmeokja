@@ -26,7 +26,7 @@ paths:
 - `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다. `.dsCardShadow()`는 카드를 한 덩어리로 합쳐 그림자를 그린다. 카드에 SwiftUI `.shadow`를 직접 붙이지 않는다(안의 글자·칸마다 그림자를 그려 스크롤이 무거워진다). 그 밖의 그림자는 `DSShadow` 토큰(`.cover` 홈 큰 표지, `.shelfBook` 책장 표지)을 `.dsShadow(_:)`로만 쓴다.
 - 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막고, 아직 옮기지 않은 파일만 `pending`에 둔다. `pending`은 줄기만 한다.
 - 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 탭 윗줄 제목(`.tabTitle`, 홈 앱 이름 `AppWordmark` 포함)은 모두 본명조 900 24pt(`DSTextStyle.tabTitle`)다. 900 글꼴 파일은 앱 이름과 탭 제목 글자만 담으니 탭 제목을 바꾸면 글자를 더한다(`TabTitleGlyphTests`). 홈 히어로 책 제목은 `coverTitle`(SemiBold 24). 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
-- 화면 문구에는 중앙점을 쓰지 않는다. 화면에서는 "해보기", 코드에서는 `action`.
+- 화면 문구에는 중앙점을 쓰지 않는다.
 - 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다.
 
 ## 화면 모양
@@ -37,9 +37,9 @@ paths:
 | --- | --- | --- |
 | 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
 | 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 캔버스는 바탕을 종이색 `paper`로 정했지만 아직 토큰이 없다(지금 `bg`는 시스템 `systemGroupedBackground`). 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
-| 세션 네 단계 | 독서 중 → 되짚어 보기 → 해보기 제안 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 네 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 해보기 제안으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 스크롤 없이 한눈에 보이는 한 장 결산이다(캔버스 시안 DA1). 검은 머리(`ink`, 상태 표시줄까지)에 큰 숫자, 그 위에 걸친 초록(`brand`) 인생문장 카드, 흰 카드의 울림 막대와 해보기 순서이고 밝은 모드 값으로 고정한다. 글자와 부품은 결산 토큰(`DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
-| 탭 | 홈·서재·문장·해보기·기록 다섯 개(`MainTab`). 첫 탭은 홈. 기록 탭(`StatsView`)은 한 장 결산처럼 검은 머리(`ink`, 밝은 모드 고정)에 달별 기록 | `MainTabTests`, `StatsModelTests` |
-| 홈 | 윗줄 `AppWordmark` + 큰 표지 히어로(읽는 책을 옆으로 넘기고, 초록 "이 책으로 독서 시작" 하나가 보이는 책으로 시작. 다른 독서 시작 버튼은 두지 않는다), 그 아래 이어서 하기·오늘의 문장·최근 문장 카드. 해보기와 다 읽은 책은 두지 않는다 | `LibraryTodayCardTests`, `HomeHeroTests` |
+| 세션 세 단계 | 독서 중 → 되짚어 보기 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 세 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 독서 끝으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 스크롤 없이 한눈에 보이는 한 장 결산이다(캔버스 시안 DA1). 검은 머리(`ink`, 상태 표시줄까지)에 큰 숫자, 그 위에 걸친 초록(`brand`) 인생문장 카드, 흰 카드의 울림 막대와 이번 독서에서 남긴 문장 목록이고 밝은 모드 값으로 고정한다. 글자와 부품은 결산 토큰(`DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
+| 탭 | 홈·서재·문장·기록 네 개(`MainTab`). 첫 탭은 홈. 기록 탭(`StatsView`)은 한 장 결산처럼 검은 머리(`ink`, 밝은 모드 고정)에 달별 기록 | `MainTabTests`, `StatsModelTests` |
+| 홈 | 윗줄 `AppWordmark` + 큰 표지 히어로(읽는 책을 옆으로 넘기고, 초록 "이 책으로 독서 시작" 하나가 보이는 책으로 시작. 다른 독서 시작 버튼은 두지 않는다), 그 아래 이어서 하기·오늘의 문장·최근 문장 카드. 다 읽은 책은 두지 않는다 | `LibraryTodayCardTests`, `HomeHeroTests` |
 | 서재 | 표지 책장(`ShelfView`). "읽는 중 / 다 읽음" 캡슐, 3권씩 `BookShelfPlank` 선반, 윗줄 + 책 추가 | `ShelfModelTests` |
 | 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`)과 복습 카드, 문장 탭 목록 머리(책 거르기)에만 | `LibrarySectionHeaderTests` |
 | 책 색 면 | `BookTintHeader`는 책 상세 머리에만. 홈 히어로 바탕은 `BookCoverPalette.heroTint`(표지 색을 옅게 편 면) | |
@@ -85,7 +85,6 @@ paths:
 | 오늘의 독서 | 이번 독서("오늘의 문장"과 날짜 줄 "오늘"은 된다) |
 | 이번 독서 사진 N장, N번째 사진이에요 | 사진 N장, N번째 사진 |
 | 탭해서 원본 보기 | 원본 보기 |
-| 해보기를 만들고 있어요 | 해볼 것을 고르고 있어요 |
 | 책먹자(화면 문구의 앱 이름) | 인생문장 |
 
 ## 앱이 책임지는 것
@@ -106,7 +105,7 @@ paths:
 | 최소 iOS | 26.0. Liquid Glass를 `if #available` 없이 쓴다 | ADR 0027 |
 | 프로젝트 | 기본 `Chaekmeokja.xcodeproj`, 동기화 폴더. 앱 `Chaekmeokja`, 번들 ID `com.chaekmeokja.app`, 보이는 이름 "인생문장". Debug는 `com.chaekmeokja.app.dev`, "인생문장 개발"이라 정식 앱과 함께 깔린다 | ADR 0028, SEO-167, SEO-200 |
 | 패키지 | 로컬 패키지 `Packages/DesignSystem`(토큰, 컴포넌트)과 `Packages/APIClient`(클라이언트, 에러 코드, 토큰 갱신). 화면은 앱 타깃 `Chaekmeokja/Features/` | ADR 0028 |
-| 상태 관리 | 서버 데이터(문장, 책, 해보기)는 `AppModel`이 만드는 `DataStore`(`DataStore/`, `@MainActor @Observable`) 하나가 갖고 앱 루트가 `.environment`로 내린다. 화면(View)은 `@Environment(DataStore.self)`로 받아 화면 모델 init에 넘기고, `appModel.dataStore`를 꺼내지 않는다. 화면마다 `@MainActor @Observable` 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고 데이터는 `DataStore`에서 ID로 읽는다. `DataStore`는 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029, ADR 0038 |
+| 상태 관리 | 서버 데이터(문장, 책)는 `AppModel`이 만드는 `DataStore`(`DataStore/`, `@MainActor @Observable`) 하나가 갖고 앱 루트가 `.environment`로 내린다. 화면(View)은 `@Environment(DataStore.self)`로 받아 화면 모델 init에 넘기고, `appModel.dataStore`를 꺼내지 않는다. 화면마다 `@MainActor @Observable` 화면 모델은 화면 상태(로딩, 저장 중, 에러 문구, 입력)만 갖고 데이터는 `DataStore`에서 ID로 읽는다. `DataStore`는 `APIClient`를 프로토콜로 받는다. TCA 같은 구조 라이브러리는 쓰지 않는다 | ADR 0029, ADR 0038 |
 | API 클라이언트 | 서버 OpenAPI에서 `swift-openapi-generator` 빌드 플러그인이 `APIClient` 안에서 만든다 | ADR 0030 |
 | 포맷·린트 | `swift-format`(Xcode 툴체인), `--strict`. 설정은 `.swift-format` 하나 | |
 | 테스트 | Swift Testing, 시뮬레이터에서 테스트 계획 `Chaekmeokja` 하나가 앱 테스트와 패키지 테스트를 같이 돌린다 | |

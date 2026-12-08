@@ -1,7 +1,7 @@
 package com.chaekmeokja.session;
 
 /**
- * 해보기 제안·완료 요약이 보는 세션(action). 다른 모듈은 세션을 내부 ID로 가리킨다.
+ * 오늘의 독서 요약이 보는 세션(review). 다른 모듈은 세션을 내부 ID로 가리킨다.
  *
  * @param id 세션의 내부 ID
  * @param bookId 세션의 책 내부 ID

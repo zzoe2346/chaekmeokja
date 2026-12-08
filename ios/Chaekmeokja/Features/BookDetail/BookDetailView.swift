@@ -43,7 +43,7 @@ struct BookDetailView: View {
 private struct BookDetailScreen: View {
     @Environment(AppModel.self) private var appModel
     @State private var model: BookDetailModel?
-    /// 처음 보인 뒤 다시 보이면(S18 등에서 돌아옴) 해보기 칸을 다시 부른다.
+    /// 처음 보인 뒤 다시 보이면(문장 상세 등에서 돌아옴) 바뀐 것이 있을 때 다시 부른다.
     @State private var hasAppeared = false
 
     init(makeModel: () -> BookDetailModel) {
@@ -270,32 +270,6 @@ private struct BookDetailContent: View {
                     }
                 }
             }
-            if model.showsActions {
-                Section {
-                    DSCardTitle(String(localized: .bookDetailSectionActions))
-                    ForEach(model.actionRows) { row in
-                        // 해보기 탭, 문장 상세(S13)와 같은 줄: 체크 원 + 문구. 원은 보기 전용, 누르면 S18(QA13-11).
-                        DSActionRow(
-                            title: row.content,
-                            isDone: row.isDone,
-                            copy: .init(
-                                markDone: String(localized: .actionListMarkDone),
-                                markedDone: String(localized: .actionListMarkedDone)),
-                            onOpen: { model.selectAction(id: row.id) }
-                        )
-                        .accessibilityElement(children: .combine)
-                        .accessibilityValue(row.statusText)
-                    }
-                    if let all = model.allActionsText {
-                        NavigationLink {
-                            BookActionListView(bookId: model.id, title: model.title)
-                        } label: {
-                            DSNavRow { Text(all) }
-                        }
-                        .navigationLinkIndicatorVisibility(.hidden)
-                    }
-                }
-            }
         }
         .dsListBackground()
     }
@@ -326,21 +300,6 @@ private struct BookDetailContent: View {
             status: StatusChip(model.statusChipText),
             coverURL: model.book?.coverUrl,
             publisher: model.book?.publisher
-        )
-    }
-}
-
-/// "해보기 N개 모두 보기": S14 목록 화면을 이 책으로 거른 것. 머리는 책 제목, 탭 바는 남긴다(IOS-23).
-struct BookActionListView: View {
-    let bookId: String
-    let title: String
-    @Environment(DataStore.self) private var dataStore
-
-    var body: some View {
-        ActionListView(
-            model: ActionListModel(store: dataStore, bookId: bookId),
-            title: title,
-            isRoot: false
         )
     }
 }

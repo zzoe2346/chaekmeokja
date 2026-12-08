@@ -23,7 +23,7 @@ import org.springframework.context.ApplicationContext;
 /**
  * P-DATA-01 지우기 실패 로그에는 예외 종류와 내부 사용자 ID(bigint)만 남기고, 이메일·{@code us_} 사용자 ID·문장은 남기지 않는다
  * (V8). V5(실패)와 V7(기한 넘김) 장면을 다시 만든다.
- * A는 문장·해보기가 있는 계정({@link PurgeSetup#fullAccount})이라 로그에 실릴 수 있는 글이 있다.
+ * A는 문장이 있는 계정({@link PurgeSetup#fullAccount})이라 로그에 실릴 수 있는 글이 있다.
  * <p>
  * "예외 종류 이름"은 {@code …Exception}으로 끝나는 클래스 이름 낱말로 본다. 트리거 예외가 서버에 닿을 때 JDBC·JPA·Spring 중 어느 층의
  * 예외로 감싸이는지는 구현이 정하기 때문이다.
@@ -88,7 +88,6 @@ class PData01PurgeFailureLogTest extends AcceptanceTest {
 			for (int idx = 0; idx < 10; idx++) {
 				assertThat(text).doesNotContain(WorkerResults.text(idx));
 			}
-			assertThat(text).doesNotContain(PurgeSetup.ACTION_CONTENT);
 		}
 	}
 

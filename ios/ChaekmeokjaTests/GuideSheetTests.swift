@@ -34,7 +34,7 @@ struct GuideSheetTests {
     }
 
     @Test(
-        "IOS-30 V7 GuidePage.all → 4개, 제목 \"책에 표시하며 읽어요\", \"그 쪽을 찍어 두세요\", \"남길 문장을 골라요\", \"해보기와 오늘의 문장\", 본문은 Design 표의 글자와 줄 나눔 그대로. 네 본문 모두 .로 끝나지 않음"
+        "IOS-30 V7 GuidePage.all → 4개, 제목 \"책에 표시하며 읽어요\", \"그 쪽을 찍어 두세요\", \"남길 문장을 골라요\", \"오늘의 문장\", 본문은 Design 표의 글자와 줄 나눔 그대로. 네 본문 모두 .로 끝나지 않음"
     )
     func fourPagesWithTitlesAndBodies() {
         let pages = GuidePage.all
@@ -45,7 +45,7 @@ struct GuideSheetTests {
                 "책에 표시하며 읽어요",
                 "그 쪽을 찍어 두세요",
                 "남길 문장을 골라요",
-                "해보기와 오늘의 문장",
+                "오늘의 문장",
             ]
         )
         #expect(
@@ -53,7 +53,7 @@ struct GuideSheetTests {
                 "마음에 든 문장에\n형광펜이나 밑줄로 표시해 두세요",
                 "독서가 끝나면\n표시한 문장을 뽑아 정리해요",
                 "표시한 문장은 미리 골라져 있고,\n추천 문장도 더할 수 있어요",
-                "한 문장이 해볼 것이 되고,\n다시 꺼내 볼 문장이 돼요",
+                "남긴 문장이 알림으로\n다시 찾아와요",
             ]
         )
         for page in pages {

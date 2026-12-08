@@ -43,18 +43,9 @@ final class ReviewCardModel: Identifiable {
         let source: String
     }
 
-    /// "이 문장에서 나온 해보기" 줄. 문장 상세와 같은 모양(`DSActionRow`).
-    struct ActionRow: Equatable, Identifiable {
-        let id: String
-        let content: String
-        let isDone: Bool
-    }
-
     let highlightId: String
     let reviewId: String?
     let header = String(localized: .reviewCardHeader)
-    /// 해보기 칸 제목. 문장 상세와 같은 키(SEO-233).
-    let actionsTitle = String(localized: .highlightSectionActions)
     /// 받은 단계. 받은 뒤 다른 화면(책 지우기 등)이 이 문장을 지우면 `phase`가 `.deleted`가 된다.
     private var loadPhase: Phase = .loading
     var phase: Phase {
@@ -140,11 +131,6 @@ final class ReviewCardModel: Identifiable {
         )
     }
 
-    /// 이 문장에서 나온 해보기. 다른 화면에서 고치면 `DataStore`의 값을 따른다.
-    var actions: [ActionRow] {
-        (detail?.actions ?? []).map { ActionRow(id: $0.id, content: $0.content, isDone: $0.isDone) }
-    }
-
     var statusMessage: String? {
         switch phase {
         case .deleted: String(localized: .reviewCardDeleted)
@@ -199,11 +185,6 @@ final class ReviewCardModel: Identifiable {
     /// 감상 칸 "고치기"·"감상 남기기". 감상은 문장 상세에서 고친다. 카드 안 스택에 S13.
     func editFeeling() {
         path.append(.highlight(highlightId))
-    }
-
-    /// 해보기 줄 누르기. 카드 안 스택에 S18.
-    func selectAction(id: String) {
-        path.append(.action(id))
     }
 
     /// 위 막대 닫기.

@@ -45,15 +45,12 @@
             /// 컴포넌트 문구 견본. 앱은 카탈로그 키로 넘긴다.
             static let selectRow = SelectRow.Copy(
                 selected: "선택됨", unselected: "선택 안 됨", bundleLabel: "2문장 묶음", split: "나누기")
-            static let actionCard = ActionCard.Copy(edit: "문구 고치기", selected: "선택됨", unselected: "선택 안 됨")
             static let blurry = WarningCard.Copy(
                 title: "흐리게 찍혔어요", message: "다시 찍을까요?", primaryTitle: "다시 찍기", secondaryTitles: [.useAsIs: "그대로 쓰기"])
             static let unreadable = WarningCard.Copy(
                 title: "글자를 잘 읽지 못했어요", message: "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?",
                 primaryTitle: "다시 찍기", secondaryTitles: [.typeManually: "직접 입력하기", .skip: "건너뛰기"])
             static let showAll = "모두 보기"
-            static let actionHeader = "오늘 해볼 것"
-            static let actionRow = DSActionRow.Copy(markDone: "해봤어요로 표시", markedDone: "해봤어요")
             static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
             static let levels = [
                 DSStarRating.Level(name: "스쳐 감", meaning: "읽고 지나감"),
@@ -347,34 +344,6 @@
                     ]
                 ),
                 Section(
-                    component: "ActionCard",
-                    cells: [
-                        Cell("고름") {
-                            ActionCard(
-                                header: Sample.actionHeader, phrase: "하루 10분 쓰기",
-                                sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
-                                isSelected: true, copy: Sample.actionCard)
-                        },
-                        Cell("안 고름") {
-                            ActionCard(
-                                header: Sample.actionHeader, phrase: "자기 전에 질문 하나 적기",
-                                sourceSentences: ["질문은 답보다 오래 남는다."],
-                                isSelected: false, copy: Sample.actionCard)
-                        },
-                        Cell("목록용") {
-                            ActionCard(
-                                header: Sample.actionHeader, phrase: "하루 10분 쓰기",
-                                sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
-                                isSelected: nil, copy: Sample.actionCard)
-                        },
-                        Cell("제안, 문구 고치기") {
-                            ActionCard(
-                                header: nil, phrase: "하루 10분 쓰기", sourceSentences: ["기록은 생각을 다시 시작하게 한다."],
-                                isSelected: true, copy: Sample.actionCard, onEdit: {})
-                        },
-                    ]
-                ),
-                Section(
                     component: "WarningCard",
                     cells: [
                         Cell("흐린 사진") {
@@ -501,28 +470,6 @@
                         Cell("출처와 날짜") { SentenceRow(text: Sample.medium, source: Sample.source, timeText: "11월 8일") },
                         Cell("긴 문장, 3줄까지") { SentenceRow(text: Sample.long, source: Sample.source) },
                         Cell("자르지 않음") { SentenceRow(text: Sample.long, source: nil, lineLimit: nil) },
-                    ]
-                ),
-                Section(
-                    component: "DSActionRow",
-                    cells: [
-                        Cell("해볼 것") {
-                            DSActionRow(
-                                title: "하루 10분 손으로 쓰기", isDone: false, source: .init(Sample.short),
-                                leadingMeta: "지어낸 책", trailingMeta: "11월 8일", copy: Sample.actionRow, onToggle: {},
-                                onOpen: {})
-                        },
-                        Cell("해본 것") {
-                            DSActionRow(
-                                title: "하루 10분 손으로 쓰기", isDone: true, source: .init(Sample.short),
-                                leadingMeta: "지어낸 책", trailingMeta: "11월 8일", copy: Sample.actionRow, onToggle: {},
-                                onOpen: {})
-                        },
-                        Cell("지운 문장") {
-                            DSActionRow(
-                                title: "산책하며 질문 하나 떠올리기", isDone: false,
-                                source: .init("지운 문장에서 나온 해보기예요", isSentence: false), copy: Sample.actionRow)
-                        },
                     ]
                 ),
                 Section(

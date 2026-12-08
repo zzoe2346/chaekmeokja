@@ -18,8 +18,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var bookAuthorMaxLength: Int
     /// 문장 고치기 글자 수(Character) 상한. 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
     public var highlightEditMaxLength: Int?
-    /// 해보기 문구 글자 수(Character) 상한. 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
-    public var actionContentMaxLength: Int?
     /// 흐림 경고 기준(P-CAP-02). `blurScore`가 이 값 미만이면 흐림 카드를 띄운다. 옛 캐시에 없으면 nil이고, 그때는 경고하지 않는다.
     public var blurWarnBelow: Double?
     /// 세션당 사진 한도(P-CAP-04). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 409를 보인다.
@@ -62,7 +60,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
         bookTitleMaxLength: Int,
         bookAuthorMaxLength: Int,
         highlightEditMaxLength: Int? = nil,
-        actionContentMaxLength: Int? = nil,
         blurWarnBelow: Double? = nil,
         maxPhotosPerSession: Int? = nil,
         localPhotoCacheDays: Int? = nil,
@@ -95,7 +92,6 @@ public struct AppConfig: Sendable, Equatable, Codable {
         self.bookTitleMaxLength = bookTitleMaxLength
         self.bookAuthorMaxLength = bookAuthorMaxLength
         self.highlightEditMaxLength = highlightEditMaxLength
-        self.actionContentMaxLength = actionContentMaxLength
         self.blurWarnBelow = blurWarnBelow
         self.maxPhotosPerSession = maxPhotosPerSession
         self.localPhotoCacheDays = localPhotoCacheDays
@@ -123,7 +119,6 @@ extension APIService: AppConfigAPI {
             bookTitleMaxLength: policies.bookTitleMaxLength,
             bookAuthorMaxLength: policies.bookAuthorMaxLength,
             highlightEditMaxLength: policies.highlightEditMaxLength,
-            actionContentMaxLength: policies.actionContentMaxLength,
             blurWarnBelow: policies.blurWarnBelow,
             maxPhotosPerSession: policies.maxPhotosPerSession,
             localPhotoCacheDays: policies.localPhotoCacheDays,
@@ -150,7 +145,6 @@ private struct AppConfigBody: Decodable, Sendable {
         var bookTitleMaxLength: Int
         var bookAuthorMaxLength: Int
         var highlightEditMaxLength: Int?
-        var actionContentMaxLength: Int?
         var blurWarnBelow: Double?
         var maxPhotosPerSession: Int?
         var localPhotoCacheDays: Int?

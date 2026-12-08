@@ -37,7 +37,6 @@ struct FinishShareFakeOptions: Equatable {
 
     var hasCover = true
     var sentences: Sentences = .many
-    var hasActions = true
     var readLength: ReadLength = .standard
 }
 
@@ -54,7 +53,7 @@ enum FinishShareFixtures {
     /// 책 상세. 제목, 저자, 색 표지만 쓴다.
     static func book(id: String = "bk_1") -> BookDetail {
         BookDetail(
-            id: id, title: bookTitle, author: author, status: .reading, highlightCount: 27, actionCount: 4,
+            id: id, title: bookTitle, author: author, status: .reading, highlightCount: 27,
             sessionTotal: 0, sessions: [])
     }
 
@@ -73,20 +72,13 @@ enum FinishShareFixtures {
             "책을 천천히 읽는다는 것은 단지 속도를 늦추는 일이 아니라, 문장 하나가 내 안에 머무를 시간을 내어 주는 일이고, 그렇게 머문 문장만이 오래도록 나를 바꾼다",
         rating: 2)
 
-    /// 해보기 둘.
-    static let actions = [
-        SessionSummaryAction(id: "act_share_1", content: "회의에서 질문 하나 먼저 하기"),
-        SessionSummaryAction(id: "act_share_2", content: "자기 전 10분 천천히 읽기"),
-    ]
-
-    /// 이번 독서 요약. 58분, 사진 4장, 문장 5개, 해보기 둘.
+    /// 이번 독서 요약. 58분, 사진 4장, 문장 5개.
     static var summary: SessionSummary {
         SessionSummary(
-            readSeconds: 3_480, photoCount: 4, savedCount: sentences.count, actions: actions,
-            askNotification: false)
+            readSeconds: 3_480, photoCount: 4, savedCount: sentences.count, askNotification: false)
     }
 
-    /// 기본 조건(표지 그림 없음 = 색 표지, 문장 5개, 해보기 둘, 58분)의 결산 값. 결산 화면과 같은 셈으로 만든다.
+    /// 기본 조건(표지 그림 없음 = 색 표지, 문장 5개, 58분)의 결산 값. 결산 화면과 같은 셈으로 만든다.
     static var data: FinishShareData {
         FinishShareData.make(
             sessionDate: startedAt, summary: summary, book: book(), bookId: "bk_1", fallbackTitle: nil,
@@ -102,8 +94,7 @@ enum FinishShareFixtures {
             case .many: sentences + [longSentence]
             }
         let summary = SessionSummary(
-            readSeconds: options.readLength.seconds, photoCount: 4, savedCount: picked.count,
-            actions: options.hasActions ? actions : [], askNotification: false)
+            readSeconds: options.readLength.seconds, photoCount: 4, savedCount: picked.count, askNotification: false)
         var detail = book()
         if options.hasCover { detail.coverUrl = coverURL }
         return FinishShareData.make(

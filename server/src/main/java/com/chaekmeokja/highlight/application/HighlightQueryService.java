@@ -18,7 +18,6 @@ import com.chaekmeokja.common.pagination.Cursor;
 import com.chaekmeokja.common.pagination.CursorPage;
 import com.chaekmeokja.common.pagination.LikePattern;
 import com.chaekmeokja.common.pagination.PageRequest;
-import com.chaekmeokja.highlight.HighlightActions;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightFeelings;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
@@ -48,13 +47,10 @@ public class HighlightQueryService {
 
 	private final PolicyProperties policies;
 
-	private final HighlightActions actions;
-
 	private final HighlightFeelings feelings;
 
 	HighlightQueryService(HighlightRepository highlights, Books books, Photos photos, UserAccounts userAccounts,
-			PolicyProperties policies, HighlightActions actions, HighlightFeelings feelings) {
-		this.actions = actions;
+			PolicyProperties policies, HighlightFeelings feelings) {
 		this.feelings = feelings;
 		this.highlights = highlights;
 		this.books = books;
@@ -108,8 +104,7 @@ public class HighlightQueryService {
 			.findFirst()
 			.orElse(null);
 		String originalText = Highlight.MANUAL.equals(h.markType()) ? null : h.text();
-		return HighlightDetail.of(item, originalText, h.editMethod(), photoId,
-				actions.forHighlight(userId, h.id()), feeling(h.id()));
+		return HighlightDetail.of(item, originalText, h.editMethod(), photoId, feeling(h.id()));
 	}
 
 	/** 저장한 감상(SEO-206). 없으면 {@code null} */

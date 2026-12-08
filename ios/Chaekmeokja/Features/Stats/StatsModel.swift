@@ -105,7 +105,7 @@ final class StatsModel {
 
     var readTimeText: String {
         let seconds = stats?.readSeconds ?? 0
-        return seconds == 0 ? String(localized: .actionSuggestReadTimeMinutes(0)) : ReadTime.text(seconds: seconds)
+        return seconds == 0 ? String(localized: .readTimeMinutes(0)) : ReadTime.text(seconds: seconds)
     }
 
     /// 0~1. 그달 날짜 중 읽은 날.

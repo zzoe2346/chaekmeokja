@@ -21,7 +21,7 @@ struct SummaryNotifyTests {
         #expect(harness.model.isNotifyAskPresented == false)
 
         await harness.model.retry()
-        await ActionSuggestWaiting.until { harness.model.isNotifyAskPresented }
+        await AsyncWaiting.until { harness.model.isNotifyAskPresented }
 
         #expect(harness.summaryAPI.calls == ["se_1", "se_1"])
         #expect(harness.model.phase == .loaded)
@@ -49,7 +49,7 @@ struct SummaryNotifyTests {
 
         let notAsking = await SummaryNotifyHarness.appeared(
             summary: [.success(SummaryFixtures.summary(askNotification: false))])
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(notAsking.model.phase == .loaded)
         #expect(notAsking.model.isNotifyAskPresented == false)
@@ -61,8 +61,8 @@ struct SummaryNotifyTests {
     func skipsSheetWhenAlreadyEnabled() async {
         let harness = await SummaryNotifyHarness.appeared(
             me: [.success(SummaryNotifyFixtures.me(reviewEnabled: true, reviewTime: "21:00"))])
-        await ActionSuggestWaiting.until { !harness.settingsAPI.calls.isEmpty }
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.until { !harness.settingsAPI.calls.isEmpty }
+        await AsyncWaiting.settle()
 
         #expect(harness.model.isNotifyAskPresented == false)
         #expect(harness.settingsAPI.calls == [SettingsChange(notificationAsked: true)])
@@ -73,7 +73,7 @@ struct SummaryNotifyTests {
     @Test("ACT-06 V29b GET /me 500·연결 실패면 시트와 오후 9:00, PATCH 0번. 대조군 08:30이면 오전 8:30")
     func presentsDefaultTimeWhenMeFails() async {
         let broken = await SummaryNotifyHarness.appeared(me: [.failure(SummaryNotifyFixtures.serverError)])
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(broken.meAPI.callCount == 1)
         #expect(broken.model.isNotifyAskPresented)
@@ -81,7 +81,7 @@ struct SummaryNotifyTests {
         #expect(broken.settingsAPI.calls.isEmpty)
 
         let offline = await SummaryNotifyHarness.appeared(me: [.failure(SummaryNotifyFixtures.offline)])
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(offline.meAPI.callCount == 1)
         #expect(offline.model.isNotifyAskPresented)
@@ -208,7 +208,7 @@ struct SummaryNotifyTests {
         let failing = await SummaryNotifyHarness.appeared(settings: [.failure(SummaryNotifyFixtures.serverError)])
 
         await failing.model.declineNotify()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(failing.settingsAPI.calls == [SettingsChange(notificationAsked: true)])
         #expect(failing.model.isNotifyAskPresented == false)
@@ -235,29 +235,29 @@ struct SummaryNotifyTests {
 
     @Test("ACT-06 V35 응답 전 좋아요 두 번은 PATCH 1번, 좋아요 응답 전 나중에·내림도 PATCH 합 1번(좋아요 본문)")
     func overlappingTapsSendOnePatch() async {
-        let twiceGate = ActionGate()
+        let twiceGate = ReplyGate()
         let twice = await SummaryNotifyHarness.appeared(
             settings: [.success(SummaryNotifyFixtures.settings(), gate: twiceGate)],
             authorizer: SettingsPermissionFakeAuthorizer(status: .authorized)
         )
 
         let firstAccept = Task { await twice.model.acceptNotify() }
-        await ActionSuggestWaiting.until { twiceGate.arrivedCount == 1 }
+        await AsyncWaiting.until { twiceGate.arrivedCount == 1 }
         #expect(twice.model.isNotifySaving)
         let secondAccept = Task { await twice.model.acceptNotify() }
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(twice.settingsAPI.calls.count == 1)
 
         twiceGate.open()
         await firstAccept.value
         await secondAccept.value
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(twice.settingsAPI.calls.count == 1)
         #expect(twice.model.isNotifyAskPresented == false)
 
-        let mixedGate = ActionGate()
+        let mixedGate = ReplyGate()
         let mixed = await SummaryNotifyHarness.appeared(
             settings: [.success(SummaryNotifyFixtures.settings(), gate: mixedGate)],
             authorizer: SettingsPermissionFakeAuthorizer(status: .authorized)
@@ -265,10 +265,10 @@ struct SummaryNotifyTests {
         mixed.model.pickNotifyTime(ReviewTime(hour: 22, minute: 30))
 
         let accept = Task { await mixed.model.acceptNotify() }
-        await ActionSuggestWaiting.until { mixedGate.arrivedCount == 1 }
+        await AsyncWaiting.until { mixedGate.arrivedCount == 1 }
         let later = Task { await mixed.model.declineNotify() }
         let dismiss = Task { await mixed.model.declineNotify() }
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(mixed.settingsAPI.calls.count == 1)
 
@@ -276,7 +276,7 @@ struct SummaryNotifyTests {
         await accept.value
         await later.value
         await dismiss.value
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(
             mixed.settingsAPI.calls == [

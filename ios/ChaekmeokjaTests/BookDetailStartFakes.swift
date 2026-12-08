@@ -86,10 +86,7 @@ struct BookDetailStartHarness {
             store: DataStore(
                 highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
                 bookDetailAPI: bookDetailAPI,
-                bookEditAPI: bookEditAPI,
-                actionsAPI: FakeActionsAPI(
-                    todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]
-                )
+                bookEditAPI: bookEditAPI
             ),
             openRoute: { _ in },
             now: { BookDetailFixtures.now },

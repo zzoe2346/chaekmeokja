@@ -24,27 +24,6 @@ struct SecondaryDataRetryTests {
         #expect(harness.model.bookTitle == SummaryFixtures.bookTitle)
     }
 
-    @Test("ACT-01 V39 제안과 부제(요약)가 함께 실패 → 다시 해 보기 → 제안과 부제 \"N분 읽고 문장 M개\" 둘 다 보임")
-    func actionSuggestRetryReloadsHeader() async throws {
-        let harness = ActionSuggestHarness(
-            suggestionAPI: FakeActionSuggestionAPI(suggestions: [
-                .failure(ActionSuggestFixtures.offline), .success(ActionSuggestFixtures.proposed()),
-            ]),
-            summaryAPI: FakeSessionSummaryAPI(
-                .failure(ActionSuggestFixtures.offline), .success(ActionSuggestFixtures.summary()))
-        )
-
-        await harness.model.onAppear()
-        try #require(harness.model.phase == .failed)
-        try #require(harness.model.headerText == nil)
-
-        await harness.model.retry()
-
-        #expect(harness.model.phase == .proposed)
-        #expect(harness.model.headerText != nil)
-        #expect(harness.summaryAPI.calls.count == 2)
-    }
-
     @Test(
         "LIB-04 V31 책은 받고 이 책의 문장만 실패 → 빈 안내 \"찍으면…\" 대신 \"문장을 불러오지 못했어요\"와 다시 해 보기. 누르면 문장 3줄. 대조군: 문장이 정말 0개 → 빈 안내"
     )
@@ -76,7 +55,7 @@ struct SecondaryDataRetryTests {
         await control.model.onAppear()
 
         #expect(!control.model.showsHighlightsFailure)
-        #expect(control.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요")
+        #expect(control.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장이 여기에 모여요")
     }
 
     @Test("SES-03 V80 세션은 받고 책 제목만 실패 → 앱이 앞으로 오면 책 제목을 다시 받음")

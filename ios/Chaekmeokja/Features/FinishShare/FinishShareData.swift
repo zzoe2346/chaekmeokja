@@ -27,8 +27,6 @@ struct FinishShareData: Equatable, Sendable {
     var savedCount: Int
     /// 이번 독서에서 남긴 문장, 울림이 높은 순(같으면 먼저 남긴 문장 먼저). 문장 시안만 본문을 쓴다.
     var sentences: [Sentence]
-    /// 이번 독서에서 꺼낸 해볼 것(해보기), 저장 순.
-    var actions: [String]
 
     /// 결산 화면 값으로 만든다. 책 상세는 제목, 저자, 표지에만 쓰고, 받지 못하면 요약의 책 제목과 색 표지.
     static func make(
@@ -52,8 +50,7 @@ struct FinishShareData: Equatable, Sendable {
             readSeconds: summary.readSeconds,
             photoCount: summary.photoCount,
             savedCount: summary.savedCount,
-            sentences: ranked,
-            actions: summary.actions.map(\.content)
+            sentences: ranked
         )
     }
 }

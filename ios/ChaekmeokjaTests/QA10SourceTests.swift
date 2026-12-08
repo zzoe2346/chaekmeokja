@@ -11,7 +11,6 @@ struct QA10SourceTests {
         let inline = ".navigationBarTitleDisplayMode(.inline)"
         let pushed = [
             "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift",
-            "Chaekmeokja/Features/ActionDetail/ActionDetailView.swift",
             "Chaekmeokja/Features/BookDetail/BookDetailView.swift",
             "Chaekmeokja/Features/Settings/SettingsView.swift",
             "Chaekmeokja/Features/AccountDelete/DeleteReasonView.swift",
@@ -23,34 +22,6 @@ struct QA10SourceTests {
         // 대조군: 탭 첫 화면인 서재는 큰 제목(맞춤 큰 제목 자리)을 쓴다.
         let library = try Self.source(at: "Chaekmeokja/Features/Shelf/ShelfView.swift")
         #expect(Self.count(of: inline, in: library) == 0)
-    }
-
-    @Test(
-        "ACT-01 QA10-02 해보기 제안 묶음 폭 고정 → ActionSuggestView.swift에서 ScrollView 안 묶음(content를 담은 VStack) 바로 뒤에 .frame(maxWidth: .infinity, alignment: .leading) 1번. 대조군: .dsPhaseTransition(model.phase) 1번(움직임 SOT, ADR 0039)"
-    )
-    func actionSuggestWidthIsFixed() throws {
-        // 줄 앞뒤 공백을 지워 들여쓰기와 상관없이 세 줄이 이어지는지 본다.
-        let lines = try Self.source(at: "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
-            .components(separatedBy: .newlines)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .joined(separator: "\n")
-        #expect(Self.count(of: "content\n}\n.frame(maxWidth: .infinity, alignment: .leading)", in: lines) == 1)
-
-        // 대조군: 같은 셈이 단계 전환 줄을 찾는다.
-        #expect(Self.count(of: ".dsPhaseTransition(model.phase)", in: lines) == 1)
-    }
-
-    @Test(
-        "ACT-02 QA10-03 해보기 제안 아래 버튼 묶음 → ActionSuggestView.swift에 .safeAreaBar(edge: .bottom) 1번. 대조군: ActionDetailView.swift에 아래 버튼 자리 .dsBottomBar { 1번"
-    )
-    func actionSuggestButtonsUseSafeAreaBar() throws {
-        let suggest = try Self.source(at: "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
-        // 아래 버튼 자리는 공용 부품 `.dsBottomBar`가 safeAreaBar(edge: .bottom)로 그린다(SEO-204).
-        #expect(Self.count(of: ".dsBottomBar", in: suggest) == 1)
-
-        // 대조군: 같은 셈이 해보기 상세의 버튼 묶음(`DSBottomBar`)을 찾는다.
-        let detail = try Self.source(at: "Chaekmeokja/Features/ActionDetail/ActionDetailView.swift")
-        #expect(Self.count(of: ".dsBottomBar {", in: detail) == 1)
     }
 
     @Test(

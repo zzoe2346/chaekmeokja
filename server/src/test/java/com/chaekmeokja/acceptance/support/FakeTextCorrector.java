@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
  * AI로 고치기 LLM의 가짜( 머리말의 "테스트용 TextCorrector"). 인수 테스트는
  * 실제 Anthropic API를 부를 수 없어서({@code Deferred}) Anthropic Messages API({@code POST /v1/messages})를 흉내 내는 HTTP 서버를 띄우고,
  * 서버가 그 주소를 부르게 한다({@link TextCorrectorTest}, 설정 {@code chaekmeokja.llm.base-url}). 서버 클래스는 쓰지 않는다. 서버의 실제
- * Anthropic 호출 코드(SDK, 프롬프트, 응답 해석)가 그대로 돈다. 해보기 제안의 {@link FakeActionSuggester}와 같은 방식이다.
+ * Anthropic 호출 코드(SDK, 프롬프트, 응답 해석)가 그대로 돈다.
  * <p>
  * <b>서버가 보내는 사용자 메시지 모양</b>(서버 구현이 이것을 따른다). 지시문은 시스템 프롬프트({@code system})에 두고, 사용자 메시지에는
  * 아래 줄만 둔다.

@@ -32,44 +32,6 @@ final class GatedBookListAPI: BooksAPI, Sendable {
     }
 }
 
-/// `ActionsAPI` 가짜. 해볼 것 목록의 첫 쪽(cursor 없음)은 `firstPage` 문에, 다음 쪽은 `nextPage` 문에 세운다.
-/// 나머지는 `base`가 그대로 답한다.
-final class GatedActionsAPI: ActionsAPI, Sendable {
-    let base: FakeActionsAPI
-    private let firstPage: UploadGate?
-    private let nextPage: UploadGate?
-
-    init(base: FakeActionsAPI, firstPage: UploadGate? = nil, nextPage: UploadGate? = nil) {
-        self.base = base
-        self.firstPage = firstPage
-        self.nextPage = nextPage
-    }
-
-    func list(status: ActionStatus, bookId: String?, cursor: String?, limit: Int) async throws -> ActionPage {
-        if status == .todo {
-            if cursor == nil, let firstPage { await firstPage.wait() }
-            if cursor != nil, let nextPage { await nextPage.wait() }
-        }
-        return try await base.list(status: status, bookId: bookId, cursor: cursor, limit: limit)
-    }
-
-    func actionDetail(id: String) async throws -> Action {
-        try await base.actionDetail(id: id)
-    }
-
-    func update(id: String, content: String?, status: ActionStatus?) async throws -> Action {
-        try await base.update(id: id, content: content, status: status)
-    }
-
-    func deleteAction(id: String) async throws {
-        try await base.deleteAction(id: id)
-    }
-
-    func restoreAction(id: String) async throws -> Action {
-        try await base.restoreAction(id: id)
-    }
-}
-
 /// `POST /sessions` 가짜. 모든 호출을 `gate`에 세운 뒤 `base`가 답한다.
 final class GatedSessionStartAPI: SessionStartAPI, Sendable {
     let base: FakeSessionStartAPI

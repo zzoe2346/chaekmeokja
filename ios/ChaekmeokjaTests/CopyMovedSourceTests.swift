@@ -14,7 +14,6 @@ struct CopyMovedSourceTests {
         let sheets = [
             ("HighlightDetail/HighlightEditSheet.swift", "highlightEditCancel"),
             ("BookDetail/BookEditSheet.swift", "bookDetailEditCancel"),
-            ("ActionDetail/ActionDetailEditSheet.swift", "actionDetailEditCancel"),
         ]
         let book = try MovedCopy.read(Self.features + "BookDetail/BookEditSheet.swift")
         #expect(MovedCopy.count(of: "safeAreaInset", in: book) == 0)
@@ -36,79 +35,6 @@ struct CopyMovedSourceTests {
             #expect(cancelItem != nil, "\(path): 취소 버튼을 찾지 못했다")
             #expect(MovedCopy.count(of: ".disabled(", in: cancelItem ?? "") == 1, "\(path): 취소 툴바 항목")
         }
-    }
-
-    @Test(
-        "SEO-161 V19 (MY-08 V6) ActionDetailView에 \"탭해서 고치기\"(글자, 쓰인 심볼 값)·onTapGesture 0번, .actionDetailEdit·.actionDetailDelete 버튼과 더 보기 메뉴 1번씩 / ActionDetailEditSheet에 제목 .actionDetailEdit, 버리기 확인, 저장 자리 1번씩. 대조군: 지우기 확인 알림 1번"
-    )
-    func actionDetailUsesMenuAndSheet() throws {
-        let symbols = try MovedCopy.symbolValues()
-        let view = try MovedCopy.read(Self.features + "ActionDetail/ActionDetailView.swift")
-
-        #expect(MovedCopy.shownCount(of: "탭해서 고치기", in: view, symbols: symbols) == 0)
-        #expect(try MovedCopy.catalogKeys(containing: "탭해서 고치기").isEmpty)
-        #expect(MovedCopy.count(of: "onTapGesture", in: view) == 0)
-        #expect(MovedCopy.count(of: "Button(String(localized: .actionDetailEdit),", in: view) == 1)
-        #expect(MovedCopy.count(of: "Button(String(localized: .actionDetailDelete),", in: view) == 1)
-        #expect(
-            MovedCopy.count(of: "Menu(String(localized: .actionDetailMore), systemImage: \"ellipsis\")", in: view) == 1)
-
-        // 대조군: 같은 셈이 지우기 확인 알림은 찾는다.
-        #expect(MovedCopy.count(of: ".alert(String(localized: .actionDetailDeleteTitle)", in: view) == 1)
-
-        let sheet = try MovedCopy.read(Self.features + "ActionDetail/ActionDetailEditSheet.swift")
-        #expect(MovedCopy.count(of: "navigationTitle(String(localized: .actionDetailEdit))", in: sheet) == 1)
-        #expect(MovedCopy.count(of: "String(localized: .actionDetailDiscardTitle)", in: sheet) == 1)
-        #expect(MovedCopy.count(of: ".confirmationAction", in: sheet) == 1)
-    }
-
-    @Test(
-        "SEO-161 V20 (MY-08 V6) 더 보기 메뉴 안에서 .actionDetailEdit가 .actionDetailDelete보다 위, 고치기 버튼 식은 startEditing() / 고치기 시트는 model.isEditing에 묶이고 닫히면 cancelEditing(), 내용은 ActionDetailEditSheet(model: model). 대조군: 지우기 버튼 식은 isConfirmingDelete = true"
-    )
-    func menuAndSheetAreWired() throws {
-        let view = try MovedCopy.code(Self.features + "ActionDetail/ActionDetailView.swift")
-        let editButton = "Button(String(localized: .actionDetailEdit),"
-        let deleteButton = "Button(String(localized: .actionDetailDelete),"
-
-        let menu = try #require(
-            MovedCopy.block(
-                after: "Menu(String(localized: .actionDetailMore), systemImage: \"ellipsis\")", in: view),
-            "더 보기 메뉴 블록을 찾지 못했다")
-        let edit = try #require(menu.range(of: editButton), "메뉴 안에 고치기가 없다")
-        let delete = try #require(menu.range(of: deleteButton), "메뉴 안에 지우기가 없다")
-        #expect(edit.lowerBound < delete.lowerBound)
-
-        let editButtons = Self.buttonExpressions(starting: editButton, in: view)
-        #expect(editButtons.count == 1, "고치기 버튼: \(editButtons)")
-        #expect(editButtons.allSatisfy { $0.contains("startEditing()") }, "고치기 버튼: \(editButtons)")
-
-        let sheets = Self.sheets(in: view).filter { $0.content.contains("ActionDetailEditSheet(") }
-        #expect(sheets.count == 1, "ActionDetailEditSheet를 여는 .sheet( 수: \(sheets.count)")
-        if let sheet = sheets.first {
-            #expect(sheet.arguments.contains("model.isEditing"), "시트 인자: \(sheet.arguments)")
-            let setter = sheet.arguments.range(of: "set:").map { String(sheet.arguments[$0.upperBound...]) }
-            #expect(setter?.contains("cancelEditing()") == true, "시트 바인딩 set 쪽: \(setter ?? "없음")")
-            #expect(
-                sheet.content.trimmingCharacters(in: .whitespacesAndNewlines) == "ActionDetailEditSheet(model: model)",
-                "시트 내용: \(sheet.content)")
-        }
-
-        // 대조군: 같은 셈이 지우기 버튼의 확인 알림 연결은 찾는다.
-        let deleteButtons = Self.buttonExpressions(starting: deleteButton, in: view)
-        #expect(deleteButtons.count == 1, "지우기 버튼: \(deleteButtons)")
-        #expect(
-            deleteButtons.allSatisfy { $0.contains("isConfirmingDelete = true") }, "지우기 버튼: \(deleteButtons)")
-    }
-
-    @Test(
-        "SEO-161 V21 (MY-09 V16) ActionListView에 AccessibilityNotification.Announcement 1번 이상, accessibilityVoiceOverEnabled 1번 이상, Button(String(localized: .actionListClose), systemImage: \"xmark\") 1번"
-    )
-    func listViewAnnouncesAndClosesBanner() throws {
-        let view = try MovedCopy.read(Self.features + "Actions/ActionListView.swift")
-        #expect(MovedCopy.count(of: "AccessibilityNotification.Announcement", in: view) >= 1)
-        #expect(MovedCopy.count(of: "accessibilityVoiceOverEnabled", in: view) >= 1)
-        #expect(
-            MovedCopy.count(of: "Button(String(localized: .actionListClose), systemImage: \"xmark\")", in: view) == 1)
     }
 
     @Test(
@@ -168,7 +94,7 @@ struct CopyMovedSourceTests {
         let files = try MovedCopy.swiftFiles(in: "Chaekmeokja/Features")
         try #require(!files.isEmpty, "앱 소스 파일을 찾지 못했다")
         let result = try MovedCopy.unlabeledCloseButtons(in: files, symbols: symbols)
-        #expect(result.closeCount == 8)
+        #expect(result.closeCount == 7)
         #expect(result.unlabeled.isEmpty, "이름 없는 닫기 버튼: \(result.unlabeled)")
 
         let bookAdd = try MovedCopy.code(Self.features + "Library/BookAddView.swift")
@@ -199,7 +125,7 @@ struct CopyMovedSourceTests {
         let symbols = try MovedCopy.symbolValues()
         let result = try MovedCopy.unlabeledCloseButtons(
             in: try MovedCopy.swiftFiles(in: "Chaekmeokja/Features"), symbols: symbols)
-        #expect(result.closeCount == 8)
+        #expect(result.closeCount == 7)
         #expect(result.unlabeled.isEmpty, "이름 없는 닫기 버튼: \(result.unlabeled)")
 
         let guide = try MovedCopy.code(Self.features + "Guide/GuideSheet.swift")
@@ -243,9 +169,8 @@ struct CopyMovedSourceTests {
         let menuDisabled = ".disabled(!model.isMenuEnabled)"
         let highlight = try MovedCopy.read(Self.features + "HighlightDetail/HighlightDetailView.swift")
         let book = try MovedCopy.read(Self.features + "BookDetail/BookDetailView.swift")
-        let action = try MovedCopy.read(Self.features + "ActionDetail/ActionDetailView.swift")
 
-        for (source, symbol) in [(highlight, "highlightMore"), (book, "bookDetailMore"), (action, "actionDetailMore")] {
+        for (source, symbol) in [(highlight, "highlightMore"), (book, "bookDetailMore")] {
             #expect(
                 MovedCopy.count(of: "Menu(String(localized: .\(symbol)), systemImage: \"ellipsis\")", in: source) == 1,
                 "\(symbol)")
@@ -336,17 +261,14 @@ struct CopyMovedSourceTests {
         let symbols = try MovedCopy.symbolValues()
         var oldEmpty = 0
         var mySentencesTitle = 0
-        var actionsTitle = 0
         for file in try MovedCopy.swiftFiles(in: "Chaekmeokja") {
             let code = try MovedCopy.code(file)
             oldEmpty += MovedCopy.shownCount(of: "아직 읽는 책이 없어요", in: code, symbols: symbols)
             mySentencesTitle += MovedCopy.count(of: "String(localized: .mySentencesEmptyTitle)", in: code)
-            actionsTitle += MovedCopy.count(of: "String(localized: .actionListEmptyTitle)", in: code)
         }
         #expect(oldEmpty == 0)
         #expect(try MovedCopy.catalogKeys(containing: "아직 읽는 책이 없어요").isEmpty)
         #expect(mySentencesTitle == 1)
-        #expect(actionsTitle == 1)
 
         let view = try MovedCopy.code(Self.features + "Library/LibraryView.swift")
         let model = try MovedCopy.code(Self.features + "Library/BookAddView.swift")
@@ -354,8 +276,7 @@ struct CopyMovedSourceTests {
         #expect(MovedCopy.count(of: "String(localized: .libraryBookAddAddAndStart)", in: model) == 1)
 
         for (path, symbol) in [
-            ("MySentences/MySentencesView.swift", "mySentencesGoToLibrary"),
-            ("Actions/ActionListView.swift", "actionListGoToLibrary"),
+            ("MySentences/MySentencesView.swift", "mySentencesGoToLibrary")
         ] {
             let source = try MovedCopy.code(Self.features + path)
             let button = "String(localized: .\(symbol))"

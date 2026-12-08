@@ -28,7 +28,7 @@ struct PaperBackgroundSourceTests {
 
         // 대조군: 같은 셈이 책 고르기·문장·해보기·설정·상세의 List 화면을 실제로 찾는다.
         let expected = [
-            "BookPickerSheet.swift", "MySentencesView.swift", "ActionListView.swift", "SettingsView.swift",
+            "BookPickerSheet.swift", "MySentencesView.swift", "SettingsView.swift",
             "BookDetailView.swift", "HighlightDetailView.swift",
         ]
         for name in expected {
@@ -57,7 +57,7 @@ struct PaperBackgroundSourceTests {
 
         // 대조군: 같은 셈이 카드 파일을 실제로 찾는다.
         let expected = [
-            "SentenceCard.swift", "ActionCard.swift", "FeelingSummary.swift", "ActionDetailView.swift",
+            "SentenceCard.swift", "FeelingSummary.swift",
             "ReviewCardView.swift", "AgreementView.swift",
         ]
         for name in expected {

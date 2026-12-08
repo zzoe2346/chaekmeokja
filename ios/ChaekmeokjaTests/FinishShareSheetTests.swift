@@ -197,7 +197,7 @@ struct FinishShareSheetTests {
         #expect(harness.tools.share == nil)
 
         harness.tools.shareOptions = FinishShareFakeOptions(
-            hasCover: false, sentences: .none, hasActions: true, readLength: .short)
+            hasCover: false, sentences: .none, readLength: .short)
         harness.tools.openFakeShare()
 
         let plain = try #require(harness.tools.share)
@@ -205,7 +205,7 @@ struct FinishShareSheetTests {
         #expect(plain.data.coverURL == nil)
         #expect(!plain.showsQuotePicker)
         #expect(plain.card.quote == nil)
-        #expect(plain.card.stats.map(\.value) == ["3분", "4장", "2개"])
+        #expect(plain.card.stats.map(\.value) == ["3분", "4장"])
         #expect(plain.card.bookTitle == FinishShareFixtures.bookTitle)
 
         harness.tools.closeShare()
@@ -213,7 +213,7 @@ struct FinishShareSheetTests {
 
         // 대조군: 반대 조건.
         harness.tools.shareOptions = FinishShareFakeOptions(
-            hasCover: true, sentences: .many, hasActions: false, readLength: .long)
+            hasCover: true, sentences: .many, readLength: .long)
         harness.tools.openFakeShare()
         let rich = try #require(harness.tools.share)
         #expect(rich.cover != nil)
@@ -222,7 +222,6 @@ struct FinishShareSheetTests {
         #expect(rich.data.sentences.count == 6)
         #expect(rich.card.quote == "천천히 읽은 문장만 내 것이 된다")
         #expect(rich.card.stats.map(\.value) == ["2시간 10분", "6개", "4장"])
-        #expect(rich.data.actions.isEmpty)
     }
 }
 

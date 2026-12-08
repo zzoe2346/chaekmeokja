@@ -22,11 +22,7 @@ import org.springframework.validation.annotation.Validated;
 public record PolicyProperties(
 		@Positive int maxPhotosPerSession, // P-CAP-04
 		@Positive double blurWarnBelow, // P-CAP-02, 앱이 흐림 점수가 이 값 미만이면 다시 찍기를 권한다(CAP-03). 처음 값은 임시
-		@Positive int maxActionSuggestions,
-		@Positive int maxRegenerations, // P-ACT-02
 		@Positive int manualTextMaxLength,
-		@Positive int actionContentMaxLength,
-		@Positive int actionRestoreSeconds,
 		@Positive int reviewPollMs,
 		@Positive int loadingIndicatorDelayMs, // SEO-217, 응답이 이 시간(ms) 안에 오지 않을 때만 앱이 로딩 돌림표를 보인다
 		@Positive int localPhotoCacheDays,
@@ -63,10 +59,6 @@ public record PolicyProperties(
 		@NotNull Duration photoViewUrlTtl, // REV-07, 원본 보기 주소 유효 시간. 앱에 내려주지 않는다
 		@NotNull Duration idempotencyTtl, // ADR 0010, 멱등성 장부 보관. 앱에 내려주지 않는다
 		@Positive int libraryPendingLimit, // REV-13, 서재 홈 pending 최대 줄 수. 앱에 내려주지 않는다
-		@NotNull Duration actionLlmTimeout, // ACT-04, 해보기 제안 LLM 제한 시간. 앱에 내려주지 않는다
-		@Positive int actionSourceInputMax, // LLM에 주는 문장 수. 앱에 내려주지 않는다
-		@Positive int actionLlmCallsMax, // P-ACT-04, 세션당 실제 LLM 호출 상한. 앱에 내려주지 않는다
-		@NotNull Duration actionGeneratingStaleAfter, // 오래된 generating을 가져가는 시간. 앱에 내려주지 않는다
 		@Positive int highlightSearchMaxLength, // MY-02, 검색어 q 최대 글자 수. 앱에 내려주지 않는다
 		@Positive int highlightEditMaxLength, // MY-05, 고친 글 최대 글자 수
 		@Positive int feelingMemoMaxLength, // SEO-206·SEO-214, 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)

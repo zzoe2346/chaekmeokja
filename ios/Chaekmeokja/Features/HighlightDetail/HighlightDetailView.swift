@@ -9,18 +9,16 @@ extension EnvironmentValues {
 
 /// 문장 상세(S13). 모양은 `v2-HighlightDetail`, `v2-HighlightMenu` 보드.
 ///
-/// 다른 폴더가 `HighlightDetailView(id:onSelectAction:)`로 연다. 해보기 줄은 `onSelectAction`이 nil이면 누를 수 없다.
+/// 다른 폴더가 `HighlightDetailView(id:)`로 연다.
 struct HighlightDetailView: View {
     let id: String
-    let onSelectAction: (@MainActor (String) -> Void)?
     @Environment(AppModel.self) private var appModel
     @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
 
-    init(id: String, onSelectAction: (@MainActor (String) -> Void)? = nil) {
+    init(id: String) {
         self.id = id
-        self.onSelectAction = onSelectAction
     }
 
     var body: some View {
@@ -30,7 +28,6 @@ struct HighlightDetailView: View {
                 id: id,
                 store: dataStore,
                 openHighlight: openHighlight,
-                onSelectAction: onSelectAction,
                 photoLoader: appModel.photoLoader,
                 editMaxLength: appModel.config?.highlightEditMaxLength,
                 feelingMemoMaxLength: appModel.config?.feelingMemoMaxLength,
@@ -117,7 +114,6 @@ private struct HighlightDetailContent: View {
             // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230). 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래(SEO-233).
             if let error = model.deleteError {
                 Section {
-                    DSCardTitle(String(localized: .highlightSectionActions))
                     DSInlineError(error)
                 }
             }
@@ -182,13 +178,6 @@ private struct HighlightDetailContent: View {
 
     @ViewBuilder
     private var sections: some View {
-        if !model.actions.isEmpty {
-            Section {
-                ForEach(model.actions) { action in
-                    actionRow(action)
-                }
-            }
-        }
         if !model.similar.isEmpty {
             Section {
                 DSCardTitle(String(localized: .highlightSectionSimilar))
@@ -201,16 +190,5 @@ private struct HighlightDetailContent: View {
                 }
             }
         }
-    }
-
-    /// 해보기 탭, 책 상세와 같은 줄. 원은 보기 전용, 누를 수 있으면 줄을 누르면 S18.
-    private func actionRow(_ action: HighlightDetailModel.ActionRow) -> some View {
-        DSActionRow(
-            title: action.content,
-            isDone: action.isDone,
-            copy: .init(
-                markDone: String(localized: .actionListMarkDone), markedDone: String(localized: .actionListMarkedDone)),
-            onOpen: model.canSelectAction ? { model.selectAction(id: action.id) } : nil
-        )
     }
 }

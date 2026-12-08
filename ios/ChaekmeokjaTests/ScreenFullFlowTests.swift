@@ -15,9 +15,8 @@ struct ScreenFullFlowTests {
         let launch = ScreenLaunch(.reading, state: .fullFlow)
         await launch.open()
         #expect(launch.appModel.presentedSession == .reading(sessionId: ScreenLaunch.sessionId))
-        let next = try await launch.appModel.reviewSaveAPI.completeReview(
+        try await launch.appModel.reviewSaveAPI.completeReview(
             sessionId: ScreenLaunch.sessionId, idempotencyKey: "fake-key")
-        #expect(next == .action)
 
         // 대조군: 다른 상태는 마치기를 받지 않는다.
         let standard = ScreenLaunch(.reading)

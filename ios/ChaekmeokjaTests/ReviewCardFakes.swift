@@ -83,8 +83,7 @@ enum ReviewCardFixtures {
             page: page,
             savedAt: savedAt,
             book: book,
-            photoId: "ph_1",
-            actions: []
+            photoId: "ph_1"
         )
     }
 

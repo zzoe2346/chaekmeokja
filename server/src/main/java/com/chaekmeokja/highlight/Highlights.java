@@ -18,14 +18,11 @@ public interface Highlights {
 	/** 그 세션의 {@code confirmed} 문장, 만든 순서(내부 ID 순). 마친 세션의 완료 응답을 다시 만들 때 쓴다 */
 	List<SavedHighlight> forSession(long sessionId);
 
-	/** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 해보기 제안의 입력이다(ACT-01) */
+	/** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 오늘의 독서 요약이 센다(ACT-05) */
 	List<HighlightText> confirmedOf(long sessionId);
 
 	/** 그 사용자가 처음 {@code confirmed} 문장을 만든 세션의 내부 ID(지운 문장도 센다, ACT-06). 없으면 빈 값 */
 	Optional<Long> firstConfirmedSessionId(long userId);
-
-	/** 내부 ID의 문장을 쪽수와 함께. 지운 문장도 준다(출처는 남는다). 없는 ID는 빠진다 */
-	List<HighlightRef> refs(Collection<Long> highlightIds);
 
 	/** 그 사용자가 최근에 남긴 문장({@code confirmed}이고 지우지 않은 것) 최대 {@code limit}개, 최근 순(LIB-01 서재) */
 	List<RecentHighlight> recent(long userId, int limit);

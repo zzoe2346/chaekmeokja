@@ -37,7 +37,7 @@
 | [0011](0011-job-queue-lease.md) | 작업 큐는 임대 방식, 시도 번호로 쓰기 가림, 재시도 30초·2분·10분 | 채택 |
 | [0012](0012-worker-writes-db.md) | 워커는 결과를 DB에 직접 쓴다 | 채택 |
 | [0013](0013-review-complete-transaction.md) | 되짚어 보기 완료는 한 트랜잭션, 후속은 기록되는 이벤트 | 채택 |
-| [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 채택 |
+| [0014](0014-action-suggestion-concurrency.md) | 해보기 제안은 "생성 중" 선점 + 자리 번호 유일 인덱스 | 폐기(해보기 기능을 뺌, 2026-12-09) |
 | [0018](0018-local-s3-seaweedfs.md) | 로컬 S3 호환 저장소는 SeaweedFS로 한다 | 채택 |
 | [0025](0025-embedding-voyage.md) | 문장 임베딩은 Voyage `voyage-3.5-lite`, 1024차원 | 대체됨(→ 0034) |
 | [0026](0026-review-push-apns.md) | 복습 푸시는 APNs를 JDK HttpClient로 직접, 보내기 전 선점으로 최대 한 번 | 채택 |

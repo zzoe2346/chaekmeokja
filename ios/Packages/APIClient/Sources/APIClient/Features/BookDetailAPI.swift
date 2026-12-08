@@ -24,7 +24,6 @@ public struct BookDetail: Sendable, Equatable, Codable {
     public var author: String?
     public var status: BookStatus
     public var highlightCount: Int
-    public var actionCount: Int
     /// 이 책의 세션 전체 수. `sessions`는 최근 몇 번만 온다.
     public var sessionTotal: Int
     public var sessions: [BookSession]
@@ -34,7 +33,7 @@ public struct BookDetail: Sendable, Equatable, Codable {
     public var publisher: String?
 
     public init(
-        id: String, title: String, author: String?, status: BookStatus, highlightCount: Int, actionCount: Int,
+        id: String, title: String, author: String?, status: BookStatus, highlightCount: Int,
         sessionTotal: Int, sessions: [BookSession], coverUrl: URL? = nil, publisher: String? = nil
     ) {
         self.coverUrl = coverUrl
@@ -44,7 +43,6 @@ public struct BookDetail: Sendable, Equatable, Codable {
         self.author = author
         self.status = status
         self.highlightCount = highlightCount
-        self.actionCount = actionCount
         self.sessionTotal = sessionTotal
         self.sessions = sessions
     }

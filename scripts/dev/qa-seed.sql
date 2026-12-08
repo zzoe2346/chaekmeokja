@@ -1,4 +1,4 @@
--- QA용 시드: 한 사용자에게 책·세션·사진·문장·해보기·오늘의 복습을 넣는다. 로컬 개발 DB 전용.
+-- QA용 시드: 한 사용자에게 책·세션·사진·문장·오늘의 복습을 넣는다. 로컬 개발 DB 전용.
 --
 --   docker exec -i chaekmeokja-postgres-1 psql -U chaekmeokja -d chaekmeokja -v user_id=<users.id> < scripts/dev/qa-seed.sql
 --   시험만: -v dry_run=true 를 더하면 끝에서 ROLLBACK 한다.
@@ -44,8 +44,6 @@ CREATE TEMP TABLE old_images ON COMMIT DROP AS
 SELECT p.id FROM page_images p WHERE p.session_id IN (SELECT id FROM old_sessions);
 
 DELETE FROM reviews WHERE public_id LIKE 'rv\_QaSeed%';
-DELETE FROM action_items WHERE session_id IN (SELECT id FROM old_sessions);  -- action_sources는 FK가 지운다
-DELETE FROM action_suggestion_states WHERE session_id IN (SELECT id FROM old_sessions);
 DELETE FROM processing_jobs WHERE image_id IN (SELECT id FROM old_images)
    OR highlight_id IN (SELECT id FROM highlights WHERE session_id IN (SELECT id FROM old_sessions));
 DELETE FROM highlights WHERE session_id IN (SELECT id FROM old_sessions);    -- 오늘의 복습은 FK가 null로 둔다
@@ -72,7 +70,7 @@ INSERT INTO seed_sessions VALUES
  (2, 1, interval '1 day 2 hours', 35), -- 어제
  (3, 1, interval '5 days', 50),       -- 며칠 전
  (4, 2, interval '3 days', 25),
- (5, 3, interval '2 hours', 30),      -- 오늘, 해보기 고르기 남음(이어서 하기)
+ (5, 3, interval '2 hours', 30),      -- 오늘
  (6, 4, interval '2 days', 20),       -- 사진 없이 끝남
  (7, 5, interval '1 year 12 days', 45), -- 작년
  (8, 6, interval '40 days', 30);
@@ -112,18 +110,6 @@ CREATE TEMP TABLE seed_manual (n int, text text) ON COMMIT DROP;
 INSERT INTO seed_manual VALUES
  (4, '책장을 덮고 나서도 남는 문장이 있다면, 그건 이미 내 것이 된 문장이다.'),
  (15, '오래 간직한 말일수록 꺼내 쓸 때 조심스럽다.');
-
--- 해보기: 해볼 것(todo) 3, 해본 것(done) 2, 그리고 이어서 하기 세션의 제안(proposed) 3
-CREATE TEMP TABLE seed_actions (n int, session_n int, slot int, status text, content text, saved_ago interval, done_ago interval, sources int[]) ON COMMIT DROP;
-INSERT INTO seed_actions VALUES
- (1, 2, 1, 'todo', '오늘 떠오른 생각 하나를 잠들기 전에 세 줄로 적어 보기', interval '1 day', NULL, ARRAY[4]),
- (2, 2, 2, 'todo', '자주 가는 길 대신 낮은 곳으로 난 길을 골라 천천히 걸어 보기', interval '1 day', NULL, ARRAY[5]),
- (3, 4, 1, 'todo', '내일 아침 휴대폰을 보기 전에 창문부터 열기', interval '3 days', NULL, ARRAY[7, 9]),
- (4, 7, 1, 'done', '멀리 사는 친구에게 손으로 쓴 짧은 편지 보내기', interval '1 year 12 days', interval '360 days', ARRAY[12, 13]),
- (5, 8, 1, 'done', '동네 지도에서 한 번도 안 가 본 골목 하나 찾아 걸어 보기', interval '40 days', interval '35 days', ARRAY[14]),
- (6, 5, 1, 'proposed', '이번 주말 가까운 산책길에서 이끼나 작은 풀을 세 가지 찾아보기', NULL, NULL, ARRAY[11]),
- (7, 5, 2, 'proposed', '길을 정하지 않고 20분 동안 발길 닿는 대로 걸어 보기', NULL, NULL, ARRAY[10]),
- (8, 5, 3, 'proposed', '걷는 속도를 평소의 반으로 줄이고 보이는 것을 적어 보기', NULL, NULL, ARRAY[10, 11]);
 
 -- 3. 넣기 ---------------------------------------------------------------------
 INSERT INTO books (public_id, user_id, title, author, title_key, author_key, status, last_read_at, created_at, updated_at)
@@ -193,32 +179,6 @@ JOIN page_images pi ON pi.public_id = 'ph_QaSeed' || lpad(h.photo_n::text, 14, '
 JOIN reading_sessions rs ON rs.id = pi.session_id
 CROSS JOIN seed_ctx c;
 
--- 해보기 제안 상태: 해보기를 고른 세션은 finished, 이어서 하기 세션은 generated
-INSERT INTO action_suggestion_states (session_id, user_id, status, attempt, generated_at, regenerations_used,
-                                      llm_calls_used, created_at, updated_at)
-SELECT rs.id, c.uid, CASE WHEN bool_or(a.status = 'proposed') THEN 'generated' ELSE 'finished' END, 1,
-       rs.review_completed_at + interval '1 minute', 0, 1, rs.review_completed_at, rs.review_completed_at + interval '2 minutes'
-FROM seed_actions a
-JOIN reading_sessions rs ON rs.public_id = 'se_QaSeed' || lpad(a.session_n::text, 14, '0')
-CROSS JOIN seed_ctx c
-GROUP BY rs.id, c.uid, rs.review_completed_at;
-
-INSERT INTO action_items (public_id, user_id, session_id, book_id, slot, status, content, original_content,
-                          saved_at, done_at, created_at, updated_at)
-SELECT 'ac_QaSeed' || lpad(a.n::text, 14, '0'), c.uid, rs.id, rs.book_id, a.slot, a.status, a.content, a.content,
-       c.t - a.saved_ago, c.t - a.done_ago, rs.review_completed_at + interval '1 minute',
-       coalesce(c.t - a.done_ago, c.t - a.saved_ago, rs.review_completed_at + interval '1 minute')
-FROM seed_actions a
-JOIN reading_sessions rs ON rs.public_id = 'se_QaSeed' || lpad(a.session_n::text, 14, '0')
-CROSS JOIN seed_ctx c;
-
-INSERT INTO action_sources (action_id, highlight_id, position)
-SELECT ai.id, hl.id, s.ord
-FROM seed_actions a
-JOIN action_items ai ON ai.public_id = 'ac_QaSeed' || lpad(a.n::text, 14, '0')
-CROSS JOIN LATERAL unnest(a.sources) WITH ORDINALITY AS s(hl_n, ord)
-JOIN highlights hl ON hl.public_id = 'hl_QaSeed' || lpad(s.hl_n::text, 14, '0');
-
 -- 오늘의 복습: 오늘(사용자 시간대) 행. 이미 있으면 문장만 바꾼다. 작년 편지 문장
 INSERT INTO reviews (public_id, user_id, highlight_id, review_date, created_at, updated_at)
 SELECT 'rv_QaSeed' || lpad('1', 14, '0'), c.uid, hl.id, c.today, c.t, c.t
@@ -231,9 +191,6 @@ UNION ALL SELECT 'reading_sessions', count(*) FROM reading_sessions WHERE public
 UNION ALL SELECT 'page_images', count(*) FROM page_images WHERE public_id LIKE 'ph\_QaSeed%'
 UNION ALL SELECT 'page_sentences', count(*) FROM page_sentences WHERE image_id IN (SELECT id FROM page_images WHERE public_id LIKE 'ph\_QaSeed%')
 UNION ALL SELECT 'highlights', count(*) FROM highlights WHERE public_id LIKE 'hl\_QaSeed%'
-UNION ALL SELECT 'action_suggestion_states', count(*) FROM action_suggestion_states WHERE session_id IN (SELECT id FROM reading_sessions WHERE public_id LIKE 'se\_QaSeed%')
-UNION ALL SELECT 'action_items', count(*) FROM action_items WHERE public_id LIKE 'ac\_QaSeed%'
-UNION ALL SELECT 'action_sources', count(*) FROM action_sources WHERE action_id IN (SELECT id FROM action_items WHERE public_id LIKE 'ac\_QaSeed%')
 UNION ALL SELECT 'reviews (today)', count(*) FROM reviews r, seed_ctx c WHERE r.user_id = c.uid AND r.review_date = c.today
   AND r.highlight_id IN (SELECT id FROM highlights WHERE public_id LIKE 'hl\_QaSeed%');
 

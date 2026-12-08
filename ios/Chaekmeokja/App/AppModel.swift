@@ -15,8 +15,6 @@ final class AppModel {
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
-    /// 해보기 제안을 받을지 먼저 묻는지. 되짚어 보기 마치기 뒤에만 참이다(서재 "이어서 하기"는 이미 받은 제안).
-    private(set) var actionAsksFirst = false
     /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
     private(set) var libraryNotice: String?
     /// 떠 있는 복습 카드(S16).
@@ -62,9 +60,8 @@ final class AppModel {
     let allBooksAPI: any AllBooksAPI
     let highlightDetailAPI: any HighlightDetailAPI
     let highlightEditAPI: any HighlightEditAPI
-    /// 서버 데이터(문장, 책, 해보기)를 갖는 곳 하나(ADR 0038). 여기서 만들고 앱 루트가 `.environment`로 내린다. 화면은 `@Environment(DataStore.self)`로 받는다. 로그아웃에 비운다.
+    /// 서버 데이터(문장, 책)를 갖는 곳 하나(ADR 0038). 여기서 만들고 앱 루트가 `.environment`로 내린다. 화면은 `@Environment(DataStore.self)`로 받는다. 로그아웃에 비운다.
     let dataStore: DataStore
-    let actionsAPI: any ActionsAPI
     let bookDetailAPI: any BookDetailAPI
     let bookEditAPI: any BookEditAPI
     let sessionStartAPI: any SessionStartAPI
@@ -74,7 +71,6 @@ final class AppModel {
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
     let reviewRecommendAPI: any ReviewRecommendAPI
-    let actionSuggestionAPI: any ActionSuggestionAPI
     let sessionSummaryAPI: any SessionSummaryAPI
     let statsAPI: any StatsAPI
     let settingsAPI: any SettingsAPI
@@ -112,7 +108,6 @@ final class AppModel {
         highlightDetailAPI: any HighlightDetailAPI = NoHighlightDetailAPI(),
         highlightEditAPI: any HighlightEditAPI = NoHighlightEditAPI(),
         highlightFeelingAPI: any HighlightFeelingAPI = NoHighlightFeelingAPI(),
-        actionsAPI: any ActionsAPI = NoActionsAPI(),
         bookDetailAPI: any BookDetailAPI = NoBookDetailAPI(),
         bookEditAPI: any BookEditAPI = NoBookEditAPI(),
         authAPI: any AuthAPI = NoAuthAPI(),
@@ -136,13 +131,11 @@ final class AppModel {
         settingsAPI: any SettingsAPI = NoSettingsAPI(),
         deviceUnregisterAPI: any DeviceUnregisterAPI = NoDeviceUnregisterAPI(),
         accountDeleteAPI: any AccountDeleteAPI = NoAccountDeleteAPI(),
-        actionSuggestionAPI: any ActionSuggestionAPI = NoActionSuggestionAPI(),
         sessionSummaryAPI: any SessionSummaryAPI = NoSessionSummaryAPI(),
         statsAPI: any StatsAPI = NoStatsAPI(),
         launchClock: any Clock<Duration> = ContinuousClock()
     ) {
         self.launchClock = launchClock
-        self.actionSuggestionAPI = actionSuggestionAPI
         self.sessionSummaryAPI = sessionSummaryAPI
         self.statsAPI = statsAPI
         self.accountDeleteAPI = accountDeleteAPI
@@ -176,8 +169,7 @@ final class AppModel {
         self.dataStore = DataStore(
             highlightsAPI: highlightsAPI, highlightDetailAPI: highlightDetailAPI, highlightEditAPI: highlightEditAPI,
             booksAPI: booksAPI, allBooksAPI: allBooksAPI, bookDetailAPI: bookDetailAPI, bookEditAPI: bookEditAPI,
-            actionsAPI: actionsAPI, highlightFeelingAPI: highlightFeelingAPI)
-        self.actionsAPI = actionsAPI
+            highlightFeelingAPI: highlightFeelingAPI)
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
         self.sessionStartAPI = sessionStartAPI
@@ -396,14 +388,12 @@ final class AppModel {
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
     func presentSession(_ route: SessionRoute) {
         guard presentedSession == nil else { return }
-        actionAsksFirst = false
         presentedSession = route
     }
 
     /// 세션 화면 안에서 경로를 바꾼다(독서 끝 → 되짚어 보기 등). 떠 있지 않으면 무시한다.
     func routeSession(_ route: SessionRoute) {
-        guard let current = presentedSession else { return }
-        if case .review = current, case .action = route { actionAsksFirst = true }
+        guard presentedSession != nil else { return }
         presentedSession = route
     }
 

@@ -59,7 +59,7 @@ enum SummaryWrapScreenFixtures {
         return HighlightDetail(
             id: "hl_\(index + 1)", text: sample.text, page: sample.page,
             savedAt: start.addingTimeInterval(Double(index) * 600), book: HighlightDetailFixtures.bookA,
-            photoId: nil, actions: [], feeling: feeling)
+            photoId: nil, feeling: feeling)
     }
 
     /// 결산 장 다섯 문장의 상세. 울림 3, 5, 없음, 4, 5.
@@ -79,13 +79,8 @@ enum SummaryWrapScreenFixtures {
             nextCursor: nil)
     }
 
-    /// 결산 장 요약. 문장 5개, 해보기 둘.
+    /// 결산 장 요약. 문장 5개.
     static var wrapSummary: SessionSummary {
-        ActionSuggestFixtures.summary(
-            savedCount: wrapDetails.count,
-            actions: [
-                ActionSuggestFixtures.savedAction(1, content: "회의에서 질문 하나 먼저 하기"),
-                ActionSuggestFixtures.savedAction(2, content: "자기 전 10분 천천히 읽기"),
-            ])
+        SessionSummaryFixtures.summary(savedCount: wrapDetails.count)
     }
 }

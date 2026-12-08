@@ -5,150 +5,6 @@ info:
 servers:
 - url: https://chaekmeokja-api.jeongseonghun.com/v1
 paths:
-  /actions:
-    get:
-      operationId: actionList
-      parameters:
-      - in: query
-        name: status
-        required: false
-        schema:
-          type: string
-      - in: query
-        name: bookId
-        required: false
-        schema:
-          type: string
-      - in: query
-        name: cursor
-        required: false
-        schema:
-          type: string
-      - in: query
-        name: limit
-        required: false
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ActionPage"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-controller
-  /actions/{actionId}:
-    delete:
-      operationId: actionDelete
-      parameters:
-      - in: path
-        name: actionId
-        required: true
-        schema:
-          type: string
-      responses:
-        "204":
-          description: No Content
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-controller
-    get:
-      operationId: actionDetail
-      parameters:
-      - in: path
-        name: actionId
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ActionView"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-controller
-    patch:
-      operationId: actionChange
-      parameters:
-      - in: path
-        name: actionId
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ActionChange"
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ActionView"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-controller
-  /actions/{actionId}/restore:
-    post:
-      operationId: actionRestore
-      parameters:
-      - in: path
-        name: actionId
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ActionView"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-controller
   /app-config:
     get:
       operationId: appConfigGet
@@ -935,101 +791,6 @@ paths:
       - bearerAuth: []
       tags:
       - session-controller
-  /sessions/{sessionId}/action-suggestions:
-    post:
-      operationId: actionSuggestionSuggest
-      parameters:
-      - in: path
-        name: sessionId
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SuggestionsView"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-suggestion-controller
-  /sessions/{sessionId}/action-suggestions/finish:
-    post:
-      operationId: actionSuggestionFinish
-      parameters:
-      - in: path
-        name: sessionId
-        required: true
-        schema:
-          type: string
-      - in: header
-        name: Idempotency-Key
-        required: false
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ActionSuggestionControllerFinishRequest"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FinishView"
-          description: Created
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-suggestion-controller
-  /sessions/{sessionId}/action-suggestions/regenerate:
-    post:
-      operationId: actionSuggestionRegenerate
-      parameters:
-      - in: path
-        name: sessionId
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ActionSuggestionControllerRegenerateRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SuggestionsView"
-          description: OK
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
-      security:
-      - bearerAuth: []
-      tags:
-      - action-suggestion-controller
   /sessions/{sessionId}/cancel:
     post:
       operationId: sessionCancel
@@ -1248,7 +1009,7 @@ paths:
       - review-controller
   /sessions/{sessionId}/summary:
     get:
-      operationId: actionSuggestionSummary
+      operationId: sessionSummaryGet
       parameters:
       - in: path
         name: sessionId
@@ -1271,7 +1032,7 @@ paths:
       security:
       - bearerAuth: []
       tags:
-      - action-suggestion-controller
+      - session-summary-controller
   /stats/monthly:
     get:
       operationId: statsMonthly
@@ -1300,91 +1061,6 @@ paths:
       - stats-controller
 components:
   schemas:
-    AcceptedSuggestion:
-      type: object
-      properties:
-        content:
-          type: string
-        suggestionId:
-          type: string
-    ActionChange:
-      type: object
-      properties:
-        content:
-          type: string
-        status:
-          type: string
-    ActionPage:
-      type: object
-      properties:
-        counts:
-          $ref: "#/components/schemas/ActionPageCounts"
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/ActionView"
-        nextCursor:
-          type:
-          - string
-          - "null"
-      required:
-      - counts
-      - items
-      - nextCursor
-    ActionPageCounts:
-      type: object
-      properties:
-        done:
-          type: integer
-          format: int64
-        todo:
-          type: integer
-          format: int64
-      required:
-      - done
-      - todo
-    ActionSuggestionControllerFinishRequest:
-      type: object
-      properties:
-        accept:
-          type: array
-          items:
-            $ref: "#/components/schemas/AcceptedSuggestion"
-    ActionSuggestionControllerRegenerateRequest:
-      type: object
-      properties:
-        keepIds:
-          type: array
-          items:
-            type: string
-    ActionView:
-      type: object
-      properties:
-        content:
-          type: string
-        doneAt:
-          type:
-          - string
-          - "null"
-          format: date-time
-        id:
-          type: string
-        savedAt:
-          type: string
-          format: date-time
-        sources:
-          type: array
-          items:
-            $ref: "#/components/schemas/SuggestionsViewSource"
-        status:
-          type: string
-      required:
-      - content
-      - doneAt
-      - id
-      - savedAt
-      - sources
-      - status
     AddBookRequest:
       type: object
       properties:
@@ -1454,12 +1130,6 @@ components:
     AppConfigResponsePolicies:
       type: object
       properties:
-        actionContentMaxLength:
-          type: integer
-          format: int32
-        actionRestoreSeconds:
-          type: integer
-          format: int32
         blurWarnBelow:
           type: number
           format: double
@@ -1490,13 +1160,7 @@ components:
         manualTextMaxLength:
           type: integer
           format: int32
-        maxActionSuggestions:
-          type: integer
-          format: int32
         maxPhotosPerSession:
-          type: integer
-          format: int32
-        maxRegenerations:
           type: integer
           format: int32
         photoClientOcrMaxBytes:
@@ -1521,8 +1185,6 @@ components:
           type: integer
           format: int32
       required:
-      - actionContentMaxLength
-      - actionRestoreSeconds
       - bookAuthorMaxLength
       - bookTitleMaxLength
       - deletionReasonMaxLength
@@ -1530,18 +1192,13 @@ components:
       - localPhotoCacheDays
       - localPhotoCacheMB
       - manualTextMaxLength
-      - maxActionSuggestions
       - maxPhotosPerSession
-      - maxRegenerations
       - reviewManualTextsMax
       - reviewPollMs
       - reviewTimeStepMinutes
     BookDetailResponse:
       type: object
       properties:
-        actionCount:
-          type: integer
-          format: int32
         author:
           type:
           - string
@@ -1575,7 +1232,6 @@ components:
         title:
           type: string
       required:
-      - actionCount
       - author
       - createdAt
       - highlightCount
@@ -1749,8 +1405,6 @@ components:
           type: array
           items:
             type: string
-        next:
-          type: string
         savedCount:
           type: integer
           format: int32
@@ -1759,7 +1413,6 @@ components:
           format: int32
       required:
       - highlightIds
-      - next
       - savedCount
       - sentenceCount
     CursorPageBookResponse:
@@ -1873,41 +1526,6 @@ components:
       required:
       - code
       - message
-    FinishView:
-      type: object
-      properties:
-        actions:
-          type: array
-          items:
-            $ref: "#/components/schemas/FinishViewSavedAction"
-      required:
-      - actions
-    FinishViewSavedAction:
-      type: object
-      properties:
-        content:
-          type: string
-        id:
-          type: string
-        status:
-          type: string
-      required:
-      - content
-      - id
-      - status
-    HighlightActionsHighlightAction:
-      type: object
-      properties:
-        content:
-          type: string
-        id:
-          type: string
-        status:
-          type: string
-      required:
-      - content
-      - id
-      - status
     HighlightControllerFeelingRequest:
       type: object
       properties:
@@ -1932,10 +1550,6 @@ components:
     HighlightDetail:
       type: object
       properties:
-        actions:
-          type: array
-          items:
-            $ref: "#/components/schemas/HighlightActionsHighlightAction"
         book:
           anyOf:
           - $ref: "#/components/schemas/HighlightItemBookLabel"
@@ -1974,7 +1588,6 @@ components:
         text:
           type: string
       required:
-      - actions
       - book
       - editMethod
       - feeling
@@ -2225,9 +1838,6 @@ components:
           format: int32
         sessionId:
           type: string
-        suggestionCount:
-          type: integer
-          format: int32
         type:
           type: string
       required:
@@ -2844,10 +2454,6 @@ components:
     SessionSummary:
       type: object
       properties:
-        actions:
-          type: array
-          items:
-            $ref: "#/components/schemas/SessionSummaryItem"
         askNotification:
           type: boolean
         photoCount:
@@ -2860,21 +2466,10 @@ components:
           type: integer
           format: int32
       required:
-      - actions
       - askNotification
       - photoCount
       - readSeconds
       - savedCount
-    SessionSummaryItem:
-      type: object
-      properties:
-        content:
-          type: string
-        id:
-          type: string
-      required:
-      - content
-      - id
     SimilarHighlight:
       type: object
       properties:
@@ -2910,65 +2505,6 @@ components:
       properties:
         bookId:
           type: string
-    SuggestionsView:
-      type: object
-      properties:
-        regenerationsLeft:
-          type: integer
-          format: int32
-        status:
-          type: string
-        suggestions:
-          type: array
-          items:
-            $ref: "#/components/schemas/SuggestionsViewSuggestion"
-      required:
-      - regenerationsLeft
-      - status
-      - suggestions
-    SuggestionsViewSource:
-      type: object
-      properties:
-        bookTitle:
-          type: string
-        deleted:
-          type: boolean
-        highlightId:
-          type:
-          - string
-          - "null"
-        page:
-          type:
-          - integer
-          - "null"
-          format: int32
-        text:
-          type:
-          - string
-          - "null"
-      required:
-      - bookTitle
-      - deleted
-      - highlightId
-      - page
-      - text
-    SuggestionsViewSuggestion:
-      type: object
-      properties:
-        content:
-          type: string
-        result:
-          type: string
-        sources:
-          type: array
-          items:
-            $ref: "#/components/schemas/SuggestionsViewSource"
-        suggestionId:
-          type: string
-      required:
-      - content
-      - sources
-      - suggestionId
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

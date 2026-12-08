@@ -14,7 +14,7 @@ struct LegacyScenarioStoreTests {
     )
     func pageChangeShowsOnMySentences() async throws {
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), highlights: highlights)
+        let store = StoreBookFixtures.store(StoreFakeBookServer(), highlights: highlights)
         let mySentences = Self.mySentences(store)
         let photos = SinglePagePhotosAPI(page: 200)
         let detail = Self.highlightDetail(store, id: "hl_2", photosAPI: photos)
@@ -44,7 +44,7 @@ struct LegacyScenarioStoreTests {
     func bookDetailCountAfterDelete() async throws {
         let highlights = StoreFakeHighlightServer(Self.fiveHighlights)
         let books = StoreFakeBookServer([Self.book(highlightCount: 5)], lastReadAt: [:])
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let book = Self.bookDetail(store)
         let detail = Self.highlightDetail(store, id: "hl_2")
         await book.onAppear()
@@ -80,7 +80,7 @@ struct LegacyScenarioStoreTests {
     private static func book(highlightCount: Int) -> BookDetail {
         BookDetail(
             id: "bk_1", title: "아주 작은 습관의 힘", author: "제임스 클리어", status: .reading,
-            highlightCount: highlightCount, actionCount: 0, sessionTotal: 0, sessions: [])
+            highlightCount: highlightCount, sessionTotal: 0, sessions: [])
     }
 
     private static func bookDetail(_ store: DataStore) -> BookDetailModel {

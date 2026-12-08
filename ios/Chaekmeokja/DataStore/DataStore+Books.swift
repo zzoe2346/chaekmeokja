@@ -3,7 +3,7 @@ import Foundation
 
 /// 책. 목록(`GET /books`)과 상세(`GET /books/{id}`)가 같은 책을 한 곳에 넣는다.
 ///
-/// 책을 고치면 그 책 문장의 책 제목도, 책을 지우면 그 책의 문장과 해보기도 여기서 함께 고친다(ADR 0038).
+/// 책을 고치면 그 책 문장의 책 제목도, 책을 지우면 그 책의 문장도 여기서 함께 고친다(ADR 0038).
 extension DataStore {
     // MARK: 읽기
 
@@ -86,7 +86,7 @@ extension DataStore {
         return updated
     }
 
-    /// `DELETE /books/{id}`. 204·404면 책과 그 책의 문장, 해보기를 한 번에 뺀다(위험: 부분실패).
+    /// `DELETE /books/{id}`. 204·404면 책과 그 책의 문장을 한 번에 뺀다(위험: 부분실패).
     /// 번호는 응답이 온 뒤에 받는다.
     /// - Throws: 204·404가 아니면 `APIError`(404는 이미 없는 책이라 지운 것으로 본다). 409 `BOOK_HAS_OPEN_SESSION`이면 아무것도 빼지 않는다
     func deleteBook(id: String) async throws {
@@ -133,10 +133,8 @@ extension DataStore {
         }
     }
 
-    /// 책과 그 책의 문장, 해보기를 뺀다. 한 메서드 안에서 함께 지워 책만 빠지고 문장이 남는 일이 없게 한다.
+    /// 책과 그 책의 문장을 뺀다. 한 메서드 안에서 함께 지워 책만 빠지고 문장이 남는 일이 없게 한다.
     private func removeBook(id: String) {
-        // 문장을 빼기 전에 해보기부터 뺀다(출처 문장으로 그 책의 해보기를 알아본다).
-        removeActions(bookId: id)
         books[id] = nil
         bookDetails[id] = nil
         deletedBookIds.insert(id)
