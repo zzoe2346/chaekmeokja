@@ -58,64 +58,6 @@ struct HighlightDetailTests {
         #expect(lastYear.model.dateLine == "2025년 10월 24일에 먹음" || lastYear.model.dateLine == "2025년 10월 24일")
     }
 
-    @Test("MY-03 V16 actions todo 1·done 1 → 해보기 칸 2줄, done 줄만 체크 표시 / actions [] → 칸 없음")
-    func showsActionsWithDoneMark() async throws {
-        let actions = [
-            HighlightAction(id: "act_1", content: "오늘 2분만 읽기", status: "todo"),
-            HighlightAction(id: "act_2", content: "책상 위를 비우기", status: "done"),
-        ]
-        let harness = HighlightDetailHarness(
-            api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(actions: actions)))
-        )
-
-        await harness.model.onAppear()
-
-        let rows = harness.model.actions
-        try #require(rows.count == 2)
-        #expect(rows.map(\.id) == ["act_1", "act_2"])
-        #expect(rows.map(\.content) == ["오늘 2분만 읽기", "책상 위를 비우기"])
-        #expect(rows.map(\.isDone) == [false, true])
-
-        // actions [] → 칸 없음
-        let empty = HighlightDetailHarness(
-            api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(actions: [])))
-        )
-        await empty.model.onAppear()
-        #expect(empty.model.phase == .loaded)
-        #expect(empty.model.actions.isEmpty)
-    }
-
-    @Test("MY-03 V68 onSelectAction nil → 해보기 줄 누를 수 없음 / 받는 클로저를 줌 → 줄을 누르면 그 해보기 id로 1번")
-    func selectsActionOnlyWithHandler() async throws {
-        let actions = [
-            HighlightAction(id: "act_1", content: "오늘 2분만 읽기", status: "todo"),
-            HighlightAction(id: "act_2", content: "책상 위를 비우기", status: "done"),
-        ]
-
-        // onSelectAction nil → 누를 수 없음
-        let withoutHandler = HighlightDetailHarness(
-            api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(actions: actions)))
-        )
-        await withoutHandler.model.onAppear()
-        #expect(withoutHandler.model.actions.count == 2)
-        #expect(withoutHandler.model.canSelectAction == false)
-        withoutHandler.model.selectAction(id: "act_2")
-
-        // 받는 클로저 → 누른 해보기 id로 1번
-        let recorder = DetailCallRecorder()
-        let withHandler = HighlightDetailHarness(
-            api: FakeHighlightDetailAPI(detail: .success(Fixtures.detail(actions: actions))),
-            onSelectAction: { id in recorder.actionIDs.append(id) }
-        )
-        await withHandler.model.onAppear()
-        #expect(withHandler.model.canSelectAction == true)
-        #expect(recorder.actionIDs.isEmpty)
-
-        withHandler.model.selectAction(id: "act_2")
-
-        #expect(recorder.actionIDs == ["act_2"])
-    }
-
     @Test("MY-03 V17 photoId 있음 → \"원본\"과 쪽수 고치기 메뉴 있음 / photoId null → \"원본\" 없음, 메뉴에 \"문장 지우기\"만")
     func photoDecidesOriginalAndMenu() async throws {
         let withPhoto = HighlightDetailHarness(

@@ -26,7 +26,7 @@ struct FinishShareCard: Equatable {
     let focusText: String
     /// 기록 장면 머리 "오늘도 한 쪽 더 읽었어요"(S1).
     let headline: String
-    /// 숫자 칸. 읽은 시간, 남긴 문장, 찍은 쪽, 해볼 것 중 0이 아닌 앞의 3개.
+    /// 숫자 칸. 읽은 시간, 남긴 문장, 찍은 쪽 중 0이 아닌 것.
     let stats: [Stat]
     /// 끝에 붙는 앱 이름.
     let brand: String
@@ -63,12 +63,6 @@ struct FinishShareCard: Equatable {
                 Stat(
                     value: String(localized: .summaryPhotoCount(data.photoCount)),
                     label: String(localized: .finishShareStatPhotos)))
-        }
-        if !data.actions.isEmpty {
-            stats.append(
-                Stat(
-                    value: String(localized: .finishShareCountValue(data.actions.count)),
-                    label: String(localized: .finishShareStatActions)))
         }
         self.stats = Array(stats.prefix(FinishSharePolicy.maxStats))
         brand = String(localized: .homeAppName)

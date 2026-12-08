@@ -30,9 +30,8 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 	 * {@code loadingIndicatorDelayMs}(SEO-217)도 같은 이유로 필수로 두지 않는다.
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
-	public record Policies(int maxPhotosPerSession, @Nullable Double blurWarnBelow, int maxActionSuggestions,
-			int maxRegenerations, int manualTextMaxLength, int actionContentMaxLength, int actionRestoreSeconds,
-			int reviewPollMs, @Nullable Integer loadingIndicatorDelayMs, int localPhotoCacheDays, int localPhotoCacheMB,
+	public record Policies(int maxPhotosPerSession, @Nullable Double blurWarnBelow,
+			int manualTextMaxLength, int reviewPollMs, @Nullable Integer loadingIndicatorDelayMs, int localPhotoCacheDays, int localPhotoCacheMB,
 			int reviewTimeStepMinutes, int deletionReasonMaxLength, int bookTitleMaxLength, int bookAuthorMaxLength,
 			int reviewManualTextsMax, int highlightEditMaxLength, @Nullable Integer feelingMemoMaxLength,
 			@Nullable Long photoClientOcrMaxBytes, @Nullable Integer photoClientOcrMaxLines,
@@ -42,9 +41,8 @@ public record AppConfigResponse(String minSupportedVersion, String latestVersion
 	static AppConfigResponse from(AppVersionProperties app, PolicyProperties p, BookSearchProperties bookSearch) {
 		return new AppConfigResponse(app.minSupportedVersion(), app.latestVersion(), app.updateMessage(),
 				new Agreements(app.termsVersion(), app.privacyVersion()),
-				new Policies(p.maxPhotosPerSession(), p.blurWarnBelow(), p.maxActionSuggestions(),
-						p.maxRegenerations(), p.manualTextMaxLength(), p.actionContentMaxLength(),
-						p.actionRestoreSeconds(), p.reviewPollMs(), p.loadingIndicatorDelayMs(), p.localPhotoCacheDays(),
+				new Policies(p.maxPhotosPerSession(), p.blurWarnBelow(),
+						p.manualTextMaxLength(), p.reviewPollMs(), p.loadingIndicatorDelayMs(), p.localPhotoCacheDays(),
 						p.localPhotoCacheMb(), p.reviewTimeStepMinutes(), p.deletionReasonMaxLength(),
 						p.bookTitleMaxLength(), p.bookAuthorMaxLength(), p.reviewManualTextsMax(),
 						p.highlightEditMaxLength(), p.feelingMemoMaxLength(), p.photoClientOcrMaxBytes().toBytes(),

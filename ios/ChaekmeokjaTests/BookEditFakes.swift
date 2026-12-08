@@ -152,10 +152,7 @@ struct BookEditHarness {
             store: DataStore(
                 highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
                 bookDetailAPI: bookDetailAPI,
-                bookEditAPI: bookEditAPI,
-                actionsAPI: FakeActionsAPI(
-                    todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]
-                )
+                bookEditAPI: bookEditAPI
             ),
             titleMaxLength: titleMaxLength,
             authorMaxLength: authorMaxLength,

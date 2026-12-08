@@ -303,20 +303,4 @@ struct ScreenStateTests {
         #expect(standard.bookAddModel.duplicateBookId == nil)
     }
 
-    @Test("SEO-222 V3 -screen actions -state deletedToast → 앱 루트의 해보기 탭, 목록에 act_1 없음, 띠 \"해보기를 지웠어요\"와 실행 취소")
-    func actionsDeletedToast() async throws {
-        let launch = ScreenLaunch(.actions, state: .deletedToast)
-        await launch.open()
-
-        #expect(launch.state == .deletedToast)
-        #expect(launch.content == .root)
-        #expect(launch.appModel.state == .main)
-        #expect(launch.appModel.selectedTab == .actions)
-        let list = try #require(launch.actionListModel)
-        #expect(list.phase == .loaded)
-        #expect(!list.todoRows.isEmpty)
-        #expect(!list.todoRows.map(\.id).contains("act_1"))
-        #expect(list.bannerText == "해보기를 지웠어요")
-        #expect(list.canUndo)
-    }
 }

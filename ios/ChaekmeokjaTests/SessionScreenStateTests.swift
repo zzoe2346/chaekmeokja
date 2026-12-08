@@ -32,28 +32,6 @@ struct SessionScreenStateTests {
     }
 
     @Test(
-        "SEO-232 V8 -screen actionSuggest -state sessionLoading → 제안 조회가 끝나지 않고, 취소하면 값 없이 끝남. 대조군: -state 없음 → 제안 3개",
-        .timeLimit(.minutes(1))
-    )
-    func actionSuggestSessionLoading() async {
-        let loading = await Self.opened(.actionSuggest, state: .sessionLoading)
-        let loadingAPI = loading.appModel.actionSuggestionAPI
-
-        #expect(loading.appModel.presentedSession == .action(sessionId: ScreenLaunch.sessionId))
-        let held = Task { try? await loadingAPI.suggestions(sessionId: ScreenLaunch.sessionId) }
-        try? await Task.sleep(for: .milliseconds(300))
-        held.cancel()
-        let heldSuggestions = await held.value
-        #expect(heldSuggestions == nil)
-
-        // 대조군
-        let standard = await Self.opened(.actionSuggest)
-        let standardAPI = standard.appModel.actionSuggestionAPI
-        let standardSuggestions = try? await standardAPI.suggestions(sessionId: ScreenLaunch.sessionId)
-        #expect(standardSuggestions?.suggestions.count == 3)
-    }
-
-    @Test(
         "SEO-232 V8 -screen capture -state sessionLoading → 촬영 모델이 카메라를 준비하는 중에 머묾(isPreparingCamera true, 미리 보기 없음). 대조군: -state 없음 → 준비 끝(false)",
         .timeLimit(.minutes(1))
     )

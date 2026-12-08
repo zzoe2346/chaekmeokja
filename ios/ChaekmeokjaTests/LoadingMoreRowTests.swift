@@ -150,58 +150,6 @@ struct LoadingMoreRowTests {
         #expect(model.finishedBooks.count == 23)
     }
 
-    @Test(
-        "SEO-231 V1 책별 해보기 목록(bookId bk_1) 끝 줄이 보여 cursor=c1을 받는 동안 → isLoadingMore true, 받은 뒤 false, 25줄. 대조군: 첫 쪽 받는 중 false / nextCursor null → false",
-        .timeLimit(.minutes(1))
-    )
-    func bookActionListLoadingMore() async throws {
-        let firstPage = ActionListFixtures.todos(from: 1, count: 20)
-        let secondPage = ActionListFixtures.todos(from: 21, count: 5)
-        let firstGate = UploadGate()
-        let nextGate = UploadGate()
-        let api = GatedActionsAPI(
-            base: FakeActionsAPI(todo: [
-                .success(ActionListFixtures.page(firstPage, nextCursor: "c1", todo: 25, done: 0)),
-                .success(ActionListFixtures.page(secondPage, nextCursor: nil, todo: 25, done: 0)),
-            ]),
-            firstPage: firstGate, nextPage: nextGate
-        )
-        let model = Self.bookActions(api)
-
-        // 대조군: 첫 쪽을 받는 중
-        let appearing = Task { await model.appear() }
-        await firstGate.arrival()
-        #expect(model.isLoadingMore == false)
-        firstGate.open()
-        await appearing.value
-        let lastID = try #require(model.todoRows.last?.id)
-        #expect(lastID == "act_20")
-
-        let loading = Task { await model.rowDidAppear(id: lastID) }
-        await nextGate.arrival()
-
-        #expect(model.isLoadingMore == true)
-
-        nextGate.open()
-        await loading.value
-
-        #expect(model.isLoadingMore == false)
-        #expect(model.todoRows.count == 25)
-        #expect(api.base.listCalls.last == ActionListCall(status: .todo, bookId: "bk_1", cursor: "c1", limit: 20))
-
-        // 대조군: 다음 쪽이 없음
-        let control = Self.bookActions(
-            GatedActionsAPI(
-                base: FakeActionsAPI(todo: [
-                    .success(ActionListFixtures.page(firstPage, nextCursor: nil, todo: 20, done: 0))
-                ])))
-        await control.appear()
-        let controlLastID = try #require(control.todoRows.last?.id)
-        await control.rowDidAppear(id: controlLastID)
-
-        #expect(control.isLoadingMore == false)
-    }
-
     // MARK: 도우미
 
     private static func picker(_ booksAPI: any BooksAPI, finishedBookCount: Int = 0) -> BookPickerModel {
@@ -209,16 +157,6 @@ struct LoadingMoreRowTests {
             store: DataStore(booksAPI: booksAPI),
             sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_new")),
             finishedBookCount: finishedBookCount
-        )
-    }
-
-    private static func bookActions(_ actionsAPI: GatedActionsAPI) -> ActionListModel {
-        let now = ActionListFixtures.now
-        return ActionListModel(
-            store: DataStore(actionsAPI: actionsAPI),
-            bookId: "bk_1",
-            now: { now },
-            timeZone: ActionListFixtures.seoul
         )
     }
 }

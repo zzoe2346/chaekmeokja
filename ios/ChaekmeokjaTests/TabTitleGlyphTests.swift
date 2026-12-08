@@ -23,7 +23,7 @@ struct TabTitleGlyphTests {
         let titles =
             MainTab.allCases.map(\.title) + [
                 String(localized: .libraryTitle), String(localized: .mySentencesTitle),
-                String(localized: .actionListTitle), String(localized: .statsTitle), "인생문장",
+                String(localized: .statsTitle), "인생문장",
             ]
         for title in titles {
             #expect(try Self.covers(title), "\(title)의 글자가 900 글꼴에 없다")

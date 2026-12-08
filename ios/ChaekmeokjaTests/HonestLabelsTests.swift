@@ -9,79 +9,7 @@ import Testing
 @Suite
 @MainActor
 struct HonestLabelsTests {
-    // MARK: - V16 책 상세 해보기 줄
-
-    @Test(
-        """
-        LIB-04 V16 S15 해보기 줄 소스: DSActionRow( 1번 이상(isDone으로 켬), "해본 것"·statusText 글자 줄 0번, \
-        출처 줄 0번 / 해본 것 줄 → 체크 켜짐, 해볼 것 → 꺼짐 / 원을 눌러도 상태 PATCH 0번, 줄 누르기 → S18 경로 1개
-        """
-    )
-    func bookDetailActionRowsUseReadOnlyCheck() async throws {
-        let actionsAPI = FakeActionsAPI(
-            todo: [
-                .success(
-                    BookDetailFixtures.actionPage(
-                        [ActionListFixtures.todo("act_1", content: "오늘 2분만 읽기")], todo: 1, done: 1))
-            ],
-            done: [
-                .success(
-                    BookDetailFixtures.actionPage(
-                        [ActionListFixtures.done("done_1", content: "산책하며 생각하기")], todo: 1, done: 1))
-            ]
-        )
-        let harness = BookDetailHarness(
-            id: "bk_1",
-            bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book(id: "bk_1", actionCount: 2))),
-            actionsAPI: actionsAPI
-        )
-        await harness.model.onAppear()
-
-        // 해볼 것 → 꺼짐, 해본 것 → 켜짐
-        let rows = harness.model.actionRows
-        #expect(rows.map(\.id) == ["act_1", "done_1"])
-        #expect(rows.map(\.isDone) == [false, true])
-
-        // 줄 누르기 → S18 하나, 상태 PATCH 없음
-        harness.model.selectAction(id: "done_1")
-        #expect(harness.recorder.routes == [AppRoute.action("done_1")])
-        #expect(actionsAPI.updateCalls.isEmpty)
-
-        // 소스: 원은 보기 전용(화면과 모델에 해보기 상태 바꾸기가 없음)
-        let view = try Self.sourceWithoutComments(at: Self.bookDetailView)
-        let model = try Self.sourceWithoutComments(at: Self.bookDetailModel)
-        #expect(Self.count(of: "actionsAPI.update(", in: view) == 0)
-        #expect(Self.count(of: "actionsAPI.update(", in: model) == 0)
-
-        // 소스: 체크 원 + 문구(해보기 줄 부품 `DSActionRow`가 그린다)
-        #expect(Self.count(of: "DSActionRow(", in: view) >= 1)
-        let checkMarks = Self.calls(named: "DSActionRow", in: view)
-        #expect(checkMarks.contains { $0.contains("isDone") }, "DSActionRow 호출: \(checkMarks)")
-
-        // 소스: "해본 것"/"해볼 것" 글자 줄 없음(VoiceOver 문구로만 쓸 수 있다)
-        let statusLines = Self.lines(containing: ["statusText", "\"해본 것", "\"해볼 것"], in: view)
-            .filter { !$0.contains(".accessibility") }
-        #expect(statusLines.isEmpty, "그리는 상태 글자 줄: \(statusLines)")
-
-        // 소스: 출처 줄 없음(출처 줄은 S14에만)
-        #expect(Self.count(of: "sourceText", in: view) == 0)
-        #expect(Self.count(of: ".sources", in: view) == 0)
-        // `bookTitleMaxLength`(고치기 시트 상한)는 출처가 아니다.
-        #expect(Self.count(of: "bookTitle", in: view) - Self.count(of: "bookTitleMaxLength", in: view) == 0)
-
-        // 대조군: 같은 줄 찾기가 지금 모양(문구 아래 상태 글자 줄)을 잡는다.
-        let twoLine = """
-                        } label: {
-                            twoLineRow(row.content, row.statusText)
-                        }
-            """
-        let sampleLines = Self.lines(containing: ["statusText"], in: twoLine)
-        #expect(sampleLines.filter { !$0.contains(".accessibility") }.count == 1)
-    }
-
     // MARK: - V17 책 추가 시트
-
-    // MARK: - V19 해보기 제안 제목
 
     // MARK: - V20 되짚어 보기 버튼
 
@@ -140,7 +68,6 @@ struct HonestLabelsTests {
     private static let bookDetailView = "Chaekmeokja/Features/BookDetail/BookDetailView.swift"
     private static let bookDetailModel = "Chaekmeokja/Features/BookDetail/BookDetailModel.swift"
     private static let bookAddView = "Chaekmeokja/Features/Library/BookAddView.swift"
-    private static let actionSuggestView = "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift"
     private static let reviewModel = "Chaekmeokja/Features/Review/ReviewModel.swift"
 
     private static var iosRoot: URL {

@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// 독서 완료 요약(S11, `v2-Summary`). 닫기 버튼은 없고 "마치기"가 나가는 길이다.
-/// 요약을 받으면 한 장 결산(캔버스 시안 DA1)을 그린다. 검은 머리의 큰 숫자, 그 위에 걸친 초록 인생문장 카드, 울림 막대, 해보기.
+/// 요약을 받으면 한 장 결산(캔버스 시안 DA1)을 그린다. 검은 머리의 큰 숫자, 그 위에 걸친 초록 인생문장 카드, 울림 막대, 남긴 문장 목록.
 struct SummaryView: View {
     @State private var model: SummaryModel
 
@@ -77,7 +77,7 @@ private struct SummaryWrap: View {
                 VStack(spacing: DSWrapLayout.cardGap) {
                     if model.wrapPages.contains(.life) { lifeCard }
                     if model.wrapPages.contains(.levels) { levelsCard }
-                    if model.wrapPages.contains(.actions) { actionsCard }
+                    if model.wrapPages.contains(.sentences) { sentencesCard }
                     if model.canShare { shareButton }
                 }
                 .padding(.horizontal, DSSpacing.s4)
@@ -249,7 +249,7 @@ private struct SummaryWrap: View {
                         .monospacedDigit()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(name) \(String(localized: .summaryWrapActionsCount(counts[index])))")
+                .accessibilityLabel("\(name) \(String(localized: .summaryWrapCount(counts[index])))")
             }
             // 별·이름 칸 폭이 정해져 있어 글자 크기를 묶는다.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -273,31 +273,39 @@ private struct SummaryWrap: View {
             .clipShape(.capsule)
     }
 
-    // MARK: 해보기
+    // MARK: 남긴 문장
 
-    private var actionsCard: some View {
-        let shown = Array(model.actions.prefix(DSWrapLayout.maxActions))
-        return VStack(alignment: .leading, spacing: 0) {
+    private var sentencesCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
-                cardTitle(String(localized: .summaryWrapActionsTitle))
+                cardTitle(String(localized: .summaryWrapSentencesTitle))
                 Spacer(minLength: DSSpacing.s2)
-                Text(model.wrapActionCountText)
+                Text(model.wrapSentenceCountText)
                     .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkTertiary)
             }
             .padding(.bottom, DSSpacing.s1)
-            ForEach(Array(shown.enumerated()), id: \.element.id) { index, action in
+            ForEach(Array(model.wrapSentences.enumerated()), id: \.element.id) { index, item in
                 if index > 0 { Divider().overlay(DSColor.separator) }
-                // 다른 해보기 줄과 같은 체크 원: 카드 끝 → 원 16pt(카드 안쪽 여백), 원 → 글자 textGap.
-                HStack(alignment: .top, spacing: DSCheckMark.textGap) {
-                    DSCheckMark(isOn: false)
-                    Text(action.content)
-                        .dsTextStyle(.body)
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    Text(item.text)
+                        .sentenceStyle(.sentenceMuted)
                         .foregroundStyle(DSColor.ink)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: DSSpacing.s2) {
+                        if let rating = model.rating(item) {
+                            stars(rating)
+                                .foregroundStyle(DSColor.brand)
+                        }
+                        if let page = model.pageText(item) {
+                            Text(page)
+                                .dsTextStyle(.meta)
+                                .foregroundStyle(DSColor.inkTertiary)
+                        }
+                    }
                 }
-                .padding(.vertical, DSWrapLayout.actionRowPadding)
+                .padding(.vertical, DSWrapLayout.sentenceRowPadding)
             }
         }
         .padding(DSWrapLayout.cardPadding)

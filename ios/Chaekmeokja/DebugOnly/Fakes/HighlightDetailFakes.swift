@@ -51,11 +51,10 @@ final class FakeHighlightDetailAPI: HighlightDetailAPI, Sendable {
     }
 }
 
-/// 화면 모델이 넘긴 값을 남긴다(연관 문장 경로, 해보기 `id`).
+/// 화면 모델이 넘긴 값을 남긴다(연관 문장 경로).
 @MainActor
 final class DetailCallRecorder {
     var routes: [HighlightRoute] = []
-    var actionIDs: [String] = []
 }
 
 enum HighlightDetailFixtures {
@@ -73,8 +72,7 @@ enum HighlightDetailFixtures {
         page: Int? = 132,
         savedAt: Date = defaultSavedAt,
         book: HighlightBookLabel? = bookA,
-        photoId: String? = "ph_1",
-        actions: [HighlightAction] = []
+        photoId: String? = "ph_1"
     ) -> HighlightDetail {
         HighlightDetail(
             id: id,
@@ -82,8 +80,7 @@ enum HighlightDetailFixtures {
             page: page,
             savedAt: savedAt,
             book: book,
-            photoId: photoId,
-            actions: actions
+            photoId: photoId
         )
     }
 
@@ -101,8 +98,7 @@ struct HighlightDetailHarness {
     init(
         id: String = "hl_1",
         api: FakeHighlightDetailAPI,
-        openHighlight: @escaping @MainActor (HighlightRoute) -> Void = { _ in },
-        onSelectAction: (@MainActor (String) -> Void)? = nil
+        openHighlight: @escaping @MainActor (HighlightRoute) -> Void = { _ in }
     ) {
         self.api = api
         let now = MySentencesFixtures.now
@@ -110,7 +106,6 @@ struct HighlightDetailHarness {
             id: id,
             store: DataStore(highlightDetailAPI: api),
             openHighlight: openHighlight,
-            onSelectAction: onSelectAction,
             now: { now },
             timeZone: MySentencesFixtures.seoul
         )

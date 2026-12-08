@@ -23,7 +23,7 @@ struct FlowCompareTests {
 
         await model.onAppear()
 
-        #expect(model.wrapPages == [.time, .levels, .life, .actions])
+        #expect(model.wrapPages == [.time, .levels, .life, .sentences])
         #expect(model.isLifeLevel == true)
         #expect(model.feelingItems.count >= 2)
 
@@ -34,9 +34,6 @@ struct FlowCompareTests {
         }
         #expect(ratings.count >= 2, "울림: \(ratings)")
         #expect(ratings.contains(5), "울림: \(ratings)")
-
-        let summary = try await launch.appModel.sessionSummaryAPI.summary(sessionId: ScreenLaunch.sessionId)
-        #expect(summary.actions.count == 2)
     }
 
     @Test("SEO-285 V3 (더함) 대조군: -screen summary -state noSentences → 결산에 levels·life 칸 없음, 인생문장 아님")

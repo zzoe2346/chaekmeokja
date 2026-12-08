@@ -33,7 +33,7 @@ struct DataStoreDocsSourceTests {
         let receiver = "@Environment(DataStore.self)"
         // 대조군: 고칠 화면이 실제로 스캔에 든다.
         for path in [
-            "Features/ActionDetail/ActionDetailView.swift", "Features/BookDetail/BookDetailView.swift",
+            "Features/BookDetail/BookDetailView.swift",
             "Features/MainTabs/MainTabView.swift", "Features/Session/SessionFlowView.swift",
         ] {
             #expect(files.contains(path), "\(path)")
@@ -92,8 +92,6 @@ struct DataStoreDocsSourceTests {
 
         for path in ["Features/Session/SessionRoute.swift", "Features/Library/LibraryModel.swift"] {
             let text = try Self.appText(path)
-            // 대조군: 읽은 파일이 그 화면들을 다룬다.
-            #expect(Self.count(of: "S10", in: text) >= 1, "\(path)")
             #expect(Self.staleScreenLines(in: text).isEmpty, "\(path): \(Self.staleScreenLines(in: text))")
         }
     }

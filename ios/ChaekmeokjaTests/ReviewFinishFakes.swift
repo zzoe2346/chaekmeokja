@@ -8,8 +8,8 @@ import Synchronization
 
 /// 마치기 응답의 `highlightIds`까지 돌려주는 `ReviewSaveAPI` 가짜.
 ///
-/// - `finishReview`: 넣은 결과를 차례로, 다 쓰면 `next` `action`·`highlightIds` [].
-/// - `completeReview`: 부르면 기록만 하고 `action`(`finishReview`를 쓰지 않으면 문장 ID를 받지 못한다).
+/// - `finishReview`: 넣은 결과를 차례로, 다 쓰면 `highlightIds` [].
+/// - `completeReview`: 부르면 기록만 한다(`finishReview`를 쓰지 않으면 문장 ID를 받지 못한다).
 /// - 저장(`saveDraft`)은 늘 성공한다.
 final class FakeReviewFinishAPI: ReviewSaveAPI, Sendable {
     struct Call: Sendable, Equatable {
@@ -42,16 +42,15 @@ final class FakeReviewFinishAPI: ReviewSaveAPI, Sendable {
 
     func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {}
 
-    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
+    func completeReview(sessionId: String, idempotencyKey: String) async throws {
         state.withLock { $0.completeCalls.append(Call(sessionId: sessionId, idempotencyKey: idempotencyKey)) }
-        return .action
     }
 
     func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion {
         let result = state.withLock { state -> Result<ReviewCompletion, APIError> in
             state.finishCalls.append(Call(sessionId: sessionId, idempotencyKey: idempotencyKey))
             return state.finishScript.isEmpty
-                ? .success(ReviewCompletion(next: .action, highlightIds: [])) : state.finishScript.removeFirst()
+                ? .success(ReviewCompletion(highlightIds: [])) : state.finishScript.removeFirst()
         }
         return try result.get()
     }

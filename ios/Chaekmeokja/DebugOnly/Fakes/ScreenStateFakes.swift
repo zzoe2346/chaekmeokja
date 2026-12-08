@@ -64,7 +64,7 @@ final class ScreenGate: Sendable {
     }
 }
 
-/// 잠들면 취소될 때까지 깨지 않는 시계. 해보기 "실행 취소" 띠를 저절로 숨기지 않아 스크린샷에 남는다.
+/// 잠들면 취소될 때까지 깨지 않는 시계. 띠를 저절로 숨기지 않아 스크린샷에 남는다.
 struct ScreenHeldClock: Clock {
     typealias Instant = ContinuousClock.Instant
 
@@ -79,17 +79,12 @@ struct ScreenHeldClock: Clock {
 }
 
 enum ScreenStateFixtures {
-    /// 문장 상세·오늘의 문장이 받는 문장(SEO-233). `withFeeling`은 감상과 해보기 둘, `editing`은 사진 있는 132쪽 문장,
+    /// 문장 상세·오늘의 문장이 받는 문장(SEO-233). `withFeeling`은 감상이 있는 문장, `editing`은 사진 있는 132쪽 문장,
     /// 그 밖은 사진 없는 문장.
     static func highlightDetail(_ state: ScreenState) -> HighlightDetail {
         switch state {
         case .withFeeling:
-            var detail = HighlightDetailFixtures.detail(
-                photoId: nil,
-                actions: [
-                    HighlightAction(id: "act_1", content: "회의에서 질문 하나 먼저 하기", status: "todo"),
-                    HighlightAction(id: "act_2", content: "하루 10분 쓰기", status: "done"),
-                ])
+            var detail = HighlightDetailFixtures.detail(photoId: nil)
             detail.feeling = HighlightFeeling(
                 rating: 4, emotions: [.comfort, .resolve], memo: "회의 전에 다시 읽을 것",
                 updatedAt: HighlightDetailFixtures.defaultSavedAt)
@@ -125,14 +120,11 @@ enum ScreenStateFixtures {
     static var morePendingLibrary: Library {
         let finishOnly = Library.Pending(
             sessionId: "ses_1", kind: .review, bookTitle: "데미안", endedAt: LibraryFixtures.olderReview.endedAt,
-            remainingPhotoCount: 0, suggestionCount: nil)
-        return LibraryFixtures.full(pending: [LibraryFixtures.review, LibraryFixtures.action, finishOnly])
-    }
-
-    /// 해볼 것 첫 쪽에서 `removed`를 뺀 것. 지운 뒤 다시 불러오면 서버가 돌려줄 값.
-    static func page(_ todos: [Action], removing removed: String, done: Int) -> ActionPage {
-        let rest = todos.filter { $0.id != removed }
-        return ActionListFixtures.page(rest, todo: rest.count, done: done)
+            remainingPhotoCount: 0)
+        let middle = Library.Pending(
+            sessionId: "ses_2", kind: .review, bookTitle: "데미안", endedAt: LibraryFixtures.date("2026-11-07T12:00:00Z"),
+            remainingPhotoCount: 3)
+        return LibraryFixtures.full(pending: [LibraryFixtures.review, middle, finishOnly])
     }
 
     /// 되짚어 보기 응답. 사진마다 상태를 고른다.
@@ -348,23 +340,6 @@ struct ScreenHeldSessionReadingAPI: SessionReadingAPI {
     }
 }
 
-/// 해보기 제안이 끝나지 않는다(만드는 중 자리 카드).
-struct ScreenHeldActionSuggestionAPI: ActionSuggestionAPI {
-    func suggestions(sessionId: String) async throws -> ActionSuggestions {
-        try await ScreenHold.forever()
-    }
-
-    func regenerate(sessionId: String, keepIds: [String]) async throws -> ActionSuggestions {
-        try await ScreenHold.forever()
-    }
-
-    func finish(sessionId: String, accept: [ActionAccept], idempotencyKey: String) async throws
-        -> [SessionSummaryAction]
-    {
-        try await ScreenHold.forever()
-    }
-}
-
 /// 카메라 권한 확인이 끝나지 않는다(찍기 준비 중: 닫기와 꺼진 셔터).
 struct ScreenHeldCameraAccess: CameraAccess {
     func authorization() async -> CameraAuthorization {
@@ -425,35 +400,6 @@ struct ScreenHeldAccountDeleteAPI: AccountDeleteAPI {
     }
 
     func discardTokens() {}
-}
-
-/// `GET /actions`의 다음 쪽(커서 있음)만 끝내지 않는다(해보기 탭 끝 줄 돌림표). 나머지는 `base`에 맡긴다.
-struct ScreenLoadingMoreActionsAPI: ActionsAPI {
-    let base: any ActionsAPI
-
-    func list(status: ActionStatus, bookId: String?, cursor: String?, limit: Int) async throws -> ActionPage {
-        guard cursor == nil else {
-            await ScreenHeld.wait()
-            throw CancellationError()
-        }
-        return try await base.list(status: status, bookId: bookId, cursor: cursor, limit: limit)
-    }
-
-    func actionDetail(id: String) async throws -> Action {
-        try await base.actionDetail(id: id)
-    }
-
-    func update(id: String, content: String?, status: ActionStatus?) async throws -> Action {
-        try await base.update(id: id, content: content, status: status)
-    }
-
-    func deleteAction(id: String) async throws {
-        try await base.deleteAction(id: id)
-    }
-
-    func restoreAction(id: String) async throws -> Action {
-        try await base.restoreAction(id: id)
-    }
 }
 
 // MARK: - 표지 그림(`coverPicture`)

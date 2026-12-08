@@ -58,13 +58,5 @@ struct SessionCloseTests {
         #expect(harness.appModel.presentedSession == nil)
         #expect(harness.appModel.libraryNotice == nil)
         #expect(harness.libraryAPI.callCount == 2)
-
-        // .action
-        harness.appModel.presentSession(.action(sessionId: "se_2"))
-        harness.appModel.closeSession(notice: nil)
-        await harness.library.sessionDidClose()
-
-        #expect(harness.appModel.presentedSession == nil)
-        #expect(harness.libraryAPI.callCount == 3)
     }
 }

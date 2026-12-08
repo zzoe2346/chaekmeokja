@@ -37,12 +37,6 @@ struct InlineErrorScreenStateTests {
         BookDetailModel(id: "bk_1", store: launch.appModel.dataStore, openRoute: { _ in })
     }
 
-    private static func actionModel(_ launch: ScreenLaunch) -> ActionDetailModel {
-        ActionDetailModel(
-            id: "act_1", store: launch.appModel.dataStore, contentMaxLength: nil, openRoute: { _ in },
-            onDeleted: { _ in })
-    }
-
     // MARK: V1 독서 중 취소 실패
 
     @Test(
@@ -76,9 +70,6 @@ struct InlineErrorScreenStateTests {
         #expect(bookModel.deleteError == "지우지 못했어요. 다시 해 주세요")
         #expect(await Self.outcome { try await book.appModel.dataStore.deleteBook(id: "bk_1") } == .server(500))
 
-        let action = await Self.opened(.action, state: .deleteFailed)
-        #expect(await Self.outcome { try await action.appModel.dataStore.deleteAction(id: "act_1") } == .server(500))
-
         let highlight = await Self.opened(.highlight, state: .deleteFailed)
         #expect(
             await Self.outcome { try await highlight.appModel.dataStore.deleteHighlight(id: "hl_1") } == .server(500))
@@ -87,37 +78,10 @@ struct InlineErrorScreenStateTests {
         let standardBook = await Self.opened(.book)
         #expect(
             await Self.outcome { try await standardBook.appModel.dataStore.deleteBook(id: "bk_1") } != .server(500))
-        let standardAction = await Self.opened(.action)
-        #expect(
-            await Self.outcome { try await standardAction.appModel.dataStore.deleteAction(id: "act_1") }
-                != .server(500))
         let standardHighlight = await Self.opened(.highlight)
         #expect(
             await Self.outcome { try await standardHighlight.appModel.dataStore.deleteHighlight(id: "hl_1") }
                 != .server(500))
-    }
-
-    // MARK: V3 해보기 탭 지우기 실패
-
-    @Test(
-        "SEO-230 V3 -screen actions -state deleteFailed → 해보기 탭에서 act_1 지우기 → 띠 \"지우지 못했어요. 다시 해 주세요\", 실행 취소 없음. 대조군: -state 없음 → \"해보기를 지웠어요\""
-    )
-    func actionsDeleteFailedState() async {
-        let failed = await Self.opened(.actions, state: .deleteFailed)
-        let failedList = ActionListModel(store: failed.appModel.dataStore)
-        await failedList.appear()
-        await failedList.delete(id: "act_1")
-
-        #expect(failedList.bannerText == "지우지 못했어요. 다시 해 주세요")
-        #expect(failedList.canUndo == false)
-
-        // 대조군
-        let standard = await Self.opened(.actions)
-        let standardList = ActionListModel(store: standard.appModel.dataStore)
-        await standardList.appear()
-        await standardList.delete(id: "act_1")
-
-        #expect(standardList.bannerText == "해보기를 지웠어요")
     }
 
     // MARK: V4 계정 지우기 실패
@@ -178,22 +142,11 @@ struct InlineErrorScreenStateTests {
         await bookModel.onAppear()
         #expect(bookModel.notFoundMessage == "지운 책이에요")
 
-        let action = await Self.opened(.action, state: .notFound)
-        #expect(
-            await Self.outcome { _ = try await action.appModel.dataStore.loadAction(id: "act_1") } == .server(404))
-        let actionModel = Self.actionModel(action)
-        await actionModel.onAppear()
-        #expect(actionModel.notFoundMessage == "지운 해보기예요")
-
         // 대조군
         let standardBook = Self.bookModel(await Self.opened(.book))
         await standardBook.onAppear()
         #expect(standardBook.phase == .loaded)
         #expect(standardBook.notFoundMessage == nil)
-        let standardAction = Self.actionModel(await Self.opened(.action))
-        await standardAction.onAppear()
-        #expect(standardAction.phase == .loaded)
-        #expect(standardAction.notFoundMessage == nil)
     }
 
     // MARK: V7 시작 실패

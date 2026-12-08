@@ -99,17 +99,16 @@ enum LibraryFixtures {
         kind: .review,
         bookTitle: "아주 작은 습관의 힘",
         endedAt: date("2026-11-08T00:30:00Z"),
-        remainingPhotoCount: 1,
-        suggestionCount: nil
+        remainingPhotoCount: 1
     )
 
-    static let action = Library.Pending(
+    /// 두 번째로 최근 대기. 사진을 다 보지 않은 되짚어 보기.
+    static let middleReview = Library.Pending(
         sessionId: "ses_2",
-        kind: .action,
+        kind: .review,
         bookTitle: "데미안",
         endedAt: date("2026-11-07T12:00:00Z"),
-        remainingPhotoCount: nil,
-        suggestionCount: 3
+        remainingPhotoCount: 3
     )
 
     static let olderReview = Library.Pending(
@@ -117,8 +116,7 @@ enum LibraryFixtures {
         kind: .review,
         bookTitle: "데미안",
         endedAt: date("2026-11-01T12:00:00Z"),
-        remainingPhotoCount: 2,
-        suggestionCount: nil
+        remainingPhotoCount: 2
     )
 
     static let readingBook = Library.ReadingBook(id: "bk_1", title: "아주 작은 습관의 힘", highlightCount: 12)
@@ -143,7 +141,7 @@ enum LibraryFixtures {
 
     /// 모든 칸이 찬 서재. `pending`은 최근 것부터.
     static func full(
-        pending: [Library.Pending] = [review, action, olderReview],
+        pending: [Library.Pending] = [review, middleReview, olderReview],
         todayReview: Library.TodayReview? = todayReview(),
         finishedBookCount: Int = 4
     ) -> Library {

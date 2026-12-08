@@ -39,8 +39,7 @@ enum StartModeFixtures {
             kind: kind,
             bookTitle: "[책 제목]",
             endedAt: LibraryFixtures.date("2026-11-08T00:30:00Z"),
-            remainingPhotoCount: kind == .review ? 1 : nil,
-            suggestionCount: kind == .action ? 3 : nil
+            remainingPhotoCount: kind == .review ? 1 : nil
         )
     }
 }

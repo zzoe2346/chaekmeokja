@@ -59,7 +59,7 @@ struct LibraryModelTests {
         defer { directory.tearDown() }
         let harness = LibraryHarness(
             libraryAPI: FakeLibraryAPI(
-                .success(LibraryFixtures.full(pending: [LibraryFixtures.review, LibraryFixtures.action])),
+                .success(LibraryFixtures.full(pending: [LibraryFixtures.review])),
                 .success(LibraryFixtures.full(todayReview: LibraryFixtures.todayReview(page: nil)))
             ),
             directory: directory.url
@@ -67,7 +67,6 @@ struct LibraryModelTests {
 
         await harness.model.onAppear()
 
-        #expect(harness.model.chipText(for: LibraryFixtures.action) == "제안 3개")
         #expect(
             harness.model.todayReviewSourceText == "[책 제목] 132쪽"
                 || harness.model.todayReviewSourceText == "[책 제목], 132쪽")

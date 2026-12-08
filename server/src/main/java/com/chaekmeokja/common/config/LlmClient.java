@@ -10,7 +10,7 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Component;
 
 /**
- * Anthropic 공식 Java SDK 클라이언트 하나를 해보기 제안(action)과 AI로 고치기(highlight)가 함께 쓴다. SDK 재시도는 0번이고, 제한 시간은
+ * Anthropic 공식 Java SDK 클라이언트 하나. AI로 고치기(highlight)가 쓴다. SDK 재시도는 0번이고, 제한 시간은
  * 부르는 쪽이 정한다. 키가 비면 클라이언트를 만들지 않는다.
  */
 @Component

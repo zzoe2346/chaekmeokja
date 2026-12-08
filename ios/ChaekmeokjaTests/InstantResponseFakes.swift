@@ -20,19 +20,3 @@ final class MotionCounter: Sendable {
         { [self] in value.withLock { $0 += 1 } }
     }
 }
-
-enum InstantFixtures {
-    /// 해보기 서버 가짜를 넘긴 해보기 목록 화면 모델. 날짜 시계는 2026-11-08 10:00(Asia/Seoul)에 고정한다.
-    /// 띠 시계는 손으로 미는 시계라, 밀지 않으면 띠가 저절로 숨지 않는다(테스트가 끝난 뒤 움직이지 않게).
-    @MainActor
-    static func actionList(_ server: StoreFakeActionServer) -> ActionListModel {
-        let now = StoreFixtures.now
-        return ActionListModel(
-            store: DataStore(actionsAPI: server),
-            bookId: nil,
-            now: { now },
-            timeZone: StoreFixtures.seoul,
-            clock: ManualClock()
-        )
-    }
-}

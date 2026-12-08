@@ -10,7 +10,6 @@ struct InlineErrorSourceTests {
     private static let readingView = "Chaekmeokja/Features/Reading/ReadingView.swift"
     private static let highlightView = "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift"
     private static let bookView = "Chaekmeokja/Features/BookDetail/BookDetailView.swift"
-    private static let actionView = "Chaekmeokja/Features/ActionDetail/ActionDetailView.swift"
     private static let deleteReasonView = "Chaekmeokja/Features/AccountDelete/DeleteReasonView.swift"
     private static let launchFailedView = "Chaekmeokja/Features/Launch/LaunchFailedView.swift"
     private static let rootView = "Chaekmeokja/App/RootView.swift"
@@ -29,7 +28,6 @@ struct InlineErrorSourceTests {
         AllowedAlert(file: "Reading/ReadingView.swift", token: "readingCancelConfirmTitle", mustRemain: true),
         AllowedAlert(file: "Settings/SettingsView.swift", token: "settingsLogoutConfirmTitle", mustRemain: true),
         AllowedAlert(file: "BookDetail/BookDetailView.swift", token: "deleteConfirmTitle", mustRemain: true),
-        AllowedAlert(file: "ActionDetail/ActionDetailView.swift", token: "actionDetailDeleteTitle", mustRemain: true),
         AllowedAlert(
             file: "HighlightDetail/HighlightDetailView.swift", token: "deleteConfirmTitle", mustRemain: true),
         AllowedAlert(
@@ -87,7 +85,6 @@ struct InlineErrorSourceTests {
         let screens = [
             (Self.highlightView, "detail.text", "deleteConfirmTitle"),
             (Self.bookView, "headerRow", "deleteConfirmTitle"),
-            (Self.actionView, "actionCard", "actionDetailDeleteTitle"),
         ]
         for (path, firstContent, confirm) in screens {
             let view = try MovedCopy.code(path)
@@ -150,7 +147,7 @@ struct InlineErrorSourceTests {
         "SEO-230 V6 BookDetailView·ActionDetailView의 case .notFound → DSEmptyState( 하나, notFoundMessage, 아이콘 \"trash\", 버튼·클로저 없음. Features에 .bookDetailBack·.actionDetailBack·.commonBack 0번"
     )
     func notFoundStateHasNoButton() throws {
-        for path in [Self.bookView, Self.actionView] {
+        for path in [Self.bookView] {
             let view = try MovedCopy.code(path)
             let empty = try #require(
                 Source.firstCall(named: "DSEmptyState", after: "case .notFound:", in: view), "\(path)")

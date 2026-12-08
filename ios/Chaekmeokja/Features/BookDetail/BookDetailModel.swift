@@ -5,7 +5,7 @@ import Observation
 
 /// 책 상세(S15) 화면 모델. 모양은 `v2-BookDetail`, `v2-LoadError` 보드.
 ///
-/// 책, 문장 3줄, 해볼 것 3줄, 해본 것 3줄을 함께 부른다.
+/// 책과 문장 3줄을 함께 부른다.
 @MainActor
 @Observable
 final class BookDetailModel {
@@ -30,18 +30,6 @@ final class BookDetailModel {
         let pageText: String?
     }
 
-    /// "이 책의 해보기" 줄 하나.
-    struct ActionRow: Equatable, Identifiable {
-        let id: String
-        let content: String
-        /// 체크 원을 채우는지. 원은 보기 전용이다(QA13-11).
-        let isDone: Bool
-        /// "해볼 것" 또는 "해본 것". 화면에는 그리지 않고 VoiceOver 값으로만 쓴다.
-        var statusText: String {
-            isDone ? String(localized: .bookDetailActionDone) : String(localized: .bookDetailActionTodo)
-        }
-    }
-
     /// 지우기가 409 `BOOK_HAS_OPEN_SESSION`일 때의 알림.
     struct Alert: Equatable {
         let title: String
@@ -54,7 +42,7 @@ final class BookDetailModel {
     private(set) var phase: Phase = .loading
     /// 책. `DataStore`에서 읽어, 고치기 응답이나 다른 화면의 바꿈이 바로 보인다.
     var book: BookDetail? { store.bookDetail(id: id) }
-    /// 책을 한 번 받았는지. 다른 화면이 이미 넣은 책이 있어도 처음 보일 때는 문장·해보기와 함께 받는다.
+    /// 책을 한 번 받았는지. 다른 화면이 이미 넣은 책이 있어도 처음 보일 때는 문장과 함께 받는다.
     private var hasLoadedBook = false
     /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호. 다른 화면에서 쪽수를 고쳤으면 다시 보일 때 다시 받는다.
     private var pageVersionAtLoad = 0
@@ -63,9 +51,6 @@ final class BookDetailModel {
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     /// 마지막 "이 책의 문장" 요청이 실패했는지. 실패와 문장 0개를 가른다.
     private var highlightsFailed = false
-    /// "이 책의 해보기" 칸의 해보기 ID. 값은 `DataStore`에서 읽어, 해보기 상세에서 상태를 바꾸면 바로 바뀐다.
-    private var todoActionIds: [String] = []
-    private var doneActionIds: [String] = []
 
     /// 고치기 시트.
     var isEditSheetPresented = false
@@ -135,16 +120,14 @@ final class BookDetailModel {
     private var isStarting = false
     /// 마지막으로 시작한 전체 불러오기 번호. 늦게 온 앞 응답이 새 값을 덮지 않게 한다.
     private var loadNumber = 0
-    /// 마지막으로 시작한 해보기 칸 불러오기 번호(전체 불러오기도 올린다).
-    private var actionsLoadNumber = 0
-    /// 책 고치기, 상태 바꾸기가 성공한 수. 그 전에 시작한 불러오기의 책 정보는 버린다(문장, 해보기 칸은 쓴다).
+    /// 책 고치기, 상태 바꾸기가 성공한 수. 그 전에 시작한 불러오기의 책 정보는 버린다(문장 칸은 쓴다).
     /// 독서 시작 실패(연결, 5xx). 버튼 위에 보인다.
     private(set) var startReadingError: String?
 
     /// - Parameters:
     ///   - titleMaxLength: app-config `bookTitleMaxLength`. nil이면 앱이 막지 않고 서버 422를 보인다.
     ///   - authorMaxLength: app-config `bookAuthorMaxLength`. 같음.
-    ///   - openRoute: 문장·해보기 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
+    ///   - openRoute: 문장 줄을 누를 때. 부르는 쪽 스택에 쌓는다.
     ///   - onBookChanged: 고치기·상태 바꾸기·지우기가 성공한 뒤. 서재가 다음에 보일 때 다시 부르게 한다.
     ///   - onDeleted: 지우기가 204 또는 404일 때. 부르는 쪽이 서재로 돌아간다.
     ///   - sessionStartAPI: 독서 시작(LIB-07) `POST /sessions`.
@@ -175,7 +158,7 @@ final class BookDetailModel {
         self.timeZone = timeZone
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
-        // 앞서 받은 책이 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 문장·해보기와 함께 조용히 새로 받는다.
+        // 앞서 받은 책이 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 문장과 함께 조용히 새로 받는다.
         if store.bookDetail(id: id) != nil { phase = .loaded }
     }
 
@@ -272,24 +255,9 @@ final class BookDetailModel {
         return String(localized: .bookDetailHighlightAll(book.highlightCount))
     }
 
-    var showsActions: Bool { !actionRows.isEmpty }
-
-    /// 해볼 것 먼저, 그다음 해본 것, 합쳐 3줄. 줄은 받은 칸에 두고 체크는 `DataStore`의 지금 상태로 그린다.
-    var actionRows: [ActionRow] {
-        let actions = (todoActionIds + doneActionIds).compactMap { store.action(id: $0) }
-        return actions.prefix(Self.previewCount).map {
-            ActionRow(id: $0.id, content: $0.content, isDone: $0.status == .done)
-        }
-    }
-
-    var allActionsText: String? {
-        guard let book, book.actionCount > actionRows.count, showsActions else { return nil }
-        return String(localized: .bookDetailActionAll(book.actionCount))
-    }
-
-    /// 문장도 해보기도 없으면 두 칸이 모두 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
+    /// 문장이 없으면 칸이 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
     var emptyHintText: String? {
-        guard book != nil, !showsHighlights, !showsHighlightsFailure, !showsActions else { return nil }
+        guard book != nil, !showsHighlights, !showsHighlightsFailure else { return nil }
         return String(localized: .bookDetailEmptyHint)
     }
 
@@ -316,27 +284,18 @@ final class BookDetailModel {
         await load()
     }
 
-    /// S18에서 돌아옴. 해보기 칸만 다시 부른다.
-    func returnedFromAction() async {
-        await loadActions()
-    }
-
     /// 처음 보인 뒤 다시 보였다(스택 위 화면이나 다른 탭에서 돌아옴). 문장을 지워 문장 수가 오래됐거나 다른 화면에서
-    /// 쪽수를 고쳤으면(같은 사진의 다른 문장도 바뀜) 다 다시 받고, 아니면 해보기 칸만. 문장 글은 `DataStore`에서 읽어 이미 새 값이다.
+    /// 쪽수를 고쳤으면(같은 사진의 다른 문장도 바뀜) 다 다시 받는다. 문장 글은 `DataStore`에서 읽어 이미 새 값이다.
     func didBecomeVisible() async {
         if isHighlightCountStale || store.highlightPageVersion != pageVersionAtLoad {
             await reload()
-        } else {
-            await returnedFromAction()
         }
     }
 
     private func load() async {
         loadNumber += 1
-        actionsLoadNumber += 1
         pageVersionAtLoad = store.highlightPageVersion
         let number = loadNumber
-        let actionsNumber = actionsLoadNumber
         if book == nil { phase = .loading }
         let store = store
         let id = id
@@ -344,8 +303,7 @@ final class BookDetailModel {
         async let detail = Self.fetch { try await store.loadBook(id: id) }
         async let highlights = try? store.loadHighlights(
             bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
-        async let actions = Self.fetchActions(store: store, bookId: id)
-        let (detailResult, highlightsResult, actionsResult) = await (detail, highlights, actions)
+        let (detailResult, highlightsResult) = await (detail, highlights)
         // 늦게 온 앞 응답이 새 값(고친 책, 새 문장)을 덮지 않게 한다.
         guard number == loadNumber else { return }
         switch detailResult {
@@ -360,7 +318,6 @@ final class BookDetailModel {
             if book == nil { phase = .failed }
         }
         applyHighlights(highlightsResult)
-        if actionsNumber == actionsLoadNumber { apply(actionsResult) }
     }
 
     /// "이 책의 문장"의 "다시 해 보기". 문장 칸만 다시 부른다.
@@ -377,29 +334,6 @@ final class BookDetailModel {
         }
         highlightIds = page.items.map(\.id)
         highlightsFailed = false
-    }
-
-    private func loadActions() async {
-        actionsLoadNumber += 1
-        let number = actionsLoadNumber
-        let actions = await Self.fetchActions(store: store, bookId: id)
-        guard number == actionsLoadNumber else { return }
-        apply(actions)
-    }
-
-    private func apply(_ actions: (todo: ActionPage?, done: ActionPage?)) {
-        if let page = actions.todo { todoActionIds = page.items.map(\.id) }
-        if let page = actions.done { doneActionIds = page.items.map(\.id) }
-    }
-
-    /// 해볼 것과 해본 것 3줄씩. `GET /actions`는 상태 하나만 받는다.
-    /// 받은 해보기는 `DataStore`가 이 책의 것으로 넣는다.
-    private static func fetchActions(
-        store: DataStore, bookId: String
-    ) async -> (todo: ActionPage?, done: ActionPage?) {
-        async let todo = try? store.loadActions(status: .todo, bookId: bookId, cursor: nil, limit: previewCount)
-        async let done = try? store.loadActions(status: .done, bookId: bookId, cursor: nil, limit: previewCount)
-        return (await todo, await done)
     }
 
     private nonisolated static func fetch<T: Sendable>(
@@ -627,9 +561,5 @@ final class BookDetailModel {
 
     func selectHighlight(id: String) {
         openRoute(.highlight(id))
-    }
-
-    func selectAction(id: String) {
-        openRoute(.action(id))
     }
 }

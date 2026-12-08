@@ -141,7 +141,7 @@ struct HighlightPageDeleteTests {
 
         #expect(HighlightDetailModel.deleteConfirmTitle == "이 문장을 지울까요?")
         #expect(
-            HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요")
+            HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요")
 
         // "취소" → DELETE 0번
         harness.model.startDelete()

@@ -76,7 +76,6 @@ struct BookDetailAPITests {
         #expect(book.author == nil)
         #expect(book.status == .finished)
         #expect(book.highlightCount == 12)
-        #expect(book.actionCount == 5)
         #expect(book.sessionTotal == 25)
         try #require(book.sessions.count == 2)
         #expect(book.sessions[0].id == "ses_2")

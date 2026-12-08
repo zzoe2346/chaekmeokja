@@ -63,23 +63,7 @@ struct NoReviewSaveAPI: ReviewSaveAPI {
         throw APIError.unexpected(status: 0)
     }
 
-    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
-        throw APIError.unexpected(status: 0)
-    }
-}
-
-struct NoActionSuggestionAPI: ActionSuggestionAPI {
-    func suggestions(sessionId: String) async throws -> ActionSuggestions {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func regenerate(sessionId: String, keepIds: [String]) async throws -> ActionSuggestions {
-        throw APIError.unexpected(status: 0)
-    }
-
-    func finish(sessionId: String, accept: [ActionAccept], idempotencyKey: String) async throws
-        -> [SessionSummaryAction]
-    {
+    func completeReview(sessionId: String, idempotencyKey: String) async throws {
         throw APIError.unexpected(status: 0)
     }
 }

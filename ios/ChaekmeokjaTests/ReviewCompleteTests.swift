@@ -27,7 +27,7 @@ struct ReviewCompleteTests {
     }
 
     @Test(
-        "REV-12 V58 마지막 사진에서 마치기 → 그 사진 PUT 뒤 POST …/review/complete 1번, 헤더 키가 세션 json의 키. 200 next action → .action, 세션 json의 키 없음 / next summary → .summary"
+        "REV-12 V58 마지막 사진에서 마치기 → 그 사진 PUT 뒤 POST …/review/complete 1번, 헤더 키가 세션 json의 키. 200 → .summary, 세션 json의 키 없음"
     )
     func completeSavesThenCompletesWithStoredKey() async throws {
         let directory = UploadQueueDirectory()
@@ -35,7 +35,7 @@ struct ReviewCompleteTests {
         let saveAPI = FakeReviewSaveAPI()
         let gate = UploadGate()
         saveAPI.holdComplete(gate)
-        saveAPI.scriptComplete(.success(.action))
+        saveAPI.scriptComplete(.success(()))
         let harness = Self.harness(saveAPI: saveAPI, upload: UploadQueueHarness(directory: directory))
         let model = harness.model
 
@@ -61,14 +61,14 @@ struct ReviewCompleteTests {
         await pressed.value
 
         #expect(saveAPI.completeCalls.count == 1)
-        #expect(harness.routes.routes == [.action(sessionId: "se_1")])
+        #expect(harness.routes.routes == [.summary(sessionId: "se_1")])
         #expect(await harness.upload.queue.storedCompleteKey(sessionId: "se_1") == nil)
 
-        // next summary → .summary
+        // 두 번째 세션 폴더도 → .summary
         let summaryDirectory = UploadQueueDirectory()
         defer { summaryDirectory.tearDown() }
         let summarySave = FakeReviewSaveAPI()
-        summarySave.scriptComplete(.success(.summary))
+        summarySave.scriptComplete(.success(()))
         let summary = Self.harness(saveAPI: summarySave, upload: UploadQueueHarness(directory: summaryDirectory))
 
         await summary.model.onAppear()
@@ -100,14 +100,14 @@ struct ReviewCompleteTests {
 
         // 앱 다시 열기: 같은 폴더의 큐, 새 화면 모델
         let secondSave = FakeReviewSaveAPI()
-        secondSave.scriptComplete(.success(.action))
+        secondSave.scriptComplete(.success(()))
         let second = Self.harness(saveAPI: secondSave, upload: first.upload.reopened())
 
         await second.model.onAppear()
         await second.model.complete()
 
         #expect(secondSave.completeCalls.map(\.idempotencyKey) == [firstKey])
-        #expect(second.routes.routes == [.action(sessionId: "se_1")])
+        #expect(second.routes.routes == [.summary(sessionId: "se_1")])
 
         // 대조군: 200을 받은 뒤 다른 세션 마치기
         let otherSave = FakeReviewSaveAPI()
@@ -142,7 +142,7 @@ struct ReviewCompleteTests {
         await secondPress.value
 
         #expect(doubleSave.completeCalls.count == 1)
-        #expect(double.routes.routes == [.action(sessionId: "se_1")])
+        #expect(double.routes.routes == [.summary(sessionId: "se_1")])
     }
 
     @Test(
@@ -207,7 +207,7 @@ struct ReviewCompleteTests {
         #expect(newKey != brokenKey)
         #expect(newKey.lowercased() != brokenKey.lowercased())
         #expect(!newKey.isEmpty)
-        #expect(harness.routes.routes == [.action(sessionId: "se_1")])
+        #expect(harness.routes.routes == [.summary(sessionId: "se_1")])
 
         // 대조군: 정상 json → 그 키
         let keptKey = "5D4C3B2A-6E7F-4081-92A3-B4C5D6E7F809"
@@ -225,6 +225,6 @@ struct ReviewCompleteTests {
         await kept.model.complete()
 
         #expect(keptSave.completeCalls.map(\.idempotencyKey) == [keptKey])
-        #expect(kept.routes.routes == [.action(sessionId: "se_1")])
+        #expect(kept.routes.routes == [.summary(sessionId: "se_1")])
     }
 }

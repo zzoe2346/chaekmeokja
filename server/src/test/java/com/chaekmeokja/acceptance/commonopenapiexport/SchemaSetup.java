@@ -123,9 +123,4 @@ final class SchemaSetup {
 		return expectJson(user.api().get().uri("/sessions/{sessionId}/review", sessionId).exchange(), 200);
 	}
 
-	/** {@code GET /actions/{actionId}}의 200 본문 */
-	static JsonNode action(TestUser user, String actionId) {
-		return expectJson(user.api().get().uri("/actions/{actionId}", actionId).exchange(), 200);
-	}
-
 }

@@ -32,16 +32,16 @@ final class SummaryCallLog: Sendable {
 /// `GET /sessions/{id}/summary` 가짜. 응답을 줄 세우고(문 `gate`도 됨), 받은 호출을 `log`와 `calls`에 남긴다.
 final class SummaryFakeSummaryAPI: SessionSummaryAPI, Sendable {
     private struct State {
-        var replies: ActionReplyQueue<SessionSummary>
+        var replies: FakeReplyQueue<SessionSummary>
         var calls: [String] = []
     }
 
     private let state: Mutex<State>
     let log: SummaryCallLog
 
-    init(log: SummaryCallLog, _ replies: [ActionReply<SessionSummary>]) {
+    init(log: SummaryCallLog, _ replies: [FakeReply<SessionSummary>]) {
         self.log = log
-        self.state = Mutex(State(replies: ActionReplyQueue(replies)))
+        self.state = Mutex(State(replies: FakeReplyQueue(replies)))
     }
 
     /// 받은 sessionId, 받은 순서대로.
@@ -49,12 +49,12 @@ final class SummaryFakeSummaryAPI: SessionSummaryAPI, Sendable {
         state.withLock { $0.calls }
     }
 
-    func script(_ replies: ActionReply<SessionSummary>...) {
+    func script(_ replies: FakeReply<SessionSummary>...) {
         state.withLock { $0.replies.append(replies) }
     }
 
     func summary(sessionId: String) async throws -> SessionSummary {
-        let reply = state.withLock { state -> ActionReply<SessionSummary> in
+        let reply = state.withLock { state -> FakeReply<SessionSummary> in
             state.calls.append(sessionId)
             return state.replies.next()
         }
@@ -67,7 +67,7 @@ final class SummaryFakeSummaryAPI: SessionSummaryAPI, Sendable {
 /// `GET /sessions/{id}`·`POST /sessions/{id}/end` 가짜. 요약 화면은 불러오기만 쓴다. 끝내기는 언제나 500.
 final class SummaryFakeSessionAPI: SessionReadingAPI, Sendable {
     private struct State {
-        var replies: ActionReplyQueue<ReadingSession>
+        var replies: FakeReplyQueue<ReadingSession>
         var calls: [String] = []
         var endCalls: [String] = []
     }
@@ -75,9 +75,9 @@ final class SummaryFakeSessionAPI: SessionReadingAPI, Sendable {
     private let state: Mutex<State>
     let log: SummaryCallLog
 
-    init(log: SummaryCallLog, _ replies: [ActionReply<ReadingSession>]) {
+    init(log: SummaryCallLog, _ replies: [FakeReply<ReadingSession>]) {
         self.log = log
-        self.state = Mutex(State(replies: ActionReplyQueue(replies)))
+        self.state = Mutex(State(replies: FakeReplyQueue(replies)))
     }
 
     /// 받은 `GET /sessions/{id}`의 id, 받은 순서대로.
@@ -90,12 +90,12 @@ final class SummaryFakeSessionAPI: SessionReadingAPI, Sendable {
         state.withLock { $0.endCalls }
     }
 
-    func script(_ replies: ActionReply<ReadingSession>...) {
+    func script(_ replies: FakeReply<ReadingSession>...) {
         state.withLock { $0.replies.append(replies) }
     }
 
     func session(id: String) async throws -> ReadingSession {
-        let reply = state.withLock { state -> ActionReply<ReadingSession> in
+        let reply = state.withLock { state -> FakeReply<ReadingSession> in
             state.calls.append(id)
             return state.replies.next()
         }
@@ -114,16 +114,16 @@ final class SummaryFakeSessionAPI: SessionReadingAPI, Sendable {
 /// `GET /books/{id}` 가짜. 응답을 줄 세우고, 받은 id를 `log`와 `calls`에 남긴다.
 final class SummaryFakeBookDetailAPI: BookDetailAPI, Sendable {
     private struct State {
-        var replies: ActionReplyQueue<BookDetail>
+        var replies: FakeReplyQueue<BookDetail>
         var calls: [String] = []
     }
 
     private let state: Mutex<State>
     let log: SummaryCallLog
 
-    init(log: SummaryCallLog, _ replies: [ActionReply<BookDetail>]) {
+    init(log: SummaryCallLog, _ replies: [FakeReply<BookDetail>]) {
         self.log = log
-        self.state = Mutex(State(replies: ActionReplyQueue(replies)))
+        self.state = Mutex(State(replies: FakeReplyQueue(replies)))
     }
 
     /// 받은 `GET /books/{id}`의 id, 받은 순서대로.
@@ -131,12 +131,12 @@ final class SummaryFakeBookDetailAPI: BookDetailAPI, Sendable {
         state.withLock { $0.calls }
     }
 
-    func script(_ replies: ActionReply<BookDetail>...) {
+    func script(_ replies: FakeReply<BookDetail>...) {
         state.withLock { $0.replies.append(replies) }
     }
 
     func bookDetail(id: String) async throws -> BookDetail {
-        let reply = state.withLock { state -> ActionReply<BookDetail> in
+        let reply = state.withLock { state -> FakeReply<BookDetail> in
             state.calls.append(id)
             return state.replies.next()
         }
@@ -153,9 +153,9 @@ enum SummaryFixtures {
     static let notFoundNotice = "독서를 찾지 못했어요"
     static let failedTitle = "요약을 불러오지 못했어요"
 
-    static let notFound = ActionSuggestFixtures.notFound
-    static let serverError = ActionSuggestFixtures.serverError
-    static let offline = ActionSuggestFixtures.offline
+    static let notFound = SessionSummaryFixtures.notFound
+    static let serverError = SessionSummaryFixtures.serverError
+    static let offline = SessionSummaryFixtures.offline
 
     static func session(id: String = sessionId, bookId: String = bookId) -> ReadingSession {
         ReadingSession(
@@ -176,20 +176,14 @@ enum SummaryFixtures {
         readSeconds: Int = 3480,
         photoCount: Int = 4,
         savedCount: Int = 3,
-        actions: [SessionSummaryAction] = [],
         askNotification: Bool = false
     ) -> SessionSummary {
-        ActionSuggestFixtures.summary(
+        SessionSummaryFixtures.summary(
             readSeconds: readSeconds,
             photoCount: photoCount,
             savedCount: savedCount,
-            actions: actions,
             askNotification: askNotification
         )
-    }
-
-    static func savedAction(_ index: Int) -> SessionSummaryAction {
-        ActionSuggestFixtures.savedAction(index)
     }
 }
 
@@ -201,16 +195,16 @@ struct SummaryHarness {
     let summaryAPI: SummaryFakeSummaryAPI
     let sessionAPI: SummaryFakeSessionAPI
     let bookDetailAPI: SummaryFakeBookDetailAPI
-    let closes: ActionCloseRecorder
+    let closes: SessionCloseRecorder
 
     init(
-        summary: [ActionReply<SessionSummary>] = [.success(SummaryFixtures.summary())],
-        session: [ActionReply<ReadingSession>] = [.success(SummaryFixtures.session())],
-        book: [ActionReply<BookDetail>] = [.success(SummaryFixtures.book())],
+        summary: [FakeReply<SessionSummary>] = [.success(SummaryFixtures.summary())],
+        session: [FakeReply<ReadingSession>] = [.success(SummaryFixtures.session())],
+        book: [FakeReply<BookDetail>] = [.success(SummaryFixtures.book())],
         sessionId: String = SummaryFixtures.sessionId
     ) {
         let log = SummaryCallLog()
-        let closes = ActionCloseRecorder()
+        let closes = SessionCloseRecorder()
         let summaryAPI = SummaryFakeSummaryAPI(log: log, summary)
         let sessionAPI = SummaryFakeSessionAPI(log: log, session)
         let bookDetailAPI = SummaryFakeBookDetailAPI(log: log, book)

@@ -1,12 +1,10 @@
-/// 탭 스택에 쌓는 화면 하나. 서재·해보기·문장 탭과 복습 카드의 `NavigationStack`이 쓴다.
+/// 탭 스택에 쌓는 화면 하나. 서재·문장 탭과 복습 카드의 `NavigationStack`이 쓴다.
 ///
 /// ④가 쓰던 `HighlightRoute(highlightId:)`는 `.highlight`와 같다.
 struct AppRoute: Hashable {
     enum Screen: Hashable {
         /// 문장 상세(S13)
         case highlight
-        /// 해보기 상세(S18)
-        case action
         /// 책 상세(S15)
         case book
         /// 설정(S17). `id`는 비어 있다.
@@ -19,7 +17,6 @@ struct AppRoute: Hashable {
     let id: String
 
     static func highlight(_ id: String) -> AppRoute { AppRoute(screen: .highlight, id: id) }
-    static func action(_ id: String) -> AppRoute { AppRoute(screen: .action, id: id) }
     static func book(_ id: String) -> AppRoute { AppRoute(screen: .book, id: id) }
     static let settings = AppRoute(screen: .settings, id: "")
     static let accountDelete = AppRoute(screen: .accountDelete, id: "")

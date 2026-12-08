@@ -118,9 +118,6 @@ final class SummaryModel {
 
     var readTimeText: String { ReadTime.text(seconds: summary?.readSeconds ?? 0) }
 
-    var actions: [SessionSummaryAction] { summary?.actions ?? [] }
-    var showsActions: Bool { !actions.isEmpty }
-
     /// 문장 줄의 쪽수 "132쪽". 쪽수가 없으면 nil.
     func pageText(_ item: FeelingItem) -> String? {
         feelingPages[item.id].map { String(localized: .summaryRecentPage(String($0))) }
@@ -140,16 +137,14 @@ final class SummaryModel {
         case levels
         /// 이번 독서의 인생문장(울림이 가장 높은 문장).
         case life
-        /// 문장에서 꺼낸 해보기.
-        case actions
+        /// 이번 독서에서 남긴 문장 목록.
+        case sentences
     }
 
-    /// 보이는 칸, 순서대로. 읽은 시간 칸은 늘 있다. 방금 남긴 문장이 없으면 울림·인생문장 칸이 없고,
-    /// 해보기가 없으면 해보기 칸이 없다.
+    /// 보이는 칸, 순서대로. 읽은 시간 칸은 늘 있다. 방금 남긴 문장이 없으면 울림·인생문장·문장 목록 칸이 없다.
     var wrapPages: [WrapPage] {
         var pages: [WrapPage] = [.time]
-        if !feelingItems.isEmpty { pages += [.levels, .life] }
-        if showsActions { pages.append(.actions) }
+        if !feelingItems.isEmpty { pages += [.levels, .life, .sentences] }
         return pages
     }
 
@@ -183,8 +178,12 @@ final class SummaryModel {
         savedCount > 0 ? String(localized: .summaryWrapSavedLead(savedCount)) : String(localized: .summaryTitleDone)
     }
 
-    /// 해보기 칸 머리의 개수 "2개".
-    var wrapActionCountText: String { String(localized: .summaryWrapActionsCount(actions.count)) }
+    /// 문장 목록 칸에 보이는 문장. 남긴 순서대로 앞에서 `DSWrapLayout.maxSentences`개.
+    var wrapSentences: [FeelingItem] { Array(feelingItems.prefix(DSWrapLayout.maxSentences)) }
+    /// 문장 목록 칸 머리의 개수 "5개".
+    var wrapSentenceCountText: String { String(localized: .summaryWrapCount(feelingItems.count)) }
+    /// 문장 목록 줄의 울림. 고르지 않았으면 nil.
+    func rating(_ item: FeelingItem) -> Int? { feelingRatings[item.id] }
 
     /// 이 독서의 책. 결산 공유가 책의 제목, 저자, 표지를 `DataStore`에서 읽는다.
     @ObservationIgnored private var bookId: String?

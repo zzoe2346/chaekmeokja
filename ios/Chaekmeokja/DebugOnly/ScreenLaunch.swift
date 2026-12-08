@@ -26,15 +26,13 @@
             }
         }
 
-        /// 해보기 제안과 완료 요약이 여는 세션.
-        static let sessionId = ActionSuggestFixtures.sessionId
+        /// 세션 화면(독서 중, 되짚어 보기, 완료 요약)이 여는 세션.
+        static let sessionId = SessionSummaryFixtures.sessionId
 
         let screen: Screen
         let state: ScreenState
         let appModel: AppModel
         let content: Content
-        /// `.actions` + `.deletedToast`의 해보기 탭 모델. 실제 `MainTabView`가 이 모델로 해보기 탭을 그린다.
-        private(set) var actionListModel: ActionListModel?
         /// 업로드 큐를 쓰는 상태(올리는 중, 사진 한도)의 사진 폴더. 나머지는 지금처럼 큐 없이 연다.
         private let photoRoot: URL?
         /// `.photoLimit`의 사진 등록. `sendPhotoLimit()` 전까지 응답하지 않는다.
@@ -52,10 +50,6 @@
             self.photoLimitAPI = photoLimitAPI
             self.appModel = Self.makeAppModel(
                 for: screen, state: state, photoRoot: photoRoot, photoUploadAPI: photoLimitAPI)
-            if screen == .actions, state == .deletedToast || state == .deleteFailed {
-                // 띠를 저절로 숨기지 않게 잠든 채 깨지 않는 시계를 쓴다(VoiceOver의 "닫기" 단추 없이).
-                actionListModel = ActionListModel(store: appModel.dataStore, clock: ScreenHeldClock())
-            }
         }
 
         /// 시작 분기를 돌리고, 그 화면까지 간다. 시작 중 화면은 시작 분기를 돌리지 않고 그대로 둔다.
@@ -76,14 +70,10 @@
                 appModel.selectedTab = .highlights
             case .shelf:
                 appModel.selectedTab = .library
-            case .actions:
-                appModel.selectedTab = .actions
             case .stats:
                 appModel.selectedTab = .stats
             case .reviewCard:
                 appModel.openReviewCard(highlightId: "hl_1", reviewId: "rvw_1")
-            case .actionSuggest:
-                appModel.presentSession(.action(sessionId: Self.sessionId))
             case .summary:
                 appModel.presentSession(.summary(sessionId: Self.sessionId))
             case .reading:
@@ -92,7 +82,7 @@
                 appModel.presentSession(.review(sessionId: Self.sessionId))
             case .bookFilter:
                 appModel.selectedTab = .highlights
-            case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight, .action,
+            case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight,
                 .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
             }
@@ -102,11 +92,6 @@
         /// 상태가 화면 안의 동작으로 보이는 것(띠, 안내)은 그 동작까지 한다.
         private func openState() async {
             switch state {
-            case .deletedToast, .deleteFailed:
-                // 목록을 받고 첫 해보기를 지운다. `deleteFailed`면 가짜가 500을 내어 실패 띠가 뜬다(SEO-230). 실제 탭이 다시 불러오면 지운 줄이 빠진 쪽을 받는다.
-                guard let actionListModel else { return }
-                await actionListModel.appear()
-                await actionListModel.delete(id: "act_1")
             case .duplicate:
                 await showDuplicate()
             case .searchEmpty:
@@ -117,7 +102,7 @@
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .recommendButton,
                 .recommendButtonAuto, .capturePicked, .noMarks, .pickRow, .pickFinding, .pickChoosing,
-                .pickUnreadable, .empty, .failed, .photoLimit,
+                .pickUnreadable, .empty, .failed, .photoLimit, .deleteFailed,
                 .morePending, .finishedBook, .notFound, .highlightsFailed, .cancelFailed, .loadingMore,
                 .deleting, .adding, .sessionLoading, .noSentences, .withFeeling, .editing, .wrap, .fullFlow,
                 .firstEntry, .coverPicture, .share, .shareS1, .shareS2, .shareS3, .shareS4, .shareS5, .shareS6:
@@ -249,14 +234,12 @@
             case .gallery: .gallery
             case .book: .route(.book("bk_1"))
             case .highlight: .route(.highlight("hl_1"))
-            case .action: .route(.action("act_1"))
             case .settings: .route(.settings)
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
-            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .actions, .stats,
-                .reviewCard,
-                .actionSuggest, .summary, .reading, .review, .launching:
+            case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .stats,
+                .reviewCard, .summary, .reading, .review, .launching:
                 .root
             }
         }
@@ -292,7 +275,7 @@
                 .appendingPathComponent("screen-\(screen.rawValue)-\(state.rawValue)", isDirectory: true)
             try? FileManager.default.removeItem(at: cacheDirectory)
 
-            let config = ActionSuggestFixtures.config()
+            let config = SessionSummaryFixtures.config()
             let appConfigAPI: FakeAppConfigAPI =
                 switch screen {
                 case .launchFailed:
@@ -311,8 +294,6 @@
             let tokens = screen == .signIn ? nil : LaunchFixtures.tokens
             let tokenStore = InMemoryTokenStore(tokens: tokens)
 
-            let todos = ActionListFixtures.todos(from: 1, count: 3)
-            let dones = ActionListFixtures.dones(from: 1, count: 2)
             // 이어 받기는 첫 쪽 끝 줄이 화면에 보여야 다음 쪽을 부른다. 줄을 줄인다.
             let highlights = MySentencesFixtures.highlights(from: 1, count: state == .loadingMore ? 3 : 8)
 
@@ -339,17 +320,6 @@
                 case .recommendButtonAuto: ScreenRecommendServer(autoAfter: 3)
                 default: nil
                 }
-            // 지운 뒤 다시 불러오면 지운 해보기가 빠진 첫 쪽을 준다.
-            var todoPages: [Result<ActionPage, APIError>] = [
-                .success(
-                    ActionListFixtures.page(
-                        todos, nextCursor: state == .loadingMore ? "c_more" : nil, todo: todos.count,
-                        done: dones.count))
-            ]
-            if state == .deletedToast {
-                todoPages.append(.success(ScreenStateFixtures.page(todos, removing: "act_1", done: dones.count)))
-            }
-
             let booksAPI: any BooksAPI =
                 if screen == .bookPicker && state == .failed {
                     ScreenFailingBooksAPI()
@@ -377,16 +347,6 @@
             let sessionStartAPI: any SessionStartAPI =
                 state == .starting ? ScreenHeldSessionStartAPI() : NoSessionStartAPI()
 
-            let fakeActionsAPI = FakeActionsAPI(
-                todo: todoPages,
-                done: [.success(ActionListFixtures.page(dones, todo: todos.count, done: dones.count))],
-                deletes: [state == .deleteFailed ? .failure(ScreenFailure.server) : .success(())],
-                details: [
-                    state == .notFound
-                        ? .failure(ScreenFailure.notFound)
-                        : .success(ActionListFixtures.todo("act_1", content: "하루 10분 쓰기"))
-                ]
-            )
             // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
             let feelingServer: ScreenFeelingServer? =
                 if state.usesWrapFixtures {
@@ -394,8 +354,6 @@
                 } else {
                     nil
                 }
-            let actionsAPI: any ActionsAPI =
-                state == .loadingMore ? ScreenLoadingMoreActionsAPI(base: fakeActionsAPI) : fakeActionsAPI
             return AppModel(
                 appVersion: "1.0.0",
                 tokenStore: tokenStore,
@@ -431,7 +389,6 @@
                     ),
                 highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
                 highlightFeelingAPI: feelingServer ?? NoHighlightFeelingAPI(),
-                actionsAPI: actionsAPI,
                 bookDetailAPI: FakeBookDetailAPI(
                     state == .notFound
                         ? .failure(ScreenFailure.notFound)
@@ -441,7 +398,7 @@
                                 ScreenStateFixtures.withCoverPicture(
                                     BookDetailFixtures.book(
                                         status: state == .finishedBook ? .finished : .reading,
-                                        highlightCount: highlights.count, actionCount: todos.count,
+                                        highlightCount: highlights.count,
                                         sessions: BookDetailFixtures.sessions(
                                             from: 1, count: state == .finishedBook ? 5 : 2)),
                                     state))
@@ -471,25 +428,13 @@
                 reviewRecommendAPI: recommendServer ?? NoReviewRecommendAPI(),
                 settingsAPI: FakeSettingsAPI(.success(SettingsChangeFixtures.settings(hidePreview: false))),
                 accountDeleteAPI: accountDeleteAPI,
-                actionSuggestionAPI: state == .sessionLoading
-                    ? ScreenHeldActionSuggestionAPI()
-                    : FakeActionSuggestionAPI(
-                        suggestions: [.success(ActionSuggestFixtures.proposed())],
-                        regenerate: [
-                            .success(ActionSuggestFixtures.proposed(prefix: "다시 고른 해보기", regenerationsLeft: 1))
-                        ],
-                        finish: [
-                            .success([ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2)])
-                        ]),
                 sessionSummaryAPI: FakeSessionSummaryAPI(
                     .success(
                         state.usesWrapFixtures
                             ? SummaryWrapScreenFixtures.wrapSummary
                             : state == .noSentences
-                                ? ActionSuggestFixtures.summary(savedCount: 0)
-                                : ActionSuggestFixtures.summary(actions: [
-                                    ActionSuggestFixtures.savedAction(1), ActionSuggestFixtures.savedAction(2),
-                                ]))
+                                ? SessionSummaryFixtures.summary(savedCount: 0)
+                                : SessionSummaryFixtures.summary())
                 ),
                 statsAPI: screenStatsAPI(state: state)
             )
@@ -528,14 +473,12 @@
             }
             .environment(launch.appModel)
             .environment(launch.appModel.dataStore)
-            .environment(\.screenActionListModel, launch.actionListModel)
             .environment(\.screenStartsEdit, launch.state == .editing)
             .environment(\.screenOpensShare, launch.state.shareStyle)
             .environment(\.screenMakesShare, launch.state.makesShare)
             .environment(
                 \.screenRunsFailingAction,
-                launch.screen != .actions
-                    && (launch.state == .deleteFailed || launch.state == .cancelFailed || launch.state == .deleting)
+                launch.state == .deleteFailed || launch.state == .cancelFailed || launch.state == .deleting
             )
             .task {
                 // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
@@ -588,8 +531,6 @@
     }
 
     extension EnvironmentValues {
-        /// `ScreenLaunch.actionListModel`. 있으면 `MainTabView`가 해보기 탭을 이 모델로 그린다.
-        @Entry var screenActionListModel: ActionListModel? = nil
         /// `-state deleteFailed`·`cancelFailed`(SEO-230). 참이면 화면이 받은 뒤 실패할 동작(지우기, 독서 취소)을 한 번 한다.
         @Entry var screenRunsFailingAction = false
         /// `-state editing`(SEO-233). 참이면 문장 상세가 받은 뒤 문장 고치기 시트를 연다.

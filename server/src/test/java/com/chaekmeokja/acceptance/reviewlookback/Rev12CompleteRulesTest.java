@@ -30,7 +30,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("REV-12 V22 표준 사진에 draft 없이 완료 → 200, savedCount 2, sentenceCount 3, next action, confirmed [1~2] highlighter opencv·[6~6] underline llm, dismissed 추천 5·8 none llm, 세션 done, review_completed_at 있음")
+	@DisplayName("REV-12 V22 표준 사진에 draft 없이 완료 → 200, savedCount 2, sentenceCount 3, next 칸 없음, confirmed [1~2] highlighter opencv·[6~6] underline llm, dismissed 추천 5·8 none llm, 세션 done, review_completed_at 있음")
 	void noDraftConfirmsMarkedGroups() {
 		TestUser user = signUp();
 		HighlightRows rows = new HighlightRows(dataSource);
@@ -41,7 +41,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 
 		assertThat(completed.get("savedCount").asInt()).isEqualTo(2);
 		assertThat(completed.get("sentenceCount").asInt()).isEqualTo(3);
-		assertThat(completed.get("next").asString()).isEqualTo("action");
+		assertThat(completed.has("next")).isFalse();
 		assertThat(rows.summaries(s.photoId())).containsExactlyInAnyOrder("confirmed [1~2] highlighter opencv",
 				"confirmed [6~6] underline llm", "dismissed [5~5] none llm", "dismissed [8~8] none llm");
 		Row group = rows.ofPhoto(s.photoId(), "confirmed").stream().filter(r -> r.start() == 1).findFirst()
@@ -118,7 +118,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("REV-12 V26 skipped 사진 하나뿐 → savedCount 0, next summary, confirmed 0행, dismissed는 두 묶음과 두 추천")
+	@DisplayName("REV-12 V26 skipped 사진 하나뿐 → savedCount 0, next 칸 없음, confirmed 0행, dismissed는 두 묶음과 두 추천")
 	void skippedPhotoOnly() {
 		TestUser user = signUp();
 		HighlightRows rows = new HighlightRows(dataSource);
@@ -129,7 +129,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 		JsonNode completed = CompleteRequests.completed(user, s.sessionId());
 
 		assertThat(completed.get("savedCount").asInt()).isZero();
-		assertThat(completed.get("next").asString()).isEqualTo("summary");
+		assertThat(completed.has("next")).isFalse();
 		assertThat(CompleteRequests.highlightIds(completed)).isEmpty();
 		assertThat(rows.ofPhoto(s.photoId(), "confirmed")).isEmpty();
 		assertThat(rows.summaries(s.photoId())).containsExactlyInAnyOrder("dismissed [1~2] highlighter opencv",
@@ -156,7 +156,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 				"두 번째 옮겨 적은 문장");
 		assertThat(completed.get("savedCount").asInt()).isEqualTo(2);
 		assertThat(completed.get("sentenceCount").asInt()).isEqualTo(2);
-		assertThat(completed.get("next").asString()).isEqualTo("action");
+		assertThat(completed.has("next")).isFalse();
 	}
 
 	/** 이 사진의 범위가 있는 confirmed 행의 공개 ID, start 순 */

@@ -29,7 +29,7 @@ class Set05PurgeAllRowsTest extends AcceptanceTest {
 	private ApplicationContext context;
 
 	@Test
-	@DisplayName("SET-05 V1 모든 표에 행이 있는 계정 A를 지우고 7일 뒤 purge() → A의 users 행 0, 지우는 곳 표마다 A 행 0, A의 사진·문장·해보기 ID로 page_sentences·review_drafts·processing_jobs·action_sources 0 / 지우지 않은 B는 표마다 행 수 그대로")
+	@DisplayName("SET-05 V1 모든 표에 행이 있는 계정 A를 지우고 7일 뒤 purge() → A의 users 행 0, 지우는 곳 표마다 A 행 0, A의 사진·문장 ID로 page_sentences·review_drafts·processing_jobs 0 / 지우지 않은 B는 표마다 행 수 그대로")
 	void purgeRemovesEveryRowOfDeletedAccount() {
 		PurgeRows rows = new PurgeRows(dataSource);
 		AccountPurges purges = new AccountPurges(context);
@@ -58,9 +58,6 @@ class Set05PurgeAllRowsTest extends AcceptanceTest {
 		assertThat(rows.countIn("review_drafts", "image_id", aOwned.imageIds())).isZero();
 		assertThat(rows.countIn("processing_jobs", "id", aOwned.jobIds())).isZero();
 		assertThat(rows.countIn("highlights", "id", aOwned.highlightIds())).isZero();
-		assertThat(rows.countIn("action_items", "id", aOwned.actionIds())).isZero();
-		assertThat(rows.countIn("action_sources", "action_id", aOwned.actionIds())).isZero();
-		assertThat(rows.countIn("action_sources", "highlight_id", aOwned.highlightIds())).isZero();
 		// 대조: 지우지 않은 B
 		assertThat(rows.counts(bId)).isEqualTo(bBefore);
 	}

@@ -7,7 +7,7 @@ import Testing
 struct ComponentGalleryTests {
     private static let middleDot: Unicode.Scalar = "\u{00B7}"
 
-    @Test("IOS-10 V20 SelectRow는 선택됨·선택 안 됨·2문장 묶음, ActionCard는 고름·안 고름·목록용 칸이 있다")
+    @Test("IOS-10 V20 SelectRow는 선택됨·선택 안 됨·2문장 묶음 칸이 있다")
     func sections() throws {
         let sections = ComponentGallery.sections
         let selectRow = try #require(sections.first { $0.component == "SelectRow" })
@@ -15,12 +15,6 @@ struct ComponentGalleryTests {
         #expect(selectRowTitles.contains("선택됨"), "SelectRow 칸: \(selectRowTitles)")
         #expect(selectRowTitles.contains("선택 안 됨"), "SelectRow 칸: \(selectRowTitles)")
         #expect(selectRowTitles.contains("2문장 묶음"), "SelectRow 칸: \(selectRowTitles)")
-
-        let actionCard = try #require(sections.first { $0.component == "ActionCard" })
-        let actionCardTitles = actionCard.cells.map(\.title)
-        #expect(actionCardTitles.contains("고름"), "ActionCard 칸: \(actionCardTitles)")
-        #expect(actionCardTitles.contains("안 고름"), "ActionCard 칸: \(actionCardTitles)")
-        #expect(actionCardTitles.contains("목록용"), "ActionCard 칸: \(actionCardTitles)")
     }
 
     @Test("IOS-02 V21 컴포넌트와 갤러리 소스의 문자열 리터럴과 갤러리 칸 이름에 중앙점(·)이 0개다")
@@ -50,7 +44,6 @@ struct ComponentGalleryTests {
 
         // 대조군: 같은 방법으로 알려진 문구를 찾는다.
         #expect(literals.contains { $0.contains("나누기") }, "\"나누기\" 리터럴을 찾지 못했다")
-        #expect(literals.contains { $0.contains("오늘 해볼 것") }, "\"오늘 해볼 것\" 리터럴을 찾지 못했다")
 
         #expect(Self.middleDotCount(in: literals) == 0, "중앙점이 있는 문구: \(offenders)")
 

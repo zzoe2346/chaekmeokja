@@ -155,7 +155,7 @@ final class LibraryModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
-    /// 윗줄 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다. 내 문장·해보기 탭도 같은 목적지를 쓴다(SEO-252).
+    /// 윗줄 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다. 내 문장 탭도 같은 목적지를 쓴다(SEO-252).
     func openSettings() {
         path.append(.settings)
     }
@@ -267,7 +267,6 @@ final class LibraryModel {
     func titleText(for item: Library.Pending) -> String {
         switch item.kind {
         case .review: String(localized: .libraryPendingReview)
-        case .action: String(localized: .libraryPendingAction)
         case .unknown: String(localized: .libraryPendingContinue)
         }
     }
@@ -281,7 +280,6 @@ final class LibraryModel {
             } else {
                 String(localized: .libraryPendingFinishOnly)
             }
-        case .action: String(localized: .libraryPendingSuggestions(item.suggestionCount ?? 0))
         case .unknown: ""
         }
     }
@@ -360,14 +358,11 @@ final class LibraryModel {
         presentSession(route)
     }
 
-    /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로, 해보기 줄은 그 세션의 해보기 제안(S10)으로 간다.
+    /// 이어서 하기 줄을 누름(REV-13). 되짚어 보기 줄은 그 세션의 되짚어 보기로 간다.
     func openPending(_ item: Library.Pending) {
         switch item.kind {
         case .review:
             presentSession(.review(sessionId: item.sessionId))
-        case .action:
-            // 그 세션의 S10. 서버가 같은 제안과 남은 횟수를 준다(ACT-07).
-            presentSession(.action(sessionId: item.sessionId))
         case .unknown:
             break
         }

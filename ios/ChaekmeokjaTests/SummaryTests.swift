@@ -48,20 +48,6 @@ struct SummaryTests {
         #expect(noSession.closes.notices.isEmpty)
     }
 
-    @Test("ACT-05 V23 요약의 숫자와 저장한 해보기 2개가 보인다")
-    func showsSummaryNumbersAndActions() async {
-        let actions = [SummaryFixtures.savedAction(1), SummaryFixtures.savedAction(2)]
-        let harness = await SummaryHarness.loaded(
-            SummaryFixtures.summary(readSeconds: 3480, photoCount: 4, savedCount: 3, actions: actions))
-
-        #expect(harness.model.phase == .loaded)
-        #expect(harness.model.wrapLeadText == "문장 3개를 남겼어요")
-        #expect(harness.model.readTimeText == "58분")
-        #expect(harness.model.showsActions)
-        #expect(harness.model.actions.map(\.content) == ["저장한 해보기 1", "저장한 해보기 2"])
-        #expect(harness.model.actions.map(\.id) == ["ac_1", "ac_2"])
-    }
-
     @Test("ACT-05 V24 읽은 시간 59초는 1분 미만, 60초 1분, 3600초 1시간, 3720초 1시간 2분")
     func formatsReadTime() async {
         let underMinute = await SummaryHarness.loaded(SummaryFixtures.summary(readSeconds: 59))
@@ -75,14 +61,13 @@ struct SummaryTests {
         #expect(hourAndMinutes.model.readTimeText == "1시간 2분")
     }
 
-    @Test("ACT-05 V25 저장한 문장 0개, 해보기 없음이면 마친 제목만 보이고 해보기 묶음과 안내가 없다")
+    @Test("ACT-05 V25 저장한 문장 0개면 마친 제목만 보이고 문장 칸이 없다")
     func showsFinishedTitleWithoutActions() async {
-        let harness = await SummaryHarness.loaded(SummaryFixtures.summary(savedCount: 0, actions: []))
+        let harness = await SummaryHarness.loaded(SummaryFixtures.summary(savedCount: 0))
 
         #expect(harness.model.phase == .loaded)
         #expect(harness.model.wrapLeadText == "이번 독서를 마쳤어요")
-        #expect(harness.model.showsActions == false)
-        #expect(harness.model.actions.isEmpty)
+        #expect(harness.model.wrapPages == [.time])
     }
 
     @Test("ACT-05 V26 요약 404면 닫히며 서재 문구, 500이면 실패 문구이고 확인으로 닫힌다")
@@ -106,8 +91,7 @@ struct SummaryTests {
 
     @Test("ACT-05 V27 확인을 누르면 세션 화면이 닫히고 서재 문구가 없다")
     func confirmClosesWithoutNotice() async {
-        let harness = await SummaryHarness.loaded(
-            SummaryFixtures.summary(actions: [SummaryFixtures.savedAction(1)]))
+        let harness = await SummaryHarness.loaded(SummaryFixtures.summary())
         #expect(harness.closes.notices.isEmpty)
 
         harness.model.confirm()

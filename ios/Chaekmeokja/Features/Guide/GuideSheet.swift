@@ -431,7 +431,7 @@ private struct PickCard: View {
     }
 }
 
-/// 4쪽(4-C): 한 문장에서 선이 두 갈래로 내려가 해보기와 오늘의 문장이 된다.
+/// 4쪽(4-C): 한 문장에서 선이 내려가 오늘의 문장이 된다.
 private struct BranchIllustration: View {
     let t: Double
 
@@ -439,8 +439,7 @@ private struct BranchIllustration: View {
         let fade = fadeOut(t)
         let source = ramp(t, 0, 0.10)
         let draw = ramp(t, 0.14, 0.34)
-        let left = ramp(t, 0.32, 0.42)
-        let right = ramp(t, 0.44, 0.54)
+        let card = ramp(t, 0.32, 0.44)
         ZStack {
             Text(.guideSampleQuestion)
                 .dsTextStyle(.body)
@@ -451,26 +450,17 @@ private struct BranchIllustration: View {
                 .position(x: 165, y: 23)
                 .offset(y: -8 * (1 - source))
                 .opacity(source * fade)
-            ForEach([80.0, 250.0], id: \.self) { endX in
-                Branch(endX: endX)
-                    .trim(from: 0, to: draw)
-                    .stroke(DSColor.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    .opacity(fade)
-            }
-            BranchCard(
-                title: String(localized: .guideBranchAction), systemImage: "checklist",
-                text: String(localized: .guideBranchActionText)
-            )
-            .position(x: 79, y: 160)
-            .offset(y: 10 * (1 - left))
-            .opacity(left * fade)
+            Branch(endX: 165)
+                .trim(from: 0, to: draw)
+                .stroke(DSColor.brand, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .opacity(fade)
             BranchCard(
                 title: String(localized: .guideBranchReminder), systemImage: "bell",
                 text: String(localized: .guideBranchReminderText)
             )
-            .position(x: 251, y: 160)
-            .offset(y: 10 * (1 - right))
-            .opacity(right * fade)
+            .position(x: 165, y: 160)
+            .offset(y: 10 * (1 - card))
+            .opacity(card * fade)
         }
         .frame(width: 330, height: 220)
     }

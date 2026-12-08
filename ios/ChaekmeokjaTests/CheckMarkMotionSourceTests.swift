@@ -25,9 +25,7 @@ struct CheckMarkMotionSourceTests {
     )
     func otherScreensKeepDSCheckMark() throws {
         let paths = [
-            "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift",
-            "Chaekmeokja/Features/Agreement/AgreementView.swift",
-            "Packages/DesignSystem/Sources/DesignSystem/Components/ActionCard.swift",
+            "Chaekmeokja/Features/Agreement/AgreementView.swift"
         ]
         for path in paths {
             let source = try Self.source(at: path)

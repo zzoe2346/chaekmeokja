@@ -1088,7 +1088,7 @@ final class ReviewModel {
             message = nil
             // 고르면서 남긴 울림을 방금 확정한 문장에 저장하고 바로 다음 단계로 간다.
             await saveLevels(highlightIds: completion.highlightIds)
-            onRoute(.after(completion.next, sessionId: sessionId))
+            onRoute(.summary(sessionId: sessionId))
         } catch APIError.network {
             message = ErrorText.offline
         } catch  where ServerErrorCode(error) == .idempotencyInProgress {

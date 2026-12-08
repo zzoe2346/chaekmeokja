@@ -54,11 +54,7 @@ struct HighlightDetailAPITests {
         page: 132,
         savedAt: date("2026-10-24T03:00:00Z"),
         book: HighlightBookLabel(id: "bk_1", title: "아주 작은 습관의 힘"),
-        photoId: "ph_1",
-        actions: [
-            HighlightAction(id: "act_1", content: "오늘 2분만 읽기", status: "todo"),
-            HighlightAction(id: "act_2", content: "책상 위를 비우기", status: "done"),
-        ]
+        photoId: "ph_1"
     )
 
     @Test(
@@ -91,7 +87,6 @@ struct HighlightDetailAPITests {
         #expect(fake.requests[0].path == "/highlights/hl_1")
         #expect(fake.requests[0].header("Authorization") == "Bearer access-detail-111")
         #expect(detail == Self.expectedDetail)
-        #expect(detail.actions.map(\.isDone) == [false, true])
 
         let nullDetail = try await service.detail(id: "hl_2")
 
@@ -101,7 +96,7 @@ struct HighlightDetailAPITests {
             nullDetail
                 == HighlightDetail(
                     id: "hl_2", text: "새 글", page: nil, savedAt: Self.date("2026-10-24T03:00:00Z"),
-                    book: nil, photoId: nil, actions: []))
+                    book: nil, photoId: nil))
 
         let similar = try await service.similar(id: "hl_1")
 

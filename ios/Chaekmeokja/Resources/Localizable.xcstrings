@@ -194,909 +194,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정을 지우면 남긴 문장, 찍은 사진, 해보기가 모두 지워지고 되돌릴 수 없어요"
-          }
-        }
-      }
-    },
-    "actionDetail.delete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 지우기"
-          }
-        }
-      }
-    },
-    "actionDetail.deleteBody" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것과 해본 것 목록에서 빠져요"
-          }
-        }
-      }
-    },
-    "actionDetail.deleteCancel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
-          }
-        }
-      }
-    },
-    "actionDetail.deleteConfirm" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지우기"
-          }
-        }
-      }
-    },
-    "actionDetail.deleteTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 해보기를 지울까요?"
-          }
-        }
-      }
-    },
-    "actionDetail.deletedSource" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지운 문장"
-          }
-        }
-      }
-    },
-    "actionDetail.discardConfirm" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고친 내용 버리기"
-          }
-        }
-      }
-    },
-    "actionDetail.discardTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고친 내용을 버릴까요?"
-          }
-        }
-      }
-    },
-    "actionDetail.doneDate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@에 해봤어요"
-          }
-        }
-      }
-    },
-    "actionDetail.edit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 고치기"
-          }
-        }
-      }
-    },
-    "actionDetail.editCancel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
-          }
-        }
-      }
-    },
-    "actionDetail.editField" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
-          }
-        }
-      }
-    },
-    "actionDetail.editKeepEditing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계속 고치기"
-          }
-        }
-      }
-    },
-    "actionDetail.editSave" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장"
-          }
-        }
-      }
-    },
-    "actionDetail.headerDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것"
-          }
-        }
-      }
-    },
-    "actionDetail.headerTodo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
-          }
-        }
-      }
-    },
-    "actionDetail.loadFailed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기를 불러오지 못했어요"
-          }
-        }
-      }
-    },
-    "actionDetail.markDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해봤어요"
-          }
-        }
-      }
-    },
-    "actionDetail.markTodo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것으로 되돌리기"
-          }
-        }
-      }
-    },
-    "actionDetail.more" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 보기"
-          }
-        }
-      }
-    },
-    "actionDetail.notFound" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지운 해보기예요"
-          }
-        }
-      }
-    },
-    "actionDetail.savedDate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@에 저장했어요"
-          }
-        }
-      }
-    },
-    "actionDetail.sourceLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@쪽"
-          }
-        }
-      }
-    },
-    "actionDetail.sourcesTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 해보기가 나온 문장"
-          }
-        }
-      }
-    },
-    "actionDetail.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기"
-          }
-        }
-      }
-    },
-    "actionList.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기"
-          }
-        }
-      }
-    },
-    "actionList.collapse" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "접기"
-          }
-        }
-      }
-    },
-    "actionList.collapsed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "접힘"
-          }
-        }
-      }
-    },
-    "actionList.delete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지우기"
-          }
-        }
-      }
-    },
-    "actionList.deleted" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기를 지웠어요"
-          }
-        }
-      }
-    },
-    "actionList.deletedSource" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지운 문장"
-          }
-        }
-      }
-    },
-    "actionList.doneHeader" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것 %lld개"
-          }
-        }
-      }
-    },
-    "actionList.doneSection" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것"
-          }
-        }
-      }
-    },
-    "actionList.doneShow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개 보기"
-          }
-        }
-      }
-    },
-    "actionList.emptyDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "독서를 마치면 남긴 문장으로 해볼 것을 제안해 드려요"
-          }
-        }
-      }
-    },
-    "actionList.emptyTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 해볼 것이 없어요"
-          }
-        }
-      }
-    },
-    "actionList.expanded" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "펼침"
-          }
-        }
-      }
-    },
-    "actionList.goToLibrary" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "홈으로 가기"
-          }
-        }
-      }
-    },
-    "actionList.loadFailed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기를 불러오지 못했어요"
-          }
-        }
-      }
-    },
-    "actionList.markDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것으로 표시"
-          }
-        }
-      }
-    },
-    "actionList.markedDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것으로 표시됨"
-          }
-        }
-      }
-    },
-    "actionList.restoreFailed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "되살리지 못했어요"
-          }
-        }
-      }
-    },
-    "actionList.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기"
-          }
-        }
-      }
-    },
-    "actionList.todoHeader" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것 %lld개"
-          }
-        }
-      }
-    },
-    "actionList.undo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실행 취소"
-          }
-        }
-      }
-    },
-    "actionSuggest.aiLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제안"
-          }
-        }
-      }
-    },
-    "actionSuggest.askAccept" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제안 받기"
-          }
-        }
-      }
-    },
-    "actionSuggest.askBody" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰면 해볼 것 없이 독서를 마쳐요"
-          }
-        }
-      }
-    },
-    "actionSuggest.askTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 문장으로 해볼 것을 AI가 골라 드릴까요?"
-          }
-        }
-      }
-    },
-    "actionSuggest.cardSelected" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택됨"
-          }
-        }
-      }
-    },
-    "actionSuggest.cardUnselected" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택 안 됨"
-          }
-        }
-      }
-    },
-    "actionSuggest.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기"
-          }
-        }
-      }
-    },
-    "actionSuggest.discardConfirm" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고친 내용 버리기"
-          }
-        }
-      }
-    },
-    "actionSuggest.discardTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고친 내용을 버릴까요?"
-          }
-        }
-      }
-    },
-    "actionSuggest.editCancel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
-          }
-        }
-      }
-    },
-    "actionSuggest.editField" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
-          }
-        }
-      }
-    },
-    "actionSuggest.editKeepEditing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계속 고치기"
-          }
-        }
-      }
-    },
-    "actionSuggest.editTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문구 고치기"
-          }
-        }
-      }
-    },
-    "actionSuggest.header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ 읽고 문장 %2$lld개"
-          }
-        }
-      }
-    },
-    "actionSuggest.inProgressBanner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것을 고르고 있어요. 잠시만 기다려 주세요"
-          }
-        }
-      }
-    },
-    "actionSuggest.navigationTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기"
-          }
-        }
-      }
-    },
-    "actionSuggest.notFoundNotice" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "독서를 찾지 못했어요"
-          }
-        }
-      }
-    },
-    "actionSuggest.pickGuide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것을 골라 주세요. 여러 개 골라도 돼요"
-          }
-        }
-      }
-    },
-    "actionSuggest.readTimeHours" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld시간"
-          }
-        }
-      }
-    },
-    "actionSuggest.readTimeHoursMinutes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld시간 %2$lld분"
-          }
-        }
-      }
-    },
-    "actionSuggest.readTimeMinutes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld분"
-          }
-        }
-      }
-    },
-    "actionSuggest.readTimeUnderMinute" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1분 미만"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 제안받기"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerateFailedBanner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 제안하지 못했어요. 다시 해 주세요"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerateUnavailableBanner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerationsLeft" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld번 남음"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerationsLimit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 제안은 한 번 독서에 %lld번까지예요"
-          }
-        }
-      }
-    },
-    "actionSuggest.regenerationsUsed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 제안을 다 썼어요"
-          }
-        }
-      }
-    },
-    "actionSuggest.save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장"
-          }
-        }
-      }
-    },
-    "actionSuggest.saveCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개 저장"
-          }
-        }
-      }
-    },
-    "actionSuggest.skip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건너뛰기"
-          }
-        }
-      }
-    },
-    "actionSuggest.statusFailed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기를 불러오지 못했어요"
-          }
-        }
-      }
-    },
-    "actionSuggest.statusMaking" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것을 고르고 있어요"
-          }
-        }
-      }
-    },
-    "actionSuggest.statusUnavailable" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금은 해보기를 만들지 못했어요"
-          }
-        }
-      }
-    },
-    "actionSuggest.statusUnavailableDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남긴 문장은 모두 저장됐어요. 잠시 뒤에 다시 해 보거나 넘어가도 돼요"
-          }
-        }
-      }
-    },
-    "actionSuggest.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 독서 문장으로 해볼 것"
-          }
-        }
-      }
-    },
-    "actionSuggest.unavailableTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제안을 만들지 못했어요"
+            "value" : "계정을 지우면 남긴 문장과 찍은 사진이 모두 지워지고 되돌릴 수 없어요"
           }
         }
       }
@@ -1255,39 +353,6 @@
         }
       }
     },
-    "bookDetail.action.all" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 %lld개 모두 보기"
-          }
-        }
-      }
-    },
-    "bookDetail.action.done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해본 것"
-          }
-        }
-      }
-    },
-    "bookDetail.action.todo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
-          }
-        }
-      }
-    },
     "bookDetail.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1338,7 +403,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
+            "value" : "이 책에서 남긴 문장과 찍은 사진이 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요"
           }
         }
       }
@@ -1525,7 +590,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요"
+            "value" : "읽다가 표시한 페이지를 찍으면 문장이 여기에 모여요"
           }
         }
       }
@@ -1669,17 +734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1분 미만"
-          }
-        }
-      }
-    },
-    "bookDetail.section.actions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 책의 해보기"
           }
         }
       }
@@ -2740,17 +1794,6 @@
         }
       }
     },
-    "finishShare.stat.actions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해볼 것"
-          }
-        }
-      }
-    },
     "finishShare.stat.photos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2861,35 +1904,13 @@
         }
       }
     },
-    "guide.branch.action" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기"
-          }
-        }
-      }
-    },
-    "guide.branch.actionText" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "회의에서 질문 하나\n먼저 하기"
-          }
-        }
-      }
-    },
     "guide.branch.body" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 문장이 해볼 것이 되고,\n다시 꺼내 볼 문장이 돼요"
+            "value" : "남긴 문장이 알림으로\n다시 찾아와요"
           }
         }
       }
@@ -2922,7 +1943,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해보기와 오늘의 문장"
+            "value" : "오늘의 문장"
           }
         }
       }
@@ -3131,7 +2152,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요"
+            "value" : "목록과 검색에서 빠져요"
           }
         }
       }
@@ -3345,17 +2366,6 @@
         }
       }
     },
-    "highlight.section.actions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문장에서 나온 해보기"
-          }
-        }
-      }
-    },
     "highlight.section.similar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3527,7 +2537,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 버전은 더 이상 쓸 수 없어요. 남긴 문장과 해보기는 그대로 있어요"
+            "value" : "이 버전은 더 이상 쓸 수 없어요. 남긴 문장은 그대로 있어요"
           }
         }
       }
@@ -3917,17 +2927,6 @@
         }
       }
     },
-    "library.pending.action" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기 고르기"
-          }
-        }
-      }
-    },
     "library.pending.continue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3957,17 +2956,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되짚어 보기"
-          }
-        }
-      }
-    },
-    "library.pending.suggestions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제안 %lld개"
           }
         }
       }
@@ -4133,17 +3121,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 문장"
-          }
-        }
-      }
-    },
-    "mainTab.actions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "해보기"
           }
         }
       }
@@ -4419,6 +3396,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장"
+          }
+        }
+      }
+    },
+    "readTime.hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간"
+          }
+        }
+      }
+    },
+    "readTime.hoursMinutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld시간 %2$lld분"
+          }
+        }
+      }
+    },
+    "readTime.minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld분"
+          }
+        }
+      }
+    },
+    "readTime.underMinute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1분 미만"
           }
         }
       }
@@ -6557,28 +5578,6 @@
         }
       }
     },
-    "summary.wrap.actions.count" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개"
-          }
-        }
-      }
-    },
-    "summary.wrap.actions.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장에서 꺼낸 해보기"
-          }
-        }
-      }
-    },
     "summary.wrap.best.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6586,6 +5585,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가장 크게 울린 문장"
+          }
+        }
+      }
+    },
+    "summary.wrap.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개"
           }
         }
       }
@@ -6630,6 +5640,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 %lld개를 남겼어요"
+          }
+        }
+      }
+    },
+    "summary.wrap.sentences.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 독서에서 남긴 문장"
           }
         }
       }

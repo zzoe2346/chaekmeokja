@@ -54,11 +54,11 @@ struct SummaryWrapTests {
     }
 
     @Test(
-        "SEO-278 V4 이번 독서 문장 5개 울림 3·5·없음·5·1, 지난 문장 울림 5 → 울림 막대 [1,0,1,0,2], 울림 장과 인생문장 장 있음. 대조군: 남긴 문장 0개면 막대 모두 0, 장 time·actions뿐"
+        "SEO-278 V4 이번 독서 문장 5개 울림 3·5·없음·5·1, 지난 문장 울림 5 → 울림 막대 [1,0,1,0,2], 울림 장과 인생문장 장 있음. 대조군: 남긴 문장 0개면 막대 모두 0, 장 time뿐"
     )
     func levelCountsFromThisSession() async {
         let harness = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
 
         #expect(harness.model.feelingItems.map(\.id) == ["hl_a", "hl_b", "hl_c", "hl_d", "hl_e"])
         #expect(harness.model.levelCounts == [1, 0, 1, 0, 2])
@@ -67,11 +67,11 @@ struct SummaryWrapTests {
 
         // 대조군: 이번 독서에 남긴 문장이 없다.
         let none = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 0, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 0), sentences: Self.allSentences)
 
         #expect(none.model.feelingItems.isEmpty)
         #expect(none.model.levelCounts == [0, 0, 0, 0, 0])
-        #expect(none.model.wrapPages == [.time, .actions])
+        #expect(none.model.wrapPages == [.time])
         #expect(none.model.lifeSentence == nil)
         #expect(none.model.lifeSentenceRating == nil)
         #expect(none.model.isLifeLevel == false)
@@ -104,22 +104,17 @@ struct SummaryWrapTests {
     }
 
     @Test(
-        "SEO-278 V6 해보기 2개 → 마지막 장 actions, 해보기 ac_1·ac_2. 대조군: 해보기 0개면 장 time·levels·life, actions 없음"
+        "SEO-278 V6 남긴 문장 5개 → 장 time·levels·life·sentences, 문장 칸은 남긴 순서 hl_a…hl_e, 개수 5개. 대조군: 남긴 문장 0개면 장 time 하나"
     )
-    func actionsPageOnlyWithActions() async {
-        let withActions = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
-
-        #expect(withActions.model.wrapPages.last == .actions)
-        #expect(withActions.model.actions.map(\.id) == ["ac_1", "ac_2"])
-
-        let noActions = await SummaryWrapHarness.appeared(
+    func sentencesPageWithSavedSentences() async {
+        let saved = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
 
-        #expect(noActions.model.wrapPages == [.time, .levels, .life])
-        #expect(noActions.model.wrapPages.contains(.actions) == false)
+        #expect(saved.model.wrapPages == [.time, .levels, .life, .sentences])
+        #expect(saved.model.wrapSentences.map(\.id) == ["hl_a", "hl_b", "hl_c", "hl_d", "hl_e"])
+        #expect(saved.model.wrapSentenceCountText == "5개")
 
-        // 문장도 해보기도 없으면 읽은 시간 장 하나.
+        // 대조군: 남긴 문장이 없으면 읽은 시간 장 하나.
         let onlyTime = await SummaryWrapHarness.appeared(
             summary: Fixtures.summary(savedCount: 0), sentences: Self.allSentences)
 
@@ -133,7 +128,7 @@ struct SummaryWrapTests {
         #expect(SummaryModel.confirmTitle == "마치기")
 
         let first = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
 
         first.model.confirm()
 
@@ -141,7 +136,7 @@ struct SummaryWrapTests {
         #expect(first.model.isEndSheetPresented == false)
 
         let last = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
 
         last.model.confirm()
 
@@ -150,7 +145,7 @@ struct SummaryWrapTests {
 
         // 대조군: 물어야 할 때만 끝 시트로 알림을 묻는다.
         let asking = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions, askNotification: true),
+            summary: Fixtures.summary(savedCount: 5, askNotification: true),
             sentences: Self.allSentences)
 
         asking.model.confirm()

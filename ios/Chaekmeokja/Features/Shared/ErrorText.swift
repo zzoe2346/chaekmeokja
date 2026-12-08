@@ -17,18 +17,13 @@ enum ServerErrorCode: String, CaseIterable, Sendable {
     case photoLimitReached = "PHOTO_LIMIT_REACHED"
     case uploadNotFound = "UPLOAD_NOT_FOUND"
     case reviewNotReady = "REVIEW_NOT_READY"
-    case noHighlights = "NO_HIGHLIGHTS"
-    case regenerateLimit = "REGENERATE_LIMIT"
     case invalidState = "INVALID_STATE"
     case idempotencyInProgress = "IDEMPOTENCY_IN_PROGRESS"
-    case suggestionInProgress = "SUGGESTION_IN_PROGRESS"
-    case restoreExpired = "RESTORE_EXPIRED"
     case photoTooLarge = "PHOTO_TOO_LARGE"
     case invalidSelection = "INVALID_SELECTION"
     case validationFailed = "VALIDATION_FAILED"
     case idempotencyKeyReused = "IDEMPOTENCY_KEY_REUSED"
     case rateLimited = "RATE_LIMITED"
-    case actionUnavailable = "ACTION_UNAVAILABLE"
     case aiCorrectionUnavailable = "AI_CORRECTION_UNAVAILABLE"
     /// 503 책 찾기를 쓸 수 없음. 책 추가는 결과 목록 없이 직접 입력으로 이어 간다.
     case bookSearchUnavailable = "BOOK_SEARCH_UNAVAILABLE"
@@ -57,9 +52,9 @@ enum ErrorText {
         case confirm
         /// 되짚어 보기 마치기.
         case complete
-        /// 상태 바꾸기(해보기 체크, 책 다 읽음, 설정 토글).
+        /// 상태 바꾸기(책 다 읽음, 설정 토글).
         case change
-        /// 지우기(문장, 책, 해보기).
+        /// 지우기(문장, 책).
         case delete
     }
 
@@ -80,8 +75,6 @@ enum ErrorText {
         case bookAdd
         case bookEdit
         case bookDelete
-        case actionSuggest
-        case actionRegenerate
     }
 
     /// 표의 한 칸. `common`은 공통 문구(`failed(action)`, 동작이 없으면 `retryLater`)로 보낸다.
@@ -103,19 +96,11 @@ enum ErrorText {
             }
         case .bookHasOpenSession:
             screen == .bookDelete ? .text(String(localized: .bookDetailDeleteOpenSessionMessage)) : .common
-        case .suggestionInProgress:
-            switch screen {
-            case .actionSuggest, .actionRegenerate: .text(String(localized: .actionSuggestInProgressBanner))
-            default: .common
-            }
-        case .actionUnavailable:
-            screen == .actionRegenerate ? .text(String(localized: .actionSuggestRegenerateUnavailableBanner)) : .common
         // 화면이 동작으로 답하거나(이동, 다시 받기, 로그인) 사용자에게 공통 문구로 충분한 코드.
         case .badRequest, .unauthorized, .refreshTokenInvalid, .providerTokenInvalid, .forbidden, .notFound,
             .accountExists, .sessionAlreadyOpen, .sessionClosed, .photoLimitReached, .uploadNotFound,
-            .reviewNotReady, .noHighlights, .regenerateLimit, .invalidState, .idempotencyInProgress,
-            .restoreExpired, .photoTooLarge, .invalidSelection, .idempotencyKeyReused, .rateLimited,
-            .aiCorrectionUnavailable, .bookSearchUnavailable, .internal:
+            .reviewNotReady, .invalidState, .idempotencyInProgress, .photoTooLarge, .invalidSelection,
+            .idempotencyKeyReused, .rateLimited, .aiCorrectionUnavailable, .bookSearchUnavailable, .internal:
             .common
         }
     }

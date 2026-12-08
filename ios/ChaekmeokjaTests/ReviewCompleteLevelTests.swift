@@ -22,38 +22,38 @@ struct ReviewCompleteLevelTests {
     }
 
     @Test(
-        "마치기 응답 highlightIds [hl_2, hl_3]·next action → 마치기 요청 1번, 울림 장 없이 .action. 울림을 안 골랐으면 저장 0번. 대조군: highlightIds [] → .action"
+        "마치기 응답 highlightIds [hl_2, hl_3] → 마치기 요청 1번, 울림 장 없이 .summary. 울림을 안 골랐으면 저장 0번. 대조군: highlightIds [] → .summary"
     )
     func sentencesRouteStraightToAction() async throws {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
         let harness = await Self.completed(
-            .success(ReviewCompletion(next: .action, highlightIds: ["hl_2", "hl_3"])), directory: directory)
+            .success(ReviewCompletion(highlightIds: ["hl_2", "hl_3"])), directory: directory)
 
         #expect(harness.saveAPI.finishCalls.count == 1)
         #expect(harness.saveAPI.finishCalls.first?.sessionId == "se_1")
         #expect(harness.saveAPI.finishCalls.first?.idempotencyKey.isEmpty == false)
-        #expect(harness.routes.routes == [.action(sessionId: "se_1")])
+        #expect(harness.routes.routes == [.summary(sessionId: "se_1")])
         #expect(harness.feelings.calls.isEmpty)
 
         // 대조군: 남긴 문장이 0개여도 같은 곳.
         let emptyDirectory = UploadQueueDirectory()
         defer { emptyDirectory.tearDown() }
         let empty = await Self.completed(
-            .success(ReviewCompletion(next: .action, highlightIds: [])), directory: emptyDirectory)
+            .success(ReviewCompletion(highlightIds: [])), directory: emptyDirectory)
 
         #expect(empty.saveAPI.finishCalls.count == 1)
-        #expect(empty.routes.routes == [.action(sessionId: "se_1")])
+        #expect(empty.routes.routes == [.summary(sessionId: "se_1")])
     }
 
     @Test(
-        "응답 next summary → .summary. 대조군: 마치기 실패(연결 없음) → 경로 없음, 저장 0번"
+        "응답을 받으면 → .summary. 대조군: 마치기 실패(연결 없음) → 경로 없음, 저장 0번"
     )
     func summaryNextGoesToSummary() async throws {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
         let harness = await Self.completed(
-            .success(ReviewCompletion(next: .summary, highlightIds: ["hl_2"])), directory: directory)
+            .success(ReviewCompletion(highlightIds: ["hl_2"])), directory: directory)
 
         #expect(harness.routes.routes == [.summary(sessionId: "se_1")])
 
@@ -68,28 +68,28 @@ struct ReviewCompleteLevelTests {
     }
 
     @Test(
-        "고른 줄 [3,4]에 4, [7,7]에 5를 고르고 마치기, 응답 [hl_2, hl_3] → 저장 (hl_2, 4)·(hl_3, 5) 순서대로, 그 뒤 .action. 대조군: 응답 문장 수가 줄 수와 다르면([hl_2]) 저장 0번, 경로는 그대로"
+        "고른 줄 [3,4]에 4, [7,7]에 5를 고르고 마치기, 응답 [hl_2, hl_3] → 저장 (hl_2, 4)·(hl_3, 5) 순서대로, 그 뒤 .summary. 대조군: 응답 문장 수가 줄 수와 다르면([hl_2]) 저장 0번, 경로는 그대로"
     )
     func chosenLevelsAreSavedInServerOrder() async throws {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
         let harness = try await Self.leveled(
-            .success(ReviewCompletion(next: .action, highlightIds: ["hl_2", "hl_3"])), directory: directory)
+            .success(ReviewCompletion(highlightIds: ["hl_2", "hl_3"])), directory: directory)
 
         #expect(
             harness.feelings.calls == [
                 .init(highlightId: "hl_2", rating: 4), .init(highlightId: "hl_3", rating: 5),
             ])
-        #expect(harness.routes.routes == [.action(sessionId: "se_1")])
+        #expect(harness.routes.routes == [.summary(sessionId: "se_1")])
 
         // 대조군
         let otherDirectory = UploadQueueDirectory()
         defer { otherDirectory.tearDown() }
         let mismatch = try await Self.leveled(
-            .success(ReviewCompletion(next: .action, highlightIds: ["hl_2"])), directory: otherDirectory)
+            .success(ReviewCompletion(highlightIds: ["hl_2"])), directory: otherDirectory)
 
         #expect(mismatch.feelings.calls.isEmpty)
-        #expect(mismatch.routes.routes == [.action(sessionId: "se_1")])
+        #expect(mismatch.routes.routes == [.summary(sessionId: "se_1")])
     }
 
     @Test("같은 단계를 다시 누르면 지운다 → level nil, 마치기 뒤 그 줄은 저장 0번. 대조군: 다른 단계를 누르면 바뀜(3 → 2)")
@@ -97,7 +97,7 @@ struct ReviewCompleteLevelTests {
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
         let saveAPI = FakeReviewFinishAPI()
-        saveAPI.scriptFinish(.success(ReviewCompletion(next: .action, highlightIds: ["hl_2", "hl_3"])))
+        saveAPI.scriptFinish(.success(ReviewCompletion(highlightIds: ["hl_2", "hl_3"])))
         let harness = ReviewFinishHarness(saveAPI: saveAPI, upload: UploadQueueHarness(directory: directory))
         await harness.model.onAppear()
         let first = ReviewRange(start: 3, end: 4)

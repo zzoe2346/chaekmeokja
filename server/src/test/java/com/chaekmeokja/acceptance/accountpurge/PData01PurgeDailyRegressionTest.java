@@ -60,7 +60,6 @@ class PData01PurgeDailyRegressionTest extends AcceptanceTest {
 		assertThat(rows.countIn("page_sentences", "image_id", aOwned.imageIds())).isZero();
 		assertThat(rows.countIn("review_drafts", "image_id", aOwned.imageIds())).isZero();
 		assertThat(rows.countIn("processing_jobs", "id", aOwned.jobIds())).isZero();
-		assertThat(rows.countIn("action_sources", "action_id", aOwned.actionIds())).isZero();
 		// 대조: 지우지 않은 B
 		assertThat(rows.counts(bId)).isEqualTo(bBefore);
 	}

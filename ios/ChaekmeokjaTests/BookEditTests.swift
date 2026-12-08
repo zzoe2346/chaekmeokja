@@ -169,7 +169,7 @@ struct BookEditTests {
         #expect(harness.model.isDeleteConfirmPresented)
         #expect(harness.model.deleteConfirmTitle == "이 책을 지울까요?")
         #expect(
-            harness.model.deleteConfirmMessage == "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
+            harness.model.deleteConfirmMessage == "이 책에서 남긴 문장과 찍은 사진이 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
 
         harness.model.cancelDelete()
         await harness.settle()

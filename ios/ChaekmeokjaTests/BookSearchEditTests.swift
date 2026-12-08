@@ -19,10 +19,7 @@ struct BookSearchEditTests {
             store: DataStore(
                 highlightsAPI: FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
                 bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book())),
-                bookEditAPI: edit,
-                actionsAPI: FakeActionsAPI(
-                    todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]
-                )
+                bookEditAPI: edit
             ),
             openRoute: { _ in },
             bookSearchAPI: search

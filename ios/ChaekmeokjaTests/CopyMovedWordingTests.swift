@@ -31,8 +31,8 @@ struct CopyMovedWordingTests {
         for word in ["수정", "편집", "변경"] {
             banned += try MovedCopy.catalogKeys(containing: word).map { "카탈로그 \($0)" }
         }
-        #expect(discard >= 4)
-        #expect(discardConfirm >= 4)
+        #expect(discard >= 3)
+        #expect(discardConfirm >= 3)
         #expect(banned.isEmpty, "수정·편집·변경이 든 문자열: \(banned)")
         #expect(pageFix >= 1)
     }
@@ -147,7 +147,6 @@ struct CopyMovedWordingTests {
             ("AccountDelete/DeleteReasonView.swift", "accountDeleteWarningBody", 1),
             ("Review/ReviewView.swift", "reviewDeletePhotoBody", 2),
             ("Agreement/AgreementView.swift", "agreementHeader", 1),
-            ("ActionDetail/ActionDetailView.swift", "actionDetailDeleteBody", 1),
             ("Settings/SettingsView.swift", "settingsLogoutFooter", 1),
         ]
         for item in cases {
@@ -182,25 +181,12 @@ struct CopyMovedWordingTests {
         "SEO-161 V47 (ACT-02 V9) ActionSuggestView에 Button(String(localized: .actionSuggestSkip)) 2번, 앱·DesignSystem 문자열과 카탈로그에 \"넘기기\" 0번. 대조군: 되짚어 보기 건너뛰기 kind: .unreadable 1번"
     )
     func skipWording() throws {
-        let suggest = try MovedCopy.code(Self.features + "ActionSuggest/ActionSuggestView.swift")
-        #expect(MovedCopy.count(of: "Button(String(localized: .actionSuggestSkip))", in: suggest) == 2)
         let literals = try Self.scopeLiterals()
         try #require(!literals.isEmpty)
         #expect(literals.filter { $0.literal == "넘기기" }.isEmpty)
         #expect(try MovedCopy.catalogKeys(containing: "넘기기").isEmpty)
         let review = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
         #expect(MovedCopy.count(of: "Button(String(localized: .reviewSkip))", in: review) == 1)
-    }
-
-    @Test(
-        "SEO-161 V48 (MY-09 V2) ActionListView 밀어서 지우기 Label(String(localized: .actionListDelete), systemImage: \"trash\") 1번, \"삭제\" 0번(글자, 쓰인 심볼 값)"
-    )
-    func actionListSwipeWording() throws {
-        let symbols = try MovedCopy.symbolValues()
-        let source = try MovedCopy.code(Self.features + "Actions/ActionListView.swift")
-        #expect(
-            MovedCopy.count(of: "Label(String(localized: .actionListDelete), systemImage: \"trash\")", in: source) == 1)
-        #expect(MovedCopy.shownCount(of: "삭제", in: source, symbols: symbols) == 0)
     }
 
     @Test(

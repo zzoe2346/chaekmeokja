@@ -121,7 +121,6 @@ enum BookDetailFixtures {
         author: String? = "제임스 클리어",
         status: BookStatus = .reading,
         highlightCount: Int = 0,
-        actionCount: Int = 0,
         sessions: [BookSession] = [],
         sessionTotal: Int? = nil
     ) -> BookDetail {
@@ -131,7 +130,6 @@ enum BookDetailFixtures {
             author: author,
             status: status,
             highlightCount: highlightCount,
-            actionCount: actionCount,
             sessionTotal: sessionTotal ?? sessions.count,
             sessions: sessions
         )
@@ -153,12 +151,6 @@ enum BookDetailFixtures {
     static func highlightPage(_ items: [Highlight]) -> HighlightPage {
         HighlightPage(items: items, nextCursor: nil)
     }
-
-    static func actionPage(_ items: [Action], todo: Int, done: Int) -> ActionPage {
-        ActionPage(items: items, nextCursor: nil, counts: ActionCounts(todo: todo, done: done))
-    }
-
-    static let emptyActions = actionPage([], todo: 0, done: 0)
 }
 
 /// 가짜를 넘긴 책 상세 화면 모델 하나. 시계는 2026-11-08 10:00(Asia/Seoul)에 고정한다.
@@ -167,27 +159,22 @@ struct BookDetailHarness {
     let model: BookDetailModel
     let bookDetailAPI: FakeBookDetailAPI
     let highlightsAPI: FakeBookHighlightsAPI
-    let actionsAPI: FakeActionsAPI
     let recorder: BookDetailRecorder
 
     init(
         id: String = "bk_1",
         bookDetailAPI: FakeBookDetailAPI,
         highlightsAPI: FakeBookHighlightsAPI = FakeBookHighlightsAPI(.success(BookDetailFixtures.highlightPage([]))),
-        actionsAPI: FakeActionsAPI = FakeActionsAPI(
-            todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]),
         now: Date = BookDetailFixtures.now,
         timeZone: TimeZone = BookDetailFixtures.seoul
     ) {
         self.bookDetailAPI = bookDetailAPI
         self.highlightsAPI = highlightsAPI
-        self.actionsAPI = actionsAPI
         let recorder = BookDetailRecorder()
         self.recorder = recorder
         self.model = BookDetailModel(
             id: id,
-            store: DataStore(
-                highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI, actionsAPI: actionsAPI),
+            store: DataStore(highlightsAPI: highlightsAPI, bookDetailAPI: bookDetailAPI),
             openRoute: { route in recorder.routes.append(route) },
             now: { now },
             timeZone: timeZone

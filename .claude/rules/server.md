@@ -67,7 +67,6 @@ src/main/java/com/chaekmeokja/
 ├── job/           분석 작업 큐 (JobQueue 인터페이스 + DB 구현)
 ├── review/        되짚어 보기 조회·임시 저장·완료
 ├── highlight/     내 문장, 검색, 비슷한 문장
-├── action/        해보기 제안·저장·목록
 ├── reminder/      오늘의 복습, 푸시 발송
 └── event/         클라이언트 이벤트 수집, 멱등성 키
 ```
@@ -78,12 +77,12 @@ src/main/java/com/chaekmeokja/
 
 목표: 기능 하나를 바꿔도 다른 기능이 깨지지 않게 한다. **테스트가 막는다**: 모듈 사이는 `ModularityTest`(Spring Modulith `verify()`), 모듈 안쪽은 `ArchitectureRulesTest`(ArchUnit)가 `./gradlew test`에서 돈다(ADR 0008). 실패하면 규칙을 우회하지 말고 설계를 고친다. 규칙이 맞지 않는다고 생각되면 멈추고 묻는다.
 
-"모듈"은 위 기능 패키지 하나(book, session, photo, review, highlight, action ...)다.
+"모듈"은 위 기능 패키지 하나(book, session, photo, review, highlight ...)다.
 
 - **자기 모듈 안에서는** JPA, Repository, 엔티티를 평소처럼 쓴다. 같은 모듈 안의 `@ManyToOne` 같은 연관관계도 괜찮다.
 - **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다. 공개할 타입은 **모듈 최상위 패키지**에 둔다(예: `com.chaekmeokja.highlight.HighlightQuery`, `com.chaekmeokja.review.ReviewCompleted`). 하위 패키지(`api`, `application`, `domain`, `infra`)는 모듈 내부다.
 - **모듈을 넘는 참조는 ID 값으로만** 둔다(`Long sessionId`). 모듈을 넘는 JPA 연관관계는 만들지 않는다.
-- **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 action(해보기 제안)과 reminder(복습 일정)가 받아서 처리한다. review는 action·reminder를 모른다.
+- **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 reminder(복습 일정)가 받아서 처리한다. review는 reminder를 모른다.
 - `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다. `common`만 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 공개된다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
 - 순환 참조를 만들지 않는다.
 
@@ -92,7 +91,7 @@ src/main/java/com/chaekmeokja/
 - `ArchitectureRulesTest`가 막는 것: 컨트롤러 경로의 `/v1`(`common.web.ApiPathConfig`가 붙인다), API 응답 속 엔티티(DTO로 옮긴다), application 밖 `@Transactional`, `Instant.now()`·`Clock.systemUTC()` 직접 호출(주입한 `Clock`을 쓴다), 엔티티 public setter. 실패 메시지가 고치는 법을 말한다.
 - 에러는 `ErrorCode` enum + `BusinessException` + 전역 핸들러. 코드마다 언제 쓰는지와 앱이 할 일은 `ErrorCode`의 상수 주석.
 - 시간은 코드에서 `Instant`(UTC). 사용자 시간대가 필요한 것만 `ZoneId`.
-- 정책 숫자(사진 50장, 다시 제안 3회 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
+- 정책 숫자(사진 50장, 메모 글자 수 등)는 `application.yml`의 `chaekmeokja.policies.*`에서 읽는다. `GET /app-config`도 같은 값을 내려준다.
 - `Idempotency-Key`는 API 명세에 표시된 엔드포인트에만. `IDEMPOTENCY_KEYS` 장부로 처리하고, 사진 등록만 `page_images.idempotency_key`로 같은 사진을 찾아 새 업로드 주소를 준다(ADR 0010).
 - 엔티티에 `@Data`, `@Setter`를 쓰지 않는다. 상태 변경은 의도가 드러나는 메서드로(`session.end(now)`).
 

@@ -10,16 +10,16 @@ import UserNotifications
 /// `GET /me` 가짜. 응답을 줄 세우고(문 `gate`도 됨), 부를 때마다 `log`에 `"GET /me"`를 남긴다.
 final class SummaryNotifyFakeMeAPI: MeAPI, Sendable {
     private struct State {
-        var replies: ActionReplyQueue<Me>
+        var replies: FakeReplyQueue<Me>
         var callCount = 0
     }
 
     private let state: Mutex<State>
     let log: SummaryCallLog
 
-    init(log: SummaryCallLog, _ replies: [ActionReply<Me>]) {
+    init(log: SummaryCallLog, _ replies: [FakeReply<Me>]) {
         self.log = log
-        self.state = Mutex(State(replies: ActionReplyQueue(replies)))
+        self.state = Mutex(State(replies: FakeReplyQueue(replies)))
     }
 
     var callCount: Int {
@@ -27,7 +27,7 @@ final class SummaryNotifyFakeMeAPI: MeAPI, Sendable {
     }
 
     func me() async throws -> Me {
-        let reply = state.withLock { state -> ActionReply<Me> in
+        let reply = state.withLock { state -> FakeReply<Me> in
             state.callCount += 1
             return state.replies.next()
         }
@@ -40,16 +40,16 @@ final class SummaryNotifyFakeMeAPI: MeAPI, Sendable {
 /// `PATCH /me/settings` 가짜. 응답을 줄 세우고(문 `gate`도 됨), 받은 본문을 `calls`, 부른 것을 `log`에 남긴다.
 final class SummaryNotifyFakeSettingsAPI: SettingsAPI, Sendable {
     private struct State {
-        var replies: ActionReplyQueue<UserSettings>
+        var replies: FakeReplyQueue<UserSettings>
         var calls: [SettingsChange] = []
     }
 
     private let state: Mutex<State>
     let log: SummaryCallLog
 
-    init(log: SummaryCallLog, _ replies: [ActionReply<UserSettings>]) {
+    init(log: SummaryCallLog, _ replies: [FakeReply<UserSettings>]) {
         self.log = log
-        self.state = Mutex(State(replies: ActionReplyQueue(replies)))
+        self.state = Mutex(State(replies: FakeReplyQueue(replies)))
     }
 
     /// 받은 본문, 받은 순서대로.
@@ -58,7 +58,7 @@ final class SummaryNotifyFakeSettingsAPI: SettingsAPI, Sendable {
     }
 
     func updateSettings(_ change: SettingsChange) async throws -> UserSettings {
-        let reply = state.withLock { state -> ActionReply<UserSettings> in
+        let reply = state.withLock { state -> FakeReply<UserSettings> in
             state.calls.append(change)
             return state.replies.next()
         }
@@ -124,17 +124,17 @@ struct SummaryNotifyHarness {
     let settingsAPI: SummaryNotifyFakeSettingsAPI
     let authorizer: SettingsPermissionFakeAuthorizer
     let push: SettingsPermissionFakePush
-    let closes: ActionCloseRecorder
+    let closes: SessionCloseRecorder
 
     init(
-        summary: [ActionReply<SessionSummary>] = [.success(SummaryNotifyFixtures.askingSummary())],
-        me: [ActionReply<Me>] = [.success(SummaryNotifyFixtures.me())],
-        settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
+        summary: [FakeReply<SessionSummary>] = [.success(SummaryNotifyFixtures.askingSummary())],
+        me: [FakeReply<Me>] = [.success(SummaryNotifyFixtures.me())],
+        settings: [FakeReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
         config: AppConfig? = nil
     ) {
         let log = SummaryCallLog()
-        let closes = ActionCloseRecorder()
+        let closes = SessionCloseRecorder()
         let push = SettingsPermissionFakePush()
         let summaryAPI = SummaryFakeSummaryAPI(log: log, summary)
         let sessionAPI = SummaryFakeSessionAPI(log: log, [.success(SummaryFixtures.session())])
@@ -167,9 +167,9 @@ struct SummaryNotifyHarness {
 
     /// 화면을 띄우고 알림 묻기 판단(`GET /me`)까지 기다린다.
     static func appeared(
-        summary: [ActionReply<SessionSummary>] = [.success(SummaryNotifyFixtures.askingSummary())],
-        me: [ActionReply<Me>] = [.success(SummaryNotifyFixtures.me())],
-        settings: [ActionReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
+        summary: [FakeReply<SessionSummary>] = [.success(SummaryNotifyFixtures.askingSummary())],
+        me: [FakeReply<Me>] = [.success(SummaryNotifyFixtures.me())],
+        settings: [FakeReply<UserSettings>] = [.success(SummaryNotifyFixtures.settings())],
         authorizer: SettingsPermissionFakeAuthorizer = SettingsPermissionFakeAuthorizer(status: .notDetermined),
         config: AppConfig? = nil
     ) async -> SummaryNotifyHarness {

@@ -142,7 +142,7 @@ struct ReviewSaveAPITests {
     }
 
     @Test(
-        "REV-12 V58 completeReview → POST /sessions/se_1/review/complete, 헤더 Idempotency-Key. 200 next action → .action / next summary → .summary"
+        "REV-12 V58 completeReview → POST /sessions/se_1/review/complete, 헤더 Idempotency-Key. 200이면 오류 없이 끝남"
     )
     func completeSendsKeyAndReadsNext() async throws {
         let fake = ReviewFakeTransport(replies: [
@@ -152,11 +152,9 @@ struct ReviewSaveAPITests {
         let service = Self.makeService(fake)
         let key = "6F9619FF-8B86-D011-B42D-00C04FC964FF"
 
-        let first = try await service.completeReview(sessionId: "se_1", idempotencyKey: key)
-        let second = try await service.completeReview(sessionId: "se_1", idempotencyKey: key)
+        try await service.completeReview(sessionId: "se_1", idempotencyKey: key)
+        try await service.completeReview(sessionId: "se_1", idempotencyKey: key)
 
-        #expect(first == .action)
-        #expect(second == .summary)
         #expect(fake.callCount == 2)
         let sent = try #require(fake.requests.first)
         #expect(sent.method == .post)

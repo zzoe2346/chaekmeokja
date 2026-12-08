@@ -194,14 +194,12 @@ struct DataStoreSharedScreensTests {
         }
     }
 
-    /// 문장 서버와, S12 책 시트·S15 책·해보기 가짜를 넣은 store.
+    /// 문장 서버와, S12 책 시트·S15 책 가짜를 넣은 store.
     private static func screensStore(_ server: StoreFakeHighlightServer) -> DataStore {
         DataStore(
             highlightsAPI: server, highlightDetailAPI: server, highlightEditAPI: server,
             allBooksAPI: FakeAllBooksAPI(.success(MySentencesFixtures.books)),
-            bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book(highlightCount: 3))),
-            actionsAPI: FakeActionsAPI(
-                todo: [.success(BookDetailFixtures.emptyActions)], done: [.success(BookDetailFixtures.emptyActions)]))
+            bookDetailAPI: FakeBookDetailAPI(.success(BookDetailFixtures.book(highlightCount: 3))))
     }
 
     private static func mySentences(_ store: DataStore) -> MySentencesModel {

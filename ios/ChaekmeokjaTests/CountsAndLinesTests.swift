@@ -7,36 +7,6 @@ import Testing
 @Suite
 @MainActor
 struct CountsAndLinesTests {
-    private typealias Actions = ActionListFixtures
-
-    @Test(
-        "MY-06 V4 counts {todo: 3, done: 4} → \"해볼 것 3개\", \"해본 것 4개\" / counts {0, 2} → \"해볼 것 0개\", \"해본 것 2개\""
-    )
-    func actionHeadersHaveUnit() async throws {
-        let api = FakeActionsAPI(
-            todo: [.success(Actions.page(Actions.todos(from: 1, count: 3), todo: 3, done: 4))],
-            done: [.success(Actions.page(Actions.dones(from: 1, count: 4), todo: 3, done: 4))]
-        )
-        let harness = ActionListHarness(actionsAPI: api)
-
-        await harness.model.appear()
-
-        #expect(harness.model.todoHeader == "해볼 것 3개")
-        #expect(harness.model.doneHeader == "해본 것 4개")
-
-        // 해볼 것 0개, 해본 것 2개
-        let zeroAPI = FakeActionsAPI(
-            todo: [.success(Actions.page([], todo: 0, done: 2))],
-            done: [.success(Actions.page(Actions.dones(from: 1, count: 2), todo: 0, done: 2))]
-        )
-        let zero = ActionListHarness(actionsAPI: zeroAPI)
-
-        await zero.model.appear()
-
-        #expect(zero.model.todoHeader == "해볼 것 0개")
-        #expect(zero.model.doneHeader == "해본 것 2개")
-    }
-
     @Test(
         "LIB-05 V7 책 지우기 409 BOOK_HAS_OPEN_SESSION → 알림 제목 \"지금 이 책으로 독서하고 있어요\", 본문 \"독서를 끝낸 뒤에 지울 수 있어요\". 대조군: 500 → 알림 없음, \"지우지 못했어요. 다시 해 주세요\""
     )

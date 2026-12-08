@@ -40,13 +40,11 @@ struct TodaySentenceSourceTests {
     func sentenceCardsQuotedPerScreen() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
         let detail = try Self.screen("HighlightDetail/HighlightDetailView.swift")
-        let action = try Self.screen("ActionDetail/ActionDetailView.swift")
 
         #expect(DSSource.callCount(of: "SentenceCard", in: review) >= 1, "ReviewCardView")
         #expect(DSSource.count(of: "quoted: true", in: review) >= 1, "ReviewCardView")
         #expect(DSSource.callCount(of: "SentenceCard", in: detail) >= 1, "HighlightDetailView")
         #expect(DSSource.count(of: "quoted: false", in: detail) >= 1, "HighlightDetailView")
-        #expect(DSSource.callCount(of: "SentenceRow", in: action) >= 1, "ActionDetailView")
 
         // 대조군: 부품 호출 표본은 찾고, 앞에 글자가 붙은 이름과 주석은 세지 않는다.
         let sample = "SentenceCard(text: text, source: source, timeText: d, placement: .standalone, showAllTitle: nil)"

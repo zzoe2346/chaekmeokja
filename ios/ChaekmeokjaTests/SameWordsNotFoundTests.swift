@@ -19,14 +19,6 @@ struct SameWordsNotFoundTests {
         #expect(missingBook.model.phase == .notFound)
         #expect(missingBook.model.notFoundMessage == "지운 책이에요")
 
-        let api = FakeActionsAPI(todo: [], details: [.failure(ActionDetailFixtures.notFound)])
-        let missingAction = ActionDetailHarness(id: "act_9", actionsAPI: api)
-        await missingAction.model.onAppear()
-
-        #expect(api.detailCalls == ["act_9"])
-        #expect(missingAction.model.phase == .notFound)
-        #expect(missingAction.model.notFoundMessage == "지운 해보기예요")
-
         // 대조군: 책 상세 연결 실패는 찾지 못함이 아니다.
         let offline = BookDetailHarness(
             id: "bk_1",

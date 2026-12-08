@@ -5,9 +5,7 @@ import java.util.List;
 
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.library.application.Library;
-import com.chaekmeokja.library.application.PendingLine;
 import com.chaekmeokja.library.application.PendingReview;
-import com.chaekmeokja.library.application.PendingSuggestion;
 import com.chaekmeokja.library.application.RecentHighlightLine;
 import com.chaekmeokja.library.application.TodayReviewLine;
 import com.chaekmeokja.session.OpenSession;
@@ -16,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code GET /library}. {@code pending}은 되짚어 보기 줄(REV-13)과 해보기 줄(ACT-07)을 섞는다. {@code todayReview}는
+ * {@code GET /library}. {@code pending}은 되짚어 보기 줄(REV-13)이다. {@code todayReview}는
  * reminder가, {@code recentHighlights}는 highlight가 채운다.
  */
 record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> pending, long pendingTotal, List<ReadingBook> readingBooks,
@@ -63,21 +61,14 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 
 	}
 
-	/**
-	 * 정리할 독서 한 줄. {@code review} 줄은 사진 수, {@code action} 줄은
-	 * 제안 수를 갖는다. 그 줄에 없는 칸은 내보내지 않는다.
-	 */
+	/** 정리할 독서 한 줄({@code type: review}). 사진 수를 갖는다 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	record PendingItem(String type, String sessionId, String bookTitle, @Nullable Integer photoCount, @Nullable Integer remainingPhotoCount,
-			@Nullable Integer suggestionCount, Instant endedAt) {
+			Instant endedAt) {
 
-		static PendingItem from(PendingLine line) {
-			return switch (line) {
-				case PendingReview review -> new PendingItem("review", review.sessionId(), review.bookTitle(),
-						review.photoCount(), review.remainingPhotoCount(), null, review.endedAt());
-				case PendingSuggestion suggestion -> new PendingItem("action", suggestion.sessionId(),
-						suggestion.bookTitle(), null, null, suggestion.suggestionCount(), suggestion.endedAt());
-			};
+		static PendingItem from(PendingReview review) {
+			return new PendingItem("review", review.sessionId(), review.bookTitle(), review.photoCount(),
+					review.remainingPhotoCount(), review.endedAt());
 		}
 
 	}

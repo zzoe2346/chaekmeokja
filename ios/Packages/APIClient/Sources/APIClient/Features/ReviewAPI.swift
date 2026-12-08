@@ -385,19 +385,11 @@ extension ReviewDraftRequest: CustomStringConvertible {
     }
 }
 
-/// 마치기 뒤 갈 곳.
-public enum ReviewNext: String, Sendable, Equatable {
-    case action
-    case summary
-}
-
-/// 마치기 응답. 갈 곳과 이번에 확정한 문장 ID(읽은 순서). 0개면 비어 있다(SEO-275).
+/// 마치기 응답. 이번에 확정한 문장 ID(읽은 순서). 0개면 비어 있다(SEO-275). 마치면 늘 결산으로 간다.
 public struct ReviewCompletion: Sendable, Equatable {
-    public let next: ReviewNext
     public let highlightIds: [String]
 
-    public init(next: ReviewNext, highlightIds: [String]) {
-        self.next = next
+    public init(highlightIds: [String]) {
         self.highlightIds = highlightIds
     }
 }
@@ -409,17 +401,17 @@ public protocol ReviewSaveAPI: Sendable {
     func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws
     /// `POST /sessions/{sessionId}/review/complete`, 헤더 `Idempotency-Key`.
     /// - Throws: `APIError`
-    func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext
-    /// `POST /sessions/{sessionId}/review/complete`. 갈 곳과 확정한 문장 ID를 함께 읽는다(SEO-275).
+    func completeReview(sessionId: String, idempotencyKey: String) async throws
+    /// `POST /sessions/{sessionId}/review/complete`. 확정한 문장 ID를 읽는다(SEO-275).
     /// - Throws: `APIError`
     func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion
 }
 
 extension ReviewSaveAPI {
-    /// 문장 ID를 읽지 않는 구현은 갈 곳만 돌려준다. 문장 ID가 비어 울림 장 없이 간다.
+    /// 문장 ID를 읽지 않는 구현은 빈 문장 ID를 돌려준다.
     public func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion {
-        ReviewCompletion(
-            next: try await completeReview(sessionId: sessionId, idempotencyKey: idempotencyKey), highlightIds: [])
+        try await completeReview(sessionId: sessionId, idempotencyKey: idempotencyKey)
+        return ReviewCompletion(highlightIds: [])
     }
 }
 
@@ -438,13 +430,12 @@ extension APIService: ReviewSaveAPI {
             operationID: "reviewSaveDraft")
     }
 
-    public func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
-        try await finishReview(sessionId: sessionId, idempotencyKey: idempotencyKey).next
+    public func completeReview(sessionId: String, idempotencyKey: String) async throws {
+        _ = try await finishReview(sessionId: sessionId, idempotencyKey: idempotencyKey)
     }
 
     public func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion {
         struct Body: Decodable {
-            var next: String
             var highlightIds: [String]?
         }
         // 사진 등록과 같이 원시 요청으로 `Idempotency-Key`를 붙인다.
@@ -456,7 +447,6 @@ extension APIService: ReviewSaveAPI {
         guard let body = try? RawJSON.decoder.decode(Body.self, from: data) else {
             throw APIError.unexpected(status: status)
         }
-        return ReviewCompletion(
-            next: ReviewNext(rawValue: body.next) ?? .summary, highlightIds: body.highlightIds ?? [])
+        return ReviewCompletion(highlightIds: body.highlightIds ?? [])
     }
 }

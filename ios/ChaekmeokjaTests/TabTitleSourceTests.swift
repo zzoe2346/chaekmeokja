@@ -12,7 +12,7 @@ struct TabTitleSourceTests {
     func threeTabsUseTextOnlyTabTitle() throws {
         let symbols = try MovedCopy.symbolValues()
         for (path, expected) in [
-            (Self.libraryView, "서재"), (Self.mySentencesView, "문장"), (Self.actionListView, "해보기"),
+            (Self.libraryView, "서재"), (Self.mySentencesView, "문장"),
         ] {
             let source = try MovedCopy.code(path)
             #expect(MovedCopy.count(of: ".tabTitle(", in: source) == 1, "\(path)")
@@ -33,7 +33,7 @@ struct TabTitleSourceTests {
         "SEO-227 V4 로딩·실패·빈 상태 → 세 화면의 .tabTitle(이 switch model.phase 안이나 그 안에서 부르는 뷰(List, sections, list)가 아니라 단계를 담는 바깥 사슬에 걸림. 대조군: 같은 검사가 List에 건 것과 case .loaded 안에 건 것을 잡음"
     )
     func tabTitleStaysInEveryPhase() throws {
-        for path in [Self.libraryView, Self.mySentencesView, Self.actionListView] {
+        for path in [Self.libraryView, Self.mySentencesView] {
             let source = try MovedCopy.code(path)
             #expect(MovedCopy.count(of: "switch model.phase", in: source) == 1, "\(path)")
             #expect(Self.placementProblems(in: source) == [], "\(path)")
@@ -106,7 +106,7 @@ struct TabTitleSourceTests {
         #expect(tabImages == [], "\(tabImages)")
 
         // 대조군: 같은 읽기가 새 제목과 남는 에셋을 찾는다.
-        #expect(tabTitleUses >= 3)
+        #expect(tabTitleUses >= 2)
         #expect(manager.fileExists(atPath: assets.appendingPathComponent("AppLogo.imageset").path))
         #expect(Self.removedWords.filter { "        BookStackObject()".contains($0) } == ["BookStackObject"])
     }
@@ -115,7 +115,6 @@ struct TabTitleSourceTests {
 
     private static let libraryView = "Chaekmeokja/Features/Shelf/ShelfView.swift"
     private static let mySentencesView = "Chaekmeokja/Features/MySentences/MySentencesView.swift"
-    private static let actionListView = "Chaekmeokja/Features/Actions/ActionListView.swift"
 
     /// 지운 탭 제목 그림, 그 수식어, 튀는 토큰, 그림 에셋 이름.
     private static let removedWords = [

@@ -34,26 +34,6 @@ struct DataStoreFollowUpTests {
     }
 
     @Test(
-        "SEO-161 V54 S18이 act_1을 엶, 다른 곳에서 store로 act_1을 지움 → phase .notFound, GET /actions/{id} 0번 더. 대조군: 다른 해보기 act_2를 지우면 .loaded 그대로"
-    )
-    func actionDetailBecomesNotFoundFromStore() async throws {
-        let actions = StoreFakeActionServer()
-        let store = StoreActionFixtures.store(actions)
-        let model = Self.actionDetail(store)
-        await model.onAppear()
-        try #require(model.phase == .loaded)
-        #expect(actions.detailIDs == ["act_1"])
-
-        try await store.deleteAction(id: "act_2")
-        #expect(model.phase == .loaded)
-
-        try await store.deleteAction(id: "act_1")
-
-        #expect(model.phase == .notFound)
-        #expect(actions.detailIDs == ["act_1"])
-    }
-
-    @Test(
         "SEO-161 V55 S16이 hl_2 카드를 엶, 다른 곳에서 store로 hl_2를 지움 → phase .deleted, GET 0번 더. 대조군: 지우기 전 .loaded"
     )
     func reviewCardBecomesDeletedFromStore() async throws {
@@ -102,36 +82,6 @@ struct DataStoreFollowUpTests {
         #expect(model.similar == nil)
         #expect(server.callCount(.detail) == detailsBefore)
         #expect(detail.similarCount == 1)
-    }
-
-    @Test(
-        "SEO-161 V57 S18 출처 문장 카드(hl_1) → 다른 곳에서 hl_1을 \"고친 글\"로 → 카드 글 \"고친 글\", GET 0번 더 / hl_1을 지움 → 카드가 지운 상태(누를 수 없음), GET 0번 더. 대조군: 고치기 전 \"문장 1\", 누를 수 있음"
-    )
-    func actionSourceCardFollowsStore() async throws {
-        let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let actions = StoreFakeActionServer()
-        let store = StoreActionFixtures.store(actions, highlights: highlights)
-        let model = Self.actionDetail(store)
-        await model.onAppear()
-        try #require(model.sourceCards.count == 1)
-        #expect(model.sourceCards[0].text == "문장 1")
-        #expect(model.sourceCards[0].isSelectable)
-        let actionGets = actions.getCount
-        let highlightGets = highlights.callCount(.list) + highlights.callCount(.detail)
-
-        _ = try await store.editHighlight(id: "hl_1", text: "고친 글", method: .manual)
-
-        #expect(model.sourceCards.map(\.text) == ["고친 글"])
-        #expect(model.sourceCards[0].isDeleted == false)
-
-        try await store.deleteHighlight(id: "hl_1")
-
-        #expect(model.sourceCards.count == 1)
-        #expect(model.sourceCards[0].isDeleted)
-        #expect(!model.sourceCards[0].isSelectable)
-        #expect(model.sourceCards[0].text != "고친 글")
-        #expect(actions.getCount == actionGets)
-        #expect(highlights.callCount(.list) + highlights.callCount(.detail) == highlightGets)
     }
 
     @Test(
@@ -187,7 +137,7 @@ struct DataStoreFollowUpTests {
     func bookDetailRefetchesAfterPageChange() async throws {
         let highlights = StoreFakeHighlightServer(StoreFixtures.highlights)
         let books = StoreFakeBookServer()
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let model = Self.bookDetail(store)
         await model.onAppear()
         try #require(Self.bookListCalls(highlights) == 1)
@@ -253,34 +203,6 @@ struct DataStoreFollowUpTests {
     // MARK: - 겹친 요청
 
     @Test(
-        "SEO-161 V63 (MY-06 V36) 해보기 목록에서 act_2 체크 PATCH가 도는 동안 dataDidChange → GET /actions 0번 더. 대조군: PATCH가 없을 때 dataDidChange → GET /actions 1번 이상 더",
-        .timeLimit(.minutes(1))
-    )
-    func actionListSkipsReloadWhileToggling() async throws {
-        let actions = StoreFakeActionServer()
-        let store = StoreActionFixtures.store(actions)
-        let list = Self.actionList(store)
-        await list.appear()
-        try #require(list.todoRows.map(\.id) == ["act_1", "act_2", "act_4"])
-
-        // 대조군: PATCH 없음.
-        let beforeControl = actions.listCalls.count
-        await list.dataDidChange()
-        #expect(actions.listCalls.count > beforeControl)
-
-        actions.hold(.update, call: 1)
-        let toggling = Task { await list.toggle(id: "act_2") }
-        await actions.arrival(.update, calls: 1)
-        let listsBefore = actions.listCalls.count
-        await list.dataDidChange()
-        #expect(actions.listCalls.count == listsBefore)
-
-        actions.release(.update, call: 1)
-        await toggling.value
-        #expect(actions.updateCalls.map(\.id) == ["act_2"])
-    }
-
-    @Test(
         "SEO-161 V64 (LIB-04 V34) S15 다시 받기 둘이 겹침: 먼저 시작한 GET /books/{id}(문장 5개)가 나중 것(문장 4개)보다 늦게 옴 → \"문장 4개 모두 보기\" 그대로. 대조군: 처음 열 때 \"문장 5개 모두 보기\"",
         .timeLimit(.minutes(1))
     )
@@ -291,7 +213,7 @@ struct DataStoreFollowUpTests {
             .success(FollowUpFixtures.bookOne(highlightCount: 5)),
             .success(FollowUpFixtures.bookOne(highlightCount: 5)),
             .success(FollowUpFixtures.bookOne(highlightCount: 4)))
-        let store = StoreActionFixtures.store(StoreFakeActionServer(), books: books, highlights: highlights)
+        let store = StoreBookFixtures.store(books, highlights: highlights)
         let model = Self.bookDetail(store)
         await model.onAppear()
         #expect(model.allHighlightsText == "문장 5개 모두 보기")
@@ -333,31 +255,6 @@ struct DataStoreFollowUpTests {
         return ReviewCardModel(
             highlightId: "hl_2", reviewId: "rv_1", store: store, now: { now }, timeZone: StoreFixtures.seoul,
             onClose: {})
-    }
-
-    private static func actionDetail(_ store: DataStore) -> ActionDetailModel {
-        let now = StoreFixtures.now
-        return ActionDetailModel(
-            id: "act_1",
-            store: store,
-            contentMaxLength: nil,
-            openRoute: { _ in },
-            onDeleted: { _ in },
-            now: { now },
-            timeZone: StoreFixtures.seoul
-        )
-    }
-
-    private static func actionList(_ store: DataStore) -> ActionListModel {
-        let now = StoreFixtures.now
-        return ActionListModel(
-            store: store,
-            bookId: nil,
-            now: { now },
-            timeZone: StoreFixtures.seoul,
-            clock: ManualClock(),
-            isVoiceOverRunning: { false }
-        )
     }
 
     private static func mySentences(_ store: DataStore) -> MySentencesModel {

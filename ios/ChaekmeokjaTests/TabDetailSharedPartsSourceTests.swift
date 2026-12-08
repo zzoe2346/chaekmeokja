@@ -5,23 +5,13 @@ import Testing
 /// 소스(주석 뺌)로 본다(SEO-203). 동작과 문구는 있던 화면 모델 테스트가 본다.
 @Suite
 struct TabDetailSharedPartsSourceTests {
-    /// 해보기 줄이 있는 화면: 해보기 탭, 책 상세, 문장 상세.
-    static let actionRowScreens = [
-        "Actions/ActionListView.swift",
-        "BookDetail/BookDetailView.swift",
-        "HighlightDetail/HighlightDetailView.swift",
-    ]
-
     /// 아래 버튼 자리가 있는 상세: 해보기 상세, 되짚어 보기 카드, 책 상세.
     static let bottomBarScreens = [
-        "ActionDetail/ActionDetailView.swift",
-        "BookDetail/BookDetailView.swift",
+        "BookDetail/BookDetailView.swift"
     ]
 
     /// 이 이슈가 글자 역할로 옮기는 파일. `Library/BookAddView.swift`는 남긴다.
     static let textStyleScreens = [
-        "ActionDetail/ActionDetailView.swift",
-        "Actions/ActionListView.swift",
         "BookDetail/BookDetailView.swift",
         "HighlightDetail/EditFieldFooter.swift",
         "HighlightDetail/HighlightDetailView.swift",
@@ -61,25 +51,6 @@ struct TabDetailSharedPartsSourceTests {
     }
 
     @Test(
-        "SEO-203 V2 해보기 탭·책 상세·문장 상세의 해보기 줄 → ActionListView·BookDetailView·HighlightDetailView(주석 뺌)에 DSActionRow( 1번 이상, DSCheckMark( 0번 / 대조군: 같은 셈이 DSActionRow.swift의 DSCheckMark(와 Gallery의 DSActionRow(를 찾고 ActionRow( 표본은 DSActionRow(로 안 셈"
-    )
-    func actionRowsUseDSActionRow() throws {
-        for path in Self.actionRowScreens {
-            let source = try Self.screen(path)
-            #expect(DSSource.callCount(of: "DSActionRow", in: source) >= 1, "\(path)")
-            #expect(DSSource.callCount(of: "DSCheckMark", in: source) == 0, "\(path)")
-        }
-
-        // 대조군: 체크를 그리는 부품과 부품을 쓰는 견본에서는 찾는다. 앞에 글자가 붙은 이름은 따로 센다.
-        let component = DSSource.code(try Self.component("DSActionRow.swift"))
-        #expect(DSSource.callCount(of: "DSCheckMark", in: component) >= 1)
-        #expect(DSSource.callCount(of: "DSActionRow", in: try Self.gallery()) >= 1)
-        let localRow = "ActionRow(row: row, onOpen: { open(row) }, onToggle: { toggle(row) })"
-        #expect(DSSource.callCount(of: "DSActionRow", in: localRow) == 0)
-        #expect(DSSource.callCount(of: "DSCheckMark", in: "DSCheckMark(isOn: row.isDone, font: nil)") == 1)
-    }
-
-    @Test(
         "SEO-203 V3 상세의 아래 버튼 자리 → ActionDetailView·ReviewCardView·BookDetailView(주석 뺌)에 .dsBottomBar 꾸밈 1번 이상, safeAreaBar( 0번, safeAreaInset(edge: .bottom 0번 / 대조군: 같은 셈이 DSBottomBar.swift의 safeAreaBar(와 표본의 .dsBottomBar(animating:)·safeAreaInset을 찾음"
     )
     func detailBottomBarsUseDSBottomBar() throws {
@@ -105,7 +76,7 @@ struct TabDetailSharedPartsSourceTests {
         "SEO-203 V4 맡은 8개 파일(BookAddView 빼고) → 각각(주석 뺌) .font(. 0번, .dsTextStyle( 1번 이상 / 대조군: 같은 셈이 DSTextStyle.swift의 .font(.와 SentenceRow.swift의 .dsTextStyle(를 찾음, 목록에 BookAddView 없음"
     )
     func ownedScreensUseTextStyles() throws {
-        #expect(Self.textStyleScreens.count == 8)
+        #expect(Self.textStyleScreens.count == 6)
         #expect(!Self.textStyleScreens.contains("Library/BookAddView.swift"))
         for path in Self.textStyleScreens {
             let source = try Self.screen(path)

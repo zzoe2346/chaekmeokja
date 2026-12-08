@@ -22,21 +22,14 @@ struct ReviewFinishAPITests {
     /// `completeReview`만 구현한 가짜. `finishReview`는 프로토콜 기본 구현을 쓴다.
     private final class CompleteOnlyAPI: ReviewSaveAPI, Sendable {
         private let calls = Mutex<[String]>([])
-        private let next: ReviewNext
-
-        init(next: ReviewNext) {
-            self.next = next
-        }
-
         var completeCalls: [String] {
             calls.withLock { $0 }
         }
 
         func saveDraft(sessionId: String, photoId: String, draft: ReviewDraftRequest) async throws {}
 
-        func completeReview(sessionId: String, idempotencyKey: String) async throws -> ReviewNext {
+        func completeReview(sessionId: String, idempotencyKey: String) async throws {
             calls.withLock { $0.append("\(sessionId) \(idempotencyKey)") }
-            return next
         }
     }
 
@@ -55,8 +48,8 @@ struct ReviewFinishAPITests {
         let first = try await service.finishReview(sessionId: "se_1", idempotencyKey: key)
         let second = try await service.finishReview(sessionId: "se_1", idempotencyKey: key)
 
-        #expect(first == ReviewCompletion(next: .action, highlightIds: ["hl_2", "hl_3"]))
-        #expect(second == ReviewCompletion(next: .summary, highlightIds: []))
+        #expect(first == ReviewCompletion(highlightIds: ["hl_2", "hl_3"]))
+        #expect(second == ReviewCompletion(highlightIds: []))
         await #expect(
             throws: APIError.server(status: 409, code: "IDEMPOTENCY_IN_PROGRESS", message: "잠시 뒤에 다시 해 주세요")
         ) {
@@ -75,11 +68,11 @@ struct ReviewFinishAPITests {
         "SEO-275 V4 finishReview를 따로 구현하지 않은 ReviewSaveAPI → completeReview를 같은 세션·키로 1번 부르고 (그 next, highlightIds [])"
     )
     func defaultFinishFallsBackToComplete() async throws {
-        let api = CompleteOnlyAPI(next: .summary)
+        let api = CompleteOnlyAPI()
 
         let completion = try await api.finishReview(sessionId: "se_7", idempotencyKey: "key-7")
 
-        #expect(completion == ReviewCompletion(next: .summary, highlightIds: []))
+        #expect(completion == ReviewCompletion(highlightIds: []))
         #expect(api.completeCalls == ["se_7 key-7"])
     }
 }

@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 class Lib04BookDetailTest extends AcceptanceTest {
 
 	@Test
-	@DisplayName("LIB-04 책 상세는 → 200, 책 정보와 sessions [], highlightCount 0, actionCount 0, lastReadAt null")
+	@DisplayName("LIB-04 책 상세는 → 200, 책 정보와 sessions [], highlightCount 0, actionCount 없음, lastReadAt null")
 	void detail() {
 		TestUser user = signUp();
 		String bookId = BookRequests.addId(user, "상세 볼 책", "저자");
@@ -33,7 +33,7 @@ class Lib04BookDetailTest extends AcceptanceTest {
 		assertThat(book.get("sessions").isArray()).isTrue();
 		assertThat(book.get("sessions")).isEmpty();
 		assertThat(book.get("highlightCount").asInt()).isZero();
-		assertThat(book.get("actionCount").asInt()).isZero();
+		assertThat(book.has("actionCount")).isFalse();
 		assertThat(book.has("lastReadAt")).isTrue();
 		assertThat(book.get("lastReadAt").isNull()).isTrue();
 		assertThat(book.get("createdAt").asString()).isEqualTo("2026-11-02T00:00:00Z");

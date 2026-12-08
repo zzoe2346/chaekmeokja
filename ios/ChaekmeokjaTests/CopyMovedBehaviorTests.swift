@@ -37,62 +37,6 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V12 (ACT-02 V19) ActionSuggestModel.title \"이번 독서 문장으로 해볼 것\", \"오늘 먹은 문장으로\"가 소스와 카탈로그에 0번 / 503 → screenTitle \"제안을 만들지 못했어요\" / 제안 3개 → 늘 같은 제목. 대조군: X(role: .close)는 분기 밖, .actionSuggestSkip은 .unavailable 분기에도 있음"
-    )
-    func suggestTitleTellsWhatHappened() async throws {
-        #expect(ActionSuggestModel.title == "이번 독서 문장으로 해볼 것")
-        let symbols = try MovedCopy.symbolValues()
-        var oldTitle = 0
-        for file in try MovedCopy.swiftFiles(in: "Chaekmeokja") {
-            oldTitle += MovedCopy.shownCount(of: "오늘 먹은 문장으로", in: try MovedCopy.code(file), symbols: symbols)
-        }
-        #expect(oldTitle == 0)
-        #expect(try MovedCopy.catalogKeys(containing: "오늘 먹은 문장으로").isEmpty)
-        // 대조군: 같은 셈이 새 제목은 찾는다.
-        #expect(try MovedCopy.catalogKeys(containing: "이번 독서 문장으로 해볼 것").count >= 1)
-
-        let failed = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.unavailable))
-        try #require(failed.model.phase == .unavailable)
-        #expect(failed.model.cards.isEmpty)
-        #expect(failed.model.screenTitle == "제안을 만들지 못했어요")
-
-        let proposed = await ActionSuggestHarness.loaded(.success(ActionSuggestFixtures.proposed(slots: [1, 2, 3])))
-        try #require(proposed.model.phase == .proposed)
-        #expect(proposed.model.cards.count == 3)
-        #expect(proposed.model.screenTitle == "이번 독서 문장으로 해볼 것")
-
-        let view = try MovedCopy.code("Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
-        #expect(MovedCopy.count(of: "screenTitle", in: view) >= 1)
-
-        #expect(MovedCopy.count(of: "role: .close", in: view) == 1)
-        let closeHeads = MovedCopy.enclosingHeads(ofFirstLineContaining: "role: .close", in: view)
-        try #require(!closeHeads.isEmpty, "role: .close 줄 없음")
-        #expect(closeHeads.filter(MovedCopy.isBranchHead).isEmpty, "X를 감싼 분기: \(closeHeads)")
-
-        let skipHeads = MovedCopy.enclosingHeadsOfEveryLine(
-            containing: "String(localized: .actionSuggestSkip)", in: view)
-        #expect(skipHeads.count >= 1)
-        #expect(
-            skipHeads.contains { heads in
-                heads.contains { MovedCopy.isBranchHead($0) && $0.contains(".unavailable") }
-            },
-            "건너뛰기를 감싼 줄: \(skipHeads)")
-
-        // 대조군: 감싼 줄 찾기가 상태 분기 안의 X를 잡는다.
-        let gated = """
-                .toolbar {
-                    if model.phase == .proposed {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { model.close() }
-                        }
-                    }
-                }
-            """
-        let gatedHeads = MovedCopy.enclosingHeads(ofFirstLineContaining: "role: .close", in: gated)
-        #expect(gatedHeads.contains(where: MovedCopy.isBranchHead))
-    }
-
-    @Test(
         "SEO-161 V14 (SET-05 V26) DeleteReasonView: .accountDeleteCancel이 .cancellationAction에 1번(모두 2번, 알림 role: .cancel 1번), .accountDeleteContinue가 safeAreaBar 안 dsPrimary(fullWidth: true), Text(.accountDeleteAfterDeleteBody) 1번 / 알림 제목 .accountDeleteConfirmTitle, 본문 \"되돌릴 수 없어요\", .accountDeleteConfirmDelete role: .destructive"
     )
     func deleteReasonUsesToolbarCancelAndBottomBar() async throws {

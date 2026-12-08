@@ -27,7 +27,6 @@ struct ScreenCatalogTests {
             (.library, .failed),
             (.reading, .photoLimit),
             (.bookAdd, .duplicate),
-            (.actions, .deletedToast),
         ]
         for (screen, state) in expected {
             #expect(

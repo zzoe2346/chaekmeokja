@@ -64,61 +64,21 @@ struct EmptyAndLargeTextTests {
 
     @Test(
         """
-        MY-06 V15 해보기 탭 큰 제목: ActionListView.swift에 .tabTitle( 1번, 목록(List)이 아니라 \
-        빈 상태·불러오는 중도 담는 뷰 위. 대조군: 서재·내 문장도 .tabTitle( 1번 이상
-        """
-    )
-    func actionTabTitleObjectCoversEveryPhase() throws {
-        let actions = try Self.sourceWithoutComments(at: Self.actionListView)
-        #expect(Self.count(of: ".tabTitle(", in: actions) == 1)
-
-        let head = try #require(Self.chainHead(ofModifier: ".tabTitle(", in: actions))
-        #expect(!head.hasPrefix("List"), "tabTitle이 걸린 식: \(head)")
-        if let firstLine = Self.firstLine(ofViewProperty: head, in: actions) {
-            #expect(!firstLine.hasPrefix("List"), "\(head)의 첫 줄: \(firstLine)")
-        }
-
-        // 대조군: 서재와 내 문장이 같은 방식으로 그린다.
-        let library = try Self.sourceWithoutComments(at: Self.libraryView)
-        let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
-        #expect(Self.count(of: ".tabTitle(", in: library) >= 1)
-        #expect(Self.count(of: ".tabTitle(", in: sentences) >= 1)
-
-        // 대조군: 같은 머리 찾기가 목록에 건 것을 잡는다.
-        let onList = """
-                List {
-                    Text("줄")
-                }
-                .refreshable { await load() }
-                .tabTitle(title)
-            """
-        #expect(Self.chainHead(ofModifier: ".tabTitle(", in: onList) == "List {")
-    }
-
-    @Test(
-        """
         MY-01 V18 MySentencesView.swift 정렬 줄과 해보기 줄 부품 DSActionRow.swift 메타 줄에 ViewThatFits 1번 이상씩. \
         대조군: 두 파일에 isAccessibilitySize로 가르는 분기 0번
         """
     )
     func sortAndMetaRowsFitByWidth() throws {
         let sentences = try Self.sourceWithoutComments(at: Self.mySentencesView)
-        // 해보기 탭의 메타 줄은 공용 부품 `DSActionRow`가 그린다(SEO-203).
-        let actions = try Self.sourceWithoutComments(at: Self.actionRow)
 
         #expect(Self.count(of: "ViewThatFits", in: sentences) >= 1)
-        #expect(Self.count(of: "ViewThatFits", in: actions) >= 1)
-
         #expect(Self.count(of: "isAccessibilitySize", in: sentences) == 0)
-        #expect(Self.count(of: "isAccessibilitySize", in: actions) == 0)
     }
 
     // MARK: - 소스 읽기
 
     private static let libraryView = "Chaekmeokja/Features/Shelf/ShelfView.swift"
     private static let mySentencesView = "Chaekmeokja/Features/MySentences/MySentencesView.swift"
-    private static let actionListView = "Chaekmeokja/Features/Actions/ActionListView.swift"
-    private static let actionRow = "Packages/DesignSystem/Sources/DesignSystem/Components/DSActionRow.swift"
 
     private static var iosRoot: URL {
         URL(fileURLWithPath: #filePath)

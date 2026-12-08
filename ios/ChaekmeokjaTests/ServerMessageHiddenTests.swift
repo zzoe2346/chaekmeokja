@@ -40,31 +40,6 @@ struct ServerMessageHiddenTests {
     }
 
     @Test(
-        "SEO-174 V6 해보기 상세 문구 고치기 PATCH 422 VALIDATION_FAILED, 서버 문구 → editError 입력한 내용을 확인해 주세요, 입력 그대로 / 대조군: 표에 없는 코드 → 잠시 뒤에 다시 해 주세요"
-    )
-    func actionDetailEditError() async throws {
-        for (error, expected) in Self.cases {
-            let api = FakeActionsAPI(
-                todo: [],
-                updates: [.failure(error)],
-                details: [.success(ActionListFixtures.todo("act_1", content: "오늘 2분만 읽기"))]
-            )
-            let harness = ActionDetailHarness(actionsAPI: api)
-            await harness.model.onAppear()
-            harness.model.startEditing()
-            harness.model.editText = "새 문구"
-
-            await harness.model.saveEdit()
-
-            #expect(api.updateCalls.count == 1)
-            #expect(harness.model.editError == expected)
-            #expect(harness.model.editError != Self.serverText)
-            #expect(harness.model.isEditing == true)
-            #expect(harness.model.editText == "새 문구")
-        }
-    }
-
-    @Test(
         "SEO-174 V7 책 상세 고치기 PATCH 422 VALIDATION_FAILED, 서버 문구 → editError 입력한 내용을 확인해 주세요, 시트 그대로 / 대조군: 표에 없는 코드 → 잠시 뒤에 다시 해 주세요"
     )
     func bookDetailEditError() async throws {

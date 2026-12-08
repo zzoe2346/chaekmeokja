@@ -10,12 +10,12 @@ extension DataStore {
         highlights[id]
     }
 
-    /// 문장 상세. 상세를 받은 적 없거나 지웠으면 nil. 해보기 줄의 상태와 문구는 받은 해보기에서 읽는다.
+    /// 문장 상세. 상세를 받은 적 없거나 지웠으면 nil.
     func highlightDetail(id: String) -> HighlightDetail? {
         guard let highlight = highlights[id], let extras = highlightExtras[id] else { return nil }
         return HighlightDetail(
             id: highlight.id, text: highlight.text, page: highlight.page, savedAt: highlight.savedAt,
-            book: highlight.book, photoId: extras.photoId, actions: overlayActions(extras.actions),
+            book: highlight.book, photoId: extras.photoId,
             feeling: extras.feeling)
     }
 
@@ -160,7 +160,7 @@ extension DataStore {
             id: detail.id, text: detail.text, page: detail.page, savedAt: detail.savedAt, book: detail.book,
             feeling: detail.feeling.map { HighlightFeelingBrief(rating: $0.rating, emotions: $0.emotions) })
         highlightExtras[detail.id] = HighlightExtras(
-            photoId: detail.photoId, actions: detail.actions, feeling: detail.feeling)
+            photoId: detail.photoId, feeling: detail.feeling)
     }
 
     private func remove(id: String) {

@@ -14,8 +14,8 @@ struct MainTabTests {
         await harness.model.start()
         try #require(harness.model.state == .main)
 
-        #expect(MainTab.allCases == [.home, .library, .highlights, .actions, .stats])
-        #expect(MainTab.allCases.map(\.title) == ["홈", "서재", "문장", "해보기", "기록"])
+        #expect(MainTab.allCases == [.home, .library, .highlights, .stats])
+        #expect(MainTab.allCases.map(\.title) == ["홈", "서재", "문장", "기록"])
         #expect(harness.model.selectedTab == .home)
     }
 }

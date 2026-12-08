@@ -22,8 +22,8 @@ class AppConfigApiTest {
 		{
 		  "agreements": { "termsVersion": "2026-10-01", "privacyVersion": "2026-10-01" },
 		  "policies": {
-		    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3, "maxActionSuggestions": 3, "maxRegenerations": 1,
-		    "manualTextMaxLength": 1000, "actionContentMaxLength": 200, "actionRestoreSeconds": 600,
+		    "maxPhotosPerSession": 50, "blurWarnBelow": 0.3,
+		    "manualTextMaxLength": 1000,
 		    "reviewPollMs": 2000, "localPhotoCacheDays": 30, "localPhotoCacheMB": 500,
 		    "loadingIndicatorDelayMs": 1000,
 		    "reviewTimeStepMinutes": 30, "deletionReasonMaxLength": 200,

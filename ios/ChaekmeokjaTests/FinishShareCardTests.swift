@@ -17,7 +17,7 @@ struct FinishShareCardTests {
     private static func book() -> BookDetail {
         BookDetail(
             id: "bk_share", title: "공유할 책", author: "가짜 저자", status: .finished, highlightCount: 27,
-            actionCount: 9, sessionTotal: 12,
+            sessionTotal: 12,
             sessions: [
                 BookSession(
                     id: "se_old", startedAt: startedAt.addingTimeInterval(-86_400 * 3),
@@ -26,14 +26,10 @@ struct FinishShareCardTests {
             ])
     }
 
-    /// 이번 독서: 3480초(58분), 사진 4장, 문장 5개, 해보기 둘.
-    private static func summary(readSeconds: Int = 3480, photoCount: Int = 4, savedCount: Int = 5, actions: Int = 2)
-        -> SessionSummary
-    {
+    /// 이번 독서: 3480초(58분), 사진 4장, 문장 5개.
+    private static func summary(readSeconds: Int = 3480, photoCount: Int = 4, savedCount: Int = 5) -> SessionSummary {
         SessionSummary(
-            readSeconds: readSeconds, photoCount: photoCount, savedCount: savedCount,
-            actions: (0..<actions).map { SessionSummaryAction(id: "act_\($0)", content: "해볼 것 \($0)") },
-            askNotification: false)
+            readSeconds: readSeconds, photoCount: photoCount, savedCount: savedCount, askNotification: false)
     }
 
     /// 방금 남긴 문장 5개, 저장 순서. 울림 3, 5, 없음, 4, 5.
@@ -65,7 +61,6 @@ struct FinishShareCardTests {
         #expect(data.readSeconds == 3480)
         #expect(data.photoCount == 4)
         #expect(data.savedCount == 5)
-        #expect(data.actions == ["해볼 것 0", "해볼 것 1"])
         #expect(data.date == Self.startedAt)
         #expect(
             data.sentences.map(\.text) == ["먼저 남긴 울림 5", "나중에 남긴 울림 5", "울림 4 문장", "첫 문장 울림 3", "울림 없는 문장"])
@@ -120,7 +115,7 @@ struct FinishShareCardTests {
             #expect(card.rating == nil, "\(style)")
             #expect(!card.hasQuote, "\(style)")
             #expect(card.focusText == expected[style], "\(style)")
-            #expect(card.stats.map(\.label) == ["읽은 시간", "찍은 쪽", "해볼 것"], "\(style)")
+            #expect(card.stats.map(\.label) == ["읽은 시간", "찍은 쪽"], "\(style)")
             for sentence in Self.sentences {
                 #expect(!card.allText.contains(sentence.text), "\(style): \(sentence.text)")
             }
@@ -159,8 +154,8 @@ struct FinishShareCardTests {
         let sparse = FinishShareCard(
             style: .s6, data: Self.data(summary: Self.summary(photoCount: 0, savedCount: 0), sentences: []),
             timeZone: Self.seoul)
-        #expect(sparse.stats.map(\.label) == ["읽은 시간", "해볼 것"])
-        #expect(sparse.stats.map(\.value) == ["58분", "2개"])
+        #expect(sparse.stats.map(\.label) == ["읽은 시간"])
+        #expect(sparse.stats.map(\.value) == ["58분"])
 
         let short = FinishShareCard(style: .s6, data: Self.data(summary: Self.summary(readSeconds: 180)))
         #expect(short.stats.first?.value == "3분")
@@ -171,7 +166,6 @@ struct FinishShareCardTests {
         // 대조군
         let full = FinishShareCard(style: .s6, data: Self.data())
         #expect(full.stats.count == FinishSharePolicy.maxStats)
-        #expect(!full.stats.map(\.label).contains("해볼 것"))
     }
 
     @Test(

@@ -153,29 +153,6 @@ struct SourceLineTests {
         #expect(sample.blocks(after: "HStack").count == 1)
     }
 
-    @Test("MY-07 V7 S18 출처 카드 page 132 → \"아주 작은 습관의 힘, 132쪽\"")
-    func actionDetailSourceCardUsesComma() async throws {
-        let api = FakeActionsAPI(
-            todo: [],
-            details: [
-                .success(
-                    ActionListFixtures.todo(
-                        "act_1",
-                        sources: [
-                            ActionListFixtures.source(
-                                highlightId: "hl_1", text: "작은 습관이 큰 차이를 만든다", page: 132,
-                                bookTitle: "아주 작은 습관의 힘")
-                        ]))
-            ]
-        )
-        let harness = ActionDetailHarness(id: "act_1", actionsAPI: api)
-
-        await harness.model.onAppear()
-
-        try #require(harness.model.sourceCards.count == 1)
-        #expect(harness.model.sourceCards[0].label == "아주 작은 습관의 힘, 132쪽")
-    }
-
     @Test("IOS-19 V8 서재 오늘의 문장 카드 page 132 → 출처 \"[책 제목], 132쪽\"")
     func libraryTodayCardSourceUsesComma() async throws {
         let directory = TestDirectory()

@@ -36,7 +36,6 @@ public struct Library: Sendable, Equatable, Codable {
     public struct Pending: Sendable, Equatable, Codable {
         public enum Kind: String, Sendable, Codable {
             case review
-            case action
             /// 앱이 모르는 종류. 서재를 통째로 못 읽는 일이 없게 둔다.
             case unknown
 
@@ -51,22 +50,19 @@ public struct Library: Sendable, Equatable, Codable {
         public var bookTitle: String
         public var endedAt: Date
         public var remainingPhotoCount: Int?
-        public var suggestionCount: Int?
 
         public init(
             sessionId: String,
             kind: Kind,
             bookTitle: String,
             endedAt: Date,
-            remainingPhotoCount: Int?,
-            suggestionCount: Int?
+            remainingPhotoCount: Int?
         ) {
             self.sessionId = sessionId
             self.kind = kind
             self.bookTitle = bookTitle
             self.endedAt = endedAt
             self.remainingPhotoCount = remainingPhotoCount
-            self.suggestionCount = suggestionCount
         }
 
         enum CodingKeys: String, CodingKey {
@@ -75,7 +71,6 @@ public struct Library: Sendable, Equatable, Codable {
             case bookTitle
             case endedAt
             case remainingPhotoCount
-            case suggestionCount
         }
     }
 

@@ -46,7 +46,7 @@ struct WrapProtoTests {
     )
     func confirmFinishes() async {
         let harness = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
         let model = harness.model
         let before = model.wrapHapticEvent
 
@@ -59,7 +59,7 @@ struct WrapProtoTests {
         #expect(harness.closes.notices == [nil])
 
         let asking = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions, askNotification: true),
+            summary: Fixtures.summary(savedCount: 5, askNotification: true),
             sentences: Self.allSentences)
         let askingBefore = asking.model.wrapHapticEvent
 
@@ -89,10 +89,10 @@ struct WrapProtoTests {
     )
     func noComparisonInWrapCopy() async {
         let harness = await SummaryWrapHarness.appeared(
-            summary: Fixtures.summary(savedCount: 5, actions: Fixtures.twoActions), sentences: Self.allSentences)
+            summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
         let model = harness.model
         let texts =
-            [model.wrapLeadText, model.levelsTitle, model.lifeTitle, model.wrapActionCountText]
+            [model.wrapLeadText, model.levelsTitle, model.lifeTitle, model.wrapSentenceCountText]
 
         // 대조군
         #expect(texts.count == 4)

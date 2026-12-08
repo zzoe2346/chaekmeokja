@@ -20,24 +20,18 @@
         case shelf
         /// 문장 탭(S12)
         case highlights
-        /// 해보기 탭(S14)
-        case actions
         /// 기록 탭. 이번 달 기록, 지난달은 빈 달
         case stats
         /// 책 상세(S15)
         case book
         /// 문장 상세(S13)
         case highlight
-        /// 해보기 상세(S18)
-        case action
         /// 설정(S17)
         case settings
         /// 계정 삭제 사유(SET-05)
         case accountDelete
         /// 복습 카드(S16)
         case reviewCard
-        /// 해보기 제안(S10)
-        case actionSuggest
         /// 독서 완료 요약(S11)
         case summary
         /// 독서 중

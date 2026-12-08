@@ -39,21 +39,6 @@ extension WarningCard {
     }
 }
 
-extension ActionCard {
-    init(
-        phrase: String, sourceSentence: String, isSelected: Bool?, onToggle: @escaping @MainActor () -> Void = {}
-    ) {
-        self.init(
-            header: "오늘 해볼 것",
-            phrase: phrase,
-            sourceSentences: [sourceSentence],
-            isSelected: isSelected,
-            copy: Copy(edit: "문구 고치기", selected: "선택됨", unselected: "선택 안 됨"),
-            onToggle: onToggle
-        )
-    }
-}
-
 extension SelectRow {
     init(
         sentences: [String],

@@ -133,8 +133,8 @@ public struct WarningCard: View {
     }
 }
 
-/// 경고 바탕(`warning-tint`) 상자. 안 내용은 쓰는 화면이 정한다.
-public struct DSWarningBox<Content: View>: View {
+/// 경고 바탕(`warning-tint`) 상자. 앱은 직접 쓰지 않고 `WarningCard`가 쓴다.
+struct DSWarningBox<Content: View>: View {
     public enum Size: Equatable, Sendable {
         /// 카드: 안쪽 여백 s4, 큰 모서리.
         case regular

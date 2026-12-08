@@ -8,8 +8,7 @@ struct SessionFlowView: View {
     let route: SessionRoute
 
     var body: some View {
-        // 단계가 바뀌면 겹쳐 흐려지며(크로스페이드) 바뀐다. 네 단계는 같은 배경이라 이음새가 없고,
-        // 되짚어 보기와 해보기 제안 사이의 울림 장만 검은 바탕이다(SEO-275).
+        // 단계가 바뀌면 겹쳐 흐려지며(크로스페이드) 바뀐다. 세 단계는 같은 배경이라 이음새가 없다.
         // 흐름은 앞으로만 가서 뒤로 가기는 없다.
         ZStack {
             step
@@ -60,19 +59,6 @@ struct SessionFlowView: View {
                             id: highlightId, rating: rating, emotions: [], memo: "")
                     },
                     recommendAPI: appModel.reviewRecommendAPI
-                )
-            )
-            .id(sessionId)
-        case .action(let sessionId):
-            ActionSuggestView(
-                model: ActionSuggestModel(
-                    sessionId: sessionId,
-                    suggestionAPI: appModel.actionSuggestionAPI,
-                    summaryAPI: appModel.sessionSummaryAPI,
-                    onRoute: { [appModel] next in appModel.routeSession(next) },
-                    onClose: { [appModel] notice in appModel.closeSession(notice: notice) },
-                    config: { [appModel] in appModel.config },
-                    asksFirst: appModel.actionAsksFirst
                 )
             )
             .id(sessionId)

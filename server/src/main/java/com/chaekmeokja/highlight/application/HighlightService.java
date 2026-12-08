@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
-import com.chaekmeokja.highlight.HighlightRef;
 import com.chaekmeokja.highlight.HighlightStamp;
 import com.chaekmeokja.highlight.HighlightText;
 import com.chaekmeokja.highlight.Highlights;
@@ -116,19 +115,6 @@ public class HighlightService implements Highlights {
 	@Transactional(readOnly = true)
 	public Optional<Long> firstConfirmedSessionId(long userId) {
 		return highlights.findFirstByUserIdAndReviewStatusOrderByIdAsc(userId, CONFIRMED).map(Highlight::sessionId);
-	}
-
-	@Override
-	@Transactional(readOnly = true)
-	public List<HighlightRef> refs(Collection<Long> highlightIds) {
-		if (highlightIds.isEmpty()) {
-			return List.of();
-		}
-		List<Highlight> rows = highlights.findAllById(highlightIds);
-		Map<Long, Integer> pages = pagesOf(rows);
-		return rows.stream()
-			.map(h -> new HighlightRef(h.id(), h.publicId(), h.shownText(), pages.get(h.imageId()), h.deleted()))
-			.toList();
 	}
 
 	private static SavedHighlight saved(Highlight h) {

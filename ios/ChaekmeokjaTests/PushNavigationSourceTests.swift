@@ -7,10 +7,9 @@ import Testing
 struct PushNavigationSourceTests {
     private static let features = "Chaekmeokja/Features/"
 
-    /// 탭 스택(서재·해보기·문장)과 복습 카드 시트의 스택.
+    /// 탭 스택(서재·문장)과 복습 카드 시트의 스택.
     private static let tabStacks = [
         "Library/LibraryView.swift",
-        "Actions/ActionListView.swift",
         "MySentences/MySentencesView.swift",
         "ReviewCard/ReviewCardView.swift",
     ]
@@ -18,7 +17,6 @@ struct PushNavigationSourceTests {
     /// `AppRoute`가 쌓는 상세 화면(파일, 화면 이름).
     private static let routeScreens: [(file: String, name: String)] = [
         ("HighlightDetail/HighlightDetailView.swift", "HighlightDetailView"),
-        ("ActionDetail/ActionDetailView.swift", "ActionDetailView"),
         ("BookDetail/BookDetailView.swift", "BookDetailView"),
         ("Settings/SettingsView.swift", "SettingsView"),
         ("AccountDelete/DeleteReasonView.swift", "DeleteReasonView"),
@@ -29,12 +27,10 @@ struct PushNavigationSourceTests {
     /// 탭·시트 스택에 놓이고 불러오는 중 → 내용으로 바뀌는 화면.
     private static let phaseScreens = [
         "HighlightDetail/HighlightDetailView.swift",
-        "ActionDetail/ActionDetailView.swift",
         "BookDetail/BookDetailView.swift",
         "Settings/SettingsView.swift",
         "AccountDelete/DeleteReasonView.swift",
         "MySentences/MySentencesView.swift",
-        "Actions/ActionListView.swift",
         "Library/LibraryView.swift",
         "ReviewCard/ReviewCardView.swift",
     ]
@@ -59,10 +55,6 @@ struct PushNavigationSourceTests {
             }
             #expect(places == [Self.routeDestination], "\(screen.name): \(places)")
         }
-
-        // 대조군: 같은 셈이 다른 화면 파일 안의 화면 만들기를 찾는다.
-        let bookDetail = DSSource.codeWithoutStrings(try Self.source("BookDetail/BookDetailView.swift"))
-        #expect(DSSource.callCount(of: "ActionListView", in: bookDetail) >= 1)
     }
 
     @Test(
@@ -111,7 +103,7 @@ struct PushNavigationSourceTests {
 
         // 대조군: 이미 옮긴 화면.
         for file in [
-            "Review/ReviewView.swift", "ActionSuggest/ActionSuggestView.swift", "Summary/SummaryView.swift",
+            "Review/ReviewView.swift", "Summary/SummaryView.swift",
         ] {
             #expect(DSSource.count(of: ".dsPhaseTransition(", in: try Self.code(file)) >= 1, "\(file)")
         }

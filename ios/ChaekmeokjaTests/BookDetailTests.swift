@@ -8,12 +8,11 @@ import Testing
 @MainActor
 struct BookDetailTests {
     private typealias Fixtures = BookDetailFixtures
-    private typealias Actions = ActionListFixtures
 
     @Test(
-        "LIB-04 V20 책 상세 열기 → GET /books/{id} 1번, GET /highlights?bookId=…&limit=3 1번, GET /actions?bookId=…&status=todo&limit=3 1번, status=done&limit=3 1번"
+        "LIB-04 V20 책 상세 열기 → GET /books/{id} 1번, GET /highlights?bookId=…&limit=3 1번"
     )
-    func opensWithFourRequests() async throws {
+    func opensWithTwoRequests() async throws {
         let harness = BookDetailHarness(
             id: "bk_1",
             bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(id: "bk_1")))
@@ -24,17 +23,6 @@ struct BookDetailTests {
         #expect(harness.bookDetailAPI.calls == ["bk_1"])
         #expect(
             harness.highlightsAPI.calls == [BookHighlightListCall(bookId: "bk_1", query: nil, cursor: nil, limit: 3)])
-        #expect(
-            harness.actionsAPI.listCalls(.todo) == [
-                ActionListCall(status: .todo, bookId: "bk_1", cursor: nil, limit: 3)
-            ]
-        )
-        #expect(
-            harness.actionsAPI.listCalls(.done) == [
-                ActionListCall(status: .done, bookId: "bk_1", cursor: nil, limit: 3)
-            ]
-        )
-        #expect(harness.actionsAPI.listCalls.count == 2)
         #expect(harness.model.phase == .loaded)
     }
 
@@ -204,76 +192,16 @@ struct BookDetailTests {
         #expect(none.model.allHighlightsText == nil)
     }
 
-    @Test(
-        "LIB-04 V24 해볼 것 2개, 해본 것 3개, actionCount 5 → 줄 3개(해볼 것 2, 해본 것 1 순), \"해보기 5개 모두 보기\", 누르면 목록이 bookId로 부름. 줄을 누름 → .action(id) / actionCount 0 → 칸 없음"
-    )
-    func actionRowsAndShowAll() async throws {
-        let actionsAPI = FakeActionsAPI(
-            todo: [
-                .success(
-                    Fixtures.actionPage(
-                        [
-                            Actions.todo("act_1", content: "오늘 2분만 읽기"),
-                            Actions.todo("act_2", content: "책상 위를 비우기"),
-                        ], todo: 2, done: 3))
-            ],
-            done: [
-                .success(
-                    Fixtures.actionPage(
-                        [
-                            Actions.done("done_1", content: "산책하며 생각하기"),
-                            Actions.done("done_2", content: "물 한 잔 마시기"),
-                            Actions.done("done_3", content: "일기 쓰기"),
-                        ], todo: 2, done: 3))
-            ]
-        )
-        let harness = BookDetailHarness(
-            id: "bk_1",
-            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(id: "bk_1", actionCount: 5))),
-            actionsAPI: actionsAPI
-        )
-        await harness.model.onAppear()
-
-        #expect(harness.model.showsActions)
-        let rows = harness.model.actionRows
-        #expect(rows.map(\.id) == ["act_1", "act_2", "done_1"])
-        #expect(rows.map(\.content) == ["오늘 2분만 읽기", "책상 위를 비우기", "산책하며 생각하기"])
-        #expect(rows.map(\.statusText) == ["해볼 것", "해볼 것", "해본 것"])
-        #expect(harness.model.allActionsText == "해보기 5개 모두 보기")
-
-        // 줄을 누름 → S18
-        harness.model.selectAction(id: "done_1")
-        #expect(harness.recorder.routes.last == AppRoute.action("done_1"))
-
-        // 모두 보기가 여는 해보기 목록: 이 책으로 거른 채 부른다
-        let listAPI = FakeActionsAPI(todo: [.success(Actions.page(Actions.todos(from: 1, count: 2), todo: 2, done: 3))])
-        let list = ActionListHarness(actionsAPI: listAPI, bookId: "bk_1")
-        await list.model.appear()
-        let firstCall = try #require(listAPI.listCalls(.todo).first)
-        #expect(firstCall.bookId == "bk_1")
-
-        // 대조군: 해보기 0개 → 칸 없음
-        let none = BookDetailHarness(
-            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(actionCount: 0)))
-        )
-        await none.model.onAppear()
-
-        #expect(none.model.phase == .loaded)
-        #expect(!none.model.showsActions)
-        #expect(none.model.actionRows.isEmpty)
-        #expect(none.model.allActionsText == nil)
-    }
-
-    @Test("QA1-10 문장 0개, 해보기 0개 → 빈 안내 한 줄. 대조군: 문장이 있으면 안내 없음")
-    func emptyHintWhenNoHighlightsAndActions() async throws {
+    @Test("QA1-10 문장 0개 → 빈 안내 한 줄. 대조군: 문장이 있으면 안내 없음")
+    func emptyHintWhenNoHighlights() async throws {
         let empty = BookDetailHarness(
-            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(highlightCount: 0, actionCount: 0))),
+            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(highlightCount: 0))),
             highlightsAPI: FakeBookHighlightsAPI(.success(Fixtures.highlightPage([])))
         )
         await empty.model.onAppear()
 
         #expect(empty.model.phase == .loaded)
-        #expect(empty.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장과 해보기가 여기에 모여요")
+        #expect(empty.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장이 여기에 모여요")
 
         // 대조군: 문장이 있으면 칸이 보이므로 안내는 없다
         let withHighlights = BookDetailHarness(
@@ -319,47 +247,4 @@ struct BookDetailTests {
         #expect(found.model.failureMessage == nil)
     }
 
-    @Test("LIB-04 V30 S18로 갔다가 돌아옴 → 해보기 두 요청을 1번씩 더")
-    func reloadsActionsAfterReturningFromActionDetail() async throws {
-        let actionsAPI = FakeActionsAPI(
-            todo: [
-                .success(Fixtures.actionPage([Actions.todo("act_1", content: "오늘 2분만 읽기")], todo: 1, done: 0)),
-                .success(Fixtures.actionPage([], todo: 0, done: 1)),
-            ],
-            done: [
-                .success(Fixtures.actionPage([], todo: 1, done: 0)),
-                .success(Fixtures.actionPage([Actions.done("act_1", content: "오늘 2분만 읽기")], todo: 0, done: 1)),
-            ]
-        )
-        let harness = BookDetailHarness(
-            id: "bk_1",
-            bookDetailAPI: FakeBookDetailAPI(.success(Fixtures.book(id: "bk_1", actionCount: 1))),
-            actionsAPI: actionsAPI
-        )
-        await harness.model.onAppear()
-
-        #expect(harness.model.actionRows.map(\.statusText) == ["해볼 것"])
-
-        harness.model.selectAction(id: "act_1")
-        #expect(harness.recorder.routes.last == AppRoute.action("act_1"))
-
-        await harness.model.returnedFromAction()
-
-        #expect(
-            actionsAPI.listCalls(.todo) == [
-                ActionListCall(status: .todo, bookId: "bk_1", cursor: nil, limit: 3),
-                ActionListCall(status: .todo, bookId: "bk_1", cursor: nil, limit: 3),
-            ])
-        #expect(
-            actionsAPI.listCalls(.done) == [
-                ActionListCall(status: .done, bookId: "bk_1", cursor: nil, limit: 3),
-                ActionListCall(status: .done, bookId: "bk_1", cursor: nil, limit: 3),
-            ])
-        // 책과 문장은 다시 부르지 않는다
-        #expect(harness.bookDetailAPI.calls.count == 1)
-        #expect(harness.highlightsAPI.calls.count == 1)
-        // 새로 받은 해보기를 그린다
-        #expect(harness.model.actionRows.map(\.id) == ["act_1"])
-        #expect(harness.model.actionRows.map(\.statusText) == ["해본 것"])
-    }
 }

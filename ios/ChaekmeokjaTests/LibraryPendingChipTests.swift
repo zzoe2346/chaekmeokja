@@ -36,22 +36,6 @@ struct LibraryPendingChipTests {
         #expect(harness.model.chipText(for: Self.review(remaining: nil)) == "마치기만 남음")
     }
 
-    @Test("LIB-09 V4 pending action suggestionCount 3 → 칩 \"제안 3개\"")
-    func actionChipUnchanged() {
-        let harness = Self.harness()
-        defer { harness.directory.tearDown() }
-
-        let action = Library.Pending(
-            sessionId: "ses_2",
-            kind: .action,
-            bookTitle: "데미안",
-            endedAt: LibraryFixtures.date("2026-11-07T12:00:00Z"),
-            remainingPhotoCount: nil,
-            suggestionCount: 3
-        )
-        #expect(harness.model.chipText(for: action) == "제안 3개")
-    }
-
     // MARK: - 도우미
 
     private struct Harness {
@@ -74,8 +58,7 @@ struct LibraryPendingChipTests {
             kind: .review,
             bookTitle: "아주 작은 습관의 힘",
             endedAt: LibraryFixtures.date("2026-11-08T00:30:00Z"),
-            remainingPhotoCount: remaining,
-            suggestionCount: nil
+            remainingPhotoCount: remaining
         )
     }
 

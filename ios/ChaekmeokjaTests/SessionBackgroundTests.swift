@@ -25,9 +25,7 @@ struct SessionBackgroundTests {
         #expect(Self.count(of: fill, in: review) >= 1, "ReviewView가 화면을 채우지 않는다")
 
         // 대조군: 같은 셈이 이미 배경을 깐 S10·S11에서는 잡는다.
-        let actionSuggest = try Self.source(of: "Chaekmeokja/Features/ActionSuggest/ActionSuggestView.swift")
         let summary = try Self.source(of: "Chaekmeokja/Features/Summary/SummaryView.swift")
-        #expect(Self.count(of: background, in: actionSuggest) >= 1, "ActionSuggestView 대조군")
         #expect(Self.count(of: background, in: summary) >= 1, "SummaryView 대조군")
     }
 

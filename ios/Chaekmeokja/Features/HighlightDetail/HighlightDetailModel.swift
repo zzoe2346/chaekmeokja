@@ -21,12 +21,6 @@ final class HighlightDetailModel {
         case delete
     }
 
-    struct ActionRow: Equatable, Identifiable {
-        let id: String
-        let content: String
-        let isDone: Bool
-    }
-
     struct SimilarRow: Equatable, Identifiable {
         let id: String
         let text: String
@@ -96,7 +90,6 @@ final class HighlightDetailModel {
     static var deleteConfirmTitle: String { String(localized: .highlightDeleteConfirmTitle) }
     static var deleteConfirmMessage: String { String(localized: .highlightDeleteConfirmMessage) }
     private let openHighlight: @MainActor (HighlightRoute) -> Void
-    private let onSelectAction: (@MainActor (String) -> Void)?
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
 
@@ -105,12 +98,10 @@ final class HighlightDetailModel {
 
     /// - Parameters:
     ///   - openHighlight: 연관 있는 문장을 누를 때. 부르는 쪽 스택에 S13을 쌓는다.
-    ///   - onSelectAction: 해보기 줄을 누를 때(해보기 `id`). nil이면 누를 수 없다.
     init(
         id: String,
         store: DataStore,
         openHighlight: @escaping @MainActor (HighlightRoute) -> Void = { _ in },
-        onSelectAction: (@MainActor (String) -> Void)? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
         photoLoader: PhotoImageLoader? = nil,
@@ -127,7 +118,6 @@ final class HighlightDetailModel {
         self.photosAPI = photosAPI
         self.onDismiss = onDismiss
         self.openHighlight = openHighlight
-        self.onSelectAction = onSelectAction
         self.now = now
         self.timeZone = timeZone
         // 앞서 받은 상세가 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 조용히 새로 받는다.
@@ -172,10 +162,6 @@ final class HighlightDetailModel {
         [String(localized: .highlightPageHintEmpty), String(localized: .highlightPageHintSamePhoto)]
     }
 
-    var actions: [ActionRow] {
-        (detail?.actions ?? []).map { ActionRow(id: $0.id, content: $0.content, isDone: $0.isDone) }
-    }
-
     var similar: [SimilarRow] {
         let bookId = detail?.book?.id
         // 다른 화면에서 고치거나 지웠으면 `DataStore`의 값을 따른다(다시 받지 않는다).
@@ -185,8 +171,6 @@ final class HighlightDetailModel {
                 source: Self.similarSource(item, currentBookId: bookId))
         }
     }
-
-    var canSelectAction: Bool { onSelectAction != nil }
 
     /// "저장"이 켜지는지. 요청 중이 아니고, 앞뒤 공백을 지운 글이 1자 이상·상한(Character) 이하이고,
     /// 쪽수 줄이 있으면 쪽수가 빈 글 또는 1~9999이며, 글이나 쪽수 중 하나가 지금과 다를 때.
@@ -451,10 +435,6 @@ final class HighlightDetailModel {
             DSMotion.perform { isRemoving = false }
             deleteError = ErrorText.message(for: error, failed: .delete)
         }
-    }
-
-    func selectAction(id: String) {
-        onSelectAction?(id)
     }
 
     func selectSimilar(id: String) {

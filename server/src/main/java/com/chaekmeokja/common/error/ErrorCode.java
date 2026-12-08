@@ -37,18 +37,10 @@ public enum ErrorCode {
 	UPLOAD_NOT_FOUND(HttpStatus.CONFLICT, "사진이 올라가지 않았어요. 다시 올려 주세요"),
 	/** 분석 중인 사진이 남음. 앱: 진행 표시를 보여 주고 기다림 */
 	REVIEW_NOT_READY(HttpStatus.CONFLICT, "아직 사진을 읽고 있어요"),
-	/** 남긴 문장 없이 해보기 요청. 앱: 완료 요약으로 */
-	NO_HIGHLIGHTS(HttpStatus.CONFLICT, "남긴 문장이 없어요"),
-	/** 다시 제안 한도 초과. 앱: 버튼 비활성(P-ACT-02) */
-	REGENERATE_LIMIT(HttpStatus.CONFLICT, "다시 제안을 다 썼어요"),
 	/** 허용되지 않는 상태 전이. 앱: 리소스를 다시 불러옴 */
 	INVALID_STATE(HttpStatus.CONFLICT, "지금은 할 수 없어요. 새로고침해 주세요"),
 	/** 같은 {@code Idempotency-Key} 요청을 아직 처리 중. 앱: 잠시 뒤 같은 키로 다시 보냄(ADR 0010) */
 	IDEMPOTENCY_IN_PROGRESS(HttpStatus.CONFLICT, "요청을 처리하고 있어요. 잠시 뒤 다시 시도해 주세요"),
-	/** 이 세션의 해보기 제안을 만드는 중. 앱: 잠시 뒤 다시 불러 만들어진 제안을 받음(ADR 0014) */
-	SUGGESTION_IN_PROGRESS(HttpStatus.CONFLICT, "해볼 것을 고르고 있어요"),
-	/** 삭제 복구 시간이 지남. 앱: 실행 취소 숨김 */
-	RESTORE_EXPIRED(HttpStatus.GONE, "되돌릴 수 있는 시간이 지났어요"),
 	/** 사진 크기 한도 초과. 앱: 다시 압축해 올림 */
 	PHOTO_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "사진이 너무 커요"),
 	/** 문장 범위가 틀림·겹침. 앱: 되짚어 보기를 다시 불러옴 */
@@ -59,8 +51,6 @@ public enum ErrorCode {
 	IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "요청을 처리하지 못했어요"),
 	/** 요청 제한. 앱: {@code Retry-After} 후 재시도 */
 	RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 많아요. 잠시 뒤 다시 시도해 주세요"),
-	/** LLM 실패·시간 초과. 앱: 완료 요약으로 넘김(ACT-04) */
-	ACTION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 해볼 것을 고르지 못했어요"),
 	/** AI 교정 LLM 실패·시간 초과. 앱: "지금은 고치지 못했어요", 직접 고치기는 그대로 가능(MY-05) */
 	AI_CORRECTION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 고치지 못했어요"),
 	/** 책 찾기(카카오)를 못 씀: 키 없음, 카카오 오류·시간 초과. 앱: 직접 입력 칸을 보인다 */

@@ -54,7 +54,7 @@ struct SummaryEndSheetDismissOrderTests {
     )
     func savesOnceWhenPathsOverlap() async throws {
         // 밀어 닫기: PATCH를 붙잡아 두 경로가 겹치게 한다.
-        let swipeGate = ActionGate()
+        let swipeGate = ReplyGate()
         let swipe = await SummaryFeelingHarness.appeared(
             summary: Fixtures.summary(savedCount: 2, askNotification: true),
             settings: [.success(SummaryNotifyFixtures.settings(), gate: swipeGate)])
@@ -62,13 +62,13 @@ struct SummaryEndSheetDismissOrderTests {
 
         swipe.model.endSheetDidDismiss()
         let swipeDismissing = Task { await swipe.model.dismissEndSheet() }
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(swipe.settingsAPI.calls.count == 1)
 
         swipeGate.open()
         await swipeDismissing.value
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(swipe.settingsAPI.calls == [Fixtures.askedOnlyChange])
         #expect(swipe.closes.notices == [nil])
@@ -79,30 +79,30 @@ struct SummaryEndSheetDismissOrderTests {
         button.model.confirm()
 
         await button.model.dismissEndSheet()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
         button.model.endSheetDidDismiss()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(button.settingsAPI.calls == [Fixtures.askedOnlyChange])
         #expect(button.closes.notices == [nil])
 
         // 대조군: 닫기 버튼의 PATCH 응답 전에 시트가 다 내려가 닫힘 알림이 옴.
-        let earlyGate = ActionGate()
+        let earlyGate = ReplyGate()
         let early = await SummaryFeelingHarness.appeared(
             summary: Fixtures.summary(savedCount: 2, askNotification: true),
             settings: [.success(SummaryNotifyFixtures.settings(), gate: earlyGate)])
         early.model.confirm()
 
         let earlyDismissing = Task { await early.model.dismissEndSheet() }
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
         early.model.endSheetDidDismiss()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(early.settingsAPI.calls.count == 1)
 
         earlyGate.open()
         await earlyDismissing.value
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(early.settingsAPI.calls == [Fixtures.askedOnlyChange])
         #expect(early.closes.notices == [nil])
@@ -123,7 +123,7 @@ struct SummaryEndSheetDismissOrderTests {
         #expect(swipe.closes.notices == [nil])
 
         await swipe.model.dismissEndSheet()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(swipe.closes.notices == [nil])
         #expect(swipe.settingsAPI.calls == [Fixtures.askedOnlyChange])
@@ -134,7 +134,7 @@ struct SummaryEndSheetDismissOrderTests {
         button.model.confirm()
 
         await button.model.dismissEndSheet()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
 
         #expect(button.closes.notices.isEmpty)
 
@@ -147,6 +147,6 @@ struct SummaryEndSheetDismissOrderTests {
     private func swipeDismiss(_ model: SummaryModel) async {
         model.endSheetDidDismiss()
         await model.dismissEndSheet()
-        await ActionSuggestWaiting.settle()
+        await AsyncWaiting.settle()
     }
 }

@@ -96,7 +96,7 @@
 
         // MARK: 결산 공유
 
-        /// 가짜 결산 조건(표지 그림, 남긴 문장 수, 해보기, 독서 시간).
+        /// 가짜 결산 조건(표지 그림, 남긴 문장 수, 독서 시간).
         var shareOptions = FinishShareFakeOptions()
         /// 열린 공유 시트. 실제 결산과 같은 시트다.
         private(set) var share: FinishShareModel?
@@ -291,7 +291,6 @@
                             Text("1개").tag(FinishShareFakeOptions.Sentences.one)
                             Text("여러 개 (긴 문장 포함)").tag(FinishShareFakeOptions.Sentences.many)
                         }
-                        Toggle("해보기 있음", isOn: $model.shareOptions.hasActions)
                         Picker("독서 시간", selection: $model.shareOptions.readLength) {
                             Text("3분").tag(FinishShareFakeOptions.ReadLength.short)
                             Text("58분").tag(FinishShareFakeOptions.ReadLength.standard)

@@ -10,9 +10,6 @@ struct TermsWordingTests {
     func fourKeysHaveNewValues() throws {
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["library.today.accessibilityHint"] == ["오늘의 문장을 열어요"])
-        #expect(catalog.koValues["actionSuggest.title"] == ["이번 독서 문장으로 해볼 것"])
-        #expect(catalog.koValues["actionList.emptyDetail"] == ["독서를 마치면 남긴 문장으로 해볼 것을 제안해 드려요"])
-        #expect(catalog.koValues["guide.branch.body"] == ["한 문장이 해볼 것이 되고,\n다시 꺼내 볼 문장이 돼요"])
     }
 
     @Test(
@@ -25,29 +22,6 @@ struct TermsWordingTests {
             let found = allValues.filter { $0.contains(word) }
             #expect(found.isEmpty, "\(word): \(found)")
         }
-
-        // 대조군: 같은 읽기로 기존 "해볼 것"·"해본 것" 값 15개를 찾는다.
-        let kept: [String: String] = [
-            "actionDetail.deleteBody": "해볼 것과 해본 것 목록에서 빠져요",
-            "actionDetail.editField": "해볼 것",
-            "actionDetail.headerDone": "해본 것",
-            "actionDetail.headerTodo": "해볼 것",
-            "actionDetail.markTodo": "해볼 것으로 되돌리기",
-            "actionList.doneHeader": "해본 것 %lld개",
-            "actionList.doneSection": "해본 것",
-            "actionList.emptyTitle": "아직 해볼 것이 없어요",
-            "actionList.markDone": "해본 것으로 표시",
-            "actionList.markedDone": "해본 것으로 표시됨",
-            "actionList.todoHeader": "해볼 것 %lld개",
-            "actionSuggest.editField": "해볼 것",
-            "actionSuggest.pickGuide": "해볼 것을 골라 주세요. 여러 개 골라도 돼요",
-            "bookDetail.action.done": "해본 것",
-            "bookDetail.action.todo": "해볼 것",
-        ]
-        #expect(kept.count == 15)
-        for (key, value) in kept {
-            #expect(catalog.koValues[key] == [value], "\(key)")
-        }
     }
 
     @Test(
@@ -55,10 +29,6 @@ struct TermsWordingTests {
     )
     func termsTableNamesTodaySentence() throws {
         let table = try Self.termsTable()
-
-        // 대조군: 같은 읽기로 바뀌지 않는 줄을 찾는다.
-        let action = try Self.row(containing: "`action`", in: table)
-        #expect(Self.screenName(of: action) == "해보기")
 
         #expect(table.filter { $0.contains("복습, 오늘의 복습 문장") }.isEmpty)
         let reminder = try Self.row(containing: "`reminder`", in: table)
@@ -73,10 +43,6 @@ struct TermsWordingTests {
 
         let review = try Self.row(containing: "`review` (S08, REV)", in: table)
         #expect(Self.screenName(of: review) == "되짚어 보기")
-
-        let state = try Self.row(containing: "해본 것", in: table)
-        #expect(state.contains("해볼 것"), "\(state)")
-        #expect(state.contains("doneAt"), "\(state)")
     }
 
     // MARK: - 읽기

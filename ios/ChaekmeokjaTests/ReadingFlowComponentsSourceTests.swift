@@ -16,7 +16,7 @@ struct ReadingFlowComponentsSourceTests {
     )
     func bottomBarsUseDSBottomBar() throws {
         let atLeastOne = [
-            "ReadingView.swift", "ActionSuggestView.swift", "SummaryView.swift", "BookAddView.swift",
+            "ReadingView.swift", "SummaryView.swift", "BookAddView.swift",
             "CaptureView.swift",
         ]
         for name in atLeastOne {
@@ -96,7 +96,7 @@ struct ReadingFlowComponentsSourceTests {
     )
     func readingFlowUsesTextStyles() throws {
         let features = CopySupport.featuresURL
-        let folders = ["Reading/", "Summary/", "ActionSuggest/", "BookPicker/", "Capture/", "Review/", "Session/"]
+        let folders = ["Reading/", "Summary/", "BookPicker/", "Capture/", "Review/", "Session/"]
         let files = try CopySupport.swiftFiles(under: features).filter { path in
             path == "Library/BookAddView.swift" || folders.contains { path.hasPrefix($0) }
         }

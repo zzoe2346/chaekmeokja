@@ -8,9 +8,6 @@ import Testing
 @Suite
 @MainActor
 struct FailureCopyTests {
-    private static let restoreExpired = APIError.server(
-        status: 410, code: "RESTORE_EXPIRED", message: "되돌릴 수 있는 시간이 지났어요")
-
     private static func highlightDetail() -> HighlightDetail {
         HighlightDetailFixtures.detail(id: "hl_1", text: "작은 습관이 큰 차이를 만든다", page: 132, photoId: "ph_1")
     }
@@ -98,20 +95,6 @@ struct FailureCopyTests {
         "MY-09 V15 그대로 두는 실패 문구: restore 410 → 띠 \"되살리지 못했어요\" / 더 불러오기 연결 실패 → \"더 불러오지 못했어요\" / 다시 제안 503 → \"다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요\", 연결 실패 → \"다시 제안하지 못했어요. 다시 해 주세요\""
     )
     func keptFailureCopy() async throws {
-        // restore 410
-        let todos = ActionListFixtures.todos(from: 1, count: 3)
-        let actionsAPI = FakeActionsAPI(
-            todo: [.success(ActionListFixtures.page(todos, todo: 3, done: 0))],
-            restores: [.failure(Self.restoreExpired)]
-        )
-        let actions = ActionDeleteUndoHarness(actionsAPI: actionsAPI)
-        await actions.model.appear()
-        await actions.model.delete(id: "act_2")
-        await actions.model.undo()
-
-        #expect(actionsAPI.restoreCalls == ["act_2"])
-        #expect(actions.model.bannerText == "되살리지 못했어요")
-
         // 더 불러오기 연결 실패
         let sentences = MySentencesHarness(
             highlightsAPI: FakeHighlightListAPI(
@@ -126,22 +109,6 @@ struct FailureCopyTests {
 
         #expect(sentences.highlightsAPI.callCount == 2)
         #expect(sentences.model.loadMoreMessage == "더 불러오지 못했어요")
-
-        // 다시 제안 503
-        let unavailable = await ActionFinishSetup.loaded()
-        unavailable.suggestionAPI.scriptRegenerate(.failure(ActionSuggestFixtures.unavailable))
-        await unavailable.model.regenerate()
-        await ActionSuggestWaiting.until { unavailable.model.banner != nil && !unavailable.model.isBusy }
-
-        #expect(unavailable.model.banner == "다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요")
-
-        // 다시 제안 연결 실패
-        let offline = await ActionFinishSetup.loaded()
-        offline.suggestionAPI.scriptRegenerate(.failure(ActionSuggestFixtures.offline))
-        await offline.model.regenerate()
-        await ActionSuggestWaiting.until { offline.model.banner != nil && !offline.model.isBusy }
-
-        #expect(offline.model.banner == "다시 제안하지 못했어요. 다시 해 주세요")
     }
 
     // MARK: V16 되짚어 보기 올리기 안내
@@ -208,20 +175,12 @@ struct FailureCopyTests {
         harness.model.startDelete()
 
         #expect(harness.model.isDeleteConfirmPresented)
-        #expect(harness.model.deleteConfirmMessage == "이 책에서 남긴 문장, 찍은 사진, 해보기가 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
+        #expect(harness.model.deleteConfirmMessage == "이 책에서 남긴 문장과 찍은 사진이 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요")
     }
 
     @Test("SET-04 V17 문장 지우기 확인 본문 끝 마침표 없음")
     func highlightDeleteConfirmHasNoPeriod() {
-        #expect(HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요. 이 문장에서 나온 해보기는 남고, 출처는 지운 문장으로 보여요")
-    }
-
-    @Test("SET-04 V17 해보기 제안 503 → 안내 본문 끝 마침표 없음")
-    func suggestUnavailableDetailHasNoPeriod() async throws {
-        let harness = await ActionSuggestHarness.loaded(.failure(ActionSuggestFixtures.unavailable))
-        try #require(harness.model.phase == .unavailable)
-
-        #expect(harness.model.statusDetail == "남긴 문장은 모두 저장됐어요. 잠시 뒤에 다시 해 보거나 넘어가도 돼요")
+        #expect(HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요")
     }
 
     // MARK: - 소스 읽기

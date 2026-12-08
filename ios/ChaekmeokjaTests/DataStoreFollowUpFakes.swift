@@ -38,17 +38,16 @@ enum FollowUpFixtures {
         SimilarHighlight(id: "hl_4", text: "문장 4", bookId: "bk_2", bookTitle: StoreFixtures.bookTwo.title, page: 4),
     ]
 
-    /// 문장·책·해보기 서버를 모두 넘긴 `DataStore`. 문장 상세는 연관 있는 문장을 돌려주는 가짜.
+    /// 문장·책 서버를 모두 넘긴 `DataStore`. 문장 상세는 연관 있는 문장을 돌려주는 가짜.
     @MainActor
     static func store(
         highlights: StoreFakeHighlightServer,
         detail: SimilarHighlightServer,
-        books: StoreFakeBookServer = StoreFakeBookServer(),
-        actions: StoreFakeActionServer = StoreFakeActionServer()
+        books: StoreFakeBookServer = StoreFakeBookServer()
     ) -> DataStore {
         DataStore(
             highlightsAPI: highlights, highlightDetailAPI: detail, highlightEditAPI: highlights,
-            booksAPI: books, allBooksAPI: books, bookDetailAPI: books, bookEditAPI: books, actionsAPI: actions)
+            booksAPI: books, allBooksAPI: books, bookDetailAPI: books, bookEditAPI: books)
     }
 
     /// `bk_1` 상세에 문장 수만 바꾼 것.
