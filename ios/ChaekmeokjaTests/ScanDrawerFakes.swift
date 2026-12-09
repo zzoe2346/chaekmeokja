@@ -8,6 +8,10 @@ import Synchronization
 final class FakeDrawerAPI: DrawerAPI, Sendable {
     private struct State {
         var items: [DrawerItem]
+        var pageCount: Int?
+        var drawerError: APIError?
+        var drawerCount = 0
+        var scanStarts: [String] = []
         var startResult: Result<ReadingSession, APIError>
         var setBookResult: Result<ReadingSession, APIError>?
         var startCount = 0
@@ -25,12 +29,27 @@ final class FakeDrawerAPI: DrawerAPI, Sendable {
         items: [DrawerItem] = [],
         startResult: Result<ReadingSession, APIError> = .success(
             ScanDrawerFixtures.session(id: "ses_drawer", bookId: nil)),
-        setBookResult: Result<ReadingSession, APIError>? = nil
+        setBookResult: Result<ReadingSession, APIError>? = nil,
+        drawerError: APIError? = nil
     ) {
-        self.state = Mutex(State(items: items, startResult: startResult, setBookResult: setBookResult))
+        var state = State(items: items, startResult: startResult, setBookResult: setBookResult)
+        state.drawerError = drawerError
+        self.state = Mutex(state)
     }
 
     var startCount: Int { state.withLock { $0.startCount } }
+    /// `startScanSession`으로 받은 책 ID, 부른 순서.
+    var scanStarts: [String] { state.withLock { $0.scanStarts } }
+    /// `drawer()`를 부른 수.
+    var drawerCount: Int { state.withLock { $0.drawerCount } }
+
+    /// 다음 `drawer()`가 줄 목록. `pageCount`가 nil이면 목록의 사진 수 합.
+    func setItems(_ items: [DrawerItem], pageCount: Int? = nil) {
+        state.withLock {
+            $0.items = items
+            $0.pageCount = pageCount
+        }
+    }
     var setBookCalls: [SetBookCall] { state.withLock { $0.setBookCalls } }
 
     func startDrawerSession() async throws -> ReadingSession {
@@ -40,8 +59,18 @@ final class FakeDrawerAPI: DrawerAPI, Sendable {
         }.get()
     }
 
-    func drawer() async throws -> [DrawerItem] {
-        state.withLock { $0.items }
+    func startScanSession(bookId: String) async throws -> ReadingSession {
+        state.withLock { $0.scanStarts.append(bookId) }
+        return ScanDrawerFixtures.session(id: "ses_scan", bookId: bookId, status: .open)
+    }
+
+    func drawer() async throws -> DrawerList {
+        try state.withLock { state in
+            state.drawerCount += 1
+            if let error = state.drawerError { throw error }
+            return DrawerList(
+                items: state.items, pageCount: state.pageCount ?? state.items.reduce(0) { $0 + $1.photoCount })
+        }
     }
 
     func setSessionBook(sessionId: String, bookId: String) async throws -> ReadingSession {
@@ -127,7 +156,7 @@ final class ScanHarness {
             onCancel: { [unowned self] in cancelCount += 1 },
             onFinished: { [unowned self] id in finished.append(id) },
             drawerAPI: drawerAPI,
-            onDeferred: { [unowned self] in deferredCount += 1 }
+            onDeferred: { [unowned self] _ in deferredCount += 1 }
         )
     }
 

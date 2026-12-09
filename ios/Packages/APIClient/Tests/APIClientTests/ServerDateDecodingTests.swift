@@ -41,7 +41,7 @@ struct ServerDateDecodingTests {
                 200,
                 """
                 {"id":"se_1","bookId":"bk_1","status":"open","startedAt":"2026-11-10T11:44:59.138293Z",
-                "endedAt":null,"endedReason":null,"photoCount":0,"readSeconds":null}
+                "endedAt":null,"endedReason":null,"photoCount":0,"readSeconds":null,"scan":false}
                 """
             )
         ])
@@ -59,7 +59,7 @@ struct ServerDateDecodingTests {
                 200,
                 """
                 {"id":"se_2","bookId":"bk_1","status":"open","startedAt":"2026-11-10T11:44:59Z",
-                "endedAt":null,"endedReason":null,"photoCount":0,"readSeconds":null}
+                "endedAt":null,"endedReason":null,"photoCount":0,"readSeconds":null,"scan":false}
                 """
             )
         ])

@@ -96,10 +96,8 @@ final class SummaryModel {
         registerPush: @escaping @MainActor () -> Void = {},
         config: @escaping @MainActor () -> AppConfig? = { nil },
         shareMaker: @escaping @MainActor () -> any FinishShareMaking = { FinishShareMaker() },
-        isRevisit: Bool = false,
-        hidesReadTime: Bool = false
+        isRevisit: Bool = false
     ) {
-        self.hidesReadTime = hidesReadTime
         self.isRevisit = isRevisit
         self.shareMaker = shareMaker
         self.meAPI = meAPI
@@ -114,8 +112,8 @@ final class SummaryModel {
         self.onClose = onClose
     }
 
-    /// 스캔으로 만든 세션. 독서 시간을 재지 않았으니 머리의 큰 분 숫자를 그리지 않는다.
-    let hidesReadTime: Bool
+    /// 스캔으로 만든 세션(서버 `scan`). 독서 시간을 재지 않았으니 머리의 큰 분 숫자를 그리지 않는다.
+    var hidesReadTime: Bool { summary?.scan == true }
 
     // MARK: 보이는 값
 

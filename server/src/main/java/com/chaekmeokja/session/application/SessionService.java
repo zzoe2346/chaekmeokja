@@ -79,11 +79,13 @@ public class SessionService implements Sessions {
 	 * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
 	 * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
 	 * bookId를 보내지 않으면 책 없는 세션(서랍)을 만든다. 책 없는 세션은 열린 세션 하나 규칙에서 빠진다.
+	 * {@code scan}이면 스캔 세션(사진만 찍기)이다. 책 없는 세션은 늘 스캔 세션이다. 스캔 세션은 기록과 책 상세의 세션 목록에서 빠진다.
 	 *
+	 * @param scan 스캔에서 만든 세션인지. 보내지 않으면({@code null}) 아니다
 	 * @throws BusinessException bookId 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
 	 */
 	@Transactional
-	public SessionView start(String userPublicId, String bookPublicId) {
+	public SessionView start(String userPublicId, String bookPublicId, Boolean scan) {
 		if (bookPublicId == null) {
 			return startWithoutBook(userId(userPublicId));
 		}
@@ -97,7 +99,7 @@ public class SessionService implements Sessions {
 			throw alreadyOpen(open);
 		});
 		String publicId = ids.generate(IdPrefix.SESSION);
-		if (sessions.insertIfNoneOpen(publicId, userId, book.id(), now) == 0) {
+		if (sessions.insertIfNoneOpen(publicId, userId, book.id(), Boolean.TRUE.equals(scan), now) == 0) {
 			// 그사이 다른 요청이 열었다. 그 세션은 커밋됐으므로 이 문장에서 보인다(READ COMMITTED)
 			throw sessions.findByUserIdAndStatusAndBookIdIsNotNull(userId, SessionStatus.OPEN)
 				.map(this::alreadyOpen)
@@ -249,7 +251,7 @@ public class SessionService implements Sessions {
 		closeExpired(userId);
 		return sessions.findByPublicIdAndUserId(sessionPublicId, userId)
 			.map(s -> new ReviewedSession(s.id(), s.publicId(), s.bookId(), s.status().value(),
-					s.reviewCompletedAt() != null, s.readSeconds(), s.photoCount()))
+					s.reviewCompletedAt() != null, s.readSeconds(), s.photoCount(), s.scan()))
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 	}
 
@@ -328,7 +330,8 @@ public class SessionService implements Sessions {
 	public List<EndedSession> recentEnded(long userId, long bookId, int limit) {
 		closeExpired(userId);
 		return sessions
-			.findByUserIdAndBookIdAndStatusNotOrderByStartedAtDesc(userId, bookId, SessionStatus.OPEN, Limit.of(limit))
+			.findByUserIdAndBookIdAndStatusNotAndScanFalseOrderByStartedAtDesc(userId, bookId, SessionStatus.OPEN,
+					Limit.of(limit))
 			.stream()
 			.map(s -> new EndedSession(s.publicId(), s.startedAt(), s.endedAt(), s.readSeconds()))
 			.toList();
@@ -338,7 +341,7 @@ public class SessionService implements Sessions {
 	@Transactional
 	public long endedCount(long userId, long bookId) {
 		closeExpired(userId);
-		return sessions.countByUserIdAndBookIdAndStatusNot(userId, bookId, SessionStatus.OPEN);
+		return sessions.countByUserIdAndBookIdAndStatusNotAndScanFalse(userId, bookId, SessionStatus.OPEN);
 	}
 
 	@Override
@@ -355,11 +358,17 @@ public class SessionService implements Sessions {
 
 	@Override
 	@Transactional
+	public int drawerPhotoCount(long userId) {
+		closeExpired(userId);
+		return Math.toIntExact(sessions.sumDrawerPhotoCount(userId, SessionStatus.DONE));
+	}
+
+	@Override
+	@Transactional
 	public List<ReadSpan> readSpans(long userId, Instant from, Instant to) {
 		closeExpired(userId);
 		return sessions
-			.findByUserIdAndStatusNotAndBookIdIsNotNullAndStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(userId,
-					SessionStatus.OPEN, from, to)
+			.findReadSpans(userId, SessionStatus.OPEN, from, to)
 			.stream()
 			.map(s -> new ReadSpan(s.bookId(), s.startedAt(), s.readSeconds()))
 			.toList();
@@ -368,7 +377,8 @@ public class SessionService implements Sessions {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<Instant> firstStartedAt(long userId) {
-		return sessions.findFirstByUserIdAndBookIdIsNotNullOrderByStartedAtAsc(userId).map(ReadingSession::startedAt);
+		return sessions.findFirstByUserIdAndBookIdIsNotNullAndScanFalseOrderByStartedAtAsc(userId)
+			.map(ReadingSession::startedAt);
 	}
 
 	/**
@@ -420,7 +430,7 @@ public class SessionService implements Sessions {
 	private static SessionView view(ReadingSession session, String bookPublicId) {
 		return new SessionView(session.publicId(), bookPublicId, session.status().value(), session.startedAt(),
 				session.endedAt(), session.endedReason() == null ? null : session.endedReason().value(), session.photoCount(),
-				session.readSeconds());
+				session.readSeconds(), session.scan());
 	}
 
 	/** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */

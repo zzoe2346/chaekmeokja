@@ -32,6 +32,10 @@ public class ReadingSession {
 	/** 책을 아직 고르지 않은 세션(서랍)이면 {@code null}. {@link #attachBook}으로 한 번만 채운다 */
 	private Long bookId;
 
+	/** 스캔(사진만 찍기) 세션인지. 독서 시간을 재지 않아 기록과 책 상세의 세션 목록에서 빠진다. 책 없는 세션은 늘 {@code true} */
+	@Column(nullable = false, updatable = false)
+	private boolean scan;
+
 	@Convert(converter = SessionStatusConverter.class)
 	@Column(nullable = false)
 	private SessionStatus status;
@@ -117,6 +121,11 @@ public class ReadingSession {
 		this.status = SessionStatus.DONE;
 		this.reviewCompletedAt = now;
 		this.updatedAt = now;
+	}
+
+	/** 스캔(사진만 찍기) 세션인지 */
+	public boolean scan() {
+		return scan;
 	}
 
 	public int photoCount() {

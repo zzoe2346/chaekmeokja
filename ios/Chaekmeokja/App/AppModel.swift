@@ -397,8 +397,6 @@ final class AppModel {
     private(set) var scan: ScanModel?
     /// 스캔 화면이 다 닫히면 띄울 되짚어 보기. 두 전체 화면이 겹쳐 움직이지 않게 한다.
     @ObservationIgnored private var sessionAfterScan: SessionRoute?
-    /// 스캔으로 만든 세션. 결산이 읽은 시간 칸을 빼고 그린다. 앱을 다시 켜면 잊는다.
-    private(set) var scanSessionIds: Set<String> = []
 
     /// 스캔 버튼. 세션 화면이나 다른 스캔이 떠 있으면 무시한다.
     func openScan() {
@@ -424,7 +422,7 @@ final class AppModel {
             makeBookPicker: { [unowned self] scan in
                 BookPickerModel(
                     store: dataStore,
-                    sessionStartAPI: sessionStartAPI,
+                    sessionStartAPI: ScanStartAPI(api: drawerAPI),
                     finishedBookCount: 0,
                     onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
                     makeBookAdd: { [unowned self, weak scan] in
@@ -435,7 +433,7 @@ final class AppModel {
                             onAdded: {},
                             onOpenBook: { _ in },
                             mode: .addAndStart,
-                            sessionStartAPI: sessionStartAPI,
+                            sessionStartAPI: ScanStartAPI(api: drawerAPI),
                             onStarted: { id in scan?.sessionStarted(id: id) },
                             onStartFailed: { _ in },
                             bookSearchAPI: bookSearch,
@@ -452,13 +450,12 @@ final class AppModel {
             triggerUploads: { [weak self] in self?.triggerUploads() },
             onCancel: { [weak self] in self?.closeScan(then: nil) },
             onFinished: { [weak self] id in
-                self?.scanSessionIds.insert(id)
                 self?.closeScan(then: .review(sessionId: id))
             },
             drawerAPI: drawerAPI,
-            onDeferred: { [weak self] in
+            onDeferred: { [weak self] id in
                 self?.closeScan(then: nil)
-                Task { await self?.drawer.load() }
+                Task { await self?.drawer.didDefer(sessionId: id) }
             }
         )
     }
@@ -477,10 +474,21 @@ final class AppModel {
                 )
             },
             openReview: { [weak self] id in
-                self?.scanSessionIds.insert(id)
                 self?.presentSession(.review(sessionId: id))
+            },
+            waitForRegistration: { [weak self] id in
+                await self?.waitForRegistration(sessionId: id)
             }
         )
+    }
+
+    /// 그 세션의 사진이 서버에 다 등록될 때까지 1초마다 본다. 연결이 없으면 1분에서 그만둔다.
+    private func waitForRegistration(sessionId: String) async {
+        guard let uploadQueue else { return }
+        for _ in 0..<60 {
+            if await uploadQueue.unregisteredCount(sessionId: sessionId) == 0 { return }
+            try? await Task.sleep(for: .seconds(1))
+        }
     }
 
     private func closeScan(then route: SessionRoute?) {

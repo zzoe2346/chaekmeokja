@@ -13,7 +13,10 @@ struct ScreenDrawerAPI: DrawerAPI {
     ]
 
     func startDrawerSession() async throws -> ReadingSession { throw APIError.unexpected(status: 0) }
-    func drawer() async throws -> [DrawerItem] { Self.items }
+    func startScanSession(bookId: String) async throws -> ReadingSession { throw APIError.unexpected(status: 0) }
+    func drawer() async throws -> DrawerList {
+        DrawerList(items: Self.items, pageCount: Self.items.reduce(0) { $0 + $1.photoCount })
+    }
     func setSessionBook(sessionId: String, bookId: String) async throws -> ReadingSession {
         ReadingSession(
             id: sessionId, bookId: bookId, status: .reviewing, startedAt: Date(), endedAt: Date(), photoCount: 1)

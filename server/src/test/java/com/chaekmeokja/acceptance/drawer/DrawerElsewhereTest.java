@@ -42,7 +42,7 @@ class DrawerElsewhereTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("끝난 책 없는 세션은 기록(stats) sessionCount에 들지 않는다 / 대조: 끝난 책 세션은 든다 / 책을 고르면 든다")
+	@DisplayName("끝난 책 없는 세션은 기록(stats) sessionCount에 들지 않는다 / 대조: 끝난 책 세션은 든다 / 책을 골라도 스캔 세션이라 들지 않는다")
 	void statsSkipBookLess() {
 		TestUser user = signUp();
 		String drawerSession = DrawerRequests.startWithoutBook(user);
@@ -59,7 +59,7 @@ class DrawerElsewhereTest extends AcceptanceTest {
 		assertThat(expectJson(DrawerRequests.stats(user), 200).get("sessionCount").asInt()).isEqualTo(1);
 
 		expectJson(DrawerRequests.chooseBook(user, drawerSession, bookId), 200);
-		assertThat(expectJson(DrawerRequests.stats(user), 200).get("sessionCount").asInt()).isEqualTo(2);
+		assertThat(expectJson(DrawerRequests.stats(user), 200).get("sessionCount").asInt()).isEqualTo(1);
 	}
 
 	@Test
@@ -78,7 +78,7 @@ class DrawerElsewhereTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("책을 고른 서랍 세션은 그 책 상세 sessions에 들고 sessionTotal이 1 / 고르기 전에는 0")
+	@DisplayName("책을 고른 서랍 세션은 스캔 세션이라 그 책 상세 sessions에 들지 않고 sessionTotal 0 / 대조: 같은 책의 읽기 세션은 든다")
 	void bookDetailAfterChoosing() {
 		TestUser user = signUp();
 		String bookId = DrawerRequests.addBook(user, "상세 볼 책");
@@ -88,10 +88,13 @@ class DrawerElsewhereTest extends AcceptanceTest {
 		assertThat(expectJson(DrawerRequests.book(user, bookId), 200).get("sessionTotal").asInt()).isZero();
 
 		expectJson(DrawerRequests.chooseBook(user, sessionId, bookId), 200);
+		String reading = DrawerRequests.startWithBook(user, bookId);
+		expectJson(DrawerRequests.end(user, reading), 200);
 
 		JsonNode book = expectJson(DrawerRequests.book(user, bookId), 200);
 		assertThat(book.get("sessionTotal").asInt()).isEqualTo(1);
-		assertThat(book.get("sessions").get(0).get("id").asString()).isEqualTo(sessionId);
+		assertThat(book.get("sessions")).hasSize(1);
+		assertThat(book.get("sessions").get(0).get("id").asString()).isEqualTo(reading);
 	}
 
 	private static List<String> pendingIds(JsonNode library) {

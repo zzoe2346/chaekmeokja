@@ -43,27 +43,28 @@ public class DrawerService {
 	}
 
 	/**
-	 * 내 책 없는 세션 중 {@code done}이 아닌 것, 시작 최근 순으로 최대 {@code drawer-limit}개. 만료 세션을 닫으므로(SES-04) 쓰기
-	 * 트랜잭션이다.
+	 * 내 책 없는 세션 중 {@code done}이 아닌 것, 시작 최근 순으로 최대 {@code drawer-limit}개와 서랍 전체의 사진 수. 만료 세션을
+	 * 닫으므로(SES-04) 쓰기 트랜잭션이다.
 	 */
 	@Transactional
-	public List<DrawerItem> drawer(String userPublicId) {
+	public Drawer drawer(String userPublicId) {
 		long userId = userAccounts.findByPublicId(userPublicId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
 			.id();
 		List<DrawerSession> drawer = sessions.drawer(userId, policies.drawerLimit());
 		if (drawer.isEmpty()) {
-			return List.of();
+			return new Drawer(List.of(), 0);
 		}
 		Map<Long, List<String>> previews = photos.forSessions(drawer.stream().map(DrawerSession::id).toList())
 			.stream()
 			.sorted(Comparator.comparingInt(PhotoRef::shotOrder))
 			.collect(Collectors.groupingBy(PhotoRef::sessionId,
 					Collectors.mapping(PhotoRef::publicId, Collectors.toList())));
-		return drawer.stream()
+		List<DrawerItem> items = drawer.stream()
 			.map(s -> new DrawerItem(s.publicId(), s.startedAt(), s.photoCount(),
 					previews.getOrDefault(s.id(), List.of()).stream().limit(PREVIEW_PHOTOS).toList()))
 			.toList();
+		return new Drawer(items, sessions.drawerPhotoCount(userId));
 	}
 
 }

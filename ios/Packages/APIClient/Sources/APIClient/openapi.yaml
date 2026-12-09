@@ -1571,8 +1571,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DrawerResponseItem"
+        pageCount:
+          type: integer
+          format: int32
       required:
       - items
+      - pageCount
     DrawerResponseItem:
       type: object
       properties:
@@ -2525,6 +2529,8 @@ components:
           - integer
           - "null"
           format: int64
+        scan:
+          type: boolean
         startedAt:
           type: string
           format: date-time
@@ -2537,6 +2543,7 @@ components:
       - id
       - photoCount
       - readSeconds
+      - scan
       - startedAt
       - status
     SessionSummary:
@@ -2553,11 +2560,14 @@ components:
         savedCount:
           type: integer
           format: int32
+        scan:
+          type: boolean
       required:
       - askNotification
       - photoCount
       - readSeconds
       - savedCount
+      - scan
     SimilarHighlight:
       type: object
       properties:
@@ -2593,6 +2603,8 @@ components:
       properties:
         bookId:
           type: string
+        scan:
+          type: boolean
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

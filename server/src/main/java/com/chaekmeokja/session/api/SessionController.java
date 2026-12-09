@@ -31,7 +31,7 @@ class SessionController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	SessionResponse start(Principal principal, @RequestBody StartSessionRequest request) {
-		return SessionResponse.from(sessionService.start(principal.getName(), request.bookId()));
+		return SessionResponse.from(sessionService.start(principal.getName(), request.bookId(), request.scan()));
 	}
 
 	/** SES-02 */

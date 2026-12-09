@@ -11,41 +11,13 @@ struct DrawerView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            List {
-                if let message = model.message {
-                    DSInlineError(message)
-                }
-                Section {
-                    ForEach(model.items) { item in
-                        Button {
-                            model.pickBook(for: item)
-                        } label: {
-                            row(item)
-                        }
-                        .buttonStyle(.plain)
-                        .swipeActions {
-                            Button(String(localized: .drawerDiscard), systemImage: "trash", role: .destructive) {
-                                model.askDiscard(item)
-                            }
-                        }
-                    }
-                } footer: {
-                    Text(.drawerFooter)
-                        .dsTextStyle(.note)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            .dsListBackground()
-            .overlay {
-                if model.items.isEmpty {
-                    Text(model.loadFailed ? String(localized: .drawerLoadFailed) : String(localized: .drawerEmpty))
-                        .dsTextStyle(.body)
-                        .foregroundStyle(DSColor.inkSecondary)
-                }
-            }
-            .refreshable { await model.load() }
-            .navigationTitle(String(localized: .drawerTitle))
-            .navigationBarTitleDisplayMode(.inline)
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(DSColor.bg)
+                // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다(문장 탭과 같음).
+                .dsPhaseTransition(model.phase, !model.items.isEmpty)
+                .navigationTitle(String(localized: .drawerTitle))
+                .navigationBarTitleDisplayMode(.inline)
         }
         .sheet(isPresented: $model.isBookPickerPresented, onDismiss: { model.bookPickerDidDismiss() }) {
             if let bookPicker = model.bookPicker {
@@ -62,6 +34,56 @@ struct DrawerView: View {
         } message: {
             Text(.drawerDiscardMessage(model.discardTarget?.photoCount ?? 0))
         }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.phase {
+        case .loading:
+            DSLoadingState()
+        case .failed, .notFound:
+            LoadFailedState(title: String(localized: .drawerLoadFailed)) { Task { await model.load() } }
+        case .loaded:
+            if model.items.isEmpty {
+                // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다(문장 탭과 같음).
+                ScrollView {
+                    DSEmptyState(title: String(localized: .drawerEmpty), systemImage: "tray")
+                        .containerRelativeFrame(.vertical)
+                }
+                .refreshable { await model.load() }
+            } else {
+                list
+            }
+        }
+    }
+
+    private var list: some View {
+        List {
+            if let message = model.message {
+                DSInlineError(message)
+            }
+            Section {
+                ForEach(model.items) { item in
+                    Button {
+                        model.pickBook(for: item)
+                    } label: {
+                        row(item)
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        Button(String(localized: .drawerDiscard), systemImage: "trash", role: .destructive) {
+                            model.askDiscard(item)
+                        }
+                    }
+                }
+            } footer: {
+                Text(.drawerFooter)
+                    .dsTextStyle(.note)
+                    .foregroundStyle(DSColor.inkSecondary)
+            }
+        }
+        .dsListBackground()
+        .refreshable { await model.load() }
     }
 
     private func row(_ item: DrawerItem) -> some View {

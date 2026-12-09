@@ -27,7 +27,7 @@ struct SessionReadingAPITests {
         return """
             { "id": "se_1", "bookId": "bk_1", "status": "\(status)",
               "startedAt": "2026-11-09T09:30:00Z", "endedAt": \(endedJSON), "endedReason": \(reasonJSON),
-              "readSeconds": \(secondsJSON), "photoCount": \(photoCount) }
+              "readSeconds": \(secondsJSON), "photoCount": \(photoCount), "scan": false }
             """
     }
 

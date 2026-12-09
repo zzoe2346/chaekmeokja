@@ -74,8 +74,7 @@ struct SessionFlowView: View {
                     settingsAPI: appModel.settingsAPI,
                     notificationAuthorizer: appModel.notificationAuthorizer,
                     registerPush: { [appModel] in appModel.pushRegistrar.registerAfterPermission() },
-                    config: { [appModel] in appModel.config },
-                    hidesReadTime: appModel.scanSessionIds.contains(sessionId)
+                    config: { [appModel] in appModel.config }
                 )
             )
             .id(sessionId)

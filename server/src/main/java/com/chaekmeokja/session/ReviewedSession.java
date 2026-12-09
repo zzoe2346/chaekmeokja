@@ -9,7 +9,8 @@ package com.chaekmeokja.session;
  * @param reviewCompleted 되짚어 보기를 마쳤는지({@code review_completed_at} 있음)
  * @param readSeconds 읽은 시간(초). 열린 세션은 {@code null}
  * @param photoCount 세션의 사진 수
+ * @param scan 스캔(사진만 찍기) 세션인지
  */
 public record ReviewedSession(long id, String publicId, Long bookId, String status, boolean reviewCompleted,
-		Long readSeconds, int photoCount) {
+		Long readSeconds, int photoCount, boolean scan) {
 }

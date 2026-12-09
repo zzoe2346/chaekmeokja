@@ -96,7 +96,8 @@ struct ScanDrawerTests {
     // MARK: 서랍
 
     private func drawer(
-        _ api: FakeDrawerAPI, cancelAPI: FakeSessionCancelAPI = FakeSessionCancelAPI(.success(()))
+        _ api: FakeDrawerAPI, cancelAPI: FakeSessionCancelAPI = FakeSessionCancelAPI(.success(())),
+        waitForRegistration: @escaping @MainActor (String) async -> Void = { _ in }
     ) -> (DrawerModel, ReviewRecorder) {
         let reviews = ReviewRecorder()
         let model = DrawerModel(
@@ -107,7 +108,8 @@ struct ScanDrawerTests {
                     store: DataStore(booksAPI: FakeBookListAPI()), sessionStartAPI: startAPI, finishedBookCount: 0,
                     onStarted: onStarted)
             },
-            openReview: { reviews.ids.append($0) }
+            openReview: { reviews.ids.append($0) },
+            waitForRegistration: waitForRegistration
         )
         return (model, reviews)
     }
@@ -177,6 +179,102 @@ struct ScanDrawerTests {
         await failed.discard()
         #expect(failed.items.map(\.sessionId) == ["s1"])
         #expect(failed.message != nil)
+    }
+
+    // MARK: QA 후보 고침
+
+    @Test("서버 pageCount 120, 목록 2묶음(3장, 1장) → 쌓인 종이 120쪽. s1(3장) 버리면 117쪽")
+    func pileUsesServerPageCount() async throws {
+        let api = FakeDrawerAPI()
+        api.setItems(
+            [ScanDrawerFixtures.item("s1", photos: 3), ScanDrawerFixtures.item("s2", photos: 1)], pageCount: 120)
+        let (model, _) = drawer(api)
+        await model.load()
+        #expect(model.pageCount == 120)
+
+        model.askDiscard(try #require(model.items.first))
+        await model.discard()
+        #expect(model.pageCount == 117)
+    }
+
+    @Test("받기 전 phase loading(빈 서랍을 그리지 않는다), 받으면 loaded. 대조군: 처음부터 실패하면 failed. 로그아웃하면 다시 loading")
+    func emptyOnlyAfterLoad() async {
+        let (model, _) = drawer(FakeDrawerAPI())
+        #expect(model.phase == .loading)
+        await model.load()
+        #expect(model.phase == .loaded)
+        model.clear()
+        #expect(model.phase == .loading)
+
+        let (failed, _) = drawer(FakeDrawerAPI(drawerError: .server(status: 500, code: "INTERNAL", message: "")))
+        await failed.load()
+        #expect(failed.phase == .failed)
+    }
+
+    @Test("나중에 고르기 직후 1장만 등록된 목록 → 사진 3장이 다 등록되길 기다린 뒤 다시 받아 3쪽. 대조군: 기다림 없이 한 번만 받으면 1쪽")
+    func deferReloadsAfterRegistration() async {
+        let api = FakeDrawerAPI()
+        api.setItems([ScanDrawerFixtures.item("s1", photos: 1)])
+        var waited: [String] = []
+        let (model, _) = drawer(api) { id in
+            waited.append(id)
+            api.setItems([ScanDrawerFixtures.item("s1", photos: 3)])
+        }
+        await model.didDefer(sessionId: "s1")
+        #expect(waited == ["s1"])
+        #expect(api.drawerCount == 2)
+        #expect(model.pageCount == 3)
+
+        let once = FakeDrawerAPI()
+        once.setItems([ScanDrawerFixtures.item("s1", photos: 1)])
+        let (single, _) = drawer(once)
+        await single.load()
+        once.setItems([ScanDrawerFixtures.item("s1", photos: 3)])
+        #expect(single.pageCount == 1)
+    }
+
+    @Test("다른 기기에서 이미 책을 정한 묶음(409 SESSION_BOOK_ALREADY_SET) → 목록에서 빠지고 시트에 문구. 대조군: 500이면 남는다")
+    func alreadySetItemLeavesList() async throws {
+        let gone = FakeDrawerAPI(
+            items: [ScanDrawerFixtures.item("s1", photos: 2)],
+            setBookResult: .failure(.server(status: 409, code: "SESSION_BOOK_ALREADY_SET", message: "")))
+        let (model, reviews) = drawer(gone)
+        await model.load()
+        model.pickBook(for: try #require(model.items.first))
+        await model.bookPicker?.start(bookId: "bk_7")
+        #expect(model.items.isEmpty)
+        #expect(model.pageCount == 0)
+        #expect(model.bookPicker?.message != nil)
+        #expect(reviews.ids.isEmpty)
+
+        let failing = FakeDrawerAPI(
+            items: [ScanDrawerFixtures.item("s1", photos: 2)],
+            setBookResult: .failure(.server(status: 500, code: "INTERNAL", message: "")))
+        let (kept, _) = drawer(failing)
+        await kept.load()
+        kept.pickBook(for: try #require(kept.items.first))
+        await kept.bookPicker?.start(bookId: "bk_7")
+        #expect(kept.items.map(\.sessionId) == ["s1"])
+    }
+
+    @Test("스캔에서 책 bk_1 고르기 → 스캔 세션으로 시작(scan: true). 대조군: 서랍 묶음 만들기는 부르지 않는다")
+    func scanPickStartsScanSession() async throws {
+        let api = FakeDrawerAPI()
+        let session = try await ScanStartAPI(api: api).startSession(bookId: "bk_1")
+        #expect(api.scanStarts == ["bk_1"])
+        #expect(api.startCount == 0)
+        #expect(session.bookId == "bk_1")
+    }
+
+    @Test("요약 scan true → 결산이 읽은 시간을 숨긴다. 대조군: scan false면 그린다. 앱을 다시 켜도 서버 값이라 같다")
+    func summaryHidesReadTimeFromServer() async {
+        let scan = await SummaryHarness.loaded(
+            SessionSummary(readSeconds: 30, photoCount: 2, savedCount: 1, askNotification: false, scan: true))
+        #expect(scan.model.hidesReadTime)
+
+        let reading = await SummaryHarness.loaded(
+            SessionSummary(readSeconds: 30, photoCount: 2, savedCount: 1, askNotification: false))
+        #expect(!reading.model.hidesReadTime)
     }
 }
 

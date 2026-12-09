@@ -39,7 +39,7 @@ class Ses01StartSessionTest extends AcceptanceTest {
 		JsonNode session = expectJson(SessionRequests.start(user, older), 201);
 
 		assertThat(session.properties().stream().map(e -> e.getKey()).toList()).containsExactlyInAnyOrder("id",
-				"bookId", "status", "startedAt", "endedAt", "endedReason", "photoCount", "readSeconds");
+				"bookId", "status", "startedAt", "endedAt", "endedReason", "photoCount", "readSeconds", "scan");
 		assertThat(session.get("id").asString()).startsWith("se_");
 		assertThat(session.get("bookId").asString()).isEqualTo(older);
 		assertThat(session.get("status").asString()).isEqualTo("open");

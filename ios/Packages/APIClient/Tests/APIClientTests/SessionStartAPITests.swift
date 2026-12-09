@@ -64,7 +64,7 @@ struct SessionStartAPITests {
                 """
                 { "id": "se_new", "bookId": "bk_2", "status": "open",
                   "startedAt": "2026-11-09T01:00:00Z", "endedAt": null, "endedReason": null,
-                  "readSeconds": null, "photoCount": 0 }
+                  "readSeconds": null, "photoCount": 0, "scan": false }
                 """
             )
         ])

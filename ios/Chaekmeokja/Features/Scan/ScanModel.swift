@@ -37,7 +37,8 @@ final class ScanModel {
     private let onCancel: @MainActor () -> Void
     private let onFinished: @MainActor (_ sessionId: String) -> Void
     private let drawerAPI: any DrawerAPI
-    private let onDeferred: @MainActor () -> Void
+    /// 서랍 묶음을 다 넣고 끝냈다. 그 세션 ID.
+    private let onDeferred: @MainActor (_ sessionId: String) -> Void
     /// "나중에 고르기"를 눌렀다. 시트가 다 닫힌 뒤 책 없는 세션(서랍 묶음)을 만든다.
     private var defersToDrawer = false
     /// 만든 세션이 서랍 묶음인지.
@@ -54,7 +55,7 @@ final class ScanModel {
         onCancel: @escaping @MainActor () -> Void,
         onFinished: @escaping @MainActor (_ sessionId: String) -> Void,
         drawerAPI: any DrawerAPI = NoDrawerAPI(),
-        onDeferred: @escaping @MainActor () -> Void = {}
+        onDeferred: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.drawerAPI = drawerAPI
         self.onDeferred = onDeferred
@@ -175,10 +176,19 @@ final class ScanModel {
             return
         }
         if isDrawerSession {
-            onDeferred()
+            onDeferred(sessionId)
         } else {
             onFinished(sessionId)
         }
+    }
+}
+
+/// 스캔에서 고른 책으로 세션을 만든다. 서버가 스캔으로 적어 통계와 읽은 시간에서 뺀다.
+struct ScanStartAPI: SessionStartAPI {
+    let api: any DrawerAPI
+
+    func startSession(bookId: String) async throws -> ReadingSession {
+        try await api.startScanSession(bookId: bookId)
     }
 }
 
