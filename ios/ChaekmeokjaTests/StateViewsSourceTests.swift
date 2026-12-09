@@ -11,7 +11,6 @@ struct StateViewsSourceTests {
     private static let loadFailedScreens = [
         "Settings/SettingsView.swift",
         "BookDetail/BookDetailView.swift",
-        "ReviewCard/ReviewCardView.swift",
         "Library/LibraryView.swift",
         "HighlightDetail/HighlightDetailView.swift",
         "HighlightDetail/PhotoViewer.swift",
@@ -48,7 +47,7 @@ struct StateViewsSourceTests {
     }
 
     @Test(
-        "SEO-171 V13 화면 전체 에러가 있는 12개 화면마다 LoadFailedState( 1번 이상, Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
+        "SEO-171 V13 화면 전체 에러가 있는 화면마다 LoadFailedState( 1번 이상(오늘의 문장 시트는 문장 상세가 그림), Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
     )
     func loadFailedScreensUseSharedState() throws {
         for path in Self.loadFailedScreens {

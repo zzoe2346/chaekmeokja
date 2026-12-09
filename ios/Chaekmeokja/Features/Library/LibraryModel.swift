@@ -482,12 +482,19 @@ final class LibraryModel {
     /// 오늘의 문장 카드(S03, `TodaySentenceCard`). 복습할 문장이 없으면 nil.
     struct TodayCard: Equatable {
         let title: String
-        /// 따옴표 없는 문장. 카드(`TodaySentenceCard`)가 따옴표를 붙인다.
+        /// 문장. 홈 카드는 쇼츠 장처럼 따옴표 없이 그린다.
         let text: String
-        let quotedText: String
         let source: String
         let accessibilityLabel: String
         let accessibilityHint: String
+        /// 남긴 날 "오늘", "3일 전", "10월 24일".
+        var dateText: String? = nil
+        /// 카드 바탕과 표지의 책. 책 id를 모르면 nil(책 색 대신 기본 면).
+        var book: TodaySentenceCard.Book? = nil
+        /// 울림. 문장 상세를 받기 전이나 고르지 않았으면 nil.
+        var feeling: FeelingLine.Content? = nil
+        /// 한 줄 감상. 없으면 nil.
+        var note: String? = nil
     }
 
     var todayCard: TodayCard? {
@@ -495,11 +502,48 @@ final class LibraryModel {
         return TodayCard(
             title: String(localized: .libraryTodayTitle),
             text: highlight.text,
-            quotedText: "\u{201C}\(highlight.text)\u{201D}",
             source: todayReviewSourceText ?? "",
             accessibilityLabel: String(localized: .libraryTodayAccessibilityLabel(highlight.text)),
-            accessibilityHint: String(localized: .libraryTodayAccessibilityHint)
+            accessibilityHint: String(localized: .libraryTodayAccessibilityHint),
+            dateText: relativeText(for: highlight.savedAt),
+            book: todayBook(highlight),
+            feeling: todayFeeling,
+            note: todayNote
         )
+    }
+
+    /// 오늘의 문장 책. 책 id는 문장 상세에서 읽고, 아직 받지 않았으면 서재의 읽는 책에서 같은 제목을 찾는다.
+    private func todayBook(_ highlight: Library.ReviewHighlight) -> TodaySentenceCard.Book? {
+        let detailBook = store.highlightDetail(id: highlight.id)?.book
+        let bookId = detailBook?.id ?? store.libraryBooks.values.first { $0.title == highlight.bookTitle }?.id
+        guard let bookId else { return nil }
+        return TodaySentenceCard.Book(
+            title: detailBook?.title ?? highlight.bookTitle,
+            paletteIndex: BookCoverPalette.index(for: bookId),
+            coverURL: store.book(id: bookId)?.coverUrl ?? store.libraryBooks[bookId]?.coverUrl)
+    }
+
+    /// 오늘의 문장 울림(별과 단계 이름). 문장 상세를 받기 전이나 고르지 않았으면 nil.
+    private var todayFeeling: FeelingLine.Content? {
+        guard let id = todayReview?.highlight.id, let rating = store.highlightDetail(id: id)?.feeling?.rating else {
+            return nil
+        }
+        let levels = FeelingCopy.levels
+        return FeelingLine.Content(
+            rating: rating, levelName: levels.indices.contains(rating - 1) ? levels[rating - 1].name : nil)
+    }
+
+    /// 오늘의 문장 한 줄 감상. 비었으면 nil.
+    private var todayNote: String? {
+        guard let id = todayReview?.highlight.id else { return nil }
+        let memo = store.highlightDetail(id: id)?.feeling?.memo.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return memo.isEmpty ? nil : memo
+    }
+
+    /// 오늘의 문장 상세를 받아 둔다. 홈 카드의 책 색·울림·감상을 채우고, 누르면 시트가 바로 그린다.
+    func loadTodayDetail() async {
+        guard let id = todayReview?.highlight.id, store.highlightDetail(id: id) == nil else { return }
+        _ = try? await store.loadHighlight(id: id)
     }
 
     // MARK: 홈 히어로

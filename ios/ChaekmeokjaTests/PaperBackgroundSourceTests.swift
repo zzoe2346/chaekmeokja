@@ -37,7 +37,7 @@ struct PaperBackgroundSourceTests {
     }
 
     @Test(
-        "SEO-249 V7 DesignSystem Components·Features/에서 surface를 DSRadius.lg 모서리로 깐 카드 파일과 TodaySentenceCard → 모두 .dsCardShadow() 1번 이상. 대조군: 같은 셈이 SentenceCard·ActionCard·FeelingSummary·ActionDetailView·ReviewCardView·AgreementView를 카드로 찾음"
+        "SEO-249 V7 DesignSystem Components·Features/에서 surface를 DSRadius.lg 모서리로 깐 카드 파일과 TodaySentenceCard → 모두 .dsCardShadow() 1번 이상. 대조군: 같은 셈이 SentenceCard·AgreementView를 카드로 찾음"
     )
     func cardSurfacesUseCardShadow() throws {
         let files = try Self.swiftFiles(in: Self.componentsFolder) + Self.swiftFiles(in: Self.featuresFolder)
@@ -57,8 +57,8 @@ struct PaperBackgroundSourceTests {
 
         // 대조군: 같은 셈이 카드 파일을 실제로 찾는다.
         let expected = [
-            "SentenceCard.swift", "FeelingSummary.swift",
-            "ReviewCardView.swift", "AgreementView.swift",
+            "SentenceCard.swift",
+            "AgreementView.swift",
         ]
         for name in expected {
             #expect(cardFiles.contains(name), "\(name)을 카드 파일로 찾지 못했다: \(cardFiles)")

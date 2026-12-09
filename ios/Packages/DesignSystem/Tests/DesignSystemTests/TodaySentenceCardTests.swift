@@ -1,18 +1,21 @@
 import DesignSystem
 import Testing
 
-/// 서재 맨 위 오늘의 문장 카드 `TodaySentenceCard`(SEO-233).
+/// 홈 오늘의 문장 카드 `TodaySentenceCard`(SEO-233). 쇼츠 장과 같은 책 색 면, 따옴표 없는 문장.
 @MainActor
 @Suite
 struct TodaySentenceCardTests {
     @Test(
-        "SEO-233 V1 TodaySentenceCard.parts → 면 brandTintStrong(SEO-256), 모서리 24(xl), 안쪽 20(s5), 문장은 “문장”. 대조군: 모서리는 lg가 아님"
+        "SEO-233 V1 책을 넘긴 TodaySentenceCard.parts → 면 책 색(.book(paletteIndex: 2)), 모서리 24(xl), 안쪽 20(s5), 문장은 따옴표 없이. 대조군: 책이 없으면 면 brandTintStrong, 모서리는 lg가 아님"
     )
     func parts() {
+        let book = TodaySentenceCard.Book(title: "[책 제목]", paletteIndex: 2)
         let card = TodaySentenceCard(
             title: "오늘의 문장",
             text: "작은 습관이 큰 차이를 만든다",
             source: "[책 제목], 132쪽",
+            dateText: "10월 24일",
+            book: book,
             accessibilityLabel: "오늘의 문장, 작은 습관이 큰 차이를 만든다",
             accessibilityHint: "오늘의 문장을 열어요",
             action: {}
@@ -20,14 +23,21 @@ struct TodaySentenceCardTests {
 
         for isAccessibilitySize in [false, true] {
             let parts = card.parts(isAccessibilitySize: isAccessibilitySize)
-            #expect(parts.background == .brandTintStrong, "접근성 크기 \(isAccessibilitySize)")
+            #expect(parts.background == .book(paletteIndex: 2), "접근성 크기 \(isAccessibilitySize)")
+            #expect(parts.book == book, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.cornerRadius == 24, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.cornerRadius == DSRadius.xl, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.padding == 20, "접근성 크기 \(isAccessibilitySize)")
             #expect(parts.padding == DSSpacing.s5, "접근성 크기 \(isAccessibilitySize)")
-            #expect(parts.quotedText == "“작은 습관이 큰 차이를 만든다”", "접근성 크기 \(isAccessibilitySize)")
+            #expect(parts.text == "작은 습관이 큰 차이를 만든다", "접근성 크기 \(isAccessibilitySize)")
         }
-        // 대조군: 지금 서재 카드가 쓰던 lg 모서리와 다르다.
+
+        // 대조군: 책을 모르면 기본 면이고 표지가 없다. 지금 서재 카드가 쓰던 lg 모서리와 다르다.
+        let bookless = TodaySentenceCard(
+            text: "작은 습관이 큰 차이를 만든다", source: "[책 제목], 132쪽",
+            accessibilityLabel: "", accessibilityHint: "", action: {})
+        #expect(bookless.parts(isAccessibilitySize: false).background == .token(.brandTintStrong))
+        #expect(bookless.parts(isAccessibilitySize: false).book == nil)
         #expect(DSRadius.lg != DSRadius.xl)
     }
 }

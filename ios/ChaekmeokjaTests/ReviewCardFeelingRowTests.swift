@@ -1,75 +1,50 @@
 import Foundation
 import Testing
 
-/// 오늘의 문장 시트의 감상 칸과 연관 있는 문장 칸(SEO-252).
-/// 줄을 누르면 문장 상세로 가는 동작(`editFeeling()`)은 머지된 SEO-233 V2가 보고, 여기서는 연결과 문구, 카드 자리를 본다.
+/// 오늘의 문장 시트의 본문. 감상 칸과 연관 있는 문장은 문장 상세(`HighlightDetailView`)가 그린다.
+/// 시트가 다른 것은 제목("오늘의 문장"), 문장 따옴표, 위 막대 닫기뿐이다.
 @Suite
 struct ReviewCardFeelingRowTests {
     @Test(
-        "SEO-252 V25 오늘의 문장 시트 감상 칸 → FeelingSummary( 식에 title .feelingSectionTitle(\"내 감상\"), emptyTitle .reviewCardFeelingLeaveRow(\"이 문장에 감상 남기기\"), onEdit model.editFeeling(). 대조군: 옛 문구 reviewCard.feeling.leave \"감상 남기기\"는 그대로, 옛 식은 가름"
+        "SEO-252 V25 오늘의 문장 시트 → HighlightDetailView( 1번에 presentation: .today(title: model.header), 손으로 그린 FeelingSummary( 0번. 대조군: 옛 시트 식은 FeelingSummary( 1번, HighlightDetailView( 0번"
     )
-    func feelingRowWiring() throws {
-        let catalog = try CopySupport.loadCatalog()
-        #expect(catalog.koValues["reviewCard.feeling.leaveRow"] == ["이 문장에 감상 남기기"])
-        #expect(catalog.koValues["feeling.section.title"] == ["내 감상"])
-
+    func sheetUsesHighlightDetail() throws {
         let code = try SectionHeaderSource.code("ReviewCard/ReviewCardView.swift")
-        let calls = MovedCopy.calls(named: "FeelingSummary", in: code)
+        let calls = MovedCopy.calls(named: "HighlightDetailView", in: code)
         #expect(calls.count == 1)
-        #expect(Self.missing(in: calls) == [])
+        #expect(calls.first?.contains("presentation: .today(title: model.header)") == true, "\(calls)")
+        #expect(MovedCopy.calls(named: "FeelingSummary", in: code).isEmpty)
 
-        // 대조군: 옛 문구는 남고(SEO-233 V2가 봄), 옛 식은 잡는다.
-        #expect(catalog.koValues["reviewCard.feeling.leave"] == ["감상 남기기"])
+        // 대조군: 옛 시트 식.
         let old = """
             FeelingSummary(
-                title: String(localized: .reviewCardFeelingTitle),
-                editTitle: String(localized: .reviewCardFeelingEdit),
-                emptyTitle: String(localized: .reviewCardFeelingLeave),
+                title: String(localized: .feelingSectionTitle),
+                emptyTitle: String(localized: .reviewCardFeelingLeaveRow),
                 content: model.feelingSummary,
                 onEdit: { model.editFeeling() }
             )
             """
-        #expect(
-            Self.missing(in: MovedCopy.calls(named: "FeelingSummary", in: old)) == [
-                "title: String(localized: .feelingSectionTitle)",
-                "emptyTitle: String(localized: .reviewCardFeelingLeaveRow)",
-            ])
+        #expect(MovedCopy.calls(named: "FeelingSummary", in: old).count == 1)
+        #expect(MovedCopy.calls(named: "HighlightDetailView", in: old).isEmpty)
     }
 
     @Test(
-        "SEO-252 V26 오늘의 문장 시트 연관 있는 문장 → similarSection 몸에 .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg)) 1번 이상(카드 안). 대조군: 같은 읽기가 카드 없던 옛 모양에서는 0번"
+        "SEO-252 V26 문장 상세의 연관 있는 문장 → 카드 안 DSCardTitle( 1번 이상과 SentenceRow( 1번 이상이라 오늘의 문장 시트도 같은 카드. 대조군: 같은 셈이 카드 제목 없는 표본에서 DSCardTitle( 0번"
     )
     func similarSitsInCard() throws {
-        let code = try SectionHeaderSource.code("ReviewCard/ReviewCardView.swift")
-        let body = try SectionHeaderSource.body(after: "private func similarSection(", in: code)
-        #expect(DSSource.count(of: Self.card, in: body) >= 1)
-        #expect(DSSource.callCount(of: "SentenceRow", in: body) >= 1)
+        let detail = try SectionHeaderSource.code("HighlightDetail/HighlightDetailView.swift")
+        #expect(DSSource.callCount(of: "DSCardTitle", in: detail) >= 1)
+        #expect(DSSource.callCount(of: "SentenceRow", in: detail) >= 1)
 
         // 대조군
         let old = """
-            private func similarSection(_ similar: ReviewCardModel.SimilarRow) -> some View {
-                VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Button { model.selectSimilar() } label: {
-                        SentenceRow(text: similar.text, source: similar.source, lineLimit: nil)
-                    }
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                Button { model.selectSimilar() } label: {
+                    SentenceRow(text: similar.text, source: similar.source, lineLimit: nil)
                 }
             }
             """
-        let oldBody = try SectionHeaderSource.body(after: "private func similarSection(", in: old)
-        #expect(DSSource.count(of: Self.card, in: oldBody) == 0)
-        #expect(DSSource.callCount(of: "SentenceRow", in: oldBody) == 1)
-    }
-
-    private static let card = ".background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))"
-
-    private static let wanted = [
-        "title: String(localized: .feelingSectionTitle)",
-        "emptyTitle: String(localized: .reviewCardFeelingLeaveRow)",
-        "model.editFeeling()",
-    ]
-
-    /// 감상 칸 식에 빠진 연결.
-    private static func missing(in calls: [String]) -> [String] {
-        wanted.filter { part in !calls.contains { $0.contains(part) } }
+        #expect(DSSource.callCount(of: "DSCardTitle", in: old) == 0)
+        #expect(DSSource.callCount(of: "SentenceRow", in: old) == 1)
     }
 }

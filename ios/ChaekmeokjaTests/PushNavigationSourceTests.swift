@@ -32,11 +32,10 @@ struct PushNavigationSourceTests {
         "AccountDelete/DeleteReasonView.swift",
         "MySentences/MySentencesView.swift",
         "Library/LibraryView.swift",
-        "ReviewCard/ReviewCardView.swift",
     ]
 
     @Test(
-        "SEO-209 V1 탭 스택 4곳(서재·해보기·문장·복습 카드) → NavigationStack(path: $model.path) 1번, .appRouteDestinations() 1번씩 / 상세 5개 화면은 Features 전체에서 AppRouteDestination.swift에서만 1번씩 만듦. 대조군: 같은 셈이 BookDetailView에서 ActionListView( 찾음"
+        "SEO-209 V1 탭 스택 4곳(서재·해보기·문장·복습 카드) → NavigationStack(path: $model.path) 1번, .appRouteDestinations() 1번씩 / 상세 화면은 AppRouteDestination.swift에서만 1번씩 만듦(문장 상세는 오늘의 문장 시트 본문으로 1번 더). 대조군: 같은 셈이 BookDetailView에서 ActionListView( 찾음"
     )
     func tabStacksPushRouteScreens() throws {
         for file in Self.tabStacks {
@@ -53,7 +52,11 @@ struct PushNavigationSourceTests {
                 let count = DSSource.callCount(of: screen.name, in: DSSource.codeWithoutStrings(try Self.source(file)))
                 places += Array(repeating: file, count: count)
             }
-            #expect(places == [Self.routeDestination], "\(screen.name): \(places)")
+            // 오늘의 문장 시트는 문장 상세를 본문으로 쓴다(제목과 따옴표만 다름).
+            let expected =
+                screen.name == "HighlightDetailView"
+                ? [Self.routeDestination, "ReviewCard/ReviewCardView.swift"] : [Self.routeDestination]
+            #expect(places.sorted() == expected.sorted(), "\(screen.name): \(places)")
         }
     }
 
@@ -94,7 +97,7 @@ struct PushNavigationSourceTests {
     }
 
     @Test(
-        "SEO-209 V10 스택에 놓이는 화면 9개(문장·해보기·책 상세, 설정, 계정 삭제 사유, 문장·해보기 목록, 서재, 복습 카드) → 파일마다 .dsPhaseTransition( 1번 이상. 대조군: 같은 셈이 ReviewView·ActionSuggestView·SummaryView에서 1번 이상"
+        "SEO-209 V10 스택에 놓이는 화면(문장·책 상세, 설정, 계정 삭제 사유, 문장 목록, 서재. 복습 카드는 문장 상세가 단계를 그림) → 파일마다 .dsPhaseTransition( 1번 이상. 대조군: 같은 셈이 ReviewView·ActionSuggestView·SummaryView에서 1번 이상"
     )
     func stackScreensUsePhaseTransition() throws {
         for file in Self.phaseScreens {

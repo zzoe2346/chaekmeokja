@@ -4555,28 +4555,6 @@
         }
       }
     },
-    "reviewCard.deleted" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지운 문장이에요"
-          }
-        }
-      }
-    },
-    "reviewCard.deletedBook" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지운 책"
-          }
-        }
-      }
-    },
     "reviewCard.dismiss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4588,50 +4566,6 @@
         }
       }
     },
-    "reviewCard.feeling.edit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고치기"
-          }
-        }
-      }
-    },
-    "reviewCard.feeling.leave" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감상 남기기"
-          }
-        }
-      }
-    },
-    "reviewCard.feeling.leaveRow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 문장에 감상 남기기"
-          }
-        }
-      }
-    },
-    "reviewCard.feeling.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그때 남긴 감상"
-          }
-        }
-      }
-    },
     "reviewCard.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4639,39 +4573,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 문장"
-          }
-        }
-      }
-    },
-    "reviewCard.loadFailed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장을 불러오지 못했어요"
-          }
-        }
-      }
-    },
-    "reviewCard.similar" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "연관 있는 문장"
-          }
-        }
-      }
-    },
-    "reviewCard.source" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@쪽"
           }
         }
       }

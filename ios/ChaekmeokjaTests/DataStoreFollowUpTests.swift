@@ -33,56 +33,7 @@ struct DataStoreFollowUpTests {
         #expect(server.callCount(.detail) == detailsBefore)
     }
 
-    @Test(
-        "SEO-161 V55 S16이 hl_2 카드를 엶, 다른 곳에서 store로 hl_2를 지움 → phase .deleted, GET 0번 더. 대조군: 지우기 전 .loaded"
-    )
-    func reviewCardBecomesDeletedFromStore() async throws {
-        let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let detail = SimilarHighlightServer(base: server, similar: FollowUpFixtures.similar)
-        let store = FollowUpFixtures.store(highlights: server, detail: detail)
-        let model = Self.reviewCard(store)
-        await model.load()
-        #expect(model.phase == .loaded)
-        let detailsBefore = server.callCount(.detail)
-
-        try await store.deleteHighlight(id: "hl_2")
-
-        #expect(model.phase == .deleted)
-        #expect(server.callCount(.detail) == detailsBefore)
-        #expect(detail.similarCount == 1)
-    }
-
     // MARK: - 다른 곳에서 고친 연관·출처 문장
-
-    @Test(
-        "SEO-161 V56 S16 카드의 연관 있는 문장 hl_3 → 다른 곳에서 hl_3을 \"고친 글\"로 → similar.text \"고친 글\", GET 0번 더 / hl_3을 지움 → similar가 다음 hl_4 / hl_4도 지움 → nil. 대조군: 고치기 전 \"문장 3\""
-    )
-    func reviewCardSimilarFollowsStore() async throws {
-        let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let detail = SimilarHighlightServer(base: server, similar: FollowUpFixtures.similar)
-        let store = FollowUpFixtures.store(highlights: server, detail: detail)
-        let model = Self.reviewCard(store)
-        await model.load()
-        try #require(model.similar?.id == "hl_3")
-        #expect(model.similar?.text == "문장 3")
-        let detailsBefore = server.callCount(.detail)
-
-        _ = try await store.editHighlight(id: "hl_3", text: "고친 글", method: .manual)
-
-        #expect(model.similar?.id == "hl_3")
-        #expect(model.similar?.text == "고친 글")
-        #expect(server.callCount(.detail) == detailsBefore)
-        #expect(detail.similarCount == 1)
-
-        try await store.deleteHighlight(id: "hl_3")
-        #expect(model.similar?.id == "hl_4")
-        #expect(model.similar?.text == "문장 4")
-
-        try await store.deleteHighlight(id: "hl_4")
-        #expect(model.similar == nil)
-        #expect(server.callCount(.detail) == detailsBefore)
-        #expect(detail.similarCount == 1)
-    }
 
     @Test(
         "SEO-161 V58 S13 연관 있는 문장 줄 [hl_3, hl_4] → 다른 곳에서 hl_3을 \"고친 글\"로 → 그 줄 \"고친 글\" / hl_4를 지움 → 줄 [hl_3], GET 0번 더. 대조군: 고치기 전 \"문장 3\", \"문장 4\""
@@ -248,13 +199,6 @@ struct DataStoreFollowUpTests {
     private static func highlightDetail(_ store: DataStore, id: String) -> HighlightDetailModel {
         let now = StoreFixtures.now
         return HighlightDetailModel(id: id, store: store, now: { now }, timeZone: StoreFixtures.seoul)
-    }
-
-    private static func reviewCard(_ store: DataStore) -> ReviewCardModel {
-        let now = StoreFixtures.now
-        return ReviewCardModel(
-            highlightId: "hl_2", reviewId: "rv_1", store: store, now: { now }, timeZone: StoreFixtures.seoul,
-            onClose: {})
     }
 
     private static func mySentences(_ store: DataStore) -> MySentencesModel {

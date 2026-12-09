@@ -17,26 +17,22 @@ struct TabDetailSharedPartsSourceTests {
         "HighlightDetail/HighlightDetailView.swift",
         "Library/LibraryView.swift",
         "MySentences/MySentencesView.swift",
-        "ReviewCard/ReviewCardView.swift",
     ]
 
     /// `.dsBottomBar { }`와 `.dsBottomBar(animating:) { }` 꾸밈.
     static let bottomBarModifier = #"\.dsBottomBar\s*[({]"#
 
     @Test(
-        "SEO-203 V1 문장 탭·책 상세·되짚어 보기 카드의 문장 줄 → 세 파일(주석 뺌)에 SentenceRow( 1번 이상, MySentencesView에 placement: .list 0번, BookDetailView에 .sentenceStyle( 0번, ReviewCardView에 .sentenceStyle(.sentenceMuted) 0번 / 대조군: 같은 셈이 Gallery와 표본에서는 찾고 주석 속 이름은 안 셈"
+        "SEO-203 V1 문장 탭·책 상세의 문장 줄 → 두 파일(주석 뺌)에 SentenceRow( 1번 이상, MySentencesView에 placement: .list 0번, BookDetailView에 .sentenceStyle( 0번(오늘의 문장 시트는 문장 상세를 씀) / 대조군: 같은 셈이 Gallery와 표본에서는 찾고 주석 속 이름은 안 셈"
     )
     func sentenceRowsUseSentenceRow() throws {
         let list = try Self.screen("MySentences/MySentencesView.swift")
         let book = try Self.screen("BookDetail/BookDetailView.swift")
-        let review = try Self.screen("ReviewCard/ReviewCardView.swift")
 
         #expect(DSSource.callCount(of: "SentenceRow", in: list) >= 1, "MySentencesView")
         #expect(DSSource.callCount(of: "SentenceRow", in: book) >= 1, "BookDetailView")
-        #expect(DSSource.callCount(of: "SentenceRow", in: review) >= 1, "ReviewCardView")
         #expect(DSSource.count(of: "placement: .list", in: list) == 0, "MySentencesView")
         #expect(DSSource.count(of: ".sentenceStyle(", in: book) == 0, "BookDetailView")
-        #expect(DSSource.count(of: ".sentenceStyle(.sentenceMuted)", in: review) == 0, "ReviewCardView")
 
         // 대조군: 같은 셈이 부품을 쓰는 견본과 손으로 그린 줄 표본에서는 찾고, 주석 속 이름은 세지 않는다.
         let gallery = try Self.gallery()
@@ -73,10 +69,10 @@ struct TabDetailSharedPartsSourceTests {
     }
 
     @Test(
-        "SEO-203 V4 맡은 8개 파일(BookAddView 빼고) → 각각(주석 뺌) .font(. 0번, .dsTextStyle( 1번 이상 / 대조군: 같은 셈이 DSTextStyle.swift의 .font(.와 SentenceRow.swift의 .dsTextStyle(를 찾음, 목록에 BookAddView 없음"
+        "SEO-203 V4 맡은 파일(BookAddView 빼고, 오늘의 문장 시트는 문장 상세를 씀) → 각각(주석 뺌) .font(. 0번, .dsTextStyle( 1번 이상 / 대조군: 같은 셈이 DSTextStyle.swift의 .font(.와 SentenceRow.swift의 .dsTextStyle(를 찾음, 목록에 BookAddView 없음"
     )
     func ownedScreensUseTextStyles() throws {
-        #expect(Self.textStyleScreens.count == 6)
+        #expect(Self.textStyleScreens.count == 5)
         #expect(!Self.textStyleScreens.contains("Library/BookAddView.swift"))
         for path in Self.textStyleScreens {
             let source = try Self.screen(path)
