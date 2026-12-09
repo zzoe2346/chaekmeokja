@@ -5,8 +5,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 탭 한 장씩 보기(쇼츠)와 보기 방식 고르기. 화면은 화면 모델의 이 값들로 그린다.
-/// 보기 방식과 하트 수는 기기에 남으니, 테스트마다 따로 만든 `UserDefaults`를 쓴다.
+/// 문장 탭 쇼츠와 모아 보기(목록 시트). 화면은 화면 모델의 이 값들로 그린다.
+/// 섞기와 하트 수는 기기에 남으니, 테스트마다 따로 만든 `UserDefaults`를 쓴다.
 @Suite
 @MainActor
 struct SentencePagesTests {
@@ -34,73 +34,61 @@ struct SentencePagesTests {
         )
     }
 
-    @Test("문장 탭을 처음 열면 → 한 장씩 보기, 메뉴 \"한 장씩\". 대조군: 한 책으로 연 것은 메뉴 없이 목록")
-    func firstOpenShowsPages() async {
-        let defaults = makeDefaults()
+    @Test("문장 탭을 열면 → 불러오는 중에는 쇼츠 아님, 받으면 쇼츠, 순서 메뉴 \"최근 순\". 대조군: 한 책으로 연 것은 목록, 순서 메뉴 없음")
+    func tabOpensShorts() async {
         let model = makeModel(
-            .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))), defaults: defaults)
+            .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))),
+            defaults: makeDefaults())
+        #expect(model.showsShorts == false)
         await model.onAppear()
 
-        #expect(model.viewStyle == .page)
-        #expect(model.showsPages == true)
-        #expect(model.showsStyleMenu == true)
-        #expect(model.styleMenuTitle == "한 장씩")
+        #expect(model.showsShorts == true)
+        #expect(model.showsOrderMenu == true)
+        #expect(model.orderMenuTitle == "최근 순")
 
         // 대조군: 서재에서 한 책으로 연 것
         let scoped = makeModel(
             .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))), bookId: "bk_A",
             defaults: makeDefaults())
         await scoped.onAppear()
-        #expect(scoped.showsPages == false)
-        #expect(scoped.showsStyleMenu == false)
+        #expect(scoped.showsShorts == false)
+        #expect(scoped.showsOrderMenu == false)
     }
 
-    @Test("보기를 목록으로, 순서를 섞어서로 바꾸고 다시 열면 → 목록, 섞어서, 메뉴 \"목록, 섞어서\". 대조군: 다른 기기 저장소면 한 장씩")
-    func choiceIsRemembered() async {
+    @Test("섞어서로 바꾼 뒤 다시 열면 → 섞어서가 남음, 메뉴 \"섞어서\". 대조군: 다른 기기 저장소면 최근 순")
+    func orderIsRemembered() async {
         let defaults = makeDefaults()
         let model = makeModel(
             .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))), defaults: defaults)
         await model.onAppear()
 
-        model.setViewStyle(.list)
         model.setShuffled(true)
-        #expect(model.showsPages == false)
 
         let reopened = makeModel(
             .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))), defaults: defaults)
-        #expect(reopened.viewStyle == .list)
         #expect(reopened.isShuffled == true)
-        #expect(reopened.styleMenuTitle == "목록, 섞어서")
+        #expect(reopened.orderMenuTitle == "섞어서")
 
         // 대조군
         let other = makeModel(
             .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))),
             defaults: makeDefaults())
-        #expect(other.viewStyle == .page)
         #expect(other.isShuffled == false)
+        #expect(other.orderMenuTitle == "최근 순")
     }
 
-    @Test("한 장씩 보기에서 돋보기를 누르면 → 목록으로 바뀌고 한 장씩 보기 꺼짐. 대조군: 검색어가 있으면 한 장씩이어도 목록")
-    func searchOpensList() async {
+    @Test("모아 보기에서 \"습관\"을 넣고 시트를 닫으면 → 검색어 빔. 대조군: 닫지 않으면 \"습관\" 그대로")
+    func closeSearchClearsQuery() async {
         let model = makeModel(
             .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))),
             defaults: makeDefaults())
         await model.onAppear()
 
-        model.openSearch()
+        model.updateSearchText("습관")
+        #expect(model.searchText == "습관")
 
-        #expect(model.viewStyle == .list)
-        #expect(model.showsPages == false)
-
-        // 대조군: 한 장씩인 채로 검색어를 넣음
-        let typed = makeModel(
-            .success(MySentencesFixtures.page(MySentencesFixtures.highlights(from: 1, count: 3))),
-            defaults: makeDefaults())
-        await typed.onAppear()
-        #expect(typed.showsPages == true)
-        typed.updateSearchText("습관")
-        #expect(typed.viewStyle == .page)
-        #expect(typed.showsPages == false)
+        model.closeSearch()
+        #expect(model.searchText == "")
     }
 
     @Test("섞어서 보기로 20개를 본 뒤 다음 쪽 5개를 받으면 → 앞 20개 순서 그대로, 뒤에 새 5개. 대조군: 최근 순은 hl_1부터 차례")

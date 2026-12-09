@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 탭의 문장 하나를 이루는 부품. 목록 줄과 한 장씩 보기의 장이 같은 부품을 같은 차례로 쓴다:
+/// 문장 탭의 문장 하나를 이루는 부품. 목록 줄과 쇼츠의 장이 같은 부품을 같은 차례로 쓴다:
 /// 문장 → 울림 → 한 줄 감상 → 출처 줄(표지, 책과 쪽, 남긴 날). 크기와 바탕 색만 다르다.
 struct SentenceFeelingParts: View {
     let row: MySentencesModel.Row

@@ -18,44 +18,20 @@ final class MySentencesModel {
         let savedText: String
         /// 감상 요약(울림 점과 이름, 감정 칩). 감상이 없으면 nil.
         var feeling: FeelingLine.Content? = nil
-        /// 한 장씩 보기 아래 줄의 책. 책이 지워졌으면 nil.
+        /// 쇼츠 장 아래 줄의 책. 책이 지워졌으면 nil.
         var bookTitle: String? = nil
         var bookId: String? = nil
         var coverURL: URL? = nil
         var page: Int? = nil
-        /// 한 장씩 보기에서 문장 아래에 보이는 한 줄 감상. 없으면 nil.
+        /// 쇼츠 장과 목록 카드에서 문장 아래에 보이는 한 줄 감상. 없으면 nil.
         var feelingNote: String? = nil
-        /// 한 장씩 보기 바탕과 표지 색. 책마다 늘 같다.
+        /// 쇼츠 장 바탕과 표지 색. 책마다 늘 같다.
         var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
 
-        /// 카드 아래 줄 왼쪽 출처. 화면은 출처와 날짜를 따로 그려 날짜를 오른쪽에 둔다(QA13-08).
+        /// 출처 줄 위 줄("책, 27쪽"). 화면은 출처와 날짜를 따로 그린다(QA13-08).
         var sourceText: String? { source }
         /// 카드 아래 줄 오른쪽 날짜 "오늘", "3일 전".
         var dateText: String { savedText }
-    }
-
-    /// 문장 탭 보기 방식. 마지막 선택을 기기에 남긴다.
-    enum ViewStyle: String, CaseIterable, Identifiable {
-        /// 한 화면에 문장 하나, 위아래로 넘긴다.
-        case page
-        /// 카드 목록.
-        case list
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .page: String(localized: .mySentencesStylePage)
-            case .list: String(localized: .mySentencesStyleList)
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .page: "rectangle.portrait"
-            case .list: "list.bullet"
-            }
-        }
     }
 
     /// 빈 상태와 불러오지 못함의 문구.
@@ -127,8 +103,6 @@ final class MySentencesModel {
     private var isLoadingFirstPage = false
     private var searchTask: Task<Void, Never>?
 
-    /// 보기 방식. 문장 탭에서만 고르고, 한 책으로 연 것은 늘 목록이다.
-    private(set) var viewStyle: ViewStyle
     /// 섞어서 보기. 끄면 최근 순.
     private(set) var isShuffled: Bool
     /// 섞는 순서의 씨. 화면을 만들 때 한 번 정해, 다시 그려도 순서가 그대로다.
@@ -137,7 +111,6 @@ final class MySentencesModel {
     private let isTab: Bool
     private let preferences: UserDefaults
 
-    static let viewStyleKey = "mySentences.viewStyle"
     static let shuffledKey = "mySentences.shuffled"
 
     private let store: DataStore
@@ -148,7 +121,7 @@ final class MySentencesModel {
     /// - Parameters:
     ///   - bookId: 한 책으로 거른 채 연다. nil이면 모든 책.
     ///   - searchDelay: 입력이 멈추고 검색을 부르기까지.
-    ///   - preferences: 보기 방식과 섞기를 남기는 곳.
+    ///   - preferences: 섞기를 남기는 곳.
     ///   - shuffleSeed: 섞는 순서의 씨.
     init(
         store: DataStore,
@@ -164,8 +137,6 @@ final class MySentencesModel {
         self.isTab = bookId == nil
         self.preferences = preferences
         self.shuffleSeed = shuffleSeed
-        // 처음 열면 한 장씩 보기(문장 탭 기획 3번 A안).
-        self.viewStyle = preferences.string(forKey: Self.viewStyleKey).flatMap(ViewStyle.init(rawValue:)) ?? .page
         self.isShuffled = preferences.bool(forKey: Self.shuffledKey)
         self.now = now
         self.timeZone = timeZone
@@ -215,25 +186,17 @@ final class MySentencesModel {
         }
     }
 
-    /// 한 장씩 보기를 그리는지. 문장 탭에서, 검색하지 않고, 보일 문장이 있을 때만. 나머지는 목록.
-    var showsPages: Bool {
-        isTab && viewStyle == .page && query == nil && searchText.isEmpty && emptyState == nil
-            && searchError == nil
+    /// 쇼츠를 그리는지. 문장 탭은 늘 쇼츠이고(목록은 모아 보기 시트), 한 책으로 연 것은 목록이다.
+    /// 불러오는 중과 실패, 문장이 하나도 없을 때는 쇼츠가 아니다(큰 제목과 그 상태 화면).
+    var showsShorts: Bool { isTab && phase == .loaded && showsTools }
+
+    /// 순서 메뉴 이름. "최근 순" 또는 "섞어서".
+    var orderMenuTitle: String {
+        isShuffled ? String(localized: .mySentencesOrderShuffled) : String(localized: .mySentencesOrderRecent)
     }
 
-    /// 위 줄 보기 메뉴 이름. "한 장씩", 섞으면 "한 장씩, 섞어서".
-    var styleMenuTitle: String {
-        isShuffled ? String(localized: .mySentencesStyleShuffledTitle(viewStyle.title)) : viewStyle.title
-    }
-
-    /// 보기 메뉴는 문장 탭에만.
-    var showsStyleMenu: Bool { isTab }
-
-    func setViewStyle(_ style: ViewStyle) {
-        guard style != viewStyle else { return }
-        viewStyle = style
-        preferences.set(style.rawValue, forKey: Self.viewStyleKey)
-    }
+    /// 순서 메뉴는 문장 탭(모아 보기)에만. 한 책으로 연 목록은 그 자리에 책 고르기.
+    var showsOrderMenu: Bool { isTab }
 
     func setShuffled(_ shuffled: Bool) {
         guard shuffled != isShuffled else { return }
@@ -241,10 +204,13 @@ final class MySentencesModel {
         preferences.set(shuffled, forKey: Self.shuffledKey)
     }
 
-    /// 한 장씩 보기의 돋보기. 목록으로 바꿔 검색창을 보인다.
-    func openSearch() {
-        setViewStyle(.list)
+    /// 검색창을 닫는다. 검색어도 비운다.
+    func closeSearch() {
+        if !searchText.isEmpty { updateSearchText("") }
     }
+
+    /// 검색 결과를 보이는 중인지. 목록 머리 아래 "검색 결과" 소제목을 둔다.
+    var isShowingSearchResults: Bool { query != nil }
 
     /// FNV-1a. 같은 ID와 씨면 늘 같은 값.
     static func mix(_ id: String, _ seed: UInt64) -> UInt64 {
@@ -280,7 +246,14 @@ final class MySentencesModel {
         return String(localized: .mySentencesHeaderRecentCount(count))
     }
 
-    /// 머리 줄 오른쪽 칩. 모든 책이면 "모든 책", 한 책이면 그 제목.
+    /// 목록 머리의 개수("21개"). 책 목록을 못 받았거나 검색 중이면 없다.
+    var countText: String? {
+        guard query == nil, let books else { return nil }
+        let count = bookId.map { id in books.first { $0.id == id }?.highlightCount ?? 0 } ?? Self.total(books)
+        return String(localized: .mySentencesCount(count))
+    }
+
+    /// 책 거르기 칩(쇼츠 위 한 줄 왼쪽). 모든 책이면 "모든 책", 한 책이면 그 제목.
     var chipTitle: String {
         guard let bookId else { return String(localized: .mySentencesAllBooks) }
         return books?.first { $0.id == bookId }?.title ?? String(localized: .mySentencesAllBooks)

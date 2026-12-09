@@ -58,7 +58,7 @@ struct MySentencesView: View {
             // 한 책으로 연 것은 작은 제목(IOS-28). 문장 탭의 큰 제목은 안쪽 `tabTitle`이 윗줄 왼쪽에 둔다(SEO-252).
             .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
             .toolbar {
-                // 세 탭 모두 윗줄 오른쪽에 설정 버튼. 사용 안내는 서재에만 둔다(SEO-252).
+                // 윗줄 오른쪽 설정 버튼(SEO-252). 문장 탭은 쇼츠일 때 윗줄을 숨기니 빈 상태·불러오는 중에만 보인다.
                 if bookId == nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
@@ -73,22 +73,35 @@ private struct MySentencesContent: View {
     let open: @MainActor (HighlightRoute) -> Void
     @Environment(AppModel.self) private var appModel
     @State private var likes = SentenceLikes.shared
+    /// 쇼츠에서 지금 보는 장. 모아 보기에서 카드를 누르면 그 문장으로 옮긴다.
+    @State private var pageId: String?
+    /// 모아 보기 시트.
+    @State private var isCollectionShown = false
+    /// 모아 보기 시트의 검색창이 열렸는지.
+    @State private var isSearchActive = false
+    /// 모아 보기를 열 때 보던 장. 검색이 쇼츠 줄을 바꾸니, 닫고 다시 받으면 이 장으로 돌아간다.
+    @State private var returnPageId: String?
+    /// 검색 결과에서 고른 문장. 시트가 다 닫힌 뒤 상세를 연다.
+    @State private var pendingOpenId: String?
 
     var body: some View {
         content
             // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
-            .modifier(SearchField(isShown: model.showsTools && !model.showsPages, text: searchBinding))
+            // 한 책으로 연 목록은 검색창을 그대로 둔다.
+            .modifier(SearchField(isShown: model.bookId != nil && model.showsTools, text: searchBinding))
             // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
             .dsPhaseTransition(model.phase, model.emptyState == nil)
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
             }
-            // 빈 상태와 불러오는 중에도 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
-            .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil)
-            // 한 장씩 보기는 릴스·쇼츠처럼 장이 화면 위 끝까지 찬다. 윗줄을 숨기고, 아래 탭 바는 그대로 둔다.
-            .toolbar(model.showsPages ? .hidden : .automatic, for: .navigationBar)
+            .sheet(isPresented: $isCollectionShown, onDismiss: closeCollection) {
+                collection
+            }
+            // 쇼츠에는 큰 제목과 윗줄을 두지 않는다(유튜브 쇼츠 탭처럼). 빈 상태와 불러오는 중에는 큰 제목(QA13-10, SEO-227).
+            .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil && !model.showsShorts)
+            .toolbar(model.showsShorts ? .hidden : .automatic, for: .navigationBar)
     }
 
     @ViewBuilder
@@ -112,23 +125,29 @@ private struct MySentencesContent: View {
                     .containerRelativeFrame(.vertical)
                 }
                 .refreshable { await model.refresh() }
+            } else if model.showsShorts {
+                pages
             } else {
-                Group {
-                    if model.showsPages {
-                        pages
-                    } else {
-                        list
-                    }
-                }
-                // 보기를 바꾸면 흐려지며 바뀐다.
-                .dsAnimation(value: model.showsPages)
+                list { open(HighlightRoute(highlightId: $0.id)) }
             }
         }
     }
 
-    /// 한 장씩 보기. 한 화면에 문장 하나, 위아래로 한 장씩 넘긴다.
-    /// 장은 화면 위아래 끝(상태 표시줄과 탭 바 뒤)까지 차고, 보기 메뉴·책 거르기·돋보기 한 줄이 그 위에 뜬다. 아래 탭 바는 그대로다.
+    /// 쇼츠. 한 화면에 문장 하나, 위아래로 한 장씩 넘긴다.
+    /// 장은 화면 위아래 끝(상태 표시줄과 탭 바 뒤)까지 차고, 책 거르기·돋보기·모아 보기 한 줄이 그 위에 뜬다.
+    @ViewBuilder
     private var pages: some View {
+        if model.displayedRows.isEmpty, let empty = model.emptyState {
+            // 고른 책에 문장이 없으면 빈 상태. 위 한 줄은 그대로 둬 다른 책을 고를 수 있다.
+            DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .top) { pageTopBar }
+        } else {
+            shortsScroll
+        }
+    }
+
+    private var shortsScroll: some View {
         GeometryReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
@@ -151,31 +170,94 @@ private struct MySentencesContent: View {
                 }
                 .scrollTargetLayout()
             }
+            .scrollPosition(id: $pageId)
+            .onChange(of: model.displayedRows.map(\.id)) { old, ids in
+                // 검색을 닫고 다시 받았으면 모아 보기를 열 때 보던 장으로 돌아간다.
+                if let back = returnPageId, !model.isShowingSearchResults, ids.contains(back) {
+                    pageId = back
+                    returnPageId = nil
+                } else if old.first != ids.first || !ids.contains(pageId ?? "") {
+                    // 책이나 순서를 바꿔 줄이 바뀌면 첫 장부터. 다음 쪽을 더 받을 때는 그대로.
+                    pageId = ids.first
+                }
+            }
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
+            .scrollEdgeEffectHidden(true, for: .top)
             // 장의 책 색이 상태 표시줄 뒤와 탭 바 뒤까지 찬다. 글과 버튼은 두 자리 안쪽에 놓는다.
             .ignoresSafeArea(edges: .vertical)
             .overlay(alignment: .top) { pageTopBar }
         }
     }
 
-    /// 한 장씩 보기 위에 뜨는 한 줄.
+    /// 쇼츠 위 한 줄: 책 거르기, 돋보기, 모아 보기.
     private var pageTopBar: some View {
-        HStack(spacing: DSSpacing.s4) {
-            styleMenu
+        HStack(spacing: DSSpacing.s2) {
             bookChip
-            Spacer()
-            Button {
-                model.openSearch()
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(DSColor.inkSecondary)
-                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
-                    .contentShape(.rect)
+            Spacer(minLength: 0)
+            topIcon("magnifyingglass", label: String(localized: .mySentencesPageSearch)) {
+                isSearchActive = true
+                openCollection()
             }
-            .accessibilityLabel(String(localized: .mySentencesPageSearch))
+            topIcon("list.bullet", label: String(localized: .mySentencesCollectionTitle)) {
+                openCollection()
+            }
         }
         .padding(.horizontal, DSSpacing.s4)
+    }
+
+    private func topIcon(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .foregroundStyle(DSColor.inkSecondary)
+                .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                .contentShape(.rect)
+        }
+        .accessibilityLabel(label)
+    }
+
+    /// 모아 보기 시트: 목록 카드. 카드를 누르면 시트를 닫고 쇼츠가 그 문장으로 넘어간다.
+    /// 검색 결과는 지금 쇼츠에 없을 수 있어 상세를 연다.
+    private var collection: some View {
+        NavigationStack {
+            list { row in
+                isCollectionShown = false
+                if model.isShowingSearchResults {
+                    pendingOpenId = row.id
+                } else {
+                    pageId = row.id
+                }
+            }
+            .navigationTitle(String(localized: .mySentencesCollectionTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(
+                text: searchBinding, isPresented: $isSearchActive,
+                prompt: String(localized: .mySentencesSearchPrompt)
+            )
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: .mySentencesCollectionClose)) { isCollectionShown = false }
+                }
+            }
+        }
+        .presentationDragIndicator(.visible)
+    }
+
+    private func openCollection() {
+        returnPageId = pageId
+        isCollectionShown = true
+    }
+
+    /// 시트가 다 닫히면 검색을 끝낸다(쇼츠는 다시 모든 문장). 검색 결과에서 고른 문장이 있으면 그 상세를 연다.
+    private func closeCollection() {
+        isSearchActive = false
+        // 검색하지 않았으면 쇼츠 줄이 그대로니 돌아갈 장도 필요 없다.
+        if model.searchText.isEmpty { returnPageId = nil }
+        model.closeSearch()
+        if let id = pendingOpenId {
+            pendingOpenId = nil
+            open(HighlightRoute(highlightId: id))
+        }
     }
 
     /// 다음 쪽을 받는 동안 작은 돌림표, 실패하면 실패 줄(SEO-231).
@@ -194,20 +276,10 @@ private struct MySentencesContent: View {
         }
     }
 
-    /// 보기 방식과 순서를 고르는 풀다운. 문장 탭에만.
-    private var styleMenu: some View {
+    /// 순서(최근 순, 섞어서)를 고르는 풀다운. 문장 탭에만.
+    private var orderMenu: some View {
         Menu {
-            // 메뉴 안 두 묶음. 고른 것에 체크가 붙는다.
-            Picker(
-                String(localized: .mySentencesStyleSection),
-                selection: Binding(get: { model.viewStyle }, set: { model.setViewStyle($0) })
-            ) {
-                ForEach(MySentencesModel.ViewStyle.allCases) { style in
-                    Label(style.title, systemImage: style.systemImage).tag(style)
-                }
-            }
-            .pickerStyle(.inline)
-            Divider()
+            // 고른 순서에 체크가 붙는다.
             Picker(
                 String(localized: .mySentencesOrderSection),
                 selection: Binding(get: { model.isShuffled }, set: { model.setShuffled($0) })
@@ -219,7 +291,7 @@ private struct MySentencesContent: View {
         } label: {
             // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
             HStack(spacing: DSSpacing.s1) {
-                Text(model.styleMenuTitle)
+                Text(model.orderMenuTitle)
                 Image(systemName: "chevron.down").imageScale(.small)
             }
         }
@@ -233,7 +305,7 @@ private struct MySentencesContent: View {
         )
     }
 
-    private var list: some View {
+    private func list(onTap: @escaping @MainActor (MySentencesModel.Row) -> Void) -> some View {
         List {
             Section {
                 if let searchError = model.searchError {
@@ -249,9 +321,9 @@ private struct MySentencesContent: View {
                 }
                 ForEach(model.displayedRows) { row in
                     Button {
-                        open(HighlightRoute(highlightId: row.id))
+                        onTap(row)
                     } label: {
-                        // 한 장씩 보기의 장과 같은 부품, 같은 차례: 문장(최대 4줄) → 울림 → 한 줄 감상(2줄) → 출처 줄.
+                        // 쇼츠 장과 같은 부품, 같은 차례: 문장(최대 4줄) → 울림 → 한 줄 감상(2줄) → 출처 줄.
                         VStack(alignment: .leading, spacing: DSSpacing.s2) {
                             // 문장 글자는 DS 문장 줄. 출처와 날짜는 그 아래가 아니라 맨 아래 출처 줄에 둔다.
                             SentenceRow(text: row.text, source: nil, lineLimit: 4)
@@ -277,21 +349,11 @@ private struct MySentencesContent: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             } header: {
-                // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
-                ViewThatFits(in: .horizontal) {
-                    HStack {
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    listHeader
+                    // 검색 중에는 머리 아래 "검색 결과".
+                    if model.isShowingSearchResults {
                         DSSectionHeader(model.header)
-                        Spacer()
-                        if model.showsStyleMenu { styleMenu }
-                        bookChip
-                    }
-                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                        DSSectionHeader(model.header)
-                        HStack {
-                            bookChip
-                            Spacer()
-                            if model.showsStyleMenu { styleMenu }
-                        }
                     }
                 }
             }
@@ -299,6 +361,36 @@ private struct MySentencesContent: View {
         .dsListBackground()
         // 서재와 같은 기본 목록 모양(QA1-12).
         .refreshable { await model.refresh() }
+    }
+
+    /// 목록 머리: 문장 탭(모아 보기)은 순서⌄, 한 책으로 연 것은 책⌄. 오른쪽에 개수.
+    /// 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
+    private var listHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                headerPicker
+                Spacer()
+                headerCount
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                headerPicker
+                headerCount
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var headerPicker: some View {
+        if model.showsOrderMenu { orderMenu } else { bookChip }
+    }
+
+    @ViewBuilder
+    private var headerCount: some View {
+        if let count = model.countText {
+            Text(count)
+                .dsTextStyle(.meta)
+                .foregroundStyle(DSColor.inkSecondary)
+        }
     }
 
     private var bookChip: some View {

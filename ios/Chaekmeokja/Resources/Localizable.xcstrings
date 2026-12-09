@@ -3378,6 +3378,28 @@
         }
       }
     },
+    "mySentences.collection.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "mySentences.collection.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모아 보기"
+          }
+        }
+      }
+    },
     "mySentences.count" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3605,50 +3627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@쪽"
-          }
-        }
-      }
-    },
-    "mySentences.style.list" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목록"
-          }
-        }
-      }
-    },
-    "mySentences.style.page" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 장씩"
-          }
-        }
-      }
-    },
-    "mySentences.style.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보기"
-          }
-        }
-      }
-    },
-    "mySentences.style.shuffledTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, 섞어서"
           }
         }
       }
