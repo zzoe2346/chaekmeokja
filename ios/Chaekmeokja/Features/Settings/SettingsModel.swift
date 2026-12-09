@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import MessageUI
 import Observation
@@ -165,10 +166,12 @@ final class SettingsModel {
     func setReviewEnabled(_ isOn: Bool) async {
         guard isOn else {
             reviewEnabled = false
-            // 띠는 "켜졌는데 권한이 꺼짐"일 때만 보인다.
-            showsPermissionBanner = false
-            // 끈 알림의 시간은 저장하지 않고 휠을 접는다.
-            isTimePickerOpen = false
+            DSMotion.perform {
+                // 띠는 "켜졌는데 권한이 꺼짐"일 때만 보인다.
+                showsPermissionBanner = false
+                // 끈 알림의 시간은 저장하지 않고 휠을 접는다.
+                isTimePickerOpen = false
+            }
             await send(SettingsChange(reviewEnabled: false))
             return
         }
@@ -178,10 +181,10 @@ final class SettingsModel {
         guard reviewEnabled else { return }
         guard granted else {
             reviewEnabled = false
-            showsPermissionBanner = true
+            DSMotion.perform { showsPermissionBanner = true }
             return
         }
-        showsPermissionBanner = false
+        DSMotion.perform { showsPermissionBanner = false }
         // 등록이 실패해도 PATCH는 보낸다. 다시 시도는 ④의 규칙(토큰이 오면 등록).
         registerPush()
         await send(SettingsChange(reviewEnabled: true, timeZone: TimeZone.current.identifier))
@@ -202,7 +205,8 @@ final class SettingsModel {
         let current = ReviewTime(serverValue: reviewTime) ?? pickerTime
         pickerTime = timeStep.aligned(current)
         didPickTime = false
-        isTimePickerOpen = true
+        // 휠 칸이 펼쳐지며 아래 줄을 민다.
+        DSMotion.perform { isTimePickerOpen = true }
     }
 
     func pickTime(_ time: ReviewTime) {
@@ -213,7 +217,7 @@ final class SettingsModel {
     /// 휠 닫기(뒤로). 바뀐 경우에만 `PATCH {reviewTime, timeZone}`.
     func closeTimePicker() async {
         guard isTimePickerOpen else { return }
-        isTimePickerOpen = false
+        DSMotion.perform { isTimePickerOpen = false }
         // 고르지 않았거나 서버 값과 같으면 보내지 않는다. 단위에 맞춰 보인 값만으로는 바꾸지 않는다.
         let value = pickerTime.serverValue
         guard didPickTime, value != reviewTime else { return }
@@ -240,11 +244,11 @@ final class SettingsModel {
     /// 알림이 켜졌는데 기기 권한이 꺼져 있으면 띠를 보인다. 토글은 서버 값 그대로.
     private func refreshPermission() async {
         guard reviewEnabled else {
-            showsPermissionBanner = false
+            DSMotion.perform { showsPermissionBanner = false }
             return
         }
         let status = await notificationAuthorizer.authorizationStatus()
-        showsPermissionBanner = status == .denied
+        DSMotion.perform { showsPermissionBanner = status == .denied }
     }
 
     func dismissBanner() {

@@ -28,6 +28,9 @@ struct HighlightEditSheet: View {
                 }
             }
             .dsListBackground()
+            // 저장 실패 줄이 튀지 않게.
+            .dsAnimation(value: model.pageError)
+            .dsAnimation(value: model.editError)
             .navigationTitle(String(localized: .highlightEditText))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

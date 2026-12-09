@@ -77,19 +77,25 @@ final class FinishShareModel {
     /// 시트가 뜰 때. 표지 그림이 있는 책이면 한 번 받는다.
     func loadCover() async {
         guard cover == nil, let url = data.coverURL else { return }
-        cover = await loadCoverImage(url)
+        let image = await loadCoverImage(url)
+        // 표지 그림이 늦게 오면 흐려지며 덮는다.
+        DSMotion.perform(DSMotion.fade) { cover = image }
     }
 
     func select(_ style: FinishShareStyle) {
         guard !isMaking else { return }
-        self.style = style
-        notice = nil
+        DSMotion.perform(DSMotion.press) {
+            self.style = style
+            notice = nil
+        }
     }
 
     func selectQuote(_ index: Int) {
         guard !isMaking, data.sentences.indices.contains(index) else { return }
-        quoteIndex = index
-        notice = nil
+        DSMotion.perform(DSMotion.press) {
+            quoteIndex = index
+            notice = nil
+        }
     }
 
     /// "공유하기". 지금 판으로 파일을 만들고 `presents`이면 iOS 공유 시트를 띄운다. 만든 파일을 돌려준다.

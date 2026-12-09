@@ -376,7 +376,7 @@ final class SummaryModel {
     static var permissionDeniedNotice: String { String(localized: .summaryPermissionDenied) }
 
     func toggleNotifyWheel() {
-        isNotifyWheelOpen.toggle()
+        DSMotion.perform { isNotifyWheelOpen.toggle() }
     }
 
     func pickNotifyTime(_ time: ReviewTime) {
@@ -388,7 +388,7 @@ final class SummaryModel {
         guard isNotifyAskPresented, !isNotifySaving else { return }
         isNotifySaving = true
         defer { isNotifySaving = false }
-        notifyError = nil
+        DSMotion.perform { notifyError = nil }
         let granted = await NotificationPermission.granted(notificationAuthorizer)
         guard granted else {
             // 권한이 없으면 켜지 않는다(ios-settings와 같음). 물은 것만 남긴다.
@@ -406,7 +406,7 @@ final class SummaryModel {
             isNotifyAskPresented = false
         } catch {
             // 켜려던 사용자만 다시 할 기회를 준다. (위험: 부분실패)
-            notifyError = Self.notifySaveFailed
+            DSMotion.perform { notifyError = Self.notifySaveFailed }
         }
     }
 
@@ -448,11 +448,12 @@ final class SummaryModel {
     private func loadFeelingItems() async {
         guard !didStartFeelingItems else { return }
         guard savedCount > 0 else {
-            sentencesReady = true
+            DSMotion.perform { sentencesReady = true }
             return
         }
         didStartFeelingItems = true
-        defer { sentencesReady = true }
+        // 늦게 받은 문장 카드와 공유 버튼은 떠오르며 나타난다(결산이 뜬 뒤에 온다).
+        defer { DSMotion.perform { sentencesReady = true } }
         guard let session = await session(), let bookId = session.bookId else { return }
         var collected: [Highlight] = []
         var cursor: String?
@@ -470,9 +471,11 @@ final class SummaryModel {
             pages[detail.id] = detail.page
             ratings[detail.id] = detail.feeling?.rating
         }
-        feelingRatings = ratings
-        feelingPages = pages
-        feelingItems = items
+        DSMotion.perform {
+            feelingRatings = ratings
+            feelingPages = pages
+            feelingItems = items
+        }
     }
 
     // MARK: 끝 시트

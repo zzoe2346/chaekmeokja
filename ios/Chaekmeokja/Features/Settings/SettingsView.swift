@@ -216,6 +216,7 @@ private struct SettingsContent: View {
         .safeAreaInset(edge: .bottom) {
             if let banner = model.banner {
                 DSToast(banner)
+                    .transition(DSTransition.rise)
                     .onTapGesture { model.dismissBanner() }
                     .task(id: banner) {
                         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
@@ -226,6 +227,8 @@ private struct SettingsContent: View {
                     }
             }
         }
+        // 실패 띠가 아래에서 올라오고 내려간다.
+        .dsAnimation(value: model.banner)
     }
 }
 

@@ -76,6 +76,9 @@ struct BookEditSheet: View {
                 }
             }
             .dsListBackground()
+            // 저장 실패 줄이 튀지 않게.
+            .dsAnimation(value: model.editTitleError)
+            .dsAnimation(value: model.editError)
             .navigationTitle(String(localized: .bookDetailMenuEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

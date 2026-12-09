@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -65,7 +66,8 @@ final class AccountDeleteModel {
 
     func select(_ reason: Reason) {
         guard !isDeleting else { return }
-        self.reason = reason
+        // 체크 표시가 옮겨 가고, "기타"면 입력칸이 펼쳐진다.
+        DSMotion.perform(DSMotion.press) { self.reason = reason }
     }
 
     /// 상한을 넘는 글자(Character)는 넣지 않는다.
@@ -107,7 +109,7 @@ final class AccountDeleteModel {
     func confirmDelete() async {
         guard !isDeleting else { return }
         isDeleting = true
-        banner = nil
+        DSMotion.perform { banner = nil }
         do {
             try await accountDeleteAPI.deleteAccount(reason: deletionReason)
             await onDeleted()
@@ -130,10 +132,11 @@ final class AccountDeleteModel {
     private func fail(_ message: String) {
         isConfirmPresented = false
         isDeleting = false
-        banner = message
+        // 실패 줄이 버튼 위에 흐려지며 들어온다.
+        DSMotion.perform { banner = message }
     }
 
     func dismissBanner() {
-        banner = nil
+        DSMotion.perform { banner = nil }
     }
 }

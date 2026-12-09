@@ -36,6 +36,8 @@ struct MySentencesView: View {
                     .background(DSColor.bg)
             }
         }
+        // 모델이 생겨 돌림표에서 화면으로 바뀔 때도 다른 단계처럼 흐려진다.
+        .dsAnimation(value: model == nil)
         .task {
             let model =
                 self.model

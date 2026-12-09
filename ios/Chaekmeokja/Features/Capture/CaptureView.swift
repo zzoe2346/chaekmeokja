@@ -43,15 +43,17 @@ struct CaptureView: View {
                     CameraPreview(session: camera.session, quad: documentQuad)
                         .clipped()
                         .overlay {
-                            if model.card == .thumbnail { capturedPhoto }
+                            if model.card == .thumbnail { capturedPhoto.transition(DSTransition.fade) }
                         }
                         .overlay(alignment: .bottom) { previewOverlay }
                     if model.card == .thumbnail {
-                        confirmSheet
+                        confirmSheet.transition(DSTransition.rise)
                     } else {
-                        bottomBar
+                        bottomBar.transition(DSTransition.fade)
                     }
                 }
+                // 확인 카드는 아래에서 올라오고, 찍은 사진은 흐려지며 덮인다.
+                .dsAnimation(value: model.card)
             }
         }
         .task {
@@ -209,9 +211,13 @@ struct CaptureView: View {
                     onSecondary: { _ in Task { await model.useAnyway() } }
                 )
                 .padding(.horizontal, DSSpacing.s4)
+                .transition(DSTransition.rise)
             }
         }
         .padding(.bottom, DSSpacing.s3)
+        // 안내 문구(페이지 찾음, 실패)가 바뀔 때 흐려지며 바꾼다.
+        .dsAnimation(DSMotion.fade, value: model.message)
+        .dsAnimation(DSMotion.fade, value: documentQuad == nil)
     }
 
     /// 아래 띠: 셔터.
