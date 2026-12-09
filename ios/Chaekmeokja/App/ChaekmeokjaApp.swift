@@ -20,6 +20,7 @@ struct ChaekmeokjaApp: App {
         DSFont.register()
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
+            DevColorStage.applySaved(arguments: arguments)
             ScreenCatalog.dumpIfRequested(arguments)
             _showsCatalog = State(initialValue: ScreenCatalog.isRequested(arguments))
             _screenLaunch = State(
@@ -103,6 +104,9 @@ struct ChaekmeokjaApp: App {
     /// 서버에 붙은 앱 루트.
     private var liveRoot: some View {
         RootView()
+            #if DEBUG
+                .id(DevColorStage.shared.revision)
+            #endif
             .environment(appModel)
             .environment(appModel.dataStore)
             .task {

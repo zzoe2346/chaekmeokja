@@ -100,12 +100,24 @@ struct LibraryView: View {
         }
     }
 
+    /// 히어로 바탕. 보이는 책의 색 면이고, 책이 없으면 `surfaceSunken`.
+    @ViewBuilder
+    private var heroSurface: some View {
+        if let index = model.heroPaletteIndex {
+            BookCoverPalette.heroBackground(at: index)
+        } else {
+            model.heroTint
+        }
+    }
+
     private var sections: some View {
         ScrollView {
             VStack(spacing: 0) {
                 // 히어로는 표지 색을 옅게 편 둥근 카드. 다른 탭처럼 고정 윗줄 아래에서 스크롤된다.
                 HomeHero(model: model)
-                    .background(model.heroTint, in: .rect(cornerRadius: DSRadius.xl))
+                    .background {
+                        heroSurface.clipShape(.rect(cornerRadius: DSRadius.xl))
+                    }
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
