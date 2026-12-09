@@ -49,8 +49,8 @@ struct SentencePage: View {
                 content
                 actions
                     .padding(.trailing, DSSpacing.s3)
-                    // 아래 책 줄 위에 선다.
-                    .padding(.bottom, bottomInset + DSSpacing.s8 * 2 + DSSpacing.s6)
+                    // 탭 바 바로 위에 선다.
+                    .padding(.bottom, bottomInset + DSSpacing.s6)
                 centerHeart
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .allowsHitTesting(false)
@@ -80,14 +80,14 @@ struct SentencePage: View {
                 // 크기를 골라도 넘치면 80%까지 줄인다.
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            // 울림, 한 줄 감상, 출처 줄이 문장 바로 아래 한 덩어리로 붙는다(시안 C). 덩어리 전체가 위아래 가운데쯤 온다.
             VStack(alignment: .leading, spacing: DSSpacing.s3) {
                 SentenceFeelingParts(row: row, noteColor: inkSecondary, noteLineLimit: 3)
+                SentenceSourceLine(row: row, ink: inkSecondary)
+                    .padding(.top, DSSpacing.s2)
             }
             .padding(.top, DSSpacing.s4)
-            Spacer(minLength: DSSpacing.s4)
-            SentenceSourceLine(row: row, ink: ink, inkSecondary: inkSecondary)
-                .padding(.trailing, DSSpacing.tapMin + DSSpacing.s5)
-                .padding(.bottom, bottomInset + DSSpacing.s6)
+            Spacer(minLength: bottomInset + DSSpacing.s6)
         }
         .padding(.leading, DSSpacing.s6)
         // 오른쪽 버튼 줄 자리.

@@ -24,29 +24,25 @@ struct SentenceFeelingParts: View {
     }
 }
 
-/// 출처 줄: 작은 표지, 그 옆에 출처(책, 쪽)와 아래 남긴 날.
+/// 출처 줄: 아주 작은 표지 옆에 출처(책, 쪽)와 남긴 날을 한 줄로. 책 제목이 길면 출처가 먼저 줄고 날짜는 접히지 않는다.
 struct SentenceSourceLine: View {
     let row: MySentencesModel.Row
     let ink: Color
-    let inkSecondary: Color
 
     var body: some View {
-        HStack(alignment: .center, spacing: DSSpacing.s3) {
+        HStack(alignment: .center, spacing: DSSpacing.s2) {
             if let title = row.bookTitle {
-                BookCover(.s, title: title, paletteIndex: row.paletteIndex, imageURL: row.coverURL)
+                BookCover(.xs, title: title, paletteIndex: row.paletteIndex, imageURL: row.coverURL)
             }
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                if let source = row.sourceText {
-                    Text(source)
-                        .dsTextStyle(.body)
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                }
-                Text(row.dateText)
-                    .dsTextStyle(.meta)
-                    .foregroundStyle(inkSecondary)
+            if let source = row.sourceText {
+                Text(source)
+                    .lineLimit(1)
             }
+            Text(row.dateText)
+                .layoutPriority(1)
             Spacer(minLength: 0)
         }
+        .dsTextStyle(.meta)
+        .foregroundStyle(ink)
     }
 }
