@@ -1,5 +1,4 @@
 #if DEBUG
-    import DesignSystem
     import SwiftUI
     import UIKit
 
@@ -50,8 +49,6 @@
         private let appModel: AppModel
         private let button = UIButton(type: .system)
         private let returnButton = CatalogReturnButton()
-        /// 칙칙함 빼기 시험 단계 버튼. 렌치 위에 붙어 다니고, 누르면 다음 단계로.
-        private let stageButton = UIButton(type: .system)
         private static let size: CGFloat = 44
         private static let margin: CGFloat = 12
         private static let positionKey = "devOverlayButtonY"
@@ -81,41 +78,10 @@
             button.layer.shadowRadius = 6
             button.layer.shadowOffset = CGSize(width: 0, height: 2)
             view.addSubview(button)
-            var stageConfig = UIButton.Configuration.filled()
-            stageConfig.cornerStyle = .capsule
-            stageConfig.baseBackgroundColor = UIColor.label.withAlphaComponent(0.75)
-            stageConfig.baseForegroundColor = .systemBackground
-            stageConfig.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
-            stageButton.configuration = stageConfig
-            stageButton.accessibilityLabel = "색 시험 단계"
-            stageButton.addTarget(self, action: #selector(stageTapped), for: .touchUpInside)
-            updateStageTitle()
-            view.addSubview(stageButton)
-        }
-
-        @objc private func stageTapped() {
-            DevColorStage.shared.advance()
-            updateStageTitle()
-        }
-
-        private func updateStageTitle() {
-            var title = AttributedString("색 " + DSColorStage.current.title)
-            title.font = .systemFont(ofSize: 12, weight: .semibold)
-            stageButton.configuration?.attributedTitle = title
-        }
-
-        /// 단계 버튼을 렌치 버튼 바로 위 가운데에 둔다.
-        private func placeStageButton() {
-            let width: CGFloat = 76
-            let height: CGFloat = 30
-            stageButton.frame = CGRect(
-                x: min(max(button.center.x - width / 2, 4), view.bounds.width - width - 4),
-                y: button.frame.minY - height - 8, width: width, height: height)
         }
 
         override func viewDidLayoutSubviews() {
             super.viewDidLayoutSubviews()
-            defer { placeStageButton() }
             guard button.frame == .zero else { return }
             // 기본 자리: 오른쪽 아래, 탭 바와 아래 버튼 위.
             let savedY = UserDefaults.standard.object(forKey: Self.positionKey) as? CGFloat
@@ -186,7 +152,6 @@
             let move = gesture.translation(in: view)
             button.center = CGPoint(x: button.center.x + move.x, y: button.center.y + move.y)
             gesture.setTranslation(.zero, in: view)
-            placeStageButton()
             guard gesture.state == .ended || gesture.state == .cancelled else { return }
             let safe = view.safeAreaInsets
             let half = Self.size / 2
@@ -195,7 +160,6 @@
                 ? half + Self.margin : view.bounds.width - half - Self.margin
             let y = min(max(button.center.y, safe.top + half), view.bounds.height - safe.bottom - half)
             button.center = CGPoint(x: x, y: y)
-            placeStageButton()
             UserDefaults.standard.set(y - half, forKey: Self.positionKey)
         }
     }

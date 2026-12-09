@@ -33,40 +33,15 @@ public enum DSColorToken: String, CaseIterable, Sendable {
 
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
     /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다(SEO-249). 대비 증가 값은 캔버스에 없어 앱이 정했다.
+    /// 라이트 회색(바탕, 면, 선, 글자)은 캔버스 값에서 초록·노랑기를 빼 아주 약간 따뜻한 회색(OKLCH 채도 0.004, 색상 75°)으로 바꿨다.
     public var uiColor: UIColor {
         switch self {
         case .onBook: .white
         case .onBookSecondary: .white.withAlphaComponent(0.82)
         case .onBookFill: .white.withAlphaComponent(0.14)
-        default: assetColor
+        default: UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
         }
     }
-
-    private var assetColor: UIColor {
-        let base = UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
-        #if DEBUG
-            guard Self.neutralTokens.contains(self) else { return base }
-            return UIColor { traits in
-                let resolved = base.resolvedColor(with: traits)
-                guard DSColorStage.current.neutralizesGrays, traits.userInterfaceStyle != .dark else { return resolved }
-                var color = OKLCH(resolved)
-                // 흰색처럼 이미 색이 없는 값은 그대로 둔다.
-                guard color.c > 0.002 else { return resolved }
-                color.c = 0.004
-                color.h = 75
-                return color.uiColor
-            }
-        #else
-            return base
-        #endif
-    }
-
-    #if DEBUG
-        /// 칙칙함 빼기 2단계에서 초록·노랑기를 빼는 회색 토큰.
-        private static let neutralTokens: Set<DSColorToken> = [
-            .bg, .surface, .surfaceSunken, .separator, .ink, .inkSecondary, .inkTertiary, .controlOff,
-        ]
-    #endif
 
     /// 에셋 이름. 주 버튼(`action`)은 캔버스대로 brand 초록이다.
     private var assetName: String {
