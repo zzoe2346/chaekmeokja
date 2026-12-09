@@ -27,11 +27,6 @@ final class MySentencesModel {
         var feelingNote: String? = nil
         /// 한 장씩 보기 바탕과 표지 색. 책마다 늘 같다.
         var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
-        /// 한 장씩 보기 아래 줄 "87쪽  3일 전". 쪽수가 없으면 날짜만.
-        var pageMetaText: String {
-            guard let page else { return dateText }
-            return String(localized: .mySentencesPageMeta(page, dateText))
-        }
 
         /// 카드 아래 줄 왼쪽 출처. 화면은 출처와 날짜를 따로 그려 날짜를 오른쪽에 둔다(QA13-08).
         var sourceText: String? { source }

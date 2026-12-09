@@ -131,7 +131,9 @@ struct SentencePagesTests {
         #expect(Set(after.suffix(5)) == Set((21...25).map { "hl_\($0)" }))
     }
 
-    @Test("목록 줄에 한 줄 감상 \"  같은 방향  \"과 책·쪽수가 오면 → 장의 감상 \"같은 방향\", 책 제목, \"1쪽  …\". 대조군: 빈 감상은 nil, 쪽수 없으면 날짜만")
+    @Test(
+        "목록 줄에 한 줄 감상 \"  같은 방향  \"과 책·쪽수가 오면 → 장과 목록의 감상 \"같은 방향\", 출처 \"아주 작은 습관의 힘, 1쪽\". 대조군: 빈 감상은 nil, 쪽수 없으면 책 제목만"
+    )
     func rowCarriesNoteAndBook() async throws {
         var noted = MySentencesFixtures.highlights(from: 1, count: 1)[0]
         noted.feelingNote = "  같은 방향  "
@@ -145,13 +147,12 @@ struct SentencePagesTests {
         let first = try #require(model.rows.first { $0.id == "hl_1" })
         #expect(first.feelingNote == "같은 방향")
         #expect(first.bookTitle == "아주 작은 습관의 힘")
-        #expect(first.pageMetaText.hasPrefix("1쪽  "))
-        #expect(first.pageMetaText == "1쪽  \(first.dateText)")
+        #expect(first.sourceText == "아주 작은 습관의 힘, 1쪽")
 
         // 대조군
         let second = try #require(model.rows.first { $0.id == "hl_2" })
         #expect(second.feelingNote == nil)
-        #expect(second.pageMetaText == second.dateText)
+        #expect(second.sourceText == second.bookTitle)
     }
 
     @Test("한 장씩 보기 문장 글자 수 30·31·60·61·100·101·160·161·240·241자 → 28·25·25·22·22·20·20·18·18·16pt")

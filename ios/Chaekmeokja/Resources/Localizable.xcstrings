@@ -3455,17 +3455,6 @@
         }
       }
     },
-    "mySentences.feelingSheet.failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감상을 불러오지 못했어요"
-          }
-        }
-      }
-    },
     "mySentences.goToLibrary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3554,13 +3543,13 @@
         }
       }
     },
-    "mySentences.page.feeling" : {
+    "mySentences.page.detail" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "감상"
+            "value" : "상세"
           }
         }
       }
@@ -3572,17 +3561,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "좋아요"
-          }
-        }
-      }
-    },
-    "mySentences.page.meta" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld쪽  %@"
           }
         }
       }

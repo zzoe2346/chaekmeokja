@@ -1,7 +1,10 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 탭 한 장씩 보기의 한 장. 책 색 바탕에 큰 본명조 문장, 아래에 한 줄 감상과 책, 오른쪽에 하트·감상·공유.
+/// 문장 탭 한 장씩 보기의 한 장. 책 색 바탕에 큰 본명조 문장, 아래에 울림·한 줄 감상과 책, 오른쪽에 하트·상세·공유.
+///
+/// 목록 줄과 같은 차례(문장 → 울림 → 감상 → 출처와 날짜)로, 크기와 바탕만 다르다.
+/// 장을 한 번 누르는 동작은 없다. 상세는 오른쪽 상세 버튼으로 연다(보이지 않는 누르기 대신, 두 번 탭 하트가 기다리지 않게).
 ///
 /// 하트(좋아요)는 울림과 따로, 몇 번이든 누른다. 기기에만 남긴다(`SentenceLikes`).
 /// - 두 번 탭: 누른 자리에서 하트가 튀고, 가운데에 큰 하트와 수가 잠깐 뜬다.
@@ -15,7 +18,6 @@ struct SentencePage: View {
     /// 아래 탭 바 높이. 책 줄과 버튼 줄은 이 위에 놓는다.
     let bottomInset: CGFloat
     let onOpen: () -> Void
-    let onFeeling: () -> Void
 
     /// 떠오르는 작은 하트. `origin`이 nil이면 하트 버튼에서, 있으면 그 자리에서 튄다.
     @State private var bursts: [Burst] = []
@@ -64,7 +66,6 @@ struct SentencePage: View {
             .onTapGesture(count: 2, coordinateSpace: .local) { location in
                 like(at: location)
             }
-            .onTapGesture(count: 1) { onOpen() }
         }
         .onDisappear { endSwell(cancelled: true) }
     }
@@ -72,11 +73,6 @@ struct SentencePage: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: topInset)
-            Image(systemName: "quote.opening")
-                .imageScale(.large)
-                .foregroundStyle(inkSecondary)
-                .padding(.bottom, DSSpacing.s4)
-                .accessibilityHidden(true)
             Text(row.text)
                 .pageSentenceStyle(length: row.text.count)
                 .foregroundStyle(ink)
@@ -96,14 +92,15 @@ struct SentencePage: View {
                 if let title = row.bookTitle {
                     BookCover(.s, title: title, paletteIndex: row.paletteIndex, imageURL: row.coverURL)
                 }
+                // 목록 줄과 같은 글: 출처(책, 쪽)와 남긴 날.
                 VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    if let title = row.bookTitle {
-                        Text(title)
+                    if let source = row.sourceText {
+                        Text(source)
                             .dsTextStyle(.body)
                             .foregroundStyle(ink)
                             .lineLimit(1)
                     }
-                    Text(row.pageMetaText)
+                    Text(row.dateText)
                         .dsTextStyle(.meta)
                         .foregroundStyle(inkSecondary)
                 }
@@ -117,24 +114,15 @@ struct SentencePage: View {
         .padding(.trailing, DSSpacing.tapMin + DSSpacing.s5)
     }
 
-    /// 내 한 줄 감상. 짧은 줄 아래 흐린 본명조, 움직임 없이 보인다. 길면 세 줄에서 줄인다. 누르면 감상 시트.
+    /// 내 한 줄 감상. 목록 줄과 같은 흐린 본명조, 움직임 없이 보인다. 길면 세 줄에서 줄인다. 고치기는 상세에서.
     private func noteView(_ note: String) -> some View {
-        Button(action: onFeeling) {
-            VStack(alignment: .leading, spacing: DSSpacing.s3) {
-                Rectangle()
-                    .fill(inkSecondary.opacity(0.5))
-                    .frame(width: 28, height: 1)
-                Text(note)
-                    .sentenceStyle(.sentenceMuted)
-                    .foregroundStyle(inkSecondary)
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .padding(.top, DSSpacing.s5)
+        Text(note)
+            .sentenceStyle(.sentenceMuted)
+            .foregroundStyle(inkSecondary)
+            .lineLimit(3)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, DSSpacing.s3)
     }
 
     /// 가운데 큰 하트와 지금 수.
@@ -181,10 +169,9 @@ struct SentencePage: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { like(at: nil) }
             }
-            Button(action: onFeeling) {
-                actionLabel(
-                    row.feeling == nil && row.feelingNote == nil ? "square.and.pencil" : "star.fill",
-                    text: String(localized: .mySentencesPageFeeling), tint: ink)
+            // 상세(문장 고치기, 원본 사진, 울림·감상, 연관 있는 문장). 목록 줄을 누를 때와 같은 화면.
+            Button(action: onOpen) {
+                actionLabel("doc.text", text: String(localized: .mySentencesPageDetail), tint: ink)
             }
             .buttonStyle(.plain)
             ShareLink(item: shareText) {
@@ -316,49 +303,5 @@ private struct FloatingHeart: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear { DSMotion.perform(DSMotion.gentle) { risen = true } }
-    }
-}
-
-/// 한 장씩 보기에서 바로 여는 감상 시트. 저장한 감상을 먼저 받아 덮어쓰지 않게 한다.
-struct QuickFeelingSheet: View {
-    let highlightId: String
-    @Environment(DataStore.self) private var store
-    @Environment(AppModel.self) private var appModel
-    @State private var editor: FeelingEditor?
-    @State private var failed = false
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if let editor {
-                    Form { FeelingSection(editor: editor) }
-                        .dsListBackground()
-                        .feelingErrorToast(editor)
-                } else if failed {
-                    LoadFailedState(title: String(localized: .mySentencesFeelingSheetFailed)) {
-                        Task { await load() }
-                    }
-                } else {
-                    DSLoadingState()
-                }
-            }
-            .navigationTitle(String(localized: .mySentencesPageFeeling))
-            .navigationBarTitleDisplayMode(.inline)
-        }
-        // 감상은 고르는 대로 저장된다. 닫기 버튼 없이 끌어내려 닫는다(결산 시트와 같은 손잡이).
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .task { await load() }
-    }
-
-    private func load() async {
-        failed = false
-        do {
-            _ = try await store.loadHighlight(id: highlightId)
-            editor = FeelingEditor(
-                highlightId: highlightId, store: store, memoMaxLength: appModel.config?.feelingMemoMaxLength)
-        } catch {
-            failed = true
-        }
     }
 }

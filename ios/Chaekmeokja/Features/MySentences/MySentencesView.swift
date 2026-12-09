@@ -73,8 +73,6 @@ private struct MySentencesContent: View {
     let open: @MainActor (HighlightRoute) -> Void
     @Environment(AppModel.self) private var appModel
     @State private var likes = SentenceLikes.shared
-    /// 한 장씩 보기에서 연 감상 시트의 문장.
-    @State private var feelingTarget: FeelingTarget?
 
     var body: some View {
         content
@@ -86,9 +84,6 @@ private struct MySentencesContent: View {
             .dsPhaseTransition(model.phase, model.emptyState == nil)
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
-            }
-            .sheet(item: $feelingTarget) { target in
-                QuickFeelingSheet(highlightId: target.id)
             }
             // 빈 상태와 불러오는 중에도 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
             .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil)
@@ -143,8 +138,7 @@ private struct MySentencesContent: View {
                             likes: likes,
                             topInset: proxy.safeAreaInsets.top + DSSpacing.tapMin,
                             bottomInset: proxy.safeAreaInsets.bottom,
-                            onOpen: { open(HighlightRoute(highlightId: row.id)) },
-                            onFeeling: { feelingTarget = FeelingTarget(id: row.id) }
+                            onOpen: { open(HighlightRoute(highlightId: row.id)) }
                         )
                         .containerRelativeFrame(.vertical)
                         .task { await model.rowDidAppear(id: row.id) }
@@ -260,9 +254,17 @@ private struct MySentencesContent: View {
                         // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안). 줄마다 카드 면에 담는다.
                         VStack(alignment: .leading, spacing: DSSpacing.s2) {
                             SentenceRow(text: row.text, source: row.sourceText, timeText: row.dateText, lineLimit: 4)
-                            // 감상이 있으면 아래에 울림과 감정 한 줄(SEO-256). 한 줄 감상은 상세에서만.
+                            // 감상이 있으면 아래에 울림 한 줄(SEO-256)과 한 줄 감상 두 줄. 한 장씩 보기의 장과 같은 차례다.
                             if let feeling = row.feeling {
                                 FeelingLine(feeling)
+                                    .padding(.bottom, row.feelingNote == nil ? DSSpacing.s1 : 0)
+                            }
+                            if let note = row.feelingNote {
+                                Text(note)
+                                    .sentenceStyle(.sentenceMuted)
+                                    .foregroundStyle(DSColor.inkSecondary)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
                                     .padding(.bottom, DSSpacing.s1)
                             }
                         }
@@ -333,9 +335,4 @@ private struct SearchField: ViewModifier {
             content
         }
     }
-}
-
-/// 한 장씩 보기에서 감상 시트를 연 문장.
-struct FeelingTarget: Identifiable {
-    let id: String
 }
