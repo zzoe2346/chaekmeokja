@@ -21,6 +21,13 @@ public interface Books {
 	BookRef startReading(long userId, String bookPublicId, Instant at);
 
 	/**
+	 * 책 행을 잠그고({@code FOR UPDATE}) 읽는다. 아무것도 바꾸지 않는다. 서랍의 세션에 책을 붙일 때, 같은 책의 삭제와 줄을 서게 한다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 책이면 404 NOT_FOUND
+	 */
+	BookRef lockOwned(long userId, String bookPublicId);
+
+	/**
 	 * 사용자의 책 한 권(LIB-04).
 	 *
 	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 책이면 404 NOT_FOUND

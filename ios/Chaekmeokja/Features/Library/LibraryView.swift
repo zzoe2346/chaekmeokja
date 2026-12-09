@@ -51,12 +51,16 @@ struct LibraryView: View {
             }
         }
         .task { await model.onAppear() }
+        .task { await appModel.drawer.load() }
         // 책 상세에서 바꾸고 돌아오면(`bookDidChange`) 다시 부른다. 바뀐 것이 없으면 `onAppear`가 그냥 끝난다.
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.onAppear() } }
         }
         .onChange(of: appModel.presentedSession == nil) { wasClosed, isClosed in
-            if isClosed, !wasClosed { Task { await model.sessionDidClose() } }
+            if isClosed, !wasClosed {
+                Task { await model.sessionDidClose() }
+                Task { await appModel.drawer.load() }
+            }
         }
         .onChange(of: MainTabView.libraryIsCovered(appModel)) { _, isCovered in
             // 알림으로 연 복습 카드나 세션 화면이 닫혀 홈이 드러나면 미뤘던 가이드를 띄운다.
@@ -105,6 +109,11 @@ struct LibraryView: View {
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
+                    // 서랍에 묶음이 있으면 홈 맨 위 카드로 쌓인 종이를 보인다.
+                    if !appModel.drawer.items.isEmpty {
+                        DrawerPile(model: appModel.drawer)
+                            .transition(DSTransition.fade)
+                    }
                     if let notice = appModel.libraryNotice {
                         Label(notice, systemImage: "info.circle")
                             .dsTextStyle(.note)
@@ -129,7 +138,11 @@ struct LibraryView: View {
                 .padding(.bottom, DSSpacing.s8)
             }
         }
-        .refreshable { await model.refresh() }
+        .refreshable {
+            async let drawer: Void = appModel.drawer.load()
+            await model.refresh()
+            await drawer
+        }
         .scrollDismissesKeyboard(.interactively)
     }
 

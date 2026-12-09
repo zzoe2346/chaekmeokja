@@ -95,6 +95,10 @@ struct ScreenLaunchTests {
             #expect(launch.content == .sheet(.bookPicker))
         case .guide:
             #expect(launch.content == .sheet(.guide))
+        case .drawer:
+            #expect(model.state == .main)
+            #expect(model.drawer.isPresented)
+            #expect(!model.drawer.items.isEmpty)
         case .bookFilter:
             #expect(launch.content == .sheet(.bookFilter))
         case .openSourceLicenses:

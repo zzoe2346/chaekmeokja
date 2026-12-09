@@ -112,6 +112,9 @@ final class SummaryModel {
         self.onClose = onClose
     }
 
+    /// 스캔으로 만든 세션(서버 `scan`). 독서 시간을 재지 않았으니 머리의 큰 분 숫자를 그리지 않는다.
+    var hidesReadTime: Bool { summary?.scan == true }
+
     // MARK: 보이는 값
 
     private var savedCount: Int { summary?.savedCount ?? 0 }
@@ -420,7 +423,8 @@ final class SummaryModel {
         guard let session = await session() else { return }
         sessionDate = session.startedAt
         bookId = session.bookId
-        bookTitle = try? await store.loadBook(id: session.bookId).title
+        guard let bookId = session.bookId else { return }
+        bookTitle = try? await store.loadBook(id: bookId).title
     }
 
     /// 세션 한 번. 같이 부르면 같은 요청을 기다린다. 받지 못했으면 다음에 다시 부른다.
@@ -449,7 +453,7 @@ final class SummaryModel {
         }
         didStartFeelingItems = true
         defer { sentencesReady = true }
-        guard let bookId = await session()?.bookId else { return }
+        guard let session = await session(), let bookId = session.bookId else { return }
         var collected: [Highlight] = []
         var cursor: String?
         repeat {

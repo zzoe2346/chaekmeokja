@@ -1,6 +1,7 @@
 import APIClient
 import Foundation
 import Observation
+import UIKit
 
 /// 앱 루트 상태와 시작 분기. 로그인 상태는 여기만 갖는다.
 @MainActor
@@ -67,6 +68,9 @@ final class AppModel {
     let sessionStartAPI: any SessionStartAPI
     let sessionReadingAPI: any SessionReadingAPI
     let sessionCancelAPI: any SessionCancelAPI
+    let drawerAPI: any DrawerAPI
+    /// 서랍(책을 정하지 않고 찍어 둔 묶음). 홈의 쌓인 종이와 서랍 화면이 본다.
+    @ObservationIgnored private(set) lazy var drawer: DrawerModel = makeDrawer()
     let reviewAPI: any ReviewAPI
     let reviewSentencesAPI: any ReviewSentencesAPI
     let reviewSaveAPI: any ReviewSaveAPI
@@ -121,6 +125,7 @@ final class AppModel {
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         sessionReadingAPI: any SessionReadingAPI = NoSessionReadingAPI(),
         sessionCancelAPI: any SessionCancelAPI = NoSessionCancelAPI(),
+        drawerAPI: any DrawerAPI = NoDrawerAPI(),
         photoUploadAPI: any PhotoUploadAPI = NoPhotoUploadAPI(),
         backgroundUploader: any BackgroundUploader = NoBackgroundUploader(),
         photoRootDirectory: URL? = nil,
@@ -173,6 +178,7 @@ final class AppModel {
         self.bookDetailAPI = bookDetailAPI
         self.bookEditAPI = bookEditAPI
         self.sessionStartAPI = sessionStartAPI
+        self.drawerAPI = drawerAPI
         self.photoLoader = PhotoImageLoader(photosAPI: photosAPI, fetcher: imageFetcher)
         self.photosAPI = photosAPI
         self.pushRegistrar = PushRegistrar(
@@ -385,6 +391,118 @@ final class AppModel {
         openReviewCard(highlightId: route.highlightId, reviewId: route.reviewId)
     }
 
+    // MARK: 스캔
+
+    /// 탭 바 오른쪽 스캔 버튼으로 연 촬영. 닫히면 nil.
+    private(set) var scan: ScanModel?
+    /// 스캔 화면이 다 닫히면 띄울 되짚어 보기. 두 전체 화면이 겹쳐 움직이지 않게 한다.
+    @ObservationIgnored private var sessionAfterScan: SessionRoute?
+
+    /// 스캔 버튼. 세션 화면이나 다른 스캔이 떠 있으면 무시한다.
+    func openScan() {
+        guard scan == nil, presentedSession == nil, state == .main else { return }
+        scan = ScanModel(
+            makeCapture: { [unowned self] scan in
+                CaptureModel(
+                    sessionId: "",
+                    camera: SystemCameraAccess(),
+                    processor: PhotoProcessor(detector: VisionDocumentDetector()),
+                    photoLibrary: NoPhotoLibrary(),
+                    uploadQueue: nil,
+                    config: { [unowned self] in config },
+                    photoCount: { [weak scan] in scan?.photoCount ?? 0 },
+                    openURL: { url in UIApplication.shared.open(url) },
+                    triggerUploads: {},
+                    onConfirmed: {},
+                    onClose: { [weak scan] in scan?.captureClosed() },
+                    onEndReading: {},
+                    photoSink: { [weak scan] photo in scan?.add(photo) }
+                )
+            },
+            makeBookPicker: { [unowned self] scan in
+                BookPickerModel(
+                    store: dataStore,
+                    sessionStartAPI: ScanStartAPI(api: drawerAPI),
+                    finishedBookCount: 0,
+                    onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
+                    makeBookAdd: { [unowned self, weak scan] in
+                        BookAddModel(
+                            bookAddAPI: bookAddAPI,
+                            titleMaxLength: config?.bookTitleMaxLength,
+                            authorMaxLength: config?.bookAuthorMaxLength,
+                            onAdded: {},
+                            onOpenBook: { _ in },
+                            mode: .addAndStart,
+                            sessionStartAPI: ScanStartAPI(api: drawerAPI),
+                            onStarted: { id in scan?.sessionStarted(id: id) },
+                            onStartFailed: { _ in },
+                            bookSearchAPI: bookSearch,
+                            coverURL: { _ in nil }
+                        )
+                    },
+                    title: String(localized: .scanBookPickerTitle),
+                    onDefer: { [weak scan] in scan?.deferToDrawer() }
+                )
+            },
+            sessionAPI: sessionReadingAPI,
+            uploadQueue: uploadQueue,
+            config: { [weak self] in self?.config },
+            triggerUploads: { [weak self] in self?.triggerUploads() },
+            onCancel: { [weak self] in self?.closeScan(then: nil) },
+            onFinished: { [weak self] id in
+                self?.closeScan(then: .review(sessionId: id))
+            },
+            drawerAPI: drawerAPI,
+            onDeferred: { [weak self] id in
+                self?.closeScan(then: nil)
+                Task { await self?.drawer.didDefer(sessionId: id) }
+            }
+        )
+    }
+
+    private func makeDrawer() -> DrawerModel {
+        DrawerModel(
+            api: drawerAPI,
+            cancelAPI: sessionCancelAPI,
+            makeBookPicker: { [unowned self] startAPI, onStarted in
+                BookPickerModel(
+                    store: dataStore,
+                    sessionStartAPI: startAPI,
+                    finishedBookCount: 0,
+                    onStarted: onStarted,
+                    title: String(localized: .scanBookPickerTitle)
+                )
+            },
+            openReview: { [weak self] id in
+                self?.presentSession(.review(sessionId: id))
+            },
+            waitForRegistration: { [weak self] id in
+                await self?.waitForRegistration(sessionId: id)
+            }
+        )
+    }
+
+    /// 그 세션의 사진이 서버에 다 등록될 때까지 1초마다 본다. 연결이 없으면 1분에서 그만둔다.
+    private func waitForRegistration(sessionId: String) async {
+        guard let uploadQueue else { return }
+        for _ in 0..<60 {
+            if await uploadQueue.unregisteredCount(sessionId: sessionId) == 0 { return }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    private func closeScan(then route: SessionRoute?) {
+        sessionAfterScan = route
+        scan = nil
+    }
+
+    /// 스캔 화면이 다 닫혔을 때(뷰의 `onDismiss`). 책을 골랐으면 되짚어 보기를 띄운다.
+    func scanDidDismiss() {
+        guard let route = sessionAfterScan else { return }
+        sessionAfterScan = nil
+        presentSession(route)
+    }
+
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
     func presentSession(_ route: SessionRoute) {
         guard presentedSession == nil else { return }
@@ -525,6 +643,7 @@ final class AppModel {
         libraryCache.clear()
         photoLoader.clear()
         dataStore.clear()
+        drawer.clear()
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.

@@ -10,7 +10,8 @@ public enum SessionStatus: String, Sendable, Equatable {
 /// 독서 세션 한 개(`POST /sessions`, `GET /sessions/{id}`, `POST …/end`의 응답).
 public struct ReadingSession: Sendable, Equatable {
     public var id: String
-    public var bookId: String
+    /// 서랍 묶음(책을 정하지 않은 스캔 세션)이면 nil.
+    public var bookId: String?
     public var status: SessionStatus
     public var startedAt: Date
     public var endedAt: Date?
@@ -18,7 +19,7 @@ public struct ReadingSession: Sendable, Equatable {
     public var photoCount: Int
 
     public init(
-        id: String, bookId: String, status: SessionStatus, startedAt: Date, endedAt: Date?, photoCount: Int
+        id: String, bookId: String?, status: SessionStatus, startedAt: Date, endedAt: Date?, photoCount: Int
     ) {
         self.id = id
         self.bookId = bookId

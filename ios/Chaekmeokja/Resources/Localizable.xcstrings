@@ -1365,6 +1365,149 @@
         }
       }
     },
+    "drawer.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "drawer.discard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버리기"
+          }
+        }
+      }
+    },
+    "drawer.discardMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 사진 %lld장이 지워져요"
+          }
+        }
+      }
+    },
+    "drawer.discardTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 묶음을 버릴까요?"
+          }
+        }
+      }
+    },
+    "drawer.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍이 비었어요"
+          }
+        }
+      }
+    },
+    "drawer.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책을 고르면 표시한 문장을 찾아 되짚어 보기로 가요."
+          }
+        }
+      }
+    },
+    "drawer.loadFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "drawer.photoCount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 %lld장"
+          }
+        }
+      }
+    },
+    "drawer.pickBook" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 고르기"
+          }
+        }
+      }
+    },
+    "drawer.pile.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정리하기"
+          }
+        }
+      }
+    },
+    "drawer.pile.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책을 골라 정리해요"
+          }
+        }
+      }
+    },
+    "drawer.pile.pages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 %lld쪽"
+          }
+        }
+      }
+    },
+    "drawer.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍"
+          }
+        }
+      }
+    },
     "error.failed.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4430,6 +4573,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@쪽"
+          }
+        }
+      }
+    },
+    "scan.bookPicker.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 책의 쪽이에요?"
+          }
+        }
+      }
+    },
+    "scan.defer.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣어 두고 나중에 책을 골라요"
+          }
+        }
+      }
+    },
+    "scan.defer.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 고르기"
+          }
+        }
+      }
+    },
+    "scan.discard.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버리기"
+          }
+        }
+      }
+    },
+    "scan.discard.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "책 고르기"
+          }
+        }
+      }
+    },
+    "scan.discard.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 사진 %lld장이 지워져요"
+          }
+        }
+      }
+    },
+    "scan.discard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 사진을 버릴까요?"
+          }
+        }
+      }
+    },
+    "scan.tab" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 찍기"
           }
         }
       }

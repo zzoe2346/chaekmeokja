@@ -7,12 +7,30 @@ struct MainTabView: View {
 
     var body: some View {
         @Bindable var appModel = appModel
-        TabView(selection: $appModel.selectedTab) {
-            ForEach(MainTab.allCases, id: \.self) { tab in
-                Tab(tab.title, systemImage: tab.systemImage, value: tab) {
-                    content(for: tab)
-                }
+        TabView(selection: tabSelection) {
+            Tab(MainTab.home.title, systemImage: MainTab.home.systemImage, value: TabSlot.main(.home)) {
+                content(for: .home)
             }
+            Tab(MainTab.library.title, systemImage: MainTab.library.systemImage, value: TabSlot.main(.library)) {
+                content(for: .library)
+            }
+            Tab(MainTab.highlights.title, systemImage: MainTab.highlights.systemImage, value: TabSlot.main(.highlights))
+            {
+                content(for: .highlights)
+            }
+            Tab(MainTab.stats.title, systemImage: MainTab.stats.systemImage, value: TabSlot.main(.stats)) {
+                content(for: .stats)
+            }
+            // 탭 묶음과 떨어진 오른쪽 원. 누르면 탭을 바꾸지 않고 스캔 카메라를 띄운다.
+            Tab(String(localized: .scanTab), systemImage: "text.viewfinder", value: TabSlot.scan, role: Self.scanRole) {
+                Color.clear
+            }
+        }
+        .fullScreenCover(item: scanBinding, onDismiss: { appModel.scanDidDismiss() }) { scan in
+            ScanView(model: scan)
+        }
+        .sheet(isPresented: drawerPresented, onDismiss: { appModel.drawer.didDismiss() }) {
+            DrawerView(model: appModel.drawer)
         }
         // 카드 한 장 보고 돌아가는 짧은 화면이라 큰 시트로 띄운다(HIG Modality, QA2-10).
         .sheet(item: Self.reviewCardBinding(appModel)) { card in
@@ -23,6 +41,40 @@ struct MainTabView: View {
         .fullScreenCover(item: sessionBinding) { route in
             SessionFlowView(route: appModel.presentedSession ?? route)
         }
+    }
+
+    /// 스캔 버튼의 자리. iOS 27은 검색이 아닌 동작용 떨어진 자리(`.prominent`), iOS 26은 검색 자리를 빌린다.
+    private static var scanRole: TabRole {
+        if #available(iOS 27.0, *) { .prominent } else { .search }
+    }
+
+    /// 탭 바의 자리. 네 탭과 스캔 버튼.
+    enum TabSlot: Hashable {
+        case main(MainTab)
+        case scan
+    }
+
+    /// 스캔 자리를 고르면 탭은 그대로 두고 스캔을 연다.
+    private var tabSelection: Binding<TabSlot> {
+        Binding(
+            get: { .main(appModel.selectedTab) },
+            set: { slot in
+                switch slot {
+                case .main(let tab): appModel.selectedTab = tab
+                case .scan: appModel.openScan()
+                }
+            }
+        )
+    }
+
+    /// 스캔은 시스템 손짓으로 닫지 않는다. 닫는 것은 카메라의 닫기와 버리기뿐이다.
+    private var scanBinding: Binding<ScanModel?> {
+        Binding(get: { appModel.scan }, set: { _ in })
+    }
+
+    private var drawerPresented: Binding<Bool> {
+        let drawer = appModel.drawer
+        return Binding(get: { drawer.isPresented }, set: { drawer.isPresented = $0 })
     }
 
     /// 세션 화면은 시스템 손짓으로 닫지 않는다. 닫는 것은 세션 화면 안의 버튼(독서 끝, 더 보기의 이 독서 취소)뿐이다(SES-03, SEO-181).

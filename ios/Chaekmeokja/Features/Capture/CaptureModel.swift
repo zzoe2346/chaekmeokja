@@ -99,6 +99,8 @@ final class CaptureModel {
     private let onClose: @MainActor () -> Void
     private let onEndReading: @MainActor () async -> Void
     private let pickServices: CapturePickServices?
+    /// 스캔(책 고르기 전 촬영)이면 확정한 사진을 큐 대신 여기에 넘긴다. 세션은 책을 고른 뒤에 만든다.
+    private let photoSink: (@MainActor (ProcessedPhoto) -> Void)?
     /// 미리 정한 카메라 설정을 화면이 바꾸지 않게 한다(카메라 없는 시뮬레이터의 가짜 화면).
     private let keepsCameraSetup: Bool
     /// 고르기 시트에서 연 다시 찍기. 한 장을 확정하면 보통 촬영으로 돌아가 카메라에 남는다.
@@ -134,9 +136,11 @@ final class CaptureModel {
         onClose: @escaping @MainActor () -> Void,
         onEndReading: @escaping @MainActor () async -> Void,
         pickServices: CapturePickServices? = nil,
-        keepsCameraSetup: Bool = false
+        keepsCameraSetup: Bool = false,
+        photoSink: (@MainActor (ProcessedPhoto) -> Void)? = nil
     ) {
         self.pickServices = pickServices
+        self.photoSink = photoSink
         self.keepsCameraSetup = keepsCameraSetup
         self.sessionId = sessionId
         self.mode = mode
@@ -399,6 +403,15 @@ final class CaptureModel {
         card = nil
         isSaving = true
         defer { isSaving = false }
+        if let photoSink {
+            photoSink(photo)
+            confirmedKey = UUID().uuidString.lowercased()
+            clearCard()
+            message = nil
+            await onConfirmed()
+            if closesAfterSave { finish() }
+            return true
+        }
         guard let uploadQueue else {
             // 큐 없는 미리 보기·가짜 화면. 고르기 시트가 기다릴 키만 만든다.
             confirmedKey = UUID().uuidString.lowercased()

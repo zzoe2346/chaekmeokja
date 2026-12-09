@@ -100,6 +100,7 @@ chaekmeokja:
     photo-view-url-ttl: 5m # REV-07 원본 보기 주소, 앱에 내려주지 않는다
     idempotency-ttl: 24h # ADR 0010 장부 보관, 앱에 내려주지 않는다
     library-pending-limit: 20 # REV-13, 앱에 내려주지 않는다
+    drawer-limit: 50 # 서랍(GET /drawer) 최대 줄 수, 앱에 내려주지 않는다
     # 내 문장
     highlight-search-max-length: 100 # MY-02 q 길이, 앱에 내려주지 않는다
     highlight-edit-max-length: 1000 # MY-05 고친 글 길이

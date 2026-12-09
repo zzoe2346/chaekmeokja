@@ -29,6 +29,29 @@ struct BookPickerSheet: View {
                         row(book)
                     }
                 }
+                if let onDefer = model.onDefer {
+                    Section {
+                        Button(action: onDefer) {
+                            HStack(spacing: DSSpacing.s3) {
+                                Image(systemName: "tray.and.arrow.down")
+                                    .foregroundStyle(DSColor.action)
+                                    .frame(width: DSSpacing.s6)
+                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                    Text(.scanDeferTitle)
+                                        .dsTextStyle(.itemTitle)
+                                        .foregroundStyle(DSColor.ink)
+                                    Text(.scanDeferNote)
+                                        .dsTextStyle(.meta)
+                                        .foregroundStyle(DSColor.inkSecondary)
+                                }
+                                Spacer(minLength: DSSpacing.s2)
+                            }
+                            .frame(minHeight: DSSpacing.tapMin)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
                 if !model.readingBooks.isEmpty {
                     Section {
                         DSCardTitle(String(localized: .bookPickerSectionReading))
@@ -72,7 +95,7 @@ struct BookPickerSheet: View {
             .dsListBackground()
             .refreshable { await model.refresh() }
             .disabled(model.isStarting)
-            .navigationTitle(String(localized: .bookPickerTitle))
+            .navigationTitle(model.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

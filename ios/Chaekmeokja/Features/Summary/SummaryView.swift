@@ -159,18 +159,7 @@ private struct SummaryWrap: View {
             }
             .dsTextStyle(.meta)
             .foregroundStyle(DSColor.wrapOnDark.opacity(DSWrapLayout.dimOpacity))
-            HStack(alignment: .lastTextBaseline, spacing: DSWrapLayout.unitGap) {
-                Text(model.shownMinutes, format: .number)
-                    .dsTextStyle(.wrapHero)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .contentTransition(.numericText(value: Double(model.shownMinutes)))
-                    .dsAnimation(DSMotion.wrapCount, value: model.shownMinutes)
-                Text(.summaryWrapMinutesUnit)
-                    .dsTextStyle(.wrapHeroUnit)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(model.readTimeText)
+            if !model.hidesReadTime { heroMinutes }
             Text(model.wrapLeadText)
                 .dsTextStyle(.wrapTitle)
                 .accessibilityAddTraits(.isHeader)
@@ -182,6 +171,22 @@ private struct SummaryWrap: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // 바탕색 칠은 상태 표시줄 칸까지 덮는다.
         .background(DSColor.ink)
+    }
+
+    /// 머리의 큰 분 숫자와 "분 읽고". 스캔 세션은 그리지 않는다.
+    private var heroMinutes: some View {
+        HStack(alignment: .lastTextBaseline, spacing: DSWrapLayout.unitGap) {
+            Text(model.shownMinutes, format: .number)
+                .dsTextStyle(.wrapHero)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.numericText(value: Double(model.shownMinutes)))
+                .dsAnimation(DSMotion.wrapCount, value: model.shownMinutes)
+            Text(.summaryWrapMinutesUnit)
+                .dsTextStyle(.wrapHeroUnit)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(model.readTimeText)
     }
 
     // MARK: 인생문장

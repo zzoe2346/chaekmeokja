@@ -18,11 +18,11 @@ struct ErrorCodeTableTests {
     func everyServerCodeHasCase() throws {
         let names = try Self.serverCodeNames()
 
-        #expect(names.count == 24)
+        #expect(names.count == 26)
         for name in names {
             #expect(ServerErrorCode(rawValue: name) != nil, "\(name)")
         }
-        #expect(ServerErrorCode.allCases.count == 24)
+        #expect(ServerErrorCode.allCases.count == 26)
         #expect(Set(ServerErrorCode.allCases.map(\.rawValue)) == Set(names))
 
         // 대조군: 서버에 없는 코드 글자는 표에 없다. 아래 글자는 테스트 폴더에 그대로 두지 않으려고 이어 붙인다.

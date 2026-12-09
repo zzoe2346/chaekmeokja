@@ -48,7 +48,7 @@ public class SessionSummaryService {
 		boolean ask = savedCount > 0
 				&& highlights.firstConfirmedSessionId(userId).map(id -> id == session.id()).orElse(false)
 				&& !userAccounts.notificationAsked(userId);
-		return new SessionSummary(session.readSeconds(), session.photoCount(), savedCount, ask);
+		return new SessionSummary(session.readSeconds(), session.photoCount(), savedCount, ask, session.scan());
 	}
 
 }

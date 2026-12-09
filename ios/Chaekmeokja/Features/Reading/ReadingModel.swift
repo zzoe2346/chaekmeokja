@@ -128,8 +128,8 @@ final class ReadingModel {
 
     /// 책 제목과 표지 그림 주소. 둘 다 `GET /books/{id}` 한 번에서 온다.
     private func loadBookIfMissing() async {
-        guard bookTitle == nil, let session else { return }
-        guard let book = try? await store.loadBook(id: session.bookId) else { return }
+        guard bookTitle == nil, let bookId = session?.bookId else { return }
+        guard let book = try? await store.loadBook(id: bookId) else { return }
         bookTitle = book.title
         bookCoverURL = book.coverUrl
     }
@@ -186,7 +186,7 @@ final class ReadingModel {
 
     /// 위 책 표지 색 번호(세션 `bookId`). 세션을 받기 전에는 nil이라 표지 자리만 둔다(SEO-232).
     var bookPaletteIndex: Int? {
-        session.map { BookCoverPalette.index(for: $0.bookId) }
+        session?.bookId.map { BookCoverPalette.index(for: $0) }
     }
 
     /// 가운데 시계 글자. 세션을 받기 전(불러오는 중, 실패)에는 "--:--"(SEO-232).

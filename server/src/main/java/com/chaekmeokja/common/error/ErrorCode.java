@@ -31,6 +31,10 @@ public enum ErrorCode {
 	SESSION_ALREADY_OPEN(HttpStatus.CONFLICT, "이미 읽고 있는 책이 있어요"),
 	/** 되짚어 보기를 마친 세션에 사진 추가. 앱: 새 세션 시작 안내 */
 	SESSION_CLOSED(HttpStatus.CONFLICT, "이미 정리를 마친 독서예요. 새로 시작해 주세요"),
+	/** 서랍의 세션에 책을 고르는데 이미 책이 있음(동시에 두 번 고름 등). 앱: 서랍을 새로고침 */
+	SESSION_BOOK_ALREADY_SET(HttpStatus.CONFLICT, "이미 책을 고른 사진이에요"),
+	/** 책을 고르지 않은 세션(서랍)에서 문장을 남기려 함(되짚어 보기 임시 저장·완료). 앱: 책 고르기부터 */
+	SESSION_NO_BOOK(HttpStatus.CONFLICT, "먼저 어떤 책인지 골라 주세요"),
 	/** 세션당 사진 한도 초과. 앱: 세션 끝내기 안내(P-CAP-04) */
 	PHOTO_LIMIT_REACHED(HttpStatus.CONFLICT, "이번 독서에서 찍을 수 있는 사진을 다 찍었어요"),
 	/** 파일이 저장소에 없음. 앱: 업로드부터 다시 */

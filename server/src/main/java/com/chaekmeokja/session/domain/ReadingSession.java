@@ -29,8 +29,12 @@ public class ReadingSession {
 	@Column(nullable = false, updatable = false)
 	private Long userId;
 
-	@Column(nullable = false, updatable = false)
+	/** 책을 아직 고르지 않은 세션(서랍)이면 {@code null}. {@link #attachBook}으로 한 번만 채운다 */
 	private Long bookId;
+
+	/** 스캔(사진만 찍기) 세션인지. 독서 시간을 재지 않아 기록과 책 상세의 세션 목록에서 빠진다. 책 없는 세션은 늘 {@code true} */
+	@Column(nullable = false, updatable = false)
+	private boolean scan;
 
 	@Convert(converter = SessionStatusConverter.class)
 	@Column(nullable = false)
@@ -96,11 +100,32 @@ public class ReadingSession {
 		this.updatedAt = now;
 	}
 
+	/** 책을 고르지 않은 세션(서랍)인지 */
+	public boolean hasBook() {
+		return bookId != null;
+	}
+
+	/**
+	 * 서랍의 세션에 책을 붙인다. 세션 행을 잠근 트랜잭션에서, 책이 없고 {@code done}이 아닐 때만 부른다.
+	 */
+	public void attachBook(long bookId, Instant now) {
+		if (this.bookId != null) {
+			throw new IllegalStateException("이미 책이 있는 세션 " + id);
+		}
+		this.bookId = bookId;
+		this.updatedAt = now;
+	}
+
 	/** 되짚어 보기를 마쳤다(REV-12). 세션 행을 잠근 트랜잭션에서 {@code reviewing}일 때만 부른다 */
 	public void completeReview(Instant now) {
 		this.status = SessionStatus.DONE;
 		this.reviewCompletedAt = now;
 		this.updatedAt = now;
+	}
+
+	/** 스캔(사진만 찍기) 세션인지 */
+	public boolean scan() {
+		return scan;
 	}
 
 	public int photoCount() {
@@ -124,6 +149,7 @@ public class ReadingSession {
 		return userId;
 	}
 
+	/** 책을 고르지 않은 세션(서랍)이면 {@code null} */
 	public Long bookId() {
 		return bookId;
 	}

@@ -64,8 +64,12 @@ final class BookPickerModel {
         finishedBookCount: Int,
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
         onAddBook: @escaping @MainActor () -> Void = {},
-        makeBookAdd: @escaping @MainActor () -> BookAddModel? = { nil }
+        makeBookAdd: @escaping @MainActor () -> BookAddModel? = { nil },
+        title: String = String(localized: .bookPickerTitle),
+        onDefer: (@MainActor () -> Void)? = nil
     ) {
+        self.title = title
+        self.onDefer = onDefer
         self.store = store
         self.sessionStartAPI = sessionStartAPI
         self.finishedBookCount = finishedBookCount
@@ -75,6 +79,10 @@ final class BookPickerModel {
     }
 
     private let makeBookAdd: @MainActor () -> BookAddModel?
+    /// 스캔의 "나중에 고르기"(서랍에 넣기). nil이면 줄을 그리지 않는다.
+    let onDefer: (@MainActor () -> Void)?
+    /// 시트 위 제목. 독서 시작은 "어떤 책을 읽을까요?", 스캔은 "어느 책의 쪽이에요?".
+    let title: String
 
     /// 목록 한 쪽 크기(서버 `?limit` 기본값).
     private static let pageSize = 20

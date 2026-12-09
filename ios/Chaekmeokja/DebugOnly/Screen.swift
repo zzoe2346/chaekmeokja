@@ -46,6 +46,8 @@
         case bookPicker
         /// 가이드 시트
         case guide
+        /// 서랍 시트(책을 정하지 않고 찍어 둔 묶음). 뒤에 홈의 쌓인 종이
+        case drawer
         /// 책 거르기 시트
         case bookFilter
         /// 오픈소스 라이선스

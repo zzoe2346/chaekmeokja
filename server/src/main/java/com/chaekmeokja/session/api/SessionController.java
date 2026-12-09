@@ -6,6 +6,7 @@ import com.chaekmeokja.session.application.SessionService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,7 +31,7 @@ class SessionController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	SessionResponse start(Principal principal, @RequestBody StartSessionRequest request) {
-		return SessionResponse.from(sessionService.start(principal.getName(), request.bookId()));
+		return SessionResponse.from(sessionService.start(principal.getName(), request.bookId(), request.scan()));
 	}
 
 	/** SES-02 */
@@ -47,7 +48,17 @@ class SessionController {
 				sessionService.end(principal.getName(), sessionId, request == null ? null : request.endedAt()));
 	}
 
-	/** 열린 세션을 사진과 함께 기록 없이 지운다. 204. 끝난 세션이면 409 SESSION_CLOSED */
+	/**
+	 * 서랍의 세션(책 없는 세션)에 책을 고른다. 200 + 세션. 이미 책이 있으면 409 SESSION_BOOK_ALREADY_SET, {@code done}이면 409
+	 * SESSION_CLOSED
+	 */
+	@PatchMapping("/{sessionId}/book")
+	SessionResponse chooseBook(Principal principal, @PathVariable String sessionId,
+			@RequestBody ChooseBookRequest request) {
+		return SessionResponse.from(sessionService.chooseBook(principal.getName(), sessionId, request.bookId()));
+	}
+
+	/** 열린 세션을 사진과 함께 기록 없이 지운다. 204. 책 있는 끝난 세션이면 409 SESSION_CLOSED. 책 없는 세션(서랍)은 상태와 상관없이 지운다 */
 	@PostMapping("/{sessionId}/cancel")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void cancel(Principal principal, @PathVariable String sessionId) {

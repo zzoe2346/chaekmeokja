@@ -267,6 +267,26 @@ paths:
       - bearerAuth: []
       tags:
       - book-detail-controller
+  /drawer:
+    get:
+      operationId: drawerGet
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DrawerResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - drawer-controller
   /highlights:
     get:
       operationId: highlightList
@@ -774,6 +794,38 @@ paths:
         required: true
         schema:
           type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - session-controller
+  /sessions/{sessionId}/book:
+    patch:
+      operationId: sessionChooseBook
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChooseBookRequest"
+        required: true
       responses:
         "200":
           content:
@@ -1325,6 +1377,11 @@ components:
       required:
       - authors
       - title
+    ChooseBookRequest:
+      type: object
+      properties:
+        bookId:
+          type: string
     ClientOcr:
       type: object
       properties:
@@ -1507,6 +1564,39 @@ components:
       required:
       - end
       - start
+    DrawerResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrawerResponseItem"
+        pageCount:
+          type: integer
+          format: int32
+      required:
+      - items
+      - pageCount
+    DrawerResponseItem:
+      type: object
+      properties:
+        capturedAt:
+          type: string
+          format: date-time
+        photoCount:
+          type: integer
+          format: int32
+        photoIds:
+          type: array
+          items:
+            type: string
+        sessionId:
+          type: string
+      required:
+      - capturedAt
+      - photoCount
+      - photoIds
+      - sessionId
     EndSessionRequest:
       type: object
       properties:
@@ -2417,7 +2507,9 @@ components:
       type: object
       properties:
         bookId:
-          type: string
+          type:
+          - string
+          - "null"
         endedAt:
           type:
           - string
@@ -2437,6 +2529,8 @@ components:
           - integer
           - "null"
           format: int64
+        scan:
+          type: boolean
         startedAt:
           type: string
           format: date-time
@@ -2449,6 +2543,7 @@ components:
       - id
       - photoCount
       - readSeconds
+      - scan
       - startedAt
       - status
     SessionSummary:
@@ -2465,11 +2560,14 @@ components:
         savedCount:
           type: integer
           format: int32
+        scan:
+          type: boolean
       required:
       - askNotification
       - photoCount
       - readSeconds
       - savedCount
+      - scan
     SimilarHighlight:
       type: object
       properties:
@@ -2505,6 +2603,8 @@ components:
       properties:
         bookId:
           type: string
+        scan:
+          type: boolean
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

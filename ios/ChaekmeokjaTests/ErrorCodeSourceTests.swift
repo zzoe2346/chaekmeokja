@@ -12,7 +12,7 @@ struct ErrorCodeSourceTests {
     )
     func codeStringsOnlyInTable() throws {
         let names = try Self.serverCodeNames()
-        try #require(names.count == 24)
+        try #require(names.count == 26)
 
         let features = Self.iosRoot.appendingPathComponent("Chaekmeokja/Features")
         let tablePath = "Chaekmeokja/Features/Shared/ErrorText.swift"

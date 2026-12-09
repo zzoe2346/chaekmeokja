@@ -14,6 +14,10 @@ enum ServerErrorCode: String, CaseIterable, Sendable {
     case bookHasOpenSession = "BOOK_HAS_OPEN_SESSION"
     case sessionAlreadyOpen = "SESSION_ALREADY_OPEN"
     case sessionClosed = "SESSION_CLOSED"
+    /// 409 서랍 묶음에 이미 책을 골랐음.
+    case sessionBookAlreadySet = "SESSION_BOOK_ALREADY_SET"
+    /// 409 책을 정하지 않은 서랍 묶음은 문장을 남길 수 없음.
+    case sessionNoBook = "SESSION_NO_BOOK"
     case photoLimitReached = "PHOTO_LIMIT_REACHED"
     case uploadNotFound = "UPLOAD_NOT_FOUND"
     case reviewNotReady = "REVIEW_NOT_READY"
@@ -98,7 +102,8 @@ enum ErrorText {
             screen == .bookDelete ? .text(String(localized: .bookDetailDeleteOpenSessionMessage)) : .common
         // 화면이 동작으로 답하거나(이동, 다시 받기, 로그인) 사용자에게 공통 문구로 충분한 코드.
         case .badRequest, .unauthorized, .refreshTokenInvalid, .providerTokenInvalid, .forbidden, .notFound,
-            .accountExists, .sessionAlreadyOpen, .sessionClosed, .photoLimitReached, .uploadNotFound,
+            .accountExists, .sessionAlreadyOpen, .sessionClosed, .sessionBookAlreadySet, .sessionNoBook,
+            .photoLimitReached, .uploadNotFound,
             .reviewNotReady, .invalidState, .idempotencyInProgress, .photoTooLarge, .invalidSelection,
             .idempotencyKeyReused, .rateLimited, .aiCorrectionUnavailable, .bookSearchUnavailable, .internal:
             .common
