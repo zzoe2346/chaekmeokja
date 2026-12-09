@@ -154,7 +154,7 @@ public class HighlightQueryService {
 		Map<Long, Integer> pages = pages(rows.stream().map(Highlight::sessionId).distinct().toList());
 		Map<Long, HighlightFeelings.Row> found = feelings.findAll(rows.stream().map(Highlight::id).toList());
 		return rows.stream()
-			.map(h -> item(h, names.get(h.bookId()), pages.get(h.imageId()), brief(found.get(h.id()))))
+			.map(h -> item(h, names.get(h.bookId()), pages.get(h.imageId()), found.get(h.id())))
 			.toList();
 	}
 
@@ -180,10 +180,18 @@ public class HighlightQueryService {
 			.collect(Collectors.toMap(PhotoRef::id, PhotoRef::pageNumber));
 	}
 
-	private static HighlightItem item(Highlight h, BookName book, Integer page, HighlightItem.FeelingBrief feeling) {
+	private static HighlightItem item(Highlight h, BookName book, Integer page, HighlightFeelings.Row feeling) {
 		HighlightItem.BookLabel label = book == null ? null : new HighlightItem.BookLabel(book.publicId(), book.title());
 		return new HighlightItem(h.publicId(), h.shownText(), h.sentenceCount(), label, page, h.markType(),
-				h.createdAt(), feeling);
+				h.createdAt(), brief(feeling), note(feeling));
+	}
+
+	/** 한 줄 감상. 감상이 없거나 감상 글이 비었으면 null */
+	private static String note(HighlightFeelings.Row row) {
+		if (row == null || row.memo() == null || row.memo().isBlank()) {
+			return null;
+		}
+		return row.memo();
 	}
 
 	private String checkedQuery(String q) {
