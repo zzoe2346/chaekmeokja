@@ -80,49 +80,18 @@ struct SentencePage: View {
                 // 크기를 골라도 넘치면 80%까지 줄인다.
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let feeling = row.feeling {
-                FeelingLine(feeling)
-                    .padding(.top, DSSpacing.s4)
+            VStack(alignment: .leading, spacing: DSSpacing.s3) {
+                SentenceFeelingParts(row: row, noteColor: inkSecondary, noteLineLimit: 3)
             }
-            if let note = row.feelingNote {
-                noteView(note)
-            }
+            .padding(.top, DSSpacing.s4)
             Spacer(minLength: DSSpacing.s4)
-            HStack(alignment: .center, spacing: DSSpacing.s3) {
-                if let title = row.bookTitle {
-                    BookCover(.s, title: title, paletteIndex: row.paletteIndex, imageURL: row.coverURL)
-                }
-                // 목록 줄과 같은 글: 출처(책, 쪽)와 남긴 날.
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    if let source = row.sourceText {
-                        Text(source)
-                            .dsTextStyle(.body)
-                            .foregroundStyle(ink)
-                            .lineLimit(1)
-                    }
-                    Text(row.dateText)
-                        .dsTextStyle(.meta)
-                        .foregroundStyle(inkSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.trailing, DSSpacing.tapMin + DSSpacing.s5)
-            .padding(.bottom, bottomInset + DSSpacing.s6)
+            SentenceSourceLine(row: row, ink: ink, inkSecondary: inkSecondary)
+                .padding(.trailing, DSSpacing.tapMin + DSSpacing.s5)
+                .padding(.bottom, bottomInset + DSSpacing.s6)
         }
         .padding(.leading, DSSpacing.s6)
         // 오른쪽 버튼 줄 자리.
         .padding(.trailing, DSSpacing.tapMin + DSSpacing.s5)
-    }
-
-    /// 내 한 줄 감상. 목록 줄과 같은 흐린 본명조, 움직임 없이 보인다. 길면 세 줄에서 줄인다. 고치기는 상세에서.
-    private func noteView(_ note: String) -> some View {
-        Text(note)
-            .sentenceStyle(.sentenceMuted)
-            .foregroundStyle(inkSecondary)
-            .lineLimit(3)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, DSSpacing.s3)
     }
 
     /// 가운데 큰 하트와 지금 수.

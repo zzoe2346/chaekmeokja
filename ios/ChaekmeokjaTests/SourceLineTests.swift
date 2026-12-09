@@ -95,7 +95,8 @@ struct SourceLineTests {
     @Test(
         """
         MY-01 V6 S12 줄 page 1, 오늘 → 출처 sourceText "아주 작은 습관의 힘, 1쪽", 날짜 dateText "오늘" 두 값 \
-        (화면이 한 문자열 footerText로 그리지 않음) / 소스: 두 값이 같은 HStack에 있고 사이에 Spacer, 날짜가 오른쪽. \
+        (화면이 한 문자열 footerText로 그리지 않음) / 소스: 목록 줄과 한 장씩 장이 같은 출처 줄(SentenceSourceLine)을 쓰고 \
+        그 안에서 출처 다음 날짜. \
         대조군: page null → 출처 "아주 작은 습관의 힘"
         """
     )
@@ -129,12 +130,15 @@ struct SourceLineTests {
             .map { SourceLineScan(try Self.sourceWithoutComments(at: $0)) }
         #expect(scans.map { $0.codeCount(of: ".footerText") }.reduce(0, +) == 0)
 
-        // 줄은 DS SentenceRow가 그린다(SEO-203, 전에는 SentenceCard의 listCard). 화면은 출처와 날짜를 따로 넘기고,
-        // SentenceRow body 안 HStack이 출처 → Spacer → 날짜 차례로 둔다.
+        // 목록 줄과 한 장씩 장은 같은 출처 줄 부품을 쓴다(장과 목록 통일). 부품은 출처와 날짜를 따로 그리고 출처가 먼저다.
         let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/MySentencesView.swift")
-        let passes =
-            #"(?<![A-Za-z])SentenceRow\([^)]*source: row\.sourceText,[^)]*timeText: row\.dateText"#
-        #expect(view.range(of: passes, options: .regularExpression) != nil)
+        let page = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/SentencePage.swift")
+        #expect(view.contains("SentenceSourceLine(row: row"))
+        #expect(page.contains("SentenceSourceLine(row: row"))
+        let parts = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/SentenceParts.swift")
+        let sourceAt = try #require(parts.range(of: "row.sourceText"))
+        #expect(parts.range(of: "row.dateText", range: sourceAt.upperBound..<parts.endIndex) != nil)
+        // 다른 화면(서재·책 상세·연관 문장)이 쓰는 DS SentenceRow는 그대로 출처 → Spacer → 날짜.
         let sentenceCard = SourceLineScan(
             try Self.sourceWithoutComments(
                 at: "Packages/DesignSystem/Sources/DesignSystem/Components/SentenceRow.swift"))

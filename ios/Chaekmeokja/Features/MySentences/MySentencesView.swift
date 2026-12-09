@@ -251,23 +251,15 @@ private struct MySentencesContent: View {
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
-                        // 문장 최대 4줄, 아래 출처와 남긴 날 한 줄(`D-Merged`, `Quote-Mark` 1안). 줄마다 카드 면에 담는다.
+                        // 한 장씩 보기의 장과 같은 부품, 같은 차례: 문장(최대 4줄) → 울림 → 한 줄 감상(2줄) → 출처 줄.
                         VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                            SentenceRow(text: row.text, source: row.sourceText, timeText: row.dateText, lineLimit: 4)
-                            // 감상이 있으면 아래에 울림 한 줄(SEO-256)과 한 줄 감상 두 줄. 한 장씩 보기의 장과 같은 차례다.
-                            if let feeling = row.feeling {
-                                FeelingLine(feeling)
-                                    .padding(.bottom, row.feelingNote == nil ? DSSpacing.s1 : 0)
-                            }
-                            if let note = row.feelingNote {
-                                Text(note)
-                                    .sentenceStyle(.sentenceMuted)
-                                    .foregroundStyle(DSColor.inkSecondary)
-                                    .lineLimit(2)
-                                    .multilineTextAlignment(.leading)
-                                    .padding(.bottom, DSSpacing.s1)
-                            }
+                            // 문장 글자는 DS 문장 줄. 출처와 날짜는 그 아래가 아니라 맨 아래 출처 줄에 둔다.
+                            SentenceRow(text: row.text, source: nil, lineLimit: 4)
+                            SentenceFeelingParts(row: row, noteColor: DSColor.inkSecondary, noteLineLimit: 2)
+                            SentenceSourceLine(row: row, ink: DSColor.ink, inkSecondary: DSColor.inkTertiary)
+                                .padding(.top, DSSpacing.s1)
                         }
+                        .padding(.vertical, DSSpacing.s1)
                         .padding(.horizontal, DSSpacing.s5)
                         .padding(.vertical, DSSpacing.s3)
                         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
