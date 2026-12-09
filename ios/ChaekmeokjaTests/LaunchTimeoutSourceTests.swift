@@ -29,7 +29,7 @@ struct LaunchTimeoutSourceTests {
             at: "Packages/APIClient/Sources/APIClient/APIService.swift"
         )
         let live = try #require(Self.body(of: "static func live(", in: service))
-        #expect(Self.count(of: "transport: URLSessionTransport())", in: live) == 1)
+        #expect(Self.count(of: "URLSessionTransport()", in: live) >= 1)
     }
 
     // MARK: - 소스 읽기

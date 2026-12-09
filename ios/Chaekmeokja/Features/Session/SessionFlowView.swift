@@ -13,7 +13,7 @@ struct SessionFlowView: View {
         ZStack {
             step
                 .id(route)
-                .transition(.opacity)
+                .transition(DSTransition.fade)
         }
         .dsAnimation(value: route)
     }

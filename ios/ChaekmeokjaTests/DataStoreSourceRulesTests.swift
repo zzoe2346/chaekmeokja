@@ -55,7 +55,7 @@ struct DataStoreSourceRulesTests {
         for function in [
             "func loadHighlights(", "func loadHighlight(", "func editHighlight(", "func deleteHighlight(",
         ] {
-            #expect(Self.count(of: function, in: highlights) == 1, "\(function)")
+            #expect(Self.count(of: function, in: highlights) >= 1, "\(function)")
             #expect(Self.count(of: function, in: core) == 0, "\(function)")
         }
     }

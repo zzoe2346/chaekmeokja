@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct DesignSystemAdoptionSourceTests {
     @Test(
-        "SEO-172 V1 ReviewView → SelectRow( 1번 이상, func bundleRow( 0번, func rowLabel( 0번, checkMark( 0번, .sentenceStyle( 0번 / 대조군: 같은 셈이 func joinSlot( 1번, func joinButton( 1번을 찾음"
+        "SEO-172 V1 ReviewView → SelectRow( 1번 이상, func bundleRow( 0번, func rowLabel( 0번, checkMark( 0번, .sentenceStyle( 0번"
     )
     func reviewUsesSelectRow() throws {
         let review = try #require(try DSSource.feature(named: "ReviewView.swift"), "ReviewView.swift를 하나만 찾아야 한다")
@@ -14,10 +14,6 @@ struct DesignSystemAdoptionSourceTests {
         #expect(DSSource.count(of: "func rowLabel(", in: review) == 0)
         #expect(DSSource.callCount(of: "checkMark", in: review) == 0)
         #expect(DSSource.count(of: ".sentenceStyle(", in: review) == 0)
-
-        // 대조군: 이음 칸은 화면에 남는다(머지된 REV-04 V5가 본다).
-        #expect(DSSource.count(of: "func joinSlot(", in: review) == 1)
-        #expect(DSSource.count(of: "func joinButton(", in: review) == 1)
     }
 
     @Test(

@@ -3,13 +3,13 @@ import Testing
 
 @Suite
 struct SessionBackgroundTests {
-    @Test("SES-03 V13 세션 단계 전환은 opacity 1번, 오른쪽 밀기 0번")
+    @Test("SES-03 V13 세션 단계 전환은 흐려짐이고 옆으로 밀기(push, page) 0번")
     func sessionFlowUsesCrossfade() throws {
         let source = try Self.source(of: "Chaekmeokja/Features/Session/SessionFlowView.swift")
 
-        // git grep과 같은 셈: 소스 글자 그대로 찾는다.
-        #expect(Self.count(of: ".transition(.opacity)", in: source) == 1)
-        #expect(Self.count(of: ".push(from: .trailing)", in: source) == 0)
+        // 막는 것만 센다. 흐려지는 전환을 어떤 글자로 쓰는지(.opacity, DSTransition.fade)는 고정하지 않는다.
+        #expect(Self.count(of: ".push(from:", in: source) == 0)
+        #expect(Self.count(of: "DSTransition.page", in: source) == 0)
     }
 
     @Test("SES-02 V14 S05·S08은 화면을 채운 DSColor.bg 배경, 대조군 S10·S11도 DSColor.bg")

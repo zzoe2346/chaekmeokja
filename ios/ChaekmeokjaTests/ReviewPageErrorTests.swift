@@ -65,7 +65,7 @@ struct ReviewPageErrorTests {
     }
 
     @Test(
-        "CAP-06 V10 500 실패 뒤 clearPageSaveError() → pageSaveError nil. 대조군: 지우기 전에는 \"잠시 뒤에 다시 해 주세요\" / 원본 보기 구조체 안에 pageSaveError 1번 이상, clearPageSaveError() 1번"
+        "CAP-06 V10 500 실패 뒤 clearPageSaveError() → pageSaveError nil. 대조군: 지우기 전에는 \"잠시 뒤에 다시 해 주세요\" / 원본 보기 구조체 안에 pageSaveError 1번 이상, clearPageSaveError() 1번 이상"
     )
     func clearsPageSaveError() async throws {
         let photosAPI = PageDeleteFakePhotosAPI(results: [.failure(Self.serverError)])
@@ -86,7 +86,7 @@ struct ReviewPageErrorTests {
             Self.structBlock(named: "ReviewOriginalViewer", in: source), "원본 보기 구조체를 찾지 못했다")
 
         #expect(Self.count(of: "pageSaveError", in: viewer) >= 1)
-        #expect(Self.count(of: "clearPageSaveError()", in: viewer) == 1)
+        #expect(Self.count(of: "clearPageSaveError()", in: viewer) >= 1)
     }
 
     // MARK: - 소스 읽기

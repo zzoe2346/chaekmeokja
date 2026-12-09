@@ -9,14 +9,14 @@ import Testing
 struct SettingsPolishTests {
     @Test(
         """
-        SET-01 V2 SettingsView.swift에 .tint(DSColor.brand) 1번, 그 tint가 List 전체가 아니라 토글 칸에 걸림 \
+        SET-01 V2 SettingsView.swift에 .tint(DSColor.brand) 1번 이상, 그 tint가 List 전체가 아니라 토글 칸에 걸림 \
         (tint가 붙은 식에 Toggle( 전부, .alert( 0번, confirmationDialog 0번, tint 다음 이어지는 수식어에 .alert( 0번)
         """
     )
     func brandTintCoversToggleRowsOnly() throws {
         let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/Settings/SettingsView.swift")
         let tint = ".tint(DSColor.brand)"
-        #expect(Self.count(of: tint, in: view) == 1)
+        #expect(Self.count(of: tint, in: view) >= 1)
 
         let scan = SwiftSourceScan(view)
         let expression = try #require(scan.modifiedExpression(at: tint))

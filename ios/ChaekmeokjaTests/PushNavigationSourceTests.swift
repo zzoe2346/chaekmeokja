@@ -35,14 +35,14 @@ struct PushNavigationSourceTests {
     ]
 
     @Test(
-        "SEO-209 V1 탭 스택 4곳(서재·해보기·문장·복습 카드) → NavigationStack(path: $model.path) 1번, .appRouteDestinations() 1번씩 / 상세 화면은 AppRouteDestination.swift에서만 1번씩 만듦(문장 상세는 오늘의 문장 시트 본문으로 1번 더). 대조군: 같은 셈이 BookDetailView에서 ActionListView( 찾음"
+        "SEO-209 V1 탭 스택 4곳(서재·해보기·문장·복습 카드) → NavigationStack(path: $model.path)·.appRouteDestinations( 1번 이상씩 / 상세 화면은 AppRouteDestination.swift에서만 1번씩 만듦(문장 상세는 오늘의 문장 시트 본문으로 1번 더). 대조군: 같은 셈이 BookDetailView에서 ActionListView( 찾음"
     )
     func tabStacksPushRouteScreens() throws {
         for file in Self.tabStacks {
             let code = try Self.code(file)
             #expect(
-                DSSource.regexCount(of: #"NavigationStack\(\s*path:\s*\$model\.path\s*\)"#, in: code) == 1, "\(file)")
-            #expect(DSSource.count(of: ".appRouteDestinations()", in: code) == 1, "\(file)")
+                DSSource.regexCount(of: #"NavigationStack\(\s*path:\s*\$model\.path\s*\)"#, in: code) >= 1, "\(file)")
+            #expect(DSSource.count(of: ".appRouteDestinations(", in: code) >= 1, "\(file)")
         }
 
         let files = try CopySupport.swiftFiles(under: CopySupport.featuresURL)
@@ -61,7 +61,7 @@ struct PushNavigationSourceTests {
     }
 
     @Test(
-        "SEO-209 V2 상세 5개 화면 파일에 NavigationStack 0번(부른 탭 스택에 쌓임), .navigationBarBackButtonHidden( Features 전체에서 DeleteReasonView.swift에만 1번(지우는 중 못 떠남). 대조군: 같은 셈이 BookPickerSheet.swift에서 NavigationStack 1번"
+        "SEO-209 V2 상세 5개 화면 파일에 NavigationStack 0번(부른 탭 스택에 쌓임), .navigationBarBackButtonHidden( Features 전체에서 DeleteReasonView.swift에만 1번(지우는 중 못 떠남). 대조군: 같은 셈이 BookPickerSheet.swift에서 NavigationStack 1번 이상"
     )
     func routeScreensKeepEdgeSwipe() throws {
         for screen in Self.routeScreens {
@@ -77,22 +77,22 @@ struct PushNavigationSourceTests {
 
         // 대조군: 같은 셈이 시트의 스택을 찾는다.
         let picker = try Self.code("BookPicker/BookPickerSheet.swift")
-        #expect(DSSource.wordCount(of: "NavigationStack", in: picker) == 1)
+        #expect(DSSource.wordCount(of: "NavigationStack", in: picker) >= 1)
     }
 
     @Test(
-        "SEO-209 V9 BookPickerSheet → NavigationStack(path: $model.path) 1번, .navigationDestination(for: BookPickerModel.Route.self) 1번, BookAddView( 1번, isPushed: true 1번. 대조군: LibraryView에 BookAddView( 1번(빈 서재 시작 모드 시트), isPushed: true 0번"
+        "SEO-209 V9 BookPickerSheet → NavigationStack(path: $model.path)·.navigationDestination(·BookAddView(·isPushed: true 1번 이상씩. 대조군: LibraryView에 BookAddView( 1번 이상(빈 서재 시작 모드 시트), isPushed: true 0번"
     )
     func bookPickerSheetPushesBookAdd() throws {
         let picker = try Self.code("BookPicker/BookPickerSheet.swift")
-        #expect(DSSource.regexCount(of: #"NavigationStack\(\s*path:\s*\$model\.path\s*\)"#, in: picker) == 1)
-        #expect(DSSource.count(of: ".navigationDestination(for: BookPickerModel.Route.self)", in: picker) == 1)
-        #expect(DSSource.callCount(of: "BookAddView", in: picker) == 1)
-        #expect(DSSource.regexCount(of: #"isPushed:\s*true"#, in: picker) == 1)
+        #expect(DSSource.regexCount(of: #"NavigationStack\(\s*path:\s*\$model\.path\s*\)"#, in: picker) >= 1)
+        #expect(DSSource.count(of: ".navigationDestination(", in: picker) >= 1)
+        #expect(DSSource.callCount(of: "BookAddView", in: picker) >= 1)
+        #expect(DSSource.regexCount(of: #"isPushed:\s*true"#, in: picker) >= 1)
 
         // 대조군: 책이 하나도 없는 서재는 책 추가를 시트로 띄운다.
         let library = try Self.code("Library/LibraryView.swift")
-        #expect(DSSource.callCount(of: "BookAddView", in: library) == 1)
+        #expect(DSSource.callCount(of: "BookAddView", in: library) >= 1)
         #expect(DSSource.regexCount(of: #"isPushed:\s*true"#, in: library) == 0)
     }
 

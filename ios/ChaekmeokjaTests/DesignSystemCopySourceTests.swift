@@ -60,15 +60,18 @@ struct DesignSystemCopySourceTests {
     }
 
     @Test(
-        "SEO-172 V6 Components의 public struct 이름: View마다 → ios/Chaekmeokja 소스(DebugOnly 빼고, 주석과 문자열 글자 뺌)에 그 이름이 1번 이상, 안 쓰인 것 0개 / 대조군: 찾은 public View 14개 이상이고 SelectRow와 DSIconTile을 포함"
+        "SEO-172 V6 Components의 public struct 이름: View마다 → ios/Chaekmeokja 소스(DebugOnly 빼고, 주석과 문자열 글자 뺌)에 1번 이상, 또는 Components 안에서 정의 말고 1번 이상, 안 쓰인 것 0개 / 대조군: 찾은 public View 14개 이상이고 SelectRow와 DSIconTile을 포함"
     )
     func everyPublicComponentIsUsed() throws {
         let components = DSSource.componentsURL
         let files = try CopySupport.swiftFiles(under: components)
         var names: [String] = []
+        // 다른 부품 안에서 쓰여도 쓰인 것이다(DSToast는 화면이 `.dsToast`로 띄운다). 정의 한 번은 뺀다.
+        var componentCode = ""
         for path in files {
             let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
             names += DSSource.publicViewNames(in: source)
+            componentCode += DSSource.codeWithoutStrings(source) + "\n"
         }
         #expect(names.count >= 14, "찾은 public View: \(names)")
         #expect(names.contains("SelectRow"), "찾은 public View: \(names)")
@@ -83,7 +86,10 @@ struct DesignSystemCopySourceTests {
             appCode += DSSource.codeWithoutStrings(source) + "\n"
         }
 
-        let unused = names.filter { !Self.pendingAdoption.contains($0) && DSSource.wordCount(of: $0, in: appCode) == 0 }
+        let unused = names.filter { name in
+            !Self.pendingAdoption.contains(name) && DSSource.wordCount(of: name, in: appCode) == 0
+                && DSSource.wordCount(of: name, in: componentCode) <= 1
+        }
         #expect(unused.isEmpty, "앱이 쓰지 않는 DS 컴포넌트: \(unused)")
     }
 

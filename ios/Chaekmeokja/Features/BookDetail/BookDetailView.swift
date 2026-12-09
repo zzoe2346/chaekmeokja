@@ -142,7 +142,7 @@ private struct BookDetailContent: View {
         case .loaded:
             loaded
                 // 시작 실패 줄이 생기면 바가 늘어나며 바뀐다.
-                .dsBottomBar { startReadingBar.dsAnimation(value: model.startReadingError) }
+                .dsBottomBar(animating: model.startReadingError) { startReadingBar }
         }
     }
 

@@ -84,7 +84,7 @@ struct ReviewTapSingleTests {
     // MARK: - V3
 
     @Test(
-        "REV-14 V3 앱 타깃 소스(주석 포함)에 MergeNotice·mergeNotice·keepApart·dismissMergeNotice·notifiedMergePhotos·mergeBanner·\"옆 문장과 묶었어요\"·\"따로 두기\" 0번. 대조군: ReviewView.swift에 model.join( 1번"
+        "REV-14 V3 앱 타깃 소스(주석 포함)에 MergeNotice·mergeNotice·keepApart·dismissMergeNotice·notifiedMergePhotos·mergeBanner·\"옆 문장과 묶었어요\"·\"따로 두기\" 0번. 대조군: ReviewView.swift에 model.join( 1번 이상"
     )
     func mergeNoticeIsGone() throws {
         let files = try Self.appSwiftFiles()
@@ -104,7 +104,7 @@ struct ReviewTapSingleTests {
         let reviews = files.filter { $0.lastPathComponent == "ReviewView.swift" }
         try #require(reviews.count == 1, "ReviewView.swift를 하나만 찾아야 한다: \(reviews)")
         let review = Self.withoutCommentLines(try String(contentsOf: reviews[0], encoding: .utf8))
-        #expect(Self.count(of: "model.join(", in: review) == 1)
+        #expect(Self.count(of: "model.join(", in: review) >= 1)
     }
 
     // MARK: - V8

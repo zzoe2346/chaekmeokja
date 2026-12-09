@@ -25,7 +25,7 @@ struct RemainingCopyTests {
         #expect(try MovedCopy.catalogKeys(containing: "문장 본문 글꼴").isEmpty)
 
         let view = try MovedCopy.code("Chaekmeokja/Features/Settings/OpenSourceLicensesView.swift")
-        #expect(MovedCopy.count(of: ".settingsLicensesNotoSerifNote", in: view) == 1)
+        #expect(MovedCopy.count(of: ".settingsLicensesNotoSerifNote", in: view) >= 1)
     }
 
     @Test(

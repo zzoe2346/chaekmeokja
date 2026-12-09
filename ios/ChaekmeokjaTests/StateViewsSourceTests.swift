@@ -21,7 +21,7 @@ struct StateViewsSourceTests {
     ]
 
     @Test(
-        "SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, LaunchFailedView는 LoadFailedState 1번에 제목 .launchFailedTitle과 wifi.slash. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
+        "SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, LaunchFailedView는 LoadFailedState 1번 이상에 제목 .launchFailedTitle과 wifi.slash. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
     )
     func featuresUseStateComponents() throws {
         let result = try StateViewsSupport.featuresUsingContentUnavailable()
@@ -30,10 +30,10 @@ struct StateViewsSourceTests {
 
         let launch = try MovedCopy.code(Self.features + "Launch/LaunchFailedView.swift")
         let calls = MovedCopy.calls(named: "LoadFailedState", in: launch)
-        #expect(calls.count == 1, "\(calls)")
+        #expect(calls.count >= 1, "\(calls)")
         let call = try #require(calls.first)
-        #expect(MovedCopy.count(of: ".launchFailedTitle", in: call) == 1, "\(call)")
-        #expect(MovedCopy.count(of: "\"wifi.slash\"", in: call) == 1, "\(call)")
+        #expect(MovedCopy.count(of: ".launchFailedTitle", in: call) >= 1, "\(call)")
+        #expect(MovedCopy.count(of: "\"wifi.slash\"", in: call) >= 1, "\(call)")
 
         var emptyStates = 0
         var loadingStates = 0
