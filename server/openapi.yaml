@@ -1731,6 +1731,8 @@ components:
           anyOf:
           - $ref: "#/components/schemas/HighlightItemFeelingBrief"
           - type: "null"
+        feelingNote:
+          type: string
         id:
           type: string
         markType:

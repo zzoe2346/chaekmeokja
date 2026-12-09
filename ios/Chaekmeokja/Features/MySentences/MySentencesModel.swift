@@ -18,8 +18,17 @@ final class MySentencesModel {
         let savedText: String
         /// 감상 요약(울림 점과 이름, 감정 칩). 감상이 없으면 nil.
         var feeling: FeelingLine.Content? = nil
+        /// 쇼츠 장 아래 줄의 책. 책이 지워졌으면 nil.
+        var bookTitle: String? = nil
+        var bookId: String? = nil
+        var coverURL: URL? = nil
+        var page: Int? = nil
+        /// 쇼츠 장과 목록 카드에서 문장 아래에 보이는 한 줄 감상. 없으면 nil.
+        var feelingNote: String? = nil
+        /// 쇼츠 장 바탕과 표지 색. 책마다 늘 같다.
+        var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
 
-        /// 카드 아래 줄 왼쪽 출처. 화면은 출처와 날짜를 따로 그려 날짜를 오른쪽에 둔다(QA13-08).
+        /// 출처 줄 위 줄("책, 27쪽"). 화면은 출처와 날짜를 따로 그린다(QA13-08).
         var sourceText: String? { source }
         /// 카드 아래 줄 오른쪽 날짜 "오늘", "3일 전".
         var dateText: String { savedText }
@@ -47,7 +56,11 @@ final class MySentencesModel {
 
     private(set) var phase: Phase = .loading
     /// 받은 문장의 ID, 받은 순서(최근 순). 본문은 `DataStore`에서 읽는다.
-    private var highlightIds: [String] = []
+    private var highlightIds: [String] = [] {
+        didSet { numberBatches(old: oldValue) }
+    }
+    /// 문장 ID마다 받은 쪽 번호. 섞어서 볼 때 쪽 안에서만 섞어, 다음 쪽이 와도 앞에서 보던 순서가 그대로다.
+    private var batchOf: [String: Int] = [:]
     /// 받은 문장 중 `DataStore`에 남은 것. 다른 화면이 지우면 바로 빠지고, 고치면 바로 바뀐다.
     private var highlights: [Highlight] { highlightIds.compactMap { store.highlight(id: $0) } }
     private var nextCursor: String?
@@ -90,6 +103,16 @@ final class MySentencesModel {
     private var isLoadingFirstPage = false
     private var searchTask: Task<Void, Never>?
 
+    /// 섞어서 보기. 끄면 최근 순.
+    private(set) var isShuffled: Bool
+    /// 섞는 순서의 씨. 화면을 만들 때 한 번 정해, 다시 그려도 순서가 그대로다.
+    private let shuffleSeed: UInt64
+    /// 문장 탭으로 열었는지(처음 거른 책이 없음).
+    private let isTab: Bool
+    private let preferences: UserDefaults
+
+    static let shuffledKey = "mySentences.shuffled"
+
     private let store: DataStore
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
@@ -98,15 +121,23 @@ final class MySentencesModel {
     /// - Parameters:
     ///   - bookId: 한 책으로 거른 채 연다. nil이면 모든 책.
     ///   - searchDelay: 입력이 멈추고 검색을 부르기까지.
+    ///   - preferences: 섞기를 남기는 곳.
+    ///   - shuffleSeed: 섞는 순서의 씨.
     init(
         store: DataStore,
         bookId: String? = nil,
         now: @escaping @Sendable () -> Date = { .now },
         timeZone: TimeZone = .current,
-        searchDelay: Duration = .milliseconds(300)
+        searchDelay: Duration = .milliseconds(300),
+        preferences: UserDefaults = .standard,
+        shuffleSeed: UInt64 = .random(in: 1...UInt64.max)
     ) {
         self.store = store
         self.bookId = bookId
+        self.isTab = bookId == nil
+        self.preferences = preferences
+        self.shuffleSeed = shuffleSeed
+        self.isShuffled = preferences.bool(forKey: Self.shuffledKey)
         self.now = now
         self.timeZone = timeZone
         self.searchDelay = searchDelay
@@ -122,9 +153,75 @@ final class MySentencesModel {
                 text: highlight.text,
                 source: Self.sourceText(book: highlight.book, page: highlight.page),
                 savedText: RelativeDay.text(for: highlight.savedAt, now: now, timeZone: timeZone),
-                feeling: Self.feeling(highlight.feeling)
+                feeling: Self.feeling(highlight.feeling),
+                bookTitle: highlight.book?.title,
+                bookId: highlight.book?.id,
+                coverURL: highlight.book.flatMap { store.book(id: $0.id)?.coverUrl },
+                page: highlight.page,
+                feelingNote: Self.note(highlight.feelingNote)
             )
         }
+    }
+
+    /// 보이는 순서. 섞어서 보면 문장 ID와 씨로 정한 순서라 다시 그려도 그대로다.
+    /// 받은 쪽 안에서만 섞어, 다음 쪽을 받아도 앞에서 보던 장이 자리를 옮기지 않는다.
+    var displayedRows: [Row] {
+        let rows = rows
+        guard isShuffled else { return rows }
+        return rows.sorted { first, second in
+            let firstBatch = batchOf[first.id] ?? 0
+            let secondBatch = batchOf[second.id] ?? 0
+            if firstBatch != secondBatch { return firstBatch < secondBatch }
+            return Self.mix(first.id, shuffleSeed) < Self.mix(second.id, shuffleSeed)
+        }
+    }
+
+    /// 뒤에 이어 붙였으면 새 ID에만 다음 쪽 번호를, 아니면(첫 쪽을 새로 받음) 모두 0번 쪽으로 둔다.
+    private func numberBatches(old: [String]) {
+        if highlightIds.count > old.count, Array(highlightIds.prefix(old.count)) == old, !old.isEmpty {
+            let next = (batchOf.values.max() ?? 0) + 1
+            for id in highlightIds.dropFirst(old.count) { batchOf[id] = next }
+        } else {
+            batchOf = Dictionary(highlightIds.map { ($0, 0) }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
+    /// 쇼츠를 그리는지. 문장 탭은 늘 쇼츠이고(목록은 모아 보기 시트), 한 책으로 연 것은 목록이다.
+    /// 불러오는 중과 실패, 문장이 하나도 없을 때는 쇼츠가 아니다(큰 제목과 그 상태 화면).
+    var showsShorts: Bool { isTab && phase == .loaded && showsTools }
+
+    /// 순서 메뉴 이름. "최근 순" 또는 "섞어서".
+    var orderMenuTitle: String {
+        isShuffled ? String(localized: .mySentencesOrderShuffled) : String(localized: .mySentencesOrderRecent)
+    }
+
+    /// 순서 메뉴는 문장 탭(모아 보기)에만. 한 책으로 연 목록은 그 자리에 책 고르기.
+    var showsOrderMenu: Bool { isTab }
+
+    func setShuffled(_ shuffled: Bool) {
+        guard shuffled != isShuffled else { return }
+        isShuffled = shuffled
+        preferences.set(shuffled, forKey: Self.shuffledKey)
+    }
+
+    /// 검색창을 닫는다. 검색어도 비운다.
+    func closeSearch() {
+        if !searchText.isEmpty { updateSearchText("") }
+    }
+
+    /// 검색 결과를 보이는 중인지. 목록 머리 아래 "검색 결과" 소제목을 둔다.
+    var isShowingSearchResults: Bool { query != nil }
+
+    /// FNV-1a. 같은 ID와 씨면 늘 같은 값.
+    static func mix(_ id: String, _ seed: UInt64) -> UInt64 {
+        var hash = seed
+        for byte in id.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01B3 }
+        return hash
+    }
+
+    private static func note(_ text: String?) -> String? {
+        let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     /// 목록 줄의 울림 별. 울림이 없으면 nil. 감정은 보이지 않는다.
@@ -149,7 +246,14 @@ final class MySentencesModel {
         return String(localized: .mySentencesHeaderRecentCount(count))
     }
 
-    /// 머리 줄 오른쪽 칩. 모든 책이면 "모든 책", 한 책이면 그 제목.
+    /// 목록 머리의 개수("21개"). 책 목록을 못 받았거나 검색 중이면 없다.
+    var countText: String? {
+        guard query == nil, let books else { return nil }
+        let count = bookId.map { id in books.first { $0.id == id }?.highlightCount ?? 0 } ?? Self.total(books)
+        return String(localized: .mySentencesCount(count))
+    }
+
+    /// 책 거르기 칩(쇼츠 위 한 줄 왼쪽). 모든 책이면 "모든 책", 한 책이면 그 제목.
     var chipTitle: String {
         guard let bookId else { return String(localized: .mySentencesAllBooks) }
         return books?.first { $0.id == bookId }?.title ?? String(localized: .mySentencesAllBooks)

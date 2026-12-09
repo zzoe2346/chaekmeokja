@@ -141,6 +141,41 @@ enum MySentencesFixtures {
         }
     }
 
+    /// `-screen highlights` 기본 화면용. 길이가 다른 문장, 책 두 권, 울림과 한 줄 감상이 섞인 8개.
+    /// 한 장씩 보기에서 글자 크기와 책 색 바탕이 달라지는 것을 본다. 테스트는 `highlights(from:count:)`를 쓴다.
+    static func screenHighlights() -> [Highlight] {
+        let samples: [(String, String?)] = [
+            ("습관은 자기 계발의 복리다", "작게 시작하자는 말이 이렇게 들릴 줄은 몰랐다"),
+            ("새는 알을 깨고 나온다. 알은 세계다. 태어나려는 자는 한 세계를 깨뜨려야 한다", nil),
+            ("목표는 방향을 정할 때 좋고, 시스템은 실제로 나아갈 때 좋다", "회사 일에도 그대로 맞는다. 목표만 세우고 끝내던 분기가 떠올랐다"),
+            (
+                "나는 내 안에서 저절로 솟아 나오려는 것, 바로 그것을 살아 보려 했을 뿐이다. 그것이 왜 그토록 어려웠을까. "
+                    + "남들이 정해 준 길을 따라 걷는 동안에는 한 번도 묻지 않았던 질문이었다", nil
+            ),
+            ("작은 일을 매일 하는 사람은 큰 일을 가끔 하는 사람보다 멀리 간다", nil),
+            (
+                "오늘의 나는 어제 내가 반복한 것들의 합이다. 그러니 내일의 나를 바꾸고 싶다면, 오늘 반복할 것을 하나만 바꾸면 된다. "
+                    + "거창한 결심보다 작은 반복 하나가 더 멀리 데려간다. 결국 우리를 만드는 것은 한 번의 큰 선택이 아니라, "
+                    + "매일 아무렇지 않게 되풀이하는 작은 선택들이다",
+                "길어서 두 번 읽었다"
+            ),
+            ("누구나 자기 자신에게 이르는 길이다", nil),
+            ("환경을 바꾸면 행동이 바뀐다", "책상 위 휴대폰부터 치웠다"),
+        ]
+        return samples.enumerated().map { index, sample in
+            let number = index + 1
+            return Highlight(
+                id: "hl_\(number)",
+                text: sample.0,
+                page: 20 + number * 7,
+                savedAt: now.addingTimeInterval(-Double(number) * 60 * 60 * 9),
+                book: number.isMultiple(of: 2) ? bookB : bookA,
+                feeling: number % 3 == 1 ? HighlightFeelingBrief(rating: 4, emotions: []) : nil,
+                feelingNote: sample.1
+            )
+        }
+    }
+
     static func page(_ items: [Highlight], nextCursor: String? = nil) -> HighlightPage {
         HighlightPage(items: items, nextCursor: nextCursor)
     }

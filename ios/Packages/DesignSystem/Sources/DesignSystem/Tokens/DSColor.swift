@@ -106,6 +106,11 @@ public enum DSColor {
     /// 형광펜 펜촉.
     public static let highlighterTip = Color.yellow
 
+    // MARK: 문장 탭 한 장씩 보기의 하트
+
+    /// 하트(좋아요)와 그 수. 책 색 바탕(밝은 면) 위에 놓여 모드와 상관없이 같은 색이다.
+    public static let heart = Color(red: 0.93, green: 0.27, blue: 0.43)
+
     // MARK: 앱 에셋 색
 
     /// 시작 화면 바탕. 시작 화면 설정(Info.plist `UILaunchScreen`)이 같은 에셋을 읽어 앱 카탈로그에 둔다.
