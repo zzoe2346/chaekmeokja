@@ -298,7 +298,10 @@
             let tokenStore = InMemoryTokenStore(tokens: tokens)
 
             // 이어 받기는 첫 쪽 끝 줄이 화면에 보여야 다음 쪽을 부른다. 줄을 줄인다.
-            let highlights = MySentencesFixtures.highlights(from: 1, count: state == .loadingMore ? 3 : 8)
+            let highlights =
+                screen == .highlights && state == .standard
+                ? MySentencesFixtures.screenHighlights()
+                : MySentencesFixtures.highlights(from: 1, count: state == .loadingMore ? 3 : 8)
 
             let library: Result<Library, APIError> =
                 switch state {

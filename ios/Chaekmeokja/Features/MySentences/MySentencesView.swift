@@ -72,20 +72,28 @@ private struct MySentencesContent: View {
     @Bindable var model: MySentencesModel
     let open: @MainActor (HighlightRoute) -> Void
     @Environment(AppModel.self) private var appModel
+    @State private var likes = SentenceLikes.shared
+    /// 한 장씩 보기에서 연 감상 시트의 문장.
+    @State private var feelingTarget: FeelingTarget?
 
     var body: some View {
         content
             // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
-            .modifier(SearchField(isShown: model.showsTools, text: searchBinding))
+            .modifier(SearchField(isShown: model.showsTools && !model.showsPages, text: searchBinding))
             // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
             .dsPhaseTransition(model.phase, model.emptyState == nil)
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
             }
+            .sheet(item: $feelingTarget) { target in
+                QuickFeelingSheet(highlightId: target.id)
+            }
             // 빈 상태와 불러오는 중에도 큰 제목을 같은 자리에 둔다(QA13-10, SEO-227).
             .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil)
+            // 한 장씩 보기는 릴스·쇼츠처럼 장이 화면 위 끝까지 찬다. 윗줄을 숨기고, 아래 탭 바는 그대로 둔다.
+            .toolbar(model.showsPages ? .hidden : .automatic, for: .navigationBar)
     }
 
     @ViewBuilder
@@ -110,9 +118,118 @@ private struct MySentencesContent: View {
                 }
                 .refreshable { await model.refresh() }
             } else {
-                list
+                Group {
+                    if model.showsPages {
+                        pages
+                    } else {
+                        list
+                    }
+                }
+                // 보기를 바꾸면 흐려지며 바뀐다.
+                .dsAnimation(value: model.showsPages)
             }
         }
+    }
+
+    /// 한 장씩 보기. 한 화면에 문장 하나, 위아래로 한 장씩 넘긴다.
+    /// 장은 화면 위아래 끝(상태 표시줄과 탭 바 뒤)까지 차고, 보기 메뉴·책 거르기·돋보기 한 줄이 그 위에 뜬다. 아래 탭 바는 그대로다.
+    private var pages: some View {
+        GeometryReader { proxy in
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(model.displayedRows) { row in
+                        SentencePage(
+                            row: row,
+                            likes: likes,
+                            topInset: proxy.safeAreaInsets.top + DSSpacing.tapMin,
+                            bottomInset: proxy.safeAreaInsets.bottom,
+                            onOpen: { open(HighlightRoute(highlightId: row.id)) },
+                            onFeeling: { feelingTarget = FeelingTarget(id: row.id) }
+                        )
+                        .containerRelativeFrame(.vertical)
+                        .task { await model.rowDidAppear(id: row.id) }
+                    }
+                    if model.isLoadingMore || model.loadMoreMessage != nil {
+                        moreFooter
+                            .padding(.horizontal, DSSpacing.s4)
+                            .padding(.vertical, DSSpacing.s5)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollIndicators(.hidden)
+            // 장의 책 색이 상태 표시줄 뒤와 탭 바 뒤까지 찬다. 글과 버튼은 두 자리 안쪽에 놓는다.
+            .ignoresSafeArea(edges: .vertical)
+            .overlay(alignment: .top) { pageTopBar }
+        }
+    }
+
+    /// 한 장씩 보기 위에 뜨는 한 줄.
+    private var pageTopBar: some View {
+        HStack(spacing: DSSpacing.s4) {
+            styleMenu
+            bookChip
+            Spacer()
+            Button {
+                model.openSearch()
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(DSColor.inkSecondary)
+                    .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel(String(localized: .mySentencesPageSearch))
+        }
+        .padding(.horizontal, DSSpacing.s4)
+    }
+
+    /// 다음 쪽을 받는 동안 작은 돌림표, 실패하면 실패 줄(SEO-231).
+    @ViewBuilder
+    private var moreFooter: some View {
+        if model.isLoadingMore {
+            DSLoadingMoreRow()
+        } else if let message = model.loadMoreMessage {
+            HStack {
+                Text(message).foregroundStyle(DSColor.inkSecondary)
+                Spacer()
+                Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retryMore() } }
+                    .dsCapsule()
+            }
+            .dsTextStyle(.body)
+        }
+    }
+
+    /// 보기 방식과 순서를 고르는 풀다운. 문장 탭에만.
+    private var styleMenu: some View {
+        Menu {
+            // 메뉴 안 두 묶음. 고른 것에 체크가 붙는다.
+            Picker(
+                String(localized: .mySentencesStyleSection),
+                selection: Binding(get: { model.viewStyle }, set: { model.setViewStyle($0) })
+            ) {
+                ForEach(MySentencesModel.ViewStyle.allCases) { style in
+                    Label(style.title, systemImage: style.systemImage).tag(style)
+                }
+            }
+            .pickerStyle(.inline)
+            Divider()
+            Picker(
+                String(localized: .mySentencesOrderSection),
+                selection: Binding(get: { model.isShuffled }, set: { model.setShuffled($0) })
+            ) {
+                Label(String(localized: .mySentencesOrderRecent), systemImage: "clock").tag(false)
+                Label(String(localized: .mySentencesOrderShuffled), systemImage: "shuffle").tag(true)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
+            HStack(spacing: DSSpacing.s1) {
+                Text(model.styleMenuTitle)
+                Image(systemName: "chevron.down").imageScale(.small)
+            }
+        }
+        .dsText()
     }
 
     private var searchBinding: Binding<String> {
@@ -136,7 +253,7 @@ private struct MySentencesContent: View {
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                 }
-                ForEach(model.rows) { row in
+                ForEach(model.displayedRows) { row in
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
@@ -162,31 +279,25 @@ private struct MySentencesContent: View {
                     .task { await model.rowDidAppear(id: row.id) }
                 }
                 // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표. 실패하면 같은 자리에 실패 줄(SEO-231).
-                if model.isLoadingMore {
-                    DSLoadingMoreRow()
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                } else if let message = model.loadMoreMessage {
-                    HStack {
-                        Text(message).foregroundStyle(DSColor.inkSecondary)
-                        Spacer()
-                        // 본문 동작은 캡슐(SEO-228).
-                        Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retryMore() } }
-                            .dsCapsule()
-                    }
-                    .dsTextStyle(.body)
-                }
+                moreFooter
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             } header: {
                 // 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
                 ViewThatFits(in: .horizontal) {
                     HStack {
                         DSSectionHeader(model.header)
                         Spacer()
+                        if model.showsStyleMenu { styleMenu }
                         bookChip
                     }
                     VStack(alignment: .leading, spacing: DSSpacing.s1) {
                         DSSectionHeader(model.header)
-                        bookChip
+                        HStack {
+                            bookChip
+                            Spacer()
+                            if model.showsStyleMenu { styleMenu }
+                        }
                     }
                 }
             }
@@ -222,4 +333,9 @@ private struct SearchField: ViewModifier {
             content
         }
     }
+}
+
+/// 한 장씩 보기에서 감상 시트를 연 문장.
+struct FeelingTarget: Identifiable {
+    let id: String
 }

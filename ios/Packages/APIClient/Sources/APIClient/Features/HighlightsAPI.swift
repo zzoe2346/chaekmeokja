@@ -18,12 +18,14 @@ public struct Highlight: Sendable, Equatable, Codable {
     public var page: Int?
     public var savedAt: Date
     public var book: HighlightBookLabel?
-    /// 감상 요약(울림, 감정). 남기지 않았으면 nil. 한 줄 감상은 상세에만 있다.
+    /// 감상 요약(울림, 감정). 남기지 않았으면 nil.
     public var feeling: HighlightFeelingBrief?
+    /// 한 줄 감상. 비었으면 nil(서버가 칸을 빼고 보낸다). 문장 탭 한 장씩 보기가 문장 아래에 보인다.
+    public var feelingNote: String?
 
     public init(
         id: String, text: String, page: Int?, savedAt: Date, book: HighlightBookLabel?,
-        feeling: HighlightFeelingBrief? = nil
+        feeling: HighlightFeelingBrief? = nil, feelingNote: String? = nil
     ) {
         self.id = id
         self.text = text
@@ -31,6 +33,7 @@ public struct Highlight: Sendable, Equatable, Codable {
         self.savedAt = savedAt
         self.book = book
         self.feeling = feeling
+        self.feelingNote = feelingNote
     }
 }
 
