@@ -7,8 +7,6 @@ public struct BookCover: View {
     /// 표지 크기. 큰 것(`.l`)은 서재 읽고 있는 책 칸, 중간(`.m`)은 독서 중 위 표지(SEO-232),
     /// 작은 것(`.s`)은 책 줄 앞(책 고르기, 책 거르기, 다 읽은 책, 같은 책 안내).
     public enum Size: Equatable, Sendable {
-        /// 글줄 앞의 아주 작은 표지. 22×32pt, 글자 없음. 문장 탭 목록 줄과 한 장씩 장의 출처 줄.
-        case xs
         /// 책 줄 앞. 36×52pt, 글자 없음.
         case s
         /// 독서 중 위 표지. 64×92pt, 제목을 표지 안에 쓴다.
@@ -20,7 +18,6 @@ public struct BookCover: View {
 
         public var width: CGFloat {
             switch self {
-            case .xs: 22
             case .s: 36
             case .m: 64
             case .l: 92
@@ -30,7 +27,6 @@ public struct BookCover: View {
 
         public var height: CGFloat {
             switch self {
-            case .xs: 32
             case .s: 52
             case .m: 92
             case .l: 132
@@ -42,12 +38,11 @@ public struct BookCover: View {
         public var frame: CGSize { CGSize(width: width, height: height) }
 
         /// 표지 안에 제목을 쓰는지. 작은 표지는 너무 작아 줄의 제목이 대신한다.
-        public var showsTitle: Bool { self != .s && self != .xs }
+        public var showsTitle: Bool { self != .s }
 
         /// 책등 쪽(왼쪽) 모서리.
         var spineRadius: CGFloat {
             switch self {
-            case .xs: 2
             case .s, .m: 3
             case .l, .xl: 5
             }
@@ -56,7 +51,6 @@ public struct BookCover: View {
         /// 펼치는 쪽(오른쪽) 모서리.
         var edgeRadius: CGFloat {
             switch self {
-            case .xs: 4
             case .s: 6
             case .m: 7
             case .l: 9
@@ -66,7 +60,7 @@ public struct BookCover: View {
 
         var titleFont: Font {
             switch self {
-            case .xs, .s, .m: .caption2.weight(.bold)
+            case .s, .m: .caption2.weight(.bold)
             case .l: .subheadline.weight(.bold)
             case .xl: DSFont.serif(.semibold, size: 20, relativeTo: .title3)
             }
@@ -74,7 +68,7 @@ public struct BookCover: View {
 
         var horizontalPadding: CGFloat {
             switch self {
-            case .xs, .s, .m: 7
+            case .s, .m: 7
             case .l: 9
             case .xl: 14
             }
@@ -82,7 +76,7 @@ public struct BookCover: View {
 
         var verticalPadding: CGFloat {
             switch self {
-            case .xs, .s, .m: 8
+            case .s, .m: 8
             case .l: 10
             case .xl: 16
             }
@@ -91,7 +85,7 @@ public struct BookCover: View {
         /// 책등 그늘 너비. 큰 색 표지만 왼쪽에 어두운 띠를 둬 책처럼 보인다.
         var spineShade: CGFloat {
             switch self {
-            case .xs, .s, .m: 0
+            case .s, .m: 0
             case .l: 5
             case .xl: 6
             }

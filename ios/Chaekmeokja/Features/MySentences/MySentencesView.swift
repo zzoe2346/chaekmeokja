@@ -251,12 +251,13 @@ private struct MySentencesContent: View {
                     Button {
                         open(HighlightRoute(highlightId: row.id))
                     } label: {
-                        // 한 장씩 보기의 장과 같은 부품, 같은 차례: 문장(최대 4줄) → 울림 → 한 줄 감상(1줄) → 출처 줄.
+                        // 한 장씩 보기의 장과 같은 부품, 같은 차례: 문장(최대 4줄) → 울림 → 한 줄 감상(2줄) → 출처 줄.
                         VStack(alignment: .leading, spacing: DSSpacing.s2) {
                             // 문장 글자는 DS 문장 줄. 출처와 날짜는 그 아래가 아니라 맨 아래 출처 줄에 둔다.
                             SentenceRow(text: row.text, source: nil, lineLimit: 4)
-                            SentenceFeelingParts(row: row, noteColor: DSColor.inkSecondary, noteLineLimit: 1)
-                            SentenceSourceLine(row: row, ink: DSColor.inkTertiary)
+                            SentenceFeelingParts(row: row, noteColor: DSColor.inkSecondary, noteLineLimit: 2)
+                            SentenceSourceLine(row: row, ink: DSColor.ink, inkSecondary: DSColor.inkTertiary)
+                                .padding(.top, DSSpacing.s1)
                         }
                         .padding(.vertical, DSSpacing.s1)
                         .padding(.horizontal, DSSpacing.s5)
