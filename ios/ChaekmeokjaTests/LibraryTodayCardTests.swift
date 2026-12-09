@@ -141,7 +141,7 @@ struct LibraryTodayCardTests {
 
         let card = try #require(harness.model.todayCard)
         #expect(card.title == "오늘의 문장")
-        #expect(card.quotedText == "“작은 습관이 큰 차이를 만든다”")
+        #expect(card.text == "작은 습관이 큰 차이를 만든다")
         #expect(card.source == "[책 제목] 132쪽" || card.source == "[책 제목], 132쪽")
         #expect(card.source == harness.model.todayReviewSourceText)
         #expect(card.accessibilityLabel == "오늘의 문장, 작은 습관이 큰 차이를 만든다")
@@ -152,6 +152,6 @@ struct LibraryTodayCardTests {
 
         let noPage = try #require(harness.model.todayCard)
         #expect(noPage.source == "[책 제목]")
-        #expect(noPage.quotedText == "“작은 습관이 큰 차이를 만든다”")
+        #expect(noPage.text == "작은 습관이 큰 차이를 만든다")
     }
 }

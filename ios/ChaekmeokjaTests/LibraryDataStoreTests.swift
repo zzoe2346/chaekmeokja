@@ -62,7 +62,7 @@ struct LibraryDataStoreTests {
         // 대조군: GET 값.
         #expect(model.readingBooks.map(\.title) == ["아주 작은 습관의 힘"])
         #expect(model.recentHighlights.map(\.text) == ["작은 습관이 큰 차이를 만든다", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
+        #expect(model.todayCard?.text == "작은 습관이 큰 차이를 만든다")
 
         store.putLibrary(LibraryStoreFixtures.changedRows, number: store.nextRequestNumber())
 
@@ -71,7 +71,7 @@ struct LibraryDataStoreTests {
         #expect(model.readingBooks == [Library.ReadingBook(id: "bk_1", title: "서재 새 제목", highlightCount: 20)])
         #expect(model.recentHighlights.map(\.id) == ["hl_9", "hl_8"])
         #expect(model.recentHighlights.map(\.text) == ["서재 새 글", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}서재 새 글\u{201D}")
+        #expect(model.todayCard?.text == "서재 새 글")
         #expect(model.library?.readingBooks.map(\.title) == ["서재 새 제목"])
         #expect(model.library?.recentHighlights.map(\.text) == ["서재 새 글", "새는 알에서 나오려고 투쟁한다"])
         // 서재에만 있는 칸은 화면 모델 것 그대로.
@@ -104,7 +104,7 @@ struct LibraryDataStoreTests {
         #expect(model.phase == .loaded)
         #expect(model.readingBooks.map(\.title) == ["아주 작은 습관의 힘"])
         #expect(model.recentHighlights.map(\.text) == ["작은 습관이 큰 차이를 만든다", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
+        #expect(model.todayCard?.text == "작은 습관이 큰 차이를 만든다")
         #expect(model.isOffline)
         #expect(model.offlineBanner == "인터넷에 연결되어 있지 않아요. 마지막으로 불러온 내용을 보여 드려요")
         #expect(!model.canStartReading)
@@ -166,7 +166,7 @@ struct LibraryDataStoreTests {
         #expect(model.readingBooks.map(\.highlightCount) == [13])
         #expect(model.recentHighlights.map(\.id) == ["hl_9", "hl_7"])
         #expect(model.recentHighlights.map(\.text) == ["서버 새 글", "서버 오늘 문장"])
-        #expect(model.todayCard?.quotedText == "\u{201C}서버 오늘 문장\u{201D}")
+        #expect(model.todayCard?.text == "서버 오늘 문장")
         #expect(model.library?.finishedBookCount == 7)
         #expect(model.library == LibraryStoreFixtures.fresh)
         #expect(store.libraryHighlight(id: "hl_9")?.text == "서버 새 글")
@@ -266,7 +266,7 @@ struct LibraryDataStoreTests {
         _ = try await store.editHighlight(id: "hl_9", text: "고친 글", method: .manual)
 
         #expect(model.recentHighlights.map(\.text) == ["고친 글", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}고친 글\u{201D}")
+        #expect(model.todayCard?.text == "고친 글")
         #expect(store.libraryHighlight(id: "hl_9")?.text == "고친 글")
         await model.onAppear()
         #expect(libraryAPI.callCount == 1)
@@ -346,7 +346,7 @@ struct LibraryDataStoreTests {
         await appear.value
 
         #expect(model.recentHighlights.map(\.text) == ["고친 글", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}고친 글\u{201D}")
+        #expect(model.todayCard?.text == "고친 글")
         #expect(store.libraryHighlight(id: "hl_9")?.text == "고친 글")
     }
 }

@@ -9,7 +9,7 @@ import Testing
 struct ReviewCardSheetTests {
     private typealias Fixtures = ReviewCardFixtures
 
-    @Test("IOS-22 V9 openReviewCard(hl_1, rv_1) → 머리 \"오늘의 문장\", 문장은 큰따옴표로 감쌈")
+    @Test("IOS-22 V9 openReviewCard(hl_1, rv_1) → 머리 \"오늘의 문장\"(따옴표는 문장 상세가 presentation .today로 켬)")
     func headerIsTodaySentence() async throws {
         let storage = TestDefaults()
         defer { storage.tearDown() }
@@ -24,8 +24,7 @@ struct ReviewCardSheetTests {
 
         let card = try #require(app.model.reviewCard)
         #expect(card.header == "오늘의 문장")
-        // 대조군: 문장은 여전히 큰따옴표로 감쌈
-        #expect(card.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
+        #expect(card.highlightId == "hl_1")
     }
 
     @Test("IOS-22 V12 밀어 닫기·X·확인 → reviewCard nil, 서재 탭. 대조군: 문장 탭에서 밀어 닫기")
@@ -85,33 +84,6 @@ struct ReviewCardSheetTests {
 
         #expect(app.model.reviewCard == nil)
         #expect(app.model.selectedTab == .home)
-    }
-
-    @Test("IOS-22 V13 시트 안 연관 문장 누름 → 카드 안 스택에 S13(hl_21), 시트 그대로")
-    func similarPushesInsideSheet() async throws {
-        let storage = TestDefaults()
-        defer { storage.tearDown() }
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        let app = ReviewCardAppHarness(
-            detailAPI: ReviewCardDetailAPI(similar: [.success(Fixtures.threeSimilar)]),
-            defaults: storage.defaults,
-            directory: directory.url
-        )
-        await app.model.start()
-        try #require(app.model.state == .main)
-        app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
-        await ReviewCardWait.cardLoaded(app.model)
-        let card = try #require(app.model.reviewCard)
-        try #require(card.similar != nil)
-        try #require(card.path.isEmpty)
-
-        card.selectSimilar()
-
-        #expect(card.path == [HighlightRoute(highlightId: "hl_21")])
-        #expect(app.model.reviewCard != nil)
-        #expect(app.model.reviewCard === card)
-        #expect(MainTabView.reviewCardBinding(app.model).wrappedValue === card)
     }
 
     @Test("IOS-22 V14 시트가 떠 있는 .main에서 loggedOut → reviewCard nil. 대조군: 그대로")

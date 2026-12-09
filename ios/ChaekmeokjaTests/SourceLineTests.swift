@@ -53,47 +53,6 @@ struct SourceLineTests {
 
     @Test(
         """
-        IOS-22 V5 복습 카드 문장 page 132, 같은 날 → 출처 "[책 제목], 132쪽", 날짜 "오늘" / 하루 전 → "어제" \
-        / 3일 전 → "3일 전" / 2025-12-31 → "2025년 12월 31일". 대조군: 카드 모델 값과 ReviewCard 소스 문자열에 "먹음" 0번
-        """
-    )
-    func reviewCardSplitsSourceAndRelativeDay() async throws {
-        // 고정 시계 2026-11-08 10:00(Asia/Seoul).
-        let cases: [(savedAt: String, day: String)] = [
-            ("2026-11-08T08:00:00+09:00", "오늘"),
-            ("2026-11-07T10:00:00+09:00", "어제"),
-            ("2026-11-05T10:00:00+09:00", "3일 전"),
-            ("2025-12-31T12:00:00+09:00", "2025년 12월 31일"),
-        ]
-        var outputs: [String?] = []
-        for (savedAt, day) in cases {
-            let harness = ReviewCardHarness(
-                api: ReviewCardDetailAPI(
-                    detail: [
-                        .success(ReviewCardFixtures.detail(page: 132, savedAt: ReviewCardFixtures.date(savedAt)))
-                    ]))
-
-            await harness.model.load()
-
-            #expect(harness.model.phase == .loaded)
-            #expect(harness.model.sourceLine == "[책 제목], 132쪽")
-            #expect(harness.model.eatenLine == day)
-            outputs += [harness.model.sourceLine, harness.model.eatenLine]
-        }
-
-        // 대조군: 모델이 내는 값과 소스 문자열 어디에도 "먹음"이 없다.
-        #expect(outputs.count == 8)
-        #expect(outputs.allSatisfy { $0 != nil })
-        #expect(outputs.compactMap { $0 }.filter { $0.contains("먹음") } == [])
-        try Self.expectNoEaten(
-            in: [
-                "Chaekmeokja/Features/ReviewCard/ReviewCardModel.swift",
-                "Chaekmeokja/Features/ReviewCard/ReviewCardView.swift",
-            ])
-    }
-
-    @Test(
-        """
         MY-01 V6 S12 줄 page 1, 오늘 → 출처 sourceText "아주 작은 습관의 힘, 1쪽", 날짜 dateText "오늘" 두 값 \
         (화면이 한 문자열 footerText로 그리지 않음) / 소스: 목록 줄과 한 장씩 장이 같은 출처 줄(SentenceSourceLine)을 쓰고 \
         그 안에서 출처 다음 날짜. \
@@ -172,58 +131,6 @@ struct SourceLineTests {
         let card = try #require(harness.model.todayCard)
         #expect(card.source == "[책 제목], 132쪽")
         #expect(harness.model.todayReviewSourceText == "[책 제목], 132쪽")
-    }
-
-    @Test(
-        """
-        IOS-22 V31 복습 카드 연관 문장 page 48 → 출처 "다른 책, 48쪽", 시트는 줄 모양을 문장 상세에 맡김(chevron.right 0번) \
-        / page null → 책 제목만. 대조군: 따옴표는 복습 카드 문장에만(연관 문장 줄에 0번)
-        """
-    )
-    func reviewCardSimilarShowsSourceLine() async throws {
-        let withPage = ReviewCardHarness(
-            api: ReviewCardDetailAPI(
-                similar: [
-                    .success([
-                        SimilarHighlight(
-                            id: "hl_31", text: "다른 책의 연관 문장", bookId: "bk_B", bookTitle: "다른 책", page: 48)
-                    ])
-                ]))
-        await withPage.model.load()
-        #expect(withPage.model.phase == .loaded)
-        let row = try #require(withPage.model.similar)
-        #expect(row.id == "hl_31")
-        #expect(row.source == "다른 책, 48쪽")
-
-        let noPage = ReviewCardHarness(
-            api: ReviewCardDetailAPI(
-                similar: [
-                    .success([
-                        SimilarHighlight(
-                            id: "hl_32", text: "쪽수가 없는 연관 문장", bookId: "bk_B", bookTitle: "다른 책", page: nil)
-                    ])
-                ]))
-        await noPage.model.load()
-        let noPageRow = try #require(noPage.model.similar)
-        #expect(noPageRow.source == "다른 책")
-
-        // 연관 문장 줄은 문장 상세(`HighlightDetailView`)가 그린다. 시트가 따로 그린 줄 끝 화살표는 없다.
-        let sheet = SourceLineScan(
-            try Self.sourceWithoutComments(at: "Chaekmeokja/Features/ReviewCard/ReviewCardView.swift"))
-        #expect(sheet.literals.filter { $0 == "chevron.right" }.count == 0)
-        let view = SourceLineScan(
-            try Self.sourceWithoutComments(at: "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift"))
-
-        // 대조군: 카드 문장은 따옴표로 감싸고, 연관 문장 줄(문장, 출처)에는 따옴표가 없다.
-        let quotes: [Character] = ["\u{201C}", "\u{201D}"]
-        let quoted = try #require(withPage.model.quotedText)
-        #expect(quotes.allSatisfy { quoted.contains($0) })
-        let similarTexts: [String?] = [row.text, row.source, noPageRow.text, noPageRow.source]
-        #expect(similarTexts.allSatisfy { $0 != nil })
-        #expect(similarTexts.compactMap { $0 }.filter { text in quotes.contains { text.contains($0) } } == [])
-        // 화면이 연관 문장 줄에 따옴표를 붙이지 않는다(따옴표는 모델의 quotedText에서만 온다).
-        #expect(view.literals.filter { text in quotes.contains { text.contains($0) } } == [])
-        #expect(view.literals.filter { $0.contains("u{201C}") || $0.contains("u{201D}") } == [])
     }
 
     // MARK: - 소스 읽기

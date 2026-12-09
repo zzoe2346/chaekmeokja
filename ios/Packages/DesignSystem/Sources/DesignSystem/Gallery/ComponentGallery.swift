@@ -218,24 +218,6 @@
                     ]
                 ),
                 Section(
-                    component: "FeelingSummary",
-                    cells: [
-                        Cell("감상 있음") {
-                            FeelingSummary(
-                                title: "그때 남긴 감상", editTitle: "고치기", emptyTitle: "감상 남기기",
-                                content: .init(
-                                    levelName: "새겨짐", levelMeaning: "오래 기억하고 싶음", emotions: ["위로", "결심"],
-                                    memo: "회의 전에 다시 읽을 것"),
-                                onEdit: {})
-                        },
-                        Cell("감상 없음") {
-                            FeelingSummary(
-                                title: "그때 남긴 감상", editTitle: "고치기", emptyTitle: "감상 남기기", content: nil,
-                                onEdit: {})
-                        },
-                    ]
-                ),
-                Section(
                     component: "FeelingLine",
                     cells: [
                         Cell("새겨짐") { FeelingLine(.init(rating: 4, levelName: "새겨짐")) },

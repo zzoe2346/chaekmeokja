@@ -540,11 +540,9 @@ final class AppModel {
         let card = ReviewCardModel(
             highlightId: route.highlightId,
             reviewId: route.reviewId,
-            store: dataStore,
             onClose: { [weak self] in self?.closeReviewCard() }
         )
         reviewCard = card
-        Task { await card.load() }
     }
 
     private func stateDidChange(from old: AppState) {

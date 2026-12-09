@@ -33,8 +33,6 @@ struct PushTapDelegateTests {
         #expect(card.highlightId == "hl_1")
         #expect(card.reviewId == "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
-        await ReviewCardWait.settle()
-        #expect(app.detailAPI.detailIDs == ["hl_1"])
 
         // 대조군: hl_가 아닌 highlightId → 앱만 열리고 카드 없음
         let controlStorage = TestDefaults()
@@ -81,7 +79,6 @@ struct PushTapDelegateTests {
         #expect(card.highlightId == "hl_1")
         #expect(card.reviewId == "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
-        #expect(app.detailAPI.detailIDs == ["hl_1"])
 
         // 대조군: hl_가 아닌 highlightId → 카드 없음
         let otherStorage = TestDefaults()

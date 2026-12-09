@@ -55,10 +55,9 @@ struct ReviewCardRoutingTests {
         #expect(card.highlightId == "hl_9")
         #expect(card.reviewId == "rv_7")
         await ReviewCardWait.cardLoaded(app.model)
-        #expect(app.detailAPI.detailIDs == ["hl_9"])
     }
 
-    @Test("RVW-03 V45 카드가 떠 있을 때 openReviewCard(hl_2) → 카드가 hl_2를 부르고 보임")
+    @Test("RVW-03 V45 카드가 떠 있을 때 openReviewCard(hl_2) → 새 카드 hl_2로 바뀜(본문은 문장 상세가 받음)")
     func openingAgainReplacesCard() async throws {
         let storage = TestDefaults()
         defer { storage.tearDown() }
@@ -76,18 +75,15 @@ struct ReviewCardRoutingTests {
         try #require(app.model.state == .main)
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
-        try #require(app.model.reviewCard?.highlightId == "hl_1")
-        try #require(app.model.reviewCard?.quotedText == "“작은 습관이 큰 차이를 만든다”")
+        let first = try #require(app.model.reviewCard)
+        try #require(first.highlightId == "hl_1")
 
         app.model.openReviewCard(highlightId: "hl_2", reviewId: nil)
 
         let card = try #require(app.model.reviewCard)
         #expect(card.highlightId == "hl_2")
         #expect(card.reviewId == nil)
-        await ReviewCardWait.until { app.model.reviewCard?.quotedText == "“새는 알에서 나오려고 투쟁한다”" }
-        #expect(app.detailAPI.detailIDs == ["hl_1", "hl_2"])
-        #expect(app.model.reviewCard?.phase == .loaded)
-        #expect(app.model.reviewCard?.quotedText == "“새는 알에서 나오려고 투쟁한다”")
+        #expect(card !== first)
     }
 
     @Test(
@@ -123,7 +119,7 @@ struct ReviewCardRoutingTests {
         }
     }
 
-    @Test("RVW-03 V47 시작 분기 중(.main 전)에 누름 → 바로 열지 않음, .main이 됨 → reviewCard hl_1, GET /highlights/hl_1 1번")
+    @Test("RVW-03 V47 시작 분기 중(.main 전)에 누름 → 바로 열지 않음, .main이 됨 → reviewCard hl_1")
     func tapDuringLaunchOpensAfterMain() async throws {
         let storage = TestDefaults()
         defer { storage.tearDown() }
@@ -147,8 +143,6 @@ struct ReviewCardRoutingTests {
         #expect(card.reviewId == "rv_1")
         #expect(app.model.pendingReviewCard == nil)
         await ReviewCardWait.cardLoaded(app.model)
-        await ReviewCardWait.settle()
-        #expect(app.detailAPI.detailIDs == ["hl_1"])
     }
 
     @Test(
@@ -221,11 +215,10 @@ struct ReviewCardRoutingTests {
         #expect(control.model.state == .main)
         #expect(control.model.reviewCard?.highlightId == "hl_1")
         await ReviewCardWait.cardLoaded(control.model)
-        #expect(control.detailAPI.detailIDs == ["hl_1"])
     }
 
     @Test(
-        "RVW-03 V65 카드(hl_1)가 떠 있는 .main에서 AuthEvent.loggedOut → reviewCard nil, 다시 로그인해 .main → 카드 없음, GET /highlights/hl_1 0번 더. 대조군: loggedOut 없이 → 카드 그대로"
+        "RVW-03 V65 카드(hl_1)가 떠 있는 .main에서 AuthEvent.loggedOut → reviewCard nil, 다시 로그인해 .main → 카드 없음. 대조군: loggedOut 없이 → 카드 그대로"
     )
     func loggedOutClosesOpenCard() async throws {
         let storage = TestDefaults()
@@ -240,7 +233,6 @@ struct ReviewCardRoutingTests {
         app.model.openReviewCard(highlightId: "hl_1", reviewId: "rv_1")
         await ReviewCardWait.cardLoaded(app.model)
         try #require(app.model.reviewCard?.highlightId == "hl_1")
-        try #require(app.detailAPI.detailIDs == ["hl_1"])
 
         app.model.handle(.loggedOut)
 
@@ -254,7 +246,6 @@ struct ReviewCardRoutingTests {
         #expect(app.model.reviewCard == nil)
         await ReviewCardWait.settle()
         #expect(app.model.reviewCard == nil)
-        #expect(app.detailAPI.detailIDs == ["hl_1"])
 
         // 대조군: loggedOut 없이 → 카드 그대로
         let controlStorage = TestDefaults()
@@ -271,7 +262,6 @@ struct ReviewCardRoutingTests {
 
         #expect(control.model.state == .main)
         #expect(control.model.reviewCard?.highlightId == "hl_1")
-        #expect(control.model.reviewCard?.phase == .loaded)
     }
 
     @Test("RVW-03 V49 앱이 앞에 있을 때 온 푸시(willPresent) → 보이는 방식 배너·목록·소리, reviewCard nil")

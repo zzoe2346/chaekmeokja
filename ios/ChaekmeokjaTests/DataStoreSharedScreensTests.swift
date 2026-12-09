@@ -55,25 +55,6 @@ struct DataStoreSharedScreensTests {
         #expect(server.detailIDs == ["hl_2"])
     }
 
-    @Test("RVW-03 S16이 store로 hl_2 카드를 엶 → 다른 곳에서 editHighlight(hl_2) → quotedText “고친 글”, GET 0번 더")
-    func reviewCardReadsStore() async throws {
-        let server = StoreFakeHighlightServer(StoreFixtures.highlights)
-        let store = StoreFixtures.store(server)
-        let now = StoreFixtures.now
-        let model = ReviewCardModel(
-            highlightId: "hl_2", reviewId: "rv_1", store: store, now: { now }, timeZone: StoreFixtures.seoul,
-            onClose: {})
-        await model.load()
-        try #require(model.quotedText == "\u{201C}문장 2\u{201D}")
-        let detailsBefore = server.callCount(.detail)
-
-        _ = try await store.editHighlight(id: "hl_2", text: "고친 글", method: .manual)
-
-        #expect(model.detail?.text == "고친 글")
-        #expect(model.quotedText == "\u{201C}고친 글\u{201D}")
-        #expect(server.callCount(.detail) == detailsBefore)
-    }
-
     @Test(
         "LIB-01 서재의 최근 문장 hl_9·hl_8과 오늘의 문장 hl_9 → store에서 hl_9를 \"고친 글\"로 → 최근 줄·오늘의 문장 카드가 \"고친 글\" / hl_8을 지움 → 최근 문장 [hl_9]. 대조군: store에 없을 때는 GET /library 글"
     )
@@ -90,14 +71,14 @@ struct DataStoreSharedScreensTests {
 
         // 대조군: store가 아직 모르는 문장은 서재 응답의 글.
         #expect(model.recentHighlights.map(\.text) == ["작은 습관이 큰 차이를 만든다", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}작은 습관이 큰 차이를 만든다\u{201D}")
+        #expect(model.todayCard?.text == "작은 습관이 큰 차이를 만든다")
 
         _ = try await store.loadHighlights(bookId: nil, query: nil, cursor: nil)
         _ = try await store.editHighlight(id: "hl_9", text: "고친 글", method: .manual)
 
         #expect(model.recentHighlights.map(\.id) == ["hl_9", "hl_8"])
         #expect(model.recentHighlights.map(\.text) == ["고친 글", "새는 알에서 나오려고 투쟁한다"])
-        #expect(model.todayCard?.quotedText == "\u{201C}고친 글\u{201D}")
+        #expect(model.todayCard?.text == "고친 글")
 
         try await store.deleteHighlight(id: "hl_8")
 
