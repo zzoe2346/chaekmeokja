@@ -208,6 +208,13 @@
                                 title: "오늘의 문장", text: Sample.long, source: Sample.source,
                                 accessibilityLabel: "오늘의 문장", accessibilityHint: "", action: {})
                         },
+                        Cell("책 색, 울림, 감상") {
+                            TodaySentenceCard(
+                                title: "오늘의 문장", text: Sample.short, source: Sample.source, dateText: "10월 24일",
+                                book: .init(title: "책", paletteIndex: 2),
+                                feeling: .init(rating: 4, levelName: "새겨짐"), note: "다시 읽고 싶은 말",
+                                accessibilityLabel: "오늘의 문장", accessibilityHint: "", action: {})
+                        },
                     ]
                 ),
                 Section(

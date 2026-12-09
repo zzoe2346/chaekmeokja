@@ -176,7 +176,7 @@ struct SourceLineTests {
 
     @Test(
         """
-        IOS-22 V31 복습 카드 연관 문장 page 48 → 출처 "다른 책, 48쪽", 줄 끝 chevron.right(소스 1번) \
+        IOS-22 V31 복습 카드 연관 문장 page 48 → 출처 "다른 책, 48쪽", 시트는 줄 모양을 문장 상세에 맡김(chevron.right 0번) \
         / page null → 책 제목만. 대조군: 따옴표는 복습 카드 문장에만(연관 문장 줄에 0번)
         """
     )
@@ -207,10 +207,12 @@ struct SourceLineTests {
         let noPageRow = try #require(noPage.model.similar)
         #expect(noPageRow.source == "다른 책")
 
-        // 줄 끝 화살표 하나.
-        let view = SourceLineScan(
+        // 연관 문장 줄은 문장 상세(`HighlightDetailView`)가 그린다. 시트가 따로 그린 줄 끝 화살표는 없다.
+        let sheet = SourceLineScan(
             try Self.sourceWithoutComments(at: "Chaekmeokja/Features/ReviewCard/ReviewCardView.swift"))
-        #expect(view.literals.filter { $0 == "chevron.right" }.count == 1)
+        #expect(sheet.literals.filter { $0 == "chevron.right" }.count == 0)
+        let view = SourceLineScan(
+            try Self.sourceWithoutComments(at: "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift"))
 
         // 대조군: 카드 문장은 따옴표로 감싸고, 연관 문장 줄(문장, 출처)에는 따옴표가 없다.
         let quotes: [Character] = ["\u{201C}", "\u{201D}"]

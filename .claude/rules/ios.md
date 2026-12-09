@@ -40,9 +40,9 @@ paths:
 | 세션 세 단계 | 독서 중 → 되짚어 보기 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 흐려지며 바뀐다(`.dsAnimation(value: route)`). 단계마다 새 화면을 띄우거나 밀어 넣지 않는다. 뒤로 가기는 없다. 세 단계는 같은 바탕(`DSColor.bg`)이다. 울림은 따로 장을 두지 않고 되짚어 보기에서 고른 문장 아래 단계 버튼(`DSStarRating`, 위에 별 1~5개)으로 남긴다. 마치기 응답의 문장 ID에 저장하고 독서 끝으로 바로 간다. 다섯 단계는 같은 색이고 인생문장도 따로 칠하지 않는다. 또 독서 끝 요약(`SummaryView`)은 스크롤 없이 한눈에 보이는 한 장 결산이다(캔버스 시안 DA1). 검은 머리(`ink`, 상태 표시줄까지)에 큰 숫자, 그 위에 걸친 초록(`brand`) 인생문장 카드, 흰 카드의 울림 막대와 이번 독서에서 남긴 문장 목록이고 밝은 모드 값으로 고정한다. 글자와 부품은 결산 토큰(`DSTextStyle.wrap…`, `DSMotion.wrap…`, `DSWrapLayout`)을 쓴다(SEO-278, WRAP-PROTO). 다른 단계에는 검은 바탕을 쓰지 않는다 | `WrapProtoSourceTests` |
 | 탭 | 홈·서재·문장·기록 네 개(`MainTab`). 첫 탭은 홈. 기록 탭(`StatsView`)은 한 장 결산처럼 검은 머리(`ink`, 밝은 모드 고정)에 달별 기록 | `MainTabTests`, `StatsModelTests` |
 | 문장 탭 | 쇼츠(`SentencePage`, 한 화면에 문장 하나, 위아래로 넘김)가 탭 본체다. 큰 제목과 내비게이션 바를 두지 않는 유일한 탭이고, 장 위 한 줄은 책 거르기⌄·돋보기·모아 보기뿐이다. 카드 목록은 모아 보기 시트(순서⌄, 개수, 검색)로만 뜨고, 카드를 누르면 시트가 닫히며 쇼츠가 그 문장으로 간다. 서재에서 한 책으로 연 문장 목록은 카드 목록 그대로 | `SentencePagesTests` |
-| 홈 | 윗줄 `AppWordmark` + 큰 표지 히어로(읽는 책을 옆으로 넘기고, 초록 "이 책으로 독서 시작" 하나가 보이는 책으로 시작. 다른 독서 시작 버튼은 두지 않는다), 그 아래 이어서 하기·오늘의 문장·최근 문장 카드. 다 읽은 책은 두지 않는다 | `LibraryTodayCardTests`, `HomeHeroTests` |
+| 홈 | 윗줄 `AppWordmark` + 큰 표지 히어로(읽는 책을 옆으로 넘기고, 초록 "이 책으로 독서 시작" 하나가 보이는 책으로 시작. 다른 독서 시작 버튼은 두지 않는다), 그 아래 이어서 하기·오늘의 문장·최근 문장 카드. 다 읽은 책은 두지 않는다. 오늘의 문장 카드(`TodaySentenceCard`)는 쇼츠 장과 같은 책 색 면에 따옴표 없는 문장, 울림·한 줄 감상, 표지와 출처 줄이다. 누르면 뜨는 시트는 문장 상세(`HighlightDetailView`)를 그대로 쓰고 제목 "오늘의 문장", 문장 따옴표, 위 막대 닫기만 다르다 | `LibraryTodayCardTests`, `HomeHeroTests` |
 | 서재 | 표지 책장(`ShelfView`). "읽는 중 / 다 읽음" 캡슐, 3권씩 `BookShelfPlank` 선반, 윗줄 + 책 추가 | `ShelfModelTests` |
-| 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`)과 복습 카드, 문장 탭 목록 머리(책 거르기)에만 | `LibrarySectionHeaderTests` |
+| 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`)과 문장 탭 목록 머리(책 거르기)에만 | `LibrarySectionHeaderTests` |
 | 책 색 면 | `BookTintHeader`는 책 상세 머리에만. 홈 히어로 바탕은 `BookCoverPalette.heroTint`(표지 색을 옅게 편 면) | |
 
 ### 본문 버튼

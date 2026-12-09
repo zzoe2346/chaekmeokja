@@ -26,7 +26,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        "SEO-252 V15 소제목으로 바꾸는 표의 화면 → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), DSSectionHeader( 또는 카드 안 DSCardTitle( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
+        "SEO-252 V15 소제목으로 바꾸는 표의 화면(오늘의 문장 시트는 문장 상세가 그림) → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), DSSectionHeader( 또는 카드 안 DSCardTitle( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
     )
     func screensUseSectionHeader() throws {
         for file in Self.changed {
@@ -127,7 +127,7 @@ struct SectionHeaderAdoptionTests {
     private static let changed = [
         "Library/LibraryView.swift", "MySentences/MySentencesView.swift",
         "BookDetail/BookDetailView.swift", "HighlightDetail/HighlightDetailView.swift",
-        "ReviewCard/ReviewCardView.swift", "BookPicker/BookPickerSheet.swift",
+        "BookPicker/BookPickerSheet.swift",
         feelingSection,
     ]
 

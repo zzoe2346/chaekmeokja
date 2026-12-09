@@ -27,7 +27,7 @@ struct RadiusColorRowSourceTests {
         #expect(Self.count(of: "DSRadius.md", in: photoCard) == 0)
 
         // 대조군: 같은 셈이 토큰 모서리를 찾는다.
-        for name in ["ReviewCardView.swift", "AgreementView.swift"] {
+        for name in ["AgreementView.swift"] {
             let source = Self.withoutCommentLines(try Self.appSource(named: name))
             #expect(Self.count(of: "DSRadius.lg", in: source) >= 1, "\(name)의 DSRadius.lg")
         }

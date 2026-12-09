@@ -35,16 +35,16 @@ struct TodaySentenceSourceTests {
     }
 
     @Test(
-        "SEO-233 V5 따옴표: ReviewCardView에 SentenceCard( 1번 이상과 quoted: true, HighlightDetailView에 SentenceCard( 1번 이상과 quoted: false, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
+        "SEO-233 V5 따옴표: HighlightDetailView에 SentenceCard( 1번 이상과 quoted: presentation != .standard(오늘의 문장만 켬), ReviewCardView에 presentation: .today 1번, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
     )
     func sentenceCardsQuotedPerScreen() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
         let detail = try Self.screen("HighlightDetail/HighlightDetailView.swift")
 
-        #expect(DSSource.callCount(of: "SentenceCard", in: review) >= 1, "ReviewCardView")
-        #expect(DSSource.count(of: "quoted: true", in: review) >= 1, "ReviewCardView")
+        #expect(DSSource.count(of: "presentation: .today(", in: review) == 1, "ReviewCardView")
         #expect(DSSource.callCount(of: "SentenceCard", in: detail) >= 1, "HighlightDetailView")
-        #expect(DSSource.count(of: "quoted: false", in: detail) >= 1, "HighlightDetailView")
+        #expect(DSSource.count(of: "quoted: presentation != .standard", in: detail) == 1, "HighlightDetailView")
+        #expect(DSSource.count(of: "quoted: true", in: detail) == 0, "HighlightDetailView")
 
         // 대조군: 부품 호출 표본은 찾고, 앞에 글자가 붙은 이름과 주석은 세지 않는다.
         let sample = "SentenceCard(text: text, source: source, timeText: d, placement: .standalone, showAllTitle: nil)"

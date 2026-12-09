@@ -305,14 +305,14 @@ struct CopyMovedSourceTests {
     }
 
     @Test(
-        "SEO-161 V34 (IOS-28 QA10-06 QA10-07) BookDetailView에 .navigationTitle(model?.title ?? \"\") 1번, HighlightDetailView에 .navigationTitle(String(localized: .highlightNavigationTitle)) 1번. 대조군: SettingsView에 .navigationTitle(String(localized: .settingsTitle)) 1번"
+        "SEO-161 V34 (IOS-28 QA10-06 QA10-07) BookDetailView에 .navigationTitle(model?.title ?? \"\") 1번, HighlightDetailView에 .highlightNavigationTitle 1번과 .navigationTitle(title) 1번(오늘의 문장 시트는 제목만 바꿈). 대조군: SettingsView에 .navigationTitle(String(localized: .settingsTitle)) 1번"
     )
     func detailScreensHaveBarTitle() throws {
         let book = try MovedCopy.read(Self.features + "BookDetail/BookDetailView.swift")
         #expect(MovedCopy.count(of: ".navigationTitle(model?.title ?? \"\")", in: book) == 1)
         let highlight = try MovedCopy.read(Self.features + "HighlightDetail/HighlightDetailView.swift")
-        #expect(
-            MovedCopy.count(of: ".navigationTitle(String(localized: .highlightNavigationTitle))", in: highlight) == 1)
+        #expect(MovedCopy.count(of: "String(localized: .highlightNavigationTitle)", in: highlight) == 1)
+        #expect(MovedCopy.count(of: ".navigationTitle(title)", in: highlight) == 1)
         let settings = try MovedCopy.read(Self.features + "Settings/SettingsView.swift")
         #expect(MovedCopy.count(of: ".navigationTitle(String(localized: .settingsTitle))", in: settings) == 1)
     }

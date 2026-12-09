@@ -11,19 +11,28 @@ extension EnvironmentValues {
 ///
 /// 다른 폴더가 `HighlightDetailView(id:)`로 연다.
 struct HighlightDetailView: View {
+    /// 어디서 여나. 오늘의 문장 시트는 같은 내용에 제목과 따옴표만 다르다.
+    enum Presentation: Equatable {
+        case standard
+        /// 오늘의 문장 시트. 위 막대 제목을 바꾸고 문장에 따옴표를 켠다.
+        case today(title: String)
+    }
+
     let id: String
+    let presentation: Presentation
     @Environment(AppModel.self) private var appModel
     @Environment(DataStore.self) private var dataStore
     @Environment(\.openHighlight) private var openHighlight
     @Environment(\.dismiss) private var dismiss
 
-    init(id: String) {
+    init(id: String, presentation: Presentation = .standard) {
         self.id = id
+        self.presentation = presentation
     }
 
     var body: some View {
         // 모델을 첫 그림 전에 만든다. 앞서 받은 문장이면 밀려 들어오는 첫 장면부터 본문이 보인다(SEO-212).
-        HighlightDetailScreen {
+        HighlightDetailScreen(presentation: presentation) {
             HighlightDetailModel(
                 id: id,
                 store: dataStore,
@@ -40,18 +49,27 @@ struct HighlightDetailView: View {
 
 /// 모델을 쥔 화면. 처음 보일 때 한 번 만든 모델만 남는다.
 private struct HighlightDetailScreen: View {
+    let presentation: HighlightDetailView.Presentation
     @State private var model: HighlightDetailModel
 
-    init(makeModel: () -> HighlightDetailModel) {
+    init(presentation: HighlightDetailView.Presentation, makeModel: () -> HighlightDetailModel) {
+        self.presentation = presentation
         _model = State(initialValue: makeModel())
     }
 
+    private var title: String {
+        switch presentation {
+        case .standard: String(localized: .highlightNavigationTitle)
+        case .today(let title): title
+        }
+    }
+
     var body: some View {
-        HighlightDetailContent(model: model)
+        HighlightDetailContent(model: model, quoted: presentation != .standard)
             // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
             .dsPhaseTransition(model.phase)
             // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
-            .navigationTitle(String(localized: .highlightNavigationTitle))
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if model.phase == .loaded {
@@ -93,6 +111,8 @@ private struct HighlightMenu: View {
 
 private struct HighlightDetailContent: View {
     @Bindable var model: HighlightDetailModel
+    /// 오늘의 문장은 문장에 따옴표를 켠다.
+    let quoted: Bool
     /// 사진 작은 그림 → 원본 보기 확대 전환(ADR 0039가 확대를 허락한 유일한 곳).
     @Namespace private var photoZoom
 
@@ -119,10 +139,10 @@ private struct HighlightDetailContent: View {
             }
             if let detail = model.detail {
                 Section {
-                    // 문장, 출처, 날짜를 한 카드에(SEO-252, 오늘의 문장 시트 첫 카드와 같은 모양). 문장 상세는 따옴표를 끈다(SEO-233).
+                    // 문장, 출처, 날짜를 한 카드에(SEO-252). 문장 상세는 따옴표를 끄고 오늘의 문장만 켠다(SEO-233).
                     SentenceCard(
                         text: detail.text, source: model.sourceLine, timeText: model.dateLine ?? "",
-                        placement: .standalone, showAllTitle: nil, quoted: false
+                        placement: .standalone, showAllTitle: nil, quoted: quoted
                     )
                     .textSelection(.enabled)
                     .listRowInsets(EdgeInsets())
