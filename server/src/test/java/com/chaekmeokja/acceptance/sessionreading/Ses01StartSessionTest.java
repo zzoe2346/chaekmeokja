@@ -148,11 +148,10 @@ class Ses01StartSessionTest extends AcceptanceTest {
 	}
 
 	@Test
-	@DisplayName("SES-01 V5 bookId 없음·빈 값 → 422 VALIDATION_FAILED, 없는 책 → 404 NOT_FOUND / 그 뒤 내 책으로 시작하면 → 201")
+	@DisplayName("SES-01 V5 bookId 빈 값 → 422 VALIDATION_FAILED, 없는 책 → 404 NOT_FOUND / 그 뒤 내 책으로 시작하면 → 201 (bookId 없음은 서랍 세션, DrawerStartSessionTest)")
 	void invalidBookId() {
 		TestUser user = signUp();
 
-		expectError(SessionRequests.start(user, Map.of()), 422, "VALIDATION_FAILED");
 		expectError(SessionRequests.start(user, ""), 422, "VALIDATION_FAILED");
 		expectError(SessionRequests.start(user, "bk_00000000000000000000"), 404, "NOT_FOUND");
 

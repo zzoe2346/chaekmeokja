@@ -18,6 +18,7 @@ import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
+import com.chaekmeokja.session.DrawerSession;
 import com.chaekmeokja.session.EndedSession;
 import com.chaekmeokja.session.OpenSession;
 import com.chaekmeokja.session.ReadSpan;
@@ -77,31 +78,82 @@ public class SessionService implements Sessions {
 	 * 닫은 뒤 세션을 넣는다.
 	 * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
 	 * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
+	 * bookId를 보내지 않으면 책 없는 세션(서랍)을 만든다. 책 없는 세션은 열린 세션 하나 규칙에서 빠진다.
 	 *
-	 * @throws BusinessException bookId가 없거나 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
+	 * @throws BusinessException bookId 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 책이면 404 NOT_FOUND
 	 */
 	@Transactional
 	public SessionView start(String userPublicId, String bookPublicId) {
-		if (bookPublicId == null || !BOOK_ID.matcher(bookPublicId).matches()) {
-			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
-					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
+		if (bookPublicId == null) {
+			return startWithoutBook(userId(userPublicId));
 		}
+		requireBookIdShape(bookPublicId);
 		long userId = userId(userPublicId);
 		Instant now = clock.instant();
 		// 책 행을 먼저 잠근다. 책 고치기·지우기도 책 행 → 세션 행 순서라, 만료 닫기(세션 행 UPDATE)와 엇갈려 교착하지 않는다
 		BookRef book = books.startReading(userId, bookPublicId, now);
 		closeExpired(userId);
-		sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN).ifPresent(open -> {
+		sessions.findByUserIdAndStatusAndBookIdIsNotNull(userId, SessionStatus.OPEN).ifPresent(open -> {
 			throw alreadyOpen(open);
 		});
 		String publicId = ids.generate(IdPrefix.SESSION);
 		if (sessions.insertIfNoneOpen(publicId, userId, book.id(), now) == 0) {
 			// 그사이 다른 요청이 열었다. 그 세션은 커밋됐으므로 이 문장에서 보인다(READ COMMITTED)
-			throw sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
+			throw sessions.findByUserIdAndStatusAndBookIdIsNotNull(userId, SessionStatus.OPEN)
 				.map(this::alreadyOpen)
 				.orElseGet(() -> new BusinessException(ErrorCode.SESSION_ALREADY_OPEN));
 		}
 		return view(sessions.findByPublicIdAndUserId(publicId, userId).orElseThrow(), book.publicId());
+	}
+
+	/** 책 없는 세션(서랍). 책 행을 잠그지 않고, 열린 세션이 있어도 들어간다 */
+	private SessionView startWithoutBook(long userId) {
+		Instant now = clock.instant();
+		closeExpired(userId);
+		String publicId = ids.generate(IdPrefix.SESSION);
+		sessions.insertWithoutBook(publicId, userId, now);
+		return view(sessions.findByPublicIdAndUserId(publicId, userId).orElseThrow(), null);
+	}
+
+	/**
+	 * 서랍의 세션에 책을 고른다. 시작과 같이 책 행 → 세션 행 순서로 잠근다(책 지우기와 교착하지 않는다). 세션 행을 잠근 뒤 책이 비어
+	 * 있는지 보므로 동시에 두 번 와도 하나만 붙는다. 아직 열린 세션이면 지금 끝낸 뒤 붙인다(열린 세션 하나 규칙에 걸리지 않게).
+	 * 책의 상태·마지막 읽은 시각은 바꾸지 않는다.
+	 *
+	 * @throws BusinessException bookId가 없거나 모양이 틀리면 422 VALIDATION_FAILED, 없거나 남의 세션·책이면 404 NOT_FOUND,
+	 * 이미 책이 있으면 409 SESSION_BOOK_ALREADY_SET, {@code done}이면 409 SESSION_CLOSED
+	 */
+	@Transactional
+	public SessionView chooseBook(String userPublicId, String sessionPublicId, String bookPublicId) {
+		if (bookPublicId == null) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("bookId", "읽은 책을 골라 주세요")));
+		}
+		requireBookIdShape(bookPublicId);
+		long userId = userId(userPublicId);
+		BookRef book = books.lockOwned(userId, bookPublicId);
+		closeExpired(userId);
+		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (session.hasBook()) {
+			throw new BusinessException(ErrorCode.SESSION_BOOK_ALREADY_SET);
+		}
+		if (session.status() == SessionStatus.DONE) {
+			throw new BusinessException(ErrorCode.SESSION_CLOSED);
+		}
+		Instant now = clock.instant();
+		if (session.status() == SessionStatus.OPEN) {
+			session.end(null, now, policies.sessionAutoEndAfter());
+		}
+		session.attachBook(book.id(), now);
+		return view(session, book.publicId());
+	}
+
+	private static void requireBookIdShape(String bookPublicId) {
+		if (!BOOK_ID.matcher(bookPublicId).matches()) {
+			throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+					Map.of("fields", Map.of("bookId", "읽을 책을 골라 주세요")));
+		}
 	}
 
 	/** @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND */
@@ -133,10 +185,11 @@ public class SessionService implements Sessions {
 
 	/**
 	 * 열린 세션을 기록 없이 지운다(SEO-180). 만료 세션을 먼저 닫으므로 자동 종료된 세션도 409다.
+	 * 책 없는 세션(서랍)은 상태와 상관없이 지운다(서랍에서 버리기). 책 없는 세션에는 문장이 생기지 않는다.
 	 * 세션 행을 잠근 뒤({@link #addPhoto}와 같은 순서) {@link SessionsDeleting}을 낸다. 받은 모듈이 사진·작업을 지우고 원본 키를
 	 * {@code storage_deletions}에 남긴 다음 세션 행을 지운다. 책의 상태·마지막 읽은 시각은 되돌리지 않는다.
 	 *
-	 * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 끝난 세션이면 409 SESSION_CLOSED
+	 * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND, 책 있는 끝난 세션이면 409 SESSION_CLOSED
 	 */
 	@Transactional
 	public void cancel(String userPublicId, String sessionPublicId) {
@@ -144,7 +197,7 @@ public class SessionService implements Sessions {
 		closeExpired(userId);
 		ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-		if (session.status() != SessionStatus.OPEN) {
+		if (session.hasBook() && session.status() != SessionStatus.OPEN) {
 			throw new BusinessException(ErrorCode.SESSION_CLOSED);
 		}
 		// 세션의 데이터를 가진 모듈(photo)이 같은 트랜잭션에서 먼저 지운다
@@ -212,7 +265,9 @@ public class SessionService implements Sessions {
 	@Transactional
 	public List<ReviewingSession> reviewing(long userId, int limit) {
 		closeExpired(userId);
-		return sessions.findByUserIdAndStatusOrderByEndedAtDescIdDesc(userId, SessionStatus.REVIEWING, Limit.of(limit))
+		return sessions
+			.findByUserIdAndStatusAndBookIdIsNotNullOrderByEndedAtDescIdDesc(userId, SessionStatus.REVIEWING,
+					Limit.of(limit))
 			.stream()
 			.map(s -> new ReviewingSession(s.id(), s.publicId(), s.bookId(), s.photoCount(), s.endedAt()))
 			.toList();
@@ -222,20 +277,23 @@ public class SessionService implements Sessions {
 	@Transactional
 	public long reviewingCount(long userId) {
 		closeExpired(userId);
-		return sessions.countByUserIdAndStatus(userId, SessionStatus.REVIEWING);
+		return sessions.countByUserIdAndStatusAndBookIdIsNotNull(userId, SessionStatus.REVIEWING);
 	}
 
 	private static ReviewSession reviewSession(ReadingSession session) {
 		return new ReviewSession(session.id(), session.publicId(), session.status().value(),
-				session.reviewCompletedAt() != null);
+				session.reviewCompletedAt() != null, session.hasBook());
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public long bookIdOf(long sessionId) {
-		return sessions.findById(sessionId)
-			.map(ReadingSession::bookId)
+		ReadingSession session = sessions.findById(sessionId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		if (!session.hasBook()) {
+			throw new BusinessException(ErrorCode.SESSION_NO_BOOK);
+		}
+		return session.bookId();
 	}
 
 	@Override
@@ -261,7 +319,7 @@ public class SessionService implements Sessions {
 	@Transactional
 	public Optional<OpenSession> openSession(long userId) {
 		closeExpired(userId);
-		return sessions.findByUserIdAndStatus(userId, SessionStatus.OPEN)
+		return sessions.findByUserIdAndStatusAndBookIdIsNotNull(userId, SessionStatus.OPEN)
 			.map(open -> new OpenSession(open.publicId(), openBookId(open), open.startedAt(), open.photoCount()));
 	}
 
@@ -285,10 +343,22 @@ public class SessionService implements Sessions {
 
 	@Override
 	@Transactional
+	public List<DrawerSession> drawer(long userId, int limit) {
+		closeExpired(userId);
+		return sessions
+			.findByUserIdAndBookIdIsNullAndStatusNotOrderByStartedAtDescIdDesc(userId, SessionStatus.DONE,
+					Limit.of(limit))
+			.stream()
+			.map(s -> new DrawerSession(s.id(), s.publicId(), s.startedAt(), s.photoCount()))
+			.toList();
+	}
+
+	@Override
+	@Transactional
 	public List<ReadSpan> readSpans(long userId, Instant from, Instant to) {
 		closeExpired(userId);
 		return sessions
-			.findByUserIdAndStatusNotAndStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(userId,
+			.findByUserIdAndStatusNotAndBookIdIsNotNullAndStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtAsc(userId,
 					SessionStatus.OPEN, from, to)
 			.stream()
 			.map(s -> new ReadSpan(s.bookId(), s.startedAt(), s.readSeconds()))
@@ -298,7 +368,7 @@ public class SessionService implements Sessions {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<Instant> firstStartedAt(long userId) {
-		return sessions.findFirstByUserIdOrderByStartedAtAsc(userId).map(ReadingSession::startedAt);
+		return sessions.findFirstByUserIdAndBookIdIsNotNullOrderByStartedAtAsc(userId).map(ReadingSession::startedAt);
 	}
 
 	/**
@@ -335,8 +405,14 @@ public class SessionService implements Sessions {
 			.orElseThrow(() -> new IllegalStateException("열린 세션의 책이 없다 " + open.bookId()));
 	}
 
-	/** 세션을 읽은 뒤 그 책과 세션이 지워졌으면(책 삭제가 그 사이 커밋) 없는 세션과 같은 404 NOT_FOUND */
+	/**
+	 * 세션을 읽은 뒤 그 책과 세션이 지워졌으면(책 삭제가 그 사이 커밋) 없는 세션과 같은 404 NOT_FOUND. 책 없는 세션(서랍)은
+	 * {@code bookId}가 {@code null}
+	 */
 	private SessionView view(ReadingSession session) {
+		if (!session.hasBook()) {
+			return view(session, null);
+		}
 		return view(session, books.publicId(session.bookId())
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND)));
 	}

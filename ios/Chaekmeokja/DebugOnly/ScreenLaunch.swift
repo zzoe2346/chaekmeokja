@@ -82,6 +82,9 @@
                 appModel.presentSession(.review(sessionId: Self.sessionId))
             case .bookFilter:
                 appModel.selectedTab = .highlights
+            case .drawer:
+                await appModel.drawer.load()
+                appModel.drawer.open()
             case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight,
                 .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
@@ -239,7 +242,7 @@
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .stats,
-                .reviewCard, .summary, .reading, .review, .launching:
+                .reviewCard, .summary, .reading, .review, .launching, .drawer:
                 .root
             }
         }
@@ -416,6 +419,7 @@
                     ? ScreenHeldSessionReadingAPI()
                     : ScreenSessionReadingAPI(session: SessionScreenFixtures.session(id: sessionId)),
                 sessionCancelAPI: state == .cancelFailed ? ScreenFailingSessionCancelAPI() : NoSessionCancelAPI(),
+                drawerAPI: screen == .drawer ? ScreenDrawerAPI() : NoDrawerAPI(),
                 photoUploadAPI: photoUploadAPI ?? NoPhotoUploadAPI(),
                 photoRootDirectory: photoRoot,
                 reviewAPI: recommendServer ?? ScreenReviewAPI(review: review),

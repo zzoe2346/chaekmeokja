@@ -63,6 +63,7 @@ struct ChaekmeokjaApp: App {
             sessionStartAPI: service,
             sessionReadingAPI: service,
             sessionCancelAPI: service,
+            drawerAPI: service,
             photoUploadAPI: service,
             backgroundUploader: BackgroundURLSessionUploader.shared,
             photoRootDirectory: URL.applicationSupportDirectory,

@@ -59,6 +59,7 @@ public record PolicyProperties(
 		@NotNull Duration photoViewUrlTtl, // REV-07, 원본 보기 주소 유효 시간. 앱에 내려주지 않는다
 		@NotNull Duration idempotencyTtl, // ADR 0010, 멱등성 장부 보관. 앱에 내려주지 않는다
 		@Positive int libraryPendingLimit, // REV-13, 서재 홈 pending 최대 줄 수. 앱에 내려주지 않는다
+		@Positive int drawerLimit, // 서랍(GET /drawer) 최대 줄 수. 앱에 내려주지 않는다
 		@Positive int highlightSearchMaxLength, // MY-02, 검색어 q 최대 글자 수. 앱에 내려주지 않는다
 		@Positive int highlightEditMaxLength, // MY-05, 고친 글 최대 글자 수
 		@Positive int feelingMemoMaxLength, // SEO-206·SEO-214, 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)

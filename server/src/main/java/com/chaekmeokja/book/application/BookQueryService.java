@@ -62,6 +62,14 @@ class BookQueryService implements Books {
 	}
 
 	@Override
+	@Transactional
+	public BookRef lockOwned(long userId, String bookPublicId) {
+		Book book = books.findOwnedForUpdate(bookPublicId, userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		return new BookRef(book.id(), book.publicId());
+	}
+
+	@Override
 	@Transactional(readOnly = true)
 	public OwnedBook find(long userId, String bookPublicId) {
 		Book book = books.findByPublicIdAndUserId(bookPublicId, userId)

@@ -143,7 +143,8 @@ public class ReviewService implements Reviews {
 	 * @param body 요청 본문 그대로
 	 * 읽는 중({@code open}) 세션도 받는다. 찍은 직후 고르기 시트가 독서를 마치기 전에 부른다.
 	 *
-	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code open}·
+	 * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 책 없는 세션(서랍)이면 409 SESSION_NO_BOOK,
+	 * 마친 세션이면 409 SESSION_CLOSED, {@code open}·
 	 * {@code reviewing}이 아니거나 사진이 {@code replaced}면 409 INVALID_STATE, 분석 전이면 409 REVIEW_NOT_READY, 범위가 틀리면 422 INVALID_SELECTION,
 	 * 그 밖의 칸이 틀리면 422 VALIDATION_FAILED
 	 */
@@ -151,6 +152,7 @@ public class ReviewService implements Reviews {
 	public DraftView saveDraft(String userPublicId, String sessionPublicId, String photoPublicId, JsonNode body) {
 		long userId = userId(userPublicId);
 		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
+		requireBook(session);
 		if (session.reviewCompleted()) {
 			throw new BusinessException(ErrorCode.SESSION_CLOSED);
 		}
@@ -226,7 +228,8 @@ public class ReviewService implements Reviews {
 	 * 세션을 {@code done}으로 하고 {@code ReviewCompleted}를 낸다. {@code registered} 사진은 막지 않고 확정에서 뺀다(R3).
 	 * 이미 마친 세션이면 확정한 문장으로 같은 모양의 응답을 다시 만들어 준다(200, ADR 0010 7번).
 	 *
-	 * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, {@code reviewing}이
+	 * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, 책 없는 세션(서랍)이면
+	 * 409 SESSION_NO_BOOK, {@code reviewing}이
 	 * 아니면 409 INVALID_STATE, 분석 중인 사진이 있으면 409 REVIEW_NOT_READY
 	 */
 	public CompleteView complete(String userPublicId, String sessionPublicId, String idempotencyKey) {
@@ -260,9 +263,17 @@ public class ReviewService implements Reviews {
 		}
 	}
 
+	/** 책 없는 세션(서랍)에는 문장을 남기지 않는다(문장의 {@code book_id}는 비어 있을 수 없다). 책을 고른 뒤 한다 */
+	private static void requireBook(ReviewSession session) {
+		if (!session.hasBook()) {
+			throw new BusinessException(ErrorCode.SESSION_NO_BOOK);
+		}
+	}
+
 	/** 완료의 처리 트랜잭션 본문. 부른 쪽 트랜잭션에서 돈다 */
 	private CompleteView completeLocked(long userId, String sessionPublicId) {
 		ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
+		requireBook(session);
 		if (session.reviewCompleted()) {
 			// 이미 마쳤으면 확정한 문장으로 같은 모양의 응답을 다시 만든다(ADR 0010 7번). 동시에 온 다른 키도 여기로 온다
 			return completeView(highlights.forSession(session.id()));
