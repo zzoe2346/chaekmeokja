@@ -128,12 +128,6 @@ struct LibraryView: View {
                         DrawerPile(model: appModel.drawer)
                             .transition(DSTransition.fade)
                     }
-                    if let notice = appModel.libraryNotice {
-                        Label(notice, systemImage: "info.circle")
-                            .dsTextStyle(.note)
-                            .foregroundStyle(DSColor.inkSecondary)
-                            .transition(DSTransition.fade)
-                    }
                     if let banner = model.offlineBanner {
                         Label(banner, systemImage: "wifi.slash")
                             .dsTextStyle(.note)
@@ -152,8 +146,8 @@ struct LibraryView: View {
                 .padding(.horizontal, DSSpacing.s4)
                 .padding(.top, DSSpacing.s5)
                 .padding(.bottom, DSSpacing.s8)
-                // 안내 줄이 생기거나 사라질 때 흐려지며 바뀐다.
-                .dsAnimation(value: appModel.libraryNotice)
+                // 연결 안내 줄이 생기거나 사라질 때 흐려지며 바뀐다.
+                .dsAnimation(value: model.offlineBanner)
             }
         }
         .refreshable {

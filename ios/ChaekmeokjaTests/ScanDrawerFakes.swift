@@ -94,6 +94,10 @@ enum ScanDrawerFixtures {
             photoIds: (0..<min(photos, 3)).map { "ph_\(sessionId)_\($0)" })
     }
 
+    static func book(_ id: String) -> Book {
+        Book(id: id, title: "책 \(id)", author: nil, highlightCount: 0)
+    }
+
     static func photo() -> ProcessedPhoto {
         ProcessedPhoto(jpeg: UploadQueueFixtures.jpeg, pixelWidth: 1_000, pixelHeight: 800, blurScore: 0.9)
     }
@@ -108,8 +112,31 @@ final class ScanHarness {
     let sessionAPI: FakeSessionReadingAPI
     private(set) var model: ScanModel!
     private(set) var finished: [String] = []
-    private(set) var deferredCount = 0
+    /// 서랍 묶음에 넣고 책 없이 문장 고르기로 간 세션.
+    private(set) var drawerFinished: [String] = []
     private(set) var cancelCount = 0
+    /// 최근 읽는 책(서버 순서). 띠는 앞에서 3권만 받는다.
+    var recentBooks: [Book] = (1...4).map { ScanDrawerFixtures.book("bk_\($0)") }
+    private(set) var recentCalls = 0
+    /// 받은 적 있는 책. [다른 책]에서 고른 책을 찾는다.
+    var knownBooks: [Book] = [ScanDrawerFixtures.book("bk_9")]
+    /// 등록을 기다린 세션. 비어 있지 않은 `registrationGate`가 있으면 열 때까지 기다린다.
+    private(set) var uploadWaits: [String] = []
+    var holdsUpload = false
+    private var uploadResume: CheckedContinuation<Void, Never>?
+    private var waitArrival: CheckedContinuation<Void, Never>?
+
+    /// 완료가 올리기 기다림에 들어올 때까지 기다린다.
+    func uploadWaitArrival() async {
+        if !uploadWaits.isEmpty { return }
+        await withCheckedContinuation { waitArrival = $0 }
+    }
+
+    /// 올리기 기다림을 끝낸다.
+    func releaseUpload() {
+        uploadResume?.resume()
+        uploadResume = nil
+    }
 
     init(drawerAPI: FakeDrawerAPI = FakeDrawerAPI()) {
         self.drawerAPI = drawerAPI
@@ -139,15 +166,6 @@ final class ScanHarness {
                     photoSink: { [weak scan] photo in scan?.add(photo) }
                 )
             },
-            makeBookPicker: { scan in
-                BookPickerModel(
-                    store: DataStore(booksAPI: FakeBookListAPI()),
-                    sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_book")),
-                    finishedBookCount: 0,
-                    onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
-                    onDefer: { [weak scan] in scan?.deferToDrawer() }
-                )
-            },
             sessionAPI: sessionAPI,
             uploadQueue: queue,
             config: { nil },
@@ -156,7 +174,26 @@ final class ScanHarness {
             onCancel: { [unowned self] in cancelCount += 1 },
             onFinished: { [unowned self] id in finished.append(id) },
             drawerAPI: drawerAPI,
-            onDeferred: { [unowned self] _ in deferredCount += 1 }
+            onDrawerFinished: { [unowned self] id in drawerFinished.append(id) },
+            makeOtherBookPicker: { scan in
+                BookPickerModel(
+                    store: DataStore(booksAPI: FakeBookListAPI()),
+                    sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_book")),
+                    finishedBookCount: 0,
+                    onPick: { [weak scan] id in scan?.bookPicked(id: id) }
+                )
+            },
+            loadRecentBooks: { [unowned self] limit in
+                recentCalls += 1
+                return Array(recentBooks.prefix(limit))
+            },
+            book: { [unowned self] id in knownBooks.first { $0.id == id } },
+            waitForUpload: { [unowned self] id in
+                uploadWaits.append(id)
+                waitArrival?.resume()
+                waitArrival = nil
+                if holdsUpload { await withCheckedContinuation { uploadResume = $0 } }
+            }
         )
     }
 

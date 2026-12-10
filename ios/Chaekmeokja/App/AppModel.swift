@@ -16,8 +16,10 @@ final class AppModel {
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
-    /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
+    /// 세션 화면을 닫으며 탭 화면 아래 토스트로 띄울 문구("독서를 찾지 못했어요", "서랍에 넣었어요"). 토스트가 닫히면 지운다.
     private(set) var libraryNotice: String?
+    /// 안내 캡슐의 아이콘. 서랍에 넣었으면 서랍, 그 밖은 없음.
+    private(set) var libraryNoticeImage: String?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -395,17 +397,27 @@ final class AppModel {
 
     /// 탭 바 오른쪽 스캔 버튼으로 연 촬영. 닫히면 nil.
     private(set) var scan: ScanModel?
-    /// 스캔 화면이 다 닫히면 띄울 되짚어 보기. 두 전체 화면이 겹쳐 움직이지 않게 한다.
-    @ObservationIgnored private var sessionAfterScan: SessionRoute?
+    /// 스캔에서 연 문장 고르기(세션 ID별). 없으면 독서 세션의 되짚어 보기.
+    @ObservationIgnored private(set) var scanReviewModes: [String: ReviewModel.ScanMode] = [:]
+
+    /// 서랍 묶음의 문장 고르기를 마쳤다. 세션 화면을 닫고 서랍을 다시 받는다.
+    func keptInDrawer(sessionId: String) {
+        scanReviewModes[sessionId] = nil
+        closeSession(notice: String(localized: .scanKeptInDrawer), systemImage: "tray.and.arrow.down")
+        Task { await drawer.didDefer(sessionId: sessionId) }
+    }
 
     /// 스캔 버튼. 세션 화면이나 다른 스캔이 떠 있으면 무시한다.
-    func openScan() {
+    /// - Parameters:
+    ///   - camera: 카메라 권한. 화면 띄워 보기(`-screen scan`)는 카메라 없는 시뮬레이터용 가짜를 넣는다.
+    ///   - keepsCameraSetup: 화면이 카메라 설정을 바꾸지 않게 한다(카메라 없는 시뮬레이터).
+    func openScan(camera: any CameraAccess = SystemCameraAccess(), keepsCameraSetup: Bool = false) {
         guard scan == nil, presentedSession == nil, state == .main else { return }
         scan = ScanModel(
             makeCapture: { [unowned self] scan in
                 CaptureModel(
                     sessionId: "",
-                    camera: SystemCameraAccess(),
+                    camera: camera,
                     processor: PhotoProcessor(detector: VisionDocumentDetector()),
                     photoLibrary: NoPhotoLibrary(),
                     uploadQueue: nil,
@@ -416,32 +428,8 @@ final class AppModel {
                     onConfirmed: {},
                     onClose: { [weak scan] in scan?.captureClosed() },
                     onEndReading: {},
+                    keepsCameraSetup: keepsCameraSetup,
                     photoSink: { [weak scan] photo in scan?.add(photo) }
-                )
-            },
-            makeBookPicker: { [unowned self] scan in
-                BookPickerModel(
-                    store: dataStore,
-                    sessionStartAPI: ScanStartAPI(api: drawerAPI),
-                    finishedBookCount: 0,
-                    onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
-                    makeBookAdd: { [unowned self, weak scan] in
-                        BookAddModel(
-                            bookAddAPI: bookAddAPI,
-                            titleMaxLength: config?.bookTitleMaxLength,
-                            authorMaxLength: config?.bookAuthorMaxLength,
-                            onAdded: {},
-                            onOpenBook: { _ in },
-                            mode: .addAndStart,
-                            sessionStartAPI: ScanStartAPI(api: drawerAPI),
-                            onStarted: { id in scan?.sessionStarted(id: id) },
-                            onStartFailed: { _ in },
-                            bookSearchAPI: bookSearch,
-                            coverURL: { _ in nil }
-                        )
-                    },
-                    title: String(localized: .scanBookPickerTitle),
-                    onDefer: { [weak scan] in scan?.deferToDrawer() }
                 )
             },
             sessionAPI: sessionReadingAPI,
@@ -450,12 +438,40 @@ final class AppModel {
             triggerUploads: { [weak self] in self?.triggerUploads() },
             onCancel: { [weak self] in self?.closeScan(then: nil) },
             onFinished: { [weak self] id in
+                self?.scanReviewModes[id] = .book
                 self?.closeScan(then: .review(sessionId: id))
             },
             drawerAPI: drawerAPI,
-            onDeferred: { [weak self] id in
-                self?.closeScan(then: nil)
-                Task { await self?.drawer.didDefer(sessionId: id) }
+            onDrawerFinished: { [weak self] id in
+                self?.scanReviewModes[id] = .drawer
+                self?.closeScan(then: .review(sessionId: id))
+            },
+            makeOtherBookPicker: { [unowned self] scan in
+                // 띠의 [다른 책]: 고르기만 한다. 세션은 "완료" 때 만든다.
+                BookPickerModel(
+                    store: dataStore,
+                    sessionStartAPI: NoSessionStartAPI(),
+                    finishedBookCount: 0,
+                    makeBookAdd: { [unowned self, weak scan] in
+                        BookAddModel(
+                            bookAddAPI: bookAddAPI,
+                            titleMaxLength: config?.bookTitleMaxLength,
+                            authorMaxLength: config?.bookAuthorMaxLength,
+                            mode: .addAndStart,
+                            bookSearchAPI: bookSearch,
+                            onPicked: { id in scan?.bookPicked(id: id) }
+                        )
+                    },
+                    title: String(localized: .scanBookPickerTitle),
+                    onPick: { [weak scan] id in scan?.bookPicked(id: id) }
+                )
+            },
+            loadRecentBooks: { [unowned self] limit in
+                (try? await dataStore.loadBooks(status: .reading, cursor: nil, limit: limit))?.items ?? []
+            },
+            book: { [unowned self] id in dataStore.book(id: id) },
+            waitForUpload: { [weak self] id in
+                await self?.waitForUpload(sessionId: id)
             }
         )
     }
@@ -474,6 +490,8 @@ final class AppModel {
                 )
             },
             openReview: { [weak self] id in
+                // 서랍에서 책을 정했다. 고른 문장이 있으면 문장 고르기가 바로 마친다.
+                self?.scanReviewModes[id] = .drawerBookChosen
                 self?.presentSession(.review(sessionId: id))
             },
             waitForRegistration: { [weak self] id in
@@ -491,16 +509,46 @@ final class AppModel {
         }
     }
 
-    private func closeScan(then route: SessionRoute?) {
-        sessionAfterScan = route
+    /// 그 세션의 사진이 다 올라갈 때까지 1초마다 본다. 문장 고르기는 다 올라간 사진만 보인다.
+    /// 연결이 없으면 1분에서 그만둔다.
+    private func waitForUpload(sessionId: String) async {
+        guard let uploadQueue else { return }
+        for _ in 0..<60 {
+            if await uploadQueue.pendingCount(sessionId: sessionId) == 0 { return }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// 스캔을 끝낸다. 문장 고르기로 가면 같은 전체 화면 안에서 흐려지며 바뀌고(`cover`),
+    /// 아니면 전체 화면이 내려가며 닫힌다.
+    func closeScan(then route: SessionRoute?) {
+        if let route { presentedSession = route }
         scan = nil
     }
 
-    /// 스캔 화면이 다 닫혔을 때(뷰의 `onDismiss`). 책을 골랐으면 되짚어 보기를 띄운다.
-    func scanDidDismiss() {
-        guard let route = sessionAfterScan else { return }
-        sessionAfterScan = nil
-        presentSession(route)
+    /// 탭 위에 뜬 전체 화면 하나. 스캔과 세션은 같은 전체 화면이라, 스캔 → 문장 고르기가
+    /// 닫혔다 다시 뜨지 않고 그 안에서 바뀐다.
+    enum Cover: Identifiable, Equatable {
+        case scan(ScanModel)
+        case session(SessionRoute)
+
+        /// 늘 같은 값이라 안의 내용이 바뀌어도 전체 화면은 그대로 있다.
+        var id: String { "cover" }
+
+        static func == (lhs: Cover, rhs: Cover) -> Bool {
+            switch (lhs, rhs) {
+            case (.scan(let a), .scan(let b)): a === b
+            case (.session(let a), .session(let b)): a == b
+            default: false
+            }
+        }
+    }
+
+    /// 지금 뜬 전체 화면. 세션이 스캔보다 먼저다.
+    var cover: Cover? {
+        if let presentedSession { return .session(presentedSession) }
+        if let scan { return .scan(scan) }
+        return nil
     }
 
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
@@ -521,9 +569,10 @@ final class AppModel {
     }
 
     /// 세션 화면을 닫고, 문구가 있으면 서재에 띄운다.
-    func closeSession(notice: String?) {
+    func closeSession(notice: String?, systemImage: String? = nil) {
         presentedSession = nil
         libraryNotice = notice
+        libraryNoticeImage = notice == nil ? nil : systemImage
     }
 
     func clearLibraryNotice() {

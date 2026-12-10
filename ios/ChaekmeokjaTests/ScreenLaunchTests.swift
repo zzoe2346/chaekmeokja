@@ -101,6 +101,10 @@ struct ScreenLaunchTests {
             #expect(!model.drawer.items.isEmpty)
         case .bookFilter:
             #expect(launch.content == .sheet(.bookFilter))
+        case .scan:
+            #expect(model.state == .main)
+            #expect(model.scan?.target == .drawer)
+            #expect(model.scan?.stripBooks.isEmpty == false)
         case .openSourceLicenses:
             #expect(launch.content == .alone(.openSourceLicenses))
         case .launching:

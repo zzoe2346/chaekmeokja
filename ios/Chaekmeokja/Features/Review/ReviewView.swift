@@ -24,7 +24,7 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             content
-                .dsPhaseTransition(model.loadState)
+                .dsPhaseTransition(model.shownLoadState)
                 // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
@@ -35,6 +35,18 @@ struct ReviewView: View {
                         Button(role: .close) { Task { await model.closeReview() } }
                             .accessibilityLabel(String(localized: .reviewClose))
                             .disabled(model.isSaving || model.isCompleting)
+                            // 스캔의 "남기고 닫을까요?"는 누른 ✕에서 펼쳐진다(다른 확인창과 같다).
+                            .confirmationDialog(
+                                String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
+                                titleVisibility: .visible
+                            ) {
+                                Button(String(localized: .reviewScanCloseConfirm)) {
+                                    Task { await model.confirmScanClose() }
+                                }
+                                Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
+                            } message: {
+                                Text(.reviewScanCloseMessage)
+                            }
                     }
                 }
         }
@@ -73,6 +85,16 @@ struct ReviewView: View {
 
     @ViewBuilder
     private var content: some View {
+        if model.waitsForChosenComplete {
+            // 서랍에서 책을 정해 열어 바로 마치는 동안. 고르기 화면을 거치지 않고 결산으로 간다.
+            DSLoadingState()
+        } else {
+            loadedContent
+        }
+    }
+
+    @ViewBuilder
+    private var loadedContent: some View {
         switch model.loadState {
         case .loading:
             DSLoadingState()

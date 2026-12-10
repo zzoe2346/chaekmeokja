@@ -87,17 +87,21 @@ struct ChaekmeokjaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-                if showsCatalog {
-                    ScreenCatalogView()
-                } else if let screenLaunch {
-                    ScreenLaunchView(launch: screenLaunch)
-                } else {
+            Group {
+                #if DEBUG
+                    if showsCatalog {
+                        ScreenCatalogView()
+                    } else if let screenLaunch {
+                        ScreenLaunchView(launch: screenLaunch)
+                    } else {
+                        liveRoot
+                    }
+                #else
                     liveRoot
-                }
-            #else
-                liveRoot
-            #endif
+                #endif
+            }
+            // 가운데 캡슐(`.dsNotice`)을 시트 위에서도 같은 자리에 띄우는 창. 앱에 하나.
+            .dsNoticeHost()
         }
     }
 
