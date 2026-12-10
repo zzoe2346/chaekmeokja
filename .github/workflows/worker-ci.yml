@@ -67,7 +67,7 @@ jobs:
       # Testcontainers가 러너의 Docker로 PostgreSQL(pgvector)과 SeaweedFS를 띄운다. Voyage는 가짜 서버라 키가 필요 없다
       - name: 테스트
         run: uv run pytest --junitxml=build/test-results/TEST-worker.xml
-      # pr-check가 받아 Verification 표의 테스트가 "실행됐고 통과했는지" 본다
+      # 테스트 결과(JUnit)를 남긴다. 실패한 테스트를 찾을 때 받아 본다
       - if: always()
         uses: actions/upload-artifact@v4
         with:

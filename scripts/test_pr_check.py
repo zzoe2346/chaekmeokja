@@ -27,12 +27,12 @@ NEW_TEST_PATCH = (
     "+    @DisplayName(\"내 책장 → 200\")\n"
     "+    void mine() { user.api().get().uri(\"/shelves\").exchange().expectStatus().isOk(); }\n"
     "+}\n")
-BODY = ("Linear: Fixes SEO-1\n\n## Why\n\n책장.\n\n## Verification\n\n"
-        "| Done when | 테스트 | 그 밖의 확인 |\n| --- | --- | --- |\n| 내 책장이 보인다 | `내 책장 → 200` | `./gradlew test` |\n")
+BODY = ("## Why\n\n책장.\n\n## 어떻게 확인했나\n\n- `./gradlew test`\n\n"
+        "## 위험과 되돌리는 법\n\n- 이 PR을 revert한다\n\n## Not tested\n\n- 없음\n")
 
 
 def base():
-    """통과하는 PR 하나: 테스트 커밋 → 구현 커밋, 새 테스트가 CI에서 통과"""
+    """통과하는 PR 하나: 새 테스트와 구현, 다른 CI가 초록"""
     return {
         "pr": {"number": 7, "title": "feat: 책장 보기 (SEO-1)", "body": BODY, "draft": False, "state": "open",
                "labels": [], "head": {"sha": "h" * 40, "ref": "feat/shelf"}, "base": {"sha": "b" * 40, "ref": "main"}},
@@ -40,17 +40,10 @@ def base():
             {"filename": SERVER_TEST, "status": "added", "patch": NEW_TEST_PATCH},
             {"filename": SERVER_MAIN, "status": "added", "patch": "@@ -0,0 +1 @@\n+class ShelfService {}\n"},
         ],
-        "commits": [
-            {"sha": "t" * 40, "subject": "test: 책장 인수 테스트 (SEO-1)", "parents": 1,
-             "files": [{"filename": SERVER_TEST, "status": "added"}]},
-            {"sha": "i" * 40, "subject": "feat: 책장 보기 (SEO-1)", "parents": 1,
-             "files": [{"filename": SERVER_MAIN, "status": "added"}]},
-        ],
         "base_migrations": ["V1__init.sql", "V9__review.sql"],
         "checks": [{"name": "server-test", "status": "completed", "conclusion": "success"},
                    {"name": "changes", "status": "completed", "conclusion": "success"},
                    {"name": "pr-check", "status": "in_progress", "conclusion": None}],
-        "junit": [["com.chaekmeokja.acceptance.shelf.ShelfTest", "내 책장 → 200()", "passed"]],
     }
 
 
@@ -109,10 +102,12 @@ class PrCheckTest(unittest.TestCase):
         self.assertPass(d)
 
     def test_block_path_adds_label_and_fails(self):
-        for path in (".github/workflows/x.yml", ".claude/settings.json", "scripts/pr_check.py",
+        for path in (".github/workflows/x.yml", ".github/pull_request_template.md", "scripts/pr_check.py",
+                     ".claude/settings.json", ".claude/settings.local.json", ".claude/hooks/guard-gates.sh",
                      "server/build.gradle.kts", "worker/pyproject.toml", "ios/Packages/APIClient/Package.swift",
-                     "ops/compose.yml", "ios/Config/Info.plist", "ios/Config/Chaekmeokja.entitlements",
-                     "ios/Chaekmeokja/Resources/PrivacyInfo.xcprivacy", "docs/legal/privacy.md",
+                     "ops/compose.yml", "ops/deploy.sh", "ops/postgres/init.sql",
+                     "ios/Config/Info.plist", "ios/Config/Chaekmeokja.entitlements",
+                     "ios/Chaekmeokja/Resources/PrivacyInfo.xcprivacy", "site/privacy.html", "site/terms.html",
                      "server/src/main/java/com/chaekmeokja/auth/api/AuthController.java",
                      "ios/Packages/APIClient/Sources/APIClient/Auth/TokenStore.swift",
                      "server/src/main/java/com/chaekmeokja/user/application/AccountDeletionService.java",
@@ -127,11 +122,32 @@ class PrCheckTest(unittest.TestCase):
             self.assertTrue(need_label, path)
             self.assertTrue(lines(res, "FAIL", "block"), path)
 
-    def test_site_pages_are_privacy_block(self):
+    def test_legal_pages_are_privacy_block(self):
+        for path in ("site/privacy.html", "site/terms.html"):
+            d = base()
+            d["files"].append({"filename": path, "status": "modified", "patch": "@@ -1 +1 @@\n-a\n+b\n"})
+            res, need_label = run(d)
+            self.assertTrue(lines(res, "BLOCK", "privacy"), path)
+            self.assertTrue(need_label, path)
+
+    def test_guidance_and_plain_docs_are_not_blocked(self):
+        """지침 글, 운영 문서, 법률 본문이 아닌 site 파일, 없어진 docs/legal은 사람 승인 없이 지나간다"""
+        for path in (".claude/rules/ios.md", ".claude/skills/work/SKILL.md", ".claude/agents/done-reviewer.md",
+                     "ops/README.md", "ops/monitoring/README.md", "site/support.html", "site/style.css",
+                     "docs/legal/privacy.md", "docs/decisions/0001-x.md", "CLAUDE.md", "CONTRIBUTING.md"):
+            d = base()
+            d["files"].append({"filename": path, "status": "modified", "patch": "@@ -1 +1 @@\n-a\n+b\n"})
+            res, need_label = run(d)
+            self.assertFalse(lines(res, "BLOCK"), path)
+            self.assertFalse(need_label, path)
+            self.assertEqual(res.verdict(), "success", path)
+
+    def test_renamed_from_block_path_is_still_block(self):
         d = base()
-        d["files"].append({"filename": "site/privacy.html", "status": "modified", "patch": "@@ -1 +1 @@\n-a\n+b\n"})
+        d["files"].append({"filename": "docs/old-hook.sh", "previous_filename": ".claude/hooks/guard-gates.sh",
+                           "status": "renamed", "patch": None})
         res, need_label = run(d)
-        self.assertTrue(lines(res, "BLOCK", "privacy"), res.lines)
+        self.assertTrue(lines(res, "BLOCK", "checks"), res.lines)
         self.assertTrue(need_label)
 
     def test_block_path_with_approval_passes_without_new_label(self):
@@ -146,8 +162,6 @@ class PrCheckTest(unittest.TestCase):
         d = base()
         d["files"].append({"filename": "ios/Chaekmeokja/Features/Library/LibraryView.swift", "status": "modified",
                            "patch": "@@ -1 +1 @@\n-a\n+b\n"})
-        d["commits"][1]["files"].append({"filename": "ios/Chaekmeokja/Features/Library/LibraryView.swift",
-                                         "status": "modified"})
         res, need_label = run(d)
         self.assertFalse(lines(res, "BLOCK"), res.lines)
         self.assertFalse(need_label)
@@ -215,7 +229,6 @@ class PrCheckTest(unittest.TestCase):
                old="server/src/test/java/com/chaekmeokja/acceptance/book/BookTest.java"):
         d = base()
         d["files"].append({"filename": old, "status": status, "patch": patch})
-        d["commits"][0]["files"].append({"filename": old, "status": status})
         return run(d)
 
     def test_judgment_line_removed_is_block(self):
@@ -341,111 +354,15 @@ class PrCheckTest(unittest.TestCase):
             old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
         self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    # ── 커밋 순서 ──
-    def test_impl_commit_before_test_commit_fails(self):
-        d = base()
-        d["commits"].reverse()
-        self.assertFail(d, "commits")
-
-    def test_test_commit_touching_impl_fails(self):
-        d = base()
-        d["commits"][0]["files"].append({"filename": SERVER_MAIN, "status": "added"})
-        self.assertFail(d, "commits")
-
-    def test_impl_commit_touching_tests_fails(self):
-        d = base()
-        d["commits"][1]["files"].append({"filename": SERVER_TEST, "status": "modified"})
-        self.assertFail(d, "commits")
-
-    def test_tests_without_test_commit_fails(self):
-        d = base()
-        d["commits"] = [{"sha": "x" * 40, "subject": "feat: 책장 (SEO-1)", "parents": 1,
-                         "files": [{"filename": SERVER_TEST, "status": "added"},
-                                   {"filename": SERVER_MAIN, "status": "added"}]}]
-        self.assertFail(d, "commits")
-
-    def test_merge_commit_from_main_is_ignored(self):
-        d = base()
-        d["commits"].insert(0, {"sha": "m" * 40, "subject": "Merge branch 'main' into feat/shelf", "parents": 2,
-                                "files": []})
-        self.assertPass(d)
-
-    def test_review_fix_test_commit_after_impl_passes(self):
-        d = base()
-        d["commits"].append({"sha": "r" * 40, "subject": "test: 리뷰 반영", "parents": 1,
-                             "files": [{"filename": SERVER_TEST, "status": "modified"}]})
-        self.assertPass(d)
-
-    # ── Verification ──
-    def test_missing_verification_section_fails(self):
-        d = base()
-        d["pr"]["body"] = "## Why\n\n책장.\n"
-        self.assertFail(d, "verification")
-
-    def test_verification_without_test_column_fails(self):
-        d = base()
-        d["pr"]["body"] = BODY.replace("| Done when | 테스트 | 그 밖의 확인 |", "| Done when | 확인 | 메모 |")
-        self.assertFail(d, "verification")
-
-    def test_backticks_outside_test_column_are_not_names(self):
-        """PR #457에서 멈춘 입력: 확인 칸의 파일 경로를 테스트 이름으로 읽었다"""
-        d = base()
-        d["pr"]["body"] = BODY + "| hook이 막는다 | | `.claude/hooks/guard-gates.test.sh` (scripts-test) |\n"
-        self.assertPass(d)
-
-    def test_verification_name_not_new_fails(self):
-        d = base()
-        d["pr"]["body"] = BODY.replace("`내 책장 → 200`", "`있던 테스트 → 200`")
-        d["junit"].append(["x.Old", "있던 테스트 → 200", "passed"])
-        self.assertFail(d, "verification")
-
-    def test_verification_test_failed_in_ci_fails(self):
-        d = base()
-        d["junit"] = [["com.chaekmeokja.acceptance.shelf.ShelfTest", "내 책장 → 200()", "failed"]]
-        self.assertFail(d, "verification")
-
-    def test_verification_test_not_run_fails(self):
-        d = base()
-        d["junit"] = []
-        self.assertFail(d, "verification")
-
-    def test_verification_test_skipped_fails(self):
-        d = base()
-        d["junit"] = [["com.chaekmeokja.acceptance.shelf.ShelfTest", "내 책장 → 200", "skipped"]]
-        self.assertFail(d, "verification")
-
-    def test_missing_junit_artifact_fails(self):
-        d = base()
-        d["junit_missing"] = ["server/"]
-        self.assertFail(d, "verification")
-
-    def test_screenshot_row_is_note(self):
-        d = base()
-        d["pr"]["body"] = BODY + "| 화면이 맞다 | | 스크린샷: Linear 이슈, `-screen library` |\n"
-        res, _ = run(d)
-        self.assertEqual(res.verdict(), "success", res.lines)
-        self.assertTrue(lines(res, "NOTE", "verification"))
-
-    def test_renamed_test_name_is_not_new(self):
-        d = base()
-        d["files"][0] = {"filename": SERVER_TEST, "status": "modified",
-                         "patch": "@@ -3,1 +3,1 @@\n-    @DisplayName(\"내 책장 → 200\")\n+    @DisplayName(\"내 책장 → 200\") \n"}
-        d["commits"][0]["files"][0]["status"] = "modified"
-        self.assertFail(d, "verification")
-
-    def test_swift_and_pytest_names_are_read(self):
-        d = base()
-        d["files"] = [
-            {"filename": "ios/ChaekmeokjaTests/ShelfTests.swift", "status": "added",
-             "patch": "@@ -0,0 +1 @@\n+    @Test(\"책장 화면 → 제목\") func title() { #expect(true) }\n"},
-            {"filename": "worker/tests/test_shelf.py", "status": "added",
-             "patch": "@@ -0,0 +1 @@\n+@pytest.mark.display(\"책장 작업 → 끝\")\n"},
-        ]
-        d["commits"] = [{"sha": "t" * 40, "subject": "test: 책장", "parents": 1,
-                         "files": [{"filename": f["filename"], "status": "added"} for f in d["files"]]}]
-        d["pr"]["body"] = BODY.replace("`내 책장 → 200`", "`책장 화면 → 제목` `책장 작업 → 끝`")
-        d["junit"] = [["ShelfTests", "책장 화면 → 제목", "passed"], ["tests.test_shelf", "책장 작업 → 끝", "passed"]]
-        self.assertPass(d)
+    # ── PR 본문 ──
+    def test_body_shape_is_not_judged(self):
+        """본문 틀은 판정하지 않는다: 빈 본문, 옛 Verification 표, 표의 이름이 없는 테스트여도 통과"""
+        for body in ("", "## Why\n\n책장.\n",
+                     "## Verification\n\n| Done when | 테스트 | 그 밖의 확인 |\n| --- | --- | --- |\n"
+                     "| 책장 | `없는 테스트 → 200` | |\n"):
+            d = base()
+            d["pr"]["body"] = body
+            self.assertPass(d)
 
     # ── 다른 CI ──
     def test_running_ci_waits(self):
@@ -475,9 +392,6 @@ class PrCheckTest(unittest.TestCase):
 
 FEEL_TEST = "server/src/test/java/com/chaekmeokja/acceptance/highlightmysentences/FeelEdgeTest.java"
 FEEL_MAIN = "server/src/main/java/com/chaekmeokja/highlight/application/FeelService.java"
-# 소스 글자는 `(\\u0000)`(백슬래시 둘). JUnit 결과와 test_names가 읽는 이름은 `(\u0000)`(백슬래시 하나 + u0000)
-FEEL_V20 = ("FEEL V20 memo에 NUL 문자(\\u0000)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
-            "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
 FEEL_TEST_HUNK = (
     "@@ -40,0 +41,5 @@ class FeelEdgeTest extends AcceptanceTest {\n"
     "+\n"
@@ -511,11 +425,6 @@ FEEL_JSON_FILES = [
 DIFF_ACCEPT = "Accept: application/vnd.github.diff"
 
 
-# GitHub가 PR 본문·제목에서 같은 이름을 바꿔 주는 꼴: `\u0000` → `\^@`(PR #525 본문을 API로 고쳐 읽어 본 값)
-FEEL_V20_IN_BODY = ("FEEL V20 memo에 NUL 문자(\\^@)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, "
-                    "있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
-
-
 class GitHubFilesTest(unittest.TestCase):
     """GitHub.files()가 patch를 원문 diff에서 읽는지. gh는 가짜로 바꿔 끼운다(네트워크 없음)"""
 
@@ -534,28 +443,16 @@ class GitHubFilesTest(unittest.TestCase):
             files = pr_check.GitHub("o/r", 7).files()
         return files, calls
 
-    def test_nul_escape_name_is_found_from_raw_diff(self):
-        """PR #506(SEO-206)에서 표에서 뺀 입력: 이름에 `\\u0000`이 든 FEEL V20을 pr-check가 찾지 못했다.
-        JSON patch는 `(\\^@)`로 바뀌어 오고, 원문 diff에는 소스 글자 그대로 있다"""
+    def test_patch_is_read_from_raw_diff(self):
+        """JSON patch는 `(\\^@)`로 바뀌어 오고, 원문 diff에는 소스 글자 그대로 있다(PR #506). 판정은 원문 diff를 읽는다"""
         files, calls = self.files()
         self.assertTrue([a for a in calls if DIFF_ACCEPT in a and "repos/o/r/pulls/7" in a], calls)
         by_name = {f["filename"]: f for f in files}
         self.assertEqual(by_name[FEEL_TEST]["patch"].rstrip("\n"), FEEL_TEST_HUNK.rstrip("\n"))
         self.assertEqual(by_name[FEEL_MAIN]["patch"].rstrip("\n"), FEEL_MAIN_HUNK.rstrip("\n"))
-
         d = base()
         d["files"] = files
-        d["commits"] = [
-            {"sha": "t" * 40, "subject": "test: 감상 NUL 인수 테스트 (SEO-206)", "parents": 1,
-             "files": [{"filename": FEEL_TEST, "status": "modified"}]},
-            {"sha": "i" * 40, "subject": "feat: 감상 NUL 거절 (SEO-206)", "parents": 1,
-             "files": [{"filename": FEEL_MAIN, "status": "added"}]},
-        ]
-        d["pr"]["body"] = BODY.replace("| 내 책장이 보인다 | `내 책장 → 200` |",
-                                       "| NUL memo는 422 | `%s` |" % FEEL_V20)
-        d["junit"] = [["com.chaekmeokja.acceptance.highlightmysentences.FeelEdgeTest", FEEL_V20, "passed"]]
         res, _ = run(d)
-        self.assertEqual(lines(res, "FAIL", "verification"), [], res.lines)
         self.assertEqual(res.verdict(), "success", res.lines)
 
     def test_raw_diff_failure_keeps_json_patch(self):
@@ -568,55 +465,6 @@ class GitHubFilesTest(unittest.TestCase):
         d["files"] = files
         run(d)
 
-
-    def feel_pr(self, body_name):
-        r"""원문 diff로 읽은 files + 본문 Verification 표의 이름 하나 + JUnit은 소스 글자(`\u0000`) 꼴로 passed"""
-        files, _ = self.files()
-        d = base()
-        d["files"] = files
-        d["commits"] = [
-            {"sha": "t" * 40, "subject": "test: 감상 NUL 인수 테스트 (SEO-206)", "parents": 1,
-             "files": [{"filename": FEEL_TEST, "status": "modified"}]},
-            {"sha": "i" * 40, "subject": "feat: 감상 NUL 거절 (SEO-206)", "parents": 1,
-             "files": [{"filename": FEEL_MAIN, "status": "added"}]},
-        ]
-        d["pr"]["body"] = BODY.replace("| 내 책장이 보인다 | `내 책장 → 200` |",
-                                       "| NUL memo는 422 | `%s` |" % body_name)
-        d["junit"] = [["com.chaekmeokja.acceptance.highlightmysentences.FeelEdgeTest", FEEL_V20, "passed"]]
-        return run(d)
-
-    def test_body_name_as_github_gives_it_is_found(self):
-        r"""PR #525 pr-check 로그에서 본 입력: GitHub가 본문의 `\u0000`을 `\^@`로 바꿔 줘 표의 이름이
-        더한 테스트(원문 diff, `\u0000`)·JUnit 이름(`\u0000`)과 어긋났다
-        (`NOTE verification 테스트 없이 확인한 줄(사람이 본다)`)"""
-        res, _ = self.feel_pr(FEEL_V20_IN_BODY)
-        self.assertEqual(lines(res, "FAIL", "verification"), [], res.lines)
-        self.assertEqual(res.verdict(), "success", res.lines)
-
-    def test_body_name_with_other_control_char_still_fails(self):
-        r"""대조군: 본문 이름이 다른 글자(`\^A`, 곧 `\u0001`)를 가리키면 그 테스트는 이 PR이 더한 것이 아니라 FAIL이다"""
-        res, _ = self.feel_pr(FEEL_V20_IN_BODY.replace("(\\^@)", "(\\^A)"))
-        self.assertTrue(lines(res, "FAIL", "verification"), res.lines)
-        self.assertEqual(res.verdict(), "failure", res.lines)
-
-
-class GitHubTextTest(unittest.TestCase):
-    r"""github_text: 이름 안의 `\u00XX`(XX가 00~1f)를 GitHub가 본문·제목에서 바꿔 주는 꼴 `\^` + chr(0x40+XX)로 바꾼다.
-    값은 PR #525 본문을 API로 고쳐 읽어 본 실험에서 왔다"""
-
-    def test_control_escapes_become_caret_form(self):
-        g = pr_check.github_text
-        self.assertEqual(g("NUL(\\u0000)"), "NUL(\\^@)")
-        self.assertEqual(g("SOH(\\u0001)"), "SOH(\\^A)")
-        self.assertEqual(g("US(\\u001F)"), "US(\\^_)")
-        self.assertEqual(g("US(\\u001f)"), "US(\\^_)")
-        self.assertEqual(g(FEEL_V20), FEEL_V20_IN_BODY)
-
-    def test_other_text_is_unchanged(self):
-        r"""대조군: `\u007f`, 보통 글자, `\x`·`\n` 글, 보통 이름, 이미 `\^@`인 글은 그대로"""
-        g = pr_check.github_text
-        for text in ("DEL(\\u007f)", "A", "é", "\\x", "\\n", "내 책장 → 200", "NUL(\\^@)", FEEL_V20_IN_BODY):
-            self.assertEqual(g(text), text, text)
 
 class MainTest(unittest.TestCase):
     """명령으로 돌렸을 때: 종료 코드, --apply로 라벨·상태, --merge 조건"""

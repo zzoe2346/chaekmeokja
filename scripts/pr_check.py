@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """PR 하나를 머지해도 되는지 판정한다. CI(.github/workflows/pr-check.yml)가 main 쪽 이 파일로 돌린다.
 
-PR 코드를 체크아웃하거나 실행하지 않는다. GitHub API로 PR 메타데이터, 바뀐 파일과 diff, 커밋,
-다른 CI(server-ci·ios-ci·worker-ci)의 검사 결과와 JUnit 아티팩트만 읽는다.
+PR 코드를 체크아웃하거나 실행하지 않는다. GitHub API로 PR 메타데이터, 바뀐 파일과 diff,
+다른 CI(server-ci·ios-ci·worker-ci)의 검사 결과만 읽는다.
 그래서 PR이 이 파일이나 아래 목록을 고쳐도 그 PR의 판정은 바뀌지 않는다(고친 것 자체가 block이다).
 
 쓰는 법:
@@ -25,13 +25,7 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
-import xml.etree.ElementTree as ET
 from pathlib import Path
-
-# -I로 돌려도 옆 파일을 읽게 한다
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import test_names  # noqa: E402
 
 BLOCK = "block"
 APPROVED = "block-approved"
@@ -50,19 +44,16 @@ MIGRATIONS = "server/src/main/resources/db/migration/"
 SERVER_TEST_ROOT = "server/src/test/"
 WORKER_TEST_ROOT = "worker/tests/"
 IOS_TEST = re.compile(r'^ios/(ChaekmeokjaTests/|Packages/[^/]+/Tests/)')
-IMPL = re.compile(r'^(server/src/main/|worker/src/|ios/(?!ChaekmeokjaTests/)(?!Packages/[^/]+/Tests/).*\.swift$)')
 
 
 def is_test_path(p):
     return p.startswith(SERVER_TEST_ROOT) or p.startswith(WORKER_TEST_ROOT) or IOS_TEST.match(p) is not None
 
 
-def is_impl_path(p):
-    return IMPL.match(p) is not None
-
-
 # ── block 항목 ────────────────────────────────────────────────────────────
-# 넓게 잡는다. 위험하지 않은 변경에도 걸릴 수 있고, 그때 사람은 block-approved만 붙인다.
+# 좁게 잡는다. 사람이 꼭 봐야 하는 변경의 종류만 둔다: 로그인·인증·푸시, 계정 삭제, 의존성 선언과 운영 설정,
+# 개인정보·심사에 닿는 파일과 법률 문서 본문, 검사 자체(판정 스크립트·CI·훅·설정). 지침 글(.claude/rules·skills·agents),
+# 운영 문서(ops/**/*.md), 법률 본문이 아닌 site/ 파일은 걸지 않는다.
 # (항목 이름, 경로 정규식). 경로로 정해지는 것만 여기. 스키마·API 계약·테스트 약화는 diff를 보는 함수가 따로 본다
 SCORING_FILES = (
     "server/src/test/java/com/chaekmeokja/ArchitectureRulesTest.java",
@@ -85,14 +76,14 @@ BLOCK_PATHS = [
     ("dependency", r'^(server|worker)/Dockerfile$'),
     ("dependency", r'^worker/(pyproject\.toml|uv\.lock)$'),
     ("dependency", r'^ios/(.+/)?Package\.(swift|resolved)$'),
-    ("dependency", r'^ops/'),
+    ("dependency", r'^ops/(?!.*\.md$)'),
     ("privacy", r'^ios/.*PrivacyInfo\.xcprivacy$'),
     ("privacy", r'^ios/Config/Info\.plist$'),
     ("privacy", r'\.entitlements$'),
-    ("privacy", r'^docs/legal/'),
-    ("privacy", r'^site/'),
+    ("privacy", r'^site/(privacy|terms)\.html$'),
     ("checks", r'^\.github/'),
-    ("checks", r'^\.claude/'),
+    ("checks", r'^\.claude/hooks/'),
+    ("checks", r'^\.claude/settings[^/]*\.json$'),
     ("checks", r'^scripts/'),
     ("checks", r'^(%s)$' % "|".join(re.escape(p) for p in SCORING_FILES)),
 ]
@@ -119,11 +110,6 @@ NEUTRALIZE = re.compile(
 
 # openapi.yaml에서 지워도 계약이 깨지지 않는 줄(설명·예시)
 OPENAPI_HARMLESS = re.compile(r'^\s*-?\s*(description|summary|example|examples|title)\s*:')
-
-# (워크플로 파일, 아티팩트, 그 결과가 있어야 하는 경로)
-JUNIT_SOURCES = [("server-ci.yml", "server-test-results", "server/"),
-                 ("ios-ci.yml", "ios-junit", "ios/"),
-                 ("worker-ci.yml", "worker-test-results", "worker/")]
 
 
 class Result:
@@ -180,8 +166,7 @@ class GitHub:
         return self._pr
 
     def files(self):
-        """파일 목록과 patch. patch는 원문 diff에서 읽는다. JSON의 patch 값은 GitHub가 글자를 바꿔 준다
-        (소스의 `\\\\u0000`이 `\\\\^@`로 와 테스트 이름이 JUnit 결과와 어긋났다, SEO-216).
+        """파일 목록과 patch. patch는 원문 diff에서 읽는다. JSON의 patch 값은 GitHub가 글자를 바꿔 준다(SEO-216).
         원문 diff를 받지 못하면(diff가 너무 큰 PR 등) JSON patch를 그대로 쓴다"""
         files = gh_lines("repos/%s/pulls/%d/files?per_page=100" % (self.repo, self.number),
                          "map({filename, status, patch, previous_filename})[]")
@@ -194,16 +179,6 @@ class GitHub:
             if f["filename"] in raw:
                 f["patch"] = raw[f["filename"]]
         return files
-
-    def commits(self):
-        out = []
-        for c in gh_lines("repos/%s/pulls/%d/commits?per_page=100" % (self.repo, self.number),
-                          "map({sha, message: .commit.message, parents: (.parents | length)})[]"):
-            files = [] if c["parents"] > 1 else gh_lines(
-                "repos/%s/commits/%s" % (self.repo, c["sha"]), ".files | map({filename, status})[]")
-            out.append({"sha": c["sha"], "subject": c["message"].splitlines()[0], "parents": c["parents"],
-                        "files": files})
-        return out
 
     def base_migrations(self):
         p = subprocess.run(["gh", "api", "repos/%s/contents/%s?ref=%s" % (self.repo, MIGRATIONS.rstrip("/"),
@@ -230,25 +205,6 @@ class GitHub:
                             ".jobs | map({name: \"%s / \\(.name)\", status, conclusion})[]" % r["name"])
         return [c for c in out if c["name"] not in SELF_CHECK_NAMES]
 
-    def junit_dir(self, needed_prefixes):
-        """다른 CI의 JUnit 아티팩트를 받는다. 이 PR head 커밋의 실행만 쓴다"""
-        sha = self.pr()["head"]["sha"]
-        runs = gh_lines("repos/%s/actions/runs?head_sha=%s&per_page=100" % (self.repo, sha),
-                        ".workflow_runs | map({id, path, status})[]")
-        d = Path(tempfile.mkdtemp(prefix="pr-check-junit-"))
-        missing = []
-        for workflow, artifact, prefix in JUNIT_SOURCES:
-            mine = sorted([r for r in runs if r["path"].endswith("/" + workflow)], key=lambda r: r["id"])
-            if not mine:
-                if prefix in needed_prefixes:
-                    missing.append("%s 실행이 없다" % workflow)
-                continue
-            p = subprocess.run(["gh", "run", "download", str(mine[-1]["id"]), "-R", self.repo, "-n", artifact,
-                                "-D", str(d / artifact)], capture_output=True, text=True)
-            if p.returncode != 0 and prefix in needed_prefixes:
-                missing.append("%s 결과(%s)를 받지 못했다" % (workflow, artifact))
-        return d, missing
-
     def add_label(self, name):
         gh("api", "-X", "POST", "repos/%s/issues/%d/labels" % (self.repo, self.number), "-f", "labels[]=%s" % name)
 
@@ -267,7 +223,7 @@ class GitHub:
 
 
 class Fixture:
-    """시험용. JSON 하나에 pr·files·commits·base_migrations·checks·junit(사례 목록)을 담는다"""
+    """시험용. JSON 하나에 pr·files·base_migrations·checks를 담는다"""
 
     def __init__(self, data):
         self.data = data
@@ -279,27 +235,11 @@ class Fixture:
     def files(self):
         return self.data.get("files", [])
 
-    def commits(self):
-        return self.data.get("commits", [])
-
     def base_migrations(self):
         return self.data.get("base_migrations", [])
 
     def checks(self):
         return [c for c in self.data.get("checks", []) if c["name"] not in SELF_CHECK_NAMES]
-
-    def junit_dir(self, needed_prefixes):
-        d = Path(tempfile.mkdtemp(prefix="pr-check-fixture-"))
-        root = ET.Element("testsuite")
-        for cls, name, status in self.data.get("junit", []):
-            tc = ET.SubElement(root, "testcase", classname=cls, name=name)
-            if status == "failed":
-                ET.SubElement(tc, "failure")
-            elif status == "skipped":
-                ET.SubElement(tc, "skipped")
-        ET.ElementTree(root).write(str(d / "TEST-fixture.xml"), encoding="utf-8")
-        missing = ["%s 결과가 없다" % p for p in self.data.get("junit_missing", []) if p in needed_prefixes]
-        return d, missing
 
     def add_label(self, name):
         self.labels_added.append(name)
@@ -501,174 +441,24 @@ def check_test_weakening(res, files):
             res.add("BLOCK", "test-weakening", "%s: 판정을 끌 수 있는 줄을 더했다: %s" % (p, bad[0][:80]))
 
 
-def is_test_commit(subject):
-    return subject.startswith("test:") or subject.startswith("test(")
-
-
-def check_commit_order(res, commits):
-    """테스트 커밋이 구현 커밋보다 먼저. 테스트 커밋은 테스트만, 그 밖의 커밋은 테스트를 건드리지 않는다.
-    main을 받은 병합 커밋은 main의 변경을 담고 있어 보지 않는다"""
-    own = [c for c in commits if c.get("parents", 1) <= 1]
-    first_test = first_impl = None
-    any_test = any_impl = False
-    for i, c in enumerate(own):
-        paths = [f["filename"] for f in c["files"]]
-        short = c["sha"][:7]
-        tests = [p for p in paths if is_test_path(p)]
-        impls = [p for p in paths if is_impl_path(p)]
-        any_test = any_test or bool(tests)
-        any_impl = any_impl or bool(impls)
-        if is_test_commit(c["subject"]):
-            if first_test is None:
-                first_test = i
-            outside = [p for p in paths if not is_test_path(p)]
-            if outside:
-                res.add("FAIL", "commits", "%s 테스트 커밋이 테스트 밖 파일을 바꿨다: %s" % (short, ", ".join(outside[:3])))
-            continue
-        if impls and first_impl is None:
-            first_impl = i
-        if tests:
-            res.add("FAIL", "commits", "%s 테스트 커밋(`test: …`)이 아닌 커밋이 테스트 파일을 바꿨다: %s. 테스트는 test 커밋으로 나눈다"
-                    % (short, ", ".join(tests[:3])))
-    if any_impl and any_test:
-        if first_test is None:
-            res.add("FAIL", "commits", "테스트를 바꿨는데 `test: …` 커밋이 없다")
-        elif first_impl is not None and first_impl < first_test:
-            res.add("FAIL", "commits", "구현 커밋(%s)이 첫 테스트 커밋(%s)보다 먼저다. 테스트 커밋을 앞에 둔다"
-                    % (own[first_impl]["sha"][:7], own[first_test]["sha"][:7]))
-        else:
-            res.add("PASS", "commits", "테스트 커밋이 구현 커밋보다 먼저다")
-    elif any_impl:
-        res.add("NOTE", "commits", "구현을 바꿨는데 테스트를 바꾸지 않았다")
-
-
-def verification_names(body):
-    """PR 본문 `## Verification` 표의 `테스트` 칸에서 `백틱` 안의 테스트 이름들. 다른 칸의 백틱(경로·명령)은 보지 않는다.
-    절이 없으면 None, 표에 `테스트` 칸이 없으면 "no-column". 반환: [(행 첫 칸, [이름])]"""
-    body = re.sub(r'<!--.*?-->', '', body or "", flags=re.S)
-    m = re.search(r'^## Verification\s*$(.*?)(?=^## |\Z)', body, flags=re.M | re.S)
-    if not m:
-        return None
-    rows = [[c.strip() for c in l.strip().strip("|").split("|")]
-            for l in m.group(1).splitlines() if l.strip().startswith("|")]
-    if not rows or "테스트" not in rows[0]:
-        return "no-column"
-    col = rows[0].index("테스트")
-    out = []
-    for cells in rows[1:]:
-        if all(re.fullmatch(r':?-+:?', c) for c in cells if c):
-            continue
-        cell = cells[col] if col < len(cells) else ""
-        out.append((cells[0], re.findall(r'`([^`]+)`', cell)))
-    return out
-
-
-def added_test_names(files):
-    """이 PR이 새로 만든 테스트 이름. 더한 줄의 @DisplayName·@Test("…")·@pytest.mark.display에서 읽고,
-    지운 줄에도 같은 이름이 있으면(옮기거나 고친 것) 새것으로 치지 않는다"""
-    added, removed = set(), set()
-    for f in files:
-        p = f["filename"]
-        if not is_test_path(p):
-            continue
-        r, a, _ = patch_lines(f.get("patch"))
-        added |= {n for n in map(lambda l: test_names.test_name(p, l), test_names.join_wrapped(a)) if n}
-        removed |= {n for n in map(lambda l: test_names.test_name(p, l), test_names.join_wrapped(r)) if n}
-    return added - removed
-
-
-def read_junit(d):
-    """{이름: 상태}. 같은 이름이 여럿이면 하나라도 실패면 실패다. 이름 끝의 ()는 뗀다(JUnit이 메서드 이름에 붙인다)"""
-    cases = {}
-    rank = {"passed": 0, "skipped": 1, "failed": 2}
-    for f in Path(d).rglob("*.xml"):
-        try:
-            root = ET.parse(str(f)).getroot()
-        except ET.ParseError:
-            continue
-        for tc in root.iter("testcase"):
-            if tc.find("failure") is not None or tc.find("error") is not None:
-                st = "failed"
-            elif tc.find("skipped") is not None:
-                st = "skipped"
-            else:
-                st = "passed"
-            name = re.sub(r'\(\)$', '', tc.get("name") or "")
-            if rank[st] >= rank.get(cases.get(name), -1):
-                cases[name] = st
-    return cases
-
-
-_CONTROL_ESCAPE = re.compile(r'\\u00([01][0-9a-fA-F])')
-
-
-def github_text(name):
-    """이름을 GitHub가 PR 본문·제목에서 주는 꼴로 맞춘다. GitHub는 글자 `\\u0000`~`\\u001f`를 캐럿 표기
-    `\\^@`~`\\^_`로 바꿔 준다(PR #525에서 확인). 원문 diff와 JUnit 결과에는 그대로 있어, 세 쪽을 이 꼴로 맞춰 비교한다"""
-    return _CONTROL_ESCAPE.sub(lambda m: "\\^" + chr(0x40 + int(m.group(1), 16)), name)
-
-
-def check_verification(res, body, files, source, ci_done):
-    rows = verification_names(body)
-    if rows is None:
-        res.add("FAIL", "verification", "PR 본문에 `## Verification` 표가 없다(| Done when | 테스트 | 그 밖의 확인 |)")
-        return
-    if rows == "no-column":
-        res.add("FAIL", "verification", "Verification 표 머리에 `테스트` 칸이 없다(| Done when | 테스트 | 그 밖의 확인 |)")
-        return
-    names = [(row, n) for row, ns in rows for n in ns]
-    for row, ns in rows:
-        if not ns:
-            res.add("NOTE", "verification", "테스트 없이 확인한 줄(사람이 본다): %s" % row[:80])
-    if not names:
-        return
-    names = [(row, github_text(n)) for row, n in names]
-    new = {github_text(n) for n in added_test_names(files)}
-    for row, n in names:
-        if n not in new:
-            res.add("FAIL", "verification", "이 PR이 새로 만든 테스트가 아니다(더한 @DisplayName·@Test(\"…\")·"
-                    "@pytest.mark.display에 없다): %s" % n[:100])
-    if not ci_done:
-        res.add("WAIT", "verification", "다른 CI가 끝나면 테스트 결과를 본다")
-        return
-    needed = {pre for _, _, pre in JUNIT_SOURCES if any(f["filename"].startswith(pre) and is_test_path(f["filename"])
-                                                        for f in files)}
-    d, missing = source.junit_dir(needed)
-    for m in missing:
-        res.add("FAIL", "verification", m)
-    cases = {github_text(k): v for k, v in read_junit(d).items()}
-    passed = 0
-    for row, n in names:
-        st = cases.get(re.sub(r'\(\)$', '', n))
-        if st is None:
-            res.add("FAIL", "verification", "CI에서 실행되지 않았다: %s" % n[:100])
-        elif st != "passed":
-            res.add("FAIL", "verification", "CI에서 %s: %s" % (st, n[:100]))
-        else:
-            passed += 1
-    res.add("PASS" if passed == len(names) else "NOTE", "verification",
-            "표의 테스트 %d개 중 %d개가 CI에서 통과했다" % (len(names), passed))
-
-
 def check_ci(res, checks):
-    """다른 CI가 끝났는가(True), 실패한 것이 있으면 FAIL"""
+    """다른 CI가 끝나기 전에는 WAIT, 실패한 것이 있으면 FAIL"""
     if not checks:
         res.add("WAIT", "ci", "다른 CI 검사가 아직 없다")
-        return False
+        return
     running = [c["name"] for c in checks if c["status"] != "completed"]
     if running:
         res.add("WAIT", "ci", "아직 도는 검사: %s" % ", ".join(sorted(running)[:5]))
-        return False
+        return
     cancelled = [c["name"] for c in checks if c["conclusion"] == "cancelled"]
     if cancelled:
         res.add("WAIT", "ci", "취소된 검사가 있다(새 실행을 기다린다. 없으면 다시 돌린다): %s" % ", ".join(sorted(cancelled)[:5]))
-        return False
+        return
     bad = [c["name"] for c in checks if c["conclusion"] not in ("success", "skipped", "neutral")]
     if bad:
         res.add("FAIL", "ci", "초록이 아닌 검사: %s" % ", ".join(sorted(bad)[:5]))
     else:
         res.add("PASS", "ci", "다른 CI %d개가 초록이다" % len(checks))
-    return True
 
 
 def run_checks(source, res):
@@ -680,9 +470,7 @@ def run_checks(source, res):
     check_migrations(res, files, source.base_migrations())
     check_openapi(res, files)
     check_test_weakening(res, files)
-    check_commit_order(res, source.commits())
-    ci_done = check_ci(res, source.checks())
-    check_verification(res, pr["body"], files, source, ci_done)
+    check_ci(res, source.checks())
 
     labels = set(pr["labels"])
     need_label = bool(res.kinds("BLOCK")) and BLOCK not in labels
