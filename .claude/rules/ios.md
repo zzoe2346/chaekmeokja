@@ -117,7 +117,7 @@ paths:
 
 ## 움직임
 
-화면과 디자인 시스템 부품은 곡선 이름이나 숫자를 쓰지 않는다. `MotionSourceTests`가 `Features/`와 `DesignSystem`(`DSMotion.swift` 빼고)에서 `withAnimation(`, `.animation(`, `.smooth`, `.snappy`, `.easeOut`, `.spring(` 직접 사용을 막는다. 곡선이 아닌 줄만 그 테스트의 `allowed`에, 아직 옮기지 않은 화면만 `pending`에 이유와 함께 둔다. `pending`은 줄기만 한다.
+화면과 디자인 시스템 부품은 곡선 이름이나 숫자를 쓰지 않는다. `MotionSourceTests`가 `Features/`와 `DesignSystem`(`DSMotion.swift` 빼고)에서 `withAnimation(`, `.animation(`, `.smooth`, `.snappy`, `.easeOut`, `.spring(` 직접 사용을 막는다. 곡선이 아닌 줄만 그 테스트의 `allowed`에 이유와 함께 둔다.
 
 | 무엇 | 쓸 것 |
 | --- | --- |
