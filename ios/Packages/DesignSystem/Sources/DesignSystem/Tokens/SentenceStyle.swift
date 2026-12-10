@@ -71,9 +71,9 @@ public enum PageSentenceSize {
 }
 
 extension View {
-    /// 한 장씩 보기 문장. 본명조, 크기는 글자 수로 고르고 글자 크기 설정을 따른다. 줄 간격은 크기의 절반.
+    /// 한 장씩 보기 문장. 본명조 SemiBold(얇아 보여 굵게), 크기는 글자 수로 고르고 글자 크기 설정을 따른다. 줄 간격은 크기의 절반.
     public func pageSentenceStyle(length: Int) -> some View {
         let size = PageSentenceSize.size(forLength: length)
-        return font(DSFont.serif(.regular, size: size, relativeTo: .body)).lineSpacing(size * 0.5)
+        return font(DSFont.serif(.semibold, size: size, relativeTo: .body)).lineSpacing(size * 0.5)
     }
 }

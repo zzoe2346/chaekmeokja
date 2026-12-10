@@ -20,7 +20,18 @@ public enum BookCoverPalette {
     /// 화면 모드와 대비 설정에 따라 바뀌는 색.
     public static func uiColor(at index: Int) -> UIColor {
         let number = ((index % count) + count) % count + 1
-        return UIColor(named: "book-cover-\(number)", in: .module, compatibleWith: nil) ?? .darkGray
+        let base = UIColor(named: "book-cover-\(number)", in: .module, compatibleWith: nil) ?? .darkGray
+        #if DEBUG
+            return UIColor { traits in
+                let resolved = base.resolvedColor(with: traits)
+                guard DSColorStage.current.floorsChroma else { return resolved }
+                var color = OKLCH(resolved)
+                color.c = max(color.c, 0.11)
+                return color.uiColor
+            }
+        #else
+            return base
+        #endif
     }
 
     public static func color(at index: Int) -> Color { Color(uiColor: uiColor(at: index)) }
@@ -31,9 +42,68 @@ public enum BookCoverPalette {
     public static func heroTint(at index: Int) -> Color {
         Color(
             uiColor: dynamic(index) { cover, isDark in
-                isDark ? mix(cover, toward: .black, amount: 0.6) : mix(cover, toward: .white, amount: 0.84)
+                isDark ? mix(cover, toward: .black, amount: 0.6) : lightHero(cover)
             })
     }
+
+    /// 홈 히어로·쇼츠 면·오늘의 문장 카드 바탕. 지금은 `heroTint` 단색이고, Debug 시험 4단계에서는
+    /// 같은 책 색에서 색상과 밝기를 조금씩 비튼 세 색의 `MeshGradient`다.
+    @ViewBuilder
+    public static func heroBackground(at index: Int) -> some View {
+        #if DEBUG
+            if DSColorStage.current.usesMesh {
+                // 바탕(bg)과 섞이지 않게 가장 밝은 곳도 바탕보다 한 단계 진하게 둔다.
+                let base = heroVariant(at: index, hueShift: 0, lightness: 0.885, chromaScale: 1.2)
+                let warm = heroVariant(at: index, hueShift: 28, lightness: 0.915, chromaScale: 1.1)
+                let deep = heroVariant(at: index, hueShift: -22, lightness: 0.84, chromaScale: 1.4)
+                MeshGradient(
+                    width: 3, height: 3,
+                    points: [
+                        [0, 0], [0.5, 0], [1, 0],
+                        [0, 0.5], [0.62, 0.42], [1, 0.5],
+                        [0, 1], [0.5, 1], [1, 1],
+                    ],
+                    colors: [
+                        warm, warm, base,
+                        warm, base, base,
+                        base, deep, deep,
+                    ])
+            } else {
+                heroTint(at: index)
+            }
+        #else
+            heroTint(at: index)
+        #endif
+    }
+
+    /// 라이트 큰 면. 지금은 흰색 쪽으로 84% RGB 섞기다. Debug 시험 1단계부터는 OKLCH에서 밝기만 올리고 채도는 지킨다.
+    private static func lightHero(_ cover: UIColor) -> UIColor {
+        #if DEBUG
+            if DSColorStage.current.usesOKLCHMix {
+                var color = OKLCH(cover)
+                color.l = 0.935
+                return color.uiColor
+            }
+        #endif
+        return mix(cover, toward: .white, amount: 0.84)
+    }
+
+    #if DEBUG
+        /// 메시 그라데이션의 곁 색. 다크는 `heroTint`와 같다.
+        private static func heroVariant(at index: Int, hueShift: Double, lightness: Double, chromaScale: Double)
+            -> Color
+        {
+            Color(
+                uiColor: dynamic(index) { cover, isDark in
+                    guard !isDark else { return mix(cover, toward: .black, amount: 0.6) }
+                    var color = OKLCH(cover)
+                    color.l = lightness
+                    color.h += hueShift
+                    color.c *= chromaScale
+                    return color.uiColor
+                })
+        }
+    #endif
 
     /// 히어로 바탕 위 글자(책 제목, 앱 이름). 라이트는 표지 색을 45%로 어둡게, 다크는 흰색 쪽으로 88%.
     public static func heroInk(at index: Int) -> Color {
