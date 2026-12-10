@@ -445,6 +445,9 @@
                     cells: [
                         Cell("글만") { DSNotice("저장했어요") },
                         Cell("아이콘") { DSNotice("서랍에 넣었어요", systemImage: "tray.and.arrow.down") },
+                        Cell("실패") {
+                            DSNotice("설정을 바꾸지 못했어요", systemImage: DSNoticeTone.failure.defaultSystemImage)
+                        },
                     ]
                 ),
                 Section(
