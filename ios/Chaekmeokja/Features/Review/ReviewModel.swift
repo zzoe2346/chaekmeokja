@@ -152,6 +152,9 @@ final class ReviewModel {
 
     private var selections: [String: PhotoSelection] = [:]
     private var pendingUploads = 0
+    /// 마지막으로 목록을 받을 때 이 기기에서 올라가던 사진 수. 그 뒤 하나라도 다 올라가면 목록을 다시 받는다.
+    /// 올라가던 사진은 서버가 `registered`로 주고 `pollAfterMs`도 주지 않아, 다시 받지 않으면 "아직 올라오지 않았어요"에 머문다.
+    private var uploadsAtFetch = 0
     /// 띠 끝의 올리는 중 칸 수. 다시 찍어 올리는 사진은 제자리 칸이 올리는 중이라 빼고 센다.
     private var tailUploads = 0
     /// 다 읽음·못 읽음 상태일 때 화면에 띄운 사진. 열 때와 "다음 사진"이 아직 안 본 사진을 먼저 고른다.
@@ -213,6 +216,25 @@ final class ReviewModel {
     /// 찍을 때 고른 문장(photoId → 범위). 처음 고르기를 만들 때 서버 draft가 없으면 이 값으로 미리 고른다.
     private var capturePicks: [String: [ReviewRange]] = [:]
 
+    /// 스캔에서 연 문장 고르기. 문장 고르기를 미루지 않으므로 ✕는 고른 데까지 남기고 닫는다.
+    enum ScanMode: Equatable {
+        /// 책을 골라 찍었다. 마치면 결산.
+        case book
+        /// 서랍에 찍었다. 책 없이 고르고, 마치면 고른 문장을 지닌 채 서랍에 넣는다.
+        case drawer
+        /// 서랍에서 책을 정했다. 서랍에 넣을 때 고른 문장이 있으면 열자마자 마친다.
+        case drawerBookChosen
+    }
+
+    /// nil이면 독서 세션의 되짚어 보기.
+    let scanMode: ScanMode?
+    /// 서랍 묶음의 문장 고르기를 마쳤다(고른 문장은 임시 저장에 있다).
+    private let onKeptInDrawer: @MainActor (_ sessionId: String) -> Void
+    /// 스캔에서 ✕를 눌렀을 때의 "고른 문장까지 남기고 닫을까요?".
+    var showsScanCloseConfirm = false
+    /// 서랍에서 책을 정한 뒤 바로 마치기를 이미 해 봤다. 실패하면 화면에 머물고 다시 하지 않는다.
+    private var triedChosenComplete = false
+
     init(
         sessionId: String,
         reviewAPI: any ReviewAPI,
@@ -233,8 +255,12 @@ final class ReviewModel {
         saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in },
         revealStep: Duration = .milliseconds(350),
         recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI(),
-        focusPhotoId: String? = nil
+        focusPhotoId: String? = nil,
+        scanMode: ScanMode? = nil,
+        onKeptInDrawer: @escaping @MainActor (_ sessionId: String) -> Void = { _ in }
     ) {
+        self.scanMode = scanMode
+        self.onKeptInDrawer = onKeptInDrawer
         self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
@@ -353,7 +379,8 @@ final class ReviewModel {
     var nextButtonText: String {
         // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
         // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다(QA13-13).
-        isLastStep ? String(localized: .reviewFinish) : String(localized: .reviewNextPhoto)
+        guard isLastStep else { return String(localized: .reviewNextPhoto) }
+        return scanMode == .drawer ? String(localized: .reviewKeepInDrawer) : String(localized: .reviewFinish)
     }
 
     /// 갈 다음 사진이 없어 주 버튼이 "마치기"인지.
@@ -469,6 +496,20 @@ final class ReviewModel {
         await fetch(conditional: false)
         // 다시 찍어 올리는 사진은 목록을 받은 뒤에야 자리를 안다. 띠가 처음부터 그 자리를 올리는 중으로 보이게.
         await refreshUploads(allowRefetch: false)
+        await completeChosenDrawerIfPicked()
+    }
+
+    /// 서랍에서 책을 정해 열었다. 서랍에 넣을 때 고른 문장이 있으면 한 번 바로 마친다(결산으로).
+    /// 고른 문장이 없는 묶음(문장 고르기 전에 넣은 묶음)은 여기서 고른다.
+    private func completeChosenDrawerIfPicked() async {
+        guard scanMode == .drawerBookChosen, !triedChosenComplete, canComplete else { return }
+        let picked = photos.contains { photo in
+            guard let draft = photo.draft else { return false }
+            return !draft.selections.isEmpty || !draft.manualTexts.isEmpty
+        }
+        guard picked else { return }
+        triedChosenComplete = true
+        await complete()
     }
 
     func retry() async {
@@ -535,6 +576,8 @@ final class ReviewModel {
         pendingUploads = pending
         tailUploads = max(pending - replacingPending, 0)
         replacements = found
+        // 받은 뒤 올라간 사진이 있으면 서버에서 그 사진이 `registered`를 지났다. pollAfterMs가 없어도 다시 받는다.
+        if pending < uploadsAtFetch { refetch = true }
         // 다 올라갔으면 pollAfterMs가 없어도 목록을 한 번 받아 새 사진으로 바꾼다.
         if refetch, loadState == .loaded { await fetch(conditional: false) }
     }
@@ -584,6 +627,7 @@ final class ReviewModel {
     }
 
     private func fetchOnce(conditional: Bool) async {
+        uploadsAtFetch = pendingUploads
         isFetching = true
         defer { isFetching = false }
         do {
@@ -1057,6 +1101,10 @@ final class ReviewModel {
 
     func closeReview() async {
         guard !isSaving, !isCompleting else { return }
+        if scanMode != nil {
+            showsScanCloseConfirm = true
+            return
+        }
         switch await saveCurrent() {
         case .saved:
             showsCloseWithoutSaving = false
@@ -1075,12 +1123,33 @@ final class ReviewModel {
         onClose()
     }
 
+    /// 스캔 ✕의 "남기고 닫기". 고른 데까지 마친다. 아직 올라가거나 읽는 중인 사진이 있어 마칠 수 없으면,
+    /// 지금 사진을 저장하고 닫는다(서랍 묶음은 서랍으로, 책 세션은 이어서 하기로 남는다).
+    func confirmScanClose() async {
+        showsScanCloseConfirm = false
+        guard !canComplete else {
+            await complete()
+            return
+        }
+        guard await saveCurrent() == .saved else { return }
+        if scanMode == .drawer {
+            onKeptInDrawer(sessionId)
+        } else {
+            onClose()
+        }
+    }
+
     func complete() async {
         guard canComplete else { return }
         isCompleting = true
         defer { isCompleting = false }
         let saved = await saveCurrentWhileCompleting()
         guard saved, await savePickedPhotos() else { return }
+        if scanMode == .drawer {
+            // 책이 없어 문장을 만들지 않는다. 고른 것은 임시 저장에 두고 서랍에서 책을 기다린다.
+            onKeptInDrawer(sessionId)
+            return
+        }
         let key = await uploadQueue?.completeKey(sessionId: sessionId) ?? UUID().uuidString.lowercased()
         do {
             let completion = try await saveAPI.finishReview(sessionId: sessionId, idempotencyKey: key)
@@ -1095,6 +1164,9 @@ final class ReviewModel {
             message = ErrorText.message(for: error)
         } catch  where [.reviewNotReady, .invalidState].contains(ServerErrorCode(error)) {
             await fetch(conditional: false)
+        } catch  where ServerErrorCode(error) == .sessionNoBook {
+            // 책 없는 세션(서랍 묶음)이다. 앱을 다시 켜 스캔 표시를 잃었어도 서랍에 넣는다.
+            onKeptInDrawer(sessionId)
         } catch  where ServerErrorCode(error) == .sessionClosed {
             // 다른 기기에서 마쳤다. 이 세션 키는 더 쓰지 않는다.
             await uploadQueue?.clearCompleteKey(sessionId: sessionId)

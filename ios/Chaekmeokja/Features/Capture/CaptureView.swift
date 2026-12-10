@@ -147,7 +147,7 @@ struct CaptureView: View {
             .controlSize(.large)
             .accessibilityLabel(String(localized: .captureClose))
             VStack(spacing: DSSpacing.s1) {
-                if let title = scan?.targetTitle ?? model.bookTitle {
+                if let title = scan.map(\.targetTitle) ?? model.bookTitle {
                     Text(title)
                         .dsTextStyle(.body)
                         .fontWeight(.semibold)

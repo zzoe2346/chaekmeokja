@@ -397,6 +397,15 @@ final class AppModel {
     private(set) var scan: ScanModel?
     /// 스캔 화면이 다 닫히면 띄울 되짚어 보기. 두 전체 화면이 겹쳐 움직이지 않게 한다.
     @ObservationIgnored private var sessionAfterScan: SessionRoute?
+    /// 스캔에서 연 문장 고르기(세션 ID별). 없으면 독서 세션의 되짚어 보기.
+    @ObservationIgnored private(set) var scanReviewModes: [String: ReviewModel.ScanMode] = [:]
+
+    /// 서랍 묶음의 문장 고르기를 마쳤다. 세션 화면을 닫고 서랍을 다시 받는다.
+    func keptInDrawer(sessionId: String) {
+        scanReviewModes[sessionId] = nil
+        closeSession(notice: String(localized: .scanKeptInDrawer))
+        Task { await drawer.didDefer(sessionId: sessionId) }
+    }
 
     /// 스캔 버튼. 세션 화면이나 다른 스캔이 떠 있으면 무시한다.
     /// - Parameters:
@@ -423,8 +432,22 @@ final class AppModel {
                     photoSink: { [weak scan] photo in scan?.add(photo) }
                 )
             },
-            makeBookPicker: { [unowned self] scan in
-                // [다른 책]: 고르기만 한다. 세션은 "완료" 때 고른 곳으로 만든다.
+            sessionAPI: sessionReadingAPI,
+            uploadQueue: uploadQueue,
+            config: { [weak self] in self?.config },
+            triggerUploads: { [weak self] in self?.triggerUploads() },
+            onCancel: { [weak self] in self?.closeScan(then: nil) },
+            onFinished: { [weak self] id in
+                self?.scanReviewModes[id] = .book
+                self?.closeScan(then: .review(sessionId: id))
+            },
+            drawerAPI: drawerAPI,
+            onDrawerFinished: { [weak self] id in
+                self?.scanReviewModes[id] = .drawer
+                self?.closeScan(then: .review(sessionId: id))
+            },
+            makeOtherBookPicker: { [unowned self] scan in
+                // 띠의 [다른 책]: 고르기만 한다. 세션은 "완료" 때 만든다.
                 BookPickerModel(
                     store: dataStore,
                     sessionStartAPI: NoSessionStartAPI(),
@@ -446,20 +469,7 @@ final class AppModel {
             loadRecentBooks: { [unowned self] limit in
                 (try? await dataStore.loadBooks(status: .reading, cursor: nil, limit: limit))?.items ?? []
             },
-            book: { [unowned self] id in dataStore.book(id: id) },
-            sessionAPI: sessionReadingAPI,
-            uploadQueue: uploadQueue,
-            config: { [weak self] in self?.config },
-            triggerUploads: { [weak self] in self?.triggerUploads() },
-            onCancel: { [weak self] in self?.closeScan(then: nil) },
-            onFinished: { [weak self] id in
-                self?.closeScan(then: .review(sessionId: id))
-            },
-            drawerAPI: drawerAPI,
-            onDeferred: { [weak self] id in
-                self?.closeScan(then: nil)
-                Task { await self?.drawer.didDefer(sessionId: id) }
-            }
+            book: { [unowned self] id in dataStore.book(id: id) }
         )
     }
 
@@ -477,6 +487,8 @@ final class AppModel {
                 )
             },
             openReview: { [weak self] id in
+                // 서랍에서 책을 정했다. 고른 문장이 있으면 문장 고르기가 바로 마친다.
+                self?.scanReviewModes[id] = .drawerBookChosen
                 self?.presentSession(.review(sessionId: id))
             },
             waitForRegistration: { [weak self] id in

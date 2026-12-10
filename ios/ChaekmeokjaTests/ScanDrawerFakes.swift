@@ -112,7 +112,8 @@ final class ScanHarness {
     let sessionAPI: FakeSessionReadingAPI
     private(set) var model: ScanModel!
     private(set) var finished: [String] = []
-    private(set) var deferredCount = 0
+    /// 서랍 묶음에 넣고 책 없이 문장 고르기로 간 세션.
+    private(set) var drawerFinished: [String] = []
     private(set) var cancelCount = 0
     /// 최근 읽는 책(서버 순서). 띠는 앞에서 3권만 받는다.
     var recentBooks: [Book] = (1...4).map { ScanDrawerFixtures.book("bk_\($0)") }
@@ -148,7 +149,16 @@ final class ScanHarness {
                     photoSink: { [weak scan] photo in scan?.add(photo) }
                 )
             },
-            makeBookPicker: { scan in
+            sessionAPI: sessionAPI,
+            uploadQueue: queue,
+            config: { nil },
+            triggerUploads: {},
+            now: { UploadQueueFixtures.now },
+            onCancel: { [unowned self] in cancelCount += 1 },
+            onFinished: { [unowned self] id in finished.append(id) },
+            drawerAPI: drawerAPI,
+            onDrawerFinished: { [unowned self] id in drawerFinished.append(id) },
+            makeOtherBookPicker: { scan in
                 BookPickerModel(
                     store: DataStore(booksAPI: FakeBookListAPI()),
                     sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_book")),
@@ -160,16 +170,7 @@ final class ScanHarness {
                 recentCalls += 1
                 return Array(recentBooks.prefix(limit))
             },
-            book: { [unowned self] id in knownBooks.first { $0.id == id } },
-            sessionAPI: sessionAPI,
-            uploadQueue: queue,
-            config: { nil },
-            triggerUploads: {},
-            now: { UploadQueueFixtures.now },
-            onCancel: { [unowned self] in cancelCount += 1 },
-            onFinished: { [unowned self] id in finished.append(id) },
-            drawerAPI: drawerAPI,
-            onDeferred: { [unowned self] _ in deferredCount += 1 }
+            book: { [unowned self] id in knownBooks.first { $0.id == id } }
         )
     }
 

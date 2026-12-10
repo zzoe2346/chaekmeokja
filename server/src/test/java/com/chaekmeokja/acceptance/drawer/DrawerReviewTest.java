@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 책 없는 세션의 되짚어 보기. 조회·사진 등록·분석은 되고, 문장을 남기는 임시 저장·완료는 책을 고른 뒤에만 된다.
+ * 책 없는 세션의 되짚어 보기. 조회·사진 등록·분석·임시 저장은 되고, 문장을 남기는 완료는 책을 고른 뒤에만 된다.
  */
 class DrawerReviewTest extends AcceptanceTest {
 
@@ -23,7 +23,7 @@ class DrawerReviewTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("책 없는 reviewing 세션(분석 끝난 사진 1장): GET review 200, 임시 저장·완료 → 409 SESSION_NO_BOOK, 문장 행 0, status reviewing 그대로 / 책을 고른 뒤 → 임시 저장 200, 완료 200, 문장 행의 책은 고른 책")
+	@DisplayName("책 없는 reviewing 세션(분석 끝난 사진 1장): GET review 200, 임시 저장 200, 완료 → 409 SESSION_NO_BOOK, 문장 행 0, status reviewing 그대로 / 책을 고른 뒤 → 다시 저장하지 않고 완료 200, 문장 행의 책은 고른 책")
 	void sentencesNeedBook() {
 		TestUser user = signUp();
 		DrawerRows rows = new DrawerRows(dataSource);
@@ -33,7 +33,7 @@ class DrawerReviewTest extends AcceptanceTest {
 		new WorkerResults(dataSource).standardPhoto(photoId);
 
 		expectJson(DrawerRequests.review(user, sessionId), 200);
-		expectError(DrawerRequests.draft(user, sessionId, photoId, 0, 0), 409, "SESSION_NO_BOOK");
+		expectJson(DrawerRequests.draft(user, sessionId, photoId, 0, 0), 200);
 		expectError(DrawerRequests.complete(user, sessionId), 409, "SESSION_NO_BOOK");
 		assertThat(rows.highlightCount(sessionId)).isZero();
 		assertThat(expectJson(DrawerRequests.get(user.api(), sessionId), 200).get("status").asString())
@@ -41,7 +41,6 @@ class DrawerReviewTest extends AcceptanceTest {
 
 		String bookId = DrawerRequests.addBook(user, "나중에 고른 책");
 		expectJson(DrawerRequests.chooseBook(user, sessionId, bookId), 200);
-		expectJson(DrawerRequests.draft(user, sessionId, photoId, 0, 0), 200);
 		expectJson(DrawerRequests.complete(user, sessionId), 200);
 
 		assertThat(rows.highlightBookIds(sessionId)).isNotEmpty().containsOnly(bookId);

@@ -39,6 +39,15 @@ struct ReviewView: View {
                 }
         }
         .interactiveDismissDisabled()
+        .confirmationDialog(
+            String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
+            Button(String(localized: .reviewScanCloseConfirm)) { Task { await model.confirmScanClose() } }
+        } message: {
+            Text(.reviewScanCloseMessage)
+        }
         .task { await model.onAppear() }
         .task {
             // pollAfterMs 간격 다시 부르기. 모델이 시각을 보고 고른다.

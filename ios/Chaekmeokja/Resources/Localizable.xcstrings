@@ -4126,6 +4126,17 @@
         }
       }
     },
+    "review.keepInDrawer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣기"
+          }
+        }
+      }
+    },
     "review.keySentencesTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4390,6 +4401,50 @@
         }
       }
     },
+    "review.scanClose.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남기고 닫기"
+          }
+        }
+      }
+    },
+    "review.scanClose.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 고르기"
+          }
+        }
+      }
+    },
+    "review.scanClose.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르지 않은 쪽의 문장은 남기지 않아요"
+          }
+        }
+      }
+    },
+    "review.scanClose.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 문장까지 남기고 닫을까요?"
+          }
+        }
+      }
+    },
     "review.skip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4606,6 +4661,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "나중에 고르기"
+          }
+        }
+      }
+    },
+    "scan.keptInDrawer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣었어요"
           }
         }
       }

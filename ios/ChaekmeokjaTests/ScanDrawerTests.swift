@@ -18,21 +18,20 @@ struct ScanDrawerTests {
         #expect(harness.model.stripBooks.map(\.id) == ["bk_1", "bk_2", "bk_3"])
     }
 
-    @Test("서랍인 채로 2장 찍고 완료 → 시트 없이 책 없는 세션 하나에 2장을 넣고 끝낸 뒤 onDeferred. 대조군: 한 장도 없이 닫으면 세션 없이 닫는다")
-    func doneWithDrawerDefers() async {
+    @Test("서랍인 채로 2장 찍고 완료 → 책 없는 세션 하나에 2장을 넣고 끝낸 뒤 onDrawerFinished(문장 고르기로). 대조군: 한 장도 없이 닫으면 세션 없이 닫는다")
+    func doneWithDrawerGoesToSelection() async {
         let harness = ScanHarness()
         defer { harness.tearDown() }
         harness.model.add(ScanDrawerFixtures.photo())
         harness.model.add(ScanDrawerFixtures.photo())
         harness.model.captureClosed()
-        #expect(!harness.model.isBookPickerPresented)
         await harness.model.finishTask?.value
 
         #expect(harness.drawerAPI.startCount == 1)
         #expect(harness.drawerAPI.scanStarts.isEmpty)
         #expect(await harness.queue.pendingCount(sessionId: "ses_drawer") == 2)
         #expect(harness.sessionAPI.endCalls.map(\.id) == ["ses_drawer"])
-        #expect(harness.deferredCount == 1)
+        #expect(harness.drawerFinished == ["ses_drawer"])
         #expect(harness.finished.isEmpty)
 
         let empty = ScanHarness()
@@ -53,7 +52,6 @@ struct ScanDrawerTests {
         harness.model.add(ScanDrawerFixtures.photo())
         #expect(harness.model.targetTitle == "책 bk_2에 넣기")
         harness.model.captureClosed()
-        #expect(!harness.model.isBookPickerPresented)
         await harness.model.finishTask?.value
 
         #expect(harness.drawerAPI.scanStarts == ["bk_2"])
@@ -61,34 +59,36 @@ struct ScanDrawerTests {
         #expect(await harness.queue.pendingCount(sessionId: "ses_scan") == 2)
         #expect(harness.sessionAPI.endCalls.map(\.id) == ["ses_scan"])
         #expect(harness.finished == ["ses_scan"])
-        #expect(harness.deferredCount == 0)
+        #expect(harness.drawerFinished.isEmpty)
     }
 
-    @Test("책을 골랐다가 서랍으로 되돌리면 완료 때 서랍에 넣는다")
-    func switchingBackToDrawerDefers() async {
+    @Test("책을 골랐다가 서랍으로 되돌리면 완료 때 서랍 묶음에 넣는다. 고른 칸을 다시 눌러도 그대로")
+    func switchingBackToDrawer() async {
         let harness = ScanHarness()
         defer { harness.tearDown() }
         harness.model.add(ScanDrawerFixtures.photo())
         harness.model.select(.book(id: "bk_1"))
         harness.model.select(.drawer)
+        harness.model.select(.drawer)
+        #expect(harness.model.target == .drawer)
         harness.model.captureClosed()
         await harness.model.finishTask?.value
         #expect(harness.drawerAPI.scanStarts.isEmpty)
-        #expect(harness.deferredCount == 1)
+        #expect(harness.drawerFinished == ["ses_drawer"])
     }
 
-    @Test("[다른 책] → 책 고르기 시트, bk_9를 누르면 세션 없이 시트가 닫히고 bk_9가 띠 앞에 들어가 골라진다. 대조군: 고르지 않고 닫으면 그대로")
+    @Test("[다른 책] → 시트, bk_9를 누르면 세션 없이 시트가 닫히고 bk_9가 띠 앞에 들어가 골라진다. 대조군: 고르지 않고 닫으면 그대로")
     func otherBookPicksIntoStrip() async {
         let harness = ScanHarness()
         defer { harness.tearDown() }
         await harness.model.loadStrip()
         harness.model.openOtherBook()
-        #expect(harness.model.isBookPickerPresented)
-        let picker = harness.model.bookPicker
+        #expect(harness.model.isOtherBookPresented)
+        let picker = harness.model.otherBookPicker
         #expect(picker?.onDefer == nil)
         await picker?.start(bookId: "bk_9")
-        #expect(!harness.model.isBookPickerPresented)
-        await harness.model.bookPickerDidDismiss()
+        #expect(!harness.model.isOtherBookPresented)
+        await harness.model.otherBookDidDismiss()
 
         #expect(harness.drawerAPI.scanStarts.isEmpty)
         #expect(harness.model.target == .book(id: "bk_9"))
@@ -96,8 +96,8 @@ struct ScanDrawerTests {
         #expect(harness.model.targetTitle == "책 bk_9에 넣기")
 
         harness.model.openOtherBook()
-        harness.model.isBookPickerPresented = false
-        await harness.model.bookPickerDidDismiss()
+        harness.model.isOtherBookPresented = false
+        await harness.model.otherBookDidDismiss()
         #expect(harness.model.target == .book(id: "bk_9"))
         #expect(harness.model.stripBooks.map(\.id) == ["bk_9", "bk_1", "bk_2"])
     }
@@ -108,14 +108,14 @@ struct ScanDrawerTests {
         defer { harness.tearDown() }
         await harness.model.loadStrip()
         harness.model.openOtherBook()
-        await harness.model.bookPicker?.start(bookId: "bk_3")
-        await harness.model.bookPickerDidDismiss()
+        await harness.model.otherBookPicker?.start(bookId: "bk_3")
+        await harness.model.otherBookDidDismiss()
         #expect(harness.model.stripBooks.map(\.id) == ["bk_1", "bk_2", "bk_3"])
         #expect(harness.model.target == .book(id: "bk_3"))
     }
 
     @Test("서랍 묶음 만들기가 실패하면 문구를 보이고 사진을 지니고 있다. 다시 하면 묶음 하나만 만든다")
-    func deferFailureKeepsPhotos() async {
+    func drawerStartFailureKeepsPhotos() async {
         let drawerAPI = FakeDrawerAPI(startResult: .failure(.server(status: 500, code: "INTERNAL", message: "")))
         let harness = ScanHarness(drawerAPI: drawerAPI)
         defer { harness.tearDown() }
@@ -125,7 +125,7 @@ struct ScanDrawerTests {
 
         #expect(harness.model.message != nil)
         #expect(harness.model.photoCount == 1)
-        #expect(harness.deferredCount == 0)
+        #expect(harness.drawerFinished.isEmpty)
     }
 
     // MARK: 서랍
