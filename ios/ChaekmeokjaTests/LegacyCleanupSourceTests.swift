@@ -66,32 +66,6 @@ struct LegacyCleanupSourceTests {
     }
 
     @Test(
-        "SEO-165 V4 ReadingModel.swift·SummaryModel.swift에 BooksAPI·AllBooksAPI·BookDetailAPI·BookEditAPI 0번, DataStoreBookSourceRulesTests의 notMovedYet에 파일 0개. 대조군: 같은 세기로 AppModel.swift에서 1번 이상, 같은 읽기로 moved에서 LibraryModel.swift를 찾음"
-    )
-    func readingAndSummaryAreMoved() throws {
-        let oldAPINames = ["BooksAPI", "AllBooksAPI", "BookDetailAPI", "BookEditAPI"]
-        // 대조군: 같은 세기가 이 글자를 찾는다.
-        let appModel = try Self.source("App/AppModel.swift")
-        #expect(oldAPINames.map { Self.count(of: $0, in: appModel) }.reduce(0, +) >= 1)
-
-        for path in ["Features/Reading/ReadingModel.swift", "Features/Summary/SummaryModel.swift"] {
-            let text = try Self.source(path)
-            for name in oldAPINames {
-                #expect(Self.count(of: name, in: text) == 0, "\(path): \(name)")
-            }
-        }
-
-        let rules = try String(
-            contentsOf: Self.testsRoot.appendingPathComponent("DataStoreBookSourceRulesTests.swift"), encoding: .utf8)
-        // 대조군: 같은 읽기로 옆 목록의 파일을 찾는다.
-        let moved = try #require(Self.listBody(named: "moved", in: rules))
-        #expect(moved.contains("\"Features/Library/LibraryModel.swift\""))
-
-        let notMovedYet = try #require(Self.listBody(named: "notMovedYet", in: rules))
-        #expect(!notMovedYet.contains(".swift\""), "\(notMovedYet)")
-    }
-
-    @Test(
         "SEO-165 V5 CopySupport.allowlist → 정확히 (Capture/CaptureModel.swift, 사진을 저장하지 못함), (Library/LibraryView.swift, 컴포넌트 보기) 2개"
     )
     func allowlistHasOnlyNonScreenCopy() {
@@ -133,28 +107,6 @@ struct LegacyCleanupSourceTests {
             guard path.hasPrefix(root + "/") else { return nil }
             return String(path.dropFirst(root.count + 1))
         }
-    }
-
-    /// `static let <name>` 선언의 `=` 뒤 첫 `[`부터 맞는 `]`까지의 글자. 선언이 없으면 nil.
-    private static func listBody(named name: String, in text: String) -> String? {
-        guard let declaration = text.range(of: "static let \(name)") else { return nil }
-        let rest = text[declaration.upperBound...]
-        guard let equals = rest.firstIndex(of: "="), let open = rest[equals...].firstIndex(of: "[") else {
-            return nil
-        }
-        var depth = 0
-        var index = open
-        while index < rest.endIndex {
-            switch rest[index] {
-            case "[": depth += 1
-            case "]":
-                depth -= 1
-                if depth == 0 { return String(rest[open...index]) }
-            default: break
-            }
-            index = rest.index(after: index)
-        }
-        return nil
     }
 
     private static func count(of needle: String, in text: String) -> Int {

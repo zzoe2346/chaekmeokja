@@ -1,6 +1,6 @@
 import Foundation
 
-/// SEO-172 테스트(`DesignSystemAdoptionSourceTests`, `DesignSystemCopySourceTests`)가 같이 쓰는 소스 읽기 도우미.
+/// 소스 글자 테스트(`DesignSystemCopySourceTests` 등)가 같이 쓰는 소스 읽기 도우미.
 /// 앱과 DesignSystem 소스를 디스크에서 읽는다(시뮬레이터는 Mac의 파일을 볼 수 있다).
 enum DSSource {
     // MARK: - 경로
