@@ -31,6 +31,9 @@ struct MySentencesView: View {
                     // 부른 쪽 스택(서재 등)이 S13 목적지와 `openHighlight`를 갖는다.
                     screen(model, open: openInParent)
                 }
+            } else if bookId == nil {
+                // 문장 탭은 모델이 생기기 전에도 쇼츠 모양으로 기다린다.
+                ShortsLoadingPage(paletteIndex: MySentencesModel.savedPaletteIndex(.standard))
             } else {
                 DSLoadingState()
                     .background(DSColor.bg)
@@ -81,6 +84,8 @@ private struct MySentencesContent: View {
     @State private var isCollectionShown = false
     /// 모아 보기 시트의 검색창이 열렸는지.
     @State private var isSearchActive = false
+    /// 마지막으로 본 `model.listResetNumber`. 바뀌었으면 사람이 책·순서·검색어를 바꾼 것이라 첫 장부터.
+    @State private var seenResetNumber = 0
     /// 모아 보기를 열 때 보던 장. 검색이 쇼츠 줄을 바꾸니, 닫고 다시 받으면 이 장으로 돌아간다.
     @State private var returnPageId: String?
     /// 검색 결과에서 고른 문장. 시트가 다 닫힌 뒤 상세를 연다.
@@ -102,15 +107,23 @@ private struct MySentencesContent: View {
                 collection
             }
             // 쇼츠에는 큰 제목과 윗줄을 두지 않는다(유튜브 쇼츠 탭처럼). 빈 상태와 불러오는 중에는 큰 제목(QA13-10, SEO-227).
-            .tabTitle(String(localized: .mySentencesTitle), isShown: model.bookId == nil && !model.showsShorts)
-            .toolbar(model.showsShorts ? .hidden : .automatic, for: .navigationBar)
+            // 문장 탭을 불러오는 중에도 쇼츠 모양이라 큰 제목과 윗줄을 숨긴다.
+            .tabTitle(
+                String(localized: .mySentencesTitle),
+                isShown: model.bookId == nil && !model.showsShorts && !model.showsShortsLoading
+            )
+            .toolbar(model.showsShorts || model.showsShortsLoading ? .hidden : .automatic, for: .navigationBar)
     }
 
     @ViewBuilder
     private var content: some View {
         switch model.phase {
         case .loading:
-            DSLoadingState()
+            if model.showsShortsLoading {
+                ShortsLoadingPage(paletteIndex: model.loadingPaletteIndex)
+            } else {
+                DSLoadingState()
+            }
         case .failed, .notFound:
             if let failure = model.failure {
                 LoadFailedState(title: failure.title) { Task { await model.retry() } }
@@ -178,10 +191,19 @@ private struct MySentencesContent: View {
                 if let back = returnPageId, !model.isShowingSearchResults, ids.contains(back) {
                     pageId = back
                     returnPageId = nil
-                } else if old.first != ids.first || !ids.contains(pageId ?? "") {
-                    // 책이나 순서를 바꿔 줄이 바뀌면 첫 장부터. 다음 쪽을 더 받을 때는 그대로.
+                } else if model.listResetNumber != seenResetNumber || !ids.contains(pageId ?? "") {
+                    // 책이나 순서, 검색어를 바꾸면 첫 장부터. 다시 받거나 다음 쪽을 더 받을 때는 보던 장 그대로.
                     pageId = ids.first
                 }
+                seenResetNumber = model.listResetNumber
+            }
+            .onAppear {
+                seenResetNumber = model.listResetNumber
+                if pageId == nil { pageId = model.displayedRows.first?.id }
+            }
+            // 보는 장의 책 색을 남겨, 다음에 탭을 열 때 불러오는 중 바탕으로 쓴다.
+            .onChange(of: currentPaletteIndex, initial: true) { _, index in
+                if let index { model.rememberPage(paletteIndex: index) }
             }
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
@@ -190,6 +212,12 @@ private struct MySentencesContent: View {
             .ignoresSafeArea(edges: .vertical)
             .overlay(alignment: .top) { pageTopBar }
         }
+    }
+
+    /// 지금 보는 장의 책 색 번호. 장이 없으면 nil.
+    private var currentPaletteIndex: Int? {
+        let rows = model.displayedRows
+        return (rows.first { $0.id == pageId } ?? rows.first)?.paletteIndex
     }
 
     /// 쇼츠 위 한 줄: 책 거르기, 돋보기, 모아 보기.
@@ -420,5 +448,18 @@ private struct SearchField: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// 문장 탭을 불러오는 중. 쇼츠 장과 같은 전체 화면 책 색 면에 돌림표만 조용히 둔다.
+/// 바탕은 마지막으로 본 장의 책 색이라, 목록이 오면 같은 색 장으로 이어진다.
+private struct ShortsLoadingPage: View {
+    let paletteIndex: Int
+
+    var body: some View {
+        DSLoadingState()
+            .tint(BookCoverPalette.heroInkSecondary(at: paletteIndex))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { BookCoverPalette.heroBackground(at: paletteIndex).ignoresSafeArea() }
     }
 }
