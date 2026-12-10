@@ -593,6 +593,9 @@ final class LibraryModel {
     }
 
     /// 히어로 바탕. 보이는 책의 표지 색을 옅게 편 면, 읽는 책이 없으면 `surfaceSunken`.
+    /// 히어로에 보이는 책의 색 번호. 책이 없으면 `nil`.
+    var heroPaletteIndex: Int? { heroBook?.paletteIndex }
+
     var heroTint: Color {
         heroBook.map { BookCoverPalette.heroTint(at: $0.paletteIndex) } ?? DSColor.surfaceSunken
     }

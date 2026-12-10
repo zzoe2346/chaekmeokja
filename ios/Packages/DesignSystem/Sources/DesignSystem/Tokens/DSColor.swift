@@ -38,9 +38,35 @@ public enum DSColorToken: String, CaseIterable, Sendable {
         case .onBook: .white
         case .onBookSecondary: .white.withAlphaComponent(0.82)
         case .onBookFill: .white.withAlphaComponent(0.14)
-        default: UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
+        default: assetColor
         }
     }
+
+    private var assetColor: UIColor {
+        let base = UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
+        #if DEBUG
+            guard Self.neutralTokens.contains(self) else { return base }
+            return UIColor { traits in
+                let resolved = base.resolvedColor(with: traits)
+                guard DSColorStage.current.neutralizesGrays, traits.userInterfaceStyle != .dark else { return resolved }
+                var color = OKLCH(resolved)
+                // 흰색처럼 이미 색이 없는 값은 그대로 둔다.
+                guard color.c > 0.002 else { return resolved }
+                color.c = 0.004
+                color.h = 75
+                return color.uiColor
+            }
+        #else
+            return base
+        #endif
+    }
+
+    #if DEBUG
+        /// 칙칙함 빼기 2단계에서 초록·노랑기를 빼는 회색 토큰.
+        private static let neutralTokens: Set<DSColorToken> = [
+            .bg, .surface, .surfaceSunken, .separator, .ink, .inkSecondary, .inkTertiary, .controlOff,
+        ]
+    #endif
 
     /// 에셋 이름. 주 버튼(`action`)은 캔버스대로 brand 초록이다.
     private var assetName: String {

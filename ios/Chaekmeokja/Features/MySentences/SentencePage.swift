@@ -61,7 +61,7 @@ struct SentencePage: View {
                 .allowsHitTesting(false)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .background(BookCoverPalette.heroTint(at: row.paletteIndex))
+            .background(BookCoverPalette.heroBackground(at: row.paletteIndex))
             .contentShape(.rect)
             .onTapGesture(count: 2, coordinateSpace: .local) { location in
                 like(at: location)

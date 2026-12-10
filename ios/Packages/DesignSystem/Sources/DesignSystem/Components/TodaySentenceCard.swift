@@ -125,7 +125,10 @@ public struct TodaySentenceCard: View {
             }
             .padding(parts.padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(colors.background, in: .rect(cornerRadius: parts.cornerRadius))
+            .background {
+                surface(parts.background, colors: colors)
+                    .clipShape(.rect(cornerRadius: parts.cornerRadius))
+            }
             .dsCardShadow()
             .contentShape(.rect(cornerRadius: parts.cornerRadius))
         }
@@ -157,6 +160,15 @@ public struct TodaySentenceCard: View {
             Image(systemName: "chevron.right")
                 .dsTextStyle(.note)
                 .foregroundStyle(colors.inkSecondary)
+        }
+    }
+
+    /// 면. 책 색이면 `BookCoverPalette.heroBackground`(쇼츠 장과 같다).
+    @ViewBuilder
+    private func surface(_ background: Background, colors: Colors) -> some View {
+        switch background {
+        case .book(let index): BookCoverPalette.heroBackground(at: index)
+        case .token: colors.background
         }
     }
 
