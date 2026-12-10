@@ -88,6 +88,19 @@ public class LoginService {
 		}
 	}
 
+	/**
+	 * 손님으로 시작한다({@code POST /auth/guest}). 공급자 없이 새 계정을 만들고 토큰을 낸다. 한 트랜잭션이라 토큰 저장이 실패하면 계정도
+	 * 남지 않는다. 손님인지는 연결된 공급자가 없는 것으로 앱이 가린다({@code GET /me}의 providers).
+	 */
+	public LoginResult guest() {
+		return tx.execute(status -> {
+			UserAccount user = userAccounts.register(null);
+			String refreshToken = refreshTokens.issue(user.id());
+			return new LoginResult(accessTokens.issue(user.publicId()), refreshToken, accessTokens.expiresInSeconds(), true,
+					user, List.of());
+		});
+	}
+
 	/** 로그인이 잠금을 기다리는 사이 그 계정이 지워졌다. 트랜잭션을 되돌리고 한 번 더 찾는다 */
 	private static final class AccountDeletedMeanwhile extends RuntimeException {
 

@@ -31,6 +31,18 @@ final class SignInModel {
         }
     }
 
+    /// "시작하기". 게스트 계정을 만들고 온보딩으로 간다.
+    func startAsGuest() async {
+        isSigningIn = true
+        defer { isSigningIn = false }
+        do {
+            try await appModel.startAsGuest()
+            showError(nil)
+        } catch {
+            showError(ErrorText.message(for: error, failed: .confirm))
+        }
+    }
+
     /// 실패 줄이 버튼 위에 흐려지며 들어오고 나간다.
     private func showError(_ message: String?) {
         DSMotion.perform { errorMessage = message }

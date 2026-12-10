@@ -28,7 +28,12 @@ struct MainTabView: View {
             }
         }
         // 문장 탭 첫 쪽을 미리 받아, 처음 열 때 불러오는 중 없이 쇼츠를 보인다. 로그인할 때마다 탭이 새로 생겨 다시 받는다.
-        .task { await dataStore.prefetchHighlights() }
+        // 찍기·독서 화면(cover)이 닫힐 때마다 다시 받는다. 온보딩처럼 처음 받을 때 문장이 아직 없었으면
+        // 빈 첫 쪽이 남아, 문장 탭을 열 때 빈 화면이 잠깐 보였다가 바뀐다.
+        .task(id: appModel.cover == nil) {
+            guard appModel.cover == nil else { return }
+            await dataStore.prefetchHighlights()
+        }
         // 세션 화면이 닫히며 남긴 안내(서랍에 넣었어요, 독서를 찾지 못했어요)는 화면 가운데 캡슐로 잠깐 뜬다.
         .dsNotice(appModel.libraryNotice, systemImage: appModel.libraryNoticeImage) { appModel.clearLibraryNotice() }
         // 스캔과 세션은 전체 화면 하나다. 스캔 → 문장 고르기는 닫혔다 다시 뜨지 않고 안에서 흐려지며 바뀐다.
@@ -44,6 +49,16 @@ struct MainTabView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        // 게스트가 처음 찍기 직전에 한 번 받는 약관. 동의하면 시트가 닫힌 뒤 찍기를 연다.
+        .sheet(
+            isPresented: $appModel.isCaptureAgreementPresented,
+            onDismiss: { appModel.captureAgreementDismissed() }
+        ) {
+            AgreementView(appModel: appModel, urlOpener: appModel.urlOpener, mode: .beforeCapture)
+                .presentationDetents([.medium, .large])
+        }
+        // 처음 한 번 안내(홈 스캔 버튼, 서재, 문장 탭). 탭 바까지 덮는다.
+        .overlay { TabTipOverlay() }
     }
 
     /// 스캔 버튼의 자리. iOS 27은 검색이 아닌 동작용 떨어진 자리(`.prominent`), iOS 26은 검색 자리를 빌린다.
@@ -159,6 +174,9 @@ private struct CoverContent: View {
             case .session(let route):
                 SessionFlowView(route: route)
                     .transition(DSTransition.fade)
+            case .intro:
+                IntroVideoView { appModel.finishIntro() }
+                    .transition(DSTransition.fade)
             }
         }
         .dsAnimation(value: shown.isScan)
@@ -169,8 +187,12 @@ private struct CoverContent: View {
 }
 
 extension AppModel.Cover {
-    fileprivate var isScan: Bool {
-        if case .scan = self { return true }
-        return false
+    /// 안의 내용 종류. 바뀌면 흐려지며 바꾼다.
+    fileprivate var isScan: Int {
+        switch self {
+        case .scan: 0
+        case .session: 1
+        case .intro: 2
+        }
     }
 }

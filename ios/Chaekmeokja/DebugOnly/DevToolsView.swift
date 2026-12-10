@@ -81,6 +81,28 @@
             notice = "서재로 돌아가면 사용 안내가 다시 뜸"
         }
 
+        // MARK: 온보딩
+
+        /// 새 게스트로 온보딩을 처음부터. 서버 로그아웃 뒤 로컬 온보딩·안내 상태를 지우고 첫 화면으로.
+        func restartOnboarding() async {
+            isWorking = true
+            defer { isWorking = false }
+            defaults.removeObject(forKey: "hasSeenGuide")
+            await appModel.restartOnboardingForDevelopment()
+        }
+
+        /// 안내(코치마크) 네 가지를 모두 안 본 상태로.
+        func resetCoachMarks() {
+            appModel.onboardingStore.resetMarks()
+            appModel.tabTips.didChangeMarks()
+            notice = "안내를 모두 안 본 상태로 되돌렸음"
+        }
+
+        /// 온보딩 한 단계로 바로 감. 예시 책이 없으면 서버가 만든다.
+        func jump(_ step: AppModel.OnboardingStep) async {
+            await appModel.jumpToOnboardingStep(step)
+        }
+
         // MARK: 카탈로그
 
         func openCatalog() {
@@ -230,6 +252,11 @@
         @State private var nameText = ""
         @State private var isConfirmingClear = false
 
+        private func jump(_ step: AppModel.OnboardingStep) {
+            onClose()
+            Task { await model.jump(step) }
+        }
+
         var body: some View {
             NavigationStack {
                 List {
@@ -254,6 +281,21 @@
 
                     Section("처음 상태") {
                         Button("사용 안내 다시 보기로 되돌리기") { model.resetGuide() }
+                    }
+
+                    Section {
+                        Button("온보딩 처음부터 (새 게스트)") {
+                            onClose()
+                            Task { await model.restartOnboarding() }
+                        }
+                        Button("안내(코치마크) 모두 다시 보기") { model.resetCoachMarks() }
+                        Button("영상으로 가기") { jump(.video) }
+                        Button("예시 책 되짚어 보기로 가기") { jump(.review) }
+                        Button("예시 책 결산으로 가기") { jump(.summary) }
+                    } header: {
+                        Text("온보딩")
+                    } footer: {
+                        Text("단계로 가기는 서버를 부름. 예시 책이 없으면 지금 계정에 만듦")
                     }
 
                     Section {

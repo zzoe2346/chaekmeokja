@@ -2,6 +2,7 @@
 public enum PublicOperations {
     public static let ids: Set<String> = [
         Operations.authLogin.id,
+        Operations.authGuest.id,
         Operations.authRefresh.id,
         Operations.appConfigGet.id,
     ]

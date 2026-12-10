@@ -237,6 +237,9 @@ final class ReviewModel {
     let scanMode: ScanMode?
     /// 서랍 묶음의 문장 고르기를 마쳤다(고른 문장은 임시 저장에 있다).
     private let onKeptInDrawer: @MainActor (_ sessionId: String) -> Void
+    /// 온보딩 예시 책(체험). 마치면 고른 것과 상관없이 이 쪽의 문장을 모두 남긴다(예시 책이 문장을 여럿 갖고 시작하게).
+    /// 사진 카드에는 쪽수 넣기 대신 시 제목을 보인다.
+    private let isSample: Bool
     /// 스캔에서 ✕를 눌렀을 때의 "고른 문장까지 남기고 닫을까요?".
     var showsScanCloseConfirm = false
     /// 서랍에서 책을 정한 뒤 바로 마치기를 이미 해 봤다. 실패하면 화면에 머물고 다시 하지 않는다.
@@ -268,11 +271,13 @@ final class ReviewModel {
         recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI(),
         focusPhotoId: String? = nil,
         scanMode: ScanMode? = nil,
-        onKeptInDrawer: @escaping @MainActor (_ sessionId: String) -> Void = { _ in }
+        onKeptInDrawer: @escaping @MainActor (_ sessionId: String) -> Void = { _ in },
+        isSample: Bool = false
     ) {
         self.scanMode = scanMode
         waitsForChosenComplete = scanMode == .drawerBookChosen
         self.onKeptInDrawer = onKeptInDrawer
+        self.isSample = isSample
         self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
@@ -491,6 +496,7 @@ final class ReviewModel {
     }
 
     func pageText(photoId: String) -> String {
+        if isSample { return String(localized: .reviewSamplePage) }
         guard let page = photos.first(where: { $0.photoId == photoId })?.pageNumber else {
             return String(localized: .reviewAddPage)
         }
@@ -832,8 +838,13 @@ final class ReviewModel {
     }
 
     /// 두 고른 줄 사이의 "묶기".
+    /// 두 줄에 남긴 울림은 묶음에 옮긴다(둘 다 있으면 큰 쪽).
     func join(_ left: ReviewRange, _ right: ReviewRange) {
+        let kept = [level(for: left), level(for: right)].compactMap { $0 }.max()
         changeCurrent { $0.join(left, right) }
+        if let kept, let photoId = current?.photoId {
+            levelRatings[Self.levelKey(photoId: photoId, range: ReviewRange(start: left.start, end: right.end))] = kept
+        }
     }
 
     /// 펼친 목록 줄: 문장 순서대로, 고른 범위는 한 줄로 묶는다.
@@ -1200,7 +1211,18 @@ final class ReviewModel {
 
     /// 마치기 안의 저장. `isCompleting` 동안이라 `isSaving` 막기를 따로 둔다.
     private func saveCurrentWhileCompleting() async -> Bool {
-        await saveCurrent() == .saved
+        if isSample, let photo = current, Self.isSelectable(photo), var whole = selections[photo.photoId] {
+            // 고른 줄(묶은 줄 포함)은 그대로 두고, 고르지 않은 문장만 한 문장씩 더한다.
+            let covered = Set(whole.ranges.flatMap { $0.start...$0.end })
+            let rest = (0..<photo.sentenceCount).filter { !covered.contains($0) }.map {
+                ReviewRange(start: $0, end: $0)
+            }
+            whole.ranges = (whole.ranges + rest).sorted { $0.start < $1.start }
+            whole.manualTexts = []
+            whole.skipped = false
+            return await saveCurrent(overriding: whole) == .saved
+        }
+        return await saveCurrent() == .saved
     }
 
     /// 찍을 때 고른 사진 중 아직 저장하지 않은 것(넘겨 보지 않은 사진)을 마치기 전에 저장한다. 하나라도 실패하면 머문다.

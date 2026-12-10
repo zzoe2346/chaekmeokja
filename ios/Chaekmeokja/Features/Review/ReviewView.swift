@@ -17,8 +17,12 @@ struct ReviewView: View {
     /// 나눌 때 새 줄은 흐려지며 드러낸다. 줄 자리와 높이는 `dsAnimation`이 옮긴다(ADR 0039).
     private static let rowTransition = AnyTransition.asymmetric(insertion: DSTransition.fade, removal: .identity)
 
-    init(model: ReviewModel) {
+    /// 온보딩 예시 책에서만 있는 코치마크 5단계.
+    private let coach: ReviewCoach?
+
+    init(model: ReviewModel, coach: ReviewCoach? = nil) {
         _model = State(initialValue: model)
+        self.coach = coach
     }
 
     var body: some View {
@@ -51,6 +55,12 @@ struct ReviewView: View {
                 }
         }
         .interactiveDismissDisabled()
+        .overlay { coachOverlay }
+        .onChange(of: coachSignal) { _, signal in
+            coach?.observe(
+                markedLevel: signal.markedLevel, recommendedSelected: signal.recommendedSelected,
+                merged: signal.merged, completing: signal.completing)
+        }
         .task { await model.onAppear() }
         .task {
             // pollAfterMs 간격 다시 부르기. 모델이 시각을 보고 고른다.
@@ -355,15 +365,20 @@ struct ReviewView: View {
                             if offset > 0 {
                                 joinSlot(
                                     rows[offset - 1].range, leftSelected: rows[offset - 1].isSelected, row.range,
-                                    rightSelected: row.isSelected, spacing: DSSpacing.s3)
+                                    rightSelected: row.isSelected, spacing: DSSpacing.s3
+                                )
+                                .coachAnchor(coach, offset == 1 ? .merge : nil)
                             }
                             rowView(row)
+                                .coachAnchor(
+                                    coach, row.kind == .marked ? .marked : row.kind == .recommended ? .ai : nil)
                             // 고른 줄 아래 울림 단계 버튼(시안 G). 누르기만 하고 끌지 않는다.
                             if row.isSelected {
                                 ReviewLevelStars(selection: model.level(for: row.range)) { level in
                                     model.setLevel(level, for: row.range)
                                 }
                                 .padding(.top, DSSpacing.s2)
+                                .coachAnchor(coach, row.kind == .marked ? .stars : nil)
                                 .transition(DSTransition.reveal)
                             }
                         }
@@ -382,6 +397,8 @@ struct ReviewView: View {
                 manualRows(photo)
                 manualInputButton
             }
+            // 코치마크 "전체 보기" 단계가 이 칸 전체(묶인 카드, 울림, 직접 입력)를 비춘다.
+            .coachAnchor(coach, .list)
             // 체크, 묶기, 나누기, 펼치기를 같은 곡선 하나로 옮긴다. 함께 바뀌어도 곡선이 같아 한 번만 움직인다.
             .dsAnimation(value: model.rows)
             .dsAnimation(value: model.pageRows)
@@ -557,7 +574,8 @@ struct ReviewView: View {
                 case .cut: model.cut(range, after: boundaries[gap])
                 case .toggle: onToggle()
                 }
-            })
+            },
+            onFirstCutFrame: coach.map { coach in { coach.setFrame($0, for: .split) } })
     }
 
     /// "묶기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
@@ -701,7 +719,66 @@ struct ReviewView: View {
                 }
                 .dsPrimary()
                 .disabled(model.isSaving || model.isCompleting || (model.isLastStep && !model.canComplete))
+                .coachAnchor(coach, .done)
             }
+        }
+    }
+
+    // MARK: 코치마크(온보딩 예시 책)
+
+    /// 코치마크가 보는 화면 상태. 바뀔 때마다 단계를 넘길지 본다.
+    private var coachSignal: CoachSignal {
+        guard coach != nil else { return CoachSignal() }
+        let marked = model.rows.first { $0.kind == .marked }
+        let recommended = model.rows.first { $0.kind == .recommended }
+        return CoachSignal(
+            markedLevel: marked.flatMap { model.level(for: $0.range) },
+            recommendedSelected: recommended?.isSelected ?? false,
+            merged: model.rows.contains { $0.isSelected && $0.range.end > $0.range.start },
+            completing: model.isCompleting)
+    }
+
+    @ViewBuilder
+    private var coachOverlay: some View {
+        if let coach, let step = coach.step, model.loadState == .loaded {
+            DSCoachMark(
+                hole: coach.hole,
+                holeMode: step == .marked ? .intercept : .passThrough,
+                onHoleTap: { coach.tappedMarked() },
+                tapPoint: coach.tapPoint,
+                isTapping: coach.isTapping,
+                tipEdge: coach.tipEdge
+            ) {
+                DSCoachTip(
+                    step: coachStepText(step.number, ReviewCoach.Step.total),
+                    title: step.title, message: step.message,
+                    skipTitle: String(localized: .coachSkip), onSkip: { coach.skip() }
+                ) {
+                    if step == .overview {
+                        Button(String(localized: .coachGotIt)) { coach.sawOverview() }.dsPrimary()
+                    }
+                }
+            }
+            .transition(DSTransition.fade)
+        }
+    }
+}
+
+/// 코치마크가 보는 되짚어 보기 상태.
+private struct CoachSignal: Equatable {
+    var markedLevel: Int?
+    var recommendedSelected = false
+    var merged = false
+    var completing = false
+}
+
+extension View {
+    /// 코치마크가 비출 자리를 알린다. `anchor`가 nil이면 아무것도 하지 않는다.
+    fileprivate func coachAnchor(_ coach: ReviewCoach?, _ anchor: ReviewCoach.Anchor?) -> some View {
+        onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .global)
+        } action: { frame in
+            if let coach, let anchor { coach.setFrame(frame, for: anchor) }
         }
     }
 }

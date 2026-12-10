@@ -6,8 +6,8 @@ struct AgreementView: View {
     @State private var model: AgreementModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(appModel: AppModel, urlOpener: any URLOpening) {
-        _model = State(initialValue: AgreementModel(appModel: appModel, urlOpener: urlOpener))
+    init(appModel: AppModel, urlOpener: any URLOpening, mode: AgreementModel.Mode = .account) {
+        _model = State(initialValue: AgreementModel(appModel: appModel, urlOpener: urlOpener, mode: mode))
     }
 
     /// 접근성 글자 크기에서는 가로로 늘어선 것을 세로로 쌓는다(서재와 같다).
@@ -20,7 +20,12 @@ struct AgreementView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(String(localized: .agreementCancel)) {
-                            Task { await model.cancel() }
+                            // 찍기 전 약관이면 시트만 닫는다(게스트로 계속 쓴다).
+                            if model.mode == .beforeCapture {
+                                model.cancelBeforeCapture()
+                            } else {
+                                Task { await model.cancel() }
+                            }
                         }
                         .disabled(!model.canCancel)
                     }

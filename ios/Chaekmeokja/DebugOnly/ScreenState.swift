@@ -117,6 +117,10 @@
         // 첫 진입(로그인 L2, 약관 T1).
         /// 로그인부터 첫 서재까지 가짜 서버로 이어 간다. 로그인(Apple·개발용 모두 가짜) → 약관 시트 → 빈 서재.
         case firstEntry
+        /// 되짚어 보기 코치마크 5단계를 띄운다(온보딩 예시 책과 같은 안내).
+        case coach
+        /// 설정 계정 칸이 게스트("게스트로 쓰는 중", Apple로 보관하기).
+        case guest
 
         /// 결산 공유 상태의 시안. 다른 상태는 nil.
         var shareStyle: FinishShareStyle? {

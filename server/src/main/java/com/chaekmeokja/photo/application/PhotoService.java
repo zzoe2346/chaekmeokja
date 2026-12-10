@@ -23,6 +23,7 @@ import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.PhotoReplaced;
 import com.chaekmeokja.photo.Photos;
+import com.chaekmeokja.photo.StagedPhoto;
 import com.chaekmeokja.photo.application.PhotoStorage.PresignedUpload;
 import com.chaekmeokja.photo.domain.PageImage;
 import com.chaekmeokja.photo.domain.PageImageRepository;
@@ -265,6 +266,33 @@ public class PhotoService implements Photos {
 			return locked;
 		});
 		return view(image);
+	}
+
+	@Override
+	public StagedPhoto stage(byte[] content, String contentType) {
+		String publicId = ids.generate(IdPrefix.PHOTO);
+		storage.put(PageImage.storageKeyOf(publicId), content, contentType);
+		return new StagedPhoto(publicId, contentType, content.length);
+	}
+
+	@Override
+	@Transactional
+	public PhotoRef addStaged(long userId, long sessionId, int shotOrder, StagedPhoto staged, String idempotencyKey) {
+		images.insertReady(staged.publicId(), userId, sessionId, shotOrder, PageImage.storageKeyOf(staged.publicId()),
+				staged.contentType(), staged.byteSize(), idempotencyKey, clock.instant());
+		return ref(images.findByPublicId(staged.publicId()).orElseThrow());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void discard(StagedPhoto staged) {
+		deletions.save(StorageDeletion.of(PageImage.storageKeyOf(staged.publicId()), clock.instant()));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<String> publicIdOf(long imageId) {
+		return images.findById(imageId).map(PageImage::publicId);
 	}
 
 	@Override

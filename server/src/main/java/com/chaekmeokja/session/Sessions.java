@@ -26,6 +26,13 @@ public interface Sessions {
 	long addPhoto(long userId, String sessionPublicId, boolean replacing);
 
 	/**
+	 * 온보딩 예시 세션. 부른 쪽 트랜잭션에서 이미 끝난 스캔 세션을 넣는다: {@code scan = true}, {@code reviewing}, 시작·끝 = 지금, 끝난 이유
+	 * {@code user}, 사진 수 {@code photoCount}. 사진 행은 부른 쪽이 photo로 넣는다. 열려 있지 않아 열린 세션 하나 규칙(P-SES-01)에
+	 * 걸리지 않고, 스캔 세션이라 기록과 책 상세의 세션 목록에서 빠진다. 책은 부른 쪽이 잠근 그 사용자의 책이어야 한다.
+	 */
+	SessionRef addEndedScan(long userId, long bookId, int photoCount);
+
+	/**
 	 * 되짚어 보기 조회가 읽는 세션. 만료 세션을 먼저 닫는다(SES-04). 세션 상태는 따지지 않는다.
 	 *
 	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 세션이면 404 NOT_FOUND

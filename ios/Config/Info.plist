@@ -31,6 +31,6 @@
 		<string>LaunchLogo</string>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>책에서 표시한 쪽을 찍으려고 카메라를 써요.</string>
+	<string>책에서 마음에 든 쪽을 찍으려고 카메라를 써요.</string>
 </dict>
 </plist>

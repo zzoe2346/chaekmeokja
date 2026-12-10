@@ -23,12 +23,22 @@ final class AgreementModel {
 
     var canCancel: Bool { !isSubmitting && !isCancelling }
 
+    /// 누가 동의하는지.
+    enum Mode: Equatable {
+        /// 이미 로그인한 계정(약관 버전이 바뀜 등). 취소는 로그아웃.
+        case account
+        /// 게스트가 처음 찍기 직전. 동의하면 찍기를 연다. 취소는 시트만 닫는다.
+        case beforeCapture
+    }
+
+    let mode: Mode
     private let appModel: AppModel
     private let urlOpener: any URLOpening
 
-    init(appModel: AppModel, urlOpener: any URLOpening) {
+    init(appModel: AppModel, urlOpener: any URLOpening, mode: Mode = .account) {
         self.appModel = appModel
         self.urlOpener = urlOpener
+        self.mode = mode
     }
 
     /// "모두 동의해요". 둘 다 켜져 있으면 둘을 끄고, 아니면(하나만 켜졌어도) 둘을 켠다.
@@ -44,7 +54,10 @@ final class AgreementModel {
         isSubmitting = true
         defer { isSubmitting = false }
         do {
-            try await appModel.confirmAgreements()
+            switch mode {
+            case .account: try await appModel.confirmAgreements()
+            case .beforeCapture: try await appModel.confirmAgreementsBeforeCapture()
+            }
             showError(nil)
         } catch AgreementError.versionChanged {
             showError(String(localized: .agreementVersionChanged))
@@ -68,6 +81,11 @@ final class AgreementModel {
         if case .blocked(let count) = await appModel.logout() {
             logoutBlockedCount = count
         }
+    }
+
+    /// 찍기 전 약관 "취소". 시트를 닫고 미뤄 둔 찍기를 버린다.
+    func cancelBeforeCapture() {
+        appModel.cancelCaptureAgreement()
     }
 
     var logoutBlockedMessage: String {

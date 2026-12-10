@@ -89,7 +89,8 @@
                 appModel.openScan(camera: ScreenCameraAccess(), keepsCameraSetup: true)
                 await appModel.scan?.loadStrip()
             case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight,
-                .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
+                .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching,
+                .introVideo:
                 break
             }
             await openState()
@@ -98,6 +99,10 @@
         /// 상태가 화면 안의 동작으로 보이는 것(띠, 안내)은 그 동작까지 한다.
         private func openState() async {
             switch state {
+            case .coach:
+                appModel.coachSessionId = Self.sessionId
+            case .guest:
+                appModel.isGuest = true
             case .duplicate:
                 await showDuplicate()
             case .searchEmpty:
@@ -249,7 +254,7 @@
             case .settings: .route(.settings)
             case .accountDelete: .route(.accountDelete)
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
-            case .capture, .openSourceLicenses: .alone(screen)
+            case .capture, .openSourceLicenses, .introVideo: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .stats,
                 .reviewCard, .summary, .reading, .review, .launching, .drawer, .scan:
                 .root
@@ -373,7 +378,11 @@
                 appVersion: "1.0.0",
                 tokenStore: tokenStore,
                 appConfigAPI: appConfigAPI,
-                meAPI: FakeMeAPI(.success(Me(id: LibraryFixtures.userA, agreements: agreements))),
+                meAPI: FakeMeAPI(
+                    .success(
+                        Me(
+                            id: LibraryFixtures.userA, agreements: agreements,
+                            providers: state == .guest ? [] : ["apple"]))),
                 configStore: AppConfigStore(defaults: defaults),
                 // 약관 페이지는 실제 앱처럼 앱 안 시트로 띄우고, 나머지 바깥 주소는 열지 않는다.
                 urlOpener: InAppURLOpener.legalPages(system: FakeURLOpener(), presentInApp: SafariSheet.present),
@@ -540,6 +549,8 @@
                     .task { await launch.openPickState() }
             case .openSourceLicenses:
                 NavigationStack { OpenSourceLicensesView() }
+            case .introVideo:
+                IntroVideoView {}
             default:
                 EmptyView()
             }

@@ -18,7 +18,8 @@ struct SessionEndSheet: View {
         } bar: {
             NotifyAskBar(model: model)
         }
-        .presentationDetents([.medium, .large])
+        // .medium은 단위 안내 줄이 처음부터 잘린다. 본문 전체가 보이는 높이로 연다.
+        .presentationDetents([.fraction(0.7), .large])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(model.isNotifySaving)
     }

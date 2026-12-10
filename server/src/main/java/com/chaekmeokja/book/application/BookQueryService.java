@@ -1,5 +1,6 @@
 package com.chaekmeokja.book.application;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -15,10 +16,13 @@ import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.book.Books;
 import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.book.domain.Book;
+import com.chaekmeokja.book.domain.BookKey;
 import com.chaekmeokja.book.domain.BookRepository;
 import com.chaekmeokja.book.domain.BookStatus;
 import com.chaekmeokja.common.error.BusinessException;
 import com.chaekmeokja.common.error.ErrorCode;
+import com.chaekmeokja.common.id.IdPrefix;
+import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.common.pagination.LikePattern;
 
 import org.springframework.stereotype.Service;
@@ -34,9 +38,15 @@ class BookQueryService implements Books {
 
 	private final BookService bookService;
 
-	BookQueryService(BookRepository books, BookService bookService) {
+	private final PublicIdGenerator ids;
+
+	private final Clock clock;
+
+	BookQueryService(BookRepository books, BookService bookService, PublicIdGenerator ids, Clock clock) {
 		this.books = books;
 		this.bookService = bookService;
+		this.ids = ids;
+		this.clock = clock;
 	}
 
 	@Override
@@ -59,6 +69,20 @@ class BookQueryService implements Books {
 			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
 		book.startReading(at);
 		return new BookRef(book.id(), book.publicId());
+	}
+
+	@Override
+	@Transactional
+	public BookRef findOrAdd(long userId, String title, String author) {
+		String titleKey = BookKey.of(title);
+		String authorKey = BookKey.of(author);
+		Instant now = clock.instant();
+		// 넣지 못했으면 같은 책이 이미 커밋돼 있다(READ COMMITTED라 아래 문장에서 보인다)
+		books.insertIfAbsent(ids.generate(IdPrefix.BOOK), userId, title, author, titleKey, authorKey, null, null, null, now);
+		String publicId = books.findByUserIdAndTitleKeyAndAuthorKey(userId, titleKey, authorKey)
+			.map(Book::publicId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		return lockOwned(userId, publicId);
 	}
 
 	@Override

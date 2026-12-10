@@ -58,6 +58,7 @@ struct ChaekmeokjaApp: App {
             appleSignIn: AppleSignIn(authorizer: SystemAppleAuthorizer()),
             photosAPI: service,
             notificationAuthorizer: SystemNotificationAuthorizer(),
+            onboardingAPI: service,
             remoteRegisterer: SystemRemoteNotificationRegisterer(),
             devicesAPI: service,
             deviceIdentity: DeviceIdentity(defaults: .standard),

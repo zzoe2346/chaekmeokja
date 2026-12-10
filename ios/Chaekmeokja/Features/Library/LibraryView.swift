@@ -302,19 +302,22 @@ private struct HomeHero: View {
                 if model.heroBooks.count > 1 {
                     dots(ink: ink)
                 }
-                Button {
-                    appModel.clearLibraryNotice()
-                    Task { await model.startHeroBook() }
-                } label: {
-                    Label {
-                        DSBusyLabel(String(localized: .libraryStartDuplicate), isBusy: model.isStartingHeroBook)
-                    } icon: {
-                        Image(systemName: "book.fill")
+                if book?.id == appModel.onboardingStore.sampleBookId {
+                    // 온보딩 예시 책: 이 책으로 독서를 시작하지 않고 내 책을 고르게 한다.
+                    Button {
+                        appModel.clearLibraryNotice()
+                        model.startReading()
+                    } label: {
+                        Label(String(localized: .libraryPickMyBook), systemImage: "book")
+                            .padding(.horizontal, DSSpacing.s3)
                     }
-                    .padding(.horizontal, DSSpacing.s3)
+                    .dsPrimary(fullWidth: false)
+                    .disabled(!model.canStartReading)
+                    .tipAnchor(.homeStart)
+                } else {
+                    startHeroButton
+                        .tipAnchor(.homeStart)
                 }
-                .dsPrimary(fullWidth: false)
-                .disabled(!model.canStartReading || model.isStartingHeroBook)
             } else if let card = model.firstBookCard {
                 emptyCover(ink: inkSecondary)
                     .padding(.top, DSSpacing.s1)
@@ -332,6 +335,7 @@ private struct HomeHero: View {
                 }
                 .dsPrimary(fullWidth: false)
                 .disabled(!model.canStartReading)
+                .tipAnchor(.homeStart)
                 .padding(.top, DSSpacing.s1)
             }
             if let hint = model.startReadingHint {
@@ -345,6 +349,23 @@ private struct HomeHero: View {
         .padding(.vertical, DSSpacing.s6)
         .frame(maxWidth: .infinity)
         .dsAnimation(value: book)
+    }
+
+    /// "이 책으로 독서 시작"
+    private var startHeroButton: some View {
+        Button {
+            appModel.clearLibraryNotice()
+            Task { await model.startHeroBook() }
+        } label: {
+            Label {
+                DSBusyLabel(String(localized: .libraryStartDuplicate), isBusy: model.isStartingHeroBook)
+            } icon: {
+                Image(systemName: "book.fill")
+            }
+            .padding(.horizontal, DSSpacing.s3)
+        }
+        .dsPrimary(fullWidth: false)
+        .disabled(!model.canStartReading || model.isStartingHeroBook)
     }
 
     /// 읽는 책을 한 장씩 옆으로 넘기는 칸. 넘기면 보이는 책이 바뀌고 바탕 색과 버튼이 그 책을 따른다.
@@ -380,9 +401,14 @@ private struct HomeHero: View {
                     .dsTextStyle(.coverTitle)
                     .foregroundStyle(BookCoverPalette.heroInk(at: book.paletteIndex))
                     .multilineTextAlignment(.center)
-                Text(book.statsText)
-                    .dsTextStyle(.body)
-                    .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
+                HStack(spacing: DSSpacing.s2) {
+                    if book.id == appModel.onboardingStore.sampleBookId {
+                        Text(.librarySampleBook)
+                    }
+                    Text(book.statsText)
+                }
+                .dsTextStyle(.body)
+                .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
             }
         }
         .padding(.horizontal, DSSpacing.s5)
