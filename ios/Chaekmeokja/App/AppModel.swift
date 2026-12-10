@@ -16,10 +16,8 @@ final class AppModel {
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
-    /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
+    /// 세션 화면을 닫으며 탭 화면 아래 토스트로 띄울 문구("독서를 찾지 못했어요", "서랍에 넣었어요"). 토스트가 닫히면 지운다.
     private(set) var libraryNotice: String?
-    /// 탭 화면 아래에 잠깐 띄우는 띠(서랍에 넣었어요). 닫히면 nil.
-    var toast: String?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -397,16 +395,13 @@ final class AppModel {
 
     /// 탭 바 오른쪽 스캔 버튼으로 연 촬영. 닫히면 nil.
     private(set) var scan: ScanModel?
-    /// 스캔 화면이 다 닫히면 띄울 되짚어 보기. 두 전체 화면이 겹쳐 움직이지 않게 한다.
-    @ObservationIgnored private var sessionAfterScan: SessionRoute?
     /// 스캔에서 연 문장 고르기(세션 ID별). 없으면 독서 세션의 되짚어 보기.
     @ObservationIgnored private(set) var scanReviewModes: [String: ReviewModel.ScanMode] = [:]
 
     /// 서랍 묶음의 문장 고르기를 마쳤다. 세션 화면을 닫고 서랍을 다시 받는다.
     func keptInDrawer(sessionId: String) {
         scanReviewModes[sessionId] = nil
-        closeSession(notice: nil)
-        toast = String(localized: .scanKeptInDrawer)
+        closeSession(notice: String(localized: .scanKeptInDrawer))
         Task { await drawer.didDefer(sessionId: sessionId) }
     }
 
@@ -509,16 +504,36 @@ final class AppModel {
         }
     }
 
-    private func closeScan(then route: SessionRoute?) {
-        sessionAfterScan = route
+    /// 스캔을 끝낸다. 문장 고르기로 가면 같은 전체 화면 안에서 흐려지며 바뀌고(`cover`),
+    /// 아니면 전체 화면이 내려가며 닫힌다.
+    func closeScan(then route: SessionRoute?) {
+        if let route { presentedSession = route }
         scan = nil
     }
 
-    /// 스캔 화면이 다 닫혔을 때(뷰의 `onDismiss`). 책을 골랐으면 되짚어 보기를 띄운다.
-    func scanDidDismiss() {
-        guard let route = sessionAfterScan else { return }
-        sessionAfterScan = nil
-        presentSession(route)
+    /// 탭 위에 뜬 전체 화면 하나. 스캔과 세션은 같은 전체 화면이라, 스캔 → 문장 고르기가
+    /// 닫혔다 다시 뜨지 않고 그 안에서 바뀐다.
+    enum Cover: Identifiable, Equatable {
+        case scan(ScanModel)
+        case session(SessionRoute)
+
+        /// 늘 같은 값이라 안의 내용이 바뀌어도 전체 화면은 그대로 있다.
+        var id: String { "cover" }
+
+        static func == (lhs: Cover, rhs: Cover) -> Bool {
+            switch (lhs, rhs) {
+            case (.scan(let a), .scan(let b)): a === b
+            case (.session(let a), .session(let b)): a == b
+            default: false
+            }
+        }
+    }
+
+    /// 지금 뜬 전체 화면. 세션이 스캔보다 먼저다.
+    var cover: Cover? {
+        if let presentedSession { return .session(presentedSession) }
+        if let scan { return .scan(scan) }
+        return nil
     }
 
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.

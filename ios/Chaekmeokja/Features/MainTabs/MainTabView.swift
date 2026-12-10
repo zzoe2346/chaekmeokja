@@ -27,10 +27,11 @@ struct MainTabView: View {
                 Color.clear
             }
         }
-        // 세션 화면이 닫힌 뒤 탭 화면 아래에 잠깐 뜨는 띠(서랍에 넣었어요).
-        .dsToast(appModel.toast) { appModel.toast = nil }
-        .fullScreenCover(item: scanBinding, onDismiss: { appModel.scanDidDismiss() }) { scan in
-            ScanView(model: scan)
+        // 세션 화면이 닫히며 남긴 안내(서랍에 넣었어요, 독서를 찾지 못했어요)는 탭 화면 아래에 잠깐 뜬다.
+        .dsToast(appModel.libraryNotice) { appModel.clearLibraryNotice() }
+        // 스캔과 세션은 전체 화면 하나다. 스캔 → 문장 고르기는 닫혔다 다시 뜨지 않고 안에서 흐려지며 바뀐다.
+        .fullScreenCover(item: sessionBinding) { cover in
+            CoverContent(initial: cover)
         }
         .sheet(isPresented: drawerPresented, onDismiss: { appModel.drawer.didDismiss() }) {
             DrawerView(model: appModel.drawer)
@@ -40,9 +41,6 @@ struct MainTabView: View {
             ReviewCardView(model: card)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-        }
-        .fullScreenCover(item: sessionBinding) { route in
-            SessionFlowView(route: appModel.presentedSession ?? route)
         }
     }
 
@@ -70,22 +68,18 @@ struct MainTabView: View {
         )
     }
 
-    /// 스캔은 시스템 손짓으로 닫지 않는다. 닫는 것은 카메라의 닫기와 버리기뿐이다.
-    private var scanBinding: Binding<ScanModel?> {
-        Binding(get: { appModel.scan }, set: { _ in })
-    }
-
     private var drawerPresented: Binding<Bool> {
         let drawer = appModel.drawer
         return Binding(get: { drawer.isPresented }, set: { drawer.isPresented = $0 })
     }
 
-    /// 세션 화면은 시스템 손짓으로 닫지 않는다. 닫는 것은 세션 화면 안의 버튼(독서 끝, 더 보기의 이 독서 취소)뿐이다(SES-03, SEO-181).
-    private var sessionBinding: Binding<SessionRoute?> {
+    /// 스캔과 세션은 시스템 손짓으로 닫지 않는다. 닫는 것은 화면 안의 버튼(카메라 닫기, 독서 끝,
+    /// 더 보기의 이 독서 취소)뿐이다(SES-03, SEO-181).
+    private var sessionBinding: Binding<AppModel.Cover?> {
         Binding(
-            get: { appModel.presentedSession },
-            set: { route in
-                if route == nil { appModel.dismissSession() }
+            get: { appModel.cover },
+            set: { cover in
+                if cover == nil, appModel.presentedSession != nil { appModel.dismissSession() }
             }
         )
     }
@@ -141,5 +135,40 @@ struct MainTabView: View {
         case .stats:
             StatsView()
         }
+    }
+}
+
+/// 탭 위 전체 화면의 내용. 스캔과 세션 사이는 흐려지며 바뀐다(한 번).
+/// 전체 화면이 내려가며 닫히는 동안에는 마지막 내용을 그대로 그린다.
+private struct CoverContent: View {
+    @Environment(AppModel.self) private var appModel
+    @State private var shown: AppModel.Cover
+
+    init(initial: AppModel.Cover) {
+        _shown = State(initialValue: initial)
+    }
+
+    var body: some View {
+        ZStack {
+            switch shown {
+            case .scan(let scan):
+                ScanView(model: scan)
+                    .transition(DSTransition.fade)
+            case .session(let route):
+                SessionFlowView(route: route)
+                    .transition(DSTransition.fade)
+            }
+        }
+        .dsAnimation(value: shown.isScan)
+        .onChange(of: appModel.cover) { _, cover in
+            if let cover { shown = cover }
+        }
+    }
+}
+
+extension AppModel.Cover {
+    fileprivate var isScan: Bool {
+        if case .scan = self { return true }
+        return false
     }
 }
