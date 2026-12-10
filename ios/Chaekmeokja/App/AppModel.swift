@@ -399,13 +399,16 @@ final class AppModel {
     @ObservationIgnored private var sessionAfterScan: SessionRoute?
 
     /// 스캔 버튼. 세션 화면이나 다른 스캔이 떠 있으면 무시한다.
-    func openScan() {
+    /// - Parameters:
+    ///   - camera: 카메라 권한. 화면 띄워 보기(`-screen scan`)는 카메라 없는 시뮬레이터용 가짜를 넣는다.
+    ///   - keepsCameraSetup: 화면이 카메라 설정을 바꾸지 않게 한다(카메라 없는 시뮬레이터).
+    func openScan(camera: any CameraAccess = SystemCameraAccess(), keepsCameraSetup: Bool = false) {
         guard scan == nil, presentedSession == nil, state == .main else { return }
         scan = ScanModel(
             makeCapture: { [unowned self] scan in
                 CaptureModel(
                     sessionId: "",
-                    camera: SystemCameraAccess(),
+                    camera: camera,
                     processor: PhotoProcessor(detector: VisionDocumentDetector()),
                     photoLibrary: NoPhotoLibrary(),
                     uploadQueue: nil,
@@ -416,34 +419,34 @@ final class AppModel {
                     onConfirmed: {},
                     onClose: { [weak scan] in scan?.captureClosed() },
                     onEndReading: {},
+                    keepsCameraSetup: keepsCameraSetup,
                     photoSink: { [weak scan] photo in scan?.add(photo) }
                 )
             },
             makeBookPicker: { [unowned self] scan in
+                // [다른 책]: 고르기만 한다. 세션은 "완료" 때 고른 곳으로 만든다.
                 BookPickerModel(
                     store: dataStore,
-                    sessionStartAPI: ScanStartAPI(api: drawerAPI),
+                    sessionStartAPI: NoSessionStartAPI(),
                     finishedBookCount: 0,
-                    onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
                     makeBookAdd: { [unowned self, weak scan] in
                         BookAddModel(
                             bookAddAPI: bookAddAPI,
                             titleMaxLength: config?.bookTitleMaxLength,
                             authorMaxLength: config?.bookAuthorMaxLength,
-                            onAdded: {},
-                            onOpenBook: { _ in },
                             mode: .addAndStart,
-                            sessionStartAPI: ScanStartAPI(api: drawerAPI),
-                            onStarted: { id in scan?.sessionStarted(id: id) },
-                            onStartFailed: { _ in },
                             bookSearchAPI: bookSearch,
-                            coverURL: { _ in nil }
+                            onPicked: { id in scan?.bookPicked(id: id) }
                         )
                     },
                     title: String(localized: .scanBookPickerTitle),
-                    onDefer: { [weak scan] in scan?.deferToDrawer() }
+                    onPick: { [weak scan] id in scan?.bookPicked(id: id) }
                 )
             },
+            loadRecentBooks: { [unowned self] limit in
+                (try? await dataStore.loadBooks(status: .reading, cursor: nil, limit: limit))?.items ?? []
+            },
+            book: { [unowned self] id in dataStore.book(id: id) },
             sessionAPI: sessionReadingAPI,
             uploadQueue: uploadQueue,
             config: { [weak self] in self?.config },

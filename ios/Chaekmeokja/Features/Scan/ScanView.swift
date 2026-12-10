@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 스캔 전체 화면. 카메라 → "완료" 뒤 책 고르기 시트 → (책을 고르면) 사진을 넣고 되짚어 보기로.
+/// 스캔 전체 화면. 카메라(셔터 위 넣을 곳 띠) → "완료" 뒤 고른 곳에 사진을 넣고, 책이면 되짚어 보기로.
 struct ScanView: View {
     @State var model: ScanModel
 
@@ -9,7 +9,7 @@ struct ScanView: View {
         ZStack {
             DSColor.camera.ignoresSafeArea()
             if let capture = model.capture {
-                CaptureView(model: capture)
+                CaptureView(model: capture, scan: model)
                     .id(ObjectIdentifier(capture))
             } else if let message = model.message {
                 VStack(spacing: DSSpacing.s4) {
@@ -34,13 +34,6 @@ struct ScanView: View {
                 BookPickerSheet(model: bookPicker)
             }
         }
-        .confirmationDialog(
-            String(localized: .scanDiscardTitle), isPresented: $model.showsDiscardConfirm, titleVisibility: .visible
-        ) {
-            Button(String(localized: .scanDiscardKeep), role: .cancel) { model.keepPhotos() }
-            Button(String(localized: .scanDiscardConfirm), role: .destructive) { model.discard() }
-        } message: {
-            Text(model.discardMessage)
-        }
+        .task { await model.loadStrip() }
     }
 }

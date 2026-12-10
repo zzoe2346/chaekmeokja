@@ -303,4 +303,24 @@ struct ScreenStateTests {
         #expect(standard.bookAddModel.duplicateBookId == nil)
     }
 
+    // MARK: 스캔 넣을 곳 띠
+
+    @Test("-screen scan -state scanBook → 띠 둘째 책이 골라짐. scanOther → 책 고르기 시트. 대조군: 상태 없음 → 서랍")
+    func scanStates() async {
+        let standard = ScreenLaunch(.scan)
+        await standard.open()
+        #expect(standard.appModel.scan?.target == .drawer)
+        #expect(standard.appModel.scan?.isBookPickerPresented == false)
+
+        let book = ScreenLaunch(.scan, state: .scanBook)
+        await book.open()
+        let second = book.appModel.scan?.stripBooks.dropFirst().first?.id
+        #expect(second != nil)
+        #expect(book.appModel.scan?.target == second.map { .book(id: $0) })
+
+        let other = ScreenLaunch(.scan, state: .scanOther)
+        await other.open()
+        #expect(other.appModel.scan?.isBookPickerPresented == true)
+        #expect(other.appModel.scan?.target == .drawer)
+    }
 }

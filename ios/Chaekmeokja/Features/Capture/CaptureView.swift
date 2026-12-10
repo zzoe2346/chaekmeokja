@@ -13,8 +13,12 @@ struct CaptureView: View {
     /// 화면이 떠 있다. 사라진 뒤에 설정이 끝나도 카메라를 켜지 않는다.
     @State private var isVisible = false
 
-    init(model: CaptureModel) {
+    /// 스캔이면 셔터 위에 넣을 곳 띠를 두고, 위 띠 가운데 제목을 넣을 곳으로 바꾼다.
+    private let scan: ScanModel?
+
+    init(model: CaptureModel, scan: ScanModel? = nil) {
         _model = State(initialValue: model)
+        self.scan = scan
     }
 
     var body: some View {
@@ -32,6 +36,7 @@ struct CaptureView: View {
                     DSLoadingState()
                         .tint(DSColor.onCamera)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    scanStrip
                     bottomBar
                 }
             } else if model.isPreviewing {
@@ -49,6 +54,7 @@ struct CaptureView: View {
                     if model.card == .thumbnail {
                         confirmSheet
                     } else {
+                        scanStrip
                         bottomBar
                     }
                 }
@@ -141,7 +147,7 @@ struct CaptureView: View {
             .controlSize(.large)
             .accessibilityLabel(String(localized: .captureClose))
             VStack(spacing: DSSpacing.s1) {
-                if let title = model.bookTitle {
+                if let title = scan?.targetTitle ?? model.bookTitle {
                     Text(title)
                         .dsTextStyle(.body)
                         .fontWeight(.semibold)
@@ -212,6 +218,14 @@ struct CaptureView: View {
             }
         }
         .padding(.bottom, DSSpacing.s3)
+    }
+
+    /// 스캔의 넣을 곳 띠. 셔터 바로 위.
+    @ViewBuilder
+    private var scanStrip: some View {
+        if let scan {
+            ScanTargetStrip(model: scan)
+        }
     }
 
     /// 아래 띠: 셔터.

@@ -4610,50 +4610,6 @@
         }
       }
     },
-    "scan.discard.confirm" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "버리기"
-          }
-        }
-      }
-    },
-    "scan.discard.keep" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "책 고르기"
-          }
-        }
-      }
-    },
-    "scan.discard.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍은 사진 %lld장이 지워져요"
-          }
-        }
-      }
-    },
-    "scan.discard.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍은 사진을 버릴까요?"
-          }
-        }
-      }
-    },
     "scan.tab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4661,6 +4617,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 찍기"
+          }
+        }
+      }
+    },
+    "scan.target.bookTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 넣기"
+          }
+        }
+      }
+    },
+    "scan.target.drawer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍"
+          }
+        }
+      }
+    },
+    "scan.target.drawerTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣기"
+          }
+        }
+      }
+    },
+    "scan.target.group" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 곳"
+          }
+        }
+      }
+    },
+    "scan.target.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 책"
           }
         }
       }

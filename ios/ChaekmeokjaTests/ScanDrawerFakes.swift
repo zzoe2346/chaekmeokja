@@ -94,6 +94,10 @@ enum ScanDrawerFixtures {
             photoIds: (0..<min(photos, 3)).map { "ph_\(sessionId)_\($0)" })
     }
 
+    static func book(_ id: String) -> Book {
+        Book(id: id, title: "책 \(id)", author: nil, highlightCount: 0)
+    }
+
     static func photo() -> ProcessedPhoto {
         ProcessedPhoto(jpeg: UploadQueueFixtures.jpeg, pixelWidth: 1_000, pixelHeight: 800, blurScore: 0.9)
     }
@@ -110,6 +114,11 @@ final class ScanHarness {
     private(set) var finished: [String] = []
     private(set) var deferredCount = 0
     private(set) var cancelCount = 0
+    /// 최근 읽는 책(서버 순서). 띠는 앞에서 3권만 받는다.
+    var recentBooks: [Book] = (1...4).map { ScanDrawerFixtures.book("bk_\($0)") }
+    private(set) var recentCalls = 0
+    /// 받은 적 있는 책. [다른 책]에서 고른 책을 찾는다.
+    var knownBooks: [Book] = [ScanDrawerFixtures.book("bk_9")]
 
     init(drawerAPI: FakeDrawerAPI = FakeDrawerAPI()) {
         self.drawerAPI = drawerAPI
@@ -144,10 +153,14 @@ final class ScanHarness {
                     store: DataStore(booksAPI: FakeBookListAPI()),
                     sessionStartAPI: FakeSessionStartAPI(.started(sessionId: "se_book")),
                     finishedBookCount: 0,
-                    onStarted: { [weak scan] id in scan?.sessionStarted(id: id) },
-                    onDefer: { [weak scan] in scan?.deferToDrawer() }
+                    onPick: { [weak scan] id in scan?.bookPicked(id: id) }
                 )
             },
+            loadRecentBooks: { [unowned self] limit in
+                recentCalls += 1
+                return Array(recentBooks.prefix(limit))
+            },
+            book: { [unowned self] id in knownBooks.first { $0.id == id } },
             sessionAPI: sessionAPI,
             uploadQueue: queue,
             config: { nil },
