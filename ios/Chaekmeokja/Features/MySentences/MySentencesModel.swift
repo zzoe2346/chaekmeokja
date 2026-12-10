@@ -491,11 +491,14 @@ final class MySentencesModel {
             self.bookId = nil
             await loadFirstPage()
         case APIError.server(status: 422, _, _) where query != nil:
-            searchError = ErrorText.message(for: error)
-            highlightIds = []
-            nextCursor = nil
-            loadMoreMessage = nil
-            phase = .loaded
+            // 검색어를 받지 못했다. 단계는 그대로라 실패 줄과 비는 목록을 한 번에 움직인다.
+            DSMotion.perform {
+                searchError = ErrorText.message(for: error)
+                highlightIds = []
+                nextCursor = nil
+                loadMoreMessage = nil
+                phase = .loaded
+            }
         default:
             highlightIds = []
             nextCursor = nil

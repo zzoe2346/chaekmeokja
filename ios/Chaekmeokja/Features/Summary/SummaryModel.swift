@@ -424,7 +424,9 @@ final class SummaryModel {
         sessionDate = session.startedAt
         bookId = session.bookId
         guard let bookId = session.bookId else { return }
-        bookTitle = try? await store.loadBook(id: bookId).title
+        let title = try? await store.loadBook(id: bookId).title
+        // 요약보다 늦게 온 책 제목이 머리 줄에 툭 튀어나오지 않게.
+        DSMotion.perform { bookTitle = title }
     }
 
     /// 세션 한 번. 같이 부르면 같은 요청을 기다린다. 받지 못했으면 다음에 다시 부른다.
