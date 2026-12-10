@@ -316,9 +316,6 @@ class XcresultJunitTest(unittest.TestCase):
         self.assertIsNotNone(cases["IOS-01 V2 실패"].find("failure"))
         self.assertIsNotNone(cases["IOS-01 V3 건너뜀"].find("skipped"))
         self.assertEqual(list(cases["IOS-01 V1 통과"]), [])
-        # pr_check가 읽는 모양과 맞는다
-        got = load("pr_check").read_junit(d / "junit")
-        self.assertEqual(got["IOS-01 V1 통과"], "passed")
 
     def test_unknown_result_is_not_passed(self):
         x = load("xcresult_junit")

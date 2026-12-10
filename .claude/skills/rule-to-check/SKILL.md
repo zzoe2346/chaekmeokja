@@ -1,13 +1,15 @@
 ---
 name: rule-to-check
 description: 사람이 고친 것(리뷰 지적, 손으로 고친 버그, 되풀이되는 실수)을 결정적 검사(ArchUnit, pr_check, 테스트)로 옮긴다. 일부러 깨서 검사가 실패하는 것을 보고, 같은 내용의 글은 지운다.
-argument-hint: "<고친 것 한 줄, PR 번호, 또는 SEO-n>"
+argument-hint: "<고친 것 한 줄, 또는 PR 번호 둘 이상>"
 disable-model-invocation: true
 ---
 
 # /rule-to-check $ARGUMENTS
 
-글로 둔 규칙은 지켜지지 않는다. 사람이 한 번 고친 것은 다시 나지 않게 검사로 바꾼다.
+글로 둔 규칙은 지켜지지 않는다. 되풀이되는 지적은 다시 나지 않게 검사로 바꾼다.
+
+조건: 같은 지적이 PR 2개 이상에서 나왔고, diff만 보고 어긴 줄을 짚을 수 있을 때만 옮긴다. 한 번뿐이면 옮기지 않고 그렇다고 말한다.
 
 ## 1. 규칙 한 줄
 
@@ -37,5 +39,5 @@ disable-model-invocation: true
 
 ## 5. PR
 
-- 제목 `test: <규칙> 검사로 옮기기 (SEO-n)` 또는 `chore: …`(pr_check면).
-- 본문 `## Verification`: 새 검사가 테스트 이름(`@DisplayName`·`@Test("…")`)이 있는 테스트면 `테스트` 칸에, `test_pr_check.py` 시험이면 `그 밖의 확인` 칸에. 3의 실패 출력 한 줄을 같이. `scripts/`·`.claude/`·검사 파일을 고치면 `block`이 붙는다. 사람에게 `block-approved`가 필요하다고 말한다.
+- 제목 `test: <규칙> 검사로 옮기기` 또는 `chore: …`(pr_check면).
+- 본문 `## Testing`: 새 검사의 이름과 돌린 명령. 3의 실패 출력 한 줄을 같이. `scripts/`·`.claude/`·검사 파일을 고치면 `block`이 붙는다. 사람에게 `block-approved`가 필요하다고 말한다.

@@ -34,7 +34,7 @@ chaekmeokja/
 └── .claude/rules/ 폴더별 규칙 (에이전트와 사람이 같이 본다)
 ```
 
-할 일과 제품 기획(컨셉, 성공 지표)은 Linear(팀 SEO, 프로젝트 책먹자)에 있습니다.
+나중에 할 일은 GitHub Issues에 둡니다. 제품 기획(컨셉, 성공 지표)의 원본은 `docs/README.md`에 링크가 있습니다.
 
 ## 로컬 실행
 

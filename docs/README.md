@@ -8,9 +8,9 @@
 
 처리방침·약관·지원 페이지 원본은 저장소 루트 `site/`(정적 HTML, chaekmeokja.jeongseonghun.com)에 있습니다.
 
-그 밖의 것(Linear, `server/openapi.yaml`, `.claude/rules/`, `CONTRIBUTING.md`, `ops/README.md`)이 어디 있는지는 `.claude/rules/docs.md` "한 사실은 한 곳에" 표가 기준입니다. 구성도는 루트 `README.md` "구성".
+그 밖의 것(GitHub Issues, `server/openapi.yaml`, `.claude/rules/`, `CONTRIBUTING.md`, `ops/README.md`)이 어디 있는지는 `.claude/rules/docs.md` "한 사실은 한 곳에" 표가 기준입니다. 구성도는 루트 `README.md` "구성".
 
-우선순위: 코드 > 이슈 > 나머지 문서. 어긋나면 사람과 일할 때는 멈추고 묻고, `/work`에서는 이슈에 가장 가깝게 정해 PR 본문에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
+우선순위: 코드 > 정한 Done when(PR 본문·이슈) > 나머지 문서. 어긋나면 사람과 일할 때는 멈추고 묻고, `/work`에서는 받은 할 일에 가장 가깝게 정해 PR 본문에 적는다(루트 `CLAUDE.md` "멈추고 물어볼 때").
 
 ## 시각 자료 (claude.ai 아티팩트)
 

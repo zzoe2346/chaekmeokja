@@ -65,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       # Testcontainers는 러너의 Docker로 PostgreSQL(pgvector)을 띄운다
       - run: ./gradlew test
-      # pr-check가 받아 Verification 표의 테스트가 "실행됐고 통과했는지" 본다
+      # 테스트 결과(JUnit)를 남긴다. 실패한 테스트를 찾을 때 받아 본다
       - if: always()
         uses: actions/upload-artifact@v4
         with:

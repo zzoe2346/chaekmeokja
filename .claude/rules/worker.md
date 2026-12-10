@@ -13,7 +13,7 @@ paths:
 
 1. 앱이 보낸 OCR(`client_ocr`)을 읽어 페이지 문장 목록을 만든다. 못 쓰면 Vision(macOS, `WORKER_VISION_FALLBACK`) 또는 `low_ocr`(ADR 0032).
 2. 형광펜·밑줄 친 문장을 찾는다. 규칙 기반(OpenCV)이 먼저, 애매하면 멀티모달 LLM(ADR 0002). 1차 지원은 형광펜과 진한 펜 밑줄(ADR 0003).
-3. LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 고른다. **표시 정보를 주지 않는다**(ADR 0007). 고른 순위와 프롬프트 버전은 `page_sentences`에 남기고, 서버가 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 정한 수만큼 추천으로 준다(P-REV-02, 서버 `review-recommended-max`). 추천은 분석에서 고르지 않는다(LLM 호출 없음). 사용자가 되짚어 보기에서 "AI 추천 받기"를 누르면 서버가 사진의 `rank_status`를 `pending`으로 하고 `rank_photo` 작업을 넣는다. 워커가 순위를 채운 뒤 `done`으로 바꾼다. 키가 없거나 마지막 시도까지 실패하면 순위 없이 `done`.
+3. 추천 순위는 분석에서 고르지 않는다(분석 중 LLM 호출 없음). 사용자가 되짚어 보기에서 "AI 추천 받기"를 누르면 서버가 사진의 `rank_status`를 `pending`으로 하고 `rank_photo` 작업을 넣는다. 워커가 LLM으로 페이지의 핵심 문장을 순위대로 최대 4개 골라 채운 뒤 `done`으로 바꾼다. **표시 정보를 주지 않는다**(ADR 0007). 고른 순위와 프롬프트 버전은 `page_sentences`에 남기고, 서버가 그 순위에서 표시한 문장과 겹치는 것을 빼고 위에서부터 정한 수만큼 추천으로 준다(P-REV-02, 서버 `review-recommended-max`). 키가 없거나 마지막 시도까지 실패하면 순위 없이 `done`.
 
 문장 임베딩도 워커가 만든다(`embed_highlight` 작업).
 
@@ -39,7 +39,7 @@ paths:
 - LLM이 실패해도 문장 목록과 표시 판별 결과는 저장한다. 추천만 빈다(P-JOB-03).
 - 사진 이미지, 문장 본문을 로그에 남기지 않는다. 사진 ID와 숫자만.
 - 외부(Anthropic, Voyage)로 보내는 것을 바꾸면 처리방침 `site/privacy.html`의 AI 절(`<section id="ai">`)을 같은 PR에서 고친다. 처리방침은 "문장 글자만, 사진 파일은 보내지 않음"이다. 사진을 보내는 `LlmPickAnalyzer`는 운영 기본값(`RuleFirstAnalyzer`)으로 두지 않는다.
-- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 Linear 이슈에 남긴다. 실험으로 고른 값과 근거는 그 값을 쓰는 코드의 머리말·주석에(예: `marks.py`), 회귀 사진과 정답은 `tests/fixtures/`에 둔다.
+- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 그 값을 바꾸는 PR 본문에 남긴다. 실험으로 고른 값과 근거는 그 값을 쓰는 코드의 머리말·주석에(예: `marks.py`), 회귀 사진과 정답은 `tests/fixtures/`에 둔다.
 
 ## 도구와 명령어
 
@@ -63,4 +63,4 @@ uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 
 ## 아직 정하지 않은 것
 
-Linear Backlog 이슈(팀 SEO)에 있다. 정하지 않은 것을 쓰게 되면 먼저 묻는다.
+GitHub Issues에 있다. 정하지 않은 것을 쓰게 되면 먼저 묻는다.
