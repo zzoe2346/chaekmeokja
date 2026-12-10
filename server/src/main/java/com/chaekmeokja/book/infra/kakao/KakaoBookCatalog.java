@@ -1,6 +1,9 @@
 package com.chaekmeokja.book.infra.kakao;
 
+import java.net.URI;
+import java.net.URLDecoder;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +24,10 @@ import org.springframework.web.client.RestClient;
  * <p>
  * 옮기는 규칙: 빈 문자열은 {@code null}, ISBN은 {@code "ISBN10 ISBN13"} 중 13자리를 먼저, 표지가 {@code http://}면
  * {@code https://}로 바꾼다(카카오 CDN은 https도 준다). 제목이 빈 책은 뺀다.
+ * <p>
+ * 표지 썸네일({@code search1.kakaocdn.net/thumb/R120x174...?fname=<원본>})은 120×174로 작다. {@code fname}에 든 원본
+ * 주소가 다음 CDN({@code *.daumcdn.net})이면 그 원본(대개 400×680 안팎)을 https로 쓴다. 카카오가 약속한 형식이 아니라서,
+ * {@code fname}이 없거나 다른 곳을 가리키면 썸네일 주소를 그대로 쓴다.
  */
 @Component
 class KakaoBookCatalog implements BookCatalog {
@@ -89,13 +96,52 @@ class KakaoBookCatalog implements BookCatalog {
 		return isbn10;
 	}
 
-	/** 평문 http 표지는 https로 올린다. https 주소인지는 서비스가 다시 본다 */
+	/** 썸네일 안의 원본 주소를 먼저 쓰고, 평문 http 표지는 https로 올린다. https 주소인지는 서비스가 다시 본다 */
 	static String cover(String thumbnail) {
 		String url = blankToNull(thumbnail);
+		String original = original(url);
+		return https(original != null ? original : url);
+	}
+
+	private static String https(String url) {
 		if (url != null && url.toLowerCase(Locale.ROOT).startsWith("http://")) {
 			return "https://" + url.substring("http://".length());
 		}
 		return url;
+	}
+
+	/** {@code *.kakaocdn.net/thumb/...?fname=<원본>}의 원본 주소. 원본이 {@code *.daumcdn.net}이 아니면 {@code null} */
+	private static String original(String url) {
+		if (url == null) {
+			return null;
+		}
+		try {
+			URI thumb = URI.create(url);
+			String host = thumb.getHost();
+			String query = thumb.getRawQuery();
+			if (host == null || query == null || !host.toLowerCase(Locale.ROOT).endsWith(".kakaocdn.net")) {
+				return null;
+			}
+			for (String pair : query.split("&")) {
+				if (!pair.startsWith("fname=")) {
+					continue;
+				}
+				String value = URLDecoder.decode(pair.substring("fname=".length()), StandardCharsets.UTF_8);
+				URI source = URI.create(value);
+				String scheme = source.getScheme();
+				String sourceHost = source.getHost();
+				if (scheme != null && sourceHost != null
+						&& (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
+						&& sourceHost.toLowerCase(Locale.ROOT).endsWith(".daumcdn.net")) {
+					return value;
+				}
+				return null;
+			}
+			return null;
+		}
+		catch (IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	private static String blankToNull(String value) {
