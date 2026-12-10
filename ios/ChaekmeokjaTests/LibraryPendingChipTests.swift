@@ -61,27 +61,4 @@ struct LibraryPendingChipTests {
             remainingPhotoCount: remaining
         )
     }
-
-    /// 저장소 루트.
-    private static var repoRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-            .deletingLastPathComponent()  // 저장소
-    }
-
-    private static func read(_ path: String) throws -> String {
-        try String(contentsOf: repoRoot.appendingPathComponent(path), encoding: .utf8)
-    }
-
-    /// 앞 공백 뒤 `//`로 시작하는 줄을 뺀다.
-    private static func withoutCommentLines(_ source: String) -> String {
-        source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
-    }
 }

@@ -182,24 +182,4 @@ struct FailureCopyTests {
     func highlightDeleteConfirmHasNoPeriod() {
         #expect(HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요")
     }
-
-    // MARK: - 소스 읽기
-
-    private static func reviewViewSource() throws -> String {
-        let directory = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-            .appendingPathComponent("Chaekmeokja", isDirectory: true)
-        let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        let matches = enumerator.compactMap { $0 as? URL }.filter { $0.lastPathComponent == "ReviewView.swift" }
-        try #require(matches.count == 1, "ReviewView.swift를 하나만 찾아야 한다: \(matches)")
-        let source = try String(contentsOf: matches[0], encoding: .utf8)
-        return source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
-    }
 }

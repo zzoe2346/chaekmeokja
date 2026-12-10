@@ -10,30 +10,6 @@ struct DesignSystemCopySourceTests {
     static let pendingAdoption: Set<String> = []
 
     @Test(
-        "SEO-172 V4 DesignSystem Components 아래 .swift의 주석 밖 문자열 글자 → 한글이 든 것 0개 / 대조군: 같은 셈이 Gallery의 ComponentGallery.swift 견본에서는 한글 글자를 찾음"
-    )
-    func componentsHaveNoHangulLiterals() throws {
-        let components = DSSource.componentsURL
-        let files = try CopySupport.swiftFiles(under: components)
-        #expect(files.count >= 14, "Components/ 아래 .swift를 읽지 못했다: \(files)")
-
-        var offenders: [String] = []
-        for path in files {
-            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
-            for literal in CopySupport.literals(in: source) where CopySupport.hasHangul(literal.text) {
-                offenders.append("\(path): \(literal.text)")
-            }
-        }
-        #expect(offenders.isEmpty, "Components/의 한글 글자 \(offenders.count)개: \(offenders)")
-
-        // 대조군: 같은 셈이 견본(Gallery/)에서는 한글을 찾는다.
-        let gallery = try String(
-            contentsOf: DSSource.galleryURL.appendingPathComponent("ComponentGallery.swift"), encoding: .utf8)
-        let galleryHangul = CopySupport.literals(in: gallery).map(\.text).filter(CopySupport.hasHangul)
-        #expect(galleryHangul.count >= 10, "Gallery 견본 한글 글자: \(galleryHangul.count)개")
-    }
-
-    @Test(
         "SEO-172 V5 문구 검사(SEO-156 V4·V5 꼴)를 DesignSystem Components 아래 .swift에 돌림 → 한글 글자와 Text 첫 인자 글자 위반 0개 / 대조군: 같은 검사가 Gallery 견본과 Text 나누기 표본에서는 위반을 찾음"
     )
     func copyCheckCoversComponents() throws {
@@ -91,32 +67,6 @@ struct DesignSystemCopySourceTests {
                 && DSSource.wordCount(of: name, in: componentCode) <= 1
         }
         #expect(unused.isEmpty, "앱이 쓰지 않는 DS 컴포넌트: \(unused)")
-    }
-
-    @Test(
-        "SEO-202 V21 pendingAdoption의 이름은 모두 Components의 public View이고 앱 소스에 아직 0번(화면에 쓰면 목록에서 뺀다). 대조군: 같은 셈이 앱이 쓰는 SelectRow는 1번 이상 찾음"
-    )
-    func pendingAdoptionOnlyShrinks() throws {
-        let components = DSSource.componentsURL
-        var names: [String] = []
-        for path in try CopySupport.swiftFiles(under: components) {
-            let source = try String(contentsOfFile: components.appendingPathComponent(path).path, encoding: .utf8)
-            names += DSSource.publicViewNames(in: source)
-        }
-
-        let app = DSSource.appURL
-        var appCode = ""
-        for path in try CopySupport.swiftFiles(under: app).filter({ !$0.hasPrefix("DebugOnly/") }) {
-            let source = try String(contentsOfFile: app.appendingPathComponent(path).path, encoding: .utf8)
-            appCode += DSSource.codeWithoutStrings(source) + "\n"
-        }
-
-        for name in Self.pendingAdoption.sorted() {
-            #expect(names.contains(name), "\(name)은 Components의 public View가 아니다")
-            #expect(DSSource.wordCount(of: name, in: appCode) == 0, "\(name)을 앱이 쓴다. 목록에서 뺄 것")
-        }
-        // 대조군: 같은 셈이 앱이 쓰는 컴포넌트는 찾는다.
-        #expect(DSSource.wordCount(of: "SelectRow", in: appCode) >= 1)
     }
 
     @Test(

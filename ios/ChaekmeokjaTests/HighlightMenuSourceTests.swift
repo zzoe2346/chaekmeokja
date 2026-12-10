@@ -55,11 +55,6 @@ struct HighlightMenuSourceTests {
         return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
     }
 
-    /// `ios/` 기준 경로의 파일 글자.
-    private static func source(of path: String) throws -> String {
-        try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
-    }
-
     private static func count(of needle: String, in text: String) -> Int {
         text.components(separatedBy: needle).count - 1
     }

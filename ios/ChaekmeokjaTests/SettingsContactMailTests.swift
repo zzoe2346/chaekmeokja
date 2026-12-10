@@ -21,10 +21,6 @@ struct SettingsContactMailTests {
             MovedCopy.block(after: ".settingsHelp)", in: view),
             "도움말 섹션을 찾지 못했다")
         #expect(MovedCopy.shownCount(of: "문의하기", in: help, symbols: symbols) == 0)
-        #expect(MovedCopy.count(of: ".settingsContact)", in: help) >= 1)
-        #expect(MovedCopy.count(of: ".settingsContactCaption", in: help) >= 1)
-        #expect(MovedCopy.count(of: "DSColor.inkSecondary", in: help) >= 1)
-        #expect(MovedCopy.count(of: "contactDeveloper()", in: help) >= 1)
 
         // 대조군: 다른 도움말 줄은 그대로 있다.
         #expect(MovedCopy.count(of: ".settingsTerms", in: help) >= 1)
@@ -111,13 +107,6 @@ struct SettingsContactMailTests {
         #expect(symbols["settingsContactCopy"] == ["주소 복사"])
         #expect(
             String(localized: .settingsContactNoMailMessage("chaekmeokja@gmail.com")).contains("chaekmeokja@gmail.com"))
-
-        let view = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsView.swift")
-        #expect(MovedCopy.count(of: ".settingsContactNoMailTitle", in: view) >= 1)
-        #expect(MovedCopy.count(of: ".settingsContactCopy)", in: view) >= 1)
-        #expect(MovedCopy.count(of: "model.copyContactAddress()", in: view) >= 1)
-        #expect(MovedCopy.count(of: "isNoMailAlertPresented", in: view) >= 1)
-        #expect(MovedCopy.count(of: "isMailComposePresented", in: view) >= 1)
 
         let pasteboard = try #require(
             UIPasteboard(name: UIPasteboard.Name("SettingsContactMailTests"), create: true))

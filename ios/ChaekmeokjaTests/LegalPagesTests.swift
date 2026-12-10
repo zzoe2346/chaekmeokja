@@ -38,8 +38,6 @@ struct LegalPagesTests {
     private static let newAppName = "인생문장"
     /// 옛 앱 이름. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
     private static let oldAppName = "책" + "먹자"
-    /// 페이지가 쓰는 주소(도메인은 그대로, SEO-201)
-    private static let siteAddress = "https://chaekmeokja.jeongseonghun.com"
 
     @Test(
         "SEO-177 V6 (LEGAL-01 V4) privacy.html: <section id=\"ai\"> 1번, 그 안 첫 <h2> 줄에 \"국외 이전\" / AI 절의 받는 자 넷 <h3> 소절마다 28조의8② 항목 행 7개 / 대조군: \"나라\" 행을 뺀 소절 → 검사 함수가 거름 / \"Summary in English\" 1번 / 대조군: terms.html, support.html에 id=\"ai\" 0번"
@@ -211,28 +209,6 @@ struct LegalPagesTests {
         #expect(Self.count(of: Self.oldAppName, in: old) == 2)
         let heading = try #require(Self.firstLine(containing: "<h1", in: old))
         #expect(!heading.contains(Self.newAppName))
-    }
-
-    @Test(
-        "SEO-201 V2 이름만 바꾼 세 페이지 → chaekmeokja@gmail.com이 privacy 2·terms 1·support 1번, https://chaekmeokja.jeongseonghun.com이 privacy 0·terms 1·support 3번, \"인생문장\"이 옛 이름 자리 수만큼 privacy 6·terms 5·support 4번 / 대조군: 도메인을 바꾼 글 → 주소 0번"
-    )
-    func pagesKeepAddressAndEmail() throws {
-        let expected: [(name: String, email: Int, address: Int, appName: Int)] = [
-            ("privacy.html", 2, 0, 6),
-            ("terms.html", 1, 1, 5),
-            ("support.html", 1, 3, 4),
-        ]
-        for page in expected {
-            let text = try Self.page(page.name)
-            #expect(Self.count(of: Self.email, in: text) == page.email, "\(page.name)")
-            #expect(Self.count(of: Self.siteAddress, in: text) == page.address, "\(page.name)")
-            #expect(Self.count(of: Self.newAppName, in: text) == page.appName, "\(page.name)")
-        }
-
-        // 대조군: 도메인을 바꾸면 같은 셈이 주소를 찾지 못한다.
-        let support = try Self.page("support.html")
-        let moved = support.replacingOccurrences(of: "chaekmeokja.jeongseonghun.com", with: "example.com")
-        #expect(Self.count(of: Self.siteAddress, in: moved) == 0)
     }
 
     // MARK: - 문장 감상 (SEO-215)

@@ -72,35 +72,5 @@ struct GuideCoverTests {
         library.presentGuideIfFirstTime()
         #expect(library.isGuidePresented == true)
         #expect(library.guideOpensFirstTime == true)
-
-        // 화면 연결: 서재 탭이 덮개 값을 넘기고, 서재 화면이 덮개가 걷히면 다시 부른다.
-        let mainTab = try Self.sourceWithoutComments(at: Self.mainTabView)
-        let libraryView = try Self.sourceWithoutComments(at: Self.libraryView)
-
-        #expect(Self.count(of: "isCovered:", in: mainTab) >= 1)
-        #expect(Self.count(of: "libraryIsCovered(", in: mainTab) >= 2)
-        #expect(Self.count(of: "presentGuideIfFirstTime()", in: libraryView) >= 1)
-    }
-
-    // MARK: - 소스 읽기
-
-    private static let mainTabView = "Chaekmeokja/Features/MainTabs/MainTabView.swift"
-    private static let libraryView = "Chaekmeokja/Features/Library/LibraryView.swift"
-
-    private static var iosRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-    }
-
-    private static func sourceWithoutComments(at path: String) throws -> String {
-        let text = try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
-        return text.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
     }
 }

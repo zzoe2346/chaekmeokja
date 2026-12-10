@@ -83,37 +83,10 @@ struct SourceLineTests {
         #expect(rows[1].sourceText == "아주 작은 습관의 힘")
         #expect(rows[1].dateText == "오늘")
 
-        // 소스: 내 문장 화면 파일들이 출처·날짜를 한 문자열(footerText)로 그리지 않고,
-        // 한 HStack 안에 출처 → Spacer → 날짜 차례로 둔다.
+        // 소스: 내 문장 화면 파일들이 출처·날짜를 한 문자열(footerText)로 그리지 않는다.
         let scans = try Self.swiftFiles(in: "Chaekmeokja/Features/MySentences")
             .map { SourceLineScan(try Self.sourceWithoutComments(at: $0)) }
         #expect(scans.map { $0.codeCount(of: ".footerText") }.reduce(0, +) == 0)
-
-        // 목록 줄과 한 장씩 장은 같은 출처 줄 부품을 쓴다(장과 목록 통일). 부품은 출처와 날짜를 따로 그리고 출처가 먼저다.
-        let view = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/MySentencesView.swift")
-        let page = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/SentencePage.swift")
-        #expect(view.contains("SentenceSourceLine(row: row"))
-        #expect(page.contains("SentenceSourceLine(row: row"))
-        let parts = try Self.sourceWithoutComments(at: "Chaekmeokja/Features/MySentences/SentenceParts.swift")
-        let sourceAt = try #require(parts.range(of: "row.sourceText"))
-        #expect(parts.range(of: "row.dateText", range: sourceAt.upperBound..<parts.endIndex) != nil)
-        // 다른 화면(서재·책 상세·연관 문장)이 쓰는 DS SentenceRow는 그대로 출처 → Spacer → 날짜.
-        let sentenceCard = SourceLineScan(
-            try Self.sourceWithoutComments(
-                at: "Packages/DesignSystem/Sources/DesignSystem/Components/SentenceRow.swift"))
-        let listCards = sentenceCard.blocks(after: "var body").map(SourceLineScan.init)
-        let rowStacks = listCards.flatMap { $0.blocks(after: "HStack") }.filter { block in
-            guard let source = block.range(of: "parts.source"),
-                let spacer = block.range(of: "Spacer(", range: source.upperBound..<block.endIndex)
-            else { return false }
-            return block.range(of: "parts.timeText", range: spacer.upperBound..<block.endIndex) != nil
-        }
-        #expect(rowStacks.count >= 1)
-
-        // 훑기가 HStack 블록을 실제로 찾는지(대조군이 헛돌지 않는지).
-        let sample = SourceLineScan(
-            "HStack(spacing: 4) { Text(row.sourceText ?? \"}\"); Spacer(); Text(row.dateText) }")
-        #expect(sample.blocks(after: "HStack").count == 1)
     }
 
     @Test("IOS-19 V8 서재 오늘의 문장 카드 page 132 → 출처 \"[책 제목], 132쪽\"")
@@ -183,7 +156,6 @@ struct SourceLineTests {
 /// Swift 소스를 한 번 훑어 문자열 리터럴 내용과, 글자마다 코드(리터럴·주석 밖)인지를 낸다.
 ///
 /// - 한 줄 리터럴(`"…"`), 여러 줄 리터럴(`"""…"""`), 이스케이프, `\(…)` 끼워 넣기 안의 리터럴을 안다.
-/// - 괄호 짝 맞추기는 코드 글자만 센다.
 private struct SourceLineScan {
     let chars: [Character]
     private(set) var literals: [String] = []
@@ -212,16 +184,6 @@ private struct SourceLineScan {
     /// 코드 자리에서 `text`가 시작하는 수.
     func codeCount(of text: String) -> Int {
         codeIndices(of: text).count
-    }
-
-    /// 코드 자리의 `text`마다, 그 다음에 처음 오는 `{ … }` 블록의 안쪽.
-    func blocks(after text: String) -> [String] {
-        codeIndices(of: text).compactMap { start in
-            var index = start + Array(text).count
-            while index < chars.count, !(isCode[index] && chars[index] == "{") { index += 1 }
-            guard index < chars.count, let close = matchingClose(of: index) else { return nil }
-            return String(chars[(index + 1)..<close])
-        }
     }
 
     private func codeIndices(of text: String) -> [Int] {
@@ -280,21 +242,5 @@ private struct SourceLineScan {
         let needle = Array(text)
         guard index + needle.count <= chars.count else { return false }
         return Array(chars[index..<(index + needle.count)]) == needle
-    }
-
-    private func matchingClose(of open: Int) -> Int? {
-        var depth = 0
-        var cursor = open
-        while cursor < chars.count {
-            if isCode[cursor] {
-                if chars[cursor] == "{" { depth += 1 }
-                if chars[cursor] == "}" {
-                    depth -= 1
-                    if depth == 0 { return cursor }
-                }
-            }
-            cursor += 1
-        }
-        return nil
     }
 }

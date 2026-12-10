@@ -40,14 +40,6 @@ struct PeriodSourceTests {
         return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
     }
 
-    /// 앱 소스에서 이름이 `name`인 파일 하나를 읽고 주석 줄을 뺀다.
-    private static func appSource(named name: String) throws -> String {
-        let matches = try swiftFiles(in: "Chaekmeokja").filter { $0.lastPathComponent == name }
-        try #require(matches.count == 1, "\(name)을 하나만 찾아야 한다: \(matches)")
-        let source = try String(contentsOf: matches[0], encoding: .utf8)
-        return codeLines(source).joined(separator: "\n")
-    }
-
     /// `ios/Chaekmeokja`와 `ios/Packages/DesignSystem/Sources`의 주석 밖 줄. `includingGallery`가 거짓이면 `Gallery/` 폴더를 뺀다.
     private static func scopeLines(includingGallery: Bool) throws -> [(file: String, line: String)] {
         var files = try swiftFiles(in: "Chaekmeokja") + swiftFiles(in: "Packages/DesignSystem/Sources")

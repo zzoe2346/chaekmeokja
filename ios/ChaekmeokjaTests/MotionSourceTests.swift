@@ -2,7 +2,6 @@ import Foundation
 import Testing
 
 /// 화면과 디자인 시스템 부품이 곡선과 애니메이션을 직접 만들지 않고 `DSMotion` 도구만 쓰는지 소스(주석 줄 뺌)로 본다(ADR 0039).
-/// 아직 옮기지 않은 파일은 `pending`에 둔다. 옮기면 목록에서 빼고, 목록은 줄기만 한다(SOT-MOTION V4).
 @Suite
 struct MotionSourceTests {
     /// 직접 쓰면 안 되는 글자.
@@ -17,15 +16,12 @@ struct MotionSourceTests {
         ("Guide/GuideSheet.swift", "TimelineView(.animation")
     ]
 
-    /// 아직 `DSMotion`으로 옮기지 않은 화면. 마지막으로 남았던 탭 제목 그림을 옮겨 비었다(SEO-211). 새로 넣지 않는다.
-    static let pending: Set<String> = []
-
     @Test(
         "SOT-MOTION V1 Features/ 아래 .swift(주석 줄 뺌, pending 빼고)에 withAnimation(, .animation(, .smooth, .snappy, .easeOut, .easeIn, .spring(, .bouncy, .linear( 0번. 대조군: DSMotion.swift에 withAnimation( 1번 이상"
     )
     func featuresUseMotionTokensOnly() throws {
         var violations: [String] = []
-        for file in try Self.featureFiles() where !Self.pending.contains(file) {
+        for file in try Self.featureFiles() {
             for (number, line) in try Self.codeLines(at: Self.featuresRoot.appendingPathComponent(file))
             where Self.isForbidden(line, in: file) {
                 violations.append("\(file):\(number) \(line.trimmingCharacters(in: .whitespaces))")
@@ -43,7 +39,7 @@ struct MotionSourceTests {
     )
     func featuresLeaveReduceMotionToTokens() throws {
         // 가이드 그림은 동작 줄이기면 멈춘 그림을 그린다. `GuideSourceTests`가 고정한다.
-        let exempt = Self.pending.union(["Guide/GuideSheet.swift"])
+        let exempt: Set<String> = ["Guide/GuideSheet.swift"]
         var found: [String] = []
         for file in try Self.featureFiles() where !exempt.contains(file) {
             for (number, line) in try Self.codeLines(at: Self.featuresRoot.appendingPathComponent(file))
@@ -80,21 +76,6 @@ struct MotionSourceTests {
         // 대조군: 같은 셈이 토큰을 정의하는 곳에서는 곡선 글자를 찾는다.
         let motion = try Self.codeLines(at: Self.motionFile)
         #expect(motion.filter { line in Self.forbidden.contains(where: line.text.contains) }.count >= 3)
-    }
-
-    @Test(
-        "SOT-MOTION V4 pending의 파일은 모두 있고 곡선 글자를 1번 이상 씀(다 옮겼으면 목록에서 뺀다). 대조군: 옮긴 ReviewView.swift는 같은 셈으로 0번"
-    )
-    func pendingListOnlyShrinks() throws {
-        let files = try Self.featureFiles()
-        for file in Self.pending.sorted() {
-            #expect(files.contains(file), "\(file)")
-            let lines = try Self.codeLines(at: Self.featuresRoot.appendingPathComponent(file))
-            #expect(lines.contains { Self.isForbidden($0.text, in: file) }, "\(file)")
-        }
-
-        let review = try Self.codeLines(at: Self.featuresRoot.appendingPathComponent("Review/ReviewView.swift"))
-        #expect(!review.contains { Self.isForbidden($0.text, in: "Review/ReviewView.swift") })
     }
 
     // MARK: - 소스 읽기

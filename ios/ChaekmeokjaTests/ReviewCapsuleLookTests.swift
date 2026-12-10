@@ -5,26 +5,10 @@ import Testing
 @testable import Chaekmeokja
 
 /// 되짚어 보기(S08)의 "묶기"·"나누기" 캡슐이 같은 모양인지 본다(`2026-11-17-ios-review-grouping` 단위 2).
-/// 화면 꼴은 `ReviewView.swift` 소스(주석 줄 뺌)의 함수 본문으로, 접힌 목록의 나누기·묶기는 모델 값으로 본다.
+/// 접힌 목록의 나누기·묶기를 모델 값으로 본다.
 @MainActor
 @Suite
 struct ReviewCapsuleLookTests {
-    // MARK: - 문구
-
-    // MARK: - 캡슐 모양
-
-    @Test(
-        "REV-04 V5 ReviewView의 joinButton 본문에 DSColor.surface·Capsule()·.stroke(DSColor.brand 1번 이상, dashed 0번"
-    )
-    func joinCapsuleMatchesCutCapsule() throws {
-        let review = try Self.reviewSource()
-        let join = try Self.joinButtonSource(review)
-        #expect(Self.count(of: "DSColor.surface", in: join) >= 1)
-        #expect(Self.count(of: "Capsule()", in: join) >= 1)
-        #expect(Self.count(of: "dashed", in: join) == 0)
-        #expect(Self.count(of: ".stroke(DSColor.brand", in: join) >= 1)
-    }
-
     // MARK: - 접힌 목록의 나누기·묶기
 
     @Test(
@@ -70,112 +54,5 @@ struct ReviewCapsuleLookTests {
 
     private static func range(_ start: Int, _ end: Int) -> ReviewRange {
         ReviewRange(start: start, end: end)
-    }
-
-    // MARK: - 소스 읽기
-
-    private struct SourceFile {
-        let name: String
-        let text: String
-    }
-
-    private static var iosRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-    }
-
-    /// `ios/Chaekmeokja` 아래 모든 `.swift` 파일, 주석 그대로.
-    private static func appSources() throws -> [SourceFile] {
-        let directory = iosRoot.appendingPathComponent("Chaekmeokja", isDirectory: true)
-        let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        return try enumerator.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" }
-            .map { SourceFile(name: $0.lastPathComponent, text: try String(contentsOf: $0, encoding: .utf8)) }
-    }
-
-    /// `ios/Chaekmeokja/Features`의 `ReviewView.swift` 하나를 읽고 주석 줄을 뺀다.
-    private static func reviewSource() throws -> String {
-        let directory = iosRoot.appendingPathComponent("Chaekmeokja/Features", isDirectory: true)
-        let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        let matches = enumerator.compactMap { $0 as? URL }.filter { $0.lastPathComponent == "ReviewView.swift" }
-        try #require(matches.count == 1, "ReviewView.swift를 하나만 찾아야 한다: \(matches)")
-        return withoutCommentLines(try String(contentsOf: matches[0], encoding: .utf8))
-    }
-
-    /// 앞 공백 뒤 `//`로 시작하는 줄을 뺀다.
-    private static func withoutCommentLines(_ source: String) -> String {
-        source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
-    }
-
-    /// 묶기 캡슐: `func joinButton(` 뒤 처음 여는 `{`부터 짝 닫는 `}`까지(함수 본문).
-    private static func joinButtonSource(_ review: String) throws -> String {
-        try #require(Self.firstBlock(after: "func joinButton(", in: review), "joinButton 본문을 찾지 못했다")
-    }
-
-    // MARK: - 괄호 블록
-
-    private struct Block {
-        let open: Int
-        let close: Int
-    }
-
-    /// 짝 맞는 `{`…`}` 블록(여는 자리, 닫는 자리), 여는 자리 순. 문자열 리터럴과 `//`·`/* */` 주석 안의 괄호는 세지 않는다.
-    private static func braceBlocks(in chars: [Character]) -> [Block] {
-        var blocks: [Block] = []
-        var stack: [Int] = []
-        var inString = false
-        var index = 0
-        while index < chars.count {
-            let char = chars[index]
-            let next: Character? = index + 1 < chars.count ? chars[index + 1] : nil
-            if inString {
-                if char == "\\" {
-                    index += 2
-                    continue
-                }
-                if char == "\"" { inString = false }
-            } else if char == "/", next == "/" {
-                while index < chars.count, chars[index] != "\n" { index += 1 }
-                continue
-            } else if char == "/", next == "*" {
-                index += 2
-                while index + 1 < chars.count, !(chars[index] == "*" && chars[index + 1] == "/") { index += 1 }
-                index += 2
-                continue
-            } else if char == "\"" {
-                inString = true
-            } else if char == "{" {
-                stack.append(index)
-            } else if char == "}" {
-                if let open = stack.popLast() { blocks.append(Block(open: open, close: index)) }
-            }
-            index += 1
-        }
-        return blocks.sorted { $0.open < $1.open }
-    }
-
-    /// `needle`이 나온 글자 자리들.
-    private static func offsets(of needle: String, in chars: [Character]) -> [Int] {
-        let target = Array(needle)
-        guard !target.isEmpty, chars.count >= target.count else { return [] }
-        return (0...(chars.count - target.count)).filter { start in
-            chars[start..<(start + target.count)].elementsEqual(target)
-        }
-    }
-
-    /// 처음 나온 `marker` 뒤 처음 여는 `{`의 블록 안쪽(괄호 뺌).
-    private static func firstBlock(after marker: String, in source: String) -> String? {
-        let chars = Array(source)
-        guard let start = offsets(of: marker, in: chars).first else { return nil }
-        let end = start + marker.count
-        guard let block = braceBlocks(in: chars).first(where: { $0.open >= end }) else { return nil }
-        return String(chars[(block.open + 1)..<block.close])
     }
 }

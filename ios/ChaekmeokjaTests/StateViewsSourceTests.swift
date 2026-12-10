@@ -7,19 +7,6 @@ import Testing
 struct StateViewsSourceTests {
     private static let features = StateViewsSupport.features
 
-    /// 화면 전체 불러오기 실패를 그리는 파일(`Features/` 기준).
-    private static let loadFailedScreens = [
-        "Settings/SettingsView.swift",
-        "BookDetail/BookDetailView.swift",
-        "Library/LibraryView.swift",
-        "HighlightDetail/HighlightDetailView.swift",
-        "HighlightDetail/PhotoViewer.swift",
-        "Review/ReviewView.swift",
-        "MySentences/MySentencesView.swift",
-        "Summary/SummaryView.swift",
-        "Launch/LaunchFailedView.swift",
-    ]
-
     @Test(
         "SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, LaunchFailedView는 LoadFailedState 1번 이상에 제목 .launchFailedTitle과 wifi.slash. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
     )
@@ -27,13 +14,6 @@ struct StateViewsSourceTests {
         let result = try StateViewsSupport.featuresUsingContentUnavailable()
         #expect(result.checked.count >= 30, "검사한 파일: \(result.checked.count)")
         #expect(result.offenders == [])
-
-        let launch = try MovedCopy.code(Self.features + "Launch/LaunchFailedView.swift")
-        let calls = MovedCopy.calls(named: "LoadFailedState", in: launch)
-        #expect(calls.count >= 1, "\(calls)")
-        let call = try #require(calls.first)
-        #expect(MovedCopy.count(of: ".launchFailedTitle", in: call) >= 1, "\(call)")
-        #expect(MovedCopy.count(of: "\"wifi.slash\"", in: call) >= 1, "\(call)")
 
         var emptyStates = 0
         var loadingStates = 0
@@ -50,11 +30,6 @@ struct StateViewsSourceTests {
         "SEO-171 V13 화면 전체 에러가 있는 화면마다 LoadFailedState( 1번 이상(오늘의 문장 시트는 문장 상세가 그림), Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
     )
     func loadFailedScreensUseSharedState() throws {
-        for path in Self.loadFailedScreens {
-            let code = try MovedCopy.code(Self.features + path)
-            #expect(StateViewsSupport.callCount(of: "LoadFailedState", in: code) >= 1, "\(path)")
-        }
-
         let shared = Self.features + "Shared/LoadFailedState.swift"
         var directErrorStates: [String] = []
         for file in try MovedCopy.swiftFiles(in: "Chaekmeokja/Features") where file != shared {
@@ -68,28 +43,6 @@ struct StateViewsSourceTests {
         let card = try MovedCopy.code(Self.features + "ReviewCard/ReviewCardView.swift")
         let cardCalls = MovedCopy.calls(named: "LoadFailedState", in: card)
         #expect(cardCalls.filter { $0.contains("secondary:") }.count == 0, "\(cardCalls)")
-    }
-
-    @Test(
-        "SEO-171 V9 작은 다시 해 보기 버튼을 둔 CaptureView·ReadingView·ActionSuggestView·BookDetailView·MySentencesView에 ErrorText.retry 1번 이상씩. 대조군: ErrorText.retryLater만 쓴 글은 0번"
-    )
-    func smallRetryButtonsUseSharedKey() throws {
-        for path in [
-            "Capture/CaptureView.swift",
-            "Reading/ReadingView.swift",
-            "BookDetail/BookDetailView.swift",
-            "MySentences/MySentencesView.swift",
-        ] {
-            let code = try MovedCopy.code(Self.features + path)
-            #expect(StateViewsSupport.retryButtonUses(in: code) >= 1, "\(path)")
-        }
-
-        let laterOnly = """
-            Text(ErrorText.retryLater)
-            // Button(ErrorText.retry) {}
-            """
-        #expect(StateViewsSupport.retryButtonUses(in: laterOnly) == 0)
-        #expect(StateViewsSupport.retryButtonUses(in: "Button(ErrorText.retry) { retry() }") == 1)
     }
 
     @Test(

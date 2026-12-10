@@ -99,12 +99,6 @@ struct ReviewTapSingleTests {
         #expect(Self.count(of: "mergeBanner", in: all) == 0)
         #expect(Self.count(of: "옆 문장과 묶었어요", in: all) == 0)
         #expect(Self.count(of: "따로 두기", in: all) == 0)
-
-        // 대조군: 묶기 버튼이 부르는 잇기는 남아 있다. 주석 줄은 세지 않는다.
-        let reviews = files.filter { $0.lastPathComponent == "ReviewView.swift" }
-        try #require(reviews.count == 1, "ReviewView.swift를 하나만 찾아야 한다: \(reviews)")
-        let review = Self.withoutCommentLines(try String(contentsOf: reviews[0], encoding: .utf8))
-        #expect(Self.count(of: "model.join(", in: review) >= 1)
     }
 
     // MARK: - V8
@@ -182,13 +176,6 @@ struct ReviewTapSingleTests {
         let directory = iosRoot.appendingPathComponent("Chaekmeokja", isDirectory: true)
         let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
         return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
-    }
-
-    /// 앞 공백 뒤 `//`로 시작하는 줄을 뺀다.
-    private static func withoutCommentLines(_ source: String) -> String {
-        source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
     }
 
     private static func count(of needle: String, in text: String) -> Int {

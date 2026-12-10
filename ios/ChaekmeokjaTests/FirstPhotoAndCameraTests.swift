@@ -186,29 +186,6 @@ struct FirstPhotoAndCameraTests {
     // MARK: - V25 카메라를 켤 수 없음 화면 문구
 
     // MARK: - CAP-10 위 닫기는 늘 X
-
-    // MARK: - 소스 읽기
-
-    private static let readingView = "Chaekmeokja/Features/Reading/ReadingView.swift"
-    private static let captureView = "Chaekmeokja/Features/Capture/CaptureView.swift"
-    private static let captureModel = "Chaekmeokja/Features/Capture/CaptureModel.swift"
-
-    private static var iosRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-    }
-
-    private static func sourceWithoutComments(at path: String) throws -> String {
-        let text = try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
-        return text.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
-    }
 }
 
 // MARK: - 도우미
