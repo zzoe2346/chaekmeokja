@@ -41,7 +41,7 @@ test: 서재 첫 책 카드
 ## PR
 
 - 이슈 하나는 PR 하나(`/work`). 크면 이슈의 Agent notes대로 나누고, `Fixes SEO-<n>`은 마지막 PR 본문에만 적는다.
-- 설명은 `.github/pull_request_template.md`를 채운다: Why, 어떻게 확인했나, 위험과 되돌리는 법, Not tested. 본문 틀은 사람이 읽으려고 두는 것이고 `pr-check`가 판정하지 않는다.
+- 설명은 `.github/pull_request_template.md`를 채운다: Why, Testing, Risk and rollback, Not tested. 본문 틀은 사람이 읽으려고 두는 것이고 `pr-check`가 판정하지 않는다.
 - 머지는 **Squash merge**다. PR 제목은 위 "커밋 메시지" 꼴로 쓴다. 판정과 머지는 아래 "머지".
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다.
 

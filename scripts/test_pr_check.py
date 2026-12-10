@@ -27,8 +27,8 @@ NEW_TEST_PATCH = (
     "+    @DisplayName(\"내 책장 → 200\")\n"
     "+    void mine() { user.api().get().uri(\"/shelves\").exchange().expectStatus().isOk(); }\n"
     "+}\n")
-BODY = ("## Why\n\n책장.\n\n## 어떻게 확인했나\n\n- `./gradlew test`\n\n"
-        "## 위험과 되돌리는 법\n\n- 이 PR을 revert한다\n\n## Not tested\n\n- 없음\n")
+BODY = ("## Why\n\n책장.\n\n## Testing\n\n- `./gradlew test`\n\n"
+        "## Risk and rollback\n\n- 이 PR을 revert한다\n\n## Not tested\n\n- 없음\n")
 
 
 def base():
