@@ -275,34 +275,34 @@ class PrCheckTest(unittest.TestCase):
                              "+        assertThat(x).isTrue();\n")
         self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    def test_swift_expect_line_changed_is_block(self):
-        """PR #523(SEO-228)에서 승인 없이 머지된 입력: 머지된 Swift 테스트의 `#expect` 기대값을 고쳤는데 block이 없었다"""
+    def test_swift_expect_line_changed_is_not_block(self):
+        """iOS 테스트의 기대값 고치기는 block이 아니다(화면·문구 변경을 따라간다). 옛 기록 PR #523: 머지된 Swift 테스트의 `#expect` 기대값을 고쳤는데 block이 없었다"""
         res, _ = self.weaken(
             "@@ -16,1 +16,1 @@\n"
             "-        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"2장 보기\")\n"
             "+        #expect(harness.model.chipText(for: Self.review(remaining: 2)) == \"사진 2장 보기\")\n",
             old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
-        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    def test_swift_expect_line_replaced_is_block(self):
-        """PR #523(SEO-228)에서 승인 없이 머지된 입력: `#expect`가 세는 대상을 다른 글자로 바꿨는데 block이 없었다"""
+    def test_swift_expect_line_replaced_is_not_block(self):
+        """iOS 테스트의 판정 대상 바꾸기도 block이 아니다. 옛 기록 PR #523: `#expect`가 세는 대상을 다른 글자로 바꿨는데 block이 없었다"""
         res, _ = self.weaken(
             "@@ -23,2 +23,1 @@\n"
             "-        let chevron = \"\\\"chevron.up\\\" : \\\"chevron.down\\\"\"\n"
             "-        #expect(Self.count(of: chevron, in: library) >= 1)\n"
             "+        #expect(Self.count(of: \"DSDisclosureRow(\", in: library) >= 1)\n",
             old="ios/ChaekmeokjaTests/DisclosureTests.swift")
-        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    def test_swift_require_line_changed_is_block(self):
-        """`#require`로 시작하는 줄(감싼 `try` 다음 줄)도 Swift 판정 줄이다"""
+    def test_swift_require_line_changed_is_not_block(self):
+        """iOS 테스트는 block이 아니다. `#require`로 시작하는 줄(감싼 `try` 다음 줄)도 Swift 판정 줄이다"""
         res, _ = self.weaken(
             "@@ -30,2 +30,2 @@\n"
             "         let row = try\n"
             "-            #require(harness.model.rows.first { $0.id == \"h_1\" })\n"
             "+            #require(harness.model.rows.first)\n",
             old="ios/ChaekmeokjaTests/ReviewPageErrorTests.swift")
-        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
     def test_hash_comment_lines_are_still_comments(self):
         """대조군: Python·셸의 `#` 주석 줄과 Swift의 `//` 주석 줄은 지워도 판정 줄이 아니다"""
@@ -326,23 +326,40 @@ class PrCheckTest(unittest.TestCase):
             old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
         self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    def test_merged_row_expectation_changed_is_block(self):
-        """PR #496(SEO-179)에서 승인 없이 머지된 입력: 머지된 기대값 표의 `Row(…)` 줄에 인자를 더했는데 block이 없었다"""
+    def test_merged_row_expectation_changed_is_not_block(self):
+        """iOS 테스트의 기대값 표 고치기는 block이 아니다. 옛 기록 PR #496: 머지된 기대값 표의 `Row(…)` 줄에 인자를 더했는데 block이 없었다"""
         res, _ = self.weaken(
             "@@ -140,1 +140,1 @@\n"
             "-        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\"),\n"
             "+        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\", ko: \"이용약관 동의\"),\n",
             old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
-        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
 
-    def test_merged_row_expectation_removed_is_block(self):
-        """머지된 기대값 표에서 `Row(…)` 줄을 지워도 block이다"""
+    def test_merged_row_expectation_removed_is_not_block(self):
+        """iOS 테스트의 기대값 표에서 `Row(…)` 줄을 지우는 것도 block이 아니다"""
         res, _ = self.weaken(
             "@@ -139,3 +139,2 @@\n"
             "         Row(\"AccountDelete/DeleteReasonView.swift\", \"지우기\", \"accountDelete.confirmDelete\"),\n"
             "-        Row(\"Agreement/AgreementView.swift\", \"이용약관에 동의해요\", \"agreement.agreeTerms\"),\n"
             "         Row(\"ActionDetail/ActionDetailEditSheet.swift\", \"해보기 고치기\", \"actionDetail.edit\"),\n",
             old="ios/ChaekmeokjaTests/CopyCatalogMoveTests.swift")
+        self.assertFalse(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_ios_test_file_removed_is_block(self):
+        """iOS 테스트도 파일을 지우면 block이다"""
+        res, _ = self.weaken(None, status="removed", old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
+        self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
+
+    def test_ios_neutralize_line_added_is_block(self):
+        """iOS 테스트도 판정을 끄는 줄(`.disabled`, `withKnownIssue`)을 더하면 block이다"""
+        for line in ('    @Test(.disabled("잠깐"))', '        withKnownIssue {'):
+            res, _ = self.weaken("@@ -5,1 +5,2 @@\n     let harness = Self.harness()\n+%s\n" % line,
+                                 old="ios/ChaekmeokjaTests/LibraryPendingChipTests.swift")
+            self.assertTrue(lines(res, "BLOCK", "test-weakening"), (line, res.lines))
+
+    def test_server_judgment_changed_is_still_block(self):
+        """대조군: 서버 테스트의 기대값 고치기는 그대로 block이다"""
+        res, _ = self.weaken("@@ -5,1 +5,1 @@\n-        assertThat(x).isEqualTo(1);\n+        assertThat(x).isEqualTo(2);\n")
         self.assertTrue(lines(res, "BLOCK", "test-weakening"), res.lines)
 
     def test_new_row_line_added_is_not_block(self):

@@ -419,7 +419,9 @@ def check_openapi(res, files):
 
 
 def check_test_weakening(res, files):
-    """머지된 테스트 파일의 판정 줄을 고치거나 지우면 block. 테스트 더하기는 자유다"""
+    """머지된 테스트 파일의 판정 줄을 고치거나 지우면 block. 테스트 더하기는 자유다.
+    iOS 테스트는 판정 줄을 고쳐도 block하지 않는다(화면과 문구를 바꾸면 기대값도 같이 바뀐다). 파일을 지우거나
+    판정을 끄는 줄을 더하는 것은 iOS도 block이다"""
     for f in files:
         p = f["filename"]
         if not is_test_path(p) or f["status"] == "added":
@@ -434,7 +436,7 @@ def check_test_weakening(res, files):
         removed, added, _ = patch_lines(f["patch"])
         lost = multiset_missing([norm(l) for l in removed if JUDGMENT.search(l) and not is_comment_or_blank(l, p)],
                                 [norm(l) for l in added if not is_comment_or_blank(l, p)])
-        if lost:
+        if lost and not IOS_TEST.match(p):
             res.add("BLOCK", "test-weakening", "%s: 판정 줄을 지우거나 고쳤다: %s" % (p, lost[0][:80]))
         bad = [l.strip() for l in added if NEUTRALIZE.search(l) and not is_comment_or_blank(l, p)]
         if bad:

@@ -59,7 +59,7 @@ test: 서재 첫 책 카드 (SEO-142)
   - 의존성·운영 설정: Gradle·`Dockerfile`·`pyproject.toml`·`uv.lock`·`Package.swift`, `ops/`의 문서(md)가 아닌 파일
   - 개인정보·심사: `PrivacyInfo.xcprivacy`, `Info.plist`, `.entitlements`, 법률 문서 본문(`site/privacy.html`, `site/terms.html`)
   - 검사 자체: `scripts/`, `.github/`, `.claude/hooks/`, `.claude/settings*.json`, 구조 규칙 테스트와 테스트 설정 파일
-  - diff 내용으로 보는 것: 스키마 변경(있던 것을 지우거나 바꾸는 마이그레이션), API 계약 깨짐(openapi에서 지우기·타입 바꾸기·required 더하기), 테스트 약화(머지된 테스트의 판정 줄을 고치거나 지움)
+  - diff 내용으로 보는 것: 스키마 변경(있던 것을 지우거나 바꾸는 마이그레이션), API 계약 깨짐(openapi에서 지우기·타입 바꾸기·required 더하기), 테스트 약화(서버·워커는 머지된 테스트의 판정 줄을 고치거나 지움. iOS는 테스트 파일을 지우거나 판정을 끄는 줄을 더할 때만)
 - `block`을 걸지 않는 것: 지침 글(`.claude/rules/`·`.claude/skills/`·`.claude/agents/`, `CLAUDE.md`), 운영 문서(`ops/**/*.md`), 법률 본문이 아닌 `site/` 파일(지원 페이지, 스타일).
 - `block-approved`를 붙이고 떼는 것, `block`을 떼는 것은 사람만 한다. 에이전트와 사람이 같은 GitHub 계정이라 `.claude/hooks/guard-gates.sh`(PreToolUse)가 그런 명령을 막는다. `try/` 브랜치로 PR을 여는 것도 막는다.
 - 머지는 `pr-check`가 한다(자동 머지). 판정이 통과(다른 CI 초록 포함)한 PR을 `GITHUB_TOKEN`으로 squash 머지한다. 초안, main이 아닌 기준은 머지하지 않는다.
