@@ -13,7 +13,8 @@ paths:
 
 ## Verify is the test
 
-- 이슈의 Done when이 곧 테스트다. `/work`의 test-writer가 Done when을 테스트로 옮기고, `pr-check`는 PR 본문 Verification 표의 테스트가 이 PR이 만든 것이고 CI에서 통과했는지 본다(`CONTRIBUTING.md` "머지").
+- Done when이 곧 테스트다. 서버·워커 로직은 `/work`의 test-writer가 Done when을 테스트로 옮긴다. iOS 화면처럼 눈으로 봐야 하는 것은 띄워서 스크린샷으로 확인한다(`/work` 2).
+- `pr-check`는 PR 본문 Verification 표의 테스트가 이 PR이 만든 것이고 CI에서 통과했는지 본다(`CONTRIBUTING.md` "머지").
 - 테스트 이름(`@DisplayName`·`@Test("…")`·`@pytest.mark.display`)은 `"<상황> → <기대>"`. 예: `@DisplayName("이미 열린 세션이 있으면 → 409 SESSION_ALREADY_OPEN")`
 - 있던 테스트의 기능 ID·V 번호(`SES-01 V7 …`)는 그대로 둔다. 이름은 판정 줄이라 바꾸면 block이다.
 - `pr-check`는 Verification 표의 이름을 더한 줄의 테스트 이름과 맞춘다(`scripts/test_names.py`). 이스케이프(`\"`)나 문자열 이어 붙이기를 써도 된다.

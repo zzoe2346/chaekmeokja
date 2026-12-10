@@ -39,7 +39,7 @@ paths:
 - LLM이 실패해도 문장 목록과 표시 판별 결과는 저장한다. 추천만 빈다(P-JOB-03).
 - 사진 이미지, 문장 본문을 로그에 남기지 않는다. 사진 ID와 숫자만.
 - 외부(Anthropic, Voyage)로 보내는 것을 바꾸면 처리방침 `site/privacy.html`의 AI 절(`<section id="ai">`)을 같은 PR에서 고친다. 처리방침은 "문장 글자만, 사진 파일은 보내지 않음"이다. 사진을 보내는 `LlmPickAnalyzer`는 운영 기본값(`RuleFirstAnalyzer`)으로 두지 않는다.
-- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 Linear 이슈에 남긴다. 실험으로 고른 값과 근거는 그 값을 쓰는 코드의 머리말·주석에(예: `marks.py`), 회귀 사진과 정답은 `tests/fixtures/`에 둔다.
+- 실험 결과(OCR 엔진 비교, 판별 정확도, 추천 일치율)는 그 값을 바꾸는 PR 본문에 남긴다. 실험으로 고른 값과 근거는 그 값을 쓰는 코드의 머리말·주석에(예: `marks.py`), 회귀 사진과 정답은 `tests/fixtures/`에 둔다.
 
 ## 도구와 명령어
 
@@ -63,4 +63,4 @@ uv run --env-file ../.env python -m chaekmeokja_worker  # 실행
 
 ## 아직 정하지 않은 것
 
-Linear Backlog 이슈(팀 SEO)에 있다. 정하지 않은 것을 쓰게 되면 먼저 묻는다.
+GitHub Issues에 있다. 정하지 않은 것을 쓰게 되면 먼저 묻는다.
