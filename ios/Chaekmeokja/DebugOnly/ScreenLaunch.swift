@@ -85,6 +85,9 @@
             case .drawer:
                 await appModel.drawer.load()
                 appModel.drawer.open()
+            case .scan:
+                appModel.openScan(camera: ScreenCameraAccess(), keepsCameraSetup: true)
+                await appModel.scan?.loadStrip()
             case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight,
                 .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching:
                 break
@@ -103,6 +106,12 @@
                 // 첫 쪽의 첫 책을 누른 것처럼 시작한다. 가짜가 끝내지 않아 그 줄에 돌림표가 남는다.
                 let bookId = MySentencesFixtures.books.items[0].id
                 Task { [bookPickerModel] in await bookPickerModel.start(bookId: bookId) }
+            case .scanBook:
+                if let scan = appModel.scan, scan.stripBooks.count > 1 {
+                    scan.select(.book(id: scan.stripBooks[1].id))
+                }
+            case .scanOther:
+                appModel.scan?.openOtherBook()
             case .standard, .mixedDigesting, .lowOcr, .uploading, .allDigesting, .recommendButton,
                 .recommendButtonAuto, .capturePicked, .noMarks, .pickRow, .pickFinding, .pickChoosing,
                 .pickUnreadable, .empty, .failed, .photoLimit, .deleteFailed,
@@ -242,7 +251,7 @@
             case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .stats,
-                .reviewCard, .summary, .reading, .review, .launching, .drawer:
+                .reviewCard, .summary, .reading, .review, .launching, .drawer, .scan:
                 .root
             }
         }

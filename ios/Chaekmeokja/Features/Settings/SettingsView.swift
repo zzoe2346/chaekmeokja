@@ -212,9 +212,9 @@ private struct SettingsContent: View {
         } message: {
             Text(model.logoutBlockedMessage)
         }
-        // 실패 띠는 다른 화면과 같은 `.dsToast`로 아래에서 올라오고 내려간다.
+        // 실패 안내는 다른 화면과 같은 가운데 캡슐(`.dsNotice`)이다.
         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
-        .dsToast(model.banner) { model.dismissBanner() }
+        .dsNotice(model.banner, tone: .failure) { model.dismissBanner() }
     }
 }
 

@@ -182,7 +182,9 @@ struct UploadSignOutHarness {
 @MainActor
 enum UploadCleanupWaiting {
     /// `condition`이 참이 될 때까지 기다린다. 시간 안에 참이 되면 true.
-    static func until(timeout: Duration = .seconds(2), _ condition: () -> Bool) async -> Bool {
+    /// 쓰는 곳은 모두 "결국 참이 된다"를 본다. 전체 실행에서는 테스트가 함께 돌아 혼자 0.1초인 일이 몇 초 걸리니,
+    /// 한도는 일이 늦는 것이 아니라 영영 안 오는 것만 잡게 넉넉히 둔다(CI에서 2초 한도가 CAP-05 V42를 깨뜨림).
+    static func until(timeout: Duration = .seconds(30), _ condition: () -> Bool) async -> Bool {
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
         while !condition() {

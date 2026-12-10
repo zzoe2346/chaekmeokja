@@ -60,6 +60,8 @@ final class BookAddModel {
     private let onStarted: @MainActor (String) -> Void
     private let onStartFailed: @MainActor (String) -> Void
     private var isStarting = false
+    /// 고르기만 하는 자리(스캔 띠의 [다른 책]). 있으면 시작 모드에서 세션을 만들지 않고 넣은 책 ID로 부른다.
+    private let onPicked: (@MainActor (String) -> Void)?
 
     /// - Parameters:
     ///   - titleMaxLength: `GET /app-config`의 `bookTitleMaxLength`. nil이면 앱에서 막지 않고 서버의 422를 보인다.
@@ -80,8 +82,10 @@ final class BookAddModel {
         onStarted: @escaping @MainActor (String) -> Void = { _ in },
         onStartFailed: @escaping @MainActor (String) -> Void = { _ in },
         bookSearchAPI: (any BookSearchAPI)? = nil,
-        coverURL: @escaping @MainActor (String) -> URL? = { _ in nil }
+        coverURL: @escaping @MainActor (String) -> URL? = { _ in nil },
+        onPicked: (@MainActor (String) -> Void)? = nil
     ) {
+        self.onPicked = onPicked
         self.coverURL = coverURL
         self.bookSearch = bookSearchAPI.map(BookSearchModel.init(api:))
         self.onStartFailed = onStartFailed
@@ -194,6 +198,10 @@ final class BookAddModel {
     /// 세션 시작. 실패 문구는 시트가 떠 있으면 시트에, 이미 닫혔으면(시작 모드 201 뒤) 서재에 보인다.
     /// 책은 이미 서재에 있으니 서재에서 독서 시작을 다시 누르면 된다.
     private func start(bookId: String) async {
+        if let onPicked {
+            onPicked(bookId)
+            return
+        }
         guard !isStarting else { return }
         isStarting = true
         defer { isStarting = false }

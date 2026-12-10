@@ -58,7 +58,9 @@ struct SessionFlowView: View {
                         _ = try await dataStore.saveHighlightFeeling(
                             id: highlightId, rating: rating, emotions: [], memo: "")
                     },
-                    recommendAPI: appModel.reviewRecommendAPI
+                    recommendAPI: appModel.reviewRecommendAPI,
+                    scanMode: appModel.scanReviewModes[sessionId],
+                    onKeptInDrawer: { [appModel] id in appModel.keptInDrawer(sessionId: id) }
                 )
             )
             .id(sessionId)

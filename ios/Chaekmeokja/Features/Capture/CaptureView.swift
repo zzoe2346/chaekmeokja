@@ -13,8 +13,12 @@ struct CaptureView: View {
     /// 화면이 떠 있다. 사라진 뒤에 설정이 끝나도 카메라를 켜지 않는다.
     @State private var isVisible = false
 
-    init(model: CaptureModel) {
+    /// 스캔이면 셔터 위에 넣을 곳 띠를 두고, 위 띠 가운데 제목을 넣을 곳으로 바꾼다.
+    private let scan: ScanModel?
+
+    init(model: CaptureModel, scan: ScanModel? = nil) {
         _model = State(initialValue: model)
+        self.scan = scan
     }
 
     var body: some View {
@@ -32,7 +36,7 @@ struct CaptureView: View {
                     DSLoadingState()
                         .tint(DSColor.onCamera)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    bottomBar
+                    bottomControls
                 }
             } else if model.isPreviewing {
                 // 카메라 앱처럼 위아래 검은 띠에 조작을 모으고, 미리 보기는 가운데에 둔다.
@@ -49,7 +53,7 @@ struct CaptureView: View {
                     if model.card == .thumbnail {
                         confirmSheet.transition(DSTransition.rise)
                     } else {
-                        bottomBar.transition(DSTransition.fade)
+                        bottomControls.transition(DSTransition.fade)
                     }
                 }
                 // 확인 카드는 아래에서 올라오고, 찍은 사진은 흐려지며 덮인다.
@@ -143,7 +147,7 @@ struct CaptureView: View {
             .controlSize(.large)
             .accessibilityLabel(String(localized: .captureClose))
             VStack(spacing: DSSpacing.s1) {
-                if let title = model.bookTitle {
+                if let title = scan.map(\.targetTitle) ?? model.bookTitle {
                     Text(title)
                         .dsTextStyle(.body)
                         .fontWeight(.semibold)
@@ -218,6 +222,16 @@ struct CaptureView: View {
         // 안내 문구(페이지 찾음, 실패)가 바뀔 때 흐려지며 바꾼다.
         .dsAnimation(DSMotion.fade, value: model.message)
         .dsAnimation(DSMotion.fade, value: documentQuad == nil)
+    }
+
+    /// 아래 조작 한 덩어리: 스캔이면 넣을 곳 띠, 그 아래 셔터. 확인 카드와 바뀔 때 함께 흐려진다.
+    private var bottomControls: some View {
+        VStack(spacing: 0) {
+            if let scan {
+                ScanTargetStrip(model: scan)
+            }
+            bottomBar
+        }
     }
 
     /// 아래 띠: 셔터.

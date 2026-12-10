@@ -4126,6 +4126,17 @@
         }
       }
     },
+    "review.keepInDrawer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣기"
+          }
+        }
+      }
+    },
     "review.keySentencesTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4390,6 +4401,50 @@
         }
       }
     },
+    "review.scanClose.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남기고 닫기"
+          }
+        }
+      }
+    },
+    "review.scanClose.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 고르기"
+          }
+        }
+      }
+    },
+    "review.scanClose.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르지 않은 쪽의 문장은 남기지 않아요"
+          }
+        }
+      }
+    },
+    "review.scanClose.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 문장까지 남기고 닫을까요?"
+          }
+        }
+      }
+    },
     "review.skip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4610,46 +4665,13 @@
         }
       }
     },
-    "scan.discard.confirm" : {
+    "scan.keptInDrawer" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "버리기"
-          }
-        }
-      }
-    },
-    "scan.discard.keep" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "책 고르기"
-          }
-        }
-      }
-    },
-    "scan.discard.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍은 사진 %lld장이 지워져요"
-          }
-        }
-      }
-    },
-    "scan.discard.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍은 사진을 버릴까요?"
+            "value" : "서랍에 넣었어요"
           }
         }
       }
@@ -4661,6 +4683,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장 찍기"
+          }
+        }
+      }
+    },
+    "scan.target.bookTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 넣기"
+          }
+        }
+      }
+    },
+    "scan.target.drawer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍"
+          }
+        }
+      }
+    },
+    "scan.target.drawerTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍에 넣기"
+          }
+        }
+      }
+    },
+    "scan.target.group" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 곳"
+          }
+        }
+      }
+    },
+    "scan.target.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 책"
           }
         }
       }

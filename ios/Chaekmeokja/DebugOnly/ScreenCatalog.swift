@@ -116,6 +116,9 @@
             .init(group: "시트", title: "책 고르기", screen: .bookPicker),
             .init(group: "시트", title: "가이드", screen: .guide),
             .init(group: "시트", title: "서랍", screen: .drawer),
+            .init(group: "스캔", title: "넣을 곳 서랍", screen: .scan),
+            .init(group: "스캔", title: "넣을 곳 책", screen: .scan, state: .scanBook),
+            .init(group: "스캔", title: "다른 책 시트", screen: .scan, state: .scanOther),
             .init(group: "시트", title: "책 거르기", screen: .bookFilter),
 
             .init(group: "시작과 설정", title: "로그인", screen: .signIn),

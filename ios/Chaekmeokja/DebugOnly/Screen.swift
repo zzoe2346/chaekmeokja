@@ -50,6 +50,8 @@
         case drawer
         /// 책 거르기 시트
         case bookFilter
+        /// 스캔(바로 찍기). 셔터 위 넣을 곳 띠, 기본은 서랍
+        case scan
         /// 오픈소스 라이선스
         case openSourceLicenses
         /// 시작 중
