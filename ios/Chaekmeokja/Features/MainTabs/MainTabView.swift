@@ -26,6 +26,8 @@ struct MainTabView: View {
                 Color.clear
             }
         }
+        // 문장 탭 첫 쪽을 미리 받아, 처음 열 때 불러오는 중 없이 쇼츠를 보인다. 로그인할 때마다 탭이 새로 생겨 다시 받는다.
+        .task { await dataStore.prefetchHighlights() }
         .fullScreenCover(item: scanBinding, onDismiss: { appModel.scanDidDismiss() }) { scan in
             ScanView(model: scan)
         }

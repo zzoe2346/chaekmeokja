@@ -112,6 +112,13 @@ final class MySentencesModel {
     private let preferences: UserDefaults
 
     static let shuffledKey = "mySentences.shuffled"
+    /// 마지막으로 본 쇼츠 장의 책 색 번호. 다음에 탭을 열 때 불러오는 중 바탕으로 쓴다.
+    static let lastPaletteKey = "mySentences.lastPaletteIndex"
+
+    /// 문장 탭 불러오는 중 바탕의 책 색 번호. 마지막으로 본 장의 색, 없으면 책 없는 장과 같은 0.
+    private(set) var loadingPaletteIndex: Int
+    /// 책 거르기·순서·검색어를 사람이 바꾼 횟수. 바뀌면 쇼츠가 첫 장부터, 다시 받기만 했으면 보던 장 그대로.
+    private(set) var listResetNumber = 0
 
     private let store: DataStore
     private let now: @Sendable () -> Date
@@ -141,7 +148,28 @@ final class MySentencesModel {
         self.now = now
         self.timeZone = timeZone
         self.searchDelay = searchDelay
+        self.loadingPaletteIndex = Self.savedPaletteIndex(preferences)
+        // 앱이 켜진 뒤 미리 받은 첫 쪽이 있으면 불러오는 중 없이 쇼츠로 연다. 보일 때 조용히 다시 받는다.
+        if bookId == nil, let prefetched = store.prefetchedHighlightPage {
+            highlightIds = prefetched.ids
+            nextCursor = prefetched.nextCursor
+            phase = .loaded
+        }
     }
+
+    /// 남긴 마지막 장 책 색 번호. 없으면 0.
+    static func savedPaletteIndex(_ preferences: UserDefaults) -> Int {
+        preferences.object(forKey: lastPaletteKey) as? Int ?? 0
+    }
+
+    /// 쇼츠에서 보는 장이 바뀔 때. 그 장의 책 색을 남긴다.
+    func rememberPage(paletteIndex: Int) {
+        guard paletteIndex != Self.savedPaletteIndex(preferences) else { return }
+        preferences.set(paletteIndex, forKey: Self.lastPaletteKey)
+    }
+
+    /// 문장 탭을 불러오는 중. 쇼츠와 같은 전체 화면 책 색 장에 돌림표만 둔다(큰 제목과 윗줄 없음).
+    var showsShortsLoading: Bool { isTab && phase == .loading }
 
     // MARK: 보이는 값
 
@@ -200,6 +228,7 @@ final class MySentencesModel {
 
     func setShuffled(_ shuffled: Bool) {
         guard shuffled != isShuffled else { return }
+        listResetNumber += 1
         // 순서가 바뀌면 줄이 제자리로 움직인다.
         DSMotion.perform { isShuffled = shuffled }
         preferences.set(shuffled, forKey: Self.shuffledKey)
@@ -408,6 +437,7 @@ final class MySentencesModel {
         isBookSheetPresented = false
         bookSearchText = ""
         self.bookId = bookId
+        listResetNumber += 1
         await loadFirstPage()
     }
 
@@ -437,7 +467,9 @@ final class MySentencesModel {
             // 기다림이 끝난 순간 새 입력이 왔으면 앞 검색어로 부르지 않는다.
             guard !Task.isCancelled else { return }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            query = trimmed.isEmpty ? nil : trimmed
+            let newQuery = trimmed.isEmpty ? nil : trimmed
+            if newQuery != query { listResetNumber += 1 }
+            query = newQuery
             await loadFirstPage()
         }
         searchTask = task
