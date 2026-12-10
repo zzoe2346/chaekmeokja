@@ -40,4 +40,4 @@ disable-model-invocation: true
 ## 5. PR
 
 - 제목 `test: <규칙> 검사로 옮기기` 또는 `chore: …`(pr_check면).
-- 본문 `## Verification`: 새 검사가 테스트 이름(`@DisplayName`·`@Test("…")`)이 있는 테스트면 `테스트` 칸에, `test_pr_check.py` 시험이면 `그 밖의 확인` 칸에. 3의 실패 출력 한 줄을 같이. `scripts/`·`.claude/`·검사 파일을 고치면 `block`이 붙는다. 사람에게 `block-approved`가 필요하다고 말한다.
+- 본문 `## 어떻게 확인했나`: 새 검사의 이름과 돌린 명령. 3의 실패 출력 한 줄을 같이. `scripts/`·`.claude/`·검사 파일을 고치면 `block`이 붙는다. 사람에게 `block-approved`가 필요하다고 말한다.

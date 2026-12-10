@@ -5,12 +5,12 @@
 ## 저장소
 
 - 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `ops/`(운영), `docs/`(ADR·법률 문서)를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다(아래 "PR").
-- GitHub 비공개 저장소. 공개로 바꿀 때는 비밀 값과 개인 데이터가 없는지 다시 확인한다.
+- GitHub 공개 저장소다. 비밀 값과 개인 데이터가 들어가면 안 된다(아래 "하지 않는 것").
 
 ## 브랜치
 
 - `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(아래 "머지").
-- 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). `/work`는 `종류/seo-n-이름`. `/try`의 탐색 브랜치는 `try/SEO-n`이고 PR로 가지 않는다(hook이 막는다).
+- 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). `/work`도 같은 꼴이다. `/try`의 탐색 브랜치는 `try/<짧은 이름>`이고 PR로 가지 않는다(hook이 막는다).
   - `feat/03-books-sessions`, `fix/session-auto-end`, `docs/no-middle-dot`, `chore/ci`
 - 종류: `feat`(기능), `fix`(버그), `docs`(문서만), `chore`(설정·빌드·의존성), `refactor`(동작이 같은 구조 변경), `test`(테스트만)
 
@@ -19,23 +19,23 @@
 한국어로 쓴다. PR 제목도 같은 꼴이다(squash 머지라 PR 제목이 `main`의 커밋이 된다. `pr-check`는 PR 제목만 본다).
 
 ```
-종류: 무엇을 했는지 (SEO-번호)
+종류: 무엇을 했는지
 
 - 왜 이렇게 했는지, 주의할 점 (필요할 때만)
 ```
 
 - 종류는 위 6개(`feat` `fix` `docs` `chore` `refactor` `test`)만. 신뢰 지표가 `fix`를 읽는다.
 - 괄호 모듈(scope)은 쓰지 않는다.
-- 끝 괄호는 Linear 이슈 번호 하나. 이슈가 없는 일이면 뺀다. 옛 기능 ID(`SES-04`)는 넣지 않는다.
+- 끝에 이슈 번호 괄호를 붙이지 않는다. 옛 기능 ID(`SES-04`)도 넣지 않는다. 있던 커밋과 테스트 이름의 `SEO-n`은 그대로 둔다.
 - 첫 줄은 50자 안팎, 끝에 마침표를 찍지 않는다. "~하기"나 명사로 짧게 끝낸다.
 
 예:
 
 ```
-feat: 시작 후 6시간 자동 종료 스케줄러 (SEO-140)
-fix: 늦게 올라온 사진이 찍은 순서 자리에 들어가지 않던 문제 (SEO-141)
+feat: 시작 후 6시간 자동 종료 스케줄러
+fix: 늦게 올라온 사진이 찍은 순서 자리에 들어가지 않던 문제
 docs: 화면 문구에서 중앙점 빼기
-test: 서재 첫 책 카드 (SEO-142)
+test: 서재 첫 책 카드
 ```
 
 ## PR
@@ -51,7 +51,7 @@ test: 서재 첫 책 카드 (SEO-142)
 판정 보기: `gh pr checks <번호>`의 `pr-check` 줄. 자세한 줄(`FAIL`·`BLOCK`·`WAIT`)은 그 링크의 실행 요약에 있다.
 
 - `pr-check`는 `pull_request_target`과 `workflow_run`으로 늘 **main 쪽** 스크립트로 돈다. PR 코드를 체크아웃하거나 실행하지 않고 API로 메타데이터·diff·다른 CI 결과만 읽는다. 그래서 PR이 검사를 고쳐도 그 PR의 판정은 바뀌지 않는다.
-- 보는 것: PR 제목 `종류: 무엇을 (SEO-번호)`(종류는 위 6개, 번호는 생략 가능), 마이그레이션 규칙(있던 것 고치지 않음, 번호는 main보다 큼), 다른 CI가 초록, `block` 게이트.
+- 보는 것: PR 제목 `종류: 무엇을`(종류는 위 6개), 마이그레이션 규칙(있던 것 고치지 않음, 번호는 main보다 큼), 다른 CI가 초록, `block` 게이트.
 - 보지 않는 것: 커밋 순서(테스트 커밋이 먼저인지)와 PR 본문의 꼴. 테스트가 통과했는지는 다른 CI가 판정한다.
 - `block`: 사람이 꼭 봐야 하는 **변경의 종류**에만 건다. diff가 아래에 걸리면 `pr-check`가 PR에 `block` 라벨을 붙인다. 리뷰 에이전트도 붙일 수 있다. `block`이 있으면 사람이 `block-approved` 라벨을 붙일 때까지 실패다. 경로 목록의 단일 출처는 `scripts/pr_check.py` 맨 위다.
   - 로그인·인증·푸시: 서버 `auth/`, 앱의 `APIClient/Auth/`·`Features/SignIn/`·`Features/Push/`·`AppDelegate.swift`
@@ -66,7 +66,7 @@ test: 서재 첫 책 카드 (SEO-142)
 - 비상 정지: 저장소 변수 `PR_CHECK_MERGE=false`를 두면 머지하지 않고 판정만 남긴다. 평소에는 변수를 두지 않는다.
 - 에이전트는 머지하지 않는다. `gh pr merge`와 `gh api -X PUT …/pulls/N/merge`는 hook이 막는다. `block-approved`를 붙이면 `pr-check`가 다시 돌아 머지한다. 비상 정지 중에는 사람이 웹에서 머지한다.
 - CI가 어느 러너에서 도는지는 `ops/README.md` "CI 러너".
-- **보호 없음**: 비공개 무료 저장소라 브랜치 보호(필수 검사)와 GitHub 자동 머지(`gh pr merge --auto`)를 쓸 수 없다(API 403). 그래서 사람이 웹에서 손으로 머지하면 `pr-check`를 건너뛴다. 손으로 머지할 때는 `pr-check` 상태가 초록인지 먼저 본다.
+- **브랜치 보호**: `main`은 필수 검사(`changes`, `server-test`, `ios-test`, `worker-test`)가 초록이고 PR이 `main`의 최신 커밋을 담고 있어야 머지된다. 관리자도 같다. 그래서 PR 하나가 머지되면 열려 있던 다른 PR은 `main`을 받아 CI를 다시 돌려야 한다. 서로 기대지 않는 작은 변경 여럿은 PR 하나로 묶어 CI를 한 번만 돌린다.
 - **봇 머지는 main 푸시 CI를 띄우지 않는다**: `GITHUB_TOKEN`으로 한 머지는 새 워크플로를 띄우지 않는다(GitHub 규칙). 그래서 `server-ci` 등의 `push: main` 실행이 돌지 않는다. PR에서 돈 CI가 그 대신이다.
 
 ## 하지 않는 것
