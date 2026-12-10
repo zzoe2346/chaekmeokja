@@ -60,9 +60,9 @@ struct SignInView: View {
         .background(DSColor.bg)
     }
 
-    /// 앱 아이콘과 같은 그림(검정 바탕 "인생 / 문장.", SEO-262). 홈 화면에서 앱으로 이어지게(QA6-07).
+    /// 앱 아이콘과 같은 그림(검정 바탕 "인생 / 문장."). 홈 화면에서 앱으로 이어지게.
     /// 그림이 앱 이름이라 이름 글자를 따로 두지 않고, VoiceOver에는 이름을 제목으로 읽힌다.
-    /// 그림이 타일 바탕(브랜드 색, SEO-205)보다 사방 1pt 크게 덮어 둥근 가장자리에 초록이 비치지 않는다.
+    /// 그림이 타일 바탕(브랜드 색)보다 사방 1pt 크게 덮어 둥근 가장자리에 초록이 비치지 않는다.
     /// 다크에서는 검정 타일이 바탕에 묻히지 않게 가는 테두리를 두른다.
     private var logo: some View {
         DSIconTile(size: DSSize.heroIcon * Self.logoScale, background: DSColor.brand) {
@@ -84,7 +84,7 @@ struct SignInView: View {
         }
     }
 
-    /// Apple이 주는 버튼 모양(H-14, QA1-11). 누르면 기존 흐름(`AppModel.signIn`)이 nonce를 만들고 Apple 창을 띄운다.
+    /// Apple이 주는 버튼 모양(H-14). 누르면 기존 흐름(`AppModel.signIn`)이 nonce를 만들고 Apple 창을 띄운다.
     ///
     /// `SignInWithAppleButton`의 요청과 결과 콜백은 쓰지 않는다. nonce와 서버 로그인이 `AppleSignIn`, `AppModel` 안에 있어서다.
     private var appleButton: some View {

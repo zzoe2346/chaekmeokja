@@ -291,7 +291,7 @@
             let appConfigAPI: FakeAppConfigAPI =
                 switch screen {
                 case .launchFailed:
-                    // 기본은 연결 실패, `-state failed`는 500(SEO-230).
+                    // 기본은 연결 실패, `-state failed`는 500.
                     FakeAppConfigAPI(.failure(state == .failed ? ScreenFailure.server : LaunchFixtures.offline))
                 case .updateRequired:
                     FakeAppConfigAPI(
@@ -362,7 +362,7 @@
             let sessionStartAPI: any SessionStartAPI =
                 state == .starting ? ScreenHeldSessionStartAPI() : NoSessionStartAPI()
 
-            // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다(SEO-285).
+            // 결산 장은 감상 저장을 받는 가짜로 상세를 답한다.
             let feelingServer: ScreenFeelingServer? =
                 if state.usesWrapFixtures {
                     ScreenFeelingServer(SummaryWrapScreenFixtures.wrapDetails)
@@ -399,7 +399,7 @@
                         similar: .success([
                             HighlightDetailFixtures.similar("hl_2", bookId: "bk_B", bookTitle: "데미안", page: 40)
                         ]),
-                        // 서재·내 문장에서 어느 문장을 눌러도 상세가 열린다(SEO-256 QA).
+                        // 서재·내 문장에서 어느 문장을 눌러도 상세가 열린다.
                         answersRequestedID: true
                     ),
                 highlightEditAPI: state == .deleteFailed ? ScreenFailingHighlightEditAPI() : NoHighlightEditAPI(),
@@ -547,9 +547,9 @@
     }
 
     extension EnvironmentValues {
-        /// `-state deleteFailed`·`cancelFailed`(SEO-230). 참이면 화면이 받은 뒤 실패할 동작(지우기, 독서 취소)을 한 번 한다.
+        /// `-state deleteFailed`·`cancelFailed`. 참이면 화면이 받은 뒤 실패할 동작(지우기, 독서 취소)을 한 번 한다.
         @Entry var screenRunsFailingAction = false
-        /// `-state editing`(SEO-233). 참이면 문장 상세가 받은 뒤 문장 고치기 시트를 연다.
+        /// `-state editing`. 참이면 문장 상세가 받은 뒤 문장 고치기 시트를 연다.
         @Entry var screenStartsEdit = false
         /// `-state share`, `shareS1` 등. 있으면 결산이 뜬 뒤 그 시안으로 공유 시트를 연다.
         @Entry var screenOpensShare: FinishShareStyle? = nil
@@ -558,7 +558,7 @@
     }
 
     extension View {
-        /// `-state deleteFailed`·`cancelFailed`로 연 화면에서만, `isReady`가 참이 되면 `action`을 한 번 한다(SEO-230).
+        /// `-state deleteFailed`·`cancelFailed`로 연 화면에서만, `isReady`가 참이 되면 `action`을 한 번 한다.
         /// 가짜 API가 500을 내어 화면 안 오류가 보인 채로 스크린샷을 찍는다. 그 밖의 상태와 Release에서는 아무것도 안 한다.
         func screenFailingAction(when isReady: Bool, _ action: @escaping @MainActor () async -> Void) -> some View {
             modifier(ScreenFailingAction(isReady: isReady, action: action))
@@ -566,7 +566,7 @@
     }
 
     extension View {
-        /// `-state editing`으로 연 화면에서만, `isReady`가 참이 되면 `action`(고치기 시트 열기)을 한 번 한다(SEO-233).
+        /// `-state editing`으로 연 화면에서만, `isReady`가 참이 되면 `action`(고치기 시트 열기)을 한 번 한다.
         func screenStartsEdit(when isReady: Bool, _ action: @escaping @MainActor () -> Void) -> some View {
             modifier(ScreenStartsEdit(isReady: isReady, action: action))
         }

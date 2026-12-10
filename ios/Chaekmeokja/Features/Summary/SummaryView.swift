@@ -34,9 +34,9 @@ struct SummaryView: View {
         }
         .dsPhaseTransition(model.phase)
         .task { await model.onAppear() }
-        // 요약이 처음 뜰 때 한 번(SEO-232).
+        // 요약이 처음 뜰 때 한 번.
         .sensoryFeedback(.success, trigger: model.successFeedbackCount) { _, new in new > 0 }
-        // 요약의 "마치기"로 뜨는 끝 시트 하나(알림 묻기, SEO-208). 아래로 밀어 닫으면 닫기와 같고,
+        // 요약의 "마치기"로 뜨는 끝 시트 하나(알림 묻기). 아래로 밀어 닫으면 닫기와 같고,
         // 세션 화면은 시트가 다 닫힌 뒤 닫는다(ADR 0039).
         .sheet(
             isPresented: Binding(

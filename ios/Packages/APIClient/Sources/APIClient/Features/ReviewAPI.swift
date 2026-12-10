@@ -385,7 +385,7 @@ extension ReviewDraftRequest: CustomStringConvertible {
     }
 }
 
-/// 마치기 응답. 이번에 확정한 문장 ID(읽은 순서). 0개면 비어 있다(SEO-275). 마치면 늘 결산으로 간다.
+/// 마치기 응답. 이번에 확정한 문장 ID(읽은 순서). 0개면 비어 있다. 마치면 늘 결산으로 간다.
 public struct ReviewCompletion: Sendable, Equatable {
     public let highlightIds: [String]
 
@@ -402,7 +402,7 @@ public protocol ReviewSaveAPI: Sendable {
     /// `POST /sessions/{sessionId}/review/complete`, 헤더 `Idempotency-Key`.
     /// - Throws: `APIError`
     func completeReview(sessionId: String, idempotencyKey: String) async throws
-    /// `POST /sessions/{sessionId}/review/complete`. 확정한 문장 ID를 읽는다(SEO-275).
+    /// `POST /sessions/{sessionId}/review/complete`. 확정한 문장 ID를 읽는다.
     /// - Throws: `APIError`
     func finishReview(sessionId: String, idempotencyKey: String) async throws -> ReviewCompletion
 }

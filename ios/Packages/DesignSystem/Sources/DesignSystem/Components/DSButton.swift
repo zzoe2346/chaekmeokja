@@ -40,7 +40,7 @@ private struct DSButtonModifier: ViewModifier {
             .frame(minWidth: DSSpacing.tapMin, minHeight: DSSpacing.tapMin)
     }
 
-    /// 화면 아래에 하나뿐인 주요 버튼은 좌우 여백 안에서 가로를 채운다(QA6-05).
+    /// 화면 아래에 하나뿐인 주요 버튼은 좌우 여백 안에서 가로를 채운다.
     @ViewBuilder
     private func sized(_ view: some View) -> some View {
         if fullWidth {
@@ -68,8 +68,8 @@ private struct DSButtonModifier: ViewModifier {
                 .controlSize(.large)
         case .glass(let prominent):
             if prominent {
-                // 다크 모드 강조색은 밝아서 흰 글자가 묻힌다. on-brand 글자로 4.5:1을 지킨다(QA4-02).
-                // 비활성이면 바탕이 회색이 되므로 글자도 시스템 비활성 색에 맡긴다(QA5-01).
+                // 다크 모드 강조색은 밝아서 흰 글자가 묻힌다. on-brand 글자로 4.5:1을 지킨다.
+                // 비활성이면 바탕이 회색이 되므로 글자도 시스템 비활성 색에 맡긴다.
                 content.buttonStyle(.glassProminent).controlSize(.large)
                     .foregroundStyle(isEnabled ? AnyShapeStyle(DSColor.onBrand) : AnyShapeStyle(.secondary))
             } else {
@@ -83,12 +83,12 @@ extension View {
     /// 본문 주요 버튼. 화면당 하나.
     public func dsPrimary() -> some View { modifier(DSButtonModifier(kind: .primary)) }
 
-    /// 화면 아래에 하나뿐인 주요 버튼. 좌우 여백 안에서 가로를 채운다(QA6-05).
+    /// 화면 아래에 하나뿐인 주요 버튼. 좌우 여백 안에서 가로를 채운다.
     public func dsPrimary(fullWidth: Bool) -> some View {
         modifier(DSButtonModifier(kind: .primary, fullWidth: fullWidth))
     }
 
-    /// 면 색을 바꾼 화면 아래 주요 버튼. 울림 장의 인생문장 단계처럼 그 장의 색을 따를 때만 쓴다(SEO-284).
+    /// 면 색을 바꾼 화면 아래 주요 버튼. 울림 장의 인생문장 단계처럼 그 장의 색을 따를 때만 쓴다.
     /// 글자는 `onAction`이라 `tint`는 밝은 색(금색, 어두운 모드의 brand)이어야 한다.
     public func dsPrimary(fullWidth: Bool, tint: Color) -> some View {
         modifier(DSButtonModifier(kind: .primary, fullWidth: fullWidth, tint: tint))
@@ -119,7 +119,7 @@ extension View {
     }
 }
 
-/// 1초 넘게 걸리는 일을 하는 주 버튼의 라벨. 도는 동안 글자 옆에 작은 돌림표를 붙인다(SEO-231).
+/// 1초 넘게 걸리는 일을 하는 주 버튼의 라벨. 도는 동안 글자 옆에 작은 돌림표를 붙인다.
 /// 버튼을 끄는 것은 화면이 `.disabled`로 따로 한다. 글자는 그대로 두어 버튼 폭이 흔들리지 않는다.
 public struct DSBusyLabel: View {
     let title: String
@@ -147,7 +147,7 @@ public struct DSBusyLabel: View {
     }
 }
 
-/// 본문 캡슐 버튼 두 갈래(SEO-228).
+/// 본문 캡슐 버튼 두 갈래.
 public enum DSCapsuleKind: Equatable, Sendable {
     /// 옅음. `brand-tint` 면, `brand` 글자.
     case tint

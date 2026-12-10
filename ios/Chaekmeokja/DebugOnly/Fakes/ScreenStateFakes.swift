@@ -79,7 +79,7 @@ struct ScreenHeldClock: Clock {
 }
 
 enum ScreenStateFixtures {
-    /// 문장 상세·오늘의 문장이 받는 문장(SEO-233). `withFeeling`은 감상이 있는 문장, `editing`은 사진 있는 132쪽 문장,
+    /// 문장 상세·오늘의 문장이 받는 문장. `withFeeling`은 감상이 있는 문장, `editing`은 사진 있는 132쪽 문장,
     /// 그 밖은 사진 없는 문장.
     static func highlightDetail(_ state: ScreenState) -> HighlightDetail {
         switch state {
@@ -261,7 +261,7 @@ final class ScreenRecommendServer: ReviewAPI, ReviewRecommendAPI, ReviewSentence
     }
 }
 
-/// `-state deleteFailed`·`cancelFailed`·`failed`의 실패 응답(SEO-230). 부르면 늘 500을 던진다.
+/// `-state deleteFailed`·`cancelFailed`·`failed`의 실패 응답. 부르면 늘 500을 던진다.
 enum ScreenFailure {
     static let server = APIError.server(status: 500, code: "INTERNAL", message: "fake-server-error")
     static let notFound = APIError.server(status: 404, code: "NOT_FOUND", message: "fake-not-found")
@@ -318,7 +318,7 @@ struct ScreenFailingBooksAPI: BooksAPI {
     }
 }
 
-// MARK: 세션 화면 불러오는 중(SEO-232)
+// MARK: 세션 화면 불러오는 중
 
 /// 취소될 때까지 끝나지 않는다. 불러오는 중 상태를 화면에 붙잡아 둔다.
 enum ScreenHold {
@@ -353,7 +353,7 @@ struct ScreenHeldCameraAccess: CameraAccess {
     }
 }
 
-/// 처리 중 상태(SEO-231)의 가짜. 응답을 끝내지 않아 돌림표가 보인 채로 스크린샷을 찍는다.
+/// 처리 중 상태의 가짜. 응답을 끝내지 않아 돌림표가 보인 채로 스크린샷을 찍는다.
 enum ScreenHeld {
     /// 취소될 때까지 기다린다.
     static func wait() async {

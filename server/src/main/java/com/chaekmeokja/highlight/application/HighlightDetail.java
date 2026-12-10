@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * @param originalText 원문. 직접 입력이면 {@code null}
  * @param editMethod {@code null}·{@code manual}·{@code ai}
  * @param photoId 사진의 공개 ID(ph_…)
- * @param feeling 내 감상(SEO-206). 남기지 않았으면 {@code null}
+ * @param feeling 내 감상. 남기지 않았으면 {@code null}
  */
 public record HighlightDetail(String id, String text, int sentenceCount, HighlightItem.@Nullable BookLabel book, @Nullable Integer page,
 		String markType, Instant savedAt, @Nullable String originalText, @Nullable String editMethod, @Nullable String photoId,

@@ -160,7 +160,7 @@
             }
         }
 
-        /// 시트를 닫은 뒤 실제 화면(가짜 데이터)을 전체 화면으로 연다(SEO-285).
+        /// 시트를 닫은 뒤 실제 화면(가짜 데이터)을 전체 화면으로 연다.
         /// 왼쪽 가운데 "개발 도구" 단추로 닫고 개발 도구 시트를 다시 연다.
         private func openProduction(_ screen: Screen, state: ScreenState) {
             let present = { [weak self] in

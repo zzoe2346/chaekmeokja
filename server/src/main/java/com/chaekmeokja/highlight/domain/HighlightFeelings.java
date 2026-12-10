@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * 문장 감상({@code highlight_feelings}, SEO-206). 문장 하나에 한 행.
+ * 문장 감상({@code highlight_feelings}). 문장 하나에 한 행.
  * <p>
  * 감정 키는 쉼표로 이어 {@code text[]}로 바꿔 쓴다. 키는 서비스가 정해진 목록으로 검사해 쉼표가 들어오지 않는다.
  */

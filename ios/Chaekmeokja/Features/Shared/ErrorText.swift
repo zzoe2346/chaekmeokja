@@ -1,7 +1,7 @@
 import APIClient
 
 /// 서버 `ErrorCode.java`의 에러 코드. `rawValue`가 서버가 보내는 글자 그대로다.
-/// 화면 모델은 코드 글자 대신 이 값으로 분기한다(SEO-174).
+/// 화면 모델은 코드 글자 대신 이 값으로 분기한다.
 enum ServerErrorCode: String, CaseIterable, Sendable {
     case badRequest = "BAD_REQUEST"
     case unauthorized = "UNAUTHORIZED"
@@ -40,12 +40,12 @@ enum ServerErrorCode: String, CaseIterable, Sendable {
     }
 }
 
-/// 네트워크·서버 실패 문구. 서버 `message`는 화면에 쓰지 않고, 에러 코드는 `entry(for:on:)` 표에서 문구를 읽는다(SEO-174).
+/// 네트워크·서버 실패 문구. 서버 `message`는 화면에 쓰지 않고, 에러 코드는 `entry(for:on:)` 표에서 문구를 읽는다.
 enum ErrorText {
     static var offline: String { String(localized: .errorOffline) }
     static var offlineShowingCache: String { String(localized: .errorOfflineShowingCache) }
     static var retryLater: String { String(localized: .errorRetryLater) }
-    /// "다시 해 보기" 버튼. 모든 화면이 이 키 하나를 쓴다(SEO-171).
+    /// "다시 해 보기" 버튼. 모든 화면이 이 키 하나를 쓴다.
     static var retry: String { String(localized: .errorRetry) }
 
     /// 실패한 동작. "○○하지 못했어요. 다시 해 주세요"의 ○○.

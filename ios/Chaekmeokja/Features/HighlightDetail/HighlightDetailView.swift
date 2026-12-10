@@ -31,7 +31,7 @@ struct HighlightDetailView: View {
     }
 
     var body: some View {
-        // 모델을 첫 그림 전에 만든다. 앞서 받은 문장이면 밀려 들어오는 첫 장면부터 본문이 보인다(SEO-212).
+        // 모델을 첫 그림 전에 만든다. 앞서 받은 문장이면 밀려 들어오는 첫 장면부터 본문이 보인다.
         HighlightDetailScreen(presentation: presentation) {
             HighlightDetailModel(
                 id: id,
@@ -66,9 +66,9 @@ private struct HighlightDetailScreen: View {
 
     var body: some View {
         HighlightDetailContent(model: model, quoted: presentation != .standard)
-            // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+            // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다.
             .dsPhaseTransition(model.phase)
-            // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다(QA10-07).
+            // 위 막대가 비어 있으면 어떤 화면인지 바로 안 보인다. 하단 탭과 같은 말로 둔다.
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -131,7 +131,7 @@ private struct HighlightDetailContent: View {
 
     private var loaded: some View {
         List {
-            // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230). 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래(SEO-233).
+            // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄. 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래.
             if let error = model.deleteError {
                 Section {
                     DSInlineError(error)
@@ -139,7 +139,7 @@ private struct HighlightDetailContent: View {
             }
             if let detail = model.detail {
                 Section {
-                    // 문장, 출처, 날짜를 한 카드에(SEO-252). 문장 상세는 따옴표를 끄고 오늘의 문장만 켠다(SEO-233).
+                    // 문장, 출처, 날짜를 한 카드에. 문장 상세는 따옴표를 끄고 오늘의 문장만 켠다.
                     SentenceCard(
                         text: detail.text, source: model.sourceLine, timeText: model.dateLine ?? "",
                         placement: .standalone, showAllTitle: nil, quoted: quoted
@@ -175,7 +175,7 @@ private struct HighlightDetailContent: View {
         } message: {
             Text(HighlightDetailModel.deleteConfirmMessage)
         }
-        // 감상 저장 실패는 화면 아래 띠(SEO-230). 칸(`Section`)에는 띠를 붙일 수 없어 목록에 붙인다.
+        // 감상 저장 실패는 화면 아래 띠. 칸(`Section`)에는 띠를 붙일 수 없어 목록에 붙인다.
         .feelingErrorToast(model.feelingEditor)
         .sheet(isPresented: $model.isEditSheetPresented) {
             HighlightEditSheet(model: model)
@@ -185,7 +185,7 @@ private struct HighlightDetailContent: View {
         }
     }
 
-    /// 사진이 있을 때만 보이는 원본 줄. 썸네일을 누르면 사진이 커진다(SEO-210).
+    /// 사진이 있을 때만 보이는 원본 줄. 썸네일을 누르면 사진이 커진다.
     private var photoRow: some View {
         HStack(spacing: DSSpacing.s3) {
             PhotoThumbnail(state: model.photoState)

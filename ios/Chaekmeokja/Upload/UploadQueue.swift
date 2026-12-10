@@ -402,7 +402,7 @@ actor UploadQueue {
         unreadableKeys = []
     }
 
-    /// 독서 취소(SEO-181). 그 세션 사진을 단계와 관계없이 모두 지우고, 시스템에서 올리는 중인 PUT은 멈춘다.
+    /// 독서 취소. 그 세션 사진을 단계와 관계없이 모두 지우고, 시스템에서 올리는 중인 PUT은 멈춘다.
     /// 아직 등록하지 않은 사진은 서버가 모르므로 여기서만 지워진다. 세션 파일도 지운다. 다른 세션 사진은 그대로.
     func removeSession(sessionId: String) async {
         let keys = metas.values.filter { $0.sessionId == sessionId }.map(\.key)

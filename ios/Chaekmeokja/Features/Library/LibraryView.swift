@@ -18,7 +18,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $model.path) {
             content
-                // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+                // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 같은 화면 안 단계다.
                 .dsPhaseTransition(model.phase)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
@@ -173,7 +173,7 @@ struct LibraryView: View {
         .dsCardShadow()
     }
 
-    /// 오늘의 문장. 카드 전체가 버튼 하나이고 제목은 카드 안에 둔다(`TodaySentenceCard`, SEO-233).
+    /// 오늘의 문장. 카드 전체가 버튼 하나이고 제목은 카드 안에 둔다(`TodaySentenceCard`).
     /// 쇼츠 장과 같은 책 색 면과 부품(울림, 한 줄 감상, 표지와 출처 줄)이라 문장 탭과 한 벌로 보인다.
     @ViewBuilder
     private var todaySection: some View {
@@ -204,7 +204,7 @@ struct LibraryView: View {
                 Button {
                     model.openRecentHighlight(id: highlight.id)
                 } label: {
-                    // 어느 책 몇 쪽인지(QA10-09). 옛 서버라 책 제목이 없으면 줄을 뺀다.
+                    // 어느 책 몇 쪽인지. 옛 서버라 책 제목이 없으면 줄을 뺀다.
                     SentenceRow(text: highlight.text, source: LibraryModel.sourceText(highlight), lineLimit: 2)
                         .padding(DSSpacing.s4)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -214,7 +214,7 @@ struct LibraryView: View {
                 .foregroundStyle(DSColor.ink)
                 Divider().padding(.leading, DSSpacing.s4)
             }
-            // 나머지는 내 문장 탭에서 본다. 같은 목록을 따로 두지 않고 탭을 바꾼다(SEO-256).
+            // 나머지는 내 문장 탭에서 본다. 같은 목록을 따로 두지 않고 탭을 바꾼다.
             Button {
                 appModel.selectedTab = .highlights
             } label: {
@@ -247,7 +247,7 @@ struct LibraryView: View {
                     .buttonStyle(.plain)
                     Divider().padding(.leading, DSSpacing.s4)
                 }
-                // 목록 끝 펼침 줄. 편 뒤에는 "접기"(SEO-228).
+                // 목록 끝 펼침 줄. 편 뒤에는 "접기".
                 Group {
                     if let more = model.morePendingText {
                         DSDisclosureRow(more, isExpanded: false, copy: LibraryModel.disclosureCopy) {
@@ -267,7 +267,7 @@ struct LibraryView: View {
     }
 
     private func pendingRow(_ item: Library.Pending) -> some View {
-        // 큰 글자에서는 배지를 아래로 내려 제목이 눌리지 않게 한다(QA3-02).
+        // 큰 글자에서는 배지를 아래로 내려 제목이 눌리지 않게 한다.
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.s2))

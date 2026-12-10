@@ -10,7 +10,7 @@ struct AgreementView: View {
         _model = State(initialValue: AgreementModel(appModel: appModel, urlOpener: urlOpener))
     }
 
-    /// 접근성 글자 크기에서는 가로로 늘어선 것을 세로로 쌓는다(QA12-01, 서재 QA3-02와 같다).
+    /// 접근성 글자 크기에서는 가로로 늘어선 것을 세로로 쌓는다(서재와 같다).
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
@@ -106,7 +106,7 @@ struct AgreementView: View {
         .dsCardShadow()
     }
 
-    /// 필수 배지와 항목 이름(SEO-179). 배지는 이름 앞의 캡슐(바탕 brand-tint, 글자 brand)이다.
+    /// 필수 배지와 항목 이름. 배지는 이름 앞의 캡슐(바탕 brand-tint, 글자 brand)이다.
     /// 접근성 글자 크기에서는 이름이 배지 아래로 내려가 잘리지 않는다. VoiceOver는 체크 줄 하나로 묶어 배지와 이름을 이어 읽는다.
     private func titleRow(_ title: Text, required: Text) -> some View {
         let layout =

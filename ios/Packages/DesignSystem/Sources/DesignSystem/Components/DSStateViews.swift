@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 화면 전체의 빈 화면·에러·로딩 상태(SEO-171). 문구는 쓰는 앱이 넘긴다. 패키지는 카탈로그를 모른다.
+// 화면 전체의 빈 화면·에러·로딩 상태. 문구는 쓰는 앱이 넘긴다. 패키지는 카탈로그를 모른다.
 
 /// 보일 것이 없는 화면. 제목과 설명, 다음 할 일 버튼을 둘 수 있다. "다시 해 보기"는 없다.
 public struct DSEmptyState<Actions: View>: View {
@@ -125,7 +125,7 @@ public struct DSLoadingState: View {
     }
 }
 
-/// 목록 끝에서 다음 쪽을 받는 동안 끝 줄 자리의 작은 돌림표(SEO-231). 실패 줄("더 불러오지 못했어요")과 같은 자리.
+/// 목록 끝에서 다음 쪽을 받는 동안 끝 줄 자리의 작은 돌림표. 실패 줄("더 불러오지 못했어요")과 같은 자리.
 public struct DSLoadingMoreRow: View {
     public init() {}
 

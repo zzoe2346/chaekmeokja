@@ -329,7 +329,7 @@ final class SettingsModel {
         urlOpener.open(url)
     }
 
-    // MARK: 개발자와 소통하기 (SEO-153)
+    // MARK: 개발자와 소통하기
 
     /// 받는 주소. Info.plist `SupportEmail` 한 곳에만 둔다(site/support.html의 주소와 같은지 테스트가 본다).
     var contactAddress: String {

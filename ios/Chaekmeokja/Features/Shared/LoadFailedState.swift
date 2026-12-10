@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// 화면 전체 불러오기 실패. 버튼은 모든 화면이 같다(SEO-171).
-/// 제목은 화면이 넘긴다("<대상>을 불러오지 못했어요"). 본문은 기본 "잠시 뒤에 다시 해 주세요"이고, 연결 실패면 연결 문구를 넘긴다(SEO-230).
+/// 화면 전체 불러오기 실패. 버튼은 모든 화면이 같다.
+/// 제목은 화면이 넘긴다("<대상>을 불러오지 못했어요"). 본문은 기본 "잠시 뒤에 다시 해 주세요"이고, 연결 실패면 연결 문구를 넘긴다.
 struct LoadFailedState: View {
     let title: String
     let message: String

@@ -60,10 +60,10 @@ struct MySentencesView: View {
     private func screen(_ model: MySentencesModel, open: @escaping @MainActor (HighlightRoute) -> Void) -> some View {
         MySentencesContent(model: model, open: open)
             .navigationTitle(String(localized: .mySentencesTitle))
-            // 한 책으로 연 것은 작은 제목(IOS-28). 문장 탭의 큰 제목은 안쪽 `tabTitle`이 윗줄 왼쪽에 둔다(SEO-252).
+            // 한 책으로 연 것은 작은 제목(IOS-28). 문장 탭의 큰 제목은 안쪽 `tabTitle`이 윗줄 왼쪽에 둔다.
             .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
             .toolbar {
-                // 윗줄 오른쪽 설정 버튼(SEO-252). 문장 탭은 쇼츠일 때 윗줄을 숨기니 빈 상태·불러오는 중에만 보인다.
+                // 윗줄 오른쪽 설정 버튼. 문장 탭은 쇼츠일 때 윗줄을 숨기니 빈 상태·불러오는 중에만 보인다.
                 if bookId == nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
@@ -93,12 +93,12 @@ private struct MySentencesContent: View {
 
     var body: some View {
         content
-            // 로딩과 실패에도 목록과 같은 회색 묶음 배경(QA2-18과 같은 까닭)
+            // 로딩과 실패에도 목록과 같은 회색 묶음 배경
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.bg)
             // 한 책으로 연 목록은 검색창을 그대로 둔다.
             .modifier(SearchField(isShown: model.bookId != nil && model.showsTools, text: searchBinding))
-            // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+            // 불러오는 중, 실패, 빈 상태, 목록 사이를 흐려지며 바꾼다. 같은 화면 안 단계다.
             .dsPhaseTransition(model.phase, model.emptyState == nil)
             .sheet(isPresented: $model.isBookSheetPresented) {
                 BookFilterSheet(model: model)
@@ -106,7 +106,7 @@ private struct MySentencesContent: View {
             .sheet(isPresented: $isCollectionShown, onDismiss: closeCollection) {
                 collection
             }
-            // 쇼츠에는 큰 제목과 윗줄을 두지 않는다(유튜브 쇼츠 탭처럼). 빈 상태와 불러오는 중에는 큰 제목(QA13-10, SEO-227).
+            // 쇼츠에는 큰 제목과 윗줄을 두지 않는다(유튜브 쇼츠 탭처럼). 빈 상태와 불러오는 중에는 큰 제목.
             // 문장 탭을 불러오는 중에도 쇼츠 모양이라 큰 제목과 윗줄을 숨긴다.
             .tabTitle(
                 String(localized: .mySentencesTitle),
@@ -130,7 +130,7 @@ private struct MySentencesContent: View {
             }
         case .loaded:
             if !model.showsTools, let empty = model.emptyState {
-                // 세 탭 빈 상태와 같은 틀: 카드 없이 가운데, 다음 할 일 하나(QA13-10).
+                // 세 탭 빈 상태와 같은 틀: 카드 없이 가운데, 다음 할 일 하나.
                 // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다.
                 ScrollView {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening") {
@@ -290,7 +290,7 @@ private struct MySentencesContent: View {
         }
     }
 
-    /// 다음 쪽을 받는 동안 작은 돌림표, 실패하면 실패 줄(SEO-231).
+    /// 다음 쪽을 받는 동안 작은 돌림표, 실패하면 실패 줄.
     @ViewBuilder
     private var moreFooter: some View {
         if model.isLoadingMore {
@@ -319,7 +319,7 @@ private struct MySentencesContent: View {
             }
             .pickerStyle(.inline)
         } label: {
-            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
+            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons).
             HStack(spacing: DSSpacing.s1) {
                 Text(model.orderMenuTitle)
                 Image(systemName: "chevron.down").imageScale(.small)
@@ -345,7 +345,7 @@ private struct MySentencesContent: View {
                 }
                 if let empty = model.emptyState {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening")
-                        // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다(QA1-09, QA1-12).
+                        // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다.
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                 }
@@ -370,11 +370,11 @@ private struct MySentencesContent: View {
                     .buttonStyle(.plain)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-                    // 목록 칸이 이미 좌우 16pt를 띄운다. 줄 여백을 더하면 카드가 검색창보다 안쪽에 선다(QA3-03).
+                    // 목록 칸이 이미 좌우 16pt를 띄운다. 줄 여백을 더하면 카드가 검색창보다 안쪽에 선다.
                     .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
                     .task { await model.rowDidAppear(id: row.id) }
                 }
-                // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표. 실패하면 같은 자리에 실패 줄(SEO-231).
+                // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표. 실패하면 같은 자리에 실패 줄.
                 moreFooter
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -389,12 +389,12 @@ private struct MySentencesContent: View {
             }
         }
         .dsListBackground()
-        // 서재와 같은 기본 목록 모양(QA1-12).
+        // 서재와 같은 기본 목록 모양.
         .refreshable { await model.refresh() }
     }
 
     /// 목록 머리: 문장 탭(모아 보기)은 순서⌄, 한 책으로 연 것은 책⌄. 오른쪽에 개수.
-    /// 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다(QA13-14).
+    /// 가장 큰 글자에서 한 줄에 들어가지 않으면 위아래로 놓는다.
     private var listHeader: some View {
         ViewThatFits(in: .horizontal) {
             HStack {
@@ -427,7 +427,7 @@ private struct MySentencesContent: View {
         Button {
             Task { await model.openBookSheet() }
         } label: {
-            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons, QA4-13).
+            // 풀다운 버튼은 글자 뒤에 화살표(HIG Pull-down buttons).
             HStack(spacing: DSSpacing.s1) {
                 Text(model.chipTitle)
                 Image(systemName: "chevron.down").imageScale(.small)
@@ -437,7 +437,7 @@ private struct MySentencesContent: View {
     }
 }
 
-/// 검색창은 찾을 문장이 있을 때만 둔다(QA13-10).
+/// 검색창은 찾을 문장이 있을 때만 둔다.
 private struct SearchField: ViewModifier {
     let isShown: Bool
     let text: Binding<String>

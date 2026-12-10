@@ -6,7 +6,7 @@ import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 감상에서 고를 수 있는 감정 8개(SEO-206). API에는 소문자 키로 나간다. 화면 문구(위로 등)는 앱 카탈로그에 둔다.
+ * 감상에서 고를 수 있는 감정 8개. API에는 소문자 키로 나간다. 화면 문구(위로 등)는 앱 카탈로그에 둔다.
  * <p>
  * 키를 더하면 이미 나간 앱이 모르는 값을 받으니, 앱이 모르는 키를 무시하는지 먼저 본다.
  */

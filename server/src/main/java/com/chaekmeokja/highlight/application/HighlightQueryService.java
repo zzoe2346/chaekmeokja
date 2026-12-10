@@ -107,7 +107,7 @@ public class HighlightQueryService {
 		return HighlightDetail.of(item, originalText, h.editMethod(), photoId, feeling(h.id()));
 	}
 
-	/** 저장한 감상(SEO-206). 없으면 {@code null} */
+	/** 저장한 감상. 없으면 {@code null} */
 	private HighlightFeeling feeling(long highlightId) {
 		return feelings.find(highlightId)
 			.map(r -> new HighlightFeeling(r.rating(), emotions(r.emotions()), r.memo(), r.updatedAt()))

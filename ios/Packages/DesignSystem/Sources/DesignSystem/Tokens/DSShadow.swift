@@ -14,7 +14,7 @@ public struct DSShadowStyle: Sendable {
     public let layers: [DSShadowLayer]
 }
 
-/// 그림자 토큰. 기준은 캔버스 `sot.css`의 `--shadow-*`다(SEO-249). 다크에서는 그림자 없이 면 밝기로 나눈다.
+/// 그림자 토큰. 기준은 캔버스 `sot.css`의 `--shadow-*`다. 다크에서는 그림자 없이 면 밝기로 나눈다.
 public enum DSShadow {
     /// 카드·묶음 면. `0 1px 2px rgba(23,32,27,.06), 0 6px 18px rgba(23,32,27,.05)`.
     /// CSS 흐림 값은 SwiftUI `radius`의 두 배라 반으로 둔다.

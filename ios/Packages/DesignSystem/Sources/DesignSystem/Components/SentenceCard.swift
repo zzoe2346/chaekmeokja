@@ -69,7 +69,7 @@ public struct SentenceCard: View {
     let timeText: String
     let placement: Placement
     let showAllTitle: String?
-    /// 큰따옴표로 감쌀지. 오늘의 문장은 켜고, 문장 상세와 해보기 상세 출처는 끈다(SEO-233). 목록 카드는 늘 끈다.
+    /// 큰따옴표로 감쌀지. 오늘의 문장은 켜고, 문장 상세와 해보기 상세 출처는 끈다. 목록 카드는 늘 끈다.
     let quoted: Bool
     let onShowAll: @MainActor () -> Void
 

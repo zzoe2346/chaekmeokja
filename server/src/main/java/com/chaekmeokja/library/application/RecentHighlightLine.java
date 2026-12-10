@@ -3,7 +3,7 @@ package com.chaekmeokja.library.application;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 서재 "최근 문장" 한 줄(LIB-01, QA10-09). 어느 책 몇 쪽인지 함께 보인다.
+ * 서재 "최근 문장" 한 줄(LIB-01). 어느 책 몇 쪽인지 함께 보인다.
  *
  * @param highlightId hl_…
  * @param text 보일 글

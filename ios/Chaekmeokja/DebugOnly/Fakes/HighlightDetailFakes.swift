@@ -17,7 +17,7 @@ final class FakeHighlightDetailAPI: HighlightDetailAPI, Sendable {
     private let answersRequestedID: Bool
 
     /// - Parameter answersRequestedID: true면 돌려줄 상세의 `id`를 받은 `id`로 바꾼다. `-screen`으로 연 화면에서
-    ///   어느 문장을 눌러도 그 문장 상세가 열리게 한다(SEO-256). 테스트는 넣은 값 그대로(false).
+    ///   어느 문장을 눌러도 그 문장 상세가 열리게 한다. 테스트는 넣은 값 그대로(false).
     init(
         detail: Result<HighlightDetail, APIError>,
         similar: Result<[SimilarHighlight], APIError> = .success([]),
