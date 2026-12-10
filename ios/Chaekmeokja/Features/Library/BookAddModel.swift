@@ -36,7 +36,7 @@ final class BookAddModel {
     /// 같은 책 안내 줄에 그릴 제목. 409를 받은 제목(같은 책이라 서재의 제목과 같다).
     private var duplicateTitle = ""
 
-    /// 같은 책 안내 줄(작은 표지, 제목, 오류 한 줄). 누르면 책 보기(SEO-231).
+    /// 같은 책 안내 줄(작은 표지, 제목, 오류 한 줄). 누르면 책 보기.
     struct DuplicateBook: Equatable {
         let bookId: String
         let title: String
@@ -105,7 +105,7 @@ final class BookAddModel {
     /// 제목이나 저자에 공백 아닌 글자가 있는지. 닫을 때 버릴지 묻는다(LIB-03).
     var isDirty: Bool { !trimmedTitle.isEmpty || !trimmedAuthor.isEmpty }
 
-    /// 제목 칸 아래 `"<글자 수> / <최대>"`(app-config `bookTitleMaxLength`). 상한을 받지 못했으면 nil(SEO-231).
+    /// 제목 칸 아래 `"<글자 수> / <최대>"`(app-config `bookTitleMaxLength`). 상한을 받지 못했으면 nil.
     var titleCounterText: String? {
         titleMaxLength.map { String(localized: .libraryAddTitleCounter(trimmedTitle.count, $0)) }
     }
@@ -122,7 +122,7 @@ final class BookAddModel {
         }
     }
 
-    /// 주 버튼 일(책 넣기, 시작 모드면 이어지는 독서 시작까지)이 도는 중. 버튼 글자 옆에 작은 돌림표(SEO-231).
+    /// 주 버튼 일(책 넣기, 시작 모드면 이어지는 독서 시작까지)이 도는 중. 버튼 글자 옆에 작은 돌림표.
     var isBusy: Bool { isSending }
 
     /// "추가" 버튼. 길이는 서버처럼 글자 수(Character)로 센다.

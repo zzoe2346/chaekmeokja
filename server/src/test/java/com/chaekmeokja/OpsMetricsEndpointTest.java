@@ -24,7 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import com.chaekmeokja.common.web.RequestIdFilter;
 
 /**
- * 운영 프로필의 지표 주소(SEO-95, application-ops.yml). 지표는 관리 포트에만 있고 Tunnel이 가리키는 API 포트에는 없다.
+ * 운영 프로필의 지표 주소(application-ops.yml). 지표는 관리 포트에만 있고 Tunnel이 가리키는 API 포트에는 없다.
  * 관리 포트는 운영에서 8081이고, 여기서는 빈 포트(0)를 쓴다.
  */
 // 새 컨텍스트라 연결 풀을 작게 둔다(컨텍스트마다 잡은 풀의 합이 테스트 DB 상한 100을 넘으면 뒤 테스트가 실패한다)

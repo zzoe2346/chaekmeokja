@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Testing
 
-/// `/app-config`의 한 줄 감상 글자 수 상한(SEO-207, 서버 SEO-214).
+/// `/app-config`의 한 줄 감상 글자 수 상한.
 @Suite
 struct AppConfigFeelingMemoLengthTests {
     private static let baseURL = URL(string: "https://api.example.test/v1")!

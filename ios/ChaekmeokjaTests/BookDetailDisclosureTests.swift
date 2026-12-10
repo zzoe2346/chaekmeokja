@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 상세 기록 펼침 줄과 머리 색(SEO-228).
+/// 책 상세 기록 펼침 줄과 머리 색.
 @Suite
 @MainActor
 struct BookDetailDisclosureTests {

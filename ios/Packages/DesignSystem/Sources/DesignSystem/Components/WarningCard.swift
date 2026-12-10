@@ -92,7 +92,7 @@ public struct WarningCard: View {
         )
     }
 
-    /// 아이콘 칸 폭. 기호마다 폭이 달라 글자 시작선이 어긋나지 않게 고정한다(QA 2026-11-13).
+    /// 아이콘 칸 폭. 기호마다 폭이 달라 글자 시작선이 어긋나지 않게 고정한다.
     @ScaledMetric(relativeTo: .title3) private var iconWidth: CGFloat = 28
 
     public var body: some View {

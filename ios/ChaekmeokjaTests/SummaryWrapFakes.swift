@@ -3,7 +3,7 @@ import Foundation
 
 @testable import Chaekmeokja
 
-/// 독서 끝 결산 장(SEO-278) 테스트가 쓰는 가짜와 도우미.
+/// 독서 끝 결산 장 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /highlights/{id}` 가짜. 정한 상세를 돌려주고, 모르는 id는 404. 비슷한 문장은 없다.
 final class SummaryWrapFakeDetailAPI: HighlightDetailAPI, Sendable {

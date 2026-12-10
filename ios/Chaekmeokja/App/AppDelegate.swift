@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     // async 모양이 아니라 completion handler 모양을 쓴다. nonisolated async 모양은 completion을 메인 스레드 밖에서 부르고,
-    // 그러면 푸시로 앱을 열 때 UIKit이 "Call must be made on main thread"로 앱을 끈다(SEO-178). 둘 다 메인에서 부른다.
+    // 그러면 푸시로 앱을 열 때 UIKit이 "Call must be made on main thread"로 앱을 끈다. 둘 다 메인에서 부른다.
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,

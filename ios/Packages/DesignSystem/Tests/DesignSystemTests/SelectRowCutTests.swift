@@ -1,7 +1,7 @@
 import DesignSystem
 import Testing
 
-/// 묶음 행의 문장 사이 칸(나누기)과 앱이 넘기는 문구(`SelectRow.Copy`)를 `Parts` 값으로 본다(SEO-172).
+/// 묶음 행의 문장 사이 칸(나누기)과 앱이 넘기는 문구(`SelectRow.Copy`)를 `Parts` 값으로 본다.
 @MainActor
 @Suite
 struct SelectRowCutTests {

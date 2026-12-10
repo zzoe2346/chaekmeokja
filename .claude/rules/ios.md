@@ -26,7 +26,7 @@ paths:
 - 시스템 글꼴, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 강조색은 AccentColor.
 - 화면은 `DSColor` 토큰만 쓰고 색 값이나 시스템 색(`Color(.system…)`, `.secondary`, `UIColor.systemGray…`)을 직접 쓰지 않는다. 토큰 값의 기준은 캔버스 `sot.css`, 값은 `DesignSystem` 에셋(라이트·다크·대비 증가)에 둔다.
 - `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다. `.dsCardShadow()`는 카드를 한 덩어리로 합쳐 그림자를 그린다. 카드에 SwiftUI `.shadow`를 직접 붙이지 않는다(안의 글자·칸마다 그림자를 그려 스크롤이 무거워진다). 그 밖의 그림자는 `DSShadow` 토큰(`.cover` 홈 큰 표지, `.shelfBook` 책장 표지)을 `.dsShadow(_:)`로만 쓴다.
-- 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막고, 아직 옮기지 않은 파일만 `pending`에 둔다. `pending`은 줄기만 한다.
+- 화면은 글꼴을 직접 고르지 않고(`.font(.`) 글자 역할 `.dsTextStyle(...)`(`DSTextStyle`)을 쓴다. `FontSourceTests`가 `Features/`에서 막는다.
 - 예외로 본명조(`DSFont`)는 사용자가 남긴 문장 본문(highlight)과 큰 제목 글자 역할 `brandTitle`(탭 큰 제목 `.tabTitle`, 로그인·업데이트·독서 끝 같은 머리 제목)에만 쓴다. 탭 윗줄 제목(`.tabTitle`, 홈 앱 이름 `AppWordmark` 포함)은 모두 본명조 900 24pt(`DSTextStyle.tabTitle`)다. 900 글꼴 파일은 앱 이름과 탭 제목 글자만 담으니 탭 제목을 바꾸면 글자를 더한다(`TabTitleGlyphTests`). 홈 히어로 책 제목은 `coverTitle`(SemiBold 24). 문장은 `.sentenceStyle(...)`이나 `SentenceText`로만 쓰고 `Font.custom`을 화면에서 직접 부르지 않는다. 글꼴 파일과 라이선스(`OFL.txt`)는 `Packages/DesignSystem/Sources/DesignSystem/Resources/Fonts/`에 둔다.
 - 화면 문구에는 중앙점을 쓰지 않는다.
 - 라이트·다크·대비 증가, 큰 글자 크기에서 깨지지 않게 만든다.
@@ -117,7 +117,7 @@ paths:
 
 ## 움직임
 
-화면과 디자인 시스템 부품은 곡선 이름이나 숫자를 쓰지 않는다. `MotionSourceTests`가 `Features/`와 `DesignSystem`(`DSMotion.swift` 빼고)에서 `withAnimation(`, `.animation(`, `.smooth`, `.snappy`, `.easeOut`, `.spring(` 직접 사용을 막는다. 곡선이 아닌 줄만 그 테스트의 `allowed`에, 아직 옮기지 않은 화면만 `pending`에 이유와 함께 둔다. `pending`은 줄기만 한다.
+화면과 디자인 시스템 부품은 곡선 이름이나 숫자를 쓰지 않는다. `MotionSourceTests`가 `Features/`와 `DesignSystem`(`DSMotion.swift` 빼고)에서 `withAnimation(`, `.animation(`, `.smooth`, `.snappy`, `.easeOut`, `.spring(` 직접 사용을 막는다. 곡선이 아닌 줄만 그 테스트의 `allowed`에 이유와 함께 둔다.
 
 | 무엇 | 쓸 것 |
 | --- | --- |

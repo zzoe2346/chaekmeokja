@@ -1,7 +1,7 @@
 import DesignSystem
 import Testing
 
-/// 사진 → 전체 화면 보기의 전환 모양(SEO-210). 동작 줄이기면 확대 대신 흐려짐.
+/// 사진 → 전체 화면 보기의 전환 모양. 동작 줄이기면 확대 대신 흐려짐.
 @Suite
 struct DSZoomStyleTests {
     @Test("SEO-210 V5 DSZoomStyle.resolved(reduceMotion: true) → .fade. 대조군: reduceMotion: false → .zoom")

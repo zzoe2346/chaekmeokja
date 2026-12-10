@@ -155,7 +155,7 @@ final class LibraryModel {
         path.append(HighlightRoute(highlightId: id))
     }
 
-    /// 윗줄 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다. 내 문장 탭도 같은 목적지를 쓴다(SEO-252).
+    /// 윗줄 오른쪽 설정 버튼. 서재 경로에 설정(S17)을 넣는다. 내 문장 탭도 같은 목적지를 쓴다.
     func openSettings() {
         path.append(.settings)
     }
@@ -261,7 +261,7 @@ final class LibraryModel {
         DSMotion.perform { isPendingExpanded = true }
     }
 
-    /// 이어서 하기를 편 뒤 목록 끝 "접기". 숨길 줄이 있을 때만(SEO-228).
+    /// 이어서 하기를 편 뒤 목록 끝 "접기". 숨길 줄이 있을 때만.
     var showsCollapsePending: Bool {
         isPendingExpanded && (shelf?.pending.count ?? 0) > 2
     }
@@ -290,7 +290,7 @@ final class LibraryModel {
         }
     }
 
-    /// 칩 색. 마치기만 남은 되짚어 보기는 주의 색(SEO-228), 나머지는 기본.
+    /// 칩 색. 마치기만 남은 되짚어 보기는 주의 색, 나머지는 기본.
     func chipTone(for item: Library.Pending) -> StatusChip.Tone {
         guard item.kind == .review else { return .brand }
         if let remaining = item.remainingPhotoCount, remaining > 0 { return .brand }
@@ -374,7 +374,7 @@ final class LibraryModel {
         }
     }
 
-    /// 책 고르기의 "새 책 추가"가 시트 안에 쌓는 책 추가(시작 모드). 시트를 바꾸지 않는다(SEO-209).
+    /// 책 고르기의 "새 책 추가"가 시트 안에 쌓는 책 추가(시작 모드). 시트를 바꾸지 않는다.
     /// 201이면 고르기 시트를 닫고 서재를 다시 부른다. 세션 화면은 시트가 다 닫힌 뒤(`bookPickerDidDismiss`) 띄운다.
     private func makePickerBookAdd() -> BookAddModel {
         BookAddModel(
@@ -637,7 +637,7 @@ final class LibraryModel {
         (shelf?.recentHighlightIds ?? []).compactMap { store.libraryHighlight(id: $0) }
     }
 
-    /// 최근 문장 출처 "책 제목, N쪽"(QA10-09). 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
+    /// 최근 문장 출처 "책 제목, N쪽". 쪽이 없으면 책 제목만, 책 제목이 없으면 nil.
     static func sourceText(_ highlight: Library.RecentHighlight) -> String? {
         guard let title = highlight.bookTitle else { return nil }
         return highlight.page.map { String(localized: .librarySourceWithPage(title, String($0))) } ?? title

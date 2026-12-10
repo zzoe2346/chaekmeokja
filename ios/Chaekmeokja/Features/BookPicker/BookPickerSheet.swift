@@ -8,7 +8,7 @@ struct BookPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        // "새 책 추가"는 이 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다(SEO-209).
+        // "새 책 추가"는 이 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다.
         NavigationStack(path: $model.path) {
             List {
                 if let message = model.message {
@@ -17,7 +17,7 @@ struct BookPickerSheet: View {
                         Text(message)
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
-                        // 읽는 책을 하나도 못 받았을 때만 "다시 해 보기"(SEO-230). 당겨서 새로 고침도 그대로 된다.
+                        // 읽는 책을 하나도 못 받았을 때만 "다시 해 보기". 당겨서 새로 고침도 그대로 된다.
                         if model.isLoadFailed {
                             Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retry() } }
                                 .dsCapsule()
@@ -61,14 +61,14 @@ struct BookPickerSheet: View {
                                     if book.id == model.readingBooks.last?.id { await model.loadMoreReading() }
                                 }
                         }
-                        // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표(SEO-231).
+                        // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표.
                         if model.isLoadingMoreReading { DSLoadingMoreRow() }
                     }
                 }
                 if let header = model.finishedHeaderText {
                     Section {
                         DSCardTitle(String(localized: .bookPickerSectionFinished))
-                        // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기", 편 뒤에는 "접기"(SEO-252, SEO-256).
+                        // 서재와 같이 소제목 "다 읽은 책" 아래 펼침 줄 "N권 보기", 편 뒤에는 "접기".
                         DSDisclosureRow(
                             model.finishedToggleText,
                             isExpanded: model.isFinishedExpanded,
@@ -102,7 +102,7 @@ struct BookPickerSheet: View {
                     Button(role: .close) { dismiss() }
                         .accessibilityLabel(String(localized: .bookPickerClose))
                 }
-                // 책 추가는 오른쪽 위 버튼 하나(SEO-256). 목록 끝 줄로 두지 않는다.
+                // 책 추가는 오른쪽 위 버튼 하나. 목록 끝 줄로 두지 않는다.
                 if model.hasAddBookRow {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
@@ -136,7 +136,7 @@ struct BookPickerSheet: View {
                     .foregroundStyle(DSColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if model.startingBookId == book.id {
-                    // 누른 줄 오른쪽 돌림표. 목록은 시작이 끝날 때까지 꺼진다(SEO-231).
+                    // 누른 줄 오른쪽 돌림표. 목록은 시작이 끝날 때까지 꺼진다.
                     ProgressView()
                         .controlSize(.small)
                 } else if let lastReadAt = book.lastReadAt {

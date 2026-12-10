@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 화면 전체 불러오기 실패의 한 모양(SEO-171). 뷰를 탐색하지 않고 `errorState.parts`로 보이는 값과 누를 곳을 본다.
+/// 화면 전체 불러오기 실패의 한 모양. 뷰를 탐색하지 않고 `errorState.parts`로 보이는 값과 누를 곳을 본다.
 @MainActor
 @Suite
 struct LoadFailedStateTests {

@@ -37,7 +37,7 @@ final class SignInModel {
     }
 
     #if DEBUG
-        /// 개발용 로그인 이름. 마지막에 쓴 이름을 기억한다(QA6-08). 기기마다 따로 쓰면 QA 데이터가 섞이지 않는다.
+        /// 개발용 로그인 이름. 마지막에 쓴 이름을 기억한다. 기기마다 따로 쓰면 QA 데이터가 섞이지 않는다.
         static let developmentNameKey = "devLoginName"
         var developmentName = UserDefaults.standard.string(forKey: developmentNameKey) ?? "tester"
 

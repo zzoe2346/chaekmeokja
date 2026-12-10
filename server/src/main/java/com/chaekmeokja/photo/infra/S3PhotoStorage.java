@@ -134,7 +134,7 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 
 	/**
 	 * 주소의 호스트를 소문자로. SDK는 호스트를 받은 그대로 서명하는데, iOS의 URLSession은 Host 헤더를 소문자로 보낸다.
-	 * 대문자가 섞인 호스트(예: 맥 이름 {@code …-MacBookAir.local})로 서명하면 저장소가 403 SignatureDoesNotMatch로 막는다(QA3-01).
+	 * 대문자가 섞인 호스트(예: 맥 이름 {@code …-MacBookAir.local})로 서명하면 저장소가 403 SignatureDoesNotMatch로 막는다.
 	 * 호스트는 대소문자를 가리지 않으므로(RFC 3986 3.2.2) 소문자로 바꿔도 가는 곳은 같다.
 	 */
 	static URI lowercaseHost(URI endpoint) {

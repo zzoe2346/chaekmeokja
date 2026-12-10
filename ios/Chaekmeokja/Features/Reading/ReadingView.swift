@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// 독서 중(S05, `v2-Reading`). 시안의 닫기 버튼은 두지 않는다(SES-03).
-/// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"(SEO-181)다. 시스템 손짓으로는 닫지 않는다.
+/// 독서 끝 말고 나가는 길은 오른쪽 위 더 보기 메뉴의 "이 독서 취소"다. 시스템 손짓으로는 닫지 않는다.
 struct ReadingView: View {
     @State private var model: ReadingModel
     @Environment(\.scenePhase) private var scenePhase
@@ -35,7 +35,7 @@ struct ReadingView: View {
             .frame(maxWidth: .infinity)
             Spacer()
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                // 시계 역할(SEO-232). 세션을 받기 전에는 "--:--". 긴 시간("1:02:03")은 한 줄 안에서 줄인다.
+                // 시계 역할. 세션을 받기 전에는 "--:--". 긴 시간("1:02:03")은 한 줄 안에서 줄인다.
                 Text(model.timerText)
                     .dsTextStyle(.timer)
                     .minimumScaleFactor(0.5)
@@ -111,7 +111,7 @@ struct ReadingView: View {
                 .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
         }
-        // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄(SEO-230). 다음 동작(찍기, 다시 취소)이 지운다.
+        // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄. 다음 동작(찍기, 다시 취소)이 지운다.
         if let cancelError = model.cancelErrorMessage {
             DSInlineError(cancelError, alignment: .center)
         }
@@ -122,7 +122,7 @@ struct ReadingView: View {
             Label(String(localized: .readingTakePhoto), systemImage: "camera.fill")
                 .padding(.horizontal, DSSpacing.s6)
         }
-        // 독서 중 가장 자주 누르는 동작이라 화면의 유일한 색 입힌 유리 버튼(QA4-01).
+        // 독서 중 가장 자주 누르는 동작이라 화면의 유일한 색 입힌 유리 버튼.
         .dsGlass(prominent: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(model.session == nil || model.isEnding || model.isCancelling)
@@ -135,7 +135,7 @@ struct ReadingView: View {
         .dsGlass()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(model.isEnding || model.isCancelling || (model.session == nil && model.message == nil))
-        // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 더 보기 메뉴는 세션이 없으면 꺼진다(QA1-02).
+        // 세션을 불러오지 못해도 나갈 길("독서 끝")은 남긴다. 더 보기 메뉴는 세션이 없으면 꺼진다.
         if model.session == nil, model.message != nil {
             Button(String(localized: .readingEndReading)) {
                 Task { await model.endReading() }
@@ -146,7 +146,7 @@ struct ReadingView: View {
         }
     }
 
-    /// 위 책 표지(.m, SEO-232). 세션 `bookId`로 색을 고르고, 표지 그림이 있으면 덮는다. 세션을 받기 전에는 같은 크기의 빈 자리.
+    /// 위 책 표지(.m). 세션 `bookId`로 색을 고르고, 표지 그림이 있으면 덮는다. 세션을 받기 전에는 같은 크기의 빈 자리.
     @ViewBuilder
     private var cover: some View {
         if let paletteIndex = model.bookPaletteIndex {

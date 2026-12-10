@@ -3,7 +3,7 @@ import DesignSystem
 import Foundation
 import Observation
 
-/// 독서 중 화면(S05, `v2-Reading`) 화면 모델. 나가는 길은 "독서 끝"과 더 보기 메뉴의 "이 독서 취소"(SEO-181)다.
+/// 독서 중 화면(S05, `v2-Reading`) 화면 모델. 나가는 길은 "독서 끝"과 더 보기 메뉴의 "이 독서 취소"다.
 @MainActor
 @Observable
 final class ReadingModel {
@@ -187,12 +187,12 @@ final class ReadingModel {
         showsPhotoLimit = false
     }
 
-    /// 위 책 표지 색 번호(세션 `bookId`). 세션을 받기 전에는 nil이라 표지 자리만 둔다(SEO-232).
+    /// 위 책 표지 색 번호(세션 `bookId`). 세션을 받기 전에는 nil이라 표지 자리만 둔다.
     var bookPaletteIndex: Int? {
         session?.bookId.map { BookCoverPalette.index(for: $0) }
     }
 
-    /// 가운데 시계 글자. 세션을 받기 전(불러오는 중, 실패)에는 "--:--"(SEO-232).
+    /// 가운데 시계 글자. 세션을 받기 전(불러오는 중, 실패)에는 "--:--".
     var timerText: String { elapsedText ?? "--:--" }
 
     /// `startedAt`부터 지금까지. 1시간 미만 `mm:ss`, 넘으면 `h:mm:ss`.
@@ -229,7 +229,7 @@ final class ReadingModel {
         }
     }
 
-    // MARK: 독서 취소 (SEO-181)
+    // MARK: 독서 취소
 
     /// 더 보기 메뉴의 "이 독서 취소". 찍은 사진이 없으면 바로 취소하고, 있으면 확인 알림만 띄운다.
     func cancelTapped() async {

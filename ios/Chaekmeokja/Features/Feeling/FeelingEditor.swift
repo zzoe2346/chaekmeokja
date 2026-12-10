@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// 문장 하나의 감상(울림, 감정, 한 줄 감상)을 고르고 저장하는 화면 상태. 문장 상세의 "내 감상" 칸이 쓰고,
-/// 독서 뒤 감상 시트(SEO-208)도 같은 것을 쓴다.
+/// 독서 뒤 감상 시트도 같은 것을 쓴다.
 ///
 /// 저장한 값은 `DataStore`(문장 상세의 `feeling`)에서 읽는다. 고르면 화면 값(`draft`)을 먼저 바꾸고
 /// `PUT /highlights/{id}/feeling`을 세 칸 다 담아 바로 보낸다. 응답이 오면 `DataStore`가 고쳐지고, 그사이 더 바꾼 것이
@@ -13,7 +13,7 @@ import Observation
 @MainActor
 @Observable
 final class FeelingEditor {
-    /// 화면에 보이는 감상. 울림은 늘 있다. 고르지 않았으면 첫 단계 "스쳐 감"(SEO-260).
+    /// 화면에 보이는 감상. 울림은 늘 있다. 고르지 않았으면 첫 단계 "스쳐 감".
     struct Value: Equatable {
         /// 고르지 않았을 때의 울림. 첫 단계 "스쳐 감".
         static let defaultRating = 1

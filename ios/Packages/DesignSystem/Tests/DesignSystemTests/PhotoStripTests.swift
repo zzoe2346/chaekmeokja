@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Testing
 
-/// 되짚어 보기 맨 위 사진 띠(SEO-229).
+/// 되짚어 보기 맨 위 사진 띠.
 @MainActor
 @Suite
 struct PhotoStripTests {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// SEO-230이 더한 `-screen X -state Y` 상태(실패, 404). 열었을 때 가짜가 그 실패를 내는지 `ScreenLaunch`의
+/// 실패·404의 `-screen X -state Y` 상태. 열었을 때 가짜가 그 실패를 내는지 `ScreenLaunch`의
 /// `appModel`·`dataStore` 공개 동작과 화면 모델로 본다. 카탈로그 줄은 `ScreenCatalogTests`가 본다.
 @Suite
 @MainActor

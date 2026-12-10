@@ -8,7 +8,7 @@ import Testing
 @Suite
 @MainActor
 struct LibraryPendingChipTests {
-    @Test("LIB-09 V1 pending review remainingPhotoCount 2 → 칩 \"2장 보기\" / 1 → \"1장 보기\"")
+    @Test("LIB-09 V1 pending review remainingPhotoCount 2 → 칩 \"사진 2장 보기\" / 1 → \"사진 1장 보기\"")
     func reviewChipSaysPhotosToSee() {
         let harness = Self.harness()
         defer { harness.directory.tearDown() }
@@ -60,28 +60,5 @@ struct LibraryPendingChipTests {
             endedAt: LibraryFixtures.date("2026-11-08T00:30:00Z"),
             remainingPhotoCount: remaining
         )
-    }
-
-    /// 저장소 루트.
-    private static var repoRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-            .deletingLastPathComponent()  // 저장소
-    }
-
-    private static func read(_ path: String) throws -> String {
-        try String(contentsOf: repoRoot.appendingPathComponent(path), encoding: .utf8)
-    }
-
-    /// 앞 공백 뒤 `//`로 시작하는 줄을 뺀다.
-    private static func withoutCommentLines(_ source: String) -> String {
-        source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
     }
 }

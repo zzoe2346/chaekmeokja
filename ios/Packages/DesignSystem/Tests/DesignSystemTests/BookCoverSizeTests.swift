@@ -3,8 +3,8 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 책 표지 크기 `BookCover.Size`. 책 줄 앞의 작은 표지(SEO-231 V3. 시안 값: 표지 S는 36×52pt, 글자 없음),
-/// 독서 중 위 표지 `.m`(SEO-232 V1).
+/// 책 표지 크기 `BookCover.Size`. 책 줄 앞의 작은 표지(시안 값: 표지 S는 36×52pt, 글자 없음),
+/// 독서 중 위 표지 `.m`.
 @MainActor
 @Suite
 struct BookCoverSizeTests {

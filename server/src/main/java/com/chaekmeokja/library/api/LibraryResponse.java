@@ -42,7 +42,7 @@ record LibraryResponse(@Nullable OpenSessionItem openSession, List<PendingItem> 
 	record ReviewHighlightItem(String id, String text, String bookTitle, @Nullable Integer page, Instant savedAt) {
 	}
 
-	/** 최근에 남긴 문장 한 줄(LIB-01). 어느 책 몇 쪽인지 함께 준다(QA10-09) */
+	/** 최근에 남긴 문장 한 줄(LIB-01). 어느 책 몇 쪽인지 함께 준다 */
 	record RecentHighlight(String id, String text, String bookTitle, @Nullable Integer page) {
 
 		static RecentHighlight from(RecentHighlightLine line) {

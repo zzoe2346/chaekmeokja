@@ -29,7 +29,7 @@ struct CaptureView: View {
             } else if model.isCameraUnavailable {
                 cameraUnavailable
             } else if model.isPreparingCamera {
-                // 권한 확인과 카메라 켜기를 기다리는 동안에도 닫기와 꺼진 셔터를 먼저 보인다(SEO-232).
+                // 권한 확인과 카메라 켜기를 기다리는 동안에도 닫기와 꺼진 셔터를 먼저 보인다.
                 VStack(spacing: 0) {
                     topBar
                     // 검은 바탕 위라 돌림표를 흰 글자색으로.

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// "내 감상" 칸(SEO-207) 중 화면 모델로 볼 수 없는 것: 소제목 옆 도움말 없음, 감정 직접 쓰기 없음, 상한 연결.
+/// "내 감상" 칸 중 화면 모델로 볼 수 없는 것: 소제목 옆 도움말 없음, 감정 직접 쓰기 없음, 상한 연결.
 /// 소스 글자를 보는 판정이라 약하다(`tests.md`). 줄마다 같은 셈이 다른 파일에서는 찾는 대조군을 둔다.
 @Suite
 struct FeelingSectionSourceTests {

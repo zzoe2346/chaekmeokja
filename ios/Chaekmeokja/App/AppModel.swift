@@ -12,7 +12,7 @@ final class AppModel {
     }
     /// `.launchFailed`가 연결 실패(시간 초과 포함) 때문인지.
     private(set) var isLaunchFailedOffline = false
-    /// 시작 실패 화면 본문. 연결 실패면 "인터넷에 연결되어 있지 않아요", 그 밖은 "잠시 뒤에 다시 해 주세요"(SEO-230).
+    /// 시작 실패 화면 본문. 연결 실패면 "인터넷에 연결되어 있지 않아요", 그 밖은 "잠시 뒤에 다시 해 주세요".
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
     private(set) var presentedSession: SessionRoute?
@@ -729,7 +729,7 @@ final class AppModel {
         }
     }
 
-    /// 시작 실패. 연결 실패(시간 초과 포함)인지 적어 두어 시작 실패 화면이 연결 문구를 보이게 한다(SEO-230).
+    /// 시작 실패. 연결 실패(시간 초과 포함)인지 적어 두어 시작 실패 화면이 연결 문구를 보이게 한다.
     private func failLaunch(_ error: any Error) {
         if case APIError.network = error {
             isLaunchFailedOffline = true

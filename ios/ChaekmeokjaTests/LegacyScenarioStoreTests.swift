@@ -4,8 +4,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 지운 옛 테스트(MY-05 V37, LIB-04 V32)의 시나리오 가운데 다른 `DataStore` 테스트가 보지 않던 부분(SEO-165).
-/// 옛 테스트는 화면 모델에 `apply`·`highlightDidChange`를 손으로 불렀다. 여기서는 S13이 한 store로 고치거나 지운다.
+/// 지운 옛 테스트(MY-05 V37, LIB-04 V32)의 시나리오 가운데 다른 `DataStore` 테스트가 보지 않던 부분.
+/// S13이 한 store로 고치거나 지운다.
 @Suite
 @MainActor
 struct LegacyScenarioStoreTests {

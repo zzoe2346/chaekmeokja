@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 독서 취소(SEO-181) 테스트가 쓰는 가짜와 도우미.
+/// 독서 취소 테스트가 쓰는 가짜와 도우미.
 
 /// `POST /sessions/{id}/cancel` 가짜.
 ///

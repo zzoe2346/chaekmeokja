@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 import Testing
 
-/// 돌림표는 기다림이 지나도 응답이 없을 때만 보인다(SEO-212). 기다림은 앱 설정 값이라 테스트의 1초는 시험 값이다.
+/// 돌림표는 기다림이 지나도 응답이 없을 때만 보인다. 기다림은 앱 설정 값이라 테스트의 1초는 시험 값이다.
 /// 시간은 손으로 미는 시계(`SteppedClock`)로만 간다.
 @Suite
 struct DSLoadingDelayTests {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서를 마친 뒤 방금 남긴 문장(SEO-208): 받는 순서와 쪽, 문장 0개. 감상 장은 SEO-275에서 되짚어 보기 뒤 울림 장으로 옮겼다.
+/// 독서를 마친 뒤 방금 남긴 문장: 받는 순서와 쪽, 문장 0개.
 @MainActor
 @Suite
 struct SummaryFeelingTests {

@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세 "내 감상" 칸(SEO-207): 울림, 감정 칩, 다시 열기.
+/// 문장 상세 "내 감상" 칸: 울림, 감정 칩, 다시 열기.
 @Suite
 @MainActor
 struct HighlightFeelingTests {

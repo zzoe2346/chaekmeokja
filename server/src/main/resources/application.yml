@@ -56,7 +56,7 @@ chaekmeokja:
     blur-warn-below: 0.3 # P-CAP-02, 임시 값. 시험 촬영으로 다시 정한다
     manual-text-max-length: 1000
     review-poll-ms: 2000
-    loading-indicator-delay-ms: 1000 # SEO-217 이 시간(ms) 안에 응답이 오면 앱이 로딩 돌림표를 보이지 않는다
+    loading-indicator-delay-ms: 1000 # 이 시간(ms) 안에 응답이 오면 앱이 로딩 돌림표를 보이지 않는다
     local-photo-cache-days: 30
     local-photo-cache-mb: 500
     # P-AUTH-01. 발급 후 딱 이 시간이 되면 만료하고 시계 오차 여유는 두지 않는다
@@ -104,14 +104,14 @@ chaekmeokja:
     # 내 문장
     highlight-search-max-length: 100 # MY-02 q 길이, 앱에 내려주지 않는다
     highlight-edit-max-length: 1000 # MY-05 고친 글 길이
-    feeling-memo-max-length: 500 # SEO-206·SEO-214 한 줄 감상 길이, 한글 한 글자를 1자로 센다
+    feeling-memo-max-length: 500 # 한 줄 감상 길이, 한글 한 글자를 1자로 센다
     similar-max: 3 # P-MY-01, 앱에 내려주지 않는다
     similar-min-score: 0.5 # P-MY-01, 실제 데이터로 조정한다. 앱에 내려주지 않는다
     ai-correction-daily-limit: 50 # P-MY-03, 사용자당 하루(UTC), 실패도 센다
     ai-correction-context-sentences: 2 # 앞뒤 맥락 문장 수
     ai-correction-max-change-ratio: 0.2 # P-MY-04, 길이 차이가 max(5자, 이 비율)를 넘으면 버린다
     ai-correction-timeout: 10s # 넘으면 503 AI_CORRECTION_UNAVAILABLE
-    library-recent-highlights-limit: 2 # LIB-01 recentHighlights 수. 서재가 길어 2개, 나머지는 내 문장 탭(SEO-256)
+    library-recent-highlights-limit: 2 # LIB-01 recentHighlights 수. 서재가 길어 2개, 나머지는 내 문장 탭
     # 오늘의 복습. 앱에 내려주지 않는다
     review-push-late-limit: 1h # P-RVW-04, 정한 시각에서 이만큼 지나면 그날은 보내지 않는다
     review-push-max-attempts: 3 # P-RVW-05, 확실히 안 간 실패(연결 실패, 429, 500, 503)만 한 행에 모두 이만큼

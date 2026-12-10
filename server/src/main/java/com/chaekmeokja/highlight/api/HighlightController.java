@@ -97,7 +97,7 @@ class HighlightController {
 	}
 
 	/**
-	 * 감상 저장(SEO-206). 200 + 상세. 통째로 덮어쓰고, 빠진 칸은 빈 값이다. 세 칸이 모두 비면 지운다({@code feeling: null}).
+	 * 감상 저장. 200 + 상세. 통째로 덮어쓰고, 빠진 칸은 빈 값이다. 세 칸이 모두 비면 지운다({@code feeling: null}).
 	 * 남의 것·없는 것·지운 것은 404, 칸 값이 틀리면 422
 	 */
 	@PutMapping("/highlights/{highlightId}/feeling")

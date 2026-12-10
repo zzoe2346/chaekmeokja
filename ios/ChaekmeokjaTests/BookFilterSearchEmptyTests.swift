@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 거르기 시트(문장 탭의 책 칩)의 검색 결과 없음 한 줄(SEO-231 V4)과 책 줄 앞 작은 표지의 색 번호(V3).
+/// 책 거르기 시트(문장 탭의 책 칩)의 검색 결과 없음 한 줄과 책 줄 앞 작은 표지의 색 번호.
 @Suite
 @MainActor
 struct BookFilterSearchEmptyTests {

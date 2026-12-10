@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// QA10(2026-11-13 시뮬레이터 둘째) 디자인 1~6 중 모델로 확인하는 것.
+/// QA10 디자인 1~6 중 모델로 확인하는 것.
 @Suite
 @MainActor
 struct QA10ModelTests {

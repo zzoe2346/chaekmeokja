@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 개발 도구와 카탈로그가 가짜 데이터로 여는 결산 화면(SEO-285, `-screen summary -state wrap`).
+/// 개발 도구와 카탈로그가 가짜 데이터로 여는 결산 화면(`-screen summary -state wrap`).
 /// 실제 화면처럼 `appModel`의 의존성으로 화면 모델을 만든다.
 @MainActor
 @Suite

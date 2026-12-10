@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서버 422 `message`를 화면에 쓰던 곳마다, 서버 문구 대신 앱 문구가 보이는지(SEO-174).
+/// 서버 422 `message`를 화면에 쓰던 곳마다, 서버 문구 대신 앱 문구가 보이는지.
 ///
 /// 각 경우는 둘: 422 `VALIDATION_FAILED` → "입력한 내용을 확인해 주세요",
 /// 대조군 422 `FAKE_UNKNOWN_CODE`(표에 없는 코드) → "잠시 뒤에 다시 해 주세요". 두 경우 모두 서버 message는 "테스트용 서버 문구".

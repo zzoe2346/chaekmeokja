@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 개발 도구 버튼과 시트가 Release 빌드에 들어가지 않는지 소스로 본다(SEO-250).
+/// 개발 도구 버튼과 시트가 Release 빌드에 들어가지 않는지 소스로 본다.
 @Suite
 struct DevToolsReleaseSourceTests {
     private static let iosRoot = URL(fileURLWithPath: #filePath)

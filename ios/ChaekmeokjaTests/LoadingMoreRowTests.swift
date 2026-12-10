@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 목록 끝 이어 받기의 작은 돌림표 줄(SEO-231 V1). 화면은 이 값으로 끝 줄 자리에 `DSLoadingMoreRow`를 그린다.
+/// 목록 끝 이어 받기의 작은 돌림표 줄. 화면은 이 값으로 끝 줄 자리에 `DSLoadingMoreRow`를 그린다.
 /// 다음 쪽 요청을 가짜의 문에 세워 두고, 그동안과 그 뒤의 화면 모델 값을 본다.
 @Suite
 @MainActor

@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 문장 상세 "내 감상" 칸(SEO-207) 테스트가 쓰는 가짜와 도우미.
+/// 문장 상세 "내 감상" 칸 테스트가 쓰는 가짜와 도우미.
 
 /// `saveFeeling` 한 번의 입력.
 struct FeelingCall: Sendable, Equatable {

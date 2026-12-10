@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 문장 고치기 시트의 쪽수 줄(SEO-233) 테스트가 쓰는 가짜와 도우미.
+/// 문장 고치기 시트의 쪽수 줄 테스트가 쓰는 가짜와 도우미.
 
 /// `PATCH /photos/{photoId}` 가짜. 넣은 결과를 차례로 돌려주고(하나 남으면 계속), 받은 호출을 남긴다.
 ///

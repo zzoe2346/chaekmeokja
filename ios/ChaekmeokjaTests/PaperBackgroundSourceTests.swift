@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 종이색 바탕·카드 그림자·시스템 색 금지를 앱과 DesignSystem 소스(주석 뺌)로 본다(SEO-249).
+/// 종이색 바탕·카드 그림자·시스템 색 금지를 앱과 DesignSystem 소스(주석 뺌)로 본다.
 @Suite
 struct PaperBackgroundSourceTests {
     private static let featuresFolder = "Chaekmeokja/Features"

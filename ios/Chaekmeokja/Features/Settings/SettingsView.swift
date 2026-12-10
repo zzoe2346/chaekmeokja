@@ -16,11 +16,11 @@ struct SettingsView: View {
                 DSLoadingState()
             }
         }
-        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다.
         .dsPhaseTransition(model?.phase)
         .navigationTitle(String(localized: .settingsTitle))
         // 서재에서 푸시로 연다(IOS-23). 큰 제목이면 밀려 들어오는 동안 서재의 맞춤 큰 제목(책 그림 + "서재")과
-        // 같은 자리에 겹쳐 그려진다(QA10-01). 다른 푸시 화면처럼 작은 제목(IOS-28).
+        // 같은 자리에 겹쳐 그려진다. 다른 푸시 화면처럼 작은 제목(IOS-28).
         .navigationBarTitleDisplayMode(.inline)
         .task {
             let model = self.model ?? appModel.makeSettingsModel()
@@ -64,7 +64,7 @@ private struct SettingsContent: View {
                 Section {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
                         Label(SettingsModel.permissionBannerText, systemImage: "bell.slash")
-                        // 본문 동작은 캡슐(SEO-228).
+                        // 본문 동작은 캡슐.
                         Button(String(localized: .settingsOpenSystemSettings), systemImage: "gearshape") {
                             model.openNotificationSettings()
                         }
@@ -113,8 +113,8 @@ private struct SettingsContent: View {
                     Text(.settingsHidePreviewFooter)
                 }
             }
-            // 토글은 시스템 초록이 아닌 강조색(QA10-08).
-            // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다(QA13-20).
+            // 토글은 시스템 초록이 아닌 강조색.
+            // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다.
             .tint(DSColor.brand)
 
             Section(String(localized: .settingsAccount)) {
@@ -142,13 +142,13 @@ private struct SettingsContent: View {
                     }
             }
 
-            // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다(QA1-07).
+            // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다.
             Section(String(localized: .settingsHelp)) {
                 Group {
-                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다(SEO-179). 앞 둘은 앱 안 시트로 연다(SEO-177).
+                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다. 앞 둘은 앱 안 시트로 연다.
                     sheetRow(String(localized: .settingsTerms)) { model.openTerms() }
                     sheetRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
-                    // 앱 안 메일 작성 창, 메일 계정이 없으면 주소 알림(SEO-153).
+                    // 앱 안 메일 작성 창, 메일 계정이 없으면 주소 알림.
                     Button {
                         model.contactDeveloper()
                     } label: {
@@ -161,13 +161,13 @@ private struct SettingsContent: View {
                             }
                         }
                     }
-                    // 문장 글꼴(본명조)의 SIL OFL 1.1 고지(QA4-11).
+                    // 문장 글꼴(본명조)의 SIL OFL 1.1 고지.
                     NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
                 }
                 .foregroundStyle(DSColor.ink)
             }
 
-            // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다(QA1-08).
+            // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다.
             Section {
                 Button(String(localized: .settingsDeleteAccount), role: .destructive) { openRoute(.accountDelete) }
                     .frame(maxWidth: .infinity)
@@ -199,7 +199,7 @@ private struct SettingsContent: View {
         } message: {
             Text(.settingsContactNoMailMessage(model.contactAddress))
         }
-        // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다(QA13-23).
+        // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다.
         .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
         .alert(
             String(localized: .agreementUploadingTitle),

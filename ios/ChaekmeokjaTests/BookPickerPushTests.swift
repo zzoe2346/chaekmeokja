@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 고르기 시트의 "새 책 추가"가 시트를 바꾸지 않고 시트 안 스택에 책 추가를 쌓는지 화면 모델로 본다(SEO-209, ADR 0039).
+/// 책 고르기 시트의 "새 책 추가"가 시트를 바꾸지 않고 시트 안 스택에 책 추가를 쌓는지 화면 모델로 본다(ADR 0039).
 @Suite
 @MainActor
 struct BookPickerPushTests {

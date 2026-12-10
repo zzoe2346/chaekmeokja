@@ -15,7 +15,7 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case onAction = "on-action"
     case brand
     case brandTint = "brand-tint"
-    /// `brandTint`보다 한 단계 진한 초록 면. 오늘의 문장 카드(SEO-256). brand 글자와 4.5:1 이상.
+    /// `brandTint`보다 한 단계 진한 초록 면. 오늘의 문장 카드. brand 글자와 4.5:1 이상.
     case brandTintStrong = "brand-tint-strong"
     case onBrand = "on-brand"
     case warning
@@ -32,7 +32,7 @@ public enum DSColorToken: String, CaseIterable, Sendable {
     case shelfEdge = "shelf-edge"
 
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
-    /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다(SEO-249). 대비 증가 값은 캔버스에 없어 앱이 정했다.
+    /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다. 대비 증가 값은 캔버스에 없어 앱이 정했다.
     public var uiColor: UIColor {
         switch self {
         case .onBook: .white

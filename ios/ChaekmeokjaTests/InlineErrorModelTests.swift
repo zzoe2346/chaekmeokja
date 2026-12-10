@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 실패를 알림창 대신 화면 안 오류로 보이기(SEO-230)의 문구와 상태. 화면 모델과 기존 하네스로 본다.
+/// 실패를 알림창 대신 화면 안 오류로 보이기의 문구와 상태. 화면 모델과 기존 하네스로 본다.
 /// 배치(알림창, 화면 안 오류 자리)는 `InlineErrorSourceTests`, `-state` 가짜는 `InlineErrorScreenStateTests`.
 @Suite
 @MainActor

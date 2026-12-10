@@ -28,7 +28,7 @@ final class MySentencesModel {
         /// 쇼츠 장 바탕과 표지 색. 책마다 늘 같다.
         var paletteIndex: Int { bookId.map { BookCoverPalette.index(for: $0) } ?? 0 }
 
-        /// 출처 줄 위 줄("책, 27쪽"). 화면은 출처와 날짜를 따로 그린다(QA13-08).
+        /// 출처 줄 위 줄("책, 27쪽"). 화면은 출처와 날짜를 따로 그린다.
         var sourceText: String? { source }
         /// 카드 아래 줄 오른쪽 날짜 "오늘", "3일 전".
         var dateText: String { savedText }
@@ -92,7 +92,7 @@ final class MySentencesModel {
     /// 마지막으로 불러올 때의 `DataStore` 쪽수 번호와 문장 수 번호. 다시 보일 때 바뀌었으면 다시 받는다.
     private var pageVersionAtLoad = 0
     private var countVersionAtLoad = 0
-    /// 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231).
+    /// 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표.
     private(set) var isLoadingMore = false
     /// 마지막으로 시작한 첫 쪽 불러오기 번호. 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
     private var loadNumber = 0
@@ -309,7 +309,7 @@ final class MySentencesModel {
             }
     }
 
-    /// 시트 "책 제목 찾기"로 거른 책이 하나도 없을 때 한 줄. 검색어가 없거나 책이 있으면 nil(SEO-231).
+    /// 시트 "책 제목 찾기"로 거른 책이 하나도 없을 때 한 줄. 검색어가 없거나 책이 있으면 nil.
     var bookSearchEmptyText: String? {
         let search = bookSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
         // 책 목록을 아직 못 받았으면 "찾는 책이 없어요"가 아니다.
@@ -317,7 +317,7 @@ final class MySentencesModel {
         return String(localized: .mySentencesBookFilterSearchEmpty)
     }
 
-    /// 검색창, 정렬 줄, "모든 책"을 그리는지. 다 받은 뒤 문장이 하나도 없고 검색어와 책 거르기도 없을 때만 숨긴다(QA13-10).
+    /// 검색창, 정렬 줄, "모든 책"을 그리는지. 다 받은 뒤 문장이 하나도 없고 검색어와 책 거르기도 없을 때만 숨긴다.
     /// 불러오는 중에는 숨기지 않는다. 검색어를 지워 다시 받는 동안 검색창이 떨어졌다 붙지 않게 한다.
     var showsTools: Bool {
         !(phase == .loaded && highlights.isEmpty && query == nil && searchText.isEmpty && bookId == nil)
@@ -388,7 +388,7 @@ final class MySentencesModel {
         await task.value
     }
 
-    /// 윗줄 오른쪽 설정 버튼. 이 탭 경로에 서재와 같은 설정(S17)을 넣는다(SEO-252).
+    /// 윗줄 오른쪽 설정 버튼. 이 탭 경로에 서재와 같은 설정(S17)을 넣는다.
     func openSettings() {
         path.append(.settings)
     }

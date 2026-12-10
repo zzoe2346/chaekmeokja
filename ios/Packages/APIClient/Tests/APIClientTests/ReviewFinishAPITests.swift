@@ -3,7 +3,7 @@ import Foundation
 import Synchronization
 import Testing
 
-/// 마치기 응답에서 갈 곳과 확정한 문장 ID를 함께 읽는 `finishReview`(SEO-275).
+/// 마치기 응답에서 갈 곳과 확정한 문장 ID를 함께 읽는 `finishReview`.
 @Suite
 struct ReviewFinishAPITests {
     private static let baseURL = URL(string: "https://api.example.test/v1")!

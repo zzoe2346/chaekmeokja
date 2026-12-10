@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// 문장 상세의 "내 감상" 칸. 울림 단계 버튼 다섯 개(위에 별)와 한 줄 감상. 고르면 바로 저장하고, 한 줄 감상은 입력을 마치면 저장한다.
-/// 소제목 옆에 도움말을 두지 않는다(SEO-207).
+/// 소제목 옆에 도움말을 두지 않는다.
 struct FeelingSection: View {
     @Bindable var editor: FeelingEditor
     @FocusState private var isMemoFocused: Bool
@@ -54,7 +54,7 @@ struct FeelingSection: View {
     }
 }
 
-/// 감상 저장 실패 안내(SEO-230). 알림창 대신 화면 가운데 캡슐로 뜬다. `FeelingSection`을 담은 목록에 붙인다.
+/// 감상 저장 실패 안내. 알림창 대신 화면 가운데 캡슐로 뜬다. `FeelingSection`을 담은 목록에 붙인다.
 private struct FeelingErrorToast: ViewModifier {
     @Bindable var editor: FeelingEditor
 

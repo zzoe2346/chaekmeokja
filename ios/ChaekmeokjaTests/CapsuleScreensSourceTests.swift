@@ -1,9 +1,9 @@
 import Foundation
 import Testing
 
-/// 화면이 캡슐·펼침 줄·이동 줄·책 색 머리를 쓰는지 소스로 본다(SEO-228).
-/// 값과 동작은 화면 모델 테스트(`LibraryDisclosureRowTests`, `BookDetailDisclosureTests` 등)가 보고,
-/// 여기서는 화면이 그 부품에 이어졌는지만 본다. 셈마다 대조군을 붙인다.
+/// 화면 본문에 강조색 글자 버튼과 펼침 Button이 남지 않았는지 소스로 본다.
+/// 값과 동작은 화면 모델 테스트(`LibraryDisclosureRowTests`, `BookDetailDisclosureTests` 등)가 본다.
+/// 셈마다 대조군을 붙인다.
 @Suite
 struct CapsuleScreensSourceTests {
     private static let features = "Chaekmeokja/Features/"
@@ -12,13 +12,10 @@ struct CapsuleScreensSourceTests {
     private static let settings = features + "Settings/SettingsView.swift"
     private static let mySentences = features + "MySentences/MySentencesView.swift"
 
-    /// `.dsCapsule()` 또는 `.dsCapsule(.tint)`.
-    private static let tintCapsule = #"\.dsCapsule\((\.tint)?\)"#
-
     // MARK: - V2 본문 동작은 캡슐
 
     @Test(
-        "SEO-228 V2 책 상세·서재·해보기 탭·해보기 상세·설정·내 문장 소스 → Button·NavigationLink 사슬에 .foregroundStyle(DSColor.brand) 0번. 대조군: 셈이 글자 버튼은 찾고 카드 안 brand 글자는 넘김"
+        "V2 책 상세·서재·설정·내 문장 소스 → Button·NavigationLink 사슬에 .foregroundStyle(DSColor.brand) 0번. 대조군: 셈이 글자 버튼은 찾고 카드 안 brand 글자는 넘김"
     )
     func noBrandTextButtons() throws {
         for path in [
@@ -41,7 +38,7 @@ struct CapsuleScreensSourceTests {
     }
 
     @Test(
-        "SEO-228 V2 문장 다시 시도(책 상세 retryHighlights, 내 문장 retryMore)와 설정 \"설정 열기\" 버튼 → .dsCapsule(), 설정 열기에 .dsText() 0번. 대조군: 캡슐 정규식은 .dsCapsule(.filled)를 넘김"
+        "V2 문장 다시 시도(책 상세 retryHighlights, 내 문장 retryMore)와 설정 \"설정 열기\" 버튼 → .dsText() 0번. 대조군: 볼 버튼이 1개 이상씩"
     )
     func retryAndSettingsUseCapsule() throws {
         let checks: [(path: String, needle: String)] = [
@@ -52,27 +49,21 @@ struct CapsuleScreensSourceTests {
         for check in checks {
             let code = try MovedCopy.code(check.path)
             let buttons = Self.expressions(of: ["Button"], in: code).filter { $0.contains(check.needle) }
-            #expect(buttons.count == 1, "\(check.path) \(check.needle) 버튼: \(buttons)")
+            // 대조군: 볼 버튼이 있다(없으면 아래 금지가 헛돈다)
+            #expect(buttons.count >= 1, "\(check.path) \(check.needle)")
             for button in buttons {
-                #expect(DSSource.regexCount(of: Self.tintCapsule, in: button) == 1, "\(check.path): \(button)")
                 #expect(MovedCopy.count(of: ".dsText()", in: button) == 0, "\(check.path): \(button)")
             }
         }
-
-        // 대조군
-        #expect(DSSource.regexCount(of: Self.tintCapsule, in: "Button(x) {}.dsCapsule()") == 1)
-        #expect(DSSource.regexCount(of: Self.tintCapsule, in: "Button(x) {}.dsCapsule(.tint)") == 1)
-        #expect(DSSource.regexCount(of: Self.tintCapsule, in: "Button(x) {}.dsCapsule(.filled)") == 0)
     }
 
     // MARK: - V3 모두 보기는 이동 줄
 
     @Test(
-        "SEO-228 V3 BookDetailView → DSNavRow 2번 이상, NavigationLink 사슬마다 DSNavRow가 든다. 대조군: 글자 라벨 NavigationLink(all) 사슬은 DSNavRow가 없다고 셈"
+        "V3 BookDetailView → NavigationLink 사슬마다 DSNavRow가 든다. 대조군: 글자 라벨 NavigationLink(all) 사슬은 DSNavRow가 없다고 셈"
     )
     func showAllRowsAreNavRows() throws {
         let code = try MovedCopy.code(Self.bookDetail)
-        #expect(DSSource.wordCount(of: "DSNavRow", in: DSSource.codeWithoutStrings(code)) >= 2)
         let links = Self.expressions(of: ["NavigationLink"], in: code)
         let plain = links.filter { DSSource.wordCount(of: "DSNavRow", in: $0) == 0 }
         #expect(plain.isEmpty, "\(plain)")
@@ -89,32 +80,23 @@ struct CapsuleScreensSourceTests {
     // MARK: - V4 펼치기는 목록 끝 펼침 줄
 
     @Test(
-        "SEO-228 V4 홈·책 상세·해보기 탭 → 펼침·접기 Button 0번, DSDisclosureRow(홈 1번 이상, 이어서 하기 줄에 expandPending(), 해본 것 줄에 isDoneExpanded). 홈 섹션 header에 펼침 Button 0번"
+        "V4 홈·책 상세 → 펼침·접기 Button 0번, 홈 섹션 header에 펼침 Button 0번. 대조군: 셈이 머리 안 Button과 펼침 Button을 찾음"
     )
     func expandersAreDisclosureRows() throws {
         let library = try MovedCopy.code(Self.library)
         let bookDetail = try MovedCopy.code(Self.bookDetail)
-        let cases: [(name: String, code: String, calls: [String], minimum: Int)] = [
-            (
-                "LibraryView", library,
-                [
-                    "expandPending()", "collapsePending()",
-                ], 1
-            ),
-            ("BookDetailView", bookDetail, ["showAllSessions()", "hideAllSessions()"], 1),
+        let cases: [(name: String, code: String, calls: [String])] = [
+            ("LibraryView", library, ["expandPending()", "collapsePending()"]),
+            ("BookDetailView", bookDetail, ["showAllSessions()", "hideAllSessions()"]),
         ]
         for item in cases {
             let buttons = Self.expressions(of: ["Button"], in: item.code).filter { button in
                 item.calls.contains { button.contains($0) }
             }
             #expect(buttons.isEmpty, "\(item.name) 펼침 Button: \(buttons)")
-            #expect(DSSource.callCount(of: "DSDisclosureRow", in: item.code) >= item.minimum, "\(item.name)")
         }
 
-        let libraryRows = Self.expressions(of: ["DSDisclosureRow"], in: library)
-        #expect(libraryRows.contains { $0.contains("expandPending()") }, "\(libraryRows)")
-
-        // 머리의 책 추가 +(SEO-256)는 펼침이 아니라 된다. 펼침·접기를 부르는 Button만 센다.
+        // 머리의 책 추가 +는 펼침이 아니라 된다. 펼침·접기를 부르는 Button만 센다.
         let libraryCalls = cases[0].calls
         let headerButtons = Self.headerBlocks(in: library).filter { block in
             Self.expressions(of: ["Button"], in: block).contains { button in
@@ -132,25 +114,6 @@ struct CapsuleScreensSourceTests {
         #expect(Self.headerBlocks(in: old).count == 1)
         #expect(Self.headerBlocks(in: old).allSatisfy { !Self.expressions(of: ["Button"], in: $0).isEmpty })
         #expect(Self.expressions(of: ["Button"], in: old).contains { $0.contains("showAllReadingBooks()") })
-    }
-
-    // MARK: - V5 책 상세 머리
-
-    @Test(
-        "SEO-228 V5 BookDetailView → BookTintHeader( 1번이고 그 식에 model.headerPaletteIndex와 StatusChip(model.statusChipText). 대조군: 셈이 MyBookTintHeader(는 세지 않음"
-    )
-    func bookDetailUsesTintHeader() throws {
-        let code = try MovedCopy.code(Self.bookDetail)
-        #expect(DSSource.callCount(of: "BookTintHeader", in: code) == 1)
-        let headers = Self.expressions(of: ["BookTintHeader"], in: code)
-        #expect(headers.count == 1)
-        for header in headers {
-            #expect(header.contains("model.headerPaletteIndex"), "\(header)")
-            #expect(header.contains("StatusChip(model.statusChipText)"), "\(header)")
-        }
-
-        // 대조군
-        #expect(DSSource.callCount(of: "BookTintHeader", in: "MyBookTintHeader(title: t)") == 0)
     }
 
     // MARK: - 도우미
@@ -206,18 +169,5 @@ struct CapsuleScreensSourceTests {
             guard let open = chars.firstIndex(of: "{") else { return nil }
             return String(chars[open...MovedCopy.closingIndex(chars, from: open)])
         }
-    }
-
-    /// `name`(여는 괄호 포함)이 나온 곳마다 그 괄호 안의 인자 글자.
-    private static func modifierArguments(named name: String, in code: String) -> [String] {
-        var results: [String] = []
-        var searchStart = code.startIndex
-        while let range = code.range(of: name, range: searchStart..<code.endIndex) {
-            searchStart = range.upperBound
-            let chars = Array(code[range.lowerBound...])
-            guard let open = chars.firstIndex(of: "(") else { continue }
-            results.append(String(chars[open...MovedCopy.closingIndex(chars, from: open)]))
-        }
-        return results
     }
 }

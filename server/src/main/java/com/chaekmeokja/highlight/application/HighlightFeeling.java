@@ -6,7 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 문장 하나의 감상(SEO-206). 문장 상세의 {@code feeling}으로 나간다.
+ * 문장 하나의 감상. 문장 상세의 {@code feeling}으로 나간다.
  *
  * @param rating 울림 1~5, 고르지 않았으면 {@code null}
  * @param emotions 고른 감정. 같은 키는 하나, 처음 고른 순서

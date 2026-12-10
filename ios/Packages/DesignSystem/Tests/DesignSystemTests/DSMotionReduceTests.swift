@@ -3,7 +3,6 @@ import SwiftUI
 import Testing
 
 /// 동작 줄이기에서 움직임 토큰이 흐려짐(`fade`)으로 바뀌는지 본다.
-/// 탭 제목 그림과 함께 지운 `TabObjectsMotionTests`(SEO-211 V3)의 판정을 토큰 전체로 옮겼다(SEO-227).
 @Suite
 struct DSMotionReduceTests {
     @Test(

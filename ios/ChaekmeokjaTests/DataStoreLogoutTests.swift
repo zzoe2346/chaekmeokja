@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 로그아웃하면 `DataStore`의 문장 본문을 비우는지(SEO-157). (위험: 데이터노출)
+/// 로그아웃하면 `DataStore`의 문장 본문을 비우는지. (위험: 데이터노출)
 @Suite
 @MainActor
 struct DataStoreLogoutTests {

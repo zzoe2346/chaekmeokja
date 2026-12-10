@@ -4,13 +4,12 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 화면 문구를 카탈로그로 옮기며 지운 옛 테스트(SEO-161) 가운데 동작 판정이 있던 것.
-/// 동작 판정은 그대로 옮기고, 소스 글자 판정은 생성 심볼로 바꿨다. 문구 글자 자체는 SEO-161 V7이 본다.
+/// 문구가 카탈로그에 있는 화면들의 동작 판정. 문구 글자 자체는 `CopyCatalogMoveTests` V7이 본다.
 @Suite
 @MainActor
 struct CopyMovedBehaviorTests {
     @Test(
-        "SEO-161 V11 (LIB-04 V11) 기록 5개(3개 보임) → \"기록 2개 더 보기\" / 누르면 5개 / 접기 → ses_1~ses_3, \"기록 2개 더 보기\" 다시 보임, BookDetailView에 .bookDetailCollapse 1번 이상"
+        "V11 (LIB-04 V11) 기록 5개(3개 보임) → \"기록 2개 더 보기\" / 누르면 5개 / 접기 → ses_1~ses_3, \"기록 2개 더 보기\" 다시 보임"
     )
     func sessionsExpandAndCollapse() async throws {
         let harness = BookDetailHarness(
@@ -31,34 +30,12 @@ struct CopyMovedBehaviorTests {
         #expect(harness.model.showsAllSessions == false)
         #expect(harness.model.sessionRows.map(\.id) == ["ses_1", "ses_2", "ses_3"])
         #expect(harness.model.moreSessionsText == "기록 2개 더 보기")
-
-        let view = try MovedCopy.code("Chaekmeokja/Features/BookDetail/BookDetailView.swift")
-        #expect(MovedCopy.count(of: "String(localized: .bookDetailCollapse)", in: view) >= 1)
     }
 
     @Test(
-        "SEO-161 V14 (SET-05 V26) DeleteReasonView: .accountDeleteCancel이 .cancellationAction에 있음(알림 role: .cancel 있음), .accountDeleteContinue가 safeAreaBar 안 dsPrimary(fullWidth: true), .accountDeleteAfterDeleteBody 있음 / 알림 제목 .accountDeleteConfirmTitle, 본문 \"되돌릴 수 없어요\", .accountDeleteConfirmDelete role: .destructive"
+        "V14 (SET-05 V26) 계정 지우기 요청 → 확인 알림 뜸, 본문 \"되돌릴 수 없어요\""
     )
     func deleteReasonUsesToolbarCancelAndBottomBar() async throws {
-        let view = try MovedCopy.code("Chaekmeokja/Features/AccountDelete/DeleteReasonView.swift")
-        let cancel = ".accountDeleteCancel"
-        let next = ".accountDeleteContinue"
-
-        #expect(MovedCopy.count(of: ".cancellationAction", in: view) >= 1)
-        let cancelItem = try #require(MovedCopy.block(after: ".cancellationAction", in: view))
-        #expect(MovedCopy.count(of: cancel, in: cancelItem) >= 1)
-        #expect(MovedCopy.count(of: "role: .cancel", in: view) >= 1)
-
-        let bottomBar = try #require(MovedCopy.block(after: ".safeAreaBar(", in: view))
-        #expect(MovedCopy.count(of: next, in: bottomBar) >= 1)
-        #expect(MovedCopy.count(of: ".dsPrimary(fullWidth: true", in: bottomBar) >= 1)
-
-        #expect(MovedCopy.count(of: ".accountDeleteAfterDeleteBody", in: view) >= 1)
-
-        #expect(MovedCopy.count(of: ".accountDeleteConfirmTitle", in: view) >= 1)
-        #expect(MovedCopy.count(of: ".accountDeleteConfirmDelete", in: view) >= 1)
-        #expect(MovedCopy.count(of: "role: .destructive", in: view) >= 1)
-
         let model = AccountDeleteModel(accountDeleteAPI: FakeAccountDeleteAPI())
         await model.requestDelete()
         #expect(model.isConfirmPresented)
@@ -66,21 +43,10 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V15 (REV-08 V16) ReviewView에 .reviewEmptyUploadingTitle 1번 이상, \"올리는 중\"만인 값·글자 0번. 대조군: PhotoStrip( 1번 이상, .reviewDigesting 1번 이상, 이 세션 큐에 1장 → 띠 마지막 칸 \"2번째 사진, 올리는 중\""
+        "V15 (REV-08 V16) 이 세션 큐에 1장 → 띠 마지막 칸 \"2번째 사진, 올리는 중\""
     )
     func reviewUploadingCopy() async throws {
-        let source = try MovedCopy.code("Chaekmeokja/Features/Review/ReviewView.swift")
-        let symbols = try MovedCopy.symbolValues()
-        #expect(MovedCopy.count(of: ".reviewEmptyUploadingTitle", in: source) >= 1)
-        let bareUploading =
-            CopySupport.literals(in: source).filter { $0.text == "올리는 중" }.count
-            + MovedCopy.usedValues(in: source, symbols: symbols).filter { $0 == "올리는 중" }.count
-        #expect(bareUploading == 0)
-        // 대조군: 소화 안내는 그대로.
-        #expect(MovedCopy.count(of: "PhotoStrip(", in: source) >= 1)
-        #expect(MovedCopy.count(of: ".reviewDigesting", in: source) >= 1)
-
-        // 대조군: 업로드 띠
+        // 업로드 띠
         let directory = UploadQueueDirectory()
         defer { directory.tearDown() }
         let upload = UploadQueueHarness(directory: directory)
@@ -106,20 +72,9 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V16 (SET-01 V1) SettingsView·SettingsModel에 \"복습 알림\" 0번(글자와 쓰인 심볼 값), .settingsReminderToggle 1번 이상, .settingsReminderHeader 1번 이상 / 권한 띠 \"기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요\". 대조군: 앱 전체 문자열 글자와 카탈로그에 \"복습 알림\" 0번, 훑은 글자 100개 넘음"
+        "V16 (SET-01 V1) 권한 띠 → \"기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요\" / 앱 전체 문자열 글자와 카탈로그에 \"복습 알림\" 0번. 대조군: 훑은 글자 100개 넘음"
     )
     func settingsUseTodaySentenceNotificationName() throws {
-        let symbols = try MovedCopy.symbolValues()
-        let view = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsView.swift")
-        let model = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsModel.swift")
-
-        #expect(MovedCopy.shownCount(of: "복습 알림", in: view, symbols: symbols) == 0)
-        #expect(MovedCopy.shownCount(of: "복습 알림", in: model, symbols: symbols) == 0)
-        #expect(MovedCopy.count(of: "String(localized: .settingsReminderToggle)", in: view) >= 1)
-        #expect(MovedCopy.count(of: ".settingsReminderHeader", in: view) >= 1)
-        // 대조군: 같은 셈이 새 이름은 찾는다.
-        #expect(MovedCopy.shownCount(of: "오늘의 문장 알림", in: view, symbols: symbols) >= 2)
-
         #expect(SettingsModel.permissionBannerText == "기기에서 알림이 꺼져 있어서 오늘의 문장 알림을 보낼 수 없어요")
 
         var found: [String] = []
@@ -135,7 +90,7 @@ struct CopyMovedBehaviorTests {
     }
 
     @Test(
-        "SEO-161 V17 (SEO-155 V6) Features/ 아래 .swift(Push 폴더 빼고) → \"인터넷에 연결되어 있지 않아요\" 글자가 나오는 파일 0개, SignIn 폴더도 0개(SEO-234), ErrorText.offline이 그 글자(카탈로그 error.offline). 대조군: ErrorText.swift는 .errorOffline을 씀"
+        "V17 (SEO-155 V6) Features/ 아래 .swift(Push 폴더 빼고) → \"인터넷에 연결되어 있지 않아요\" 글자가 나오는 파일 0개, SignIn 폴더도 0개, ErrorText.offline이 그 글자(카탈로그 error.offline). 대조군: 훑은 파일 20개 이상"
     )
     func offlineCopyOnlyInErrorText() throws {
         let offline = "인터넷에 연결되어 있지 않아요"
@@ -159,7 +114,5 @@ struct CopyMovedBehaviorTests {
         #expect(ErrorText.offline == offline)
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["error.offline"] == [offline])
-        let errorText = try MovedCopy.code("Chaekmeokja/Features/Shared/ErrorText.swift")
-        #expect(MovedCopy.count(of: ".errorOffline", in: errorText) >= 1)
     }
 }

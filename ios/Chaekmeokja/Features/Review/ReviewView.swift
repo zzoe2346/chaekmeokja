@@ -99,7 +99,7 @@ struct ReviewView: View {
         case .loading:
             DSLoadingState()
         case .offline:
-            // 연결 실패도 다른 실패와 같은 오류 상태(연결 아이콘, 연결 문구, 다시 해 보기)다(SEO-234).
+            // 연결 실패도 다른 실패와 같은 오류 상태(연결 아이콘, 연결 문구, 다시 해 보기)다.
             LoadFailedState(
                 title: model.loadMessage ?? "", message: model.loadDetail ?? ErrorText.offline,
                 systemImage: "wifi.slash"
@@ -120,7 +120,7 @@ struct ReviewView: View {
             photoStrip
             ScrollView {
                 if let empty = model.emptyState {
-                    // 넘겨 볼 사진이 없으면 이유와 할 일을 알린다(QA4-03).
+                    // 넘겨 볼 사진이 없으면 이유와 할 일을 알린다.
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "icloud.and.arrow.up")
                         .padding(.top, DSSpacing.s8)
                 } else if let photo = model.current {
@@ -234,7 +234,7 @@ struct ReviewView: View {
     private static let thumbnailSize = CGSize(width: 64, height: 84)
 
     private func photoCard(_ photo: ReviewPhoto) -> some View {
-        // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다(QA7-06).
+        // 탭하면 바로 원본. 쪽수는 원본 아래에서 사진을 보며 고친다.
         PhotoCell(
             pageText: model.pageText(photoId: photo.photoId),
             orderText: String(localized: .reviewPhotoOrder(photo.shotOrder)),
@@ -340,7 +340,7 @@ struct ReviewView: View {
                     recommendSlot
                     let rows = model.rows
                     if rows.isEmpty && model.recommendSlot != .pending {
-                        // 표시도 추천도 없는 페이지. 제목 아래가 비지 않게 갈 길을 알린다(QA7-04).
+                        // 표시도 추천도 없는 페이지. 제목 아래가 비지 않게 갈 길을 알린다.
                         Text(
                             photo.otherSentenceCount > 0
                                 ? String(localized: .reviewNoRowsPickOthers)
@@ -369,7 +369,7 @@ struct ReviewView: View {
                         }
                         .transition(Self.rowTransition)
                     }
-                    // 목록 끝 펼침 줄(SEO-228). 펴면 "이 페이지의 문장" 목록과 "접기".
+                    // 목록 끝 펼침 줄. 펴면 "이 페이지의 문장" 목록과 "접기".
                     if photo.otherSentenceCount > 0 {
                         DSDisclosureRow(
                             String(localized: .reviewOtherSentences(photo.otherSentenceCount)), isExpanded: false
@@ -453,7 +453,7 @@ struct ReviewView: View {
         manualEdit = ManualEdit(index: nil)
     }
 
-    /// 본문 안 "직접 입력하기"는 옅은 캡슐(SEO-228).
+    /// 본문 안 "직접 입력하기"는 옅은 캡슐.
     private var manualInputButton: some View {
         Button {
             startManualInput()
@@ -468,7 +468,7 @@ struct ReviewView: View {
     private func manualRows(_ photo: ReviewPhoto) -> some View {
         let texts = model.selection(photoId: photo.photoId)?.manualTexts ?? []
         ForEach(Array(texts.enumerated()), id: \.offset) { offset, text in
-            // 직접 쓴 문장은 체크를 끌 수 없다. 탭하면 고치기와 지우기 메뉴(QA7-05).
+            // 직접 쓴 문장은 체크를 끌 수 없다. 탭하면 고치기와 지우기 메뉴.
             // 옆으로 밀기는 이전 사진 넘기기와 겹쳐 쓰지 않는다.
             Menu {
                 Button(String(localized: .reviewEdit), systemImage: "pencil") { editManualText(at: offset, text) }
@@ -506,7 +506,7 @@ struct ReviewView: View {
         }
     }
 
-    /// 접힌 목록 줄. 묶음이면 문장마다 줄을 바꾸고 문장 사이에 가위를 둔다(QA6-02).
+    /// 접힌 목록 줄. 묶음이면 문장마다 줄을 바꾸고 문장 사이에 가위를 둔다.
     @ViewBuilder
     private func rowView(_ row: ReviewRow) -> some View {
         let parts = model.sentences(in: row.range)
@@ -594,7 +594,7 @@ struct ReviewView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다(QA6-01).
+    /// 다른 문장(S09, `v2-ReviewMore`). 고른 이웃 문장은 접힌 목록처럼 한 줄로 묶는다.
     private var otherSentenceList: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack {
@@ -765,7 +765,7 @@ private struct OriginalImage: Identifiable {
     let image: UIImage
 }
 
-/// 원본 보기(REV-07). 확대 보기(`ZoomableImage`, QA2-17). 아래 바에서 쪽수를 고친다(QA7-06).
+/// 원본 보기(REV-07). 확대 보기(`ZoomableImage`). 아래 바에서 쪽수를 고친다.
 private struct ReviewOriginalViewer: View {
     let model: ReviewModel
     let photoId: String
@@ -799,7 +799,7 @@ private struct ReviewOriginalViewer: View {
                     }
                 }
         }
-        // 키운 채 끌면 사진을 옮긴다. 시트가 닫히지 않게 한다(QA2-17).
+        // 키운 채 끌면 사진을 옮긴다. 시트가 닫히지 않게 한다.
         .interactiveDismissDisabled(isZoomed)
         // 바탕이 늘 검정이라 닫기, 쪽수 바, 오류 문구를 다크 값으로 그린다.
         .environment(\.colorScheme, .dark)

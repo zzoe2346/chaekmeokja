@@ -1,7 +1,7 @@
 import DesignSystem
 import Testing
 
-/// `SentenceCard(.standalone)`의 따옴표를 켜고 끄는 `quoted`(SEO-233).
+/// `SentenceCard(.standalone)`의 따옴표를 켜고 끄는 `quoted`.
 @MainActor
 @Suite
 struct SentenceCardQuotedTests {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 끝 한 장 결산(SEO-278): 보이는 칸, 읽은 시간, 울림, 인생문장, 해보기, 마치기.
+/// 독서 끝 한 장 결산: 보이는 칸, 읽은 시간, 울림, 인생문장, 해보기, 마치기.
 @MainActor
 @Suite
 struct SummaryWrapTests {

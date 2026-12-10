@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// Debug 실행 인자 `-screen <case>`로 화면을 바로 여는 것(SEO-134).
+/// Debug 실행 인자 `-screen <case>`로 화면을 바로 여는 것.
 @MainActor
 @Suite
 struct ScreenLaunchTests {

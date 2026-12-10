@@ -5,8 +5,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 첫 독서 팁과 카메라를 못 켤 때의 안내(`2026-11-16-ios-qa13-polish` 17, 22).
-/// 값은 화면 모델과 기기 저장(`UserDefaults`)으로, 화면 문구는 소스(주석 줄 뺌)로 본다.
+/// 첫 독서 팁과 카메라를 못 켤 때의 안내.
+/// 값은 화면 모델과 기기 저장(`UserDefaults`)으로 본다.
 @Suite
 @MainActor
 struct FirstPhotoAndCameraTests {
@@ -111,8 +111,6 @@ struct FirstPhotoAndCameraTests {
         #expect(installed.model.showsFirstPhotoTip == true)
     }
 
-    // MARK: - V23 팁 문구
-
     // MARK: - V24 카메라 설정 실패
 
     @Test(
@@ -181,33 +179,6 @@ struct FirstPhotoAndCameraTests {
         #expect(denied.model.isCameraUnavailable == false)
         #expect(denied.model.isPreviewing == false)
         #expect(deniedSetup.callCount == 0)
-    }
-
-    // MARK: - V25 카메라를 켤 수 없음 화면 문구
-
-    // MARK: - CAP-10 위 닫기는 늘 X
-
-    // MARK: - 소스 읽기
-
-    private static let readingView = "Chaekmeokja/Features/Reading/ReadingView.swift"
-    private static let captureView = "Chaekmeokja/Features/Capture/CaptureView.swift"
-    private static let captureModel = "Chaekmeokja/Features/Capture/CaptureModel.swift"
-
-    private static var iosRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-    }
-
-    private static func sourceWithoutComments(at path: String) throws -> String {
-        let text = try String(contentsOf: iosRoot.appendingPathComponent(path), encoding: .utf8)
-        return text.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
     }
 }
 

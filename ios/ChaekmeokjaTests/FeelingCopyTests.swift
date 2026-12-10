@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// "내 감상" 칸의 울림 단계와 감정 칩 이름(SEO-207).
+/// "내 감상" 칸의 울림 단계와 감정 칩 이름.
 @Suite
 @MainActor
 struct FeelingCopyTests {

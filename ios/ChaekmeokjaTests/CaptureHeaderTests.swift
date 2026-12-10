@@ -3,7 +3,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// S06 위 띠의 책 제목과 사진 수(QA2-19).
+/// S06 위 띠의 책 제목과 사진 수.
 @MainActor
 @Suite
 struct CaptureHeaderTests {

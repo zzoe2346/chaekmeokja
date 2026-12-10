@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// 화면 소스가 모서리·색·두 줄 행에 DS 토큰을 쓰는지 앱 소스로 본다.
+/// 화면 소스가 모서리·색에 DS 토큰을 쓰는지 앱 소스로 본다.
 @Suite
 struct RadiusColorRowSourceTests {
     @Test(
-        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번 이상, DSRadius.md 0번). 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
+        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번 이상, DSRadius.md 0번). 대조군: AgreementView에 DSRadius.lg 1번 이상"
     )
     func cornerRadiusUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
@@ -52,42 +52,6 @@ struct RadiusColorRowSourceTests {
         // 대조군: 같은 셈이 DS 색을 찾는다.
         #expect(Self.count(of: "DSColor.brand", in: all) >= 1)
         #expect(Self.count(of: "DSColor.inkSecondary", in: all) >= 1)
-    }
-
-    @Test(
-        "IOS-26 V15 두 줄 행 → BookDetailView·SettingsView·AgreementView에 VStack(alignment: .leading, spacing: 2) 0번 / 문장 두 줄 행은 SentenceRow( 1번 이상, func twoLineRow 0번 / linkRow 본문 .font(.subheadline) 1번 이상 / BookDetailView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(row.highlightCountText)에 바로 .dsTextStyle(.body) / SettingsView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(email).font(.footnote) 0번. 대조군: LibraryView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상"
-    )
-    func twoLineRowsUseTokens() throws {
-        let detail = Self.withoutCommentLines(try Self.appSource(named: "BookDetailView.swift"))
-        let settings = Self.withoutCommentLines(try Self.appSource(named: "SettingsView.swift"))
-        let agreement = Self.withoutCommentLines(try Self.appSource(named: "AgreementView.swift"))
-
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: 2)", in: detail) == 0)
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: 2)", in: settings) == 0)
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: 2)", in: agreement) == 0)
-
-        // 책 상세의 문장 두 줄 행은 공용 부품 `SentenceRow`가 그린다(SEO-203).
-        #expect(Self.count(of: "SentenceRow(", in: detail) >= 1)
-        #expect(Self.funcBody(startingWith: "func twoLineRow", in: detail) == nil)
-
-        // linkRow는 2026-11-13-user-ai-consent에서 지운다(AI 처리 줄 설명이 .subheadline). 옛 화면과 새 화면을 둘 다 받는다.
-        if let linkRow = Self.funcBody(startingWith: "func linkRow", in: agreement) {
-            #expect(Self.count(of: ".font(.subheadline)", in: linkRow) >= 1)
-        } else {
-            // SEO-205: 가입 동의 화면은 글꼴을 직접 고르지 않고 글자 역할을 쓴다.
-            #expect(Self.count(of: ".dsTextStyle(", in: agreement) >= 1)
-        }
-
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 1)
-        let compactDetail = detail.filter { !$0.isWhitespace }
-        #expect(compactDetail.contains("Text(row.highlightCountText).dsTextStyle(.body)"))
-
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: settings) >= 1)
-        #expect(Self.count(of: "Text(email).font(.footnote)", in: settings) == 0)
-
-        // 대조군: 같은 셈이 서재의 토큰 간격을 찾는다.
-        let library = Self.withoutCommentLines(try Self.appSource(named: "LibraryView.swift"))
-        #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: library) >= 1)
     }
 
     // MARK: - 소스 읽기

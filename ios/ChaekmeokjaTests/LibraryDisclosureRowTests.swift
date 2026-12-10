@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서재 목록 끝 펼침 줄: "다 읽은 책"과 "이어서 하기" 더 보기·접기(SEO-228).
+/// 서재 목록 끝 펼침 줄: "다 읽은 책"과 "이어서 하기" 더 보기·접기.
 @Suite
 @MainActor
 struct LibraryDisclosureRowTests {

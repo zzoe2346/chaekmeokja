@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세 "내 감상" 저장 실패와 늦은 응답(SEO-207). 실패하면 화면 값을 마지막으로 서버가 확정한 값으로 되돌리고 알린다.
+/// 문장 상세 "내 감상" 저장 실패와 늦은 응답. 실패하면 화면 값을 마지막으로 서버가 확정한 값으로 되돌리고 알린다.
 @Suite
 @MainActor
 struct HighlightFeelingFailureTests {

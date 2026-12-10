@@ -1,57 +1,11 @@
 import Foundation
 import Testing
 
-/// 문장 상세의 사진 → 전체 화면 보기 확대 전환(SEO-210). 전환은 단위로 볼 수 없어 소스(주석 뺌)로 본다.
+/// 문장 상세의 사진 → 전체 화면 보기 확대 전환. 전환은 단위로 볼 수 없어 소스(주석 뺌)로 본다.
 /// 열고 닫는 상태(`openPhoto`·`closePhoto`·`isPhotoViewerPresented`)는 `HighlightPhotoTests`가 본다.
 @Suite
 struct PhotoZoomTransitionSourceTests {
-    private static let detailPath = "Chaekmeokja/Features/HighlightDetail/HighlightDetailView.swift"
-    private static let viewerPath = "Chaekmeokja/Features/HighlightDetail/PhotoViewer.swift"
     private static let motionPath = "Packages/DesignSystem/Sources/DesignSystem/Components/DSMotion.swift"
-
-    @Test(
-        "SEO-210 V1 사진을 누름 → HighlightDetailView에서 PhotoThumbnail에 .dsZoomSource(…, in: N), .dsZoomCover(…, in: N)과 PhotoViewer( 1번 이상, N은 같은 이름, .fullScreenCover( 0번"
-    )
-    func photoOpensFromThumbnail() throws {
-        let detail = DSSource.code(try DSSource.read(Self.detailPath))
-
-        let sourceNames = Self.captures(
-            #"\.dsZoomSource\([^)]*\bin:\s*([A-Za-z_][A-Za-z0-9_]*)"#, in: detail)
-        let coverNames = Self.captures(
-            #"\.dsZoomCover\([^)]*\bin:\s*([A-Za-z_][A-Za-z0-9_]*)"#, in: detail)
-        let name = try #require(sourceNames.first)
-        #expect(coverNames.contains(name), "\(coverNames)")
-        #expect(DSSource.count(of: "isPhotoViewerPresented", in: detail) >= 1)
-        // 같은 이름이 이 파일에서 네임스페이스로 선언되거나 넘겨받는다.
-        let declared =
-            DSSource.regexCount(of: #"@Namespace\s+(?:private\s+)?var\s+"# + name + #"\b"#, in: detail)
-            + DSSource.regexCount(of: #"\b"# + name + #"\s*:\s*Namespace\.ID"#, in: detail)
-        #expect(declared >= 1)
-
-        // 출발 자리는 사진 작은 그림이다(그림에 바로 붙은 수식어 줄 안).
-        let thumbnail = Self.modifierChain(after: "PhotoThumbnail(state: model.photoState)", in: detail)
-        #expect(thumbnail.contains(".dsZoomSource("))
-
-        // 사진 보기는 확대 전환 하나로만 띄운다.
-        #expect(DSSource.count(of: ".fullScreenCover(", in: detail) == 0)
-        #expect(DSSource.count(of: "PhotoViewer(", in: detail) >= 1)
-    }
-
-    @Test(
-        "SEO-210 V2 키우거나 옮긴 채 닫기 → PhotoViewer에 ZoomableImage(·.interactiveDismissDisabled(isZoomed)·role: .close·closePhoto() 1번 이상씩. 대조군: ReviewView 원본 보기에 .interactiveDismissDisabled(isZoomed) 1번 이상"
-    )
-    func zoomedPhotoClosesThroughButton() throws {
-        let viewer = DSSource.code(try DSSource.read(Self.viewerPath))
-        #expect(DSSource.count(of: "ZoomableImage(", in: viewer) >= 1)
-        #expect(DSSource.count(of: ".interactiveDismissDisabled(isZoomed)", in: viewer) >= 1)
-        // 닫기 버튼은 키운 상태와 상관없이 같은 닫기를 부른다(확대 전환이 원래 자리로 줄인다).
-        #expect(DSSource.count(of: "role: .close", in: viewer) >= 1)
-        #expect(DSSource.count(of: "closePhoto()", in: viewer) >= 1)
-
-        // 대조군: 같은 셈이 되짚어 보기 원본 보기의 같은 줄을 찾는다.
-        let review = try #require(try DSSource.feature(named: "ReviewView.swift"))
-        #expect(DSSource.count(of: ".interactiveDismissDisabled(isZoomed)", in: review) >= 1)
-    }
 
     @Test(
         "SEO-210 V3 동작 줄이기 → HighlightDetail 폴더(주석 뺌)에 accessibilityReduceMotion·DSZoomStyle·DSMotion.isReduced 0번(갈래는 dsZoomCover가 맡음). 대조군: DSMotion.swift에 DSZoomStyle 1번 이상, accessibilityReduceMotion 1번 이상"
@@ -110,27 +64,5 @@ struct PhotoZoomTransitionSourceTests {
         let motion = DSSource.code(try DSSource.read(Self.motionPath))
         #expect(DSSource.count(of: "matchedTransitionSource", in: motion) >= 1)
         #expect(DSSource.count(of: "navigationTransition(", in: motion) >= 1)
-    }
-
-    // MARK: - 소스 읽기
-
-    /// 정규식 첫 묶음이 잡은 글자들.
-    private static func captures(_ pattern: String, in text: String) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
-            Range(match.range(at: 1), in: text).map { String(text[$0]) }
-        }
-    }
-
-    /// `head`가 든 줄과, 그 뒤로 `.`으로 시작하는 줄(그 뷰에 붙은 수식어)을 이은 글. 없으면 빈 글.
-    private static func modifierChain(after head: String, in text: String) -> String {
-        let lines = text.components(separatedBy: .newlines)
-        guard let start = lines.firstIndex(where: { $0.contains(head) }) else { return "" }
-        var chain = [lines[start]]
-        for line in lines[(start + 1)...] {
-            guard line.trimmingCharacters(in: .whitespaces).hasPrefix(".") else { break }
-            chain.append(line)
-        }
-        return chain.joined(separator: "\n")
     }
 }

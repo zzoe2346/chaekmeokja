@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 끝 시트에서 감상 장이 빠지고 알림 묻기만 남는지(SEO-275). 감상은 되짚어 보기 뒤 울림 장에서 남긴다.
+/// 독서 끝 시트에 감상 장이 없고 알림 묻기만 있는지. 감상은 되짚어 보기 뒤 울림 장에서 남긴다.
 @MainActor
 @Suite
 struct SummaryEndSheetNotifyOnlyTests {

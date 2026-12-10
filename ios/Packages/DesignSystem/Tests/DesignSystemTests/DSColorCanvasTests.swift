@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 색 토큰이 캔버스(sot.css) 값인지 화면 모드·대비 설정으로 풀어 본다(SEO-249).
+/// 색 토큰이 캔버스(sot.css) 값인지 화면 모드·대비 설정으로 풀어 본다.
 @MainActor
 @Suite
 struct DSColorCanvasTests {

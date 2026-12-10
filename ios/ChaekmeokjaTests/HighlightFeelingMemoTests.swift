@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세 "내 감상"의 한 줄 감상(SEO-207): 쓰지 않아도 되고, 길이 상한은 `/app-config` 값을 따른다.
+/// 문장 상세 "내 감상"의 한 줄 감상: 쓰지 않아도 되고, 길이 상한은 `/app-config` 값을 따른다.
 @Suite
 @MainActor
 struct HighlightFeelingMemoTests {

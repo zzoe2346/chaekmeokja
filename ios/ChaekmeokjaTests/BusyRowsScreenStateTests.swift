@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// SEO-231이 더한 `-screen X -state Y` 상태(처리 중 표시)와 바뀐 `duplicate`. 연 앱의 `DataStore`·가짜로 화면 모델을
+/// 처리 중 표시의 `-screen X -state Y` 상태와 `duplicate`. 연 앱의 `DataStore`·가짜로 화면 모델을
 /// 만들어, 그 상태가 보이는지(이어 받기·시작·지우기·추가가 끝나지 않는지, 검색 결과 없음, 같은 책 줄) 본다.
 ///
 /// 화면이 보일 때 저절로 하는 일(끝 줄이 보여 다음 쪽 받기 등)은 테스트가 화면 대신 한다. 기다림은 시계가 아니라

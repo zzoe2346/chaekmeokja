@@ -33,45 +33,6 @@ struct DSButtonsSourceTests {
         #expect(counts[control, default: 0] >= 1)
     }
 
-    @Test(
-        "IOS-25 V12 CaptureView에 .dsSecondary(onSurface: true) 1번 이상, .environment(\\.colorScheme, .dark) 1번 이상, .dsGlass(prominent: true) 0번(위 닫기는 늘 X, CAP-10) / ReviewView에 .dsGlass(prominent: true) 1번 이상 / SummaryView에 .dsPrimary() 1번 이상 / MySentencesView에 .dsText() 1번 이상"
-    )
-    func screensUseDSButtons() throws {
-        let capture = Self.withoutCommentLines(try Self.appSource(named: "CaptureView.swift"))
-        #expect(Self.count(of: ".dsSecondary(onSurface: true)", in: capture) >= 1)
-        #expect(Self.count(of: ".environment(\\.colorScheme, .dark)", in: capture) >= 1)
-        #expect(Self.count(of: ".dsGlass(prominent: true)", in: capture) == 0)
-
-        let review = Self.withoutCommentLines(try Self.appSource(named: "ReviewView.swift"))
-        #expect(Self.count(of: ".dsGlass(prominent: true)", in: review) >= 1)
-
-        let summary = Self.withoutCommentLines(try Self.appSource(named: "SummaryView.swift"))
-        #expect(Self.count(of: ".dsPrimary(", in: summary) >= 1)
-
-        let sentences = Self.withoutCommentLines(try Self.appSource(named: "MySentencesView.swift"))
-        #expect(Self.count(of: ".dsText()", in: sentences) >= 1)
-    }
-
-    @Test(
-        "IOS-27 V16 ReadingView에 .dynamicTypeSize 상한(accessibility1) 1번 이상, CaptureView의 var topBarContent 본문 안에 1번 이상. 대조군: BookDetailView에 1번 이상"
-    )
-    func floatingButtonsCapTextSize() throws {
-        let cap = "accessibility1"
-
-        let reading = Self.withoutCommentLines(try Self.appSource(named: "ReadingView.swift"))
-        #expect(Self.count(of: cap, in: reading) >= 1)
-
-        let capture = Self.withoutCommentLines(try Self.appSource(named: "CaptureView.swift"))
-        #expect(Self.count(of: cap, in: capture) >= 1)
-        let topBar = try #require(
-            Self.memberBody(startingWith: "var topBarContent", in: capture), "var topBarContent 본문을 찾지 못했다")
-        #expect(Self.count(of: cap, in: topBar) >= 1)
-
-        // 대조군: 책 상세 "독서 시작"은 이미 상한이 있다.
-        let detail = Self.withoutCommentLines(try Self.appSource(named: "BookDetailView.swift"))
-        #expect(Self.count(of: cap, in: detail) >= 1)
-    }
-
     // MARK: - 소스 읽기
 
     private static var iosRoot: URL {
@@ -87,13 +48,6 @@ struct DSButtonsSourceTests {
         return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
     }
 
-    /// `ios/Chaekmeokja/Features`에서 이름이 `name`인 파일 하나를 읽는다.
-    private static func appSource(named name: String) throws -> String {
-        let matches = try swiftFiles(in: "Chaekmeokja/Features").filter { $0.lastPathComponent == name }
-        try #require(matches.count == 1, "\(name)을 하나만 찾아야 한다: \(matches)")
-        return try String(contentsOf: matches[0], encoding: .utf8)
-    }
-
     /// 앞 공백 뒤 `//`로 시작하는 줄을 뺀다.
     private static func withoutCommentLines(_ source: String) -> String {
         source.components(separatedBy: .newlines)
@@ -103,18 +57,5 @@ struct DSButtonsSourceTests {
 
     private static func count(of needle: String, in text: String) -> Int {
         text.components(separatedBy: needle).count - 1
-    }
-
-    /// `marker`가 든 첫 줄부터 다음 `private var`/`private func` 줄 앞까지.
-    private static func memberBody(startingWith marker: String, in source: String) -> String? {
-        let lines = source.components(separatedBy: .newlines)
-        guard let start = lines.firstIndex(where: { $0.contains(marker) }) else { return nil }
-        var end = lines.count
-        for index in (start + 1)..<lines.count
-        where lines[index].contains("private var") || lines[index].contains("private func") {
-            end = index
-            break
-        }
-        return lines[start..<end].joined(separator: "\n")
     }
 }

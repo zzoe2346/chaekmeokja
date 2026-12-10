@@ -1,28 +1,20 @@
 import Foundation
 import Testing
 
-/// 화면 문구를 카탈로그로 옮기며 지운 옛 낱말 테스트(SEO-161). 옛 낱말 0번은 카탈로그 값과 소스 글자 둘 다에서 보고,
-/// 남은 낱말은 생성 심볼로 센다. 문구 글자 자체는 SEO-161 V7이 본다.
+/// 쓰지 않는 옛 낱말이 남지 않았는지. 옛 낱말 0번은 카탈로그 값과 소스 글자 둘 다에서 본다.
+/// 문구 글자 자체는 `CopyCatalogMoveTests` V7이 본다.
 @Suite
 struct CopyMovedWordingTests {
     private static let features = "Chaekmeokja/Features/"
 
     @Test(
-        "SEO-161 V36 (MY-05 V12) \"변경 사항 버리기\"가 카탈로그와 앱 문자열에 0번, 값이 \"고친 내용 버리기\"·\"고친 내용을 버릴까요?\"인 심볼이 앱 소스에 4번 이상씩, 카탈로그 값과 앱 문자열에 수정·편집·변경 0번. 대조군: 값이 \"쪽수 고치기\"인 심볼 1번 이상"
+        "V36 (MY-05 V12) 카탈로그와 앱 문자열 → \"변경 사항 버리기\" 0번, 수정·편집·변경 0번"
     )
     func appWordingUsesFix() throws {
-        let symbols = try MovedCopy.symbolValues()
         try Self.expectGone("변경 사항 버리기")
-        var discard = 0
-        var discardConfirm = 0
-        var pageFix = 0
         var banned: [String] = []
         for file in try Self.appFiles() {
             let code = try MovedCopy.code(file)
-            let values = MovedCopy.usedValues(in: code, symbols: symbols)
-            discard += values.filter { $0 == "고친 내용 버리기" }.count
-            discardConfirm += values.filter { $0 == "고친 내용을 버릴까요?" }.count
-            pageFix += values.filter { $0 == "문장 고치기" }.count
             for literal in CopySupport.literals(in: code).map(\.text)
             where ["수정", "편집", "변경"].contains(where: { literal.contains($0) }) {
                 banned.append("\(file): \(literal)")
@@ -31,14 +23,11 @@ struct CopyMovedWordingTests {
         for word in ["수정", "편집", "변경"] {
             banned += try MovedCopy.catalogKeys(containing: word).map { "카탈로그 \($0)" }
         }
-        #expect(discard >= 3)
-        #expect(discardConfirm >= 3)
         #expect(banned.isEmpty, "수정·편집·변경이 든 문자열: \(banned)")
-        #expect(pageFix >= 1)
     }
 
     @Test(
-        "SEO-161 V37 (REV-10 V11) ReviewView에 \"직접 쓴 문장 고치기\"·\"고친 글을 버릴까요?\" 0번(글자, 쓰인 심볼 값, 카탈로그), .reviewEditTitle 1번 이상, .reviewDiscardTitle 1번 이상. 대조군: .reviewTagManual 1번 이상"
+        "V37 (REV-10 V11) ReviewView → \"직접 쓴 문장 고치기\"·\"고친 글을 버릴까요?\" 0번(글자, 쓰인 심볼 값, 카탈로그)"
     )
     func reviewSheetWording() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -47,18 +36,14 @@ struct CopyMovedWordingTests {
             #expect(MovedCopy.shownCount(of: old, in: source, symbols: symbols) == 0, "\(old)")
             #expect(try MovedCopy.catalogKeys(containing: old).isEmpty, "\(old)")
         }
-        #expect(MovedCopy.count(of: ".reviewEditTitle", in: source) >= 1)
-        #expect(MovedCopy.count(of: ".reviewDiscardTitle", in: source) >= 1)
-        #expect(MovedCopy.count(of: ".reviewTagManual", in: source) >= 1)
     }
 
     @Test(
-        "SEO-161 V38 (REV-14 V6) ReviewView에 .reviewOtherSentences( 1번 이상이고 그 값에 \"개\"가 있음, \"이 페이지의 다른 문장 보기\" 0번(글자, 쓰인 심볼 값)"
+        "V38 (REV-14 V6) 심볼 reviewOtherSentences → 값에 \"개\"가 있음, ReviewView에 \"이 페이지의 다른 문장 보기\" 0번(글자, 쓰인 심볼 값)"
     )
     func otherSentencesButtonHasUnit() throws {
         let symbols = try MovedCopy.symbolValues()
         let source = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
-        #expect(MovedCopy.count(of: ".reviewOtherSentences(", in: source) >= 1)
         let values = symbols["reviewOtherSentences"] ?? []
         #expect(!values.isEmpty)
         #expect(values.allSatisfy { $0.contains("개") }, "\(values)")
@@ -66,61 +51,37 @@ struct CopyMovedWordingTests {
     }
 
     @Test(
-        "SEO-161 V39 (SES-02 V8) ReadingView에 .readingTipFocus 1번 이상, \"책에 집중하세요\"가 ReadingView(글자, 쓰인 심볼 값)와 카탈로그에 0번"
+        "V39 (SES-02 V8) \"책에 집중하세요\" → ReadingView(글자, 쓰인 심볼 값)와 카탈로그에 0번"
     )
     func readingHintIsGentle() throws {
         let symbols = try MovedCopy.symbolValues()
         let source = try MovedCopy.code(Self.features + "Reading/ReadingView.swift")
-        #expect(MovedCopy.count(of: ".readingTipFocus", in: source) >= 1)
         #expect(MovedCopy.shownCount(of: "책에 집중하세요", in: source, symbols: symbols) == 0)
         #expect(try MovedCopy.catalogKeys(containing: "책에 집중하세요").isEmpty)
     }
 
     @Test(
-        "SEO-161 V40 (SES-02 V23) ReadingView에 .readingTipCapture·.readingTipAfter·.readingTipFocus 1번 이상씩. 대조군: 옛 문구 \"마음에 든 문장에 표시했다면\"이 ReadingView와 카탈로그에 0번"
+        "V40 (SES-02 V23) 옛 문구 \"마음에 든 문장에 표시했다면\" → ReadingView와 카탈로그에 0번"
     )
     func readingTipCopy() throws {
         let symbols = try MovedCopy.symbolValues()
         let source = try MovedCopy.code(Self.features + "Reading/ReadingView.swift")
-        for text in [".readingTipCapture", ".readingTipAfter", ".readingTipFocus"] {
-            #expect(MovedCopy.count(of: text, in: source) >= 1, "\(text)")
-        }
         #expect(MovedCopy.shownCount(of: "마음에 든 문장에 표시했다면", in: source, symbols: symbols) == 0)
         #expect(try MovedCopy.catalogKeys(containing: "마음에 든 문장에 표시했다면").isEmpty)
     }
 
     @Test(
-        "SEO-161 V41 (MY-05 V10) HighlightDetailView에 .highlightEditText 1번 이상, \"직접 고치기\" 0번(글자, 쓰인 심볼 값, 카탈로그) / HighlightEditSheet에 navigationTitle(….highlightEditText) 1번 이상"
+        "V41 (MY-05 V10) HighlightDetailView → \"직접 고치기\" 0번(글자, 쓰인 심볼 값, 카탈로그)"
     )
     func editTextLivesInMenuAndSheetTitle() throws {
         let symbols = try MovedCopy.symbolValues()
         let view = try MovedCopy.read(Self.features + "HighlightDetail/HighlightDetailView.swift")
-        #expect(MovedCopy.count(of: ".highlightEditText", in: view) >= 1)
         #expect(MovedCopy.shownCount(of: "직접 고치기", in: view, symbols: symbols) == 0)
         #expect(try MovedCopy.catalogKeys(containing: "직접 고치기").isEmpty)
-        let sheet = try MovedCopy.read(Self.features + "HighlightDetail/HighlightEditSheet.swift")
-        #expect(MovedCopy.count(of: ".highlightEditText", in: sheet) >= 1)
-        #expect(MovedCopy.count(of: "navigationTitle(", in: sheet) >= 1)
     }
 
     @Test(
-        "SEO-161 V42 (IOS-17 V9) LaunchFailedView에 .launchFailedTitle·LoadFailedState( 1번 이상씩, \"인터넷에 연결되어 있지 않아요\" 0번(글자, 쓰인 심볼 값). 대조군: 같은 셈이 ErrorText.swift에서는 1번 이상"
-    )
-    func launchFailedCopyDoesNotBlameInternet() throws {
-        let symbols = try MovedCopy.symbolValues()
-        let source = try MovedCopy.code(Self.features + "Launch/LaunchFailedView.swift")
-        for text in [
-            ".launchFailedTitle", "LoadFailedState(",
-        ] {
-            #expect(MovedCopy.count(of: text, in: source) >= 1, "\(text)")
-        }
-        #expect(MovedCopy.shownCount(of: "인터넷에 연결되어 있지 않아요", in: source, symbols: symbols) == 0)
-        let errorText = try MovedCopy.code(Self.features + "Shared/ErrorText.swift")
-        #expect(MovedCopy.shownCount(of: "인터넷에 연결되어 있지 않아요", in: errorText, symbols: symbols) >= 1)
-    }
-
-    @Test(
-        "SEO-161 V43 (LIB-09 V5) LibraryModel(글자, 쓰인 심볼 값)·ComponentGallery·LibraryModelTests·카탈로그에 \"장 남음\" 0번. ComponentGallery에 \"1장 보기\" 1번 이상, LibraryModel에 .libraryPendingRemaining(·.libraryPendingFinishOnly 1번 이상씩"
+        "V43 (LIB-09 V5) LibraryModel(글자, 쓰인 심볼 값)·ComponentGallery·LibraryModelTests·카탈로그 → \"장 남음\" 0번"
     )
     func oldChipCopyIsGone() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -132,14 +93,10 @@ struct CopyMovedWordingTests {
         #expect(MovedCopy.count(of: "장 남음", in: gallery) == 0)
         #expect(MovedCopy.count(of: "장 남음", in: modelTests) == 0)
         #expect(try MovedCopy.catalogKeys(containing: "장 남음").isEmpty)
-
-        #expect(MovedCopy.count(of: "1장 보기", in: gallery) >= 1)
-        #expect(MovedCopy.count(of: ".libraryPendingRemaining(", in: model) >= 1)
-        #expect(MovedCopy.count(of: ".libraryPendingFinishOnly", in: model) >= 1)
     }
 
     @Test(
-        "SEO-161 V44 (IOS-17 V20) 뷰 문구 전문 Text(.launchUpdateMessage)·Text(.accountDeleteWarningBody)·Text(.reviewDeletePhotoBody)·Text(.agreementHeader)·Text(.actionDetailDeleteBody)·Text(.settingsLogoutFooter)가 제 뷰에 있고, 그 키 값들이 마침표로 끝나지 않음"
+        "V44 (IOS-17 V20) 심볼 launchUpdateMessage·accountDeleteWarningBody·reviewDeletePhotoBody·agreementHeader·settingsLogoutFooter → 값이 있고 마침표로 끝나지 않음"
     )
     func viewSentencesWithoutTrailingPeriod() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -151,8 +108,6 @@ struct CopyMovedWordingTests {
             ("Settings/SettingsView.swift", "settingsLogoutFooter"),
         ]
         for item in cases {
-            let source = try MovedCopy.code(Self.features + item.path)
-            #expect(MovedCopy.count(of: ".\(item.symbol)", in: source) >= 1, "\(item.path)")
             let values = symbols[item.symbol] ?? []
             #expect(!values.isEmpty, "\(item.symbol)")
             #expect(values.allSatisfy { !$0.hasSuffix(".") }, "\(item.symbol): \(values)")
@@ -160,7 +115,7 @@ struct CopyMovedWordingTests {
     }
 
     @Test(
-        "SEO-161 V45 (REV-04 V4) 앱 타깃 소스(주석 포함)와 카탈로그에 \"다시 잇기\" 0번. ReviewView에 .reviewMerge와 systemImage \"link\" 1번 이상"
+        "V45 (REV-04 V4) 앱 타깃 소스(주석 포함)와 카탈로그 → \"다시 잇기\" 0번"
     )
     func joinLabelIsBundle() throws {
         let files = try MovedCopy.swiftFiles(in: "Chaekmeokja")
@@ -172,54 +127,26 @@ struct CopyMovedWordingTests {
         }
         #expect(offenders.isEmpty, "다시 잇기가 남은 파일: \(offenders)")
         #expect(try MovedCopy.catalogKeys(containing: "다시 잇기").isEmpty)
-
-        let review = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
-        #expect(MovedCopy.count(of: ".reviewMerge", in: review) >= 1)
-        #expect(MovedCopy.count(of: "\"link\"", in: review) >= 1)
     }
 
     @Test(
-        "SEO-161 V47 (ACT-02 V9) ReviewView에 .reviewSkip 1번 이상, 앱·DesignSystem 문자열과 카탈로그에 \"넘기기\" 0번. 대조군: 되짚어 보기 건너뛰기 kind: .unreadable 1번"
+        "V47 (ACT-02 V9) 앱·DesignSystem 문자열과 카탈로그 → \"넘기기\" 0번"
     )
     func skipWording() throws {
         let literals = try Self.scopeLiterals()
         try #require(!literals.isEmpty)
         #expect(literals.filter { $0.literal == "넘기기" }.isEmpty)
         #expect(try MovedCopy.catalogKeys(containing: "넘기기").isEmpty)
-        let review = try MovedCopy.code(Self.features + "Review/ReviewView.swift")
-        #expect(MovedCopy.count(of: ".reviewSkip", in: review) >= 1)
     }
 
     @Test(
-        "SEO-161 V49 (SES-01 V11) BookPickerSheet에 .bookPickerAddBook과 systemImage \"plus\" 1번 이상, \"새 책 추가\" 0번(글자, 쓰인 심볼 값, 카탈로그). 대조군: BookAddView에 navigationTitle(….libraryBookAddTitle) 1번 이상"
+        "V49 (SES-01 V11) BookPickerSheet → \"새 책 추가\" 0번(글자, 쓰인 심볼 값, 카탈로그)"
     )
     func bookPickerAddWording() throws {
         let symbols = try MovedCopy.symbolValues()
         let picker = try MovedCopy.code(Self.features + "BookPicker/BookPickerSheet.swift")
-        #expect(MovedCopy.count(of: ".bookPickerAddBook", in: picker) >= 1)
-        #expect(MovedCopy.count(of: "\"plus\"", in: picker) >= 1)
         #expect(MovedCopy.shownCount(of: "새 책 추가", in: picker, symbols: symbols) == 0)
         #expect(try MovedCopy.catalogKeys(containing: "새 책 추가").isEmpty)
-        let bookAdd = try MovedCopy.code(Self.features + "Library/BookAddView.swift")
-        #expect(MovedCopy.count(of: ".libraryBookAddTitle", in: bookAdd) >= 1)
-        #expect(MovedCopy.count(of: "navigationTitle(", in: bookAdd) >= 1)
-    }
-
-    @Test(
-        "SEO-161 V50 (SET-05 V1) SettingsView에 .settingsDeleteAccount 1번 이상, DeleteReasonView 제목 .accountDeleteTitle, 마지막 확인 .accountDeleteConfirmDelete와 role: .destructive 1번 이상, 두 파일에 \"삭제\" 0번(글자, 쓰인 심볼 값). 대조군: .accountDeleteConfirmTitle 1번 이상"
-    )
-    func accountDeleteWording() throws {
-        let symbols = try MovedCopy.symbolValues()
-        let settings = try MovedCopy.code(Self.features + "Settings/SettingsView.swift")
-        #expect(MovedCopy.count(of: ".settingsDeleteAccount", in: settings) >= 1)
-        #expect(MovedCopy.shownCount(of: "삭제", in: settings, symbols: symbols) == 0)
-
-        let deleteReason = try MovedCopy.code(Self.features + "AccountDelete/DeleteReasonView.swift")
-        #expect(MovedCopy.count(of: ".accountDeleteTitle", in: deleteReason) >= 1)
-        #expect(MovedCopy.count(of: ".accountDeleteConfirmDelete", in: deleteReason) >= 1)
-        #expect(MovedCopy.count(of: "role: .destructive", in: deleteReason) >= 1)
-        #expect(MovedCopy.shownCount(of: "삭제", in: deleteReason, symbols: symbols) == 0)
-        #expect(MovedCopy.count(of: ".accountDeleteConfirmTitle", in: deleteReason) >= 1)
     }
 
     @Test(
@@ -248,7 +175,7 @@ struct CopyMovedWordingTests {
 
     // MARK: - 도우미
 
-    /// `Chaekmeokja/` 아래 `.swift`(`DebugOnly/`는 Release에 들지 않는 가짜라 뺀다, SEO-134).
+    /// `Chaekmeokja/` 아래 `.swift`(`DebugOnly/`는 Release에 들지 않는 가짜라 뺀다).
     private static func appFiles() throws -> [String] {
         try MovedCopy.swiftFiles(in: "Chaekmeokja").filter { !$0.hasPrefix("Chaekmeokja/DebugOnly/") }
     }

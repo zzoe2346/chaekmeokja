@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 1초 넘게 걸리는 주 버튼의 글자 옆 돌림표(SEO-231 V9). 화면은 이 값을 `DSBusyLabel(_:isBusy:)`에 넘긴다.
+/// 1초 넘게 걸리는 주 버튼의 글자 옆 돌림표. 화면은 이 값을 `DSBusyLabel(_:isBusy:)`에 넘긴다.
 /// 정한 버튼: 책 추가 "추가하고 독서 시작", 서재 첫 책 카드의 떠 있는 "추가하고 독서 시작", 계정 지우기 "계속"(V8).
 @Suite
 @MainActor

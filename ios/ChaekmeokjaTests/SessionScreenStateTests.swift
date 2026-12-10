@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// SEO-232가 더한 `-screen X -state Y` 상태. 세션 화면의 불러오는 중(`sessionLoading`)과 문장 0개 요약(`noSentences`)을
+/// 세션 화면의 `-screen X -state Y` 상태. 불러오는 중(`sessionLoading`)과 문장 0개 요약(`noSentences`)을
 /// `ScreenLaunch`의 `appModel` 가짜와 화면 모델로 본다. 카탈로그 줄은 `ScreenCatalogTests`가 본다.
 @MainActor
 @Suite

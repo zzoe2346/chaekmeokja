@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 책 상세 머리. 그 책 색(`BookCoverPalette`) 면에 표지, 상태 칩, 제목, 저자를 둔다(SEO-228).
+/// 책 상세 머리. 그 책 색(`BookCoverPalette`) 면에 표지, 상태 칩, 제목, 저자를 둔다.
 /// 칩은 넘긴 칩의 글자를 그대로 쓰고 색만 책 색 위 갈래(`StatusChip.Tone.onBook`)로 바꾼다.
 public struct BookTintHeader: View {
     /// 뷰가 그리는 값.

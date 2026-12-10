@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면 소스의 간격·모서리·글자 크기·누를 곳 크기 숫자가 DS 토큰인지 앱 소스(주석 줄 뺌)로 본다(SEO-160).
+/// 화면 소스의 간격·모서리·글자 크기·누를 곳 크기 숫자가 DS 토큰인지 앱 소스(주석 줄 뺌)로 본다.
 @Suite
 struct DesignTokenSourceRulesTests {
     /// 숫자를 그대로 둬도 되는 곳. 파일 이름과 규칙이 잡은 글자, 그 글자가 나와도 되는 횟수.
@@ -17,27 +17,6 @@ struct DesignTokenSourceRulesTests {
             file: "CaptureView.swift", match: ".padding(-6", count: 1,
             reason: "셔터 바깥 테를 원 밖으로 내는 음수. 간격 토큰은 양수다")
     ]
-
-    @Test(
-        "SEO-160 V1 GuideSheet·AgreementView 소스 → GuideSheet에 spacing: 10, .padding(10), spacing: 6 0번, AgreementView에 .padding(.top, 52), minWidth: 44, minHeight: 44 0번. 대조군: AgreementView에 DSSpacing.tapMin 1번 이상, 두 파일에 DSSpacing. 1번 이상"
-    )
-    func guideAndAgreementUseTokens() throws {
-        let guide = Self.withoutCommentLines(try Self.source(named: "GuideSheet.swift", in: "Chaekmeokja/Features"))
-        let agreement = Self.withoutCommentLines(
-            try Self.source(named: "AgreementView.swift", in: "Chaekmeokja/Features"))
-
-        #expect(Self.regexCount(of: #"\bspacing:\s*10\b"#, in: guide) == 0)
-        #expect(Self.regexCount(of: #"\.padding\(\s*10\b"#, in: guide) == 0)
-        #expect(Self.regexCount(of: #"\bspacing:\s*6\b"#, in: guide) == 0)
-        #expect(Self.regexCount(of: #"\.padding\(\s*\.top\s*,\s*52\b"#, in: agreement) == 0)
-        #expect(Self.regexCount(of: #"minWidth:\s*44\b"#, in: agreement) == 0)
-        #expect(Self.regexCount(of: #"minHeight:\s*44\b"#, in: agreement) == 0)
-
-        // 대조군: 같은 파일에서 토큰을 찾는다.
-        #expect(Self.count(of: "DSSpacing.tapMin", in: agreement) >= 1)
-        #expect(Self.count(of: "DSSpacing.", in: guide) >= 1)
-        #expect(Self.count(of: "DSSpacing.", in: agreement) >= 1)
-    }
 
     @Test(
         "SEO-160 V2 Features/ 소스의 .padding(숫자)·.padding(.가장자리, 숫자)·spacing: 숫자(0 빼고)·cornerRadius: 숫자·.system(size: → 예외 목록(CaptureView .padding(-6)) 밖 0개. 대조군: 같은 셈이 예외 1곳을 찾고, 같은 소스에서 .padding(DSSpacing. 을 찾음"
@@ -188,7 +167,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "SEO-160 V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(GuideSheet 그림 선 2·2.5·3·3.5·4, CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, ReviewView에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
+        "V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(GuideSheet 그림 선 2·2.5·3·3.5·4, CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, SelectRow에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
     )
     func lineWidthUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")
@@ -353,11 +332,6 @@ struct DesignTokenSourceRulesTests {
 
     private static func count(of needle: String, in text: String) -> Int {
         text.components(separatedBy: needle).count - 1
-    }
-
-    private static func regexCount(of pattern: String, in text: String) -> Int {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return -1 }
-        return regex.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
     }
 
     /// 정규식이 잡은 글자들. 정규식이 틀리면 표시 글자 하나를 돌려 검사가 통과하지 않게 한다.

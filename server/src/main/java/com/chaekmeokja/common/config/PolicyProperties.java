@@ -24,7 +24,7 @@ public record PolicyProperties(
 		@Positive double blurWarnBelow, // P-CAP-02, 앱이 흐림 점수가 이 값 미만이면 다시 찍기를 권한다(CAP-03). 처음 값은 임시
 		@Positive int manualTextMaxLength,
 		@Positive int reviewPollMs,
-		@Positive int loadingIndicatorDelayMs, // SEO-217, 응답이 이 시간(ms) 안에 오지 않을 때만 앱이 로딩 돌림표를 보인다
+		@Positive int loadingIndicatorDelayMs, // 응답이 이 시간(ms) 안에 오지 않을 때만 앱이 로딩 돌림표를 보인다
 		@Positive int localPhotoCacheDays,
 		@Positive int localPhotoCacheMb,
 		@NotNull Duration accessTokenTtl, // P-AUTH-01, 앱에 내려주지 않는다(응답의 expiresIn으로 안다)
@@ -62,7 +62,7 @@ public record PolicyProperties(
 		@Positive int drawerLimit, // 서랍(GET /drawer) 최대 줄 수. 앱에 내려주지 않는다
 		@Positive int highlightSearchMaxLength, // MY-02, 검색어 q 최대 글자 수. 앱에 내려주지 않는다
 		@Positive int highlightEditMaxLength, // MY-05, 고친 글 최대 글자 수
-		@Positive int feelingMemoMaxLength, // SEO-206·SEO-214, 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)
+		@Positive int feelingMemoMaxLength, // 한 줄 감상 최대 글자 수(한글 한 글자를 1자로)
 		@Positive int similarMax, // P-MY-01, 연관 있는 문장 최대 수. 앱에 내려주지 않는다
 		@Positive double similarMinScore, // P-MY-01, 이 점수 미만은 뺀다. 앱에 내려주지 않는다
 		@Positive int aiCorrectionDailyLimit, // P-MY-03, 사용자당 하루(UTC) AI 교정 횟수. 앱에 내려주지 않는다

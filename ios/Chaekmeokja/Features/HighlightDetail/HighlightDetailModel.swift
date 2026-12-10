@@ -16,7 +16,7 @@ final class HighlightDetailModel {
     }
 
     enum MenuItem: Equatable {
-        /// "문장 고치기". 늘 맨 위. 사진 있는 문장은 고치기 시트에 쪽수 줄이 있다(SEO-233).
+        /// "문장 고치기". 늘 맨 위. 사진 있는 문장은 고치기 시트에 쪽수 줄이 있다.
         case editText
         case delete
     }
@@ -70,19 +70,19 @@ final class HighlightDetailModel {
     private let editMaxLength: Int?
     private let photosAPI: any PhotosAPI
     private let onDismiss: @MainActor () -> Void
-    /// "내 감상" 칸(SEO-207). 보이는 값과 저장은 `HighlightDetailModel+Feeling.swift`.
+    /// "내 감상" 칸. 보이는 값과 저장은 `HighlightDetailModel+Feeling.swift`.
     let feelingEditor: FeelingEditor
 
-    /// 고치기 시트의 쪽수 줄 입력(SEO-233). 사진 있는 문장만 줄이 보인다.
+    /// 고치기 시트의 쪽수 줄 입력. 사진 있는 문장만 줄이 보인다.
     var pageText = ""
-    /// 쪽수 저장 실패. 고치기 시트의 쪽수 줄 아래 `DSInlineError`로 보인다(SEO-233).
+    /// 쪽수 저장 실패. 고치기 시트의 쪽수 줄 아래 `DSInlineError`로 보인다.
     private(set) var pageError: String?
     var isPageErrorPresented: Bool { pageError != nil }
     private var isSavingPage = false
 
     /// 지우기 확인 알림.
     var isDeleteConfirmPresented = false
-    /// 지우기 실패. 내용 맨 위 `DSInlineError`로 보인다(SEO-230).
+    /// 지우기 실패. 내용 맨 위 `DSInlineError`로 보인다.
     private(set) var deleteError: String?
     var isDeleteErrorPresented: Bool { deleteError != nil }
     private(set) var isDeleting = false
@@ -151,7 +151,7 @@ final class HighlightDetailModel {
 
     var hasPhoto: Bool { detail?.photoId != nil }
 
-    /// 쪽수 고치기는 메뉴가 아니라 문장 고치기 시트의 쪽수 줄이다(SEO-233).
+    /// 쪽수 고치기는 메뉴가 아니라 문장 고치기 시트의 쪽수 줄이다.
     var menuItems: [MenuItem] { [.editText, .delete] }
 
     /// 고치기 시트에 쪽수 줄을 보이는지. 쪽수는 사진에 달려 있어(`PATCH /photos/{photoId}`) 사진 있는 문장만.
@@ -349,7 +349,7 @@ final class HighlightDetailModel {
 
     // MARK: 쪽수 고치기
 
-    /// 쪽수부터 고치기. 메뉴 "쪽수 고치기"는 없어졌고 문장 고치기 시트의 쪽수 줄이 맡는다(SEO-233).
+    /// 쪽수부터 고치기. 문장 고치기 시트의 쪽수 줄이 맡는다.
     func startPageEdit() {
         guard let detail, detail.photoId != nil else { return }
         startEdit()

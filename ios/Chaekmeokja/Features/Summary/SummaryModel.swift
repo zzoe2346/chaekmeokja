@@ -10,7 +10,7 @@ final class SummaryModel {
     typealias Phase = LoadPhase
 
     static var notFoundNotice: String { String(localized: .summaryNotFound) }
-    /// 주 버튼(SEO-232).
+    /// 주 버튼.
     static var confirmTitle: String { String(localized: .summaryDismiss) }
 
     /// 지난 독서를 책 상세에서 다시 보는 중. 알림 묻기 같은 독서 직후의 일을 하지 않고, 아래 버튼은 "닫기"다.
@@ -23,7 +23,7 @@ final class SummaryModel {
     /// 받지 못하면 nil(제목 줄 없음).
     private(set) var bookTitle: String?
     private(set) var summary: SessionSummary?
-    /// 요약이 처음 뜬 횟수. 화면의 success 햅틱 트리거라 다시 받아도 한 번만 오른다(SEO-232).
+    /// 요약이 처음 뜬 횟수. 화면의 success 햅틱 트리거라 다시 받아도 한 번만 오른다.
     private(set) var successFeedbackCount = 0
 
     // 알림 시간 묻기(`v2-SummaryNotify`, ACT-06)
@@ -54,7 +54,7 @@ final class SummaryModel {
     /// 이 화면에서 알림 묻기를 한 번 시작했다. 다시 받은 요약으로 또 묻지 않는다.
     @ObservationIgnored private var didStartNotifyAsk = false
 
-    // 끝 시트(알림 묻기, SEO-208). 감상은 되짚어 보기 바로 뒤 울림 장(SEO-275)으로 옮겼다.
+    // 끝 시트(알림 묻기).
     /// 방금 확정한 문장 하나.
     struct FeelingItem: Identifiable, Equatable {
         let id: String
@@ -79,7 +79,7 @@ final class SummaryModel {
     @ObservationIgnored private var isPreparingEndFlow = false
     @ObservationIgnored private var wantsEndFlow = false
     @ObservationIgnored private var didClose = false
-    /// 끝 시트 닫기·밀어 닫기의 "나중에". 먼저 온 쪽이 한 번 시작한다(SEO-237).
+    /// 끝 시트 닫기·밀어 닫기의 "나중에". 먼저 온 쪽이 한 번 시작한다.
     @ObservationIgnored private var endSheetSaving: Task<Void, Never>?
     /// `GET /sessions/{id}` 한 번을 책 제목과 방금 남긴 문장이 같이 쓴다.
     @ObservationIgnored private var sessionTask: Task<ReadingSession?, Never>?
@@ -130,7 +130,7 @@ final class SummaryModel {
         phase == .failed ? String(localized: .summaryFailedLoad) : nil
     }
 
-    // MARK: 결산(SEO-278, 한 장)
+    // MARK: 결산(한 장)
 
     /// 한 장 결산의 칸.
     enum WrapPage: Hashable, CaseIterable {
@@ -506,7 +506,7 @@ final class SummaryModel {
     }
 
     /// 끝 시트가 다 닫힌 뒤. 세션 화면을 닫는다(ADR 0039). 권한을 거절했으면 그 안내를 서재에 띄운다.
-    /// 밀어 닫으면 시트 binding이 띄운 `dismissEndSheet`보다 이것이 먼저 온다. 그래서 여기서도 "나중에"를 시작한다(SEO-237).
+    /// 밀어 닫으면 시트 binding이 띄운 `dismissEndSheet`보다 이것이 먼저 온다. 그래서 여기서도 "나중에"를 시작한다.
     func endSheetDidDismiss() {
         _ = takeEndSheet()
         endStep = nil

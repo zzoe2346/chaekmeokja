@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 실패를 알림창 대신 화면 안 오류로 보이기(SEO-230) 테스트가 같이 쓰는 오류 값, 가짜, 소스 도우미.
+/// 실패를 알림창 대신 화면 안 오류로 보이기 테스트가 같이 쓰는 오류 값, 가짜, 소스 도우미.
 
 enum InlineErrorFixtures {
     static let offline = APIError.network(.notConnectedToInternet)

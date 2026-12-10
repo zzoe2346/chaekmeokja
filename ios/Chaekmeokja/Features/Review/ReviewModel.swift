@@ -297,7 +297,7 @@ final class ReviewModel {
 
     // MARK: 보이는 값
 
-    /// 첫 불러오기 실패의 제목. 연결 실패도 다른 실패와 같은 제목이다(SEO-234).
+    /// 첫 불러오기 실패의 제목. 연결 실패도 다른 실패와 같은 제목이다.
     var loadMessage: String? {
         switch loadState {
         case .offline, .failed: String(localized: .reviewLoadFailed)
@@ -364,7 +364,7 @@ final class ReviewModel {
         loadState == .loaded && pendingUploads == 0 && !hasDigesting && !isCompleting && !isSaving
     }
 
-    /// 넘겨 볼 사진이 한 장도 없을 때 본문에 보일 안내(QA4-03). 서버에 등록만 되고 이 기기 큐에 없는 사진은
+    /// 넘겨 볼 사진이 한 장도 없을 때 본문에 보일 안내. 서버에 등록만 되고 이 기기 큐에 없는 사진은
     /// 다른 기기(또는 지우기 전 설치)에서 찍은 것이라 여기서 올릴 수 없다.
     var emptyState: ReviewEmptyState? {
         guard loadState == .loaded, photos.isEmpty else { return nil }
@@ -389,8 +389,8 @@ final class ReviewModel {
     }
 
     var nextButtonText: String {
-        // 넘겨 볼 사진이 없으면 남길 문장도 없다(QA4-03).
-        // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다(QA13-13).
+        // 넘겨 볼 사진이 없으면 남길 문장도 없다.
+        // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다.
         guard isLastStep else { return String(localized: .reviewNextPhoto) }
         return scanMode == .drawer ? String(localized: .reviewKeepInDrawer) : String(localized: .reviewFinish)
     }
@@ -770,7 +770,7 @@ final class ReviewModel {
 
     private func changeCurrent(_ change: (inout PhotoSelection) -> Void) {
         guard let photoId = current?.photoId, var selection = selections[photoId] else { return }
-        // 바꾸기 전 범위도 조각으로 남긴다. 다시 들어와 끈 줄이 목록에서 사라지지 않게(QA7-02).
+        // 바꾸기 전 범위도 조각으로 남긴다. 다시 들어와 끈 줄이 목록에서 사라지지 않게.
         let before = selection.ranges
         change(&selection)
         // 건너뛴 사진에서 다시 고르면 건너뛰기를 푼다.
@@ -836,7 +836,7 @@ final class ReviewModel {
         changeCurrent { $0.join(left, right) }
     }
 
-    /// 펼친 목록 줄: 문장 순서대로, 고른 범위는 한 줄로 묶는다(QA6-01).
+    /// 펼친 목록 줄: 문장 순서대로, 고른 범위는 한 줄로 묶는다.
     var pageRows: [ReviewPageRow] {
         guard let photo = current else { return [] }
         let ranges = selections[photo.photoId]?.ranges ?? []
@@ -858,7 +858,7 @@ final class ReviewModel {
         return rows
     }
 
-    /// 묶음 안에 표시한 문장이 하나라도 있으면 그 태그를 둔다. 앞 문장이 붙어도 잃지 않게(QA7-03).
+    /// 묶음 안에 표시한 문장이 하나라도 있으면 그 태그를 둔다. 앞 문장이 붙어도 잃지 않게.
     private static func tag(for sentences: [ReviewSentence]) -> String? {
         if sentences.contains(where: \.marked) { return String(localized: .reviewTagMarked) }
         if sentences.contains(where: \.recommended) { return String(localized: .reviewTagRecommended) }
@@ -931,7 +931,7 @@ final class ReviewModel {
                 rows.append(ReviewRow(range: range, text: knownText, isSelected: false, kind: kind))
                 continue
             }
-            // 일부만 고른 묶음: 남은 문장을 이어진 덩어리로 보인다. 나눈 뒤 나갔다 와도 사라지지 않게(QA7-02).
+            // 일부만 고른 묶음: 남은 문장을 이어진 덩어리로 보인다. 나눈 뒤 나갔다 와도 사라지지 않게.
             var rest: [ReviewRange] = []
             for idx in range.start...range.end where !overlapsShown(ReviewRange(start: idx, end: idx)) {
                 if let last = rest.last, last.end + 1 == idx {
@@ -972,7 +972,7 @@ final class ReviewModel {
         changeCurrent { $0.manualTexts.append(trimmed) }
     }
 
-    /// 직접 쓴 문장을 고친다(QA7-05). 개수는 그대로라 개수 한도는 보지 않는다.
+    /// 직접 쓴 문장을 고친다. 개수는 그대로라 개수 한도는 보지 않는다.
     func updateManualText(at index: Int, _ text: String) {
         guard canSaveManualText(text) else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

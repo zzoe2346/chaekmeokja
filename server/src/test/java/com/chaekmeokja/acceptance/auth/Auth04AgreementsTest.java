@@ -23,7 +23,7 @@ class Auth04AgreementsTest extends AcceptanceTest {
 
 	private static final String VERSION = "2026-10-01";
 
-	/** AI 처리 안내 버전(2026-11-13-user-ai-consent). 지금 서버는 이 칸을 무시하고, 새 서버는 맞아야 받는다. */
+	/** AI 처리 안내 버전. 지금 서버는 이 칸을 무시하고, 새 서버는 맞아야 받는다. */
 	private static final String AI = "2026-11-13";
 
 	@Test

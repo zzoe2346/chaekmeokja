@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 읽는 책이 없는 서재의 첫 책 카드(LIB-08, `2026-11-19-ios-library-first-book`). 화면 모델로 본다.
+/// 읽는 책이 없는 서재의 첫 책 카드(LIB-08). 화면 모델로 본다.
 @Suite
 @MainActor
 struct LibraryFirstBookTests {

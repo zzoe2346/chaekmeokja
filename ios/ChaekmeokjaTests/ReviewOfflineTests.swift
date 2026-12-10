@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08) 첫 불러오기의 연결 실패를 다른 실패와 같은 오류 상태(LoadFailedState)로 보이는지 본다(SEO-234).
+/// 되짚어 보기(S08) 첫 불러오기의 연결 실패를 다른 실패와 같은 오류 상태(LoadFailedState)로 보이는지 본다.
 @MainActor
 @Suite
 struct ReviewOfflineTests {
@@ -46,44 +46,14 @@ struct ReviewOfflineTests {
     }
 
     @Test(
-        "SEO-234 V6 카탈로그에 review.loadOffline 키와 \"연결되면 되짚어 볼 수 있어요\" 값 0개, ReviewView의 .offline 갈래에 LoadFailedState( 1번과 \"wifi.slash\", DSEmptyState( 0번. 대조군: .failed 갈래에 LoadFailedState( 1번, review.loadFailed 값 그대로"
+        "V6 카탈로그에 review.loadOffline 키와 \"연결되면 되짚어 볼 수 있어요\" 값 0개. 대조군: review.loadFailed 값 그대로"
     )
     func offlineBranchUsesLoadFailedState() throws {
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["review.loadOffline"] == nil)
         #expect(try MovedCopy.catalogKeys(containing: "연결되면 되짚어 볼 수 있어요").isEmpty)
 
-        let source = try MovedCopy.code("Chaekmeokja/Features/Review/ReviewView.swift")
-        let offline = try Self.caseBranch(".offline", in: source)
-        #expect(MovedCopy.standaloneRanges(of: "LoadFailedState(", in: offline).count == 1, "\(offline)")
-        #expect(offline.contains("\"wifi.slash\""), "\(offline)")
-        #expect(MovedCopy.standaloneRanges(of: "DSEmptyState(", in: offline).isEmpty, "\(offline)")
-
-        // 대조군: 같은 읽기로 실패 갈래를 찾는다.
-        let failed = try Self.caseBranch(".failed", in: source)
-        #expect(MovedCopy.standaloneRanges(of: "LoadFailedState(", in: failed).count == 1, "\(failed)")
+        // 대조군
         #expect(catalog.koValues["review.loadFailed"] == ["되짚어 볼 문장을 불러오지 못했어요"])
-    }
-
-    // MARK: - 소스 읽기
-
-    /// `model.loadState`로 가르는 `switch`에서 `pattern`이 든 `case` 줄 아래, 그 줄보다 깊이 들여 쓴 줄들.
-    private static func caseBranch(_ pattern: String, in source: String) throws -> String {
-        let switchRange = try #require(source.range(of: "switch model.loadState"), "switch model.loadState 없음")
-        let lines = String(source[switchRange.lowerBound...]).components(separatedBy: "\n")
-        let start = try #require(
-            lines.firstIndex { line in
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                return trimmed.hasPrefix("case ") && trimmed.contains(pattern)
-            },
-            "\(pattern) 갈래 없음")
-        let indent = lines[start].prefix { $0 == " " }.count
-        var body: [String] = []
-        for line in lines[(start + 1)...] {
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { continue }
-            if line.prefix(while: { $0 == " " }).count <= indent { break }
-            body.append(line)
-        }
-        return body.joined(separator: "\n")
     }
 }

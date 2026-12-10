@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// 원본 사진 확대 보기(QA2-17). 두 손가락으로 키우고, 키운 채 끌어 옮기고, 두 번 눌러 2배와 원래 크기를 오간다.
+/// 원본 사진 확대 보기. 두 손가락으로 키우고, 키운 채 끌어 옮기고, 두 번 눌러 2배와 원래 크기를 오간다.
 /// S13 문장 상세와 S08 되짚어 보기 원본 보기가 같이 쓴다.
 struct ZoomableImage: View {
     let image: UIImage

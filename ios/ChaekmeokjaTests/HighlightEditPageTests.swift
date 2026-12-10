@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세 메뉴에서 "쪽수 고치기"를 빼고, 문장 고치기 시트에 쪽수 줄을 둔다(SEO-233).
+/// 문장 상세 메뉴에서 "쪽수 고치기"를 빼고, 문장 고치기 시트에 쪽수 줄을 둔다.
 @Suite
 @MainActor
 struct HighlightEditPageTests {

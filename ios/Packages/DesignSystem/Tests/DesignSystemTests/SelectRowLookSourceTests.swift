@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// 되짚어 보기 묶음 행이 `SelectRow`로 옮겨 와도 머지된 REV-04 V5·V6, REV-02 V18, IOS-32 V9, SEO-161 V46,
-/// SEO-160 V10이 `ReviewView.swift`에서 지키던 모양을 그대로 갖는지 `SelectRow.swift` 소스(주석 뺌)로 본다(SEO-172).
+/// 되짚어 보기 묶음 행이 `SelectRow`로 옮겨 와도 머지된 REV-04 V5·V6, REV-02 V18, IOS-32 V9가
+/// `ReviewView.swift`에서 지키던 모양을 그대로 갖는지 `SelectRow.swift` 소스(주석 뺌)로 본다.
 @Suite
 struct SelectRowLookSourceTests {
     @Test(

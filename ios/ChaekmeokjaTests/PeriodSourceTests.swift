@@ -14,7 +14,7 @@ struct PeriodSourceTests {
         let offenders = try lines.filter { try Self.periodMatches(in: $0.line) > 0 }.map { "\($0.file): \($0.line)" }
         #expect(offenders.isEmpty, "한글 뒤 마침표로 끝나는 문자열: \(offenders)")
 
-        // 대조군: 같은 셈이 물음표로 끝나는 문자열은 찾는다. DS 문구가 카탈로그로 옮겨 가(SEO-172) 그 글자는 Gallery 견본에 있다.
+        // 대조군: 같은 셈이 물음표로 끝나는 문자열은 찾는다. 그 글자는 Gallery 견본에 있다.
         let questions = try Self.scopeLines(includingGallery: true)
             .map { Self.count(of: "어떻게 할까요?\"", in: $0.line) }.reduce(0, +)
         #expect(questions == 1)
@@ -38,14 +38,6 @@ struct PeriodSourceTests {
         let directory = iosRoot.appendingPathComponent(folder, isDirectory: true)
         let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
         return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
-    }
-
-    /// 앱 소스에서 이름이 `name`인 파일 하나를 읽고 주석 줄을 뺀다.
-    private static func appSource(named name: String) throws -> String {
-        let matches = try swiftFiles(in: "Chaekmeokja").filter { $0.lastPathComponent == name }
-        try #require(matches.count == 1, "\(name)을 하나만 찾아야 한다: \(matches)")
-        let source = try String(contentsOf: matches[0], encoding: .utf8)
-        return codeLines(source).joined(separator: "\n")
     }
 
     /// `ios/Chaekmeokja`와 `ios/Packages/DesignSystem/Sources`의 주석 밖 줄. `includingGallery`가 거짓이면 `Gallery/` 폴더를 뺀다.

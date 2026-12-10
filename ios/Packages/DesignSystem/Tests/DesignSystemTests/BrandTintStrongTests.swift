@@ -2,7 +2,7 @@ import DesignSystem
 import Testing
 import UIKit
 
-/// 오늘의 문장 카드 면 `brandTintStrong`(SEO-256). `brandTint`보다 한 단계 진하다.
+/// 오늘의 문장 카드 면 `brandTintStrong`. `brandTint`보다 한 단계 진하다.
 @MainActor
 @Suite
 struct BrandTintStrongTests {

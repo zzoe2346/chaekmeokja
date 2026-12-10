@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-/// 탭·상세 화면 소제목 부품 `DSSectionHeader`(SEO-252). 글자 역할과 색은 값으로,
+/// 탭·상세 화면 소제목 부품 `DSSectionHeader`. 글자 역할과 색은 값으로,
 /// 머리글 표시는 소스(주석 줄 뺌)로 보고 옛 카드 안 소제목 모양을 대조군으로 둔다.
 @MainActor
 @Suite

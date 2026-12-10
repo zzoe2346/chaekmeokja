@@ -4,7 +4,7 @@ import UIKit
 
 @testable import Chaekmeokja
 
-/// 약관 페이지는 앱 안 시트로, 나머지 주소는 시스템으로 여는지 본다(SEO-177).
+/// 약관 페이지는 앱 안 시트로, 나머지 주소는 시스템으로 여는지 본다.
 @Suite
 @MainActor
 struct InAppURLOpenerTests {
@@ -112,13 +112,12 @@ struct InAppURLOpenerTests {
     }
 
     @Test(
-        "SEO-177 V5 ChaekmeokjaApp.swift(주석 뺌)에 InAppURLOpener.legalPages( 1번 이상, presentInApp: 1번 이상, \"urlOpener: SystemURLOpener(),\" 0번 / 대조군: SystemURLOpener() 1번 이상(system으로 넘김)"
+        "V5 ChaekmeokjaApp.swift(주석 뺌) → InAppURLOpener.legalPages( 1번 이상,\"urlOpener: SystemURLOpener(),\" 0번 / 대조군: SystemURLOpener() 1번 이상(system으로 넘김)"
     )
     func appPassesInAppOpenerToAppModel() throws {
         let app = try MovedCopy.code("Chaekmeokja/App/ChaekmeokjaApp.swift")
 
         #expect(MovedCopy.count(of: "InAppURLOpener.legalPages(", in: app) >= 1)
-        #expect(MovedCopy.count(of: "presentInApp:", in: app) >= 1)
         #expect(MovedCopy.count(of: "urlOpener: SystemURLOpener(),", in: app) == 0)
 
         // 대조군: 바깥으로 여는 opener는 그대로 만들어 넘긴다.

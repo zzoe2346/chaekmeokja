@@ -1,7 +1,7 @@
 import APIClient
 import Foundation
 
-/// 문장 상세의 "내 감상" 칸(SEO-207). 값과 저장은 `FeelingEditor`가 갖고, 여기서는 화면 모델 이름으로 내보낸다.
+/// 문장 상세의 "내 감상" 칸. 값과 저장은 `FeelingEditor`가 갖고, 여기서는 화면 모델 이름으로 내보낸다.
 extension HighlightDetailModel {
     /// 화면에 보이는 울림(1~5). 고르지 않았으면 nil. 기본값은 없다.
     var feelingRating: Int { feelingEditor.value.rating }

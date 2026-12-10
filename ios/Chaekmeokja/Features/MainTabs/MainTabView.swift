@@ -38,7 +38,7 @@ struct MainTabView: View {
         .sheet(isPresented: drawerPresented, onDismiss: { appModel.drawer.didDismiss() }) {
             DrawerView(model: appModel.drawer)
         }
-        // 카드 한 장 보고 돌아가는 짧은 화면이라 큰 시트로 띄운다(HIG Modality, QA2-10).
+        // 카드 한 장 보고 돌아가는 짧은 화면이라 큰 시트로 띄운다(HIG Modality).
         .sheet(item: Self.reviewCardBinding(appModel)) { card in
             ReviewCardView(model: card)
                 .presentationDetents([.large])
@@ -76,7 +76,7 @@ struct MainTabView: View {
     }
 
     /// 스캔과 세션은 시스템 손짓으로 닫지 않는다. 닫는 것은 화면 안의 버튼(카메라 닫기, 독서 끝,
-    /// 더 보기의 이 독서 취소)뿐이다(SES-03, SEO-181).
+    /// 더 보기의 이 독서 취소)뿐이다(SES-03).
     private var sessionBinding: Binding<AppModel.Cover?> {
         Binding(
             get: { appModel.cover },

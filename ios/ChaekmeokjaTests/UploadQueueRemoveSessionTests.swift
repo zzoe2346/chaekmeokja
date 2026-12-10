@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 취소(SEO-181)가 부르는 `UploadQueue.removeSession(sessionId:)`.
+/// 독서 취소가 부르는 `UploadQueue.removeSession(sessionId:)`.
 @Suite
 struct UploadQueueRemoveSessionTests {
     private static func queue(

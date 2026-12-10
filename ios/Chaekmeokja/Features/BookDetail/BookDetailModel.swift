@@ -106,7 +106,7 @@ final class BookDetailModel {
     private let store: DataStore
     private let titleMaxLength: Int?
     private let authorMaxLength: Int?
-    /// "기록 N개 더 보기"를 눌렀다(QA10-10).
+    /// "기록 N개 더 보기"를 눌렀다.
     private(set) var showsAllSessions = false
     private let openRoute: @MainActor (AppRoute) -> Void
     private let onBookChanged: @MainActor () -> Void
@@ -200,7 +200,7 @@ final class BookDetailModel {
         }
     }
 
-    /// 최신 3개 밖의 기록이 있으면 "기록 N개 더 보기"(QA10-10). 펴면 nil.
+    /// 최신 3개 밖의 기록이 있으면 "기록 N개 더 보기". 펴면 nil.
     var moreSessionsText: String? {
         guard !showsAllSessions else { return nil }
         let hidden = (book?.sessions.count ?? 0) - Self.previewCount
@@ -211,7 +211,7 @@ final class BookDetailModel {
         DSMotion.perform { showsAllSessions = true }
     }
 
-    /// 기록을 편 뒤 "접기". 숨길 기록이 있을 때만(QA13-09).
+    /// 기록을 편 뒤 "접기". 숨길 기록이 있을 때만.
     var showsCollapseSessions: Bool {
         showsAllSessions && (book?.sessions.count ?? 0) > Self.previewCount
     }
@@ -229,7 +229,7 @@ final class BookDetailModel {
     /// 머리 면 색 번호. 서재 표지와 같은 색(책 ID로 늘 같다).
     var headerPaletteIndex: Int { BookCoverPalette.index(for: id) }
 
-    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다(QA10-10).
+    /// 받은 세션보다 전체가 많으면 "최근 N번만 보여요". 기록을 다 편 뒤에만 보인다.
     var sessionsLimitText: String? {
         guard let book, moreSessionsText == nil, book.sessionTotal > book.sessions.count, !book.sessions.isEmpty else {
             return nil
@@ -255,7 +255,7 @@ final class BookDetailModel {
         return String(localized: .bookDetailHighlightAll(book.highlightCount))
     }
 
-    /// 문장이 없으면 칸이 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다(QA1-10).
+    /// 문장이 없으면 칸이 숨으므로, 여기에 무엇이 모이는지 한 줄로 알린다.
     var emptyHintText: String? {
         guard book != nil, !showsHighlights, !showsHighlightsFailure else { return nil }
         return String(localized: .bookDetailEmptyHint)
@@ -358,7 +358,7 @@ final class BookDetailModel {
             ? String(localized: .bookDetailMenuMarkReading) : String(localized: .bookDetailMenuMarkFinished)
     }
 
-    /// 상태 바꾸기 항목의 SF Symbol. 다 읽음으로 표시는 체크, 다시 읽는 중으로는 되돌림 화살표(SEO-231).
+    /// 상태 바꾸기 항목의 SF Symbol. 다 읽음으로 표시는 체크, 다시 읽는 중으로는 되돌림 화살표.
     var menuStatusIcon: String {
         book?.status == .finished ? "arrow.uturn.backward.circle" : "checkmark.circle"
     }

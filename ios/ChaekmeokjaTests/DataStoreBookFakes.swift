@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// `DataStore`의 책 테스트가 쓰는 가짜와 도우미(SEO-158). 문장 가짜는 `DataStoreHighlightFakes.swift`.
+/// `DataStore`의 책 테스트가 쓰는 가짜와 도우미. 문장 가짜는 `DataStoreHighlightFakes.swift`.
 
 /// 책 서버 가짜. `GET /books?status`, `GET /books`, `GET /books/{id}`, `PATCH`, `DELETE`를 한 서버 상태로 답한다.
 ///

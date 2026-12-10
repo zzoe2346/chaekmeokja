@@ -8,7 +8,7 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
     public var savedAt: Date
     public var book: HighlightBookLabel?
     public var photoId: String?
-    /// 내 감상(SEO-206). 남기지 않았으면 nil.
+    /// 내 감상. 남기지 않았으면 nil.
     public var feeling: HighlightFeeling?
 
     public init(
@@ -28,7 +28,7 @@ public struct HighlightDetail: Sendable, Equatable, Codable {
 /// 감상에서 고르는 감정 8개. 키는 openapi `HighlightFeeling.emotions`의 enum 그대로다. 화면 이름은 앱 카탈로그에 둔다.
 public typealias FeelingEmotion = Components.Schemas.HighlightFeeling.emotionsPayloadPayload
 
-/// 문장 하나의 감상(SEO-206). 문장 상세의 `feeling`.
+/// 문장 하나의 감상. 문장 상세의 `feeling`.
 public struct HighlightFeeling: Sendable, Equatable, Codable {
     /// 울림 1~5. 고르지 않았으면 nil.
     public var rating: Int?

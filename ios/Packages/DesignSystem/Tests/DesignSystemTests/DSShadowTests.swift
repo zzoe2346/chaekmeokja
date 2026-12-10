@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 카드 그림자(`DSShadow.card`)가 라이트에서만 보이는지 화면 모드로 풀어 본다(SEO-249).
+/// 카드 그림자(`DSShadow.card`)가 라이트에서만 보이는지 화면 모드로 풀어 본다.
 @MainActor
 @Suite
 struct DSShadowTests {

@@ -3,7 +3,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 개발 도구 버튼을 띄울지(SEO-250). `-screen`으로 연 가짜 화면과 테스트 실행에서는 띄우지 않는다.
+/// 개발 도구 버튼을 띄울지. `-screen`으로 연 가짜 화면과 테스트 실행에서는 띄우지 않는다.
 @Suite
 struct DevOverlayTests {
     struct Row: Sendable, CustomTestStringConvertible {

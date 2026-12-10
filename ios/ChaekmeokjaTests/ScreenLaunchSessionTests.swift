@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// `-screen <case>`로 독서 세션 흐름과 시트를 가짜 데이터로 바로 여는 것(SEO-170).
+/// `-screen <case>`로 독서 세션 흐름과 시트를 가짜 데이터로 바로 여는 것.
 @MainActor
 @Suite
 struct ScreenLaunchSessionTests {

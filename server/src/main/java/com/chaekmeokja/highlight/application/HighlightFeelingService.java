@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 문장 감상 저장(SEO-206). 문장 하나에 감상 하나를 통째로 덮어쓴다. 세 칸이 모두 비면 지운다.
+ * 문장 감상 저장. 문장 하나에 감상 하나를 통째로 덮어쓴다. 세 칸이 모두 비면 지운다.
  * <p>
  * {@code memo}는 문장 본문과 같은 급이라 로그·이벤트·에러 안내에 싣지 않는다.
  */

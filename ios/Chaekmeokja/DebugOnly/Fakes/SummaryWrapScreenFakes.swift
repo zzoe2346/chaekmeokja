@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Synchronization
 
-// 개발 도구와 카탈로그가 결산 화면(`-screen summary -state wrap`)을 여는 가짜(SEO-285).
+// 개발 도구와 카탈로그가 결산 화면(`-screen summary -state wrap`)을 여는 가짜.
 
 /// `GET /highlights/{id}`와 `PUT /highlights/{id}/feeling`을 한 상태로 답하는 가짜.
 ///

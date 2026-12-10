@@ -19,7 +19,7 @@ struct BookDetailView: View {
     @Environment(\.bookDeleted) private var bookDeleted
 
     var body: some View {
-        // 모델을 첫 그림 전에 만든다. 앞서 받은 책이면 밀려 들어오는 첫 장면부터 내용이 보인다(SEO-212).
+        // 모델을 첫 그림 전에 만든다. 앞서 받은 책이면 밀려 들어오는 첫 장면부터 내용이 보인다.
         BookDetailScreen {
             BookDetailModel(
                 id: id,
@@ -39,7 +39,7 @@ struct BookDetailView: View {
 }
 
 /// 모델을 쥔 화면. 처음 보일 때 한 번 만든 모델만 남는다.
-/// 모델은 init에서 늘 넣는다. 옵셔널은 앞 꼴(`.task`에서 만들던 때)의 제목 줄을 그대로 두려고 남겼다(SEO-161 V34가 그 줄을 본다).
+/// 모델은 init에서 늘 넣는다.
 private struct BookDetailScreen: View {
     @Environment(AppModel.self) private var appModel
     @State private var model: BookDetailModel?
@@ -56,9 +56,9 @@ private struct BookDetailScreen: View {
                 BookDetailContent(model: model)
             }
         }
-        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다(SEO-209).
+        // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다.
         .dsPhaseTransition(model?.phase)
-        // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다(QA10-06).
+        // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다.
         .navigationTitle(model?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model?.onAppear() }
@@ -135,7 +135,7 @@ private struct BookDetailContent: View {
         case .loading:
             DSLoadingState()
         case .notFound:
-            // 버튼 없이 뒤로 가기로 나간다(SEO-230).
+            // 버튼 없이 뒤로 가기로 나간다.
             DSEmptyState(title: model.notFoundMessage ?? "", systemImage: "trash")
         case .failed:
             LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
@@ -162,14 +162,14 @@ private struct BookDetailContent: View {
                 .padding(.horizontal, DSSpacing.s2)
         }
         .dsGlass(prominent: true)
-        // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음, QA4-06).
+        // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(!model.canStartReading)
     }
 
     private var loaded: some View {
         List {
-            // 지우기·상태 바꾸기 실패는 알림창이 아니라 내용 맨 위 한 줄(SEO-230).
+            // 지우기·상태 바꾸기 실패는 알림창이 아니라 내용 맨 위 한 줄.
             if let error = model.deleteError ?? model.statusError {
                 DSInlineError(error)
                     .listRowBackground(Color.clear)
@@ -177,7 +177,7 @@ private struct BookDetailContent: View {
             }
             header
                 .listRowBackground(Color.clear)
-                // 책 색 머리는 아래 섹션 카드와 같은 너비(SEO-228).
+                // 책 색 머리는 아래 섹션 카드와 같은 너비.
                 .listRowInsets(EdgeInsets())
             if model.showsSessions {
                 Section {
@@ -205,7 +205,7 @@ private struct BookDetailContent: View {
                         }
                         .accessibilityHint(String(localized: .bookDetailSessionOpenHint))
                     }
-                    // 목록 끝 펼침 줄. 접힘이면 "기록 N개 더 보기", 편 뒤에는 "접기"(SEO-228).
+                    // 목록 끝 펼침 줄. 접힘이면 "기록 N개 더 보기", 편 뒤에는 "접기".
                     if let more = model.moreSessionsText {
                         DSDisclosureRow(more, isExpanded: false, copy: BookDetailModel.disclosureCopy) {
                             model.showAllSessions()
@@ -256,12 +256,12 @@ private struct BookDetailContent: View {
                         Button {
                             model.selectHighlight(id: row.id)
                         } label: {
-                            // 이 책의 문장은 본명조(QA4-04). 아래에 쪽.
+                            // 이 책의 문장은 본명조. 아래에 쪽.
                             SentenceRow(text: row.text, source: row.pageText, lineLimit: nil)
                         }
                         .buttonStyle(.plain)
                     }
-                    // 다른 화면으로 가는 섹션 끝 줄(SEO-228). 꺾쇠는 `DSNavRow`가 그린다.
+                    // 다른 화면으로 가는 섹션 끝 줄. 꺾쇠는 `DSNavRow`가 그린다.
                     if let all = model.allHighlightsText {
                         NavigationLink {
                             MySentencesView(bookId: model.id)
@@ -282,18 +282,18 @@ private struct BookDetailContent: View {
         }
     }
 
-    /// 문장 칸만 실패하면 그 칸 자리에 한 줄(SEO-230).
+    /// 문장 칸만 실패하면 그 칸 자리에 한 줄.
     private var highlightsFailureText: some View {
         DSInlineError(String(localized: .bookDetailHighlightsFailed))
     }
 
-    /// 본문 동작은 캡슐. 아래 떠 있는 주 버튼이 있어 옅은 캡슐(SEO-228).
+    /// 본문 동작은 캡슐. 아래 떠 있는 주 버튼이 있어 옅은 캡슐.
     private var highlightsRetryButton: some View {
         Button(ErrorText.retry, systemImage: "arrow.clockwise") { Task { await model.retryHighlights() } }
             .dsCapsule()
     }
 
-    /// 책 색 머리(SEO-228). 면 색은 서재 표지와 같은 책 색이다(QA4-08).
+    /// 책 색 머리. 면 색은 서재 표지와 같은 책 색이다.
     private var headerRow: some View {
         BookTintHeader(
             title: model.title,

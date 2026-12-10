@@ -25,16 +25,9 @@ struct SameWordsSourceTests {
     private static func swiftFiles(in folder: String) throws -> [URL] {
         let directory = iosRoot.appendingPathComponent(folder, isDirectory: true)
         let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        // `Chaekmeokja/DebugOnly/`는 Release에 들어가지 않는 가짜 데이터라 화면 문구로 보지 않는다(SEO-134).
+        // `Chaekmeokja/DebugOnly/`는 Release에 들어가지 않는 가짜 데이터라 화면 문구로 보지 않는다.
         return enumerator.compactMap { $0 as? URL }
             .filter { $0.pathExtension == "swift" && !$0.path.contains("/Chaekmeokja/DebugOnly/") }
-    }
-
-    /// 앱 소스에서 이름이 `name`인 파일 하나를 읽는다.
-    private static func appSource(named name: String) throws -> String {
-        let matches = try swiftFiles(in: "Chaekmeokja").filter { $0.lastPathComponent == name }
-        try #require(matches.count == 1, "\(name)을 하나만 찾아야 한다: \(matches)")
-        return try String(contentsOf: matches[0], encoding: .utf8)
     }
 
     /// `ios/Chaekmeokja`와 `ios/Packages/DesignSystem/Sources`의 주석 밖 줄에 있는 문자열 리터럴.
@@ -56,10 +49,6 @@ struct SameWordsSourceTests {
         source.components(separatedBy: .newlines)
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
     }
 
     /// 한 줄 안의 `"…"` 문자열 리터럴 내용. 문자열 밖의 `//` 뒤(주석)는 보지 않는다.

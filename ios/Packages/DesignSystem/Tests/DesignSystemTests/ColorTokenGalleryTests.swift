@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 새 색 토큰이 컴포넌트 보기(`Sources/DesignSystem/Gallery/`)에 견본으로 보이는지 소스(주석 줄 뺌)로 본다(SEO-160).
+/// 새 색 토큰이 컴포넌트 보기(`Sources/DesignSystem/Gallery/`)에 견본으로 보이는지 소스(주석 줄 뺌)로 본다.
 @Suite
 struct ColorTokenGalleryTests {
     private static let newColorTokens = [

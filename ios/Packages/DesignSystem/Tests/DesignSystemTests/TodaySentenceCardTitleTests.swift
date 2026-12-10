@@ -1,7 +1,7 @@
 import DesignSystem
 import Testing
 
-/// 오늘의 문장 카드의 카드 안 제목(SEO-252). 넘기지 않으면 없고, 넘기면 그 값.
+/// 오늘의 문장 카드의 카드 안 제목. 넘기지 않으면 없고, 넘기면 그 값.
 @MainActor
 @Suite
 struct TodaySentenceCardTitleTests {

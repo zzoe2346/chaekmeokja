@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// 문장 고치기 시트(S13 더 보기 → "문장 고치기"). 모양은 `v2-HighlightEdit` 보드.
-/// 사진 있는 문장은 쪽수 줄도 여기서 고친다(SEO-233, 캔버스 ScreensSentences "문장 고치기 · 쪽수 고치기").
+/// 사진 있는 문장은 쪽수 줄도 여기서 고친다(캔버스ScreensSentences "문장 고치기 · 쪽수 고치기").
 struct HighlightEditSheet: View {
     @Bindable var model: HighlightDetailModel
     @State private var isConfirmingDiscard = false

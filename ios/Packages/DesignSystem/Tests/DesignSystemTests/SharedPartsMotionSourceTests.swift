@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// SEO-202가 더한 부품이 곡선을 직접 만들지 않고 `DSMotion`만 쓰는지 소스(주석 줄 뺌)로 본다(ADR 0039).
+/// 아래 `newTypes` 부품이 곡선을 직접 만들지 않고 `DSMotion`만 쓰는지 소스(주석 줄 뺌)로 본다(ADR 0039).
 /// 글자 목록은 앱 테스트의 `MotionSourceTests`와 같다.
 @Suite
 struct SharedPartsMotionSourceTests {
@@ -10,7 +10,7 @@ struct SharedPartsMotionSourceTests {
         ".spring(", ".bouncy", ".linear(",
     ]
 
-    /// 이 이슈가 더하는 공개 타입. 이 타입을 선언한 파일을 본다.
+    /// 보는 공개 타입. 이 타입을 선언한 파일을 본다.
     private static let newTypes = [
         "DSBottomBar", "DSBottomBarNote", "SentenceRow", "DSFlowLayout",
         "DSStepIndicator", "DSPromptSheet", "DSDisclosureRow", "DSChevron", "DSNavRow", "DSInlineError",

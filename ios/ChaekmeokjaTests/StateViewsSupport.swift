@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 상태 컴포넌트(SEO-171) 소스 검사 도우미. `StateViewsSourceTests`와 옛 빈 상태 테스트(SEO-161 V33)가 같이 쓴다.
+/// 상태 컴포넌트 소스 검사 도우미. `StateViewsSourceTests`와 옛 빈 상태 테스트가 같이 쓴다.
 enum StateViewsSupport {
     static let features = "Chaekmeokja/Features/"
 
@@ -43,7 +43,7 @@ enum StateViewsSupport {
     }
 
     /// `needle` 앞의 가장 가까운 `DSEmptyState` 또는 `ContentUnavailableView`부터 그 식 끝까지.
-    /// 식이 `needle`을 담지 않으면 실패한다. SEO-171 뒤 빈 상태는 `DSEmptyState`로 그린다.
+    /// 식이 `needle`을 담지 않으면 실패한다. 빈 상태는 `DSEmptyState`로 그린다.
     static func emptyStateExpression(containing needle: String, in source: String) throws -> String {
         let needleRange = try #require(source.range(of: needle), "\(needle) 없음")
         let before = source[..<needleRange.lowerBound]

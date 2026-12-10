@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Testing
 
-/// 고르기 표시는 빈 원을 늘 두고 채운 체크가 커지며 나타난다(`2026-11-17-ios-review-motion` IOS-32).
+/// 고르기 표시는 빈 원을 늘 두고 채운 체크가 커지며 나타난다(IOS-32).
 /// 크기와 투명도는 `DSCheckMark`의 공개 순수 함수 값으로 본다.
 @MainActor
 @Suite

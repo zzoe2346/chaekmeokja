@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서재 "이어서 하기" 칩의 문구와 색(SEO-228).
+/// 서재 "이어서 하기" 칩의 문구와 색.
 @Suite
 @MainActor
 struct LibraryChipToneTests {

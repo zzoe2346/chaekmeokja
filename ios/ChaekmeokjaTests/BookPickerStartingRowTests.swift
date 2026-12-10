@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 고르기에서 누른 책 줄의 돌림표(SEO-231 V2). 화면은 `startingBookId`인 줄 오른쪽에 돌림표를 그리고,
+/// 책 고르기에서 누른 책 줄의 돌림표. 화면은 `startingBookId`인 줄 오른쪽에 돌림표를 그리고,
 /// `isStarting` 동안 목록을 끈다. `POST /sessions`를 가짜의 문에 세워 두고 그동안과 그 뒤를 본다.
 @Suite
 @MainActor

@@ -4,8 +4,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 끝 시트를 닫는 순서(SEO-237). SwiftUI가 실제로 부르는 순서를 모델로 재현한다.
-/// 감상 장은 SEO-275에서 끝 시트에서 빠져, 알림 묻기 단계로 본다.
+/// 독서 끝 시트를 닫는 순서. SwiftUI가 실제로 부르는 순서를 모델로 재현한다.
+/// 끝 시트에 감상 장이 없어 알림 묻기 단계로 본다.
 ///
 /// - 밀어 닫기: 시트 binding의 set(false)가 `Task { await model.dismissEndSheet() }`를 띄우고, 그 Task가 돌기 전에
 ///   `onDismiss`가 `model.endSheetDidDismiss()`를 부른다. 그래서 닫힘 알림이 먼저, 닫기 처리가 뒤.

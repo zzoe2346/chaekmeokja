@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 두 체크(이용약관, 개인정보 처리방침) 동의 화면 모델(AUTH-04, `2026-11-16-user-agreement-two-checks`).
+/// 두 체크(이용약관, 개인정보 처리방침) 동의 화면 모델(AUTH-04).
 @Suite
 @MainActor
 struct AgreementTwoChecksTests {

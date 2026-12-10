@@ -1,7 +1,7 @@
 import DesignSystem
 import Testing
 
-/// 홈 오늘의 문장 카드 `TodaySentenceCard`(SEO-233). 쇼츠 장과 같은 책 색 면, 따옴표 없는 문장.
+/// 홈 오늘의 문장 카드 `TodaySentenceCard`. 쇼츠 장과 같은 책 색 면, 따옴표 없는 문장.
 @MainActor
 @Suite
 struct TodaySentenceCardTests {

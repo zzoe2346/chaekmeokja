@@ -14,7 +14,7 @@ struct DeleteReasonView: View {
                 DSLoadingState()
             }
         }
-        // 모델을 만들기 전 빈 자리에서 내용으로 흐려지며 바꾼다. 같은 화면 안 단계다(SEO-209).
+        // 모델을 만들기 전 빈 자리에서 내용으로 흐려지며 바꾼다. 같은 화면 안 단계다.
         .dsPhaseTransition(model == nil)
         .navigationTitle(String(localized: .accountDeleteTitle))
         .navigationBarTitleDisplayMode(.inline)
@@ -57,7 +57,7 @@ private struct DeleteReasonContent: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    // 기본 목록 버튼은 글자를 강조색으로 칠해 링크처럼 보인다(QA6-08).
+                    // 기본 목록 버튼은 글자를 강조색으로 칠해 링크처럼 보인다.
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(model.reason == reason ? .isSelected : [])
                 }
@@ -80,7 +80,7 @@ private struct DeleteReasonContent: View {
         }
         .dsListBackground()
         .listStyle(.insetGrouped)
-        // 다른 시트·푸시 화면처럼 "취소"는 위 왼쪽, 주 버튼은 아래에 고정(QA13-19).
+        // 다른 시트·푸시 화면처럼 "취소"는 위 왼쪽, 주 버튼은 아래에 고정.
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(String(localized: .accountDeleteCancel)) { dismiss() }
@@ -89,11 +89,11 @@ private struct DeleteReasonContent: View {
         }
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: DSSpacing.s2) {
-                // 지우기 실패는 띠가 아니라 버튼 바로 위 한 줄(SEO-230). 버튼 동작 실패라서.
+                // 지우기 실패는 띠가 아니라 버튼 바로 위 한 줄. 버튼 동작 실패라서.
                 if let banner = model.banner {
                     DSInlineError(banner, alignment: .center)
                 }
-                // 지우는 동안 버튼 글자 옆에 작은 돌림표. 화면 전체는 아래 `.disabled`가 끈다(SEO-231).
+                // 지우는 동안 버튼 글자 옆에 작은 돌림표. 화면 전체는 아래 `.disabled`가 끈다.
                 Button {
                     Task { await model.requestDelete() }
                 } label: {

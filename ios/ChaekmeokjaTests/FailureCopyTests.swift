@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 실패·진행 안내 문구와 모델 문구 끝 마침표(화면 문구 정리 V13~V17).
+/// 실패·진행 안내 문구와 모델 문구 끝 마침표(V13~V17).
 @Suite
 @MainActor
 struct FailureCopyTests {
@@ -15,7 +15,7 @@ struct FailureCopyTests {
     // MARK: V13 문장 지우기 실패
 
     @Test(
-        "MY-05 V13 문장 지우기 DELETE 500 → \"지우지 못했어요. 다시 해 주세요\", 알림 뜸, 화면 그대로. 대조군: DELETE 404 → 닫힘, .deleted 1번"
+        "MY-05 V13 문장 지우기 DELETE 500 → \"지우지 못했어요. 다시 해 주세요\", 알림 뜸, 화면 그대로. 대조군: DELETE 404 → 닫힘"
     )
     func highlightDeleteFailureCopy() async throws {
         let failed = PageDeleteHarness(
@@ -92,7 +92,7 @@ struct FailureCopyTests {
     // MARK: V15 그대로 두는 실패 문구
 
     @Test(
-        "MY-09 V15 그대로 두는 실패 문구: restore 410 → 띠 \"되살리지 못했어요\" / 더 불러오기 연결 실패 → \"더 불러오지 못했어요\" / 다시 제안 503 → \"다시 제안하지 못했어요. 잠시 뒤에 다시 해 주세요\", 연결 실패 → \"다시 제안하지 못했어요. 다시 해 주세요\""
+        "MY-09 V15 더 불러오기 연결 실패 → \"더 불러오지 못했어요\""
     )
     func keptFailureCopy() async throws {
         // 더 불러오기 연결 실패
@@ -110,8 +110,6 @@ struct FailureCopyTests {
         #expect(sentences.highlightsAPI.callCount == 2)
         #expect(sentences.model.loadMoreMessage == "더 불러오지 못했어요")
     }
-
-    // MARK: V16 되짚어 보기 올리기 안내
 
     // MARK: V17 모델 문구 끝 마침표
 
@@ -181,25 +179,5 @@ struct FailureCopyTests {
     @Test("SET-04 V17 문장 지우기 확인 본문 끝 마침표 없음")
     func highlightDeleteConfirmHasNoPeriod() {
         #expect(HighlightDetailModel.deleteConfirmMessage == "목록과 검색에서 빠져요")
-    }
-
-    // MARK: - 소스 읽기
-
-    private static func reviewViewSource() throws -> String {
-        let directory = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // ChaekmeokjaTests
-            .deletingLastPathComponent()  // ios
-            .appendingPathComponent("Chaekmeokja", isDirectory: true)
-        let enumerator = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        let matches = enumerator.compactMap { $0 as? URL }.filter { $0.lastPathComponent == "ReviewView.swift" }
-        try #require(matches.count == 1, "ReviewView.swift를 하나만 찾아야 한다: \(matches)")
-        let source = try String(contentsOf: matches[0], encoding: .utf8)
-        return source.components(separatedBy: .newlines)
-            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-            .joined(separator: "\n")
-    }
-
-    private static func count(of needle: String, in text: String) -> Int {
-        text.components(separatedBy: needle).count - 1
     }
 }

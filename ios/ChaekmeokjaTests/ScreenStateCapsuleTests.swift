@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// SEO-228이 바꾼 상태를 `-screen X -state Y`와 카탈로그로 여는 것(SEO-222 방식).
+/// 서재·책 상세 상태를 `-screen X -state Y`와 카탈로그로 여는 것.
 @MainActor
 @Suite
 struct ScreenStateCapsuleTests {

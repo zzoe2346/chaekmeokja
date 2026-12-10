@@ -58,7 +58,7 @@ final class KeyedHighlightListAPI: HighlightsAPI, Sendable {
     }
 
     /// 이 입력으로 호출이 오면 돌아온다. 이미 왔으면 곧바로 돌아온다.
-    /// 시계로 기다리지 않는다(전체 실행의 부하에서 한도를 넘었다, 2026-11-17 MY-02 V12).
+    /// 시계로 기다리지 않는다(전체 실행의 부하에서 한도를 넘었다, MY-02 V12).
     /// 오지 않으면 끝나지 않으니, 부르는 테스트에 `.timeLimit`를 둔다.
     func arrival(bookId: String? = nil, query: String? = nil, cursor: String? = nil) async {
         let call = HighlightListCall(bookId: bookId, query: query, cursor: cursor)

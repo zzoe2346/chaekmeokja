@@ -29,7 +29,7 @@ struct RootView: View {
                 MainTabView()
             }
         }
-        // 돌림표는 받은 설정의 기다림이 지나야 보인다. 설정이 없으면(옛 서버, 받기 전) 곧바로 보인다(SEO-212).
+        // 돌림표는 받은 설정의 기다림이 지나야 보인다. 설정이 없으면(옛 서버, 받기 전) 곧바로 보인다.
         .environment(\.dsLoadingIndicatorDelay, appModel.config?.loadingIndicatorDelay)
     }
 }

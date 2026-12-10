@@ -44,9 +44,9 @@ public struct AppConfig: Sendable, Equatable, Codable {
     public var photoClientOcrMaxWordsPerLine: Int?
     /// 기기 OCR 결과 한 줄의 글자 수(유니코드 코드 포인트) 상한.
     public var photoClientOcrMaxLineChars: Int?
-    /// 한 줄 감상 길이(유니코드 코드 포인트) 상한(SEO-214). 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
+    /// 한 줄 감상 길이(유니코드 코드 포인트) 상한. 옛 캐시에 없으면 nil이고, 그때는 앱이 막지 않고 서버 422를 보인다.
     public var feelingMemoMaxLength: Int?
-    /// 돌림표를 보이기 전 기다림(ms, SEO-217). 옛 서버·옛 캐시에 없으면 nil이고, 그때는 기다리지 않고 곧바로 보인다.
+    /// 돌림표를 보이기 전 기다림(ms). 옛 서버·옛 캐시에 없으면 nil이고, 그때는 기다리지 않고 곧바로 보인다.
     public var loadingIndicatorDelayMs: Int?
     /// 책 추가에서 책 검색을 쓰는지. 서버에 검색 키가 있을 때만 true. 옛 서버·옛 캐시에 없으면 nil이고, 그때는 쓰지 않는다.
     public var bookSearchEnabled: Bool?

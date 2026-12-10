@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면마다 둔 같은 값의 키를 공통 키로 합쳤는지(SEO-171). 카탈로그 ko 값으로 센다.
+/// 화면마다 둔 같은 값의 키를 공통 키로 합쳤는지. 카탈로그 ko 값으로 센다.
 @Suite
 struct RetryCopyCatalogTests {
     /// 공통 키로 합치며 지운 키.

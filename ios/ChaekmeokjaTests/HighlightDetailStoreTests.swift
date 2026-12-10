@@ -5,8 +5,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세(S13)에서 고치고 지운 결과가 `DataStore`에 바로 들어가는지(SEO-165).
-/// 옛 `onChange`(`HighlightChange`) 판정을 같은 시나리오의 store 상태로 바꿔 본다. 화면 모델은 `DataStore` init만 쓴다.
+/// 문장 상세(S13)에서 고치고 지운 결과가 `DataStore`에 바로 들어가는지.
+/// 화면 모델은 `DataStore` init만 쓴다.
 @Suite
 @MainActor
 struct HighlightDetailStoreTests {

@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 본문 동작 캡슐 `.dsCapsule`(SEO-228).
+/// 본문 동작 캡슐 `.dsCapsule`.
 @MainActor
 @Suite
 struct DSCapsuleTests {

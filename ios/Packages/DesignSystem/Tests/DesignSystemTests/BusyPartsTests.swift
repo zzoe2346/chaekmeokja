@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 처리 중 표시 부품(SEO-231): 주 버튼 라벨 `DSBusyLabel`(V9)과 목록 끝 돌림표 줄 `DSLoadingMoreRow`(V1).
+/// 처리 중 표시 부품: 주 버튼 라벨 `DSBusyLabel`과 목록 끝 돌림표 줄 `DSLoadingMoreRow`.
 @MainActor
 @Suite
 struct BusyPartsTests {

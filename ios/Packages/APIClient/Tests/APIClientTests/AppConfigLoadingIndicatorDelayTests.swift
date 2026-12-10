@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Testing
 
-/// `/app-config`의 로딩 돌림표 지연(SEO-212, 서버 SEO-217). 1초는 코드에 박지 않고 서버 설정에서 받는다.
+/// `/app-config`의 로딩 돌림표 지연. 1초는 코드에 박지 않고 서버 설정에서 받는다.
 @Suite
 struct AppConfigLoadingIndicatorDelayTests {
     private static let baseURL = URL(string: "https://api.example.test/v1")!

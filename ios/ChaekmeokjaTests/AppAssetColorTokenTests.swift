@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 앱 에셋(`Chaekmeokja/Resources/Assets.xcassets`)을 쓰는 색 토큰은 앱 번들에서만 풀리니 앱 테스트에서 값을 본다(SEO-160).
+/// 앱 에셋(`Chaekmeokja/Resources/Assets.xcassets`)을 쓰는 색 토큰은 앱 번들에서만 풀리니 앱 테스트에서 값을 본다.
 @MainActor
 @Suite
 struct AppAssetColorTokenTests {

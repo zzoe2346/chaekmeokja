@@ -22,7 +22,7 @@ public record HighlightItem(String id, String text, int sentenceCount, @Nullable
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String feelingNote) {
 
 	/**
-	 * 목록에 보이는 감상(SEO-256). 울림과 감정만.
+	 * 목록에 보이는 감상. 울림과 감정만.
 	 *
 	 * @param rating 울림 1~5, 고르지 않았으면 {@code null}
 	 * @param emotions 고른 감정, 처음 고른 순서

@@ -19,15 +19,15 @@ final class BookPickerModel {
     private var finishedBookIds: [String] = []
     /// 세션 시작 요청 중. 모든 줄이 꺼진다.
     private(set) var isStarting = false
-    /// 세션 시작 요청 중인 책. 그 줄 오른쪽에 돌림표가 돈다(SEO-231).
+    /// 세션 시작 요청 중인 책. 그 줄 오른쪽에 돌림표가 돈다.
     private(set) var startingBookId: String?
-    /// 읽는 중 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231). 첫 쪽 받기는 넣지 않는다.
+    /// 읽는 중 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표. 첫 쪽 받기는 넣지 않는다.
     private(set) var isLoadingMoreReading = false
-    /// 다 읽은 책 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표(SEO-231).
+    /// 다 읽은 책 다음 쪽을 받는 중. 끝 줄 자리에 작은 돌림표.
     private(set) var isLoadingMoreFinished = false
     /// 시트 위 문구(404, 연결 실패, 5xx).
     private(set) var message: String?
-    /// 읽는 책 첫 쪽을 받지 못했고 보일 책이 없다. "책을 불러오지 못했어요" 아래에 "다시 해 보기"를 보인다(SEO-230).
+    /// 읽는 책 첫 쪽을 받지 못했고 보일 책이 없다. "책을 불러오지 못했어요" 아래에 "다시 해 보기"를 보인다.
     private(set) var isLoadFailed = false
 
     /// 시트 안 스택에 쌓는 화면.
@@ -36,7 +36,7 @@ final class BookPickerModel {
         case bookAdd
     }
 
-    /// 시트 안 스택의 경로. "새 책 추가"는 시트를 바꾸지 않고 여기에 책 추가를 쌓는다(SEO-209).
+    /// 시트 안 스택의 경로. "새 책 추가"는 시트를 바꾸지 않고 여기에 책 추가를 쌓는다.
     var path: [Route] = []
     /// 쌓은 책 추가의 화면 모델. 뒤로 갔다가 다시 쌓아도 쓰던 제목이 남는다. 시트를 닫으면 고르기 모델과 함께 버린다.
     private(set) var bookAdd: BookAddModel?
@@ -95,13 +95,13 @@ final class BookPickerModel {
         finishedBookCount > 0 ? String(localized: .bookPickerFinishedHeader(finishedBookCount)) : nil
     }
 
-    /// 다 읽은 책 칸의 펼침 줄 이름(SEO-252). 소제목 "다 읽은 책" 아래, 접힘이면 "N권 보기", 펼침이면 "접기"(SEO-256).
+    /// 다 읽은 책 칸의 펼침 줄 이름. 소제목 "다 읽은 책" 아래, 접힘이면 "N권 보기", 펼침이면 "접기".
     var finishedToggleText: String {
         isFinishedExpanded
             ? String(localized: .libraryCollapse) : String(localized: .bookPickerFinishedShow(finishedBookCount))
     }
 
-    /// 책 추가 버튼(오른쪽 위 +, SEO-256)을 보이는지.
+    /// 책 추가 버튼(오른쪽 위 +)을 보이는지.
     var hasAddBookRow: Bool { true }
 
     // MARK: 불러오기
@@ -182,7 +182,7 @@ final class BookPickerModel {
         finishedNextCursor = page.nextCursor
     }
 
-    /// 다 읽은 책을 접는다. 다시 펼치면 첫 쪽을 다시 받는다(SEO-256: 펼친 뒤 닫히지 않던 것).
+    /// 다 읽은 책을 접는다. 다시 펼치면 첫 쪽을 다시 받는다.
     func collapseFinished() {
         DSMotion.perform { isFinishedExpanded = false }
     }
@@ -231,7 +231,7 @@ final class BookPickerModel {
         }
     }
 
-    /// "새 책 추가". 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다(SEO-209).
+    /// "새 책 추가". 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다.
     func addNewBook() {
         // 시작 요청 중에는 다른 화면으로 가지 않는다. 응답이 오면 세션 화면이 뜬다.
         guard !isStarting else { return }

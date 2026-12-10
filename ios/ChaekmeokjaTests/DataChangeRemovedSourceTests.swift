@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면 사이 알림을 없애고 모든 화면이 `DataStore`를 쓰는지의 소스 규칙(SEO-161).
+/// 화면 사이 알림을 없애고 모든 화면이 `DataStore`를 쓰는지의 소스 규칙.
 ///
 /// 소스 글자 테스트는 연결이 빠져도 통과할 수 있어, 동작은 `DataStoreNoRefetchTests`가 본다.
 @Suite

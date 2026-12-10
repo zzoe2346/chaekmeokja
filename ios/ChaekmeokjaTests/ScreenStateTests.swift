@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// Debug 실행 인자 `-screen <화면> -state <상태>`로 같은 화면을 다른 가짜 데이터로 여는 것(SEO-222).
+/// Debug 실행 인자 `-screen <화면> -state <상태>`로 같은 화면을 다른 가짜 데이터로 여는 것.
 @MainActor
 @Suite
 struct ScreenStateTests {

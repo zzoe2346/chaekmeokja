@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 옛 알림(`publish`, `.onDataChange`)을 지우며 다른 길로 지킨 동작(SEO-161).
+/// 옛 알림(`publish`, `.onDataChange`)을 지우며 다른 길로 지킨 동작.
 /// 한 화면이 고치거나 지운 것을 다른 화면은 `DataStore`에서 바로 보이고, 서버가 세는 값만 다시 보일 때 받는다.
 @Suite
 @MainActor

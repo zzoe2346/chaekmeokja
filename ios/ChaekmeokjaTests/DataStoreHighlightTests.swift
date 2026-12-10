@@ -6,7 +6,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// `DataStore`의 문장 동작(SEO-157): 받은 값 넣기, 고치기, 지우기, 늦은 응답.
+/// `DataStore`의 문장 동작: 받은 값 넣기, 고치기, 지우기, 늦은 응답.
 @Suite
 @MainActor
 struct DataStoreHighlightTests {

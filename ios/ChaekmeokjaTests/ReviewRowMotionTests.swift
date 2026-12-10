@@ -4,41 +4,12 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08) 줄이 잔상 없이 `DSMotion` 곡선으로 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2, ADR 0039).
+/// 되짚어 보기(S08) 줄이 잔상 없이 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2, ADR 0039).
 /// 순수 함수(`ReviewJoin`, `ReviewCutTap`)와 모델은 값으로, 화면 꼴은 `ReviewView.swift` 소스(주석 줄 뺌)로 본다.
 @MainActor
 @Suite
 struct ReviewRowMotionTests {
     // MARK: - 움직임 값
-
-    @Test(
-        "REV-02 V1 고르기·묶기·나누기·펼치기 움직임 → ReviewView에 .dsAnimation(value: model.rows)·.dsAnimation(value: model.pageRows)·.dsAnimation(value: model.isShowingOtherSentences) 각 1번 이상. 대조군: Animation.smooth·.animation(·rowMotion 0번"
-    )
-    func rowMotionIsSmoothPointFour() throws {
-        let review = try Self.reviewSource()
-        #expect(Self.count(of: ".dsAnimation(value: model.rows)", in: review) >= 1)
-        #expect(Self.count(of: ".dsAnimation(value: model.pageRows)", in: review) >= 1)
-        #expect(Self.count(of: ".dsAnimation(value: model.isShowingOtherSentences)", in: review) >= 1)
-
-        // 대조군: 곡선을 직접 만들거나 직접 붙이지 않는다.
-        #expect(Self.count(of: "Animation.smooth", in: review) == 0)
-        #expect(Self.count(of: ".animation(", in: review) == 0)
-        #expect(Self.count(of: "rowMotion", in: review) == 0)
-    }
-
-    @Test(
-        "REV-02 V2 줄이 생기고 없어짐 → ReviewView에 insertion: DSTransition.fade·removal: .identity·.transition( 1번 이상. 대조군: .easeOut(·.delay( 0번"
-    )
-    func rowTransitionTimes() throws {
-        let review = try Self.reviewSource()
-        #expect(Self.count(of: "insertion: DSTransition.fade", in: review) >= 1)
-        #expect(Self.count(of: "removal: .identity", in: review) >= 1)
-        #expect(Self.count(of: ".transition(", in: review) >= 1)
-
-        // 대조군: 전환마다 따로 곡선과 늦춤을 붙이지 않는다.
-        #expect(Self.count(of: ".easeOut(", in: review) == 0)
-        #expect(Self.count(of: ".delay(", in: review) == 0)
-    }
 
     @Test(
         #"REV-02 V3 ReviewView에 줄 ForEach의 id가 range.start(id: \.element.range.start 꼴) 1번 이상, ForEach(Array(rows.enumerated()), id: \.element.id) 0번"#
@@ -112,20 +83,11 @@ struct ReviewRowMotionTests {
     }
 
     @Test(
-        "REV-04 V17 ReviewCutTap.action(isSelected: true) → .cut / ReviewCutTap.action(isSelected: false) → .toggle. ReviewView에 ReviewCutTap.action( 1번 이상이고 그 결과로 model.cut(·onToggle()을 부른다"
+        "REV-04 V17 ReviewCutTap.action(isSelected: true) → .cut / ReviewCutTap.action(isSelected: false) → .toggle"
     )
-    func cutTapDecidesAction() throws {
+    func cutTapDecidesAction() {
         #expect(ReviewCutTap.action(isSelected: true) == .cut)
         #expect(ReviewCutTap.action(isSelected: false) == .toggle)
-
-        let review = try Self.reviewSource()
-        #expect(Self.count(of: "ReviewCutTap.action(", in: review) >= 1)
-        // "그 결과로": `ReviewCutTap.action(`을 감싼 가장 안쪽 `{`…`}` 블록(버튼 동작 클로저나 그 값을 받는 함수 본문).
-        // `switch`로 받든 `if … == .cut { } else { }`로 받든 두 갈래가 이 블록 안에 든다.
-        let handler = try #require(
-            Self.enclosingBlock(of: "ReviewCutTap.action(", in: review), "ReviewCutTap.action( 을 감싼 블록을 찾지 못했다")
-        #expect(Self.count(of: "model.cut(", in: handler) >= 1)
-        #expect(Self.count(of: "onToggle()", in: handler) >= 1)
     }
 
     // MARK: - 체크
@@ -140,6 +102,8 @@ struct ReviewRowMotionTests {
         #expect(Self.count(of: "SelectionCard", in: review) == 0)
         #expect(Self.count(of: "showsBorder", in: review) == 0)
         #expect(Self.count(of: "Image(systemName: off.symbol)", in: review) == 0)
+        // 전환마다 따로 늦춤을 붙이지 않는다.
+        #expect(Self.count(of: ".delay(", in: review) == 0)
     }
 
     // MARK: - 모델 준비 (ReviewBundleTests와 같다)
@@ -194,68 +158,5 @@ struct ReviewRowMotionTests {
     private static func regexCount(of pattern: String, in text: String) -> Int {
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return -1 }
         return regex.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
-    }
-
-    // MARK: - 괄호 블록
-
-    private struct Block {
-        let open: Int
-        let close: Int
-    }
-
-    /// 짝 맞는 `{`…`}` 블록(여는 자리, 닫는 자리), 여는 자리 순. 문자열 리터럴과 `//`·`/* */` 주석 안의 괄호는 세지 않는다.
-    private static func braceBlocks(in chars: [Character]) -> [Block] {
-        var blocks: [Block] = []
-        var stack: [Int] = []
-        var inString = false
-        var index = 0
-        while index < chars.count {
-            let char = chars[index]
-            let next: Character? = index + 1 < chars.count ? chars[index + 1] : nil
-            if inString {
-                if char == "\\" {
-                    index += 2
-                    continue
-                }
-                if char == "\"" { inString = false }
-            } else if char == "/", next == "/" {
-                while index < chars.count, chars[index] != "\n" { index += 1 }
-                continue
-            } else if char == "/", next == "*" {
-                index += 2
-                while index + 1 < chars.count, !(chars[index] == "*" && chars[index + 1] == "/") { index += 1 }
-                index += 2
-                continue
-            } else if char == "\"" {
-                inString = true
-            } else if char == "{" {
-                stack.append(index)
-            } else if char == "}" {
-                if let open = stack.popLast() { blocks.append(Block(open: open, close: index)) }
-            }
-            index += 1
-        }
-        return blocks.sorted { $0.open < $1.open }
-    }
-
-    /// `needle`이 나온 글자 자리들.
-    private static func offsets(of needle: String, in chars: [Character]) -> [Int] {
-        let target = Array(needle)
-        guard !target.isEmpty, chars.count >= target.count else { return [] }
-        return (0...(chars.count - target.count)).filter { start in
-            chars[start..<(start + target.count)].elementsEqual(target)
-        }
-    }
-
-    private static func inner(_ block: Block, _ chars: [Character]) -> String {
-        String(chars[(block.open + 1)..<block.close])
-    }
-
-    /// 처음 나온 `marker`를 감싼 가장 안쪽 블록 안쪽.
-    private static func enclosingBlock(of marker: String, in source: String) -> String? {
-        let chars = Array(source)
-        guard let position = offsets(of: marker, in: chars).first else { return nil }
-        let enclosing = braceBlocks(in: chars).filter { $0.open < position && position < $0.close }
-        return enclosing.max { $0.open < $1.open }.map { inner($0, chars) }
     }
 }

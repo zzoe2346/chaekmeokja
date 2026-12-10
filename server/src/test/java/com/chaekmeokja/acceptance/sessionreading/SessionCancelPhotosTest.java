@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 사진이 있는 열린 세션의 취소(SEO-180). 사진·작업 행이 지워지고 원본 키가 {@code storage_deletions}에 들어간다.
+ * 사진이 있는 열린 세션의 취소. 사진·작업 행이 지워지고 원본 키가 {@code storage_deletions}에 들어간다.
  * <p>
  * 사진·작업 행과 {@code storage_deletions}는 읽는 API가 없어 {@link CancelRows}로 DB에서 본다. 이 클래스는 기본 설정
  * (파일 지우기 5분 주기)으로 돌아 줄이 곧바로 지워지지 않는다. 원본 키는 {@code photos/<photoId>.jpg}다.

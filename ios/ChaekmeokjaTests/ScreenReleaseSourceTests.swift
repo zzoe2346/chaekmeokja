@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// `-screen`과 가짜 데이터가 Release 빌드에 들어가지 않는지 소스로 본다(SEO-134).
+/// `-screen`과 가짜 데이터가 Release 빌드에 들어가지 않는지 소스로 본다.
 /// 실제 Release 바이너리 확인은 PR Verification의 `nm` 명령.
 @Suite
 struct ScreenReleaseSourceTests {

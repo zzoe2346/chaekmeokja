@@ -77,7 +77,7 @@ public class LibraryService {
 				todayReview(userId));
 	}
 
-	/** LIB-01. 문장의 책 제목은 book에서 붙인다(QA10-09) */
+	/** LIB-01. 문장의 책 제목은 book에서 붙인다 */
 	private List<RecentHighlightLine> recentHighlights(long userId) {
 		List<RecentHighlight> recent = highlights.recent(userId, policies.libraryRecentHighlightsLimit());
 		Map<Long, String> titles = books.titles(recent.stream().map(RecentHighlight::bookId).distinct().toList());

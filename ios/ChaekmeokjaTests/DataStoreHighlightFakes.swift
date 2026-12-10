@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// `DataStore` 테스트가 쓰는 가짜와 도우미(SEO-157).
+/// `DataStore` 테스트가 쓰는 가짜와 도우미.
 
 /// 문장 서버 가짜. `GET /highlights`, `GET /highlights/{id}`, `PATCH`, `DELETE`를 한 서버 상태로 답한다.
 ///

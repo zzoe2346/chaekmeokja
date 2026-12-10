@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SEO-235 오늘의 문장 푸시 제목을 앱 말에 맞춘다. 옛 제목("먹은 문장")이 아니라 "남긴 문장"이다.
+ * 오늘의 문장 푸시 제목을 앱 말에 맞춘다. 옛 제목("먹은 문장")이 아니라 "남긴 문장"이다.
  */
 class Seo235PushTitleTest extends ReminderPushTest {
 

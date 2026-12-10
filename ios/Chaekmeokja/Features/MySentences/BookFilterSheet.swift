@@ -15,7 +15,7 @@ struct BookFilterSheet: View {
                     ForEach(model.bookOptions) { option in
                         row(option)
                     }
-                    // 찾는 책이 하나도 없으면 한 줄(SEO-231).
+                    // 찾는 책이 하나도 없으면 한 줄.
                     if let empty = model.bookSearchEmptyText {
                         Text(empty)
                             .dsTextStyle(.body)
@@ -42,7 +42,7 @@ struct BookFilterSheet: View {
             Task { await model.selectBook(option.bookId) }
         } label: {
             HStack(spacing: DSSpacing.s3) {
-                // 책 줄 앞에 작은 표지. "모든 책"은 표지 없음(SEO-231).
+                // 책 줄 앞에 작은 표지. "모든 책"은 표지 없음.
                 if option.bookId != nil {
                     BookCover(.s, title: option.title, paletteIndex: option.paletteIndex, imageURL: option.coverURL)
                 }
