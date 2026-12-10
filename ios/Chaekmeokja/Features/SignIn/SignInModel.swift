@@ -1,5 +1,6 @@
 import APIClient
 import AuthenticationServices
+import DesignSystem
 import Observation
 
 /// S01 화면 모델. 로그인은 `AppModel`이 하고, 여기서는 오류 문구만 정한다.
@@ -20,14 +21,19 @@ final class SignInModel {
         defer { isSigningIn = false }
         do {
             try await appModel.signIn()
-            errorMessage = nil
+            showError(nil)
         } catch let error as ASAuthorizationError where error.code == .canceled {
-            errorMessage = nil
+            showError(nil)
         } catch APIError.network {
-            errorMessage = ErrorText.offline
+            showError(ErrorText.offline)
         } catch {
-            errorMessage = String(localized: .signInFailed)
+            showError(String(localized: .signInFailed))
         }
+    }
+
+    /// 실패 줄이 버튼 위에 흐려지며 들어오고 나간다.
+    private func showError(_ message: String?) {
+        DSMotion.perform { errorMessage = message }
     }
 
     #if DEBUG
@@ -44,11 +50,11 @@ final class SignInModel {
             defer { isSigningIn = false }
             do {
                 try await appModel.signInForDevelopment(name: name)
-                errorMessage = nil
+                showError(nil)
             } catch APIError.network {
-                errorMessage = "서버에 닿지 못했어요. Mac과 같은 와이파이인지 봐 주세요"
+                showError("서버에 닿지 못했어요. Mac과 같은 와이파이인지 봐 주세요")
             } catch {
-                errorMessage = "개발용 로그인이 꺼져 있어요. 서버 .env의 AUTH_DEV_LOGIN을 봐 주세요"
+                showError("개발용 로그인이 꺼져 있어요. 서버 .env의 AUTH_DEV_LOGIN을 봐 주세요")
             }
         }
     #endif

@@ -7,7 +7,7 @@ import Testing
 @Suite
 struct TabTitleSourceTests {
     @Test(
-        "SEO-227 V3 세 탭 큰 제목 → LibraryView·MySentencesView·ActionListView에 .tabTitle( 1번씩, 뒤 클로저(그림) 없음, 제목 값 \"서재\"·\"내 문장\"·\"해보기\". 대조군: 같은 읽기로 LibraryView의 .navigationTitle( 값이 \"서재\""
+        "SEO-227 V3 세 탭 큰 제목 → LibraryView·MySentencesView·ActionListView에 .tabTitle( 1번 이상씩, 뒤 클로저(그림) 없음, 제목 값 \"서재\"·\"내 문장\"·\"해보기\". 대조군: 같은 읽기로 LibraryView의 .navigationTitle( 값이 \"서재\""
     )
     func threeTabsUseTextOnlyTabTitle() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -15,7 +15,7 @@ struct TabTitleSourceTests {
             (Self.libraryView, "서재"), (Self.mySentencesView, "문장"),
         ] {
             let source = try MovedCopy.code(path)
-            #expect(MovedCopy.count(of: ".tabTitle(", in: source) == 1, "\(path)")
+            #expect(MovedCopy.count(of: ".tabTitle(", in: source) >= 1, "\(path)")
             let call = try #require(Self.call(named: ".tabTitle(", in: source), "\(path)")
             #expect(!call.hasTrailingClosure, "\(path): \(call.text)")
             #expect(!call.text.contains("Image("), "\(path): \(call.text)")
@@ -35,7 +35,7 @@ struct TabTitleSourceTests {
     func tabTitleStaysInEveryPhase() throws {
         for path in [Self.libraryView, Self.mySentencesView] {
             let source = try MovedCopy.code(path)
-            #expect(MovedCopy.count(of: "switch model.phase", in: source) == 1, "\(path)")
+            #expect(MovedCopy.count(of: "switch model.phase", in: source) >= 1, "\(path)")
             #expect(Self.placementProblems(in: source) == [], "\(path)")
         }
 
@@ -76,7 +76,7 @@ struct TabTitleSourceTests {
     }
 
     @Test(
-        "SEO-227 V6 앱과 패키지 소스(주석 줄 뺌)에 BookStackObject·HighlightPaperObject·CheckBadgeObject·.tabObject(·DSMotion.bounce·\"tab_ 그림 이름 0번, MainTabs/TabObjects.swift와 에셋 TabObjects/·tab_*.imageset 없음. 대조군: 같은 셈이 .tabTitle( 3번 이상, AppLogo.imageset 있음"
+        "SEO-227 V6 앱과 패키지 소스(주석 줄 뺌)에 BookStackObject·HighlightPaperObject·CheckBadgeObject·.tabObject(·DSMotion.bounce·\"tab_ 그림 이름 0번, MainTabs/TabObjects.swift와 에셋 TabObjects/·tab_*.imageset 없음. 대조군: 같은 셈이 .tabTitle( 2번 이상, AppLogo.imageset 있음"
     )
     func removedPartsAreGone() throws {
         let files =

@@ -118,6 +118,8 @@ struct LibraryView: View {
                     .background {
                         heroSurface.clipShape(.rect(cornerRadius: DSRadius.xl))
                     }
+                    // 책을 넘기면 바탕 색도 내용과 함께 바뀐다.
+                    .dsAnimation(value: model.heroBook?.id)
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
@@ -130,11 +132,13 @@ struct LibraryView: View {
                         Label(notice, systemImage: "info.circle")
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
+                            .transition(DSTransition.fade)
                     }
                     if let banner = model.offlineBanner {
                         Label(banner, systemImage: "wifi.slash")
                             .dsTextStyle(.note)
                             .foregroundStyle(DSColor.inkSecondary)
+                            .transition(DSTransition.fade)
                     }
                     ForEach(model.sections, id: \.self) { section in
                         switch section {
@@ -148,6 +152,8 @@ struct LibraryView: View {
                 .padding(.horizontal, DSSpacing.s4)
                 .padding(.top, DSSpacing.s5)
                 .padding(.bottom, DSSpacing.s8)
+                // 안내 줄이 생기거나 사라질 때 흐려지며 바뀐다.
+                .dsAnimation(value: appModel.libraryNotice)
             }
         }
         .refreshable {
@@ -191,6 +197,8 @@ struct LibraryView: View {
             ) {
                 model.openTodayReview()
             }
+            // 상세를 받아 울림·감상이 붙으면 카드가 부드럽게 늘어난다.
+            .dsAnimation(value: card)
             .task(id: card.text) { await model.loadTodayDetail() }
         }
     }

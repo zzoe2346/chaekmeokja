@@ -41,7 +41,6 @@ struct SettingsView: View {
 private struct SettingsContent: View {
     let model: SettingsModel
     @Environment(\.openHighlight) private var openRoute
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     var body: some View {
         switch model.phase {
@@ -213,19 +212,9 @@ private struct SettingsContent: View {
         } message: {
             Text(model.logoutBlockedMessage)
         }
-        .safeAreaInset(edge: .bottom) {
-            if let banner = model.banner {
-                DSToast(banner)
-                    .onTapGesture { model.dismissBanner() }
-                    .task(id: banner) {
-                        // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
-                        AccessibilityNotification.Announcement(banner).post()
-                        guard !voiceOverEnabled else { return }
-                        try? await Task.sleep(for: .seconds(4))
-                        model.dismissBanner()
-                    }
-            }
-        }
+        // 실패 띠는 다른 화면과 같은 `.dsToast`로 아래에서 올라오고 내려간다.
+        // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
+        .dsToast(model.banner) { model.dismissBanner() }
     }
 }
 

@@ -141,7 +141,8 @@ private struct BookDetailContent: View {
             LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
         case .loaded:
             loaded
-                .dsBottomBar { startReadingBar }
+                // 시작 실패 줄이 생기면 바가 늘어나며 바뀐다.
+                .dsBottomBar(animating: model.startReadingError) { startReadingBar }
         }
     }
 
@@ -172,6 +173,7 @@ private struct BookDetailContent: View {
             if let error = model.deleteError ?? model.statusError {
                 DSInlineError(error)
                     .listRowBackground(Color.clear)
+                    .transition(DSTransition.fade)
             }
             header
                 .listRowBackground(Color.clear)

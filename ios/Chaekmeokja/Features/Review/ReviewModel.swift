@@ -132,9 +132,16 @@ struct ReviewPageRow: Identifiable, Equatable {
 @Observable
 final class ReviewModel {
     private(set) var loadState: ReviewLoadState = .loading
+    /// 화면이 그리는 불러오기 상태. 서랍에서 책을 정해 열어 바로 마치는 동안은 불러오는 중으로 두어,
+    /// 고르기 화면을 잠깐 보였다가 결산으로 넘어가지 않게 한다(움직임 한 번).
+    var shownLoadState: ReviewLoadState {
+        waitsForChosenComplete ? .loading : loadState
+    }
     /// 넘겨 볼 사진: 서버 사진 중 `registered`를 뺀 것, `shotOrder` 순.
     private(set) var photos: [ReviewPhoto] = []
     private(set) var index = 0
+    /// 마지막 넘김이 다음 쪽이었는지. 사진 카드가 그 쪽에서 들어온다.
+    private(set) var movedForward = true
     private(set) var progress: ReviewProgress?
     private(set) var message: String?
     /// 원본 보기에서 쪽수 저장이 실패했을 때 그 시트 안에 보이는 문구. 뒤 화면의 `message`와 따로 둔다.
@@ -234,6 +241,10 @@ final class ReviewModel {
     var showsScanCloseConfirm = false
     /// 서랍에서 책을 정한 뒤 바로 마치기를 이미 해 봤다. 실패하면 화면에 머물고 다시 하지 않는다.
     private var triedChosenComplete = false
+    /// 서랍에서 책을 정해 열었고, 바로 마칠지 아직 모른다.
+    private(set) var waitsForChosenComplete = false
+    /// 마치기가 결산으로 보냈다.
+    private var didRouteToSummary = false
 
     init(
         sessionId: String,
@@ -260,6 +271,7 @@ final class ReviewModel {
         onKeptInDrawer: @escaping @MainActor (_ sessionId: String) -> Void = { _ in }
     ) {
         self.scanMode = scanMode
+        waitsForChosenComplete = scanMode == .drawerBookChosen
         self.onKeptInDrawer = onKeptInDrawer
         self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
@@ -502,14 +514,19 @@ final class ReviewModel {
     /// 서랍에서 책을 정해 열었다. 서랍에 넣을 때 고른 문장이 있으면 한 번 바로 마친다(결산으로).
     /// 고른 문장이 없는 묶음(문장 고르기 전에 넣은 묶음)은 여기서 고른다.
     private func completeChosenDrawerIfPicked() async {
-        guard scanMode == .drawerBookChosen, !triedChosenComplete, canComplete else { return }
+        guard waitsForChosenComplete else { return }
         let picked = photos.contains { photo in
             guard let draft = photo.draft else { return false }
             return !draft.selections.isEmpty || !draft.manualTexts.isEmpty
         }
-        guard picked else { return }
-        triedChosenComplete = true
-        await complete()
+        if !triedChosenComplete, canComplete, picked {
+            triedChosenComplete = true
+            await complete()
+            // 결산으로 갔으면 이 화면은 흐려지며 사라진다. 고르기 화면을 다시 그리지 않는다.
+            if didRouteToSummary { return }
+        }
+        // 고른 문장이 없거나(고르기 전에 넣은 묶음) 마치지 못했다. 고르기 화면을 보인다.
+        DSMotion.perform { waitsForChosenComplete = false }
     }
 
     func retry() async {
@@ -731,7 +748,11 @@ final class ReviewModel {
     private func move(to target: Int) {
         guard photos.indices.contains(target), target != index else { return }
         leaveCurrent()
-        index = target
+        // 사진 카드와 문장이 넘긴 쪽에서 들어온다(DSMotion "되짚어 보기 사진 넘김").
+        DSMotion.perform(DSMotion.gentle) {
+            movedForward = target > index
+            index = target
+        }
         markCurrentSeen()
     }
 
@@ -1157,6 +1178,7 @@ final class ReviewModel {
             message = nil
             // 고르면서 남긴 울림을 방금 확정한 문장에 저장하고 바로 다음 단계로 간다.
             await saveLevels(highlightIds: completion.highlightIds)
+            didRouteToSummary = true
             onRoute(.summary(sessionId: sessionId))
         } catch APIError.network {
             message = ErrorText.offline

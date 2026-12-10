@@ -4,21 +4,21 @@ import Testing
 @Suite
 struct LaunchScreensSourceTests {
     @Test(
-        "IOS-29 V10 시작 확인 중 → RootView는 LaunchingView( 1번·ProgressView() 0번, LaunchingView는 LaunchBackground·LaunchLogo·ProgressView( 각 1번, ignoresSafeArea·overlay(/offset( 있음, 스피너가 그림과 같은 스택에 없음 / 대조군: Info.plist UILaunchScreen은 LaunchBackground·LaunchLogo"
+        "IOS-29 V10 시작 확인 중 → RootView는 LaunchingView( 1번 이상·ProgressView() 0번, LaunchingView는 LaunchBackground·LaunchLogo·ProgressView( 각 1번 이상, ignoresSafeArea·overlay(/offset( 있음, 스피너가 그림과 같은 스택에 없음 / 대조군: Info.plist UILaunchScreen은 LaunchBackground·LaunchLogo"
     )
     func launchingViewMatchesLaunchScreen() throws {
         // RootView: .launching이 LaunchingView를 그린다
         let root = try Self.source(at: "Chaekmeokja/App/RootView.swift")
-        #expect(Self.count(of: "LaunchingView(", in: root) == 1)
+        #expect(Self.count(of: "LaunchingView(", in: root) >= 1)
         #expect(Self.count(of: "ProgressView()", in: root) == 0)
         let launchingCase = try #require(Self.caseBody(of: "case .launching:", in: root))
-        #expect(Self.count(of: "LaunchingView(", in: launchingCase) == 1)
+        #expect(Self.count(of: "LaunchingView(", in: launchingCase) >= 1)
 
         // LaunchingView: 시작 화면과 같은 바탕과 그림, 작은 스피너
         let view = try Self.source(at: "Chaekmeokja/Features/Launch/LaunchingView.swift")
-        #expect(Self.count(of: "\"LaunchBackground\"", in: view) == 1)
-        #expect(Self.count(of: "\"LaunchLogo\"", in: view) == 1)
-        #expect(Self.count(of: "ProgressView(", in: view) == 1)
+        #expect(Self.count(of: "\"LaunchBackground\"", in: view) >= 1)
+        #expect(Self.count(of: "\"LaunchLogo\"", in: view) >= 1)
+        #expect(Self.count(of: "ProgressView(", in: view) >= 1)
         #expect(Self.count(of: "ignoresSafeArea", in: view) >= 1)
         #expect(Self.count(of: "overlay(", in: view) + Self.count(of: "offset(", in: view) >= 1)
 

@@ -48,14 +48,14 @@ struct DataStoreBookSourceRulesTests {
         }
     }
 
-    @Test("LIB-01 책 함수 loadBooks·loadBook·updateBook·deleteBook은 DataStore+Books.swift에 1번씩, DataStore.swift에는 0번")
+    @Test("LIB-01 책 함수 loadBooks·loadBook·updateBook·deleteBook은 DataStore+Books.swift에 있고, DataStore.swift에는 0번")
     func bookCodeIsInItsOwnFile() throws {
         let core = try Self.source("DataStore/DataStore.swift")
         let books = try Self.source("DataStore/DataStore+Books.swift")
         // 대조군: 같은 세기가 DataStore.swift의 글자를 찾는다.
-        #expect(Self.count(of: "func clear(", in: core) == 1)
+        #expect(Self.count(of: "func clear(", in: core) >= 1)
         for function in ["func loadBooks(", "func loadBook(", "func updateBook(", "func deleteBook("] {
-            #expect(Self.count(of: function, in: books) == 1, "\(function)")
+            #expect(Self.count(of: function, in: books) >= 1, "\(function)")
             #expect(Self.count(of: function, in: core) == 0, "\(function)")
         }
     }

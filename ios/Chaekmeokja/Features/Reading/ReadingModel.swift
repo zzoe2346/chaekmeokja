@@ -130,8 +130,11 @@ final class ReadingModel {
     private func loadBookIfMissing() async {
         guard bookTitle == nil, let bookId = session?.bookId else { return }
         guard let book = try? await store.loadBook(id: bookId) else { return }
-        bookTitle = book.title
-        bookCoverURL = book.coverUrl
+        // 늦게 온 제목과 표지가 툭 튀어나오지 않게 한 번에 흐려지며 들어온다.
+        DSMotion.perform {
+            bookTitle = book.title
+            bookCoverURL = book.coverUrl
+        }
     }
 
     /// 촬영 확정 뒤(사진이 업로드 큐에 들어감). 서버를 다시 묻지 않고 앱에서 한 장 더한다.

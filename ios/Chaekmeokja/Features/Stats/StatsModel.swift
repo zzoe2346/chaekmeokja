@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Foundation
 import Observation
 
@@ -63,7 +64,8 @@ final class StatsModel {
 
     private func switchTo(_ target: String) async {
         month = target
-        isSwitching = true
+        // 누르는 순간 보던 달이 흐려지는 것도 움직인다. 돌아올 때는 아래 fetch가 같이 움직인다.
+        DSMotion.perform(DSMotion.press) { isSwitching = true }
         await fetch(target)
     }
 
@@ -73,17 +75,23 @@ final class StatsModel {
         do {
             let received = try await api.monthlyStats(month: target)
             guard number == requestNumber else { return }
-            stats = received
-            month = received.month
-            phase = .loaded
+            // 받은 기록, 단계, 달 옮기기 반투명이 한 번에 움직인다.
+            DSMotion.perform {
+                stats = received
+                month = received.month
+                phase = .loaded
+                isSwitching = false
+            }
         } catch {
             guard number == requestNumber else { return }
             // 소리 없이 다시 받다 실패하면 보던 기록을 둔다. 처음이나 달을 옮기다 실패하면 다시 해 보기를 보인다.
-            if stats == nil || isSwitching {
-                phase = .failed
+            DSMotion.perform {
+                if stats == nil || isSwitching {
+                    phase = .failed
+                }
+                isSwitching = false
             }
         }
-        isSwitching = false
     }
 
     // MARK: - 화면에 그릴 값

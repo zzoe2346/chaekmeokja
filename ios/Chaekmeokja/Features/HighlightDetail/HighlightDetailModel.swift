@@ -454,23 +454,26 @@ final class HighlightDetailModel {
         let (detailResult, similarResult) = await (detailFetch, similarFetch)
         // 늦게 온 앞 응답이 새 결과를 덮지 않게 한다.
         guard number == loadNumber else { return }
-        switch detailResult {
-        case .success:
-            showsDetail = true
-            similarItems = (try? similarResult.get()) ?? []
-            loadPhase = .loaded
-        case .failure(APIError.server(status: 404, _, _)):
-            showsDetail = false
-            similarItems = []
-            loadPhase = .deleted
-        case .failure:
-            if !showsLoading, detail != nil {
+        // 다시 받아 연관 있는 문장이 생기거나 바뀌어도 흐려지며 바뀐다.
+        DSMotion.perform {
+            switch detailResult {
+            case .success:
+                showsDetail = true
+                similarItems = (try? similarResult.get()) ?? []
                 loadPhase = .loaded
-                return
+            case .failure(APIError.server(status: 404, _, _)):
+                showsDetail = false
+                similarItems = []
+                loadPhase = .deleted
+            case .failure:
+                if !showsLoading, detail != nil {
+                    loadPhase = .loaded
+                    return
+                }
+                showsDetail = false
+                similarItems = []
+                loadPhase = .failed
             }
-            showsDetail = false
-            similarItems = []
-            loadPhase = .failed
         }
     }
 }

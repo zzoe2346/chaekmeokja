@@ -18,7 +18,13 @@ struct PhotoThumbnail: View {
         }
         .frame(width: 40, height: 52)
         .clipShape(.rect(cornerRadius: DSRadius.sm))
+        // 사진이 오면 표지(`BookCover`)처럼 흐려지며 바뀐다.
+        .dsAnimation(value: isLoaded)
         .accessibilityHidden(true)
+    }
+
+    private var isLoaded: Bool {
+        if case .loaded = state { true } else { false }
     }
 }
 
@@ -31,6 +37,8 @@ struct PhotoViewer: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // 받는 중에서 사진·실패로 바뀔 때 흐려지며 바뀐다.
+                .dsPhaseTransition(model.photoState)
                 .background(DSColor.camera)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

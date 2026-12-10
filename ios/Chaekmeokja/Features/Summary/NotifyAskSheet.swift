@@ -54,6 +54,7 @@ struct NotifyAskBody: View {
                         time: Binding(get: { model.notifyTime }, set: { model.pickNotifyTime($0) }),
                         minuteOptions: model.notifyMinuteOptions
                     )
+                    .transition(DSTransition.reveal)
                 }
             }
             .background(DSColor.bg, in: .rect(cornerRadius: DSRadius.md))

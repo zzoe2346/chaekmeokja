@@ -197,9 +197,12 @@ final class LibraryModel {
         switch result {
         case .success(let fresh):
             store.putLibrary(fresh, number: storeNumber)
-            shelf = Shelf(fresh)
-            isOffline = false
-            phase = .loaded
+            // 조용히 다시 받아 칸이 생기거나 사라져도 흐려지며 바뀐다.
+            DSMotion.perform {
+                shelf = Shelf(fresh)
+                isOffline = false
+                phase = .loaded
+            }
             if !userID.isEmpty, isSignedIn() {
                 cache.save(fresh, userID: userID)
             }
@@ -210,15 +213,18 @@ final class LibraryModel {
             }
         case .failure(APIError.network):
             // 파일 값은 가장 오래된 요청이다. `DataStore`에 서버 응답이 이미 있으면 그것을 덮지 않는다.
-            if shelf == nil, !userID.isEmpty, let cached = cache.load(userID: userID) {
-                store.fillLibraryFromCache(cached)
-                shelf = Shelf(cached)
+            let cached = shelf == nil && !userID.isEmpty ? cache.load(userID: userID) : nil
+            if let cached { store.fillLibraryFromCache(cached) }
+            DSMotion.perform {
+                if let cached { shelf = Shelf(cached) }
+                isOffline = shelf != nil
+                phase = shelf == nil ? .failed : .loaded
             }
-            isOffline = shelf != nil
-            phase = shelf == nil ? .failed : .loaded
         case .failure:
-            isOffline = false
-            phase = shelf == nil ? .failed : .loaded
+            DSMotion.perform {
+                isOffline = false
+                phase = shelf == nil ? .failed : .loaded
+            }
         }
     }
 

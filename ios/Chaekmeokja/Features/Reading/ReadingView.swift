@@ -48,8 +48,12 @@ struct ReadingView: View {
             Spacer()
         }
         .padding(DSSpacing.s4)
-        // 찍기와 독서 끝은 아래 버튼 자리(`DSBottomBar`)에 둔다.
-        .dsBottomBar { bottom }
+        // 세션을 받으면 표지, 제목, 사진 수가 흐려지며 채워진다. 첫 사진 팁도 흐려지며 나타나고 사라진다.
+        .dsAnimation(value: model.session != nil)
+        .dsAnimation(value: model.photoCountText)
+        .dsAnimation(value: model.showsFirstPhotoTip)
+        // 찍기와 독서 끝은 아래 버튼 자리(`DSBottomBar`)에 둔다. 오류 줄이 나타나고 사라질 때 막대가 움직인다.
+        .dsBottomBar(animating: BarState(model)) { bottom }
         // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다. 크로스페이드 때 이음새가 보이지 않게.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DSColor.bg)
@@ -184,4 +188,18 @@ struct ReadingView: View {
 private struct CapturePresentation: Identifiable {
     let model: CaptureModel
     var id: ObjectIdentifier { ObjectIdentifier(model) }
+}
+
+/// 아래 막대에 무엇이 보이는지. 바뀌면 막대가 흐려지며 다시 그린다.
+private struct BarState: Equatable {
+    let message: String?
+    let cancelError: String?
+    let hasSession: Bool
+
+    @MainActor
+    init(_ model: ReadingModel) {
+        message = model.message
+        cancelError = model.cancelErrorMessage
+        hasSession = model.session != nil
+    }
 }

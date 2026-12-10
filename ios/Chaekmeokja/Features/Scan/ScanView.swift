@@ -34,6 +34,9 @@ struct ScanView: View {
                     .tint(DSColor.onCamera)
             }
         }
+        // 카메라 → 저장 중 → 실패 안내가 같은 화면 안 단계라 흐려지며 바꾼다.
+        .dsPhaseTransition(model.capture == nil, model.isSaving)
+        .dsAnimation(value: model.message)
         .task { await model.loadStrip() }
     }
 }

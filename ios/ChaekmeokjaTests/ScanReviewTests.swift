@@ -136,7 +136,7 @@ struct ScanReviewTests {
     }
 
     @Test(
-        "서랍에서 책을 정해 연 묶음, 임시 저장에 고른 문장 [3,4] → 열자마자 마치기 1번 뒤 결산. 대조군: 임시 저장이 없으면(고르기 전에 넣은 묶음) 마치지 않고 고르기 화면에 머문다"
+        "서랍에서 책을 정해 연 묶음, 임시 저장에 고른 문장 [3,4] → 고르기 화면을 그리지 않고(불러오는 중) 마치기 1번 뒤 결산. 대조군: 임시 저장이 없으면(고르기 전에 넣은 묶음) 마치지 않고 고르기 화면에 머문다"
     )
     func chosenDrawerCompletesOnOpen() async throws {
         let directory = UploadQueueDirectory()
@@ -148,6 +148,7 @@ struct ScanReviewTests {
         await chosen.model.onAppear()
         #expect(chosen.saveAPI.completeCalls.map(\.sessionId) == ["se_1"])
         #expect(chosen.routes.routes == [.summary(sessionId: "se_1")])
+        #expect(chosen.model.shownLoadState == .loading)
 
         let emptyDirectory = UploadQueueDirectory()
         defer { emptyDirectory.tearDown() }
@@ -156,6 +157,7 @@ struct ScanReviewTests {
         #expect(unpicked.saveAPI.completeCalls.isEmpty)
         #expect(unpicked.routes.routes.isEmpty)
         #expect(unpicked.model.photos.map(\.photoId) == ["ph_1"])
+        #expect(unpicked.model.shownLoadState == .loaded)
     }
 
     @Test(

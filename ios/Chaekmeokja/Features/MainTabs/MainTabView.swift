@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 탭 4개. 홈은 `LibraryView`, 서재는 `ShelfView`, 문장은 `MySentencesView`, 기록은 `StatsView`.
@@ -26,6 +27,8 @@ struct MainTabView: View {
                 Color.clear
             }
         }
+        // 세션 화면이 닫힌 뒤 탭 화면 아래에 잠깐 뜨는 띠(서랍에 넣었어요).
+        .dsToast(appModel.toast) { appModel.toast = nil }
         .fullScreenCover(item: scanBinding, onDismiss: { appModel.scanDidDismiss() }) { scan in
             ScanView(model: scan)
         }

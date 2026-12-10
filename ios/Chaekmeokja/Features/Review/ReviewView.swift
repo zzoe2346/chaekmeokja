@@ -24,7 +24,7 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             content
-                .dsPhaseTransition(model.loadState)
+                .dsPhaseTransition(model.shownLoadState)
                 // 세션 화면 네 단계(S05, S08, S10, S11)가 같은 배경을 쓴다.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(DSColor.bg)
@@ -35,19 +35,22 @@ struct ReviewView: View {
                         Button(role: .close) { Task { await model.closeReview() } }
                             .accessibilityLabel(String(localized: .reviewClose))
                             .disabled(model.isSaving || model.isCompleting)
+                            // 스캔의 "남기고 닫을까요?"는 누른 ✕에서 펼쳐진다(다른 확인창과 같다).
+                            .confirmationDialog(
+                                String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
+                                titleVisibility: .visible
+                            ) {
+                                Button(String(localized: .reviewScanCloseConfirm)) {
+                                    Task { await model.confirmScanClose() }
+                                }
+                                Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
+                            } message: {
+                                Text(.reviewScanCloseMessage)
+                            }
                     }
                 }
         }
         .interactiveDismissDisabled()
-        .confirmationDialog(
-            String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
-            Button(String(localized: .reviewScanCloseConfirm)) { Task { await model.confirmScanClose() } }
-        } message: {
-            Text(.reviewScanCloseMessage)
-        }
         .task { await model.onAppear() }
         .task {
             // pollAfterMs 간격 다시 부르기. 모델이 시각을 보고 고른다.
@@ -82,6 +85,16 @@ struct ReviewView: View {
 
     @ViewBuilder
     private var content: some View {
+        if model.waitsForChosenComplete {
+            // 서랍에서 책을 정해 열어 바로 마치는 동안. 고르기 화면을 거치지 않고 결산으로 간다.
+            DSLoadingState()
+        } else {
+            loadedContent
+        }
+    }
+
+    @ViewBuilder
+    private var loadedContent: some View {
         switch model.loadState {
         case .loading:
             DSLoadingState()
@@ -114,7 +127,13 @@ struct ReviewView: View {
                     VStack(alignment: .leading, spacing: DSSpacing.s4) {
                         photoContent(photo)
                     }
+                    // 읽는 중 → 문장, 다시 찍은 사진 등록처럼 같은 사진의 상태가 바뀌면 흐려지며 바꾼다.
+                    .dsAnimation(value: photo.status)
+                    .dsAnimation(value: model.isReplacing(photoId: photo.photoId))
                     .padding(DSSpacing.s4)
+                    // 다른 사진으로 넘기면 넘긴 쪽에서 들어온다.
+                    .id(photo.photoId)
+                    .transition(DSTransition.page(forward: model.movedForward))
                 }
             }
             .gesture(
@@ -124,7 +143,11 @@ struct ReviewView: View {
             )
             .accessibilityAction(named: Text(.reviewPreviousPhoto)) { Task { await model.previous() } }
             // 이전·다음(마치기)은 아래 버튼 자리(`DSBottomBar`)에 둔다. 버튼 글이 바뀌면 같이 움직인다.
-            .dsBottomBar(animating: BarState(next: model.nextButtonText, unreadable: model.showsUnreadableBar)) {
+            .dsBottomBar(
+                animating: BarState(
+                    next: model.nextButtonText, unreadable: model.showsUnreadableBar, message: model.message,
+                    closeWithoutSaving: model.showsCloseWithoutSaving)
+            ) {
                 bottom
             }
         }
@@ -687,6 +710,9 @@ struct ReviewView: View {
 private struct BarState: Equatable {
     let next: String
     let unreadable: Bool
+    /// 실패 한 줄과 "저장하지 않고 닫기"도 막대 안에서 흐려지며 나타난다.
+    let message: String?
+    let closeWithoutSaving: Bool
 }
 
 /// 기기 사진이 있으면 그것, 없으면 원본을 받아 쓴다.
@@ -702,6 +728,8 @@ private struct ReviewThumbnail: View {
                 Image(uiImage: image).resizable().scaledToFill()
             }
         }
+        // 회색 칸에서 사진으로 흐려지며 바꾼다(`BookCover`와 같다).
+        .dsAnimation(value: image != nil)
         .task(id: "\(photoId)-\(model.isReplacing(photoId: photoId))") {
             // 원본을 그대로 풀지 않고 작게 줄여 푼다(메모리). 다시 찍은 사진이 있으면 그것.
             var url = model.replacementImageURL(photoId: photoId)
@@ -763,7 +791,7 @@ private struct ReviewOriginalViewer: View {
                 .background(DSColor.camera)
                 .onTapGesture { isEditingPage = false }
                 // 쪽수 고치기는 아래 버튼 자리(`DSBottomBar`)에 둔다.
-                .dsBottomBar { pageBar }
+                .dsBottomBar(animating: model.pageSaveError) { pageBar }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }
@@ -852,6 +880,8 @@ private struct ManualInputSheet: View {
                     .padding(DSSpacing.s2)
                     .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
             }
+            // 원본이 늦게 오면 흐려지며 나타나고 입력칸은 밀려 내려간다.
+            .dsAnimation(value: image != nil)
             .padding(DSSpacing.s4)
             .navigationTitle(
                 editingIndex == nil ? String(localized: .reviewTagManual) : String(localized: .reviewEditTitle)

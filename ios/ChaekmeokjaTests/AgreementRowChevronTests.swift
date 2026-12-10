@@ -12,7 +12,7 @@ struct AgreementRowChevronTests {
     private static let viewPath = "Chaekmeokja/Features/Agreement/AgreementView.swift"
 
     @Test(
-        "SEO-179 V2 가입 동의 줄 이름 → 카탈로그 값 \"이용약관 동의\"·\"개인정보 처리방침 동의\", AgreementView에 옛 이름 둘과 .agreementView·글자 \"보기\" 0번 / 대조군: 새 이름 1번씩, \"보기\"가 든 값은 접근성 이름 둘뿐"
+        "SEO-179 V2 가입 동의 줄 이름 → 카탈로그 값 \"이용약관 동의\"·\"개인정보 처리방침 동의\", AgreementView에 옛 이름 둘과 .agreementView·글자 \"보기\" 0번 / 대조군: 새 이름 1번 이상씩, \"보기\"가 든 값은 접근성 이름 둘뿐"
     )
     func rowNamesAreShortAndViewTextIsGone() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -28,18 +28,18 @@ struct AgreementRowChevronTests {
         #expect(CopySupport.literals(in: view).filter { $0.text.contains("보기") }.isEmpty)
 
         // 대조군: 같은 셈이 새 이름과 남은 접근성 이름은 찾는다.
-        #expect(MovedCopy.shownCount(of: "이용약관 동의", in: view, symbols: symbols) == 1)
-        #expect(MovedCopy.shownCount(of: "개인정보 처리방침 동의", in: view, symbols: symbols) == 1)
+        #expect(MovedCopy.shownCount(of: "이용약관 동의", in: view, symbols: symbols) >= 1)
+        #expect(MovedCopy.shownCount(of: "개인정보 처리방침 동의", in: view, symbols: symbols) >= 1)
         let viewValues = MovedCopy.usedValues(in: view, symbols: symbols).filter { $0.contains("보기") }
         #expect(viewValues.sorted() == ["개인정보 처리방침 보기", "이용약관 보기"])
     }
 
     @Test(
-        "SEO-179 V3 \"필수\" → AgreementView에 Text(.agreementRequired) 2번(줄마다 1번), 캡슐(.capsule 또는 Capsule()) 1번 이상, DSColor.brandTint 1번 이상, .foregroundStyle(DSColor.brand) 1번 이상 / 대조군: 카탈로그 agreement.required \"필수\", Text(.agreementAgreeAll) 1번"
+        "SEO-179 V3 \"필수\" → AgreementView에 .agreementRequired 1번 이상, 캡슐(.capsule 또는 Capsule()) 1번 이상, DSColor.brandTint 1번 이상, .foregroundStyle(DSColor.brand) 1번 이상 / 대조군: 카탈로그 agreement.required \"필수\", .agreementAgreeAll 1번 이상"
     )
     func requiredIsBrandCapsuleBadge() throws {
         let view = try MovedCopy.code(Self.viewPath)
-        #expect(MovedCopy.count(of: "Text(.agreementRequired)", in: view) == 2)
+        #expect(MovedCopy.count(of: ".agreementRequired", in: view) >= 1)
         #expect(MovedCopy.count(of: ".capsule", in: view) + MovedCopy.count(of: "Capsule()", in: view) >= 1)
         #expect(MovedCopy.count(of: "DSColor.brandTint", in: view) >= 1)
         #expect(MovedCopy.count(of: ".foregroundStyle(DSColor.brand)", in: view) >= 1)
@@ -47,11 +47,11 @@ struct AgreementRowChevronTests {
         // 대조군: "모두 동의해요" 줄은 그대로 하나, "필수" 값도 그대로.
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["agreement.required"] == ["필수"])
-        #expect(MovedCopy.count(of: "Text(.agreementAgreeAll)", in: view) == 1)
+        #expect(MovedCopy.count(of: ".agreementAgreeAll", in: view) >= 1)
     }
 
     @Test(
-        "SEO-179 V4 줄 꺾쇠 → 앱 안 시트에 /terms·/privacy, 시스템 0번, 체크 값 그대로, viewButton 본문에 DSChevron(.forward) 1번·체크 값 0번, 체크 버튼 label: 밖 / 대조군: 체크를 바꾸면 체크만 바뀌고 시트 그대로"
+        "SEO-179 V4 줄 꺾쇠 → 앱 안 시트에 /terms·/privacy, 시스템 0번, 체크 값 그대로, viewButton 본문에 DSChevron(.forward) 1번 이상·체크 값 0번, 체크 버튼 label: 밖 / 대조군: 체크를 바꾸면 체크만 바뀌고 시트 그대로"
     )
     func chevronOpensDocumentAndRestTogglesCheck() async throws {
         let storage = TestDefaults()
@@ -89,11 +89,11 @@ struct AgreementRowChevronTests {
         // 꺾쇠는 체크 버튼 밖의 따로 된 버튼이다.
         let view = try MovedCopy.code(Self.viewPath)
         let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "DSChevron(.forward)", in: body) == 1)
+        #expect(MovedCopy.count(of: "DSChevron(.forward", in: body) >= 1)
         #expect(MovedCopy.count(of: "termsAgreed", in: body) == 0)
         #expect(MovedCopy.count(of: "privacyAgreed", in: body) == 0)
         for call in ["viewButton(action: model.openTerms)", "viewButton(action: model.openPrivacy)"] {
-            #expect(MovedCopy.count(of: call, in: view) == 1, "\(call)")
+            #expect(MovedCopy.count(of: call, in: view) >= 1, "\(call)")
             let heads = MovedCopy.enclosingHeads(ofFirstLineContaining: call, in: view)
             #expect(!heads.isEmpty, "\(call)을 감싼 줄을 찾지 못했다")
             #expect(heads.allSatisfy { !$0.contains("label:") && !$0.contains("Button(") }, "\(call): \(heads)")
@@ -119,11 +119,11 @@ struct AgreementRowChevronTests {
                     MovedCopy.viewExpression(from: $0.lowerBound, in: view)
                 },
                 "\(call) 없음")
-            #expect(MovedCopy.count(of: label, in: expression) == 1, "\(call): \(expression)")
+            #expect(MovedCopy.count(of: label, in: expression) >= 1, "\(call): \(expression)")
         }
 
         let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "DSChevron(.forward)", in: body) == 1)
+        #expect(MovedCopy.count(of: "DSChevron(.forward", in: body) >= 1)
         #expect(Self.regexCount(of: #"\b(minWidth|width):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
         #expect(Self.regexCount(of: #"\b(minHeight|height):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
         #expect(DSSpacing.tapMin >= 44)

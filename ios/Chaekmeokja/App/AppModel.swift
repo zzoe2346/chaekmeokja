@@ -18,6 +18,8 @@ final class AppModel {
     private(set) var presentedSession: SessionRoute?
     /// 세션 화면을 닫으며 서재에 띄울 문구(독서 끝 404 "독서를 찾지 못했어요"). 서재가 보이면 지운다.
     private(set) var libraryNotice: String?
+    /// 탭 화면 아래에 잠깐 띄우는 띠(서랍에 넣었어요). 닫히면 nil.
+    var toast: String?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -403,7 +405,8 @@ final class AppModel {
     /// 서랍 묶음의 문장 고르기를 마쳤다. 세션 화면을 닫고 서랍을 다시 받는다.
     func keptInDrawer(sessionId: String) {
         scanReviewModes[sessionId] = nil
-        closeSession(notice: String(localized: .scanKeptInDrawer))
+        closeSession(notice: nil)
+        toast = String(localized: .scanKeptInDrawer)
         Task { await drawer.didDefer(sessionId: sessionId) }
     }
 

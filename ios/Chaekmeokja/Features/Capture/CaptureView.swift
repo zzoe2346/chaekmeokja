@@ -36,8 +36,7 @@ struct CaptureView: View {
                     DSLoadingState()
                         .tint(DSColor.onCamera)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    scanStrip
-                    bottomBar
+                    bottomControls
                 }
             } else if model.isPreviewing {
                 // 카메라 앱처럼 위아래 검은 띠에 조작을 모으고, 미리 보기는 가운데에 둔다.
@@ -48,16 +47,17 @@ struct CaptureView: View {
                     CameraPreview(session: camera.session, quad: documentQuad)
                         .clipped()
                         .overlay {
-                            if model.card == .thumbnail { capturedPhoto }
+                            if model.card == .thumbnail { capturedPhoto.transition(DSTransition.fade) }
                         }
                         .overlay(alignment: .bottom) { previewOverlay }
                     if model.card == .thumbnail {
-                        confirmSheet
+                        confirmSheet.transition(DSTransition.rise)
                     } else {
-                        scanStrip
-                        bottomBar
+                        bottomControls.transition(DSTransition.fade)
                     }
                 }
+                // 확인 카드는 아래에서 올라오고, 찍은 사진은 흐려지며 덮인다.
+                .dsAnimation(value: model.card)
             }
         }
         .task {
@@ -215,16 +215,22 @@ struct CaptureView: View {
                     onSecondary: { _ in Task { await model.useAnyway() } }
                 )
                 .padding(.horizontal, DSSpacing.s4)
+                .transition(DSTransition.rise)
             }
         }
         .padding(.bottom, DSSpacing.s3)
+        // 안내 문구(페이지 찾음, 실패)가 바뀔 때 흐려지며 바꾼다.
+        .dsAnimation(DSMotion.fade, value: model.message)
+        .dsAnimation(DSMotion.fade, value: documentQuad == nil)
     }
 
-    /// 스캔의 넣을 곳 띠. 셔터 바로 위.
-    @ViewBuilder
-    private var scanStrip: some View {
-        if let scan {
-            ScanTargetStrip(model: scan)
+    /// 아래 조작 한 덩어리: 스캔이면 넣을 곳 띠, 그 아래 셔터. 확인 카드와 바뀔 때 함께 흐려진다.
+    private var bottomControls: some View {
+        VStack(spacing: 0) {
+            if let scan {
+                ScanTargetStrip(model: scan)
+            }
+            bottomBar
         }
     }
 

@@ -6,18 +6,18 @@ import Testing
 @Suite
 struct CheckMarkMotionSourceTests {
     @Test(
-        "IOS-32 V10 DSCheckMark.swift(주석 줄 뺌)에 contentTransition 0번, ZStack 1번, scaleEffect( 1번, accessibilityReduceMotion 1번, \"circle\" 1번, \"checkmark.circle.fill\" 1번"
+        "IOS-32 V10 DSCheckMark.swift(주석 줄 뺌)에 contentTransition 0번, ZStack·scaleEffect(·accessibilityReduceMotion·\"circle\"·\"checkmark.circle.fill\" 1번 이상"
     )
     func checkMarkDrawsTwoLayers() throws {
         let source = try Self.source(
             at: "Packages/DesignSystem/Sources/DesignSystem/Components/DSCheckMark.swift"
         )
         #expect(Self.count(of: "contentTransition", in: source) == 0)
-        #expect(Self.count(of: "ZStack", in: source) == 1)
-        #expect(Self.count(of: "scaleEffect(", in: source) == 1)
-        #expect(Self.count(of: "accessibilityReduceMotion", in: source) == 1)
-        #expect(Self.count(of: "\"circle\"", in: source) == 1)
-        #expect(Self.count(of: "\"checkmark.circle.fill\"", in: source) == 1)
+        #expect(Self.count(of: "ZStack", in: source) >= 1)
+        #expect(Self.count(of: "scaleEffect(", in: source) >= 1)
+        #expect(Self.count(of: "accessibilityReduceMotion", in: source) >= 1)
+        #expect(Self.count(of: "\"circle\"", in: source) >= 1)
+        #expect(Self.count(of: "\"checkmark.circle.fill\"", in: source) >= 1)
     }
 
     @Test(

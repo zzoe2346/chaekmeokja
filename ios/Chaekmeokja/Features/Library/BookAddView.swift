@@ -96,6 +96,12 @@ struct BookAddView: View {
             }
         }
         .dsListBackground()
+        // 검색 결과, 같은 책 줄, 오류, 고른 표지가 튀지 않고 흐려지며 바뀐다.
+        .dsAnimation(value: model.bookSearch?.results.map(\.id))
+        .dsAnimation(value: model.bookSearch?.isEmpty)
+        .dsAnimation(value: model.picked?.id)
+        .dsAnimation(value: model.duplicateBookId)
+        .dsAnimation(value: model.message)
         .navigationTitle(String(localized: .libraryBookAddTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
