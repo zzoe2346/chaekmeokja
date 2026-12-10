@@ -26,6 +26,8 @@ final class DataStore {
     /// 문장 수를 "오래됨"으로 둔 횟수. 같은 책에서 문장을 또 지워도 오르므로, 책별 문장 수를 보이는 화면은
     /// 이 값이 바뀌었으면 다시 보일 때 다시 받는다.
     var highlightCountVersion = 0
+    /// 앱이 켜진 뒤 미리 받은 문장 탭 첫 쪽(모든 책, 검색 없음). 문장 탭을 처음 열 때 불러오는 중 없이 쇼츠를 보인다.
+    var prefetchedHighlightPage: PrefetchedHighlightPage?
 
     // MARK: 책 (DataStore+Books.swift)
 
@@ -88,6 +90,7 @@ final class DataStore {
         staleHighlightCountBookIds = []
         highlightPageVersion = 0
         highlightCountVersion = 0
+        prefetchedHighlightPage = nil
         books = [:]
         bookDetails = [:]
         deletedBookIds = []
@@ -114,6 +117,12 @@ final class DataStore {
         writtenNumbers[key] = number
         return true
     }
+}
+
+/// 미리 받은 문장 탭 첫 쪽. 본문은 `highlights`에 있고 여기는 ID와 다음 쪽 커서만.
+struct PrefetchedHighlightPage: Equatable {
+    let ids: [String]
+    let nextCursor: String?
 }
 
 /// 상세에만 있는 칸.

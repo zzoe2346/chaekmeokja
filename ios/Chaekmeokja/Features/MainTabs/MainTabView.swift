@@ -27,6 +27,8 @@ struct MainTabView: View {
                 Color.clear
             }
         }
+        // 문장 탭 첫 쪽을 미리 받아, 처음 열 때 불러오는 중 없이 쇼츠를 보인다. 로그인할 때마다 탭이 새로 생겨 다시 받는다.
+        .task { await dataStore.prefetchHighlights() }
         // 세션 화면이 닫히며 남긴 안내(서랍에 넣었어요, 독서를 찾지 못했어요)는 화면 가운데 캡슐로 잠깐 뜬다.
         .dsNotice(appModel.libraryNotice, systemImage: appModel.libraryNoticeImage) { appModel.clearLibraryNotice() }
         // 스캔과 세션은 전체 화면 하나다. 스캔 → 문장 고르기는 닫혔다 다시 뜨지 않고 안에서 흐려지며 바뀐다.

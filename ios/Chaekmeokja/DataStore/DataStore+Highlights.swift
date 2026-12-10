@@ -55,6 +55,15 @@ extension DataStore {
         return page
     }
 
+    /// 문장 탭 첫 쪽(모든 책, 검색 없음)을 미리 받아 둔다. 실패하면 두지 않고, 탭을 열 때 받는다.
+    /// 받는 동안 로그아웃했으면(`clear()`) 두지 않는다. (위험: 데이터노출)
+    func prefetchHighlights() async {
+        let cleared = clearedNumber
+        guard let page = try? await loadHighlights(bookId: nil, query: nil, cursor: nil) else { return }
+        guard cleared == clearedNumber else { return }
+        prefetchedHighlightPage = PrefetchedHighlightPage(ids: page.items.map(\.id), nextCursor: page.nextCursor)
+    }
+
     /// `GET /highlights/{id}`. 404면 지운 것으로 빼고 다시 던진다.
     /// - Throws: `APIError`
     func loadHighlight(id: String) async throws -> HighlightDetail {
