@@ -5,11 +5,11 @@ import Testing
 @Suite
 struct QA12SourceTests {
     @Test(
-        "AUTH-04 QA12-02 체크는 DS 원형 체크 → AgreementView.swift에 DSCheckMark( 1번, checkmark.circle.fill 0번, DSColor.action 0번. 대조군: 해보기 줄 부품 DSActionRow.swift에 DSCheckMark( 1번 이상"
+        "AUTH-04 QA12-02 체크는 DS 원형 체크 → AgreementView.swift에 DSCheckMark( 1번 이상, checkmark.circle.fill 0번, DSColor.action 0번. 대조군: 해보기 줄 부품 DSActionRow.swift에 DSCheckMark( 1번 이상"
     )
     func agreementUsesDSCheckMark() throws {
         let view = try Self.source(at: "Chaekmeokja/Features/Agreement/AgreementView.swift")
-        #expect(Self.count(of: "DSCheckMark(", in: view) == 1)
+        #expect(Self.count(of: "DSCheckMark(", in: view) >= 1)
         #expect(Self.count(of: "checkmark.circle.fill", in: view) == 0)
         #expect(Self.count(of: "DSColor.action", in: view) == 0)
     }

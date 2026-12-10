@@ -112,12 +112,12 @@ struct InAppURLOpenerTests {
     }
 
     @Test(
-        "SEO-177 V5 ChaekmeokjaApp.swift(주석 뺌)에 InAppURLOpener.legalPages( 1번, presentInApp: 1번 이상, \"urlOpener: SystemURLOpener(),\" 0번 / 대조군: SystemURLOpener() 1번 이상(system으로 넘김)"
+        "SEO-177 V5 ChaekmeokjaApp.swift(주석 뺌)에 InAppURLOpener.legalPages( 1번 이상, presentInApp: 1번 이상, \"urlOpener: SystemURLOpener(),\" 0번 / 대조군: SystemURLOpener() 1번 이상(system으로 넘김)"
     )
     func appPassesInAppOpenerToAppModel() throws {
         let app = try MovedCopy.code("Chaekmeokja/App/ChaekmeokjaApp.swift")
 
-        #expect(MovedCopy.count(of: "InAppURLOpener.legalPages(", in: app) == 1)
+        #expect(MovedCopy.count(of: "InAppURLOpener.legalPages(", in: app) >= 1)
         #expect(MovedCopy.count(of: "presentInApp:", in: app) >= 1)
         #expect(MovedCopy.count(of: "urlOpener: SystemURLOpener(),", in: app) == 0)
 

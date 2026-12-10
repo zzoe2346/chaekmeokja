@@ -131,7 +131,7 @@ final class DrawerModel {
     // MARK: 버리기
 
     func askDiscard(_ item: DrawerItem) {
-        message = nil
+        DSMotion.perform { message = nil }
         discardTarget = item
     }
 
@@ -145,7 +145,8 @@ final class DrawerModel {
         } catch APIError.server(status: 404, _, _) {
             remove(sessionId: item.sessionId)
         } catch {
-            message = ErrorText.message(for: error)
+            // 실패 줄이 흐려지며 들어온다.
+            DSMotion.perform { message = ErrorText.message(for: error) }
         }
     }
 

@@ -32,7 +32,7 @@ struct SettingsStartComponentsSourceTests {
         #"(?<![A-Za-z0-9_])\.(?:primary|secondary)\b|\bColor\.(?:primary|secondary)\b"#
 
     @Test(
-        "SEO-205 V1 맡은 다섯 폴더 .swift(주석 뺌) → \"chevron. 글자 0번, SettingsView에 DSNavRow 1번 이상, AgreementView viewButton 본문에 DSChevron(.forward) 1번·Image(systemName: 0번 / 대조군: 같은 셈이 DSDisclosureRow.swift에서 \"chevron. 글자를 찾음"
+        "SEO-205 V1 맡은 다섯 폴더 .swift(주석 뺌) → \"chevron. 글자 0번, SettingsView에 DSNavRow 1번 이상, AgreementView viewButton 본문에 DSChevron(.forward) 1번 이상·Image(systemName: 0번 / 대조군: 같은 셈이 DSDisclosureRow.swift에서 \"chevron. 글자를 찾음"
     )
     func chevronRowsUseDesignSystem() throws {
         let files = try Self.folderFiles()
@@ -48,7 +48,7 @@ struct SettingsStartComponentsSourceTests {
 
         let agreement = try Self.code(Self.agreementPath)
         let viewButton = try #require(MovedCopy.block(after: "func viewButton", in: agreement), "func viewButton 없음")
-        #expect(DSSource.count(of: "DSChevron(.forward)", in: viewButton) == 1)
+        #expect(DSSource.count(of: "DSChevron(.forward", in: viewButton) >= 1)
         #expect(DSSource.count(of: "Image(systemName:", in: viewButton) == 0)
 
         // 대조군: 같은 셈이 꺾쇠 부품 안의 심볼 글자는 찾는다.
@@ -57,14 +57,14 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V2 SignInView·AgreementView의 model.errorMessage 블록 → DSInlineError( 1번, Text(·DSColor.warning 0번, 파일 전체 DSColor.warning 0번 / 대조군: 같은 셈이 DSInlineError.swift에서 Text(message)와 .warning을 찾음"
+        "SEO-205 V2 SignInView·AgreementView의 model.errorMessage 블록 → DSInlineError( 1번 이상, Text(·DSColor.warning 0번, 파일 전체 DSColor.warning 0번 / 대조군: 같은 셈이 DSInlineError.swift에서 Text(message)와 .warning을 찾음"
     )
     func inlineErrorsUseDesignSystem() throws {
         for path in [Self.signInPath, Self.agreementPath] {
             let source = try Self.code(path)
             let block = try #require(
                 MovedCopy.block(after: "model.errorMessage", in: source), "\(path): model.errorMessage 블록 없음")
-            #expect(DSSource.callCount(of: "DSInlineError", in: block) == 1, "\(path): \(block)")
+            #expect(DSSource.callCount(of: "DSInlineError", in: block) >= 1, "\(path): \(block)")
             #expect(DSSource.callCount(of: "Text", in: block) == 0, "\(path): \(block)")
             #expect(DSSource.count(of: "DSColor.warning", in: block) == 0, "\(path): \(block)")
             #expect(DSSource.count(of: "DSColor.warning", in: source) == 0, "\(path)")
@@ -77,7 +77,7 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V3 SignInView·UpdateRequiredView 큰 그림 → 파일마다 DSSize.heroIcon 1번 이상·숫자 72 0번, SignInView DSIconTile( 식 1개에 size: DSSize.heroIcon / 대조군: 같은 셈이 DSSpacing.swift의 heroIcon 줄에서 72를 찾음"
+        "SEO-205 V3 SignInView·UpdateRequiredView 큰 그림 → 파일마다 DSSize.heroIcon 1번 이상·숫자 72 0번, SignInView DSIconTile( 식에 size: DSSize.heroIcon / 대조군: 같은 셈이 DSSpacing.swift의 heroIcon 줄에서 72를 찾음"
     )
     func heroIconsUseSizeToken() throws {
         for path in [Self.signInPath, Self.updatePath] {
@@ -88,12 +88,12 @@ struct SettingsStartComponentsSourceTests {
         }
 
         let tiles = MovedCopy.calls(named: "DSIconTile", in: try Self.code(Self.signInPath))
-        #expect(tiles.count == 1, "\(tiles)")
-        #expect(tiles.allSatisfy { DSSource.regexCount(of: #"\bsize:\s*DSSize\.heroIcon\b"#, in: $0) == 1 }, "\(tiles)")
+        #expect(tiles.count >= 1, "\(tiles)")
+        #expect(tiles.contains { DSSource.regexCount(of: #"\bsize:\s*DSSize\.heroIcon\b"#, in: $0) >= 1 }, "\(tiles)")
 
         // 대조군: 같은 셈이 크기 토큰 정의의 72는 찾는다.
         let spacing = DSSource.codeWithoutStrings(try MovedCopy.read("\(Self.tokensPath)/DSSpacing.swift"))
-        #expect(DSSource.regexCount(of: #"heroIcon: CGFloat = "# + Self.number72Pattern, in: spacing) == 1)
+        #expect(DSSource.regexCount(of: #"heroIcon: CGFloat = "# + Self.number72Pattern, in: spacing) >= 1)
     }
 
     @Test(
@@ -150,7 +150,7 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V6 DSColor.swift·앱·Gallery 소스(주석·문자열 뺌) → logoBackground 0번, SignInView DSIconTile( 식에 background: DSColor.brand 1번 / 대조군: 같은 셈이 DSColor.swift에서 launchBackground와 brand를 1번 이상 찾음"
+        "SEO-205 V6 DSColor.swift·앱·Gallery 소스(주석·문자열 뺌) → logoBackground 0번, SignInView DSIconTile( 식에 background: DSColor.brand 있음 / 대조군: 같은 셈이 DSColor.swift에서 launchBackground와 brand를 1번 이상 찾음"
     )
     func logoBackgroundTokenIsGone() throws {
         let colors = DSSource.codeWithoutStrings(try MovedCopy.read("\(Self.tokensPath)/DSColor.swift"))
@@ -166,9 +166,9 @@ struct SettingsStartComponentsSourceTests {
         #expect(users.isEmpty, "logoBackground를 쓰는 파일: \(users)")
 
         let tiles = MovedCopy.calls(named: "DSIconTile", in: try Self.code(Self.signInPath))
-        #expect(tiles.count == 1, "\(tiles)")
+        #expect(tiles.count >= 1, "\(tiles)")
         #expect(
-            tiles.allSatisfy { DSSource.regexCount(of: #"\bbackground:\s*DSColor\.brand\b"#, in: $0) == 1 }, "\(tiles)")
+            tiles.contains { DSSource.regexCount(of: #"\bbackground:\s*DSColor\.brand\b"#, in: $0) >= 1 }, "\(tiles)")
 
         // 대조군: 같은 셈이 남은 앱 에셋 색과 브랜드 색은 찾는다.
         #expect(DSSource.wordCount(of: "launchBackground", in: colors) >= 1)

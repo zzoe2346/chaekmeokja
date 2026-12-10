@@ -200,7 +200,8 @@ final class MySentencesModel {
 
     func setShuffled(_ shuffled: Bool) {
         guard shuffled != isShuffled else { return }
-        isShuffled = shuffled
+        // 순서가 바뀌면 줄이 제자리로 움직인다.
+        DSMotion.perform { isShuffled = shuffled }
         preferences.set(shuffled, forKey: Self.shuffledKey)
     }
 
@@ -398,7 +399,7 @@ final class MySentencesModel {
 
     /// "더 불러오지 못했어요"의 "다시 해 보기".
     func retryMore() async {
-        loadMoreMessage = nil
+        DSMotion.perform { loadMoreMessage = nil }
         await loadMore()
     }
 
@@ -490,11 +491,14 @@ final class MySentencesModel {
             self.bookId = nil
             await loadFirstPage()
         case APIError.server(status: 422, _, _) where query != nil:
-            searchError = ErrorText.message(for: error)
-            highlightIds = []
-            nextCursor = nil
-            loadMoreMessage = nil
-            phase = .loaded
+            // 검색어를 받지 못했다. 단계는 그대로라 실패 줄과 비는 목록을 한 번에 움직인다.
+            DSMotion.perform {
+                searchError = ErrorText.message(for: error)
+                highlightIds = []
+                nextCursor = nil
+                loadMoreMessage = nil
+                phase = .loaded
+            }
         default:
             highlightIds = []
             nextCursor = nil
@@ -512,14 +516,15 @@ final class MySentencesModel {
 
     private func loadMore() async {
         guard phase == .loaded, !isLoadingMore, let cursor = nextCursor else { return }
-        isLoadingMore = true
+        // 아래 돌림표·실패 줄과 붙는 줄이 튀지 않게 한다.
+        DSMotion.perform { isLoadingMore = true }
         let number = loadNumber
         let bookId = bookId
         let query = query
         // 줄이 화면을 벗어나 `.task`가 취소돼도 다음 쪽은 끝까지 받는다.
         await Task { await loadMoreWork(cursor: cursor, number: number, bookId: bookId, query: query) }.value
         if number == loadNumber {
-            isLoadingMore = false
+            DSMotion.perform { isLoadingMore = false }
         }
     }
 
@@ -527,11 +532,13 @@ final class MySentencesModel {
         do {
             let page = try await store.loadHighlights(bookId: bookId, query: query, cursor: cursor)
             guard number == loadNumber else { return }
-            highlightIds.append(contentsOf: page.items.map(\.id))
-            nextCursor = page.nextCursor
+            DSMotion.perform {
+                highlightIds.append(contentsOf: page.items.map(\.id))
+                nextCursor = page.nextCursor
+            }
         } catch {
             guard number == loadNumber else { return }
-            loadMoreMessage = String(localized: .mySentencesLoadMoreFailed)
+            DSMotion.perform { loadMoreMessage = String(localized: .mySentencesLoadMoreFailed) }
         }
     }
 
@@ -543,7 +550,8 @@ final class MySentencesModel {
         let number = booksLoadNumber
         let result = await Task { await fetchAllBooks() }.value
         guard number == booksLoadNumber else { return }
-        bookIds = result
+        // 책 목록이 오면 개수와 책 고르기가 흐려지며 바뀐다.
+        DSMotion.perform { bookIds = result }
     }
 
     private func fetchAllBooks() async -> [String]? {

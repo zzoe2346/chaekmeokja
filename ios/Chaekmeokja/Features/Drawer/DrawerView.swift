@@ -193,6 +193,8 @@ private struct PaperThumbnail: View {
                 Image(uiImage: image).resizable().scaledToFill()
             }
         }
+        // 그림이 오면 흐려지며 나타난다(`BookCover`와 같다).
+        .dsAnimation(value: image != nil)
         .task(id: photoId) {
             guard let data = try? await loader.image(photoId: photoId),
                 let source = CGImageSourceCreateWithData(data as CFData, nil)

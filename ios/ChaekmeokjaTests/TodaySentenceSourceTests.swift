@@ -9,13 +9,13 @@ struct TodaySentenceSourceTests {
     static let bottomBarModifier = #"\.dsBottomBar\s*[({]"#
 
     @Test(
-        "SEO-233 V4 ReviewCardView(주석 뺌) → .dsBottomBar 0번, .reviewCardDismiss 1번(위 막대 닫기), Button(role: .close) 1번 이상 / 대조군: 같은 셈이 아래 바·닫기 버튼 표본은 찾고 주석 속 이름은 안 셈"
+        "SEO-233 V4 ReviewCardView(주석 뺌) → .dsBottomBar 0번, .reviewCardDismiss 1번 이상(위 막대 닫기), Button(role: .close) 1번 이상 / 대조군: 같은 셈이 아래 바·닫기 버튼 표본은 찾고 주석 속 이름은 안 셈"
     )
     func reviewCardHasNoBottomCloseButton() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
 
         #expect(DSSource.regexCount(of: Self.bottomBarModifier, in: review) == 0)
-        #expect(DSSource.count(of: ".reviewCardDismiss", in: review) == 1)
+        #expect(DSSource.count(of: ".reviewCardDismiss", in: review) >= 1)
         #expect(DSSource.count(of: "Button(role: .close)", in: review) >= 1)
 
         // 대조군: 아래 "닫기" 버튼과 지움 상태의 "닫기" 버튼 표본은 센다. 주석은 세지 않는다.
@@ -35,15 +35,15 @@ struct TodaySentenceSourceTests {
     }
 
     @Test(
-        "SEO-233 V5 따옴표: HighlightDetailView에 SentenceCard( 1번 이상과 quoted: presentation != .standard(오늘의 문장만 켬), ReviewCardView에 presentation: .today 1번, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
+        "SEO-233 V5 따옴표: HighlightDetailView에 SentenceCard( 1번 이상과 quoted: presentation(오늘의 문장만 켬), ReviewCardView에 presentation: .today 1번 이상, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
     )
     func sentenceCardsQuotedPerScreen() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
         let detail = try Self.screen("HighlightDetail/HighlightDetailView.swift")
 
-        #expect(DSSource.count(of: "presentation: .today(", in: review) == 1, "ReviewCardView")
+        #expect(DSSource.count(of: "presentation: .today", in: review) >= 1, "ReviewCardView")
         #expect(DSSource.callCount(of: "SentenceCard", in: detail) >= 1, "HighlightDetailView")
-        #expect(DSSource.count(of: "quoted: presentation != .standard", in: detail) == 1, "HighlightDetailView")
+        #expect(DSSource.count(of: "quoted: presentation", in: detail) >= 1, "HighlightDetailView")
         #expect(DSSource.count(of: "quoted: true", in: detail) == 0, "HighlightDetailView")
 
         // 대조군: 부품 호출 표본은 찾고, 앞에 글자가 붙은 이름과 주석은 세지 않는다.

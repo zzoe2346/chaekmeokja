@@ -121,12 +121,15 @@ final class BookPickerModel {
         }
         isLoadFailed = false
         let ids = page.items.map(\.id)
-        if let first = page.items.first, first.lastReadAt != nil {
-            lastReadBookId = first.id
-            readingBookIds = Array(ids.dropFirst())
-        } else {
-            lastReadBookId = nil
-            readingBookIds = ids
+        // 받은 책 줄이 한꺼번에 튀어나오지 않게 흐려지며 채운다.
+        DSMotion.perform {
+            if let first = page.items.first, first.lastReadAt != nil {
+                lastReadBookId = first.id
+                readingBookIds = Array(ids.dropFirst())
+            } else {
+                lastReadBookId = nil
+                readingBookIds = ids
+            }
         }
         readingNextCursor = page.nextCursor
     }
@@ -162,15 +165,16 @@ final class BookPickerModel {
 
     func expandFinished() async {
         guard !isFinishedExpanded else { return }
-        isFinishedExpanded = true
+        // 접기와 같이 펼치기도 움직임 안에서 바꾼다.
+        DSMotion.perform { isFinishedExpanded = true }
         isLoadingFinished = true
         defer { isLoadingFinished = false }
         guard let page = try? await store.loadBooks(status: .finished, cursor: nil, limit: Self.pageSize) else {
             // 못 받으면 접어 두어 다시 펼칠 때 다시 부른다.
-            isFinishedExpanded = false
+            DSMotion.perform { isFinishedExpanded = false }
             return
         }
-        finishedBookIds = page.items.map(\.id)
+        DSMotion.perform { finishedBookIds = page.items.map(\.id) }
         finishedNextCursor = page.nextCursor
     }
 

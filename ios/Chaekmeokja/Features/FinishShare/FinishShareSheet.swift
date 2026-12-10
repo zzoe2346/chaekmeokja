@@ -23,7 +23,8 @@ struct FinishShareSheet: View {
                 .padding(.vertical, DSSpacing.s4)
             }
             .background(DSColor.bg)
-            .dsBottomBar { bottom }
+            // 진행 막대와 안내 줄이 나타나고 사라질 때 막대가 움직인다. 진행 값마다 움직이지 않게 있음 여부만 본다.
+            .dsBottomBar(animating: BottomState(isMaking: model.progress != nil, notice: model.notice)) { bottom }
             .navigationTitle(String(localized: .finishShareSheetTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -188,4 +189,10 @@ extension View {
             }
         }
     }
+}
+
+/// 아래 막대에 무엇이 보이는지.
+private struct BottomState: Equatable {
+    let isMaking: Bool
+    let notice: String?
 }

@@ -14,7 +14,7 @@ struct BookDetailStartSourceTests {
         let glass = ".dsGlass(prominent: true)"
         let symbol = "\"book.fill\""
         let typeLimit = ".dynamicTypeSize(...DynamicTypeSize.accessibility1)"
-        let inset = ".dsBottomBar {"
+        let inset = ".dsBottomBar("
 
         #expect(Self.count(of: glass, in: detail) == 1)
         #expect(Self.count(of: symbol, in: detail) == 1)

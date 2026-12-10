@@ -75,10 +75,11 @@ private struct SummaryWrap: View {
             VStack(spacing: DSWrapLayout.cardGap) {
                 hero
                 VStack(spacing: DSWrapLayout.cardGap) {
-                    if model.wrapPages.contains(.life) { lifeCard }
-                    if model.wrapPages.contains(.levels) { levelsCard }
-                    if model.wrapPages.contains(.sentences) { sentencesCard }
-                    if model.canShare { shareButton }
+                    // 문장은 결산이 뜬 뒤에 와서, 카드와 공유 버튼은 떠오르며 나타난다.
+                    if model.wrapPages.contains(.life) { lifeCard.transition(DSTransition.rise) }
+                    if model.wrapPages.contains(.levels) { levelsCard.transition(DSTransition.rise) }
+                    if model.wrapPages.contains(.sentences) { sentencesCard.transition(DSTransition.rise) }
+                    if model.canShare { shareButton.transition(DSTransition.rise) }
                 }
                 .padding(.horizontal, DSSpacing.s4)
                 .padding(.top, model.wrapPages.contains(.life) ? -DSWrapLayout.cardOverlap - DSWrapLayout.cardGap : 0)

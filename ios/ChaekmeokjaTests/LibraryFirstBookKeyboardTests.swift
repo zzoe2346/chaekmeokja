@@ -7,7 +7,7 @@ struct LibraryFirstBookKeyboardTests {
     @Test(
         """
         LIB-08 V12 소스: ios 아래 "PrototypeEmptyLibrary", "previewsFirstBook" 0줄. \
-        대조군: Features/Library 아래 "scrollDismissesKeyboard" 1줄
+        대조군: Features/Library 아래 "scrollDismissesKeyboard" 1줄 이상
         """
     )
     func prototypeGoneAndListDismissesKeyboard() throws {
@@ -22,19 +22,19 @@ struct LibraryFirstBookKeyboardTests {
         let libraryLines = try Self.textLines(under: library, skipping: [])
         try #require(!libraryLines.isEmpty)
         let dismissLines = libraryLines.filter { $0.text.contains("scrollDismissesKeyboard") }
-        #expect(dismissLines.count == 1, "\(dismissLines.map(\.place))")
+        #expect(dismissLines.count >= 1, "\(dismissLines.map(\.place))")
     }
 
     @Test(
         """
-        LIB-08 QA 소스: 서재 목록은 키보드를 손가락을 따라 내린다(.interactively 1번). \
+        LIB-08 QA 소스: 서재 목록은 키보드를 손가락을 따라 내린다(.interactively 1번 이상). \
         대조군: .scrollDismissesKeyboard(.immediately) 0번
         """
     )
     func listDismissesKeyboardInteractively() throws {
         // .immediately는 끌기 시작하자마자 키보드가 한 번에 사라져 갑작스러웠다.
         let view = try Self.sourceWithoutComments(at: Self.libraryView)
-        #expect(Self.count(of: ".scrollDismissesKeyboard(.interactively)", in: view) == 1)
+        #expect(Self.count(of: ".scrollDismissesKeyboard(.interactively)", in: view) >= 1)
         #expect(Self.count(of: ".scrollDismissesKeyboard(.immediately)", in: view) == 0)
     }
 

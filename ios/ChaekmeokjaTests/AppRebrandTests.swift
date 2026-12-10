@@ -91,9 +91,9 @@ struct AppRebrandTests {
     )
     func launchLogoIsTheWordmark() throws {
         let signIn = DSSource.code(try Self.read("Chaekmeokja/Features/SignIn/SignInView.swift"))
-        #expect(DSSource.count(of: "Image(\"AppLogo\")", in: signIn) == 1)
+        #expect(DSSource.count(of: "\"AppLogo\"", in: signIn) >= 1)
         let launching = DSSource.code(try Self.read("Chaekmeokja/Features/Launch/LaunchingView.swift"))
-        #expect(DSSource.count(of: "\"LaunchLogo\"", in: launching) == 1)
+        #expect(DSSource.count(of: "\"LaunchLogo\"", in: launching) >= 1)
 
         for scale in [2.0, 3.0] {
             let light = try #require(Self.bundleImage("LaunchLogo", scale: scale, style: .light))

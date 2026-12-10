@@ -135,6 +135,8 @@ final class ReviewModel {
     /// 넘겨 볼 사진: 서버 사진 중 `registered`를 뺀 것, `shotOrder` 순.
     private(set) var photos: [ReviewPhoto] = []
     private(set) var index = 0
+    /// 마지막 넘김이 다음 쪽이었는지. 사진 카드가 그 쪽에서 들어온다.
+    private(set) var movedForward = true
     private(set) var progress: ReviewProgress?
     private(set) var message: String?
     /// 원본 보기에서 쪽수 저장이 실패했을 때 그 시트 안에 보이는 문구. 뒤 화면의 `message`와 따로 둔다.
@@ -687,7 +689,11 @@ final class ReviewModel {
     private func move(to target: Int) {
         guard photos.indices.contains(target), target != index else { return }
         leaveCurrent()
-        index = target
+        // 사진 카드와 문장이 넘긴 쪽에서 들어온다(DSMotion "되짚어 보기 사진 넘김").
+        DSMotion.perform(DSMotion.gentle) {
+            movedForward = target > index
+            index = target
+        }
         markCurrentSeen()
     }
 

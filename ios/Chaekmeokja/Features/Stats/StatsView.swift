@@ -10,44 +10,34 @@ struct StatsView: View {
     @State private var model: StatsModel?
 
     var body: some View {
-        Group {
-            if let model {
-                StatsContent(model: model)
-            } else {
-                DSLoadingState()
+        // 모델을 만들기 전에도 같은 윗줄과 바탕에 불러오는 중을 그린다. 모델이 생기는 것은 단계가 바뀌는 것이 아니라
+        // 흐려지지 않고, 불러오는 중 → 내용(또는 실패) 한 번만 흐려진다.
+        StatsContent(model: model)
+            .dsPhaseTransition(model?.phase ?? .loading)
+            .task {
+                let model = self.model ?? appModel.makeStatsModel()
+                self.model = model
+                await model.load()
             }
-        }
-        .dsPhaseTransition(model?.phase)
-        .task {
-            let model = self.model ?? appModel.makeStatsModel()
-            self.model = model
-            await model.load()
-        }
     }
 }
 
 private struct StatsContent: View {
-    let model: StatsModel
+    let model: StatsModel?
 
     var body: some View {
         Group {
-            switch model.phase {
-            case .failed, .notFound:
-                LoadFailedState(title: String(localized: .statsLoadFailed)) { Task { await model.retry() } }
-            case .loading:
-                DSLoadingState()
-            case .loaded:
-                ScrollView {
-                    VStack(spacing: 0) {
-                        StatsHeader(model: model)
-                        cards
-                            .padding(.horizontal, DSSpacing.s4)
-                            .padding(.top, DSSpacing.s4)
-                            .padding(.bottom, DSSpacing.s6)
-                            .opacity(model.isSwitching ? 0.5 : 1)
-                    }
-                    .dsAnimation(value: model.stats)
+            if let model {
+                switch model.phase {
+                case .failed, .notFound:
+                    LoadFailedState(title: String(localized: .statsLoadFailed)) { Task { await model.retry() } }
+                case .loading:
+                    DSLoadingState()
+                case .loaded:
+                    loaded(model)
                 }
+            } else {
+                DSLoadingState()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -56,7 +46,21 @@ private struct StatsContent: View {
         .safeAreaInset(edge: .top, spacing: 0) { StatsTopBar(model: model) }
     }
 
-    private var cards: some View {
+    private func loaded(_ model: StatsModel) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                StatsHeader(model: model)
+                cards(model)
+                    .padding(.horizontal, DSSpacing.s4)
+                    .padding(.top, DSSpacing.s4)
+                    .padding(.bottom, DSSpacing.s6)
+                    .opacity(model.isSwitching ? 0.5 : 1)
+            }
+            // 다시 받은 기록과 달 옮기기 반투명은 모델이 `DSMotion.perform`으로 바꾼다.
+        }
+    }
+
+    private func cards(_ model: StatsModel) -> some View {
         VStack(spacing: DSSpacing.s3) {
             if model.isEmpty {
                 StatsCardBox {
@@ -85,6 +89,7 @@ private struct StatsHeader: View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.s2) {
                 Text(verbatim: "\(model.stats?.sentenceCount ?? 0)").dsTextStyle(.wrapHero)
+                    .contentTransition(.numericText(value: Double(model.stats?.sentenceCount ?? 0)))
                 Text(.statsHeaderSentences).dsTextStyle(.wrapTitle)
             }
             Text(model.summaryText)
@@ -115,13 +120,13 @@ private struct StatsHeader: View {
 
 /// 고정 윗줄. 다른 탭 큰 제목과 같은 높이(44)에 "기록"과 달 옮기기를 둔다. 검은 면은 상태 표시줄까지 덮는다.
 private struct StatsTopBar: View {
-    let model: StatsModel
+    let model: StatsModel?
 
     var body: some View {
         HStack {
             Text(.statsTitle).dsTextStyle(.tabTitle).accessibilityAddTraits(.isHeader)
             Spacer()
-            if model.phase == .loaded {
+            if let model, model.phase == .loaded {
                 StatsMonthSwitcher(model: model)
             }
         }
@@ -142,6 +147,7 @@ private struct StatsMonthSwitcher: View {
                 await model.showPrevious()
             }
             Text(model.monthTitle).dsTextStyle(.itemTitle).monospacedDigit()
+                .contentTransition(.numericText())
             arrow("chevron.right", label: String(localized: .statsNextMonth), enabled: model.canShowNext) {
                 await model.showNext()
             }
@@ -168,6 +174,8 @@ private struct StatsMonthSwitcher: View {
 
 private struct StatsCumulativeChart: View {
     let points: [Double]
+    /// 처음 보일 때 왼쪽에서 오른쪽으로 그려 나간다.
+    @State private var grown = false
 
     var body: some View {
         GeometryReader { geo in
@@ -195,8 +203,15 @@ private struct StatsCumulativeChart: View {
                     Circle().fill(DSColor.brandTintStrong).frame(width: 8, height: 8)
                         .position(x: last.x - 4, y: last.y)
                 }
+                // 달을 옮기면 선 모양은 보간되지 않으니 새 선으로 흐려지며 바꾼다.
+                .id(points)
+                .transition(DSTransition.fade)
+                .mask(alignment: .leading) {
+                    Rectangle().frame(width: grown ? w : 0)
+                }
             }
         }
+        .onAppear { DSMotion.perform(DSMotion.gentle) { grown = true } }
         .accessibilityHidden(true)
     }
 }
@@ -233,15 +248,18 @@ private struct StatsRing: View {
     let color: Color
     let track: Color
     var lineWidth: CGFloat = 14
+    /// 처음 보일 때 0에서 채운다.
+    @State private var grown = false
 
     var body: some View {
         ZStack {
             Circle().stroke(track, lineWidth: lineWidth)
-            Circle().trim(from: 0, to: progress)
+            Circle().trim(from: 0, to: grown ? progress : 0)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .padding(lineWidth / 2)
+        .onAppear { DSMotion.perform(DSMotion.gentle) { grown = true } }
     }
 }
 
@@ -256,6 +274,7 @@ private struct StatsRingHero: View {
                 StatsRing(progress: model.readDaysFraction, color: DSColor.brand, track: DSColor.surface.opacity(0.7))
                 VStack(spacing: 0) {
                     Text(verbatim: "\(stats?.readDays ?? 0)").dsTextStyle(.number)
+                        .contentTransition(.numericText(value: Double(stats?.readDays ?? 0)))
                     Text(.statsRingDays(stats?.daysInMonth ?? 0)).dsTextStyle(.meta)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
@@ -305,15 +324,18 @@ private struct StatsBar: View {
     let fraction: Double
     var height: CGFloat = 8
     var color: Color = DSColor.brand
+    /// 처음 보일 때 0에서 늘인다.
+    @State private var grown = false
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(DSColor.surfaceSunken)
-                Capsule().fill(color).frame(width: geo.size.width * fraction)
+                Capsule().fill(color).frame(width: geo.size.width * (grown ? fraction : 0))
             }
         }
         .frame(height: height)
+        .onAppear { DSMotion.perform(DSMotion.gentle) { grown = true } }
     }
 }
 
@@ -354,6 +376,8 @@ private struct StatsTimeCard: View {
 /// 세로 막대. 가장 큰 막대만 진한 초록.
 private struct StatsColumnBars: View {
     let columns: [StatsModel.Column]
+    /// 처음 보일 때 바닥에서 키운다.
+    @State private var grown = false
 
     var body: some View {
         let top = max(columns.map(\.seconds).max() ?? 0, 1)
@@ -366,13 +390,14 @@ private struct StatsColumnBars: View {
                         .foregroundStyle(isTop ? DSColor.brand : DSColor.inkTertiary)
                     UnevenRoundedRectangle(topLeadingRadius: DSRadius.sm, topTrailingRadius: DSRadius.sm)
                         .fill(isTop ? DSColor.brand : DSColor.brandTintStrong)
-                        .frame(height: max(2, 96 * Double(column.seconds) / Double(top)))
+                        .frame(height: grown ? max(2, 96 * Double(column.seconds) / Double(top)) : 2)
                     Text(column.label).dsTextStyle(.meta).foregroundStyle(DSColor.inkTertiary)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
             }
         }
+        .onAppear { DSMotion.perform(DSMotion.gentle) { grown = true } }
     }
 }
 

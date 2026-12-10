@@ -1,4 +1,5 @@
 import APIClient
+import DesignSystem
 import Observation
 
 /// 동의 화면 모델(AUTH-04). 이용약관과 개인정보 처리방침이 모두 켜져야 시작할 수 있다.
@@ -44,12 +45,17 @@ final class AgreementModel {
         defer { isSubmitting = false }
         do {
             try await appModel.confirmAgreements()
-            errorMessage = nil
+            showError(nil)
         } catch AgreementError.versionChanged {
-            errorMessage = String(localized: .agreementVersionChanged)
+            showError(String(localized: .agreementVersionChanged))
         } catch {
-            errorMessage = ErrorText.message(for: error, failed: .confirm)
+            showError(ErrorText.message(for: error, failed: .confirm))
         }
+    }
+
+    /// 실패 줄이 버튼 위에 흐려지며 들어오고 나간다.
+    private func showError(_ message: String?) {
+        DSMotion.perform { errorMessage = message }
     }
 
     /// "취소". 설정의 로그아웃과 같은 `AppModel.logout()`으로 로그인 화면에 돌아간다.

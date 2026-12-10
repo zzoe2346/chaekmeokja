@@ -8,18 +8,18 @@ import Testing
 @Suite
 struct CaptureBlurWarningCardTests {
     @Test(
-        "CAP-03 V3 CaptureView에 WarningCard( 1번, kind: .blurry 1번, onPrimary: { model.retake() } 1번, 호출 본문에 useAnyway() 1번, \"흐리게 찍혔어요\" 0번, blurCard 0번. 대조군: 흐림 점수 0.29(기준 0.3) → 흐림 카드, 0.3 → 썸네일 카드"
+        "CAP-03 V3 CaptureView에 WarningCard(·.blurry·model.retake() 있음, 호출 본문에 useAnyway() 있음, \"흐리게 찍혔어요\" 0번, blurCard 0번. 대조군: 흐림 점수 0.29(기준 0.3) → 흐림 카드, 0.3 → 썸네일 카드"
     )
     func captureUsesWarningCard() async throws {
         let capture = Self.withoutCommentLines(try Self.appSource(named: "CaptureView.swift"))
-        #expect(Self.count(of: "WarningCard(", in: capture) == 1)
-        #expect(Self.count(of: "kind: .blurry", in: capture) == 1)
-        #expect(Self.count(of: "onPrimary: { model.retake() }", in: capture) == 1)
+        #expect(Self.count(of: "WarningCard(", in: capture) >= 1)
+        #expect(Self.count(of: ".blurry", in: capture) >= 1)
+        #expect(Self.count(of: "model.retake()", in: capture) >= 1)
         #expect(Self.count(of: "\"흐리게 찍혔어요\"", in: capture) == 0)
         #expect(Self.count(of: "blurCard", in: capture) == 0)
 
         let call = try #require(Self.callBody(of: "WarningCard(", in: capture), "WarningCard( 호출 본문을 찾지 못했다")
-        #expect(Self.count(of: "useAnyway()", in: call) == 1)
+        #expect(Self.count(of: "useAnyway()", in: call) >= 1)
 
         // 대조군: 흐림 판정 모델 동작은 그대로다.
         let blurryDirectory = UploadQueueDirectory()

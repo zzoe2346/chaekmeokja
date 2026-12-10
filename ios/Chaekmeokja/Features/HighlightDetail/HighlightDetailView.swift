@@ -164,6 +164,8 @@ private struct HighlightDetailContent: View {
             sections
         }
         .dsListBackground()
+        // 지우기 실패 줄이 튀지 않게.
+        .dsAnimation(value: model.deleteError)
         .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
             Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }
             Button(String(localized: .highlightDeleteConfirm), role: .destructive) {

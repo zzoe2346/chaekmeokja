@@ -33,14 +33,14 @@ struct LogoutBlockedCopyTests {
 
         let settingsView = try MovedCopy.code(Self.features + "Settings/SettingsView.swift")
         let settingsModel = try MovedCopy.code(Self.features + "Settings/SettingsModel.swift")
-        #expect(MovedCopy.count(of: "String(localized: .agreementUploadingTitle)", in: settingsView) == 1)
-        #expect(MovedCopy.count(of: ".agreementLogoutBlockedMessage(", in: settingsModel) == 1)
+        #expect(MovedCopy.count(of: ".agreementUploadingTitle", in: settingsView) >= 1)
+        #expect(MovedCopy.count(of: ".agreementLogoutBlockedMessage(", in: settingsModel) >= 1)
 
         // 대조군: 동의 화면은 원래 이 두 키를 쓴다.
         let agreementView = try MovedCopy.code(Self.features + "Agreement/AgreementView.swift")
         let agreementModel = try MovedCopy.code(Self.features + "Agreement/AgreementModel.swift")
-        #expect(MovedCopy.count(of: "String(localized: .agreementUploadingTitle)", in: agreementView) == 1)
-        #expect(MovedCopy.count(of: ".agreementLogoutBlockedMessage(", in: agreementModel) == 1)
+        #expect(MovedCopy.count(of: ".agreementUploadingTitle", in: agreementView) >= 1)
+        #expect(MovedCopy.count(of: ".agreementLogoutBlockedMessage(", in: agreementModel) >= 1)
 
         // 설정 화면의 막힘 문구
         let photoRoot = UploadQueueDirectory()

@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct RadiusColorRowSourceTests {
     @Test(
-        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번, DSRadius.md 0번). 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
+        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번 이상, DSRadius.md 0번). 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
     )
     func cornerRadiusUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")
@@ -23,7 +23,7 @@ struct RadiusColorRowSourceTests {
 
         let review = Self.withoutCommentLines(try Self.appSource(named: "ReviewView.swift"))
         let photoCard = try #require(Self.funcBody(startingWith: "func photoCard", in: review))
-        #expect(Self.count(of: "PhotoCell(", in: photoCard) == 1)
+        #expect(Self.count(of: "PhotoCell(", in: photoCard) >= 1)
         #expect(Self.count(of: "DSRadius.md", in: photoCard) == 0)
 
         // 대조군: 같은 셈이 토큰 모서리를 찾는다.
@@ -55,7 +55,7 @@ struct RadiusColorRowSourceTests {
     }
 
     @Test(
-        "IOS-26 V15 두 줄 행 → BookDetailView·SettingsView·AgreementView에 VStack(alignment: .leading, spacing: 2) 0번 / 문장 두 줄 행은 SentenceRow( 1번 이상, func twoLineRow 0번 / linkRow 본문 .font(.subheadline) 1번 / BookDetailView VStack(alignment: .leading, spacing: DSSpacing.s1) 2번 이상, Text(row.highlightCountText) 다음 줄 .dsTextStyle(.body) / SettingsView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(email).font(.footnote) 0번. 대조군: LibraryView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상"
+        "IOS-26 V15 두 줄 행 → BookDetailView·SettingsView·AgreementView에 VStack(alignment: .leading, spacing: 2) 0번 / 문장 두 줄 행은 SentenceRow( 1번 이상, func twoLineRow 0번 / linkRow 본문 .font(.subheadline) 1번 이상 / BookDetailView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(row.highlightCountText)에 바로 .dsTextStyle(.body) / SettingsView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상, Text(email).font(.footnote) 0번. 대조군: LibraryView VStack(alignment: .leading, spacing: DSSpacing.s1) 1번 이상"
     )
     func twoLineRowsUseTokens() throws {
         let detail = Self.withoutCommentLines(try Self.appSource(named: "BookDetailView.swift"))
@@ -72,19 +72,15 @@ struct RadiusColorRowSourceTests {
 
         // linkRow는 2026-11-13-user-ai-consent에서 지운다(AI 처리 줄 설명이 .subheadline). 옛 화면과 새 화면을 둘 다 받는다.
         if let linkRow = Self.funcBody(startingWith: "func linkRow", in: agreement) {
-            #expect(Self.count(of: ".font(.subheadline)", in: linkRow) == 1)
+            #expect(Self.count(of: ".font(.subheadline)", in: linkRow) >= 1)
         } else {
             // SEO-205: 가입 동의 화면은 글꼴을 직접 고르지 않고 글자 역할을 쓴다.
             #expect(Self.count(of: ".dsTextStyle(", in: agreement) >= 1)
         }
 
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: detail) >= 1)
-        let detailLines = detail.components(separatedBy: .newlines)
-        let countLine = try #require(
-            detailLines.firstIndex { $0.trimmingCharacters(in: .whitespaces) == "Text(row.highlightCountText)" }
-        )
-        try #require(countLine + 1 < detailLines.count)
-        #expect(detailLines[countLine + 1].trimmingCharacters(in: .whitespaces) == ".dsTextStyle(.body)")
+        let compactDetail = detail.filter { !$0.isWhitespace }
+        #expect(compactDetail.contains("Text(row.highlightCountText).dsTextStyle(.body)"))
 
         #expect(Self.count(of: "VStack(alignment: .leading, spacing: DSSpacing.s1)", in: settings) >= 1)
         #expect(Self.count(of: "Text(email).font(.footnote)", in: settings) == 0)

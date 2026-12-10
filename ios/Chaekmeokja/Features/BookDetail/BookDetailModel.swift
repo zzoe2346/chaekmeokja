@@ -306,24 +306,29 @@ final class BookDetailModel {
         let (detailResult, highlightsResult) = await (detail, highlights)
         // 늦게 온 앞 응답이 새 값(고친 책, 새 문장)을 덮지 않게 한다.
         guard number == loadNumber else { return }
-        switch detailResult {
-        case .success:
-            hasLoadedBook = true
+        if case .success = detailResult {
             // 문장 수를 새로 받았다.
             store.markHighlightCountFresh(bookId: id)
-            phase = .loaded
-        case .failure(APIError.server(status: 404, _, _)):
-            phase = .notFound
-        case .failure:
-            if book == nil { phase = .failed }
         }
-        applyHighlights(highlightsResult)
+        // 다시 받아 문장 목록과 단계가 바뀌어도 한 번에 흐려지며 바뀐다.
+        DSMotion.perform {
+            switch detailResult {
+            case .success:
+                hasLoadedBook = true
+                phase = .loaded
+            case .failure(APIError.server(status: 404, _, _)):
+                phase = .notFound
+            case .failure:
+                if book == nil { phase = .failed }
+            }
+            applyHighlights(highlightsResult)
+        }
     }
 
     /// "이 책의 문장"의 "다시 해 보기". 문장 칸만 다시 부른다.
     func retryHighlights() async {
         let page = try? await store.loadHighlights(bookId: id, query: nil, cursor: nil, limit: Self.previewCount)
-        applyHighlights(page)
+        DSMotion.perform { applyHighlights(page) }
     }
 
     /// 실패하면 받은 문장은 두고 실패만 적는다.
