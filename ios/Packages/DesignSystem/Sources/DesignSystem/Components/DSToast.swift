@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 화면 아래에 잠깐 뜨는 안내 띠. 캡슐 유리 면, 왼쪽 글, 오른쪽에 버튼을 붙일 수 있다(실행 취소, 닫기).
-/// 설정, 계정 지우기 등이 같이 쓴다. 읽어 주기와 저절로 닫기는 쓰는 화면이 정한다.
+/// 실행 취소처럼 누를 것이 붙을 때만 쓴다. 글만 알리는 안내(확인, 실패)는 가운데 캡슐 `.dsNotice`.
 public struct DSToast<Trailing: View>: View {
     let text: String
     let trailing: Trailing

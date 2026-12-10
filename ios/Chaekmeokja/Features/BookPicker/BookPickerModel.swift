@@ -66,9 +66,11 @@ final class BookPickerModel {
         onAddBook: @escaping @MainActor () -> Void = {},
         makeBookAdd: @escaping @MainActor () -> BookAddModel? = { nil },
         title: String = String(localized: .bookPickerTitle),
-        onDefer: (@MainActor () -> Void)? = nil
+        onDefer: (@MainActor () -> Void)? = nil,
+        onPick: (@MainActor (String) -> Void)? = nil
     ) {
         self.title = title
+        self.onPick = onPick
         self.onDefer = onDefer
         self.store = store
         self.sessionStartAPI = sessionStartAPI
@@ -81,6 +83,8 @@ final class BookPickerModel {
     private let makeBookAdd: @MainActor () -> BookAddModel?
     /// 스캔의 "나중에 고르기"(서랍에 넣기). nil이면 줄을 그리지 않는다.
     let onDefer: (@MainActor () -> Void)?
+    /// 고르기만 하는 시트(스캔 띠의 [다른 책]). 있으면 책을 눌러도 세션을 만들지 않고 이 책 ID로 부른다.
+    private let onPick: (@MainActor (String) -> Void)?
     /// 시트 위 제목. 독서 시작은 "어떤 책을 읽을까요?", 스캔은 "어느 책의 쪽이에요?".
     let title: String
 
@@ -202,6 +206,10 @@ final class BookPickerModel {
     // MARK: 시작
 
     func start(bookId: String) async {
+        if let onPick {
+            onPick(bookId)
+            return
+        }
         guard !isStarting else { return }
         isStarting = true
         startingBookId = bookId

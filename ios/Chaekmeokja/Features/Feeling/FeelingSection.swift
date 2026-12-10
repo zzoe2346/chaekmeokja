@@ -54,18 +54,20 @@ struct FeelingSection: View {
     }
 }
 
-/// 감상 저장 실패 띠(SEO-230). 알림창 대신 화면 아래에 뜬다. `FeelingSection`을 담은 목록에 붙인다.
+/// 감상 저장 실패 안내(SEO-230). 알림창 대신 화면 가운데 캡슐로 뜬다. `FeelingSection`을 담은 목록에 붙인다.
 private struct FeelingErrorToast: ViewModifier {
     @Bindable var editor: FeelingEditor
 
     func body(content: Content) -> some View {
         content
-            .dsToast(editor.isErrorPresented ? editor.error : nil) { editor.isErrorPresented = false }
+            .dsNotice(editor.isErrorPresented ? editor.error : nil, tone: .failure) {
+                editor.isErrorPresented = false
+            }
     }
 }
 
 extension View {
-    /// 감상 저장 실패를 화면 아래 띠로 보인다.
+    /// 감상 저장 실패를 화면 가운데 캡슐로 보인다.
     func feelingErrorToast(_ editor: FeelingEditor) -> some View {
         modifier(FeelingErrorToast(editor: editor))
     }
