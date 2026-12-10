@@ -109,6 +109,8 @@ struct ScreenLaunchTests {
             #expect(launch.content == .alone(.openSourceLicenses))
         case .launching:
             #expect(model.state == .launching)
+        case .introVideo:
+            #expect(launch.content == .alone(.introVideo))
         }
     }
 

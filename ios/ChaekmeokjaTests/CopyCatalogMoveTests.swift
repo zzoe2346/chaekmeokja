@@ -133,11 +133,11 @@ struct CopyCatalogMoveTests {
         Row("MySentences/MySentencesModel.swift", "아직 남긴 문장이 없어요", "mySentences.emptyTitle"),
         Row("MySentences/MySentencesView.swift", "홈으로 가기", "mySentences.goToLibrary"),
         Row("Reading/ReadingView.swift", "책에 집중해 보세요", "reading.tipFocus"),
-        Row("Reading/ReadingView.swift", "표시한 쪽을 찍어 두세요", "reading.tipCapture"),
+        Row("Reading/ReadingView.swift", "표시한 쪽을 찍어 두세요", "reading.tipCapture", ko: "마음에 든 쪽을 찍어 두세요"),
         Row("Reading/ReadingView.swift", "끝나면 문장을 뽑아 정리해요", "reading.tipAfter"),
         Row("Review/ReviewView.swift", "닫기", "review.close"),
         Row("Review/ReviewView.swift", "사진을 올리고 있어요", "review.empty.uploadingTitle"),
-        Row("Review/ReviewView.swift", "소화 중이에요", "review.digesting", ko: "표시한 문장을 찾고 있어요"),
+        Row("Review/ReviewView.swift", "소화 중이에요", "review.digesting", ko: "문장을 찾고 있어요"),
         Row(
             "Review/ReviewView.swift", #"이 페이지의 다른 문장 \(photo.otherSentenceCount)개 더 보기"#, "review.otherSentences",
             ko: "이 페이지의 다른 문장 %lld개 더 보기"),

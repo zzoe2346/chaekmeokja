@@ -9,8 +9,8 @@ struct SameWordsSourceTests {
         try #require(!literals.isEmpty, "소스 문자열을 찾지 못했다")
         let offenders = literals.filter { $0.literal.contains("찾을 수 없어요") }.map { "\($0.file): \($0.literal)" }
         #expect(offenders.isEmpty, "찾을 수 없어요가 든 문자열: \(offenders)")
-        // 대조군: 같은 셈이 찾지 못했어요는 찾는다.
-        #expect(literals.filter { $0.literal.contains("찾지 못했어요") }.count >= 1)
+        // 대조군: 같은 셈이 못했어요는 찾는다.
+        #expect(literals.filter { $0.literal.contains("못했어요") }.count >= 1)
     }
 
     // MARK: - 소스 읽기

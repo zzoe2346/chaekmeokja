@@ -8,10 +8,10 @@ import Testing
 @MainActor
 @Suite
 struct FirstEntryTests {
-    private static let headline = "찍으면, 문장이 모여요."
+    private static let headline = "나의 인생문장을 모아요."
 
     @Test(
-        "FE V1 카탈로그 signIn.headline → \"찍으면, 문장이 모여요.\". 대조군: 옛 소개 \"책에 표시한 문장을 모아 두고\"는 카탈로그 값에 없음"
+        "FE V1 카탈로그 signIn.headline → \"나의 인생문장을 모아요.\". 대조군: 옛 소개 \"책에 표시한 문장을 모아 두고\"는 카탈로그 값에 없음"
     )
     func signInHeadline() throws {
         let catalog = try CopySupport.loadCatalog()

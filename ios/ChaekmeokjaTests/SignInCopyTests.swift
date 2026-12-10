@@ -15,11 +15,11 @@ struct SignInCopyTests {
     private static let failed = "로그인하지 못했어요. 다시 해 주세요"
 
     @Test(
-        "V1 카탈로그 signIn.tagline → \"밑줄과 형광펜은 알아서 찾고\\nAI가 추천한 문장 중에서 골라 담아요\", SignInView·SignInModel 문자열 글자(주석, #if DEBUG 안 뺌)에 한글 0개. 대조군: DEBUG 안까지 읽으면 한글 글자가 있음"
+        "V1 카탈로그 signIn.tagline 없음(첫 화면 명문장으로 바뀜), SignInView·SignInModel 문자열 글자(주석, #if DEBUG 안 뺌)에 한글 0개. 대조군: DEBUG 안까지 읽으면 한글 글자가 있음"
     )
     func taglineMovedToCatalog() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(catalog.koValues["signIn.tagline"] == [Self.tagline])
+        #expect(catalog.koValues["signIn.tagline"] == nil)
 
         var hangul: [String] = []
         for path in [Self.view, Self.model] {

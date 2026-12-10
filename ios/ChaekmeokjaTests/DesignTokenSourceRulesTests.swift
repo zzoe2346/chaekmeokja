@@ -140,7 +140,7 @@ struct DesignTokenSourceRulesTests {
     ]
 
     @Test(
-        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·highlighter, SignInView의 DSColor.brand를 찾음"
+        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·highlighter, ReadingView의 DSColor.brand를 찾음"
     )
     func featuresColorsUseTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")
@@ -158,7 +158,7 @@ struct DesignTokenSourceRulesTests {
         // 대조군: 같은 소스에서 새 색 토큰을 찾는다.
         let tokens = [
             ("CaptureView.swift", "DSColor.camera"), ("LaunchingView.swift", "DSColor.launchBackground"),
-            ("SignInView.swift", "DSColor.brand"), ("GuideSheet.swift", "DSColor.highlighter"),
+            ("ReadingView.swift", "DSColor.brand"), ("GuideSheet.swift", "DSColor.highlighter"),
         ]
         for (name, token) in tokens {
             let source = Self.withoutComments(try Self.source(named: name, in: "Chaekmeokja/Features"))

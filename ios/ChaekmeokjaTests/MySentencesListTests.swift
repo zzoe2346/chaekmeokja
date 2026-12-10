@@ -164,7 +164,7 @@ struct MySentencesListTests {
         #expect(all.model.rows.isEmpty)
         let allEmpty = try #require(all.model.emptyState)
         #expect(allEmpty.title == "아직 남긴 문장이 없어요")
-        #expect(allEmpty.detail == "독서를 하며 표시한 쪽을 찍으면 여기에 모여요")
+        #expect(allEmpty.detail == "읽다가 마음에 든 쪽을 찍으면 여기에 모여요")
         #expect(all.model.failure == nil)
 
         // 한 책으로 연 목록

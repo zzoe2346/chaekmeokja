@@ -9,12 +9,12 @@ import Testing
 @Suite
 struct ReviewStripCopyTests {
     @Test(
-        "SEO-229 V7 카탈로그 → 읽는 중 \"표시한 문장을 찾고 있어요\", 못 읽음 본문 \"사진이 흐려서 표시한 문장을 찾지 못했어요\"(review 키에 \"어떻게 할까요\" 없음), 사진 줄 힌트 \"원본 보기\", 어느 값에도 \"소화\" 없음"
+        "SEO-229 V7 카탈로그 → 읽는 중 \"문장을 찾고 있어요\", 못 읽음 본문 \"사진이 흐려서 문장을 읽지 못했어요\"(review 키에 \"어떻게 할까요\" 없음), 사진 줄 힌트 \"원본 보기\", 어느 값에도 \"소화\" 없음"
     )
     func catalogCopy() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(catalog.koValues["review.digesting"] == ["표시한 문장을 찾고 있어요"])
-        #expect(catalog.koValues["review.unreadable.message"] == ["사진이 흐려서 표시한 문장을 찾지 못했어요"])
+        #expect(catalog.koValues["review.digesting"] == ["문장을 찾고 있어요"])
+        #expect(catalog.koValues["review.unreadable.message"] == ["사진이 흐려서 문장을 읽지 못했어요"])
         #expect(catalog.koValues["review.openOriginalHint"] == ["원본 보기"])
         #expect(catalog.koValues["review.completeHintDigesting"] == ["다 읽으면 마칠 수 있어요"])
 

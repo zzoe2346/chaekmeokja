@@ -201,7 +201,7 @@ struct BookDetailTests {
         await empty.model.onAppear()
 
         #expect(empty.model.phase == .loaded)
-        #expect(empty.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장이 여기에 모여요")
+        #expect(empty.model.emptyHintText == "읽다가 마음에 든 쪽을 찍으면 문장이 여기에 모여요")
 
         // 대조군: 문장이 있으면 칸이 보이므로 안내는 없다
         let withHighlights = BookDetailHarness(
