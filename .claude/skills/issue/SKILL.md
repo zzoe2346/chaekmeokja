@@ -1,13 +1,13 @@
 ---
 name: issue
-description: 사람과 Linear 이슈(팀 SEO)를 쓰거나 다듬는다. 틀은 Why·Change·Done when·Not doing·Agent notes. Agent notes에 block 예측과 크기를 적는다. Todo로 옮기지 않는다.
-argument-hint: "<하려는 일 한 줄, 또는 SEO-n>"
+description: 사람과 GitHub 이슈를 쓰거나 다듬는다(gh issue). 나중에 할 일과 아직 정하지 않은 것을 둔다. 틀은 Why·Change·Done when·Not doing·Agent notes. 이슈 없이 바로 /work 해도 된다.
+argument-hint: "<하려는 일 한 줄, 또는 이슈 번호>"
 disable-model-invocation: true
 ---
 
 # /issue $ARGUMENTS
 
-사람과 대화하며 이슈 하나를 쓴다. `SEO-n`이면 그 이슈를 읽고 다듬는다. 이슈 본문이 intent다. 사람의 판단은 여기에만 둔다.
+사람과 대화하며 이슈 하나를 쓴다. 번호면 `gh issue view <번호>`로 읽고 다듬는다(`gh issue edit`). 지금 바로 할 일이면 이슈를 만들지 않고 `/work`를 권한다.
 
 ## 틀
 
@@ -36,15 +36,10 @@ disable-model-invocation: true
 - Done when은 한 줄에 하나, 고정값으로("적절히" 말고 상태 코드·문구·화면 이름). 남의 것·동시 요청·경계 같은 위험이 있으면 막히는 쪽과 되는 쪽을 한 줄에 짝으로.
 - Agent notes는 네가 쓴다. 사람이 고친 값이 이긴다.
   - block 예측: `scripts/pr_check.py`의 block 항목(맨 위 `BLOCK_PATHS`와 스키마·API 계약·테스트 약화)에 걸릴 것 같은 것. 경로로 안 보이는 것(새 조회의 주인 조건, 새 외부 호스트, 새 개인정보 필드)도.
-  - 크기: S = 도메인 하나, API·스키마 변경 없음, Done when 3개 이하. M = 도메인 둘 이상, 또는 깨지지 않는 API 추가, 또는 Done when 4개 이상. L = 배포 단위(서버·워커·iOS) 둘 이상, 또는 마이그레이션. 하나라도 맞으면 큰 쪽. estimate 칸에도 넣는다.
-  - L이면 부모 이슈와 배포 단위마다 하위 이슈(서버 → 워커 → iOS 순으로 blocked-by)를 제안한다.
-- 라벨: Bug·Feature·Improvement 중 하나. 개발 밖의 일이면 아이디어·공부·실험·정리.
-
-## 상태
-
-- 새 이슈는 Backlog(아이디어, 할지 아직 모름).
-- Todo는 사람만 옮긴다. 에이전트가 집어도 된다는 유일한 시작 신호다. 이 스킬은 Todo로 옮기지 않는다.
-- iOS 화면이라 보고 골라야 하면 `/try SEO-n`을 권한다.
+  - 크기: S = 도메인 하나, API·스키마 변경 없음, Done when 3개 이하. M = 도메인 둘 이상, 또는 깨지지 않는 API 추가, 또는 Done when 4개 이상. L = 배포 단위(서버·워커·iOS) 둘 이상, 또는 마이그레이션. 하나라도 맞으면 큰 쪽.
+  - L이면 배포 단위마다 이슈를 나눠(서버 → 워커 → iOS 순) 제안한다.
+- 만들기: 본문을 파일로 써서 `gh issue create --title "<한 줄>" --body-file <파일>`. 라벨은 저장소에 있는 것만 붙인다(`gh label list`).
+- iOS 화면이라 보고 골라야 하면 `/try`를 권한다.
 
 ## 끝
 
