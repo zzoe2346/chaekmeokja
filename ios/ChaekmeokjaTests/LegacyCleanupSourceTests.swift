@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 옛 init과 손 반영 길을 지운 자리의 소스 규칙(SEO-165).
+/// 옛 init과 손 반영 길을 지운 자리의 소스 규칙.
 ///
 /// 소스 글자 테스트는 연결이 빠져도 통과할 수 있어, 같은 시나리오의 동작은
 /// `HighlightDetailStoreTests`·`LegacyScenarioStoreTests`가 `DataStore` 상태로 본다.

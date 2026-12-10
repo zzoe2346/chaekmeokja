@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 묶음 보이기, 가위로 나누기, 다시 잇기(QA6-01, QA6-02).
+/// 묶음 보이기, 가위로 나누기, 다시 잇기.
 @MainActor
 @Suite
 struct ReviewBundleTests {

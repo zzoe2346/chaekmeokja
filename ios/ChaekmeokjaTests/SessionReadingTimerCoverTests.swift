@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 중(S05) 위 책 표지와 시계 글자(SEO-232 V1). 세션을 받기 전에는 "--:--"와 표지 없음, 받은 뒤 시각과 그 책 색.
+/// 독서 중(S05) 위 책 표지와 시계 글자. 세션을 받기 전에는 "--:--"와 표지 없음, 받은 뒤 시각과 그 책 색.
 @MainActor
 @Suite
 struct SessionReadingTimerCoverTests {

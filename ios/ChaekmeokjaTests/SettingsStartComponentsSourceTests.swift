@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// 설정·시작·로그인·가입 동의·계정 삭제·업데이트 필요 화면이 꺾쇠, 에러 글, 큰 그림 크기, 글꼴, 색을
-/// 디자인 시스템 부품과 토큰으로 그리는지 소스(주석 뺌)로 본다(SEO-205). 동작과 문구는 있던 테스트가 본다.
+/// 설정·시작·로그인·가입 동의·계정 삭제·업데이트 필요 화면이 꺾쇠, 글꼴, 색을
+/// 직접 지정하지 않는지 소스(주석 뺌)로 본다. 동작과 문구는 다른 테스트가 본다.
 @Suite
 struct SettingsStartComponentsSourceTests {
-    /// 이 이슈가 맡은 `Features/` 아래 폴더.
+    /// 이 테스트가 맡은 `Features/` 아래 폴더.
     static let folders = ["Settings", "SignIn", "Agreement", "AccountDelete", "Launch"]
 
     static let agreementPath = "Chaekmeokja/Features/Agreement/AgreementView.swift"
@@ -19,7 +19,7 @@ struct SettingsStartComponentsSourceTests {
         #"(?<![A-Za-z0-9_])\.(?:primary|secondary)\b|\bColor\.(?:primary|secondary)\b"#
 
     @Test(
-        "SEO-205 V1 맡은 다섯 폴더 .swift(주석 뺌) → \"chevron. 글자 0번, SettingsView에 DSNavRow 1번 이상, AgreementView viewButton 본문에 DSChevron(.forward) 1번 이상·Image(systemName: 0번 / 대조군: 같은 셈이 DSDisclosureRow.swift에서 \"chevron. 글자를 찾음"
+        "V1 맡은 다섯 폴더 .swift(주석 뺌) → \"chevron. 글자 0번, AgreementView viewButton 본문에 Image(systemName: 0번 / 대조군: 같은 셈이 DSDisclosureRow.swift에서 \"chevron. 글자를 찾음"
     )
     func chevronRowsUseDesignSystem() throws {
         let files = try Self.folderFiles()
@@ -40,7 +40,7 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V4 맡은 다섯 폴더 .swift(주석 뺌) → .font(. 0번, 글꼴을 고르던 6개 파일(DeleteReason·Agreement·UpdateRequired·OpenSourceLicenses·Settings·SignIn)마다 .dsTextStyle( 1번 이상 / 대조군: 같은 셈이 DSTextStyle.swift에서 .font(.를 찾음"
+        "V4 맡은 다섯 폴더 .swift(주석 뺌) → .font(. 0번 / 대조군: 같은 셈이 DSTextStyle.swift에서 .font(.를 찾음"
     )
     func fontsUseTextStyles() throws {
         let files = try Self.folderFiles()
@@ -61,7 +61,7 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V5 맡은 다섯 폴더 .swift(주석 뺌) → 색 .primary·.secondary·Color.primary·Color.secondary 0번, SettingsView 알림 시간 줄은 isTimeRowEnabled ? DSColor. : DSColor. / 대조군: 같은 셈이 x ? .primary : .secondary에서 2개, .dsSecondary()·parts.secondary에서 0개"
+        "V5 맡은 다섯 폴더 .swift(주석 뺌) → 색 .primary·.secondary·Color.primary·Color.secondary 0번 / 대조군: 같은 셈이 x ? .primary : .secondary에서 2개, .dsSecondary()·parts.secondary에서 0개"
     )
     func systemColorsUseTokens() throws {
         let files = try Self.folderFiles()
@@ -81,7 +81,7 @@ struct SettingsStartComponentsSourceTests {
     }
 
     @Test(
-        "SEO-205 V6 DSColor.swift·앱·Gallery 소스(주석·문자열 뺌) → logoBackground 0번, SignInView DSIconTile( 식에 background: DSColor.brand 있음 / 대조군: 같은 셈이 DSColor.swift에서 launchBackground와 brand를 1번 이상 찾음"
+        "V6 DSColor.swift·앱·Gallery 소스(주석·문자열 뺌) → logoBackground 0번 / 대조군: 같은 셈이 DSColor.swift에서 launchBackground와 brand를 1번 이상 찾음"
     )
     func logoBackgroundTokenIsGone() throws {
         let colors = DSSource.codeWithoutStrings(try MovedCopy.read("\(Self.tokensPath)/DSColor.swift"))

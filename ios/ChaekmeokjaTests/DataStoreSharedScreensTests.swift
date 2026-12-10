@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장을 보이는 화면 5개가 한 `DataStore`를 읽는지(SEO-157). 한 곳에서 바꾸면 다른 화면이 다시 받지 않고 새 값을 보인다.
+/// 문장을 보이는 화면 5개가 한 `DataStore`를 읽는지. 한 곳에서 바꾸면 다른 화면이 다시 받지 않고 새 값을 보인다.
 @Suite
 @MainActor
 struct DataStoreSharedScreensTests {

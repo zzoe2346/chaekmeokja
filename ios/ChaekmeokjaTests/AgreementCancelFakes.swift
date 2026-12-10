@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 동의 화면 "취소"(AUTH-04, `2026-11-16-ios-qa13-start`) 테스트가 쓰는 가짜와 도우미.
+/// 동의 화면 "취소"(AUTH-04) 테스트가 쓰는 가짜와 도우미.
 
 /// `POST /auth/logout` 가짜. 부른 수를 세고, `gate`를 주면 센 뒤 문이 열릴 때까지 붙잡는다. 끝나면 토큰을 지운다.
 final class CancelFakeAuthAPI: AuthAPI, Sendable {

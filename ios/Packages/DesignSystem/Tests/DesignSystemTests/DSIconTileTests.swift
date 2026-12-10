@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// 브랜드색 아이콘 타일(SEO-172). 로그인 72pt, 업데이트·알림 권유 56pt 타일이 같은 컴포넌트다.
+/// 브랜드색 아이콘 타일. 로그인 72pt, 업데이트·알림 권유 56pt 타일이 같은 컴포넌트다.
 @MainActor
 @Suite
 struct DSIconTileTests {

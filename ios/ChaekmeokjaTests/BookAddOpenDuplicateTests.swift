@@ -18,7 +18,7 @@ struct BookAddOpenDuplicateTests {
 
     private func makeLibrary(_ api: FakeThrowingBookAddAPI, directory: URL) -> LibraryModel {
         LibraryModel(
-            // 책이 하나도 없는 서재. 책이 있으면 "독서 시작"이 책 고르기 시트를 연다(2026-11-09-ios-reading-session SES-01).
+            // 책이 하나도 없는 서재. 책이 있으면 "독서 시작"이 책 고르기 시트를 연다(SES-01).
             libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.empty(readingBookTotal: 0))),
             cache: LibraryCache(directory: directory),
             userID: LibraryFixtures.userA,

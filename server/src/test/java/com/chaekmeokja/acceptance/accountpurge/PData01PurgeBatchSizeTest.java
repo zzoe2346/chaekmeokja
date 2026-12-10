@@ -61,8 +61,8 @@ class PData01PurgeBatchSizeTest extends AcceptanceTest {
 		PurgeSetup.deleteAccount(b);
 		clock().advance(Duration.ofSeconds(1));
 		PurgeSetup.deleteAccount(c);
-		// 첫 purge()는 B가 지운 지 꼭 1일인 때. C는 1초 모자라 아직 지울 차례가 아니다. 2026-11-15-user-account-purge-daily에서
-		// purge() 한 번이 지울 차례인 계정을 끝까지 지우게 바뀌어도 이 테스트가 같은 판정을 낸다(묶음 반복은 그 폴더 V1이 본다)
+		// 첫 purge()는 B가 지운 지 꼭 1일인 때. C는 1초 모자라 아직 지울 차례가 아니다.
+		// purge() 한 번이 지울 차례인 계정을 끝까지 지워도 이 테스트는 같은 판정을 낸다
 		clock().advance(Duration.ofDays(1).minusSeconds(1));
 
 		purges.purge();

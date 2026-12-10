@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기를 열 때와 "다음 사진"이 고르는 사진(SEO-229): 다 읽은(또는 못 읽은) 사진 중 아직 안 본 첫 사진.
+/// 되짚어 보기를 열 때와 "다음 사진"이 고르는 사진: 다 읽은(또는 못 읽은) 사진 중 아직 안 본 첫 사진.
 @MainActor
 @Suite
 struct ReviewOpenOrderTests {

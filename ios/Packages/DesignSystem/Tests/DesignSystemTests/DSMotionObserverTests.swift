@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 import Testing
 
-/// `DSMotion.performObserver`가 `perform` 한 번마다 한 번 불리는지(SEO-212).
+/// `DSMotion.performObserver`가 `perform` 한 번마다 한 번 불리는지.
 /// 화면 모델 테스트가 이것으로 "한 번의 상태 바뀜에 움직임 한 번"을 센다.
 @MainActor
 @Suite

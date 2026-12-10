@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 독서를 마친 뒤 감상 단계(SEO-208) 테스트가 쓰는 가짜와 도우미.
+/// 독서를 마친 뒤 감상 단계 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /highlights` 한 번의 입력.
 struct SummaryFeelingListCall: Sendable, Equatable {

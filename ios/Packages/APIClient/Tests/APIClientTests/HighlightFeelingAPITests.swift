@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Testing
 
-/// 문장 감상 읽기·저장(SEO-207). 서버 계약은 SEO-206의 `PUT /highlights/{id}/feeling`과 상세의 `feeling`.
+/// 문장 감상 읽기·저장. 서버 계약은 `PUT /highlights/{id}/feeling`과 상세의 `feeling`.
 @Suite
 struct HighlightFeelingAPITests {
     private static let baseURL = URL(string: "https://api.example.test/v1")!

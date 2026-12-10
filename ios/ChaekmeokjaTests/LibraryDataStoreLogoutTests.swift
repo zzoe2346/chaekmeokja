@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 로그아웃하거나 다른 사용자가 들어오면 서재 파일과 `DataStore`의 서재 줄에 앞 사용자 문장이 없는지(SEO-173).
+/// 로그아웃하거나 다른 사용자가 들어오면 서재 파일과 `DataStore`의 서재 줄에 앞 사용자 문장이 없는지.
 /// (위험: 데이터노출)
 @Suite
 @MainActor

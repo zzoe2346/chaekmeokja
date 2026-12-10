@@ -4,12 +4,12 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 로그아웃 막힘 문구를 설정과 동의 화면이 같은 키 하나로 쓰는지 본다(SEO-234).
+/// 로그아웃 막힘 문구를 설정과 동의 화면이 같은 키 하나로 쓰는지 본다.
 @Suite
 @MainActor
 struct LogoutBlockedCopyTests {
     @Test(
-        "SEO-234 V4 카탈로그에 settings.logoutBlockedTitle·Message 키 0개, 앱 소스에 settingsLogoutBlocked 0번, SettingsView 제목 .agreementUploadingTitle, SettingsModel .agreementLogoutBlockedMessage( / 큐 2장 → \"사진 2장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요\". 대조군: 동의 화면도 같은 두 키"
+        "V4 카탈로그에 settings.logoutBlockedTitle·Message 키 0개, 앱 소스에 settingsLogoutBlocked 0번 / 큐 2장 → \"사진 2장을 올리고 있어요. 모두 올라간 뒤에 로그아웃할 수 있어요\""
     )
     func settingsUseAgreementKeys() async throws {
         let catalog = try CopySupport.loadCatalog()

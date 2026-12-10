@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 문장 상세의 사진 → 전체 화면 보기 확대 전환(SEO-210). 전환은 단위로 볼 수 없어 소스(주석 뺌)로 본다.
+/// 문장 상세의 사진 → 전체 화면 보기 확대 전환. 전환은 단위로 볼 수 없어 소스(주석 뺌)로 본다.
 /// 열고 닫는 상태(`openPhoto`·`closePhoto`·`isPhotoViewerPresented`)는 `HighlightPhotoTests`가 본다.
 @Suite
 struct PhotoZoomTransitionSourceTests {

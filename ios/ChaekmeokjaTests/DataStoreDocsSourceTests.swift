@@ -1,13 +1,13 @@
 import Foundation
 import Testing
 
-/// `DataStore` 문서와 코드가 같은 것을 말하는지 보는 글자 규칙(SEO-176).
+/// 화면이 `DataStore`를 받는 길이 하나인지 보는 글자 규칙.
 ///
 /// 소스 글자 테스트는 연결이 빠져도 통과할 수 있어, 동작은 `DataStoreSharedScreensTests`가 본다.
 @Suite
 struct DataStoreDocsSourceTests {
     @Test(
-        "SEO-176 Features 아래 .swift에 appModel.dataStore가 0번이고 옮긴 네 화면이 Environment(DataStore.self)로 받고 ios.md도 그 길을 적음 → 받는 길이 하나. 대조군: 같은 세기로 ChaekmeokjaApp.swift에서는 1번 이상"
+        "Features 아래 .swift → appModel.dataStore 0번. 대조군: 책 상세·탭·세션 화면이 스캔에 들고, 같은 세기로 ChaekmeokjaApp.swift에서는 1번 이상"
     )
     func dataStoreHasOneWayIn() throws {
         let files = try Self.swiftFiles(under: "Features")

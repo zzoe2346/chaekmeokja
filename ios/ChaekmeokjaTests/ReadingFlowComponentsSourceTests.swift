@@ -3,31 +3,31 @@ import Foundation
 import Testing
 
 /// 독서 흐름 화면(독서 중, 되짚어 보기, 해보기 제안, 요약, 알림 묻기, 책 고르기, 책 추가, 촬영 원본 보기)이
-/// 아래 버튼 자리, 단계 표시, 묻는 시트, 접고 펴는 머리, 에러 문구, 글자를 공용 부품으로 그리는지 소스(주석 뺌)로 본다(SEO-204).
+/// 글자를 글자 역할로 그리는지 소스(주석 뺌)로 보고, 단계 표시와 접고 펴는 머리 부품의 값을 본다.
 @MainActor
 @Suite
 struct ReadingFlowComponentsSourceTests {
     @Test(
-        "SEO-204 V2 되짚어 보기 단계 표시 → ReviewView에 DSStepIndicator( 1번, .navigationSubtitle( 0번. 대조군: DSStepIndicator(current: 1, total: 3)의 읽는 글 \"2 / 3\", 점은 지남·지금·남음"
+        "V2 되짚어 보기 단계 표시 DSStepIndicator(current: 1, total: 3) → 읽는 글 \"2 / 3\", 점은 지남·지금·남음"
     )
     func reviewUsesStepIndicator() throws {
-        // 대조군: 그 부품은 되짚어 보기의 "1 / 3" 꼴로 읽는다.
+        // 그 부품은 되짚어 보기의 "1 / 3" 꼴로 읽는다.
         let step = DSStepIndicator(current: 1, total: 3)
         #expect(step.spokenText == "2 / 3")
         #expect(step.dots == [.done, .current, .upcoming])
     }
 
     @Test(
-        "SEO-204 V4 책 고르기·책 추가 → BookPickerSheet에 DSDisclosureRow( 1번, \"chevron.up\"·\"chevron.down\" 0번, BookAddView에 DSInlineError( 1번. 대조군: DSDisclosureRow isExpanded true → .expanded, false → .collapsed"
+        "V4 책 고르기 DSDisclosureRow → isExpanded true면 .expanded, false면 .collapsed"
     )
     func bookPickerAndAddUseSharedParts() throws {
-        // 대조군: 꺾쇠 방향은 부품이 펼침 상태로 고른다.
+        // 꺾쇠 방향은 부품이 펼침 상태로 고른다.
         #expect(DSDisclosureRow("다 읽은 책", isExpanded: true) {}.direction == .expanded)
         #expect(DSDisclosureRow("다 읽은 책", isExpanded: false) {}.direction == .collapsed)
     }
 
     @Test(
-        "SEO-204 V5 Reading·Summary·ActionSuggest·BookPicker·Capture·Review·Session 폴더와 BookAddView의 .swift(주석 뺌) → .font(. 0번, .system(size: 0번, ReadingView에 .dsTextStyle(.timer) 1번 이상, timerSize 0번. 대조군: 읽은 파일 15개 이상, DSTextStyle.swift에서 .font(.를 찾음"
+        "SEO-204 V5 Reading·Summary·BookPicker·Capture·Review·Session 폴더와 BookAddView의 .swift(주석 뺌) → .font(. 0번, .system(size: 0번, ReadingView에 .dsTextStyle(.timer) 1번 이상, timerSize 0번. 대조군: 읽은 파일 15개 이상, DSTextStyle.swift에서 .font(.를 찾음"
     )
     func readingFlowUsesTextStyles() throws {
         let features = CopySupport.featuresURL

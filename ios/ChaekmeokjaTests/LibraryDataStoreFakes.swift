@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 서재를 `DataStore`로 읽는 테스트(SEO-173)가 쓰는 가짜와 도우미.
+/// 서재를 `DataStore`로 읽는 테스트가 쓰는 가짜와 도우미.
 
 /// `GET /library` 가짜. 부르면 `release()`까지 돌아오지 않는다. 닿은 것은 `arrival()`로 기다린다.
 final class HeldLibraryAPI: LibraryAPI, Sendable {

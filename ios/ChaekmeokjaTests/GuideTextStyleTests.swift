@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 사용자 가이드(GuideSheet.swift)의 글자 역할과 그림 판·카드 모양을 소스(주석 줄 뺌)로 본다(SEO-234).
+/// 사용자 가이드(GuideSheet.swift)의 글자 역할과 그림 판·카드 모양을 소스(주석 줄 뺌)로 본다.
 @Suite
 struct GuideTextStyleTests {
     private static let guide = "Chaekmeokja/Features/Guide/GuideSheet.swift"
@@ -15,7 +15,7 @@ struct GuideTextStyleTests {
     ]
 
     @Test(
-        "SEO-234 V10 GuideSheet.swift(주석 줄 뺌) → .font(. 0번, .dsTextStyle(.note) 1번 이상, .dsTextStyle(.body) 1번 이상. 대조군: 같은 셈이 DSTextStyle.swift에서 .font(.를 찾음"
+        "V10 GuideSheet.swift(주석 줄 뺌) → .font(. 0번. 대조군: 같은 셈이 DSTextStyle.swift에서 .font(.를 찾음"
     )
     func guideUsesNoteAndBodyRoles() throws {
         let guide = try MovedCopy.code(Self.guide)
@@ -28,7 +28,7 @@ struct GuideTextStyleTests {
     }
 
     @Test(
-        "SEO-234 V11 GuideSheet.swift 그림 판 → height: 270, DSColor.brandTint, DSRadius.lg 1번 이상 / DSColor.surface 바탕 둥근 판 모서리 모두 DSRadius.md(예외: 3쪽 사진 썸네일). 대조군: 그런 판을 4개 이상 찾음"
+        "V11 GuideSheet.swift → DSColor.surface 바탕 둥근 판 모서리 모두 DSRadius.md(예외: 3쪽 사진 썸네일). 대조군: 그런 판을 4개 이상 찾음"
     )
     func guideBoardAndCardShapes() throws {
         let guide = try MovedCopy.code(Self.guide)

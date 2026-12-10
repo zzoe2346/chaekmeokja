@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 추가 제목 아래 글자 수 카운터(SEO-231 V5). 상한은 app-config `bookTitleMaxLength`.
+/// 책 추가 제목 아래 글자 수 카운터. 상한은 app-config `bookTitleMaxLength`.
 @Suite
 @MainActor
 struct BookAddCounterTests {

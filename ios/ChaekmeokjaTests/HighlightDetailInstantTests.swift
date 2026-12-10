@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 문장 상세(S13)의 지우기가 누른 순간 화면에서 빠지고, 이미 받은 문장을 다시 열면 불러오는 중이 보이지 않는지(SEO-212).
+/// 문장 상세(S13)의 지우기가 누른 순간 화면에서 빠지고, 이미 받은 문장을 다시 열면 불러오는 중이 보이지 않는지.
 /// 서버 가짜(`StoreFakeHighlightServer`)는 문장 넷(`StoreFixtures.highlights`), 연 문장은 hl_2("문장 2").
 @Suite
 @MainActor

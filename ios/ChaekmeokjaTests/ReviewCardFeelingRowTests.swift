@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct ReviewCardFeelingRowTests {
     @Test(
-        "SEO-252 V25 오늘의 문장 시트 → HighlightDetailView( 1번에 presentation: .today(title: model.header), 손으로 그린 FeelingSummary( 0번. 대조군: 옛 시트 식은 FeelingSummary( 1번, HighlightDetailView( 0번"
+        "V25 오늘의 문장 시트 → 손으로 그린 FeelingSummary( 0번. 대조군: 옛 시트 식은 FeelingSummary( 1번"
     )
     func sheetUsesHighlightDetail() throws {
         let code = try SectionHeaderSource.code("ReviewCard/ReviewCardView.swift")

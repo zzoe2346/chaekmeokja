@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 찍기(S06): 카메라가 준비되기 전 상태와 위 띠·확인 카드 문구(SEO-232 V2).
+/// 찍기(S06): 카메라가 준비되기 전 상태와 위 띠·확인 카드 문구.
 @MainActor
 @Suite
 struct SessionCapturePrepareTests {

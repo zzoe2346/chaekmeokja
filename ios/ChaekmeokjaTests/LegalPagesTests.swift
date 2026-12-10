@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 공개 페이지 원본(`site/*.html`)이 필수 항목을 갖췄는지, 앱의 주소와 맞는지 본다(SEO-177에서 `docs/legal/*.md`를 옮김).
+/// 공개 페이지 원본(`site/*.html`)이 필수 항목을 갖췄는지, 앱의 주소와 맞는지 본다.
 /// 문장을 통째로 비교하지 않고 필수 항목만 센다. html은 한 줄에 요소 하나다.
 @Suite
 struct LegalPagesTests {
@@ -34,7 +34,7 @@ struct LegalPagesTests {
 
     /// 공개 페이지 셋
     private static let pageNames = ["privacy.html", "terms.html", "support.html"]
-    /// 바뀐 앱 이름(SEO-201)
+    /// 지금 앱 이름
     private static let newAppName = "인생문장"
     /// 옛 앱 이름. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
     private static let oldAppName = "책" + "먹자"
@@ -211,7 +211,7 @@ struct LegalPagesTests {
         #expect(!heading.contains(Self.newAppName))
     }
 
-    // MARK: - 문장 감상 (SEO-215)
+    // MARK: - 문장 감상
 
     /// 감상을 더할 처리방침 절의 `<h2>` 글
     private static let collectionHeading = "1. 모으는 개인정보와 목적"

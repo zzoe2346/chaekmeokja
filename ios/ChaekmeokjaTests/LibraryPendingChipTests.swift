@@ -8,7 +8,7 @@ import Testing
 @Suite
 @MainActor
 struct LibraryPendingChipTests {
-    @Test("LIB-09 V1 pending review remainingPhotoCount 2 → 칩 \"2장 보기\" / 1 → \"1장 보기\"")
+    @Test("LIB-09 V1 pending review remainingPhotoCount 2 → 칩 \"사진 2장 보기\" / 1 → \"사진 1장 보기\"")
     func reviewChipSaysPhotosToSee() {
         let harness = Self.harness()
         defer { harness.directory.tearDown() }

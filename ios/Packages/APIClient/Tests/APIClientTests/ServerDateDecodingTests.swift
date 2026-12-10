@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Testing
 
-/// QA1-01: 서버가 보내는 소수 초 시각(마이크로초)을 생성 클라이언트가 읽는지 본다.
+/// 서버가 보내는 소수 초 시각(마이크로초)을 생성 클라이언트가 읽는지 본다.
 /// 실제 서버 응답 모양 그대로 쓴다.
 @Suite
 struct ServerDateDecodingTests {

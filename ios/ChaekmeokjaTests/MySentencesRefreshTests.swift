@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 내 문장(S12)을 한 번 받은 뒤 새로 고치면 불러오는 중이 보이지 않는지(SEO-212).
+/// 내 문장(S12)을 한 번 받은 뒤 새로 고치면 불러오는 중이 보이지 않는지.
 /// 서버 가짜(`StoreFakeHighlightServer`)로 `GET /highlights`를 번호마다 멈춘다.
 @Suite
 @MainActor

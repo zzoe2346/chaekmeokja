@@ -2,7 +2,7 @@ import DesignSystem
 import Foundation
 import Testing
 
-/// 상태 칩의 색 갈래(SEO-228).
+/// 상태 칩의 색 갈래.
 @MainActor
 @Suite
 struct StatusChipToneTests {

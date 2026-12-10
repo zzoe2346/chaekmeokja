@@ -18,7 +18,7 @@ import org.springframework.core.env.Environment;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SEO-217: 앱은 로딩 돌림표를 보이기 전에 기다릴 시간(1000ms)을 {@code GET /app-config}의
+ * 앱은 로딩 돌림표를 보이기 전에 기다릴 시간(1000ms)을 {@code GET /app-config}의
  * {@code policies.loadingIndicatorDelayMs}로 받는다. 값은 서버 설정 {@code chaekmeokja.policies.loading-indicator-delay-ms}다.
  * 있던 {@code /app-config} 칸은 그대로다. 설정을 바꾼 컨텍스트는 {@link LoadingIndicatorDelayConfiguredTest}.
  */
@@ -26,7 +26,7 @@ class LoadingIndicatorDelayTest extends AcceptanceTest {
 
 	private static final String DELAY_KEY = "chaekmeokja.policies.loading-indicator-delay-ms";
 
-	/** SEO-217 전의 {@code GET /app-config} policies 칸과 값. 이 이슈로 바뀌지 않는다 */
+	/** 로딩 돌림표 지연 말고 있던 {@code GET /app-config} policies 칸과 값. 바뀌지 않아야 한다 */
 	private static final Map<String, Number> EXISTING_POLICIES = existingPolicies();
 
 	@Autowired

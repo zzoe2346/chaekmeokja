@@ -2,7 +2,7 @@ import DesignSystem
 import Foundation
 import Testing
 
-/// `Components/`의 파일마다 컴포넌트 보기에 칸 묶음이 있는지 본다(SEO-134). 손으로 적은 목록을 쓰지 않는다.
+/// `Components/`의 파일마다 컴포넌트 보기에 칸 묶음이 있는지 본다. 손으로 적은 목록을 쓰지 않는다.
 @MainActor
 @Suite
 struct ComponentGalleryCoverageTests {

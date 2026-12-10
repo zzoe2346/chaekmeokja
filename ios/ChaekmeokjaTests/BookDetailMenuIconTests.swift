@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 상세 더 보기 메뉴의 상태 바꾸기 아이콘(SEO-231 V7).
+/// 책 상세 더 보기 메뉴의 상태 바꾸기 아이콘.
 @Suite
 @MainActor
 struct BookDetailMenuIconTests {

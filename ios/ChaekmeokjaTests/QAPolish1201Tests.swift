@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// QA 12-01 화면 다듬기(SEO-256): 책 고르기 다 읽은 책 접기, 서재 책 추가 +, 목록 감상 줄, 감상 저장 뒤 목록 바로 바뀜.
+/// QA 12-01 화면 다듬기: 책 고르기 다 읽은 책 접기, 서재 책 추가 +, 목록 감상 줄, 감상 저장 뒤 목록 바로 바뀜.
 @Suite
 @MainActor
 struct QAPolish1201Tests {

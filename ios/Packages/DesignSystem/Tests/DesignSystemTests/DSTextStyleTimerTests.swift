@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Testing
 
-/// 독서 중 시계 글자 역할 `DSTextStyle.timer`(SEO-232 V1).
+/// 독서 중 시계 글자 역할 `DSTextStyle.timer`.
 @MainActor
 @Suite
 struct DSTextStyleTimerTests {

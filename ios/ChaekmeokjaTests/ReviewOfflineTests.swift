@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08) 첫 불러오기의 연결 실패를 다른 실패와 같은 오류 상태(LoadFailedState)로 보이는지 본다(SEO-234).
+/// 되짚어 보기(S08) 첫 불러오기의 연결 실패를 다른 실패와 같은 오류 상태(LoadFailedState)로 보이는지 본다.
 @MainActor
 @Suite
 struct ReviewOfflineTests {
@@ -46,7 +46,7 @@ struct ReviewOfflineTests {
     }
 
     @Test(
-        "SEO-234 V6 카탈로그에 review.loadOffline 키와 \"연결되면 되짚어 볼 수 있어요\" 값 0개, ReviewView의 .offline 갈래에 LoadFailedState( 1번과 \"wifi.slash\", DSEmptyState( 0번. 대조군: .failed 갈래에 LoadFailedState( 1번, review.loadFailed 값 그대로"
+        "V6 카탈로그에 review.loadOffline 키와 \"연결되면 되짚어 볼 수 있어요\" 값 0개. 대조군: review.loadFailed 값 그대로"
     )
     func offlineBranchUsesLoadFailedState() throws {
         let catalog = try CopySupport.loadCatalog()

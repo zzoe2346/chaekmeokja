@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// 개발 도구 시트(SEO-250) 테스트가 쓰는 가짜와 도우미.
+/// 개발 도구 시트 테스트가 쓰는 가짜와 도우미.
 
 /// 로그인·로그아웃 가짜. 부른 순서를 `events`에 남긴다("logout", "dev:<이름>", "apple").
 ///

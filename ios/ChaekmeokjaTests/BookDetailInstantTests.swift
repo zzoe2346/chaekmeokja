@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 상세(S10)를 다시 열면 불러오는 중이 보이지 않고, 기록 펴기·접기가 한 번씩 움직이는지(SEO-212).
+/// 책 상세(S10)를 다시 열면 불러오는 중이 보이지 않고, 기록 펴기·접기가 한 번씩 움직이는지.
 @Suite
 @MainActor
 struct BookDetailInstantTests {

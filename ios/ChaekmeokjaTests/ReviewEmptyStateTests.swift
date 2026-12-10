@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 넘겨 볼 사진이 없는 되짚어 보기(QA4-03).
+/// 넘겨 볼 사진이 없는 되짚어 보기.
 @MainActor
 @Suite
 struct ReviewEmptyStateTests {

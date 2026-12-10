@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 실패를 알림창 대신 화면 안 오류로 보이기(SEO-230)의 화면 배치. 띄워 보는 도구가 없어 앱 소스와 카탈로그로 본다.
+/// 실패를 알림창 대신 화면 안 오류로 보이기의 화면 배치. 띄워 보는 도구가 없어 앱 소스와 카탈로그로 본다.
 /// 문구와 상태는 `InlineErrorModelTests`가 화면 모델로 본다.
 @Suite
 struct InlineErrorSourceTests {
@@ -11,7 +11,7 @@ struct InlineErrorSourceTests {
     private struct AllowedAlert {
         let file: String
         let token: String
-        /// 이 이슈에서 그대로 남아야 하는지(대조군). 쪽수 입력 알림창은 다른 이슈(SEO-233)가 지울 수 있다.
+        /// 그대로 남아야 하는지(대조군). 쪽수 입력 알림창은 고치기 시트로 옮기면 없어질 수 있다.
         let mustRemain: Bool
     }
 
@@ -32,7 +32,7 @@ struct InlineErrorSourceTests {
         AllowedAlert(file: "Agreement/AgreementView.swift", token: "agreementUploadingTitle", mustRemain: true),
         AllowedAlert(file: "BookDetail/BookDetailView.swift", token: "openSessionAlert", mustRemain: true),
         AllowedAlert(file: "Settings/SettingsView.swift", token: "settingsContactNoMailTitle", mustRemain: true),
-        // 예외: DEBUG 개발용 로그인, 쪽수 입력(SEO-233이 고치기 시트로 옮긴다)
+        // 예외: DEBUG 개발용 로그인, 쪽수 입력(고치기 시트로 옮기면 없어진다)
         AllowedAlert(file: "SignIn/SignInView.swift", token: "\"개발용 로그인\"", mustRemain: true),
         AllowedAlert(
             file: "HighlightDetail/HighlightDetailView.swift", token: "highlightPageAlertTitle", mustRemain: false),
@@ -49,7 +49,7 @@ struct InlineErrorSourceTests {
     // MARK: V6 404 화면
 
     @Test(
-        "SEO-230 V6 BookDetailView·ActionDetailView의 case .notFound → DSEmptyState( 하나, notFoundMessage, 아이콘 \"trash\", 버튼·클로저 없음. Features에 .bookDetailBack·.actionDetailBack·.commonBack 0번"
+        "V6 Features 아래 .swift(주석 뺌) → .bookDetailBack·.actionDetailBack·.commonBack 0번"
     )
     func notFoundStateHasNoButton() throws {
         for path in try MovedCopy.swiftFiles(in: "Chaekmeokja/Features") {

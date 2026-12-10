@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// `DataStore`의 문장 감상(SEO-207): 상세로 받은 감상 넣기, 저장 응답으로 고치기, 늦은 응답.
+/// `DataStore`의 문장 감상: 상세로 받은 감상 넣기, 저장 응답으로 고치기, 늦은 응답.
 @Suite
 @MainActor
 struct DataStoreFeelingTests {

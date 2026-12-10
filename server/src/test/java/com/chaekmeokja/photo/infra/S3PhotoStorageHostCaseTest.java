@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 저장소 주소의 호스트에 대문자가 있어도 서명 주소가 열린다(QA3-01). iOS의 URLSession은 Host 헤더를 소문자로 보내므로,
+ * 저장소 주소의 호스트에 대문자가 있어도 서명 주소가 열린다. iOS의 URLSession은 Host 헤더를 소문자로 보내므로,
  * 받은 주소의 호스트를 소문자로 바꿔 실제 SeaweedFS에 올리고 받아 본다.
  */
 class S3PhotoStorageHostCaseTest {

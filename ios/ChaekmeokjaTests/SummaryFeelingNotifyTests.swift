@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 끝 시트의 알림 묻기(SEO-208): 순서, 좋아요, 권한 거절 문구. 감상 장은 SEO-275에서 끝 시트에서 빠졌다.
+/// 끝 시트의 알림 묻기: 순서, 좋아요, 권한 거절 문구.
 @MainActor
 @Suite
 struct SummaryFeelingNotifyTests {

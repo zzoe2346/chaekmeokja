@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import Testing
 
-/// 독서 취소(SEO-181)가 부르는 `POST /sessions/{id}/cancel`.
+/// 독서 취소가 부르는 `POST /sessions/{id}/cancel`.
 @Suite
 struct SessionCancelAPITests {
     private static let baseURL = URL(string: "https://api.example.test/v1")!

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서재의 책과 문장을 `DataStore`에서 읽는지(SEO-173). 파일 캐시는 연결이 없을 때 `DataStore`를 채우는 재료다.
+/// 서재의 책과 문장을 `DataStore`에서 읽는지. 파일 캐시는 연결이 없을 때 `DataStore`를 채우는 재료다.
 @Suite
 @MainActor
 struct LibraryDataStoreTests {

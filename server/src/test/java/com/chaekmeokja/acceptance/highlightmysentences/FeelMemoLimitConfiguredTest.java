@@ -24,7 +24,7 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SEO-214: 한 줄 감상 상한 설정({@code chaekmeokja.policies.feeling-memo-max-length})을 기본 500이 아닌 350으로 바꾼 컨텍스트에서
+ * 한 줄 감상 상한 설정({@code chaekmeokja.policies.feeling-memo-max-length})을 기본 500이 아닌 350으로 바꾼 컨텍스트에서
  * {@code PUT /highlights/{id}/feeling} 검사와 {@code GET /app-config}의 {@code feelingMemoMaxLength}가 함께 350을 따른다. 기본 컨텍스트는
  * {@link FeelMemoLimit500Test}. 컨텍스트가 하나 더 뜨므로 연결 풀을 작게 두고 쉬는 연결을 남기지 않는다.
  */

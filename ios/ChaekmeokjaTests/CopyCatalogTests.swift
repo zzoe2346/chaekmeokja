@@ -27,7 +27,7 @@ struct CopyCatalogTests {
         }
         #expect(missingKo.isEmpty, "ko 값이 없거나 비었다: \(missingKo.keys.sorted())")
 
-        // 숫자 자리만 있는 값(SEO-231 책 추가 글자 수 "%1$lld / %2$lld")은 옮길 글자가 없다.
+        // 숫자 자리만 있는 값(책 추가 글자 수 "%1$lld / %2$lld")은 옮길 글자가 없다.
         let numbersOnly: Set<String> = ["library.add.titleCounter"]
         let noHangul = catalog.koValues.filter { key, values in
             !numbersOnly.contains(key) && values.contains { !CopySupport.hasHangul($0) }

@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책을 보이는 화면 4개(서재, 책 고르기, 내 문장 책 시트, S15)가 한 `DataStore`를 읽는지(SEO-158).
+/// 책을 보이는 화면 4개(서재, 책 고르기, 내 문장 책 시트, S15)가 한 `DataStore`를 읽는지.
 /// 한 곳에서 책을 고치거나 지우면 다른 화면이 다시 받지 않고 새 값을 보인다.
 @Suite
 @MainActor

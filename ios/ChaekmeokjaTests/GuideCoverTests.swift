@@ -4,14 +4,14 @@ import Testing
 @testable import Chaekmeokja
 
 /// 복습 카드나 세션 화면이 서재를 덮고 있으면 가이드가 저절로 뜨지 않는 연결(IOS-31).
-/// 덮개 값은 `MainTabView.libraryIsCovered`로, 덮개가 걷힐 때 다시 부르는 것은 소스(주석 줄 뺌)로 본다.
+/// 덮개 값은 `MainTabView.libraryIsCovered`로 본다.
 @Suite
 @MainActor
 struct GuideCoverTests {
     @Test(
         """
         IOS-31 V13 reviewCard가 있는 AppModel에서 만든 서재 모델의 isCovered() true / presentedSession만 있어도 true \
-        / 둘 다 nil이면 false. LibraryView.swift에 presentGuideIfFirstTime() 부름 1번 이상
+        / 둘 다 nil이면 false
         """
     )
     func reviewCardOrSessionCoversLibrary() async throws {

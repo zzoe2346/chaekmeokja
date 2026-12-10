@@ -1,8 +1,7 @@
 import Foundation
 import Testing
 
-/// 약관·처리방침 원본(`site/*.html`, SEO-177에서 `docs/legal/*.md`를 옮김)에 14세 가입 제한과 가입 화면 AI 처리 동의 문장이 없는지 본다
-/// (`2026-11-16-user-agreement-two-checks`).
+/// 약관·처리방침 원본(`site/*.html`)에 14세 가입 제한과 가입 화면 AI 처리 동의 문장이 없는지 본다.
 @Suite
 struct AgreementTwoChecksLegalTests {
     @Test(

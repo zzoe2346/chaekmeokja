@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 동의 화면 "취소"(AUTH-04, `2026-11-16-ios-qa13-start`). 취소는 `AppModel.logout()`을 그대로 부른다.
+/// 동의 화면 "취소"(AUTH-04). 취소는 `AppModel.logout()`을 그대로 부른다.
 @Suite
 @MainActor
 struct AgreementCancelTests {

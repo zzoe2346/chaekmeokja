@@ -4,12 +4,12 @@ import UIKit
 
 @testable import Chaekmeokja
 
-/// 설정 › 도움말의 '개발자와 소통하기'(SEO-153). 메일 가능·불가 두 갈래는 `canSendMail`을 가짜로 넣어 본다.
+/// 설정 › 도움말의 '개발자와 소통하기'. 메일 가능·불가 두 갈래는 `canSendMail`을 가짜로 넣어 본다.
 @Suite
 @MainActor
 struct SettingsContactMailTests {
     @Test(
-        "SEO-153 V1 설정 › 도움말 → 화면 글자에 \"문의하기\" 0번, \"개발자와 소통하기\" 줄 1번 이상, 그 아래 \"기능 건의, 버그 제보 다 좋아요\"가 DSColor.inkSecondary"
+        "V1 설정 › 도움말 → 화면 글자에 \"문의하기\" 0번, 문구 값 \"개발자와 소통하기\"·\"기능 건의, 버그 제보 다 좋아요\""
     )
     func helpSectionShowsContactRowWithCaption() throws {
         let symbols = try MovedCopy.symbolValues()

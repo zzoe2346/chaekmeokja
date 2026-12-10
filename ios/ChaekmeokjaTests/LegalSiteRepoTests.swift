@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 공개 페이지 원본이 `site/`로 옮겨 간 것을 저장소 문서와 Vercel 설정에서 본다(SEO-177).
+/// 공개 페이지 원본 `site/`를 Vercel 설정이 내보내는지 본다.
 @Suite
 struct LegalSiteRepoTests {
     @Test(

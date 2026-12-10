@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 다른 곳에서 지운 뒤 다시 보일 때(SEO-161 리뷰 후속).
+/// 다른 곳에서 지운 뒤 다시 보일 때.
 /// 내 문장의 책 필터가 지운 책에 남지 않고, 같은 책을 두 번 지워도 문장 수를 보이는 화면이 매번 다시 받는다.
 @Suite
 @MainActor

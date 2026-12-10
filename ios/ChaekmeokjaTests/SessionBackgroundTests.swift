@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct SessionBackgroundTests {
-    @Test("SES-03 V13 세션 단계 전환은 흐려짐이고 옆으로 밀기(push, page) 0번")
+    @Test("SES-03 V13 세션 단계 전환 → 옆으로 밀기(push, page) 0번")
     func sessionFlowUsesCrossfade() throws {
         let source = try Self.source(of: "Chaekmeokja/Features/Session/SessionFlowView.swift")
 

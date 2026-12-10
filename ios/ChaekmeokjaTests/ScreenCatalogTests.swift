@@ -3,7 +3,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// `-screen catalog`의 화면·상태 목록과 그 목록에서 연 화면(SEO-222).
+/// `-screen catalog`의 화면·상태 목록과 그 목록에서 연 화면.
 @MainActor
 @Suite
 struct ScreenCatalogTests {

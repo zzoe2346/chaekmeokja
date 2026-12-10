@@ -4,13 +4,13 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 세 탭 윗줄 오른쪽 버튼(SEO-252): 설정은 세 탭 모두, 사용 안내는 서재에만.
+/// 탭 윗줄 오른쪽 버튼: 설정은 서재와 내 문장 탭 모두, 사용 안내는 서재에만.
 /// 목적지는 화면 모델 값으로, 어느 화면이 버튼을 그리는지는 소스(주석 뺌)로 본다.
 @Suite
 @MainActor
 struct TabSettingsButtonTests {
     @Test(
-        "SEO-252 V3 내 문장·해보기 탭에서 설정 버튼 → 그 탭 경로 끝이 AppRoute.settings, 경로 1칸 늘어남. 대조군: 서재 openSettings()도 같은 목적지"
+        "V3 내 문장 탭에서 설정 버튼 → 그 탭 경로 끝이 AppRoute.settings, 경로 1칸 늘어남. 대조군: 서재 openSettings()도 같은 목적지"
     )
     func settingsOpensFromEveryTab() async throws {
         let sentences = MySentencesHarness(
@@ -35,7 +35,7 @@ struct TabSettingsButtonTests {
     }
 
     @Test(
-        "SEO-252 V4 세 탭 윗줄 → LibraryView·MySentencesView·ActionListView에 \"gearshape\" 1번 이상씩, 그 버튼 식이 model.openSettings()를 부름. 대조군: 같은 읽기가 서재의 설정 버튼 식을 찾음"
+        "V4 탭 윗줄 → LibraryView·MySentencesView에 \"gearshape\" 버튼 1번 이상씩, 그 버튼 식이 model.openSettings()를 부름. 대조군: 같은 읽기가 서재의 설정 버튼 식을 찾음"
     )
     func everyTabDrawsSettingsButton() throws {
         for path in [Self.library, Self.mySentences] {
@@ -58,7 +58,7 @@ struct TabSettingsButtonTests {
     }
 
     @Test(
-        "SEO-252 V5 사용 안내 버튼 → MySentencesView·ActionListView에 \"questionmark.circle\" 0번. 대조군: LibraryView에는 1번 이상"
+        "V5 사용 안내 버튼 → MySentencesView에 \"questionmark.circle\" 0번. 대조군: LibraryView에는 1번 이상"
     )
     func guideButtonOnlyInLibrary() throws {
         for path in [Self.mySentences] {

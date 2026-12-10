@@ -3,14 +3,14 @@ import Foundation
 
 @testable import Chaekmeokja
 
-/// 앱 안 시트로 연 약관 페이지 테스트(SEO-177)가 쓰는 값과 도우미.
+/// 앱 안 시트로 연 약관 페이지 테스트가 쓰는 값과 도우미.
 enum InAppURLOpenerFixtures {
-    /// Done when 4의 새 주소.
+    /// 지금 주소.
     static let privacy = URL(string: "https://chaekmeokja.jeongseonghun.com/privacy")!
     static let terms = URL(string: "https://chaekmeokja.jeongseonghun.com/terms")!
     static let support = URL(string: "https://chaekmeokja.jeongseonghun.com/support")!
 
-    /// 옛 주소. 옛 글자가 저장소 검사(SEO-177 V10)에 걸리지 않게 조각을 이어 붙인다.
+    /// 옛 주소. 옛 글자가 저장소 검사에 걸리지 않게 조각을 이어 붙인다.
     static let oldPrivacy = URL(string: "https://" + "jeongseonghun.com" + "/chaekmeokja" + "/privacy")!
 }
 

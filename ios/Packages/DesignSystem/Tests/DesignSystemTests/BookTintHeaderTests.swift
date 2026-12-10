@@ -2,7 +2,7 @@ import DesignSystem
 import Foundation
 import Testing
 
-/// 책 상세 머리 `BookTintHeader`(SEO-228).
+/// 책 상세 머리 `BookTintHeader`.
 @MainActor
 @Suite
 struct BookTintHeaderTests {

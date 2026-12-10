@@ -3,7 +3,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 앱 이름을 "인생문장"으로 바꾸기(SEO-200). 번들 ID와 코드 이름은 그대로다.
+/// 앱 이름은 "인생문장". 번들 ID와 코드 이름은 그대로다.
 @Suite
 struct AppRebrandTests {
     // MARK: - Done when 1: 홈 화면 이름

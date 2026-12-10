@@ -1,8 +1,7 @@
 import Foundation
 import Testing
 
-/// 세 탭(서재, 내 문장, 해보기)의 큰 제목이 `.tabTitle(_:)` 글자만 쓰고, 모든 단계에서 같은 자리에 있으며,
-/// 지운 탭 제목 그림이 코드와 에셋에 남지 않는지 앱 소스(주석 줄 뺌)로 본다(SEO-227).
+/// 탭 제목 그림이 코드와 에셋에 남지 않는지 앱 소스(주석 줄 뺌)로 본다.
 /// 글꼴과 움직임 없음은 `DSTabTitleTests`(DesignSystem)가 본다.
 @Suite
 struct TabTitleSourceTests {

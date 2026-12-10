@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기 맨 위 사진 띠(SEO-229): 칸마다 상태, 올리는 중 칸, 누르면 그 사진으로.
+/// 되짚어 보기 맨 위 사진 띠: 칸마다 상태, 올리는 중 칸, 누르면 그 사진으로.
 @MainActor
 @Suite
 struct ReviewPhotoStripTests {

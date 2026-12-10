@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 화면 사이 알림을 없앤 뒤(SEO-161), 한 화면에서 고치거나 지우면 다른 화면이 서버에 다시 묻지 않는지.
+/// 화면 사이 알림 없이, 한 화면에서 고치거나 지우면 다른 화면이 서버에 다시 묻지 않는지.
 /// 책 상세(S15), 내 문장(S12), 문장 상세(S13)가 한 `DataStore`를 같이 쓴다.
 @Suite
 @MainActor

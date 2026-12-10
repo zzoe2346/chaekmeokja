@@ -5,18 +5,16 @@ import Testing
 @testable import Chaekmeokja
 
 /// 버튼과 제목이 하는 일을 말한다(`2026-11-16-ios-qa13-polish` 11, 12, 13, 15).
-/// 값은 화면 모델로, 화면 모양은 소스(주석 줄 뺌)로 본다.
+/// 값은 화면 모델로 본다.
 @Suite
 @MainActor
 struct HonestLabelsTests {
-    // MARK: - V17 책 추가 시트
-
     // MARK: - V20 되짚어 보기 버튼
 
     @Test(
         """
         REV-12 V20 사진 3장: 1·2번째 → "다음 사진", 3번째 → "마치기", 앞 사진에서 3개를 남겨도 같음 \
-        (3번째에서 하나를 빼도 "마치기") / 사진 0장 → "마치기". 대조군: ReviewModel.swift에 "남기고" 0번
+        (3번째에서 하나를 빼도 "마치기") / 사진 0장 → "마치기"
         """
     )
     func reviewButtonDropsCount() async throws {

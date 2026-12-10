@@ -1,14 +1,14 @@
 import Foundation
 import Testing
 
-/// 화면 문구를 카탈로그로 옮기며 지운 옛 소스 테스트(SEO-161) 가운데 구조 판정이 섞인 것.
-/// 글자 대신 생성 심볼(`String(localized: .키)`, `Text(.키)`)을 센다. 문구 글자 자체는 SEO-161 V7이 본다.
+/// 닫기 버튼의 접근성 이름과 문구 규칙을 소스와 카탈로그로 본다.
+/// 글자 대신 생성 심볼(`String(localized: .키)`, `Text(.키)`)을 센다. 문구 글자 자체는 `CopyCatalogMoveTests` V7이 본다.
 @Suite
 struct CopyMovedSourceTests {
     private static let features = "Chaekmeokja/Features/"
 
     @Test(
-        "SEO-161 V24 (IOS-27 V17) Features 소스의 Button(role: .close) 1번 이상, 그 줄부터 3줄 안에 값이 \"닫기\"인 .accessibilityLabel(String(localized: …))가 없는 곳 0번 / BookAddView에 systemImage: \"xmark\" 버튼 0번. 대조군: CaptureView에 .accessibilityLabel(String(localized: .captureClose)) 1번 이상"
+        "V24 (IOS-27 V17) Features 소스의 Button(role: .close) 1번 이상, 그 줄부터 3줄 안에 값이 \"닫기\"인 .accessibilityLabel(String(localized: …))가 없는 곳 0번 / BookAddView에 systemImage: \"xmark\" 버튼 0번. 대조군: CaptureView에 .accessibilityLabel(String(localized: .captureClose)) 1번 이상"
     )
     func closeButtonsHaveLabel() throws {
         let symbols = try MovedCopy.symbolValues()

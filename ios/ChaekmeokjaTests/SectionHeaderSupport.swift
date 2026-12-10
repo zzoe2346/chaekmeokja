@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 소제목을 `DSSectionHeader`로 모은 뒤(SEO-252) 화면 소스에 옛 소제목 모양이 남았는지 세는 도우미.
+/// 소제목을 `DSSectionHeader`로 모은 뒤 화면 소스에 옛 소제목 모양이 남았는지 세는 도우미.
 /// `TabSettingsButtonTests`, `LibrarySectionHeaderTests`, `SectionHeaderAdoptionTests`, `ActionListDoneHeaderTests`가 같이 쓴다.
 enum SectionHeaderSource {
     static let features = "Chaekmeokja/Features/"

@@ -5,7 +5,7 @@ import Testing
 @testable import Chaekmeokja
 
 /// 출처 줄 "책 제목, N쪽"과 오른쪽 날짜 한 형식(`2026-11-16-ios-qa13-polish` 08, 21).
-/// 값은 화면 모델로, 배치와 "먹음" 없음은 소스로 본다.
+/// 값은 화면 모델로, 한 문자열로 그리지 않음과 "먹음" 없음은 소스로 본다.
 @Suite
 @MainActor
 struct SourceLineTests {
@@ -54,8 +54,7 @@ struct SourceLineTests {
     @Test(
         """
         MY-01 V6 S12 줄 page 1, 오늘 → 출처 sourceText "아주 작은 습관의 힘, 1쪽", 날짜 dateText "오늘" 두 값 \
-        (화면이 한 문자열 footerText로 그리지 않음) / 소스: 목록 줄과 한 장씩 장이 같은 출처 줄(SentenceSourceLine)을 쓰고 \
-        그 안에서 출처 다음 날짜. \
+        (화면이 한 문자열 footerText로 그리지 않음). \
         대조군: page null → 출처 "아주 작은 습관의 힘"
         """
     )

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 독서 취소(SEO-181)의 화면 배치와 연결. 띄워 보는 도구가 없어 앱 소스와 카탈로그 값으로 본다.
+/// 독서 취소의 문구와 연결. 띄워 보는 도구가 없어 앱 소스와 카탈로그 값으로 본다.
 /// 동작(확인, 닫힘, 큐 지우기)은 `ReadingCancelTests`가 화면 모델로 본다.
 @Suite
 struct ReadingCancelSourceTests {
@@ -9,14 +9,14 @@ struct ReadingCancelSourceTests {
     private static let sessionFlowView = "Chaekmeokja/Features/Session/SessionFlowView.swift"
 
     @Test(
-        "SEO-181 ReadingView 오른쪽 위(.topBarTrailing) 툴바 → Menu 1개(\"더 보기\", ellipsis), 그 안 Button 1개: role .destructive, \"이 독서 취소\", xmark.circle, cancelTapped(). 대조군: \"찍기\"(openCamera)·\"독서 끝\"(endReading) 버튼은 메뉴 밖에 그대로"
+        "카탈로그 → ko 값에 \"이 독서 취소\"가 든 키 1개"
     )
     func moreMenuHasOneDestructiveCancel() throws {
         #expect(try MovedCopy.catalogKeys(containing: "이 독서 취소").count == 1)
     }
 
     @Test(
-        "SEO-181 NavigationStack으로 감싼 ReadingView → interactiveDismissDisabled가 있고 모두 조건 없는 .interactiveDismissDisabled(). 대조군: 같은 셈이 ReviewView의 .interactiveDismissDisabled() 1번 이상"
+        "NavigationStack으로 감싼 ReadingView → interactiveDismissDisabled(는 모두 조건 없는 .interactiveDismissDisabled(). 대조군: 같은 셈이 ReviewView의 .interactiveDismissDisabled() 1번 이상"
     )
     func systemGestureStillBlocked() throws {
         let view = try MovedCopy.code(Self.readingView)

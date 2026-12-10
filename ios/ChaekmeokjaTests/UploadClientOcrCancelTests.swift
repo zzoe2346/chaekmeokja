@@ -13,7 +13,7 @@ private struct CancellationAwareRecognizer: TextRecognizing {
 }
 
 /// 썸네일 카드 자동 확정은 SwiftUI `.task(id: card)` 안에서 `enqueue`를 부르고, 확정이 `card`를 바꿔 그 작업을 취소한다.
-/// 그 취소가 기기 OCR까지 가면 `clientOcr` 없이 등록된다(CAP-07, 2026-11-12 iPhone 확인).
+/// 그 취소가 기기 OCR까지 가면 `clientOcr` 없이 등록된다(CAP-07, iPhone에서 확인).
 @Suite
 struct UploadClientOcrCancelTests {
     @Test(

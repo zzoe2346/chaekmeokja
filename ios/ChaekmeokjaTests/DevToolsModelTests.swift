@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 개발 도구 시트의 동작(SEO-250). 값은 `DevToolsModel`, 가짜 서버, 따로 만든 `UserDefaults`로 본다.
+/// 개발 도구 시트의 동작. 값은 `DevToolsModel`, 가짜 서버, 따로 만든 `UserDefaults`로 본다.
 @Suite
 @MainActor
 struct DevToolsModelTests {

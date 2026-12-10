@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면 문구를 카탈로그로 옮긴 뒤(SEO-161) 옛 소스 테스트의 판정을 심볼로 다시 보는 도우미.
+/// 화면 문구를 카탈로그로 옮긴 뒤 옛 소스 테스트의 판정을 심볼로 다시 보는 도우미.
 /// `CopyMovedSourceTests`, `CopyMovedWordingTests`, `CopyMovedBehaviorTests`가 같이 쓴다.
 enum MovedCopy {
     // MARK: - 읽기

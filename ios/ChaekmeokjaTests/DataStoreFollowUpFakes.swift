@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Chaekmeokja
 
-/// `DataStoreFollowUpTests`가 쓰는 가짜(SEO-161).
+/// `DataStoreFollowUpTests`가 쓰는 가짜.
 
 /// 연관 있는 문장(`GET /highlights/{id}/similar`)을 돌려주는 문장 상세 가짜.
 /// 상세(`GET /highlights/{id}`)는 `StoreFakeHighlightServer`에 넘겨 같은 서버 상태로 답한다.

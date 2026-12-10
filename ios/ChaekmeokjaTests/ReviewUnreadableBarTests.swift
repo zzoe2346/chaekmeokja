@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 못 읽은 사진의 아래 막대(다시 찍기, 직접 입력하기, 건너뛰기)를 보일 때(SEO-229).
+/// 못 읽은 사진의 아래 막대(다시 찍기, 직접 입력하기, 건너뛰기)를 보일 때.
 @MainActor
 @Suite
 struct ReviewUnreadableBarTests {

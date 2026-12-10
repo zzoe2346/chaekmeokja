@@ -1,9 +1,9 @@
 import Foundation
 import Testing
 
-/// 화면이 처리 중 표시와 작은 표지 부품에 이어졌는지 소스로 본다(SEO-231). 값과 동작은 화면 모델 테스트
+/// 처리 중 표시가 겹치지 않는지와 위 막대 문구를 소스로 본다. 값과 동작은 화면 모델 테스트
 /// (`LoadingMoreRowTests`, `BookPickerStartingRowTests`, `BusyButtonTests` 등)가 보고, 여기서는 화면에만 보이는 것
-/// (부품을 쓰는지, `ProgressView` 겹침이 없는지, 위 막대 문구)만 본다. 셈마다 대조군을 붙인다.
+/// (`ProgressView` 겹침이 없는지, 위 막대 문구)만 본다. 셈마다 대조군을 붙인다.
 @Suite
 struct BusyRowsSourceTests {
     private static let features = "Chaekmeokja/Features/"
@@ -17,7 +17,7 @@ struct BusyRowsSourceTests {
     // MARK: - V5 책 추가 위 막대와 카운터
 
     @Test(
-        "SEO-231 V5 책 추가 소스 → .cancellationAction ToolbarItem의 문구 \"취소\"(\"닫기\" 아님), titleCounterText를 씀. 카탈로그 library.bookAdd.cancel \"취소\", library.add.titleCounter \"%1$lld / %2$lld\""
+        "V5 책 추가 소스 → .cancellationAction ToolbarItem에 \"닫기\" 없음. 카탈로그 library.bookAdd.cancel \"취소\", library.add.titleCounter \"%1$lld / %2$lld\". 대조군: 볼 ToolbarItem 1개 이상"
     )
     func bookAddCancelAndCounter() throws {
         let symbols = try MovedCopy.symbolValues()
@@ -39,7 +39,7 @@ struct BusyRowsSourceTests {
     // MARK: - V8 계정 지우기
 
     @Test(
-        "SEO-231 V8 계정 지우기 소스 → ProgressView 0번, \"계속\" 버튼 라벨 DSBusyLabel(…, isBusy: model.isDeleting), 화면 .disabled(model.isDeleting). 대조군: 셈은 ScreenLaunch의 ProgressView를 찾음"
+        "V8 계정 지우기 소스 → ProgressView 0번. 대조군: 셈은 ScreenLaunch의 ProgressView를 찾음"
     )
     func accountDeleteBusyInsideButton() throws {
         let code = try Self.code(Self.deleteReason)

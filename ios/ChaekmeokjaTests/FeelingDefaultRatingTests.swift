@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 감상 울림 기본값 "스쳐 감"(SEO-260): 고르지 않아도 울림 1로 보이고 보낸다.
+/// 감상 울림 기본값 "스쳐 감": 고르지 않아도 울림 1로 보이고 보낸다.
 @Suite
 @MainActor
 struct FeelingDefaultRatingTests {

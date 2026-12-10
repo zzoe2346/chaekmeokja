@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Testing
 
-/// 빈 화면, 에러, 로딩 상태 컴포넌트(SEO-171). 문구는 앱이 넘긴다. 뷰를 탐색하지 않고 `parts`로 본다.
+/// 빈 화면, 에러, 로딩 상태 컴포넌트. 문구는 앱이 넘긴다. 뷰를 탐색하지 않고 `parts`로 본다.
 @MainActor
 @Suite
 struct DSStateViewsTests {

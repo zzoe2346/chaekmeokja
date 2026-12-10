@@ -1,14 +1,14 @@
 import Foundation
 import Testing
 
-/// 화면 전체 빈·에러·로딩 상태가 상태 컴포넌트를 쓰는지(SEO-171). 값과 동작은 `LoadFailedStateTests`가 보고,
+/// 화면 전체 빈·에러·로딩 상태가 상태 컴포넌트를 쓰는지. 값과 동작은 `LoadFailedStateTests`가 보고,
 /// 여기서는 화면이 그 컴포넌트에 이어졌는지를 소스(주석 줄 뺌)로 본다.
 @Suite
 struct StateViewsSourceTests {
     private static let features = StateViewsSupport.features
 
     @Test(
-        "SEO-171 V2 Features 소스에 ContentUnavailableView를 쓰는 파일 0개, LaunchFailedView는 LoadFailedState 1번 이상에 제목 .launchFailedTitle과 wifi.slash. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
+        "V2 Features 소스 → ContentUnavailableView를 쓰는 파일 0개. 대조군: Features에 DSEmptyState( 1번 이상, DSLoadingState() 1번 이상"
     )
     func featuresUseStateComponents() throws {
         let result = try StateViewsSupport.featuresUsingContentUnavailable()
@@ -27,7 +27,7 @@ struct StateViewsSourceTests {
     }
 
     @Test(
-        "SEO-171 V13 화면 전체 에러가 있는 화면마다 LoadFailedState( 1번 이상(오늘의 문장 시트는 문장 상세가 그림), Features에서 DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary 1번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
+        "V13 Features 소스 → DSErrorState(를 부르는 곳은 Shared/LoadFailedState.swift뿐, 오늘의 문장 카드의 LoadFailedState에 secondary: 0번. 대조군: LoadFailedState.swift에 DSErrorState( 1번 이상"
     )
     func loadFailedScreensUseSharedState() throws {
         let shared = Self.features + "Shared/LoadFailedState.swift"

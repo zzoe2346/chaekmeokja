@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 에러 코드 글자가 표(`Features/Shared/ErrorText.swift`) 밖에 없는지, 테스트 가짜가 서버에 없는 코드를 쓰지 않는지(SEO-174).
+/// 에러 코드 글자가 표(`Features/Shared/ErrorText.swift`) 밖에 없는지, 테스트 가짜가 서버에 없는 코드를 쓰지 않는지.
 @Suite
 struct ErrorCodeSourceTests {
     /// 서버에 없는 옛 코드 글자. 이 파일에 그대로 두지 않으려고 이어 붙인다.

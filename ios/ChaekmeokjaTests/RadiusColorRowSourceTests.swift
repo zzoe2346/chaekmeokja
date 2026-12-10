@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// 화면 소스가 모서리·색·두 줄 행에 DS 토큰을 쓰는지 앱 소스로 본다.
+/// 화면 소스가 모서리·색에 DS 토큰을 쓰는지 앱 소스로 본다.
 @Suite
 struct RadiusColorRowSourceTests {
     @Test(
-        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번 이상, DSRadius.md 0번). 대조군: LibraryView, ActionDetailView, AgreementView 각각 DSRadius.lg 1번 이상"
+        "IOS-26 V13 Features 소스에서 cornerRadius: 뒤가 숫자인 곳 → 모든 파일 0번 / ReviewView photoCard 본문이 DS PhotoCell을 씀(PhotoCell( 1번 이상, DSRadius.md 0번). 대조군: AgreementView에 DSRadius.lg 1번 이상"
     )
     func cornerRadiusUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features")

@@ -1,18 +1,18 @@
 import Foundation
 import Testing
 
-/// 탭과 상세·시트·세션 화면의 소제목이 `DSSectionHeader`나 카드 안 `DSCardTitle`을 쓰고, 입력·설정 화면 머리는 그대로인지(SEO-252).
+/// 탭과 상세·시트·세션 화면에 옛 소제목 모양이 남지 않고, 입력·설정 화면은 `DSSectionHeader`를 쓰지 않는지.
 /// 옛 소제목 모양은 `SectionHeaderSource.oldHeaderCount`로 센다(주석 뺀 소스).
 @Suite
 struct SectionHeaderAdoptionTests {
     @Test(
-        "SEO-252 V12 내 문장·해보기 소제목 → MySentencesView에 DSSectionHeader(model.header), ActionListView에 카드 안 DSCardTitle(model.todoHeader) 1번 이상, 두 파일 옛 소제목 모양 0개. 대조군: 같은 셈이 Section(model.todoHeader)와 header 안 Text(model.header)를 찾음"
+        "V12 내 문장 소제목 → MySentencesView에 옛 소제목 모양 0개. 대조군: 같은 셈이 Section(model.todoHeader)와 header 안 Text(model.header)를 찾음"
     )
     func tabListsUseSectionHeader() throws {
         let sentences = try SectionHeaderSource.code("MySentences/MySentencesView.swift")
         #expect(SectionHeaderSource.oldHeaderCount(in: sentences) == 0)
 
-        // 대조군: 지금 두 화면의 머리 모양을 센다.
+        // 대조군: 같은 셈이 옛 머리 모양을 센다.
         #expect(SectionHeaderSource.oldHeaderCount(in: "Section(model.todoHeader) { rows }") == 1)
         let oldHeader = """
             Section { rows } header: {
@@ -25,7 +25,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        "SEO-252 V15 소제목으로 바꾸는 표의 화면(오늘의 문장 시트는 문장 상세가 그림) → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), DSSectionHeader( 또는 카드 안 DSCardTitle( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
+        "V15 건드리지 않는 곳 밖 Features 파일 → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만). 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
     )
     func screensUseSectionHeader() throws {
         // 감상 칸: "내 감상" 머리는 부품으로, 울림·감정·한 줄 감상 칸 이름(subtitle)은 그대로.
@@ -65,7 +65,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        "SEO-252 V16 설정·책 추가·책 고치기·문장 고치기·책으로 거르기·계정 지우기 이유·감상 단계 칸 이름·해보기 제안 안내·되짚어 보기 묶기·찍기·동의 → DSSectionHeader( 0번, 머리 있는 10개 파일은 옛 모양 그대로 1개 이상. 대조군: LibraryView에는 카드 안 DSCardTitle( 1번 이상"
+        "V16 설정·책 추가·책 고치기·문장 고치기·책으로 거르기·계정 지우기 이유·감상 단계 칸 이름·해보기 제안 안내·되짚어 보기 묶기·찍기·동의 → DSSectionHeader( 0번. 대조군: LibraryView에는 카드 안 DSCardTitle( 1번 이상"
     )
     func formsKeepTheirHeaders() throws {
         let files = try SectionHeaderSource.featureFiles().filter(SectionHeaderSource.isUnchanged)
@@ -81,7 +81,7 @@ struct SectionHeaderAdoptionTests {
     }
 
     @Test(
-        "SEO-252 V20 책 고르기 다 읽은 책 → .bookPickerSectionFinished가 카드 안 DSCardTitle( 식 안에 있고 DSDisclosureRow( 식에는 없음, 옛 소제목 모양 0개. 대조군: 같은 읽기가 옛 펼침 줄 이름에서 찾음"
+        "V20 책 고르기 다 읽은 책 → .bookPickerSectionFinished가 DSDisclosureRow( 식에 없음, 옛 소제목 모양 0개. 대조군: 같은 읽기가 옛 펼침 줄 이름에서 찾음"
     )
     func bookPickerFinishedHeader() throws {
         let code = try SectionHeaderSource.code("BookPicker/BookPickerSheet.swift")

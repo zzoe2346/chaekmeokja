@@ -1,6 +1,6 @@
 import Foundation
 
-/// SEO-156 문구 테스트(`CopyCatalogTests`, `CopySourceRulesTests`, `CopyRulesTests`)가 같이 쓰는 도우미.
+/// 문구 테스트(`CopyCatalogTests`, `CopySourceRulesTests`, `CopyRulesTests`)가 같이 쓰는 도우미.
 /// 앱 소스와 String Catalog를 디스크에서 읽는다(시뮬레이터는 Mac의 파일을 볼 수 있다).
 enum CopySupport {
     // MARK: - 경로

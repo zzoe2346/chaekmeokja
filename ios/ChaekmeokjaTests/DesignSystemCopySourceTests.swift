@@ -1,12 +1,10 @@
 import Foundation
 import Testing
 
-/// DesignSystem `Components/`가 화면 문구를 갖지 않고, 문구 검사가 그 폴더도 보며, 앱이 쓰지 않는 컴포넌트가 없는지 본다(SEO-172).
+/// DesignSystem `Components/`가 화면 문구를 갖지 않고, 문구 검사가 그 폴더도 보며, 앱이 쓰지 않는 컴포넌트가 없는지 본다.
 @Suite
 struct DesignSystemCopySourceTests {
-    /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품(SEO-202). SEO-203, SEO-204, SEO-205가 화면에 쓰며 뺀다.
-    /// 목록은 줄기만 한다(SEO-202 V21).
-    /// 예외: `SentenceCard`는 문장 탭이 `SentenceRow`로 옮기며(SEO-203) 화면에서 빠졌다. 문장 하나만 크게 보이는 자리에 쓸 때 뺀다.
+    /// 디자인 시스템에 먼저 두고 아직 화면에 쓰지 않은 부품. 화면에 쓰면 뺀다. 목록은 줄기만 한다.
     static let pendingAdoption: Set<String> = []
 
     @Test(

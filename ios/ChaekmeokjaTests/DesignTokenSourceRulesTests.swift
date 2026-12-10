@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면 소스의 간격·모서리·글자 크기·누를 곳 크기 숫자가 DS 토큰인지 앱 소스(주석 줄 뺌)로 본다(SEO-160).
+/// 화면 소스의 간격·모서리·글자 크기·누를 곳 크기 숫자가 DS 토큰인지 앱 소스(주석 줄 뺌)로 본다.
 @Suite
 struct DesignTokenSourceRulesTests {
     /// 숫자를 그대로 둬도 되는 곳. 파일 이름과 규칙이 잡은 글자, 그 글자가 나와도 되는 횟수.
@@ -167,7 +167,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "SEO-160 V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(GuideSheet 그림 선 2·2.5·3·3.5·4, CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, ReviewView에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
+        "V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(GuideSheet 그림 선 2·2.5·3·3.5·4, CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, SelectRow에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
     )
     func lineWidthUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")

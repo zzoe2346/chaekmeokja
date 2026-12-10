@@ -13,7 +13,7 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SEO-217: 로딩 돌림표 지연 설정({@code chaekmeokja.policies.loading-indicator-delay-ms})을 기본 1000이 아닌 2500으로 바꾼
+ * 로딩 돌림표 지연 설정({@code chaekmeokja.policies.loading-indicator-delay-ms})을 기본 1000이 아닌 2500으로 바꾼
  * 컨텍스트에서 {@code GET /app-config}의 {@code loadingIndicatorDelayMs}가 2500을 따른다. 기본 컨텍스트는
  * {@link LoadingIndicatorDelayTest}. 컨텍스트가 하나 더 뜨므로 연결 풀을 작게 두고 쉬는 연결을 남기지 않는다.
  */

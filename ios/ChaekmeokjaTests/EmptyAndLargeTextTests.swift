@@ -4,8 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 빈 탭과 가장 큰 글자의 줄(`2026-11-16-ios-qa13-polish` 10, 14).
-/// 내 문장 도구를 숨기는 조건은 화면 모델로, 빈 상태 틀·탭 제목 그림·줄 배치는 소스(주석 줄 뺌)로 본다.
+/// 빈 내 문장 탭. 도구를 숨기는 조건을 화면 모델로 본다.
 @Suite
 @MainActor
 struct EmptyAndLargeTextTests {
@@ -15,7 +14,7 @@ struct EmptyAndLargeTextTests {
         """
         MY-01 V13 문장 0개, 검색어 없음, 책 거르기 없음 → 빈 상태 "아직 남긴 문장이 없어요", showsTools false \
         / 문장 0개지만 검색어 있음 → showsTools true, "찾는 문장이 없어요" / 1개 → showsTools true. \
-        대조군: 한 책으로 거른 0개 → showsTools true, MySentencesView.swift가 showsTools를 씀
+        대조군: 한 책으로 거른 0개 → showsTools true
         """
     )
     func mySentencesHidesToolsOnlyWhenNothingSaved() async throws {

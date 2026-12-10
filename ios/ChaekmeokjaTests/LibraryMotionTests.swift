@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서재(S04)의 펼치기·접기가 바뀔 때마다 한 번 움직이는지(SEO-212).
+/// 서재(S04)의 펼치기·접기가 바뀔 때마다 한 번 움직이는지.
 @Suite
 @MainActor
 struct LibraryMotionTests {

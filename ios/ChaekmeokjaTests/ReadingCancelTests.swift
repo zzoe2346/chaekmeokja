@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 중 화면(S05)의 "이 독서 취소"(SEO-181). 동작은 화면 모델과 기기 큐로 본다.
+/// 독서 중 화면(S05)의 "이 독서 취소". 동작은 화면 모델과 기기 큐로 본다.
 @MainActor
 @Suite
 struct ReadingCancelTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 화면별 이슈에 들어가지 않은 문구 바꾸기와 옛 말을 카탈로그 ko 값으로 본다(SEO-234).
+/// 화면별 이슈에 들어가지 않은 문구 바꾸기와 옛 말을 카탈로그 ko 값으로 본다.
 @Suite
 struct RemainingCopyTests {
     /// 개수 자리 바로 뒤 "장"이 "사진 " 없이 쓰여도 되는 키. 이름이 따로 있는 칸과 한도 문구다.

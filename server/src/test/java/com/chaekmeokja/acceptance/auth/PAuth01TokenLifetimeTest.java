@@ -18,7 +18,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * P-AUTH-01 토큰 유효 기간: 액세스 1시간, 리프레시 30일(쓸 때마다 새 30일).
- * 경계는 "발급 후 딱 그 시간이 되면 만료"로 옮겼다(검토표 해석 1).
+ * 경계는 "발급 후 딱 그 시간이 되면 만료"다.
  */
 class PAuth01TokenLifetimeTest extends AcceptanceTest {
 

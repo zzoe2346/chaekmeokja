@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 import Testing
 
-/// 탭 큰 제목(`.tabTitle(_:)`, `Components/DSTabTitle.swift`)이 본명조 글자만 그리고 움직이지 않는지(SEO-227).
+/// 탭 큰 제목(`.tabTitle(_:)`, `Components/DSTabTitle.swift`)이 본명조 글자만 그리고 움직이지 않는지.
 /// 글꼴과 갤러리는 값으로, 그림·움직임이 없는 것은 소스(주석 줄 뺌)로 보고 옛 탭 제목 그림 모양을 대조군으로 둔다.
 @MainActor
 @Suite
@@ -120,7 +120,7 @@ struct DSTabTitleTests {
     /// 지운 탭 제목 그림과 튀는 토큰의 이름 조각.
     private static let removedWords = ["BookStack", "HighlightPaper", "CheckBadge", "TabObject", "bounce"]
 
-    /// 옛 탭 제목 그림(SEO-211 `TabObjects.swift`)의 모양. 대조군으로만 쓴다.
+    /// 옛 탭 제목 그림(`TabObjects.swift`)의 모양. 대조군으로만 쓴다.
     private static let oldShape = """
         ToolbarItem(placement: .largeTitle) {
             HStack(spacing: DSSpacing.s2) {

@@ -3,7 +3,7 @@ import Foundation
 
 @testable import Chaekmeokja
 
-/// 처리 중 표시(SEO-231) 테스트가 쓰는 가짜. 있던 가짜를 감싸, 정한 호출을 문(`UploadGate`)에 세운 뒤 감싼 가짜가 답한다.
+/// 처리 중 표시 테스트가 쓰는 가짜. 있던 가짜를 감싸, 정한 호출을 문(`UploadGate`)에 세운 뒤 감싼 가짜가 답한다.
 ///
 /// 테스트는 `gate.arrival()`로 "호출이 문에 섰다"를 기다리고(시계로 기다리지 않는다), 그동안의 화면 모델 값을 본 뒤
 /// `gate.open()`으로 보낸다. 오지 않으면 끝나지 않으니 부르는 테스트에 `.timeLimit`를 둔다.

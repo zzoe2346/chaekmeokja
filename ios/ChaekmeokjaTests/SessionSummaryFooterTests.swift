@@ -5,7 +5,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 독서 끝(S11) 요약이 뜰 때의 햅틱(SEO-232 V7).
+/// 독서 끝(S11) 요약이 뜰 때의 햅틱.
 @MainActor
 @Suite
 struct SessionSummaryFooterTests {

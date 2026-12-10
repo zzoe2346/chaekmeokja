@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 책 추가에서 같은 책일 때 제목 칸 아래 그 책 줄(SEO-231 V6). 줄은 표지 S(`paletteIndex`), 제목, 오류 한 줄이고
+/// 책 추가에서 같은 책일 때 제목 칸 아래 그 책 줄. 줄은 표지 S(`paletteIndex`), 제목, 오류 한 줄이고
 /// 누르면 책 보기. 그 아래 "이 책으로 독서 시작", 아래 주 버튼은 꺼진다.
 @Suite
 @MainActor

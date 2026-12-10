@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 서버 에러 코드마다 앱 문구가 표(`ErrorText`) 한 곳에 있는지(SEO-174).
+/// 서버 에러 코드마다 앱 문구가 표(`ErrorText`) 한 곳에 있는지.
 /// 코드 목록은 서버 `ErrorCode.java`에서 읽는다.
 @Suite
 struct ErrorCodeTableTests {

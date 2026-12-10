@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Testing
 
-/// 되짚어 보기의 큰 페이지 미리보기(SEO-229).
+/// 되짚어 보기의 큰 페이지 미리보기.
 @MainActor
 @Suite
 struct PagePreviewTests {

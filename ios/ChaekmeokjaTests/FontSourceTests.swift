@@ -1,14 +1,14 @@
 import Foundation
 import Testing
 
-/// 화면이 글꼴을 직접 지정하지 않고 디자인 시스템의 글자 역할(`DSTextStyle`)만 쓰는지 소스(주석 줄 뺌)로 본다(SEO-202).
+/// 화면이 글꼴을 직접 지정하지 않고 디자인 시스템의 글자 역할(`DSTextStyle`)만 쓰는지 소스(주석 줄 뺌)로 본다.
 @Suite
 struct FontSourceTests {
     /// 직접 쓰면 안 되는 글자.
     static let forbidden = ".font(."
 
     @Test(
-        "SEO-202 V17 Features/ 아래 .swift(주석 줄 뺌, pending 빼고)에 .font(. 0번. 대조군: 같은 셈이 DSTextStyle.swift에서는 .font(.를 1번 이상 찾음"
+        "V17 Features/ 아래 .swift(주석 줄 뺌) → .font(. 0번. 대조군: 같은 셈이 DSTextStyle.swift에서는 .font(.를 1번 이상 찾음"
     )
     func featuresUseTextStylesOnly() throws {
         var violations: [String] = []

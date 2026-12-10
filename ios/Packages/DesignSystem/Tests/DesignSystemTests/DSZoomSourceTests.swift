@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 확대 전환(SEO-210)은 `DSMotion.swift` 안의 `dsZoomSource`·`dsZoomCover`로만 만든다(ADR 0039).
+/// 확대 전환은 `DSMotion.swift` 안의 `dsZoomSource`·`dsZoomCover`로만 만든다(ADR 0039).
 /// 화면 전환은 보이지 않아 소스(주석 줄 뺌)로 본다. 곡선 이름이나 숫자는 세지 않는다.
 @Suite
 struct DSZoomSourceTests {

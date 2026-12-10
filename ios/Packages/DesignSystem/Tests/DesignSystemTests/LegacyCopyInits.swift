@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-// SEO-172에서 DS 컴포넌트가 화면 문구를 갖지 않게 되며 지운 옛 init을, 머지된 DS 테스트가 그대로 부르게 하는 준비.
+// DS 컴포넌트가 화면 문구를 갖지 않아 없는 옛 init을, 머지된 DS 테스트가 그대로 부르게 하는 준비.
 // 넘기는 문구는 옛 컴포넌트가 갖던 글자 그대로다(머지된 테스트가 그 글자를 기대한다).
 
 extension WarningCard {

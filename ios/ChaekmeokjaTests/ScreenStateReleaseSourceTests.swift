@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// `-state`·카탈로그와 새 가짜가 Release 빌드에 들어가지 않는지 소스로 본다(SEO-222).
+/// `-state`·카탈로그와 새 가짜가 Release 빌드에 들어가지 않는지 소스로 본다.
 /// 소스 글자 확인이라 약하다. 실제 Release 바이너리 확인은 PR Verification의 `nm` 명령.
 @Suite
 struct ScreenStateReleaseSourceTests {

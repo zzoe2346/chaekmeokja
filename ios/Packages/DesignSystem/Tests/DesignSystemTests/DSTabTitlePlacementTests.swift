@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// 탭 큰 제목이 윗줄 왼쪽에 있고 유리 배경이 없는지(SEO-252). 자리는 `DSTabTitle.swift` 소스(주석 줄 뺌)로 본다.
-/// 대조군은 SEO-227 모양(시스템 큰 제목 자리 `.largeTitle`에 그리던 것)이다.
+/// 탭 큰 제목이 윗줄 왼쪽에 있고 유리 배경이 없는지. 자리는 `DSTabTitle.swift` 소스(주석 줄 뺌)로 본다.
+/// 대조군은 시스템 큰 제목 자리 `.largeTitle`에 그리던 옛 모양이다.
 @Suite
 struct DSTabTitlePlacementTests {
     @Test(
@@ -43,7 +43,7 @@ struct DSTabTitlePlacementTests {
 
     // MARK: - 대조군 모양
 
-    /// SEO-227 모양: 시스템 큰 제목 자리에 그린다.
+    /// 옛 모양: 시스템 큰 제목 자리에 그린다.
     private static let largeTitleShape = """
         content
             .toolbar {

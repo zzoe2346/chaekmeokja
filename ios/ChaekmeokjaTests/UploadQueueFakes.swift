@@ -25,7 +25,7 @@ struct UploadQueueDirectory {
 /// 열기 전까지 들어온 호출을 붙잡아 두는 문. 열면 기다리던 호출과 그 뒤 호출이 모두 지나간다.
 ///
 /// 테스트는 `arrival()`로 "호출이 문에 섰다"를 기다린다. 시계로 기다리면 전체 실행의 부하에서 한도를 넘는다
-/// (2026-11-17, CAP-01 V20).
+/// (CAP-01 V20).
 final class UploadGate: Sendable {
     private struct State {
         var isOpen = false

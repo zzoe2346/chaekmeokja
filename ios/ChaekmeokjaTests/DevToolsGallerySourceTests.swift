@@ -3,7 +3,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 컴포넌트 보기를 서재 왼쪽 위에서 개발 도구 시트로 옮긴 것(SEO-250). 툴바 자리는 화면 모델로 볼 수 없어 소스로 본다.
+/// 컴포넌트 보기(갤러리)가 화면 카탈로그에 남아 있는지 본다.
 @Suite
 struct DevToolsGallerySourceTests {
     @Test("SEO-250 V8 ScreenCatalog.entries → screen == .gallery 줄 1개 그대로(-screen gallery)")

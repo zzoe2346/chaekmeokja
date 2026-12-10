@@ -4,8 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08)의 "묶기"·"나누기" 캡슐이 같은 모양인지 본다(`2026-11-17-ios-review-grouping` 단위 2).
-/// 접힌 목록의 나누기·묶기를 모델 값으로 본다.
+/// 되짚어 보기(S08) 접힌 목록의 나누기·묶기를 모델 값으로 본다(`2026-11-17-ios-review-grouping` 단위 2).
 @MainActor
 @Suite
 struct ReviewCapsuleLookTests {

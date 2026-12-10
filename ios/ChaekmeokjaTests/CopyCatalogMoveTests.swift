@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 남은 화면 문구를 모두 카탈로그로 옮겼는지(SEO-161). 화면 문구는 그대로다.
+/// 화면 문구가 모두 카탈로그에 있는지 본다.
 @Suite
 struct CopyCatalogMoveTests {
     @Test(
@@ -22,7 +22,7 @@ struct CopyCatalogMoveTests {
     }
 
     @Test(
-        "SEO-161 V7 옮긴 문구 98줄마다 → 카탈로그에 그 키가 있고 ko 값이 옛 글자와 같음(보간 셋은 %lld), 그 파일에 생성 심볼(.accountDeleteTitle 꼴)이 1번 이상, 주석 밖 문자열에 옛 글자 0번"
+        "V7 옮긴 문구 78줄마다 → 카탈로그에 그 키가 있고 ko 값이 기대값(옛 글자, 고친 것은 ko 값)과 같음(보간 셋은 %lld)"
     )
     func movedCopyUsesCatalogKeys() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -35,7 +35,7 @@ struct CopyCatalogMoveTests {
     }
 
     @Test(
-        "SEO-161 V8 판정 도우미 대조군 → capture.close \"닫기\"는 카탈로그 통과 / 없는 키·다른 값은 거름, .captureClose를 쓰고 주석에만 \"닫기\"인 소스는 통과 / Button(\"닫기\")는 둘 다 거름, 심볼 이름 .accountDeleteTitle·.launchFailedTitle"
+        "V8 판정 도우미 대조군 → capture.close \"닫기\"는 카탈로그 통과 / 없는 키·다른 값은 거름"
     )
     func helperControls() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -72,7 +72,7 @@ struct CopyCatalogMoveTests {
         return nil
     }
 
-    /// Features/ 기준 파일, 옛 글자, 카탈로그 키(SEO-161 표).
+    /// Features/ 기준 파일, 옛 글자, 카탈로그 키.
     static let rows: [Row] = [
         Row("AccountDelete/DeleteReasonView.swift", "계정 지우기", "accountDelete.title"),
         Row(

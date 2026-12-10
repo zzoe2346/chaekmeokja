@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// 오늘의 문장·문장 상세·해보기 상세·서재가 SEO-233의 부품과 모양을 쓰는지 소스(주석 뺌)로 본다.
+/// 오늘의 문장·문장 상세·서재에 옛 모양이 남지 않는지 소스(주석 뺌)로 본다.
 /// 화면 모델로 볼 값이 없는 것만 여기서 본다. 동작과 문구는 `ReviewCardTodaySentenceTests`, `HighlightEditPageTests`.
 @Suite
 struct TodaySentenceSourceTests {
@@ -9,14 +9,14 @@ struct TodaySentenceSourceTests {
     static let bottomBarModifier = #"\.dsBottomBar\s*[({]"#
 
     @Test(
-        "SEO-233 V4 ReviewCardView(주석 뺌) → .dsBottomBar 0번, .reviewCardDismiss 1번 이상(위 막대 닫기), Button(role: .close) 1번 이상 / 대조군: 같은 셈이 아래 바·닫기 버튼 표본은 찾고 주석 속 이름은 안 셈"
+        "V4 ReviewCardView(주석 뺌) → .dsBottomBar 0번 / 대조군: 같은 셈이 아래 바 표본은 찾고 주석 속 이름은 안 셈"
     )
     func reviewCardHasNoBottomCloseButton() throws {
         let review = try Self.screen("ReviewCard/ReviewCardView.swift")
 
         #expect(DSSource.regexCount(of: Self.bottomBarModifier, in: review) == 0)
 
-        // 대조군: 아래 "닫기" 버튼과 지움 상태의 "닫기" 버튼 표본은 센다. 주석은 세지 않는다.
+        // 대조군: 아래 바 표본은 센다. 주석은 세지 않는다.
         let bottom = """
             .dsBottomBar {
                 Button(String(localized: .reviewCardDismiss)) { model.close() }
@@ -31,7 +31,7 @@ struct TodaySentenceSourceTests {
     }
 
     @Test(
-        "SEO-233 V5 따옴표: HighlightDetailView에 SentenceCard( 1번 이상과 quoted: presentation(오늘의 문장만 켬), ReviewCardView에 presentation: .today 1번 이상, ActionDetailView 나온 문장은 SentenceRow( 1번 이상 / 대조군: MySentenceCard( 표본은 SentenceCard(로 안 셈"
+        "V5 따옴표: HighlightDetailView(주석 뺌) → quoted: true 0번"
     )
     func sentenceCardsQuotedPerScreen() throws {
         let detail = try Self.screen("HighlightDetail/HighlightDetailView.swift")
@@ -40,20 +40,20 @@ struct TodaySentenceSourceTests {
     }
 
     @Test(
-        "SEO-233 V1 LibraryView(주석 뺌) → TodaySentenceCard( 1번 이상, 손으로 깐 DSColor.brandTint 0번, TodaySentenceCard 소스에 Button 1번 이상 / 대조군: 같은 셈이 손으로 깐 카드 표본의 DSColor.brandTint를 찾음"
+        "V1 LibraryView(주석 뺌) → 손으로 깐 DSColor.brandTint 0번 / 대조군: 같은 셈이 손으로 깐 카드 표본의 DSColor.brandTint를 찾음"
     )
     func libraryUsesTodaySentenceCard() throws {
         let library = try Self.screen("Library/LibraryView.swift")
 
         #expect(DSSource.count(of: "DSColor.brandTint", in: library) == 0)
 
-        // 대조군: 지금 서재가 손으로 깐 면 표본은 찾는다.
+        // 대조군: 손으로 깐 면 표본은 찾는다.
         let handmade = ".background(DSColor.brandTint, in: .rect(cornerRadius: DSRadius.lg))"
         #expect(DSSource.count(of: "DSColor.brandTint", in: handmade) == 1)
     }
 
     @Test(
-        "SEO-233 V6 HighlightEditSheet(주석 뺌) → .keyboardType(.numberPad) 1번 이상, HighlightDetailView → highlightPageAlertTitle 0번 / 대조군: 같은 셈이 쪽수 알림창 표본을 찾음"
+        "V6 HighlightDetailView(주석 뺌) → highlightPageAlertTitle 0번 / 대조군: 같은 셈이 쪽수 알림창 표본을 찾음"
     )
     func pageFieldMovesIntoEditSheet() throws {
         let detail = try Self.screen("HighlightDetail/HighlightDetailView.swift")

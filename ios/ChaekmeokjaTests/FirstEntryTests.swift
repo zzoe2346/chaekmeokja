@@ -4,14 +4,14 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 첫 진입 다듬기: 로그인 캐치프레이즈(L2), 로그인 위 약관 시트(T1), 시작 화면들의 바탕(서재 바탕 bg), 개발 도구 흐름.
+/// 첫 진입: 로그인 캐치프레이즈(L2), 로그인 위 약관 시트(T1), 개발 도구 흐름.
 @MainActor
 @Suite
 struct FirstEntryTests {
     private static let headline = "찍으면, 문장이 모여요."
 
     @Test(
-        "FE V1 카탈로그 signIn.headline → \"찍으면, 문장이 모여요.\", SignInView가 그 키를 씀. 대조군: 옛 소개 \"책에 표시한 문장을 모아 두고\"는 카탈로그 값에 없음"
+        "FE V1 카탈로그 signIn.headline → \"찍으면, 문장이 모여요.\". 대조군: 옛 소개 \"책에 표시한 문장을 모아 두고\"는 카탈로그 값에 없음"
     )
     func signInHeadline() throws {
         let catalog = try CopySupport.loadCatalog()
@@ -22,7 +22,7 @@ struct FirstEntryTests {
     }
 
     @Test(
-        "FE V2 RootView → .signIn과 .agreement가 한 갈래(case .signIn, .agreement:)이고 AgreementView는 .sheet( 안에 있음. 대조군: case .agreement: 만 있는 갈래는 0번"
+        "FE V2 RootView → case .agreement: 만 있는 갈래 0번"
     )
     func agreementIsSheetOverSignIn() throws {
         let root = try MovedCopy.read("Chaekmeokja/App/RootView.swift")

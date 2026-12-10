@@ -28,7 +28,7 @@ import org.springframework.core.env.Environment;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SEO-214: 한 줄 감상({@code memo}) 상한이 500자이고, 앱은 같은 값을 {@code GET /app-config}의
+ * 한 줄 감상({@code memo}) 상한이 500자이고, 앱은 같은 값을 {@code GET /app-config}의
  * {@code policies.feelingMemoMaxLength}로 받는다. 있던 {@code /app-config} 칸은 그대로다. 설정을 바꾼 컨텍스트는
  * {@link FeelMemoLimitConfiguredTest}.
  */
@@ -36,7 +36,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
 
 	private static final String MEMO_MAX_KEY = "chaekmeokja.policies.feeling-memo-max-length";
 
-	/** SEO-214 전의 {@code GET /app-config} policies 칸과 값. 이 이슈로 바뀌지 않는다 */
+	/** 한 줄 감상 상한 말고 있던 {@code GET /app-config} policies 칸과 값. 바뀌지 않아야 한다 */
 	private static final Map<String, Number> EXISTING_POLICIES = existingPolicies();
 
 	@Autowired
@@ -106,7 +106,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
 		List<String> names = new ArrayList<>(policies.propertyNames());
 		List<String> expectedNames = new ArrayList<>(EXISTING_POLICIES.keySet());
 		expectedNames.add("feelingMemoMaxLength");
-		// SEO-217이 더한 칸. SEO-214가 더한 칸은 위의 feelingMemoMaxLength 하나다(SEO-217 판정은 LoadingIndicatorDelayTest)
+		// 로딩 돌림표 지연 칸. 이 칸의 판정은 LoadingIndicatorDelayTest
 		expectedNames.add("loadingIndicatorDelayMs");
 		assertThat(names).containsExactlyInAnyOrderElementsOf(expectedNames);
 

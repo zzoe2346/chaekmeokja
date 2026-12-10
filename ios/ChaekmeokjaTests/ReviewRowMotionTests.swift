@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기(S08) 줄이 잔상 없이 `DSMotion` 곡선으로 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2, ADR 0039).
+/// 되짚어 보기(S08) 줄이 잔상 없이 움직이는지 본다(`2026-11-17-ios-review-motion` 단위 2, ADR 0039).
 /// 순수 함수(`ReviewJoin`, `ReviewCutTap`)와 모델은 값으로, 화면 꼴은 `ReviewView.swift` 소스(주석 줄 뺌)로 본다.
 @MainActor
 @Suite
@@ -83,9 +83,9 @@ struct ReviewRowMotionTests {
     }
 
     @Test(
-        "REV-04 V17 ReviewCutTap.action(isSelected: true) → .cut / ReviewCutTap.action(isSelected: false) → .toggle. ReviewView에 ReviewCutTap.action( 1번 이상이고 그 결과로 model.cut(·onToggle()을 부른다"
+        "REV-04 V17 ReviewCutTap.action(isSelected: true) → .cut / ReviewCutTap.action(isSelected: false) → .toggle"
     )
-    func cutTapDecidesAction() throws {
+    func cutTapDecidesAction() {
         #expect(ReviewCutTap.action(isSelected: true) == .cut)
         #expect(ReviewCutTap.action(isSelected: false) == .toggle)
     }
@@ -102,7 +102,7 @@ struct ReviewRowMotionTests {
         #expect(Self.count(of: "SelectionCard", in: review) == 0)
         #expect(Self.count(of: "showsBorder", in: review) == 0)
         #expect(Self.count(of: "Image(systemName: off.symbol)", in: review) == 0)
-        // 지운 REV-02 V2에서 옮긴 막기: 전환마다 따로 늦춤을 붙이지 않는다.
+        // 전환마다 따로 늦춤을 붙이지 않는다.
         #expect(Self.count(of: ".delay(", in: review) == 0)
     }
 

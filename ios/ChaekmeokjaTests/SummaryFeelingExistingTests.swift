@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 방금 남긴 문장(SEO-208) 중 상세를 못 받은 문장은 뺀다. 이미 있는 감상에서 시작하는 것은 울림 장(SEO-275, `FeelingStepExistingTests`)이 본다.
+/// 방금 남긴 문장 중 상세를 못 받은 문장은 뺀다.
 @MainActor
 @Suite
 struct SummaryFeelingExistingTests {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 되짚어 보기 문구(SEO-229): 읽는 중, 못 읽음, 원본 보기, 마치기 안내와 실패. "소화" 문구 없음.
+/// 되짚어 보기 문구: 읽는 중, 못 읽음, 원본 보기, 마치기 안내와 실패. "소화" 문구 없음.
 @MainActor
 @Suite
 struct ReviewStripCopyTests {

@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// 화면 사이 이동이 시스템 밀어 넣기(push)이고, 같은 화면 안 단계 바뀜은 `dsPhaseTransition`인지 소스(주석 뺌)로 본다
-/// (SEO-209, ADR 0039). 동작(책 고르기 안 push)은 `BookPickerPushTests`가 본다.
+/// 화면 사이 이동이 시스템 밀어 넣기(push)인지 소스(주석 뺌)로 본다
+/// (ADR 0039). 동작(책 고르기 안 push)은 `BookPickerPushTests`가 본다.
 @Suite
 struct PushNavigationSourceTests {
     private static let features = "Chaekmeokja/Features/"
@@ -16,7 +16,7 @@ struct PushNavigationSourceTests {
     ]
 
     @Test(
-        "SEO-209 V2 상세 5개 화면 파일에 NavigationStack 0번(부른 탭 스택에 쌓임), .navigationBarBackButtonHidden( Features 전체에서 DeleteReasonView.swift에만 1번(지우는 중 못 떠남). 대조군: 같은 셈이 BookPickerSheet.swift에서 NavigationStack 1번 이상"
+        "SEO-209 V2 상세 4개 화면 파일에 NavigationStack 0번(부른 탭 스택에 쌓임), .navigationBarBackButtonHidden( Features 전체에서 DeleteReasonView.swift에만 1번(지우는 중 못 떠남). 대조군: 같은 셈이 BookPickerSheet.swift에서 NavigationStack 1번 이상"
     )
     func routeScreensKeepEdgeSwipe() throws {
         for screen in Self.routeScreens {

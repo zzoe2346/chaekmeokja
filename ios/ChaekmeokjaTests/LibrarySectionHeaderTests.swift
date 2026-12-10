@@ -4,8 +4,8 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 홈 카드 소제목이 카드 안 맨 위 `DSCardTitle`인지.
-/// 글자는 화면 모델 값으로, 어느 칸이 부품을 쓰는지는 `LibraryView.swift` 소스(주석 뺌)로 본다.
+/// 홈 카드 소제목의 글자와, 카드 밖 소제목(`DSSectionHeader`)이 없는지.
+/// 글자는 화면 모델 값으로, 카드 밖 소제목은 `LibraryView.swift` 소스(주석 뺌)로 본다.
 @Suite
 @MainActor
 struct LibrarySectionHeaderTests {
@@ -19,7 +19,7 @@ struct LibrarySectionHeaderTests {
     }
 
     @Test(
-        "홈 카드 → homeCard 안 DSCardTitle 1번, 이어서 하기·최근 문장이 homeCard(, 옛 소제목 모양 0개, 카드 밖 DSSectionHeader 0개"
+        "홈 카드 → 옛 소제목 모양 0개, 카드 밖 DSSectionHeader 0개"
     )
     func homeCardsPutTitleInside() throws {
         let code = try SectionHeaderSource.code(Self.library)
