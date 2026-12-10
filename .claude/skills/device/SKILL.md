@@ -1,12 +1,12 @@
 ---
 name: device
-description: 연결된 아이폰에 "책먹자 개발"(Debug, com.chaekmeokja.app.dev)을 깔고 이 Mac의 로컬 서버에 붙여 연다. DB·저장소 → 서버 → 워커 → 빌드 → 설치 → 열기를 단계마다 확인하고, 실패한 단계에서 멈춘다.
+description: 연결된 아이폰에 "인생문장 개발"(Debug, com.chaekmeokja.app.dev)을 깔고 이 Mac의 로컬 서버에 붙여 연다. DB·저장소 → 서버 → 워커 → 빌드 → 설치 → 열기를 단계마다 확인하고, 실패한 단계에서 멈춘다.
 argument-hint: "[-screen <case>]"
 ---
 
 # /device $ARGUMENTS
 
-정식 앱("책먹자", `com.chaekmeokja.app`)은 그대로 두고, 개발 앱("책먹자 개발", `com.chaekmeokja.app.dev`)을 실기기에 깐다. 개발 앱은 Debug 빌드의 `DEV_API_HOST`(이 Mac의 `.local` 주소)로 서버를 부르고, 로그인 화면의 "개발용 로그인"으로 들어간다.
+정식 앱("인생문장", `com.chaekmeokja.app`)은 그대로 두고, 개발 앱("인생문장 개발", `com.chaekmeokja.app.dev`)을 실기기에 깐다. 개발 앱은 Debug 빌드의 `DEV_API_HOST`(이 Mac의 `.local` 주소)로 서버를 부르고, 로그인 화면의 "개발용 로그인"으로 들어간다.
 
 명령은 저장소 루트에서 돈다. 단계마다 "확인"이 통과해야 다음으로 간다. 통과하지 못하면 멈추고, 어느 단계에서 무엇이 왔는지 말한다.
 
@@ -75,7 +75,7 @@ cd ios && xcodebuild build -project Chaekmeokja.xcodeproj -scheme Chaekmeokja -c
 - 호스트, 기기 이름
 - DB·저장소, 서버(`app-config` 200, 개발용 로그인 켜짐), 워커(띄움/이미 돔/못 띄움과 그 줄)
 - 키가 비었을 때 되는 것 한 줄(4의 "키가 비었을 때")
-- 설치한 앱: "책먹자 개발" `com.chaekmeokja.app.dev`
+- 설치한 앱: "인생문장 개발" `com.chaekmeokja.app.dev`
 - 사람이 할 것: 폰에서 "개발용 로그인"을 눌러 이름을 넣으면 서재가 보인다. 처음이면 폰에서 로컬 네트워크 허용, 개발자 앱 신뢰(설정 > 일반 > VPN 및 기기 관리)가 필요할 수 있다.
 
 ## 하지 않는 것
