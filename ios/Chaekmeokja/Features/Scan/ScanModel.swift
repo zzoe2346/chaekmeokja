@@ -64,6 +64,9 @@ final class ScanModel {
     private let drawerAPI: any DrawerAPI
     /// 서랍 묶음에 다 넣고 끝냈다. 그 세션 ID. 책 없이 문장 고르기로 간다.
     private let onDrawerFinished: @MainActor (_ sessionId: String) -> Void
+    /// 그 세션의 사진이 서버에 다 올라갈 때까지 기다린다. 문장 고르기가 빈 화면("사진을 올리고 있어요") 없이
+    /// 사진이 있는 채로 열린다.
+    private let waitForUpload: @MainActor (_ sessionId: String) async -> Void
 
     init(
         makeCapture: @escaping @MainActor (ScanModel) -> CaptureModel,
@@ -78,8 +81,10 @@ final class ScanModel {
         onDrawerFinished: @escaping @MainActor (String) -> Void = { _ in },
         makeOtherBookPicker: (@MainActor (ScanModel) -> BookPickerModel)? = nil,
         loadRecentBooks: @escaping @MainActor (_ limit: Int) async -> [Book] = { _ in [] },
-        book: @escaping @MainActor (_ id: String) -> Book? = { _ in nil }
+        book: @escaping @MainActor (_ id: String) -> Book? = { _ in nil },
+        waitForUpload: @escaping @MainActor (_ sessionId: String) async -> Void = { _ in }
     ) {
+        self.waitForUpload = waitForUpload
         self.makeOtherBookPicker = makeOtherBookPicker
         self.loadRecentBooks = loadRecentBooks
         self.book = book
@@ -225,6 +230,8 @@ final class ScanModel {
             message = ErrorText.message(for: error)
             return
         }
+        // 저장 중 표시를 사진이 다 올라갈 때까지 이어 간다. 연결이 없으면 기다림이 끝난 뒤 그대로 간다.
+        await waitForUpload(sessionId)
         if isDrawerSession {
             onDrawerFinished(sessionId)
         } else {

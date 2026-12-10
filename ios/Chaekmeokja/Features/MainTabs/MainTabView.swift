@@ -27,8 +27,8 @@ struct MainTabView: View {
                 Color.clear
             }
         }
-        // 세션 화면이 닫히며 남긴 안내(서랍에 넣었어요, 독서를 찾지 못했어요)는 탭 화면 아래에 잠깐 뜬다.
-        .dsToast(appModel.libraryNotice) { appModel.clearLibraryNotice() }
+        // 세션 화면이 닫히며 남긴 안내(서랍에 넣었어요, 독서를 찾지 못했어요)는 화면 가운데 캡슐로 잠깐 뜬다.
+        .dsNotice(appModel.libraryNotice, systemImage: appModel.libraryNoticeImage) { appModel.clearLibraryNotice() }
         // 스캔과 세션은 전체 화면 하나다. 스캔 → 문장 고르기는 닫혔다 다시 뜨지 않고 안에서 흐려지며 바뀐다.
         .fullScreenCover(item: sessionBinding) { cover in
             CoverContent(initial: cover)

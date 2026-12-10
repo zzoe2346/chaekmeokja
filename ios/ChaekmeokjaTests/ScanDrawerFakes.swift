@@ -120,6 +120,23 @@ final class ScanHarness {
     private(set) var recentCalls = 0
     /// 받은 적 있는 책. [다른 책]에서 고른 책을 찾는다.
     var knownBooks: [Book] = [ScanDrawerFixtures.book("bk_9")]
+    /// 등록을 기다린 세션. 비어 있지 않은 `registrationGate`가 있으면 열 때까지 기다린다.
+    private(set) var uploadWaits: [String] = []
+    var holdsUpload = false
+    private var uploadResume: CheckedContinuation<Void, Never>?
+    private var waitArrival: CheckedContinuation<Void, Never>?
+
+    /// 완료가 올리기 기다림에 들어올 때까지 기다린다.
+    func uploadWaitArrival() async {
+        if !uploadWaits.isEmpty { return }
+        await withCheckedContinuation { waitArrival = $0 }
+    }
+
+    /// 올리기 기다림을 끝낸다.
+    func releaseUpload() {
+        uploadResume?.resume()
+        uploadResume = nil
+    }
 
     init(drawerAPI: FakeDrawerAPI = FakeDrawerAPI()) {
         self.drawerAPI = drawerAPI
@@ -170,7 +187,13 @@ final class ScanHarness {
                 recentCalls += 1
                 return Array(recentBooks.prefix(limit))
             },
-            book: { [unowned self] id in knownBooks.first { $0.id == id } }
+            book: { [unowned self] id in knownBooks.first { $0.id == id } },
+            waitForUpload: { [unowned self] id in
+                uploadWaits.append(id)
+                waitArrival?.resume()
+                waitArrival = nil
+                if holdsUpload { await withCheckedContinuation { uploadResume = $0 } }
+            }
         )
     }
 

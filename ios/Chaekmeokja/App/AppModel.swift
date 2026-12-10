@@ -18,6 +18,8 @@ final class AppModel {
     private(set) var presentedSession: SessionRoute?
     /// 세션 화면을 닫으며 탭 화면 아래 토스트로 띄울 문구("독서를 찾지 못했어요", "서랍에 넣었어요"). 토스트가 닫히면 지운다.
     private(set) var libraryNotice: String?
+    /// 안내 캡슐의 아이콘. 서랍에 넣었으면 서랍, 그 밖은 없음.
+    private(set) var libraryNoticeImage: String?
     /// 떠 있는 복습 카드(S16).
     private(set) var reviewCard: ReviewCardModel?
     /// `.main` 전에 누른 푸시. `.main`이 되면 열고, `.signIn`·`loggedOut`이면 버린다. (위험: 권한)
@@ -401,7 +403,7 @@ final class AppModel {
     /// 서랍 묶음의 문장 고르기를 마쳤다. 세션 화면을 닫고 서랍을 다시 받는다.
     func keptInDrawer(sessionId: String) {
         scanReviewModes[sessionId] = nil
-        closeSession(notice: String(localized: .scanKeptInDrawer))
+        closeSession(notice: String(localized: .scanKeptInDrawer), systemImage: "tray.and.arrow.down")
         Task { await drawer.didDefer(sessionId: sessionId) }
     }
 
@@ -467,7 +469,10 @@ final class AppModel {
             loadRecentBooks: { [unowned self] limit in
                 (try? await dataStore.loadBooks(status: .reading, cursor: nil, limit: limit))?.items ?? []
             },
-            book: { [unowned self] id in dataStore.book(id: id) }
+            book: { [unowned self] id in dataStore.book(id: id) },
+            waitForUpload: { [weak self] id in
+                await self?.waitForUpload(sessionId: id)
+            }
         )
     }
 
@@ -500,6 +505,16 @@ final class AppModel {
         guard let uploadQueue else { return }
         for _ in 0..<60 {
             if await uploadQueue.unregisteredCount(sessionId: sessionId) == 0 { return }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// 그 세션의 사진이 다 올라갈 때까지 1초마다 본다. 문장 고르기는 다 올라간 사진만 보인다.
+    /// 연결이 없으면 1분에서 그만둔다.
+    private func waitForUpload(sessionId: String) async {
+        guard let uploadQueue else { return }
+        for _ in 0..<60 {
+            if await uploadQueue.pendingCount(sessionId: sessionId) == 0 { return }
             try? await Task.sleep(for: .seconds(1))
         }
     }
@@ -554,9 +569,10 @@ final class AppModel {
     }
 
     /// 세션 화면을 닫고, 문구가 있으면 서재에 띄운다.
-    func closeSession(notice: String?) {
+    func closeSession(notice: String?, systemImage: String? = nil) {
         presentedSession = nil
         libraryNotice = notice
+        libraryNoticeImage = notice == nil ? nil : systemImage
     }
 
     func clearLibraryNotice() {

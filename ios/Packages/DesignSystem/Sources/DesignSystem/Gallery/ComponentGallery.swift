@@ -441,6 +441,13 @@
                     ]
                 ),
                 Section(
+                    component: "DSNotice",
+                    cells: [
+                        Cell("글만") { DSNotice("저장했어요") },
+                        Cell("아이콘") { DSNotice("서랍에 넣었어요", systemImage: "tray.and.arrow.down") },
+                    ]
+                ),
+                Section(
                     component: "DSBottomBar",
                     cells: [
                         Cell("주요 버튼") { DSBottomBar { Button("다음") {}.dsPrimary(fullWidth: true) } },
