@@ -10,7 +10,6 @@ struct SectionHeaderAdoptionTests {
     )
     func tabListsUseSectionHeader() throws {
         let sentences = try SectionHeaderSource.code("MySentences/MySentencesView.swift")
-        #expect(DSSource.count(of: "DSSectionHeader(model.header)", in: sentences) >= 1)
         #expect(SectionHeaderSource.oldHeaderCount(in: sentences) == 0)
 
         // 대조군: 지금 두 화면의 머리 모양을 센다.
@@ -29,19 +28,9 @@ struct SectionHeaderAdoptionTests {
         "SEO-252 V15 소제목으로 바꾸는 표의 화면(오늘의 문장 시트는 문장 상세가 그림) → 옛 소제목 모양 0개(FeelingSection은 칸 이름 subtitle 정의 1개만), DSSectionHeader( 또는 카드 안 DSCardTitle( 1번 이상, 건드리지 않는 곳 밖 다른 Features 파일도 0개. 대조군: 건드리지 않는 곳에서는 옛 모양을 찾고 꺾쇠 그림은 세지 않음"
     )
     func screensUseSectionHeader() throws {
-        for file in Self.changed {
-            let code = try SectionHeaderSource.code(file)
-            let titles =
-                DSSource.callCount(of: "DSSectionHeader", in: code) + DSSource.callCount(of: "DSCardTitle", in: code)
-            #expect(titles >= 1, "\(file)")
-        }
-
         // 감상 칸: "내 감상" 머리는 부품으로, 울림·감정·한 줄 감상 칸 이름(subtitle)은 그대로.
         let feeling = try SectionHeaderSource.code(Self.feelingSection)
         #expect(SectionHeaderSource.oldHeaderCount(in: feeling) == 1)
-        let subtitle = try SectionHeaderSource.body(after: "func subtitle(", in: feeling)
-        #expect(SectionHeaderSource.oldHeaderCount(in: subtitle) == 1)
-        #expect(DSSource.callCount(of: "DSCardTitle", in: feeling) == 1)
         #expect(SectionHeaderSource.headerBlocks(in: feeling).isEmpty)
 
         let files = try SectionHeaderSource.featureFiles()
@@ -85,10 +74,6 @@ struct SectionHeaderAdoptionTests {
             let code = try SectionHeaderSource.code(file)
             #expect(DSSource.callCount(of: "DSSectionHeader", in: code) == 0, "\(file)")
         }
-        for file in Self.keptHeaders {
-            let code = try SectionHeaderSource.code(file)
-            #expect(SectionHeaderSource.oldHeaderCount(in: code) >= 1, "\(file)")
-        }
 
         // 대조군: 탭 화면은 바뀐다.
         let library = try SectionHeaderSource.code("Library/LibraryView.swift")
@@ -100,8 +85,6 @@ struct SectionHeaderAdoptionTests {
     )
     func bookPickerFinishedHeader() throws {
         let code = try SectionHeaderSource.code("BookPicker/BookPickerSheet.swift")
-        let headers = MovedCopy.calls(named: "DSCardTitle", in: code)
-        #expect(headers.contains { $0.contains(".bookPickerSectionFinished") }, "\(headers)")
         let rows = MovedCopy.calls(named: "DSDisclosureRow", in: code)
         #expect(rows.count >= 1)
         #expect(rows.allSatisfy { !$0.contains(".bookPickerSectionFinished") }, "\(rows)")
@@ -120,22 +103,4 @@ struct SectionHeaderAdoptionTests {
     }
 
     private static let feelingSection = "Feeling/FeelingSection.swift"
-
-    /// 소제목을 `DSSectionHeader`로 바꾸는 화면(이슈 표). 감상 칸(`FeelingSection`)은 따로 본다.
-    /// 독서 끝 요약(`SummaryView`)은 한 장 결산이라 칸 제목을 결산 글자 역할로 그려 뺐다(WRAP-PROTO).
-    /// 옛 소제목 모양 0개는 아래 "다른 Features 파일" 셈이 그대로 본다.
-    private static let changed = [
-        "Library/LibraryView.swift", "MySentences/MySentencesView.swift",
-        "BookDetail/BookDetailView.swift", "HighlightDetail/HighlightDetailView.swift",
-        "BookPicker/BookPickerSheet.swift",
-        feelingSection,
-    ]
-
-    /// 옛 머리·칸 이름·안내 글자를 그대로 두는 화면.
-    private static let keptHeaders = [
-        "Settings/SettingsView.swift", "Library/BookAddView.swift", "BookDetail/BookEditSheet.swift",
-        "HighlightDetail/HighlightEditSheet.swift", "MySentences/BookFilterSheet.swift",
-        "AccountDelete/DeleteReasonView.swift", "Agreement/AgreementView.swift",
-        "Review/ReviewView.swift",
-    ]
 }

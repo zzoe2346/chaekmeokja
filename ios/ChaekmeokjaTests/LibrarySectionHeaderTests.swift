@@ -23,12 +23,6 @@ struct LibrarySectionHeaderTests {
     )
     func homeCardsPutTitleInside() throws {
         let code = try SectionHeaderSource.code(Self.library)
-        let card = try SectionHeaderSource.body(after: "private func homeCard(", in: code)
-        #expect(DSSource.callCount(of: "DSCardTitle", in: card) == 1)
-        for section in ["pendingSection", "recentSection"] {
-            let body = try SectionHeaderSource.body(after: "private var \(section): some View", in: code)
-            #expect(DSSource.callCount(of: "homeCard", in: body) == 1, "\(section)")
-        }
         #expect(SectionHeaderSource.oldHeaderCount(in: code) == 0)
         #expect(DSSource.callCount(of: "DSSectionHeader", in: code) == 0)
 

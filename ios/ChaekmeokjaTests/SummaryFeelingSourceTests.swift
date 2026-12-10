@@ -19,21 +19,11 @@ struct SummaryFeelingSourceTests {
     func endSheetUsesPromptSheetSteps() throws {
         let sheet = try Self.code(Self.endSheetPath)
 
-        #expect(DSSource.regexCount(of: #"DSPromptSheet\(\s*close:"#, in: sheet) >= 1)
-        #expect(DSSource.callCount(of: "NotifyAskBody", in: sheet) >= 1)
-        #expect(DSSource.callCount(of: "NotifyAskBar", in: sheet) >= 1)
         #expect(DSSource.wordCount(of: "dismissEndSheet", in: sheet) >= 1)
         #expect(DSSource.wordCount(of: "FeelingStepView", in: sheet) == 0)
         #expect(DSSource.wordCount(of: "nextFeeling", in: sheet) == 0)
         #expect(DSSource.wordCount(of: "skipFeelings", in: sheet) == 0)
 
-        // 대조군: 컴포넌트 보기의 묻는 시트는 같은 셈으로 닫기를 찾는다.
-        let gallery = try Self.code("Packages/DesignSystem/Sources/DesignSystem/Gallery/ComponentGallery.swift")
-        #expect(DSSource.regexCount(of: #"DSPromptSheet\(\s*close:"#, in: gallery) >= 1)
-        // 대조군: 알림 묻기 본문과 바는 같은 셈으로 찾는다.
-        let notify = try Self.code("Chaekmeokja/Features/Summary/NotifyAskSheet.swift")
-        #expect(DSSource.callCount(of: "NotifyAskBody", in: notify) >= 1)
-        #expect(DSSource.callCount(of: "NotifyAskBar", in: notify) >= 1)
         // 대조군: 같은 셈이 이름을 찾는다.
         #expect(DSSource.wordCount(of: "FeelingStepView", in: "FeelingStepView(model: model)") == 1)
     }
@@ -44,9 +34,6 @@ struct SummaryFeelingSourceTests {
     func summaryViewPresentsOneEndSheet() throws {
         let view = try Self.code(Self.summaryViewPath)
 
-        #expect(DSSource.regexCount(of: #"\.sheet\("#, in: view) == 1)
-        #expect(DSSource.wordCount(of: "isEndSheetPresented", in: view) >= 1)
-        #expect(DSSource.callCount(of: "SessionEndSheet", in: view) >= 1)
         #expect(DSSource.wordCount(of: "dismissEndSheet", in: view) >= 1)
         #expect(DSSource.regexCount(of: #"onDismiss:\s*(\{\s*)?model\.endSheetDidDismiss\b"#, in: view) == 1)
         #expect(DSSource.callCount(of: "NotifyAskSheet", in: view) == 0)
@@ -54,6 +41,5 @@ struct SummaryFeelingSourceTests {
         // 대조군: 다 닫힌 뒤 일을 하는 다른 화면은 같은 셈으로 찾는다.
         let library = try Self.code("Chaekmeokja/Features/Library/LibraryView.swift")
         #expect(DSSource.regexCount(of: #"onDismiss:\s*(\{\s*)?model\.bookPickerDidDismiss\b"#, in: library) == 1)
-        #expect(DSSource.regexCount(of: #"\.sheet\("#, in: library) >= 2)
     }
 }

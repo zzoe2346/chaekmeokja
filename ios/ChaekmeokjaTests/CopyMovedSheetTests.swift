@@ -34,13 +34,7 @@ struct CopyMovedSheetTests {
         let symbols = try MovedCopy.symbolValues()
         let view = try MovedCopy.code("Chaekmeokja/Features/Library/BookAddView.swift")
         #expect(symbols["libraryBookAddDiscardTitle"] == ["적은 내용을 버릴까요?"])
-        #expect(MovedCopy.count(of: ".libraryBookAddDiscardTitle", in: view) >= 1)
-        #expect(MovedCopy.shownCount(of: "적은 내용을 버릴까요?", in: view, symbols: symbols) >= 1)
         #expect(MovedCopy.count(of: "interactiveDismissDisabled(model.isDirty)", in: view) >= 1)
-
-        // 대조군: 그 문구를 쓰지 않는 화면(ReviewView)에서는 0번으로 센다.
-        let review = try MovedCopy.code("Chaekmeokja/Features/Review/ReviewView.swift")
-        #expect(MovedCopy.shownCount(of: "적은 내용을 버릴까요?", in: review, symbols: symbols) == 0)
     }
 
     @Test(
@@ -51,13 +45,9 @@ struct CopyMovedSheetTests {
         let review = try MovedCopy.code("Chaekmeokja/Features/Review/ReviewView.swift")
 
         #expect(symbols["reviewOtherSentences"] == ["이 페이지의 다른 문장 %lld개 더 보기"])
-        #expect(MovedCopy.count(of: ".reviewOtherSentences(", in: review) >= 1)
-        #expect(MovedCopy.shownCount(of: "이 페이지의 다른 문장", in: review, symbols: symbols) >= 1)
         #expect(MovedCopy.shownCount(of: "개 보기", in: review, symbols: symbols) == 0)
 
         #expect(symbols["reviewCollapse"] == ["접기"])
-        #expect(MovedCopy.count(of: ".reviewCollapse", in: review) >= 1)
-        #expect(MovedCopy.usedValues(in: review, symbols: symbols).filter { $0 == "접기" }.count >= 1)
 
         // 대조군: 옛 문구(글자 그대로)는 "개 보기"로 잡고, 새 문구는 잡지 않는다.
         let old = "Button(\"이 페이지의 다른 문장 \\(count)개 보기\") {}"

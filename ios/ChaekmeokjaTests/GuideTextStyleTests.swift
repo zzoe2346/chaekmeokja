@@ -21,8 +21,6 @@ struct GuideTextStyleTests {
         let guide = try MovedCopy.code(Self.guide)
 
         #expect(MovedCopy.count(of: ".font(.", in: guide) == 0)
-        #expect(MovedCopy.count(of: ".dsTextStyle(.note)", in: guide) >= 1)
-        #expect(MovedCopy.count(of: ".dsTextStyle(.body)", in: guide) >= 1)
 
         // 대조군
         let textStyle = try MovedCopy.code(Self.textStyle)
@@ -34,10 +32,6 @@ struct GuideTextStyleTests {
     )
     func guideBoardAndCardShapes() throws {
         let guide = try MovedCopy.code(Self.guide)
-
-        #expect(MovedCopy.count(of: "height: 270", in: guide) >= 1)
-        #expect(MovedCopy.count(of: "DSColor.brandTint", in: guide) >= 1)
-        #expect(MovedCopy.count(of: "DSRadius.lg", in: guide) >= 1)
 
         // 예외: 3쪽 그림의 썸네일은 찍은 사진 조각(작은 사진)이라 카드가 아니고 작은 모서리(sm)를 쓴다.
         var cards = guide

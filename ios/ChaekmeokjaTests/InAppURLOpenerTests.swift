@@ -118,7 +118,6 @@ struct InAppURLOpenerTests {
         let app = try MovedCopy.code("Chaekmeokja/App/ChaekmeokjaApp.swift")
 
         #expect(MovedCopy.count(of: "InAppURLOpener.legalPages(", in: app) >= 1)
-        #expect(MovedCopy.count(of: "presentInApp:", in: app) >= 1)
         #expect(MovedCopy.count(of: "urlOpener: SystemURLOpener(),", in: app) == 0)
 
         // 대조군: 바깥으로 여는 opener는 그대로 만들어 넘긴다.

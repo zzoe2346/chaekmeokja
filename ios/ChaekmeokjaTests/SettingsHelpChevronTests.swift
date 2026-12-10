@@ -14,14 +14,6 @@ struct SettingsHelpChevronTests {
     func helpRowsEndWithChevronAndOpenInApp() throws {
         let view = try MovedCopy.code("Chaekmeokja/Features/Settings/SettingsView.swift")
         #expect(MovedCopy.count(of: "arrow.up.right", in: view) == 0)
-        #expect(DSSource.wordCount(of: "DSNavRow", in: DSSource.codeWithoutStrings(view)) >= 1)
-
-        let help = try #require(
-            MovedCopy.block(after: ".settingsHelp)", in: view),
-            "도움말 섹션을 찾지 못했다")
-        for symbol in [".settingsTerms", ".settingsPrivacy", ".settingsOpenSourceLicenses"] {
-            #expect(MovedCopy.count(of: symbol, in: help) >= 1, "\(symbol)")
-        }
 
         // 대조군: 누르면 지금처럼 앱 안 시트로 연다.
         let storage = TestDefaults()

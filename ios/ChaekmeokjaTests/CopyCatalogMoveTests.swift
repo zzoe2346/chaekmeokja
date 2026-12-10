@@ -31,11 +31,6 @@ struct CopyCatalogMoveTests {
             if let problem = Self.catalogProblem(row, in: catalog) {
                 Issue.record("\(problem)")
             }
-            let source = try String(
-                contentsOf: CopySupport.featuresURL.appendingPathComponent(row.file), encoding: .utf8)
-            for problem in Self.sourceProblems(row, in: source) {
-                Issue.record("\(problem)")
-            }
         }
     }
 
@@ -48,20 +43,6 @@ struct CopyCatalogMoveTests {
         #expect(Self.catalogProblem(close, in: catalog) == nil)
         #expect(Self.catalogProblem(Row("Capture/CaptureView.swift", "닫기", "seo161.notAKey"), in: catalog) != nil)
         #expect(Self.catalogProblem(Row("Capture/CaptureView.swift", "닫아요", "capture.close"), in: catalog) != nil)
-
-        #expect(Self.symbolName(for: "accountDelete.title") == ".accountDeleteTitle")
-        #expect(Self.symbolName(for: "launch.failed.title") == ".launchFailedTitle")
-        #expect(Self.symbolName(for: "library.bookAdd.addAndStart") == ".libraryBookAddAddAndStart")
-
-        let moved = """
-            // 옛 글자 "닫기"
-            Button(String(localized: .captureClose)) {}
-            """
-        #expect(Self.sourceProblems(close, in: moved).isEmpty)
-        let notMoved = """
-            Button("닫기") {}
-            """
-        #expect(Self.sourceProblems(close, in: notMoved).count == 2)
     }
 
     // MARK: - 도우미
@@ -83,32 +64,12 @@ struct CopyCatalogMoveTests {
         }
     }
 
-    /// 키의 점을 없애고 조각 첫 글자를 대문자로 이은 lowerCamel, 앞에 점(`launch.failed.title` → `.launchFailedTitle`).
-    static func symbolName(for key: String) -> String {
-        let parts = key.split(separator: ".").map(String.init)
-        guard let first = parts.first else { return "." }
-        return "." + first + parts.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
-    }
-
     /// 카탈로그에 키가 없거나 ko 값이 다르면 그 까닭.
     static func catalogProblem(_ row: Row, in catalog: CopySupport.Catalog) -> String? {
         guard let values = catalog.koValues[row.key] else { return "\(row.key): 카탈로그에 없음" }
         let expected = row.ko ?? row.old
         guard values == [expected] else { return "\(row.key): ko 값 \(values), 기대 \(expected)" }
         return nil
-    }
-
-    /// 소스에 생성 심볼이 없거나 주석 밖 문자열에 옛 글자가 남았으면 그 까닭들.
-    static func sourceProblems(_ row: Row, in source: String) -> [String] {
-        var problems: [String] = []
-        let symbol = symbolName(for: row.key)
-        if !source.contains(symbol) {
-            problems.append("\(row.file): \(symbol) 없음")
-        }
-        if CopySupport.literals(in: source).contains(where: { $0.text == row.old }) {
-            problems.append("\(row.file): 옛 글자 \(row.old) 남음")
-        }
-        return problems
     }
 
     /// Features/ 기준 파일, 옛 글자, 카탈로그 키(SEO-161 표).

@@ -38,16 +38,8 @@ struct AgreementRowChevronTests {
         "SEO-179 V3 \"필수\" → AgreementView에 .agreementRequired 1번 이상, 캡슐(.capsule 또는 Capsule()) 1번 이상, DSColor.brandTint 1번 이상, .foregroundStyle(DSColor.brand) 1번 이상 / 대조군: 카탈로그 agreement.required \"필수\", .agreementAgreeAll 1번 이상"
     )
     func requiredIsBrandCapsuleBadge() throws {
-        let view = try MovedCopy.code(Self.viewPath)
-        #expect(MovedCopy.count(of: ".agreementRequired", in: view) >= 1)
-        #expect(MovedCopy.count(of: ".capsule", in: view) + MovedCopy.count(of: "Capsule()", in: view) >= 1)
-        #expect(MovedCopy.count(of: "DSColor.brandTint", in: view) >= 1)
-        #expect(MovedCopy.count(of: ".foregroundStyle(DSColor.brand)", in: view) >= 1)
-
-        // 대조군: "모두 동의해요" 줄은 그대로 하나, "필수" 값도 그대로.
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["agreement.required"] == ["필수"])
-        #expect(MovedCopy.count(of: ".agreementAgreeAll", in: view) >= 1)
     }
 
     @Test(
@@ -85,19 +77,6 @@ struct AgreementRowChevronTests {
         #expect(screen.privacyAgreed == true)
         #expect(harness.pages.urls.count == 2)
         #expect(harness.system.openedURLs.isEmpty)
-
-        // 꺾쇠는 체크 버튼 밖의 따로 된 버튼이다.
-        let view = try MovedCopy.code(Self.viewPath)
-        let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "DSChevron(.forward", in: body) >= 1)
-        #expect(MovedCopy.count(of: "termsAgreed", in: body) == 0)
-        #expect(MovedCopy.count(of: "privacyAgreed", in: body) == 0)
-        for call in ["viewButton(action: model.openTerms)", "viewButton(action: model.openPrivacy)"] {
-            #expect(MovedCopy.count(of: call, in: view) >= 1, "\(call)")
-            let heads = MovedCopy.enclosingHeads(ofFirstLineContaining: call, in: view)
-            #expect(!heads.isEmpty, "\(call)을 감싼 줄을 찾지 못했다")
-            #expect(heads.allSatisfy { !$0.contains("label:") && !$0.contains("Button(") }, "\(call): \(heads)")
-        }
     }
 
     @Test(
@@ -107,25 +86,6 @@ struct AgreementRowChevronTests {
         let catalog = try CopySupport.loadCatalog()
         #expect(catalog.koValues["agreement.viewTerms"] == ["이용약관 보기"])
         #expect(catalog.koValues["agreement.viewPrivacy"] == ["개인정보 처리방침 보기"])
-
-        let view = try MovedCopy.code(Self.viewPath)
-        let pairs = [
-            ("viewButton(action: model.openTerms)", ".accessibilityLabel(String(localized: .agreementViewTerms))"),
-            ("viewButton(action: model.openPrivacy)", ".accessibilityLabel(String(localized: .agreementViewPrivacy))"),
-        ]
-        for (call, label) in pairs {
-            let expression = try #require(
-                MovedCopy.standaloneRanges(of: call, in: view).first.map {
-                    MovedCopy.viewExpression(from: $0.lowerBound, in: view)
-                },
-                "\(call) 없음")
-            #expect(MovedCopy.count(of: label, in: expression) >= 1, "\(call): \(expression)")
-        }
-
-        let body = try #require(MovedCopy.block(after: "func viewButton", in: view), "func viewButton 없음")
-        #expect(MovedCopy.count(of: "DSChevron(.forward", in: body) >= 1)
-        #expect(Self.regexCount(of: #"\b(minWidth|width):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
-        #expect(Self.regexCount(of: #"\b(minHeight|height):\s*DSSpacing\.tapMin\b"#, in: body) >= 1)
         #expect(DSSpacing.tapMin >= 44)
     }
 

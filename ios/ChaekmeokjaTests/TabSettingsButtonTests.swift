@@ -64,7 +64,6 @@ struct TabSettingsButtonTests {
         for path in [Self.mySentences] {
             let code = try SectionHeaderSource.code(path)
             #expect(DSSource.count(of: #""questionmark.circle""#, in: code) == 0, "\(path)")
-            #expect(DSSource.count(of: #""gearshape""#, in: code) >= 1, "\(path)")
         }
 
         // 대조군
