@@ -160,6 +160,7 @@ struct MainTabView: View {
 /// 전체 화면이 내려가며 닫히는 동안에는 마지막 내용을 그대로 그린다.
 private struct CoverContent: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(\.colorScheme) private var colorScheme
     @State private var shown: AppModel.Cover
 
     init(initial: AppModel.Cover) {
@@ -181,6 +182,8 @@ private struct CoverContent: View {
             }
         }
         .dsAnimation(value: shown.isScan)
+        // 영상만 어둡게 그린다. 전체 화면의 뿌리에 두어, 영상이 끝나면 상태 막대 글자도 원래 색으로 돌아온다.
+        .environment(\.colorScheme, shown.isScan == 2 ? .dark : colorScheme)
         .onChange(of: appModel.cover) { _, cover in
             if let cover { shown = cover }
         }

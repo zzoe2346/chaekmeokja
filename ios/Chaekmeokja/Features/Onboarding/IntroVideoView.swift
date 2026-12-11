@@ -59,6 +59,7 @@ struct IntroVideoView: View {
             .padding(.bottom, DSSpacing.s2)
         }
         // 이 화면 안에서만 어둡게 그린다. `preferredColorScheme`는 앱 창 전체를 바꿔 뒤 화면까지 다크로 섞인다.
+        // 전체 화면 안에서 띄울 때는 뿌리(`CoverContent`)가 같은 값을 준다.
         .environment(\.colorScheme, .dark)
         .task { await play() }
     }
