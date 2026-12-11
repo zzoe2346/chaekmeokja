@@ -28,9 +28,10 @@ struct ReviewCoachTests {
         #expect(coach.step == .stars)
     }
 
-    @Test("단계마다 그 동작을 하면 → 별, AI 추천, 묶기, 전체 보기, 마치기 순서로 넘어가고 마치면 한 번 끝난다")
+    @Test("단계마다 그 동작을 하면 → 별, AI 추천, 묶기, 표시 없는 문장, 마치기 순서로 넘어가고 마치면 한 번 끝난다")
     func walksAllSteps() {
         let (coach, counter) = makeCoach()
+        #expect(ReviewCoach.Step.total == 6)
         coach.tappedMarked()
         coach.observe(markedLevel: nil, recommendedSelected: true, merged: false, completing: false)
         #expect(coach.step == .stars)
@@ -39,10 +40,14 @@ struct ReviewCoachTests {
         coach.observe(markedLevel: 5, recommendedSelected: true, merged: false, completing: false)
         #expect(coach.step == .merge)
         coach.observe(markedLevel: 5, recommendedSelected: true, merged: true, completing: false)
-        #expect(coach.step == .overview)
-        coach.observe(markedLevel: 5, recommendedSelected: true, merged: true, completing: true)
-        #expect(coach.step == .overview)
-        coach.sawOverview()
+        #expect(coach.step == .other)
+        // 펼치기만 해서는 넘어가지 않는다. 표시도 추천도 없는 문장을 골라야 넘어간다.
+        coach.observe(
+            markedLevel: 5, recommendedSelected: true, merged: true, completing: false, othersExpanded: true)
+        #expect(coach.step == .other)
+        coach.observe(
+            markedLevel: 5, recommendedSelected: true, merged: true, completing: false, othersExpanded: true,
+            otherSelected: true)
         #expect(coach.step == .done)
         #expect(counter.count == 0)
         coach.observe(markedLevel: 5, recommendedSelected: true, merged: true, completing: true)
@@ -68,7 +73,6 @@ struct ReviewCoachTests {
         let (coach, _) = makeCoach()
         coach.setFrame(CGRect(x: 20, y: 300, width: 360, height: 200), for: .marked)
         #expect(coach.tapPoint == CGPoint(x: 200, y: 344))
-        #expect(coach.isTapping)
     }
 
     @Test("2단계(울림) → 안내 카드를 별 줄 아래에 둔다. 다른 단계는 자동")
@@ -81,17 +85,29 @@ struct ReviewCoachTests {
         #expect(coach.tipEdge == .auto)
     }
 
-    @Test("5단계(전체 보기) → 손가락은 나누기를 가리키기만 하고 누르지 않는다")
-    func overviewPointsAtSplit() {
+    @Test("5단계(표시 없는 문장) → 펴기 전엔 펼침 줄을 여백 두고, 편 뒤엔 첫 맨 문장을 비추고 문구도 바뀐다")
+    func otherStepFollowsExpansion() {
         let (coach, _) = makeCoach()
         coach.tappedMarked()
         coach.observe(markedLevel: 4, recommendedSelected: false, merged: false, completing: false)
         coach.observe(markedLevel: 4, recommendedSelected: true, merged: false, completing: false)
         coach.observe(markedLevel: 4, recommendedSelected: true, merged: true, completing: false)
-        #expect(coach.step == .overview)
-        #expect(coach.tapPoint == nil)
-        coach.setFrame(CGRect(x: 150, y: 480, width: 100, height: 40), for: .split)
-        #expect(coach.tapPoint == CGPoint(x: 200, y: 500))
-        #expect(!coach.isTapping)
+        #expect(coach.step == .other)
+        let row = CGRect(x: 20, y: 600, width: 360, height: 44)
+        let sentence = CGRect(x: 20, y: 300, width: 360, height: 80)
+        coach.setFrame(row, for: .others)
+        coach.setFrame(sentence, for: .other)
+        // 바탕 없는 펼침 줄은 둘레를 띄워 비춘다(글자가 테두리에 닿지 않게).
+        #expect(coach.hole == row.insetBy(dx: -ReviewCoach.rowMarginX, dy: -ReviewCoach.rowMarginY))
+        #expect(coach.hole!.width > row.width)
+        #expect(coach.tapPoint == CGPoint(x: 200, y: 622))
+        #expect(coach.message == String(localized: .coachReviewOtherBody))
+        coach.observe(
+            markedLevel: 4, recommendedSelected: true, merged: true, completing: false, othersExpanded: true)
+        #expect(coach.hole == sentence)
+        #expect(coach.tapPoint == CGPoint(x: 200, y: 340))
+        // 펼친 뒤에는 "펼쳐"를 빼고 누르기만 말한다.
+        #expect(coach.message == String(localized: .coachReviewOtherBodyExpanded))
+        #expect(coach.message != String(localized: .coachReviewOtherBody))
     }
 }

@@ -1299,6 +1299,17 @@
         }
       }
     },
+    "capture.pickTip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밑줄 없어도 돼요. 찍고 눌러서 골라요"
+          }
+        }
+      }
+    },
     "capture.retake" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1497,24 +1508,35 @@
         }
       }
     },
-    "coach.review.overview.body" : {
+    "coach.review.other.body" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "묶은 문장은 카드 한 장으로 남아요. 나누기를 누르면 다시 나뉘어요."
+            "value" : "다른 문장을 펼쳐 하나 눌러 보세요."
           }
         }
       }
     },
-    "coach.review.overview.title" : {
+    "coach.review.other.body.expanded" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이렇게 하나로 묶였어요"
+            "value" : "표시 안 한 문장을 하나 눌러 보세요."
+          }
+        }
+      }
+    },
+    "coach.review.other.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 안 한 문장도 고를 수 있어요"
           }
         }
       }
