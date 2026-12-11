@@ -368,9 +368,18 @@ private struct HomeHero: View {
             Task { await model.startHeroBook() }
         } label: {
             Label {
-                DSBusyLabel(String(localized: .libraryStartDuplicate), isBusy: model.isStartingHeroBook)
+                Text(.libraryStartDuplicate)
             } icon: {
-                Image(systemName: "book.fill")
+                // 기다리는 동안 책 아이콘 자리에 돌림표. 둘을 겹쳐 두어 버튼 너비와 글자 자리가 그대로다.
+                ZStack {
+                    Image(systemName: "book.fill")
+                        .opacity(model.isStartingHeroBook ? 0 : 1)
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(DSColor.onBrand)
+                        .opacity(model.isStartingHeroBook ? 1 : 0)
+                }
+                .dsAnimation(value: model.isStartingHeroBook)
             }
             .padding(.horizontal, DSSpacing.s3)
         }

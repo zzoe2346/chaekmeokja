@@ -10,10 +10,12 @@ struct BookSearchButton: View {
 
     var body: some View {
         Button(action: action) {
-            if search.isSearching {
-                ProgressView()
-            } else {
+            // 돋보기와 돌림표를 겹쳐 두어, 찾는 동안에도 버튼 크기와 제목 칸 너비가 그대로다.
+            ZStack {
                 Image(systemName: "magnifyingglass")
+                    .opacity(search.isSearching ? 0 : 1)
+                ProgressView()
+                    .opacity(search.isSearching ? 1 : 0)
             }
         }
         .buttonStyle(.borderless)

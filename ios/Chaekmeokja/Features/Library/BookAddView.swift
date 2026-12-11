@@ -12,13 +12,55 @@ struct BookAddView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingDiscard = false
     @FocusState private var isTitleFocused: Bool
+    @Environment(AppModel.self) private var appModel
+    /// 제목 칸 줄(입력 칸과 책 찾기 버튼)의 전역 자리. 처음 한 번 비추는 안내가 쓴다.
+    @State private var titleRowFrame: CGRect?
+    @State private var searchTipClosed = false
 
     var body: some View {
-        if isPushed {
-            form
-        } else {
-            NavigationStack { form }
+        Group {
+            if isPushed {
+                form
+            } else {
+                NavigationStack { form }
+            }
         }
+        .overlay { searchTip }
+    }
+
+    // MARK: 책 찾기 안내
+
+    /// 책 찾기가 있으면 처음 한 번 제목 칸을 비춘다. 비춘 칸은 그대로 눌러 쓸 수 있다.
+    private var showsSearchTip: Bool {
+        !searchTipClosed && model.bookSearch != nil && model.picked == nil && titleRowFrame != nil
+            && !appModel.onboardingStore.hasSeen(.bookSearch)
+    }
+
+    @ViewBuilder
+    private var searchTip: some View {
+        if showsSearchTip, let row = titleRowFrame {
+            DSCoachMark(hole: row.insetBy(dx: -6, dy: -6), cornerRadius: row.height / 2 + 6) {
+                DSCoachTip(
+                    title: String(localized: .tipBookSearchTitle), message: String(localized: .tipBookSearchBody)
+                ) {
+                    Button(String(localized: .coachGotIt)) { closeSearchTip() }
+                        .dsPrimary()
+                }
+            }
+            .ignoresSafeArea()
+            .transition(DSTransition.fade)
+        }
+    }
+
+    private func closeSearchTip() {
+        guard !searchTipClosed else { return }
+        appModel.onboardingStore.markSeen(.bookSearch)
+        DSMotion.perform { searchTipClosed = true }
+    }
+
+    private var showsSearchHint: Bool {
+        guard model.picked == nil, let search = model.bookSearch else { return false }
+        return search.results.isEmpty && !search.isEmpty
     }
 
     private var form: some View {
@@ -39,15 +81,29 @@ struct BookAddView: View {
                             imageURL: picked.coverUrl)
                     } else if let search = model.bookSearch {
                         BookSearchButton(search: search, query: model.title) {
+                            closeSearchTip()
                             Task { await model.search() }
                         }
                     }
                 }
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .global)
+                } action: { frame in
+                    titleRowFrame = frame
+                }
             } header: {
                 Text(.libraryAddTitleHeader)
             } footer: {
-                // 제목 아래 글자 수. 상한은 app-config `bookTitleMaxLength`.
-                EditFieldFooter(error: nil, counter: model.titleCounterText, isOverLimit: model.isTitleOverLimit)
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    // 검색으로 고르면 표지가 함께 들어온다. 고르기 전, 결과가 없을 때만 알려 준다.
+                    if showsSearchHint {
+                        Text(.libraryAddSearchHint)
+                            .dsTextStyle(.note)
+                            .foregroundStyle(DSColor.inkSecondary)
+                    }
+                    // 제목 아래 글자 수. 상한은 app-config `bookTitleMaxLength`.
+                    EditFieldFooter(error: nil, counter: model.titleCounterText, isOverLimit: model.isTitleOverLimit)
+                }
             }
             if let search = model.bookSearch {
                 // 책 검색 결과. 고르면 제목과 저자를 채우고 표지를 함께 넣는다.
@@ -100,6 +156,7 @@ struct BookAddView: View {
         .dsAnimation(value: model.bookSearch?.results.map(\.id))
         .dsAnimation(value: model.bookSearch?.isEmpty)
         .dsAnimation(value: model.picked?.id)
+        .dsAnimation(value: showsSearchHint)
         .dsAnimation(value: model.duplicateBookId)
         .dsAnimation(value: model.message)
         .navigationTitle(String(localized: .libraryBookAddTitle))

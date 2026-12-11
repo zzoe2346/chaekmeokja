@@ -134,16 +134,19 @@ public struct DSBusyLabel: View {
     public var showsSpinner: Bool { isBusy }
 
     public var body: some View {
-        HStack(spacing: DSSpacing.s2) {
-            Text(title)
-            if showsSpinner {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(.secondary)
-                    .transition(DSTransition.fade)
+        // 돌림표는 글자 오른쪽 바깥에 겹쳐 그린다. 자리를 차지하지 않아 나타나도 글자가 옆으로 밀리지 않는다.
+        Text(title)
+            .overlay(alignment: .trailing) {
+                if showsSpinner {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.secondary)
+                        .fixedSize()
+                        .alignmentGuide(.trailing) { $0[.leading] - DSSpacing.s2 }
+                        .transition(DSTransition.fade)
+                }
             }
-        }
-        .dsAnimation(value: isBusy)
+            .dsAnimation(value: isBusy)
     }
 }
 
