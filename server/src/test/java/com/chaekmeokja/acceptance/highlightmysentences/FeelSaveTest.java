@@ -79,7 +79,7 @@ class FeelSaveTest extends AcceptanceTest {
 		assertThat(body.get("page").asInt()).isEqualTo(158);
 		assertThat(body.get("markType").asString()).isEqualTo("highlighter");
 		assertThat(body.get("photoId").asString()).isEqualTo(c.photoId());
-		assertThat(body.has("actions")).isFalse();
+		assertThat(body.get("actions")).isEmpty();
 
 		JsonNode feeling = body.get("feeling");
 		assertThat(feeling.get("rating").asInt()).isEqualTo(4);

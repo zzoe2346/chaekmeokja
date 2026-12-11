@@ -91,7 +91,7 @@ class Lib04BookSessionsTest extends AcceptanceTest {
 
 		JsonNode book = expectJson(BookRequests.get(user, bookId), 200);
 
-		assertThat(book.propertyNames()).containsExactlyInAnyOrder("id", "title", "author", "status", "highlightCount",
+		assertThat(book.propertyNames()).containsExactlyInAnyOrder("id", "title", "author", "status", "highlightCount", "actionCount",
 				"lastReadAt", "createdAt", "sessions", "sessionTotal");
 		assertThat(book.get("sessions").isArray()).isTrue();
 		assertThat(book.get("sessions")).isEmpty();
