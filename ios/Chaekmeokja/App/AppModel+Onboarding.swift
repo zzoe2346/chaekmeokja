@@ -28,18 +28,25 @@ extension AppModel {
             configStore.saveUserID(me.id)
         }
         isGuest = true
-        // 새 게스트는 처음 한 번 안내를 처음부터 본다. 서재의 옛 사용자 가이드는 온보딩이 대신한다.
-        onboardingStore.resetAll()
-        // 같은 앱 실행에서 앞 계정이 넘긴 안내 단계(홈 1/2 등)가 남지 않게.
-        tabTips.didChangeMarks()
         onboardingStore.isGuest = true
-        let sample = try? await onboardingAPI.sampleBook()
-        onboardingStore.sampleBookId = sample?.bookId
-        onboardingStore.sampleSessionId = sample?.sessionId
+        let sample = await prepareOnboarding()
         enter(.main)
         if let sample {
             introSessionId = sample.sessionId
         }
+    }
+
+    /// 새 계정(게스트 시작, Apple로 바로 가입)의 온보딩 준비. 안내를 처음부터 보이게 하고 예시 책을 만든다.
+    /// - Returns: 예시 책. 만들지 못하면(연결 등) nil이고, 그때는 온보딩 없이 홈으로 간다.
+    func prepareOnboarding() async -> SampleBook? {
+        // 새 계정은 처음 한 번 안내를 처음부터 본다. 서재의 옛 사용자 가이드는 온보딩이 대신한다.
+        onboardingStore.resetAll()
+        // 같은 앱 실행에서 앞 계정이 넘긴 안내 단계(홈 1/2 등)가 남지 않게.
+        tabTips.didChangeMarks()
+        let sample = try? await onboardingAPI.sampleBook()
+        onboardingStore.sampleBookId = sample?.bookId
+        onboardingStore.sampleSessionId = sample?.sessionId
+        return sample
     }
 
     // MARK: 찍기 전 로그인과 약관
@@ -151,7 +158,8 @@ extension AppModel {
     /// 앱을 다시 열었는데 체험(예시 책 되짚어 보기)을 끝내지 않았으면 홈 대신 체험으로 돌아간다.
     /// 영상 중에 껐으면 영상은 건너뛴다. 안내는 처음 단계부터 다시 보인다.
     func resumeOnboardingIfNeeded() {
-        guard state == .main, presentedSession == nil, onboardingStore.isGuest,
+        let ownsSample = onboardingStore.isGuest || (userID != nil && onboardingStore.sampleUserId == userID)
+        guard state == .main, presentedSession == nil, ownsSample,
             let sessionId = onboardingStore.sampleSessionId, !sessionId.isEmpty,
             !onboardingStore.hasSeen(.review)
         else { return }

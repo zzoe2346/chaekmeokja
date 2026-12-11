@@ -110,6 +110,8 @@ final class AppModel {
     @ObservationIgnored var afterCaptureAgreement: (@MainActor () -> Void)?
     /// 찍기 전 시트에서 이미 있던 Apple 계정으로 바뀌었다. 시트가 다 닫히면 탭 화면을 새로 만든다.
     @ObservationIgnored var rebuildsTabsAfterAgreement = false
+    /// 약관에 한 번도 동의하지 않은 새 계정(Apple로 바로 가입)이다. 약관 화면에서 동의하면 게스트처럼 온보딩을 본다.
+    @ObservationIgnored var startsOnboardingAfterAgreement = false
     /// 탭 화면을 새로 만들 때 올린다. 화면 모델(홈 서재 등)이 옛 계정의 값을 들고 있지 않게.
     var tabsRevision = 0
     /// 찍는 영상 화면(온보딩 Video 보드). 값은 영상 뒤 열 예시 책 세션. 빈 문자열이면 예시 책 없이 영상만.
@@ -311,6 +313,18 @@ final class AppModel {
             throw AgreementError.versionChanged
         }
         configStore.saveConfirmedAgreements(config.agreements)
+        if startsOnboardingAfterAgreement {
+            startsOnboardingAfterAgreement = false
+            let sample = await prepareOnboarding()
+            if sample != nil {
+                onboardingStore.sampleUserId = userID
+            }
+            enter(.main)
+            if let sample {
+                introSessionId = sample.sessionId
+            }
+            return
+        }
         enter(.main)
     }
 
@@ -745,6 +759,7 @@ final class AppModel {
         afterCaptureAgreement = nil
         introSessionId = nil
         coachSessionId = nil
+        startsOnboardingAfterAgreement = false
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
@@ -768,6 +783,8 @@ final class AppModel {
             } else {
                 configStore.clearConfirmedAgreements()
             }
+            // 약관에 한 번도 동의하지 않은 계정은 새로 가입한 것이다. 약관 화면 뒤 온보딩을 본다.
+            startsOnboardingAfterAgreement = !isGuest && me.agreements == nil
             // 게스트는 약관을 처음 찍기 직전에 받는다(`requireAgreementBeforeCapture`).
             enter(isGuest || me.agreements == config.agreements ? .main : .agreement)
         } catch APIError.loggedOut {
