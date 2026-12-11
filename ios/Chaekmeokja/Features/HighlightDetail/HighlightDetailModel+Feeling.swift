@@ -4,7 +4,7 @@ import Foundation
 /// 문장 상세의 "내 감상" 칸. 값과 저장은 `FeelingEditor`가 갖고, 여기서는 화면 모델 이름으로 내보낸다.
 extension HighlightDetailModel {
     /// 화면에 보이는 울림(1~5). 고르지 않았으면 nil. 기본값은 없다.
-    var feelingRating: Int { feelingEditor.value.rating }
+    var feelingRating: Int? { feelingEditor.value.rating }
     /// 서버에 저장된 감정, 고른 순서. 화면에서 고르지 않고 저장할 때 그대로 보낸다.
     var feelingEmotions: [FeelingEmotion] { feelingEditor.value.emotions }
     var feelingMemo: String { feelingEditor.value.memo }

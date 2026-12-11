@@ -12,7 +12,7 @@ struct HighlightFeelingTests {
     private typealias Fixtures = FeelingFixtures
 
     @Test(
-        "SEO-207 V10 감상 없는 문장을 열면 → 울림 1 스쳐 감(기본값, SEO-260), 감정 0개, 한 줄 감상 \"\", PUT 0번"
+        "SEO-207 V10 감상 없는 문장을 열면 → 울림 없음(빈 별), 감정 0개, 한 줄 감상 \"\", PUT 0번"
     )
     func emptyFeelingHasNoDefaults() async throws {
         let harness = HighlightFeelingHarness(server: FeelingFakeHighlightServer(Fixtures.detail()))
@@ -21,7 +21,7 @@ struct HighlightFeelingTests {
 
         let model = harness.model
         #expect(model.phase == .loaded)
-        #expect(model.feelingRating == 1)
+        #expect(model.feelingRating == nil)
         #expect(model.feelingEmotions == [])
         #expect(model.feelingMemo == "")
         #expect(harness.server.callCount(.feeling) == 0)
@@ -58,7 +58,7 @@ struct HighlightFeelingTests {
     }
 
     @Test(
-        "SEO-207 V13 서버에 감상(4, [깨달음, 감탄], \"다시 읽고 싶다\")이 있는 문장을 열면 → 울림 4, 감정 [insight, awe], 한 줄 감상 그대로. 대조군: 감상 없는 hl_2 → 1, [], \"\""
+        "SEO-207 V13 서버에 감상(4, [깨달음, 감탄], \"다시 읽고 싶다\")이 있는 문장을 열면 → 울림 4, 감정 [insight, awe], 한 줄 감상 그대로. 대조군: 감상 없는 hl_2 → 울림 없음, [], \"\""
     )
     func openShowsSavedFeeling() async throws {
         let server = FeelingFakeHighlightServer(
@@ -79,7 +79,7 @@ struct HighlightFeelingTests {
         let empty = HighlightFeelingHarness(server: server, id: "hl_2")
         await empty.model.onAppear()
 
-        #expect(empty.model.feelingRating == 1)
+        #expect(empty.model.feelingRating == nil)
         #expect(empty.model.feelingEmotions == [])
         #expect(empty.model.feelingMemo == "")
         #expect(server.detailIDs == ["hl_1", "hl_2"])
@@ -87,14 +87,14 @@ struct HighlightFeelingTests {
     }
 
     @Test(
-        "SEO-207 V14 울림 5, 한 줄 감상 \"평생 가져갈 문장\" 저장 뒤 다시 열면 → 같은 DataStore로도, 새 DataStore(GET)로도 5·\"평생 가져갈 문장\". 대조군: 저장 전에 연 화면은 1·[]·\"\""
+        "SEO-207 V14 울림 5, 한 줄 감상 \"평생 가져갈 문장\" 저장 뒤 다시 열면 → 같은 DataStore로도, 새 DataStore(GET)로도 5·\"평생 가져갈 문장\". 대조군: 저장 전에 연 화면은 울림 없음·[]·\"\""
     )
     func reopenShowsSavedFeeling() async throws {
         let server = FeelingFakeHighlightServer(Fixtures.detail())
         let harness = HighlightFeelingHarness(server: server)
         let before = harness.openFresh()
         await before.onAppear()
-        #expect(before.feelingRating == 1)
+        #expect(before.feelingRating == nil)
         #expect(before.feelingEmotions == [])
         #expect(before.feelingMemo == "")
 
