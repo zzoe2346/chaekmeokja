@@ -58,17 +58,17 @@ struct TabSettingsButtonTests {
     }
 
     @Test(
-        "V5 사용 안내 버튼 → MySentencesView에 \"questionmark.circle\" 0번. 대조군: LibraryView에는 1번 이상"
+        "V5 사용 안내 버튼 → MySentencesView·LibraryView에 \"questionmark.circle\" 0번(홈의 ? 버튼도 뺌). 대조군: 같은 셈이 그 심볼을 쓴 버튼 글자에서는 1번"
     )
     func guideButtonOnlyInLibrary() throws {
-        for path in [Self.mySentences] {
+        for path in [Self.mySentences, Self.library] {
             let code = try SectionHeaderSource.code(path)
             #expect(DSSource.count(of: #""questionmark.circle""#, in: code) == 0, "\(path)")
         }
 
-        // 대조군
-        let library = try SectionHeaderSource.code(Self.library)
-        #expect(DSSource.count(of: #""questionmark.circle""#, in: library) >= 1)
+        // 대조군: 같은 셈이 심볼을 쓴 버튼 글자에서는 찾는다.
+        let sample = #"Label("사용 안내", systemImage: "questionmark.circle")"#
+        #expect(DSSource.count(of: #""questionmark.circle""#, in: sample) == 1)
     }
 
     private static let library = "Library/LibraryView.swift"

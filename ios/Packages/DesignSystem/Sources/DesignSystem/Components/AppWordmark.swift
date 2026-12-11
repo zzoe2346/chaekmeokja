@@ -9,13 +9,27 @@ public struct AppWordmark: View {
         self.title = title
     }
 
+    /// 이름 끝에 앱 아이콘처럼 초록 점(`brand`)을 하나 찍는다. 점은 그림이라 VoiceOver는 이름만 읽는다.
     public var body: some View {
-        Text(title)
-            .dsTextStyle(.tabTitle)
-            .foregroundStyle(DSColor.ink)
-            .lineLimit(1)
-            .fixedSize()
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .lastTextBaseline, spacing: AppWordmarkMetrics.dotGap) {
+            Text(title)
+                .dsTextStyle(.tabTitle)
+                .foregroundStyle(DSColor.ink)
+                .lineLimit(1)
+                .fixedSize()
+            Circle()
+                .fill(DSColor.brand)
+                .frame(width: AppWordmarkMetrics.dotSize, height: AppWordmarkMetrics.dotSize)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// 앱 이름 끝 점의 크기와 글자와의 틈(아이콘의 점 비율을 24pt 글자에 맞춤).
+enum AppWordmarkMetrics {
+    static let dotSize: CGFloat = 6
+    static let dotGap: CGFloat = 2
 }

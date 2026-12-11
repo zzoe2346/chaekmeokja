@@ -31,7 +31,6 @@ struct LibraryView: View {
                         AppWordmark(String(localized: .homeAppName))
                     }
                     .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .topBarTrailing) { guideButton }
                     ToolbarItem(placement: .topBarTrailing) { settingsButton }
                 }
                 .appRouteDestinations()
@@ -41,9 +40,6 @@ struct LibraryView: View {
             if let bookPicker = model.bookPicker {
                 BookPickerSheet(model: bookPicker)
             }
-        }
-        .sheet(isPresented: $model.isGuidePresented, onDismiss: { model.guideDidDismiss() }) {
-            GuideSheet(isFirstTime: model.guideOpensFirstTime)
         }
         .sheet(isPresented: $model.isBookAddPresented, onDismiss: { model.bookAddDidDismiss() }) {
             if let bookAdd = model.bookAdd {
@@ -62,25 +58,12 @@ struct LibraryView: View {
                 Task { await appModel.drawer.load() }
             }
         }
-        .onChange(of: MainTabView.libraryIsCovered(appModel)) { _, isCovered in
-            // 알림으로 연 복습 카드나 세션 화면이 닫혀 홈이 드러나면 미뤘던 가이드를 띄운다.
-            if !isCovered { model.presentGuideIfFirstTime() }
-        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await model.sceneBecameActive() }
             } else if phase == .background {
                 appModel.clearLibraryNotice()
             }
-        }
-    }
-
-    private var guideButton: some View {
-        Button {
-            model.openGuide()
-        } label: {
-            Label(String(localized: .libraryGuide), systemImage: "questionmark.circle")
-                .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
         }
     }
 
@@ -123,6 +106,10 @@ struct LibraryView: View {
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
+                    if model.showsAddMyBook(sampleBookId: appModel.onboardingStore.sampleBookId) {
+                        addMyBookCard
+                            .transition(DSTransition.fade)
+                    }
                     // 서랍에 묶음이 있으면 홈 맨 위 카드로 쌓인 종이를 보인다.
                     if !appModel.drawer.items.isEmpty {
                         DrawerPile(model: appModel.drawer)
@@ -171,6 +158,43 @@ struct LibraryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         .dsCardShadow()
+    }
+
+    /// 예시 책만 있을 때 "내 책 추가하기" 카드. 누르면 책 추가 화면이 바로 뜬다.
+    private var addMyBookCard: some View {
+        Button {
+            appModel.clearLibraryNotice()
+            model.addMyBook()
+        } label: {
+            HStack(spacing: DSSpacing.s3) {
+                Image(systemName: "plus")
+                    .dsTextStyle(.itemTitle)
+                    .foregroundStyle(DSHighlightSurface.coral)
+                    .frame(width: DSSpacing.s8 + DSSpacing.s1, height: DSSpacing.s8 + DSSpacing.s1)
+                    .background(DSColor.onBrand, in: .rect(cornerRadius: DSRadius.md))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                    Text(.libraryAddMyBook)
+                        .dsTextStyle(.sectionTitle)
+                        .foregroundStyle(DSColor.onBrand)
+                    Text(.libraryAddMyBookBody)
+                        .dsTextStyle(.note)
+                        .foregroundStyle(DSColor.onBrand.opacity(0.85))
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: DSSpacing.s2)
+                DSChevron(color: .onBrand)
+            }
+            .padding(DSSpacing.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // 예시 책 다음 할 일이라 홈에서 가장 눈에 띄게, 초록 버튼과 겹치지 않는 코랄 면.
+            .background(DSHighlightSurface.coral, in: .rect(cornerRadius: DSRadius.lg))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .dsPressable()
+        .dsCardShadow()
+        .disabled(!model.canStartReading)
     }
 
     /// 오늘의 문장. 카드 전체가 버튼 하나이고 제목은 카드 안에 둔다(`TodaySentenceCard`).
@@ -302,22 +326,8 @@ private struct HomeHero: View {
                 if model.heroBooks.count > 1 {
                     dots(ink: ink)
                 }
-                if book?.id == appModel.onboardingStore.sampleBookId {
-                    // 온보딩 예시 책: 이 책으로 독서를 시작하지 않고 내 책을 고르게 한다.
-                    Button {
-                        appModel.clearLibraryNotice()
-                        model.startReading()
-                    } label: {
-                        Label(String(localized: .libraryPickMyBook), systemImage: "book")
-                            .padding(.horizontal, DSSpacing.s3)
-                    }
-                    .dsPrimary(fullWidth: false)
-                    .disabled(!model.canStartReading)
+                startHeroButton
                     .tipAnchor(.homeStart)
-                } else {
-                    startHeroButton
-                        .tipAnchor(.homeStart)
-                }
             } else if let card = model.firstBookCard {
                 emptyCover(ink: inkSecondary)
                     .padding(.top, DSSpacing.s1)
@@ -358,9 +368,10 @@ private struct HomeHero: View {
             Task { await model.startHeroBook() }
         } label: {
             Label {
-                DSBusyLabel(String(localized: .libraryStartDuplicate), isBusy: model.isStartingHeroBook)
+                Text(.libraryStartDuplicate)
             } icon: {
-                Image(systemName: "book.fill")
+                // 기다리는 동안 책 아이콘 자리에 돌림표. 버튼 너비와 글자 자리가 그대로다.
+                DSBusyIcon(systemName: "book.fill", isBusy: model.isStartingHeroBook, spinnerTint: DSColor.onBrand)
             }
             .padding(.horizontal, DSSpacing.s3)
         }
@@ -401,14 +412,9 @@ private struct HomeHero: View {
                     .dsTextStyle(.coverTitle)
                     .foregroundStyle(BookCoverPalette.heroInk(at: book.paletteIndex))
                     .multilineTextAlignment(.center)
-                HStack(spacing: DSSpacing.s2) {
-                    if book.id == appModel.onboardingStore.sampleBookId {
-                        Text(.librarySampleBook)
-                    }
-                    Text(book.statsText)
-                }
-                .dsTextStyle(.body)
-                .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
+                Text(book.statsText)
+                    .dsTextStyle(.body)
+                    .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
             }
         }
         .padding(.horizontal, DSSpacing.s5)

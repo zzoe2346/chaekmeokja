@@ -22,14 +22,14 @@ struct ReadingView: View {
             VStack(spacing: DSSpacing.s2) {
                 cover
                 VStack(spacing: DSSpacing.s1) {
-                    Text(model.bookTitle ?? "")
+                    // 받기 전에도 제목과 사진 수 줄의 자리를 잡아 둔다. 받은 뒤 줄이 생겨 아래가 밀리지 않게.
+                    Text(model.bookTitle ?? " ")
                         .dsTextStyle(.itemTitle)
                         .multilineTextAlignment(.center)
-                    if let photos = model.photoCountText {
-                        Text(photos)
-                            .dsTextStyle(.body)
-                            .foregroundStyle(DSColor.inkSecondary)
-                    }
+                    Text(model.photoCountText ?? " ")
+                        .dsTextStyle(.body)
+                        .foregroundStyle(DSColor.inkSecondary)
+                        .accessibilityHidden(model.photoCountText == nil)
                 }
             }
             .frame(maxWidth: .infinity)

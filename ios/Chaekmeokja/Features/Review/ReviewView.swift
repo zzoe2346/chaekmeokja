@@ -313,12 +313,7 @@ struct ReviewView: View {
         switch photo.status {
         case .queued, .processing, .registered, .unknown:
             // 읽는 중: 작은 돌림표 한 줄. 다 읽으면 이 자리에 문장이 올라온다.
-            HStack(spacing: DSSpacing.s2) {
-                ProgressView().controlSize(.small)
-                Text(.reviewDigesting).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-            }
-            .padding(.vertical, DSSpacing.s2)
-            .accessibilityElement(children: .combine)
+            DSLoadingRow(String(localized: .reviewDigesting))
         case .lowOcr, .failed:
             // 못 읽은 사진은 `unreadable(_:)`이 그린다.
             EmptyView()
@@ -332,12 +327,7 @@ struct ReviewView: View {
                     Text(.reviewPageSentencesTitle).dsTextStyle(.itemTitle)
                     recommendSlot
                     if model.otherSentences.isEmpty {
-                        HStack(spacing: DSSpacing.s2) {
-                            ProgressView().controlSize(.small)
-                            Text(.reviewLoadingSentence).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-                        }
-                        .padding(.vertical, DSSpacing.s2)
-                        .accessibilityElement(children: .combine)
+                        DSLoadingRow(String(localized: .reviewLoadingSentence))
                     }
                     pageSentenceRows
                 } else {
@@ -452,12 +442,7 @@ struct ReviewView: View {
 
     /// AI 추천을 고르는 중인 자리 표시 줄. 읽는 중 줄과 같은 모양(작은 돌림표와 글자).
     private var recommendPendingRow: some View {
-        HStack(spacing: DSSpacing.s2) {
-            ProgressView().controlSize(.small)
-            Text(.reviewRecommendPending).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-        }
-        .padding(.vertical, DSSpacing.s2)
-        .accessibilityElement(children: .combine)
+        DSLoadingRow(String(localized: .reviewRecommendPending))
     }
 
     private func editManualText(at index: Int, _ text: String) {

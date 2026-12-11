@@ -151,8 +151,6 @@ enum LibraryStoreFixtures {
             openReviewCard: { _, _ in },
             sessionStartAPI: NoSessionStartAPI(),
             presentSession: { _ in },
-            isCovered: { false },
-            guideStore: GuideStore(defaults: defaults.defaults),
             store: store
         )
     }

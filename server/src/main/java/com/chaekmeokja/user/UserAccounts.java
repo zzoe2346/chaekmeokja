@@ -18,6 +18,12 @@ public interface UserAccounts {
 	/** @throws com.chaekmeokja.common.error.BusinessException 없거나 지운 계정이면 404 NOT_FOUND */
 	UserAccount get(long userId);
 
+	/**
+	 * 손님 계정에 공급자 이메일을 넣는다. 이미 이메일이 있거나 {@code email}이 {@code null}이면 그대로 둔다.
+	 * @return 바뀐 뒤의 계정. 없거나 지운 계정이면 404 NOT_FOUND
+	 */
+	UserAccount attachEmail(long userId, String email);
+
 	/** 내부 ID로 찾는다. 없거나 지운 계정이면 빈 값 */
 	Optional<UserAccount> find(long userId);
 

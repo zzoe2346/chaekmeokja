@@ -89,7 +89,7 @@
                 appModel.openScan(camera: ScreenCameraAccess(), keepsCameraSetup: true)
                 await appModel.scan?.loadStrip()
             case .gallery, .signIn, .agreement, .updateRequired, .launchFailed, .library, .book, .highlight,
-                .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .guide, .openSourceLicenses, .launching,
+                .settings, .accountDelete, .capture, .bookAdd, .bookPicker, .openSourceLicenses, .launching,
                 .introVideo:
                 break
             }
@@ -253,7 +253,7 @@
             case .highlight: .route(.highlight("hl_1"))
             case .settings: .route(.settings)
             case .accountDelete: .route(.accountDelete)
-            case .bookAdd, .bookPicker, .guide, .bookFilter: .sheet(screen)
+            case .bookAdd, .bookPicker, .bookFilter: .sheet(screen)
             case .capture, .openSourceLicenses, .introVideo: .alone(screen)
             case .signIn, .agreement, .updateRequired, .launchFailed, .library, .shelf, .highlights, .stats,
                 .reviewCard, .summary, .reading, .review, .launching, .drawer, .scan:
@@ -506,8 +506,6 @@
                 launch.state == .deleteFailed || launch.state == .cancelFailed || launch.state == .deleting
             )
             .task {
-                // 서재 위에 사용자 가이드 시트가 뜨지 않게 한다.
-                GuideStore(defaults: .standard).markSeen()
                 await launch.open()
                 isOpen = true
                 if launch.state == .photoLimit {
@@ -529,8 +527,6 @@
                     }
             case .bookPicker:
                 BookPickerSheet(model: launch.bookPickerModel)
-            case .guide:
-                GuideSheet(isFirstTime: true)
             case .bookFilter:
                 BookFilterSheet(model: launch.bookFilterModel)
                     .task {

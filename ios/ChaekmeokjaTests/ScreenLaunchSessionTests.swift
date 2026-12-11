@@ -16,7 +16,6 @@ struct ScreenLaunchSessionTests {
             ("review", .review),
             ("bookAdd", .bookAdd),
             ("bookPicker", .bookPicker),
-            ("guide", .guide),
             ("bookFilter", .bookFilter),
             ("openSourceLicenses", .openSourceLicenses),
             ("launching", .launching),
@@ -103,15 +102,6 @@ struct ScreenLaunchSessionTests {
         let picker = launch.makeBookPickerModel()
         await picker.onAppear()
         #expect(picker.lastReadBook != nil || !picker.readingBooks.isEmpty)
-    }
-
-    @Test("SEO-170 V1 -screen guide로 열면 → 서재 위에 가이드 시트가 뜬다")
-    func guideOpens() async {
-        let launch = ScreenLaunch(.guide)
-        await launch.open()
-
-        #expect(launch.content == .sheet(.guide))
-        #expect(launch.appModel.state == .main)
     }
 
     @Test("SEO-170 V1 -screen bookFilter로 열면 → 서재 위에 고를 책이 있는 책 거르기 시트가 뜬다")

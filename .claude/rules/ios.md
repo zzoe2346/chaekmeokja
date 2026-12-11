@@ -52,6 +52,7 @@ paths:
 | 덜 쓰는 길(건너뛰기, 직접 입력하기, 실행 취소) | 글자 버튼 `.dsText()`. 아래 막대(`dsBottomBar`)와 토스트·띠 안에서만 |
 
 - 본문에 강조색 글자만 있는 버튼("책 보기", "N개 더 보기")을 새로 만들지 않는다. `CapsuleScreensSourceTests`가 옮긴 화면을 본다.
+- 돌림표는 DS 부품으로만 그린다. 버튼 글자 옆은 `DSBusyLabel`, 아이콘 자리는 `DSBusyIcon`, 카드 안 기다림 줄은 `DSLoadingRow`. 돌 때와 안 돌 때 크기가 같아 글자가 밀리지 않는다. 화면에서 `ProgressView(`를 직접 쓰지 않는다(`SpinnerSourceTests`, `BusySizeTests`).
 
 ### 알림창과 오류
 

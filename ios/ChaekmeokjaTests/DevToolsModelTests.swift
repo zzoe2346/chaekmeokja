@@ -92,36 +92,6 @@ struct DevToolsModelTests {
         #expect(ok.appModel.state == .main)
     }
 
-    // MARK: - V4 사용 안내 되돌리기
-
-    @Test(
-        "SEO-250 V4 가이드를 본 기기 → 서재 onAppear isGuidePresented false. resetGuide() → hasSeenGuide false, notice 한 줄, 저장 이름 \"qa2\" 그대로, 새 서재 onAppear → isGuidePresented true"
-    )
-    func resetGuideShowsGuideOnNextLibrary() async throws {
-        let harness = DevToolsHarness()
-        defer { harness.tearDown() }
-        let directory = TestDirectory()
-        defer { directory.tearDown() }
-        GuideStore(defaults: harness.defaults).markSeen()
-        harness.defaults.set("qa2", forKey: "devLoginName")
-
-        // 대조군: 되돌리기 전
-        let before = Self.library(defaults: harness.defaults, directory: directory.url)
-        await before.onAppear()
-        #expect(before.isGuidePresented == false)
-
-        harness.tools.resetGuide()
-
-        #expect(GuideStore(defaults: harness.defaults).hasSeenGuide == false)
-        let notice = try #require(harness.tools.notice)
-        #expect(!notice.isEmpty)
-        #expect(harness.defaults.string(forKey: "devLoginName") == "qa2")
-
-        let after = Self.library(defaults: harness.defaults, directory: directory.url)
-        await after.onAppear()
-        #expect(after.isGuidePresented == true)
-    }
-
     // MARK: - V5 화면 카탈로그
 
     @Test("SEO-250 V5 openCatalog() → 넘겨받은 카탈로그 열기 1번, 로그아웃 0번, .main 그대로. 부르기 전 → 0번")
@@ -280,7 +250,6 @@ struct DevToolsModelTests {
             libraryAPI: FakeLibraryAPI(.success(LibraryFixtures.empty())),
             cache: LibraryCache(directory: directory),
             userID: LibraryFixtures.userA,
-            guideStore: GuideStore(defaults: defaults),
             store: DataStore()
         )
     }

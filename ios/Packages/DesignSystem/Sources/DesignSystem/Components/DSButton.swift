@@ -134,14 +134,48 @@ public struct DSBusyLabel: View {
     public var showsSpinner: Bool { isBusy }
 
     public var body: some View {
-        HStack(spacing: DSSpacing.s2) {
-            Text(title)
-            if showsSpinner {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(.secondary)
-                    .transition(DSTransition.fade)
+        // 돌림표는 글자 오른쪽 바깥에 겹쳐 그린다. 자리를 차지하지 않아 나타나도 글자가 옆으로 밀리지 않는다.
+        Text(title)
+            .overlay(alignment: .trailing) {
+                if showsSpinner {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.secondary)
+                        .fixedSize()
+                        .alignmentGuide(.trailing) { $0[.leading] - DSSpacing.s2 }
+                        .transition(DSTransition.fade)
+                }
             }
+            .dsAnimation(value: isBusy)
+    }
+}
+
+/// 기다리는 동안 아이콘 자리에 돌림표를 보이는 아이콘. 아이콘과 돌림표를 겹쳐 두어
+/// 돌 때와 안 돌 때 크기가 같다. 버튼 글자 옆 아이콘(`Label`의 icon)이나 아이콘만 있는 버튼에 쓴다.
+public struct DSBusyIcon: View {
+    let systemName: String
+    let isBusy: Bool
+    let spinnerTint: Color?
+
+    /// `spinnerTint`가 nil이면 시스템 기본 색 돌림표.
+    public init(systemName: String, isBusy: Bool, spinnerTint: Color? = nil) {
+        self.systemName = systemName
+        self.isBusy = isBusy
+        self.spinnerTint = spinnerTint
+    }
+
+    /// 돌림표를 그리는지.
+    public var showsSpinner: Bool { isBusy }
+
+    public var body: some View {
+        ZStack {
+            Image(systemName: systemName)
+                .opacity(isBusy ? 0 : 1)
+            ProgressView()
+                .controlSize(.small)
+                .tint(spinnerTint)
+                .opacity(isBusy ? 1 : 0)
+                .accessibilityHidden(!isBusy)
         }
         .dsAnimation(value: isBusy)
     }

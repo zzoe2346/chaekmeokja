@@ -92,6 +92,17 @@ public class User {
 	}
 
 	/**
+	 * 손님 계정에 공급자를 붙일 때 공급자가 준 이메일을 넣는다. 이미 이메일이 있으면 그대로 둔다.
+	 */
+	public void attachEmail(String email, Instant now) {
+		if (this.email != null || email == null) {
+			return;
+		}
+		this.email = email;
+		this.updatedAt = now;
+	}
+
+	/**
 	 * 계정 삭제(SET-05). 이메일을 지우고 지운 시각을 찍는다. 행은 남는다(데이터를 가진 모듈이 이 시각으로 찾아 완전 삭제한다).
 	 */
 	public void markDeleted(Instant now) {

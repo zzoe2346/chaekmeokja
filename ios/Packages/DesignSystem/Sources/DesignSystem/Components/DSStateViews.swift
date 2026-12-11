@@ -136,6 +136,25 @@ public struct DSLoadingMoreRow: View {
     }
 }
 
+/// 카드 안에서 무언가를 기다리는 한 줄. 작은 돌림표와 흐린 글자("문장을 찾고 있어요").
+/// 다 받으면 화면이 이 줄 자리에 내용을 그린다.
+public struct DSLoadingRow: View {
+    let text: String
+
+    public init(_ text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
+        HStack(spacing: DSSpacing.s2) {
+            ProgressView().controlSize(.small)
+            Text(text).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+        }
+        .padding(.vertical, DSSpacing.s2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// 돌림표를 늦춰 보이는 기다림. `DSLoadingState`가 쓰고, 테스트가 시계를 넣어 본다.
 public enum DSLoadingDelay {
     /// `delay`만큼 기다린 뒤 돌림표를 보일지. nil이면 기다리지 않고 true. 그 전에 취소되면(내용이 와서 사라짐) false.

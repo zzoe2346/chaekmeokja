@@ -61,6 +61,14 @@ class UserAccountService implements UserAccounts {
 	}
 
 	@Override
+	@Transactional
+	public UserAccount attachEmail(long userId, String email) {
+		User user = users.findActiveById(userId).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+		user.attachEmail(email, clock.instant());
+		return toAccount(user);
+	}
+
+	@Override
 	@Transactional(readOnly = true)
 	public Optional<UserAccount> find(long userId) {
 		return users.findActiveById(userId).map(UserAccountService::toAccount);

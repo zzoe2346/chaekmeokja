@@ -23,7 +23,6 @@ struct ScreenStateCapsuleTests {
             libraryAPI: launch.appModel.libraryAPI,
             cache: launch.appModel.libraryCache,
             userID: launch.appModel.userID ?? "",
-            guideStore: GuideStore(defaults: UserDefaults(suiteName: suite) ?? .standard),
             store: launch.appModel.dataStore
         )
         await model.onAppear()

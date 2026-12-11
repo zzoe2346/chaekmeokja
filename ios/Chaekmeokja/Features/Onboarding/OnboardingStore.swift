@@ -1,7 +1,7 @@
 import Foundation
 
 /// 온보딩과 처음 한 번 띄우는 안내(코치마크)를 기기에 적어 둔다.
-/// `GuideStore`처럼 기기에만 둔다. 다시 깔면 처음부터 다시 뜬다.
+/// 기기에만 둔다. 다시 깔면 처음부터 다시 뜬다.
 struct OnboardingStore {
     /// 처음 한 번 띄우는 안내.
     enum Mark: String, CaseIterable {
@@ -15,6 +15,8 @@ struct OnboardingStore {
         case shorts
         /// 책 고르기 시트 첫 방문(읽는 책이 예시 책뿐일 때): 책 더하기 버튼.
         case bookAdd
+        /// 책 추가 화면 첫 방문: 제목 칸과 책 찾기(검색으로 고르면 표지가 들어온다).
+        case bookSearch
     }
 
     private static let markPrefix = "coachMark."

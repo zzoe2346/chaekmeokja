@@ -22,11 +22,11 @@ struct CopyCatalogMoveTests {
     }
 
     @Test(
-        "V7 옮긴 문구 78줄마다 → 카탈로그에 그 키가 있고 ko 값이 기대값(옛 글자, 고친 것은 ko 값)과 같음(보간 셋은 %lld)"
+        "V7 옮긴 문구 75줄마다 → 카탈로그에 그 키가 있고 ko 값이 기대값(옛 글자, 고친 것은 ko 값)과 같음(보간 셋은 %lld)"
     )
     func movedCopyUsesCatalogKeys() throws {
         let catalog = try CopySupport.loadCatalog()
-        #expect(Self.rows.count == 78)
+        #expect(Self.rows.count == 75)
         for row in Self.rows {
             if let problem = Self.catalogProblem(row, in: catalog) {
                 Issue.record("\(problem)")
@@ -106,8 +106,6 @@ struct CopyCatalogMoveTests {
         Row("Capture/CaptureView.swift", "카메라를 켤 수 없어요", "capture.cameraUnavailable"),
         Row("Capture/CaptureView.swift", "닫기", "capture.close"),
         Row("Capture/CaptureView.swift", "완료", "capture.done"),
-        Row("Guide/GuideSheet.swift", "닫기", "guide.close"),
-        Row("Guide/GuideSheet.swift", #"4장 중 \(page + 1)번째"#, "guide.pagePosition", ko: "4장 중 %lld번째"),
         Row("HighlightDetail/HighlightDetailView.swift", "문장", "highlight.navigationTitle"),
         Row("HighlightDetail/HighlightDetailView.swift", "더 보기", "highlight.more"),
         Row("HighlightDetail/HighlightDetailView.swift", "문장 고치기", "highlight.editText"),
@@ -125,7 +123,6 @@ struct CopyCatalogMoveTests {
         Row("Library/LibraryModel.swift", #"\(remaining)장 보기"#, "library.pendingRemaining", ko: "사진 %lld장 보기"),
         Row("Library/LibraryModel.swift", "마치기만 남음", "library.pendingFinishOnly"),
         Row("Library/BookAddView.swift", "추가하고 독서 시작", "library.bookAdd.addAndStart"),
-        Row("Library/LibraryView.swift", "가이드", "library.guide"),
         Row("Library/LibraryView.swift", "설정", "library.settings"),
         Row("Library/LibraryView.swift", "접기", "library.collapse"),
         Row("Library/LibraryView.swift", "이 책으로 독서 시작", "library.startDuplicate"),

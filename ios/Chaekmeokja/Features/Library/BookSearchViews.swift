@@ -10,11 +10,8 @@ struct BookSearchButton: View {
 
     var body: some View {
         Button(action: action) {
-            if search.isSearching {
-                ProgressView()
-            } else {
-                Image(systemName: "magnifyingglass")
-            }
+            // 찾는 동안 돋보기 자리에 돌림표. 버튼 크기와 제목 칸 너비가 그대로다.
+            DSBusyIcon(systemName: "magnifyingglass", isBusy: search.isSearching)
         }
         .buttonStyle(.borderless)
         .disabled(!search.canSearch(query))

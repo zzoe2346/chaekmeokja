@@ -186,12 +186,7 @@ struct CapturePickSheet: View {
                 }
             }
         case .pending:
-            HStack(spacing: DSSpacing.s2) {
-                ProgressView().controlSize(.small)
-                Text(.reviewRecommendPending).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-            }
-            .padding(.vertical, DSSpacing.s2)
-            .accessibilityElement(children: .combine)
+            DSLoadingRow(String(localized: .reviewRecommendPending))
         case .notFound:
             Text(.reviewRecommendNotFound)
                 .dsTextStyle(.note)
