@@ -286,30 +286,12 @@
                     }
 
                     Section {
-                        Button("화면 카탈로그 열기") { model.openCatalog() }
-                        NavigationLink("컴포넌트 보기") { ComponentGallery() }
+                        Button("로그인부터 첫 서재까지") { model.openScreen(.signIn, .firstEntry) }
+                        Button("독서부터 결산까지") { model.openScreen(.reading, .fullFlow) }
                     } header: {
-                        Text("가짜 데이터 화면")
+                        Text("가짜 흐름")
                     } footer: {
-                        Text("카탈로그는 -screen catalog와 같은 목록. 서버를 부르지 않음. 위 \"닫기\"로 돌아옴")
-                    }
-
-                    Section {
-                        Button("로그인부터 첫 서재까지 한 번에 (가짜 데이터)") { model.openScreen(.signIn, .firstEntry) }
-                    } header: {
-                        Text("첫 진입 화면")
-                    } footer: {
-                        Text("로그인 → 약관 시트 → 빈 서재. Apple로 계속하기도 가짜로 바로 됨. 서버를 부르지 않음")
-                    }
-
-                    Section {
-                        Button("되짚어 보기 (고른 문장 아래 별 단계 버튼)") { model.openScreen(.review, .standard) }
-                        Button("결산 (한 장)") { model.openScreen(.summary, .wrap) }
-                        Button("독서부터 결산까지 한 번에 (가짜 데이터)") { model.openScreen(.reading, .fullFlow) }
-                    } header: {
-                        Text("독서 마침 화면")
-                    } footer: {
-                        Text("가짜 데이터로 연 실제 화면. 서버에 저장하지 않음. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
+                        Text("가짜 데이터로 연 실제 화면을 처음부터 끝까지 지나감. 서버를 부르지 않음. Apple로 계속하기도 가짜로 바로 됨. 왼쪽 가운데 \"개발 도구\"로 돌아옴")
                     }
 
                     Section {
@@ -328,11 +310,14 @@
                         Button("내 최근 독서로 열기") {
                             Task { await model.openRecentShare() }
                         }
-                        ForEach(FinishShareStyle.allCases) { style in
-                            NavigationLink("\(style.rawValue) \(style.title) 미리보기") {
-                                FinishShareStylePreview(
-                                    style: style, data: model.fakeShareData, cover: model.fakeShareCover())
+                        NavigationLink("시안 미리보기") {
+                            List(FinishShareStyle.allCases) { style in
+                                NavigationLink("\(style.rawValue) \(style.title)") {
+                                    FinishShareStylePreview(
+                                        style: style, data: model.fakeShareData, cover: model.fakeShareCover())
+                                }
                             }
+                            .navigationTitle("시안 미리보기")
                         }
                     } header: {
                         Text("결산 공유")
@@ -347,6 +332,15 @@
                             Task { await model.fillFeelings() }
                         }
                         Button("감상 모두 지우기", role: .destructive) { isConfirmingClear = true }
+                    }
+
+                    Section {
+                        Button("화면 카탈로그 열기") { model.openCatalog() }
+                        NavigationLink("컴포넌트 보기") { ComponentGallery() }
+                    } header: {
+                        Text("화면 하나씩 보기")
+                    } footer: {
+                        Text("카탈로그는 -screen catalog와 같은 목록. 화면마다 가짜 데이터 상태를 골라 엶. 서버를 부르지 않음")
                     }
                 }
                 .disabled(model.isWorking)
