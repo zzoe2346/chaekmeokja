@@ -31,7 +31,6 @@ struct LibraryView: View {
                         AppWordmark(String(localized: .homeAppName))
                     }
                     .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .topBarTrailing) { guideButton }
                     ToolbarItem(placement: .topBarTrailing) { settingsButton }
                 }
                 .appRouteDestinations()
@@ -72,15 +71,6 @@ struct LibraryView: View {
             } else if phase == .background {
                 appModel.clearLibraryNotice()
             }
-        }
-    }
-
-    private var guideButton: some View {
-        Button {
-            model.openGuide()
-        } label: {
-            Label(String(localized: .libraryGuide), systemImage: "questionmark.circle")
-                .symbolEffect(.bounce, options: .repeat(2), value: model.guideHintCount)
         }
     }
 
@@ -391,6 +381,9 @@ private struct HomeHero: View {
                 model.openBook(id: book.id)
             } label: {
                 BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverUrl)
+                    .overlay {
+                        if isSample(book) { sampleBand }
+                    }
                     .dsShadow(DSShadow.cover)
             }
             .buttonStyle(.plain)
@@ -401,18 +394,47 @@ private struct HomeHero: View {
                     .dsTextStyle(.coverTitle)
                     .foregroundStyle(BookCoverPalette.heroInk(at: book.paletteIndex))
                     .multilineTextAlignment(.center)
-                HStack(spacing: DSSpacing.s2) {
-                    if book.id == appModel.onboardingStore.sampleBookId {
-                        Text(.librarySampleBook)
-                    }
-                    Text(book.statsText)
-                }
-                .dsTextStyle(.body)
-                .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
+                Text(book.statsText)
+                    .dsTextStyle(.body)
+                    .foregroundStyle(BookCoverPalette.heroInkSecondary(at: book.paletteIndex))
+            }
+            if isSample(book) {
+                sampleHint
             }
         }
         .padding(.horizontal, DSSpacing.s5)
         .frame(maxWidth: .infinity)
+    }
+
+    private func isSample(_ book: LibraryModel.HeroBook) -> Bool {
+        book.id == appModel.onboardingStore.sampleBookId
+    }
+
+    /// 예시 책 표지 아래쪽을 비스듬히 가로지르는 초록 띠 "예시". 표지 밖으로 나간 띠 끝은 잘라 낸다.
+    private var sampleBand: some View {
+        Text(.librarySampleBand)
+            .dsTextStyle(.sectionTitle)
+            .foregroundStyle(DSColor.onBrand)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, DSSpacing.s1)
+            .background(DSColor.brand)
+            .scaleEffect(x: 1.3, y: 1)
+            .rotationEffect(.degrees(-8))
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, DSSpacing.s8)
+            .clipped()
+            .accessibilityHidden(true)
+    }
+
+    /// 예시 책 아래 안내 한 줄. 내 책을 고르면 이 자리에 보인다는 것을 알린다.
+    private var sampleHint: some View {
+        Label(String(localized: .librarySampleHint), systemImage: "info.circle")
+            .dsTextStyle(.note)
+            .foregroundStyle(DSColor.brand)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, DSSpacing.s3)
+            .padding(.vertical, DSSpacing.s2)
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
     }
 
     /// 몇 번째 책인지 점. 보이는 책은 진한 점.

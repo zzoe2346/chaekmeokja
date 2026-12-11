@@ -54,7 +54,8 @@ struct AgreementView: View {
                         .dsTextStyle(.screenTitle)
                         // 로그인 화면 위 시트라 "취소" 막대 바로 아래에서 시작한다(첫 진입 T1).
                         .padding(.top, DSSpacing.s2)
-                    Text(.agreementHeader)
+                    // 찍기 전에는 로그인도 함께 받는다. 진짜 문장은 Apple 계정에 쌓인다.
+                    Text(model.mode == .beforeCapture ? .agreementCaptureHeader : .agreementHeader)
                         .foregroundStyle(DSColor.inkSecondary)
                     card {
                         checkRow(isOn: model.allAgreed, large: true) {
@@ -91,15 +92,31 @@ struct AgreementView: View {
             if let message = model.errorMessage {
                 DSInlineError(message, alignment: .center)
             }
-            Button(String(localized: .agreementStart)) {
-                Task { await model.start() }
+            if model.mode == .beforeCapture {
+                appleButton
+            } else {
+                Button(String(localized: .agreementStart)) {
+                    Task { await model.start() }
+                }
+                .dsPrimary(fullWidth: true)
+                .disabled(!model.canStart)
             }
-            .dsPrimary(fullWidth: true)
-            .disabled(!model.canStart)
         }
         .padding(.horizontal, DSSpacing.s4)
         .padding(.bottom, DSSpacing.s6)
         .background(DSColor.bg)
+    }
+
+    /// 찍기 전 시트의 주요 버튼. 누르면 `AppModel.signInBeforeCapture`가 Apple 창을 띄운다. 두 항목에 동의해야 눌린다.
+    /// 시스템 Apple 버튼은 꺼진 모양이 없어, 같은 주요 버튼에 Apple 로고를 붙인다.
+    private var appleButton: some View {
+        Button {
+            Task { await model.start() }
+        } label: {
+            Label(String(localized: .agreementContinueWithApple), systemImage: "apple.logo")
+        }
+        .dsPrimary(fullWidth: true)
+        .disabled(!model.canStart)
     }
 
     private func card(@ViewBuilder content: () -> some View) -> some View {

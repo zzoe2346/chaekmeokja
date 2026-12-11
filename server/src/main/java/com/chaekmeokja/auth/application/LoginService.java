@@ -101,6 +101,49 @@ public class LoginService {
 		});
 	}
 
+	/**
+	 * 손님 계정에 공급자를 붙인다({@code POST /auth/{provider}/link}). 손님이 처음 실제로 찍기 전에 부른다.
+	 * <ul>
+	 * <li>그 공급자 계정이 아직 어느 계정에도 없으면: 지금 손님 계정에 붙인다. 손님이 모은 데이터가 그대로 남는다. 같은 사용자 ID로 새 토큰</li>
+	 * <li>이미 다른 계정에 있으면: 그 계정으로 로그인한 것과 같다(다른 사용자 ID). 손님 계정은 그대로 두고, 앱이 지운다({@code DELETE /me})</li>
+	 * <li>부른 계정이 손님이 아니면(이미 공급자가 있으면): 로그인과 같다. 두 번째 공급자를 붙이지 않는다</li>
+	 * </ul>
+	 * 손님 계정을 잠가 같은 손님의 두 요청이 둘 다 붙이지 않게 한다. 공급자 유일 키에 지면 한 번 더 찾는다(로그인과 같음).
+	 */
+	public LoginResult link(String userPublicId, String provider, ProviderCredentials credentials) {
+		ProviderTokenVerifier verifier = verifiers.get(provider);
+		if (verifier == null) {
+			throw new BusinessException(ErrorCode.NOT_FOUND);
+		}
+		VerifiedIdentity identity = verifier.verify(credentials);
+		String encryptedAppleToken = identity.appleRefreshToken() == null ? null
+				: cipher.encrypt(identity.appleRefreshToken());
+		try {
+			return tx.execute(status -> linkOrSignIn(userPublicId, identity, encryptedAppleToken));
+		}
+		catch (DataIntegrityViolationException | AccountDeletedMeanwhile lostRace) {
+			return tx.execute(status -> linkOrSignIn(userPublicId, identity, encryptedAppleToken));
+		}
+	}
+
+	private LoginResult linkOrSignIn(String userPublicId, VerifiedIdentity identity, String encryptedAppleToken) {
+		UserAccount caller = userAccounts.findByPublicId(userPublicId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+		lock.lock(caller.id());
+		boolean guest = providers.findByUserIdOrderByIdAsc(caller.id()).isEmpty();
+		boolean taken = providers.findByProviderAndProviderUserId(identity.provider(), identity.providerUserId())
+			.isPresent();
+		if (!guest || taken) {
+			return signIn(identity, encryptedAppleToken);
+		}
+		providers.saveAndFlush(AuthProvider.link(caller.id(), identity.provider(), identity.providerUserId(),
+				encryptedAppleToken, clock.instant()));
+		UserAccount user = userAccounts.attachEmail(caller.id(), identity.email());
+		String refreshToken = refreshTokens.issue(user.id());
+		return new LoginResult(accessTokens.issue(user.publicId()), refreshToken, accessTokens.expiresInSeconds(),
+				false, user, List.of(identity.provider()));
+	}
+
 	/** 로그인이 잠금을 기다리는 사이 그 계정이 지워졌다. 트랜잭션을 되돌리고 한 번 더 찾는다 */
 	private static final class AccountDeletedMeanwhile extends RuntimeException {
 

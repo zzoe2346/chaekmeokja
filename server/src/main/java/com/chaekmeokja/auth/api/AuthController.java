@@ -47,6 +47,16 @@ class AuthController {
 				new ProviderCredentials(request.token(), request.authorizationCode(), request.nonce())));
 	}
 
+	/**
+	 * 로그인이 필요하다. 손님 계정에 공급자를 붙인다. 응답은 로그인과 같다. {@code user.id}가 부른 계정과 다르면 이미 있던 그 공급자
+	 * 계정으로 로그인한 것이다(손님 데이터는 옮기지 않는다)
+	 */
+	@PostMapping("/{provider}/link")
+	LoginResponse link(Principal principal, @PathVariable String provider, @Valid @RequestBody LoginRequest request) {
+		return LoginResponse.from(loginService.link(principal.getName(), provider,
+				new ProviderCredentials(request.token(), request.authorizationCode(), request.nonce())));
+	}
+
 	@PublicApi
 	@PostMapping("/refresh")
 	RefreshResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {

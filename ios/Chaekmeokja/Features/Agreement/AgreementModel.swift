@@ -1,4 +1,5 @@
 import APIClient
+import AuthenticationServices
 import DesignSystem
 import Observation
 
@@ -27,7 +28,7 @@ final class AgreementModel {
     enum Mode: Equatable {
         /// 이미 로그인한 계정(약관 버전이 바뀜 등). 취소는 로그아웃.
         case account
-        /// 게스트가 처음 찍기 직전. 동의하면 찍기를 연다. 취소는 시트만 닫는다.
+        /// 게스트가 처음 찍기 직전. Apple로 로그인하고 동의하면 찍기를 연다. 취소는 시트만 닫는다.
         case beforeCapture
     }
 
@@ -56,8 +57,10 @@ final class AgreementModel {
         do {
             switch mode {
             case .account: try await appModel.confirmAgreements()
-            case .beforeCapture: try await appModel.confirmAgreementsBeforeCapture()
+            case .beforeCapture: try await appModel.signInBeforeCapture()
             }
+            showError(nil)
+        } catch let error as ASAuthorizationError where error.code == .canceled {
             showError(nil)
         } catch AgreementError.versionChanged {
             showError(String(localized: .agreementVersionChanged))

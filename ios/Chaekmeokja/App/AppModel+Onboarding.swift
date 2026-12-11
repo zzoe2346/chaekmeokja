@@ -43,16 +43,14 @@ extension AppModel {
         }
     }
 
-    // MARK: 찍기 전 약관
+    // MARK: 찍기 전 로그인과 약관
 
-    /// 게스트가 지금 버전 약관에 아직 동의하지 않았는지. 사진(사용자 데이터)이 처음 생기기 전에 한 번 받는다.
-    var needsAgreementBeforeCapture: Bool {
-        guard isGuest, let config else { return false }
-        return configStore.loadConfirmedAgreements() != config.agreements
-    }
+    /// 게스트인지. 게스트는 처음 실제로 찍기 전에 Apple 로그인과 약관 동의를 받는다.
+    /// 진짜 문장은 처음부터 Apple 계정에 쌓이고, 게스트로 남는 것은 예시 책뿐이다.
+    var needsAgreementBeforeCapture: Bool { isGuest }
 
-    /// 찍기를 여는 길(스캔 버튼, 독서 시작)이 부른다. 동의가 필요하면 약관 시트를 띄우고 `then`을 미뤄 둔 뒤 false.
-    /// 동의하면 시트가 다 닫힌 뒤 `then`을 부른다(두 움직임이 겹치지 않게).
+    /// 찍기를 여는 길(스캔 버튼, 독서 시작)이 부른다. 게스트면 로그인·약관 시트를 띄우고 `then`을 미뤄 둔 뒤 false.
+    /// 마치면 시트가 다 닫힌 뒤 `then`을 부른다(두 움직임이 겹치지 않게).
     func requireAgreementBeforeCapture(then action: @escaping @MainActor () -> Void) -> Bool {
         guard needsAgreementBeforeCapture else { return true }
         afterCaptureAgreement = action
@@ -60,9 +58,47 @@ extension AppModel {
         return false
     }
 
-    /// 찍기 전 약관 시트 "시작하기". 422(그사이 버전이 바뀜)면 새 버전을 받아 한 번만 다시 보낸다(사용자는 방금 동의했다).
-    /// - Throws: 다시 보내도 422면 `AgreementError.versionChanged`, 그 밖은 `APIError`.
-    func confirmAgreementsBeforeCapture() async throws {
+    /// 로그인·약관 시트의 Apple 버튼. Apple 창 → 게스트 계정에 Apple 붙이기 → 약관 동의.
+    ///
+    /// 그 Apple 계정이 이미 있으면 그 계정으로 바뀐다. 게스트 계정(예시 책)은 버리고 기기의 게스트 데이터도 비운다.
+    /// 붙인 뒤 약관 동의가 실패하면 시트에 남는다. 다시 누르면 붙이기는 건너뛰고 약관만 다시 보낸다.
+    /// - Throws: Apple 창의 오류(취소 포함), `APIError`, 약관이 다시 바뀌면 `AgreementError.versionChanged`.
+    func signInBeforeCapture() async throws {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+        if isGuest {
+            let credential = try await appleSignIn.credential()
+            let guestID: String
+            if let userID {
+                guestID = userID
+            } else {
+                guestID = try await meAPI.me().id
+            }
+            let switched = try await authAPI.link(apple: credential, guestUserID: guestID)
+            if switched {
+                // 이미 있던 Apple 계정. 게스트로 받은 예시 책과 화면 데이터를 남기지 않는다.
+                libraryCache.clear()
+                photoLoader.clear()
+                dataStore.clear()
+                drawer.clear()
+                onboardingStore.sampleBookId = nil
+                onboardingStore.sampleSessionId = nil
+                configStore.clearConfirmedAgreements()
+            }
+            isGuest = false
+            onboardingStore.isGuest = false
+            if let me = try? await meAPI.me() {
+                userID = me.id
+                configStore.saveUserID(me.id)
+            }
+        }
+        try await confirmCaptureAgreements()
+        isCaptureAgreementPresented = false
+    }
+
+    /// 지금 버전 약관에 동의한다. 422(그사이 버전이 바뀜)면 새 버전을 받아 한 번만 다시 보낸다(사용자는 방금 동의했다).
+    private func confirmCaptureAgreements() async throws {
         guard var agreements = config?.agreements else { return }
         do {
             try await agreementAPI.confirmAgreements(agreements)
@@ -78,7 +114,6 @@ extension AppModel {
             }
         }
         configStore.saveConfirmedAgreements(agreements)
-        isCaptureAgreementPresented = false
     }
 
     /// 찍기 전 약관 시트 "취소". 미뤄 둔 일을 버린다.
