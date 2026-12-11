@@ -15,8 +15,6 @@ struct OnboardingStore {
         case shorts
         /// 책 고르기 시트 첫 방문(읽는 책이 예시 책뿐일 때): 책 더하기 버튼.
         case bookAdd
-        /// 책 추가 화면 첫 방문: 제목 칸과 책 찾기(검색으로 고르면 표지가 들어온다).
-        case bookSearch
     }
 
     private static let markPrefix = "coachMark."
