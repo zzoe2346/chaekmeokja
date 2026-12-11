@@ -62,7 +62,7 @@ struct HighlightFeelingMemoTests {
     }
 
     @Test(
-        "SEO-207 V16 한 줄 감상 입력 뒤 입력을 마침 → PUT 1번 (1, [], 쓴 글). 바꾸지 않고 다시 마침 → 그대로 1번. 대조군: 안 쓰고 마침 → PUT 0번 / 상한 10이면 자른 글을 보냄"
+        "SEO-207 V16 한 줄 감상 입력 뒤 입력을 마침 → PUT 1번 (울림 nil, [], 쓴 글). 바꾸지 않고 다시 마침 → 그대로 1번. 대조군: 안 쓰고 마침 → PUT 0번 / 상한 10이면 자른 글을 보냄"
     )
     func saveMemoWhenEditingEnds() async throws {
         let harness = HighlightFeelingHarness(server: FeelingFakeHighlightServer(Fixtures.detail()))
@@ -77,9 +77,9 @@ struct HighlightFeelingMemoTests {
         #expect(harness.server.callCount(.feeling) == 0)
         await model.saveFeelingMemo()
 
-        #expect(harness.server.feelingCalls == [FeelingCall(id: "hl_1", rating: 1, emotions: [], memo: "다시 읽고 싶다")])
+        #expect(harness.server.feelingCalls == [FeelingCall(id: "hl_1", rating: nil, emotions: [], memo: "다시 읽고 싶다")])
         #expect(harness.store.highlightDetail(id: "hl_1")?.feeling?.memo == "다시 읽고 싶다")
-        #expect(harness.store.highlightDetail(id: "hl_1")?.feeling?.rating == 1)
+        #expect(harness.store.highlightDetail(id: "hl_1")?.feeling?.rating == nil)
 
         await model.saveFeelingMemo()
         #expect(harness.server.callCount(.feeling) == 1)
@@ -91,7 +91,7 @@ struct HighlightFeelingMemoTests {
         small.model.setFeelingMemo("가나다라마바사아자차카")
         await small.model.saveFeelingMemo()
 
-        #expect(small.server.feelingCalls == [FeelingCall(id: "hl_1", rating: 1, emotions: [], memo: "가나다라마바사아자차")])
+        #expect(small.server.feelingCalls == [FeelingCall(id: "hl_1", rating: nil, emotions: [], memo: "가나다라마바사아자차")])
     }
 
     @Test(

@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 탭 쇼츠의 감상 버튼이 여는 시트. 문장을 위에 두고 한 줄 감상을 쓰거나 고친다.
-/// 울림은 여기서 고르지 않는다(문장 상세의 "내 감상" 칸).
+/// 문장 탭 쇼츠의 감상 버튼이 여는 시트. 문장을 위에 두고 울림과 한 줄 감상을 고르거나 쓴다.
+/// 울림을 고른 적 없으면 빈 별로 열린다. "저장"이 둘을 한 번에 보낸다.
 struct SentenceNoteSheet: View {
     @State var model: SentenceNoteModel
     @Environment(\.dismiss) private var dismiss
@@ -67,6 +67,13 @@ struct SentenceNoteSheet: View {
                     .sentenceStyle(.sentenceMuted)
                     .foregroundStyle(DSColor.inkSecondary)
                     .lineLimit(4)
+                DSStarRating(
+                    levels: FeelingCopy.levels, selection: model.rating,
+                    accessibilityLabel: String(localized: .feelingRatingTitle)
+                ) { rating in
+                    model.selectRating(rating)
+                }
+                .padding(.vertical, DSSpacing.s1)
                 TextField(
                     String(localized: .feelingMemoPlaceholder),
                     text: Binding(get: { model.text }, set: { model.setText($0) }),
@@ -77,7 +84,7 @@ struct SentenceNoteSheet: View {
                 .focused($isFocused)
             } footer: {
                 EditFieldFooter(
-                    error: model.saveError, counter: model.editor.memoCounterText, isOverLimit: false)
+                    error: model.saveError, counter: model.memoCounterText, isOverLimit: false)
             }
         }
         .dsListBackground()

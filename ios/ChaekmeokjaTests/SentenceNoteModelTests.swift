@@ -36,6 +36,27 @@ struct SentenceNoteModelTests {
         #expect(model.hasSavedNote)
     }
 
+    @Test("울림을 고른 적 없는 문장에 감상만 저장 → 빈 별, PUT의 울림 nil. 대조군: 별 3을 고르고 저장 → 울림 3")
+    func noteOnlyLeavesRatingEmpty() async throws {
+        let server = FeelingFakeHighlightServer(Fixtures.detail())
+        let store = Fixtures.store(server)
+        let model = SentenceNoteModel(id: "hl_1", store: store, memoMaxLength: 500)
+        await model.onAppear()
+        #expect(model.rating == nil)
+
+        model.setText("감상만")
+        #expect(await model.save())
+        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: nil, emotions: [], memo: "감상만"))
+        #expect(store.highlight(id: "hl_1")?.feeling?.rating == nil)
+
+        // 대조군: 별을 고르면 그 단계로 보낸다.
+        let next = SentenceNoteModel(id: "hl_1", store: store, memoMaxLength: 500)
+        next.selectRating(3)
+        #expect(next.canSave)
+        #expect(await next.save())
+        #expect(server.feelingCalls.last == FeelingCall(id: "hl_1", rating: 3, emotions: [], memo: "감상만"))
+    }
+
     @Test("감상 저장 실패 → save false, 입력 칸 아래 오류 문구, 쓴 글은 저장 전 값으로. 대조군: 다시 쓰고 저장 → true")
     func saveFailureShowsError() async throws {
         let server = FeelingFakeHighlightServer(Fixtures.detail())
