@@ -303,6 +303,21 @@ private struct BookDetailContent: View {
             status: StatusChip(model.statusChipText),
             coverURL: model.book?.coverUrl,
             publisher: model.book?.publisher
-        )
+        ) {
+            // 칩을 눌러 읽는 중과 다 읽음을 바로 바꾼다. 지금 상태에 체크.
+            statusOption(.reading, title: String(localized: .bookDetailStatusReading))
+            statusOption(.finished, title: String(localized: .bookDetailStatusFinished))
+        }
+        .disabled(!model.isMenuEnabled)
+    }
+
+    /// 칩 메뉴 한 줄. 지금 상태면 체크를 단다.
+    @ViewBuilder
+    private func statusOption(_ status: BookStatus, title: String) -> some View {
+        if model.isFinished == (status == .finished) {
+            Button(title, systemImage: "checkmark") { Task { await model.setBookStatus(status) } }
+        } else {
+            Button(title) { Task { await model.setBookStatus(status) } }
+        }
     }
 }

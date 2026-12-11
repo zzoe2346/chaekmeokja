@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 문장 탭 쇼츠의 한 장. 책 색 바탕에 큰 본명조 문장, 아래에 울림·한 줄 감상과 책, 오른쪽에 하트·상세·공유.
+/// 문장 탭 쇼츠의 한 장. 책 색 바탕에 큰 본명조 문장, 아래에 울림·한 줄 감상과 책, 오른쪽에 하트·감상·상세·공유.
 ///
 /// 목록 줄과 같은 차례(문장 → 울림 → 감상 → 출처와 날짜)로, 크기와 바탕만 다르다.
 /// 장을 한 번 누르는 동작은 없다. 상세는 오른쪽 상세 버튼으로 연다(보이지 않는 누르기 대신, 두 번 탭 하트가 기다리지 않게).
@@ -18,6 +18,8 @@ struct SentencePage: View {
     /// 아래 탭 바 높이. 책 줄과 버튼 줄은 이 위에 놓는다.
     let bottomInset: CGFloat
     let onOpen: () -> Void
+    /// 한 줄 감상 시트를 연다. 감상이 없으면 쓰기, 있으면 고치기.
+    let onNote: () -> Void
 
     /// 떠오르는 작은 하트. `origin`이 nil이면 하트 버튼에서, 있으면 그 자리에서 튄다.
     @State private var bursts: [Burst] = []
@@ -138,6 +140,17 @@ struct SentencePage: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { like(at: nil) }
             }
+            // 한 줄 감상. 있으면 채운 말풍선(강조색)이라 넘기면서 감상 있는 문장을 알아본다.
+            Button(action: onNote) {
+                actionLabel(
+                    row.feelingNote == nil ? "bubble.left" : "bubble.left.fill",
+                    text: String(localized: .mySentencesPageNote),
+                    tint: row.feelingNote == nil ? ink : DSColor.brand
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(
+                String(localized: row.feelingNote == nil ? .mySentencesNoteWrite : .mySentencesNoteEdit))
             // 상세(문장 고치기, 원본 사진, 울림·감상, 연관 있는 문장). 목록 줄을 누를 때와 같은 화면.
             Button(action: onOpen) {
                 actionLabel("doc.text", text: String(localized: .mySentencesPageDetail), tint: ink)
