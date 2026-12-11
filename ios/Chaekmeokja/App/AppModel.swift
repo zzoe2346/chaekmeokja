@@ -745,6 +745,8 @@ final class AppModel {
         afterCaptureAgreement = nil
         introSessionId = nil
         coachSessionId = nil
+        // 다음 계정은 탭 화면을 새로 만든다. 옛 계정의 쌓인 화면(설정 › 계정 지우기)이 남지 않게.
+        tabsRevision += 1
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
@@ -884,6 +886,7 @@ extension AppModel {
             accountDeleteAPI: accountDeleteAPI,
             pendingPhotoCount: { await queue?.pendingCount() ?? 0 },
             otherTextMaxLength: config?.deletionReasonMaxLength,
+            isGuest: isGuest,
             onDeleted: { [weak self] in await self?.finishAccountDeletion(queue: queue) }
         )
     }
