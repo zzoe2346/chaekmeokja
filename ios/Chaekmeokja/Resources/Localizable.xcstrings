@@ -5193,28 +5193,6 @@
         }
       }
     },
-    "settings.replayTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내 다시 보기"
-          }
-        }
-      }
-    },
-    "settings.replayTipsDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내를 처음처럼 다시 보여 드릴게요"
-          }
-        }
-      }
-    },
     "settings.reviewTime" : {
       "extractionState" : "manual",
       "localizations" : {
