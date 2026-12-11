@@ -2685,6 +2685,17 @@
         }
       }
     },
+    "home.loadFailed.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈을 불러오지 못했어요"
+          }
+        }
+      }
+    },
     "intro.body" : {
       "extractionState" : "manual",
       "localizations" : {
