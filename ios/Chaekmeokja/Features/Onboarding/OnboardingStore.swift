@@ -15,6 +15,8 @@ struct OnboardingStore {
         case shorts
         /// 책 고르기 시트 첫 방문(읽는 책이 예시 책뿐일 때): 책 더하기 버튼.
         case bookAdd
+        /// 첫 실제 찍기: 셔터 위 "밑줄 없어도 돼요" 한 줄. 한 장 찍으면 다시 띄우지 않는다.
+        case capturePick
     }
 
     private static let markPrefix = "coachMark."

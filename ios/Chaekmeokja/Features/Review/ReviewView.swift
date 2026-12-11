@@ -59,7 +59,8 @@ struct ReviewView: View {
         .onChange(of: coachSignal) { _, signal in
             coach?.observe(
                 markedLevel: signal.markedLevel, recommendedSelected: signal.recommendedSelected,
-                merged: signal.merged, completing: signal.completing)
+                merged: signal.merged, completing: signal.completing,
+                othersExpanded: signal.othersExpanded, otherSelected: signal.otherSelected)
         }
         .task { await model.onAppear() }
         .task {
@@ -382,13 +383,12 @@ struct ReviewView: View {
                             Task { await model.showOtherSentences() }
                         }
                         .dsTextStyle(.body)
+                        .coachAnchor(coach, .others)
                     }
                 }
                 manualRows(photo)
                 manualInputButton
             }
-            // 코치마크 "전체 보기" 단계가 이 칸 전체(묶인 카드, 울림, 직접 입력)를 비춘다.
-            .coachAnchor(coach, .list)
             // 체크, 묶기, 나누기, 펼치기를 같은 곡선 하나로 옮긴다. 함께 바뀌어도 곡선이 같아 한 번만 움직인다.
             .dsAnimation(value: model.rows)
             .dsAnimation(value: model.pageRows)
@@ -559,8 +559,7 @@ struct ReviewView: View {
                 case .cut: model.cut(range, after: boundaries[gap])
                 case .toggle: onToggle()
                 }
-            },
-            onFirstCutFrame: coach.map { coach in { coach.setFrame($0, for: .split) } })
+            })
     }
 
     /// "묶기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
@@ -614,6 +613,8 @@ struct ReviewView: View {
     /// 펼친 페이지 문장 줄. 다른 문장 목록과 표시 없는 사진의 처음 펼친 목록이 같이 쓴다.
     private var pageSentenceRows: some View {
         let rows = model.pageRows
+        // 코치마크 맨 문장 단계가 비출 줄: 표시도 추천도 없는 첫 줄.
+        let firstPlain = rows.firstIndex { !$0.isSelected && $0.tag == nil }
         return VStack(alignment: .leading, spacing: DSSpacing.s2) {
             ForEach(Array(rows.enumerated()), id: \.element.range.start) { offset, row in
                 VStack(alignment: .leading, spacing: 0) {
@@ -627,6 +628,7 @@ struct ReviewView: View {
                         boundaries: row.sentences.dropLast().map(\.idx), isSelected: row.isSelected, tag: row.tag,
                         style: .body
                     ) { model.tapSentence(idx: row.range.start) }
+                    .coachAnchor(coach, offset == firstPlain ? .other : nil)
                     // 펼친 목록에서도 고른 줄 아래 울림 단계 버튼. 접힌 목록과 같은 값을 쓴다.
                     if row.isSelected {
                         ReviewLevelStars(selection: model.level(for: row.range)) { level in
@@ -720,7 +722,9 @@ struct ReviewView: View {
             markedLevel: marked.flatMap { model.level(for: $0.range) },
             recommendedSelected: recommended?.isSelected ?? false,
             merged: model.rows.contains { $0.isSelected && $0.range.end > $0.range.start },
-            completing: model.isCompleting)
+            completing: model.isCompleting,
+            othersExpanded: model.isShowingOtherSentences,
+            otherSelected: model.pageRows.contains { $0.isSelected && $0.tag == nil })
     }
 
     @ViewBuilder
@@ -731,17 +735,14 @@ struct ReviewView: View {
                 holeMode: step == .marked ? .intercept : .passThrough,
                 onHoleTap: { coach.tappedMarked() },
                 tapPoint: coach.tapPoint,
-                isTapping: coach.isTapping,
                 tipEdge: coach.tipEdge
             ) {
                 DSCoachTip(
                     step: coachStepText(step.number, ReviewCoach.Step.total),
-                    title: step.title, message: step.message,
+                    title: step.title, message: coach.message ?? step.message,
                     skipTitle: String(localized: .coachSkip), onSkip: { coach.skip() }
                 ) {
-                    if step == .overview {
-                        Button(String(localized: .coachGotIt)) { coach.sawOverview() }.dsPrimary()
-                    }
+                    EmptyView()
                 }
             }
             .transition(DSTransition.fade)
@@ -755,6 +756,8 @@ private struct CoachSignal: Equatable {
     var recommendedSelected = false
     var merged = false
     var completing = false
+    var othersExpanded = false
+    var otherSelected = false
 }
 
 extension View {

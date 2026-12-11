@@ -4,6 +4,7 @@ import SwiftUI
 
 /// 촬영(S06, `v2-Capture`·`v2-CaptureBlur`·`v2-CameraDenied`·`v2-PhotoLimit`).
 struct CaptureView: View {
+    @Environment(AppModel.self) private var appModel
     @State private var model: CaptureModel
     @State private var camera = CameraController()
     @State private var documentQuad: DocumentQuad?
@@ -193,6 +194,16 @@ struct CaptureView: View {
                     .dsTextStyle(.note)
                     .foregroundStyle(DSColor.onCamera)
             } else if model.card == nil {
+                // 처음 찍을 때만: 표시한 문장만 되는 줄 알지 않게, 그냥 찍고 눌러 골라도 된다고 알린다.
+                if !appModel.onboardingStore.hasSeen(.capturePick) {
+                    Text(.capturePickTip)
+                        .dsTextStyle(.note)
+                        .foregroundStyle(DSColor.onCamera)
+                        .padding(.horizontal, DSSpacing.s3)
+                        .padding(.vertical, DSSpacing.s1)
+                        .background(DSColor.cameraScrimLight, in: .capsule)
+                        .transition(DSTransition.fade)
+                }
                 Text(
                     documentQuad == nil
                         ? String(localized: .captureDocumentHint) : String(localized: .captureDocumentFound)
@@ -242,6 +253,8 @@ struct CaptureView: View {
             Task {
                 defer { isCapturing = false }
                 guard let data = await camera.capture() else { return }
+                // 한 장 찍었으면 첫 찍기 안내는 다 본 것이다.
+                appModel.onboardingStore.markSeen(.capturePick)
                 await model.shutter(data)
             }
         } label: {
