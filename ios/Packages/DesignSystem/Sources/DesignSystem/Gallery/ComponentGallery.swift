@@ -198,6 +198,14 @@
                                 title: "오래 남는 문장", author: nil, paletteIndex: 1,
                                 status: StatusChip("다 읽음", tone: .muted))
                         },
+                        Cell("칩 메뉴") {
+                            BookTintHeader(
+                                title: "지어낸 책", author: "지어낸 저자", paletteIndex: 2, status: StatusChip("읽는 중")
+                            ) {
+                                Button("읽는 중", systemImage: "checkmark") {}
+                                Button("다 읽음") {}
+                            }
+                        },
                     ]
                 ),
                 Section(

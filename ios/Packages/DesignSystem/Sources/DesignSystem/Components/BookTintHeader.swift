@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 책 상세 머리. 그 책 색(`BookCoverPalette`) 면에 표지, 상태 칩, 제목, 저자를 둔다.
 /// 칩은 넘긴 칩의 글자를 그대로 쓰고 색만 책 색 위 갈래(`StatusChip.Tone.onBook`)로 바꾼다.
-public struct BookTintHeader: View {
+/// `statusMenu`를 주면 칩에 ⌄를 달고, 누르면 그 메뉴를 연다(읽는 중, 다 읽음 바꾸기).
+public struct BookTintHeader<StatusMenu: View>: View {
     /// 뷰가 그리는 값.
     public struct Parts: Equatable {
         /// 면 색 번호(`BookCoverPalette`). 표지와 같은 색이다.
@@ -21,12 +22,14 @@ public struct BookTintHeader: View {
     let coverURL: URL?
     /// 출판사. 저자 아래 한 줄. 없으면 줄이 없다.
     let publisher: String?
+    let statusMenu: StatusMenu?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(
         title: String, author: String?, paletteIndex: Int, status: StatusChip, coverURL: URL? = nil,
-        publisher: String? = nil
+        publisher: String? = nil, @ViewBuilder statusMenu: () -> StatusMenu
     ) {
+        self.statusMenu = statusMenu()
         self.coverURL = coverURL
         self.publisher = publisher
         self.title = title
@@ -46,7 +49,9 @@ public struct BookTintHeader: View {
     }
 
     /// 머리 안에 그리는 칩. 책 색 위라 `on-book-fill` 면.
-    public var statusChip: StatusChip { status.tone(.onBook) }
+    public var statusChip: StatusChip {
+        statusMenu == nil ? status.tone(.onBook) : status.tone(.onBook).withChevron()
+    }
 
     public var body: some View {
         let parts = parts
@@ -66,7 +71,16 @@ public struct BookTintHeader: View {
                 }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                statusChip
+                if let statusMenu {
+                    Menu {
+                        statusMenu
+                    } label: {
+                        statusChip
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    statusChip
+                }
                 Text(title)
                     .dsTextStyle(.screenTitle)
                     .foregroundStyle(parts.titleColor.color)
@@ -88,6 +102,23 @@ public struct BookTintHeader: View {
         .background(
             BookCoverPalette.color(at: parts.paletteIndex), in: .rect(cornerRadius: parts.cornerRadius)
         )
-        .accessibilityElement(children: .combine)
+        // 메뉴가 있으면 칩을 따로 누를 수 있게 묶지 않는다.
+        .accessibilityElement(children: statusMenu == nil ? .combine : .contain)
+    }
+}
+
+extension BookTintHeader where StatusMenu == EmptyView {
+    /// 칩을 바꿀 수 없는 머리(메뉴 없음).
+    public init(
+        title: String, author: String?, paletteIndex: Int, status: StatusChip, coverURL: URL? = nil,
+        publisher: String? = nil
+    ) {
+        self.title = title
+        self.author = author
+        self.paletteIndex = paletteIndex
+        self.status = status
+        self.coverURL = coverURL
+        self.publisher = publisher
+        self.statusMenu = nil
     }
 }

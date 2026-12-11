@@ -20,19 +20,31 @@ public struct StatusChip: View {
         public let background: DSColorToken
         public let horizontalPadding: CGFloat
         public let verticalPadding: CGFloat
+        /// 눌러서 바꿀 수 있는 칩이면 글자 뒤에 ⌄.
+        public let showsChevron: Bool
     }
 
     let text: String
     public private(set) var tone: Tone
+    private var showsChevron = false
 
     public init(_ text: String, tone: Tone = .brand) {
         self.text = text
         self.tone = tone
     }
 
+    /// 눌러서 바꿀 수 있다는 표시(⌄)를 단 칩. 메뉴의 라벨로 쓴다.
+    public func withChevron() -> StatusChip {
+        var chip = self
+        chip.showsChevron = true
+        return chip
+    }
+
     /// 같은 글자를 다른 색 갈래로.
     public func tone(_ tone: Tone) -> StatusChip {
-        StatusChip(text, tone: tone)
+        var chip = self
+        chip.tone = tone
+        return chip
     }
 
     public var parts: Parts {
@@ -48,17 +60,25 @@ public struct StatusChip: View {
             foreground: colors.foreground,
             background: colors.background,
             horizontalPadding: DSSpacing.s2,
-            verticalPadding: DSSpacing.s1
+            verticalPadding: DSSpacing.s1,
+            showsChevron: showsChevron
         )
     }
 
     public var body: some View {
         let parts = parts
-        Text(parts.text)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(parts.foreground.color)
-            .padding(.horizontal, parts.horizontalPadding)
-            .padding(.vertical, parts.verticalPadding)
-            .background(parts.background.color, in: .capsule)
+        HStack(spacing: DSSpacing.s1) {
+            Text(parts.text)
+            if parts.showsChevron {
+                Image(systemName: "chevron.down")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(parts.foreground.color)
+        .padding(.horizontal, parts.horizontalPadding)
+        .padding(.vertical, parts.verticalPadding)
+        .background(parts.background.color, in: .capsule)
     }
 }
