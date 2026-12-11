@@ -196,7 +196,7 @@ final class CaptureModel {
     /// 스캔(책 고르기 전 촬영)이다. 사진을 큐 대신 스캔에 넘긴다.
     var isScan: Bool { photoSink != nil }
 
-    /// 독서는 "이번 독서에서는 N장까지 찍을 수 있어요", 스캔은 "한 번에 사진 N장까지 찍을 수 있어요".
+    /// 독서는 "이번 독서에서는 N장까지 찍을 수 있어요", 스캔은 "한 번에 N장까지 찍을 수 있어요".
     /// N은 app-config `maxPhotosPerSession`.
     var photoLimitText: String { isScan ? Self.scanPhotoLimitText(config()) : Self.photoLimitText(config()) }
 

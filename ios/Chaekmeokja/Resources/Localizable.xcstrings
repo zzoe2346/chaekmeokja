@@ -1327,7 +1327,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번에 사진 %lld장까지 찍을 수 있어요"
+            "value" : "한 번에 %lld장까지 찍을 수 있어요"
           }
         }
       }

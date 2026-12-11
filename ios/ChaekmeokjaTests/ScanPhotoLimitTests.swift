@@ -9,7 +9,7 @@ import Testing
 @Suite
 struct ScanPhotoLimitTests {
     @Test(
-        "스캔 maxPhotosPerSession 2, 2장 찍음 → 셔터가 한도 알림 \"한 번에 사진 2장까지 찍을 수 있어요\". 그만 찍기 → 서랍 세션에 2장, 끝내고 문장 고르기로. 대조군: 1장이면 찍힘"
+        "스캔 maxPhotosPerSession 2, 2장 찍음 → 셔터가 한도 알림 \"한 번에 2장까지 찍을 수 있어요\". 그만 찍기 → 서랍 세션에 2장, 끝내고 문장 고르기로. 대조군: 1장이면 찍힘"
     )
     func scanLimitStopsCapturing() async throws {
         let directory = UploadQueueDirectory()
@@ -69,7 +69,7 @@ struct ScanPhotoLimitTests {
 
         #expect(capture.isScan)
         #expect(capture.showsPhotoLimit)
-        #expect(capture.photoLimitText == "한 번에 사진 2장까지 찍을 수 있어요")
+        #expect(capture.photoLimitText == "한 번에 2장까지 찍을 수 있어요")
         #expect(capture.card == nil)
 
         await capture.stopCapturingFromLimit()
