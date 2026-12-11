@@ -5,6 +5,26 @@ info:
 servers:
 - url: https://chaekmeokja-api.jeongseonghun.com/v1
 paths:
+  /actions:
+    get:
+      operationId: legacyActionsList
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegacyActionsControllerEmptyActionPage"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - legacy-actions-controller
   /app-config:
     get:
       operationId: appConfigGet
@@ -1322,6 +1342,9 @@ components:
     BookDetailResponse:
       type: object
       properties:
+        actionCount:
+          type: integer
+          format: int32
         author:
           type:
           - string
@@ -1533,6 +1556,8 @@ components:
           type: array
           items:
             type: string
+        next:
+          type: string
         savedCount:
           type: integer
           format: int32
@@ -1711,6 +1736,10 @@ components:
     HighlightDetail:
       type: object
       properties:
+        actions:
+          type: array
+          items:
+            type: string
         book:
           anyOf:
           - $ref: "#/components/schemas/HighlightItemBookLabel"
@@ -1926,6 +1955,35 @@ components:
           deprecated: true
         valueNode:
           type: boolean
+    LegacyActionsControllerEmptyActionPage:
+      type: object
+      properties:
+        counts:
+          $ref: "#/components/schemas/LegacyActionsControllerEmptyActionPageCounts"
+        items:
+          type: array
+          items:
+            type: string
+        nextCursor:
+          type:
+          - string
+          - "null"
+      required:
+      - counts
+      - items
+      - nextCursor
+    LegacyActionsControllerEmptyActionPageCounts:
+      type: object
+      properties:
+        done:
+          type: integer
+          format: int32
+        todo:
+          type: integer
+          format: int32
+      required:
+      - done
+      - todo
     LibraryResponse:
       type: object
       properties:

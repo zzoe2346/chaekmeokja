@@ -3,6 +3,8 @@ package com.chaekmeokja.highlight.application;
 import java.time.Instant;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +19,8 @@ import org.jspecify.annotations.Nullable;
  */
 public record HighlightDetail(String id, String text, int sentenceCount, HighlightItem.@Nullable BookLabel book, @Nullable Integer page,
 		String markType, Instant savedAt, @Nullable String originalText, @Nullable String editMethod, @Nullable String photoId,
-		@Nullable HighlightFeeling feeling, List<String> actions) {
+		@Nullable HighlightFeeling feeling,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable List<String> actions) {
 
 	static HighlightDetail of(HighlightItem item, String originalText, String editMethod, String photoId,
 			HighlightFeeling feeling) {

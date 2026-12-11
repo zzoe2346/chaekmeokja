@@ -1378,7 +1378,6 @@ components:
         title:
           type: string
       required:
-      - actionCount
       - author
       - createdAt
       - highlightCount
@@ -1567,7 +1566,6 @@ components:
           format: int32
       required:
       - highlightIds
-      - next
       - savedCount
       - sentenceCount
     CursorPageBookResponse:
@@ -1780,7 +1778,6 @@ components:
         text:
           type: string
       required:
-      - actions
       - book
       - editMethod
       - feeling

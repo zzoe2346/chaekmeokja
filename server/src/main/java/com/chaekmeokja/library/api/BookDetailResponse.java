@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * {@code highlightCount}는 highlight가 센다. {@code actionCount}는 늘 0이다(아래 {@link #from}). {@code coverUrl}·{@code publisher}는 있을 때만 내보낸다.
  */
 record BookDetailResponse(String id, String title, @Nullable String author, String status, int highlightCount,
-		int actionCount, @Nullable Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer actionCount, @Nullable Instant lastReadAt, Instant createdAt, List<SessionItem> sessions, long sessionTotal,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String coverUrl,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String publisher) {
 
