@@ -33,6 +33,7 @@ public enum DSColorToken: String, CaseIterable, Sendable {
 
     /// 화면 모드와 대비 설정에 따라 바뀌는 색. 값은 패키지 에셋(`Colors.xcassets`)에 라이트·다크·대비 증가로 두고,
     /// 기준은 캔버스 `sot.css`의 `:root`·`.t-dark`다. 대비 증가 값은 캔버스에 없어 앱이 정했다.
+    /// 라이트의 회색 토큰(`neutralTokens`)은 에셋 값에서 초록·노랑기를 빼고 그린다.
     public var uiColor: UIColor {
         switch self {
         case .onBook: .white
@@ -44,29 +45,23 @@ public enum DSColorToken: String, CaseIterable, Sendable {
 
     private var assetColor: UIColor {
         let base = UIColor(named: assetName, in: .module, compatibleWith: nil) ?? .label
-        #if DEBUG
-            guard Self.neutralTokens.contains(self) else { return base }
-            return UIColor { traits in
-                let resolved = base.resolvedColor(with: traits)
-                guard DSColorStage.current.neutralizesGrays, traits.userInterfaceStyle != .dark else { return resolved }
-                var color = OKLCH(resolved)
-                // 흰색처럼 이미 색이 없는 값은 그대로 둔다.
-                guard color.c > 0.002 else { return resolved }
-                color.c = 0.004
-                color.h = 75
-                return color.uiColor
-            }
-        #else
-            return base
-        #endif
+        guard Self.neutralTokens.contains(self) else { return base }
+        return UIColor { traits in
+            let resolved = base.resolvedColor(with: traits)
+            guard traits.userInterfaceStyle != .dark else { return resolved }
+            var color = OKLCH(resolved)
+            // 흰색처럼 이미 색이 없는 값은 그대로 둔다.
+            guard color.c > 0.002 else { return resolved }
+            color.c = 0.004
+            color.h = 75
+            return color.uiColor
+        }
     }
 
-    #if DEBUG
-        /// 칙칙함 빼기 2단계에서 초록·노랑기를 빼는 회색 토큰.
-        private static let neutralTokens: Set<DSColorToken> = [
-            .bg, .surface, .surfaceSunken, .separator, .ink, .inkSecondary, .inkTertiary, .controlOff,
-        ]
-    #endif
+    /// 라이트에서 초록·노랑기를 빼고 아주 약간 따뜻한 회색으로 그리는 회색 토큰.
+    private static let neutralTokens: Set<DSColorToken> = [
+        .bg, .surface, .surfaceSunken, .separator, .ink, .inkSecondary, .inkTertiary, .controlOff,
+    ]
 
     /// 에셋 이름. 주 버튼(`action`)은 캔버스대로 brand 초록이다.
     private var assetName: String {
