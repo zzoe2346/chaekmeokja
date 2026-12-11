@@ -27,7 +27,7 @@ struct BookPickerSheet: View {
                         }
                     }
                 }
-                if let book = model.lastReadBook, book.id != sampleBookId {
+                if let book = model.lastReadBook {
                     Section {
                         row(book)
                     }
@@ -129,10 +129,8 @@ struct BookPickerSheet: View {
         .task { await model.onAppear() }
     }
 
-    /// 온보딩 예시 책. 체험용이라 고를 책으로 보이지 않는다(예시 책으로 독서를 시작하지 않게).
-    private var sampleBookId: String? { appModel.onboardingStore.sampleBookId }
-
-    private var readingBooks: [Book] { model.readingBooks.filter { $0.id != sampleBookId } }
+    /// 온보딩 예시 책도 보통 책처럼 고른다(홈 히어로, 스캔 띠와 같다).
+    private var readingBooks: [Book] { model.readingBooks }
 
     // MARK: 책 더하기 안내
 
