@@ -123,16 +123,6 @@ struct DesignTokenSourceRulesTests {
 
     private static let lineWidthExceptions: [LineException] = [
         LineException(
-            file: "GuideSheet.swift", line: "lineWidth: 2)", count: 1, reason: "가이드 그림 선. 이 그림에서만 씀"),
-        LineException(
-            file: "GuideSheet.swift", line: "lineWidth: 2.5,", count: 2, reason: "가이드 그림 선. 이 그림에서만 씀"),
-        LineException(
-            file: "GuideSheet.swift", line: "lineWidth: 3,", count: 1, reason: "가이드 그림 선. 이 그림에서만 씀"),
-        LineException(
-            file: "GuideSheet.swift", line: "lineWidth: 3.5,", count: 1, reason: "가이드 그림 선. 이 그림에서만 씀"),
-        LineException(
-            file: "GuideSheet.swift", line: "lineWidth: 4,", count: 1, reason: "가이드 그림 선. 이 그림에서만 씀"),
-        LineException(
             file: "CaptureView.swift", line: "lineWidth: 4)", count: 1, reason: "셔터 바깥 테. 이 한 곳에서만 씀"),
         LineException(
             file: "ReviewView.swift", line: ".overlay(Capsule().stroke(DSColor.brand, lineWidth: 1))", count: 1,
@@ -140,7 +130,7 @@ struct DesignTokenSourceRulesTests {
     ]
 
     @Test(
-        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground·highlighter, ReadingView의 DSColor.brand를 찾음"
+        "SEO-160 V9 Features/·App/ 소스(주석 뺌)의 .white·.black·Color.white/black/yellow·Color(글자) → 예외(SignInView 애플 버튼 줄) 밖 0개. 대조군: 예외 줄과 DSColor.camera·launchBackground, ReadingView의 DSColor.brand를 찾음"
     )
     func featuresColorsUseTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")
@@ -158,7 +148,7 @@ struct DesignTokenSourceRulesTests {
         // 대조군: 같은 소스에서 새 색 토큰을 찾는다.
         let tokens = [
             ("CaptureView.swift", "DSColor.camera"), ("LaunchingView.swift", "DSColor.launchBackground"),
-            ("ReadingView.swift", "DSColor.brand"), ("GuideSheet.swift", "DSColor.highlighter"),
+            ("ReadingView.swift", "DSColor.brand"),
         ]
         for (name, token) in tokens {
             let source = Self.withoutComments(try Self.source(named: name, in: "Chaekmeokja/Features"))
@@ -167,7 +157,7 @@ struct DesignTokenSourceRulesTests {
     }
 
     @Test(
-        "V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(GuideSheet 그림 선 2·2.5·3·3.5·4, CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, SelectRow에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
+        "V10 Features/·App/ 소스(주석 뺌)의 lineWidth: 숫자 → 예외(CaptureView 셔터 테 4, ReviewView joinButton 테두리 1) 밖 0개. 대조군: 같은 셈이 예외 줄을 모두 찾고, SelectRow에 lineWidth: DSStroke.hairline, LibraryView에 lineWidth: DSStroke.regular 1번 이상"
     )
     func lineWidthUsesTokens() throws {
         let files = try Self.swiftFiles(in: "Chaekmeokja/Features") + Self.swiftFiles(in: "Chaekmeokja/App")

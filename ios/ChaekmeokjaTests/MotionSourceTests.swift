@@ -11,10 +11,7 @@ struct MotionSourceTests {
     ]
 
     /// (파일, 그 줄에 들어 있는 글자). 곡선이 아닌 줄만 둔다.
-    static let allowed: [(file: String, line: String)] = [
-        // 가이드 그림은 시간축(`TimelineView`)으로 그린다. 곡선이 아니다.
-        ("Guide/GuideSheet.swift", "TimelineView(.animation")
-    ]
+    static let allowed: [(file: String, line: String)] = []
 
     @Test(
         "SOT-MOTION V1 Features/ 아래 .swift(주석 줄 뺌)에 withAnimation(, .animation(, .smooth, .snappy, .easeOut, .easeIn, .spring(, .bouncy, .linear( 0번. 대조군: DSMotion.swift에 withAnimation( 1번 이상"
@@ -35,13 +32,11 @@ struct MotionSourceTests {
     }
 
     @Test(
-        "SOT-MOTION V2 Features/ 아래 .swift(주석 줄 뺌)에 accessibilityReduceMotion 0번(가이드 빼고). 대조군: DSMotion.swift에 accessibilityReduceMotion 1번 이상"
+        "SOT-MOTION V2 Features/ 아래 .swift(주석 줄 뺌)에 accessibilityReduceMotion 0번. 대조군: DSMotion.swift에 accessibilityReduceMotion 1번 이상"
     )
     func featuresLeaveReduceMotionToTokens() throws {
-        // 가이드 그림은 동작 줄이기면 멈춘 그림을 그린다. `GuideSourceTests`가 고정한다.
-        let exempt: Set<String> = ["Guide/GuideSheet.swift"]
         var found: [String] = []
-        for file in try Self.featureFiles() where !exempt.contains(file) {
+        for file in try Self.featureFiles() {
             for (number, line) in try Self.codeLines(at: Self.featuresRoot.appendingPathComponent(file))
             where line.contains("accessibilityReduceMotion") {
                 found.append("\(file):\(number)")
