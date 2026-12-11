@@ -32,6 +32,7 @@ struct BookDetailView: View {
                 onDeleted: { [id, bookDeleted] in bookDeleted(id) },
                 sessionStartAPI: appModel.sessionStartAPI,
                 presentSession: { [appModel] in appModel.presentSession($0) },
+                beforeCapture: { [appModel] in appModel.requireAgreementBeforeCapture(then: $0) },
                 bookSearchAPI: appModel.bookSearch
             )
         }

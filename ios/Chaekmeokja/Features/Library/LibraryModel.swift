@@ -34,6 +34,11 @@ final class LibraryModel {
     private let bookSearchAPI: (any BookSearchAPI)?
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
+    /// 독서를 여는 길(책 고르기, 히어로 독서 시작) 앞. 게스트면 로그인·약관 시트를 띄우고 `then`을 미룬 뒤 false.
+    /// 서버에 세션이나 책을 만들기 전에 부른다. 동의하지 않고 닫으면 아무것도 남지 않는다.
+    private let beforeCapture: @MainActor (@escaping @MainActor () -> Void) -> Bool
+    /// 아직 약관을 받지 않은 게스트인지. 열린 세션으로 저절로 가지 않는다(시트가 앱을 켤 때마다 뜨지 않게).
+    private let needsAgreement: @MainActor () -> Bool
 
     /// 서재의 책과 문장을 읽는 곳(ADR 0038). 앱 루트가 만든 하나를 받는다.
     private let store: DataStore
@@ -70,11 +75,15 @@ final class LibraryModel {
         openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        beforeCapture: @escaping @MainActor (@escaping @MainActor () -> Void) -> Bool = { _ in true },
+        needsAgreement: @escaping @MainActor () -> Bool = { false },
         store: DataStore
     ) {
         self.store = store
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
+        self.beforeCapture = beforeCapture
+        self.needsAgreement = needsAgreement
         self.libraryAPI = libraryAPI
         self.cache = cache
         self.userID = userID
@@ -169,7 +178,7 @@ final class LibraryModel {
             }
             // 열린 세션이 있으면 독서 중 화면으로 간다. 캐시(연결 실패)로는 가지 않는다(서버에서 이미 끝났을 수 있다).
             // 세션 화면이 이미 떠 있으면 `presentSession`이 무시한다.
-            if let openSession = fresh.openSession {
+            if let openSession = fresh.openSession, !needsAgreement() {
                 presentSession(.reading(sessionId: openSession.id))
             }
         case .failure(APIError.network):
@@ -266,6 +275,7 @@ final class LibraryModel {
     /// "독서 시작". 책이 하나도 없으면 책 추가 시트(시작 모드), 있으면 책 고르기 시트를 연다.
     func startReading() {
         guard canStartReading, let shelf else { return }
+        guard beforeCapture({ [weak self] in self?.startReading() }) else { return }
         startFailure = nil
         if shelf.readingBookTotal == 0, shelf.finishedBookCount == 0 {
             openBookAdd(mode: .addAndStart)
@@ -584,6 +594,7 @@ final class LibraryModel {
     /// 이미 열린 세션이 있으면(409) 그 세션으로 간다. 실패하면 버튼 아래 안내(`startReadingHint`).
     func startHeroBook() async {
         guard canStartReading, !isStartingHeroBook, let book = heroBook else { return }
+        guard beforeCapture({ [weak self] in Task { await self?.startHeroBook() } }) else { return }
         startFailure = nil
         isStartingHeroBook = true
         defer { isStartingHeroBook = false }

@@ -115,6 +115,8 @@ final class BookDetailModel {
     private let timeZone: TimeZone
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
+    /// 독서 시작 앞. 게스트면 로그인·약관 시트를 띄우고 `then`을 미룬 뒤 false. 서버에 세션을 만들기 전에 부른다.
+    private let beforeCapture: @MainActor (@escaping @MainActor () -> Void) -> Bool
 
     /// 독서 시작 요청 중(LIB-07).
     private var isStarting = false
@@ -144,6 +146,7 @@ final class BookDetailModel {
         timeZone: TimeZone = .current,
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
+        beforeCapture: @escaping @MainActor (@escaping @MainActor () -> Void) -> Bool = { _ in true },
         bookSearchAPI: (any BookSearchAPI)? = nil
     ) {
         self.editSearch = bookSearchAPI.map(BookSearchModel.init(api:))
@@ -158,6 +161,7 @@ final class BookDetailModel {
         self.timeZone = timeZone
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
+        self.beforeCapture = beforeCapture
         // 앞서 받은 책이 있으면 불러오는 중 없이 바로 그리고, 보인 뒤 문장과 함께 조용히 새로 받는다.
         if store.bookDetail(id: id) != nil { phase = .loaded }
     }
@@ -538,6 +542,7 @@ final class BookDetailModel {
     /// 책 고르기 없이 이 책으로 `POST /sessions`. 요청 중에는 다시 보내지 않는다(위험: 중복).
     func startReading() async {
         guard canStartReading else { return }
+        guard beforeCapture({ [weak self] in Task { await self?.startReading() } }) else { return }
         isStarting = true
         defer { isStarting = false }
         startReadingError = nil

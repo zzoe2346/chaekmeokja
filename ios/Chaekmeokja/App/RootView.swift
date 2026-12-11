@@ -26,7 +26,9 @@ struct RootView: View {
                             .interactiveDismissDisabled()
                     }
             case .main:
+                // 계정이 바뀌면(찍기 전 시트의 Apple 로그인) 탭 화면 모델을 새 계정으로 다시 만든다.
                 MainTabView()
+                    .id(appModel.tabsRevision)
             }
         }
         // 돌림표는 받은 설정의 기다림이 지나야 보인다. 설정이 없으면(옛 서버, 받기 전) 곧바로 보인다.
