@@ -42,6 +42,13 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
     /// 큰 숫자 뒤 "분 읽고". 24 Semibold.
     case wrapHeroUnit
 
+    /// 첫 화면 제목 "나의 인생문장을 모아요.". 28 Regular(`title`).
+    case heroTitle
+    /// 첫 화면 제목 안의 "인생문장". 28 Heavy(`title`). 한글 시스템 글꼴에서 가장 굵은 굵기다.
+    case heroEmphasis
+    /// 첫 화면 제목 아래 명문장. 17 Regular(`body`).
+    case heroBody
+
     public var font: Font {
         switch self {
         case .brandTitle: DSFont.serif(.semibold, size: 34, relativeTo: .largeTitle)
@@ -59,6 +66,9 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .wrapBarName: .caption.bold()
         case .wrapHero: .system(size: 76, weight: .heavy).monospacedDigit()
         case .wrapHeroUnit: .system(size: 24, weight: .semibold)
+        case .heroTitle: .title
+        case .heroEmphasis: .title.weight(.heavy)
+        case .heroBody: .body
         }
     }
 
@@ -80,6 +90,9 @@ public enum DSTextStyle: CaseIterable, Equatable, Sendable {
         case .wrapBarName: "결산 별"
         case .wrapHero: "결산 큰 숫자"
         case .wrapHeroUnit: "결산 큰 숫자 단위"
+        case .heroTitle: "첫 화면 제목"
+        case .heroEmphasis: "첫 화면 제목 강조"
+        case .heroBody: "첫 화면 문장"
         }
     }
 }

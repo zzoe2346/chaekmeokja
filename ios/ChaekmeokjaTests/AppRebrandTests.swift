@@ -56,7 +56,7 @@ struct AppRebrandTests {
     }
 
     @Test(
-        "SEO-200 V6 앱 Swift 소스(ios/Chaekmeokja, 주석 뺌)와 빌드된 앱 Info 사전의 문자열 → \"책먹자\" 0번 / 대조군: 같은 읽기로 SignInView의 \"AppLogo\"와 Info 사전의 \"LaunchLogo\"는 찾음"
+        "SEO-200 V6 앱 Swift 소스(ios/Chaekmeokja, 주석 뺌)와 빌드된 앱 Info 사전의 문자열 → \"책먹자\" 0번 / 대조군: 같은 읽기로 LaunchingView의 \"LaunchLogo\"와 Info 사전의 \"LaunchLogo\"는 찾음"
     )
     func swiftSourcesAndBuiltInfoHaveNoOldName() throws {
         var found: [String] = []
@@ -70,8 +70,8 @@ struct AppRebrandTests {
         }
         #expect(found.isEmpty, "\(found)")
         #expect(readFiles > 50)
-        let signIn = DSSource.code(try Self.read("Chaekmeokja/Features/SignIn/SignInView.swift"))
-        #expect(signIn.contains("\"AppLogo\""))
+        let launching = DSSource.code(try Self.read("Chaekmeokja/Features/Launch/LaunchingView.swift"))
+        #expect(launching.contains("\"LaunchLogo\""))
 
         var infoValues: [String] = []
         Self.collectStrings(in: Bundle.main.infoDictionary ?? [:], into: &infoValues)

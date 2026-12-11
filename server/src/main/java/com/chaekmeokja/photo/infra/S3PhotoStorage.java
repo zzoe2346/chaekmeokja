@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -119,6 +120,16 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
 			}
 			throw e;
 		}
+	}
+
+	@Override
+	public void put(String key, byte[] content, String contentType) {
+		client.putObject(PutObjectRequest.builder()
+			.bucket(properties.bucket())
+			.key(key)
+			.contentType(contentType)
+			.contentLength((long) content.length)
+			.build(), RequestBody.fromBytes(content));
 	}
 
 	@Override

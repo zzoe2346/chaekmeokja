@@ -44,6 +44,22 @@ public interface PageImageRepository extends JpaRepository<PageImage, Long> {
 			nativeQuery = true)
 	int markRankPending(long id, java.time.Instant now);
 
+	/**
+	 * 분석이 끝난 사진({@code ready}, 추천 {@code done})을 넣는다(온보딩 예시). 저장소 키는 {@link PageImage#storageKeyOf}로 부르는 쪽이
+	 * 넘긴다. 같은 사용자의 같은 키가 있으면 유일 인덱스 {@code ux_page_images_user_key}에 걸려 실패한다
+	 */
+	@Modifying
+	@Query(value = """
+			INSERT INTO page_images (public_id, user_id, session_id, shot_order, status, storage_key, content_type, byte_size,
+			                         idempotency_key, request_hash, uploaded_at, rank_status, created_at, updated_at)
+			VALUES (:publicId, :userId, :sessionId, :shotOrder, 'ready', :storageKey, :contentType, :byteSize,
+			        :idempotencyKey, :idempotencyKey, :now, 'done', :now, :now)
+			""", nativeQuery = true)
+	int insertReady(String publicId, long userId, long sessionId, int shotOrder, String storageKey, String contentType,
+			long byteSize, String idempotencyKey, java.time.Instant now);
+
+	Optional<PageImage> findByPublicId(String publicId);
+
 	/** 그 사진의 추천 상태 */
 	@Query(value = "SELECT rank_status FROM page_images WHERE id = :id", nativeQuery = true)
 	String rankStatus(long id);

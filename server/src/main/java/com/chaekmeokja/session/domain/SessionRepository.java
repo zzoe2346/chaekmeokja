@@ -79,6 +79,15 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
 			""", nativeQuery = true)
 	int insertIfNoneOpen(String publicId, Long userId, Long bookId, boolean scan, Instant now);
 
+	/** 이미 끝난 스캔 세션({@code reviewing})을 넣는다(온보딩 예시). 열린 세션이 아니라 열린 세션 하나 규칙에서 빠진다 */
+	@Modifying
+	@Query(value = """
+			INSERT INTO reading_sessions (public_id, user_id, book_id, scan, status, started_at, ended_at, ended_reason,
+			                              photo_count, created_at, updated_at)
+			VALUES (:publicId, :userId, :bookId, true, 'reviewing', :now, :now, 'user', :photoCount, :now, :now)
+			""", nativeQuery = true)
+	int insertEndedScan(String publicId, Long userId, Long bookId, int photoCount, Instant now);
+
 	/** 책 없는 세션(서랍)을 넣는다. 늘 스캔 세션이다. 열린 세션 하나 규칙에서 빠지므로 늘 들어간다 */
 	@Modifying
 	@Query(value = """

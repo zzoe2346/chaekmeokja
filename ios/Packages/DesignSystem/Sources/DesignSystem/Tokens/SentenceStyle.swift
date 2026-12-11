@@ -18,13 +18,9 @@ public enum SentenceStyle: Sendable {
         }
     }
 
-    /// 본명조 굵기. 굵게 쓰는 문장은 SemiBold(넣은 굵기 중 가장 굵음).
-    public var serif: DSFont.Serif {
-        switch self {
-        case .quoteHero, .sentence: .semibold
-        case .sentenceMuted, .body, .footnote: .regular
-        }
-    }
+    /// 본명조 굵기. 문장 본문은 모두 SemiBold(넣은 굵기 중 가장 굵음). Regular는 작은 화면에서 얇아 보여 쓰지 않는다.
+    /// 흐린 문장(`sentenceMuted`)은 굵기가 아니라 색으로 나눈다.
+    public var serif: DSFont.Serif { .semibold }
 
     /// 기본 글자 크기(Large)에서의 크기. `.title2` 22pt, `.body` 17pt.
     var baseSize: CGFloat {

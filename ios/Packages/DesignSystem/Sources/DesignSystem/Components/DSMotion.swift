@@ -278,3 +278,98 @@ public enum DSHaptic {
         return .impact(weight: weight, intensity: intensity)
     }
 }
+
+// MARK: - 코치마크 맥박
+
+extension DSMotion {
+    /// 코치마크가 비추는 자리의 테가 천천히 커졌다 줄어드는 한 번의 길이.
+    public static var pulse: Animation { .easeInOut(duration: 0.8) }
+}
+
+/// 코치마크가 비추는 자리의 테. 둥근 사각 테가 천천히 밖으로 커졌다 돌아온다. 동작 줄이기면 멈춘 테.
+/// 되풀이 움직임이라 이 파일에 둔다(ADR 0039).
+public struct DSPulseRing: View {
+    let cornerRadius: CGFloat
+    let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(cornerRadius: CGFloat, color: Color) {
+        self.cornerRadius = cornerRadius
+        self.color = color
+    }
+
+    public var body: some View {
+        if reduceMotion {
+            ring(0)
+        } else {
+            Color.clear.phaseAnimator([0.0, 1.0]) { _, phase in
+                ring(phase)
+            } animation: { _ in
+                DSMotion.pulse
+            }
+        }
+    }
+
+    private func ring(_ phase: Double) -> some View {
+        let outset = 2 + 4 * phase
+        return RoundedRectangle(cornerRadius: cornerRadius + outset)
+            .stroke(color.opacity(1 - 0.45 * phase), lineWidth: 3)
+            .padding(-outset)
+    }
+}
+
+// MARK: - 코치마크 손가락
+
+extension DSMotion {
+    /// 코치마크 손가락이 한 번 눌렀다 떼는 길이.
+    public static var tap: Animation { .easeInOut(duration: 0.55) }
+}
+
+/// 코치마크가 누를 자리를 가리키는 손가락. 손끝이 `point`에 닿고, 톡톡 누르는 움직임을 되풀이한다.
+/// 누를 때 손끝 둘레에 물결이 퍼진다. 동작 줄이기거나 가리키기만 할 때(`isTapping` false)는 그 자리에 멈춘 손가락.
+/// 되풀이 움직임이라 이 파일에 둔다(ADR 0039). 누름은 받지 않는다.
+public struct DSTapHint: View {
+    /// 손가락 그림 크기.
+    static let size: CGFloat = 44
+    /// SF Symbol 그림 안에서 손끝이 있는 자리(왼쪽 위에서 비율).
+    static let tip = CGPoint(x: 0.3, y: 0.08)
+
+    /// false면 누르지 않고 그 자리를 가리키기만 한다("이게 나누기예요").
+    let isTapping: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(isTapping: Bool = true) {
+        self.isTapping = isTapping
+    }
+
+    public var body: some View {
+        if reduceMotion || !isTapping {
+            hand(0)
+        } else {
+            Color.clear.phaseAnimator([0.0, 1.0]) { _, phase in
+                hand(phase)
+            } animation: { _ in
+                DSMotion.tap
+            }
+        }
+    }
+
+    /// 손끝 자리를 (0, 0)에 맞춘 손가락. 놓는 쪽은 `.position`이 아니라 `.offset`으로 손끝을 누를 자리에 둔다.
+    private func hand(_ phase: Double) -> some View {
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .stroke(DSColor.onCamera.opacity(0.9 * phase), lineWidth: 2)
+                .frame(width: 10 + 26 * phase, height: 10 + 26 * phase)
+                .offset(x: -(5 + 13 * phase), y: -(5 + 13 * phase))
+            Image(systemName: "hand.point.up.left.fill")
+                .font(.system(size: Self.size))
+                .foregroundStyle(DSColor.onCamera)
+                .shadow(color: DSColor.camera.opacity(0.35), radius: 4, y: 2)
+                .scaleEffect(1 - 0.12 * phase, anchor: UnitPoint(x: Self.tip.x, y: Self.tip.y))
+                .offset(x: -Self.size * Self.tip.x, y: -Self.size * Self.tip.y + 6 * (1 - phase))
+        }
+        .frame(width: 0, height: 0, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

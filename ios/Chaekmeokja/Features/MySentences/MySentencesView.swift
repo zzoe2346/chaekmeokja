@@ -232,6 +232,7 @@ private struct MySentencesContent: View {
             topIcon("list.bullet", label: String(localized: .mySentencesCollectionTitle)) {
                 openCollection()
             }
+            .tipAnchor(.shortsList)
         }
         .padding(.horizontal, DSSpacing.s4)
     }

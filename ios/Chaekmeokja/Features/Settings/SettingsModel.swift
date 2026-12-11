@@ -54,6 +54,10 @@ final class SettingsModel {
     /// app-config `reviewTimeStepMinutes`. 없으면 1분 단위(코드에 정책 숫자를 두지 않는다).
     private let reviewTimeStepMinutes: Int?
     private let logout: @MainActor () async -> LogoutResult
+    /// 안내 다시 보기(처음 한 번 안내를 되살린다).
+    private let replayTips: @MainActor () -> Void
+    /// 확인 안내(안내 다시 보기). 실패는 `banner`.
+    private(set) var notice: String?
     /// 기기에 메일 계정이 있는지. 테스트는 가짜 답을 넣는다.
     private let canSendMail: @MainActor () -> Bool
     private let pasteboard: UIPasteboard
@@ -74,10 +78,12 @@ final class SettingsModel {
         registerPush: @escaping @MainActor () -> Void = {},
         reviewTimeStepMinutes: Int? = nil,
         logout: @escaping @MainActor () async -> LogoutResult = { .done },
+        replayTips: @escaping @MainActor () -> Void = {},
         canSendMail: @escaping @MainActor () -> Bool = { MFMailComposeViewController.canSendMail() },
         pasteboard: UIPasteboard = .general
     ) {
         self.logout = logout
+        self.replayTips = replayTips
         self.canSendMail = canSendMail
         self.pasteboard = pasteboard
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
@@ -104,6 +110,19 @@ final class SettingsModel {
         let provider = providers.first ?? "apple"
         let name = provider == "apple" ? "Apple" : provider
         return String(localized: .settingsProvider(name))
+    }
+
+    /// 게스트(이은 로그인 공급자 없음). 계정 칸이 "게스트로 쓰는 중"과 데이터가 이 폰에만 있다는 주의를 보인다.
+    var isGuest: Bool { phase == .loaded && providers.isEmpty }
+
+    func dismissNotice() {
+        notice = nil
+    }
+
+    /// 도움말 "안내 다시 보기".
+    func replayGuides() {
+        replayTips()
+        notice = String(localized: .settingsReplayTipsDone)
     }
 
     var versionText: String {

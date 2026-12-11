@@ -7,7 +7,7 @@ import java.util.OptionalLong;
 
 /**
  * 사진 원본을 두는 객체 저장소(S3 호환, ADR 0018). 서명만 하는 {@link #presignPut}은 저장소를 부르지 않는다.
- * {@link #size}와 {@link #delete}는 저장소를 부르므로 DB 트랜잭션 밖에서 부른다.
+ * {@link #size}·{@link #put}·{@link #delete}는 저장소를 부르므로 DB 트랜잭션 밖에서 부른다.
  */
 public interface PhotoStorage {
 
@@ -23,6 +23,9 @@ public interface PhotoStorage {
 
 	/** 올라간 파일의 크기. 없으면 빈 값 */
 	OptionalLong size(String key);
+
+	/** 서버가 가진 파일을 이 키로 올린다(온보딩 예시 사진). 같은 키가 있으면 덮어쓴다 */
+	void put(String key, byte[] content, String contentType);
 
 	/** 지운다. 없는 키여도 성공이다 */
 	void delete(String key);

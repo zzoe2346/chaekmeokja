@@ -73,6 +73,8 @@ public struct SelectRow: View {
     let style: SentenceStyle
     let onToggle: (@MainActor () -> Void)?
     let onCut: @MainActor (Int) -> Void
+    /// 첫 나누기 캡슐의 자리(전역 좌표)를 알린다. 코치마크가 가리킨다. 고른 묶음에서만 부른다.
+    let onFirstCutFrame: (@MainActor (CGRect) -> Void)?
 
     /// `onToggle`이 `nil`이면 행이 누르기를 받지 않는다(메뉴 라벨처럼 바깥이 받을 때).
     public init(
@@ -81,7 +83,8 @@ public struct SelectRow: View {
         copy: Copy,
         style: SentenceStyle = .body,
         onToggle: (@MainActor () -> Void)?,
-        onCut: @escaping @MainActor (Int) -> Void = { _ in }
+        onCut: @escaping @MainActor (Int) -> Void = { _ in },
+        onFirstCutFrame: (@MainActor (CGRect) -> Void)? = nil
     ) {
         self.sentences = sentences
         self.isSelected = isSelected
@@ -89,6 +92,7 @@ public struct SelectRow: View {
         self.style = style
         self.onToggle = onToggle
         self.onCut = onCut
+        self.onFirstCutFrame = onFirstCutFrame
     }
 
     /// VoiceOver가 읽는 문구.
@@ -228,6 +232,11 @@ public struct SelectRow: View {
                 .buttonStyle(.plain)
                 if offset < parts.cuts.count {
                     cutGap(parts.cuts[offset])
+                        .onGeometryChange(for: CGRect.self) {
+                            $0.frame(in: .global)
+                        } action: { frame in
+                            if offset == 0, isSelected { onFirstCutFrame?(frame) }
+                        }
                 }
             }
         }

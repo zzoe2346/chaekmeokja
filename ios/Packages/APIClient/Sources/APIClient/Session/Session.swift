@@ -26,10 +26,17 @@ public protocol AuthAPI: Sendable {
     /// - Parameter name: 영문 소문자, 숫자, `-`, 1~40자. 같은 이름이면 같은 계정이다.
     /// - Throws: `APIError`. 서버에서 꺼져 있으면 404.
     func login(dev name: String) async throws
+    /// 게스트로 시작(`POST /auth/guest`). 새 계정을 만들고 받은 토큰을 저장한다.
+    func loginAsGuest() async throws
     func logout() async
 }
 
 extension AuthAPI {
+    /// 게스트 시작을 쓰지 않는 구현(테스트 가짜 등)의 기본값.
+    public func loginAsGuest() async throws {
+        throw APIError.unexpected(status: 404)
+    }
+
     /// 개발용 로그인을 쓰지 않는 구현(테스트 가짜 등)의 기본값.
     public func login(dev name: String) async throws {
         throw APIError.unexpected(status: 404)
@@ -54,6 +61,27 @@ extension APIService: AuthAPI {
 
     public func login(dev name: String) async throws {
         try await login(provider: "dev", body: .init(token: name))
+    }
+
+    public func loginAsGuest() async throws {
+        let output: Operations.authGuest.Output
+        do {
+            output = try await client.authGuest()
+        } catch {
+            throw APIError.from(error)
+        }
+        switch output {
+        case .ok(let ok):
+            guard case .json(let body) = ok.body else {
+                throw APIError.unexpected(status: 200)
+            }
+            tokenStore.save(Tokens(accessToken: body.accessToken, refreshToken: body.refreshToken))
+        case .default(let statusCode, let response):
+            guard case .json(let body) = response.body else {
+                throw APIError.unexpected(status: statusCode)
+            }
+            throw APIError.from(statusCode: statusCode, body: body)
+        }
     }
 
     private func login(provider: String, body: Components.Schemas.LoginRequest) async throws {

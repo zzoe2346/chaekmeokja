@@ -55,7 +55,7 @@ struct SecondaryDataRetryTests {
         await control.model.onAppear()
 
         #expect(!control.model.showsHighlightsFailure)
-        #expect(control.model.emptyHintText == "읽다가 표시한 페이지를 찍으면 문장이 여기에 모여요")
+        #expect(control.model.emptyHintText == "읽다가 마음에 든 쪽을 찍으면 문장이 여기에 모여요")
     }
 
     @Test("SES-03 V80 세션은 받고 책 제목만 실패 → 앱이 앞으로 오면 책 제목을 다시 받음")

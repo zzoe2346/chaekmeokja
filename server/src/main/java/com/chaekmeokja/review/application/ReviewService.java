@@ -25,6 +25,7 @@ import com.chaekmeokja.highlight.NewHighlight;
 import com.chaekmeokja.highlight.SavedHighlight;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
+import com.chaekmeokja.review.NewPageSentence;
 import com.chaekmeokja.review.ReviewCompleted;
 import com.chaekmeokja.review.Reviews;
 import com.chaekmeokja.review.domain.ConfirmRules;
@@ -407,6 +408,16 @@ public class ReviewService implements Reviews {
 		return alive.stream()
 			.filter(p -> drafted.contains(p.id()))
 			.collect(Collectors.groupingBy(PhotoRef::sessionId, Collectors.summingInt(p -> 1)));
+	}
+
+	@Override
+	@Transactional
+	public void addSentences(long imageId, List<NewPageSentence> sentences) {
+		Instant now = clock.instant();
+		for (NewPageSentence s : sentences) {
+			pageSentences.insert(imageId, s.idx(), s.text(), s.bboxJson(), s.llmRank(), s.llmPromptVersion(), s.markType(),
+					s.markGroup(), s.markDetectedBy(), now);
+		}
 	}
 
 	/** 같은 키로 다시 온 완료가 같은 요청인지 가리는 지문: 세션 공개 ID의 해시 */

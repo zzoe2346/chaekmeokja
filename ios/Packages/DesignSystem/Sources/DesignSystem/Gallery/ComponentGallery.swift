@@ -48,7 +48,7 @@
             static let blurry = WarningCard.Copy(
                 title: "흐리게 찍혔어요", message: "다시 찍을까요?", primaryTitle: "다시 찍기", secondaryTitles: [.useAsIs: "그대로 쓰기"])
             static let unreadable = WarningCard.Copy(
-                title: "글자를 잘 읽지 못했어요", message: "사진이 흐려서 표시한 문장을 찾지 못했어요. 어떻게 할까요?",
+                title: "글자를 잘 읽지 못했어요", message: "사진이 흐려서 문장을 읽지 못했어요. 어떻게 할까요?",
                 primaryTitle: "다시 찍기", secondaryTitles: [.typeManually: "직접 입력하기", .skip: "건너뛰기"])
             static let showAll = "모두 보기"
             static let disclosure = DSDisclosureRow.Copy(expanded: "펼침", collapsed: "접힘")
@@ -591,6 +591,32 @@
                         Cell("서재") { DSTabTitleText(title: "서재") },
                         Cell("내 문장") { DSTabTitleText(title: "내 문장") },
                         Cell("해보기") { DSTabTitleText(title: "해보기") },
+                    ]
+                ),
+                Section(
+                    component: "DSCoachMark",
+                    cells: [
+                        Cell("안내 카드") {
+                            DSCoachTip(
+                                step: "1 / 6", title: "밑줄 친 문장을 찾아 두었어요",
+                                message: "표시한 문장은 미리 골라져 있어요. 카드를 눌러 보세요.", skipTitle: "건너뛰기"
+                            ) { EmptyView() }
+                        },
+                        Cell("버튼 있는 카드") {
+                            DSCoachTip(
+                                title: "바로 찍을 땐 여기서", message: "독서를 시작하지 않아도 좋은 문장이 있는 쪽을 바로 찍을 수 있어요.",
+                                skipTitle: "건너뛰기"
+                            ) {
+                                Button("알겠어요") {}.dsPrimary()
+                            }
+                        },
+                        Cell("비춘 자리") {
+                            DSCoachMark(hole: nil) { DSCoachTip(title: "가운데 카드") { EmptyView() } }
+                                .frame(height: 200)
+                        },
+                        Cell("넘기기 화살표") {
+                            DSSwipeUpArrow()
+                        },
                     ]
                 ),
                 Section(

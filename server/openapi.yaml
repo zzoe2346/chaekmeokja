@@ -24,6 +24,25 @@ paths:
       security: []
       tags:
       - app-config-controller
+  /auth/guest:
+    post:
+      operationId: authGuest
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security: []
+      tags:
+      - auth-controller
   /auth/logout:
     post:
       operationId: authLogout
@@ -650,6 +669,26 @@ paths:
       - bearerAuth: []
       tags:
       - me-controller
+  /onboarding/sample-book:
+    post:
+      operationId: onboardingSampleBook
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SampleBookResponse"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "에러. 분기는 code로, message는 화면에 그대로 띄운다"
+      security:
+      - bearerAuth: []
+      tags:
+      - onboarding-controller
   /photos/{photoId}:
     patch:
       operationId: photoChangePageNumber
@@ -2479,6 +2518,19 @@ components:
       - end
       - start
       - text
+    SampleBookResponse:
+      type: object
+      properties:
+        bookId:
+          type: string
+        photoId:
+          type: string
+        sessionId:
+          type: string
+      required:
+      - bookId
+      - photoId
+      - sessionId
     SentencesView:
       type: object
       properties:

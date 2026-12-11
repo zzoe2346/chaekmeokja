@@ -56,6 +56,8 @@
         case openSourceLicenses
         /// 시작 중
         case launching
+        /// 온보딩 소개 영상(영상 파일이 없으면 6초 자리 화면)
+        case introVideo
 
         /// 실행 인자에서 `-screen <case>`를 읽는다. 없거나 모르는 이름이면 nil.
         init?(arguments: [String]) {

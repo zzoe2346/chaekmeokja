@@ -117,29 +117,10 @@ private struct SettingsContent: View {
             // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다.
             .tint(DSColor.brand)
 
-            Section(String(localized: .settingsAccount)) {
-                VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                    Text(model.providerText)
-                    if let email = model.emailMasked {
-                        Text(email).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
-                    }
-                }
-                Button(String(localized: .settingsLogout)) { model.requestLogout() }
-                    .foregroundStyle(DSColor.ink)
-                    .alert(
-                        String(localized: .settingsLogoutConfirmTitle),
-                        isPresented: Binding(
-                            get: { model.isLogoutConfirmPresented },
-                            set: { if !$0 { model.cancelLogout() } }
-                        )
-                    ) {
-                        Button(String(localized: .settingsCancel), role: .cancel) { model.cancelLogout() }
-                        Button(String(localized: .settingsLogout), role: .destructive) {
-                            Task { await model.confirmLogout() }
-                        }
-                    } message: {
-                        Text(.settingsLogoutFooter)
-                    }
+            if model.isGuest {
+                guestAccountSection
+            } else {
+                accountSection
             }
 
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다.
@@ -161,16 +142,16 @@ private struct SettingsContent: View {
                             }
                         }
                     }
+                    // 처음 한 번 안내(코치마크)를 되살린다.
+                    Button(String(localized: .settingsReplayTips)) { model.replayGuides() }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지.
                     NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
                 }
                 .foregroundStyle(DSColor.ink)
             }
 
-            // 계정 삭제는 표준 줄 하나. 버전은 줄이 아닌 바닥글로 둔다.
+            // 버전은 줄이 아닌 바닥글로 둔다.
             Section {
-                Button(String(localized: .settingsDeleteAccount), role: .destructive) { openRoute(.accountDelete) }
-                    .frame(maxWidth: .infinity)
             } footer: {
                 Text(model.versionText)
                     .frame(maxWidth: .infinity)
@@ -215,6 +196,52 @@ private struct SettingsContent: View {
         // 실패 안내는 다른 화면과 같은 가운데 캡슐(`.dsNotice`)이다.
         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
         .dsNotice(model.banner, tone: .failure) { model.dismissBanner() }
+        .dsNotice(model.notice) { model.dismissNotice() }
+    }
+
+    /// 게스트 계정 칸. 게스트로 쓰는 중, 내 데이터 모두 지우기. 아래 글은 데이터가 이 폰에만 있다는 주의.
+    private var guestAccountSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(.settingsGuestTitle)
+                Text(.settingsGuestCaption).dsTextStyle(.note).foregroundStyle(DSColor.inkSecondary)
+            }
+            .padding(.vertical, DSSpacing.s1)
+            Button(String(localized: .settingsDeleteMyData), role: .destructive) { openRoute(.accountDelete) }
+        } header: {
+            Text(.settingsAccount)
+        } footer: {
+            Text(.settingsGuestFooter)
+        }
+    }
+
+    /// 로그인한 계정 칸. 로그인 공급자와 이메일, 로그아웃, 계정 지우기.
+    private var accountSection: some View {
+        Section(String(localized: .settingsAccount)) {
+            VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                Text(model.providerText)
+                if let email = model.emailMasked {
+                    Text(email).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+                }
+            }
+            Button(String(localized: .settingsLogout)) { model.requestLogout() }
+                .foregroundStyle(DSColor.ink)
+                .alert(
+                    String(localized: .settingsLogoutConfirmTitle),
+                    isPresented: Binding(
+                        get: { model.isLogoutConfirmPresented },
+                        set: { if !$0 { model.cancelLogout() } }
+                    )
+                ) {
+                    Button(String(localized: .settingsCancel), role: .cancel) { model.cancelLogout() }
+                    Button(String(localized: .settingsLogout), role: .destructive) {
+                        Task { await model.confirmLogout() }
+                    }
+                } message: {
+                    Text(.settingsLogoutFooter)
+                }
+            Button(String(localized: .settingsDeleteAccount), role: .destructive) { openRoute(.accountDelete) }
+        }
     }
 }
 

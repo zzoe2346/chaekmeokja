@@ -21,6 +21,14 @@ public interface Books {
 	BookRef startReading(long userId, String bookPublicId, Instant at);
 
 	/**
+	 * 온보딩 예시 책. 같은 책(제목·저자 비교용 키)이 있으면 그 책을, 없으면 읽는 중인 새 책을 넣는다(표지·ISBN·출판사 없음). 어느 쪽이든
+	 * 책 행을 잠가({@code FOR UPDATE}) 같은 책의 삭제와 줄을 선다. 값은 부르는 쪽이 정한 깨끗한 값이라 검사하지 않는다.
+	 *
+	 * @throws com.chaekmeokja.common.error.BusinessException 넣거나 찾은 뒤 그 책이 그사이 지워졌으면 404 NOT_FOUND
+	 */
+	BookRef findOrAdd(long userId, String title, String author);
+
+	/**
 	 * 책 행을 잠그고({@code FOR UPDATE}) 읽는다. 아무것도 바꾸지 않는다. 서랍의 세션에 책을 붙일 때, 같은 책의 삭제와 줄을 서게 한다.
 	 *
 	 * @throws com.chaekmeokja.common.error.BusinessException 없거나 남의 책이면 404 NOT_FOUND

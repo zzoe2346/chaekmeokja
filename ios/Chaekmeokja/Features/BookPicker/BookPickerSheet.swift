@@ -6,6 +6,9 @@ import SwiftUI
 struct BookPickerSheet: View {
     @State var model: BookPickerModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var appModel
+    /// 이 시트에서 책 더하기 안내를 닫았다(기기 저장소는 관찰되지 않는다).
+    @State private var addTipClosed = false
 
     var body: some View {
         // "새 책 추가"는 이 시트 안 스택에 책 추가를 쌓는다. 시트를 닫고 새 시트를 띄우지 않는다.
@@ -24,7 +27,7 @@ struct BookPickerSheet: View {
                         }
                     }
                 }
-                if let book = model.lastReadBook {
+                if let book = model.lastReadBook, book.id != sampleBookId {
                     Section {
                         row(book)
                     }
@@ -52,13 +55,13 @@ struct BookPickerSheet: View {
                         .buttonStyle(.plain)
                     }
                 }
-                if !model.readingBooks.isEmpty {
+                if !readingBooks.isEmpty {
                     Section {
                         DSCardTitle(String(localized: .bookPickerSectionReading))
-                        ForEach(model.readingBooks, id: \.id) { book in
+                        ForEach(readingBooks, id: \.id) { book in
                             row(book)
                                 .task {
-                                    if book.id == model.readingBooks.last?.id { await model.loadMoreReading() }
+                                    if book.id == readingBooks.last?.id { await model.loadMoreReading() }
                                 }
                         }
                         // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표.
@@ -122,7 +125,65 @@ struct BookPickerSheet: View {
                 }
             }
         }
+        .overlay { addTip }
         .task { await model.onAppear() }
+    }
+
+    /// 온보딩 예시 책. 체험용이라 고를 책으로 보이지 않는다(예시 책으로 독서를 시작하지 않게).
+    private var sampleBookId: String? { appModel.onboardingStore.sampleBookId }
+
+    private var readingBooks: [Book] { model.readingBooks.filter { $0.id != sampleBookId } }
+
+    // MARK: 책 더하기 안내
+
+    /// 읽는 책이 예시 책뿐이면 처음 한 번 오른쪽 위 책 더하기 버튼을 비춘다(온보딩).
+    private var showsAddTip: Bool {
+        guard !addTipClosed, model.path.isEmpty, model.hasAddBookRow,
+            let sampleId = appModel.onboardingStore.sampleBookId,
+            !appModel.onboardingStore.hasSeen(.bookAdd)
+        else { return false }
+        let ids = model.readingBooks.map(\.id) + [model.lastReadBook?.id].compactMap { $0 }
+        return !ids.isEmpty && ids.allSatisfy { $0 == sampleId }
+    }
+
+    /// 바 버튼은 시스템이 그려 전역 자리를 믿을 수 없다. 서재 + 안내처럼 시트 오른쪽 위에서 떨어진 거리로 비춘다.
+    @ViewBuilder
+    private var addTip: some View {
+        if showsAddTip {
+            GeometryReader { proxy in
+                let frame = proxy.frame(in: .global)
+                let size = Self.barButtonSize
+                let button = CGRect(
+                    x: frame.maxX - Self.barButtonTrailing - size, y: frame.minY + Self.barButtonTop,
+                    width: size, height: size)
+                DSCoachMark(
+                    hole: button.insetBy(dx: -2, dy: -2), cornerRadius: size / 2 + 2, holeMode: .intercept,
+                    onHoleTap: { closeAddTip(add: true) },
+                    tapPoint: CGPoint(x: button.midX, y: button.midY)
+                ) {
+                    DSCoachTip(
+                        title: String(localized: .tipBookAddTitle), message: String(localized: .tipBookAddBody),
+                        skipTitle: String(localized: .coachSkip), onSkip: { closeAddTip(add: false) }
+                    ) {
+                        Button(String(localized: .tipBookAddButton)) { closeAddTip(add: true) }
+                            .dsPrimary()
+                    }
+                }
+            }
+            .ignoresSafeArea()
+            .transition(DSTransition.fade)
+        }
+    }
+
+    /// 시트 바의 오른쪽 위 원 버튼 지름과 시트 오른쪽·위에서 떨어진 거리(iOS 26 시트).
+    static let barButtonSize: CGFloat = 44
+    static let barButtonTrailing: CGFloat = 16
+    static let barButtonTop: CGFloat = 16
+
+    private func closeAddTip(add: Bool) {
+        appModel.onboardingStore.markSeen(.bookAdd)
+        DSMotion.perform { addTipClosed = true }
+        if add { model.addNewBook() }
     }
 
     private func row(_ book: Book) -> some View {

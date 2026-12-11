@@ -15,7 +15,7 @@ final class AppModel {
     /// 시작 실패 화면 본문. 연결 실패면 "인터넷에 연결되어 있지 않아요", 그 밖은 "잠시 뒤에 다시 해 주세요".
     var launchFailedMessage: String { isLaunchFailedOffline ? ErrorText.offline : ErrorText.retryLater }
     /// 떠 있는 독서 세션 화면(서재 위 전체 화면). 띄우는 곳은 `presentSession(_:)` 하나다.
-    private(set) var presentedSession: SessionRoute?
+    var presentedSession: SessionRoute?
     /// 세션 화면을 닫으며 탭 화면 아래 토스트로 띄울 문구("독서를 찾지 못했어요", "서랍에 넣었어요"). 토스트가 닫히면 지운다.
     private(set) var libraryNotice: String?
     /// 안내 캡슐의 아이콘. 서랍에 넣었으면 서랍, 그 밖은 없음.
@@ -26,9 +26,9 @@ final class AppModel {
     private(set) var pendingReviewCard: ReviewCardRoute?
     var selectedTab: MainTab = .home
     /// 지금 쓰는 설정(받은 값, 받지 못했으면 기기에 둔 값).
-    private(set) var config: AppConfig?
+    var config: AppConfig?
     /// 로그인한 사용자 ID(`GET /me`, 연결이 없으면 기기에 둔 값). 서재 캐시 이름에 쓴다.
-    private(set) var userID: String? {
+    var userID: String? {
         didSet { userDidChange() }
     }
     /// 이 사용자의 사진 업로드 큐. 화면은 보기만 한다. 사진 폴더가 없으면(테스트) nil.
@@ -37,17 +37,17 @@ final class AppModel {
     /// `start()`가 도는 중이면 true. 겹친 호출은 무시한다.
     private var isStarting = false
     /// 로그인이나 로그아웃이 도는 중이면 true. 하나가 도는 동안 다른 것은 무시한다.
-    private var isAuthenticating = false
+    var isAuthenticating = false
 
     private let appVersion: String
-    private let tokenStore: any TokenStore
-    private let appConfigAPI: any AppConfigAPI
+    let tokenStore: any TokenStore
+    let appConfigAPI: any AppConfigAPI
     /// 시작 요청 제한 시간(`LaunchTimeout`)을 재는 시계. 테스트는 손으로 미는 시계를 넣는다.
     private let launchClock: any Clock<Duration>
     let meAPI: any MeAPI
-    private let configStore: AppConfigStore
+    let configStore: AppConfigStore
     let urlOpener: any URLOpening
-    private let agreementAPI: any AgreementAPI
+    let agreementAPI: any AgreementAPI
     let libraryCache: LibraryCache
     let libraryAPI: any LibraryAPI
     let booksAPI: any BooksAPI
@@ -91,10 +91,33 @@ final class AppModel {
     let photosAPI: any PhotosAPI
     /// 푸시 토큰 등록. ③·⑤가 `registerIfAuthorized()`를 부른다.
     let pushRegistrar: PushRegistrar
-    private let authAPI: any AuthAPI
-    private let appleSignIn: AppleSignIn
+    let authAPI: any AuthAPI
+    let appleSignIn: AppleSignIn
     /// 알림 권한 자리. 설정 화면이 묻는다.
     let notificationAuthorizer: any NotificationAuthorizing
+    /// 예시 책 만들기(온보딩).
+    let onboardingAPI: any OnboardingAPI
+    /// 온보딩·처음 한 번 안내를 적어 두는 곳.
+    let onboardingStore: OnboardingStore
+
+    // MARK: 온보딩 상태
+
+    /// 지금 계정이 게스트(이은 로그인 공급자 없음)인지. `GET /me`의 providers로 정한다.
+    var isGuest = false
+    /// 게스트가 처음 찍기 전에 보는 약관 시트.
+    var isCaptureAgreementPresented = false
+    /// 약관에 동의하면 열 찍기(스캔, 독서 시작). 시트가 닫힌 뒤 부른다.
+    @ObservationIgnored var afterCaptureAgreement: (@MainActor () -> Void)?
+    /// 찍는 영상 화면(온보딩 Video 보드). 값은 영상 뒤 열 예시 책 세션. 빈 문자열이면 예시 책 없이 영상만.
+    var introSessionId: String?
+    /// 코치마크 5단계를 띄울 되짚어 보기 세션(예시 책).
+    var coachSessionId: String?
+    /// 지금 띄운 되짚어 보기 코치마크. 화면이 다시 그려져도 단계가 이어지게 여기 둔다.
+    @ObservationIgnored var activeReviewCoach: ReviewCoach?
+    /// 탭 첫 방문 안내의 자리와 단계.
+    let tabTips = TabTips()
+    /// 온보딩(영상, 예시 책 되짚어 보기)이 아직 남았는지. 홈 스캔 안내는 그 뒤에 뜬다.
+    var isOnboardingPending: Bool { introSessionId != nil || coachSessionId != nil }
 
     init(
         appVersion: String,
@@ -121,6 +144,8 @@ final class AppModel {
         photosAPI: any PhotosAPI = NoPhotosAPI(),
         imageFetcher: any ImageDataFetching = EphemeralImageFetcher(),
         notificationAuthorizer: any NotificationAuthorizing = NoNotificationAuthorizer(),
+        onboardingAPI: any OnboardingAPI = NoOnboardingAPI(),
+        onboardingStore: OnboardingStore = OnboardingStore(defaults: .standard),
         remoteRegisterer: any RemoteNotificationRegistering = NoRemoteNotificationRegisterer(),
         devicesAPI: any DevicesAPI = NoDevicesAPI(),
         deviceIdentity: DeviceIdentity = DeviceIdentity(),
@@ -193,6 +218,8 @@ final class AppModel {
         self.authAPI = authAPI
         self.appleSignIn = appleSignIn
         self.notificationAuthorizer = notificationAuthorizer
+        self.onboardingAPI = onboardingAPI
+        self.onboardingStore = onboardingStore
     }
 
     /// 앱을 열 때와 "다시 해 보기"에 부른다.
@@ -224,6 +251,7 @@ final class AppModel {
             return
         }
         await routeSignedIn(config: config)
+        resumeOnboardingIfNeeded()
     }
 
     /// S01 "Apple로 계속하기". 로그인한 뒤 약관 확인 또는 탭으로 간다.
@@ -413,6 +441,11 @@ final class AppModel {
     ///   - keepsCameraSetup: 화면이 카메라 설정을 바꾸지 않게 한다(카메라 없는 시뮬레이터).
     func openScan(camera: any CameraAccess = SystemCameraAccess(), keepsCameraSetup: Bool = false) {
         guard scan == nil, presentedSession == nil, state == .main else { return }
+        guard
+            requireAgreementBeforeCapture(then: { [weak self] in
+                self?.openScan(camera: camera, keepsCameraSetup: keepsCameraSetup)
+            })
+        else { return }
         scan = ScanModel(
             makeCapture: { [unowned self] scan in
                 CaptureModel(
@@ -531,6 +564,8 @@ final class AppModel {
     enum Cover: Identifiable, Equatable {
         case scan(ScanModel)
         case session(SessionRoute)
+        /// 온보딩 찍는 영상. 끝나면 같은 전체 화면 안에서 예시 책 되짚어 보기로 바뀐다.
+        case intro
 
         /// 늘 같은 값이라 안의 내용이 바뀌어도 전체 화면은 그대로 있다.
         var id: String { "cover" }
@@ -539,6 +574,7 @@ final class AppModel {
             switch (lhs, rhs) {
             case (.scan(let a), .scan(let b)): a === b
             case (.session(let a), .session(let b)): a == b
+            case (.intro, .intro): true
             default: false
             }
         }
@@ -548,12 +584,19 @@ final class AppModel {
     var cover: Cover? {
         if let presentedSession { return .session(presentedSession) }
         if let scan { return .scan(scan) }
+        if introSessionId != nil { return .intro }
         return nil
     }
 
     /// 세션 화면을 띄운다. 이미 떠 있으면 무시한다.
     func presentSession(_ route: SessionRoute) {
         guard presentedSession == nil else { return }
+        // 독서는 사진을 찍는다. 게스트가 아직 약관에 동의하지 않았으면 먼저 받는다.
+        if case .reading = route,
+            !requireAgreementBeforeCapture(then: { [weak self] in self?.presentSession(route) })
+        {
+            return
+        }
         presentedSession = route
     }
 
@@ -571,6 +614,7 @@ final class AppModel {
     /// 세션 화면을 닫고, 문구가 있으면 서재에 띄운다.
     func closeSession(notice: String?, systemImage: String? = nil) {
         presentedSession = nil
+        coachSessionId = nil
         libraryNotice = notice
         libraryNoticeImage = notice == nil ? nil : systemImage
     }
@@ -681,7 +725,7 @@ final class AppModel {
     }
 
     /// 로그아웃 때 기기에서 지우는 것.
-    private func clearSignedInData() {
+    func clearSignedInData() {
         pendingReviewCard = nil
         reviewCard = nil
         configStore.clearConfirmedAgreements()
@@ -691,10 +735,16 @@ final class AppModel {
         photoLoader.clear()
         dataStore.clear()
         drawer.clear()
+        isGuest = false
+        onboardingStore.isGuest = false
+        isCaptureAgreementPresented = false
+        afterCaptureAgreement = nil
+        introSessionId = nil
+        coachSessionId = nil
     }
 
     /// 로그인한 사용자를 약관 확인 또는 탭으로 보낸다.
-    private func routeSignedIn(config: AppConfig) async {
+    func routeSignedIn(config: AppConfig) async {
         do {
             let me = try await LaunchTimeout.run(clock: launchClock) { [meAPI] in
                 try await meAPI.me()
@@ -706,19 +756,23 @@ final class AppModel {
                 dataStore.clear()
             }
             userID = me.id
+            isGuest = me.providers.isEmpty
+            onboardingStore.isGuest = isGuest
             configStore.saveUserID(me.id)
             if let agreements = me.agreements {
                 configStore.saveConfirmedAgreements(agreements)
             } else {
                 configStore.clearConfirmedAgreements()
             }
-            enter(me.agreements == config.agreements ? .main : .agreement)
+            // 게스트는 약관을 처음 찍기 직전에 받는다(`requireAgreementBeforeCapture`).
+            enter(isGuest || me.agreements == config.agreements ? .main : .agreement)
         } catch APIError.loggedOut {
             state = .signIn
         } catch APIError.network {
             // 이미 지금 버전을 확인한 사용자만 오프라인 서재로 간다.
             userID = configStore.loadUserID()
-            if configStore.loadConfirmedAgreements() == config.agreements {
+            isGuest = onboardingStore.isGuest
+            if isGuest || configStore.loadConfirmedAgreements() == config.agreements {
                 enter(.main)
             } else {
                 isLaunchFailedOffline = true
@@ -739,7 +793,7 @@ final class AppModel {
         state = .launchFailed
     }
 
-    private func enter(_ next: AppState) {
+    func enter(_ next: AppState) {
         // `GET /me`를 기다리는 동안 로그아웃됐으면 덮지 않는다.
         guard tokenStore.load() != nil else {
             state = .signIn
@@ -780,6 +834,13 @@ struct NoLibraryAPI: LibraryAPI {
     }
 }
 
+/// 예시 책 API가 없는 자리(미리 보기, 다른 테스트).
+struct NoOnboardingAPI: OnboardingAPI {
+    func sampleBook() async throws -> SampleBook {
+        throw APIError.unexpected(status: 0)
+    }
+}
+
 /// 로그인 API가 없는 자리(미리 보기, 시작 분기만 보는 테스트).
 struct NoAuthAPI: AuthAPI {
     func login(apple credential: AppleCredential) async throws {
@@ -801,7 +862,11 @@ extension AppModel {
             notificationAuthorizer: notificationAuthorizer,
             registerPush: { [pushRegistrar] in pushRegistrar.registerAfterPermission() },
             reviewTimeStepMinutes: config?.reviewTimeStepMinutes,
-            logout: { [weak self] in await self?.logout() ?? .ignored }
+            logout: { [weak self] in await self?.logout() ?? .ignored },
+            replayTips: { [weak self] in
+                self?.onboardingStore.resetMarks()
+                self?.tabTips.didChangeMarks()
+            }
         )
     }
 

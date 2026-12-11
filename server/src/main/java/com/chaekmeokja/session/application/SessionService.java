@@ -25,6 +25,7 @@ import com.chaekmeokja.session.ReadSpan;
 import com.chaekmeokja.session.ReviewSession;
 import com.chaekmeokja.session.ReviewedSession;
 import com.chaekmeokja.session.ReviewingSession;
+import com.chaekmeokja.session.SessionRef;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.session.SessionsDeleting;
 import com.chaekmeokja.session.domain.ReadingSession;
@@ -71,6 +72,14 @@ public class SessionService implements Sessions {
 		this.policies = policies;
 		this.clock = clock;
 		this.events = events;
+	}
+
+	@Override
+	@Transactional
+	public SessionRef addEndedScan(long userId, long bookId, int photoCount) {
+		String publicId = ids.generate(IdPrefix.SESSION);
+		sessions.insertEndedScan(publicId, userId, bookId, photoCount, clock.instant());
+		return new SessionRef(sessions.findByPublicIdAndUserId(publicId, userId).orElseThrow().id(), publicId);
 	}
 
 	/**

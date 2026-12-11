@@ -38,6 +38,12 @@ struct ShelfView: View {
             }
         }
         .task { await model.onAppear() }
+        // 서재 첫 방문 안내의 "책 더하기".
+        .onChange(of: appModel.tabTips.shelfAddRequested) { _, requested in
+            guard requested else { return }
+            appModel.tabTips.shelfAddRequested = false
+            model.addBook()
+        }
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.refresh() } }
         }
@@ -95,8 +101,8 @@ struct ShelfView: View {
 
     private var shelves: some View {
         VStack(spacing: DSSpacing.s6) {
-            ForEach(Array(model.shelves.enumerated()), id: \.offset) { _, row in
-                shelfRow(row)
+            ForEach(Array(model.shelves.enumerated()), id: \.offset) { offset, row in
+                shelfRow(row, isFirst: offset == 0)
             }
         }
         .transition(DSTransition.fade)
@@ -104,7 +110,7 @@ struct ShelfView: View {
     }
 
     /// 선반 한 줄: 표지(아래 맞춤), 선반 막대, 문장 수.
-    private func shelfRow(_ books: [Book]) -> some View {
+    private func shelfRow(_ books: [Book], isFirst: Bool) -> some View {
         VStack(spacing: DSSpacing.s2) {
             VStack(spacing: 0) {
                 grid(books) { book in
@@ -112,6 +118,8 @@ struct ShelfView: View {
                         title: book.title, paletteIndex: BookCoverPalette.index(for: book.id), imageURL: book.coverUrl
                     )
                     .dsShadow(DSShadow.shelfBook)
+                    // 서재 첫 방문 안내가 첫 책을 비춘다.
+                    .tipAnchor(.shelfBook, enabled: isFirst && book.id == books.first?.id)
                 }
                 .padding(.horizontal, DSSpacing.s2)
                 BookShelfPlank()

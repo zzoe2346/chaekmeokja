@@ -33,6 +33,13 @@ class AuthController {
 		this.refreshService = refreshService;
 	}
 
+	/** 손님으로 시작한다. 본문 없음. 공급자 없는 새 계정과 토큰(providers 빈 배열, isNewUser true) */
+	@PublicApi
+	@PostMapping("/guest")
+	LoginResponse guest() {
+		return LoginResponse.from(loginService.guest());
+	}
+
 	@PublicApi
 	@PostMapping("/{provider}/login")
 	LoginResponse login(@PathVariable String provider, @Valid @RequestBody LoginRequest request) {
