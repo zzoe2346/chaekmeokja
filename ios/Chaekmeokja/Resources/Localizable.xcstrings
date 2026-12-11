@@ -2053,7 +2053,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 독서"
+            "value" : "이번 독서"
           }
         }
       }
@@ -2185,7 +2185,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "찍은 쪽"
+            "value" : "찍은 사진"
           }
         }
       }
