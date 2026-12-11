@@ -193,13 +193,22 @@ final class CaptureModel {
             && !isPreparingCamera
     }
 
-    /// "이번 독서에서는 N장까지 찍을 수 있어요". N은 app-config `maxPhotosPerSession`.
-    var photoLimitText: String { Self.photoLimitText(config()) }
+    /// 스캔(책 고르기 전 촬영)이다. 사진을 큐 대신 스캔에 넘긴다.
+    var isScan: Bool { photoSink != nil }
+
+    /// 독서는 "이번 독서에서는 N장까지 찍을 수 있어요", 스캔은 "한 번에 사진 N장까지 찍을 수 있어요".
+    /// N은 app-config `maxPhotosPerSession`.
+    var photoLimitText: String { isScan ? Self.scanPhotoLimitText(config()) : Self.photoLimitText(config()) }
 
     /// S05와 S06이 같은 문구를 쓴다.
     static func photoLimitText(_ config: AppConfig?) -> String {
         guard let limit = config?.maxPhotosPerSession else { return String(localized: .capturePhotoLimitNone) }
         return String(localized: .capturePhotoLimit(limit))
+    }
+
+    static func scanPhotoLimitText(_ config: AppConfig?) -> String {
+        guard let limit = config?.maxPhotosPerSession else { return String(localized: .captureScanPhotoLimitNone) }
+        return String(localized: .captureScanPhotoLimit(limit))
     }
 
     func onAppear() async {
@@ -384,6 +393,12 @@ final class CaptureModel {
         showsPhotoLimit = false
         finish()
         await onEndReading()
+    }
+
+    /// 스캔 한도 알림의 "그만 찍기": 찍기를 마친다. "완료"와 같은 길로 넣을 곳에 넣고 문장 고르기로 간다.
+    func stopCapturingFromLimit() async {
+        showsPhotoLimit = false
+        await close()
     }
 
     func showPhotoLimit() {

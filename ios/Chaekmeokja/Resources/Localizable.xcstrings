@@ -1321,6 +1321,28 @@
         }
       }
     },
+    "capture.scanPhotoLimit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 사진 %lld장까지 찍을 수 있어요"
+          }
+        }
+      }
+    },
+    "capture.scanPhotoLimit.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 찍을 수 없어요"
+          }
+        }
+      }
+    },
     "capture.shutter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1328,6 +1350,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "찍기"
+          }
+        }
+      }
+    },
+    "capture.stopCapturing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그만 찍기"
           }
         }
       }

@@ -90,7 +90,11 @@ struct CaptureView: View {
             isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
         ) {
             Button(String(localized: .captureClose), role: .cancel) { model.dismissPhotoLimit() }
-            Button(String(localized: .captureEndReading)) { Task { await model.endReadingFromLimit() } }
+            if model.isScan {
+                Button(String(localized: .captureStopCapturing)) { Task { await model.stopCapturingFromLimit() } }
+            } else {
+                Button(String(localized: .captureEndReading)) { Task { await model.endReadingFromLimit() } }
+            }
         }
     }
 
