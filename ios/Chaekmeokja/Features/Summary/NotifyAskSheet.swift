@@ -58,7 +58,8 @@ struct NotifyAskBody: View {
                     .transition(DSTransition.reveal)
                 }
             }
-            .background(DSColor.bg, in: .rect(cornerRadius: DSRadius.md))
+            // 시트 바탕이 종이색이라 칸은 카드 면으로 띄운다.
+            .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.md))
             Text(model.notifyStepText)
                 .dsTextStyle(.note)
                 .foregroundStyle(DSColor.inkSecondary)
