@@ -9,18 +9,18 @@ import UIKit
 @Suite
 struct DSColorCanvasTests {
     @Test(
-        "SEO-249 V1 라이트 보통으로 풀면 → bg #F3F3EE, surface #FFFFFF, surface-sunken #E8E9E2, separator #DADBD3, ink #17201B, ink-secondary #4F5650, ink-tertiary #646A65, control-off #8C928D, brand-tint #E3EEE7. 대조군: 시스템 회색 바탕 #F2F2F7은 bg와 다르다"
+        "SEO-249 V1 라이트 보통으로 풀면(회색은 초록기를 뺀 따뜻한 회색) → bg #F4F2F0, surface #FFFFFF, surface-sunken #EAE8E5, separator #DCDAD7, ink #1F1D1B, ink-secondary #555451, ink-tertiary #696866, control-off #92908D, brand-tint #E3EEE7. 대조군: 시스템 회색 바탕 #F2F2F7은 bg와 다르다"
     )
     func lightCanvasValues() {
         let cases: [(token: DSColorToken, expected: RGBA)] = [
-            (.bg, RGBA(hex: 0xF3F3EE)),
+            (.bg, RGBA(hex: 0xF4F2F0)),
             (.surface, RGBA(hex: 0xFFFFFF)),
-            (.surfaceSunken, RGBA(hex: 0xE8E9E2)),
-            (.separator, RGBA(hex: 0xDADBD3)),
-            (.ink, RGBA(hex: 0x17201B)),
-            (.inkSecondary, RGBA(hex: 0x4F5650)),
-            (.inkTertiary, RGBA(hex: 0x646A65)),
-            (.controlOff, RGBA(hex: 0x8C928D)),
+            (.surfaceSunken, RGBA(hex: 0xEAE8E5)),
+            (.separator, RGBA(hex: 0xDCDAD7)),
+            (.ink, RGBA(hex: 0x1F1D1B)),
+            (.inkSecondary, RGBA(hex: 0x555451)),
+            (.inkTertiary, RGBA(hex: 0x696866)),
+            (.controlOff, RGBA(hex: 0x92908D)),
             (.brandTint, RGBA(hex: 0xE3EEE7)),
         ]
         for item in cases {
@@ -32,11 +32,11 @@ struct DSColorCanvasTests {
         // 화면이 쓰는 DSColor 이름도 같은 값으로 풀린다.
         let bg = RGBA(UIColor(DSColor.bg).resolvedColor(with: Theme.light.traits))
         let surface = RGBA(UIColor(DSColor.surface).resolvedColor(with: Theme.light.traits))
-        #expect(Self.isClose(bg, RGBA(hex: 0xF3F3EE)), "DSColor.bg light: \(bg)")
+        #expect(Self.isClose(bg, RGBA(hex: 0xF4F2F0)), "DSColor.bg light: \(bg)")
         #expect(Self.isClose(surface, RGBA(hex: 0xFFFFFF)), "DSColor.surface light: \(surface)")
 
         // 대조군: 같은 비교가 시스템 회색 바탕(#F2F2F7)을 캔버스 바탕과 다르다고 본다.
-        #expect(!Self.isClose(RGBA(hex: 0xF2F2F7), RGBA(hex: 0xF3F3EE)))
+        #expect(!Self.isClose(RGBA(hex: 0xF2F2F7), RGBA(hex: 0xF4F2F0)))
     }
 
     @Test(
