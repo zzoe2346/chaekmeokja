@@ -367,6 +367,9 @@ final class BookDetailModel {
         book?.status == .finished ? "arrow.uturn.backward.circle" : "checkmark.circle"
     }
 
+    /// 머리 칩 메뉴의 지금 상태(체크 표시).
+    var isFinished: Bool { book?.status == .finished }
+
     /// 요청 중에는 메뉴의 고치기·상태·지우기를 끈다(두 요청이 겹치지 않게).
     var isMenuEnabled: Bool { phase == .loaded && !isBusy }
 
@@ -374,12 +377,17 @@ final class BookDetailModel {
 
     /// "다 읽음으로 표시" 또는 "다시 읽는 중으로". `PATCH {status}`.
     func toggleBookStatus() async {
-        guard let book, !isBusy else { return }
+        guard let book else { return }
+        await setBookStatus(book.status == .finished ? .reading : .finished)
+    }
+
+    /// 머리 칩 메뉴에서 고른 상태로. 지금 상태와 같으면 요청하지 않는다.
+    func setBookStatus(_ target: BookStatus) async {
+        guard let book, !isBusy, book.status != target else { return }
         isChangingStatus = true
         statusError = nil
         deleteError = nil
         defer { isChangingStatus = false }
-        let target: BookStatus = book.status == .finished ? .reading : .finished
         do {
             // 응답으로 `DataStore`를 고친다. 앞서 시작한 다시 받기가 늦게 와도 덮지 않는다.
             _ = try await store.updateBook(id: id, title: nil, author: .keep, status: target)

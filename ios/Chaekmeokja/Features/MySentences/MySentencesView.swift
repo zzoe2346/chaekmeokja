@@ -77,6 +77,7 @@ private struct MySentencesContent: View {
     @Bindable var model: MySentencesModel
     let open: @MainActor (HighlightRoute) -> Void
     @Environment(AppModel.self) private var appModel
+    @Environment(DataStore.self) private var dataStore
     @State private var likes = SentenceLikes.shared
     /// 쇼츠에서 지금 보는 장. 모아 보기에서 카드를 누르면 그 문장으로 옮긴다.
     @State private var pageId: String?
@@ -90,6 +91,8 @@ private struct MySentencesContent: View {
     @State private var returnPageId: String?
     /// 검색 결과에서 고른 문장. 시트가 다 닫힌 뒤 상세를 연다.
     @State private var pendingOpenId: String?
+    /// 감상 시트를 연 문장.
+    @State private var noteTarget: NoteTarget?
 
     var body: some View {
         content
@@ -105,6 +108,11 @@ private struct MySentencesContent: View {
             }
             .sheet(isPresented: $isCollectionShown, onDismiss: closeCollection) {
                 collection
+            }
+            .sheet(item: $noteTarget) { target in
+                SentenceNoteSheet(
+                    model: SentenceNoteModel(
+                        id: target.id, store: dataStore, memoMaxLength: appModel.config?.feelingMemoMaxLength))
             }
             // 쇼츠에는 큰 제목과 윗줄을 두지 않는다(유튜브 쇼츠 탭처럼). 빈 상태와 불러오는 중에는 큰 제목.
             // 문장 탭을 불러오는 중에도 쇼츠 모양이라 큰 제목과 윗줄을 숨긴다.
@@ -172,7 +180,8 @@ private struct MySentencesContent: View {
                             likes: likes,
                             topInset: proxy.safeAreaInsets.top + DSSpacing.tapMin,
                             bottomInset: proxy.safeAreaInsets.bottom,
-                            onOpen: { open(HighlightRoute(highlightId: row.id)) }
+                            onOpen: { open(HighlightRoute(highlightId: row.id)) },
+                            onNote: { noteTarget = NoteTarget(id: row.id) }
                         )
                         .containerRelativeFrame(.vertical)
                         .task { await model.rowDidAppear(id: row.id) }
@@ -463,4 +472,9 @@ private struct ShortsLoadingPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { BookCoverPalette.heroBackground(at: paletteIndex).ignoresSafeArea() }
     }
+}
+
+/// 감상 시트를 연 문장(`sheet(item:)`).
+private struct NoteTarget: Identifiable {
+    let id: String
 }

@@ -3576,6 +3576,50 @@
         }
       }
     },
+    "mySentences.note.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감상 고치기"
+          }
+        }
+      }
+    },
+    "mySentences.note.loadFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "mySentences.note.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장을 불러오고 있어요"
+          }
+        }
+      }
+    },
+    "mySentences.note.write" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감상 쓰기"
+          }
+        }
+      }
+    },
     "mySentences.order.recent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3627,6 +3671,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "좋아요"
+          }
+        }
+      }
+    },
+    "mySentences.page.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감상"
           }
         }
       }
