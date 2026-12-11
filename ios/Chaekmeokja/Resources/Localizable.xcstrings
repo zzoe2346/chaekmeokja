@@ -3213,17 +3213,6 @@
         }
       }
     },
-    "library.sampleBand" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예시"
-          }
-        }
-      }
-    },
     "library.settings" : {
       "extractionState" : "manual",
       "localizations" : {

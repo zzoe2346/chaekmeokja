@@ -866,7 +866,9 @@ extension AppModel {
             replayTips: { [weak self] in
                 self?.onboardingStore.resetMarks()
                 self?.tabTips.didChangeMarks()
-            }
+            },
+            // 미룬 찍기 없이 시트만 연다. 마치면 시트가 닫히고 설정이 계정을 다시 읽는다.
+            signInWithApple: { [weak self] in _ = self?.requireAgreementBeforeCapture(then: {}) }
         )
     }
 

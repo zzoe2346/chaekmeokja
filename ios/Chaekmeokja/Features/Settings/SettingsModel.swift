@@ -56,6 +56,8 @@ final class SettingsModel {
     private let logout: @MainActor () async -> LogoutResult
     /// 안내 다시 보기(처음 한 번 안내를 되살린다).
     private let replayTips: @MainActor () -> Void
+    /// 게스트 계정 카드의 "Apple로 로그인". 찍기 전과 같은 로그인·약관 시트를 연다.
+    private let signInWithApple: @MainActor () -> Void
     /// 확인 안내(안내 다시 보기). 실패는 `banner`.
     private(set) var notice: String?
     /// 기기에 메일 계정이 있는지. 테스트는 가짜 답을 넣는다.
@@ -79,11 +81,13 @@ final class SettingsModel {
         reviewTimeStepMinutes: Int? = nil,
         logout: @escaping @MainActor () async -> LogoutResult = { .done },
         replayTips: @escaping @MainActor () -> Void = {},
+        signInWithApple: @escaping @MainActor () -> Void = {},
         canSendMail: @escaping @MainActor () -> Bool = { MFMailComposeViewController.canSendMail() },
         pasteboard: UIPasteboard = .general
     ) {
         self.logout = logout
         self.replayTips = replayTips
+        self.signInWithApple = signInWithApple
         self.canSendMail = canSendMail
         self.pasteboard = pasteboard
         self.reviewTimeStepMinutes = reviewTimeStepMinutes
@@ -117,6 +121,11 @@ final class SettingsModel {
 
     func dismissNotice() {
         notice = nil
+    }
+
+    /// 게스트 계정 카드 "Apple로 로그인".
+    func startAppleSignIn() {
+        signInWithApple()
     }
 
     /// 도움말 "안내 다시 보기".

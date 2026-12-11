@@ -30,6 +30,10 @@ struct SettingsView: View {
         .onDisappear {
             if let model { Task { await model.closeTimePicker() } }
         }
+        // 게스트가 계정 카드에서 Apple로 로그인하면 계정 카드를 다시 그린다.
+        .onChange(of: appModel.isGuest) { _, isGuest in
+            if !isGuest, let model { Task { await model.load() } }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, let model {
                 Task { await model.sceneBecameActive() }
@@ -60,6 +64,7 @@ private struct SettingsContent: View {
 
     private var form: some View {
         List {
+            accountCard
             if model.showsPermissionBanner {
                 Section {
                     VStack(alignment: .leading, spacing: DSSpacing.s2) {
@@ -74,12 +79,16 @@ private struct SettingsContent: View {
                 }
             }
             Section {
-                LabeledContent(String(localized: .settingsReminderToggle)) {
+                LabeledContent {
                     Toggle(
                         String(localized: .settingsReminderToggle),
                         isOn: binding(model.reviewEnabled) { await model.setReviewEnabled($0) }
                     )
                     .labelsHidden()
+                } label: {
+                    TileLabel(symbol: "bell.fill", tint: BookCoverPalette.color(at: 0)) {
+                        Text(.settingsReminderToggle)
+                    }
                 }
                 Button {
                     if model.isTimePickerOpen {
@@ -88,7 +97,13 @@ private struct SettingsContent: View {
                         model.openTimePicker()
                     }
                 } label: {
-                    LabeledContent(String(localized: .settingsReviewTime), value: model.reviewTimeText)
+                    LabeledContent {
+                        Text(model.reviewTimeText)
+                    } label: {
+                        TileLabel(symbol: "clock.fill", tint: BookCoverPalette.color(at: 5)) {
+                            Text(.settingsReviewTime)
+                        }
+                    }
                 }
                 // 꺼졌을 때는 시스템 secondaryLabel과 같은 ink-tertiary.
                 .foregroundStyle(model.isTimeRowEnabled ? DSColor.ink : DSColor.inkTertiary)
@@ -96,12 +111,16 @@ private struct SettingsContent: View {
                 if model.isTimePickerOpen {
                     ReviewTimePicker(model: model)
                 }
-                LabeledContent(String(localized: .settingsHidePreview)) {
+                LabeledContent {
                     Toggle(
                         String(localized: .settingsHidePreview),
                         isOn: binding(model.hidePreview) { await model.setHidePreview($0) }
                     )
                     .labelsHidden()
+                } label: {
+                    TileLabel(symbol: "eye.slash.fill", tint: DSColor.inkTertiary) {
+                        Text(.settingsHidePreview)
+                    }
                 }
             } header: {
                 Text(.settingsReminderHeader)
@@ -117,38 +136,57 @@ private struct SettingsContent: View {
             // 목록 전체에 걸면 로그아웃 확인 같은 알림 버튼까지 물든다.
             .tint(DSColor.brand)
 
-            if model.isGuest {
-                guestAccountSection
-            } else {
-                accountSection
-            }
-
             // 머리글은 모두 기본 모양으로 둔다. 글자색은 줄에만 준다.
             Section(String(localized: .settingsHelp)) {
                 Group {
-                    // 네 줄 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다. 앞 둘은 앱 안 시트로 연다.
-                    sheetRow(String(localized: .settingsTerms)) { model.openTerms() }
-                    sheetRow(String(localized: .settingsPrivacy)) { model.openPrivacy() }
+                    // 모두 앱 안에서 열리니 끝은 꺾쇠 하나로 같다. 앞 둘은 앱 안 시트로 연다.
+                    sheetRow(
+                        String(localized: .settingsTerms), symbol: "doc.text.fill", tint: BookCoverPalette.color(at: 2)
+                    ) {
+                        model.openTerms()
+                    }
+                    sheetRow(
+                        String(localized: .settingsPrivacy), symbol: "hand.raised.fill",
+                        tint: BookCoverPalette.color(at: 3)
+                    ) {
+                        model.openPrivacy()
+                    }
                     // 앱 안 메일 작성 창, 메일 계정이 없으면 주소 알림.
                     Button {
                         model.contactDeveloper()
                     } label: {
                         DSNavRow {
-                            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                                Text(.settingsContact)
-                                Text(.settingsContactCaption)
-                                    .dsTextStyle(.note)
-                                    .foregroundStyle(DSColor.inkSecondary)
+                            TileLabel(symbol: "envelope.fill", tint: BookCoverPalette.color(at: 1)) {
+                                VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                                    Text(.settingsContact)
+                                    Text(.settingsContactCaption)
+                                        .dsTextStyle(.note)
+                                        .foregroundStyle(DSColor.inkSecondary)
+                                }
                             }
                         }
                     }
                     // 처음 한 번 안내(코치마크)를 되살린다.
-                    Button(String(localized: .settingsReplayTips)) { model.replayGuides() }
+                    Button {
+                        model.replayGuides()
+                    } label: {
+                        TileLabel(symbol: "sparkles", tint: DSColor.warning) { Text(.settingsReplayTips) }
+                    }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지.
-                    NavigationLink(String(localized: .settingsOpenSourceLicenses)) { OpenSourceLicensesView() }
+                    NavigationLink {
+                        OpenSourceLicensesView()
+                    } label: {
+                        TileLabel(
+                            symbol: "curlybraces", tint: BookCoverPalette.color(at: 4)
+                        ) {
+                            Text(.settingsOpenSourceLicenses)
+                        }
+                    }
                 }
                 .foregroundStyle(DSColor.ink)
             }
+
+            accountActions
 
             // 버전은 줄이 아닌 바닥글로 둔다.
             Section {
@@ -199,32 +237,62 @@ private struct SettingsContent: View {
         .dsNotice(model.notice) { model.dismissNotice() }
     }
 
-    /// 게스트 계정 칸. 게스트로 쓰는 중, 내 데이터 모두 지우기. 아래 글은 데이터가 이 폰에만 있다는 주의.
-    private var guestAccountSection: some View {
+    /// 맨 위 진초록 계정 카드. 게스트면 데이터가 이 폰에만 있다는 말과 "Apple로 로그인", 로그인했으면 공급자와 이메일.
+    private var accountCard: some View {
         Section {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(.settingsGuestTitle)
-                Text(.settingsGuestCaption).dsTextStyle(.note).foregroundStyle(DSColor.inkSecondary)
+            VStack(alignment: .leading, spacing: DSSpacing.s4) {
+                HStack(spacing: DSSpacing.s3) {
+                    DSIconTile(size: 48, background: DSColor.brandTint) {
+                        Image(systemName: "person.fill").imageScale(.large)
+                    }
+                    .clipShape(.circle)
+                    VStack(alignment: .leading, spacing: DSSpacing.s1) {
+                        if model.isGuest {
+                            Text(.settingsGuestTitle).dsTextStyle(.sectionTitle)
+                            Text(.settingsGuestCaption).dsTextStyle(.note)
+                        } else {
+                            Text(model.providerText).dsTextStyle(.sectionTitle)
+                            if let email = model.emailMasked {
+                                Text(email).dsTextStyle(.note)
+                            }
+                        }
+                    }
+                    .foregroundStyle(DSColor.onBrand)
+                }
+                .accessibilityElement(children: .combine)
+                if model.isGuest {
+                    Button {
+                        model.startAppleSignIn()
+                    } label: {
+                        Label(String(localized: .settingsProvider("Apple")), systemImage: "apple.logo")
+                            .dsTextStyle(.itemTitle)
+                            .foregroundStyle(DSColor.brand)
+                            .frame(maxWidth: .infinity, minHeight: DSSpacing.tapMin)
+                            .background(DSColor.bg, in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .padding(.vertical, DSSpacing.s1)
-            Button(String(localized: .settingsDeleteMyData), role: .destructive) { openRoute(.accountDelete) }
-        } header: {
-            Text(.settingsAccount)
+            .padding(.vertical, DSSpacing.s2)
+            .listRowBackground(DSColor.brand)
         } footer: {
-            Text(.settingsGuestFooter)
+            if model.isGuest {
+                Text(.settingsGuestFooter)
+            }
         }
     }
 
-    /// 로그인한 계정 칸. 로그인 공급자와 이메일, 로그아웃, 계정 지우기.
-    private var accountSection: some View {
-        Section(String(localized: .settingsAccount)) {
-            VStack(alignment: .leading, spacing: DSSpacing.s1) {
-                Text(model.providerText)
-                if let email = model.emailMasked {
-                    Text(email).dsTextStyle(.body).foregroundStyle(DSColor.inkSecondary)
+    /// 맨 아래 계정 일. 로그인했으면 로그아웃, 그리고 지우기.
+    private var accountActions: some View {
+        Section {
+            if !model.isGuest {
+                Button {
+                    model.requestLogout()
+                } label: {
+                    TileLabel(symbol: "rectangle.portrait.and.arrow.right", tint: DSColor.inkTertiary) {
+                        Text(.settingsLogout)
+                    }
                 }
-            }
-            Button(String(localized: .settingsLogout)) { model.requestLogout() }
                 .foregroundStyle(DSColor.ink)
                 .alert(
                     String(localized: .settingsLogoutConfirmTitle),
@@ -240,16 +308,44 @@ private struct SettingsContent: View {
                 } message: {
                     Text(.settingsLogoutFooter)
                 }
-            Button(String(localized: .settingsDeleteAccount), role: .destructive) { openRoute(.accountDelete) }
+            }
+            Button(role: .destructive) {
+                openRoute(.accountDelete)
+            } label: {
+                TileLabel(symbol: "trash.fill", tint: DSColor.heart) {
+                    Text(model.isGuest ? .settingsDeleteMyData : .settingsDeleteAccount)
+                }
+            }
+        }
+    }
+}
+
+/// 설정 줄 앞의 색 타일 아이콘(iOS 설정 같은 모양)과 줄 글자.
+private struct TileLabel<Title: View>: View {
+    let symbol: String
+    let tint: Color
+    @ViewBuilder let title: Title
+
+    var body: some View {
+        HStack(spacing: DSSpacing.s3) {
+            Image(systemName: symbol)
+                .imageScale(.small)
+                .foregroundStyle(DSColor.onBook)
+                .frame(width: 30, height: 30)
+                .background(tint, in: .rect(cornerRadius: DSRadius.sm + 2))
+                .accessibilityHidden(true)
+            title
         }
     }
 }
 
 extension SettingsContent {
     /// 앱 안 시트로 문서를 여는 줄. 꺾쇠는 옆 `NavigationLink` 줄과 같은 `DSNavRow` 꺾쇠.
-    fileprivate func sheetRow(_ title: String, action: @escaping () -> Void) -> some View {
+    fileprivate func sheetRow(
+        _ title: String, symbol: String, tint: Color, action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
-            DSNavRow { Text(title) }
+            DSNavRow { TileLabel(symbol: symbol, tint: tint) { Text(title) } }
         }
     }
 }
