@@ -51,7 +51,7 @@ struct GuestStartTests {
         var opened = 0
         #expect(!harness.model.requireAgreementBeforeCapture { opened += 1 })
         #expect(harness.model.isCaptureAgreementPresented)
-        try await harness.model.confirmAgreementsBeforeCapture()
+        try await harness.model.signInBeforeCapture()
         #expect(!harness.model.isCaptureAgreementPresented)
         harness.model.captureAgreementDismissed()
         #expect(opened == 1)
