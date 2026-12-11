@@ -130,6 +130,26 @@
                     ]
                 ),
                 Section(
+                    component: "DSBusyText",
+                    file: "DSButton",
+                    cells: [
+                        Cell("짧은 캡슐, 처리 중") {
+                            Button {
+                            } label: {
+                                DSBusyText("검색", isBusy: true)
+                            }
+                            .dsCapsule()
+                        },
+                        Cell("짧은 캡슐, 쉼") {
+                            Button {
+                            } label: {
+                                DSBusyText("검색", isBusy: false)
+                            }
+                            .dsCapsule()
+                        },
+                    ]
+                ),
+                Section(
                     component: "Color",
                     file: "DSColor",
                     cells: [

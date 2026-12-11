@@ -166,12 +166,6 @@ private struct SettingsContent: View {
                             }
                         }
                     }
-                    // 처음 한 번 안내(코치마크)를 되살린다.
-                    Button {
-                        model.replayGuides()
-                    } label: {
-                        TileLabel(symbol: "sparkles", tint: DSColor.warning) { Text(.settingsReplayTips) }
-                    }
                     // 문장 글꼴(본명조)의 SIL OFL 1.1 고지.
                     NavigationLink {
                         OpenSourceLicensesView()

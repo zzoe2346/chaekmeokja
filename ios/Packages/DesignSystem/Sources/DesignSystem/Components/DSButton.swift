@@ -187,6 +187,33 @@ public struct DSBusyIcon: View {
     }
 }
 
+/// 기다리는 동안 글자 자리에 돌림표를 보이는 글자. 글자와 돌림표를 겹쳐 두어
+/// 돌 때와 안 돌 때 크기가 같다. 좁은 자리의 짧은 캡슐(제목 칸 안 "검색")에 쓴다.
+public struct DSBusyText: View {
+    let title: String
+    let isBusy: Bool
+
+    public init(_ title: String, isBusy: Bool) {
+        self.title = title
+        self.isBusy = isBusy
+    }
+
+    /// 돌림표를 그리는지.
+    public var showsSpinner: Bool { isBusy }
+
+    public var body: some View {
+        ZStack {
+            Text(title)
+                .opacity(isBusy ? 0 : 1)
+            ProgressView()
+                .controlSize(.small)
+                .opacity(isBusy ? 1 : 0)
+                .accessibilityHidden(!isBusy)
+        }
+        .dsAnimation(value: isBusy)
+    }
+}
+
 /// 본문 캡슐 버튼 두 갈래.
 public enum DSCapsuleKind: Equatable, Sendable {
     /// 옅음. `brand-tint` 면, `brand` 글자.

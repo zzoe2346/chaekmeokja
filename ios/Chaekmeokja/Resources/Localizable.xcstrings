@@ -2801,7 +2801,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "책 찾기"
+            "value" : "검색"
           }
         }
       }
@@ -2824,17 +2824,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검색한 책"
-          }
-        }
-      }
-    },
-    "library.add.searchHint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제목을 넣고 '책 찾기'로 골라야 표지가 함께 들어와요"
           }
         }
       }
@@ -5204,28 +5193,6 @@
         }
       }
     },
-    "settings.replayTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내 다시 보기"
-          }
-        }
-      }
-    },
-    "settings.replayTipsDone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내를 처음처럼 다시 보여 드릴게요"
-          }
-        }
-      }
-    },
     "settings.reviewTime" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6135,28 +6102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금 읽는 책을 더해요"
-          }
-        }
-      }
-    },
-    "tip.bookSearch.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제목을 적고 돋보기를 눌러 찾은 책을 고르면 표지도 함께 들어와요."
-          }
-        }
-      }
-    },
-    "tip.bookSearch.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "책은 찾아서 넣어요"
           }
         }
       }

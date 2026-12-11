@@ -54,8 +54,6 @@ final class SettingsModel {
     /// app-config `reviewTimeStepMinutes`. 없으면 1분 단위(코드에 정책 숫자를 두지 않는다).
     private let reviewTimeStepMinutes: Int?
     private let logout: @MainActor () async -> LogoutResult
-    /// 안내 다시 보기(처음 한 번 안내를 되살린다).
-    private let replayTips: @MainActor () -> Void
     /// 게스트 계정 카드의 "Apple로 로그인". 찍기 전과 같은 로그인·약관 시트를 연다.
     private let signInWithApple: @MainActor () -> Void
     /// 확인 안내(안내 다시 보기). 실패는 `banner`.
@@ -80,13 +78,11 @@ final class SettingsModel {
         registerPush: @escaping @MainActor () -> Void = {},
         reviewTimeStepMinutes: Int? = nil,
         logout: @escaping @MainActor () async -> LogoutResult = { .done },
-        replayTips: @escaping @MainActor () -> Void = {},
         signInWithApple: @escaping @MainActor () -> Void = {},
         canSendMail: @escaping @MainActor () -> Bool = { MFMailComposeViewController.canSendMail() },
         pasteboard: UIPasteboard = .general
     ) {
         self.logout = logout
-        self.replayTips = replayTips
         self.signInWithApple = signInWithApple
         self.canSendMail = canSendMail
         self.pasteboard = pasteboard
@@ -126,12 +122,6 @@ final class SettingsModel {
     /// 게스트 계정 카드 "Apple로 로그인".
     func startAppleSignIn() {
         signInWithApple()
-    }
-
-    /// 도움말 "안내 다시 보기".
-    func replayGuides() {
-        replayTips()
-        notice = String(localized: .settingsReplayTipsDone)
     }
 
     var versionText: String {
