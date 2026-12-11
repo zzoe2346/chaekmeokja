@@ -204,6 +204,8 @@ final class ReviewModel {
     private(set) var levelRatings: [String: Int] = [:]
     /// 마치기 뒤 문장 하나의 울림 저장(`PUT /highlights/{id}/feeling`). 실패는 다음 단계를 막지 않는다.
     private let saveFeeling: @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void
+    /// 뒤에서 한 일의 실패 캡슐(`.dsNotice(_:tone: .failure)`). 다음 단계로 넘어간 뒤에도 앱 루트가 띄운다.
+    private let showFailureNotice: @MainActor (_ text: String) -> Void
     /// 막 도착해 아직 드러내지 않은 추천(사진 ID → 범위, 드러낼 순서). 화면이 `revealArrivedRecommendations()`로
     /// 하나씩 드러낸다. 사진을 떠나면 비운다(남은 추천은 바로 보인다).
     private(set) var hiddenRecommendations: [String: [ReviewRange]] = [:]
@@ -267,6 +269,9 @@ final class ReviewModel {
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
         triggerUploads: @escaping @MainActor () -> Void = {},
         saveFeeling: @escaping @MainActor (_ highlightId: String, _ rating: Int) async throws -> Void = { _, _ in },
+        showFailureNotice: @escaping @MainActor (_ text: String) -> Void = { text in
+            DSNoticeCenter.shared.show(text, tone: .failure)
+        },
         revealStep: Duration = .milliseconds(350),
         recommendAPI: any ReviewRecommendAPI = NoReviewRecommendAPI(),
         focusPhotoId: String? = nil,
@@ -281,6 +286,7 @@ final class ReviewModel {
         self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
+        self.showFailureNotice = showFailureNotice
         self.revealStep = revealStep
         self.sessionId = sessionId
         self.reviewAPI = reviewAPI
@@ -1381,12 +1387,21 @@ extension ReviewModel {
     }
 
     /// 방금 확정한 문장에 고른 울림을 저장한다. 줄 수가 응답과 다르면 어느 줄이 어느 문장인지 알 수 없어 저장하지 않는다.
+    /// 하나라도 실패하면 나머지는 이어 저장하고, 실패 캡슐을 한 번 띄운다.
     fileprivate func saveLevels(highlightIds: [String]) async {
         let keys = confirmedLevelKeys
         guard keys.count == highlightIds.count else { return }
+        var failure: (any Error)?
         for (key, highlightId) in zip(keys, highlightIds) {
             guard let rating = levelRatings[key] else { continue }
-            try? await saveFeeling(highlightId, rating)
+            do {
+                try await saveFeeling(highlightId, rating)
+            } catch {
+                failure = failure ?? error
+            }
+        }
+        if let failure {
+            showFailureNotice(ErrorText.message(for: failure, failed: .save))
         }
     }
 }

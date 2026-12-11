@@ -73,7 +73,7 @@ struct FinishShareCardTests {
     }
 
     @Test(
-        "FINISH-SHARE V2 시안 여섯(서울 시간) → 꼬리표 \"12월 7일의 독서\", 숫자 칸 58분 읽은 시간·5개 남긴 문장·4장 찍은 쪽, 문장은 울림 최고 \"먼저 남긴 울림 5\"와 울림 5, 끝에 \"인생문장\", 책 전체 문장 수(27) 없음. 대조군: UTC면 \"12월 6일의 독서\", 날짜가 없으면 \"오늘의 독서\""
+        "FINISH-SHARE V2 시안 여섯(서울 시간) → 꼬리표 \"12월 7일의 독서\", 숫자 칸 58분 읽은 시간·5개 남긴 문장·4장 찍은 사진, 문장은 울림 최고 \"먼저 남긴 울림 5\"와 울림 5, 끝에 \"인생문장\", 책 전체 문장 수(27) 없음. 대조군: UTC면 \"12월 6일의 독서\", 날짜가 없으면 \"이번 독서\""
     )
     func everyStyleShowsThisSession() {
         for style in FinishShareStyle.allCases {
@@ -83,7 +83,7 @@ struct FinishShareCardTests {
             #expect(card.bookTitle == "공유할 책", "\(style)")
             #expect(card.author == "가짜 저자", "\(style)")
             #expect(card.stats.map(\.value) == ["58분", "5개", "4장"], "\(style)")
-            #expect(card.stats.map(\.label) == ["읽은 시간", "남긴 문장", "찍은 쪽"], "\(style)")
+            #expect(card.stats.map(\.label) == ["읽은 시간", "남긴 문장", "찍은 사진"], "\(style)")
             #expect(card.quote == "먼저 남긴 울림 5", "\(style)")
             #expect(card.focusText == "먼저 남긴 울림 5", "\(style)")
             #expect(card.rating == 5, "\(style)")
@@ -98,7 +98,7 @@ struct FinishShareCardTests {
         let utc = FinishShareCard(style: .s2, data: Self.data(), timeZone: TimeZone(identifier: "UTC")!)
         #expect(utc.caption == "12월 6일의 독서")
         let noDate = FinishShareCard(style: .s2, data: Self.data(date: nil), timeZone: Self.seoul)
-        #expect(noDate.caption == "오늘의 독서")
+        #expect(noDate.caption == "이번 독서")
     }
 
     @Test(
@@ -115,7 +115,7 @@ struct FinishShareCardTests {
             #expect(card.rating == nil, "\(style)")
             #expect(!card.hasQuote, "\(style)")
             #expect(card.focusText == expected[style], "\(style)")
-            #expect(card.stats.map(\.label) == ["읽은 시간", "찍은 쪽"], "\(style)")
+            #expect(card.stats.map(\.label) == ["읽은 시간", "찍은 사진"], "\(style)")
             for sentence in Self.sentences {
                 #expect(!card.allText.contains(sentence.text), "\(style): \(sentence.text)")
             }
