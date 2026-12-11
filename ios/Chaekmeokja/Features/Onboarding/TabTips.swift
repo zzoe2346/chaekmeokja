@@ -4,7 +4,7 @@ import SwiftUI
 
 /// 탭 첫 방문 안내가 비출 자리. 화면이 `.tipAnchor(_:)`로 전역 좌표를 알린다.
 enum TipAnchor: Hashable {
-    /// 홈 히어로의 독서 시작 버튼("내 책 고르기", "책 고르기", "이 책으로 독서 시작").
+    /// 홈 히어로의 독서 시작 버튼("책 고르기", "이 책으로 독서 시작").
     case homeStart
     /// 서재 첫 책 표지.
     case shelfBook

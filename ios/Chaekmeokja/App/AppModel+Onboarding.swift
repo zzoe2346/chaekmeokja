@@ -33,7 +33,6 @@ extension AppModel {
         // 같은 앱 실행에서 앞 계정이 넘긴 안내 단계(홈 1/2 등)가 남지 않게.
         tabTips.didChangeMarks()
         onboardingStore.isGuest = true
-        GuideStore(defaults: .standard).markSeen()
         let sample = try? await onboardingAPI.sampleBook()
         onboardingStore.sampleBookId = sample?.bookId
         onboardingStore.sampleSessionId = sample?.sessionId

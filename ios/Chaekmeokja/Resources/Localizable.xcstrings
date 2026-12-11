@@ -2234,204 +2234,6 @@
         }
       }
     },
-    "guide.branch.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남긴 문장이 알림으로\n다시 찾아와요"
-          }
-        }
-      }
-    },
-    "guide.branch.reminder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘의 문장"
-          }
-        }
-      }
-    },
-    "guide.branch.reminderText" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "알림으로 다시 꺼내 보기"
-          }
-        }
-      }
-    },
-    "guide.branch.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘의 문장"
-          }
-        }
-      }
-    },
-    "guide.capture.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "독서가 끝나면\n찍은 쪽에서 문장을 뽑아 정리해요"
-          }
-        }
-      }
-    },
-    "guide.capture.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그 쪽을 찍어 두세요"
-          }
-        }
-      }
-    },
-    "guide.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기"
-          }
-        }
-      }
-    },
-    "guide.mark.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표시하지 않아도 괜찮아요.\n밑줄이나 형광펜이 있으면 그 문장을 알아서 골라 줘요"
-          }
-        }
-      }
-    },
-    "guide.mark.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽다가 좋은 문장을 만나면"
-          }
-        }
-      }
-    },
-    "guide.next" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음"
-          }
-        }
-      }
-    },
-    "guide.pagePosition" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4장 중 %lld번째"
-          }
-        }
-      }
-    },
-    "guide.pick.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표시한 문장은 미리 골라져 있고,\n추천 문장도 더할 수 있어요"
-          }
-        }
-      }
-    },
-    "guide.pick.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남길 문장을 골라요"
-          }
-        }
-      }
-    },
-    "guide.recommended" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추천"
-          }
-        }
-      }
-    },
-    "guide.sample.ask" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽은 만큼 묻게 된다"
-          }
-        }
-      }
-    },
-    "guide.sample.map" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기록이 생각의 지도가 된다"
-          }
-        }
-      }
-    },
-    "guide.sample.question" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "질문은 답보다 오래 남는다"
-          }
-        }
-      }
-    },
-    "guide.start" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작하기"
-          }
-        }
-      }
-    },
     "highlight.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3059,6 +2861,28 @@
         }
       }
     },
+    "library.addMyBook" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 책 추가하기"
+          }
+        }
+      }
+    },
+    "library.addMyBookBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 읽는 책을 추가하고 문장을 모아 보세요"
+          }
+        }
+      }
+    },
     "library.bookAdd.addAndStart" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3268,17 +3092,6 @@
         }
       }
     },
-    "library.guide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가이드"
-          }
-        }
-      }
-    },
     "library.highlightCount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3356,17 +3169,6 @@
         }
       }
     },
-    "library.pickMyBook" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 책 고르기"
-          }
-        }
-      }
-    },
     "library.reading.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3418,17 +3220,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예시"
-          }
-        }
-      }
-    },
-    "library.sampleHint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체험용 예시 책이에요. 내 책을 고르면 이 자리에 보여요"
           }
         }
       }

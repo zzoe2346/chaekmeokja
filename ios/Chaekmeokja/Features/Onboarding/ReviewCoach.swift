@@ -16,7 +16,7 @@ final class ReviewCoach {
         case ai
         /// 바로 붙은 두 문장(표시한 문장과 AI 추천)을 하나로 묶기.
         case merge
-        /// 묶인 결과를 목록 전체로 보여 주기. "알겠어요"로 넘긴다.
+        /// 묶인 결과를 목록 전체로 보여 주기. "알겠어요"나 나누기로 넘긴다.
         case overview
         /// 완료 누르기.
         case done
@@ -156,7 +156,8 @@ final class ReviewCoach {
         case .merge:
             if merged { move(from: .merge) }
         case .overview:
-            break
+            // 안내대로 나누기를 눌러 다시 나눴으면 다 본 것으로 넘긴다.
+            if !merged { move(from: .overview) }
         case .done:
             if completing { finish() }
         }

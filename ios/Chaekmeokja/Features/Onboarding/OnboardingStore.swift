@@ -1,7 +1,7 @@
 import Foundation
 
 /// 온보딩과 처음 한 번 띄우는 안내(코치마크)를 기기에 적어 둔다.
-/// `GuideStore`처럼 기기에만 둔다. 다시 깔면 처음부터 다시 뜬다.
+/// 기기에만 둔다. 다시 깔면 처음부터 다시 뜬다.
 struct OnboardingStore {
     /// 처음 한 번 띄우는 안내.
     enum Mark: String, CaseIterable {

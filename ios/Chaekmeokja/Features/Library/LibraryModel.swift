@@ -34,16 +34,6 @@ final class LibraryModel {
     private let bookSearchAPI: (any BookSearchAPI)?
     private let sessionStartAPI: any SessionStartAPI
     private let presentSession: @MainActor (SessionRoute) -> Void
-    /// 복습 카드나 세션 화면이 서재를 덮고 있는지. 덮여 있으면 가이드를 저절로 띄우지 않는다.
-    private let isCovered: @MainActor () -> Bool
-    private let guideStore: GuideStore
-
-    /// 사용자 가이드 시트(머리 오른쪽 ?).
-    var isGuidePresented = false
-    /// 지금 열린 가이드가 처음 저절로 뜬 것인지. 마지막 버튼이 "시작하기"가 된다.
-    private(set) var guideOpensFirstTime = false
-    /// 처음 뜬 가이드를 닫을 때 늘린다. ? 버튼이 튀어 다시 볼 곳을 알린다.
-    private(set) var guideHintCount = 0
 
     /// 서재의 책과 문장을 읽는 곳(ADR 0038). 앱 루트가 만든 하나를 받는다.
     private let store: DataStore
@@ -80,13 +70,9 @@ final class LibraryModel {
         openReviewCard: @escaping @MainActor (String, String?) -> Void = { _, _ in },
         sessionStartAPI: any SessionStartAPI = NoSessionStartAPI(),
         presentSession: @escaping @MainActor (SessionRoute) -> Void = { _ in },
-        isCovered: @escaping @MainActor () -> Bool = { false },
-        guideStore: GuideStore = GuideStore(defaults: .standard),
         store: DataStore
     ) {
         self.store = store
-        self.isCovered = isCovered
-        self.guideStore = guideStore
         self.sessionStartAPI = sessionStartAPI
         self.presentSession = presentSession
         self.libraryAPI = libraryAPI
@@ -108,32 +94,7 @@ final class LibraryModel {
         guard !hasAppeared || store.highlightCountVersion != countVersionAtLoad else { return }
         hasAppeared = true
         countVersionAtLoad = store.highlightCountVersion
-        presentGuideIfFirstTime()
         await load()
-    }
-
-    // MARK: 사용자 가이드
-
-    /// 머리 오른쪽 ? 버튼.
-    func openGuide() {
-        guideOpensFirstTime = false
-        isGuidePresented = true
-    }
-
-    /// 가이드 시트가 닫혔다. 처음 뜬 것이었으면 ? 버튼을 튀게 한다.
-    func guideDidDismiss() {
-        if guideOpensFirstTime { guideHintCount += 1 }
-        guideOpensFirstTime = false
-    }
-
-    /// 이 기기에서 처음이고 서재가 덮여 있지 않으면 가이드를 띄운다. 덮여 있으면 표시를 켜지 않고 다음을 기다린다.
-    /// 띄우는 순간 본 것으로 적는다. 넘기다 앱이 꺼져도 다시 저절로 뜨지 않는다(? 버튼이 있다).
-    func presentGuideIfFirstTime() {
-        // 서재의 다른 시트가 떠 있으면 가이드 시트가 뜨지 않고 표시만 켜진다. 그때도 미룬다.
-        guard !guideStore.hasSeenGuide, !isCovered(), !isBookPickerPresented, !isBookAddPresented else { return }
-        guideStore.markSeen()
-        guideOpensFirstTime = true
-        isGuidePresented = true
     }
 
     /// 책 상세(S15)에서 책을 고치거나, 상태를 바꾸거나, 지웠다. 서재가 다음에 보일 때 `GET /library`를 다시 부른다.
@@ -319,6 +280,19 @@ final class LibraryModel {
         )
         isBookPickerPresented = true
         isBookPickerOnScreen = true
+    }
+
+    /// 홈 "내 책 추가하기" 카드를 보일지. 읽는 책이 예시 책 하나뿐일 때만.
+    func showsAddMyBook(sampleBookId: String?) -> Bool {
+        guard let sampleBookId, let shelf else { return false }
+        return shelf.readingBookIds == [sampleBookId] && shelf.finishedBookCount == 0
+    }
+
+    /// 홈 "내 책 추가하기" 카드. 책 고르기를 거치지 않고 책 추가 화면을 바로 연다. 추가한 책은 홈 히어로에 보인다.
+    func addMyBook() {
+        guard canStartReading else { return }
+        startFailure = nil
+        openBookAdd(mode: .add)
     }
 
     private func openBookAdd(mode: BookAddModel.Mode) {

@@ -73,21 +73,12 @@
             }
         }
 
-        // MARK: 처음 상태
-
-        /// 다음 서재 진입 때 사용 안내가 다시 뜨게 한다.
-        func resetGuide() {
-            defaults.removeObject(forKey: "hasSeenGuide")
-            notice = "서재로 돌아가면 사용 안내가 다시 뜸"
-        }
-
         // MARK: 온보딩
 
         /// 새 게스트로 온보딩을 처음부터. 서버 로그아웃 뒤 로컬 온보딩·안내 상태를 지우고 첫 화면으로.
         func restartOnboarding() async {
             isWorking = true
             defer { isWorking = false }
-            defaults.removeObject(forKey: "hasSeenGuide")
             await appModel.restartOnboardingForDevelopment()
         }
 
@@ -277,10 +268,6 @@
                         Text("계정")
                     } footer: {
                         Text("\(DevToolsModel.qaAccount) 계정에는 QA 데이터가 들어 있음(scripts/dev/qa-seed.sql).")
-                    }
-
-                    Section("처음 상태") {
-                        Button("사용 안내 다시 보기로 되돌리기") { model.resetGuide() }
                     }
 
                     Section {
