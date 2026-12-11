@@ -150,6 +150,37 @@ public struct DSBusyLabel: View {
     }
 }
 
+/// 기다리는 동안 아이콘 자리에 돌림표를 보이는 아이콘. 아이콘과 돌림표를 겹쳐 두어
+/// 돌 때와 안 돌 때 크기가 같다. 버튼 글자 옆 아이콘(`Label`의 icon)이나 아이콘만 있는 버튼에 쓴다.
+public struct DSBusyIcon: View {
+    let systemName: String
+    let isBusy: Bool
+    let spinnerTint: Color?
+
+    /// `spinnerTint`가 nil이면 시스템 기본 색 돌림표.
+    public init(systemName: String, isBusy: Bool, spinnerTint: Color? = nil) {
+        self.systemName = systemName
+        self.isBusy = isBusy
+        self.spinnerTint = spinnerTint
+    }
+
+    /// 돌림표를 그리는지.
+    public var showsSpinner: Bool { isBusy }
+
+    public var body: some View {
+        ZStack {
+            Image(systemName: systemName)
+                .opacity(isBusy ? 0 : 1)
+            ProgressView()
+                .controlSize(.small)
+                .tint(spinnerTint)
+                .opacity(isBusy ? 1 : 0)
+                .accessibilityHidden(!isBusy)
+        }
+        .dsAnimation(value: isBusy)
+    }
+}
+
 /// 본문 캡슐 버튼 두 갈래.
 public enum DSCapsuleKind: Equatable, Sendable {
     /// 옅음. `brand-tint` 면, `brand` 글자.

@@ -102,6 +102,34 @@
                     ]
                 ),
                 Section(
+                    component: "DSBusyIcon",
+                    file: "DSButton",
+                    cells: [
+                        Cell("아이콘 버튼, 처리 중") {
+                            Button {
+                            } label: {
+                                Label {
+                                    Text(verbatim: "이 책으로 독서 시작")
+                                } icon: {
+                                    DSBusyIcon(systemName: "book.fill", isBusy: true, spinnerTint: DSColor.onBrand)
+                                }
+                            }
+                            .dsPrimary(fullWidth: false)
+                        },
+                        Cell("아이콘 버튼, 쉼") {
+                            Button {
+                            } label: {
+                                Label {
+                                    Text(verbatim: "이 책으로 독서 시작")
+                                } icon: {
+                                    DSBusyIcon(systemName: "book.fill", isBusy: false, spinnerTint: DSColor.onBrand)
+                                }
+                            }
+                            .dsPrimary(fullWidth: false)
+                        },
+                    ]
+                ),
+                Section(
                     component: "Color",
                     file: "DSColor",
                     cells: [
@@ -560,6 +588,13 @@
                     file: "DSStateViews",
                     cells: [
                         Cell("불러오는 중") { DSLoadingState().frame(height: 80) }
+                    ]
+                ),
+                Section(
+                    component: "DSLoadingRow",
+                    file: "DSStateViews",
+                    cells: [
+                        Cell("카드 안 기다림 줄") { DSLoadingRow("문장을 찾고 있어요") }
                     ]
                 ),
                 Section(
