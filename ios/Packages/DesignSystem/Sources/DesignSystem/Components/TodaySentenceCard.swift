@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 홈 오늘의 문장 카드. 다른 홈 카드처럼 흰 면(`surface`)에 큰 본명조 문장(따옴표 없음), 울림·한 줄 감상,
 /// 표지와 출처·남긴 날 줄. 책 색은 작은 표지에만 보인다(홈 위 히어로와 색이 겹치지 않게).
-/// 모서리 xl, 안쪽 s5. 카드 전체가 버튼 하나다.
-/// 책을 모르면(서재 응답에 책 id가 없고 문장 상세도 아직 못 받음) 책 색 대신 `brand-tint-strong` 면에 표지 없이 그린다.
+/// 모서리 lg(옆 홈 카드와 같다), 안쪽 s5. 카드 전체가 버튼 하나다.
+/// 책을 모르면(서재 응답에 책 id가 없고 문장 상세도 아직 못 받음) 같은 흰 면(`surface`)에 표지 없이 그린다.
 public struct TodaySentenceCard: View {
     /// 카드 아래 줄의 책.
     public struct Book: Equatable, Sendable {
@@ -83,8 +83,8 @@ public struct TodaySentenceCard: View {
         let tier = SentenceLength.tier(text)
         return Parts(
             title: title,
-            background: book.map { .book(paletteIndex: $0.paletteIndex) } ?? .token(.brandTintStrong),
-            cornerRadius: DSRadius.xl,
+            background: book.map { .book(paletteIndex: $0.paletteIndex) } ?? .token(.surface),
+            cornerRadius: DSRadius.lg,
             padding: DSSpacing.s5,
             text: text,
             style: tier.style,

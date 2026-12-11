@@ -163,7 +163,7 @@ private struct StatsMonthSwitcher: View {
         } label: {
             Image(systemName: symbol)
                 .frame(width: 36, height: 36)
-                .contentShape(Rectangle())
+                .minTapTarget(width: 36, height: 36)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -367,6 +367,7 @@ private struct StatsTimeCard: View {
                 .frame(minHeight: 30)
                 .foregroundStyle(isOn ? DSColor.ink : DSColor.inkSecondary)
                 .background(isOn ? DSColor.surface : .clear, in: Capsule())
+                .minTapTarget(height: 30)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

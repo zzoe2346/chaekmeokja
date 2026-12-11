@@ -77,7 +77,7 @@ struct LibraryView: View {
         case .loading:
             DSLoadingState()
         case .failed, .notFound:
-            LoadFailedState(title: String(localized: .libraryLoadFailedTitle)) { Task { await model.retry() } }
+            LoadFailedState(title: String(localized: .homeLoadFailedTitle)) { Task { await model.retry() } }
         case .loaded:
             sections
         }

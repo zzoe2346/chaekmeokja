@@ -891,6 +891,9 @@ private struct ReviewOriginalViewer: View {
                 .multilineTextAlignment(.center)
                 .frame(width: 88, height: 36)
                 .background(DSColor.surfaceSunken, in: .rect(cornerRadius: DSRadius.sm))
+                // 칸 위아래 넓힌 곳을 눌러도 입력을 시작한다.
+                .minTapTarget(height: 36)
+                .onTapGesture { isEditingPage = true }
                 .accessibilityLabel(String(localized: .reviewPageLabel))
             Spacer()
             Button(String(localized: .reviewSave)) {
