@@ -14,7 +14,7 @@ struct ReviewCoachTests {
 
     private func makeCoach() -> (ReviewCoach, FinishCounter) {
         let counter = FinishCounter()
-        let coach = ReviewCoach(sessionId: "ss_sample") { counter.count += 1 }
+        let coach = ReviewCoach(sessionId: "ss_sample", mergedHold: .zero) { counter.count += 1 }
         return (coach, counter)
     }
 
@@ -109,5 +109,20 @@ struct ReviewCoachTests {
         // 펼친 뒤에는 "펼쳐"를 빼고 누르기만 말한다.
         #expect(coach.message == String(localized: .coachReviewOtherBodyExpanded))
         #expect(coach.message != String(localized: .coachReviewOtherBody))
+    }
+
+    @Test("묶으면 바로 넘어가지 않고 묶인 카드를 비춘다. 그동안 손가락은 없고 비춘 자리는 누름을 받지 않는다")
+    func mergeHoldsOnMergedCard() {
+        let coach = ReviewCoach(sessionId: "ss_sample", mergedHold: .seconds(60)) {}
+        coach.tappedMarked()
+        coach.observe(markedLevel: 3, recommendedSelected: false, merged: false, completing: false)
+        coach.observe(markedLevel: 3, recommendedSelected: true, merged: false, completing: false)
+        #expect(coach.step == .merge)
+        coach.setFrame(CGRect(x: 16, y: 300, width: 370, height: 200), for: .marked)
+        coach.observe(markedLevel: 3, recommendedSelected: true, merged: true, completing: false)
+        #expect(coach.step == .merge)
+        #expect(coach.showingMerged)
+        #expect(coach.tapPoint == nil)
+        #expect(coach.hole?.contains(CGRect(x: 16, y: 300, width: 370, height: 200)) == true)
     }
 }

@@ -92,6 +92,9 @@ public struct DSCoachMark<Tip: View>: View {
                     .frame(width: max(0, size.width - DSSpacing.s6 * 2))
                     .offset(x: DSSpacing.s6, y: tipY(size: size, hole: local))
             }
+            // 비춘 자리가 바뀌면(아래 화면이 다시 배치되거나 단계가 바뀌면) 덮개 구멍·테·카드가 함께 미끄러진다.
+            // 구멍만 건너뛰고 테가 따라가면 깜빡여 보인다.
+            .dsAnimation(value: hole)
         }
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
@@ -110,11 +113,11 @@ public struct DSCoachMark<Tip: View>: View {
 
     /// 어두운 덮개. 비춘 자리만 뚫려 있고, 뚫린 자리는 누름이 아래로 지나간다.
     private func scrim(size: CGSize, hole: CGRect?) -> some View {
-        let path = Self.scrimPath(size: size, hole: hole, cornerRadius: cornerRadius)
+        let shape = DSCoachScrimShape(hole: hole, cornerRadius: cornerRadius)
         return
-            path
+            shape
             .fill(DSColor.cameraScrimLight, style: FillStyle(eoFill: true))
-            .contentShape(path, eoFill: true)
+            .contentShape(shape, eoFill: true)
             .onTapGesture {}
             .accessibilityHidden(true)
     }
@@ -207,4 +210,28 @@ public struct DSSwipeUpArrow: View {
 /// 넘기기 화살표 크기.
 enum DSCoachSwipeArrowMetrics {
     static let size: CGFloat = 44
+}
+
+/// 코치마크 덮개 모양. 구멍(`hole`)이 움직이면 사이 값으로 그려 구멍이 미끄러진다.
+struct DSCoachScrimShape: Shape {
+    var hole: CGRect?
+    var cornerRadius: CGFloat
+
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get {
+            let rect = hole ?? .zero
+            return AnimatablePair(
+                AnimatablePair(rect.minX, rect.minY), AnimatablePair(rect.width, rect.height))
+        }
+        set {
+            guard hole != nil else { return }
+            hole = CGRect(
+                x: newValue.first.first, y: newValue.first.second, width: newValue.second.first,
+                height: newValue.second.second)
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        DSCoachMark<EmptyView>.scrimPath(size: rect.size, hole: hole, cornerRadius: cornerRadius)
+    }
 }

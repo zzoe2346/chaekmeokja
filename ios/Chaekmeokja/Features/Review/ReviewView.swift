@@ -732,7 +732,8 @@ struct ReviewView: View {
         if let coach, let step = coach.step, model.loadState == .loaded {
             DSCoachMark(
                 hole: coach.hole,
-                holeMode: step == .marked ? .intercept : .passThrough,
+                // 묶인 카드를 비추는 동안은 누를 수 없다(바로 나누지 않게).
+                holeMode: step == .marked || coach.showingMerged ? .intercept : .passThrough,
                 onHoleTap: { coach.tappedMarked() },
                 tapPoint: coach.tapPoint,
                 tipEdge: coach.tipEdge

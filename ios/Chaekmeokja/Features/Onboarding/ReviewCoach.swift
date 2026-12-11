@@ -73,6 +73,8 @@ final class ReviewCoach {
     private(set) var frames: [Anchor: CGRect] = [:]
     /// 다른 문장 목록을 펼쳤는지. 맨 문장 단계가 펼침 줄과 펼친 줄 가운데 어디를 비출지 고른다.
     private(set) var othersExpanded = false
+    /// 묶은 직후. 다음 단계로 가기 전에 묶인 카드를 `mergedHold`만큼 비춘다. 이때는 화면을 누를 수 없다.
+    private(set) var showingMerged = false
 
     /// 여러 자리를 함께 비출 때 둘레에 둘 여백. 가로는 화면 가장자리에 닿지 않게 좁게 둔다.
     static let wideMarginX = DSSpacing.s1
@@ -83,12 +85,18 @@ final class ReviewCoach {
     /// 카드 위에서 첫 문장 줄 가운데까지(묶음 이름 줄 포함).
     static let firstLineOffset: CGFloat = 44
 
+    /// 묶은 뒤 묶인 카드를 비추는 시간.
+    static let defaultMergedHold: Duration = .milliseconds(1200)
+
     /// 이 코치마크가 붙은 예시 책 세션.
     let sessionId: String
     private let onFinish: () -> Void
+    /// 묶인 카드를 비추는 시간. 테스트는 `.zero`를 넘겨 바로 넘긴다.
+    private let mergedHold: Duration
 
-    init(sessionId: String, onFinish: @escaping () -> Void) {
+    init(sessionId: String, mergedHold: Duration = defaultMergedHold, onFinish: @escaping () -> Void) {
         self.sessionId = sessionId
+        self.mergedHold = mergedHold
         self.onFinish = onFinish
     }
 
@@ -97,6 +105,11 @@ final class ReviewCoach {
     /// 지금 단계가 비출 자리. 화면이 아직 알리지 않았으면 nil(덮개만 보인다).
     var hole: CGRect? {
         guard let step else { return nil }
+        // 묶은 직후: 묶인 카드(문장과 별 줄)를 비춘다.
+        if showingMerged, let card = frames[.marked] {
+            let union = frames[.stars].map { card.union($0) } ?? card
+            return union.insetBy(dx: -Self.wideMarginX, dy: -Self.wideMarginY)
+        }
         // 묶기는 버튼만 비추면 무엇이 묶이는지 안 보인다. 두 문장과 버튼을 함께 비춘다.
         if step == .merge {
             let parts = [frames[.marked], frames[.merge], frames[.ai]].compactMap { $0 }
@@ -113,7 +126,7 @@ final class ReviewCoach {
 
     /// 손가락이 누를 자리(전역 좌표). 누를 것의 가운데(표시한 문장 카드만 첫 줄). 별은 다섯 칸이 폭을 나눠 가운데가 셋째 별이다.
     var tapPoint: CGPoint? {
-        guard let step else { return nil }
+        guard let step, !showingMerged else { return nil }
         guard let frame = frames[anchor(for: step)] else { return nil }
         // 표시한 문장 카드는 묶음이면 가운데에 나누기 버튼이 있다. 첫 문장 줄을 가리킨다.
         if step == .marked {
@@ -168,7 +181,7 @@ final class ReviewCoach {
         case .ai:
             if recommendedSelected { move(from: .ai) }
         case .merge:
-            if merged { move(from: .merge) }
+            if merged { showMerged() }
         case .other:
             if otherSelected { move(from: .other) }
         case .done:
@@ -180,17 +193,37 @@ final class ReviewCoach {
         finish()
     }
 
+    /// 묶인 카드를 잠깐 비춘 뒤 다음 단계로.
+    private func showMerged() {
+        guard !showingMerged else { return }
+        guard mergedHold > .zero else {
+            move(from: .merge)
+            return
+        }
+        DSMotion.perform { showingMerged = true }
+        Task { [weak self, mergedHold] in
+            try? await Task.sleep(for: mergedHold)
+            guard let self, self.step == .merge else { return }
+            self.move(from: .merge)
+        }
+    }
+
     private func move(from current: Step) {
         guard step == current else { return }
         guard let next = Step(rawValue: current.rawValue + 1) else {
             finish()
             return
         }
-        DSMotion.perform { step = next }
+        // 묶인 카드 비추기를 끝내는 것과 다음 단계를 한 번에 움직인다(두 번 깜빡이지 않게).
+        DSMotion.perform {
+            showingMerged = false
+            step = next
+        }
     }
 
     private func finish() {
         guard step != nil else { return }
+        showingMerged = false
         DSMotion.perform { step = nil }
         onFinish()
     }
