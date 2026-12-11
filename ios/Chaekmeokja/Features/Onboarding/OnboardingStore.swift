@@ -23,6 +23,7 @@ struct OnboardingStore {
     private static let sampleBookKey = "onboarding.sampleBookId"
     private static let guestKey = "onboarding.isGuest"
     private static let sampleSessionKey = "onboarding.sampleSessionId"
+    private static let sampleUserKey = "onboarding.sampleUserId"
 
     private let defaults: UserDefaults
 
@@ -57,6 +58,12 @@ struct OnboardingStore {
         nonmutating set { defaults.set(newValue, forKey: Self.sampleSessionKey) }
     }
 
+    /// Apple로 바로 가입한 새 계정의 ID. 그 계정은 게스트가 아니어도 앱을 다시 열면 체험으로 돌아간다.
+    var sampleUserId: String? {
+        get { defaults.string(forKey: Self.sampleUserKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.sampleUserKey) }
+    }
+
     /// 마지막으로 들어간 계정이 게스트인지. 연결이 없을 때 약관 동의 전 게스트도 서재로 보내려고 적어 둔다.
     var isGuest: Bool {
         get { defaults.bool(forKey: Self.guestKey) }
@@ -68,5 +75,6 @@ struct OnboardingStore {
         resetMarks()
         defaults.removeObject(forKey: Self.sampleBookKey)
         defaults.removeObject(forKey: Self.sampleSessionKey)
+        defaults.removeObject(forKey: Self.sampleUserKey)
     }
 }

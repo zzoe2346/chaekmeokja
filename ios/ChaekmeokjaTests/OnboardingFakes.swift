@@ -29,7 +29,10 @@ final class GuestFakeAuthAPI: AuthAPI, Sendable {
         return switchesAccount
     }
 
-    func login(apple credential: AppleCredential) async throws {}
+    /// `APIService`처럼 받은 토큰을 저장한다(Apple로 바로 로그인).
+    func login(apple credential: AppleCredential) async throws {
+        tokenStore.save(OnboardingFixtures.linkedTokens)
+    }
 
     func loginAsGuest() async throws {
         guestCalls.withLock { $0 += 1 }
@@ -79,7 +82,8 @@ struct OnboardingHarness {
         defaults: UserDefaults = OnboardingFixtures.defaults(),
         apple: FakeAppleAuthorizer = FakeAppleAuthorizer(.success(SignInFixtures.authorization)),
         switchesAccount: Bool = false,
-        agreementAPI: FakeAgreementAPI = FakeAgreementAPI(.success(()))
+        agreementAPI: FakeAgreementAPI = FakeAgreementAPI(.success(())),
+        me: Me? = nil
     ) {
         let tokenStore = InMemoryTokenStore(tokens: signedIn ? OnboardingFixtures.tokens : nil)
         self.authAPI = GuestFakeAuthAPI(tokenStore: tokenStore, switchesAccount: switchesAccount)
@@ -89,7 +93,7 @@ struct OnboardingHarness {
             appVersion: "1.0.0",
             tokenStore: tokenStore,
             appConfigAPI: FakeAppConfigAPI(.success(LaunchFixtures.config())),
-            meAPI: FakeMeAPI(.success(OnboardingFixtures.me(guest: guest))),
+            meAPI: FakeMeAPI(.success(me ?? OnboardingFixtures.me(guest: guest))),
             configStore: AppConfigStore(defaults: defaults),
             urlOpener: FakeURLOpener(),
             agreementAPI: agreementAPI,
