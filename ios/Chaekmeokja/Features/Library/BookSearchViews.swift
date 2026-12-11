@@ -2,7 +2,8 @@ import APIClient
 import DesignSystem
 import SwiftUI
 
-/// 제목 칸 옆 검색 버튼. 누를 때만 책 찾기를 부른다. 찾는 중에는 돌림표.
+/// 제목 칸 옆 "검색" 캡슐. 누를 때만 책 찾기를 부른다. 찾는 중에는 글자 자리에 돌림표.
+/// 아이콘 없이 글자만 둔다. 좁은 제목 칸 안이라 아이콘을 붙이면 칸이 너무 줄고, 글자가 할 일을 알려 준다.
 struct BookSearchButton: View {
     let search: BookSearchModel
     let query: String
@@ -10,12 +11,11 @@ struct BookSearchButton: View {
 
     var body: some View {
         Button(action: action) {
-            // 찾는 동안 돋보기 자리에 돌림표. 버튼 크기와 제목 칸 너비가 그대로다.
-            DSBusyIcon(systemName: "magnifyingglass", isBusy: search.isSearching)
+            // 찾는 동안 글자 자리에 돌림표. 버튼 크기와 제목 칸 너비가 그대로다.
+            DSBusyText(String(localized: .libraryAddSearchButton), isBusy: search.isSearching)
         }
-        .buttonStyle(.borderless)
+        .dsCapsule()
         .disabled(!search.canSearch(query))
-        .accessibilityLabel(String(localized: .libraryAddSearchButton))
     }
 }
 
