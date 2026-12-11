@@ -158,7 +158,8 @@ struct AgreementView: View {
     ) -> some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: DSSpacing.s3) {
-                DSCheckMark(isOn: isOn, font: large ? .title2 : .title3)
+                // 동그라미는 세 줄 모두 같은 크기. "모두 동의해요"는 글자 굵기로만 나눈다.
+                DSCheckMark(isOn: isOn, font: .title3)
                 label()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
