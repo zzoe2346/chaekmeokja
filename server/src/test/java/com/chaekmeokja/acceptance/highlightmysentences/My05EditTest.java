@@ -68,7 +68,7 @@ class My05EditTest extends AcceptanceTest {
 		assertThat(detail.get("markType").asString()).isEqualTo("highlighter");
 		assertThat(detail.get("savedAt").asString()).isNotBlank();
 		assertThat(detail.get("photoId").asString()).isEqualTo(c.photoId());
-		assertThat(detail.has("actions")).isFalse();
+		assertThat(detail.get("actions")).isEmpty();
 
 		assertThat(edits.editedText(internal)).isEqualTo("글자가 맞는 문장");
 		assertThat(edits.editMethod(internal)).isEqualTo("manual");

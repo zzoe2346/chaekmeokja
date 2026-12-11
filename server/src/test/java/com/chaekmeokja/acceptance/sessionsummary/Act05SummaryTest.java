@@ -49,7 +49,7 @@ class Act05SummaryTest extends AcceptanceTest {
 		SummarySetup.writeAndSelect(me, worker, s.sessionId(), s.photoIds().get(3), List.of("역시 고르지 않은 문장."));
 		JsonNode completed = SummarySetup.complete(me, s.sessionId());
 		assertThat(completed.get("highlightIds")).hasSize(3);
-		assertThat(completed.has("next")).isFalse();
+		assertThat(completed.get("next").asString()).isEqualTo("summary");
 
 		int sessionReadSeconds = expectJson(SummarySetup.session(me, s.sessionId()), 200).get("readSeconds").asInt();
 		assertThat(sessionReadSeconds).isEqualTo(2400);

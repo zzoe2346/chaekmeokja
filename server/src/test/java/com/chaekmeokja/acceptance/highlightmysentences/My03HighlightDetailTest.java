@@ -29,7 +29,7 @@ class My03HighlightDetailTest extends AcceptanceTest {
 	private DataSource dataSource;
 
 	@Test
-	@DisplayName("MY-03 V15 고치지 않은 문장 → originalText = 원문, editMethod: null, photoId(ph_), actions 칸 없음")
+	@DisplayName("MY-03 V15 고치지 않은 문장 → originalText = 원문, editMethod: null, photoId(ph_), actions [](2.2.0 앱 호환)")
 	void detailOfUneditedSentence() {
 		WorkerResults worker = new WorkerResults(dataSource);
 		MySentenceRows rows = new MySentenceRows(dataSource);
@@ -46,7 +46,7 @@ class My03HighlightDetailTest extends AcceptanceTest {
 		assertThat(body.has("editMethod")).isTrue();
 		assertThat(body.get("editMethod").isNull()).isTrue();
 		assertThat(body.get("photoId").asString()).startsWith("ph_").isEqualTo(c.photoId());
-		assertThat(body.has("actions")).isFalse();
+		assertThat(body.get("actions")).isEmpty();
 
 		// 목록 항목 모양도 함께 준다
 		assertThat(body.get("sentenceCount").asInt()).isEqualTo(1);
