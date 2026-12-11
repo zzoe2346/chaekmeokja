@@ -113,10 +113,16 @@ final class ReadingModel {
         case .open:
             break
         }
+        _ = await uploadQueue?.alignShotOrder(sessionId: sessionId, serverPhotoCount: loaded.photoCount)
+        let unregistered = await uploadQueue?.unregisteredCount(sessionId: sessionId) ?? 0
+        // 세션, 사진 수, 이미 받아 둔 책 제목을 한 번에 채운다. 나눠 채우면 줄이 생길 때마다 화면이 출렁인다.
         message = nil
         session = loaded
-        _ = await uploadQueue?.alignShotOrder(sessionId: sessionId, serverPhotoCount: loaded.photoCount)
-        await recountPhotos()
+        setPhotoCount(loaded.photoCount + unregistered)
+        if bookTitle == nil, let bookId = loaded.bookId, let cached = cachedBook(id: bookId) {
+            bookTitle = cached.title
+            bookCoverURL = cached.coverURL
+        }
         await loadBookIfMissing()
     }
 
@@ -124,6 +130,13 @@ final class ReadingModel {
     /// 들어올 때 책 제목만 못 받았으면 여기서 다시 받는다(그 화면엔 "다시 해 보기"가 없다).
     func sceneBecameActive() async {
         await loadBookIfMissing()
+    }
+
+    /// 홈·서재에서 이미 받아 둔 책. 없으면 nil.
+    private func cachedBook(id: String) -> (title: String, coverURL: URL?)? {
+        if let detail = store.bookDetail(id: id) { return (detail.title, detail.coverUrl) }
+        if let book = store.book(id: id) { return (book.title, book.coverUrl) }
+        return nil
     }
 
     /// 책 제목과 표지 그림 주소. 둘 다 `GET /books/{id}` 한 번에서 온다.
