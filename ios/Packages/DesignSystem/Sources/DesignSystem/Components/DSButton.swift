@@ -54,12 +54,18 @@ private struct DSButtonModifier: ViewModifier {
     private func styled(_ content: Content) -> some View {
         switch kind {
         case .primary:
-            content
-                .buttonStyle(.borderedProminent)
-                .tint(tint ?? DSColor.action)
-                .foregroundStyle(DSColor.onAction)
-                .controlSize(.large)
-                .frame(minHeight: kind.minHeight)
+            if isEnabled {
+                content
+                    .buttonStyle(.borderedProminent)
+                    .tint(tint ?? DSColor.action)
+                    .foregroundStyle(DSColor.onAction)
+                    .controlSize(.large)
+                    .frame(minHeight: kind.minHeight)
+            } else {
+                // 시스템의 꺼진 모양은 옅은 면에 흰 글자가 묻힌다. 캡슐처럼 `surface-sunken` 면과 `ink-tertiary` 글자.
+                content
+                    .buttonStyle(DSPrimaryOffStyle(minHeight: kind.minHeight, fullWidth: fullWidth))
+            }
         case .secondary:
             content
                 .buttonStyle(.borderedProminent)
@@ -211,6 +217,20 @@ public enum DSCapsuleKind: Equatable, Sendable {
                 foreground: .onBrand, background: .brand, height: DSSize.capsuleHeight,
                 tapHeight: DSSpacing.tapMin, showsIcon: true)
         }
+    }
+}
+
+/// 꺼진 주요 버튼. 켜진 모양(`.borderedProminent`, `.large`)과 같은 높이와 모서리.
+private struct DSPrimaryOffStyle: ButtonStyle {
+    let minHeight: CGFloat
+    let fullWidth: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(DSColor.inkTertiary)
+            .padding(.horizontal, DSSpacing.s4)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
+            .background(DSColor.surfaceSunken, in: .capsule)
     }
 }
 
