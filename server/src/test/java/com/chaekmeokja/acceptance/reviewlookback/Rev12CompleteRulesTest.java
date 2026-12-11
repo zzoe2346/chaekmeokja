@@ -41,7 +41,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 
 		assertThat(completed.get("savedCount").asInt()).isEqualTo(2);
 		assertThat(completed.get("sentenceCount").asInt()).isEqualTo(3);
-		assertThat(completed.has("next")).isFalse();
+		assertThat(completed.get("next").asString()).isEqualTo("summary");
 		assertThat(rows.summaries(s.photoId())).containsExactlyInAnyOrder("confirmed [1~2] highlighter opencv",
 				"confirmed [6~6] underline llm", "dismissed [5~5] none llm", "dismissed [8~8] none llm");
 		Row group = rows.ofPhoto(s.photoId(), "confirmed").stream().filter(r -> r.start() == 1).findFirst()
@@ -129,7 +129,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 		JsonNode completed = CompleteRequests.completed(user, s.sessionId());
 
 		assertThat(completed.get("savedCount").asInt()).isZero();
-		assertThat(completed.has("next")).isFalse();
+		assertThat(completed.get("next").asString()).isEqualTo("summary");
 		assertThat(CompleteRequests.highlightIds(completed)).isEmpty();
 		assertThat(rows.ofPhoto(s.photoId(), "confirmed")).isEmpty();
 		assertThat(rows.summaries(s.photoId())).containsExactlyInAnyOrder("dismissed [1~2] highlighter opencv",
@@ -156,7 +156,7 @@ class Rev12CompleteRulesTest extends AcceptanceTest {
 				"두 번째 옮겨 적은 문장");
 		assertThat(completed.get("savedCount").asInt()).isEqualTo(2);
 		assertThat(completed.get("sentenceCount").asInt()).isEqualTo(2);
-		assertThat(completed.has("next")).isFalse();
+		assertThat(completed.get("next").asString()).isEqualTo("summary");
 	}
 
 	/** 이 사진의 범위가 있는 confirmed 행의 공개 ID, start 순 */
