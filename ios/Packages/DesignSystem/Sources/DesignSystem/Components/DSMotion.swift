@@ -318,6 +318,35 @@ public struct DSPulseRing: View {
     }
 }
 
+// MARK: - 시작 점 숨쉬기
+
+extension DSMotion {
+    /// 시작 화면의 점이 한 번 커지거나 줄어드는 길이.
+    public static var breathe: Animation { .easeInOut(duration: 0.9) }
+}
+
+extension View {
+    /// 숨 쉬듯 천천히 커졌다 줄어들며 옅어졌다 돌아온다. 앱을 여는 동안의 기다림 표시.
+    /// 동작 줄이기면 크기는 그대로 두고 옅어졌다 돌아오기만 한다. 되풀이 움직임이라 이 파일에 둔다(ADR 0039).
+    public func dsBreathing() -> some View {
+        modifier(DSBreathing())
+    }
+}
+
+private struct DSBreathing: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.phaseAnimator([0.0, 1.0]) { view, phase in
+            view
+                .scaleEffect(reduceMotion ? 1 : 1 + 0.4 * phase)
+                .opacity(1 - 0.5 * phase)
+        } animation: { _ in
+            DSMotion.breathe
+        }
+    }
+}
+
 // MARK: - 코치마크 손가락
 
 extension DSMotion {
