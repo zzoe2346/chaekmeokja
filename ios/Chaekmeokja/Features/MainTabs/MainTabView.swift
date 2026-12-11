@@ -133,6 +133,8 @@ struct MainTabView: View {
                     openReviewCard: { [appModel] in appModel.openReviewCard(highlightId: $0, reviewId: $1) },
                     sessionStartAPI: appModel.sessionStartAPI,
                     presentSession: { [appModel] in appModel.presentSession($0) },
+                    beforeCapture: { [appModel] in appModel.requireAgreementBeforeCapture(then: $0) },
+                    needsAgreement: { [appModel] in appModel.needsAgreementBeforeCapture },
                     store: dataStore
                 )
             )
