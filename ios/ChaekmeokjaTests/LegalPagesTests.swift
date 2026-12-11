@@ -27,7 +27,7 @@ struct LegalPagesTests {
     private static let privacyURL = "https://chaekmeokja.jeongseonghun.com/privacy"
     private static let termsURL = "https://chaekmeokja.jeongseonghun.com/terms"
     private static let supportURL = "https://chaekmeokja.jeongseonghun.com/support"
-    private static let effectiveDateLine = "<p class=\"muted\">시행일: 2026-11-19</p>"
+    private static let effectiveDateLine = "<p class=\"muted\">시행일: 2026-12-11</p>"
 
     /// 옛 주소 조각. 이 파일이 그 글자를 리터럴로 갖지 않게 이어 붙인다.
     private static let oldAddress = "jeongseonghun.com" + "/chaekmeokja"
@@ -121,7 +121,7 @@ struct LegalPagesTests {
     }
 
     @Test(
-        "SEO-177 V8 (LEGAL-02 V6) terms.html: 시행일 1번, 이메일 1번 이상 / support.html: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴이고 <p class=\"muted\">시행일: 2026-11-19</p> 1줄 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
+        "SEO-177 V8 (LEGAL-02 V6) terms.html: 시행일 1번, 이메일 1번 이상 / support.html: 이메일·처리방침 주소·약관 주소 각 1번 이상 / 세 파일의 시행일 값이 YYYY-MM-DD 또는 숫자 날짜 꼴이고 <p class=\"muted\">시행일: 2026-12-11</p> 1줄 / 대조군: 값이 2026-11인 글 → 검사 함수가 거름"
     )
     func termsAndSupportHaveRequiredFacts() throws {
         let terms = try Self.page("terms.html")
