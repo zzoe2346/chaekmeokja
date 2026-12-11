@@ -169,7 +169,7 @@ struct LibraryView: View {
             HStack(spacing: DSSpacing.s3) {
                 Image(systemName: "plus")
                     .dsTextStyle(.itemTitle)
-                    .foregroundStyle(DSColor.brand)
+                    .foregroundStyle(DSGradient.sunset[0])
                     .frame(width: DSSpacing.s8 + DSSpacing.s1, height: DSSpacing.s8 + DSSpacing.s1)
                     .background(DSColor.onBrand, in: .rect(cornerRadius: DSRadius.md))
                     .accessibilityHidden(true)
@@ -187,11 +187,8 @@ struct LibraryView: View {
             }
             .padding(DSSpacing.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // 예시 책 다음 할 일이라 홈에서 가장 눈에 띄게, 천천히 일렁이는 초록 그라데이션.
-            .dsShimmerSurface(
-                [DSColor.brand, BookCoverPalette.color(at: 5), BookCoverPalette.color(at: 1)],
-                cornerRadius: DSRadius.lg
-            )
+            // 예시 책 다음 할 일이라 홈에서 가장 눈에 띄게, 천천히 일렁이는 노을 그라데이션.
+            .dsShimmerSurface(DSGradient.sunset, cornerRadius: DSRadius.lg)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
