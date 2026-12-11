@@ -33,6 +33,31 @@ final class AccountDeleteModel {
     static var failedBanner: String { String(localized: .accountDeleteFailedBanner) }
     static var confirmBody: String { String(localized: .accountDeleteConfirmBody) }
 
+    /// 게스트는 로그인한 적이 없어 "계정" 대신 "내 데이터"라고 부른다. 설정의 줄 이름과 같다.
+    let isGuest: Bool
+
+    /// 화면 제목. 사유 화면을 만들기 전에도 쓰여 게스트인지만 받는다.
+    static func title(isGuest: Bool) -> String {
+        isGuest ? String(localized: .accountDeleteGuestTitle) : String(localized: .accountDeleteTitle)
+    }
+
+    var warningBody: String {
+        isGuest ? String(localized: .accountDeleteGuestWarningBody) : String(localized: .accountDeleteWarningBody)
+    }
+
+    var afterDeleteBody: String {
+        isGuest
+            ? String(localized: .accountDeleteGuestAfterDeleteBody) : String(localized: .accountDeleteAfterDeleteBody)
+    }
+
+    var reasonFooter: String {
+        isGuest ? String(localized: .accountDeleteGuestReasonFooter) : String(localized: .accountDeleteReasonFooter)
+    }
+
+    private var failedBanner: String {
+        isGuest ? String(localized: .accountDeleteGuestFailedBanner) : Self.failedBanner
+    }
+
     /// 고른 사유. nil이면 고르지 않았다.
     private(set) var reason: Reason?
     /// "기타 사유" 글. 다른 사유로 바꿔도 남기지만 보내지 않는다.
@@ -56,8 +81,10 @@ final class AccountDeleteModel {
         accountDeleteAPI: any AccountDeleteAPI,
         pendingPhotoCount: @escaping @MainActor () async -> Int = { 0 },
         otherTextMaxLength: Int? = nil,
+        isGuest: Bool = false,
         onDeleted: @escaping @MainActor () async -> Void = {}
     ) {
+        self.isGuest = isGuest
         self.accountDeleteAPI = accountDeleteAPI
         self.pendingPhotoCount = pendingPhotoCount
         self.otherTextMaxLength = otherTextMaxLength
@@ -117,7 +144,7 @@ final class AccountDeleteModel {
             // 이미 지운 계정에 다시 보낸 경우 등. 지운 것으로 본다. (위험: 인증)
             await onDeleted()
         } catch {
-            fail(ErrorText.serverText(for: error) ?? Self.failedBanner)
+            fail(ErrorText.serverText(for: error) ?? failedBanner)
         }
     }
 

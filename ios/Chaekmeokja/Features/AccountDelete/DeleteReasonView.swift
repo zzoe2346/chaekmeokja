@@ -16,7 +16,7 @@ struct DeleteReasonView: View {
         }
         // 모델을 만들기 전 빈 자리에서 내용으로 흐려지며 바꾼다. 같은 화면 안 단계다.
         .dsPhaseTransition(model == nil)
-        .navigationTitle(String(localized: .accountDeleteTitle))
+        .navigationTitle(AccountDeleteModel.title(isGuest: appModel.isGuest))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil {
@@ -38,8 +38,8 @@ private struct DeleteReasonContent: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                    Text(.accountDeleteWarningBody)
-                    Text(.accountDeleteAfterDeleteBody)
+                    Text(model.warningBody)
+                    Text(model.afterDeleteBody)
                         .foregroundStyle(DSColor.inkSecondary)
                 }
             }
@@ -75,7 +75,7 @@ private struct DeleteReasonContent: View {
             } header: {
                 Text(.accountDeleteReasonHeader)
             } footer: {
-                Text(.accountDeleteReasonFooter)
+                Text(model.reasonFooter)
             }
         }
         .dsListBackground()
@@ -120,7 +120,8 @@ private struct DeleteReasonContent: View {
             if let banner { AccessibilityNotification.Announcement(banner).post() }
         }
         .alert(
-            String(localized: .accountDeleteConfirmTitle),
+            model.isGuest
+                ? String(localized: .accountDeleteGuestConfirmTitle) : String(localized: .accountDeleteConfirmTitle),
             isPresented: Binding(
                 get: { model.isConfirmPresented && !model.isDeleting },
                 set: { if !$0 && !model.isDeleting { model.cancelDelete() } }
