@@ -198,7 +198,7 @@ struct LibraryView: View {
     }
 
     /// 오늘의 문장. 카드 전체가 버튼 하나이고 제목은 카드 안에 둔다(`TodaySentenceCard`).
-    /// 쇼츠 장과 같은 책 색 면과 부품(울림, 한 줄 감상, 표지와 출처 줄)이라 문장 탭과 한 벌로 보인다.
+    /// 흰 면에 쇼츠 장과 같은 부품(울림, 한 줄 감상, 표지와 출처 줄). 책 색은 작은 표지에만 둔다.
     @ViewBuilder
     private var todaySection: some View {
         if let card = model.todayCard {

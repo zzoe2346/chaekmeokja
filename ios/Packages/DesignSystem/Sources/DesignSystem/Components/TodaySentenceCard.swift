@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// 홈 오늘의 문장 카드. 문장 탭 쇼츠 장과 같은 책 색 면에 큰 본명조 문장(따옴표 없음), 울림·한 줄 감상,
-/// 표지와 출처·남긴 날 줄. 모서리 xl, 안쪽 s5. 카드 전체가 버튼 하나다.
+/// 홈 오늘의 문장 카드. 다른 홈 카드처럼 흰 면(`surface`)에 큰 본명조 문장(따옴표 없음), 울림·한 줄 감상,
+/// 표지와 출처·남긴 날 줄. 책 색은 작은 표지에만 보인다(홈 위 히어로와 색이 겹치지 않게).
+/// 모서리 xl, 안쪽 s5. 카드 전체가 버튼 하나다.
 /// 책을 모르면(서재 응답에 책 id가 없고 문장 상세도 아직 못 받음) 책 색 대신 `brand-tint-strong` 면에 표지 없이 그린다.
 public struct TodaySentenceCard: View {
     /// 카드 아래 줄의 책.
@@ -163,13 +164,9 @@ public struct TodaySentenceCard: View {
         }
     }
 
-    /// 면. 책 색이면 `BookCoverPalette.heroBackground`(쇼츠 장과 같다).
-    @ViewBuilder
+    /// 면. 책을 알면 흰 면, 모르면 토큰 색.
     private func surface(_ background: Background, colors: Colors) -> some View {
-        switch background {
-        case .book(let index): BookCoverPalette.heroBackground(at: index)
-        case .token: colors.background
-        }
+        colors.background
     }
 
     private struct Colors {
@@ -179,10 +176,10 @@ public struct TodaySentenceCard: View {
 
         init(_ background: Background) {
             switch background {
-            case .book(let index):
-                self.background = BookCoverPalette.heroTint(at: index)
-                ink = BookCoverPalette.heroInk(at: index)
-                inkSecondary = BookCoverPalette.heroInkSecondary(at: index)
+            case .book:
+                self.background = DSColor.surface
+                ink = DSColor.ink
+                inkSecondary = DSColor.inkSecondary
             case .token(let token):
                 self.background = token.color
                 ink = DSColor.ink
