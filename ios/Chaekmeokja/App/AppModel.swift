@@ -108,6 +108,10 @@ final class AppModel {
     var isCaptureAgreementPresented = false
     /// 약관에 동의하면 열 찍기(스캔, 독서 시작). 시트가 닫힌 뒤 부른다.
     @ObservationIgnored var afterCaptureAgreement: (@MainActor () -> Void)?
+    /// 찍기 전 시트에서 이미 있던 Apple 계정으로 바뀌었다. 시트가 다 닫히면 탭 화면을 새로 만든다.
+    @ObservationIgnored var rebuildsTabsAfterAgreement = false
+    /// 탭 화면을 새로 만들 때 올린다. 화면 모델(홈 서재 등)이 옛 계정의 값을 들고 있지 않게.
+    var tabsRevision = 0
     /// 찍는 영상 화면(온보딩 Video 보드). 값은 영상 뒤 열 예시 책 세션. 빈 문자열이면 예시 책 없이 영상만.
     var introSessionId: String?
     /// 코치마크 5단계를 띄울 되짚어 보기 세션(예시 책).

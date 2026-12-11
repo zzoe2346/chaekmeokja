@@ -228,7 +228,9 @@ private struct DSPrimaryOffStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(DSColor.inkTertiary)
-            .padding(.horizontal, DSSpacing.s4)
+            // 시스템 `.borderedProminent` + `.large`의 안쪽 여백. 같아야 꺼지고 켜질 때 크기가 그대로다(`PrimaryOffSizeTests`).
+            .padding(.horizontal, 20)
+            .padding(.vertical, 15)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
             .background(DSColor.surfaceSunken, in: .capsule)
     }

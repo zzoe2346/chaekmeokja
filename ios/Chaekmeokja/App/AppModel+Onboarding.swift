@@ -77,6 +77,9 @@ extension AppModel {
             let switched = try await authAPI.link(apple: credential, guestUserID: guestID)
             if switched {
                 // 이미 있던 Apple 계정. 게스트로 받은 예시 책과 화면 데이터를 남기지 않는다.
+                // 미룬 일(독서 시작)은 게스트의 책을 가리키니 버리고, 시트가 닫히면 탭 화면을 새로 만든다.
+                afterCaptureAgreement = nil
+                rebuildsTabsAfterAgreement = true
                 libraryCache.clear()
                 photoLoader.clear()
                 dataStore.clear()
@@ -125,6 +128,10 @@ extension AppModel {
     func captureAgreementDismissed() {
         let action = afterCaptureAgreement
         afterCaptureAgreement = nil
+        if rebuildsTabsAfterAgreement {
+            rebuildsTabsAfterAgreement = false
+            tabsRevision += 1
+        }
         guard !needsAgreementBeforeCapture else { return }
         action?()
     }
