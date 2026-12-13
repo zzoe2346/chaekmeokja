@@ -7,12 +7,12 @@
       "layers": [
         {
           "image-name": "ribbon.png",
-          "name": "리본 따옴표",
+          "name": "\ub9ac\ubcf8 \ub530\uc634\ud45c",
           "position": {
-            "scale": 1.704,
+            "scale": 1,
             "translation-in-points": [
-              -21,
-              85
+              0,
+              0
             ]
           }
         }
@@ -31,12 +31,12 @@
       "layers": [
         {
           "image-name": "pages.png",
-          "name": "책장",
+          "name": "\ucc45\uc7a5",
           "position": {
-            "scale": 1.386,
+            "scale": 1,
             "translation-in-points": [
               0,
-              64
+              0
             ]
           }
         }
@@ -55,12 +55,12 @@
       "layers": [
         {
           "image-name": "cover.png",
-          "name": "표지",
+          "name": "\ud45c\uc9c0",
           "position": {
-            "scale": 1.386,
+            "scale": 1,
             "translation-in-points": [
               0,
-              64
+              0
             ]
           }
         }
