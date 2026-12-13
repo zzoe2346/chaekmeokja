@@ -1,58 +1,67 @@
 {
+  "fill": {
+    "automatic-gradient": "extended-srgb:0.86667,0.92157,0.88627,1.00000"
+  },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "insaeng.svg",
-          "name": "인생",
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "extended-srgb:0.06667,0.06667,0.06667,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        },
+          "image-name": "ribbon.png",
+          "name": "리본 따옴표",
+          "position": {
+            "scale": 1.704,
+            "translation-in-points": [
+              -21,
+              85
+            ]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      },
+      "specular": false
+    },
+    {
+      "layers": [
         {
-          "image-name": "munjang.svg",
-          "name": "문장",
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "extended-srgb:0.06667,0.06667,0.06667,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        },
+          "image-name": "pages.png",
+          "name": "책장",
+          "position": {
+            "scale": 1.386,
+            "translation-in-points": [
+              0,
+              64
+            ]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.3
+      },
+      "specular": true
+    },
+    {
+      "layers": [
         {
-          "image-name": "dot.svg",
-          "name": "점",
-          "fill": {
-            "solid": "extended-srgb:0.30980,0.64314,0.46275,1.00000"
+          "image-name": "cover.png",
+          "name": "표지",
+          "position": {
+            "scale": 1.386,
+            "translation-in-points": [
+              0,
+              64
+            ]
           }
         }
       ],
@@ -69,24 +78,5 @@
   ],
   "supported-platforms": {
     "squares": "shared"
-  },
-  "fill-specializations": [
-    {
-      "value": {
-        "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-      }
-    },
-    {
-      "appearance": "dark",
-      "value": {
-        "automatic-gradient": "extended-srgb:0.06667,0.06667,0.06667,1.00000"
-      }
-    },
-    {
-      "appearance": "tinted",
-      "value": {
-        "automatic-gradient": "extended-srgb:0.06667,0.06667,0.06667,1.00000"
-      }
-    }
-  ]
+  }
 }
