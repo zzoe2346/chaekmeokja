@@ -10,6 +10,7 @@ struct LibraryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppModel.self) private var appModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Namespace private var bookZoom
 
     init(model: LibraryModel) {
         _model = State(initialValue: model)
@@ -36,6 +37,7 @@ struct LibraryView: View {
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { model.bookDidChange() })
+        .environment(\.bookZoomNamespace, bookZoom)
         .sheet(isPresented: $model.isBookPickerPresented, onDismiss: { model.bookPickerDidDismiss() }) {
             if let bookPicker = model.bookPicker {
                 BookPickerSheet(model: bookPicker)
@@ -476,6 +478,7 @@ private struct HomeHero: View {
                 model.openBook(id: book.id)
             } label: {
                 BookCover(.xl, title: book.title, paletteIndex: book.paletteIndex, imageURL: book.coverUrl)
+                    .bookZoomSource(id: book.id)
                     .dsShadow(DSShadow.cover)
             }
             .buttonStyle(.plain)

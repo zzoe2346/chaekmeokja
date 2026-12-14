@@ -16,6 +16,10 @@ struct SessionFlowView: View {
                 .transition(DSTransition.fade)
         }
         .dsAnimation(value: route)
+        // 독서를 끝내 되짚어 보기로 넘어갈 때 한 번.
+        .sensoryFeedback(trigger: route) { old, new in
+            if case .reading = old, case .review = new { DSHaptic.stepDone } else { nil }
+        }
     }
 
     @ViewBuilder

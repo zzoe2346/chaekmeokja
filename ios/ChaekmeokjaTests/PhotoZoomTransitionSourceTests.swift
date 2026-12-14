@@ -36,6 +36,7 @@ struct PhotoZoomTransitionSourceTests {
         "SEO-210 V4 다른 화면(카드 → 상세 등) → Chaekmeokja/ 소스(주석 뺌)에 dsZoomSource(·dsZoomCover(는 HighlightDetailView.swift에만 1번 이상씩, matchedTransitionSource·navigationTransition( 0번. 대조군: 같은 셈이 DSMotion.swift에서 각 1번 이상"
     )
     func zoomOnlyOnDetailPhoto() throws {
+        // 책 표지 → 책 상세의 출발 자리(`bookZoomSource`)는 여기 한 곳에서만 건다(ADR 0039, 2026-12-14).
         let files = try CopySupport.swiftFiles(under: DSSource.appURL)
         #expect(files.count >= 50)
         #expect(files.contains("Features/HighlightDetail/HighlightDetailView.swift"))
@@ -51,7 +52,7 @@ struct PhotoZoomTransitionSourceTests {
                 let count = DSSource.count(of: needle, in: code)
                 if file == "Features/HighlightDetail/HighlightDetailView.swift" {
                     detailCounts[needle] = count
-                } else if count > 0 {
+                } else if count > 0, !(file == Self.bookZoomPath && needle == "dsZoomSource(") {
                     elsewhere.append("\(file): \(needle)")
                 }
             }
@@ -65,4 +66,6 @@ struct PhotoZoomTransitionSourceTests {
         #expect(DSSource.count(of: "matchedTransitionSource", in: motion) >= 1)
         #expect(DSSource.count(of: "navigationTransition(", in: motion) >= 1)
     }
+
+    private static let bookZoomPath = "Features/MainTabs/AppRouteDestination.swift"
 }
