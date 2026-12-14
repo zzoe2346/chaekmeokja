@@ -331,7 +331,7 @@ struct CaptureView: View {
         .frame(maxWidth: .infinity)
         .background {
             // 홈 표시줄 아래 화면 끝까지 카드 색을 잇는다.
-            UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24)
+            UnevenRoundedRectangle(topLeadingRadius: DSRadius.xl, topTrailingRadius: DSRadius.xl)
                 .fill(DSColor.surface)
                 .ignoresSafeArea(edges: .bottom)
         }
@@ -339,7 +339,7 @@ struct CaptureView: View {
 
     /// 확인 카드 상태 줄의 높이와 모서리. 이 줄에서만 쓰는 화면 크기 상수다.
     private static let pickRowHeight: CGFloat = 52
-    private static let pickRowRadius: CGFloat = 14
+    private static let pickRowRadius: CGFloat = DSRadius.md
 
     /// 제목과 버튼 사이 "이 쪽 문장 고르기" 줄. 누르면 다음 쪽처럼 확정하고 고르기 시트를 띄운다.
     private var pickRow: some View {

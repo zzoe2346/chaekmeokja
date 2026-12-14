@@ -206,5 +206,5 @@ public struct DSSwipeUpArrow: View {
 
 /// 넘기기 화살표 크기.
 enum DSCoachSwipeArrowMetrics {
-    static let size: CGFloat = 44
+    static let size: CGFloat = DSSpacing.tapMin
 }

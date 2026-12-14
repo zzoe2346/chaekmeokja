@@ -174,7 +174,7 @@ struct BookPickerSheet: View {
     }
 
     /// 시트 바의 오른쪽 위 원 버튼 지름과 시트 오른쪽·위에서 떨어진 거리(iOS 26 시트).
-    static let barButtonSize: CGFloat = 44
+    static let barButtonSize: CGFloat = DSSpacing.tapMin
     static let barButtonTrailing: CGFloat = 16
     static let barButtonTop: CGFloat = 16
 

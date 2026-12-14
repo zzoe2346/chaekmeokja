@@ -46,7 +46,7 @@ struct CapturePickSheet: View {
                 }
             }
             .frame(width: Self.thumbnailSize.width, height: Self.thumbnailSize.height)
-            .clipShape(.rect(cornerRadius: DSRadius.md))
+            .clipShape(.rect(cornerRadius: DSRadius.sm))
             .accessibilityHidden(true)
             Text(pick.ordinalText)
                 .dsTextStyle(.itemTitle)

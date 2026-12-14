@@ -14,7 +14,7 @@ public struct DSNotice: View {
     }
 
     /// 캡슐 최소 높이. 글자를 키우면 더 커진다.
-    public static var minHeight: CGFloat { 44 }
+    public static var minHeight: CGFloat { DSSpacing.tapMin }
 
     public var body: some View {
         HStack(spacing: DSSpacing.s2) {

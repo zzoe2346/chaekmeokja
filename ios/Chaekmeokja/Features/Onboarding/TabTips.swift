@@ -237,7 +237,7 @@ struct TabTipOverlay: View {
     }
 
     /// 서재 + 버튼(유리 원)의 지름과, 안전 영역 위·화면 오른쪽에서 떨어진 거리(iOS 26 내비게이션 바).
-    static let barButtonSize: CGFloat = 44
+    static let barButtonSize: CGFloat = DSSpacing.tapMin
     static let barButtonTrailing: CGFloat = 70
     static let barButtonTop: CGFloat = 1
 

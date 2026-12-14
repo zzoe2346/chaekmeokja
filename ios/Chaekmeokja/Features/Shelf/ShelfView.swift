@@ -64,7 +64,7 @@ struct ShelfView: View {
                         shelves
                     }
                 }
-                .padding(.horizontal, DSSpacing.s5)
+                .padding(.horizontal, DSSpacing.s4)
                 .padding(.top, DSSpacing.s2)
                 .padding(.bottom, DSSpacing.s8)
             }

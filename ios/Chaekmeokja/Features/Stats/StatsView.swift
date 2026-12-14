@@ -53,7 +53,7 @@ private struct StatsContent: View {
                 cards(model)
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s4)
-                    .padding(.bottom, DSSpacing.s6)
+                    .padding(.bottom, DSSpacing.s8)
                     .opacity(model.isSwitching ? 0.5 : 1)
             }
             // 다시 받은 기록과 달 옮기기 반투명은 모델이 `DSMotion.perform`으로 바꾼다.
@@ -61,7 +61,7 @@ private struct StatsContent: View {
     }
 
     private func cards(_ model: StatsModel) -> some View {
-        VStack(spacing: DSSpacing.s3) {
+        VStack(spacing: DSSpacing.s4) {
             if model.isEmpty {
                 StatsCardBox {
                     DSEmptyState(
@@ -369,10 +369,10 @@ private struct StatsTimeCard: View {
             Text(title)
                 .dsTextStyle(.sectionTitle)
                 .padding(.horizontal, DSSpacing.s3)
-                .frame(minHeight: 30)
+                .frame(minHeight: DSSize.capsuleHeight)
                 .foregroundStyle(isOn ? DSColor.ink : DSColor.inkSecondary)
                 .background(isOn ? DSColor.surface : .clear, in: Capsule())
-                .minTapTarget(height: 30)
+                .minTapTarget(height: DSSize.capsuleHeight)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

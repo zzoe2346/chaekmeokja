@@ -374,9 +374,8 @@ private struct MySentencesContent: View {
                             SentenceSourceLine(row: row, ink: DSColor.ink, inkSecondary: DSColor.inkTertiary)
                                 .padding(.top, DSSpacing.s1)
                         }
-                        .padding(.vertical, DSSpacing.s1)
                         .padding(.horizontal, DSSpacing.s5)
-                        .padding(.vertical, DSSpacing.s3)
+                        .padding(.vertical, DSSpacing.s4)
                         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
                         .dsCardShadow()
                     }
@@ -384,7 +383,7 @@ private struct MySentencesContent: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     // 목록 칸이 이미 좌우 16pt를 띄운다. 줄 여백을 더하면 카드가 검색창보다 안쪽에 선다.
-                    .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: DSSpacing.s2, leading: 0, bottom: DSSpacing.s2, trailing: 0))
                     .task { await model.rowDidAppear(id: row.id) }
                 }
                 // 다음 쪽을 받는 동안 끝 줄 자리에 작은 돌림표. 실패하면 같은 자리에 실패 줄.
