@@ -318,16 +318,12 @@ struct LibraryView: View {
             Button {
                 appModel.selectedTab = .highlights
             } label: {
-                HStack(spacing: DSSpacing.s3) {
+                DSNavRow {
                     Text(.libraryRecentShowAll)
                         .dsTextStyle(.body)
                         .foregroundStyle(DSColor.ink)
-                    Spacer(minLength: DSSpacing.s2)
-                    DSChevron()
                 }
                 .padding(.horizontal, DSSpacing.s4)
-                .frame(minHeight: DSSpacing.tapMin)
-                .contentShape(.rect)
             }
             .buttonStyle(.plain)
         }

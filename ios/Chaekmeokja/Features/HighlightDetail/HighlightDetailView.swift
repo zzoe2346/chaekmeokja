@@ -187,14 +187,14 @@ private struct HighlightDetailContent: View {
 
     /// 사진이 있을 때만 보이는 원본 줄. 썸네일을 누르면 사진이 커진다.
     private var photoRow: some View {
-        HStack(spacing: DSSpacing.s3) {
-            PhotoThumbnail(state: model.photoState)
-                .dsZoomSource(id: model.id, in: photoZoom)
-                .task { await model.loadThumbnail() }
-            Text(.highlightPhotoOriginal)
-                .dsTextStyle(.body)
-            Spacer(minLength: DSSpacing.s2)
-            DSChevron()
+        DSNavRow {
+            HStack(spacing: DSSpacing.s3) {
+                PhotoThumbnail(state: model.photoState)
+                    .dsZoomSource(id: model.id, in: photoZoom)
+                    .task { await model.loadThumbnail() }
+                Text(.highlightPhotoOriginal)
+                    .dsTextStyle(.body)
+            }
         }
     }
 
