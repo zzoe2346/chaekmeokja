@@ -1,25 +1,70 @@
 {
-  "fill": {
-    "automatic-gradient": "extended-srgb:0.86667,0.92157,0.88627,1.00000"
-  },
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "extended-srgb:0.05882,0.07059,0.06275,1.00000"
+      }
+    }
+  ],
   "groups": [
     {
       "layers": [
         {
-          "image-name": "ribbon.png",
-          "name": "리본 따옴표",
-          "position": {
-            "scale": 1.704,
-            "translation-in-points": [
-              -21,
-              85
-            ]
-          }
+          "image-name": "quotes.svg",
+          "name": "quotes",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-srgb:0.18431,0.41961,0.30980,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.43529,0.74902,0.58431,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "mark-line.svg",
+          "name": "mark-line",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-srgb:0.18431,0.41961,0.30980,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.43529,0.74902,0.58431,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
         }
       ],
       "shadow": {
-        "kind": "none",
-        "opacity": 0.5
+        "kind": "neutral",
+        "opacity": 0.15
       },
       "translucency": {
         "enabled": false,
@@ -30,50 +75,47 @@
     {
       "layers": [
         {
-          "image-name": "pages.png",
-          "name": "책장",
-          "position": {
-            "scale": 1.386,
-            "translation-in-points": [
-              0,
-              64
-            ]
-          }
+          "image-name": "lines.svg",
+          "name": "lines",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-srgb:0.63922,0.67451,0.65490,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.36078,0.39608,0.37647,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "opacity-specializations": [
+            {
+              "value": 1
+            },
+            {
+              "appearance": "tinted",
+              "value": 0.6
+            }
+          ]
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.4
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
         "value": 0.3
       },
-      "specular": true
-    },
-    {
-      "layers": [
-        {
-          "image-name": "cover.png",
-          "name": "표지",
-          "position": {
-            "scale": 1.386,
-            "translation-in-points": [
-              0,
-              64
-            ]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.3
-      },
-      "specular": true
+      "specular": false
     }
   ],
   "supported-platforms": {
