@@ -112,7 +112,6 @@ struct SummaryWrapTests {
 
         #expect(saved.model.wrapPages == [.time, .levels, .life, .sentences])
         #expect(saved.model.wrapSentences.map(\.id) == ["hl_a", "hl_b", "hl_c", "hl_d", "hl_e"])
-        #expect(saved.model.wrapSentenceCountText == "5개")
 
         // 대조군: 남긴 문장이 없으면 읽은 시간 장 하나.
         let onlyTime = await SummaryWrapHarness.appeared(

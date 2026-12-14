@@ -285,10 +285,6 @@ private struct SummaryWrap: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 cardTitle(String(localized: .summaryWrapSentencesTitle))
-                Spacer(minLength: DSSpacing.s2)
-                Text(model.wrapSentenceCountText)
-                    .dsTextStyle(.note)
-                    .foregroundStyle(DSColor.inkTertiary)
             }
             .padding(.bottom, DSSpacing.s1)
             ForEach(Array(model.wrapSentences.enumerated()), id: \.element.id) { index, item in

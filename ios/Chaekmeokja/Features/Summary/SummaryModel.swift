@@ -183,8 +183,6 @@ final class SummaryModel {
 
     /// 문장 목록 칸에 보이는 문장. 남긴 순서대로 앞에서 `DSWrapLayout.maxSentences`개.
     var wrapSentences: [FeelingItem] { Array(feelingItems.prefix(DSWrapLayout.maxSentences)) }
-    /// 문장 목록 칸 머리의 개수 "5개".
-    var wrapSentenceCountText: String { String(localized: .summaryWrapCount(feelingItems.count)) }
     /// 문장 목록 줄의 울림. 고르지 않았으면 nil.
     func rating(_ item: FeelingItem) -> Int? { feelingRatings[item.id] }
 

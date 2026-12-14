@@ -199,7 +199,7 @@ final class BookDetailModel {
                 id: session.id,
                 dateText: RelativeDay.dayText(for: session.startedAt, now: now, timeZone: timeZone),
                 highlightCountText: String(localized: .bookDetailSessionHighlightCount(session.highlightCount)),
-                readTimeText: Self.readTimeText(seconds: session.readSeconds)
+                readTimeText: ReadTime.text(seconds: session.readSeconds)
             )
         }
     }
@@ -263,13 +263,6 @@ final class BookDetailModel {
     var emptyHintText: String? {
         guard book != nil, !showsHighlights, !showsHighlightsFailure else { return nil }
         return String(localized: .bookDetailEmptyHint)
-    }
-
-    /// 읽은 분은 내림한다. 59초를 "1분"으로 보이지 않는다.
-    static func readTimeText(seconds: Int) -> String {
-        let minutes = seconds / 60
-        return minutes < 1
-            ? String(localized: .bookDetailReadTimeUnderMinute) : String(localized: .bookDetailReadTimeMinutes(minutes))
     }
 
     // MARK: 불러오기
