@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 extension View {
@@ -15,5 +16,5 @@ extension View {
             .padding(.vertical, -dy)
     }
 
-    private static var minTapSize: CGFloat { 44 }
+    private static var minTapSize: CGFloat { DSSpacing.tapMin }
 }

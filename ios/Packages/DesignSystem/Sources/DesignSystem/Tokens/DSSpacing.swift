@@ -55,15 +55,15 @@ public enum DSWrapLayout {
     /// 인생문장 카드가 검은 머리 위로 올라가는 거리.
     public static let cardOverlap: CGFloat = 36
     /// 카드 사이.
-    public static let cardGap: CGFloat = 10
+    public static let cardGap: CGFloat = DSSpacing.s4
     /// 흰 카드 안쪽 여백.
     public static let cardPadding: CGFloat = 16
     /// 흰 카드 모서리.
-    public static let cardRadius: CGFloat = 20
+    public static let cardRadius: CGFloat = DSRadius.lg
     /// 인생문장 카드 안쪽 여백.
     public static let lifePadding: CGFloat = 18
     /// 인생문장 카드 모서리.
-    public static let lifeRadius: CGFloat = 22
+    public static let lifeRadius: CGFloat = DSRadius.lg
     /// 인생문장 카드 안 줄 사이.
     public static let lifeGap: CGFloat = 10
     /// 인생문장 카드 그림자 번짐.

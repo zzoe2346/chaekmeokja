@@ -153,7 +153,8 @@ public struct SentenceCard: View {
                 .foregroundStyle(DSColor.inkTertiary)
             }
         }
-        .padding(DSSpacing.s4)
+        .padding(.horizontal, DSSpacing.s5)
+        .padding(.vertical, DSSpacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
         .dsCardShadow()

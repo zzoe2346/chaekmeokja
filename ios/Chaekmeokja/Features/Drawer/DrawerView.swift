@@ -140,7 +140,7 @@ struct DrawerPile: View {
                     .dsTextStyle(.body)
                     .foregroundStyle(DSColor.onAction)
                     .padding(.horizontal, DSSpacing.s3)
-                    .frame(minHeight: DSSpacing.tapMin - DSSpacing.s2)
+                    .frame(minHeight: DSSize.capsuleHeight)
                     .background(DSColor.action, in: .capsule)
             }
             .padding(DSSpacing.s4)

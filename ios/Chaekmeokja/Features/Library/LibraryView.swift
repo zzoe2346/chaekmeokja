@@ -108,7 +108,7 @@ struct LibraryView: View {
                     .dsAnimation(value: model.heroBook?.id)
                     .padding(.horizontal, DSSpacing.s4)
                     .padding(.top, DSSpacing.s2)
-                VStack(alignment: .leading, spacing: DSSpacing.s5) {
+                VStack(alignment: .leading, spacing: DSSpacing.s4) {
                     if model.showsAddMyBook(sampleBookId: appModel.onboardingStore.sampleBookId) {
                         // 체험 카드를 닫기 전에는 "내 책 추가하기"와 "문장 고르기 체험"을 반쪽씩 나란히 둔다.
                         if appModel.showsTryCard {
