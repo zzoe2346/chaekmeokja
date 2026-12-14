@@ -164,9 +164,7 @@ private struct BookDetailContent: View {
     @ViewBuilder
     private var startReadingBar: some View {
         if let error = model.startReadingError {
-            Text(error)
-                .dsTextStyle(.note)
-                .foregroundStyle(DSColor.warning)
+            DSInlineError(error, alignment: .center)
         }
         Button {
             Task { await model.startReading() }
