@@ -239,9 +239,11 @@ final class ReviewModel {
     let scanMode: ScanMode?
     /// 서랍 묶음의 문장 고르기를 마쳤다(고른 문장은 임시 저장에 있다).
     private let onKeptInDrawer: @MainActor (_ sessionId: String) -> Void
-    /// 온보딩 예시 책(체험). 마치면 고른 것과 상관없이 이 쪽의 문장을 모두 남긴다(예시 책이 문장을 여럿 갖고 시작하게).
-    /// 사진 카드에는 쪽수 넣기 대신 시 제목을 보인다.
+    /// 온보딩 예시 책(체험). 열 때마다 표시한 문장만 고른 처음 모습으로 시작하고, 마치면 고른 것과 상관없이
+    /// 문장 3개(표시한 문장, AI 추천 문장, 그 밖의 첫 문장)를 남긴다. 사진 카드에는 쪽수 넣기 대신 시 제목을 보인다.
     private let isSample: Bool
+    /// 홈 체험 카드로 연 연습 자리. 이미 끝난 예시 책 세션이라 서버에 저장도 마치기도 보내지 않고, 주 버튼은 "닫기"다.
+    let isPractice: Bool
     /// 스캔에서 ✕를 눌렀을 때의 "고른 문장까지 남기고 닫을까요?".
     var showsScanCloseConfirm = false
     /// 서랍에서 책을 정한 뒤 바로 마치기를 이미 해 봤다. 실패하면 화면에 머물고 다시 하지 않는다.
@@ -277,12 +279,14 @@ final class ReviewModel {
         focusPhotoId: String? = nil,
         scanMode: ScanMode? = nil,
         onKeptInDrawer: @escaping @MainActor (_ sessionId: String) -> Void = { _ in },
-        isSample: Bool = false
+        isSample: Bool = false,
+        isPractice: Bool = false
     ) {
         self.scanMode = scanMode
         waitsForChosenComplete = scanMode == .drawerBookChosen
         self.onKeptInDrawer = onKeptInDrawer
         self.isSample = isSample
+        self.isPractice = isPractice
         self.focusPhotoId = focusPhotoId
         self.recommendAPI = recommendAPI
         self.saveFeeling = saveFeeling
@@ -403,6 +407,7 @@ final class ReviewModel {
         // 넘겨 볼 사진이 없으면 남길 문장도 없다.
         // 남길 문장 수는 앞 사진까지 합한 값이 아니라 틀리기 쉬워 버튼에 쓰지 않는다.
         guard isLastStep else { return String(localized: .reviewNextPhoto) }
+        if isPractice { return String(localized: .reviewClose) }
         return scanMode == .drawer ? String(localized: .reviewKeepInDrawer) : String(localized: .reviewFinish)
     }
 
@@ -698,7 +703,15 @@ final class ReviewModel {
         replacements = replacements.filter { listed.contains($0.key) }
         // 처음 받은 사진만 처음 선택을 만든다. 이미 고르던 것은 그대로.
         for photo in photos where selections[photo.photoId] == nil && Self.isSelectable(photo) {
-            let selection = PhotoSelection(photo: photo)
+            var selection = PhotoSelection(photo: photo)
+            // 예시 책 체험은 열 때마다 처음 모습(표시한 문장만 고름)으로 시작한다.
+            // 앞서 고르다 닫은 것(서버 draft)이 남으면 안내 단계와 화면이 어긋나 막힌다.
+            if isSample {
+                selection.ranges = photo.marked.map { ReviewRange(start: $0.start, end: $0.end) }
+                    .sorted { $0.start < $1.start }
+                selection.manualTexts = []
+                selection.skipped = false
+            }
             savedSelections[photo.photoId] = selection
             // 서버 draft가 없으면 찍을 때 고른 것으로 시작한다. 저장한 값과 달라 사진을 떠날 때 저장된다.
             if photo.draft == nil, photo.status == .ready, let picked = capturePicks[photo.photoId] {
@@ -1073,6 +1086,8 @@ final class ReviewModel {
             return .saved
         }
         if let override { selection = override }
+        // 연습 자리는 끝난 세션이다. 서버에 보내지 않는다.
+        guard !isPractice else { return .saved }
         guard selection != savedSelections[photo.photoId] else { return .saved }
         isSaving = true
         defer { isSaving = false }
@@ -1139,6 +1154,10 @@ final class ReviewModel {
 
     func closeReview() async {
         guard !isSaving, !isCompleting else { return }
+        if isPractice {
+            onClose()
+            return
+        }
         if scanMode != nil {
             showsScanCloseConfirm = true
             return
@@ -1178,6 +1197,11 @@ final class ReviewModel {
     }
 
     func complete() async {
+        // 연습 자리의 주 버튼은 "닫기"다. 마치기를 보내지 않는다.
+        if isPractice {
+            onClose()
+            return
+        }
         guard canComplete else { return }
         isCompleting = true
         defer { isCompleting = false }
@@ -1217,18 +1241,24 @@ final class ReviewModel {
 
     /// 마치기 안의 저장. `isCompleting` 동안이라 `isSaving` 막기를 따로 둔다.
     private func saveCurrentWhileCompleting() async -> Bool {
-        if isSample, let photo = current, Self.isSelectable(photo), var whole = selections[photo.photoId] {
-            // 고른 줄(묶은 줄 포함)은 그대로 두고, 고르지 않은 문장만 한 문장씩 더한다.
-            let covered = Set(whole.ranges.flatMap { $0.start...$0.end })
-            let rest = (0..<photo.sentenceCount).filter { !covered.contains($0) }.map {
-                ReviewRange(start: $0, end: $0)
-            }
-            whole.ranges = (whole.ranges + rest).sorted { $0.start < $1.start }
-            whole.manualTexts = []
-            whole.skipped = false
-            return await saveCurrent(overriding: whole) == .saved
+        // 예시 책 체험은 무엇을 고르든 문장 3개를 한 문장씩 남긴다. 문장 탭에서 넘겨 볼 문장이 늘 3개 있다.
+        if isSample, let photo = current, Self.isSelectable(photo), var fixed = selections[photo.photoId] {
+            fixed.ranges = Self.sampleKeeps(photo)
+            fixed.manualTexts = []
+            fixed.skipped = false
+            return await saveCurrent(overriding: fixed) == .saved
         }
         return await saveCurrent() == .saved
+    }
+
+    /// 예시 책에 남길 문장: 표시한 문장, AI 추천 문장, 그 밖의 첫 문장. 번호가 아니라 문장 종류로 고른다.
+    static func sampleKeeps(_ photo: ReviewPhoto) -> [ReviewRange] {
+        let marked = photo.marked.first?.start
+        let recommended = photo.recommended.first?.start
+        let taken = Set(
+            photo.marked.flatMap { Array($0.start...$0.end) } + photo.recommended.flatMap { Array($0.start...$0.end) })
+        let other = (0..<photo.sentenceCount).first { !taken.contains($0) }
+        return Set([marked, recommended, other].compactMap { $0 }).sorted().map { ReviewRange(start: $0, end: $0) }
     }
 
     /// 찍을 때 고른 사진 중 아직 저장하지 않은 것(넘겨 보지 않은 사진)을 마치기 전에 저장한다. 하나라도 실패하면 머문다.

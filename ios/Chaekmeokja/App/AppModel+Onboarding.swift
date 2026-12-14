@@ -167,11 +167,43 @@ extension AppModel {
         presentedSession = .review(sessionId: sessionId)
     }
 
+    /// 홈 체험 카드를 보일지 다시 정한다. 예시 책을 만든 계정에서 ✕로 닫기 전까지 보인다.
+    func refreshTryCard() {
+        let store = onboardingStore
+        let hasSample = !(store.sampleSessionId ?? "").isEmpty
+        // 같은 폰에서 다른 계정으로 바꾸면 앞 계정의 예시 책 값이 남아 있다.
+        let ownsSample = store.isGuest || (userID != nil && store.sampleUserId == userID)
+        showsTryCard = hasSample && ownsSample && !store.tryCardDismissed
+    }
+
+    /// 홈 체험 카드의 ✕. 닫음은 기기에 남는다.
+    func dismissTryCard() {
+        onboardingStore.tryCardDismissed = true
+        refreshTryCard()
+    }
+
+    /// 홈 체험 카드를 눌렀다. 예시 책 되짚어 보기를 안내 없이 연습 자리로 연다.
+    func openSamplePractice() {
+        guard state == .main, presentedSession == nil,
+            let sessionId = onboardingStore.sampleSessionId, !sessionId.isEmpty
+        else { return }
+        activeReviewCoach = nil
+        coachSessionId = nil
+        practiceSessionId = sessionId
+        presentedSession = .review(sessionId: sessionId)
+    }
+
+    /// 그 세션이 홈 체험 카드로 연 연습 자리인지.
+    func isSamplePractice(sessionId: String) -> Bool {
+        practiceSessionId == sessionId
+    }
+
     /// 되짚어 보기 코치마크가 끝났다(완료나 건너뛰기).
     func finishReviewCoach() {
         onboardingStore.markSeen(.review)
         coachSessionId = nil
         activeReviewCoach = nil
+        refreshTryCard()
     }
 
     /// 그 세션의 되짚어 보기가 띄울 코치마크. 예시 책 세션이 아니면 nil. 같은 세션이면 같은 것을 돌려준다.
@@ -180,7 +212,6 @@ extension AppModel {
         if let coach = activeReviewCoach, coach.sessionId == sessionId { return coach }
         let coach = ReviewCoach(sessionId: sessionId) { [weak self] in
             self?.finishReviewCoach()
-            DSNoticeCenter.shared.show(String(localized: .coachReviewFinished), tone: .done)
         }
         activeReviewCoach = coach
         return coach
