@@ -231,12 +231,7 @@ public struct SelectRow: View {
                 }
                 .buttonStyle(.plain)
                 if offset < parts.cuts.count {
-                    cutGap(parts.cuts[offset])
-                        .onGeometryChange(for: CGRect.self) {
-                            $0.frame(in: .global)
-                        } action: { frame in
-                            if offset == 0, isSelected { onFirstCutFrame?(frame) }
-                        }
+                    cutGap(parts.cuts[offset], reportsFrame: offset == 0)
                 }
             }
         }
@@ -247,7 +242,8 @@ public struct SelectRow: View {
     /// 고른 묶음은 점선 가운데 나누기 캡슐(44pt), 고르지 않은 묶음은 끊기지 않은 옅은 점선만 좁게 둔다.
     /// 고르기가 바뀌어도 뷰 구조는 그대로 두고 높이, 투명도, 크기만 바꾼다. 줄이 움직이는 동안
     /// 조각이 따로 나타나거나 옛 자리에 남지 않게.
-    private func cutGap(_ cut: DSPartAction) -> some View {
+    /// `reportsFrame`: 나누기 캡슐(점선 줄 전체가 아니라 버튼 모양)의 자리를 `onFirstCutFrame`으로 알린다.
+    private func cutGap(_ cut: DSPartAction, reportsFrame: Bool) -> some View {
         Button(action: cut.perform) {
             ZStack {
                 dashed
@@ -259,6 +255,11 @@ public struct SelectRow: View {
                     .padding(.vertical, DSSpacing.s1)
                     .background(DSColor.surface, in: Capsule())
                     .overlay(Capsule().stroke(DSColor.brand, lineWidth: DSStroke.hairline))
+                    .onGeometryChange(for: CGRect.self) {
+                        $0.frame(in: .global)
+                    } action: { frame in
+                        if reportsFrame, isSelected { onFirstCutFrame?(frame) }
+                    }
                     .padding(.horizontal, DSSpacing.s2)
                     .background(isSelected ? DSColor.brandTint : DSColor.surface)
                     .opacity(isSelected ? 1 : 0)

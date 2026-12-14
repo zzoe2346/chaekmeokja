@@ -89,6 +89,13 @@
             notice = "안내를 모두 안 본 상태로 되돌렸음"
         }
 
+        /// 홈 "문장 고르기 체험" 카드를 보이거나 숨긴다(✕로 닫은 것을 되돌린다).
+        func setTryCard(shown: Bool) {
+            appModel.onboardingStore.tryCardDismissed = !shown
+            appModel.refreshTryCard()
+            notice = shown ? "홈 체험 카드를 다시 보이게 했음" : "홈 체험 카드를 숨겼음"
+        }
+
         /// 온보딩 한 단계로 바로 감. 예시 책이 없으면 서버가 만든다.
         func jump(_ step: AppModel.OnboardingStep) async {
             await appModel.jumpToOnboardingStep(step)
@@ -276,6 +283,8 @@
                             Task { await model.restartOnboarding() }
                         }
                         Button("안내(코치마크) 모두 다시 보기") { model.resetCoachMarks() }
+                        Button("홈 체험 카드 다시 보이기") { model.setTryCard(shown: true) }
+                        Button("홈 체험 카드 숨기기") { model.setTryCard(shown: false) }
                         Button("영상으로 가기") { jump(.video) }
                         Button("예시 책 되짚어 보기로 가기") { jump(.review) }
                         Button("예시 책 결산으로 가기") { jump(.summary) }

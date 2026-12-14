@@ -1470,7 +1470,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "체험이라 이 쪽의 문장은 모두 예시 책에 남아요."
+            "value" : "예시 책에 문장 3개가 남아요."
           }
         }
       }
@@ -1486,24 +1486,13 @@
         }
       }
     },
-    "coach.review.finished" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 내 책도 이렇게 고르면 돼요"
-          }
-        }
-      }
-    },
     "coach.review.marked.body" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "표시한 문장은 미리 골라져 있어요. 카드를 눌러 보세요."
+            "value" : "찍기만 하면 표시한 문장이 골라져 있어요. 문장을 눌러 다음으로 가요."
           }
         }
       }
@@ -1525,7 +1514,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "묶기를 눌러 보세요. 묶은 문장은 다시 나눌 수 있어요."
+            "value" : "묶기를 눌러 보세요."
           }
         }
       }
@@ -1570,6 +1559,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "표시 안 한 문장도 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "coach.review.split.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가위가 있는 묶음을 눌러 나눠 보세요."
+          }
+        }
+      }
+    },
+    "coach.review.split.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "묶은 문장은 다시 나눌 수 있어요"
           }
         }
       }
@@ -2949,6 +2960,17 @@
         }
       }
     },
+    "library.addMyBookShort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽던 책을 더해요"
+          }
+        }
+      }
+    },
     "library.bookAdd.addAndStart" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3374,6 +3396,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 문장"
+          }
+        }
+      }
+    },
+    "library.tryCard.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시 책으로 해 봐요"
+          }
+        }
+      }
+    },
+    "library.tryCard.dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체험 카드 닫기"
+          }
+        }
+      }
+    },
+    "library.tryCard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장 고르기 체험"
           }
         }
       }

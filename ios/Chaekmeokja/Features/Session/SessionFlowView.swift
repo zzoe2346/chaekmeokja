@@ -61,7 +61,8 @@ struct SessionFlowView: View {
                     recommendAPI: appModel.reviewRecommendAPI,
                     scanMode: appModel.scanReviewModes[sessionId],
                     onKeptInDrawer: { [appModel] id in appModel.keptInDrawer(sessionId: id) },
-                    isSample: appModel.onboardingStore.sampleSessionId == sessionId
+                    isSample: appModel.onboardingStore.sampleSessionId == sessionId,
+                    isPractice: appModel.isSamplePractice(sessionId: sessionId)
                 ),
                 coach: appModel.reviewCoach(sessionId: sessionId)
             )

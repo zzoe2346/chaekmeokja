@@ -25,6 +25,8 @@ struct OnboardingStore {
     private static let sampleSessionKey = "onboarding.sampleSessionId"
     private static let sampleUserKey = "onboarding.sampleUserId"
 
+    private static let tryCardDismissedKey = "onboarding.tryCardDismissed"
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults) {
@@ -70,11 +72,18 @@ struct OnboardingStore {
         nonmutating set { defaults.set(newValue, forKey: Self.guestKey) }
     }
 
+    /// 홈의 체험 카드를 ✕로 닫았는지.
+    var tryCardDismissed: Bool {
+        get { defaults.bool(forKey: Self.tryCardDismissedKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.tryCardDismissedKey) }
+    }
+
     /// 개발 도구 "온보딩 처음부터": 이 파일이 적은 값을 모두 지운다.
     func resetAll() {
         resetMarks()
         defaults.removeObject(forKey: Self.sampleBookKey)
         defaults.removeObject(forKey: Self.sampleSessionKey)
         defaults.removeObject(forKey: Self.sampleUserKey)
+        defaults.removeObject(forKey: Self.tryCardDismissedKey)
     }
 }
