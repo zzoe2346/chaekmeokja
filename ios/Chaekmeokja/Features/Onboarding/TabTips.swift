@@ -204,7 +204,7 @@ struct TabTipOverlay: View {
     }
 
     /// 서재 2/2: 내비게이션 바의 + 버튼. 바 버튼은 시스템이 그려 전역 자리를 믿을 수 없어,
-    /// 스캔 버튼처럼 화면 오른쪽 위에서 떨어진 거리로 비춘다(+ 오른쪽에 설정 버튼 하나).
+    /// 스캔 버튼처럼 화면 오른쪽 위에서 떨어진 거리로 비춘다(+가 오른쪽 끝 버튼이다).
     private func shelfAddTip(_ tips: TabTips) -> some View {
         GeometryReader { proxy in
             let frame = proxy.frame(in: .global)
@@ -238,7 +238,7 @@ struct TabTipOverlay: View {
 
     /// 서재 + 버튼(유리 원)의 지름과, 안전 영역 위·화면 오른쪽에서 떨어진 거리(iOS 26 내비게이션 바).
     static let barButtonSize: CGFloat = DSSpacing.tapMin
-    static let barButtonTrailing: CGFloat = 70
+    static let barButtonTrailing: CGFloat = 16
     static let barButtonTop: CGFloat = 1
 
     // MARK: 문장 탭
