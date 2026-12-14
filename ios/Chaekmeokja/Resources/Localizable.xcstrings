@@ -5688,6 +5688,17 @@
         }
       }
     },
+    "stats.calendar.heading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 날"
+          }
+        }
+      }
+    },
     "stats.calendar.title" : {
       "extractionState" : "manual",
       "localizations" : {
