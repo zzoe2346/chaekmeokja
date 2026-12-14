@@ -7,6 +7,7 @@ import SwiftUI
 struct ShelfView: View {
     @State private var model: ShelfModel
     @Environment(AppModel.self) private var appModel
+    @Namespace private var bookZoom
 
     init(model: ShelfModel) {
         _model = State(initialValue: model)
@@ -28,6 +29,7 @@ struct ShelfView: View {
                 .appRouteDestinations()
         }
         .appRouteEnvironment(path: $model.path, onBookChanged: { Task { await model.refresh() } })
+        .environment(\.bookZoomNamespace, bookZoom)
         .sheet(isPresented: $model.isBookAddPresented) {
             if let bookAdd = model.bookAdd {
                 BookAddView(model: bookAdd)
@@ -113,6 +115,7 @@ struct ShelfView: View {
                     BookCover(
                         title: book.title, paletteIndex: BookCoverPalette.index(for: book.id), imageURL: book.coverUrl
                     )
+                    .bookZoomSource(id: book.id)
                     .dsShadow(DSShadow.shelfBook)
                     // 서재 첫 방문 안내가 첫 책을 비춘다.
                     .tipAnchor(.shelfBook, enabled: isFirst && book.id == books.first?.id)

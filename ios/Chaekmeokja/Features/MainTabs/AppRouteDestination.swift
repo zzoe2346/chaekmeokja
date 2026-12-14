@@ -3,13 +3,19 @@ import SwiftUI
 /// 탭 스택의 목적지. 스택마다 `.navigationDestination(for: AppRoute.self)`에서 쓴다.
 struct AppRouteDestination: View {
     let route: AppRoute
+    @Environment(\.bookZoomNamespace) private var bookZoomNamespace
 
     var body: some View {
         switch route.screen {
         case .highlight:
             HighlightDetailView(id: route.id)
         case .book:
-            BookDetailView(id: route.id)
+            if let bookZoomNamespace {
+                BookDetailView(id: route.id)
+                    .navigationTransition(.zoom(sourceID: AnyHashable(route.id), in: bookZoomNamespace))
+            } else {
+                BookDetailView(id: route.id)
+            }
         case .settings:
             SettingsView()
         case .accountDelete:
@@ -38,5 +44,30 @@ extension View {
                     path.wrappedValue.removeSubrange(index...)
                 }
             }
+    }
+}
+
+extension EnvironmentValues {
+    /// 책 표지 → 책 상세 확대 전환의 이름 공간(시제품). 탭 스택 바깥에서 내린다.
+    @Entry var bookZoomNamespace: Namespace.ID?
+}
+
+extension View {
+    /// 누르면 책 상세로 커지는 표지에 붙인다(시제품).
+    func bookZoomSource(id: String) -> some View {
+        modifier(BookZoomSource(id: id))
+    }
+}
+
+private struct BookZoomSource: ViewModifier {
+    let id: String
+    @Environment(\.bookZoomNamespace) private var namespace
+
+    func body(content: Content) -> some View {
+        if let namespace {
+            content.dsZoomSource(id: id, in: namespace)
+        } else {
+            content
+        }
     }
 }
