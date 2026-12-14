@@ -7,6 +7,7 @@ import SwiftUI
 struct DrawerView: View {
     let model: DrawerModel
     @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var model = model
@@ -18,6 +19,12 @@ struct DrawerView: View {
                 .dsPhaseTransition(model.phase, !model.items.isEmpty)
                 .navigationTitle(String(localized: .drawerTitle))
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }
+                            .accessibilityLabel(String(localized: .commonClose))
+                    }
+                }
         }
         .sheet(isPresented: $model.isBookPickerPresented, onDismiss: { model.bookPickerDidDismiss() }) {
             if let bookPicker = model.bookPicker {

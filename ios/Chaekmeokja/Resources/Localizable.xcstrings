@@ -1035,6 +1035,17 @@
         }
       }
     },
+    "common.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "capture.close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2109,17 +2120,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공유하기"
-          }
-        }
-      }
-    },
-    "finishShare.sheet.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기"
           }
         }
       }
@@ -3533,17 +3533,6 @@
       }
     },
     "mySentences.bookFilterClose" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기"
-          }
-        }
-      }
-    },
-    "mySentences.collection.close" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {

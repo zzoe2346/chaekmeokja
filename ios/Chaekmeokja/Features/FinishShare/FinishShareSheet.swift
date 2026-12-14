@@ -29,7 +29,8 @@ struct FinishShareSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: .finishShareSheetClose), action: onClose)
+                    Button(role: .close, action: onClose)
+                        .accessibilityLabel(String(localized: .commonClose))
                 }
             }
         }
