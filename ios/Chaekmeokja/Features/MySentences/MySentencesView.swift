@@ -280,8 +280,9 @@ private struct MySentencesContent: View {
                 prompt: String(localized: .mySentencesSearchPrompt)
             )
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(String(localized: .mySentencesCollectionClose)) { isCollectionShown = false }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { isCollectionShown = false }
+                        .accessibilityLabel(String(localized: .commonClose))
                 }
             }
         }
