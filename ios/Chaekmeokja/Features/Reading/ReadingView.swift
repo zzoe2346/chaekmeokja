@@ -107,9 +107,7 @@ struct ReadingView: View {
     @ViewBuilder
     private var bottom: some View {
         if let message = model.message {
-            Text(message)
-                .dsTextStyle(.note)
-                .foregroundStyle(DSColor.inkSecondary)
+            DSInlineError(message, alignment: .center)
         }
         // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄. 다음 동작(찍기, 다시 취소)이 지운다.
         if let cancelError = model.cancelErrorMessage {

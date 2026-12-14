@@ -134,8 +134,10 @@ private struct MySentencesContent: View {
                 // 목록 밖이라도 당겨 새로 고칠 수 있게 스크롤 뷰에 담는다.
                 ScrollView {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening") {
-                        Button(String(localized: .mySentencesGoToLibrary)) { appModel.selectedTab = .home }
-                            .dsSecondary()
+                        Button(String(localized: .mySentencesGoToLibrary), systemImage: "house") {
+                            appModel.selectedTab = .home
+                        }
+                        .dsCapsule()
                     }
                     .containerRelativeFrame(.vertical)
                 }
@@ -353,9 +355,7 @@ private struct MySentencesContent: View {
         List {
             Section {
                 if let searchError = model.searchError {
-                    Text(searchError)
-                        .dsTextStyle(.note)
-                        .foregroundStyle(DSColor.warning)
+                    DSInlineError(searchError)
                 }
                 if let empty = model.emptyState {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening")
