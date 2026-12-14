@@ -22,7 +22,6 @@ struct StatsModelTests {
         #expect(fake.calls == [nil])
         #expect(model.phase == .loaded)
         #expect(model.monthTitle == "2026년 11월")
-        #expect(model.summaryText == "책 5권, 독서 21번, 9시간 50분")
         #expect(model.canShowPrevious)
         #expect(!model.canShowNext)
         #expect(!model.isEmpty)

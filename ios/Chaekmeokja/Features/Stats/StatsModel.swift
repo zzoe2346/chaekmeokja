@@ -105,12 +105,6 @@ final class StatsModel {
         return String(localized: .statsMonthTitle(String(year), month))
     }
 
-    /// 머리 아래 한 줄. "책 2권, 독서 4번, 1시간 40분".
-    var summaryText: String {
-        guard let stats else { return "" }
-        return String(localized: .statsHeaderSummary(stats.bookCount, stats.sessionCount, readTimeText))
-    }
-
     var readTimeText: String {
         let seconds = stats?.readSeconds ?? 0
         return seconds == 0 ? String(localized: .readTimeMinutes(0)) : ReadTime.text(seconds: seconds)

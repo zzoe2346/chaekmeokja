@@ -5677,17 +5677,6 @@
         }
       }
     },
-    "stats.calendar.streak" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가장 길게 %lld일 이어 읽음"
-          }
-        }
-      }
-    },
     "stats.calendar.heading" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5695,17 +5684,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽은 날"
-          }
-        }
-      }
-    },
-    "stats.calendar.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽은 날 %lld일"
           }
         }
       }
@@ -5827,17 +5805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문장을 남겼어요"
-          }
-        }
-      }
-    },
-    "stats.header.summary" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "책 %1$lld권, 독서 %2$lld번, %3$@"
           }
         }
       }
