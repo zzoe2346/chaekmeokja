@@ -59,7 +59,7 @@ private struct BookDetailScreen: View {
         }
         // 불러오는 중, 실패, 내용 사이를 흐려지며 바꾼다. 다른 화면으로 가는 것이 아니라 같은 화면 안 단계다.
         .dsPhaseTransition(model?.phase)
-        // 내리면 큰 제목이 사라져 어느 책인지 안 보인다. 위 막대에도 책 제목을 둔다.
+        // 뒤로 가기 이름과 VoiceOver용 제목. 위 막대에 보이는 글자는 `BookDetailContent`가 내렸을 때만 그린다.
         .navigationTitle(model?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model?.onAppear() }
@@ -76,9 +76,21 @@ private struct BookDetailScreen: View {
 
 private struct BookDetailContent: View {
     @Bindable var model: BookDetailModel
+    /// 머리 카드의 책 제목이 위 막대 밑으로 올라갔는지. 그때만 위 막대에 책 제목을 보인다(제목이 두 번 보이지 않게).
+    @State private var isHeaderScrolledAway = false
 
     var body: some View {
         phaseContent
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(model.title)
+                        .dsTextStyle(.itemTitle)
+                        .lineLimit(1)
+                        .opacity(isHeaderScrolledAway ? 1 : 0)
+                        .dsAnimation(value: isHeaderScrolledAway)
+                        .accessibilityHidden(true)
+                }
+            }
             .toolbar {
                 if model.phase == .loaded {
                     ToolbarItem(placement: .topBarTrailing) { menu }
@@ -275,7 +287,15 @@ private struct BookDetailContent: View {
             }
         }
         .dsListBackground()
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top > Self.headerTitleOffset
+        } action: { _, isAway in
+            isHeaderScrolledAway = isAway
+        }
     }
+
+    /// 이만큼 내리면 머리 카드의 책 제목이 위 막대에 가려진다.
+    private static let headerTitleOffset: CGFloat = 120
 
     private var header: some View {
         VStack(alignment: .leading, spacing: DSSpacing.s2) {

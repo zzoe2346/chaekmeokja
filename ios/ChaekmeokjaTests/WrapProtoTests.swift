@@ -92,10 +92,10 @@ struct WrapProtoTests {
             summary: Fixtures.summary(savedCount: 5), sentences: Self.allSentences)
         let model = harness.model
         let texts =
-            [model.wrapLeadText, model.levelsTitle, model.lifeTitle, model.wrapSentenceCountText]
+            [model.wrapLeadText, model.levelsTitle, model.lifeTitle]
 
         // 대조군
-        #expect(texts.count == 4)
+        #expect(texts.count == 3)
         #expect(texts.allSatisfy { !$0.isEmpty })
 
         let comparing = texts.filter { $0.contains("지난번") || $0.contains("보다") }

@@ -92,9 +92,6 @@ private struct StatsHeader: View {
                     .contentTransition(.numericText(value: Double(model.stats?.sentenceCount ?? 0)))
                 Text(.statsHeaderSentences).dsTextStyle(.wrapTitle)
             }
-            Text(model.summaryText)
-                .dsTextStyle(.note)
-                .foregroundStyle(DSColor.wrapOnDark.opacity(0.75))
             StatsCumulativeChart(points: model.cumulativeSentences)
                 .frame(height: 84)
                 .padding(.top, DSSpacing.s2)
@@ -413,10 +410,7 @@ private struct StatsCalendar: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: StatsLayout.dayGap), count: 7)
 
     var body: some View {
-        StatsCardBox(
-            title: String(localized: .statsCalendarTitle(model.stats?.readDays ?? 0)),
-            note: String(localized: .statsCalendarStreak(model.stats?.longestStreak ?? 0))
-        ) {
+        StatsCardBox(title: String(localized: .statsCalendarHeading)) {
             LazyVGrid(columns: columns, spacing: StatsLayout.dayGap) {
                 // 요일, 빈칸, 날짜를 한 목록으로 그린다. ForEach를 나누면 id가 겹친 칸(1~6일)이 빠진다.
                 ForEach(cells) { cell in
