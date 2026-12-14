@@ -24,10 +24,6 @@ struct ShelfView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(String(localized: .shelfAddBook), systemImage: "plus") { model.addBook() }
                     }
-                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
-                    }
                 }
                 .appRouteDestinations()
         }
