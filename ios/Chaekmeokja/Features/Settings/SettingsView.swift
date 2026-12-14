@@ -170,12 +170,14 @@ private struct SettingsContent: View {
                     NavigationLink {
                         OpenSourceLicensesView()
                     } label: {
-                        TileLabel(
-                            symbol: "curlybraces", tint: BookCoverPalette.color(at: 4)
-                        ) {
-                            Text(.settingsOpenSourceLicenses)
+                        // 꺾쇠는 위 시트 줄과 같은 `DSNavRow` 꺾쇠 하나만 보인다.
+                        DSNavRow {
+                            TileLabel(symbol: "curlybraces", tint: BookCoverPalette.color(at: 4)) {
+                                Text(.settingsOpenSourceLicenses)
+                            }
                         }
                     }
+                    .navigationLinkIndicatorVisibility(.hidden)
                 }
                 .foregroundStyle(DSColor.ink)
             }

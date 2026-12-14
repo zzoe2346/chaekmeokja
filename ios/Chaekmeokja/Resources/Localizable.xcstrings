@@ -2707,17 +2707,6 @@
         }
       }
     },
-    "intro.preparing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예시 책을 펴는 중이에요"
-          }
-        }
-      }
-    },
     "intro.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3081,39 +3070,6 @@
         }
       }
     },
-    "library.finished.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다 읽은 책"
-          }
-        }
-      }
-    },
-    "library.finishedCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다 읽은 책 %lld권"
-          }
-        }
-      }
-    },
-    "library.finishedShow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld권 보기"
-          }
-        }
-      }
-    },
     "library.firstBook.firstMessage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3154,17 +3110,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 책을 골라 볼까요?"
-          }
-        }
-      }
-    },
-    "library.highlightCount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문장 %lld개"
           }
         }
       }
@@ -3246,17 +3191,6 @@
         }
       }
     },
-    "library.reading.more" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld권 더 보기"
-          }
-        }
-      }
-    },
     "library.recentHeader" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3319,17 +3253,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결되면 독서를 시작할 수 있어요"
-          }
-        }
-      }
-    },
-    "library.startReading" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "독서 시작"
           }
         }
       }
@@ -4951,17 +4874,6 @@
         }
       }
     },
-    "settings.account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계정"
-          }
-        }
-      }
-    },
     "settings.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5530,17 +5442,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽는 중 %lld"
-          }
-        }
-      }
-    },
-    "signIn.appName" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인생문장"
           }
         }
       }
