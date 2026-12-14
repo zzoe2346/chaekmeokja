@@ -749,6 +749,7 @@ final class AppModel {
 
     /// 로그아웃 때 기기에서 지우는 것.
     func clearSignedInData() {
+        showsTryCard = false
         pendingReviewCard = nil
         reviewCard = nil
         configStore.clearConfirmedAgreements()

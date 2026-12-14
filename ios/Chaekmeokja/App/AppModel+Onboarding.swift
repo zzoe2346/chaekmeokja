@@ -195,7 +195,8 @@ extension AppModel {
 
     /// 그 세션이 홈 체험 카드로 연 연습 자리인지.
     func isSamplePractice(sessionId: String) -> Bool {
-        practiceSessionId == sessionId
+        // 안내와 함께 여는 체험은 연습 자리가 아니다. 앞서 연 연습의 값이 남아 있어도 마치기가 "닫기"로 바뀌지 않게.
+        practiceSessionId == sessionId && coachSessionId != sessionId
     }
 
     /// 되짚어 보기 코치마크가 끝났다(완료나 건너뛰기).

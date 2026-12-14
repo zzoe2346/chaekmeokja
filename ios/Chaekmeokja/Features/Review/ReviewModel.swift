@@ -453,7 +453,8 @@ final class ReviewModel {
     /// "AI 추천 받기". 누르면 바로 고르는 중 줄로 바뀌고, 서버가 고르는 동안 `pollAfterMs`로 다시 받는다.
     /// 결과를 기다리지 않고 다른 사진으로 넘어가거나 마칠 수 있다. 실패하면 버튼으로 돌아가고 곁에 문구.
     func requestRecommendation() async {
-        guard let photo = current, recommendSlot == .button else { return }
+        // 연습 자리는 서버에 아무것도 보내지 않는다.
+        guard !isPractice, let photo = current, recommendSlot == .button else { return }
         let photoId = photo.photoId
         recommendErrors[photoId] = nil
         requestingRecommendPhotoIds.insert(photoId)
@@ -1032,7 +1033,7 @@ final class ReviewModel {
 
     /// 원본 보기 "저장". 실패 문구는 `pageSaveError`에 둔다.
     func changePageNumber(photoId: String, text: String) async {
-        guard Self.isValidPageNumber(text), !savingPagePhotoIds.contains(photoId) else { return }
+        guard !isPractice, Self.isValidPageNumber(text), !savingPagePhotoIds.contains(photoId) else { return }
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         let page = trimmed.isEmpty ? nil : Int(trimmed)
         pageSaveError = nil
