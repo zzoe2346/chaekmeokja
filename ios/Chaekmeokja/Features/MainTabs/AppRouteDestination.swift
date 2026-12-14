@@ -10,12 +10,8 @@ struct AppRouteDestination: View {
         case .highlight:
             HighlightDetailView(id: route.id)
         case .book:
-            if let bookZoomNamespace {
-                BookDetailView(id: route.id)
-                    .navigationTransition(.zoom(sourceID: AnyHashable(route.id), in: bookZoomNamespace))
-            } else {
-                BookDetailView(id: route.id)
-            }
+            BookDetailView(id: route.id)
+                .dsZoomDestination(sourceID: route.id, in: bookZoomNamespace)
         case .settings:
             SettingsView()
         case .accountDelete:
@@ -48,12 +44,12 @@ extension View {
 }
 
 extension EnvironmentValues {
-    /// 책 표지 → 책 상세 확대 전환의 이름 공간(시제품). 탭 스택 바깥에서 내린다.
+    /// 책 표지 → 책 상세 확대 전환의 이름 공간. 홈과 서재 탭 스택 바깥에서 내린다. 없는 스택에서는 시스템 기본으로 밀어 넣는다.
     @Entry var bookZoomNamespace: Namespace.ID?
 }
 
 extension View {
-    /// 누르면 책 상세로 커지는 표지에 붙인다(시제품).
+    /// 누르면 책 상세로 커지는 표지에 붙인다.
     func bookZoomSource(id: String) -> some View {
         modifier(BookZoomSource(id: id))
     }

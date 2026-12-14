@@ -172,6 +172,10 @@ struct DSNoticeOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .dsAnimation(value: center.current)
+        // 캡슐이 뜰 때 한 번. 됐으면 성공, 안 됐으면 오류 진동.
+        .sensoryFeedback(trigger: center.current?.id) { _, _ in
+            center.current.map { DSHaptic.notice($0.tone) }
+        }
     }
 }
 

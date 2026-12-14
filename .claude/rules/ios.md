@@ -122,7 +122,7 @@ paths:
 
 | 무엇 | 쓸 것 |
 | --- | --- |
-| 화면 사이 이동 | 시스템 기본(밀어 넣기, 시트) |
+| 화면 사이 이동 | 시스템 기본(밀어 넣기, 시트). 예외: 홈과 서재의 책 표지 → 책 상세는 확대 전환(`bookZoomSource`, `.dsZoomDestination`) |
 | 상태를 바꾸는 쪽(버튼, 모델 함수) | `DSMotion.perform { }`. 누름·체크는 `DSMotion.perform(DSMotion.press) { }`, 옆으로 넘김은 `gentle` |
 | 값을 따라 다시 그리는 쪽 | `.dsAnimation(value:)` |
 | 불러오는 중, 실패, 빈 상태, 내용 | `.dsPhaseTransition(model.phase)`, 빈 상태까지는 `.dsPhaseTransition(model.phase, isEmpty)` |

@@ -115,7 +115,7 @@ private struct DSAnimationModifier<Value: Equatable>: ViewModifier {
 
 // MARK: - 사진 → 전체 화면 확대
 
-/// 사진 → 전체 화면 보기의 전환 모양. 확대 전환은 이 한 곳에만 쓴다(ADR 0039). 동작 줄이기면 흐려짐.
+/// 사진 → 전체 화면 보기의 전환 모양. 확대 전환은 사진 → 전체 화면, 책 표지 → 책 상세 두 곳에만 쓴다(ADR 0039). 동작 줄이기면 흐려짐.
 public enum DSZoomStyle: Equatable {
     /// 누른 사진 자리에서 커지고, 닫으면 그 자리로 줄어든다(시스템 확대 전환).
     case zoom
@@ -138,6 +138,12 @@ extension View {
         }
     }
 
+    /// 확대 전환으로 밀어 넣는 화면(책 표지 → 책 상세). 뒤로 가면 출발 자리로 줄어든다.
+    /// 동작 줄이기면 확대 대신 시스템 기본 이동을 쓴다. `namespace`가 없으면(시트 안 스택 등) 그대로 둔다.
+    public func dsZoomDestination(sourceID: some Hashable, in namespace: Namespace.ID?) -> some View {
+        modifier(DSZoomDestinationModifier(sourceID: AnyHashable(sourceID), namespace: namespace))
+    }
+
     /// 확대 전환으로 띄우는 전체 화면(`fullScreenCover`). 닫으면 출발 자리로 줄어든다.
     /// 동작 줄이기면 확대 대신 제자리에서 흐려지며 열고 닫는다(`DSTransition.fade`).
     /// 사진 → 전체 화면 보기에만 쓴다. 화면 사이 이동과 시트는 시스템 기본이다.
@@ -150,6 +156,20 @@ extension View {
         modifier(
             DSZoomCoverModifier(
                 isPresented: isPresented, sourceID: AnyHashable(sourceID), namespace: namespace, cover: content))
+    }
+}
+
+private struct DSZoomDestinationModifier: ViewModifier {
+    let sourceID: AnyHashable
+    let namespace: Namespace.ID?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if let namespace, !reduceMotion {
+            content.navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        } else {
+            content
+        }
     }
 }
 
@@ -277,6 +297,17 @@ public enum DSHaptic {
         let intensity = (min(1, 0.45 + Double(level) * 0.11) * 100).rounded() / 100
         return .impact(weight: weight, intensity: intensity)
     }
+
+    /// 알림 캡슐이 뜰 때. 됐으면 성공, 안 됐으면 오류 진동.
+    public static func notice(_ tone: DSNoticeTone) -> SensoryFeedback {
+        switch tone {
+        case .done: .success
+        case .failure: .error
+        }
+    }
+
+    /// 한 단계가 끝나 다음 단계로 넘어감(독서 끝 → 되짚어 보기).
+    public static var stepDone: SensoryFeedback { .impact(weight: .medium) }
 }
 
 // MARK: - 코치마크 맥박
