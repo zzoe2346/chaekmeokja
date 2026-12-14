@@ -388,11 +388,6 @@ final class MySentencesModel {
         await task.value
     }
 
-    /// 윗줄 오른쪽 설정 버튼. 이 탭 경로에 서재와 같은 설정(S17)을 넣는다.
-    func openSettings() {
-        path.append(.settings)
-    }
-
     /// 줄 누르기. 문장 탭 스택에 그 문장의 S13.
     func openHighlight(id: String) {
         path.append(HighlightRoute(highlightId: id))

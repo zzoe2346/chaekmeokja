@@ -62,14 +62,6 @@ struct MySentencesView: View {
             .navigationTitle(String(localized: .mySentencesTitle))
             // 한 책으로 연 것은 작은 제목(IOS-28). 문장 탭의 큰 제목은 안쪽 `tabTitle`이 윗줄 왼쪽에 둔다.
             .navigationBarTitleDisplayMode(bookId == nil ? .automatic : .inline)
-            .toolbar {
-                // 윗줄 오른쪽 설정 버튼. 문장 탭은 쇼츠일 때 윗줄을 숨기니 빈 상태·불러오는 중에만 보인다.
-                if bookId == nil {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(String(localized: .librarySettings), systemImage: "gearshape") { model.openSettings() }
-                    }
-                }
-            }
     }
 }
 
@@ -229,27 +221,38 @@ private struct MySentencesContent: View {
         return (rows.first { $0.id == pageId } ?? rows.first)?.paletteIndex
     }
 
-    /// 쇼츠 위 한 줄: 책 거르기, 돋보기, 모아 보기.
+    /// 쇼츠 위 한 줄: 책 거르기, 돋보기, 모아 보기. 장마다 바탕색이 달라 유리 캡슐 위에 둔다.
     private var pageTopBar: some View {
-        HStack(spacing: DSSpacing.s2) {
-            bookChip
-            Spacer(minLength: 0)
-            topIcon("magnifyingglass", label: String(localized: .mySentencesPageSearch)) {
-                isSearchActive = true
-                openCollection()
+        GlassEffectContainer {
+            HStack(spacing: DSSpacing.s2) {
+                bookChip
+                    .padding(.horizontal, DSSpacing.s3)
+                    .frame(minHeight: DSSpacing.tapMin)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                Spacer(minLength: 0)
+                HStack(spacing: 0) {
+                    topIcon("magnifyingglass", label: String(localized: .mySentencesPageSearch)) {
+                        isSearchActive = true
+                        openCollection()
+                    }
+                    topIcon("list.bullet", label: String(localized: .mySentencesCollectionTitle)) {
+                        openCollection()
+                    }
+                    .tipAnchor(.shortsList)
+                }
+                .padding(.horizontal, DSSpacing.s1)
+                .glassEffect(.regular.interactive(), in: .capsule)
             }
-            topIcon("list.bullet", label: String(localized: .mySentencesCollectionTitle)) {
-                openCollection()
-            }
-            .tipAnchor(.shortsList)
         }
+        // 윗줄은 시스템 툴바처럼 가장 큰 글자에서 더 커지지 않는다. 커지면 아이콘이 캡슐을 넘고 문장을 가린다.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, DSSpacing.s4)
     }
 
     private func topIcon(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .foregroundStyle(DSColor.inkSecondary)
+                .foregroundStyle(DSColor.ink)
                 .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
                 .contentShape(.rect)
         }

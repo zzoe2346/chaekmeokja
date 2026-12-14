@@ -153,6 +153,11 @@ private struct StatsMonthSwitcher: View {
             }
         }
         .foregroundStyle(DSColor.wrapOnDark)
+        .padding(.horizontal, DSSpacing.s1)
+        // 누를 수 있는 한 덩어리로 보이게 옅은 면에 올린다. 검은 단색 위라 유리는 쓰지 않는다.
+        .background(DSColor.wrapOnDark.opacity(0.14), in: .capsule)
+        // 윗줄 높이가 정해져 있어 가장 큰 글자에서 더 커지지 않는다. 커지면 달 이름이 잘린다.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func arrow(

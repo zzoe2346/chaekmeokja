@@ -159,10 +159,6 @@ final class ShelfModel {
         path.append(.book(id))
     }
 
-    func openSettings() {
-        path.append(.settings)
-    }
-
     // MARK: 책 추가
 
     /// 위 + 버튼. 시트가 이미 떠 있으면 다시 열지 않는다.
