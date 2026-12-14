@@ -4,7 +4,7 @@ import Testing
 
 @testable import Chaekmeokja
 
-/// 예시 책 되짚어 보기 코치마크 6단계: 사용자가 직접 해야 넘어가고, 끝나면 한 번 알린다.
+/// 예시 책 되짚어 보기 코치마크 7단계: 사용자가 직접 해야 넘어가고, 끝나면 한 번 알린다.
 @MainActor
 @Suite
 struct ReviewCoachTests {
@@ -28,44 +28,49 @@ struct ReviewCoachTests {
         #expect(coach.step == .stars)
     }
 
-    @Test("단계마다 그 동작을 하면 → 별, AI 추천, 묶기, 표시 없는 문장, 마치기 순서로 넘어가고 마치면 한 번 끝난다")
-    func walksAllSteps() {
-        let (coach, counter) = makeCoach()
-        #expect(ReviewCoach.Step.total == 6)
+    @Test(
+        "단계마다 그 동작을 하면 → 별, AI 추천, 묶기, 나누기, 표시 없는 문장, 마치기 순서로 넘어가고 마치면 한 번 끝난다",
+        .timeLimit(.minutes(1))
+    )
+    func walksAllSteps() async {
+        let harness = CoachHarness()
+        let coach = harness.coach
+        #expect(ReviewCoach.Step.total == 7)
         coach.tappedMarked()
         coach.observe(markedLevel: nil, recommendedSelected: true, merged: false, completing: false)
         #expect(coach.step == .stars)
-        coach.observe(markedLevel: 5, recommendedSelected: false, merged: false, completing: false)
+        await harness.observe(markedLevel: 5, recommendedSelected: false, merged: false)
         #expect(coach.step == .ai)
-        coach.observe(markedLevel: 5, recommendedSelected: true, merged: false, completing: false)
+        await harness.observe(markedLevel: 5, recommendedSelected: true, merged: false)
         #expect(coach.step == .merge)
-        coach.observe(markedLevel: 5, recommendedSelected: true, merged: true, completing: false)
+        await harness.observe(markedLevel: 5, recommendedSelected: true, merged: true)
+        #expect(coach.step == .split)
+        await harness.observe(markedLevel: 5, recommendedSelected: true, merged: false)
         #expect(coach.step == .other)
         // 펼치기만 해서는 넘어가지 않는다. 표시도 추천도 없는 문장을 골라야 넘어간다.
         coach.observe(
-            markedLevel: 5, recommendedSelected: true, merged: true, completing: false, othersExpanded: true)
+            markedLevel: 5, recommendedSelected: true, merged: false, completing: false, othersExpanded: true)
         #expect(coach.step == .other)
-        coach.observe(
-            markedLevel: 5, recommendedSelected: true, merged: true, completing: false, othersExpanded: true,
-            otherSelected: true)
+        await harness.observe(
+            markedLevel: 5, recommendedSelected: true, merged: false, othersExpanded: true, otherSelected: true)
         #expect(coach.step == .done)
-        #expect(counter.count == 0)
-        coach.observe(markedLevel: 5, recommendedSelected: true, merged: true, completing: true)
+        #expect(harness.finishes.count == 0)
+        await harness.complete()
         #expect(coach.step == nil)
-        #expect(counter.count == 1)
-        coach.skip()
-        #expect(counter.count == 1)
+        #expect(harness.finishes.count == 1)
     }
 
-    @Test("어느 단계에서든 건너뛰기 → 바로 끝나고 한 번만 알린다")
-    func skipFinishesOnce() {
-        let (coach, counter) = makeCoach()
-        coach.tappedMarked()
-        coach.skip()
+    @Test("마치기로 안내가 끝난 뒤 같은 상태가 또 와도 → 끝난 채이고 한 번만 알린다", .timeLimit(.minutes(1)))
+    func finishesOnce() async {
+        let harness = CoachHarness()
+        let coach = harness.coach
+        await harness.walkToDone()
+        await harness.complete()
         #expect(coach.step == nil)
         #expect(!coach.isActive)
-        coach.skip()
-        #expect(counter.count == 1)
+        coach.observe(markedLevel: 5, recommendedSelected: true, merged: false, completing: true)
+        #expect(coach.step == nil)
+        #expect(harness.finishes.count == 1)
     }
 
     @Test("1단계 손가락 → 카드 가운데가 아니라 첫 문장 줄(묶음 가운데 나누기 버튼을 누르지 않게)")
@@ -75,23 +80,25 @@ struct ReviewCoachTests {
         #expect(coach.tapPoint == CGPoint(x: 200, y: 344))
     }
 
-    @Test("2단계(울림) → 안내 카드를 별 줄 아래에 둔다. 다른 단계는 자동")
-    func starsTipBelow() {
-        let (coach, _) = makeCoach()
+    @Test("2단계(울림) → 안내 카드를 별 줄 아래에 둔다. 다른 단계는 자동", .timeLimit(.minutes(1)))
+    func starsTipBelow() async {
+        let harness = CoachHarness()
+        let coach = harness.coach
         #expect(coach.tipEdge == .auto)
         coach.tappedMarked()
         #expect(coach.tipEdge == .below)
-        coach.observe(markedLevel: 4, recommendedSelected: false, merged: false, completing: false)
+        await harness.observe(markedLevel: 4, recommendedSelected: false, merged: false)
         #expect(coach.tipEdge == .auto)
     }
 
-    @Test("5단계(표시 없는 문장) → 펴기 전엔 펼침 줄을 여백 두고, 편 뒤엔 첫 맨 문장을 비추고 문구도 바뀐다")
-    func otherStepFollowsExpansion() {
-        let (coach, _) = makeCoach()
-        coach.tappedMarked()
-        coach.observe(markedLevel: 4, recommendedSelected: false, merged: false, completing: false)
-        coach.observe(markedLevel: 4, recommendedSelected: true, merged: false, completing: false)
-        coach.observe(markedLevel: 4, recommendedSelected: true, merged: true, completing: false)
+    @Test(
+        "6단계(표시 없는 문장) → 펴기 전엔 펼침 줄을 여백 두고, 편 뒤엔 첫 맨 문장을 비추고 문구도 바뀐다",
+        .timeLimit(.minutes(1))
+    )
+    func otherStepFollowsExpansion() async {
+        let harness = CoachHarness()
+        let coach = harness.coach
+        await harness.walkToOther()
         #expect(coach.step == .other)
         let row = CGRect(x: 20, y: 600, width: 360, height: 44)
         let sentence = CGRect(x: 20, y: 300, width: 360, height: 80)
@@ -103,7 +110,7 @@ struct ReviewCoachTests {
         #expect(coach.tapPoint == CGPoint(x: 200, y: 622))
         #expect(coach.message == String(localized: .coachReviewOtherBody))
         coach.observe(
-            markedLevel: 4, recommendedSelected: true, merged: true, completing: false, othersExpanded: true)
+            markedLevel: 4, recommendedSelected: true, merged: false, completing: false, othersExpanded: true)
         #expect(coach.hole == sentence)
         #expect(coach.tapPoint == CGPoint(x: 200, y: 340))
         // 펼친 뒤에는 "펼쳐"를 빼고 누르기만 말한다.

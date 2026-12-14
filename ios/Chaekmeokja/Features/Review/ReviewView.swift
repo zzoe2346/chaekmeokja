@@ -19,6 +19,8 @@ struct ReviewView: View {
 
     /// 온보딩 예시 책에서만 있는 코치마크 5단계.
     private let coach: ReviewCoach?
+    /// 안내가 비출 줄이 아래 버튼에 가리면 목록을 끝까지 내린다.
+    @State private var scrollPosition = ScrollPosition()
 
     init(model: ReviewModel, coach: ReviewCoach? = nil) {
         _model = State(initialValue: model)
@@ -35,22 +37,26 @@ struct ReviewView: View {
                 .navigationTitle(String(localized: .reviewTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { Task { await model.closeReview() } }
-                            .accessibilityLabel(String(localized: .reviewClose))
-                            .disabled(model.isSaving || model.isCompleting)
-                            // 스캔의 "남기고 닫을까요?"는 누른 ✕에서 펼쳐진다(다른 확인창과 같다).
-                            .confirmationDialog(
-                                String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
-                                titleVisibility: .visible
-                            ) {
-                                Button(String(localized: .reviewScanCloseConfirm)) {
-                                    Task { await model.confirmScanClose() }
+                    // 체험 안내 중에는 나가는 길을 두지 않는다. 끝까지 하면 마치기로 나간다.
+                    // 예시 책을 못 불러왔을 때만 닫기를 연다.
+                    if coach?.allowsClose(loaded: model.loadState == .loaded) ?? true {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { Task { await model.closeReview() } }
+                                .accessibilityLabel(String(localized: .reviewClose))
+                                .disabled(model.isSaving || model.isCompleting)
+                                // 스캔의 "남기고 닫을까요?"는 누른 ✕에서 펼쳐진다(다른 확인창과 같다).
+                                .confirmationDialog(
+                                    String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
+                                    titleVisibility: .visible
+                                ) {
+                                    Button(String(localized: .reviewScanCloseConfirm)) {
+                                        Task { await model.confirmScanClose() }
+                                    }
+                                    Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
+                                } message: {
+                                    Text(.reviewScanCloseMessage)
                                 }
-                                Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
-                            } message: {
-                                Text(.reviewScanCloseMessage)
-                            }
+                        }
                     }
                 }
         }
@@ -61,6 +67,21 @@ struct ReviewView: View {
                 markedLevel: signal.markedLevel, recommendedSelected: signal.recommendedSelected,
                 merged: signal.merged, completing: signal.completing,
                 othersExpanded: signal.othersExpanded, otherSelected: signal.otherSelected)
+            // 다른 문장을 펼치면 첫 맨 문장이 마치기 버튼 뒤에 놓인다. 펼친 뒤 목록을 끝까지 내린다.
+            if coach?.step == .other, signal.othersExpanded, !signal.otherSelected {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    DSMotion.perform { scrollPosition.scrollTo(edge: .bottom) }
+                }
+            }
+        }
+        // "다른 문장 더 보기" 줄이 마치기 버튼에 붙는다. 그 단계가 되면 목록을 끝까지 내려 떼어 놓는다.
+        .onChange(of: coach?.step) { _, step in
+            guard step == .other else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                DSMotion.perform { scrollPosition.scrollTo(edge: .bottom) }
+            }
         }
         .task { await model.onAppear() }
         .task {
@@ -147,6 +168,9 @@ struct ReviewView: View {
                     .transition(DSTransition.page(forward: model.movedForward))
                 }
             }
+            .scrollPosition($scrollPosition)
+            // 체험 안내 동안은 손으로 목록을 움직이지 못한다. 정해진 것만 누른다.
+            .scrollDisabled(coach?.isActive == true)
             .gesture(
                 DragGesture(minimumDistance: 40).onEnded { value in
                     if value.translation.width > 80 { Task { await model.previous() } }
@@ -559,7 +583,9 @@ struct ReviewView: View {
                 case .cut: model.cut(range, after: boundaries[gap])
                 case .toggle: onToggle()
                 }
-            })
+            },
+            // 체험 안내의 나누기 단계가 손가락을 둘 자리.
+            onFirstCutFrame: coach.map { coach in { coach.setFrame($0, for: .cut) } })
     }
 
     /// "묶기" 칸은 늘 두고 높이만 바꾼다. 따로 생기면 아래 줄이 내려오기 전에 제자리에 먼저 나타나 겹친다.
@@ -705,7 +731,10 @@ struct ReviewView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .dsPrimary()
-                .disabled(model.isSaving || model.isCompleting || (model.isLastStep && !model.canComplete))
+                .disabled(
+                    model.isSaving || model.isCompleting
+                        || (model.isLastStep && !model.canComplete && !model.isPractice)
+                )
                 .coachAnchor(coach, .done)
             }
         }
@@ -729,23 +758,42 @@ struct ReviewView: View {
 
     @ViewBuilder
     private var coachOverlay: some View {
-        if let coach, let step = coach.step, model.loadState == .loaded {
+        if let coach, let step = coach.step, !coach.isShowingResult, model.loadState == .loaded {
             DSCoachMark(
                 hole: coach.hole,
-                holeMode: step == .marked ? .intercept : .passThrough,
-                onHoleTap: { coach.tappedMarked() },
+                holeMode: step == .marked || step == .split || step == .merge ? .intercept : .passThrough,
+                onHoleTap: {
+                    if step == .split {
+                        // 묶은 카드 어디를 눌러도 나눈다. 체크가 풀리지 않게.
+                        if let row = model.rows.first(where: { $0.isSelected && $0.range.end > $0.range.start }) {
+                            model.cut(row.range, after: row.range.start)
+                        }
+                    } else if step == .merge {
+                        // 비춘 곳 어디를 눌러도 묶는다. 체크나 별이 바뀌지 않게.
+                        if let marked = model.rows.first(where: { $0.kind == .marked }),
+                            let recommended = model.rows.first(where: { $0.kind == .recommended })
+                        {
+                            model.join(marked.range, recommended.range)
+                        }
+                    } else {
+                        coach.tappedMarked()
+                    }
+                },
                 tapPoint: coach.tapPoint,
                 tipEdge: coach.tipEdge
             ) {
                 DSCoachTip(
                     step: coachStepText(step.number, ReviewCoach.Step.total),
                     title: step.title, message: coach.message ?? step.message,
-                    skipTitle: String(localized: .coachSkip), onSkip: { coach.skip() }
+                    skipTitle: nil
                 ) {
                     EmptyView()
                 }
             }
             .transition(DSTransition.fade)
+        } else if let coach, coach.isShowingResult {
+            // 결과를 보이는 동안에도 다른 곳은 눌리지 않게 막는다.
+            Color.clear.contentShape(.rect).ignoresSafeArea()
         }
     }
 }

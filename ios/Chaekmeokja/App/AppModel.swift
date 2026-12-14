@@ -116,6 +116,10 @@ final class AppModel {
     var tabsRevision = 0
     /// 찍는 영상 화면(온보딩 Video 보드). 값은 영상 뒤 열 예시 책 세션. 빈 문자열이면 예시 책 없이 영상만.
     var introSessionId: String?
+    /// 홈에 "문장 고르기 체험" 카드를 보일지. `refreshTryCard()`가 고친다.
+    var showsTryCard = false
+    /// 홈 체험 카드로 연 연습 자리의 세션(예시 책). 안내 없이 열고 서버에 마치기를 보내지 않는다.
+    var practiceSessionId: String?
     /// 코치마크 5단계를 띄울 되짚어 보기 세션(예시 책).
     var coachSessionId: String?
     /// 지금 띄운 되짚어 보기 코치마크. 화면이 다시 그려져도 단계가 이어지게 여기 둔다.
@@ -633,6 +637,7 @@ final class AppModel {
     func closeSession(notice: String?, systemImage: String? = nil) {
         presentedSession = nil
         coachSessionId = nil
+        practiceSessionId = nil
         libraryNotice = notice
         libraryNoticeImage = notice == nil ? nil : systemImage
     }
@@ -744,6 +749,7 @@ final class AppModel {
 
     /// 로그아웃 때 기기에서 지우는 것.
     func clearSignedInData() {
+        showsTryCard = false
         pendingReviewCard = nil
         reviewCard = nil
         configStore.clearConfirmedAgreements()
@@ -759,6 +765,7 @@ final class AppModel {
         afterCaptureAgreement = nil
         introSessionId = nil
         coachSessionId = nil
+        practiceSessionId = nil
         startsOnboardingAfterAgreement = false
     }
 

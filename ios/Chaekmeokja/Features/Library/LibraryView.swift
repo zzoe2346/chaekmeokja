@@ -48,6 +48,7 @@ struct LibraryView: View {
         }
         .task { await model.onAppear() }
         .task { await appModel.drawer.load() }
+        .task { appModel.refreshTryCard() }
         // 책 상세에서 바꾸고 돌아오면(`bookDidChange`) 다시 부른다. 바뀐 것이 없으면 `onAppear`가 그냥 끝난다.
         .onChange(of: model.path.isEmpty) { _, isEmpty in
             if isEmpty { Task { await model.onAppear() } }
@@ -107,8 +108,50 @@ struct LibraryView: View {
                     .padding(.top, DSSpacing.s2)
                 VStack(alignment: .leading, spacing: DSSpacing.s5) {
                     if model.showsAddMyBook(sampleBookId: appModel.onboardingStore.sampleBookId) {
-                        addMyBookCard
+                        // 체험 카드를 닫기 전에는 "내 책 추가하기"와 "문장 고르기 체험"을 반쪽씩 나란히 둔다.
+                        if appModel.showsTryCard {
+                            // 큰 글자에서는 반쪽이 너무 좁아 위아래로 쌓는다.
+                            let halves =
+                                dynamicTypeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(spacing: DSSpacing.s3))
+                                : AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.s3))
+                            halves {
+                                halfCard(
+                                    icon: "plus", title: String(localized: .libraryAddMyBook),
+                                    body: String(localized: .libraryAddMyBookShort),
+                                    onCoral: true
+                                ) {
+                                    appModel.clearLibraryNotice()
+                                    model.addMyBook()
+                                }
+                                .disabled(!model.canStartReading)
+                                halfCard(
+                                    icon: "hand.tap", title: String(localized: .libraryTryCardTitle),
+                                    body: String(localized: .libraryTryCardBody),
+                                    onCoral: false
+                                ) {
+                                    appModel.openSamplePractice()
+                                }
+                                .overlay(alignment: .topTrailing) {
+                                    Button {
+                                        DSMotion.perform { appModel.dismissTryCard() }
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                            .dsTextStyle(.note)
+                                            .foregroundStyle(DSColor.inkSecondary)
+                                            .frame(width: DSSpacing.tapMin, height: DSSpacing.tapMin)
+                                            .contentShape(.rect)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(String(localized: .libraryTryCardDismiss))
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
                             .transition(DSTransition.fade)
+                        } else {
+                            addMyBookCard
+                                .transition(DSTransition.fade)
+                        }
                     }
                     // 서랍에 묶음이 있으면 홈 맨 위 카드로 쌓인 종이를 보인다.
                     if !appModel.drawer.items.isEmpty {
@@ -157,6 +200,37 @@ struct LibraryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+        .dsCardShadow()
+    }
+
+    /// 홈 반쪽 카드. 아이콘, 제목, 한 줄 설명을 세로로 둔다.
+    private func halfCard(
+        icon: String, title: String, body: String, onCoral: Bool, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                Image(systemName: icon)
+                    .dsTextStyle(.itemTitle)
+                    .foregroundStyle(onCoral ? DSHighlightSurface.coral : DSColor.onBrand)
+                    .frame(width: DSSpacing.s8 + DSSpacing.s1, height: DSSpacing.s8 + DSSpacing.s1)
+                    .background(onCoral ? DSColor.onBrand : DSColor.brand, in: .rect(cornerRadius: DSRadius.md))
+                    .accessibilityHidden(true)
+                Text(verbatim: title)
+                    .dsTextStyle(.itemTitle)
+                    .foregroundStyle(onCoral ? DSColor.onBrand : DSColor.ink)
+                Text(verbatim: body)
+                    .dsTextStyle(.note)
+                    .foregroundStyle(onCoral ? DSColor.onBrand.opacity(0.85) : DSColor.inkSecondary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(DSSpacing.s4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(onCoral ? DSHighlightSurface.coral : DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .dsPressable()
         .dsCardShadow()
     }
 
