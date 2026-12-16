@@ -39,3 +39,17 @@ chaekmeokja_lock_waits:
     - backends:
         usage: "GAUGE"
         description: "Backends waiting on a lock"
+
+# 가입 알림(#618). 라벨 없음. 개수와 마지막 가입 시각만 나온다
+chaekmeokja_users:
+  query: "SELECT total, signups_5m, latest_signup_seconds FROM monitoring.user_signups()"
+  metrics:
+    - total:
+        usage: "GAUGE"
+        description: "Users not deleted"
+    - signups_5m:
+        usage: "GAUGE"
+        description: "Users created in the last 5 minutes"
+    - latest_signup_seconds:
+        usage: "GAUGE"
+        description: "Unix time of the latest signup, 0 when none"
