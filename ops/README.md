@@ -322,7 +322,7 @@ node-exporter:9100 ──────────────┘                
 ```
 장애 규칙 ──▶ 운영자 ──▶ 메일 + 슬랙 #인생문장-장애
 가입 규칙(channel: news) ──▶ 소식 ──▶ 슬랙 #인생문장-소식
-맥북·Tunnel·server 죽음 ──▶ UptimeRobot(바깥) ──▶ 슬랙 #인생문장-장애
+맥북·Tunnel·server 죽음 ──▶ UptimeRobot(바깥) ──▶ 메일 + UptimeRobot 앱 푸시
 ```
 
 | 규칙 | 조건 | 데이터 없을 때 |
@@ -358,11 +358,11 @@ node-exporter:9100 ──────────────┘                
 
 **처음 한 번 (이미 있는 DB)**: 가입 지표 함수는 initdb 스크립트에 있다. 운영 DB는 이미 있어 저절로 돌지 않으니 위 "띄우기" 3의 명령을 한 번 돌린다. 확인: `docker compose exec prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=chaekmeokja_users_total'`에 값이 있다.
 
-**바깥 감시 (사람이 한다)**: [UptimeRobot](https://uptimerobot.com) 무료, 5분 주기.
+**바깥 감시 (사람이 한다)**: [UptimeRobot](https://uptimerobot.com) 무료, 5분 주기. 무료 요금제는 Slack 연동이 잠겨 있어(2026-12 확인) 메일과 UptimeRobot 앱 푸시로 받는다. 슬랙으로 받으려면 유료 요금제의 Slack 연동을 `#인생문장-장애`에 붙인다.
 
-1. 가입 → Integrations → Slack → `#인생문장-장애`를 고른다.
-2. New monitor: HTTP(s), URL `https://chaekmeokja-api.jeongseonghun.com/healthz`, 주기 5분, 알림 받을 곳에 1의 Slack.
-3. 확인: `docker compose stop server` → 5~10분 안에 `#인생문장-장애`에 Down. `docker compose start server` → Up이 온다.
+1. 휴대폰에 UptimeRobot 앱(iOS)을 깔고 같은 계정으로 로그인한다. 알림을 허용한다.
+2. New monitor: HTTP(s), URL `https://chaekmeokja-api.jeongseonghun.com/healthz`, 주기 5분. 알림 받을 곳에 계정 메일과 앱(Push)을 체크한다.
+3. 확인: `docker compose stop server` → 5~10분 안에 메일과 푸시로 Down. `docker compose start server` → Up이 온다.
 4. 정상인데 Down이 오면 Cloudflare의 봇 차단(Security → Bots)이 UptimeRobot을 막는지 본다.
 
 **일부러 일으켜 보기**: 출시 전에 한 번 한다. 워커를 멈추고 가짜 작업 하나를 넣었다가 지운다.
