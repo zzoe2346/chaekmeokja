@@ -3,7 +3,7 @@
 [ADR 0033](../docs/decisions/0033-hosting-macbook-then-lightsail.md)의 1단계(집 MacBook Air M1)와 2단계(Lightsail 서울)를 띄우고 옮기는 절차다. 파일은 [`compose.yml`](compose.yml)과 [`ops/.env.example`](.env.example).
 
 - 계정 만들기, 결제, DNS 바꾸기, 시스템 설정 바꾸기는 사람이 한다("사람이 한다" 절). 에이전트가 지킬 것은 `.claude/rules/ops.md`.
-- 비밀 값 보관·옮기기는 SEO-66, 배포·Flyway 순서는 SEO-68, 로그·백업·바깥 감시는 SEO-69에서 이어 쓴다. 지표·알림은 아래 "지표와 알림"(SEO-95).
+- 비밀 값 보관·옮기기는 SEO-66, 배포·Flyway 순서는 SEO-68, 로그·백업은 SEO-69에서 이어 쓴다. 지표·알림·바깥 감시는 아래 "지표와 알림"(SEO-95, #618).
 
 ## 구성
 
@@ -253,7 +253,7 @@ SRE 골든 시그널(지연, 트래픽, 오류, 포화)에 작업 큐를 더해 
 
 ```
 server:8081/actuator/prometheus ─┐
-postgres-exporter:9187 ──────────┼─▶ prometheus(30초, 15일·2GB) ─▶ grafana:3000 ─▶ 알림 메일
+postgres-exporter:9187 ──────────┼─▶ prometheus(30초, 15일·2GB) ─▶ grafana:3000 ─▶ 메일·슬랙
 node-exporter:9100 ──────────────┘                                   ▲
                                          Tunnel 이름 + Cloudflare Access(사람)
 ```
@@ -289,7 +289,7 @@ node-exporter:9100 ──────────────┘                
 
 ### 띄우기
 
-1. `ops/.env`에 `POSTGRES_MONITOR_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_ALERT_EMAIL`을 채운다(`ops/.env.example`). 셋이 비면 compose가 시작하지 않는다.
+1. `ops/.env`에 `POSTGRES_MONITOR_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_ALERT_EMAIL`, `GRAFANA_SLACK_WEBHOOK_PAGE`, `GRAFANA_SLACK_WEBHOOK_NEWS`를 채운다(`ops/.env.example`, 웹훅은 아래 "알림"). 하나라도 비면 compose가 시작하지 않는다.
 2. `./deploy.sh`. 처음 만드는 DB 볼륨이면 `ops/postgres/initdb/10-monitoring.sh`가 확장·역할·함수를 만든다.
 3. **이미 있는 DB 볼륨**이면 한 번 돌린다. 여러 번 돌려도 같다. 비밀번호를 바꿨을 때도 다시 돌린다.
 
@@ -317,7 +317,13 @@ node-exporter:9100 ──────────────┘                
 
 ### 알림
 
-규칙은 [`ops/monitoring/grafana/provisioning/alerting/rules.yaml`](monitoring/grafana/provisioning/alerting/rules.yaml). 1분마다 본다. 처음 값은 써 보며 조정한다.
+규칙은 [`ops/monitoring/grafana/provisioning/alerting/rules.yaml`](monitoring/grafana/provisioning/alerting/rules.yaml), 받는 곳은 [`notifications.yaml`](monitoring/grafana/provisioning/alerting/notifications.yaml). 1분마다 본다. 처음 값은 써 보며 조정한다.
+
+```
+장애 규칙 ──▶ 운영자 ──▶ 메일 + 슬랙 #인생문장-장애
+가입 규칙(channel: news) ──▶ 소식 ──▶ 슬랙 #인생문장-소식
+맥북·Tunnel·server 죽음 ──▶ UptimeRobot(바깥) ──▶ 슬랙 #인생문장-장애
+```
 
 | 규칙 | 조건 | 데이터 없을 때 |
 | --- | --- | --- |
@@ -326,17 +332,38 @@ node-exporter:9100 ──────────────┘                
 | 작업 큐 | 가장 오래 기다린 작업 > 10분 | 알림(큐를 모름) |
 | 디스크 | VM 디스크 남은 공간 < 15%가 5분 | 알림 |
 | DB 연결 대기 | Hikari 대기 연결 > 0이 5분 | 정상 |
+| 지표 수집 끊김 | Prometheus 대상 하나가 `up < 1`이 2분. 대상마다 따로 | 알림(Prometheus를 모름) |
+| 새 가입 (`#인생문장-소식`) | 지난 5분 가입 > 0 | 정상 |
 
-- 서버가 죽어 지표가 없는 것은 바깥 감시(SEO-69)가 알린다.
+- 맥북이 꺼지거나 Tunnel이 끊겨 Grafana도 못 도는 것은 UptimeRobot이 알린다(아래 "바깥 감시").
+- **가입 알림**: `monitoring.user_signups()`가 살아 있는 사용자 수, 지난 5분 가입 수, 마지막 가입 시각만 돌려준다(이메일·ID 없음). 마지막 가입 시각을 라벨로 써서 가입마다 새 알림이 된다. 글은 `🎉 새 가입 N명 · 누적 M명`(N은 지난 5분). 탈퇴는 알리지 않는다. 가입 뒤 1~2분에 온다.
+- 가입이 하루 수십 명이 되면 `notifications.yaml`의 `소식` 경로 `group_interval`을 `1h`로 늘려 몰아 받는다. 더 늘면 규칙을 끈다.
 - 트래픽이 적으면 5xx 한두 개로도 5%를 넘는다. 잦으면 최소 요청 수 조건을 더한다.
 
-**받을 곳 연결 (사람이 한다)**: 메일로 받고 휴대폰은 메일 앱 알림으로 본다.
+**메일 연결 (사람이 한다)**:
 
 1. 보내는 메일 계정을 고른다. 예: Gmail은 2단계 인증 → 앱 비밀번호를 만든다.
 2. `ops/.env`: `GF_SMTP_ENABLED=true`, `GF_SMTP_HOST=smtp.gmail.com:587`, `GF_SMTP_USER`, `GF_SMTP_PASSWORD`(앱 비밀번호), `GF_SMTP_FROM_ADDRESS`, 받을 `GRAFANA_ALERT_EMAIL`.
 3. `docker compose up -d grafana`.
-4. Grafana → Alerting → Contact points → `운영자` → Test. 메일과 휴대폰 알림이 오는지 본다.
-5. 다른 곳(텔레그램 봇 등)을 더하려면 `notifications.yaml`의 `receivers`에 더한다. 토큰은 `.env`로 받는다.
+4. Grafana → Alerting → Contact points → `운영자` → Test. 메일이 오는지 본다.
+
+**슬랙 연결 (사람이 한다)**: 워크스페이스 Jeong Studio의 `#인생문장-장애`(휴대폰 알림 켬), `#인생문장-소식`.
+
+1. https://api.slack.com/apps → Create New App → From scratch. 이름 `인생문장 알림`, 워크스페이스 Jeong Studio.
+2. Incoming Webhooks → 켬 → Add New Webhook → `#인생문장-장애`. 한 번 더 → `#인생문장-소식`.
+3. `ops/.env`: 장애 채널 주소를 `GRAFANA_SLACK_WEBHOOK_PAGE`, 소식 채널 주소를 `GRAFANA_SLACK_WEBHOOK_NEWS`. 주소는 비밀 값이다. 커밋하거나 채팅에 붙이지 않는다.
+4. `./deploy.sh`(grafana 환경 값이 바뀌어 grafana만 다시 뜬다).
+5. Grafana → Contact points → `운영자` → Test: 메일과 `#인생문장-장애`에 온다. `소식` → Test: `#인생문장-소식`에만 온다.
+6. 주소가 새면 앱 화면에서 그 웹훅을 지우고(Revoke) 새로 만든다.
+
+**처음 한 번 (이미 있는 DB)**: 가입 지표 함수는 initdb 스크립트에 있다. 운영 DB는 이미 있어 저절로 돌지 않으니 위 "띄우기" 3의 명령을 한 번 돌린다. 확인: `docker compose exec prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=chaekmeokja_users_total'`에 값이 있다.
+
+**바깥 감시 (사람이 한다)**: [UptimeRobot](https://uptimerobot.com) 무료, 5분 주기.
+
+1. 가입 → Integrations → Slack → `#인생문장-장애`를 고른다.
+2. New monitor: HTTP(s), URL `https://chaekmeokja-api.jeongseonghun.com/healthz`, 주기 5분, 알림 받을 곳에 1의 Slack.
+3. 확인: `docker compose stop server` → 5~10분 안에 `#인생문장-장애`에 Down. `docker compose start server` → Up이 온다.
+4. 정상인데 Down이 오면 Cloudflare의 봇 차단(Security → Bots)이 UptimeRobot을 막는지 본다.
 
 **일부러 일으켜 보기**: 출시 전에 한 번 한다. 워커를 멈추고 가짜 작업 하나를 넣었다가 지운다.
 
@@ -349,7 +376,7 @@ VALUES ('analyze_photo', -1, 'queued', 0, now() - interval '15 minutes', now(), 
 SQL
 ```
 
-1. 2분 안에 Alerting → Alert rules에서 "가장 오래 기다린 작업 10분 초과"가 Firing이 되고 메일이 오는지 본다.
+1. 2분 안에 Alerting → Alert rules에서 "가장 오래 기다린 작업 10분 초과"가 Firing이 되고 메일과 `#인생문장-장애`에 오는지 본다.
 2. 지운다: 위와 같은 명령에서 SQL만 `DELETE FROM processing_jobs WHERE image_id = -1;`.
 3. `docker compose start worker`. 몇 분 뒤 규칙이 Normal로 돌아오고 해제 메일이 온다.
 
