@@ -65,6 +65,24 @@ BEGIN
 		WHERE j.status = 'failed' AND j.updated_at > now() - interval '1 hour' GROUP BY j.job_type;
 END $$;
 
+-- 가입 알림(#618). 역할은 users를 직접 읽지 못하고 개수와 마지막 가입 시각만 받는다(이메일·ID 없음)
+-- total: 살아 있는 사용자 수(탈퇴 요청한 deleted_at 행은 뺀다)
+-- signups_5m: 지난 5분 가입 수. created_at으로 세어 탈퇴로 total이 줄어도 가입으로 보지 않는다
+-- latest_signup_seconds: 마지막 가입 시각(epoch 초). 알림 규칙이 가입마다 다른 알림으로 나누는 데 쓴다. 없으면 0
+CREATE OR REPLACE FUNCTION monitoring.user_signups()
+RETURNS TABLE (total bigint, signups_5m bigint, latest_signup_seconds double precision)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+BEGIN
+	IF to_regclass('public.users') IS NULL THEN
+		RETURN;
+	END IF;
+	RETURN QUERY SELECT
+		count(*) FILTER (WHERE u.deleted_at IS NULL),
+		count(*) FILTER (WHERE u.created_at > now() - interval '5 minutes'),
+		coalesce(extract(epoch FROM max(u.created_at))::double precision, 0)
+	FROM public.users u;
+END $$;
+
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA monitoring FROM PUBLIC;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA monitoring TO chaekmeokja_monitor;
 SQL

@@ -195,6 +195,9 @@ services:
       GF_PLUGINS_PREINSTALL_DISABLED: "true"
       # 알림 메일(provisioning/alerting/notifications.yaml). SMTP는 사람이 고른다(ops/README.md "알림")
       GRAFANA_ALERT_EMAIL: ${GRAFANA_ALERT_EMAIL:?GRAFANA_ALERT_EMAIL}
+      # 슬랙 Incoming Webhook 주소(#618). 장애는 #인생문장-장애, 가입은 #인생문장-소식
+      GRAFANA_SLACK_WEBHOOK_PAGE: ${GRAFANA_SLACK_WEBHOOK_PAGE:?GRAFANA_SLACK_WEBHOOK_PAGE}
+      GRAFANA_SLACK_WEBHOOK_NEWS: ${GRAFANA_SLACK_WEBHOOK_NEWS:?GRAFANA_SLACK_WEBHOOK_NEWS}
       GF_SMTP_ENABLED: ${GF_SMTP_ENABLED:-false}
       GF_SMTP_HOST: ${GF_SMTP_HOST:-}
       GF_SMTP_USER: ${GF_SMTP_USER:-}

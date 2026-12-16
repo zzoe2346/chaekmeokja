@@ -1,5 +1,7 @@
-# 알림 받을 곳(SEO-95). 메일 하나로 시작한다. 주소는 ops/.env의 GRAFANA_ALERT_EMAIL, 보내는 SMTP는 GF_SMTP_*(ops/.env.example).
-# 휴대폰은 메일 앱 알림으로 받는다. 다른 곳(텔레그램 등)을 쓰려면 아래 receivers에 더한다.
+# 알림 받을 곳(SEO-95, #618).
+# - 운영자: 장애 알림. 메일(GRAFANA_ALERT_EMAIL)과 슬랙 #인생문장-장애(GRAFANA_SLACK_WEBHOOK_PAGE) 둘 다로 보낸다.
+# - 소식: 가입 알림(라벨 channel: news). 슬랙 #인생문장-소식(GRAFANA_SLACK_WEBHOOK_NEWS)으로만 보낸다.
+# 웹훅 주소는 비밀 값이다. ops/.env에만 둔다(ops/.env.example에는 이름만). 만드는 법은 ops/README.md "알림".
 apiVersion: 1
 
 contactPoints:
@@ -12,6 +14,31 @@ contactPoints:
         settings:
           addresses: $GRAFANA_ALERT_EMAIL
           singleEmail: true
+      - uid: chaekmeokja-operator-slack
+        type: slack
+        disableResolveMessage: false
+        settings:
+          url: $GRAFANA_SLACK_WEBHOOK_PAGE
+  - orgId: 1
+    name: 소식
+    receivers:
+      # 풀림 메시지는 보내지 않는다(가입 알림은 5분 뒤 저절로 풀린다)
+      - uid: chaekmeokja-news-slack
+        type: slack
+        disableResolveMessage: true
+        settings:
+          url: $GRAFANA_SLACK_WEBHOOK_NEWS
+          title: '{{ template "chaekmeokja.news.title" . }}'
+          text: '{{ template "chaekmeokja.news.text" . }}'
+
+# 가입 알림 글. 한 묶음에 가입 알림이 여럿 있으면(5분 안에 두 번째 가입) 마지막 가입(latest가 가장 큰 것) 하나만 보인다.
+# latest는 epoch 초라 자릿수가 같아 글자 비교가 숫자 비교와 같다
+templates:
+  - orgId: 1
+    name: chaekmeokja-news
+    template: |
+      {{ define "chaekmeokja.news.title" }}새 가입{{ end }}
+      {{ define "chaekmeokja.news.text" }}{{ $latest := "" }}{{ $msg := "" }}{{ range .Alerts.Firing }}{{ if gt .Labels.latest $latest }}{{ $latest = .Labels.latest }}{{ $msg = .Annotations.summary }}{{ end }}{{ end }}{{ $msg }}{{ end }}
 
 policies:
   - orgId: 1
@@ -20,3 +47,12 @@ policies:
     group_wait: 30s
     group_interval: 5m
     repeat_interval: 4h
+    routes:
+      # 가입이 하루 수십 명이 되면 group_interval을 1h로 늘려 몰아 받는다
+      - receiver: 소식
+        object_matchers:
+          - [channel, =, news]
+        group_by: [alertname]
+        group_wait: 10s
+        group_interval: 1m
+        repeat_interval: 24h
