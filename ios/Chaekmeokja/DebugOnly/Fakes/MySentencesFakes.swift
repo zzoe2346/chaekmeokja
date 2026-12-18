@@ -112,8 +112,9 @@ enum MySentencesFixtures {
     static let offline = APIError.network(.notConnectedToInternet)
     static let serverError = APIError.server(status: 500, code: "INTERNAL", message: "잠시 뒤에 다시 해 주세요")
 
-    static let bookA = HighlightBookLabel(id: "bk_A", title: "아주 작은 습관의 힘")
-    static let bookB = HighlightBookLabel(id: "bk_B", title: "데미안")
+    static let bookA = HighlightBookLabel(
+        id: "bk_A", title: PromoFixtures.isOn ? PromoFixtures.bookTitle : "아주 작은 습관의 힘")
+    static let bookB = HighlightBookLabel(id: "bk_B", title: PromoFixtures.isOn ? PromoFixtures.otherBookTitle : "데미안")
 
     static func date(_ text: String) -> Date {
         ISO8601DateFormatter().date(from: text)!
@@ -122,8 +123,8 @@ enum MySentencesFixtures {
     /// `highlightCount` 12, 9인 책 두 권, 한 쪽으로 끝.
     static let books = BookPage(
         items: [
-            Book(id: "bk_A", title: "아주 작은 습관의 힘", author: "제임스 클리어", highlightCount: 12),
-            Book(id: "bk_B", title: "데미안", author: nil, highlightCount: 9),
+            Book(id: "bk_A", title: bookA.title, author: PromoFixtures.isOn ? nil : "제임스 클리어", highlightCount: 12),
+            Book(id: "bk_B", title: bookB.title, author: nil, highlightCount: 9),
         ],
         nextCursor: nil
     )
@@ -144,24 +145,27 @@ enum MySentencesFixtures {
     /// `-screen highlights` 기본 화면용. 길이가 다른 문장, 책 두 권, 울림과 한 줄 감상이 섞인 8개.
     /// 한 장씩 보기에서 글자 크기와 책 색 바탕이 달라지는 것을 본다. 테스트는 `highlights(from:count:)`를 쓴다.
     static func screenHighlights() -> [Highlight] {
-        let samples: [(String, String?)] = [
-            ("습관은 자기 계발의 복리다", "작게 시작하자는 말이 이렇게 들릴 줄은 몰랐다"),
-            ("새는 알을 깨고 나온다. 알은 세계다. 태어나려는 자는 한 세계를 깨뜨려야 한다", nil),
-            ("목표는 방향을 정할 때 좋고, 시스템은 실제로 나아갈 때 좋다", "회사 일에도 그대로 맞는다. 목표만 세우고 끝내던 분기가 떠올랐다"),
-            (
-                "나는 내 안에서 저절로 솟아 나오려는 것, 바로 그것을 살아 보려 했을 뿐이다. 그것이 왜 그토록 어려웠을까. "
-                    + "남들이 정해 준 길을 따라 걷는 동안에는 한 번도 묻지 않았던 질문이었다", nil
-            ),
-            ("작은 일을 매일 하는 사람은 큰 일을 가끔 하는 사람보다 멀리 간다", nil),
-            (
-                "오늘의 나는 어제 내가 반복한 것들의 합이다. 그러니 내일의 나를 바꾸고 싶다면, 오늘 반복할 것을 하나만 바꾸면 된다. "
-                    + "거창한 결심보다 작은 반복 하나가 더 멀리 데려간다. 결국 우리를 만드는 것은 한 번의 큰 선택이 아니라, "
-                    + "매일 아무렇지 않게 되풀이하는 작은 선택들이다",
-                "길어서 두 번 읽었다"
-            ),
-            ("누구나 자기 자신에게 이르는 길이다", nil),
-            ("환경을 바꾸면 행동이 바뀐다", "책상 위 휴대폰부터 치웠다"),
-        ]
+        let samples: [(String, String?)] =
+            PromoFixtures.isOn
+            ? PromoFixtures.highlights
+            : [
+                ("습관은 자기 계발의 복리다", "작게 시작하자는 말이 이렇게 들릴 줄은 몰랐다"),
+                ("새는 알을 깨고 나온다. 알은 세계다. 태어나려는 자는 한 세계를 깨뜨려야 한다", nil),
+                ("목표는 방향을 정할 때 좋고, 시스템은 실제로 나아갈 때 좋다", "회사 일에도 그대로 맞는다. 목표만 세우고 끝내던 분기가 떠올랐다"),
+                (
+                    "나는 내 안에서 저절로 솟아 나오려는 것, 바로 그것을 살아 보려 했을 뿐이다. 그것이 왜 그토록 어려웠을까. "
+                        + "남들이 정해 준 길을 따라 걷는 동안에는 한 번도 묻지 않았던 질문이었다", nil
+                ),
+                ("작은 일을 매일 하는 사람은 큰 일을 가끔 하는 사람보다 멀리 간다", nil),
+                (
+                    "오늘의 나는 어제 내가 반복한 것들의 합이다. 그러니 내일의 나를 바꾸고 싶다면, 오늘 반복할 것을 하나만 바꾸면 된다. "
+                        + "거창한 결심보다 작은 반복 하나가 더 멀리 데려간다. 결국 우리를 만드는 것은 한 번의 큰 선택이 아니라, "
+                        + "매일 아무렇지 않게 되풀이하는 작은 선택들이다",
+                    "길어서 두 번 읽었다"
+                ),
+                ("누구나 자기 자신에게 이르는 길이다", nil),
+                ("환경을 바꾸면 행동이 바뀐다", "책상 위 휴대폰부터 치웠다"),
+            ]
         return samples.enumerated().map { index, sample in
             let number = index + 1
             return Highlight(

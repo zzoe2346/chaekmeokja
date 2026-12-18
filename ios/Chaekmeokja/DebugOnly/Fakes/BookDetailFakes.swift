@@ -117,8 +117,8 @@ enum BookDetailFixtures {
 
     static func book(
         id: String = "bk_1",
-        title: String = "아주 작은 습관의 힘",
-        author: String? = "제임스 클리어",
+        title: String = PromoFixtures.isOn ? PromoFixtures.bookTitle : "아주 작은 습관의 힘",
+        author: String? = PromoFixtures.isOn ? nil : "제임스 클리어",
         status: BookStatus = .reading,
         highlightCount: Int = 0,
         sessions: [BookSession] = [],
@@ -143,7 +143,8 @@ enum BookDetailFixtures {
                 text: "문장 \(number)",
                 page: number,
                 savedAt: now.addingTimeInterval(-Double(number) * 60),
-                book: HighlightBookLabel(id: bookId, title: "아주 작은 습관의 힘")
+                book: HighlightBookLabel(
+                    id: bookId, title: PromoFixtures.isOn ? PromoFixtures.bookTitle : "아주 작은 습관의 힘")
             )
         }
     }
