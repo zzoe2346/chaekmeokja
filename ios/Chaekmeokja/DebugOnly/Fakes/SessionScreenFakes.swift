@@ -78,7 +78,7 @@ struct ScreenCameraAccess: CameraAccess {
 }
 
 enum SessionScreenFixtures {
-    static let bookTitle = "아주 작은 습관의 힘"
+    static let bookTitle = PromoFixtures.isOn ? PromoFixtures.bookTitle : "아주 작은 습관의 힘"
 
     /// 다 읽은 책 한 권.
     static let finishedBooks = BookPage(
@@ -93,19 +93,22 @@ enum SessionScreenFixtures {
     }
 
     /// 한 쪽의 문장 idx 1~8. 3·4는 표시, 6은 추천.
-    static let sentences: [ReviewSentence] = [
-        "습관은 복리로 쌓인다",
-        "매일 1퍼센트씩 나아지면 1년 뒤에는 37배가 된다",
-        "성공은 매일 반복한 작은 습관의 결과다",
-        "목표가 아니라 시스템에 집중하라",
-        "결과가 늦게 나타나는 것을 잠재력의 고원이라 부른다",
-        "정체성을 바꾸는 것이 가장 효과적인 변화다",
-        "작은 행동 하나가 내가 어떤 사람인지 증명한다",
-        "환경이 동기보다 강하다",
-    ].enumerated().map { offset, text in
-        let idx = offset + 1
-        return ReviewSentence(idx: idx, text: text, marked: idx == 3 || idx == 4, recommended: idx == 6)
-    }
+    static let sentences: [ReviewSentence] =
+        (PromoFixtures.isOn
+        ? PromoFixtures.sentences
+        : [
+            "습관은 복리로 쌓인다",
+            "매일 1퍼센트씩 나아지면 1년 뒤에는 37배가 된다",
+            "성공은 매일 반복한 작은 습관의 결과다",
+            "목표가 아니라 시스템에 집중하라",
+            "결과가 늦게 나타나는 것을 잠재력의 고원이라 부른다",
+            "정체성을 바꾸는 것이 가장 효과적인 변화다",
+            "작은 행동 하나가 내가 어떤 사람인지 증명한다",
+            "환경이 동기보다 강하다",
+        ]).enumerated().map { offset, text in
+            let idx = offset + 1
+            return ReviewSentence(idx: idx, text: text, marked: idx == 3 || idx == 4, recommended: idx == 6)
+        }
 
     /// 사진 두 장, 둘 다 다 읽음. 표시한 문장, 추천 문장, 다른 문장이 있다.
     static func review(sessionId: String) -> SessionReview {

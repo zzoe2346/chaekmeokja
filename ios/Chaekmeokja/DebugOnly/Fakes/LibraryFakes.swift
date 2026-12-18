@@ -119,7 +119,8 @@ enum LibraryFixtures {
         remainingPhotoCount: 2
     )
 
-    static let readingBook = Library.ReadingBook(id: "bk_1", title: "아주 작은 습관의 힘", highlightCount: 12)
+    static let readingBook = Library.ReadingBook(
+        id: "bk_1", title: PromoFixtures.isOn ? PromoFixtures.bookTitle : "아주 작은 습관의 힘", highlightCount: 12)
 
     static func todayReview(page: Int? = 132) -> Library.TodayReview {
         Library.TodayReview(
