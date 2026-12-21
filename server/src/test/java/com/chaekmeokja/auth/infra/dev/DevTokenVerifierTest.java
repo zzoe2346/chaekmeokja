@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.chaekmeokja.auth.application.ProviderCredentials;
 import com.chaekmeokja.auth.application.VerifiedIdentity;
 import com.chaekmeokja.common.error.BusinessException;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,25 +15,24 @@ import org.junit.jupiter.api.Test;
  */
 class DevTokenVerifierTest {
 
-	private final DevTokenVerifier verifier = new DevTokenVerifier();
+    private final DevTokenVerifier verifier = new DevTokenVerifier();
 
-	@Test
-	@DisplayName("이름이 곧 계정 → provider dev, providerUserId는 이름, 이메일과 애플 토큰 없음")
-	void nameIsTheAccount() {
-		VerifiedIdentity identity = verifier.verify(new ProviderCredentials("tester-1", null, null));
+    @Test
+    @DisplayName("이름이 곧 계정 → provider dev, providerUserId는 이름, 이메일과 애플 토큰 없음")
+    void nameIsTheAccount() {
+        VerifiedIdentity identity = verifier.verify(new ProviderCredentials("tester-1", null, null));
 
-		assertThat(verifier.provider()).isEqualTo("dev");
-		assertThat(identity).isEqualTo(new VerifiedIdentity("dev", "tester-1", null, null));
-	}
+        assertThat(verifier.provider()).isEqualTo("dev");
+        assertThat(identity).isEqualTo(new VerifiedIdentity("dev", "tester-1", null, null));
+    }
 
-	@Test
-	@DisplayName("이름 규칙(영문 소문자, 숫자, -, 1~40자)을 어기면 → VALIDATION_FAILED")
-	void badNameRejected() {
-		for (String bad : new String[] { "Tester!", "a".repeat(41), "", "이름" }) {
-			assertThatThrownBy(() -> verifier.verify(new ProviderCredentials(bad, null, null)))
-				.isInstanceOf(BusinessException.class)
-				.hasFieldOrPropertyWithValue("errorCode", com.chaekmeokja.common.error.ErrorCode.VALIDATION_FAILED);
-		}
-	}
-
+    @Test
+    @DisplayName("이름 규칙(영문 소문자, 숫자, -, 1~40자)을 어기면 → VALIDATION_FAILED")
+    void badNameRejected() {
+        for (String bad : new String[] {"Tester!", "a".repeat(41), "", "이름"}) {
+            assertThatThrownBy(() -> verifier.verify(new ProviderCredentials(bad, null, null)))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", com.chaekmeokja.common.error.ErrorCode.VALIDATION_FAILED);
+        }
+    }
 }

@@ -4,16 +4,13 @@ import static com.chaekmeokja.acceptance.support.ApiAssertions.expectError;
 import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Map;
-
-import javax.sql.DataSource;
-
 import com.chaekmeokja.acceptance.highlightmysentences.MySentenceSetup.Completed;
 import com.chaekmeokja.acceptance.highlightmysentences.MySentenceSetup.Page;
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
 import com.chaekmeokja.acceptance.support.WorkerResults;
-
+import java.util.Map;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,40 +29,43 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 class My05AiNoApiKeyTest extends AcceptanceTest {
 
-	@DynamicPropertySource
-	static void noApiKey(DynamicPropertyRegistry registry) {
-		registry.add("chaekmeokja.llm.api-key", () -> "");
-		// 컨텍스트가 하나 더 뜬다. 테스트 DB 연결 수가 모자라지 않게 풀을 작게
-		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "2");
-	}
+    @DynamicPropertySource
+    static void noApiKey(DynamicPropertyRegistry registry) {
+        registry.add("chaekmeokja.llm.api-key", () -> "");
+        // 컨텍스트가 하나 더 뜬다. 테스트 DB 연결 수가 모자라지 않게 풀을 작게
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "2");
+    }
 
-	@LocalServerPort
-	private int port;
+    @LocalServerPort
+    private int port;
 
-	@Autowired
-	private DataSource dataSource;
+    @Autowired
+    private DataSource dataSource;
 
-	@Test
-	@DisplayName("MY-05 V51 API 키가 빈 설정으로 띄움 → 서버가 뜨고, ai-correction → 503 AI_CORRECTION_UNAVAILABLE")
-	void emptyApiKeyIsUnavailable() {
-		// 서버가 떴다: 로그인과 다른 기능이 된다
-		expectJson(api().get().uri("/app-config").exchange(), 200);
-		TestUser user = signUp();
-		String text = "키 없이 고쳐 보려는 문장이다.";
-		String bookId = MySentenceSetup.addBook(user, "키 없는 책");
-		Completed c = MySentenceSetup.complete(user, new WorkerResults(dataSource), bookId, Page.of(text));
-		String id = new MySentenceRows(dataSource).confirmed(c.sessionId(), text);
-		My05AiRows rows = new My05AiRows(dataSource);
-		Map<String, Object> before = rows.highlight(id);
+    @Test
+    @DisplayName("MY-05 V51 API 키가 빈 설정으로 띄움 → 서버가 뜨고, ai-correction → 503 AI_CORRECTION_UNAVAILABLE")
+    void emptyApiKeyIsUnavailable() {
+        // 서버가 떴다: 로그인과 다른 기능이 된다
+        expectJson(api().get().uri("/app-config").exchange(), 200);
+        TestUser user = signUp();
+        String text = "키 없이 고쳐 보려는 문장이다.";
+        String bookId = MySentenceSetup.addBook(user, "키 없는 책");
+        Completed c = MySentenceSetup.complete(user, new WorkerResults(dataSource), bookId, Page.of(text));
+        String id = new MySentenceRows(dataSource).confirmed(c.sessionId(), text);
+        My05AiRows rows = new My05AiRows(dataSource);
+        Map<String, Object> before = rows.highlight(id);
 
-		RestTestClient noRetry = RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
-			.baseUrl("http://localhost:" + port + "/v1")
-			.defaultHeader("Authorization", "Bearer " + user.accessToken())
-			.build();
-		expectError(noRetry.post().uri("/highlights/{highlightId}/ai-correction", id).exchange(), 503,
-				"AI_CORRECTION_UNAVAILABLE");
+        RestTestClient noRetry = RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
+                .baseUrl("http://localhost:" + port + "/v1")
+                .defaultHeader("Authorization", "Bearer " + user.accessToken())
+                .build();
+        expectError(
+                noRetry.post()
+                        .uri("/highlights/{highlightId}/ai-correction", id)
+                        .exchange(),
+                503,
+                "AI_CORRECTION_UNAVAILABLE");
 
-		assertThat(rows.highlight(id)).isEqualTo(before);
-	}
-
+        assertThat(rows.highlight(id)).isEqualTo(before);
+    }
 }

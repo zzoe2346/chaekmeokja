@@ -1,12 +1,10 @@
 package com.chaekmeokja.reminder.application;
 
+import com.chaekmeokja.user.ReminderProfile;
+import com.chaekmeokja.user.UserAccounts;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-
-import com.chaekmeokja.user.ReminderProfile;
-import com.chaekmeokja.user.UserAccounts;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -21,49 +19,54 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReminderTicker {
 
-	private static final Logger log = LoggerFactory.getLogger(ReminderTicker.class);
+    private static final Logger log = LoggerFactory.getLogger(ReminderTicker.class);
 
-	private final UserAccounts users;
+    private final UserAccounts users;
 
-	private final TodayReviewPicker picker;
+    private final TodayReviewPicker picker;
 
-	private final ReviewPusher pusher;
+    private final ReviewPusher pusher;
 
-	private final ReminderProperties properties;
+    private final ReminderProperties properties;
 
-	private final Clock clock;
+    private final Clock clock;
 
-	ReminderTicker(UserAccounts users, TodayReviewPicker picker, ReviewPusher pusher, ReminderProperties properties,
-			Clock clock) {
-		this.pusher = pusher;
-		this.users = users;
-		this.picker = picker;
-		this.properties = properties;
-		this.clock = clock;
-	}
+    ReminderTicker(
+            UserAccounts users,
+            TodayReviewPicker picker,
+            ReviewPusher pusher,
+            ReminderProperties properties,
+            Clock clock) {
+        this.pusher = pusher;
+        this.users = users;
+        this.picker = picker;
+        this.properties = properties;
+        this.clock = clock;
+    }
 
-	public void tick() {
-		Instant now = clock.instant();
-		long after = 0;
-		while (true) {
-			List<ReminderProfile> batch = users.reminderProfiles(after, properties.batchSize());
-			for (ReminderProfile profile : batch) {
-				handle(profile, now);
-			}
-			if (batch.size() < properties.batchSize()) {
-				return;
-			}
-			after = batch.get(batch.size() - 1).userId();
-		}
-	}
+    public void tick() {
+        Instant now = clock.instant();
+        long after = 0;
+        while (true) {
+            List<ReminderProfile> batch = users.reminderProfiles(after, properties.batchSize());
+            for (ReminderProfile profile : batch) {
+                handle(profile, now);
+            }
+            if (batch.size() < properties.batchSize()) {
+                return;
+            }
+            after = batch.get(batch.size() - 1).userId();
+        }
+    }
 
-	private void handle(ReminderProfile profile, Instant now) {
-		try {
-			pusher.pushIfDue(profile, picker.today(profile, now), now);
-		}
-		catch (RuntimeException e) {
-			log.warn("복습 처리 실패 userId={} error={}", profile.userId(), e.getClass().getSimpleName());
-		}
-	}
-
+    private void handle(ReminderProfile profile, Instant now) {
+        try {
+            pusher.pushIfDue(profile, picker.today(profile, now), now);
+        } catch (RuntimeException e) {
+            log.warn(
+                    "복습 처리 실패 userId={} error={}",
+                    profile.userId(),
+                    e.getClass().getSimpleName());
+        }
+    }
 }

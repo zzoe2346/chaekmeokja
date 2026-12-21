@@ -2,6 +2,8 @@ plugins {
 	java
 	id("org.springframework.boot") version "4.1.2"
 	id("io.spring.dependency-management") version "1.1.7"
+	// 코드 모양 고정. ./gradlew spotlessApply로 고치고 CI는 spotlessCheck로 본다
+	id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.chaekmeokja"
@@ -58,6 +60,15 @@ dependencies {
 dependencyManagement {
 	imports {
 		mavenBom("org.springframework.modulith:spring-modulith-bom:${property("springModulithVersion")}")
+	}
+}
+
+spotless {
+	java {
+		palantirJavaFormat("2.103.0")
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
 	}
 }
 

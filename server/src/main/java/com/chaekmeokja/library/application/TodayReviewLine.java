@@ -12,6 +12,5 @@ import java.time.Instant;
  * @param page 쪽수, 없으면 {@code null}
  * @param savedAt 문장을 남긴 시각
  */
-public record TodayReviewLine(String reviewId, String highlightId, String text, String bookTitle, Integer page,
-		Instant savedAt) {
-}
+public record TodayReviewLine(
+        String reviewId, String highlightId, String text, String bookTitle, Integer page, Instant savedAt) {}

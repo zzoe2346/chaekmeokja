@@ -3,7 +3,6 @@ package com.chaekmeokja.review.application;
 import com.chaekmeokja.photo.PhotoReplaced;
 import com.chaekmeokja.review.domain.PageSentenceRepository;
 import com.chaekmeokja.review.domain.ReviewDraftRepository;
-
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -14,19 +13,18 @@ import org.springframework.stereotype.Component;
 @Component
 class PhotoReplacedListener {
 
-	private final PageSentenceRepository pageSentences;
+    private final PageSentenceRepository pageSentences;
 
-	private final ReviewDraftRepository drafts;
+    private final ReviewDraftRepository drafts;
 
-	PhotoReplacedListener(PageSentenceRepository pageSentences, ReviewDraftRepository drafts) {
-		this.pageSentences = pageSentences;
-		this.drafts = drafts;
-	}
+    PhotoReplacedListener(PageSentenceRepository pageSentences, ReviewDraftRepository drafts) {
+        this.pageSentences = pageSentences;
+        this.drafts = drafts;
+    }
 
-	@EventListener
-	void on(PhotoReplaced event) {
-		pageSentences.deleteByImage(event.imageId());
-		drafts.deleteByImage(event.imageId());
-	}
-
+    @EventListener
+    void on(PhotoReplaced event) {
+        pageSentences.deleteByImage(event.imageId());
+        drafts.deleteByImage(event.imageId());
+    }
 }

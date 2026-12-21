@@ -7,5 +7,4 @@ package com.chaekmeokja.photo;
  * @param contentType 파일 타입
  * @param byteSize 올린 크기
  */
-public record StagedPhoto(String publicId, String contentType, long byteSize) {
-}
+public record StagedPhoto(String publicId, String contentType, long byteSize) {}

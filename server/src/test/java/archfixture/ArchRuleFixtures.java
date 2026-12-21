@@ -1,12 +1,10 @@
 package archfixture;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,113 +17,96 @@ import org.springframework.web.bind.annotation.RestController;
 @SuppressWarnings("unused")
 public final class ArchRuleFixtures {
 
-	private ArchRuleFixtures() {
-	}
+    private ArchRuleFixtures() {}
 
-	@RestController
-	@RequestMapping("/v1/books")
-	public static class VersionedClassController {
+    @RestController
+    @RequestMapping("/v1/books")
+    public static class VersionedClassController {
 
-		@GetMapping("/{id}")
-		public String get() {
-			return "";
-		}
+        @GetMapping("/{id}")
+        public String get() {
+            return "";
+        }
+    }
 
-	}
+    @RestController
+    @RequestMapping("/books")
+    public static class VersionedMethodController {
 
-	@RestController
-	@RequestMapping("/books")
-	public static class VersionedMethodController {
+        @GetMapping(path = {"/x", "/v1/y"})
+        public String get() {
+            return "";
+        }
+    }
 
-		@GetMapping(path = { "/x", "/v1/y" })
-		public String get() {
-			return "";
-		}
+    @RestController
+    @RequestMapping("/shelves")
+    public static class GoodController {
 
-	}
+        @GetMapping("/{id}")
+        public ShelfResponse get() {
+            return new ShelfResponse("x", List.of());
+        }
+    }
 
-	@RestController
-	@RequestMapping("/shelves")
-	public static class GoodController {
+    public record ShelfResponse(String id, List<String> titles) {}
 
-		@GetMapping("/{id}")
-		public ShelfResponse get() {
-			return new ShelfResponse("x", List.of());
-		}
+    @Entity
+    public static class ShelfEntity {
 
-	}
+        @Id
+        Long id;
+    }
 
-	public record ShelfResponse(String id, List<String> titles) {
-	}
+    @RestController
+    @RequestMapping("/entity-direct")
+    public static class EntityReturningController {
 
-	@Entity
-	public static class ShelfEntity {
+        @GetMapping
+        public ShelfEntity get() {
+            return new ShelfEntity();
+        }
+    }
 
-		@Id
-		Long id;
+    public record WrappingResponse(List<ShelfEntity> shelves) {}
 
-	}
+    @RestController
+    @RequestMapping("/entity-wrapped")
+    public static class EntityWrappingController {
 
-	@RestController
-	@RequestMapping("/entity-direct")
-	public static class EntityReturningController {
+        @GetMapping
+        public List<WrappingResponse> get() {
+            return List.of();
+        }
+    }
 
-		@GetMapping
-		public ShelfEntity get() {
-			return new ShelfEntity();
-		}
+    @Transactional
+    public static class TransactionalOutsideApplication {}
 
-	}
+    public static class TransactionalMethodOutsideApplication {
 
-	public record WrappingResponse(List<ShelfEntity> shelves) {
-	}
+        @Transactional
+        public void save() {}
+    }
 
-	@RestController
-	@RequestMapping("/entity-wrapped")
-	public static class EntityWrappingController {
+    public static class CallsInstantNow {
 
-		@GetMapping
-		public List<WrappingResponse> get() {
-			return List.of();
-		}
+        Instant now() {
+            return Instant.now();
+        }
+    }
 
-	}
+    public static class MakesSystemClock {
 
-	@Transactional
-	public static class TransactionalOutsideApplication {
+        Clock clock() {
+            return Clock.systemUTC();
+        }
+    }
 
-	}
+    public static class UsesInjectedClock {
 
-	public static class TransactionalMethodOutsideApplication {
-
-		@Transactional
-		public void save() {
-		}
-
-	}
-
-	public static class CallsInstantNow {
-
-		Instant now() {
-			return Instant.now();
-		}
-
-	}
-
-	public static class MakesSystemClock {
-
-		Clock clock() {
-			return Clock.systemUTC();
-		}
-
-	}
-
-	public static class UsesInjectedClock {
-
-		Instant now(Clock clock) {
-			return clock.instant();
-		}
-
-	}
-
+        Instant now(Clock clock) {
+            return clock.instant();
+        }
+    }
 }

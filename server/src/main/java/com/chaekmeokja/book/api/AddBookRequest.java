@@ -8,5 +8,4 @@ package com.chaekmeokja.book.api;
  * @param publisher 선택. 책 찾기로 고른 책의 출판사
  * @param coverUrl 선택. 책 찾기로 고른 책의 표지 주소. 절대 https 주소만 받는다
  */
-record AddBookRequest(String title, String author, String isbn, String publisher, String coverUrl) {
-}
+record AddBookRequest(String title, String author, String isbn, String publisher, String coverUrl) {}

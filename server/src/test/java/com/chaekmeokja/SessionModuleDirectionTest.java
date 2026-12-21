@@ -3,7 +3,6 @@ package com.chaekmeokja;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
@@ -14,26 +13,25 @@ import org.springframework.modulith.core.ApplicationModules;
  */
 class SessionModuleDirectionTest {
 
-	private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
+    private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
 
-	@Test
-	@DisplayName("LIB-04 V24 library → session → book 방향만 있고, book은 session·library를, session은 library를 모른다")
-	void libraryToSessionToBook() {
-		// 대조: 기대야 할 방향은 실제로 있다
-		assertThat(dependencyNames("library")).contains("session", "book");
-		assertThat(dependencyNames("session")).contains("book");
+    @Test
+    @DisplayName("LIB-04 V24 library → session → book 방향만 있고, book은 session·library를, session은 library를 모른다")
+    void libraryToSessionToBook() {
+        // 대조: 기대야 할 방향은 실제로 있다
+        assertThat(dependencyNames("library")).contains("session", "book");
+        assertThat(dependencyNames("session")).contains("book");
 
-		assertThat(dependencyNames("book")).doesNotContain("session", "library");
-		assertThat(dependencyNames("session")).doesNotContain("library");
-	}
+        assertThat(dependencyNames("book")).doesNotContain("session", "library");
+        assertThat(dependencyNames("session")).doesNotContain("library");
+    }
 
-	private List<String> dependencyNames(String module) {
-		return modules.getModuleByName(module)
-			.orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
-			.getDirectDependencies(modules)
-			.uniqueModules()
-			.map(m -> m.getIdentifier().toString())
-			.toList();
-	}
-
+    private List<String> dependencyNames(String module) {
+        return modules.getModuleByName(module)
+                .orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
+                .getDirectDependencies(modules)
+                .uniqueModules()
+                .map(m -> m.getIdentifier().toString())
+                .toList();
+    }
 }

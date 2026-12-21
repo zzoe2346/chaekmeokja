@@ -3,7 +3,6 @@ package com.chaekmeokja.auth.application;
 import com.chaekmeokja.auth.domain.AuthProviderRepository;
 import com.chaekmeokja.auth.domain.RefreshTokenRepository;
 import com.chaekmeokja.user.AccountPurging;
-
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,20 +13,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class AuthAccountPurgingListener {
 
-	private final RefreshTokenRepository tokens;
+    private final RefreshTokenRepository tokens;
 
-	private final AuthProviderRepository providers;
+    private final AuthProviderRepository providers;
 
-	AuthAccountPurgingListener(RefreshTokenRepository tokens, AuthProviderRepository providers) {
-		this.tokens = tokens;
-		this.providers = providers;
-	}
+    AuthAccountPurgingListener(RefreshTokenRepository tokens, AuthProviderRepository providers) {
+        this.tokens = tokens;
+        this.providers = providers;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(AccountPurging event) {
-		tokens.deleteAllOfUser(event.userId());
-		providers.deleteAllOfUser(event.userId());
-	}
-
+    @EventListener
+    @Transactional
+    public void on(AccountPurging event) {
+        tokens.deleteAllOfUser(event.userId());
+        providers.deleteAllOfUser(event.userId());
+    }
 }

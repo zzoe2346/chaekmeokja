@@ -13,7 +13,12 @@ import org.jspecify.annotations.Nullable;
  * @param markGroup 같은 표시 묶음
  * @param markDetectedBy {@code opencv}·{@code llm}
  */
-public record NewPageSentence(int idx, String text, @Nullable String bboxJson, @Nullable Integer llmRank,
-		@Nullable String llmPromptVersion, @Nullable String markType, @Nullable Integer markGroup,
-		@Nullable String markDetectedBy) {
-}
+public record NewPageSentence(
+        int idx,
+        String text,
+        @Nullable String bboxJson,
+        @Nullable Integer llmRank,
+        @Nullable String llmPromptVersion,
+        @Nullable String markType,
+        @Nullable Integer markGroup,
+        @Nullable String markDetectedBy) {}

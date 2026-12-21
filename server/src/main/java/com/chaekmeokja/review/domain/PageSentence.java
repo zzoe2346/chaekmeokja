@@ -1,12 +1,10 @@
 package com.chaekmeokja.review.domain;
 
-import java.time.Instant;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
+import java.time.Instant;
 import org.hibernate.annotations.Immutable;
 
 /**
@@ -17,62 +15,60 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "page_sentences")
 public class PageSentence {
 
-	@Id
-	private Long id;
+    @Id
+    private Long id;
 
-	@Column(nullable = false)
-	private Long imageId;
+    @Column(nullable = false)
+    private Long imageId;
 
-	@Column(nullable = false)
-	private int idx;
+    @Column(nullable = false)
+    private int idx;
 
-	@Column(nullable = false)
-	private String rawText;
+    @Column(nullable = false)
+    private String rawText;
 
-	private Integer llmRank;
+    private Integer llmRank;
 
-	private String markType;
+    private String markType;
 
-	private Integer markGroup;
+    private Integer markGroup;
 
-	private String markDetectedBy;
+    private String markDetectedBy;
 
-	@Column(nullable = false)
-	private Instant createdAt;
+    @Column(nullable = false)
+    private Instant createdAt;
 
-	protected PageSentence() {
-	}
+    protected PageSentence() {}
 
-	public Long imageId() {
-		return imageId;
-	}
+    public Long imageId() {
+        return imageId;
+    }
 
-	public int idx() {
-		return idx;
-	}
+    public int idx() {
+        return idx;
+    }
 
-	public String rawText() {
-		return rawText;
-	}
+    public String rawText() {
+        return rawText;
+    }
 
-	/** 추천 순위(1이 먼저). 없으면 {@code null} */
-	public Integer llmRank() {
-		return llmRank;
-	}
+    /** 추천 순위(1이 먼저). 없으면 {@code null} */
+    public Integer llmRank() {
+        return llmRank;
+    }
 
-	/** {@code highlighter}·{@code underline}. 표시가 없으면 {@code null} */
-	public String markType() {
-		return markType;
-	}
+    /** {@code highlighter}·{@code underline}. 표시가 없으면 {@code null} */
+    public String markType() {
+        return markType;
+    }
 
-	/** 같은 표시 묶음. 표시가 없으면 {@code null} */
-	public Integer markGroup() {
-		return markGroup;
-	}
+    /** 같은 표시 묶음. 표시가 없으면 {@code null} */
+    public Integer markGroup() {
+        return markGroup;
+    }
 
-	/** {@code opencv}·{@code llm}. 표시가 없으면 {@code null} */
-	public String markDetectedBy() {
-		return markDetectedBy;
-	}
-
+    /** {@code opencv}·{@code llm}. 표시가 없으면 {@code null} */
+    public String markDetectedBy() {
+        return markDetectedBy;
+    }
 }

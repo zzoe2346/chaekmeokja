@@ -8,5 +8,4 @@ package com.chaekmeokja.book.application;
  * @param publisher 선택. 책 찾기로 고른 책
  * @param coverUrl 선택. 책 찾기로 고른 책의 표지(https)
  */
-public record NewBook(String title, String author, String isbn, String publisher, String coverUrl) {
-}
+public record NewBook(String title, String author, String isbn, String publisher, String coverUrl) {}

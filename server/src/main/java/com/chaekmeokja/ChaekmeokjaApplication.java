@@ -10,8 +10,7 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 @ConfigurationPropertiesScan
 public class ChaekmeokjaApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ChaekmeokjaApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(ChaekmeokjaApplication.class, args);
+    }
 }

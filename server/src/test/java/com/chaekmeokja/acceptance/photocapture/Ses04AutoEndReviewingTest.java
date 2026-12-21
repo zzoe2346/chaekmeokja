@@ -3,11 +3,9 @@ package com.chaekmeokja.acceptance.photocapture;
 import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.Duration;
-
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
-
+import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -20,29 +18,28 @@ import tools.jackson.databind.JsonNode;
  */
 class Ses04AutoEndReviewingTest extends AcceptanceTest {
 
-	@Test
-	@DisplayName("SES-04 V26 사진 1장 있는 세션이 6시간 지남 → GET /sessions/{id}가 reviewing, endedReason auto / 0장 → done")
-	void autoEndWithPhotoGoesToReviewing() {
-		TestUser withPhoto = signUp();
-		String photoSession = SessionRequests.startWithNewBook(withPhoto);
-		expectJson(PhotoRequests.register(withPhoto, photoSession, PhotoRequests.body(1, 812345)), 201);
-		TestUser withoutPhoto = signUp();
-		String emptySession = SessionRequests.startWithNewBook(withoutPhoto);
+    @Test
+    @DisplayName("SES-04 V26 사진 1장 있는 세션이 6시간 지남 → GET /sessions/{id}가 reviewing, endedReason auto / 0장 → done")
+    void autoEndWithPhotoGoesToReviewing() {
+        TestUser withPhoto = signUp();
+        String photoSession = SessionRequests.startWithNewBook(withPhoto);
+        expectJson(PhotoRequests.register(withPhoto, photoSession, PhotoRequests.body(1, 812345)), 201);
+        TestUser withoutPhoto = signUp();
+        String emptySession = SessionRequests.startWithNewBook(withoutPhoto);
 
-		clock().advance(Duration.ofHours(6).plusSeconds(1));
-		withPhoto = refreshed(withPhoto);
-		withoutPhoto = refreshed(withoutPhoto);
+        clock().advance(Duration.ofHours(6).plusSeconds(1));
+        withPhoto = refreshed(withPhoto);
+        withoutPhoto = refreshed(withoutPhoto);
 
-		JsonNode reviewing = expectJson(SessionRequests.get(withPhoto, photoSession), 200);
-		assertThat(reviewing.get("status").asString()).isEqualTo("reviewing");
-		assertThat(reviewing.get("endedReason").asString()).isEqualTo("auto");
-		assertThat(reviewing.get("endedAt").asString()).isEqualTo("2026-11-02T06:00:00Z");
-		assertThat(reviewing.get("photoCount").asInt()).isEqualTo(1);
+        JsonNode reviewing = expectJson(SessionRequests.get(withPhoto, photoSession), 200);
+        assertThat(reviewing.get("status").asString()).isEqualTo("reviewing");
+        assertThat(reviewing.get("endedReason").asString()).isEqualTo("auto");
+        assertThat(reviewing.get("endedAt").asString()).isEqualTo("2026-11-02T06:00:00Z");
+        assertThat(reviewing.get("photoCount").asInt()).isEqualTo(1);
 
-		JsonNode done = expectJson(SessionRequests.get(withoutPhoto, emptySession), 200);
-		assertThat(done.get("status").asString()).isEqualTo("done");
-		assertThat(done.get("endedReason").asString()).isEqualTo("auto");
-		assertThat(done.get("endedAt").asString()).isEqualTo("2026-11-02T06:00:00Z");
-	}
-
+        JsonNode done = expectJson(SessionRequests.get(withoutPhoto, emptySession), 200);
+        assertThat(done.get("status").asString()).isEqualTo("done");
+        assertThat(done.get("endedReason").asString()).isEqualTo("auto");
+        assertThat(done.get("endedAt").asString()).isEqualTo("2026-11-02T06:00:00Z");
+    }
 }

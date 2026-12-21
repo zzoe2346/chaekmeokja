@@ -1,10 +1,8 @@
 package com.chaekmeokja.review.api;
 
-import java.security.Principal;
-
 import com.chaekmeokja.review.application.SessionSummary;
 import com.chaekmeokja.review.application.SessionSummaryService;
-
+import java.security.Principal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,16 +13,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class SessionSummaryController {
 
-	private final SessionSummaryService summaries;
+    private final SessionSummaryService summaries;
 
-	SessionSummaryController(SessionSummaryService summaries) {
-		this.summaries = summaries;
-	}
+    SessionSummaryController(SessionSummaryService summaries) {
+        this.summaries = summaries;
+    }
 
-	/** ACT-05·06. 200 + 오늘의 독서 요약 */
-	@GetMapping("/sessions/{sessionId}/summary")
-	SessionSummary get(Principal principal, @PathVariable String sessionId) {
-		return summaries.summary(principal.getName(), sessionId);
-	}
-
+    /** ACT-05·06. 200 + 오늘의 독서 요약 */
+    @GetMapping("/sessions/{sessionId}/summary")
+    SessionSummary get(Principal principal, @PathVariable String sessionId) {
+        return summaries.summary(principal.getName(), sessionId);
+    }
 }

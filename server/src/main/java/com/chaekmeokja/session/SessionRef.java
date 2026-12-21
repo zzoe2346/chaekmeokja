@@ -6,5 +6,4 @@ package com.chaekmeokja.session;
  * @param id 내부 ID(다른 모듈 표의 {@code session_id})
  * @param publicId 밖으로 내보내는 ID(se_…)
  */
-public record SessionRef(long id, String publicId) {
-}
+public record SessionRef(long id, String publicId) {}

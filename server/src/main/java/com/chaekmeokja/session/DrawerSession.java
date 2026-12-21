@@ -10,5 +10,4 @@ import java.time.Instant;
  * @param startedAt 세션을 만든(사진을 찍기 시작한) 시각
  * @param photoCount 살아 있는 사진 수
  */
-public record DrawerSession(long id, String publicId, Instant startedAt, int photoCount) {
-}
+public record DrawerSession(long id, String publicId, Instant startedAt, int photoCount) {}

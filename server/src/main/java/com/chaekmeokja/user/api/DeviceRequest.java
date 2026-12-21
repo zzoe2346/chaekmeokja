@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Pattern;
  *
  * @param platform 이 단계는 {@code ios}만
  */
-record DeviceRequest(@NotBlank @Pattern(regexp = "ios", message = "ios만 등록할 수 있어요") String platform,
-		@NotBlank String pushToken, @NotBlank String appVersion) {
-}
+record DeviceRequest(
+        @NotBlank @Pattern(regexp = "ios", message = "ios만 등록할 수 있어요")
+        String platform,
+
+        @NotBlank String pushToken,
+        @NotBlank String appVersion) {}

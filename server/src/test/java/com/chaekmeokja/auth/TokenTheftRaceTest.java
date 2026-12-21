@@ -2,15 +2,13 @@ package com.chaekmeokja.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-import java.util.Map;
-
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.ApiAssertions;
 import com.chaekmeokja.acceptance.support.ApiResponse;
 import com.chaekmeokja.acceptance.support.Concurrently;
 import com.chaekmeokja.acceptance.support.TestUser;
-
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,42 +26,44 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 class TokenTheftRaceTest extends AcceptanceTest {
 
-	private static final int ROUNDS = 30;
+    private static final int ROUNDS = 30;
 
-	@Autowired
-	private JdbcTemplate jdbc;
+    @Autowired
+    private JdbcTemplate jdbc;
 
-	@Test
-	@DisplayName("AUTH-02 기기 A의 쓴 토큰 재사용과 기기 B의 갱신이 동시에 오면 → 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다")
-	void reuseAndOtherDeviceRefreshLeaveNoActiveToken() {
-		for (int round = 0; round < ROUNDS; round++) {
-			TestUser phone = signUp();
-			TestUser tablet = signUp(phone.identity());
-			assertThat(tablet.id()).isEqualTo(phone.id());
-			ApiAssertions.expectJson(refresh(phone.refreshToken()), 200); // phone.refreshToken()은 이제 rotated
+    @Test
+    @DisplayName("AUTH-02 기기 A의 쓴 토큰 재사용과 기기 B의 갱신이 동시에 오면 → 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다")
+    void reuseAndOtherDeviceRefreshLeaveNoActiveToken() {
+        for (int round = 0; round < ROUNDS; round++) {
+            TestUser phone = signUp();
+            TestUser tablet = signUp(phone.identity());
+            assertThat(tablet.id()).isEqualTo(phone.id());
+            ApiAssertions.expectJson(refresh(phone.refreshToken()), 200); // phone.refreshToken()은 이제 rotated
 
-			List<ApiResponse> responses = Concurrently.run(2,
-					i -> ApiResponse.of(refresh(i == 0 ? phone.refreshToken() : tablet.refreshToken())));
+            List<ApiResponse> responses = Concurrently.run(
+                    2, i -> ApiResponse.of(refresh(i == 0 ? phone.refreshToken() : tablet.refreshToken())));
 
-			assertThat(responses.get(0).status()).isEqualTo(401);
-			assertThat(responses.get(0).body().get("code").asString()).isEqualTo("REFRESH_TOKEN_INVALID");
-			assertThat(responses.get(1).status()).isIn(200, 401);
+            assertThat(responses.get(0).status()).isEqualTo(401);
+            assertThat(responses.get(0).body().get("code").asString()).isEqualTo("REFRESH_TOKEN_INVALID");
+            assertThat(responses.get(1).status()).isIn(200, 401);
 
-			assertThat(activeTokens(phone.id())).as("%d번째 판", round + 1).isZero();
-		}
-	}
+            assertThat(activeTokens(phone.id())).as("%d번째 판", round + 1).isZero();
+        }
+    }
 
-	private int activeTokens(String userPublicId) {
-		return jdbc.queryForObject("select count(*) from refresh_tokens t join users u on u.id = t.user_id "
-				+ "where u.public_id = ? and t.revoked_at is null", Integer.class, userPublicId);
-	}
+    private int activeTokens(String userPublicId) {
+        return jdbc.queryForObject(
+                "select count(*) from refresh_tokens t join users u on u.id = t.user_id "
+                        + "where u.public_id = ? and t.revoked_at is null",
+                Integer.class,
+                userPublicId);
+    }
 
-	private RestTestClient.ResponseSpec refresh(String refreshToken) {
-		return api().post()
-			.uri("/auth/refresh")
-			.contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("refreshToken", refreshToken))
-			.exchange();
-	}
-
+    private RestTestClient.ResponseSpec refresh(String refreshToken) {
+        return api().post()
+                .uri("/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("refreshToken", refreshToken))
+                .exchange();
+    }
 }

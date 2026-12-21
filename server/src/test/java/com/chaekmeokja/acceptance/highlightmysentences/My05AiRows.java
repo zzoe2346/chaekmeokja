@@ -3,9 +3,7 @@ package com.chaekmeokja.acceptance.highlightmysentences;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-
 import javax.sql.DataSource;
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -18,49 +16,48 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 final class My05AiRows {
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	My05AiRows(DataSource dataSource) {
-		this.jdbc = new JdbcTemplate(dataSource);
-	}
+    My05AiRows(DataSource dataSource) {
+        this.jdbc = new JdbcTemplate(dataSource);
+    }
 
-	/** 이 세션(se_…)에서 페이지 문장 {@code start}번부터 고른 {@code confirmed} 문장의 ID(hl_…) */
-	String fromIdx(String sessionPublicId, int start) {
-		return one(jdbc.queryForList("""
+    /** 이 세션(se_…)에서 페이지 문장 {@code start}번부터 고른 {@code confirmed} 문장의 ID(hl_…) */
+    String fromIdx(String sessionPublicId, int start) {
+        return one(jdbc.queryForList("""
 				SELECT h.public_id FROM highlights h JOIN reading_sessions s ON s.id = h.session_id
 				WHERE s.public_id = ? AND h.review_status = 'confirmed' AND h.sentence_start_idx = ?
 				""", String.class, sessionPublicId, start));
-	}
+    }
 
-	/** 이 세션(se_…)의 직접 입력 문장 ID(hl_…), 글로 찾는다 */
-	String manual(String sessionPublicId, String text) {
-		return one(jdbc.queryForList("""
+    /** 이 세션(se_…)의 직접 입력 문장 ID(hl_…), 글로 찾는다 */
+    String manual(String sessionPublicId, String text) {
+        return one(jdbc.queryForList("""
 				SELECT h.public_id FROM highlights h JOIN reading_sessions s ON s.id = h.session_id
 				WHERE s.public_id = ? AND h.mark_type = 'manual' AND h.text = ?
 				""", String.class, sessionPublicId, text));
-	}
+    }
 
-	/** 이 문장(hl_…)의 {@code text}·{@code edited_text}·{@code edit_method}·{@code text_version}·{@code deleted_at} */
-	Map<String, Object> highlight(String publicId) {
-		return jdbc.queryForMap("""
+    /** 이 문장(hl_…)의 {@code text}·{@code edited_text}·{@code edit_method}·{@code text_version}·{@code deleted_at} */
+    Map<String, Object> highlight(String publicId) {
+        return jdbc.queryForMap("""
 				SELECT text, edited_text, edit_method, text_version, deleted_at FROM highlights WHERE public_id = ?
 				""", publicId);
-	}
+    }
 
-	/** 이 사용자(us_…)의 이 날짜(UTC) AI로 고치기 횟수. 줄이 없으면 null */
-	Integer usage(String userPublicId, LocalDate day) {
-		List<Integer> counts = jdbc.queryForList("""
+    /** 이 사용자(us_…)의 이 날짜(UTC) AI로 고치기 횟수. 줄이 없으면 null */
+    Integer usage(String userPublicId, LocalDate day) {
+        List<Integer> counts = jdbc.queryForList("""
 				SELECT u.count FROM ai_correction_usage u JOIN users s ON s.id = u.user_id
 				WHERE s.public_id = ? AND u.usage_date = ?
 				""", Integer.class, userPublicId, day);
-		return counts.isEmpty() ? null : counts.get(0);
-	}
+        return counts.isEmpty() ? null : counts.get(0);
+    }
 
-	private static String one(List<String> ids) {
-		if (ids.size() != 1) {
-			throw new IllegalStateException("준비: 문장이 하나가 아니다 " + ids.size());
-		}
-		return ids.get(0);
-	}
-
+    private static String one(List<String> ids) {
+        if (ids.size() != 1) {
+            throw new IllegalStateException("준비: 문장이 하나가 아니다 " + ids.size());
+        }
+        return ids.get(0);
+    }
 }

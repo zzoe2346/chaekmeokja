@@ -10,6 +10,14 @@ package com.chaekmeokja.highlight;
  * @param detectedBy {@code opencv}·{@code llm}·{@code user}
  * @param reviewStatus {@code confirmed}·{@code dismissed}
  */
-public record NewHighlight(long userId, long sessionId, long imageId, Integer start, Integer end, int sentenceCount,
-		String text, String markType, String detectedBy, String reviewStatus) {
-}
+public record NewHighlight(
+        long userId,
+        long sessionId,
+        long imageId,
+        Integer start,
+        Integer end,
+        int sentenceCount,
+        String text,
+        String markType,
+        String detectedBy,
+        String reviewStatus) {}

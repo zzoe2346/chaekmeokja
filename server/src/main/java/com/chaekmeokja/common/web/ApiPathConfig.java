@@ -15,12 +15,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration(proxyBeanMethods = false)
 class ApiPathConfig implements WebMvcConfigurer {
 
-	static final String API_PREFIX = "/v1";
+    static final String API_PREFIX = "/v1";
 
-	@Override
-	public void configurePathMatch(PathMatchConfigurer configurer) {
-		configurer.addPathPrefix(API_PREFIX,
-				HandlerTypePredicate.forAnnotation(RestController.class).and(HandlerTypePredicate.forBasePackage("com.chaekmeokja")));
-	}
-
+    @Override
+    public void configurePathMatch(PathMatchConfigurer configurer) {
+        configurer.addPathPrefix(
+                API_PREFIX,
+                HandlerTypePredicate.forAnnotation(RestController.class)
+                        .and(HandlerTypePredicate.forBasePackage("com.chaekmeokja")));
+    }
 }

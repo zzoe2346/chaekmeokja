@@ -1,14 +1,13 @@
 package com.chaekmeokja.common.openapi;
 
-import java.util.List;
-import java.util.Map;
-
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import java.util.List;
+import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -25,57 +24,78 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty(name = "springdoc.api-docs.enabled", havingValue = "true")
 class OpenApiClientOcrConfig {
 
-	static final String REQUEST = "RegisterPhoto";
+    static final String REQUEST = "RegisterPhoto";
 
-	static final String CLIENT_OCR = "ClientOcr";
+    static final String CLIENT_OCR = "ClientOcr";
 
-	static final String LINE = "ClientOcrLine";
+    static final String LINE = "ClientOcrLine";
 
-	static final String WORD = "ClientOcrWord";
+    static final String WORD = "ClientOcrWord";
 
-	static final String BOX = "ClientOcrBox";
+    static final String BOX = "ClientOcrBox";
 
-	private static final String REF_PREFIX = "#/components/schemas/";
+    private static final String REF_PREFIX = "#/components/schemas/";
 
-	@Bean
-	OpenApiCustomizer clientOcrSchema() {
-		return openApi -> {
-			Map<String, Schema> schemas = openApi.getComponents().getSchemas();
-			Schema<?> request = schemas.get(REQUEST);
-			if (request == null || request.getProperties() == null
-					|| !request.getProperties().containsKey("clientOcr")) {
-				return;
-			}
-			schemas.put(BOX, object(Map.of("x", unit(), "y", unit(), "w", unit(), "h", unit()),
-					List.of("h", "w", "x", "y")));
-			schemas.put(WORD, object(Map.of("text", new StringSchema(), "box", ref(BOX)), List.of("box", "text")));
-			schemas.put(LINE, object(Map.of("text", new StringSchema(), "confidence", unit(), "box", ref(BOX), "words",
-					new ArraySchema().items(ref(WORD))), List.of("box", "confidence", "text", "words")));
-			schemas.put(CLIENT_OCR,
-					object(Map.of("version", new IntegerSchema(), "engine", new StringSchema(), "imageWidth",
-							new IntegerSchema(), "imageHeight", new IntegerSchema(), "lines",
-							new ArraySchema().items(ref(LINE))),
-							List.of("engine", "imageHeight", "imageWidth", "lines", "version")));
-			request.getProperties().put("clientOcr", ref(CLIENT_OCR));
-		};
-	}
+    @Bean
+    OpenApiCustomizer clientOcrSchema() {
+        return openApi -> {
+            Map<String, Schema> schemas = openApi.getComponents().getSchemas();
+            Schema<?> request = schemas.get(REQUEST);
+            if (request == null
+                    || request.getProperties() == null
+                    || !request.getProperties().containsKey("clientOcr")) {
+                return;
+            }
+            schemas.put(
+                    BOX,
+                    object(Map.of("x", unit(), "y", unit(), "w", unit(), "h", unit()), List.of("h", "w", "x", "y")));
+            schemas.put(WORD, object(Map.of("text", new StringSchema(), "box", ref(BOX)), List.of("box", "text")));
+            schemas.put(
+                    LINE,
+                    object(
+                            Map.of(
+                                    "text",
+                                    new StringSchema(),
+                                    "confidence",
+                                    unit(),
+                                    "box",
+                                    ref(BOX),
+                                    "words",
+                                    new ArraySchema().items(ref(WORD))),
+                            List.of("box", "confidence", "text", "words")));
+            schemas.put(
+                    CLIENT_OCR,
+                    object(
+                            Map.of(
+                                    "version",
+                                    new IntegerSchema(),
+                                    "engine",
+                                    new StringSchema(),
+                                    "imageWidth",
+                                    new IntegerSchema(),
+                                    "imageHeight",
+                                    new IntegerSchema(),
+                                    "lines",
+                                    new ArraySchema().items(ref(LINE))),
+                            List.of("engine", "imageHeight", "imageWidth", "lines", "version")));
+            request.getProperties().put("clientOcr", ref(CLIENT_OCR));
+        };
+    }
 
-	private static Schema<?> object(Map<String, Schema> properties, List<String> required) {
-		ObjectSchema schema = new ObjectSchema();
-		properties.entrySet()
-			.stream()
-			.sorted(Map.Entry.comparingByKey())
-			.forEach(e -> schema.addProperty(e.getKey(), e.getValue()));
-		schema.setRequired(required);
-		return schema;
-	}
+    private static Schema<?> object(Map<String, Schema> properties, List<String> required) {
+        ObjectSchema schema = new ObjectSchema();
+        properties.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> schema.addProperty(e.getKey(), e.getValue()));
+        schema.setRequired(required);
+        return schema;
+    }
 
-	private static Schema<?> unit() {
-		return new NumberSchema().format("double");
-	}
+    private static Schema<?> unit() {
+        return new NumberSchema().format("double");
+    }
 
-	private static Schema<?> ref(String name) {
-		return new Schema<>().$ref(REF_PREFIX + name);
-	}
-
+    private static Schema<?> ref(String name) {
+        return new Schema<>().$ref(REF_PREFIX + name);
+    }
 }

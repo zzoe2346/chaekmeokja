@@ -5,15 +5,14 @@ package com.chaekmeokja.common.error;
  */
 public class RateLimitedException extends BusinessException {
 
-	private final long retryAfterSeconds;
+    private final long retryAfterSeconds;
 
-	public RateLimitedException(long retryAfterSeconds) {
-		super(ErrorCode.RATE_LIMITED);
-		this.retryAfterSeconds = retryAfterSeconds;
-	}
+    public RateLimitedException(long retryAfterSeconds) {
+        super(ErrorCode.RATE_LIMITED);
+        this.retryAfterSeconds = retryAfterSeconds;
+    }
 
-	public long retryAfterSeconds() {
-		return retryAfterSeconds;
-	}
-
+    public long retryAfterSeconds() {
+        return retryAfterSeconds;
+    }
 }

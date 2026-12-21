@@ -5,5 +5,4 @@ package com.chaekmeokja.book;
  *
  * @param id 내부 ID(다른 모듈 표의 {@code book_id})
  */
-public record OwnedBook(long id, BookSummary book) {
-}
+public record OwnedBook(long id, BookSummary book) {}

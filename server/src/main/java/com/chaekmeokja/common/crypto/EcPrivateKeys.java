@@ -14,20 +14,18 @@ import java.util.Base64;
  */
 public final class EcPrivateKeys {
 
-	private EcPrivateKeys() {
-	}
+    private EcPrivateKeys() {}
 
-	/**
-	 * @throws GeneralSecurityException EC 키가 아니면
-	 * @throws IllegalArgumentException base64가 아니면
-	 */
-	public static ECPrivateKey fromPem(String pem) throws GeneralSecurityException {
-		String base64 = pem.replace("\\n", "")
-			.replace("-----BEGIN PRIVATE KEY-----", "")
-			.replace("-----END PRIVATE KEY-----", "")
-			.replaceAll("\\s", "");
-		return (ECPrivateKey) KeyFactory.getInstance("EC")
-			.generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64)));
-	}
-
+    /**
+     * @throws GeneralSecurityException EC 키가 아니면
+     * @throws IllegalArgumentException base64가 아니면
+     */
+    public static ECPrivateKey fromPem(String pem) throws GeneralSecurityException {
+        String base64 = pem.replace("\\n", "")
+                .replace("-----BEGIN PRIVATE KEY-----", "")
+                .replace("-----END PRIVATE KEY-----", "")
+                .replaceAll("\\s", "");
+        return (ECPrivateKey) KeyFactory.getInstance("EC")
+                .generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64)));
+    }
 }

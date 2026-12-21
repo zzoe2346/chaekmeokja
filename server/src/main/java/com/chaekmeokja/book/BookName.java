@@ -6,5 +6,4 @@ package com.chaekmeokja.book;
  * @param publicId bk_…
  * @param title 책 제목
  */
-public record BookName(String publicId, String title) {
-}
+public record BookName(String publicId, String title) {}

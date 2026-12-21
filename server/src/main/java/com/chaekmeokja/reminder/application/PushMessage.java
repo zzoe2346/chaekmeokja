@@ -11,13 +11,12 @@ import java.time.Instant;
  * @param body 알림 본문(문장), 없으면 {@code null}
  * @param expiresAt 이 시각이 지나면 애플이 버린다(정한 시각 + 늦은 한도)
  */
-public record PushMessage(String reviewPublicId, String highlightPublicId, String title, String body,
-		Instant expiresAt) {
+public record PushMessage(
+        String reviewPublicId, String highlightPublicId, String title, String body, Instant expiresAt) {
 
-	/** 문장 글이 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "PushMessage[reviewPublicId=" + reviewPublicId + "]";
-	}
-
+    /** 문장 글이 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "PushMessage[reviewPublicId=" + reviewPublicId + "]";
+    }
 }

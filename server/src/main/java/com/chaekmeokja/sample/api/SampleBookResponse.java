@@ -11,8 +11,7 @@ import com.chaekmeokja.sample.application.SampleBookView;
  */
 record SampleBookResponse(String bookId, String sessionId, String photoId) {
 
-	static SampleBookResponse from(SampleBookView view) {
-		return new SampleBookResponse(view.bookId(), view.sessionId(), view.photoId());
-	}
-
+    static SampleBookResponse from(SampleBookView view) {
+        return new SampleBookResponse(view.bookId(), view.sessionId(), view.photoId());
+    }
 }

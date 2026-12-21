@@ -1,12 +1,10 @@
 package com.chaekmeokja.acceptance.highlightmysentences;
 
+import com.chaekmeokja.acceptance.support.TestUser;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import com.chaekmeokja.acceptance.support.TestUser;
-
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
@@ -17,40 +15,42 @@ import tools.jackson.databind.JsonNode;
  */
 final class FeelRequests {
 
-	private FeelRequests() {
-	}
+    private FeelRequests() {}
 
-	/** {@code PUT /highlights/{highlightId}/feeling}에 이 본문 */
-	static RestTestClient.ResponseSpec put(TestUser user, String highlightId, Map<String, Object> body) {
-		return user.api().put().uri("/highlights/{highlightId}/feeling", highlightId)
-			.contentType(MediaType.APPLICATION_JSON).body(body).exchange();
-	}
+    /** {@code PUT /highlights/{highlightId}/feeling}에 이 본문 */
+    static RestTestClient.ResponseSpec put(TestUser user, String highlightId, Map<String, Object> body) {
+        return user.api()
+                .put()
+                .uri("/highlights/{highlightId}/feeling", highlightId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange();
+    }
 
-	/** {@code { "rating": <울림>, "emotions": <감정>, "memo": <감상> }}. 세 칸 모두 키가 있고 값은 null일 수 있다 */
-	static Map<String, Object> body(Integer rating, List<String> emotions, String memo) {
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("rating", rating);
-		body.put("emotions", emotions);
-		body.put("memo", memo);
-		return body;
-	}
+    /** {@code { "rating": <울림>, "emotions": <감정>, "memo": <감상> }}. 세 칸 모두 키가 있고 값은 null일 수 있다 */
+    static Map<String, Object> body(Integer rating, List<String> emotions, String memo) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("rating", rating);
+        body.put("emotions", emotions);
+        body.put("memo", memo);
+        return body;
+    }
 
-	/** {@code PUT}으로 이 울림·감정·감상 */
-	static RestTestClient.ResponseSpec save(TestUser user, String highlightId, Integer rating, List<String> emotions,
-			String memo) {
-		return put(user, highlightId, body(rating, emotions, memo));
-	}
+    /** {@code PUT}으로 이 울림·감정·감상 */
+    static RestTestClient.ResponseSpec save(
+            TestUser user, String highlightId, Integer rating, List<String> emotions, String memo) {
+        return put(user, highlightId, body(rating, emotions, memo));
+    }
 
-	/** {@code GET /highlights/{highlightId}}(MY-03) */
-	static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
-		return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
-	}
+    /** {@code GET /highlights/{highlightId}}(MY-03) */
+    static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
+        return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
+    }
 
-	/** {@code feeling.emotions}의 값, 나온 순서대로 */
-	static List<String> emotions(JsonNode feeling) {
-		List<String> keys = new ArrayList<>();
-		feeling.get("emotions").forEach(key -> keys.add(key.asString()));
-		return keys;
-	}
-
+    /** {@code feeling.emotions}의 값, 나온 순서대로 */
+    static List<String> emotions(JsonNode feeling) {
+        List<String> keys = new ArrayList<>();
+        feeling.get("emotions").forEach(key -> keys.add(key.asString()));
+        return keys;
+    }
 }

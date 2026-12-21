@@ -2,7 +2,6 @@ package com.chaekmeokja.acceptance.support;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-
 import org.springframework.context.ApplicationContext;
 
 /**
@@ -15,58 +14,52 @@ import org.springframework.context.ApplicationContext;
  */
 public final class AccountPurges {
 
-	/** {@code AccountPurger.purge()} */
-	public static final String PURGER = "com.chaekmeokja.user.application.AccountPurger";
+    /** {@code AccountPurger.purge()} */
+    public static final String PURGER = "com.chaekmeokja.user.application.AccountPurger";
 
-	private final ApplicationContext context;
+    private final ApplicationContext context;
 
-	public AccountPurges(ApplicationContext context) {
-		this.context = context;
-	}
+    public AccountPurges(ApplicationContext context) {
+        this.context = context;
+    }
 
-	/** 서버의 {@code AccountPurger} 빈에서 {@code purge()}를 한 번 부른다. 작업이 던진 예외는 그대로 던진다 */
-	public void purge() {
-		Class<?> type;
-		try {
-			type = Class.forName(PURGER, true, context.getClassLoader());
-		}
-		catch (ClassNotFoundException e) {
-			throw new IllegalStateException("서버에 " + PURGER + "가 없다", e);
-		}
-		Object bean = context.getBean(type);
-		Method purge = purgeMethod(type);
-		try {
-			purge.invoke(bean);
-		}
-		catch (InvocationTargetException e) {
-			Throwable cause = e.getCause();
-			if (cause instanceof RuntimeException runtime) {
-				throw runtime;
-			}
-			if (cause instanceof Error error) {
-				throw error;
-			}
-			throw new IllegalStateException("purge()가 실패했다", cause);
-		}
-		catch (IllegalAccessException e) {
-			throw new IllegalStateException("purge()를 부를 수 없다", e);
-		}
-	}
+    /** 서버의 {@code AccountPurger} 빈에서 {@code purge()}를 한 번 부른다. 작업이 던진 예외는 그대로 던진다 */
+    public void purge() {
+        Class<?> type;
+        try {
+            type = Class.forName(PURGER, true, context.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("서버에 " + PURGER + "가 없다", e);
+        }
+        Object bean = context.getBean(type);
+        Method purge = purgeMethod(type);
+        try {
+            purge.invoke(bean);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            if (cause instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException("purge()가 실패했다", cause);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("purge()를 부를 수 없다", e);
+        }
+    }
 
-	private static Method purgeMethod(Class<?> type) {
-		try {
-			return type.getMethod("purge");
-		}
-		catch (NoSuchMethodException e) {
-			try {
-				Method declared = type.getDeclaredMethod("purge");
-				declared.setAccessible(true);
-				return declared;
-			}
-			catch (NoSuchMethodException missing) {
-				throw new IllegalStateException(PURGER + "에 purge()가 없다", missing);
-			}
-		}
-	}
-
+    private static Method purgeMethod(Class<?> type) {
+        try {
+            return type.getMethod("purge");
+        } catch (NoSuchMethodException e) {
+            try {
+                Method declared = type.getDeclaredMethod("purge");
+                declared.setAccessible(true);
+                return declared;
+            } catch (NoSuchMethodException missing) {
+                throw new IllegalStateException(PURGER + "에 purge()가 없다", missing);
+            }
+        }
+    }
 }

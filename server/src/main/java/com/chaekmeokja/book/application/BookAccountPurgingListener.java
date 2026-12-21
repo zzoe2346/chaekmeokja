@@ -3,7 +3,6 @@ package com.chaekmeokja.book.application;
 import com.chaekmeokja.book.domain.Book;
 import com.chaekmeokja.book.domain.BookRepository;
 import com.chaekmeokja.user.AccountPurging;
-
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,21 +14,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class BookAccountPurgingListener {
 
-	private final BookRepository books;
+    private final BookRepository books;
 
-	private final BookService bookService;
+    private final BookService bookService;
 
-	BookAccountPurgingListener(BookRepository books, BookService bookService) {
-		this.books = books;
-		this.bookService = bookService;
-	}
+    BookAccountPurgingListener(BookRepository books, BookService bookService) {
+        this.books = books;
+        this.bookService = bookService;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(AccountPurging event) {
-		for (Book book : books.findAllOwnedForUpdate(event.userId())) {
-			bookService.deleteLocked(book);
-		}
-	}
-
+    @EventListener
+    @Transactional
+    public void on(AccountPurging event) {
+        for (Book book : books.findAllOwnedForUpdate(event.userId())) {
+            bookService.deleteLocked(book);
+        }
+    }
 }

@@ -1,7 +1,6 @@
 package com.chaekmeokja.acceptance.support;
 
 import java.util.Map;
-
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -22,23 +21,26 @@ import org.springframework.test.context.DynamicPropertySource;
 @ContextConfiguration(initializers = ApnsOtherEnvironmentTest.OtherApnsEnvironment.class)
 public abstract class ApnsOtherEnvironmentTest extends AcceptanceTest {
 
-	/** {@code production}이 아닌 환경 이름 */
-	public static final String ENVIRONMENT = "staging";
+    /** {@code production}이 아닌 환경 이름 */
+    public static final String ENVIRONMENT = "staging";
 
-	@DynamicPropertySource
-	static void smallPool(DynamicPropertyRegistry registry) {
-		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
-	}
+    @DynamicPropertySource
+    static void smallPool(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
+    }
 
-	/** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
-	static final class OtherApnsEnvironment extends OverridingProperties {
+    /** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
+    static final class OtherApnsEnvironment extends OverridingProperties {
 
-		@Override
-		Map<String, Object> properties() {
-			return Map.of("chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT", ENVIRONMENT,
-					"spring.main.lazy-initialization", "true");
-		}
-
-	}
-
+        @Override
+        Map<String, Object> properties() {
+            return Map.of(
+                    "chaekmeokja.push.apns.base-url",
+                    "",
+                    "APNS_ENVIRONMENT",
+                    ENVIRONMENT,
+                    "spring.main.lazy-initialization",
+                    "true");
+        }
+    }
 }

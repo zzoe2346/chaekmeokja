@@ -3,7 +3,6 @@ package com.chaekmeokja;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
@@ -14,25 +13,24 @@ import org.springframework.modulith.core.ApplicationModules;
  */
 class PhotoModuleDirectionTest {
 
-	private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
+    private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
 
-	@Test
-	@DisplayName("CAP-04 V34 photo → session, photo → job 방향만 있고, session·job은 photo를 모른다")
-	void photoToSessionAndJob() {
-		// 대조: 기대야 할 방향은 실제로 있다
-		assertThat(dependencyNames("photo")).contains("session", "job");
+    @Test
+    @DisplayName("CAP-04 V34 photo → session, photo → job 방향만 있고, session·job은 photo를 모른다")
+    void photoToSessionAndJob() {
+        // 대조: 기대야 할 방향은 실제로 있다
+        assertThat(dependencyNames("photo")).contains("session", "job");
 
-		assertThat(dependencyNames("session")).doesNotContain("photo");
-		assertThat(dependencyNames("job")).doesNotContain("photo");
-	}
+        assertThat(dependencyNames("session")).doesNotContain("photo");
+        assertThat(dependencyNames("job")).doesNotContain("photo");
+    }
 
-	private List<String> dependencyNames(String module) {
-		return modules.getModuleByName(module)
-			.orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
-			.getDirectDependencies(modules)
-			.uniqueModules()
-			.map(m -> m.getIdentifier().toString())
-			.toList();
-	}
-
+    private List<String> dependencyNames(String module) {
+        return modules.getModuleByName(module)
+                .orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
+                .getDirectDependencies(modules)
+                .uniqueModules()
+                .map(m -> m.getIdentifier().toString())
+                .toList();
+    }
 }

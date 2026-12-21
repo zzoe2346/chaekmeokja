@@ -2,7 +2,6 @@ package com.chaekmeokja.common.error;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -30,70 +29,74 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-	@ExceptionHandler(BusinessException.class)
-	ResponseEntity<ErrorResponse> handleBusiness(BusinessException e) {
-		ResponseEntity<ErrorResponse> response = respond(e.errorCode(),
-				ErrorResponse.of(e.errorCode(), e.getMessage(), e.details()));
-		if (e instanceof RateLimitedException limited) {
-			return ResponseEntity.status(response.getStatusCode())
-				.header(HttpHeaders.RETRY_AFTER, Long.toString(limited.retryAfterSeconds()))
-				.body(response.getBody());
-		}
-		return response;
-	}
+    @ExceptionHandler(BusinessException.class)
+    ResponseEntity<ErrorResponse> handleBusiness(BusinessException e) {
+        ResponseEntity<ErrorResponse> response =
+                respond(e.errorCode(), ErrorResponse.of(e.errorCode(), e.getMessage(), e.details()));
+        if (e instanceof RateLimitedException limited) {
+            return ResponseEntity.status(response.getStatusCode())
+                    .header(HttpHeaders.RETRY_AFTER, Long.toString(limited.retryAfterSeconds()))
+                    .body(response.getBody());
+        }
+        return response;
+    }
 
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
-		// 앱은 details.fields로 칸 아래에 안내한다(ErrorCode.VALIDATION_FAILED)
-		Map<String, String> fields = new LinkedHashMap<>();
-		for (FieldError error : e.getBindingResult().getFieldErrors()) {
-			fields.putIfAbsent(error.getField(), error.getDefaultMessage());
-		}
-		ErrorCode code = ErrorCode.VALIDATION_FAILED;
-		return respond(code, ErrorResponse.of(code, code.defaultMessage(), Map.of("fields", fields)));
-	}
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        // 앱은 details.fields로 칸 아래에 안내한다(ErrorCode.VALIDATION_FAILED)
+        Map<String, String> fields = new LinkedHashMap<>();
+        for (FieldError error : e.getBindingResult().getFieldErrors()) {
+            fields.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
+        ErrorCode code = ErrorCode.VALIDATION_FAILED;
+        return respond(code, ErrorResponse.of(code, code.defaultMessage(), Map.of("fields", fields)));
+    }
 
-	@ExceptionHandler(NoResourceFoundException.class)
-	ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException e) {
-		return respond(ErrorCode.NOT_FOUND, ErrorResponse.of(ErrorCode.NOT_FOUND));
-	}
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException e) {
+        return respond(ErrorCode.NOT_FOUND, ErrorResponse.of(ErrorCode.NOT_FOUND));
+    }
 
-	@ExceptionHandler({ HttpMessageNotReadableException.class, HttpRequestMethodNotSupportedException.class,
-			HttpMediaTypeException.class, MissingServletRequestParameterException.class,
-			MissingRequestHeaderException.class, MethodArgumentTypeMismatchException.class })
-	ResponseEntity<ErrorResponse> handleBadRequest(Exception e) {
-		log.debug("잘못된 요청: {}", e.getClass().getSimpleName());
-		return respond(ErrorCode.BAD_REQUEST, ErrorResponse.of(ErrorCode.BAD_REQUEST));
-	}
+    @ExceptionHandler({
+        HttpMessageNotReadableException.class,
+        HttpRequestMethodNotSupportedException.class,
+        HttpMediaTypeException.class,
+        MissingServletRequestParameterException.class,
+        MissingRequestHeaderException.class,
+        MethodArgumentTypeMismatchException.class
+    })
+    ResponseEntity<ErrorResponse> handleBadRequest(Exception e) {
+        log.debug("잘못된 요청: {}", e.getClass().getSimpleName());
+        return respond(ErrorCode.BAD_REQUEST, ErrorResponse.of(ErrorCode.BAD_REQUEST));
+    }
 
-	/** 표에 맞는 code가 없는 HTTP 상태를 표 안의 code로 모은다. ApiErrorController도 쓴다. */
-	static ErrorCode fromStatus(int status) {
-		if (status == 404) {
-			return ErrorCode.NOT_FOUND;
-		}
-		if (status >= 400 && status < 500) {
-			return ErrorCode.BAD_REQUEST;
-		}
-		return ErrorCode.INTERNAL;
-	}
+    /** 표에 맞는 code가 없는 HTTP 상태를 표 안의 code로 모은다. ApiErrorController도 쓴다. */
+    static ErrorCode fromStatus(int status) {
+        if (status == 404) {
+            return ErrorCode.NOT_FOUND;
+        }
+        if (status >= 400 && status < 500) {
+            return ErrorCode.BAD_REQUEST;
+        }
+        return ErrorCode.INTERNAL;
+    }
 
-	@ExceptionHandler(Exception.class)
-	ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
-		// 위에서 받지 않은 Spring MVC 예외(파라미터 제약 위반, ResponseStatusException 등)는 자기 HTTP 상태를 안다
-		ErrorCode code = e instanceof org.springframework.web.ErrorResponse spring
-				? fromStatus(spring.getStatusCode().value())
-				: ErrorCode.INTERNAL;
-		if (code == ErrorCode.INTERNAL) {
-			// 응답에는 원인을 싣지 않는다. X-Request-Id(MDC requestId)로 이 로그를 찾는다
-			log.error("처리하지 못한 예외", e);
-		}
-		return respond(code, ErrorResponse.of(code));
-	}
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+        // 위에서 받지 않은 Spring MVC 예외(파라미터 제약 위반, ResponseStatusException 등)는 자기 HTTP 상태를 안다
+        ErrorCode code = e instanceof org.springframework.web.ErrorResponse spring
+                ? fromStatus(spring.getStatusCode().value())
+                : ErrorCode.INTERNAL;
+        if (code == ErrorCode.INTERNAL) {
+            // 응답에는 원인을 싣지 않는다. X-Request-Id(MDC requestId)로 이 로그를 찾는다
+            log.error("처리하지 못한 예외", e);
+        }
+        return respond(code, ErrorResponse.of(code));
+    }
 
-	private static ResponseEntity<ErrorResponse> respond(ErrorCode code, ErrorResponse body) {
-		return ResponseEntity.status(code.status()).body(body);
-	}
-
+    private static ResponseEntity<ErrorResponse> respond(ErrorCode code, ErrorResponse body) {
+        return ResponseEntity.status(code.status()).body(body);
+    }
 }

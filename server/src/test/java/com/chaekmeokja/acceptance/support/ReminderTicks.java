@@ -2,7 +2,6 @@ package com.chaekmeokja.acceptance.support;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-
 import org.springframework.context.ApplicationContext;
 
 /**
@@ -15,58 +14,52 @@ import org.springframework.context.ApplicationContext;
  */
 public final class ReminderTicks {
 
-	/** 예약 작업 {@code ReminderTicker.tick()} */
-	public static final String TICKER = "com.chaekmeokja.reminder.application.ReminderTicker";
+    /** 예약 작업 {@code ReminderTicker.tick()} */
+    public static final String TICKER = "com.chaekmeokja.reminder.application.ReminderTicker";
 
-	private final ApplicationContext context;
+    private final ApplicationContext context;
 
-	public ReminderTicks(ApplicationContext context) {
-		this.context = context;
-	}
+    public ReminderTicks(ApplicationContext context) {
+        this.context = context;
+    }
 
-	/** 서버의 {@code ReminderTicker} 빈에서 {@code tick()}을 한 번 부른다. 작업이 던진 예외는 그대로 던진다 */
-	public void tick() {
-		Class<?> type;
-		try {
-			type = Class.forName(TICKER, true, context.getClassLoader());
-		}
-		catch (ClassNotFoundException e) {
-			throw new IllegalStateException("서버에 " + TICKER + "가 없다", e);
-		}
-		Object bean = context.getBean(type);
-		Method tick = tickMethod(type);
-		try {
-			tick.invoke(bean);
-		}
-		catch (InvocationTargetException e) {
-			Throwable cause = e.getCause();
-			if (cause instanceof RuntimeException runtime) {
-				throw runtime;
-			}
-			if (cause instanceof Error error) {
-				throw error;
-			}
-			throw new IllegalStateException("tick()이 실패했다", cause);
-		}
-		catch (IllegalAccessException e) {
-			throw new IllegalStateException("tick()을 부를 수 없다", e);
-		}
-	}
+    /** 서버의 {@code ReminderTicker} 빈에서 {@code tick()}을 한 번 부른다. 작업이 던진 예외는 그대로 던진다 */
+    public void tick() {
+        Class<?> type;
+        try {
+            type = Class.forName(TICKER, true, context.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("서버에 " + TICKER + "가 없다", e);
+        }
+        Object bean = context.getBean(type);
+        Method tick = tickMethod(type);
+        try {
+            tick.invoke(bean);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            if (cause instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException("tick()이 실패했다", cause);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("tick()을 부를 수 없다", e);
+        }
+    }
 
-	private static Method tickMethod(Class<?> type) {
-		try {
-			return type.getMethod("tick");
-		}
-		catch (NoSuchMethodException e) {
-			try {
-				Method declared = type.getDeclaredMethod("tick");
-				declared.setAccessible(true);
-				return declared;
-			}
-			catch (NoSuchMethodException missing) {
-				throw new IllegalStateException(TICKER + "에 tick()이 없다", missing);
-			}
-		}
-	}
-
+    private static Method tickMethod(Class<?> type) {
+        try {
+            return type.getMethod("tick");
+        } catch (NoSuchMethodException e) {
+            try {
+                Method declared = type.getDeclaredMethod("tick");
+                declared.setAccessible(true);
+                return declared;
+            } catch (NoSuchMethodException missing) {
+                throw new IllegalStateException(TICKER + "에 tick()이 없다", missing);
+            }
+        }
+    }
 }

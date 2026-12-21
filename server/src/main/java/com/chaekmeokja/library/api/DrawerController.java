@@ -1,9 +1,7 @@
 package com.chaekmeokja.library.api;
 
-import java.security.Principal;
-
 import com.chaekmeokja.library.application.DrawerService;
-
+import java.security.Principal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,15 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/drawer")
 class DrawerController {
 
-	private final DrawerService drawerService;
+    private final DrawerService drawerService;
 
-	DrawerController(DrawerService drawerService) {
-		this.drawerService = drawerService;
-	}
+    DrawerController(DrawerService drawerService) {
+        this.drawerService = drawerService;
+    }
 
-	@GetMapping
-	DrawerResponse get(Principal principal) {
-		return DrawerResponse.from(drawerService.drawer(principal.getName()));
-	}
-
+    @GetMapping
+    DrawerResponse get(Principal principal) {
+        return DrawerResponse.from(drawerService.drawer(principal.getName()));
+    }
 }

@@ -1,11 +1,9 @@
 package com.chaekmeokja.review.application;
 
-import java.util.List;
-
 import com.chaekmeokja.highlight.HighlightContexts;
 import com.chaekmeokja.review.domain.PageSentence;
 import com.chaekmeokja.review.domain.PageSentenceRepository;
-
+import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,20 +11,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class ReviewHighlightContexts implements HighlightContexts {
 
-	private final PageSentenceRepository sentences;
+    private final PageSentenceRepository sentences;
 
-	ReviewHighlightContexts(PageSentenceRepository sentences) {
-		this.sentences = sentences;
-	}
+    ReviewHighlightContexts(PageSentenceRepository sentences) {
+        this.sentences = sentences;
+    }
 
-	@Override
-	@Transactional(readOnly = true)
-	public List<String> around(long imageId, int start, int end, int n) {
-		return sentences.findByImageIdAndIdxBetweenOrderByIdxAsc(imageId, Math.max(0, start - n), end + n)
-			.stream()
-			.filter(s -> s.idx() < start || s.idx() > end)
-			.map(PageSentence::rawText)
-			.toList();
-	}
-
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> around(long imageId, int start, int end, int n) {
+        return sentences.findByImageIdAndIdxBetweenOrderByIdxAsc(imageId, Math.max(0, start - n), end + n).stream()
+                .filter(s -> s.idx() < start || s.idx() > end)
+                .map(PageSentence::rawText)
+                .toList();
+    }
 }

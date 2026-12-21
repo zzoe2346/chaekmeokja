@@ -1,10 +1,8 @@
 package com.chaekmeokja.common.config;
 
-import java.time.Duration;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -18,17 +16,17 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.book-search")
-public record BookSearchProperties(String apiKey, @NotBlank String baseUrl, @NotNull Duration timeout) {
+public record BookSearchProperties(
+        String apiKey, @NotBlank String baseUrl, @NotNull Duration timeout) {
 
-	/** 키가 있으면 켜짐 */
-	public boolean enabled() {
-		return apiKey != null && !apiKey.isBlank();
-	}
+    /** 키가 있으면 켜짐 */
+    public boolean enabled() {
+        return apiKey != null && !apiKey.isBlank();
+    }
 
-	/** API 키가 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "BookSearchProperties[baseUrl=" + baseUrl + ", timeout=" + timeout + ", enabled=" + enabled() + "]";
-	}
-
+    /** API 키가 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "BookSearchProperties[baseUrl=" + baseUrl + ", timeout=" + timeout + ", enabled=" + enabled() + "]";
+    }
 }

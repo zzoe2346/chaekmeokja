@@ -8,10 +8,9 @@ import java.util.List;
  */
 public interface HighlightContexts {
 
-	/**
-	 * 같은 사진 페이지 문장 중 {@code start − n} ~ {@code end + n}의 글, {@code idx} 오름차순. 범위 밖은 자르고 {@code start}~{@code end}는
-	 * 뺀다
-	 */
-	List<String> around(long imageId, int start, int end, int n);
-
+    /**
+     * 같은 사진 페이지 문장 중 {@code start − n} ~ {@code end + n}의 글, {@code idx} 오름차순. 범위 밖은 자르고 {@code start}~{@code end}는
+     * 뺀다
+     */
+    List<String> around(long imageId, int start, int end, int n);
 }

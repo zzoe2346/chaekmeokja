@@ -7,5 +7,4 @@ package com.chaekmeokja.user;
  * @param publicId API로 내보내는 ID(us_…)
  * @param emailMasked 가린 이메일. 이메일이 없는 계정이면 {@code null}
  */
-public record UserAccount(long id, String publicId, String emailMasked) {
-}
+public record UserAccount(long id, String publicId, String emailMasked) {}

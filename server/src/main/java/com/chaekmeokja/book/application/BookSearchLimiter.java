@@ -1,14 +1,12 @@
 package com.chaekmeokja.book.application;
 
+import com.chaekmeokja.common.config.PolicyProperties;
+import com.chaekmeokja.common.error.RateLimitedException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-import com.chaekmeokja.common.config.PolicyProperties;
-import com.chaekmeokja.common.error.RateLimitedException;
-
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,46 +18,49 @@ import org.springframework.stereotype.Component;
 @Component
 class BookSearchLimiter {
 
-	private static final Duration WINDOW = Duration.ofMinutes(1);
+    private static final Duration WINDOW = Duration.ofMinutes(1);
 
-	/** 이만큼 쌓이면 끝난 창을 지운다 */
-	private static final int SWEEP_AT = 10_000;
+    /** 이만큼 쌓이면 끝난 창을 지운다 */
+    private static final int SWEEP_AT = 10_000;
 
-	private final Map<String, Window> windows = new ConcurrentHashMap<>();
+    private final Map<String, Window> windows = new ConcurrentHashMap<>();
 
-	private final PolicyProperties policies;
+    private final PolicyProperties policies;
 
-	private final Clock clock;
+    private final Clock clock;
 
-	BookSearchLimiter(PolicyProperties policies, Clock clock) {
-		this.policies = policies;
-		this.clock = clock;
-	}
+    BookSearchLimiter(PolicyProperties policies, Clock clock) {
+        this.policies = policies;
+        this.clock = clock;
+    }
 
-	/**
-	 * 한 번 센다.
-	 *
-	 * @throws RateLimitedException 이 창에서 한도를 넘었으면 429. {@code Retry-After}는 창이 끝날 때까지의 초
-	 */
-	void acquire(String userPublicId) {
-		Instant now = clock.instant();
-		if (windows.size() >= SWEEP_AT) {
-			windows.values().removeIf(w -> !now.isBefore(w.startedAt().plus(WINDOW)));
-		}
-		Window window = windows.compute(userPublicId, (key, current) -> current == null
-				|| !now.isBefore(current.startedAt().plus(WINDOW)) ? new Window(now, 1) : current.next());
-		if (window.count() > policies.bookSearchPerMinute()) {
-			long seconds = Math.max(1, Duration.between(now, window.startedAt().plus(WINDOW)).toSeconds());
-			throw new RateLimitedException(seconds);
-		}
-	}
+    /**
+     * 한 번 센다.
+     *
+     * @throws RateLimitedException 이 창에서 한도를 넘었으면 429. {@code Retry-After}는 창이 끝날 때까지의 초
+     */
+    void acquire(String userPublicId) {
+        Instant now = clock.instant();
+        if (windows.size() >= SWEEP_AT) {
+            windows.values().removeIf(w -> !now.isBefore(w.startedAt().plus(WINDOW)));
+        }
+        Window window = windows.compute(
+                userPublicId,
+                (key, current) ->
+                        current == null || !now.isBefore(current.startedAt().plus(WINDOW))
+                                ? new Window(now, 1)
+                                : current.next());
+        if (window.count() > policies.bookSearchPerMinute()) {
+            long seconds = Math.max(
+                    1, Duration.between(now, window.startedAt().plus(WINDOW)).toSeconds());
+            throw new RateLimitedException(seconds);
+        }
+    }
 
-	private record Window(Instant startedAt, int count) {
+    private record Window(Instant startedAt, int count) {
 
-		Window next() {
-			return new Window(startedAt, count + 1);
-		}
-
-	}
-
+        Window next() {
+            return new Window(startedAt, count + 1);
+        }
+    }
 }

@@ -4,11 +4,6 @@ import static com.chaekmeokja.acceptance.reminderdailyreview.TodayReviewRequests
 import static com.chaekmeokja.acceptance.reminderdailyreview.TodayReviewRequests.todayReview;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import javax.sql.DataSource;
-
 import com.chaekmeokja.acceptance.reminderdailyreview.TodayReviewRows.Held;
 import com.chaekmeokja.acceptance.reminderdailyreview.TodayReviewRows.Raw;
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
@@ -16,7 +11,9 @@ import com.chaekmeokja.acceptance.support.Concurrently;
 import com.chaekmeokja.acceptance.support.ReminderTicks;
 import com.chaekmeokja.acceptance.support.TestUser;
 import com.chaekmeokja.acceptance.support.WorkerResults;
-
+import java.time.LocalDate;
+import java.util.List;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,64 +30,69 @@ import tools.jackson.databind.JsonNode;
  */
 class Rvw04TodayReviewConcurrencyTest extends AcceptanceTest {
 
-	private static final LocalDate DAY = LocalDate.parse("2026-11-20");
-	private static final LocalDate NEXT_DAY = LocalDate.parse("2026-11-21");
+    private static final LocalDate DAY = LocalDate.parse("2026-11-20");
+    private static final LocalDate NEXT_DAY = LocalDate.parse("2026-11-21");
 
-	@Autowired
-	private DataSource dataSource;
+    @Autowired
+    private DataSource dataSource;
 
-	@Autowired
-	private ApplicationContext context;
+    @Autowired
+    private ApplicationContext context;
 
-	@Test
-	@DisplayName("RVW-04 V7 같은 사용자에게 tick 두 개와 GET /library 두 개를 동시에 → 그날 행 1개, 네 응답의 reviewId 같음 / 대조: 다음 날 → 새 행 1개")
-	void tickAndLibraryTogetherMakeOneRow() {
-		ReminderRows rows = new ReminderRows(dataSource);
-		TodayReviewRows reviews = new TodayReviewRows(dataSource);
-		WorkerResults worker = new WorkerResults(dataSource);
-		ReminderTicks ticks = new ReminderTicks(context);
+    @Test
+    @DisplayName("RVW-04 V7 같은 사용자에게 tick 두 개와 GET /library 두 개를 동시에 → 그날 행 1개, 네 응답의 reviewId 같음 / 대조: 다음 날 → 새 행 1개")
+    void tickAndLibraryTogetherMakeOneRow() {
+        ReminderRows rows = new ReminderRows(dataSource);
+        TodayReviewRows reviews = new TodayReviewRows(dataSource);
+        WorkerResults worker = new WorkerResults(dataSource);
+        ReminderTicks ticks = new ReminderTicks(context);
 
-		// 다른 사용자들의 11/20 행을 먼저 만들어 둔다(이 사용자는 아직 없다)
-		clock().set(kst("2026-11-20T09:00"));
-		ticks.tick();
+        // 다른 사용자들의 11/20 행을 먼저 만들어 둔다(이 사용자는 아직 없다)
+        clock().set(kst("2026-11-20T09:00"));
+        ticks.tick();
 
-		clock().set(kst("2026-11-19T12:00"));
-		TestUser signedUp = signUp();
-		ReminderSetup.startSettings(signedUp);
-		String a = rows.confirmed(
-				ReminderSetup.leave(signedUp, worker, ReminderSetup.addBook(signedUp, "겹치는 책"), "겹쳐도 한 번 뽑히는 문장"),
-				"겹쳐도 한 번 뽑히는 문장");
+        clock().set(kst("2026-11-19T12:00"));
+        TestUser signedUp = signUp();
+        ReminderSetup.startSettings(signedUp);
+        String a = rows.confirmed(
+                ReminderSetup.leave(signedUp, worker, ReminderSetup.addBook(signedUp, "겹치는 책"), "겹쳐도 한 번 뽑히는 문장"),
+                "겹쳐도 한 번 뽑히는 문장");
 
-		clock().set(kst("2026-11-20T09:00"));
-		TestUser user = refreshed(signedUp);
-		assertThat(reviews.raw(user.id())).isEmpty();
+        clock().set(kst("2026-11-20T09:00"));
+        TestUser user = refreshed(signedUp);
+        assertThat(reviews.raw(user.id())).isEmpty();
 
-		Held<List<String>> held = reviews.holdRowWhile(user.id(), DAY, 4, () -> Concurrently.run(4, i -> {
-			if (i < 2) {
-				ticks.tick();
-				return null;
-			}
-			JsonNode today = todayReview(user);
-			return today.isObject() ? today.get("reviewId").asString() : null;
-		}));
+        Held<List<String>> held = reviews.holdRowWhile(
+                user.id(),
+                DAY,
+                4,
+                () -> Concurrently.run(4, i -> {
+                    if (i < 2) {
+                        ticks.tick();
+                        return null;
+                    }
+                    JsonNode today = todayReview(user);
+                    return today.isObject() ? today.get("reviewId").asString() : null;
+                }));
 
-		assertThat(held.waited()).as("네 요청이 모두 그날 행 앞에서 기다렸다(겹침)").isEqualTo(4);
-		List<Raw> dayRows = reviews.raw(user.id());
-		assertThat(dayRows).extracting(Raw::reviewDate).containsExactly(DAY);
-		String reviewId = dayRows.get(0).reviewId();
-		assertThat(reviewId).startsWith("rv_").doesNotStartWith("rv_hold");
-		assertThat(held.result().subList(2, 4)).containsExactly(reviewId, reviewId);
-		assertThat(rows.rows(user.id())).extracting(ReminderRows.Row::highlightId).containsExactly(a);
+        assertThat(held.waited()).as("네 요청이 모두 그날 행 앞에서 기다렸다(겹침)").isEqualTo(4);
+        List<Raw> dayRows = reviews.raw(user.id());
+        assertThat(dayRows).extracting(Raw::reviewDate).containsExactly(DAY);
+        String reviewId = dayRows.get(0).reviewId();
+        assertThat(reviewId).startsWith("rv_").doesNotStartWith("rv_hold");
+        assertThat(held.result().subList(2, 4)).containsExactly(reviewId, reviewId);
+        assertThat(rows.rows(user.id()))
+                .extracting(ReminderRows.Row::highlightId)
+                .containsExactly(a);
 
-		// 대조: 다음 날에는 새 행이 하나 생긴다
-		clock().set(kst("2026-11-21T09:00"));
-		TestUser nextDay = refreshed(user);
-		JsonNode next = todayReview(nextDay);
-		assertThat(reviews.raw(nextDay.id())).extracting(Raw::reviewDate).containsExactly(DAY, NEXT_DAY);
-		String nextReviewId = reviews.reviewId(nextDay.id(), NEXT_DAY);
-		assertThat(nextReviewId).isNotEqualTo(reviewId);
-		assertThat(next.isObject()).isTrue();
-		assertThat(next.get("reviewId").asString()).isEqualTo(nextReviewId);
-	}
-
+        // 대조: 다음 날에는 새 행이 하나 생긴다
+        clock().set(kst("2026-11-21T09:00"));
+        TestUser nextDay = refreshed(user);
+        JsonNode next = todayReview(nextDay);
+        assertThat(reviews.raw(nextDay.id())).extracting(Raw::reviewDate).containsExactly(DAY, NEXT_DAY);
+        String nextReviewId = reviews.reviewId(nextDay.id(), NEXT_DAY);
+        assertThat(nextReviewId).isNotEqualTo(reviewId);
+        assertThat(next.isObject()).isTrue();
+        assertThat(next.get("reviewId").asString()).isEqualTo(nextReviewId);
+    }
 }

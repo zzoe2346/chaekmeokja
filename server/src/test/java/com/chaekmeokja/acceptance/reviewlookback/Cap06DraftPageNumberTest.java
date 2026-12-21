@@ -4,15 +4,12 @@ import static com.chaekmeokja.acceptance.support.ApiAssertions.expectError;
 import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-import java.util.Map;
-
-import javax.sql.DataSource;
-
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
 import com.chaekmeokja.acceptance.support.WorkerResults;
-
+import java.util.List;
+import java.util.Map;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,41 +22,41 @@ import tools.jackson.databind.JsonNode;
  */
 class Cap06DraftPageNumberTest extends AcceptanceTest {
 
-	@Autowired
-	private DataSource dataSource;
+    @Autowired
+    private DataSource dataSource;
 
-	@Test
-	@DisplayName("CAP-06 V17 pageNumber 200 → 조회의 그 사진 pageNumber 200 / 키 없음 → 그대로 / null → 지워짐 / 0 → 422")
-	void pageNumberWithDraft() {
-		TestUser user = signUp();
-		String sessionId = ReviewSetup.startSession(user);
-		String photoId = ReviewSetup.registerPhoto(user, sessionId, 1);
-		ReviewSetup.endSession(user, sessionId);
-		new WorkerResults(dataSource).standardPhoto(photoId);
+    @Test
+    @DisplayName("CAP-06 V17 pageNumber 200 → 조회의 그 사진 pageNumber 200 / 키 없음 → 그대로 / null → 지워짐 / 0 → 422")
+    void pageNumberWithDraft() {
+        TestUser user = signUp();
+        String sessionId = ReviewSetup.startSession(user);
+        String photoId = ReviewSetup.registerPhoto(user, sessionId, 1);
+        ReviewSetup.endSession(user, sessionId);
+        new WorkerResults(dataSource).standardPhoto(photoId);
 
-		expectJson(DraftRequests.put(user, sessionId, photoId, withPageNumber(200)), 200);
-		assertThat(pageNumber(user, sessionId, photoId).asInt()).isEqualTo(200);
+        expectJson(DraftRequests.put(user, sessionId, photoId, withPageNumber(200)), 200);
+        assertThat(pageNumber(user, sessionId, photoId).asInt()).isEqualTo(200);
 
-		// 키 없음
-		expectJson(DraftRequests.put(user, sessionId, photoId, DraftRequests.body(List.of(), List.of(), false)), 200);
-		assertThat(pageNumber(user, sessionId, photoId).asInt()).isEqualTo(200);
+        // 키 없음
+        expectJson(DraftRequests.put(user, sessionId, photoId, DraftRequests.body(List.of(), List.of(), false)), 200);
+        assertThat(pageNumber(user, sessionId, photoId).asInt()).isEqualTo(200);
 
-		expectJson(DraftRequests.put(user, sessionId, photoId, withPageNumber(null)), 200);
-		JsonNode cleared = pageNumber(user, sessionId, photoId);
-		assertThat(cleared).isNotNull();
-		assertThat(cleared.isNull()).isTrue();
+        expectJson(DraftRequests.put(user, sessionId, photoId, withPageNumber(null)), 200);
+        JsonNode cleared = pageNumber(user, sessionId, photoId);
+        assertThat(cleared).isNotNull();
+        assertThat(cleared.isNull()).isTrue();
 
-		expectError(DraftRequests.put(user, sessionId, photoId, withPageNumber(0)), 422, "VALIDATION_FAILED");
-	}
+        expectError(DraftRequests.put(user, sessionId, photoId, withPageNumber(0)), 422, "VALIDATION_FAILED");
+    }
 
-	private static Map<String, Object> withPageNumber(Integer pageNumber) {
-		Map<String, Object> body = DraftRequests.body(List.of(), List.of(), false);
-		body.put("pageNumber", pageNumber);
-		return body;
-	}
+    private static Map<String, Object> withPageNumber(Integer pageNumber) {
+        Map<String, Object> body = DraftRequests.body(List.of(), List.of(), false);
+        body.put("pageNumber", pageNumber);
+        return body;
+    }
 
-	private static JsonNode pageNumber(TestUser user, String sessionId, String photoId) {
-		return ReviewRequests.photo(ReviewRequests.review(user, sessionId), photoId).get("pageNumber");
-	}
-
+    private static JsonNode pageNumber(TestUser user, String sessionId, String photoId) {
+        return ReviewRequests.photo(ReviewRequests.review(user, sessionId), photoId)
+                .get("pageNumber");
+    }
 }

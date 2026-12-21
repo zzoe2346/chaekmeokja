@@ -5,33 +5,31 @@ package com.chaekmeokja.photo.domain;
  * {@code replaced}만 쓰고 나머지는 워커가 쓴다.
  */
 public enum PhotoStatus {
+    REGISTERED("registered"),
+    QUEUED("queued"),
+    PROCESSING("processing"),
+    READY("ready"),
+    LOW_OCR("low_ocr"),
+    FAILED("failed"),
+    REPLACED("replaced");
 
-	REGISTERED("registered"),
-	QUEUED("queued"),
-	PROCESSING("processing"),
-	READY("ready"),
-	LOW_OCR("low_ocr"),
-	FAILED("failed"),
-	REPLACED("replaced");
+    private final String value;
 
-	private final String value;
+    PhotoStatus(String value) {
+        this.value = value;
+    }
 
-	PhotoStatus(String value) {
-		this.value = value;
-	}
+    public String value() {
+        return value;
+    }
 
-	public String value() {
-		return value;
-	}
-
-	/** 모르는 값이면 {@code null} */
-	public static PhotoStatus fromValue(String value) {
-		for (PhotoStatus status : values()) {
-			if (status.value.equals(value)) {
-				return status;
-			}
-		}
-		return null;
-	}
-
+    /** 모르는 값이면 {@code null} */
+    public static PhotoStatus fromValue(String value) {
+        for (PhotoStatus status : values()) {
+            if (status.value.equals(value)) {
+                return status;
+            }
+        }
+        return null;
+    }
 }

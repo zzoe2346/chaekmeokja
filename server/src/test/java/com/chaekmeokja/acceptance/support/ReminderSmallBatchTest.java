@@ -5,7 +5,6 @@ package com.chaekmeokja.acceptance.support;
  */
 public abstract class ReminderSmallBatchTest extends ReminderSharedSettings {
 
-	/** 테스트에서 쓰는 사용자 묶음 크기 */
-	public static final int BATCH_SIZE = 2;
-
+    /** 테스트에서 쓰는 사용자 묶음 크기 */
+    public static final int BATCH_SIZE = 2;
 }

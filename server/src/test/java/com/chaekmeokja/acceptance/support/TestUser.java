@@ -11,5 +11,4 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  * @param identity 로그인에 쓴 공급자 사용자
  * @param api {@code Authorization: Bearer <accessToken>}이 붙은 클라이언트
  */
-public record TestUser(String id, String accessToken, String refreshToken, ProviderUser identity, RestTestClient api) {
-}
+public record TestUser(String id, String accessToken, String refreshToken, ProviderUser identity, RestTestClient api) {}

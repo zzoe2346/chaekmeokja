@@ -13,18 +13,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserTokenLock {
 
-	/** advisory lock 키의 앞자리. 다른 기능이 advisory lock을 쓰면 다른 값을 쓴다 */
-	private static final int NAMESPACE = 1001;
+    /** advisory lock 키의 앞자리. 다른 기능이 advisory lock을 쓰면 다른 값을 쓴다 */
+    private static final int NAMESPACE = 1001;
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	UserTokenLock(JdbcTemplate jdbc) {
-		this.jdbc = jdbc;
-	}
+    UserTokenLock(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
-	/** 트랜잭션 안에서 부른다. 같은 사용자의 다른 트랜잭션이 끝날 때까지 기다린다(다른 사용자와 키가 겹치면 같이 기다릴 뿐 틀리지는 않는다) */
-	public void lock(long userId) {
-		jdbc.query("select pg_advisory_xact_lock(?, ?)", rs -> null, NAMESPACE, Long.hashCode(userId));
-	}
-
+    /** 트랜잭션 안에서 부른다. 같은 사용자의 다른 트랜잭션이 끝날 때까지 기다린다(다른 사용자와 키가 겹치면 같이 기다릴 뿐 틀리지는 않는다) */
+    public void lock(long userId) {
+        jdbc.query("select pg_advisory_xact_lock(?, ?)", rs -> null, NAMESPACE, Long.hashCode(userId));
+    }
 }

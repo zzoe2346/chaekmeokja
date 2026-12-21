@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.chaekmeokja.acceptance.support.ApnsProductionTest;
 import com.chaekmeokja.acceptance.support.ApnsSettings;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,19 +16,18 @@ import org.springframework.core.env.Environment;
  */
 class Rvw01ApnsProductionUrlTest extends ApnsProductionTest {
 
-	@Autowired
-	private ApplicationContext context;
+    @Autowired
+    private ApplicationContext context;
 
-	@Autowired
-	private Environment environment;
+    @Autowired
+    private Environment environment;
 
-	@Test
-	@DisplayName("RVW-01 V39 APNS_ENVIRONMENT=production → base-url https://api.push.apple.com")
-	void productionEnvironmentUsesProductionHost() {
-		// 준비: 이 컨텍스트는 주소를 따로 주지 않고 환경만 준다
-		assertThat(environment.getProperty("chaekmeokja.push.apns.base-url")).isEmpty();
-		assertThat(environment.getProperty("APNS_ENVIRONMENT")).isEqualTo("production");
-		assertThat(new ApnsSettings(context).baseUrl()).isEqualTo("https://api.push.apple.com");
-	}
-
+    @Test
+    @DisplayName("RVW-01 V39 APNS_ENVIRONMENT=production → base-url https://api.push.apple.com")
+    void productionEnvironmentUsesProductionHost() {
+        // 준비: 이 컨텍스트는 주소를 따로 주지 않고 환경만 준다
+        assertThat(environment.getProperty("chaekmeokja.push.apns.base-url")).isEmpty();
+        assertThat(environment.getProperty("APNS_ENVIRONMENT")).isEqualTo("production");
+        assertThat(new ApnsSettings(context).baseUrl()).isEqualTo("https://api.push.apple.com");
+    }
 }

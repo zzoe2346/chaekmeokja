@@ -9,8 +9,7 @@ import java.util.List;
  */
 public record DisconnectedProviders(List<String> encryptedAppleRefreshTokens) {
 
-	public DisconnectedProviders {
-		encryptedAppleRefreshTokens = List.copyOf(encryptedAppleRefreshTokens);
-	}
-
+    public DisconnectedProviders {
+        encryptedAppleRefreshTokens = List.copyOf(encryptedAppleRefreshTokens);
+    }
 }

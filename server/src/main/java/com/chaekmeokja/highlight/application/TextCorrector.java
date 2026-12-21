@@ -7,11 +7,10 @@ import java.util.List;
  */
 public interface TextCorrector {
 
-	/**
-	 * @param text 지금 보이는 글
-	 * @param contexts 맥락 문장 글, 페이지 순
-	 * @return 고친 글. 앞뒤 공백 정리와 검증은 부르는 쪽이 한다
-	 */
-	String correct(String text, List<String> contexts);
-
+    /**
+     * @param text 지금 보이는 글
+     * @param contexts 맥락 문장 글, 페이지 순
+     * @return 고친 글. 앞뒤 공백 정리와 검증은 부르는 쪽이 한다
+     */
+    String correct(String text, List<String> contexts);
 }

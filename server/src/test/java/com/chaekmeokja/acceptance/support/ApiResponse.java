@@ -12,23 +12,21 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public record ApiResponse(int status, JsonNode body) {
 
-	private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
-	public static ApiResponse of(RestTestClient.ResponseSpec response) {
-		var result = response.returnResult(byte[].class);
-		return new ApiResponse(result.getStatus().value(), parse(result.getResponseBody()));
-	}
+    public static ApiResponse of(RestTestClient.ResponseSpec response) {
+        var result = response.returnResult(byte[].class);
+        return new ApiResponse(result.getStatus().value(), parse(result.getResponseBody()));
+    }
 
-	static JsonNode parse(byte[] body) {
-		if (body == null || body.length == 0) {
-			return JSON.missingNode();
-		}
-		try {
-			return JSON.readTree(body);
-		}
-		catch (RuntimeException e) {
-			return JSON.missingNode();
-		}
-	}
-
+    static JsonNode parse(byte[] body) {
+        if (body == null || body.length == 0) {
+            return JSON.missingNode();
+        }
+        try {
+            return JSON.readTree(body);
+        } catch (RuntimeException e) {
+            return JSON.missingNode();
+        }
+    }
 }

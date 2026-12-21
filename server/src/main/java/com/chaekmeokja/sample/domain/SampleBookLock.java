@@ -10,18 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class SampleBookLock {
 
-	/** advisory lock 키의 앞자리. auth의 토큰 잠금(1001)과 다르다 */
-	private static final int NAMESPACE = 1002;
+    /** advisory lock 키의 앞자리. auth의 토큰 잠금(1001)과 다르다 */
+    private static final int NAMESPACE = 1002;
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	SampleBookLock(JdbcTemplate jdbc) {
-		this.jdbc = jdbc;
-	}
+    SampleBookLock(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
-	/** 트랜잭션 안에서 부른다 */
-	public void lock(long userId) {
-		jdbc.query("select pg_advisory_xact_lock(?, ?)", rs -> null, NAMESPACE, Long.hashCode(userId));
-	}
-
+    /** 트랜잭션 안에서 부른다 */
+    public void lock(long userId) {
+        jdbc.query("select pg_advisory_xact_lock(?, ?)", rs -> null, NAMESPACE, Long.hashCode(userId));
+    }
 }

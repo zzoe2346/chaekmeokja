@@ -10,5 +10,8 @@ import org.jspecify.annotations.Nullable;
  * @param bookTitle 책 제목
  * @param page 사진 쪽수, 없으면 {@code null}
  */
-public record RecentHighlightLine(String highlightId, String text, String bookTitle, @Nullable Integer page) {
-}
+public record RecentHighlightLine(
+        String highlightId,
+        String text,
+        String bookTitle,
+        @Nullable Integer page) {}

@@ -1,10 +1,9 @@
 package com.chaekmeokja.library.application;
 
-import java.util.List;
-import java.util.Map;
-
 import com.chaekmeokja.book.BookSummary;
 import com.chaekmeokja.session.OpenSession;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 서재 홈에 모은 값.
@@ -18,6 +17,13 @@ import com.chaekmeokja.session.OpenSession;
  * @param highlightCounts 읽는 책의 공개 ID별 문장 수. 없는 책은 0
  * @param todayReview 오늘의 복습 문장(RVW-04), 없으면 {@code null}
  */
-public record Library(OpenSession openSession, List<PendingReview> pending, long pendingTotal, List<BookSummary> readingBooks, long readingBookTotal, long finishedBookCount,
-		List<RecentHighlightLine> recentHighlights, Map<String, Integer> highlightCounts, TodayReviewLine todayReview) {
-}
+public record Library(
+        OpenSession openSession,
+        List<PendingReview> pending,
+        long pendingTotal,
+        List<BookSummary> readingBooks,
+        long readingBookTotal,
+        long finishedBookCount,
+        List<RecentHighlightLine> recentHighlights,
+        Map<String, Integer> highlightCounts,
+        TodayReviewLine todayReview) {}

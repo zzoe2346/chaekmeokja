@@ -11,5 +11,9 @@ import org.jspecify.annotations.Nullable;
  * @param bookId 책의 내부 ID
  * @param page 사진 쪽수. 사진에 쪽수가 없으면 {@code null}
  */
-public record RecentHighlight(long id, String publicId, String text, long bookId, @Nullable Integer page) {
-}
+public record RecentHighlight(
+        long id,
+        String publicId,
+        String text,
+        long bookId,
+        @Nullable Integer page) {}

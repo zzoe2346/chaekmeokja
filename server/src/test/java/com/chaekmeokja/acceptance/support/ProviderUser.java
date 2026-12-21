@@ -9,9 +9,8 @@ package com.chaekmeokja.acceptance.support;
  */
 public record ProviderUser(String provider, String id, String email) {
 
-	/** 같은 공급자 사용자인데 공급자에 등록한 이메일만 바뀐 경우 */
-	public ProviderUser withEmail(String newEmail) {
-		return new ProviderUser(provider, id, newEmail);
-	}
-
+    /** 같은 공급자 사용자인데 공급자에 등록한 이메일만 바뀐 경우 */
+    public ProviderUser withEmail(String newEmail) {
+        return new ProviderUser(provider, id, newEmail);
+    }
 }

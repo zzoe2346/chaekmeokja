@@ -7,12 +7,11 @@ import java.util.Map;
  */
 public record ErrorResponse(String code, String message, Map<String, Object> details) {
 
-	public static ErrorResponse of(ErrorCode errorCode) {
-		return new ErrorResponse(errorCode.name(), errorCode.defaultMessage(), Map.of());
-	}
+    public static ErrorResponse of(ErrorCode errorCode) {
+        return new ErrorResponse(errorCode.name(), errorCode.defaultMessage(), Map.of());
+    }
 
-	public static ErrorResponse of(ErrorCode errorCode, String message, Map<String, Object> details) {
-		return new ErrorResponse(errorCode.name(), message, details);
-	}
-
+    public static ErrorResponse of(ErrorCode errorCode, String message, Map<String, Object> details) {
+        return new ErrorResponse(errorCode.name(), message, details);
+    }
 }

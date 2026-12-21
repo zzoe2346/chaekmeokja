@@ -9,14 +9,12 @@ import java.util.Locale;
  */
 public final class BookKey {
 
-	private BookKey() {
-	}
+    private BookKey() {}
 
-	public static String of(String value) {
-		if (value == null) {
-			return "";
-		}
-		return Normalizer.normalize(value, Normalizer.Form.NFC).strip().toLowerCase(Locale.ROOT);
-	}
-
+    public static String of(String value) {
+        if (value == null) {
+            return "";
+        }
+        return Normalizer.normalize(value, Normalizer.Form.NFC).strip().toLowerCase(Locale.ROOT);
+    }
 }

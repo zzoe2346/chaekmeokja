@@ -2,7 +2,6 @@ package com.chaekmeokja.highlight.application;
 
 import java.time.Instant;
 import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,6 +12,5 @@ import org.jspecify.annotations.Nullable;
  * @param memo 한 줄 감상, 없으면 빈 글
  * @param updatedAt 마지막으로 저장한 시각
  */
-public record HighlightFeeling(@Nullable Integer rating, List<FeelingEmotion> emotions, String memo,
-		Instant updatedAt) {
-}
+public record HighlightFeeling(
+        @Nullable Integer rating, List<FeelingEmotion> emotions, String memo, Instant updatedAt) {}

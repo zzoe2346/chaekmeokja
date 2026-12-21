@@ -1,7 +1,6 @@
 package com.chaekmeokja.acceptance.support;
 
 import java.util.Map;
-
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
@@ -16,13 +15,13 @@ import org.springframework.core.env.MapPropertySource;
  */
 abstract class OverridingProperties implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
-	/** 덮을 키와 값 */
-	abstract Map<String, Object> properties();
+    /** 덮을 키와 값 */
+    abstract Map<String, Object> properties();
 
-	@Override
-	public final void initialize(ConfigurableApplicationContext context) {
-		context.getEnvironment().getPropertySources()
-			.addFirst(new MapPropertySource(getClass().getName(), properties()));
-	}
-
+    @Override
+    public final void initialize(ConfigurableApplicationContext context) {
+        context.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource(getClass().getName(), properties()));
+    }
 }

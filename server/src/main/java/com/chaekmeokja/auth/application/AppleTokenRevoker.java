@@ -5,10 +5,9 @@ package com.chaekmeokja.auth.application;
  */
 public interface AppleTokenRevoker {
 
-	/**
-	 * @param refreshToken 애플이 코드 교환으로 준 리프레시 토큰(원문)
-	 * @throws RuntimeException 애플이 실패를 주거나 닿지 못하면
-	 */
-	void revoke(String refreshToken);
-
+    /**
+     * @param refreshToken 애플이 코드 교환으로 준 리프레시 토큰(원문)
+     * @throws RuntimeException 애플이 실패를 주거나 닿지 못하면
+     */
+    void revoke(String refreshToken);
 }

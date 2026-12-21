@@ -11,22 +11,21 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  */
 public abstract class BookSearchTest extends AcceptanceTest {
 
-	@LocalServerPort
-	private int serverPort;
+    @LocalServerPort
+    private int serverPort;
 
-	@BeforeEach
-	void useNoRetryServer() {
-		NoRetryApi.useServer(serverPort);
-	}
+    @BeforeEach
+    void useNoRetryServer() {
+        NoRetryApi.useServer(serverPort);
+    }
 
-	@AfterEach
-	void forgetNoRetryServer() {
-		NoRetryApi.forget();
-	}
+    @AfterEach
+    void forgetNoRetryServer() {
+        NoRetryApi.forget();
+    }
 
-	/** 서버가 부르는 가짜 카카오 */
-	protected final FakeKakaoBooks kakao() {
-		return FakeKakaoBooks.shared();
-	}
-
+    /** 서버가 부르는 가짜 카카오 */
+    protected final FakeKakaoBooks kakao() {
+        return FakeKakaoBooks.shared();
+    }
 }

@@ -13,5 +13,4 @@ import java.util.List;
  * @param sessionId 세션의 내부 ID
  * @param highlightIds 확정한({@code confirmed}) 문장의 내부 ID
  */
-public record HighlightsConfirmed(long userId, long sessionId, List<Long> highlightIds) {
-}
+public record HighlightsConfirmed(long userId, long sessionId, List<Long> highlightIds) {}

@@ -1,9 +1,7 @@
 package com.chaekmeokja.acceptance.accountpurge;
 
 import java.util.List;
-
 import javax.sql.DataSource;
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -12,25 +10,24 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 final class FeelingPurgeRows {
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	FeelingPurgeRows(DataSource dataSource) {
-		this.jdbc = new JdbcTemplate(dataSource);
-	}
+    FeelingPurgeRows(DataSource dataSource) {
+        this.jdbc = new JdbcTemplate(dataSource);
+    }
 
-	/** 이 사용자(내부 ID)의 {@code highlight_feelings} 행 수 */
-	long countOfUser(long userId) {
-		return jdbc.queryForObject("SELECT count(*) FROM highlight_feelings WHERE user_id = ?", Long.class, userId);
-	}
+    /** 이 사용자(내부 ID)의 {@code highlight_feelings} 행 수 */
+    long countOfUser(long userId) {
+        return jdbc.queryForObject("SELECT count(*) FROM highlight_feelings WHERE user_id = ?", Long.class, userId);
+    }
 
-	/** {@code highlight_id}가 이 문장들(내부 ID) 가운데 하나인 {@code highlight_feelings} 행 수 */
-	long countOfHighlights(List<Long> highlightIds) {
-		long count = 0;
-		for (Long id : highlightIds) {
-			count += jdbc.queryForObject("SELECT count(*) FROM highlight_feelings WHERE highlight_id = ?", Long.class,
-					id);
-		}
-		return count;
-	}
-
+    /** {@code highlight_id}가 이 문장들(내부 ID) 가운데 하나인 {@code highlight_feelings} 행 수 */
+    long countOfHighlights(List<Long> highlightIds) {
+        long count = 0;
+        for (Long id : highlightIds) {
+            count += jdbc.queryForObject(
+                    "SELECT count(*) FROM highlight_feelings WHERE highlight_id = ?", Long.class, id);
+        }
+        return count;
+    }
 }

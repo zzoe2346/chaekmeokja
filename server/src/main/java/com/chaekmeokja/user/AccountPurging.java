@@ -11,5 +11,4 @@ package com.chaekmeokja.user;
  *
  * @param userId 지울 계정의 내부 ID(다른 모듈 표의 {@code user_id})
  */
-public record AccountPurging(long userId) {
-}
+public record AccountPurging(long userId) {}

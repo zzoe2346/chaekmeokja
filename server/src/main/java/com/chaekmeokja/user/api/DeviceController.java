@@ -1,11 +1,8 @@
 package com.chaekmeokja.user.api;
 
-import java.security.Principal;
-
 import com.chaekmeokja.user.application.DeviceService;
-
 import jakarta.validation.Valid;
-
+import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,23 +19,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/me/devices")
 class DeviceController {
 
-	private final DeviceService deviceService;
+    private final DeviceService deviceService;
 
-	DeviceController(DeviceService deviceService) {
-		this.deviceService = deviceService;
-	}
+    DeviceController(DeviceService deviceService) {
+        this.deviceService = deviceService;
+    }
 
-	@PutMapping("/{deviceId}")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void register(Principal principal, @PathVariable String deviceId, @Valid @RequestBody DeviceRequest request) {
-		deviceService.register(principal.getName(), deviceId, request.platform(), request.pushToken(),
-				request.appVersion());
-	}
+    @PutMapping("/{deviceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void register(Principal principal, @PathVariable String deviceId, @Valid @RequestBody DeviceRequest request) {
+        deviceService.register(
+                principal.getName(), deviceId, request.platform(), request.pushToken(), request.appVersion());
+    }
 
-	@DeleteMapping("/{deviceId}")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void unregister(Principal principal, @PathVariable String deviceId) {
-		deviceService.unregister(principal.getName(), deviceId);
-	}
-
+    @DeleteMapping("/{deviceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unregister(Principal principal, @PathVariable String deviceId) {
+        deviceService.unregister(principal.getName(), deviceId);
+    }
 }
