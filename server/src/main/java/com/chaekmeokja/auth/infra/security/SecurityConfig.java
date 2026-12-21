@@ -1,30 +1,27 @@
 package com.chaekmeokja.auth.infra.security;
 
-import java.util.List;
-import java.util.function.Supplier;
-
 import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.common.error.ErrorResponse;
 import com.chaekmeokja.common.web.PublicApi;
-
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
-
+import java.util.List;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.authorization.AuthorizationResult;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.web.HttpMediaTypeException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -55,86 +52,89 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
 
-	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http,
-			ObjectProvider<HandlerMapping> handlerMappings, JsonMapper json) throws Exception {
-		// DispatcherServlet과 같은 순서로 본다. 빈은 요청 때 꺼낸다(필터 체인이 MVC 빈보다 먼저 만들어질 수 있다)
-		Supplier<List<HandlerMapping>> handlers = () -> handlerMappings.orderedStream().toList();
-		AuthenticationEntryPoint unauthorized = (request, response, e) -> {
-			response.setStatus(ErrorCode.UNAUTHORIZED.status().value());
-			response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-			response.setCharacterEncoding("UTF-8");
-			response.setHeader("WWW-Authenticate", "Bearer");
-			json.writeValue(response.getOutputStream(), ErrorResponse.of(ErrorCode.UNAUTHORIZED));
-		};
-		return http
-			.csrf(csrf -> csrf.disable())
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.httpBasic(basic -> basic.disable())
-			.formLogin(form -> form.disable())
-			.authorizeHttpRequests(auth -> auth
-				// 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 지표는 운영 프로필의 관리 포트에만 있다(위 설명)
-				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-				.requestMatchers("/error", "/actuator/health", "/actuator/prometheus", "/healthz").permitAll()
-				.requestMatchers("/actuator/**").denyAll()
-				.anyRequest().access(loginUnlessPublic(handlers)))
-			.oauth2ResourceServer(resource -> resource.jwt(jwt -> {
-			}).bearerTokenResolver(ignoredOnPublicApi(handlers)).authenticationEntryPoint(unauthorized))
-			.exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))
-			.build();
-	}
+    @Bean
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, ObjectProvider<HandlerMapping> handlerMappings, JsonMapper json) throws Exception {
+        // DispatcherServlet과 같은 순서로 본다. 빈은 요청 때 꺼낸다(필터 체인이 MVC 빈보다 먼저 만들어질 수 있다)
+        Supplier<List<HandlerMapping>> handlers =
+                () -> handlerMappings.orderedStream().toList();
+        AuthenticationEntryPoint unauthorized = (request, response, e) -> {
+            response.setStatus(ErrorCode.UNAUTHORIZED.status().value());
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("WWW-Authenticate", "Bearer");
+            json.writeValue(response.getOutputStream(), ErrorResponse.of(ErrorCode.UNAUTHORIZED));
+        };
+        return http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .httpBasic(basic -> basic.disable())
+                .formLogin(form -> form.disable())
+                .authorizeHttpRequests(auth -> auth
+                        // 에러 응답(ApiErrorController)과 헬스 체크는 열어 둔다. 지표는 운영 프로필의 관리 포트에만 있다(위 설명)
+                        .dispatcherTypeMatchers(DispatcherType.ERROR)
+                        .permitAll()
+                        .requestMatchers("/error", "/actuator/health", "/actuator/prometheus", "/healthz")
+                        .permitAll()
+                        .requestMatchers("/actuator/**")
+                        .denyAll()
+                        .anyRequest()
+                        .access(loginUnlessPublic(handlers)))
+                .oauth2ResourceServer(resource -> resource.jwt(jwt -> {})
+                        .bearerTokenResolver(ignoredOnPublicApi(handlers))
+                        .authenticationEntryPoint(unauthorized))
+                .exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))
+                .build();
+    }
 
-	/** 요청이 갈 핸들러를 찾아, {@link PublicApi}를 붙인 컨트롤러 메서드면 허용하고 아니면 로그인을 요구한다. 맞는 핸들러가 없으면 허용(404·400은 MVC가 낸다) */
-	private static AuthorizationManager<RequestAuthorizationContext> loginUnlessPublic(
-			Supplier<List<HandlerMapping>> handlers) {
-		return new AuthorizationManager<>() {
-			@Override
-			public AuthorizationResult authorize(Supplier<? extends Authentication> authentication,
-					RequestAuthorizationContext context) {
-				Object handler = handlerOf(handlers.get(), context.getRequest());
-				if (handler == null || isPublic(handler)) {
-					return new AuthorizationDecision(true);
-				}
-				Authentication auth = authentication.get();
-				return new AuthorizationDecision(
-						auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken));
-			}
-		};
-	}
+    /** 요청이 갈 핸들러를 찾아, {@link PublicApi}를 붙인 컨트롤러 메서드면 허용하고 아니면 로그인을 요구한다. 맞는 핸들러가 없으면 허용(404·400은 MVC가 낸다) */
+    private static AuthorizationManager<RequestAuthorizationContext> loginUnlessPublic(
+            Supplier<List<HandlerMapping>> handlers) {
+        return new AuthorizationManager<>() {
+            @Override
+            public AuthorizationResult authorize(
+                    Supplier<? extends Authentication> authentication, RequestAuthorizationContext context) {
+                Object handler = handlerOf(handlers.get(), context.getRequest());
+                if (handler == null || isPublic(handler)) {
+                    return new AuthorizationDecision(true);
+                }
+                Authentication auth = authentication.get();
+                return new AuthorizationDecision(
+                        auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken));
+            }
+        };
+    }
 
-	/** 공개 API면 헤더에 토큰이 있어도 없는 것으로 본다 */
-	private static BearerTokenResolver ignoredOnPublicApi(Supplier<List<HandlerMapping>> handlers) {
-		DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
-		return request -> {
-			Object handler = handlerOf(handlers.get(), request);
-			return handler != null && isPublic(handler) ? null : header.resolve(request);
-		};
-	}
+    /** 공개 API면 헤더에 토큰이 있어도 없는 것으로 본다 */
+    private static BearerTokenResolver ignoredOnPublicApi(Supplier<List<HandlerMapping>> handlers) {
+        DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
+        return request -> {
+            Object handler = handlerOf(handlers.get(), request);
+            return handler != null && isPublic(handler) ? null : header.resolve(request);
+        };
+    }
 
-	/** DispatcherServlet처럼 첫 번째로 맞는 핸들러. 컨트롤러 메서드가 아닐 수도 있다 */
-	private static Object handlerOf(List<HandlerMapping> handlers, HttpServletRequest request) {
-		try {
-			for (HandlerMapping mapping : handlers) {
-				HandlerExecutionChain chain = mapping.getHandler(request);
-				if (chain != null) {
-					return chain.getHandler();
-				}
-			}
-			return null;
-		}
-		catch (HttpRequestMethodNotSupportedException | HttpMediaTypeException methodNotAllowedOrMediaType) {
-			// 경로는 맞는데 메서드·Content-Type이 틀린 경우. MVC가 400 BAD_REQUEST를 낸다
-			return null;
-		}
-		catch (Exception e) {
-			// 그 밖의 실패는 허용으로 바꾸지 않는다(500)
-			throw new IllegalStateException("요청을 처리할 핸들러를 찾지 못했다", e);
-		}
-	}
+    /** DispatcherServlet처럼 첫 번째로 맞는 핸들러. 컨트롤러 메서드가 아닐 수도 있다 */
+    private static Object handlerOf(List<HandlerMapping> handlers, HttpServletRequest request) {
+        try {
+            for (HandlerMapping mapping : handlers) {
+                HandlerExecutionChain chain = mapping.getHandler(request);
+                if (chain != null) {
+                    return chain.getHandler();
+                }
+            }
+            return null;
+        } catch (HttpRequestMethodNotSupportedException | HttpMediaTypeException methodNotAllowedOrMediaType) {
+            // 경로는 맞는데 메서드·Content-Type이 틀린 경우. MVC가 400 BAD_REQUEST를 낸다
+            return null;
+        } catch (Exception e) {
+            // 그 밖의 실패는 허용으로 바꾸지 않는다(500)
+            throw new IllegalStateException("요청을 처리할 핸들러를 찾지 못했다", e);
+        }
+    }
 
-	private static boolean isPublic(Object handler) {
-		return handler instanceof HandlerMethod method && (method.hasMethodAnnotation(PublicApi.class)
-				|| method.getBeanType().isAnnotationPresent(PublicApi.class));
-	}
-
+    private static boolean isPublic(Object handler) {
+        return handler instanceof HandlerMethod method
+                && (method.hasMethodAnnotation(PublicApi.class)
+                        || method.getBeanType().isAnnotationPresent(PublicApi.class));
+    }
 }

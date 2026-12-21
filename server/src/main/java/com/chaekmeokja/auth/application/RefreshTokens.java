@@ -1,14 +1,12 @@
 package com.chaekmeokja.auth.application;
 
+import com.chaekmeokja.auth.domain.RefreshToken;
+import com.chaekmeokja.auth.domain.RefreshTokenRepository;
+import com.chaekmeokja.common.config.PolicyProperties;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
-
-import com.chaekmeokja.auth.domain.RefreshToken;
-import com.chaekmeokja.auth.domain.RefreshTokenRepository;
-import com.chaekmeokja.common.config.PolicyProperties;
-
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,29 +16,28 @@ import org.springframework.stereotype.Component;
 @Component
 class RefreshTokens {
 
-	private static final String PREFIX = "rt_";
+    private static final String PREFIX = "rt_";
 
-	private final SecureRandom random = new SecureRandom();
+    private final SecureRandom random = new SecureRandom();
 
-	private final RefreshTokenRepository tokens;
+    private final RefreshTokenRepository tokens;
 
-	private final Clock clock;
+    private final Clock clock;
 
-	private final Duration ttl;
+    private final Duration ttl;
 
-	RefreshTokens(RefreshTokenRepository tokens, Clock clock, PolicyProperties policies) {
-		this.tokens = tokens;
-		this.clock = clock;
-		this.ttl = policies.refreshTokenTtl();
-	}
+    RefreshTokens(RefreshTokenRepository tokens, Clock clock, PolicyProperties policies) {
+        this.tokens = tokens;
+        this.clock = clock;
+        this.ttl = policies.refreshTokenTtl();
+    }
 
-	/** 새 토큰을 저장하고 원문을 돌려준다. 원문은 이때 한 번만 알 수 있다 */
-	String issue(long userId) {
-		byte[] bytes = new byte[32];
-		random.nextBytes(bytes);
-		String raw = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-		tokens.save(RefreshToken.issue(userId, raw, clock.instant(), ttl));
-		return raw;
-	}
-
+    /** 새 토큰을 저장하고 원문을 돌려준다. 원문은 이때 한 번만 알 수 있다 */
+    String issue(long userId) {
+        byte[] bytes = new byte[32];
+        random.nextBytes(bytes);
+        String raw = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        tokens.save(RefreshToken.issue(userId, raw, clock.instant(), ttl));
+        return raw;
+    }
 }

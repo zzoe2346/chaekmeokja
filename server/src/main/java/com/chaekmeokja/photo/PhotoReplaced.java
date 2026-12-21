@@ -8,5 +8,4 @@ package com.chaekmeokja.photo;
  *
  * @param imageId 바뀐(이전) 사진의 내부 ID
  */
-public record PhotoReplaced(long imageId) {
-}
+public record PhotoReplaced(long imageId) {}

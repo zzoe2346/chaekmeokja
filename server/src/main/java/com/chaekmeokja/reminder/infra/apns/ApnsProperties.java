@@ -1,9 +1,7 @@
 package com.chaekmeokja.reminder.infra.apns;
 
-import java.time.Duration;
-
 import jakarta.validation.constraints.NotNull;
-
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -21,35 +19,41 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.push.apns")
-public record ApnsProperties(String teamId, String keyId, String privateKey, String topic, String environment,
-		String baseUrl, @NotNull Duration timeout, @NotNull Duration tokenRefresh) {
+public record ApnsProperties(
+        String teamId,
+        String keyId,
+        String privateKey,
+        String topic,
+        String environment,
+        String baseUrl,
+        @NotNull Duration timeout,
+        @NotNull Duration tokenRefresh) {
 
-	static final String PRODUCTION_URL = "https://api.push.apple.com";
+    static final String PRODUCTION_URL = "https://api.push.apple.com";
 
-	static final String SANDBOX_URL = "https://api.sandbox.push.apple.com";
+    static final String SANDBOX_URL = "https://api.sandbox.push.apple.com";
 
-	/** 보낼 주소. 설정한 주소가 있으면 그것, 없으면 {@code environment}가 {@code production}일 때만 운영 주소 */
-	@Override
-	public String baseUrl() {
-		if (baseUrl != null && !baseUrl.isBlank()) {
-			return baseUrl;
-		}
-		return "production".equals(environment) ? PRODUCTION_URL : SANDBOX_URL;
-	}
+    /** 보낼 주소. 설정한 주소가 있으면 그것, 없으면 {@code environment}가 {@code production}일 때만 운영 주소 */
+    @Override
+    public String baseUrl() {
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            return baseUrl;
+        }
+        return "production".equals(environment) ? PRODUCTION_URL : SANDBOX_URL;
+    }
 
-	/** 서명 키 셋이나 topic 중 하나라도 비면 실제로 보내지 않는다({@link LoggingPushSender}) */
-	boolean hasKeys() {
-		return !isBlank(teamId) && !isBlank(keyId) && !isBlank(privateKey) && !isBlank(topic);
-	}
+    /** 서명 키 셋이나 topic 중 하나라도 비면 실제로 보내지 않는다({@link LoggingPushSender}) */
+    boolean hasKeys() {
+        return !isBlank(teamId) && !isBlank(keyId) && !isBlank(privateKey) && !isBlank(topic);
+    }
 
-	private static boolean isBlank(String value) {
-		return value == null || value.isBlank();
-	}
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 
-	/** 키가 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "ApnsProperties[topic=" + topic + ", environment=" + environment + ", baseUrl=" + baseUrl() + "]";
-	}
-
+    /** 키가 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "ApnsProperties[topic=" + topic + ", environment=" + environment + ", baseUrl=" + baseUrl() + "]";
+    }
 }

@@ -5,5 +5,4 @@ package com.chaekmeokja.review.application;
  *
  * @param recommendation 지금 추천 상태({@code pending}·{@code done}, {@link ReviewView.Recommendation})
  */
-public record RecommendationView(String recommendation) {
-}
+public record RecommendationView(String recommendation) {}

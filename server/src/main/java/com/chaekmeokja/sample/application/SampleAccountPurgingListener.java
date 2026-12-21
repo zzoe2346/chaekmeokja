@@ -2,7 +2,6 @@ package com.chaekmeokja.sample.application;
 
 import com.chaekmeokja.sample.domain.SampleBookRepository;
 import com.chaekmeokja.user.AccountPurging;
-
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,16 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class SampleAccountPurgingListener {
 
-	private final SampleBookRepository samples;
+    private final SampleBookRepository samples;
 
-	SampleAccountPurgingListener(SampleBookRepository samples) {
-		this.samples = samples;
-	}
+    SampleAccountPurgingListener(SampleBookRepository samples) {
+        this.samples = samples;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(AccountPurging event) {
-		samples.deleteOfUser(event.userId());
-	}
-
+    @EventListener
+    @Transactional
+    public void on(AccountPurging event) {
+        samples.deleteOfUser(event.userId());
+    }
 }

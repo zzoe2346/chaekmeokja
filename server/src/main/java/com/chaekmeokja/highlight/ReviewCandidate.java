@@ -8,5 +8,4 @@ import java.time.Instant;
  * @param id 문장의 내부 ID
  * @param createdAt 남긴 시각. 한 번도 뽑히지 않은 문장은 먼저 남긴 것부터 고른다
  */
-public record ReviewCandidate(long id, Instant createdAt) {
-}
+public record ReviewCandidate(long id, Instant createdAt) {}

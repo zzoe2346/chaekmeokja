@@ -9,7 +9,6 @@ import java.util.Map;
  */
 public interface BookHighlightCounts {
 
-	/** 그 사용자의 {@code confirmed}이고 지우지 않은 문장 수, 책 내부 ID별. 문장이 없는 책은 빠진다 */
-	Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds);
-
+    /** 그 사용자의 {@code confirmed}이고 지우지 않은 문장 수, 책 내부 ID별. 문장이 없는 책은 빠진다 */
+    Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds);
 }

@@ -1,7 +1,6 @@
 package com.chaekmeokja.common.config;
 
 import jakarta.validation.constraints.NotBlank;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -13,9 +12,8 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("chaekmeokja.app")
 public record AppVersionProperties(
-		@NotBlank String minSupportedVersion,
-		@NotBlank String latestVersion,
-		String updateMessage,
-		@NotBlank String termsVersion,
-		@NotBlank String privacyVersion) {
-}
+        @NotBlank String minSupportedVersion,
+        @NotBlank String latestVersion,
+        String updateMessage,
+        @NotBlank String termsVersion,
+        @NotBlank String privacyVersion) {}

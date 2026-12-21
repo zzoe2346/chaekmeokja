@@ -2,7 +2,6 @@ package com.chaekmeokja.reminder.application;
 
 import com.chaekmeokja.reminder.domain.DailyReviewRepository;
 import com.chaekmeokja.user.AccountPurging;
-
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,16 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class ReminderAccountPurgingListener {
 
-	private final DailyReviewRepository reviews;
+    private final DailyReviewRepository reviews;
 
-	ReminderAccountPurgingListener(DailyReviewRepository reviews) {
-		this.reviews = reviews;
-	}
+    ReminderAccountPurgingListener(DailyReviewRepository reviews) {
+        this.reviews = reviews;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(AccountPurging event) {
-		reviews.deleteAllOfUser(event.userId());
-	}
-
+    @EventListener
+    @Transactional
+    public void on(AccountPurging event) {
+        reviews.deleteAllOfUser(event.userId());
+    }
 }

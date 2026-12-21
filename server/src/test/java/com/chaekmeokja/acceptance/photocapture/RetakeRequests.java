@@ -8,14 +8,12 @@ import java.util.Map;
  */
 final class RetakeRequests {
 
-	private RetakeRequests() {
-	}
+    private RetakeRequests() {}
 
-	/** {@link PhotoRequests#body}에 {@code replacesPhotoId}만 채운 본문. 요청의 {@code shotOrder}는 서버가 쓰지 않는다 */
-	static Map<String, Object> body(int shotOrder, long byteSize, String replacesPhotoId) {
-		Map<String, Object> body = PhotoRequests.body(shotOrder, byteSize);
-		body.put("replacesPhotoId", replacesPhotoId);
-		return body;
-	}
-
+    /** {@link PhotoRequests#body}에 {@code replacesPhotoId}만 채운 본문. 요청의 {@code shotOrder}는 서버가 쓰지 않는다 */
+    static Map<String, Object> body(int shotOrder, long byteSize, String replacesPhotoId) {
+        Map<String, Object> body = PhotoRequests.body(shotOrder, byteSize);
+        body.put("replacesPhotoId", replacesPhotoId);
+        return body;
+    }
 }

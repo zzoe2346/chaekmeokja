@@ -1,8 +1,5 @@
 package com.chaekmeokja.sample.application;
 
-import java.time.Clock;
-import java.util.Optional;
-
 import com.chaekmeokja.book.BookRef;
 import com.chaekmeokja.book.Books;
 import com.chaekmeokja.common.error.BusinessException;
@@ -17,7 +14,8 @@ import com.chaekmeokja.sample.domain.SampleBookRepository;
 import com.chaekmeokja.session.SessionRef;
 import com.chaekmeokja.session.Sessions;
 import com.chaekmeokja.user.UserAccounts;
-
+import java.time.Clock;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -37,121 +35,125 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class SampleBookService {
 
-	private static final Logger log = LoggerFactory.getLogger(SampleBookService.class);
+    private static final Logger log = LoggerFactory.getLogger(SampleBookService.class);
 
-	static final String TITLE = "하늘과 바람과 별과 시";
+    static final String TITLE = "하늘과 바람과 별과 시";
 
-	static final String AUTHOR = "윤동주";
+    static final String AUTHOR = "윤동주";
 
-	/** 예시 사진 행의 {@code idempotency_key}·{@code request_hash}. 사용자마다 예시 사진은 하나다 */
-	static final String PHOTO_KEY = "sample-seosi";
+    /** 예시 사진 행의 {@code idempotency_key}·{@code request_hash}. 사용자마다 예시 사진은 하나다 */
+    static final String PHOTO_KEY = "sample-seosi";
 
-	private final SampleBookRepository samples;
+    private final SampleBookRepository samples;
 
-	private final SampleBookLock lock;
+    private final SampleBookLock lock;
 
-	private final SamplePage page;
+    private final SamplePage page;
 
-	private final UserAccounts userAccounts;
+    private final UserAccounts userAccounts;
 
-	private final Books books;
+    private final Books books;
 
-	private final Sessions sessions;
+    private final Sessions sessions;
 
-	private final Photos photos;
+    private final Photos photos;
 
-	private final Reviews reviews;
+    private final Reviews reviews;
 
-	private final TransactionTemplate tx;
+    private final TransactionTemplate tx;
 
-	private final Clock clock;
+    private final Clock clock;
 
-	SampleBookService(SampleBookRepository samples, SampleBookLock lock, SamplePage page, UserAccounts userAccounts,
-			Books books, Sessions sessions, Photos photos, Reviews reviews, PlatformTransactionManager transactions,
-			Clock clock) {
-		this.samples = samples;
-		this.lock = lock;
-		this.page = page;
-		this.userAccounts = userAccounts;
-		this.books = books;
-		this.sessions = sessions;
-		this.photos = photos;
-		this.reviews = reviews;
-		this.tx = new TransactionTemplate(transactions);
-		this.clock = clock;
-	}
+    SampleBookService(
+            SampleBookRepository samples,
+            SampleBookLock lock,
+            SamplePage page,
+            UserAccounts userAccounts,
+            Books books,
+            Sessions sessions,
+            Photos photos,
+            Reviews reviews,
+            PlatformTransactionManager transactions,
+            Clock clock) {
+        this.samples = samples;
+        this.lock = lock;
+        this.page = page;
+        this.userAccounts = userAccounts;
+        this.books = books;
+        this.sessions = sessions;
+        this.photos = photos;
+        this.reviews = reviews;
+        this.tx = new TransactionTemplate(transactions);
+        this.clock = clock;
+    }
 
-	/** @throws BusinessException 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED */
-	public SampleBookView create(String userPublicId) {
-		long userId = userAccounts.findByPublicId(userPublicId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-			.id();
-		Optional<SampleBookView> existing = tx.execute(status -> alive(userId));
-		if (existing.isPresent()) {
-			return existing.get();
-		}
-		StagedPhoto staged = photos.stage(page.jpeg(), SamplePage.CONTENT_TYPE);
-		Created created;
-		try {
-			created = tx.execute(status -> createLocked(userId, staged));
-		}
-		catch (RuntimeException e) {
-			try {
-				photos.discard(staged);
-			}
-			catch (RuntimeException discardFailure) {
-				// 원래 예외를 가리지 않는다
-				e.addSuppressed(discardFailure);
-			}
-			throw e;
-		}
-		if (!created.usedStaged()) {
-			discardQuietly(staged);
-		}
-		return created.view();
-	}
+    /** @throws BusinessException 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED */
+    public SampleBookView create(String userPublicId) {
+        long userId = userAccounts
+                .findByPublicId(userPublicId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
+                .id();
+        Optional<SampleBookView> existing = tx.execute(status -> alive(userId));
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        StagedPhoto staged = photos.stage(page.jpeg(), SamplePage.CONTENT_TYPE);
+        Created created;
+        try {
+            created = tx.execute(status -> createLocked(userId, staged));
+        } catch (RuntimeException e) {
+            try {
+                photos.discard(staged);
+            } catch (RuntimeException discardFailure) {
+                // 원래 예외를 가리지 않는다
+                e.addSuppressed(discardFailure);
+            }
+            throw e;
+        }
+        if (!created.usedStaged()) {
+            discardQuietly(staged);
+        }
+        return created.view();
+    }
 
-	private record Created(SampleBookView view, boolean usedStaged) {
-	}
+    private record Created(SampleBookView view, boolean usedStaged) {}
 
-	private Created createLocked(long userId, StagedPhoto staged) {
-		lock.lock(userId);
-		Optional<SampleBookView> existing = alive(userId);
-		if (existing.isPresent()) {
-			return new Created(existing.get(), false);
-		}
-		BookRef book = books.findOrAdd(userId, TITLE, AUTHOR);
-		SessionRef session = sessions.addEndedScan(userId, book.id(), 1);
-		PhotoRef photo = photos.addStaged(userId, session.id(), 1, staged, PHOTO_KEY);
-		reviews.addSentences(photo.id(), page.sentences());
-		samples.saveAndFlush(SampleBook.of(userId, book.id(), session.id(), photo.id(), clock.instant()));
-		return new Created(new SampleBookView(book.publicId(), session.publicId(), photo.publicId()), true);
-	}
+    private Created createLocked(long userId, StagedPhoto staged) {
+        lock.lock(userId);
+        Optional<SampleBookView> existing = alive(userId);
+        if (existing.isPresent()) {
+            return new Created(existing.get(), false);
+        }
+        BookRef book = books.findOrAdd(userId, TITLE, AUTHOR);
+        SessionRef session = sessions.addEndedScan(userId, book.id(), 1);
+        PhotoRef photo = photos.addStaged(userId, session.id(), 1, staged, PHOTO_KEY);
+        reviews.addSentences(photo.id(), page.sentences());
+        samples.saveAndFlush(SampleBook.of(userId, book.id(), session.id(), photo.id(), clock.instant()));
+        return new Created(new SampleBookView(book.publicId(), session.publicId(), photo.publicId()), true);
+    }
 
-	/** 기억한 예시 책이 살아 있으면 그 공개 ID들. 책이 지워졌으면 기억한 행을 지우고 빈 값. 트랜잭션 안에서 부른다 */
-	private Optional<SampleBookView> alive(long userId) {
-		Optional<SampleBook> saved = samples.findById(userId);
-		if (saved.isEmpty()) {
-			return Optional.empty();
-		}
-		SampleBook sample = saved.get();
-		Optional<String> bookId = books.publicId(sample.bookId());
-		Optional<String> photoId = photos.publicIdOf(sample.imageId());
-		if (bookId.isEmpty() || photoId.isEmpty()) {
-			samples.deleteOfUser(userId);
-			return Optional.empty();
-		}
-		return Optional.of(new SampleBookView(bookId.get(), sessions.publicIdOf(sample.sessionId()), photoId.get()));
-	}
+    /** 기억한 예시 책이 살아 있으면 그 공개 ID들. 책이 지워졌으면 기억한 행을 지우고 빈 값. 트랜잭션 안에서 부른다 */
+    private Optional<SampleBookView> alive(long userId) {
+        Optional<SampleBook> saved = samples.findById(userId);
+        if (saved.isEmpty()) {
+            return Optional.empty();
+        }
+        SampleBook sample = saved.get();
+        Optional<String> bookId = books.publicId(sample.bookId());
+        Optional<String> photoId = photos.publicIdOf(sample.imageId());
+        if (bookId.isEmpty() || photoId.isEmpty()) {
+            samples.deleteOfUser(userId);
+            return Optional.empty();
+        }
+        return Optional.of(new SampleBookView(bookId.get(), sessions.publicIdOf(sample.sessionId()), photoId.get()));
+    }
 
-	/** 쓰지 않은 파일을 지울 목록에 넣는다. 실패해도 응답은 그대로 준다(파일 하나가 저장소에 남을 뿐이다) */
-	private void discardQuietly(StagedPhoto staged) {
-		try {
-			photos.discard(staged);
-		}
-		catch (RuntimeException e) {
-			log.warn("예시 책 사진 정리 실패: {}", e.getClass().getSimpleName());
-		}
-	}
-
+    /** 쓰지 않은 파일을 지울 목록에 넣는다. 실패해도 응답은 그대로 준다(파일 하나가 저장소에 남을 뿐이다) */
+    private void discardQuietly(StagedPhoto staged) {
+        try {
+            photos.discard(staged);
+        } catch (RuntimeException e) {
+            log.warn("예시 책 사진 정리 실패: {}", e.getClass().getSimpleName());
+        }
+    }
 }

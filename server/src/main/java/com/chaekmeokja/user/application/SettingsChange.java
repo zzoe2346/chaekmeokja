@@ -6,6 +6,5 @@ package com.chaekmeokja.user.application;
  * @param reviewTime 사용자 현지 시각 {@code "HH:mm"}. 검사는 {@link MeService}가 한다
  * @param timeZone IANA 시간대 이름. 검사는 {@link MeService}가 한다
  */
-public record SettingsChange(Boolean reviewEnabled, String reviewTime, String timeZone, Boolean hidePreview,
-		Boolean notificationAsked) {
-}
+public record SettingsChange(
+        Boolean reviewEnabled, String reviewTime, String timeZone, Boolean hidePreview, Boolean notificationAsked) {}

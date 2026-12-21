@@ -2,7 +2,6 @@ package com.chaekmeokja.common.error;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -17,11 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 class ApiErrorController implements ErrorController {
 
-	@RequestMapping("${server.error.path:/error}")
-	ResponseEntity<ErrorResponse> error(HttpServletRequest request) {
-		Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-		ErrorCode code = GlobalExceptionHandler.fromStatus(status instanceof Integer s ? s : 500);
-		return ResponseEntity.status(code.status()).body(ErrorResponse.of(code));
-	}
-
+    @RequestMapping("${server.error.path:/error}")
+    ResponseEntity<ErrorResponse> error(HttpServletRequest request) {
+        Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
+        ErrorCode code = GlobalExceptionHandler.fromStatus(status instanceof Integer s ? s : 500);
+        return ResponseEntity.status(code.status()).body(ErrorResponse.of(code));
+    }
 }

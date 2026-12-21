@@ -2,9 +2,7 @@ package com.chaekmeokja.acceptance.auth;
 
 import java.time.Instant;
 import java.util.List;
-
 import javax.sql.DataSource;
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -17,37 +15,36 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 final class AgreementRows {
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	AgreementRows(DataSource dataSource) {
-		this.jdbc = new JdbcTemplate(dataSource);
-	}
+    AgreementRows(DataSource dataSource) {
+        this.jdbc = new JdbcTemplate(dataSource);
+    }
 
-	/** 이 사용자(public_id)의 동의 기록 행 수 */
-	int countOf(String userPublicId) {
-		return jdbc.queryForObject("""
+    /** 이 사용자(public_id)의 동의 기록 행 수 */
+    int countOf(String userPublicId) {
+        return jdbc.queryForObject("""
 				SELECT count(*) FROM user_agreements a JOIN users u ON u.id = a.user_id WHERE u.public_id = ?
 				""", Integer.class, userPublicId);
-	}
+    }
 
-	/**
-	 * 이 사용자의 행마다 동의 시각(id 순서). 칼럼은 {@code agreed_at}이다. 칼럼 이름을 바꾸는 마이그레이션(V15)은 다음 층이라,
-	 * 그 전의 이름 {@code age_confirmed_at}도 같은 칸으로 읽는다(값은 처음부터 동의한 서버 시각).
-	 */
-	List<Instant> agreedAtOf(String userPublicId) {
-		return jdbc.query("""
+    /**
+     * 이 사용자의 행마다 동의 시각(id 순서). 칼럼은 {@code agreed_at}이다. 칼럼 이름을 바꾸는 마이그레이션(V15)은 다음 층이라,
+     * 그 전의 이름 {@code age_confirmed_at}도 같은 칸으로 읽는다(값은 처음부터 동의한 서버 시각).
+     */
+    List<Instant> agreedAtOf(String userPublicId) {
+        return jdbc.query("""
 				SELECT COALESCE(to_jsonb(a) ->> 'agreed_at', to_jsonb(a) ->> 'age_confirmed_at')::timestamptz AS at
 				FROM user_agreements a JOIN users u ON u.id = a.user_id
 				WHERE u.public_id = ? ORDER BY a.id
 				""", (rs, i) -> rs.getTimestamp("at").toInstant(), userPublicId);
-	}
+    }
 
-	/** 이 사용자의 모든 행의 약관 버전을 바꾼다. 설정을 바꾸기 전 버전으로 동의한 장면을 만든다 */
-	void setTermsVersion(String userPublicId, String termsVersion) {
-		jdbc.update("""
+    /** 이 사용자의 모든 행의 약관 버전을 바꾼다. 설정을 바꾸기 전 버전으로 동의한 장면을 만든다 */
+    void setTermsVersion(String userPublicId, String termsVersion) {
+        jdbc.update("""
 				UPDATE user_agreements a SET terms_version = ? FROM users u
 				WHERE u.id = a.user_id AND u.public_id = ?
 				""", termsVersion, userPublicId);
-	}
-
+    }
 }

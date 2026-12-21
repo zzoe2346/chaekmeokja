@@ -9,20 +9,17 @@ import com.chaekmeokja.acceptance.support.WorkerResults;
  */
 final class CompleteSetup {
 
-	private CompleteSetup() {
-	}
+    private CompleteSetup() {}
 
-	/** 세션과 그 세션의 사진 한 장 */
-	record Reviewing(String sessionId, String photoId) {
-	}
+    /** 세션과 그 세션의 사진 한 장 */
+    record Reviewing(String sessionId, String photoId) {}
 
-	/** 이 제목의 책으로 세션을 시작해 사진 한 장을 등록하고 끝낸 뒤, 그 사진을 표준 사진({@code ready})으로 */
-	static Reviewing standard(TestUser user, WorkerResults worker, String bookTitle) {
-		String sessionId = MoreSessions.startSession(user, bookTitle);
-		String photoId = ReviewSetup.registerPhoto(user, sessionId, 1);
-		ReviewSetup.endSession(user, sessionId);
-		worker.standardPhoto(photoId);
-		return new Reviewing(sessionId, photoId);
-	}
-
+    /** 이 제목의 책으로 세션을 시작해 사진 한 장을 등록하고 끝낸 뒤, 그 사진을 표준 사진({@code ready})으로 */
+    static Reviewing standard(TestUser user, WorkerResults worker, String bookTitle) {
+        String sessionId = MoreSessions.startSession(user, bookTitle);
+        String photoId = ReviewSetup.registerPhoto(user, sessionId, 1);
+        ReviewSetup.endSession(user, sessionId);
+        worker.standardPhoto(photoId);
+        return new Reviewing(sessionId, photoId);
+    }
 }

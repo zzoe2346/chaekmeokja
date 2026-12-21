@@ -5,5 +5,4 @@ package com.chaekmeokja.session.api;
  *
  * @param bookId 이 세션의 사진이 나온 책(bk_…)
  */
-record ChooseBookRequest(String bookId) {
-}
+record ChooseBookRequest(String bookId) {}

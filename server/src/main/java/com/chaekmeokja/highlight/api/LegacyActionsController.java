@@ -1,7 +1,6 @@
 package com.chaekmeokja.highlight.api;
 
 import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,19 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class LegacyActionsController {
 
-	@GetMapping("/actions")
-	EmptyActionPage list() {
-		return EmptyActionPage.EMPTY;
-	}
+    @GetMapping("/actions")
+    EmptyActionPage list() {
+        return EmptyActionPage.EMPTY;
+    }
 
-	/** 2.2.0 앱의 해보기 목록 모양. {@code items}는 늘 비고 {@code nextCursor}는 늘 {@code null}이다 */
-	record EmptyActionPage(List<String> items, @Nullable String nextCursor, Counts counts) {
+    /** 2.2.0 앱의 해보기 목록 모양. {@code items}는 늘 비고 {@code nextCursor}는 늘 {@code null}이다 */
+    record EmptyActionPage(List<String> items, @Nullable String nextCursor, Counts counts) {
 
-		static final EmptyActionPage EMPTY = new EmptyActionPage(List.of(), null, new Counts(0, 0));
+        static final EmptyActionPage EMPTY = new EmptyActionPage(List.of(), null, new Counts(0, 0));
 
-		record Counts(int todo, int done) {
-		}
-
-	}
-
+        record Counts(int todo, int done) {}
+    }
 }

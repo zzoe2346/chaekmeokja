@@ -3,12 +3,10 @@ package com.chaekmeokja;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
@@ -20,41 +18,45 @@ import org.springframework.modulith.core.ApplicationModules;
  */
 class UserModuleDirectionTest {
 
-	private static final JavaClasses MAIN = new ClassFileImporter()
-		.withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-		.importPackages("com.chaekmeokja");
+    private static final JavaClasses MAIN = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("com.chaekmeokja");
 
-	private static final List<String> UNKNOWN_TO_USER = List.of("book", "session", "photo", "highlight", "action",
-			"reminder", "event", "auth");
+    private static final List<String> UNKNOWN_TO_USER =
+            List.of("book", "session", "photo", "highlight", "action", "reminder", "event", "auth");
 
-	private static final List<String> KNOW_USER = List.of("book", "highlight", "reminder", "event", "auth");
+    private static final List<String> KNOW_USER = List.of("book", "highlight", "reminder", "event", "auth");
 
-	private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
+    private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
 
-	@Test
-	@DisplayName("SET-05 V10 모듈 방향: user는 book·session·photo·highlight·action·reminder·event·auth를 모르고, book·highlight·reminder·event·auth는 user를 앎")
-	void userDirections() {
-		// user는 그 모듈들을 모른다(모듈 단위로도, 클래스 단위로도)
-		assertThat(dependencyNames("user")).doesNotContainAnyElementsOf(UNKNOWN_TO_USER);
-		noClasses().that().resideInAPackage("com.chaekmeokja.user..")
-			.should().dependOnClassesThat().resideInAnyPackage(UNKNOWN_TO_USER.stream()
-				.map(module -> "com.chaekmeokja." + module + "..")
-				.toArray(String[]::new))
-			.check(MAIN);
+    @Test
+    @DisplayName(
+            "SET-05 V10 모듈 방향: user는 book·session·photo·highlight·action·reminder·event·auth를 모르고, book·highlight·reminder·event·auth는 user를 앎")
+    void userDirections() {
+        // user는 그 모듈들을 모른다(모듈 단위로도, 클래스 단위로도)
+        assertThat(dependencyNames("user")).doesNotContainAnyElementsOf(UNKNOWN_TO_USER);
+        noClasses()
+                .that()
+                .resideInAPackage("com.chaekmeokja.user..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(UNKNOWN_TO_USER.stream()
+                        .map(module -> "com.chaekmeokja." + module + "..")
+                        .toArray(String[]::new))
+                .check(MAIN);
 
-		// 데이터를 가진 모듈은 user를 안다
-		for (String module : KNOW_USER) {
-			assertThat(dependencyNames(module)).as(module + " → user").contains("user");
-		}
-	}
+        // 데이터를 가진 모듈은 user를 안다
+        for (String module : KNOW_USER) {
+            assertThat(dependencyNames(module)).as(module + " → user").contains("user");
+        }
+    }
 
-	private List<String> dependencyNames(String module) {
-		return modules.getModuleByName(module)
-			.orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
-			.getDirectDependencies(modules)
-			.uniqueModules()
-			.map(m -> m.getIdentifier().toString())
-			.toList();
-	}
-
+    private List<String> dependencyNames(String module) {
+        return modules.getModuleByName(module)
+                .orElseThrow(() -> new AssertionError("모듈이 없다: " + module))
+                .getDirectDependencies(modules)
+                .uniqueModules()
+                .map(m -> m.getIdentifier().toString())
+                .toList();
+    }
 }

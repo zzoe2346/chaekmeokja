@@ -11,6 +11,12 @@ package com.chaekmeokja.session;
  * @param photoCount 세션의 사진 수
  * @param scan 스캔(사진만 찍기) 세션인지
  */
-public record ReviewedSession(long id, String publicId, Long bookId, String status, boolean reviewCompleted,
-		Long readSeconds, int photoCount, boolean scan) {
-}
+public record ReviewedSession(
+        long id,
+        String publicId,
+        Long bookId,
+        String status,
+        boolean reviewCompleted,
+        Long readSeconds,
+        int photoCount,
+        boolean scan) {}

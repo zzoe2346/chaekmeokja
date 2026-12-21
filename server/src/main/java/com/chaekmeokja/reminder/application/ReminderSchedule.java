@@ -9,16 +9,16 @@ import org.springframework.stereotype.Component;
 @ConditionalOnBooleanProperty(name = "chaekmeokja.reminder.tick-enabled", matchIfMissing = true)
 class ReminderSchedule {
 
-	private final ReminderTicker ticker;
+    private final ReminderTicker ticker;
 
-	ReminderSchedule(ReminderTicker ticker) {
-		this.ticker = ticker;
-	}
+    ReminderSchedule(ReminderTicker ticker) {
+        this.ticker = ticker;
+    }
 
-	@Scheduled(fixedDelayString = "${chaekmeokja.reminder.tick-interval}",
-			initialDelayString = "${chaekmeokja.reminder.tick-interval}")
-	void run() {
-		ticker.tick();
-	}
-
+    @Scheduled(
+            fixedDelayString = "${chaekmeokja.reminder.tick-interval}",
+            initialDelayString = "${chaekmeokja.reminder.tick-interval}")
+    void run() {
+        ticker.tick();
+    }
 }

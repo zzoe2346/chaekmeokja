@@ -1,11 +1,10 @@
 package com.chaekmeokja.user.domain;
 
-import java.time.Instant;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 /**
  * 푸시를 받을 기기(DEVICES). ID는 앱이 처음 설치 때 만든 UUID다. 등록은 {@link DeviceRepository#upsert}로만 한다
@@ -15,40 +14,38 @@ import jakarta.persistence.Table;
 @Table(name = "devices")
 public class Device {
 
-	@Id
-	private String id;
+    @Id
+    private String id;
 
-	@Column(nullable = false)
-	private Long userId;
+    @Column(nullable = false)
+    private Long userId;
 
-	@Column(nullable = false)
-	private String platform;
+    @Column(nullable = false)
+    private String platform;
 
-	@Column(nullable = false)
-	private String pushToken;
+    @Column(nullable = false)
+    private String pushToken;
 
-	@Column(nullable = false)
-	private String appVersion;
+    @Column(nullable = false)
+    private String appVersion;
 
-	@Column(nullable = false, updatable = false)
-	private Instant createdAt;
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
 
-	@Column(nullable = false)
-	private Instant updatedAt;
+    @Column(nullable = false)
+    private Instant updatedAt;
 
-	protected Device() {
-	}
+    protected Device() {}
 
-	public String id() {
-		return id;
-	}
+    public String id() {
+        return id;
+    }
 
-	public Long userId() {
-		return userId;
-	}
+    public Long userId() {
+        return userId;
+    }
 
-	public String pushToken() {
-		return pushToken;
-	}
-
+    public String pushToken() {
+        return pushToken;
+    }
 }

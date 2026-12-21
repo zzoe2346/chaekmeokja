@@ -7,5 +7,4 @@ package com.chaekmeokja.highlight.application;
  * @param changed 지금 글과 다른 고친 글을 주면 참
  * @param promptVersion 프롬프트 판
  */
-public record AiCorrection(String suggestedText, boolean changed, String promptVersion) {
-}
+public record AiCorrection(String suggestedText, boolean changed, String promptVersion) {}

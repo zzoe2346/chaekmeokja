@@ -1,10 +1,8 @@
 package com.chaekmeokja.acceptance.reviewlookback;
 
+import com.chaekmeokja.acceptance.support.TestUser;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import com.chaekmeokja.acceptance.support.TestUser;
-
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -15,30 +13,33 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 final class KeyedPhotoRequests {
 
-	private KeyedPhotoRequests() {
-	}
+    private KeyedPhotoRequests() {}
 
-	/** 이 {@code Idempotency-Key}와 {@code shotOrder}로 사진 등록 */
-	static RestTestClient.ResponseSpec register(TestUser user, String sessionId, String key, int shotOrder) {
-		return user.api().post().uri("/sessions/{sessionId}/photos", sessionId).header("Idempotency-Key", key)
-			.contentType(MediaType.APPLICATION_JSON).body(body(shotOrder)).exchange();
-	}
+    /** 이 {@code Idempotency-Key}와 {@code shotOrder}로 사진 등록 */
+    static RestTestClient.ResponseSpec register(TestUser user, String sessionId, String key, int shotOrder) {
+        return user.api()
+                .post()
+                .uri("/sessions/{sessionId}/photos", sessionId)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body(shotOrder))
+                .exchange();
+    }
 
-	/** {@code GET /sessions/{sessionId}} */
-	static RestTestClient.ResponseSpec session(TestUser user, String sessionId) {
-		return user.api().get().uri("/sessions/{sessionId}", sessionId).exchange();
-	}
+    /** {@code GET /sessions/{sessionId}} */
+    static RestTestClient.ResponseSpec session(TestUser user, String sessionId) {
+        return user.api().get().uri("/sessions/{sessionId}", sessionId).exchange();
+    }
 
-	private static Map<String, Object> body(int shotOrder) {
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("shotOrder", shotOrder);
-		body.put("pageNumber", 158);
-		body.put("contentType", "image/jpeg");
-		body.put("byteSize", ReviewSetup.BYTE_SIZE);
-		body.put("blurScore", 0.82);
-		body.put("replacesPhotoId", null);
-		body.put("clientOcr", null);
-		return body;
-	}
-
+    private static Map<String, Object> body(int shotOrder) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("shotOrder", shotOrder);
+        body.put("pageNumber", 158);
+        body.put("contentType", "image/jpeg");
+        body.put("byteSize", ReviewSetup.BYTE_SIZE);
+        body.put("blurScore", 0.82);
+        body.put("replacesPhotoId", null);
+        body.put("clientOcr", null);
+        return body;
+    }
 }

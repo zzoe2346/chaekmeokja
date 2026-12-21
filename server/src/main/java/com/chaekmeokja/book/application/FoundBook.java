@@ -10,5 +10,4 @@ import java.util.List;
  * @param isbn ISBN13, 없으면 ISBN10, 둘 다 없으면 {@code null}
  * @param coverUrl 절대 https 주소, 없으면 {@code null}
  */
-public record FoundBook(String title, List<String> authors, String publisher, String isbn, String coverUrl) {
-}
+public record FoundBook(String title, List<String> authors, String publisher, String isbn, String coverUrl) {}

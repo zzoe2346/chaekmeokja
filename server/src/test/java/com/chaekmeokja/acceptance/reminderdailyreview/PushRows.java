@@ -6,9 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-
 import javax.sql.DataSource;
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -23,76 +21,82 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 final class PushRows {
 
-	/** 그날 {@code reviews} 행의 푸시 칸들 */
-	record Push(String reviewId, String status, int attempts, Instant sentAt) {
-	}
+    /** 그날 {@code reviews} 행의 푸시 칸들 */
+    record Push(String reviewId, String status, int attempts, Instant sentAt) {}
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	PushRows(DataSource dataSource) {
-		this.jdbc = new JdbcTemplate(dataSource);
-	}
+    PushRows(DataSource dataSource) {
+        this.jdbc = new JdbcTemplate(dataSource);
+    }
 
-	/** 이 사용자(us_…)의 이 날짜 행. 행이 하나가 아니면 준비 실패 */
-	Push push(String userPublicId, LocalDate reviewDate) {
-		List<Push> rows = jdbc.query("""
+    /** 이 사용자(us_…)의 이 날짜 행. 행이 하나가 아니면 준비 실패 */
+    Push push(String userPublicId, LocalDate reviewDate) {
+        List<Push> rows = jdbc.query(
+                """
 				SELECT r.public_id, r.push_status, r.push_attempts, r.push_sent_at
 				FROM reviews r JOIN users u ON u.id = r.user_id
 				WHERE u.public_id = ? AND r.review_date = ?
-				""", (rs, i) -> new Push(rs.getString("public_id"), rs.getString("push_status"),
-				rs.getInt("push_attempts"),
-				rs.getTimestamp("push_sent_at") == null ? null : rs.getTimestamp("push_sent_at").toInstant()),
-				userPublicId, reviewDate);
-		if (rows.size() != 1) {
-			throw new IllegalStateException("그날 행이 하나가 아니다: " + rows.size());
-		}
-		return rows.get(0);
-	}
+				""",
+                (rs, i) -> new Push(
+                        rs.getString("public_id"),
+                        rs.getString("push_status"),
+                        rs.getInt("push_attempts"),
+                        rs.getTimestamp("push_sent_at") == null
+                                ? null
+                                : rs.getTimestamp("push_sent_at").toInstant()),
+                userPublicId,
+                reviewDate);
+        if (rows.size() != 1) {
+            throw new IllegalStateException("그날 행이 하나가 아니다: " + rows.size());
+        }
+        return rows.get(0);
+    }
 
-	/** 이 사용자(us_…)의 {@code reviews} 행 수 */
-	int reviewCount(String userPublicId) {
-		return jdbc.queryForObject("""
+    /** 이 사용자(us_…)의 {@code reviews} 행 수 */
+    int reviewCount(String userPublicId) {
+        return jdbc.queryForObject("""
 				SELECT count(*) FROM reviews r JOIN users u ON u.id = r.user_id WHERE u.public_id = ?
 				""", Integer.class, userPublicId);
-	}
+    }
 
-	/** 선점한 뒤 보내기 전에 죽은 것처럼 그날 행을 {@code sending}으로 둔다(푸시 보내기의 선점 UPDATE와 같은 칸) */
-	void markSending(String userPublicId, LocalDate reviewDate, Instant claimedAt) {
-		int updated = jdbc.update("""
+    /** 선점한 뒤 보내기 전에 죽은 것처럼 그날 행을 {@code sending}으로 둔다(푸시 보내기의 선점 UPDATE와 같은 칸) */
+    void markSending(String userPublicId, LocalDate reviewDate, Instant claimedAt) {
+        int updated = jdbc.update("""
 				UPDATE reviews r SET push_status = 'sending', push_attempts = r.push_attempts + 1, push_claimed_at = ?
 				FROM users u WHERE u.id = r.user_id AND u.public_id = ? AND r.review_date = ? AND r.push_status = 'pending'
 				""", Timestamp.from(claimedAt), userPublicId, reviewDate);
-		if (updated != 1) {
-			throw new IllegalStateException("준비: pending인 그날 행이 없다");
-		}
-	}
+        if (updated != 1) {
+            throw new IllegalStateException("준비: pending인 그날 행이 없다");
+        }
+    }
 
-	/** 이 기기(deviceId, 대소문자 무관) 행이 있는지 */
-	boolean deviceExists(String deviceId) {
-		return jdbc.queryForObject("SELECT count(*) FROM devices WHERE id = ?", Integer.class,
-				deviceId.toLowerCase(Locale.ROOT)) == 1;
-	}
+    /** 이 기기(deviceId, 대소문자 무관) 행이 있는지 */
+    boolean deviceExists(String deviceId) {
+        return jdbc.queryForObject(
+                        "SELECT count(*) FROM devices WHERE id = ?", Integer.class, deviceId.toLowerCase(Locale.ROOT))
+                == 1;
+    }
 
-	/** 이 사용자(us_…, 지운 계정도)에게 이 푸시 토큰의 기기 행을 바로 넣고 deviceId를 돌려준다 */
-	String insertDevice(String userPublicId, String pushToken, Instant now) {
-		String deviceId = UUID.randomUUID().toString();
-		Timestamp at = Timestamp.from(now);
-		int inserted = jdbc.update("""
+    /** 이 사용자(us_…, 지운 계정도)에게 이 푸시 토큰의 기기 행을 바로 넣고 deviceId를 돌려준다 */
+    String insertDevice(String userPublicId, String pushToken, Instant now) {
+        String deviceId = UUID.randomUUID().toString();
+        Timestamp at = Timestamp.from(now);
+        int inserted = jdbc.update("""
 				INSERT INTO devices (id, user_id, platform, push_token, app_version, created_at, updated_at)
 				SELECT ?, u.id, 'ios', ?, '1.0.0', ?, ? FROM users u WHERE u.public_id = ?
 				""", deviceId, pushToken, at, at, userPublicId);
-		if (inserted != 1) {
-			throw new IllegalStateException("준비: 사용자가 없다");
-		}
-		return deviceId;
-	}
+        if (inserted != 1) {
+            throw new IllegalStateException("준비: 사용자가 없다");
+        }
+        return deviceId;
+    }
 
-	/** 문장(hl_…)의 {@code review_status}를 바꾼다 */
-	void setReviewStatus(String highlightPublicId, String reviewStatus) {
-		if (jdbc.update("UPDATE highlights SET review_status = ? WHERE public_id = ?", reviewStatus,
-				highlightPublicId) != 1) {
-			throw new IllegalStateException("준비: 문장이 없다");
-		}
-	}
-
+    /** 문장(hl_…)의 {@code review_status}를 바꾼다 */
+    void setReviewStatus(String highlightPublicId, String reviewStatus) {
+        if (jdbc.update("UPDATE highlights SET review_status = ? WHERE public_id = ?", reviewStatus, highlightPublicId)
+                != 1) {
+            throw new IllegalStateException("준비: 문장이 없다");
+        }
+    }
 }

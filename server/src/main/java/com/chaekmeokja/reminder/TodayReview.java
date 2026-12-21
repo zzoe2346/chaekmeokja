@@ -6,5 +6,4 @@ package com.chaekmeokja.reminder;
  * @param reviewPublicId rv_…
  * @param highlightId 오늘 문장의 내부 ID. 글과 쪽은 부르는 쪽이 highlight에서 읽는다
  */
-public record TodayReview(String reviewPublicId, long highlightId) {
-}
+public record TodayReview(String reviewPublicId, long highlightId) {}

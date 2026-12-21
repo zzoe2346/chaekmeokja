@@ -12,6 +12,13 @@ import java.time.Instant;
  * @param readSeconds 열려 있으면 {@code null}
  * @param scan 스캔(사진만 찍기) 세션인지. 책 없는 세션은 늘 {@code true}
  */
-public record SessionView(String id, String bookId, String status, Instant startedAt, Instant endedAt,
-		String endedReason, int photoCount, Long readSeconds, boolean scan) {
-}
+public record SessionView(
+        String id,
+        String bookId,
+        String status,
+        Instant startedAt,
+        Instant endedAt,
+        String endedReason,
+        int photoCount,
+        Long readSeconds,
+        boolean scan) {}

@@ -23,34 +23,34 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 public abstract class TextCorrectorTest extends AcceptanceTest {
 
-	/** 테스트에서 쓰는 AI로 고치기 제한 시간(초) */
-	public static final int CORRECTION_TIMEOUT_SECONDS = 3;
+    /** 테스트에서 쓰는 AI로 고치기 제한 시간(초) */
+    public static final int CORRECTION_TIMEOUT_SECONDS = 3;
 
-	@DynamicPropertySource
-	static void correctorSettings(DynamicPropertyRegistry registry) {
-		registry.add("chaekmeokja.policies.ai-correction-timeout", () -> CORRECTION_TIMEOUT_SECONDS + "s");
-		registry.add("chaekmeokja.llm.base-url", () -> FakeTextCorrector.shared().baseUrl());
-		registry.add("chaekmeokja.llm.api-key", () -> "test-key");
-		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
-	}
+    @DynamicPropertySource
+    static void correctorSettings(DynamicPropertyRegistry registry) {
+        registry.add("chaekmeokja.policies.ai-correction-timeout", () -> CORRECTION_TIMEOUT_SECONDS + "s");
+        registry.add(
+                "chaekmeokja.llm.base-url", () -> FakeTextCorrector.shared().baseUrl());
+        registry.add("chaekmeokja.llm.api-key", () -> "test-key");
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
+    }
 
-	@LocalServerPort
-	private int serverPort;
+    @LocalServerPort
+    private int serverPort;
 
-	@BeforeEach
-	void resetCorrector() {
-		FakeTextCorrector.shared().reset();
-		NoRetryApi.useServer(serverPort);
-	}
+    @BeforeEach
+    void resetCorrector() {
+        FakeTextCorrector.shared().reset();
+        NoRetryApi.useServer(serverPort);
+    }
 
-	@AfterEach
-	void forgetCorrectorServer() {
-		NoRetryApi.forget();
-	}
+    @AfterEach
+    void forgetCorrectorServer() {
+        NoRetryApi.forget();
+    }
 
-	/** 서버가 부르는 가짜 교정 LLM */
-	protected final FakeTextCorrector corrector() {
-		return FakeTextCorrector.shared();
-	}
-
+    /** 서버가 부르는 가짜 교정 LLM */
+    protected final FakeTextCorrector corrector() {
+        return FakeTextCorrector.shared();
+    }
 }

@@ -4,7 +4,6 @@ import com.chaekmeokja.highlight.HighlightsConfirmed;
 import com.chaekmeokja.highlight.domain.Highlight;
 import com.chaekmeokja.highlight.domain.HighlightRepository;
 import com.chaekmeokja.job.JobQueue;
-
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
@@ -15,24 +14,22 @@ import org.springframework.stereotype.Component;
 @Component
 class EmbedOnConfirmListener {
 
-	private static final String CONFIRMED = "confirmed";
+    private static final String CONFIRMED = "confirmed";
 
-	private final HighlightRepository highlights;
+    private final HighlightRepository highlights;
 
-	private final JobQueue jobs;
+    private final JobQueue jobs;
 
-	EmbedOnConfirmListener(HighlightRepository highlights, JobQueue jobs) {
-		this.highlights = highlights;
-		this.jobs = jobs;
-	}
+    EmbedOnConfirmListener(HighlightRepository highlights, JobQueue jobs) {
+        this.highlights = highlights;
+        this.jobs = jobs;
+    }
 
-	@ApplicationModuleListener
-	void on(HighlightsConfirmed event) {
-		highlights.findAllById(event.highlightIds())
-			.stream()
-			.filter(h -> CONFIRMED.equals(h.reviewStatus()))
-			.map(Highlight::id)
-			.forEach(jobs::enqueueEmbedHighlight);
-	}
-
+    @ApplicationModuleListener
+    void on(HighlightsConfirmed event) {
+        highlights.findAllById(event.highlightIds()).stream()
+                .filter(h -> CONFIRMED.equals(h.reviewStatus()))
+                .map(Highlight::id)
+                .forEach(jobs::enqueueEmbedHighlight);
+    }
 }

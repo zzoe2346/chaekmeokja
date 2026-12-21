@@ -5,16 +5,15 @@ package com.chaekmeokja.review.domain;
  */
 public record SentenceRange(int start, int end) {
 
-	public int size() {
-		return end - start + 1;
-	}
+    public int size() {
+        return end - start + 1;
+    }
 
-	public boolean contains(int idx) {
-		return start <= idx && idx <= end;
-	}
+    public boolean contains(int idx) {
+        return start <= idx && idx <= end;
+    }
 
-	public boolean within(SentenceRange other) {
-		return other.start <= start && end <= other.end;
-	}
-
+    public boolean within(SentenceRange other) {
+        return other.start <= start && end <= other.end;
+    }
 }

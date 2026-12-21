@@ -8,5 +8,4 @@ package com.chaekmeokja.highlight;
  * @param sentenceCount 범위의 문장 수, 직접 입력은 1
  * @param confirmed {@code confirmed}면 {@code true}, {@code dismissed}면 {@code false}
  */
-public record SavedHighlight(long id, String publicId, int sentenceCount, boolean confirmed) {
-}
+public record SavedHighlight(long id, String publicId, int sentenceCount, boolean confirmed) {}

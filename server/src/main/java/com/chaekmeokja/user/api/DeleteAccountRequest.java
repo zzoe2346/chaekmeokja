@@ -8,8 +8,6 @@ package com.chaekmeokja.user.api;
  */
 record DeleteAccountRequest(String confirm, Reason reason) {
 
-	/** @param code {@code not_using}·{@code missing_feature}·{@code privacy}·{@code hard_to_use}·{@code other} */
-	record Reason(String code, String text) {
-	}
-
+    /** @param code {@code not_using}·{@code missing_feature}·{@code privacy}·{@code hard_to_use}·{@code other} */
+    record Reason(String code, String text) {}
 }

@@ -2,10 +2,8 @@ package com.chaekmeokja.acceptance.photocapture;
 
 import static com.chaekmeokja.acceptance.support.ApiAssertions.expectJson;
 
-import java.util.Map;
-
 import com.chaekmeokja.acceptance.support.TestUser;
-
+import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -15,19 +13,21 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 final class BookRequests {
 
-	private BookRequests() {
-	}
+    private BookRequests() {}
 
-	/** {@code POST /books}로 책을 추가하고 그 ID(bk_…)를 돌려준다 */
-	static String addId(TestUser user, String title) {
-		RestTestClient.ResponseSpec response = user.api().post().uri("/books").contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("title", title)).exchange();
-		return expectJson(response, 201).get("id").asString();
-	}
+    /** {@code POST /books}로 책을 추가하고 그 ID(bk_…)를 돌려준다 */
+    static String addId(TestUser user, String title) {
+        RestTestClient.ResponseSpec response = user.api()
+                .post()
+                .uri("/books")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("title", title))
+                .exchange();
+        return expectJson(response, 201).get("id").asString();
+    }
 
-	/** {@code DELETE /books/{bookId}}(LIB-05) */
-	static RestTestClient.ResponseSpec delete(TestUser user, String bookId) {
-		return user.api().delete().uri("/books/{bookId}", bookId).exchange();
-	}
-
+    /** {@code DELETE /books/{bookId}}(LIB-05) */
+    static RestTestClient.ResponseSpec delete(TestUser user, String bookId) {
+        return user.api().delete().uri("/books/{bookId}", bookId).exchange();
+    }
 }

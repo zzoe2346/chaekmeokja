@@ -8,5 +8,4 @@ import java.util.List;
  * @param items 사진 묶음, 시작 최근 순으로 최대 {@code drawer-limit}개
  * @param pageCount 서랍 전체(상한 밖 묶음까지)의 살아 있는 사진 수
  */
-public record Drawer(List<DrawerItem> items, int pageCount) {
-}
+public record Drawer(List<DrawerItem> items, int pageCount) {}

@@ -1,13 +1,11 @@
 package com.chaekmeokja.sample.application;
 
+import com.chaekmeokja.review.NewPageSentence;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.chaekmeokja.review.NewPageSentence;
-
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -22,50 +20,53 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 class SamplePage {
 
-	static final String CONTENT_TYPE = "image/jpeg";
+    static final String CONTENT_TYPE = "image/jpeg";
 
-	private static final int MARKED_IDX = 0;
+    private static final int MARKED_IDX = 0;
 
-	private static final int RECOMMENDED_IDX = 1;
+    private static final int RECOMMENDED_IDX = 1;
 
-	private static final String PROMPT_VERSION = "sample";
+    private static final String PROMPT_VERSION = "sample";
 
-	private final byte[] jpeg;
+    private final byte[] jpeg;
 
-	private final List<NewPageSentence> sentences;
+    private final List<NewPageSentence> sentences;
 
-	SamplePage(JsonMapper json) {
-		this.jpeg = read("sample/seosi.jpg");
-		JsonNode root = json.readTree(read("sample/seosi.json"));
-		List<NewPageSentence> rows = new ArrayList<>();
-		for (JsonNode node : root) {
-			int idx = node.get("idx").asInt();
-			JsonNode bbox = node.get("bbox");
-			boolean marked = idx == MARKED_IDX;
-			boolean recommended = idx == RECOMMENDED_IDX;
-			rows.add(new NewPageSentence(idx, node.get("text").asString(),
-					bbox == null || bbox.isNull() ? null : json.writeValueAsString(bbox), recommended ? 1 : null,
-					recommended ? PROMPT_VERSION : null, marked ? "underline" : null, marked ? 0 : null,
-					marked ? "opencv" : null));
-		}
-		this.sentences = List.copyOf(rows);
-	}
+    SamplePage(JsonMapper json) {
+        this.jpeg = read("sample/seosi.jpg");
+        JsonNode root = json.readTree(read("sample/seosi.json"));
+        List<NewPageSentence> rows = new ArrayList<>();
+        for (JsonNode node : root) {
+            int idx = node.get("idx").asInt();
+            JsonNode bbox = node.get("bbox");
+            boolean marked = idx == MARKED_IDX;
+            boolean recommended = idx == RECOMMENDED_IDX;
+            rows.add(new NewPageSentence(
+                    idx,
+                    node.get("text").asString(),
+                    bbox == null || bbox.isNull() ? null : json.writeValueAsString(bbox),
+                    recommended ? 1 : null,
+                    recommended ? PROMPT_VERSION : null,
+                    marked ? "underline" : null,
+                    marked ? 0 : null,
+                    marked ? "opencv" : null));
+        }
+        this.sentences = List.copyOf(rows);
+    }
 
-	byte[] jpeg() {
-		return jpeg.clone();
-	}
+    byte[] jpeg() {
+        return jpeg.clone();
+    }
 
-	List<NewPageSentence> sentences() {
-		return sentences;
-	}
+    List<NewPageSentence> sentences() {
+        return sentences;
+    }
 
-	private static byte[] read(String path) {
-		try (InputStream in = new ClassPathResource(path).getInputStream()) {
-			return in.readAllBytes();
-		}
-		catch (IOException e) {
-			throw new UncheckedIOException("예시 책 파일을 읽지 못했다: " + path, e);
-		}
-	}
-
+    private static byte[] read(String path) {
+        try (InputStream in = new ClassPathResource(path).getInputStream()) {
+            return in.readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException("예시 책 파일을 읽지 못했다: " + path, e);
+        }
+    }
 }

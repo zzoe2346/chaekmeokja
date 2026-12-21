@@ -1,13 +1,5 @@
 package com.chaekmeokja.reminder.application;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
 import com.chaekmeokja.common.id.IdPrefix;
 import com.chaekmeokja.common.id.PublicIdGenerator;
 import com.chaekmeokja.highlight.Highlights;
@@ -15,7 +7,13 @@ import com.chaekmeokja.highlight.ReviewCandidate;
 import com.chaekmeokja.reminder.domain.DailyReview;
 import com.chaekmeokja.reminder.domain.DailyReviewRepository;
 import com.chaekmeokja.user.ReminderProfile;
-
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,52 +29,50 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class TodayReviewPicker {
 
-	private static final Comparator<ReviewCandidate> OLDEST_FIRST = Comparator.comparing(ReviewCandidate::createdAt)
-		.thenComparingLong(ReviewCandidate::id);
+    private static final Comparator<ReviewCandidate> OLDEST_FIRST =
+            Comparator.comparing(ReviewCandidate::createdAt).thenComparingLong(ReviewCandidate::id);
 
-	private final DailyReviewRepository reviews;
+    private final DailyReviewRepository reviews;
 
-	private final Highlights highlights;
+    private final Highlights highlights;
 
-	private final PublicIdGenerator ids;
+    private final PublicIdGenerator ids;
 
-	TodayReviewPicker(DailyReviewRepository reviews, Highlights highlights, PublicIdGenerator ids) {
-		this.reviews = reviews;
-		this.highlights = highlights;
-		this.ids = ids;
-	}
+    TodayReviewPicker(DailyReviewRepository reviews, Highlights highlights, PublicIdGenerator ids) {
+        this.reviews = reviews;
+        this.highlights = highlights;
+        this.ids = ids;
+    }
 
-	/** 오늘 행. 없으면 골라 만든다. 동시에 불러도 행은 하나다 */
-	@Transactional
-	public DailyReview today(ReminderProfile profile, Instant now) {
-		LocalDate today = now.atZone(profile.zoneId()).toLocalDate();
-		Optional<DailyReview> existing = reviews.findByUserIdAndReviewDate(profile.userId(), today);
-		if (existing.isPresent()) {
-			return existing.get();
-		}
-		Instant startOfToday = today.atStartOfDay(profile.zoneId()).toInstant();
-		Long highlightId = pick(profile.userId(), highlights.reviewCandidates(profile.userId(), startOfToday));
-		reviews.insertIfAbsent(ids.generate(IdPrefix.DAILY_REVIEW), profile.userId(), highlightId, today, now);
-		return reviews.findByUserIdAndReviewDate(profile.userId(), today).orElseThrow();
-	}
+    /** 오늘 행. 없으면 골라 만든다. 동시에 불러도 행은 하나다 */
+    @Transactional
+    public DailyReview today(ReminderProfile profile, Instant now) {
+        LocalDate today = now.atZone(profile.zoneId()).toLocalDate();
+        Optional<DailyReview> existing = reviews.findByUserIdAndReviewDate(profile.userId(), today);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        Instant startOfToday = today.atStartOfDay(profile.zoneId()).toInstant();
+        Long highlightId = pick(profile.userId(), highlights.reviewCandidates(profile.userId(), startOfToday));
+        reviews.insertIfAbsent(ids.generate(IdPrefix.DAILY_REVIEW), profile.userId(), highlightId, today, now);
+        return reviews.findByUserIdAndReviewDate(profile.userId(), today).orElseThrow();
+    }
 
-	private Long pick(long userId, List<ReviewCandidate> candidates) {
-		if (candidates.isEmpty()) {
-			return null;
-		}
-		Map<Long, LocalDate> lastPicked = reviews.lastPicked(userId)
-			.stream()
-			.collect(Collectors.toMap(DailyReviewRepository.LastPicked::getHighlightId,
-					DailyReviewRepository.LastPicked::getLastDate));
-		Optional<ReviewCandidate> neverPicked = candidates.stream()
-			.filter(c -> !lastPicked.containsKey(c.id()))
-			.min(OLDEST_FIRST);
-		return neverPicked
-			.or(() -> candidates.stream()
-				.min(Comparator.<ReviewCandidate, LocalDate>comparing(c -> lastPicked.get(c.id()))
-					.thenComparing(OLDEST_FIRST)))
-			.map(ReviewCandidate::id)
-			.orElseThrow();
-	}
-
+    private Long pick(long userId, List<ReviewCandidate> candidates) {
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        Map<Long, LocalDate> lastPicked = reviews.lastPicked(userId).stream()
+                .collect(Collectors.toMap(
+                        DailyReviewRepository.LastPicked::getHighlightId,
+                        DailyReviewRepository.LastPicked::getLastDate));
+        Optional<ReviewCandidate> neverPicked =
+                candidates.stream().filter(c -> !lastPicked.containsKey(c.id())).min(OLDEST_FIRST);
+        return neverPicked
+                .or(() -> candidates.stream()
+                        .min(Comparator.<ReviewCandidate, LocalDate>comparing(c -> lastPicked.get(c.id()))
+                                .thenComparing(OLDEST_FIRST)))
+                .map(ReviewCandidate::id)
+                .orElseThrow();
+    }
 }

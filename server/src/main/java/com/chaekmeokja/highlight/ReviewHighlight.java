@@ -13,6 +13,5 @@ import java.time.Instant;
  * @param createdAt 남긴 시각
  * @param active {@code confirmed}이고 지우지 않았는지. 아니면 그날 복습은 없다
  */
-public record ReviewHighlight(long id, String publicId, String text, long bookId, Integer page, Instant createdAt,
-		boolean active) {
-}
+public record ReviewHighlight(
+        long id, String publicId, String text, long bookId, Integer page, Instant createdAt, boolean active) {}

@@ -10,5 +10,4 @@ import java.time.Instant;
  * @param bookId 책의 내부 ID
  * @param photoCount 살아 있는 사진 수
  */
-public record ReviewingSession(long id, String publicId, long bookId, int photoCount, Instant endedAt) {
-}
+public record ReviewingSession(long id, String publicId, long bookId, int photoCount, Instant endedAt) {}

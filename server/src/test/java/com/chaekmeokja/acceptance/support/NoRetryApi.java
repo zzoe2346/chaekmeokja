@@ -12,29 +12,27 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 public final class NoRetryApi {
 
-	private static volatile String baseUrl;
+    private static volatile String baseUrl;
 
-	private NoRetryApi() {
-	}
+    private NoRetryApi() {}
 
-	static void useServer(int port) {
-		baseUrl = "http://localhost:" + port + "/v1";
-	}
+    static void useServer(int port) {
+        baseUrl = "http://localhost:" + port + "/v1";
+    }
 
-	static void forget() {
-		baseUrl = null;
-	}
+    static void forget() {
+        baseUrl = null;
+    }
 
-	/** 이 사용자의 토큰을 붙인, 다시 보내지 않는 클라이언트 */
-	public static RestTestClient of(TestUser user) {
-		String base = baseUrl;
-		if (base == null) {
-			return user.api();
-		}
-		return RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
-			.baseUrl(base)
-			.defaultHeader("Authorization", "Bearer " + user.accessToken())
-			.build();
-	}
-
+    /** 이 사용자의 토큰을 붙인, 다시 보내지 않는 클라이언트 */
+    public static RestTestClient of(TestUser user) {
+        String base = baseUrl;
+        if (base == null) {
+            return user.api();
+        }
+        return RestTestClient.bindToServer(new JdkClientHttpRequestFactory())
+                .baseUrl(base)
+                .defaultHeader("Authorization", "Bearer " + user.accessToken())
+                .build();
+    }
 }

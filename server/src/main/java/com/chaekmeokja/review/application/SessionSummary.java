@@ -9,6 +9,4 @@ package com.chaekmeokja.review.application;
  * @param askNotification 처음 문장을 남긴 세션이고 아직 알림 시간을 묻지 않았으면 {@code true}
  * @param scan 스캔(사진만 찍기) 세션인지. 앱이 결산에서 읽은 시간 칸을 뺀다
  */
-public record SessionSummary(Long readSeconds, int photoCount, int savedCount, boolean askNotification,
-		boolean scan) {
-}
+public record SessionSummary(Long readSeconds, int photoCount, int savedCount, boolean askNotification, boolean scan) {}

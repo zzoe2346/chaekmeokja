@@ -1,11 +1,9 @@
 package com.chaekmeokja.reminder.infra.apns;
 
-import java.util.List;
-
 import com.chaekmeokja.reminder.application.PushMessage;
 import com.chaekmeokja.reminder.application.PushSender;
 import com.chaekmeokja.user.PushTarget;
-
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,12 +13,13 @@ import org.slf4j.LoggerFactory;
  */
 class LoggingPushSender implements PushSender {
 
-	private static final Logger log = LoggerFactory.getLogger(LoggingPushSender.class);
+    private static final Logger log = LoggerFactory.getLogger(LoggingPushSender.class);
 
-	@Override
-	public List<DeviceResult> send(PushMessage message, List<PushTarget> targets) {
-		log.info("APNs 키 없음, 보내지 않음 reviewId={} devices={}", message.reviewPublicId(), targets.size());
-		return targets.stream().map(t -> new DeviceResult(t.deviceId(), Outcome.SENT)).toList();
-	}
-
+    @Override
+    public List<DeviceResult> send(PushMessage message, List<PushTarget> targets) {
+        log.info("APNs 키 없음, 보내지 않음 reviewId={} devices={}", message.reviewPublicId(), targets.size());
+        return targets.stream()
+                .map(t -> new DeviceResult(t.deviceId(), Outcome.SENT))
+                .toList();
+    }
 }

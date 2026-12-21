@@ -8,10 +8,9 @@ package com.chaekmeokja.user;
  */
 public record PushTarget(String deviceId, String pushToken) {
 
-	/** 토큰이 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "PushTarget[deviceId=" + deviceId + "]";
-	}
-
+    /** 토큰이 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "PushTarget[deviceId=" + deviceId + "]";
+    }
 }

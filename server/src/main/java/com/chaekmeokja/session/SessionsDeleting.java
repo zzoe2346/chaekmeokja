@@ -10,5 +10,4 @@ import java.util.List;
  *
  * @param sessionIds 지울 세션의 내부 ID(다른 모듈 표의 {@code session_id})
  */
-public record SessionsDeleting(List<Long> sessionIds) {
-}
+public record SessionsDeleting(List<Long> sessionIds) {}

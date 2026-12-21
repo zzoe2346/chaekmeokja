@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -18,25 +17,28 @@ import tools.jackson.databind.JsonNode;
  */
 class Ses02LibraryPhotoCountTest extends AcceptanceTest {
 
-	@Test
-	@DisplayName("SES-02 V27 GET /library의 openSession.photoCount가 등록한 수 → 0장 0, 1장 1, 3장 3")
-	void libraryOpenSessionShowsRegisteredCount() {
-		TestUser user = signUp();
-		String sessionId = SessionRequests.startWithNewBook(user);
+    @Test
+    @DisplayName("SES-02 V27 GET /library의 openSession.photoCount가 등록한 수 → 0장 0, 1장 1, 3장 3")
+    void libraryOpenSessionShowsRegisteredCount() {
+        TestUser user = signUp();
+        String sessionId = SessionRequests.startWithNewBook(user);
 
-		JsonNode before = LibraryRequests.library(user).get("openSession");
-		assertThat(before.get("id").asString()).isEqualTo(sessionId);
-		assertThat(before.get("photoCount").asInt()).isZero();
+        JsonNode before = LibraryRequests.library(user).get("openSession");
+        assertThat(before.get("id").asString()).isEqualTo(sessionId);
+        assertThat(before.get("photoCount").asInt()).isZero();
 
-		expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(1, 812345)), 201);
-		assertThat(LibraryRequests.library(user).get("openSession").get("photoCount").asInt()).isEqualTo(1);
+        expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(1, 812345)), 201);
+        assertThat(LibraryRequests.library(user)
+                        .get("openSession")
+                        .get("photoCount")
+                        .asInt())
+                .isEqualTo(1);
 
-		expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(2, 812345)), 201);
-		expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(3, 812345)), 201);
+        expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(2, 812345)), 201);
+        expectJson(PhotoRequests.register(user, sessionId, PhotoRequests.body(3, 812345)), 201);
 
-		JsonNode after = LibraryRequests.library(user).get("openSession");
-		assertThat(after.get("id").asString()).isEqualTo(sessionId);
-		assertThat(after.get("photoCount").asInt()).isEqualTo(3);
-	}
-
+        JsonNode after = LibraryRequests.library(user).get("openSession");
+        assertThat(after.get("id").asString()).isEqualTo(sessionId);
+        assertThat(after.get("photoCount").asInt()).isEqualTo(3);
+    }
 }

@@ -9,13 +9,21 @@ package com.chaekmeokja.book;
  * @param coverUrlSent 표지 주소를 보냈나. 보낸 {@code null}·빈 문자열은 지운다. ISBN·출판사도 같다(칸마다 따로).
  * 책 찾기에서 다른 책을 고르면 앱이 셋을 함께 보낸다
  */
-public record BookChange(boolean titleSent, String title, boolean authorSent, String author, String status,
-		boolean coverUrlSent, String coverUrl, boolean isbnSent, String isbn, boolean publisherSent,
-		String publisher) {
+public record BookChange(
+        boolean titleSent,
+        String title,
+        boolean authorSent,
+        String author,
+        String status,
+        boolean coverUrlSent,
+        String coverUrl,
+        boolean isbnSent,
+        String isbn,
+        boolean publisherSent,
+        String publisher) {
 
-	/** 표지 칸 없이 제목·저자·상태만 */
-	public BookChange(boolean titleSent, String title, boolean authorSent, String author, String status) {
-		this(titleSent, title, authorSent, author, status, false, null, false, null, false, null);
-	}
-
+    /** 표지 칸 없이 제목·저자·상태만 */
+    public BookChange(boolean titleSent, String title, boolean authorSent, String author, String status) {
+        this(titleSent, title, authorSent, author, status, false, null, false, null, false, null);
+    }
 }

@@ -9,5 +9,4 @@ import java.time.Instant;
  * @param bookId 책의 공개 ID(bk_…)
  * @param photoCount 살아 있는 사진 수(다시 찍기로 바뀐 사진은 세지 않는다)
  */
-public record OpenSession(String id, String bookId, Instant startedAt, int photoCount) {
-}
+public record OpenSession(String id, String bookId, Instant startedAt, int photoCount) {}

@@ -2,7 +2,6 @@ package com.chaekmeokja.common.config;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -16,12 +15,14 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.llm")
-public record LlmProperties(@NotNull String apiKey, @NotBlank String correctionModel, @NotBlank String baseUrl) {
+public record LlmProperties(
+        @NotNull String apiKey,
+        @NotBlank String correctionModel,
+        @NotBlank String baseUrl) {
 
-	/** API 키가 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "LlmProperties[correctionModel=" + correctionModel + ", baseUrl=" + baseUrl + "]";
-	}
-
+    /** API 키가 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "LlmProperties[correctionModel=" + correctionModel + ", baseUrl=" + baseUrl + "]";
+    }
 }

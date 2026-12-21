@@ -1,9 +1,7 @@
 package com.chaekmeokja.user.api;
 
-import java.security.Principal;
-
 import com.chaekmeokja.user.application.AgreementService;
-
+import java.security.Principal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,17 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/me/agreements")
 class AgreementController {
 
-	private final AgreementService agreementService;
+    private final AgreementService agreementService;
 
-	AgreementController(AgreementService agreementService) {
-		this.agreementService = agreementService;
-	}
+    AgreementController(AgreementService agreementService) {
+        this.agreementService = agreementService;
+    }
 
-	/** 200, 본문은 {@code GET /me}의 agreements와 같은 모양 */
-	@PostMapping
-	MeResponse.Agreements confirm(Principal principal, @RequestBody AgreementRequest request) {
-		return MeResponse.Agreements.from(agreementService.confirm(principal.getName(), request.termsVersion(),
-				request.privacyVersion()));
-	}
-
+    /** 200, 본문은 {@code GET /me}의 agreements와 같은 모양 */
+    @PostMapping
+    MeResponse.Agreements confirm(Principal principal, @RequestBody AgreementRequest request) {
+        return MeResponse.Agreements.from(
+                agreementService.confirm(principal.getName(), request.termsVersion(), request.privacyVersion()));
+    }
 }

@@ -12,6 +12,5 @@ import java.time.ZoneId;
  * @param notifyAt 알림 현지 시각. 비어 있으면 설정의 처음 값({@code default-review-time}, P-RVW-01)
  * @param hidePreview 푸시에 문장을 숨기는지(RVW-02)
  */
-public record ReminderProfile(long userId, ZoneId zoneId, boolean reviewEnabled, LocalTime notifyAt,
-		boolean hidePreview) {
-}
+public record ReminderProfile(
+        long userId, ZoneId zoneId, boolean reviewEnabled, LocalTime notifyAt, boolean hidePreview) {}

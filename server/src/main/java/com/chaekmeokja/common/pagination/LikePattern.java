@@ -6,19 +6,17 @@ package com.chaekmeokja.common.pagination;
  */
 public final class LikePattern {
 
-	private LikePattern() {
-	}
+    private LikePattern() {}
 
-	/** {@code %<이스케이프한 q>%} */
-	public static String contains(String q) {
-		StringBuilder out = new StringBuilder(q.length() + 2).append('%');
-		for (char c : q.toCharArray()) {
-			if (c == '%' || c == '_' || c == '\\') {
-				out.append('\\');
-			}
-			out.append(c);
-		}
-		return out.append('%').toString();
-	}
-
+    /** {@code %<이스케이프한 q>%} */
+    public static String contains(String q) {
+        StringBuilder out = new StringBuilder(q.length() + 2).append('%');
+        for (char c : q.toCharArray()) {
+            if (c == '%' || c == '_' || c == '\\') {
+                out.append('\\');
+            }
+            out.append(c);
+        }
+        return out.append('%').toString();
+    }
 }

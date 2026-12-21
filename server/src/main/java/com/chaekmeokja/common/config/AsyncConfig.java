@@ -9,6 +9,4 @@ import org.springframework.scheduling.annotation.EnableAsync;
  */
 @Configuration(proxyBeanMethods = false)
 @EnableAsync
-class AsyncConfig {
-
-}
+class AsyncConfig {}

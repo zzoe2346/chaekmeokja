@@ -1,7 +1,6 @@
 package com.chaekmeokja.stats.application;
 
 import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,21 +22,29 @@ import org.jspecify.annotations.Nullable;
  * @param feelings 울림 단계 1~5마다 문장 수(5개). 울림을 남기지 않은 문장은 세지 않는다
  * @param books 문장을 남긴 책, 많은 순
  */
-public record MonthlyStats(String month, String timeZone, @Nullable String previousMonth,
-		@Nullable String nextMonth, int daysInMonth, int readDays, long readSeconds, int sessionCount,
-		int longestStreak, int sentenceCount, int bookCount, List<Day> days, TimeOfDay timeOfDay,
-		List<Integer> feelings, List<BookLine> books) {
+public record MonthlyStats(
+        String month,
+        String timeZone,
+        @Nullable String previousMonth,
+        @Nullable String nextMonth,
+        int daysInMonth,
+        int readDays,
+        long readSeconds,
+        int sessionCount,
+        int longestStreak,
+        int sentenceCount,
+        int bookCount,
+        List<Day> days,
+        TimeOfDay timeOfDay,
+        List<Integer> feelings,
+        List<BookLine> books) {
 
-	/** 하루 */
-	public record Day(int day, long readSeconds, int sentences) {
-	}
+    /** 하루 */
+    public record Day(int day, long readSeconds, int sentences) {}
 
-	/** 아침 5~12시, 낮 12~18시, 저녁 18~22시, 밤 22~5시 */
-	public record TimeOfDay(long morning, long afternoon, long evening, long night) {
-	}
+    /** 아침 5~12시, 낮 12~18시, 저녁 18~22시, 밤 22~5시 */
+    public record TimeOfDay(long morning, long afternoon, long evening, long night) {}
 
-	/** 책 한 권에서 남긴 문장 수 */
-	public record BookLine(String id, String title, int sentences) {
-	}
-
+    /** 책 한 권에서 남긴 문장 수 */
+    public record BookLine(String id, String title, int sentences) {}
 }

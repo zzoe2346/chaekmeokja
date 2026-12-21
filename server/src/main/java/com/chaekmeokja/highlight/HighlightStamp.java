@@ -1,7 +1,6 @@
 package com.chaekmeokja.highlight;
 
 import java.time.Instant;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,5 +10,5 @@ import org.jspecify.annotations.Nullable;
  * @param createdAt 남긴 시각
  * @param rating 울림 단계 1~5. 남기지 않았으면 null
  */
-public record HighlightStamp(long bookId, Instant createdAt, @Nullable Integer rating) {
-}
+public record HighlightStamp(
+        long bookId, Instant createdAt, @Nullable Integer rating) {}

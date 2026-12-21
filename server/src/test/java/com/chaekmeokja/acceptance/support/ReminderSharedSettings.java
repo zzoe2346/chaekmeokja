@@ -1,7 +1,6 @@
 package com.chaekmeokja.acceptance.support;
 
 import java.util.Map;
-
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -31,22 +30,30 @@ import org.springframework.test.context.DynamicPropertySource;
 @ContextConfiguration(initializers = ReminderSharedSettings.ReminderApns.class)
 abstract class ReminderSharedSettings extends AcceptanceTest {
 
-	@DynamicPropertySource
-	static void reminderSettings(DynamicPropertyRegistry registry) {
-		registry.add("chaekmeokja.reminder.batch-size", () -> String.valueOf(ReminderSmallBatchTest.BATCH_SIZE));
-		registry.add("spring.datasource.hikari.maximum-pool-size", () -> "2");
-	}
+    @DynamicPropertySource
+    static void reminderSettings(DynamicPropertyRegistry registry) {
+        registry.add("chaekmeokja.reminder.batch-size", () -> String.valueOf(ReminderSmallBatchTest.BATCH_SIZE));
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "2");
+    }
 
-	/** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
-	static final class ReminderApns extends OverridingProperties {
+    /** 위 목록의 APNs 값. {@link AcceptanceTest}의 가짜 APNs 값을 덮어야 해서 {@link OverridingProperties}로 넣는다 */
+    static final class ReminderApns extends OverridingProperties {
 
-		@Override
-		Map<String, Object> properties() {
-			return Map.of("chaekmeokja.push.apns.team-id", "", "chaekmeokja.push.apns.key-id", "",
-					"chaekmeokja.push.apns.private-key", "", "chaekmeokja.push.apns.base-url", "", "APNS_ENVIRONMENT",
-					"production", "chaekmeokja.book-search.api-key", "");
-		}
-
-	}
-
+        @Override
+        Map<String, Object> properties() {
+            return Map.of(
+                    "chaekmeokja.push.apns.team-id",
+                    "",
+                    "chaekmeokja.push.apns.key-id",
+                    "",
+                    "chaekmeokja.push.apns.private-key",
+                    "",
+                    "chaekmeokja.push.apns.base-url",
+                    "",
+                    "APNS_ENVIRONMENT",
+                    "production",
+                    "chaekmeokja.book-search.api-key",
+                    "");
+        }
+    }
 }

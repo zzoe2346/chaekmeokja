@@ -9,5 +9,4 @@ import java.time.Instant;
  * @param startedAt 시작한 시각. 어느 날, 어느 때 읽었는지는 이 시각의 사용자 현지 날짜·시로 셈한다
  * @param readSeconds 읽은 시간(초). 자동 종료된 세션은 끝난 시각까지 센다
  */
-public record ReadSpan(long bookId, Instant startedAt, long readSeconds) {
-}
+public record ReadSpan(long bookId, Instant startedAt, long readSeconds) {}

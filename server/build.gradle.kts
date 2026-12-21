@@ -2,6 +2,8 @@ plugins {
 	java
 	id("org.springframework.boot") version "4.1.2"
 	id("io.spring.dependency-management") version "1.1.7"
+	// 코드 모양 고정. ./gradlew spotlessApply로 고치고 CI는 spotlessCheck로 본다
+	id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.chaekmeokja"
@@ -58,6 +60,22 @@ dependencies {
 dependencyManagement {
 	imports {
 		mavenBom("org.springframework.modulith:spring-modulith-bom:${property("springModulithVersion")}")
+	}
+}
+
+// 컴파일 경고를 모두 켜고 경고 하나라도 있으면 빌드를 실패시킨다.
+// serial은 끈다: 예외를 Java 직렬화로 주고받지 않아 serialVersionUID가 쓸모없다.
+// try는 끈다: 테스트가 잠금·막기를 try (...)로 쥔 채 시험한다. 본문에서 쓰지 않는 것이 뜻이다
+tasks.withType<JavaCompile> {
+	options.compilerArgs.addAll(listOf("-Xlint:all,-serial,-try", "-Werror"))
+}
+
+spotless {
+	java {
+		palantirJavaFormat("2.103.0")
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
 	}
 }
 

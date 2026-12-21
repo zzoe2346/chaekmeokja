@@ -7,5 +7,4 @@ package com.chaekmeokja.auth.application;
  * @param authorizationCode 애플만. 서버가 로그인 때 바로 교환한다(D01)
  * @param nonce 애플만. 앱이 만든 원래 값(identityToken에는 그 SHA-256이 들어 있다)
  */
-public record ProviderCredentials(String token, String authorizationCode, String nonce) {
-}
+public record ProviderCredentials(String token, String authorizationCode, String nonce) {}

@@ -1,7 +1,6 @@
 package com.chaekmeokja.acceptance.highlightmysentences;
 
 import com.chaekmeokja.acceptance.support.TestUser;
-
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
@@ -9,12 +8,10 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 final class My03HighlightDetailRequests {
 
-	private My03HighlightDetailRequests() {
-	}
+    private My03HighlightDetailRequests() {}
 
-	/** {@code GET /highlights/{highlightId}} */
-	static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
-		return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
-	}
-
+    /** {@code GET /highlights/{highlightId}} */
+    static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
+        return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
+    }
 }

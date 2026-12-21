@@ -2,11 +2,9 @@ package com.chaekmeokja.acceptance.reminderdailyreview;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.chaekmeokja.acceptance.support.FakeApns;
 import java.time.LocalDate;
 import java.util.List;
-
-import com.chaekmeokja.acceptance.support.FakeApns;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,57 +15,58 @@ import org.junit.jupiter.api.Test;
  */
 class Rvw01PushInvalidDeviceTest extends ReminderPushTest {
 
-	@Test
-	@DisplayName("RVW-01 V30 410 Unregistered → 그 기기 행이 지워짐, 행 failed / 기기 2대 중 하나만 410 → 그 기기만 지워지고 sent / 대조: 503 기기 → 지워지지 않음")
-	void unregisteredDeviceIsRemoved() {
-		LocalDate day = LocalDate.parse("2026-12-06");
-		Reader single = reader(day, "앱을 지운 기기의 문장");
-		Reader two = reader(day, "기기 두 대 중 하나가 무효인 문장");
-		String goneToken = FakeApns.newToken();
-		String goneDevice = registerDevice(two.user(), goneToken);
-		Reader unavailable = reader(day, "503을 받은 기기의 문장");
-		apns().respond(single.token(), 410, "Unregistered");
-		apns().respond(goneToken, 410, "Unregistered");
-		apns().respond(unavailable.token(), 503, "ServiceUnavailable");
+    @Test
+    @DisplayName(
+            "RVW-01 V30 410 Unregistered → 그 기기 행이 지워짐, 행 failed / 기기 2대 중 하나만 410 → 그 기기만 지워지고 sent / 대조: 503 기기 → 지워지지 않음")
+    void unregisteredDeviceIsRemoved() {
+        LocalDate day = LocalDate.parse("2026-12-06");
+        Reader single = reader(day, "앱을 지운 기기의 문장");
+        Reader two = reader(day, "기기 두 대 중 하나가 무효인 문장");
+        String goneToken = FakeApns.newToken();
+        String goneDevice = registerDevice(two.user(), goneToken);
+        Reader unavailable = reader(day, "503을 받은 기기의 문장");
+        apns().respond(single.token(), 410, "Unregistered");
+        apns().respond(goneToken, 410, "Unregistered");
+        apns().respond(unavailable.token(), 503, "ServiceUnavailable");
 
-		tickAtKst("2026-12-06T21:00");
+        tickAtKst("2026-12-06T21:00");
 
-		assertThat(apns().requests(single.token())).hasSize(1);
-		assertThat(push.deviceExists(single.deviceId())).isFalse();
-		assertThat(push.push(single.user().id(), day).status()).isEqualTo("failed");
+        assertThat(apns().requests(single.token())).hasSize(1);
+        assertThat(push.deviceExists(single.deviceId())).isFalse();
+        assertThat(push.push(single.user().id(), day).status()).isEqualTo("failed");
 
-		assertThat(apns().requests(List.of(two.token(), goneToken))).hasSize(2);
-		assertThat(push.deviceExists(goneDevice)).isFalse();
-		assertThat(push.deviceExists(two.deviceId())).isTrue();
-		assertThat(push.push(two.user().id(), day).status()).isEqualTo("sent");
+        assertThat(apns().requests(List.of(two.token(), goneToken))).hasSize(2);
+        assertThat(push.deviceExists(goneDevice)).isFalse();
+        assertThat(push.deviceExists(two.deviceId())).isTrue();
+        assertThat(push.push(two.user().id(), day).status()).isEqualTo("sent");
 
-		// 대조: 503은 기기가 무효라는 뜻이 아니다
-		assertThat(apns().requests(unavailable.token())).hasSize(1);
-		assertThat(push.deviceExists(unavailable.deviceId())).isTrue();
-	}
+        // 대조: 503은 기기가 무효라는 뜻이 아니다
+        assertThat(apns().requests(unavailable.token())).hasSize(1);
+        assertThat(push.deviceExists(unavailable.deviceId())).isTrue();
+    }
 
-	@Test
-	@DisplayName("RVW-01 V50 400 BadDeviceToken → 그 기기 행만 지워짐 / 400 DeviceTokenNotForTopic → 그 기기 행만 지워짐 / 대조: 같은 사용자의 다른 기기(200) → 남고 sent")
-	void badDeviceTokenAndWrongTopicDevicesAreRemoved() {
-		LocalDate day = LocalDate.parse("2026-12-07");
-		Reader reader = reader(day, "무효 토큰 기기가 섞인 문장");
-		String badToken = FakeApns.newToken();
-		String badDevice = registerDevice(reader.user(), badToken);
-		String wrongTopicToken = FakeApns.newToken();
-		String wrongTopicDevice = registerDevice(reader.user(), wrongTopicToken);
-		apns().respond(badToken, 400, "BadDeviceToken");
-		apns().respond(wrongTopicToken, 400, "DeviceTokenNotForTopic");
+    @Test
+    @DisplayName(
+            "RVW-01 V50 400 BadDeviceToken → 그 기기 행만 지워짐 / 400 DeviceTokenNotForTopic → 그 기기 행만 지워짐 / 대조: 같은 사용자의 다른 기기(200) → 남고 sent")
+    void badDeviceTokenAndWrongTopicDevicesAreRemoved() {
+        LocalDate day = LocalDate.parse("2026-12-07");
+        Reader reader = reader(day, "무효 토큰 기기가 섞인 문장");
+        String badToken = FakeApns.newToken();
+        String badDevice = registerDevice(reader.user(), badToken);
+        String wrongTopicToken = FakeApns.newToken();
+        String wrongTopicDevice = registerDevice(reader.user(), wrongTopicToken);
+        apns().respond(badToken, 400, "BadDeviceToken");
+        apns().respond(wrongTopicToken, 400, "DeviceTokenNotForTopic");
 
-		tickAtKst("2026-12-07T21:00");
+        tickAtKst("2026-12-07T21:00");
 
-		assertThat(apns().requests(badToken)).hasSize(1);
-		assertThat(apns().requests(wrongTopicToken)).hasSize(1);
-		assertThat(push.deviceExists(badDevice)).isFalse();
-		assertThat(push.deviceExists(wrongTopicDevice)).isFalse();
-		// 대조: 200을 받은 기기는 남는다
-		assertThat(apns().requests(reader.token())).hasSize(1);
-		assertThat(push.deviceExists(reader.deviceId())).isTrue();
-		assertThat(push.push(reader.user().id(), day).status()).isEqualTo("sent");
-	}
-
+        assertThat(apns().requests(badToken)).hasSize(1);
+        assertThat(apns().requests(wrongTopicToken)).hasSize(1);
+        assertThat(push.deviceExists(badDevice)).isFalse();
+        assertThat(push.deviceExists(wrongTopicDevice)).isFalse();
+        // 대조: 200을 받은 기기는 남는다
+        assertThat(apns().requests(reader.token())).hasSize(1);
+        assertThat(push.deviceExists(reader.deviceId())).isTrue();
+        assertThat(push.push(reader.user().id(), day).status()).isEqualTo("sent");
+    }
 }

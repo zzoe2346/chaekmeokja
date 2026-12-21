@@ -1,11 +1,9 @@
 package com.chaekmeokja.common.config;
 
-import java.time.Duration;
-import java.util.Optional;
-
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-
+import java.time.Duration;
+import java.util.Optional;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Component;
 
@@ -16,27 +14,27 @@ import org.springframework.stereotype.Component;
 @Component
 public class LlmClient implements DisposableBean {
 
-	private final AnthropicClient client;
+    private final AnthropicClient client;
 
-	LlmClient(LlmProperties properties) {
-		this.client = properties.apiKey().isBlank() ? null
-				: AnthropicOkHttpClient.builder()
-					.apiKey(properties.apiKey())
-					.baseUrl(properties.baseUrl())
-					.maxRetries(0)
-					.build();
-	}
+    LlmClient(LlmProperties properties) {
+        this.client = properties.apiKey().isBlank()
+                ? null
+                : AnthropicOkHttpClient.builder()
+                        .apiKey(properties.apiKey())
+                        .baseUrl(properties.baseUrl())
+                        .maxRetries(0)
+                        .build();
+    }
 
-	/** 이 제한 시간으로 부르는 클라이언트. 키가 비면 빈 값 */
-	public Optional<AnthropicClient> withTimeout(Duration timeout) {
-		return Optional.ofNullable(client).map(c -> c.withOptions(o -> o.timeout(timeout)));
-	}
+    /** 이 제한 시간으로 부르는 클라이언트. 키가 비면 빈 값 */
+    public Optional<AnthropicClient> withTimeout(Duration timeout) {
+        return Optional.ofNullable(client).map(c -> c.withOptions(o -> o.timeout(timeout)));
+    }
 
-	@Override
-	public void destroy() {
-		if (client != null) {
-			client.close();
-		}
-	}
-
+    @Override
+    public void destroy() {
+        if (client != null) {
+            client.close();
+        }
+    }
 }

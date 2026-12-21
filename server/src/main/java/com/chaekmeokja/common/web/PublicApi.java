@@ -11,8 +11,7 @@ import java.lang.annotation.Target;
  * <p>
  * 열어 둘 곳을 표시하는 방식이라, 새 API를 만들고 잊어도 닫혀 있다. 검사는 auth 모듈의 보안 설정이 한다.
  */
-@Target({ ElementType.METHOD, ElementType.TYPE })
+@Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-public @interface PublicApi {
-}
+public @interface PublicApi {}

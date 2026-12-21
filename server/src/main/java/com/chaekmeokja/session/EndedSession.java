@@ -8,5 +8,4 @@ import java.time.Instant;
  * @param id 세션의 공개 ID(se_…)
  * @param readSeconds 읽은 시간(초)
  */
-public record EndedSession(String id, Instant startedAt, Instant endedAt, long readSeconds) {
-}
+public record EndedSession(String id, Instant startedAt, Instant endedAt, long readSeconds) {}

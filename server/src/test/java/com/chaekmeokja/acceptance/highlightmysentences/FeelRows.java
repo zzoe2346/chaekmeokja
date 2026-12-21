@@ -1,7 +1,6 @@
 package com.chaekmeokja.acceptance.highlightmysentences;
 
 import javax.sql.DataSource;
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -14,24 +13,23 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 final class FeelRows {
 
-	private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-	FeelRows(DataSource dataSource) {
-		this.jdbc = new JdbcTemplate(dataSource);
-	}
+    FeelRows(DataSource dataSource) {
+        this.jdbc = new JdbcTemplate(dataSource);
+    }
 
-	/** 이 문장(hl_…)의 {@code highlight_feelings} 행 수 */
-	long countOf(String highlightPublicId) {
-		return jdbc.queryForObject("""
+    /** 이 문장(hl_…)의 {@code highlight_feelings} 행 수 */
+    long countOf(String highlightPublicId) {
+        return jdbc.queryForObject("""
 				SELECT count(*) FROM highlight_feelings f JOIN highlights h ON h.id = f.highlight_id
 				WHERE h.public_id = ?
 				""", Long.class, highlightPublicId);
-	}
+    }
 
-	/** {@code serialized_event}에 이 글이 든 {@code event_publication} 줄 수 */
-	long eventsContaining(String text) {
-		return jdbc.queryForObject("SELECT count(*) FROM event_publication WHERE strpos(serialized_event, ?) > 0",
-				Long.class, text);
-	}
-
+    /** {@code serialized_event}에 이 글이 든 {@code event_publication} 줄 수 */
+    long eventsContaining(String text) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM event_publication WHERE strpos(serialized_event, ?) > 0", Long.class, text);
+    }
 }

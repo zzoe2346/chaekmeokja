@@ -6,15 +6,14 @@ package com.chaekmeokja.auth.application;
  */
 public interface ProviderTokenVerifier {
 
-	/** 경로의 {@code {provider}} 값. 예: {@code apple} */
-	String provider();
+    /** 경로의 {@code {provider}} 값. 예: {@code apple} */
+    String provider();
 
-	/**
-	 * 공급자에 물어 토큰이 맞는지 확인한다. 트랜잭션 밖에서 부른다(외부 HTTP 호출이 있다).
-	 *
-	 * @throws com.chaekmeokja.common.error.BusinessException 검증 실패는 401 PROVIDER_TOKEN_INVALID, 필수 값이 없으면
-	 * 422 VALIDATION_FAILED
-	 */
-	VerifiedIdentity verify(ProviderCredentials credentials);
-
+    /**
+     * 공급자에 물어 토큰이 맞는지 확인한다. 트랜잭션 밖에서 부른다(외부 HTTP 호출이 있다).
+     *
+     * @throws com.chaekmeokja.common.error.BusinessException 검증 실패는 401 PROVIDER_TOKEN_INVALID, 필수 값이 없으면
+     * 422 VALIDATION_FAILED
+     */
+    VerifiedIdentity verify(ProviderCredentials credentials);
 }

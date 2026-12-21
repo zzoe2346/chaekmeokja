@@ -6,5 +6,4 @@ package com.chaekmeokja.book;
  * @param id 내부 ID(다른 모듈 표의 {@code book_id})
  * @param publicId 밖으로 내보내는 ID(bk_…)
  */
-public record BookRef(long id, String publicId) {
-}
+public record BookRef(long id, String publicId) {}

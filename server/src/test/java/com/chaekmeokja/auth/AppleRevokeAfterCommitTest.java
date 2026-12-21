@@ -4,14 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
-
 import com.chaekmeokja.acceptance.support.AcceptanceTest;
 import com.chaekmeokja.acceptance.support.TestUser;
 import com.chaekmeokja.auth.application.AppleTokenRevoker;
-
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,30 +25,39 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  */
 class AppleRevokeAfterCommitTest extends AcceptanceTest {
 
-	@MockitoSpyBean
-	private AppleTokenRevoker revoker;
+    @MockitoSpyBean
+    private AppleTokenRevoker revoker;
 
-	@Autowired
-	private JdbcTemplate jdbc;
+    @Autowired
+    private JdbcTemplate jdbc;
 
-	@Test
-	@DisplayName("SET-05 애플 해지가 불릴 때 → 트랜잭션 밖이고, 계정 삭제는 이미 커밋돼 다른 연결에서 보인다")
-	void revokeRunsAfterCommit() {
-		TestUser user = signUp();
-		List<Boolean> inTransaction = new CopyOnWriteArrayList<>();
-		List<Integer> deletedSeenElsewhere = new CopyOnWriteArrayList<>();
-		doAnswer(call -> {
-			inTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
-			deletedSeenElsewhere.add(jdbc.queryForObject(
-					"select count(*) from users where public_id = ? and deleted_at is not null", Integer.class, user.id()));
-			return call.callRealMethod();
-		}).when(revoker).revoke(anyString());
+    @Test
+    @DisplayName("SET-05 애플 해지가 불릴 때 → 트랜잭션 밖이고, 계정 삭제는 이미 커밋돼 다른 연결에서 보인다")
+    void revokeRunsAfterCommit() {
+        TestUser user = signUp();
+        List<Boolean> inTransaction = new CopyOnWriteArrayList<>();
+        List<Integer> deletedSeenElsewhere = new CopyOnWriteArrayList<>();
+        doAnswer(call -> {
+                    inTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
+                    deletedSeenElsewhere.add(jdbc.queryForObject(
+                            "select count(*) from users where public_id = ? and deleted_at is not null",
+                            Integer.class,
+                            user.id()));
+                    return call.callRealMethod();
+                })
+                .when(revoker)
+                .revoke(anyString());
 
-		user.api().method(HttpMethod.DELETE).uri("/me").contentType(MediaType.APPLICATION_JSON)
-			.body(Map.of("confirm", "DELETE")).exchange().expectStatus().isAccepted();
+        user.api()
+                .method(HttpMethod.DELETE)
+                .uri("/me")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("confirm", "DELETE"))
+                .exchange()
+                .expectStatus()
+                .isAccepted();
 
-		assertThat(inTransaction).containsExactly(false);
-		assertThat(deletedSeenElsewhere).containsExactly(1);
-	}
-
+        assertThat(inTransaction).containsExactly(false);
+        assertThat(deletedSeenElsewhere).containsExactly(1);
+    }
 }

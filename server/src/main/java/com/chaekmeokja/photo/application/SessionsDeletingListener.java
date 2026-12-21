@@ -1,16 +1,14 @@
 package com.chaekmeokja.photo.application;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.util.List;
-
 import com.chaekmeokja.job.JobQueue;
 import com.chaekmeokja.photo.domain.PageImage;
 import com.chaekmeokja.photo.domain.PageImageRepository;
 import com.chaekmeokja.photo.domain.StorageDeletion;
 import com.chaekmeokja.photo.domain.StorageDeletionRepository;
 import com.chaekmeokja.session.SessionsDeleting;
-
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,37 +20,38 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class SessionsDeletingListener {
 
-	private final PageImageRepository images;
+    private final PageImageRepository images;
 
-	private final StorageDeletionRepository deletions;
+    private final StorageDeletionRepository deletions;
 
-	private final JobQueue jobs;
+    private final JobQueue jobs;
 
-	private final Clock clock;
+    private final Clock clock;
 
-	SessionsDeletingListener(PageImageRepository images, StorageDeletionRepository deletions, JobQueue jobs,
-			Clock clock) {
-		this.images = images;
-		this.deletions = deletions;
-		this.jobs = jobs;
-		this.clock = clock;
-	}
+    SessionsDeletingListener(
+            PageImageRepository images, StorageDeletionRepository deletions, JobQueue jobs, Clock clock) {
+        this.images = images;
+        this.deletions = deletions;
+        this.jobs = jobs;
+        this.clock = clock;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(SessionsDeleting event) {
-		if (event.sessionIds().isEmpty()) {
-			return;
-		}
-		List<PageImage> photos = images.findAllBySessionIdIn(event.sessionIds());
-		if (photos.isEmpty()) {
-			return;
-		}
-		Instant now = clock.instant();
-		jobs.cancelFor(photos.stream().map(PageImage::id).toList());
-		deletions.saveAll(photos.stream().map(p -> StorageDeletion.of(p.storageKey(), now)).toList());
-		// 다시 찍기의 replaced_by(자기 참조)는 한 문장 안에서 함께 지워지므로 순서를 따지지 않는다
-		images.deleteAllBySessions(event.sessionIds());
-	}
-
+    @EventListener
+    @Transactional
+    public void on(SessionsDeleting event) {
+        if (event.sessionIds().isEmpty()) {
+            return;
+        }
+        List<PageImage> photos = images.findAllBySessionIdIn(event.sessionIds());
+        if (photos.isEmpty()) {
+            return;
+        }
+        Instant now = clock.instant();
+        jobs.cancelFor(photos.stream().map(PageImage::id).toList());
+        deletions.saveAll(photos.stream()
+                .map(p -> StorageDeletion.of(p.storageKey(), now))
+                .toList());
+        // 다시 찍기의 replaced_by(자기 참조)는 한 문장 안에서 함께 지워지므로 순서를 따지지 않는다
+        images.deleteAllBySessions(event.sessionIds());
+    }
 }

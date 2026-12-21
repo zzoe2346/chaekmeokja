@@ -1,10 +1,8 @@
 package com.chaekmeokja.photo.infra;
 
-import java.net.URI;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
+import java.net.URI;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -15,13 +13,16 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.storage")
-public record StorageProperties(@NotNull URI endpoint, @NotBlank String region, @NotBlank String bucket,
-		@NotBlank String accessKey, @NotBlank String secretKey) {
+public record StorageProperties(
+        @NotNull URI endpoint,
+        @NotBlank String region,
+        @NotBlank String bucket,
+        @NotBlank String accessKey,
+        @NotBlank String secretKey) {
 
-	/** 비밀 키가 로그에 찍히지 않게 가린다 */
-	@Override
-	public String toString() {
-		return "StorageProperties[endpoint=" + endpoint + ", region=" + region + ", bucket=" + bucket + "]";
-	}
-
+    /** 비밀 키가 로그에 찍히지 않게 가린다 */
+    @Override
+    public String toString() {
+        return "StorageProperties[endpoint=" + endpoint + ", region=" + region + ", bucket=" + bucket + "]";
+    }
 }

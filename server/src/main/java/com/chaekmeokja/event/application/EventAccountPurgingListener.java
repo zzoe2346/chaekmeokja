@@ -1,9 +1,7 @@
 package com.chaekmeokja.event.application;
 
-import java.util.Map;
-
 import com.chaekmeokja.user.AccountPurging;
-
+import java.util.Map;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -13,16 +11,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class EventAccountPurgingListener {
 
-	private final NamedParameterJdbcTemplate jdbc;
+    private final NamedParameterJdbcTemplate jdbc;
 
-	EventAccountPurgingListener(NamedParameterJdbcTemplate jdbc) {
-		this.jdbc = jdbc;
-	}
+    EventAccountPurgingListener(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
-	@EventListener
-	@Transactional
-	public void on(AccountPurging event) {
-		jdbc.update("DELETE FROM idempotency_keys WHERE user_id = :userId", Map.of("userId", event.userId()));
-	}
-
+    @EventListener
+    @Transactional
+    public void on(AccountPurging event) {
+        jdbc.update("DELETE FROM idempotency_keys WHERE user_id = :userId", Map.of("userId", event.userId()));
+    }
 }

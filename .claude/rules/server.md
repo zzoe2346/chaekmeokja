@@ -36,7 +36,11 @@ paths:
 docker compose up -d        # 저장소 루트에서. 로컬 PostgreSQL, S3(SeaweedFS)
 ./gradlew test              # 전체 테스트 (Docker 필요)
 ./gradlew bootRun           # 로컬 실행. API는 /v1 아래(예: /v1/app-config)
+./gradlew spotlessApply     # 코드 모양 고치기(palantir-java-format). CI는 spotlessCheck로 본다
 ```
+
+- **코드 모양**: 들여쓰기·줄 바꿈은 손으로 맞추지 않는다. 커밋 전에 `./gradlew spotlessApply`를 돌린다. 들여쓰기는 공백 4칸이다(텍스트 블록 안은 그대로 둔다).
+- **컴파일 경고**: `-Xlint:all -Werror`라 경고 하나도 빌드 실패다(`serial`·`try`만 끔, `build.gradle.kts`). 라이브러리 탓에 피할 수 없는 경고만 가장 좁은 곳에 `@SuppressWarnings`를 붙이고 이유를 주석으로 적는다.
 
 - 끝내기 전에 `./gradlew test`. Docker가 없는 환경이라 돌리지 못했으면 그렇다고 말한다.
 - 같은 Gradle 프로젝트에서 테스트를 겹쳐 돌리지 않는다. 결과 파일과 `build/classes`가 서로 지워져, 테스트 실패가 아닌 빌드 실패(`NoSuchFileException`)가 난다. 서브에이전트도 같다.

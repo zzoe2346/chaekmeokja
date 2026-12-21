@@ -1,10 +1,8 @@
 package com.chaekmeokja.reminder.application;
 
-import java.time.Duration;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -17,5 +15,7 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.reminder")
-public record ReminderProperties(@NotNull Duration tickInterval, boolean tickEnabled, @Positive int batchSize) {
-}
+public record ReminderProperties(
+        @NotNull Duration tickInterval,
+        boolean tickEnabled,
+        @Positive int batchSize) {}

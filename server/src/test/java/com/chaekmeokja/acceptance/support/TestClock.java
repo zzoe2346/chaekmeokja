@@ -15,50 +15,48 @@ import java.time.ZoneOffset;
  */
 public final class TestClock extends Clock {
 
-	/** 테스트마다 돌아가는 시각. 초 아래 값이 없어야 응답의 시각 문자열을 그대로 비교할 수 있다 */
-	public static final Instant START = Instant.parse("2026-11-02T00:00:00Z");
+    /** 테스트마다 돌아가는 시각. 초 아래 값이 없어야 응답의 시각 문자열을 그대로 비교할 수 있다 */
+    public static final Instant START = Instant.parse("2026-11-02T00:00:00Z");
 
-	private static final TestClock SHARED = new TestClock();
+    private static final TestClock SHARED = new TestClock();
 
-	private volatile Instant now = START;
+    private volatile Instant now = START;
 
-	private TestClock() {
-	}
+    private TestClock() {}
 
-	/** 서버 빈과 가짜 공급자가 함께 쓰는 하나뿐인 시계 */
-	static TestClock shared() {
-		return SHARED;
-	}
+    /** 서버 빈과 가짜 공급자가 함께 쓰는 하나뿐인 시계 */
+    static TestClock shared() {
+        return SHARED;
+    }
 
-	public Instant now() {
-		return now;
-	}
+    public Instant now() {
+        return now;
+    }
 
-	public void advance(Duration duration) {
-		now = now.plus(duration);
-	}
+    public void advance(Duration duration) {
+        now = now.plus(duration);
+    }
 
-	public void set(Instant instant) {
-		now = instant;
-	}
+    public void set(Instant instant) {
+        now = instant;
+    }
 
-	void reset() {
-		now = START;
-	}
+    void reset() {
+        now = START;
+    }
 
-	@Override
-	public Instant instant() {
-		return now;
-	}
+    @Override
+    public Instant instant() {
+        return now;
+    }
 
-	@Override
-	public ZoneId getZone() {
-		return ZoneOffset.UTC;
-	}
+    @Override
+    public ZoneId getZone() {
+        return ZoneOffset.UTC;
+    }
 
-	@Override
-	public Clock withZone(ZoneId zone) {
-		return Clock.fixed(now, zone);
-	}
-
+    @Override
+    public Clock withZone(ZoneId zone) {
+        return Clock.fixed(now, zone);
+    }
 }

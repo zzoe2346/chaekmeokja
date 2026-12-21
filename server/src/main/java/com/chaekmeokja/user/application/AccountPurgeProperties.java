@@ -1,10 +1,8 @@
 package com.chaekmeokja.user.application;
 
-import java.time.ZoneId;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
-
+import java.time.ZoneId;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.scheduling.support.CronExpression;
 import org.springframework.validation.annotation.Validated;
@@ -23,17 +21,19 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 @ConfigurationProperties("chaekmeokja.account-purge")
-public record AccountPurgeProperties(@NotBlank String cron, @NotBlank String zone, boolean enabled,
-		@Positive int batchSize) {
+public record AccountPurgeProperties(
+        @NotBlank String cron,
+        @NotBlank String zone,
+        boolean enabled,
+        @Positive int batchSize) {
 
-	public AccountPurgeProperties {
-		if (cron == null || !CronExpression.isValidExpression(cron)) {
-			throw new IllegalArgumentException("chaekmeokja.account-purge.cron이 cron 식이 아니다");
-		}
-		if (zone == null || zone.isBlank()) {
-			throw new IllegalArgumentException("chaekmeokja.account-purge.zone이 비어 있다");
-		}
-		ZoneId.of(zone);
-	}
-
+    public AccountPurgeProperties {
+        if (cron == null || !CronExpression.isValidExpression(cron)) {
+            throw new IllegalArgumentException("chaekmeokja.account-purge.cron이 cron 식이 아니다");
+        }
+        if (zone == null || zone.isBlank()) {
+            throw new IllegalArgumentException("chaekmeokja.account-purge.zone이 비어 있다");
+        }
+        ZoneId.of(zone);
+    }
 }

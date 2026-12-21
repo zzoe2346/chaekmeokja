@@ -7,14 +7,13 @@ import jakarta.persistence.Converter;
 @Converter
 class BookStatusConverter implements AttributeConverter<BookStatus, String> {
 
-	@Override
-	public String convertToDatabaseColumn(BookStatus status) {
-		return status == null ? null : status.value();
-	}
+    @Override
+    public String convertToDatabaseColumn(BookStatus status) {
+        return status == null ? null : status.value();
+    }
 
-	@Override
-	public BookStatus convertToEntityAttribute(String value) {
-		return value == null ? null : BookStatus.fromValue(value);
-	}
-
+    @Override
+    public BookStatus convertToEntityAttribute(String value) {
+        return value == null ? null : BookStatus.fromValue(value);
+    }
 }

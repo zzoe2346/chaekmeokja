@@ -6,19 +6,17 @@ package com.chaekmeokja.user.domain;
  */
 final class EmailMask {
 
-	private EmailMask() {
-	}
+    private EmailMask() {}
 
-	static String mask(String email) {
-		if (email == null) {
-			return null;
-		}
-		int at = email.indexOf('@');
-		if (at <= 0) {
-			return "***";
-		}
-		int keep = at <= 2 ? 1 : 2;
-		return email.substring(0, keep) + "***" + email.substring(at);
-	}
-
+    static String mask(String email) {
+        if (email == null) {
+            return null;
+        }
+        int at = email.indexOf('@');
+        if (at <= 0) {
+            return "***";
+        }
+        int keep = at <= 2 ? 1 : 2;
+        return email.substring(0, keep) + "***" + email.substring(at);
+    }
 }

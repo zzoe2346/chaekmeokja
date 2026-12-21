@@ -1,7 +1,6 @@
 package com.chaekmeokja.common.id;
 
 import java.security.SecureRandom;
-
 import org.springframework.stereotype.Component;
 
 /**
@@ -13,19 +12,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class PublicIdGenerator {
 
-	static final int RANDOM_LENGTH = 20;
+    static final int RANDOM_LENGTH = 20;
 
-	private static final char[] ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".toCharArray();
+    private static final char[] ALPHABET =
+            "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".toCharArray();
 
-	private final SecureRandom random = new SecureRandom();
+    private final SecureRandom random = new SecureRandom();
 
-	public String generate(IdPrefix prefix) {
-		StringBuilder id = new StringBuilder(prefix.value().length() + 1 + RANDOM_LENGTH);
-		id.append(prefix.value()).append('_');
-		for (int i = 0; i < RANDOM_LENGTH; i++) {
-			id.append(ALPHABET[random.nextInt(ALPHABET.length)]);
-		}
-		return id.toString();
-	}
-
+    public String generate(IdPrefix prefix) {
+        StringBuilder id = new StringBuilder(prefix.value().length() + 1 + RANDOM_LENGTH);
+        id.append(prefix.value()).append('_');
+        for (int i = 0; i < RANDOM_LENGTH; i++) {
+            id.append(ALPHABET[random.nextInt(ALPHABET.length)]);
+        }
+        return id.toString();
+    }
 }
