@@ -1,0 +1,23 @@
+# pr-check를 다시 돌리는 신호만 낸다. 아무것도 검사하지 않는다.
+#
+# GitHub은 공개 저장소에서 pull_request_target을 기본으로 막는다(2026-12-09부터 startup_failure).
+# 그래서 CI가 돌지 않는 PR 이벤트(라벨 붙이고 떼기, 초안을 Ready로)는 이 워크플로가 받고,
+# pr-check가 workflow_run으로 이어받는다. workflow_run은 늘 main 쪽 pr-check.yml로 돈다.
+# 열기·푸시·다시 열기·제목 고침은 server-ci 등이 돌고 끝날 때 pr-check가 돌므로 여기서 받지 않는다.
+name: pr-event
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-event-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  signal:
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
+    steps:
+      - run: echo "pr-check를 다시 돈다"
