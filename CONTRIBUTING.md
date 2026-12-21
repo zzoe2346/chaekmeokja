@@ -50,7 +50,10 @@ test: 서재 첫 책 카드
 판정은 사람도 스킬도 아니고 CI의 `pr-check`(`.github/workflows/pr-check.yml`, `scripts/pr_check.py`)가 한다. 결과는 PR head 커밋의 상태 `pr-check`로 남는다.
 판정 보기: `gh pr checks <번호>`의 `pr-check` 줄. 자세한 줄(`FAIL`·`BLOCK`·`WAIT`)은 그 링크의 실행 요약에 있다.
 
-- `pr-check`는 `pull_request_target`과 `workflow_run`으로 늘 **main 쪽** 스크립트로 돈다. PR 코드를 체크아웃하거나 실행하지 않고 API로 메타데이터·diff·다른 CI 결과만 읽는다. 그래서 PR이 검사를 고쳐도 그 PR의 판정은 바뀌지 않는다.
+- `pr-check`는 `workflow_run`으로만 돌아서 늘 **main 쪽** 스크립트로 돈다. PR 코드를 체크아웃하거나 실행하지 않고 API로 메타데이터·diff·다른 CI 결과만 읽는다. 그래서 PR이 검사를 고쳐도 그 PR의 판정은 바뀌지 않는다.
+  - 언제 도나: server·ios·worker-ci가 끝날 때, 그리고 CI가 돌지 않는 이벤트(라벨 붙이고 떼기, 초안을 Ready로)를 받는 `pr-event`가 끝날 때. `pr-event`는 검사하지 않고 신호만 낸다.
+  - `pull_request_target`은 쓰지 않는다. GitHub이 공개 저장소에서 기본으로 막는다(2026-12-09부터 `startup_failure`).
+  - `pr-event.yml`이 없는 브랜치(그 전에 딴 브랜치)는 라벨을 바꿔도 다시 돌지 않는다. `main`을 받으면 된다.
 - 보는 것: PR 제목 `종류: 무엇을`(종류는 위 6개), 마이그레이션 규칙(있던 것 고치지 않음, 번호는 main보다 큼), 다른 CI가 초록, `block` 게이트.
 - 보지 않는 것: 커밋 순서(테스트 커밋이 먼저인지)와 PR 본문의 꼴. 테스트가 통과했는지는 다른 CI가 판정한다.
 - `block`: 사람이 꼭 봐야 하는 **변경의 종류**에만 건다. diff가 아래에 걸리면 `pr-check`가 PR에 `block` 라벨을 붙인다. 리뷰 에이전트도 붙일 수 있다. `block`이 있으면 사람이 `block-approved` 라벨을 붙일 때까지 실패다. 경로 목록의 단일 출처는 `scripts/pr_check.py` 맨 위다.
