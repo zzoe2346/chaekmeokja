@@ -22,6 +22,8 @@ import org.springframework.context.annotation.Configuration;
  * {@link OpenApiConfig}처럼 문서 테스트가 api-docs를 켤 때만 쓴다.
  */
 @Configuration(proxyBeanMethods = false)
+// swagger 모델이 제네릭 없는 Schema·Map<String, Schema>를 돌려줘 피할 수 없다
+@SuppressWarnings({"rawtypes", "unchecked"})
 @ConditionalOnProperty(name = "springdoc.api-docs.enabled", havingValue = "true")
 class OpenApiSecurityConfig {
 

@@ -68,9 +68,7 @@ final class My04EmbedRows {
 				SELECT j.highlight_id, j.status, j.image_id FROM processing_jobs j
 				JOIN highlights h ON h.id = j.highlight_id JOIN reading_sessions s ON s.id = h.session_id
 				WHERE s.public_id = ? AND j.job_type = 'embed_highlight'
-				""",
-                (rs, i) -> new Job(rs.getLong(1), rs.getString(2), (Long) rs.getObject(3, Long.class)),
-                sessionPublicId);
+				""", (rs, i) -> new Job(rs.getLong(1), rs.getString(2), rs.getObject(3, Long.class)), sessionPublicId);
     }
 
     /** 이 세션(se_…)의 {@code HighlightsConfirmed} 기록 줄(받는 쪽 가리지 않음) */
