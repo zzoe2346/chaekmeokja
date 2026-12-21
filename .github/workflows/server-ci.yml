@@ -63,6 +63,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v5
+      # 코드 모양(palantir-java-format). 다르면 ./gradlew spotlessApply로 고친다. 컴파일 경고는 test의 컴파일이 막는다(-Werror)
+      - run: ./gradlew spotlessCheck
       # Testcontainers는 러너의 Docker로 PostgreSQL(pgvector)을 띄운다
       - run: ./gradlew test
       # 테스트 결과(JUnit)를 남긴다. 실패한 테스트를 찾을 때 받아 본다
