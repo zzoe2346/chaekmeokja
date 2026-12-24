@@ -32,7 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 내 문장 만들기와 읽기. 다른 모듈에는 {@link Highlights}로 보인다. 목록·검색 API는 highlights 폴더가 더한다.
+ * 내 문장 만들기와 읽기. 다른 모듈에는 {@link Highlights}로 보인다. 목록·검색 API는 {@link HighlightQueryService}가 맡는다.
  */
 @Service
 public class HighlightService implements Highlights {

@@ -7,7 +7,6 @@ import com.chaekmeokja.book.Books;
 import com.chaekmeokja.book.OwnedBook;
 import com.chaekmeokja.common.config.PolicyProperties;
 import com.chaekmeokja.common.error.BusinessException;
-import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.highlight.Highlights;
 import com.chaekmeokja.highlight.RecentHighlight;
 import com.chaekmeokja.highlight.ReviewHighlight;
@@ -70,7 +69,7 @@ public class LibraryService {
      */
     @Transactional
     public Library find(String userPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         BookCounts counts = books.countByStatus(userId);
         var openSession = sessions.openSession(userId).orElse(null);
         List<BookSummary> reading = books.readingBooks(userId, policies.libraryReadingBooksLimit());
@@ -123,7 +122,7 @@ public class LibraryService {
      */
     @Transactional
     public BookDetail bookDetail(String userPublicId, String bookPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         return detail(userId, books.find(userId, bookPublicId));
     }
 
@@ -134,7 +133,7 @@ public class LibraryService {
      */
     @Transactional
     public BookDetail changeBook(String userPublicId, String bookPublicId, BookChange change) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         return detail(userId, books.change(userId, bookPublicId, change));
     }
 
@@ -178,13 +177,5 @@ public class LibraryService {
         Map<Long, Integer> counts = count.apply(ids.values());
         return ids.entrySet().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, e -> counts.getOrDefault(e.getValue(), 0)));
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 }

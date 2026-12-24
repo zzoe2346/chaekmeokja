@@ -72,7 +72,9 @@ src/main/java/com/chaekmeokja/
 ├── review/        되짚어 보기 조회·임시 저장·완료
 ├── highlight/     내 문장, 검색, 비슷한 문장
 ├── reminder/      오늘의 복습, 푸시 발송
-└── event/         클라이언트 이벤트 수집, 멱등성 키
+├── stats/         기록 탭의 달별 통계(표 없음)
+├── sample/        온보딩 예시 책
+└── event/         멱등성 키 장부
 ```
 
 각 기능 안은 `api`(Controller, 요청·응답 DTO) / `application`(Service, 유스케이스) / `domain`(Entity, Repository, 도메인 규칙) / `infra`(외부 연동)로 나눈다. 작은 기능은 억지로 나누지 않아도 된다.
@@ -86,7 +88,7 @@ src/main/java/com/chaekmeokja/
 - **자기 모듈 안에서는** JPA, Repository, 엔티티를 평소처럼 쓴다. 같은 모듈 안의 `@ManyToOne` 같은 연관관계도 괜찮다.
 - **다른 모듈은 그 모듈이 공개한 것만 쓴다.** 공개 서비스(인터페이스)와 결과 record(DTO), 이벤트. 다른 모듈의 Repository, 엔티티, `infra`를 가져다 쓰지 않는다. 공개할 타입은 **모듈 최상위 패키지**에 둔다(예: `com.chaekmeokja.highlight.HighlightQuery`, `com.chaekmeokja.review.ReviewCompleted`). 하위 패키지(`api`, `application`, `domain`, `infra`)는 모듈 내부다.
 - **모듈을 넘는 참조는 ID 값으로만** 둔다(`Long sessionId`). 모듈을 넘는 JPA 연관관계는 만들지 않는다.
-- **후속 처리는 이벤트로** 잇는다. 예: review가 "되짚어 보기 완료"를 발행하면 reminder(복습 일정)가 받아서 처리한다. review는 reminder를 모른다.
+- **후속 처리는 이벤트로** 잇는다. 예: photo가 "사진이 바뀜"(`PhotoReplaced`)을 발행하면 review가 받아 그 사진의 문장과 임시 저장을 지운다. photo는 review를 모른다.
 - `common`은 누구나 쓸 수 있고, `common`은 다른 모듈을 모른다. `common`만 열린 모듈(`@ApplicationModule(type = Type.OPEN)`)이라 하위 패키지까지 공개된다. 대신 `common`이 다른 기능 모듈을 참조하면 ArchUnit 규칙이 막는다.
 - 순환 참조를 만들지 않는다.
 
@@ -105,7 +107,7 @@ src/main/java/com/chaekmeokja/
 
 | 항목 | 규칙 |
 | --- | --- |
-| 인증 | `Authorization: Bearer <access token>`. 인증이 필요 없는 건 로그인·갱신·`GET /app-config`뿐 |
+| 인증 | `Authorization: Bearer <access token>`. 인증이 필요 없는 건 게스트 시작·로그인·갱신·`GET /app-config`뿐(컨트롤러의 `@PublicApi`) |
 | 성공 응답 | 리소스를 그대로 담는다(감싸는 `data` 없음). 목록은 `{ "items": [...], "nextCursor": "..." }` |
 | 에러 응답 | HTTP 상태 + `{ code, message, details }`. `message`는 화면에 바로 띄울 문장, 앱의 분기는 `code`로 |
 | 페이지네이션 | 커서 방식 `?cursor=&limit=`. 마지막 페이지면 `nextCursor: null`. `limit`이 숫자가 아니거나 범위 밖이면 `422 VALIDATION_FAILED`(맞추어 주지 않는다), 받은 적 없는 `cursor`는 `400 BAD_REQUEST`. 커서는 불투명 문자열이고 내부 bigint를 넣지 않는다(`common.pagination`) |

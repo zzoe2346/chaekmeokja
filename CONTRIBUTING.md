@@ -4,7 +4,7 @@
 
 ## 저장소
 
-- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `ops/`(운영), `docs/`(ADR·법률 문서)를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다(아래 "PR").
+- 한 저장소(모노레포)에 `server/`(Spring Boot), `worker/`(Python), `ios/`(SwiftUI), `ops/`(운영), `docs/`(ADR), `site/`(처리방침·약관·지원 페이지)를 둔다. 기능 하나가 서버·iOS·문서를 함께 바꾸면 한 PR로 묶는다(아래 "PR").
 - GitHub 공개 저장소다. 비밀 값과 개인 데이터가 들어가면 안 된다(아래 "하지 않는 것").
 
 ## 브랜치
@@ -40,7 +40,7 @@ test: 서재 첫 책 카드
 
 ## PR
 
-- 이슈 하나는 PR 하나(`/work`). 크면 이슈의 Agent notes대로 나누고, `Fixes SEO-<n>`은 마지막 PR 본문에만 적는다.
+- 이슈 하나는 PR 하나(`/work`). 크면 이슈의 Agent notes대로 나누고, `Fixes #<번호>`는 마지막 PR 본문에만 적는다.
 - 설명은 `.github/pull_request_template.md`를 채운다: Why, Testing, Risk and rollback, Not tested. 본문 틀은 사람이 읽으려고 두는 것이고 `pr-check`가 판정하지 않는다.
 - 머지는 **Squash merge**다. PR 제목은 위 "커밋 메시지" 꼴로 쓴다. 판정과 머지는 아래 "머지".
 - 작업 범위 밖의 모듈이 바뀌었으면 이유를 PR에 적는다.

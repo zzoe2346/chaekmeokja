@@ -3,7 +3,6 @@ package com.chaekmeokja.sample.application;
 import com.chaekmeokja.book.BookRef;
 import com.chaekmeokja.book.Books;
 import com.chaekmeokja.common.error.BusinessException;
-import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.photo.StagedPhoto;
@@ -89,10 +88,7 @@ public class SampleBookService {
 
     /** @throws BusinessException 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED */
     public SampleBookView create(String userPublicId) {
-        long userId = userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
+        long userId = userAccounts.requireId(userPublicId);
         Optional<SampleBookView> existing = tx.execute(status -> alive(userId));
         if (existing.isPresent()) {
             return existing.get();

@@ -36,10 +36,7 @@ public class SessionSummaryService {
      */
     @Transactional
     public SessionSummary summary(String userPublicId, String sessionPublicId) {
-        long userId = userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
+        long userId = userAccounts.requireId(userPublicId);
         ReviewedSession session = sessions.reviewed(userId, sessionPublicId);
         if (OPEN.equals(session.status())) {
             throw new BusinessException(ErrorCode.INVALID_STATE);

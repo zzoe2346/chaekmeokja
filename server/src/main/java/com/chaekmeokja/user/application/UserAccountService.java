@@ -85,6 +85,14 @@ class UserAccountService implements UserAccounts {
 
     @Override
     @Transactional(readOnly = true)
+    public long requireId(String publicId) {
+        return users.findActiveByPublicId(publicId)
+                .map(User::id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean isActive(String publicId) {
         return users.existsActiveByPublicId(publicId);
     }

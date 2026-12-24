@@ -17,6 +17,7 @@ flowchart LR
   Worker -->|"원본 읽기"| S3
   Worker -->|"핵심 문장 추천"| LLM["Claude API"]
   Worker -->|"문장 임베딩"| EMB["임베딩 API"]
+  API -->|"문장 AI 교정"| LLM
   API -->|"복습 푸시"| APNs["APNs"]
   APNs -.-> App
 ```
@@ -29,7 +30,8 @@ chaekmeokja/
 ├── worker/        Python 분석 워커 (OpenCV, LLM)
 ├── ios/           SwiftUI 앱
 ├── ops/           운영 Compose와 절차(ops/README.md)
-├── docs/          설계 결정(ADR)과 법률 문서
+├── docs/          설계 결정(ADR)
+├── site/          처리방침·약관·지원 페이지(정적 HTML)
 └── .claude/rules/ 폴더별 규칙 (에이전트와 사람이 같이 본다)
 ```
 
