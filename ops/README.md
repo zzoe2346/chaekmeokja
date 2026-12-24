@@ -221,6 +221,14 @@ DataGrip ─▶ 개발 Mac localhost:15432 ──ssh -L (Tailscale SSH)──▶
 - 결과에는 사용자 문장이 있다. 내보내거나 공유하지 않는다.
 - 내 tailnet 기기면 어디서나 같은 방법으로 닿는다. Tailscale이 없는 기기와 같은 와이파이의 다른 기기에서는 닿지 않는다.
 
+### 단계별 이탈 보기
+
+사용자가 시작부터 다시 오기까지 어느 단계에서 멈췄는지 사람 수로 본다. 조회문은 [`queries/funnel.sql`](queries/funnel.sql)이고, 단계의 뜻과 읽을 때 주의할 점은 파일 맨 위에 있다. 결과는 사람 수뿐이라 문장·이메일·ID가 나오지 않는다.
+
+1. 위 "쓸 때"대로 DataGrip을 붙인다.
+2. `ops/queries/funnel.sql`을 열어 통째로 돌린다.
+3. 기간이나 뺄 계정(본인, 시험 계정)을 바꾸려면 맨 위 `params`의 `since`, `excluded`만 고친다. 고친 값은 커밋하지 않는다.
+
 ## 네임서버를 Cloudflare로 (사람이 한다)
 
 `jeongseonghun.com`은 지금 가비아 네임서버다. 등록 업체는 가비아로 두고 네임서버만 바꾼다.
