@@ -50,6 +50,7 @@ iOS 화면만 바꾸는 일은 이 절을 건너뛴다(2의 "띄워서 확인").
 ## 4. PR
 
 - `gh pr create`, 제목 `종류: 무엇을`. ready로 연다. 이슈에서 왔으면 본문 첫 줄에 `Fixes #<번호>`.
+- iOS 화면의 모양이나 움직임이 바뀌면 초안으로 열고, `verify` 스킬 "PR에 전후 화면 달기"대로 댓글을 단 뒤 ready로 바꾼다.
 - 본문 틀은 `.github/pull_request_template.md`가 기준이다. 아래와 다르면 템플릿을 따른다.
 
 ```markdown
@@ -71,6 +72,7 @@ iOS 화면만 바꾸는 일은 이 절을 건너뛴다(2의 "띄워서 확인").
 ## 5. 끝
 
 - `pr-check` 결과를 본다(`gh pr checks`). 실패면 고쳐 push. `block`이 붙었으면 사람에게 "볼 것 3줄"(무엇을, 왜 block인지, 되돌리기)과 함께 `block-approved`가 필요하다고 말한다. 에이전트는 붙이지 않는다.
+- 머지되거나 닫히면 `pr-media/<PR 번호>`가 있으면 지운다(`git push origin --delete pr-media/<PR 번호>`).
 - 머지되면 `try/<짧은 이름>`이 있으면 지운다(`git push origin --delete try/<짧은 이름>`, 워크트리도).
 
 ## 하지 않는 것
