@@ -103,26 +103,22 @@ private struct BookDetailContent: View {
             .fullScreenCover(item: $model.summaryTarget) { target in
                 SummaryRevisitView(sessionId: target.id) { model.closeSummary() }
             }
-            .alert(model.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
-                Button(String(localized: .bookDetailCancel), role: .cancel) { model.cancelDelete() }
-                Button(String(localized: .bookDetailDeleteConfirm), role: .destructive) {
-                    Task { await model.confirmDelete() }
-                }
-            } message: {
-                Text(model.deleteConfirmMessage)
-            }
-            .alert(
-                model.openSessionAlert?.title ?? "",
-                isPresented: Binding(
-                    get: { model.openSessionAlert != nil },
-                    set: { if !$0 { model.dismissAlert() } }
-                ),
-                presenting: model.openSessionAlert
-            ) { _ in
-                Button(String(localized: .bookDetailDismiss)) { model.dismissAlert() }
-            } message: { alert in
-                Text(alert.message)
-            }
+            .dsAlert(
+                model.deleteConfirmTitle, isPresented: model.isDeleteConfirmPresented,
+                message: model.deleteConfirmMessage,
+                onDismiss: { model.cancelDelete() },
+                buttons: [
+                    .cancel(String(localized: .bookDetailCancel)),
+                    .destructive(String(localized: .bookDetailDeleteConfirm)) { _ in await model.confirmDelete() },
+                ]
+            )
+            .dsAlert(
+                item: model.openSessionAlert,
+                title: { $0.title },
+                message: { $0.message },
+                onDismiss: { model.dismissAlert() },
+                buttons: [.cancel(String(localized: .bookDetailDismiss))]
+            )
             #if DEBUG
                 .screenFailingAction(when: model.phase == .loaded) { await model.confirmDelete() }
             #endif
@@ -153,7 +149,8 @@ private struct BookDetailContent: View {
         case .failed:
             LoadFailedState(title: model.failureMessage ?? "") { Task { await model.retry() } }
         case .loaded:
-            loaded
+            // 지우기·상태 바꾸기 실패는 알림창이 아니라 내용 맨 위 한 줄.
+            DSErrorHost(model.deleteError ?? model.statusError) { loaded(error: $0) }
                 // 시작 실패 줄이 생기면 바가 늘어나며 바뀐다.
                 .dsBottomBar(animating: model.startReadingError) { startReadingBar }
         }
@@ -161,31 +158,26 @@ private struct BookDetailContent: View {
 
     /// 아래 버튼 자리(`DSBottomBar`) 안의 것. 서재 `LibraryView.startReadingBar`와 같은 떠 있는 버튼(LIB-07, 개선 시안 1-A).
     /// 여백과 간격은 바가 정한다.
-    @ViewBuilder
     private var startReadingBar: some View {
-        if let error = model.startReadingError {
-            DSInlineError(error, alignment: .center)
+        DSErrorHost(model.startReadingError, alignment: .center) { error in
+            error
+            Button {
+                Task { await model.startReading() }
+            } label: {
+                Label(model.startReadingTitle, systemImage: "book.fill")
+                    .padding(.horizontal, DSSpacing.s2)
+            }
+            .dsGlass(prominent: true)
+            // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음).
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .disabled(!model.canStartReading)
         }
-        Button {
-            Task { await model.startReading() }
-        } label: {
-            Label(model.startReadingTitle, systemImage: "book.fill")
-                .padding(.horizontal, DSSpacing.s2)
-        }
-        .dsGlass(prominent: true)
-        // 가장 큰 글자에서 떠 있는 버튼이 본문을 많이 가리지 않게 상한을 둔다(서재와 같음).
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .disabled(!model.canStartReading)
     }
 
-    private var loaded: some View {
+    private func loaded(error: DSInlineError?) -> some View {
         List {
-            // 지우기·상태 바꾸기 실패는 알림창이 아니라 내용 맨 위 한 줄.
-            if let error = model.deleteError ?? model.statusError {
-                DSInlineError(error)
-                    .listRowBackground(Color.clear)
-                    .transition(DSTransition.fade)
-            }
+            error
+                .listRowBackground(Color.clear)
             header
                 .listRowBackground(Color.clear)
                 // 책 색 머리는 아래 섹션 카드와 같은 너비.
@@ -303,7 +295,7 @@ private struct BookDetailContent: View {
 
     /// 문장 칸만 실패하면 그 칸 자리에 한 줄.
     private var highlightsFailureText: some View {
-        DSInlineError(String(localized: .bookDetailHighlightsFailed))
+        DSErrorHost(String(localized: .bookDetailHighlightsFailed)) { $0 }
     }
 
     /// 본문 동작은 캡슐. 아래 떠 있는 주 버튼이 있어 옅은 캡슐.

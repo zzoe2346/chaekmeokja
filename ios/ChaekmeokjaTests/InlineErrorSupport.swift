@@ -52,9 +52,9 @@ final class InlineErrorBooksAPI: BooksAPI, Sendable {
 enum InlineErrorSource {
     static let features = "Chaekmeokja/Features/"
 
-    /// `.alert(` 호출마다 괄호 안 인자(제목, `isPresented` 등).
+    /// `.dsAlert(` 호출마다 괄호 안 인자(제목, `isPresented` 등).
     static func alertArguments(in source: String) -> [String] {
-        arguments(of: ".alert(", in: source)
+        arguments(of: ".dsAlert(", in: source)
     }
 
     /// `call`(예: `.dsToast(`)마다 괄호 안 인자.

@@ -45,17 +45,15 @@ struct ReviewView: View {
                                 .accessibilityLabel(String(localized: .reviewClose))
                                 .disabled(model.isSaving || model.isCompleting)
                                 // 스캔의 "남기고 닫을까요?"는 누른 ✕에서 펼쳐진다(다른 확인창과 같다).
-                                .confirmationDialog(
+                                .dsCloseConfirm(
                                     String(localized: .reviewScanCloseTitle), isPresented: $model.showsScanCloseConfirm,
-                                    titleVisibility: .visible
-                                ) {
-                                    Button(String(localized: .reviewScanCloseConfirm)) {
-                                        Task { await model.confirmScanClose() }
-                                    }
-                                    Button(String(localized: .reviewScanCloseKeep), role: .cancel) {}
-                                } message: {
-                                    Text(.reviewScanCloseMessage)
-                                }
+                                    message: String(localized: .reviewScanCloseMessage),
+                                    buttons: [
+                                        .plain(String(localized: .reviewScanCloseConfirm)) { _ in
+                                            await model.confirmScanClose()
+                                        },
+                                        .cancel(String(localized: .reviewScanCloseKeep)),
+                                    ])
                         }
                     }
                 }
@@ -439,15 +437,15 @@ struct ReviewView: View {
     private var recommendSlot: some View {
         switch model.recommendSlot {
         case .button:
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Button {
-                    Task { await model.requestRecommendation() }
-                } label: {
-                    Label(String(localized: .reviewRecommendButton), systemImage: "sparkles")
-                }
-                .dsCapsule()
-                if let error = model.recommendError {
-                    DSInlineError(error)
+            DSErrorHost(model.recommendError) { error in
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Button {
+                        Task { await model.requestRecommendation() }
+                    } label: {
+                        Label(String(localized: .reviewRecommendButton), systemImage: "sparkles")
+                    }
+                    .dsCapsule()
+                    error
                 }
             }
             .transition(DSTransition.fade)
@@ -510,19 +508,15 @@ struct ReviewView: View {
                     onToggle: nil)
             }
             .buttonStyle(.plain)
-            .alert(
-                String(localized: .reviewDeleteManualConfirm),
-                isPresented: Binding(
-                    get: { removingManualIndex == offset }, set: { if !$0 { removingManualIndex = nil } })
-            ) {
-                Button(String(localized: .reviewCancel), role: .cancel) { removingManualIndex = nil }
-                Button(String(localized: .reviewDelete), role: .destructive) {
-                    model.removeManualText(at: offset)
-                    removingManualIndex = nil
-                }
-            } message: {
-                Text(.reviewDeletePhotoBody)
-            }
+            .dsAlert(
+                String(localized: .reviewDeleteManualConfirm), isPresented: removingManualIndex == offset,
+                message: String(localized: .reviewDeletePhotoBody),
+                onDismiss: { removingManualIndex = nil },
+                buttons: [
+                    .cancel(String(localized: .reviewCancel)),
+                    .destructive(String(localized: .reviewDelete)) { _ in model.removeManualText(at: offset) },
+                ]
+            )
             .accessibilityAddTraits(.isSelected)
             .accessibilityHint(String(localized: .reviewManualRowHint))
             .accessibilityAction(named: Text(.reviewDelete)) { removingManualIndex = offset }
@@ -670,10 +664,8 @@ struct ReviewView: View {
     }
 
     private var bottom: some View {
-        Group {
-            if let message = model.message {
-                DSInlineError(message, alignment: .center)
-            }
+        DSErrorHost(model.message, alignment: .center) { error in
+            error
             // ✕ 저장이 실패했을 때. 어느 막대에서든 보인다.
             if model.showsCloseWithoutSaving {
                 Button(String(localized: .reviewCloseWithoutSaving)) { model.closeWithoutSaving() }
@@ -922,12 +914,11 @@ private struct ReviewOriginalViewer: View {
         }
     }
 
-    @ViewBuilder
     private var pageBar: some View {
-        if let error = model.pageSaveError {
-            DSInlineError(error, alignment: .center)
+        DSErrorHost(model.pageSaveError, alignment: .center) { error in
+            error
+            pageField
         }
-        pageField
     }
 
     private var pageField: some View {
@@ -1008,10 +999,12 @@ private struct ManualInputSheet: View {
                     Button(String(localized: .reviewCancel)) {
                         if isDirty { isConfirmingDiscard = true } else { onDone() }
                     }
-                    .confirmationDialog(String(localized: .reviewDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .reviewDiscardConfirm), role: .destructive, action: onDone)
-                        Button(String(localized: .reviewKeepEditing), role: .cancel) {}
-                    }
+                    .dsCloseConfirm(
+                        String(localized: .reviewDiscardTitle), isPresented: $isConfirmingDiscard,
+                        buttons: [
+                            .destructive(String(localized: .reviewDiscardConfirm)) { _ in onDone() },
+                            .cancel(String(localized: .reviewKeepEditing)),
+                        ])
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: .reviewSave), role: .confirm) {
@@ -1027,15 +1020,17 @@ private struct ManualInputSheet: View {
                 if let editingIndex {
                     ToolbarItem(placement: .bottomBar) {
                         Button(String(localized: .reviewDeleteManual), role: .destructive) { isConfirmingDelete = true }
-                            .alert(String(localized: .reviewDeleteManualConfirm), isPresented: $isConfirmingDelete) {
-                                Button(String(localized: .reviewCancel), role: .cancel) {}
-                                Button(String(localized: .reviewDelete), role: .destructive) {
-                                    model.removeManualText(at: editingIndex)
-                                    onDone()
-                                }
-                            } message: {
-                                Text(.reviewDeletePhotoBody)
-                            }
+                            .dsAlert(
+                                String(localized: .reviewDeleteManualConfirm), isPresented: isConfirmingDelete,
+                                message: String(localized: .reviewDeletePhotoBody),
+                                onDismiss: { isConfirmingDelete = false },
+                                buttons: [
+                                    .cancel(String(localized: .reviewCancel)),
+                                    .destructive(String(localized: .reviewDelete)) { _ in
+                                        model.removeManualText(at: editingIndex)
+                                        onDone()
+                                    },
+                                ])
                     }
                 }
             }

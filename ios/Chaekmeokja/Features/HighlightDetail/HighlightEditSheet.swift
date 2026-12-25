@@ -39,12 +39,14 @@ struct HighlightEditSheet: View {
                         if isDirty { isConfirmingDiscard = true } else { model.isEditSheetPresented = false }
                     }
                     .disabled(model.isSavingEdit)
-                    .confirmationDialog(String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .highlightDiscardConfirm), role: .destructive) {
-                            model.isEditSheetPresented = false
-                        }
-                        Button(String(localized: .highlightEditKeepEditing), role: .cancel) {}
-                    }
+                    .dsCloseConfirm(
+                        String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard,
+                        buttons: [
+                            .destructive(String(localized: .highlightDiscardConfirm)) { _ in
+                                model.isEditSheetPresented = false
+                            },
+                            .cancel(String(localized: .highlightEditKeepEditing)),
+                        ])
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: .highlightSave), role: .confirm) { Task { await model.saveEdit() } }
@@ -67,13 +69,13 @@ struct HighlightEditSheet: View {
         } header: {
             Text(.highlightPagePlaceholder)
         } footer: {
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                // 쪽수만 저장하지 못했으면(409 등) 줄 바로 아래.
-                if let error = model.pageError {
-                    DSInlineError(error)
+            // 쪽수만 저장하지 못했으면(409 등) 줄 바로 아래.
+            DSErrorHost(model.pageError) { error in
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    error
+                    Text(model.pageHints.joined(separator: ". "))
+                        .dsTextStyle(.note)
                 }
-                Text(model.pageHints.joined(separator: ". "))
-                    .dsTextStyle(.note)
             }
         }
     }

@@ -120,6 +120,10 @@ struct FinishShareSheet: View {
     }
 
     private var bottom: some View {
+        DSErrorHost(model.notice, alignment: .center) { bottom(error: $0) }
+    }
+
+    private func bottom(error: DSInlineError?) -> some View {
         VStack(spacing: DSSpacing.s2) {
             if let progress = model.progress {
                 ProgressView(value: progress)
@@ -127,8 +131,8 @@ struct FinishShareSheet: View {
                 Text(.finishShareSheetMaking)
                     .dsTextStyle(.note)
                     .foregroundStyle(DSColor.inkSecondary)
-            } else if let notice = model.notice {
-                DSInlineError(notice, alignment: .center)
+            } else {
+                error
             }
             Button {
                 Task { await model.share() }

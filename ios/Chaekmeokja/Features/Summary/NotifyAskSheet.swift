@@ -73,14 +73,14 @@ struct NotifyAskBar: View {
     let model: SummaryModel
 
     var body: some View {
-        if let error = model.notifyError {
-            DSInlineError(error, alignment: .center)
+        DSErrorHost(model.notifyError, alignment: .center) { error in
+            error
+            Button(String(localized: .summaryNotifyAccept)) { Task { await model.acceptNotify() } }
+                .dsPrimary(fullWidth: true)
+                .disabled(model.isNotifySaving)
+            Button(String(localized: .summaryNotifyDecline)) { Task { await model.declineNotify() } }
+                .dsText()
+                .disabled(model.isNotifySaving)
         }
-        Button(String(localized: .summaryNotifyAccept)) { Task { await model.acceptNotify() } }
-            .dsPrimary(fullWidth: true)
-            .disabled(model.isNotifySaving)
-        Button(String(localized: .summaryNotifyDecline)) { Task { await model.declineNotify() } }
-            .dsText()
-            .disabled(model.isNotifySaving)
     }
 }
