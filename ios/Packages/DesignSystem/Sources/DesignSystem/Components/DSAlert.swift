@@ -68,7 +68,8 @@ extension View {
         buttons: [DSAlertButton<Void>]
     ) -> some View {
         dsAlert(
-            item: isPresented ? () : nil, title: { _ in title }, message: { _ in message }, onDismiss: onDismiss, buttons: buttons)
+            item: isPresented ? () : nil, title: { _ in title }, message: { _ in message }, onDismiss: onDismiss,
+            buttons: buttons)
     }
 
     /// 누른 버튼에서 펼쳐지는 확인 창. 쓰던 것을 버리고 시트를 닫을 때 쓴다. 화면에서 `.confirmationDialog(`를 직접 쓰지 않는다.
