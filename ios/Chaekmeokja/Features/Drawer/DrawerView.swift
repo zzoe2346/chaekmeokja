@@ -80,9 +80,17 @@ struct DrawerView: View {
                     .buttonStyle(.plain)
                     // `role: .destructive`를 붙이지 않는다. 붙이면 묻기도 전에 목록이 줄을 지웠다가 되돌려 화면이 튄다.
                     .swipeActions(allowsFullSwipe: false) {
-                        Button(String(localized: .drawerDiscard), systemImage: "trash") {
+                        Button {
                             model.askDiscard(item)
+                        } label: {
+                            Label {
+                                Text(.drawerDiscard)
+                            } icon: {
+                                Self.discardIcon
+                            }
                         }
+                        // 그림을 직접 넘기면 다크에서 심볼 이름("휴지통")으로 읽혀서 이름을 붙인다.
+                        .accessibilityLabel(String(localized: .drawerDiscard))
                         .tint(DSColor.warning)
                     }
                 }
@@ -94,6 +102,12 @@ struct DrawerView: View {
         }
         .dsListBackground()
         .refreshable { await model.load() }
+    }
+
+    /// 밀기 버튼은 `foregroundStyle`을 무시하고 아이콘을 늘 희게 칠한다. 다크의 밝은 `warning` 위에서도 보이게 색을 입힌 그림을 넘긴다.
+    private static var discardIcon: Image {
+        let symbol = UIImage(systemName: "trash") ?? UIImage()
+        return Image(uiImage: symbol.withTintColor(UIColor(DSColor.onBrand), renderingMode: .alwaysOriginal))
     }
 
     private func row(_ item: DrawerItem) -> some View {
