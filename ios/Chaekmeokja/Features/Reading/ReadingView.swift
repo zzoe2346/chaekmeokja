@@ -67,17 +67,15 @@ struct ReadingView: View {
                 .disabled(model.session == nil || model.isEnding || model.isCancelling)
             }
         }
-        .alert(
-            String(localized: .readingCancelConfirmTitle),
-            isPresented: Binding(get: { model.showsCancelConfirm }, set: { if !$0 { model.keepReading() } })
-        ) {
-            Button(String(localized: .readingCancelAndDelete), role: .destructive) {
-                Task { await model.confirmCancel() }
-            }
-            Button(String(localized: .readingKeepReading), role: .cancel) { model.keepReading() }
-        } message: {
-            Text(model.cancelConfirmMessage)
-        }
+        .dsAlert(
+            String(localized: .readingCancelConfirmTitle), isPresented: model.showsCancelConfirm,
+            message: model.cancelConfirmMessage,
+            onDismiss: { model.keepReading() },
+            buttons: [
+                .destructive(String(localized: .readingCancelAndDelete)) { _ in await model.confirmCancel() },
+                .cancel(String(localized: .readingKeepReading)),
+            ]
+        )
         .task { await model.onAppear() }
         .task { await model.watchUploads() }
         #if DEBUG
@@ -88,31 +86,33 @@ struct ReadingView: View {
         ) { presentation in
             CaptureView(model: presentation.model)
         }
-        .alert(
-            model.photoLimitText,
-            isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
-        ) {
-            Button(String(localized: .readingClose), role: .cancel) { model.dismissPhotoLimit() }
-            Button(String(localized: .readingEndReading)) {
-                model.dismissPhotoLimit()
-                Task { await model.endReading() }
-            }
-        }
+        .dsAlert(
+            model.photoLimitText, isPresented: model.showsPhotoLimit,
+            onDismiss: { model.dismissPhotoLimit() },
+            buttons: [
+                .cancel(String(localized: .readingClose)),
+                .plain(String(localized: .readingEndReading)) { _ in await model.endReading() },
+            ]
+        )
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.sceneBecameActive() } }
         }
     }
 
     /// 아래 버튼 자리: 오류 문구, 찍기, 독서 끝.
-    @ViewBuilder
     private var bottom: some View {
-        if let message = model.message {
-            DSInlineError(message, alignment: .center)
+        DSErrorHost(model.message, alignment: .center) { error in
+            // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄. 다음 동작(찍기, 다시 취소)이 지운다.
+            DSErrorHost(model.cancelErrorMessage, alignment: .center) { cancelError in
+                bottom(error: error, cancelError: cancelError)
+            }
         }
-        // 독서 취소 실패는 알림창이 아니라 아래 막대 위 한 줄. 다음 동작(찍기, 다시 취소)이 지운다.
-        if let cancelError = model.cancelErrorMessage {
-            DSInlineError(cancelError, alignment: .center)
-        }
+    }
+
+    @ViewBuilder
+    private func bottom(error: DSInlineError?, cancelError: DSInlineError?) -> some View {
+        error
+        cancelError
         Button(action: {
             model.dismissCancelError()
             model.openCamera()

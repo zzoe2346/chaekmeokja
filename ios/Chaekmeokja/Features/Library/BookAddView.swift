@@ -24,6 +24,10 @@ struct BookAddView: View {
     }
 
     private var form: some View {
+        DSErrorHost(model.message) { form(error: $0) }
+    }
+
+    private func form(error: DSInlineError?) -> some View {
         Form {
             Section {
                 HStack(spacing: DSSpacing.s3) {
@@ -87,10 +91,8 @@ struct BookAddView: View {
                     .dsCapsule(.filled)
                     .frame(maxWidth: .infinity)
                 }
-            } else if let message = model.message {
-                Section {
-                    DSInlineError(message)
-                }
+            } else if let error {
+                Section { error }
             }
             Section(String(localized: .libraryAddAuthorHeader)) {
                 TextField(String(localized: .libraryAddAuthorPlaceholder), text: $model.author)
@@ -98,12 +100,11 @@ struct BookAddView: View {
             }
         }
         .dsListBackground()
-        // 검색 결과, 같은 책 줄, 오류, 고른 표지가 튀지 않고 흐려지며 바뀐다.
+        // 검색 결과, 같은 책 줄, 고른 표지가 튀지 않고 흐려지며 바뀐다.
         .dsAnimation(value: model.bookSearch?.results.map(\.id))
         .dsAnimation(value: model.bookSearch?.isEmpty)
         .dsAnimation(value: model.picked?.id)
         .dsAnimation(value: model.duplicateBookId)
-        .dsAnimation(value: model.message)
         .navigationTitle(String(localized: .libraryBookAddTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -114,12 +115,12 @@ struct BookAddView: View {
                     Button(String(localized: .libraryBookAddCancel)) {
                         if model.isDirty { isConfirmingDiscard = true } else { dismiss() }
                     }
-                    .confirmationDialog(
-                        String(localized: .libraryBookAddDiscardTitle), isPresented: $isConfirmingDiscard
-                    ) {
-                        Button(String(localized: .libraryAddDiscard), role: .destructive) { dismiss() }
-                        Button(String(localized: .libraryAddKeepWriting), role: .cancel) {}
-                    }
+                    .dsCloseConfirm(
+                        String(localized: .libraryBookAddDiscardTitle), isPresented: $isConfirmingDiscard,
+                        buttons: [
+                            .destructive(String(localized: .libraryAddDiscard)) { _ in dismiss() },
+                            .cancel(String(localized: .libraryAddKeepWriting)),
+                        ])
                 }
             }
         }

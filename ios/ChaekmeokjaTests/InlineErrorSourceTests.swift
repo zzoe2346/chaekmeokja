@@ -7,7 +7,7 @@ import Testing
 struct InlineErrorSourceTests {
     private typealias Source = InlineErrorSource
 
-    /// 남아도 되는 알림창: 파일(`Features/` 기준)과 그 `.alert(` 인자에 든 글자.
+    /// 남아도 되는 알림창: 파일(`Features/` 기준)과 그 `.dsAlert(` 인자에 든 글자.
     private struct AllowedAlert {
         let file: String
         let token: String
@@ -33,13 +33,12 @@ struct InlineErrorSourceTests {
         AllowedAlert(file: "Agreement/AgreementView.swift", token: "agreementUploadingTitle", mustRemain: true),
         AllowedAlert(file: "BookDetail/BookDetailView.swift", token: "openSessionAlert", mustRemain: true),
         AllowedAlert(file: "Settings/SettingsView.swift", token: "settingsContactNoMailTitle", mustRemain: true),
-        // 예외: DEBUG 개발용 로그인, 쪽수 입력(고치기 시트로 옮기면 없어진다)
-        AllowedAlert(file: "SignIn/SignInView.swift", token: "\"개발용 로그인\"", mustRemain: true),
+        // 예외: 쪽수 입력(고치기 시트로 옮기면 없어진다). 직접 쓴 알림창은 `SharedDialogSourceTests`가 막는다.
         AllowedAlert(
             file: "HighlightDetail/HighlightDetailView.swift", token: "highlightPageAlertTitle", mustRemain: false),
     ]
 
-    /// `Features/` 아래 파일마다 `.alert(` 인자들.
+    /// `Features/` 아래 파일마다 `.dsAlert(` 인자들.
     private static func featureAlerts() throws -> [(file: String, arguments: String)] {
         try MovedCopy.swiftFiles(in: "Chaekmeokja/Features").flatMap { path in
             let file = String(path.dropFirst(Source.features.count))
@@ -77,7 +76,7 @@ struct InlineErrorSourceTests {
     // MARK: V10 남는 알림창
 
     @Test(
-        "SEO-230 V10 Features의 .alert( 마다 → 확인·막힘 안내 허용 목록에 듦, cancelErrorMessage·deleteError·pageError·editor.error 알림창 0개. 대조군: 허용 목록의 확인·막힘 안내 알림창은 모두 1개 이상 남음"
+        "SEO-230 V10 Features의 .dsAlert( 마다 → 확인·막힘 안내 허용 목록에 듦, cancelErrorMessage·deleteError·pageError·editor.error 알림창 0개. 대조군: 허용 목록의 확인·막힘 안내 알림창은 모두 1개 이상 남음"
     )
     func onlyConfirmAndBlockedAlertsRemain() throws {
         let alerts = try Self.featureAlerts()

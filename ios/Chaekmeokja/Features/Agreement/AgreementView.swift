@@ -31,21 +31,22 @@ struct AgreementView: View {
                     }
                 }
         }
-        .alert(
-            String(localized: .agreementUploadingTitle),
-            isPresented: Binding(
-                get: { model.logoutBlockedCount != nil },
-                set: { if !$0 { model.dismissLogoutBlocked() } }
-            )
-        ) {
-            Button(String(localized: .agreementDismiss)) { model.dismissLogoutBlocked() }
-        } message: {
-            Text(model.logoutBlockedMessage)
-        }
+        // 문구를 대상으로 넘겨 창이 닫히는 동안 "0장"으로 바뀌지 않는다.
+        .dsAlert(
+            item: model.logoutBlockedCount == nil ? nil : model.logoutBlockedMessage,
+            title: { _ in String(localized: .agreementUploadingTitle) },
+            message: { $0 },
+            onDismiss: { model.dismissLogoutBlocked() },
+            buttons: [.cancel(String(localized: .agreementDismiss))]
+        )
     }
 
     /// 본문. 위 "취소" 막대 아래에 놓인다.
     private var content: some View {
+        DSErrorHost(model.errorMessage, alignment: .center) { content(error: $0) }
+    }
+
+    private func content(error: DSInlineError?) -> some View {
         VStack(spacing: DSSpacing.s2) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.s2) {
@@ -89,9 +90,7 @@ struct AgreementView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            if let message = model.errorMessage {
-                DSInlineError(message, alignment: .center)
-            }
+            error
             if model.mode == .beforeCapture {
                 appleButton
             } else {

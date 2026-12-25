@@ -22,12 +22,12 @@ struct SentenceNoteSheet: View {
                             if model.hasChanges { isConfirmingDiscard = true } else { dismiss() }
                         }
                         .disabled(model.isSaving)
-                        .confirmationDialog(
-                            String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard
-                        ) {
-                            Button(String(localized: .highlightDiscardConfirm), role: .destructive) { dismiss() }
-                            Button(String(localized: .highlightEditKeepEditing), role: .cancel) {}
-                        }
+                        .dsCloseConfirm(
+                            String(localized: .highlightDiscardTitle), isPresented: $isConfirmingDiscard,
+                            buttons: [
+                                .destructive(String(localized: .highlightDiscardConfirm)) { _ in dismiss() },
+                                .cancel(String(localized: .highlightEditKeepEditing)),
+                            ])
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(String(localized: .highlightSave), role: .confirm) {

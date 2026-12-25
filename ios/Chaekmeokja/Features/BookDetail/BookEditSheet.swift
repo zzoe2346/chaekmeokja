@@ -87,12 +87,12 @@ struct BookEditSheet: View {
                         if isDirty { isConfirmingDiscard = true } else { model.cancelEditing() }
                     }
                     .disabled(model.isSaving)
-                    .confirmationDialog(String(localized: .bookDetailDiscardTitle), isPresented: $isConfirmingDiscard) {
-                        Button(String(localized: .bookDetailDiscardConfirm), role: .destructive) {
-                            model.cancelEditing()
-                        }
-                        Button(String(localized: .bookDetailEditKeepEditing), role: .cancel) {}
-                    }
+                    .dsCloseConfirm(
+                        String(localized: .bookDetailDiscardTitle), isPresented: $isConfirmingDiscard,
+                        buttons: [
+                            .destructive(String(localized: .bookDetailDiscardConfirm)) { _ in model.cancelEditing() },
+                            .cancel(String(localized: .bookDetailEditKeepEditing)),
+                        ])
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: .bookDetailEditSave), role: .confirm) { Task { await model.saveEdit() } }
