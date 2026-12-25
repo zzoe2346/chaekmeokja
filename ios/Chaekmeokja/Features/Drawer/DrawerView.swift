@@ -31,15 +31,16 @@ struct DrawerView: View {
                 BookPickerSheet(model: bookPicker)
             }
         }
-        .confirmationDialog(
+        // 버릴 묶음을 `presenting`으로 넘긴다. 알림창이 닫히며 `discardTarget`이 비어도 버튼과 문구는 그 묶음을 쓴다.
+        .alert(
             String(localized: .drawerDiscardTitle),
             isPresented: Binding(get: { model.discardTarget != nil }, set: { if !$0 { model.discardTarget = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: .drawerDiscard), role: .destructive) { Task { await model.discard() } }
-            Button(String(localized: .drawerCancel), role: .cancel) { model.discardTarget = nil }
-        } message: {
-            Text(.drawerDiscardMessage(model.discardTarget?.photoCount ?? 0))
+            presenting: model.discardTarget
+        ) { item in
+            Button(String(localized: .drawerCancel), role: .cancel) {}
+            Button(String(localized: .drawerDiscard), role: .destructive) { Task { await model.discard(item) } }
+        } message: { item in
+            Text(.drawerDiscardMessage(item.photoCount))
         }
     }
 
@@ -77,10 +78,12 @@ struct DrawerView: View {
                         row(item)
                     }
                     .buttonStyle(.plain)
-                    .swipeActions {
-                        Button(String(localized: .drawerDiscard), systemImage: "trash", role: .destructive) {
+                    // `role: .destructive`를 붙이지 않는다. 붙이면 묻기도 전에 목록이 줄을 지웠다가 되돌려 화면이 튄다.
+                    .swipeActions(allowsFullSwipe: false) {
+                        Button(String(localized: .drawerDiscard), systemImage: "trash") {
                             model.askDiscard(item)
                         }
+                        .tint(DSColor.warning)
                     }
                 }
             } footer: {

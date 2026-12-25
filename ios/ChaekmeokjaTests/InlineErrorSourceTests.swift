@@ -25,6 +25,7 @@ struct InlineErrorSourceTests {
         AllowedAlert(
             file: "AccountDelete/DeleteReasonView.swift", token: "accountDeleteConfirmTitle", mustRemain: true),
         AllowedAlert(file: "Review/ReviewView.swift", token: "reviewDeleteManualConfirm", mustRemain: true),
+        AllowedAlert(file: "Drawer/DrawerView.swift", token: "drawerDiscardTitle", mustRemain: true),
         // 막힘 안내
         AllowedAlert(file: "Reading/ReadingView.swift", token: "photoLimitText", mustRemain: true),
         AllowedAlert(file: "Capture/CaptureView.swift", token: "photoLimitText", mustRemain: true),
