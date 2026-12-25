@@ -156,6 +156,7 @@ paths:
 ## 띄워 보기
 
 - 화면을 바꿨으면 `verify` 스킬(`.claude/skills/verify/SKILL.md`)로 시뮬레이터에 띄워 스크린샷을 보인다. `-screen`, `-state`, 카탈로그, 갤러리 명령이 거기 있다.
+- 화면의 모양이나 움직임을 바꾼 PR에는 전후 화면을 댓글로 단다(`verify` 스킬 "PR에 전후 화면 달기").
 - 실기기 개발 앱은 `/device`.
 - 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다. `ScreenCatalog.entries`에도 `.standard` 줄 하나를 더한다(`verify` 스킬 "상태와 카탈로그").
 - 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.
