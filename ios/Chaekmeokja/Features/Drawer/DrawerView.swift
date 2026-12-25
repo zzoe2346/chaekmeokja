@@ -31,16 +31,15 @@ struct DrawerView: View {
                 BookPickerSheet(model: bookPicker)
             }
         }
-        .confirmationDialog(
-            String(localized: .drawerDiscardTitle),
-            isPresented: Binding(get: { model.discardTarget != nil }, set: { if !$0 { model.discardTarget = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: .drawerDiscard), role: .destructive) { Task { await model.discard() } }
-            Button(String(localized: .drawerCancel), role: .cancel) { model.discardTarget = nil }
-        } message: {
-            Text(.drawerDiscardMessage(model.discardTarget?.photoCount ?? 0))
-        }
+        .dsAlert(
+            item: model.discardTarget,
+            title: { _ in String(localized: .drawerDiscardTitle) },
+            message: { String(localized: .drawerDiscardMessage($0.photoCount)) },
+            onDismiss: { model.discardTarget = nil },
+            buttons: [
+                .cancel(String(localized: .drawerCancel)),
+                .destructive(String(localized: .drawerDiscard)) { await model.discard($0) },
+            ])
     }
 
     @ViewBuilder
@@ -59,16 +58,14 @@ struct DrawerView: View {
                 }
                 .refreshable { await model.load() }
             } else {
-                list
+                DSErrorHost(model.message) { list(error: $0) }
             }
         }
     }
 
-    private var list: some View {
+    private func list(error: DSInlineError?) -> some View {
         List {
-            if let message = model.message {
-                DSInlineError(message)
-            }
+            error
             Section {
                 ForEach(model.items) { item in
                     Button {
@@ -77,10 +74,20 @@ struct DrawerView: View {
                         row(item)
                     }
                     .buttonStyle(.plain)
-                    .swipeActions {
-                        Button(String(localized: .drawerDiscard), systemImage: "trash", role: .destructive) {
+                    // `role: .destructive`를 붙이지 않는다. 붙이면 묻기도 전에 목록이 줄을 지웠다가 되돌려 화면이 튄다.
+                    .swipeActions(allowsFullSwipe: false) {
+                        Button {
                             model.askDiscard(item)
+                        } label: {
+                            Label {
+                                Text(.drawerDiscard)
+                            } icon: {
+                                Self.discardIcon
+                            }
                         }
+                        // 그림을 직접 넘기면 다크에서 심볼 이름("휴지통")으로 읽혀서 이름을 붙인다.
+                        .accessibilityLabel(String(localized: .drawerDiscard))
+                        .tint(DSColor.warning)
                     }
                 }
             } footer: {
@@ -91,6 +98,12 @@ struct DrawerView: View {
         }
         .dsListBackground()
         .refreshable { await model.load() }
+    }
+
+    /// 밀기 버튼은 `foregroundStyle`을 무시하고 아이콘을 늘 희게 칠한다. 다크의 밝은 `warning` 위에서도 보이게 색을 입힌 그림을 넘긴다.
+    private static var discardIcon: Image {
+        let symbol = UIImage(systemName: "trash") ?? UIImage()
+        return Image(uiImage: symbol.withTintColor(UIColor(DSColor.onBrand), renderingMode: .alwaysOriginal))
     }
 
     private func row(_ item: DrawerItem) -> some View {

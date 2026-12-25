@@ -352,11 +352,15 @@ private struct MySentencesContent: View {
     }
 
     private func list(onTap: @escaping @MainActor (MySentencesModel.Row) -> Void) -> some View {
+        DSErrorHost(model.searchError) { list(error: $0, onTap: onTap) }
+    }
+
+    private func list(
+        error: DSInlineError?, onTap: @escaping @MainActor (MySentencesModel.Row) -> Void
+    ) -> some View {
         List {
             Section {
-                if let searchError = model.searchError {
-                    DSInlineError(searchError)
-                }
+                error
                 if let empty = model.emptyState {
                     DSEmptyState(title: empty.title, detail: empty.detail, systemImage: "quote.opening")
                         // 빈 상태는 목록 줄이 아니다. 줄 구분선과 줄 배경을 그리지 않는다.

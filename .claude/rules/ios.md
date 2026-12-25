@@ -22,7 +22,7 @@ paths:
 ## 화면 만들기
 
 - 동작은 요청과 PR 본문의 완료 기준을 따른다. 빈 상태·로딩·에러도 완료 기준 문구와 컴포넌트로 만든다.
-- 화면보다 컴포넌트(`DesignSystem` 패키지)를 먼저 만들고 화면에서 쓴다.
+- 화면을 만들기 전에 `DesignSystem` 패키지의 `Components/`에서 같은 일을 하는 부품을 먼저 찾는다. 있으면 그것을 쓰고, 모자라면 그 부품을 넓힌다. 새로 만들면 왜 있는 부품으로 안 되는지 PR 본문에 적는다.
 - 시스템 글꼴, SF Symbols, 표준 탭 바·내비게이션·시트를 쓴다. 강조색은 AccentColor.
 - 화면은 `DSColor` 토큰만 쓰고 색 값이나 시스템 색(`Color(.system…)`, `.secondary`, `UIColor.systemGray…`)을 직접 쓰지 않는다. 토큰 값의 기준은 캔버스 `sot.css`, 값은 `DesignSystem` 에셋(라이트·다크·대비 증가)에 둔다.
 - `List`·`Form` 화면은 `.dsListBackground()`로 종이색 바탕을 깔고, 카드·묶음 면은 `.dsCardShadow()`(라이트만)를 붙인다. `.dsCardShadow()`는 카드를 한 덩어리로 합쳐 그림자를 그린다. 카드에 SwiftUI `.shadow`를 직접 붙이지 않는다(안의 글자·칸마다 그림자를 그려 스크롤이 무거워진다). 그 밖의 그림자는 `DSShadow` 토큰(`.cover` 홈 큰 표지, `.shelfBook` 책장 표지)을 `.dsShadow(_:)`로만 쓴다.
@@ -56,14 +56,18 @@ paths:
 
 ### 알림창과 오류
 
-알림창(`.alert`, 버리기의 `.confirmationDialog`)은 두 가지만 쓴다. 서버·연결 실패는 알림창으로 띄우지 않고 화면 안에 보인다.
+알림창은 두 가지만 쓴다. 서버·연결 실패는 알림창으로 띄우지 않고 화면 안에 보인다.
+
+- 창은 `DSAlert.swift`의 부품으로만 띄운다. 가운데 알림창은 `.dsAlert`, 쓰던 것을 버리고 닫을지 묻는 창은 `.dsCloseConfirm`. `.alert(`·`.confirmationDialog(`를 직접 쓰면 `SharedDialogSourceTests`가 막는다.
+- 지울 대상이 있으면 `.dsAlert(item:)`으로 넘기고 버튼은 넘겨받은 대상을 쓴다. 창이 닫히며 화면 모델의 값이 먼저 비기 때문이다.
+- 오류 한 줄은 `DSErrorHost(문구) { error in … }`에서 받아 놓는다. 움직임은 이 부품이 맡는다. `DSInlineError`는 화면에서 만들 수 없다(컴파일이 막는다). 줄과 함께 밀리는 버튼이나 목록을 그 안에 둔다.
 
 | 무엇 | 쓸 것 |
 | --- | --- |
 | 확인 | 되돌릴 수 없는 일 전(지우기, 버리기, 로그아웃, 독서 취소, 계정 지우기). "취소" + destructive 동사. 독서 취소만 "계속 읽기" + "취소하고 지우기"("취소"가 겹쳐서) |
 | 막힘 안내 | 지금 할 수 없는 이유(사진 한도, 올리는 중 로그아웃, 열린 독서가 있는 책 지우기, 메일 계정 없음). "닫기" + 있으면 다음 할 일 하나 |
 | 화면 전체를 못 불러옴 | `LoadFailedState`(제목, 본문, "다시 해 보기") |
-| 버튼·입력 동작 실패 | 그 버튼이나 칸 곁 `DSInlineError`. 상세에서 지우기 실패와 독서 취소 실패도 여기 |
+| 버튼·입력 동작 실패 | 그 버튼이나 칸 곁 `DSErrorHost`. 상세에서 지우기 실패와 독서 취소 실패도 여기 |
 | 뒤에서 한 일 실패(토글, 목록 스와이프, 감상 저장) | 가운데 캡슐 `.dsNotice(_:tone: .failure)`. 확인(서랍에 넣었어요)도 같은 캡슐(`.done`). 앱 루트의 `DSNoticeCenter` 하나가 시트 위에서도 같은 자리에 띄운다. 아래 띠 `.dsToast`는 실행 취소 버튼이 붙을 때만 |
 
 - 예외는 Debug 빌드의 입력 알림창 "개발용 로그인"(`SignInView`, `#if DEBUG`) 하나다.
@@ -152,6 +156,7 @@ paths:
 ## 띄워 보기
 
 - 화면을 바꿨으면 `verify` 스킬(`.claude/skills/verify/SKILL.md`)로 시뮬레이터에 띄워 스크린샷을 보인다. `-screen`, `-state`, 카탈로그, 갤러리 명령이 거기 있다.
+- 화면의 모양이나 움직임을 바꾼 PR에는 전후 화면을 댓글로 단다(`verify` 스킬 "PR에 전후 화면 달기").
 - 실기기 개발 앱은 `/device`.
 - 새 화면을 만들면 `Screen`에 case를 더하고 `ScreenLaunch`에서 연다. `ScreenLaunchTests`가 case마다 열리는지 본다. `ScreenCatalog.entries`에도 `.standard` 줄 하나를 더한다(`verify` 스킬 "상태와 카탈로그").
 - 새 컴포넌트 파일은 `ComponentGallery`에 칸 묶음을 더한다. `ComponentGalleryCoverageTests`가 파일마다 본다.

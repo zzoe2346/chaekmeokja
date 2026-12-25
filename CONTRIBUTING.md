@@ -10,6 +10,7 @@
 ## 브랜치
 
 - `main`은 항상 빌드와 테스트가 통과하는 상태. 직접 푸시하지 않고 PR로만 머지한다(아래 "머지").
+- `pr-media/<PR 번호>`는 PR 댓글에 거는 그림만 담는다. PR로 열지 않고, 그 PR이 머지되거나 닫히면 지운다.
 - 작업 브랜치: `종류/이름`(예: `chore/skeleton`, `docs/decisions`). `/work`도 같은 꼴이다. `/try`의 탐색 브랜치는 `try/<짧은 이름>`이고 PR로 가지 않는다(hook이 막는다).
   - `feat/03-books-sessions`, `fix/session-auto-end`, `docs/no-middle-dot`, `chore/ci`
 - 종류: `feat`(기능), `fix`(버그), `docs`(문서만), `chore`(설정·빌드·의존성), `refactor`(동작이 같은 구조 변경), `test`(테스트만)

@@ -174,15 +174,15 @@ struct CapturePickSheet: View {
     private var recommendSlot: some View {
         switch pick.recommendSlot {
         case .button:
-            VStack(alignment: .leading, spacing: DSSpacing.s2) {
-                Button {
-                    Task { await pick.requestRecommendation() }
-                } label: {
-                    Label(String(localized: .reviewRecommendButton), systemImage: "sparkles")
-                }
-                .dsCapsule()
-                if let error = pick.recommendError {
-                    DSInlineError(error)
+            DSErrorHost(pick.recommendError) { error in
+                VStack(alignment: .leading, spacing: DSSpacing.s2) {
+                    Button {
+                        Task { await pick.requestRecommendation() }
+                    } label: {
+                        Label(String(localized: .reviewRecommendButton), systemImage: "sparkles")
+                    }
+                    .dsCapsule()
+                    error
                 }
             }
         case .pending:

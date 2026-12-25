@@ -85,17 +85,15 @@ struct CaptureView: View {
                 CapturePickSheet(model: model, pick: pick)
             }
         }
-        .alert(
-            model.photoLimitText,
-            isPresented: Binding(get: { model.showsPhotoLimit }, set: { if !$0 { model.dismissPhotoLimit() } })
-        ) {
-            Button(String(localized: .captureClose), role: .cancel) { model.dismissPhotoLimit() }
-            if model.isScan {
-                Button(String(localized: .captureStopCapturing)) { Task { await model.stopCapturingFromLimit() } }
-            } else {
-                Button(String(localized: .captureEndReading)) { Task { await model.endReadingFromLimit() } }
-            }
-        }
+        .dsAlert(
+            model.photoLimitText, isPresented: model.showsPhotoLimit,
+            onDismiss: { model.dismissPhotoLimit() },
+            buttons: [
+                .cancel(String(localized: .captureClose)),
+                model.isScan
+                    ? .plain(String(localized: .captureStopCapturing)) { _ in await model.stopCapturingFromLimit() }
+                    : .plain(String(localized: .captureEndReading)) { _ in await model.endReadingFromLimit() },
+            ])
     }
 
     private var denied: some View {

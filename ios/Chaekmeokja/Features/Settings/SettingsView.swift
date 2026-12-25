@@ -202,31 +202,25 @@ private struct SettingsContent: View {
             MailComposeView(draft: model.contactMail) { model.dismissMailCompose() }
                 .ignoresSafeArea()
         }
-        .alert(
-            String(localized: .settingsContactNoMailTitle),
-            isPresented: Binding(
-                get: { model.isNoMailAlertPresented },
-                set: { if !$0 { model.dismissNoMailAlert() } }
-            )
-        ) {
-            Button(String(localized: .settingsContactCopy)) { model.copyContactAddress() }
-            Button(String(localized: .settingsDismiss), role: .cancel) { model.dismissNoMailAlert() }
-        } message: {
-            Text(.settingsContactNoMailMessage(model.contactAddress))
-        }
+        .dsAlert(
+            String(localized: .settingsContactNoMailTitle), isPresented: model.isNoMailAlertPresented,
+            message: String(localized: .settingsContactNoMailMessage(model.contactAddress)),
+            onDismiss: { model.dismissNoMailAlert() },
+            buttons: [
+                .plain(String(localized: .settingsContactCopy)) { _ in model.copyContactAddress() },
+                .cancel(String(localized: .settingsDismiss)),
+            ]
+        )
         // 버전 줄이 탭 바에 가리지 않게 목록 끝에 여백을 둔다.
         .contentMargins(.bottom, DSSpacing.s8, for: .scrollContent)
-        .alert(
-            String(localized: .agreementUploadingTitle),
-            isPresented: Binding(
-                get: { model.logoutBlockedCount != nil },
-                set: { if !$0 { model.dismissLogoutBlocked() } }
-            )
-        ) {
-            Button(String(localized: .settingsDismiss)) { model.dismissLogoutBlocked() }
-        } message: {
-            Text(model.logoutBlockedMessage)
-        }
+        // 문구를 대상으로 넘겨 창이 닫히는 동안 "0장"으로 바뀌지 않는다.
+        .dsAlert(
+            item: model.logoutBlockedCount == nil ? nil : model.logoutBlockedMessage,
+            title: { _ in String(localized: .agreementUploadingTitle) },
+            message: { $0 },
+            onDismiss: { model.dismissLogoutBlocked() },
+            buttons: [.cancel(String(localized: .settingsDismiss))]
+        )
         // 실패 안내는 다른 화면과 같은 가운데 캡슐(`.dsNotice`)이다.
         // VoiceOver로 읽어 주고, VoiceOver가 켜져 있으면 저절로 닫지 않는다(H-16).
         .dsNotice(model.banner, tone: .failure) { model.dismissBanner() }
@@ -290,20 +284,14 @@ private struct SettingsContent: View {
                     }
                 }
                 .foregroundStyle(DSColor.ink)
-                .alert(
-                    String(localized: .settingsLogoutConfirmTitle),
-                    isPresented: Binding(
-                        get: { model.isLogoutConfirmPresented },
-                        set: { if !$0 { model.cancelLogout() } }
-                    )
-                ) {
-                    Button(String(localized: .settingsCancel), role: .cancel) { model.cancelLogout() }
-                    Button(String(localized: .settingsLogout), role: .destructive) {
-                        Task { await model.confirmLogout() }
-                    }
-                } message: {
-                    Text(.settingsLogoutFooter)
-                }
+                .dsAlert(
+                    String(localized: .settingsLogoutConfirmTitle), isPresented: model.isLogoutConfirmPresented,
+                    message: String(localized: .settingsLogoutFooter),
+                    onDismiss: { model.cancelLogout() },
+                    buttons: [
+                        .cancel(String(localized: .settingsCancel)),
+                        .destructive(String(localized: .settingsLogout)) { _ in await model.confirmLogout() },
+                    ])
             }
             Button(role: .destructive) {
                 openRoute(.accountDelete)
