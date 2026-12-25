@@ -135,19 +135,40 @@ final class DrawerModel {
         discardTarget = item
     }
 
-    /// "버리기": 묶음과 사진을 지운다(`POST /sessions/{id}/cancel`).
-    func discard() async {
-        guard let item = discardTarget else { return }
+    /// "버리기": 묶음과 사진을 지운다(`POST /sessions/{id}/cancel`). 목록에서 먼저 빼고, 실패하면 되돌린다.
+    /// 알림창이 닫히며 `discardTarget`이 먼저 비므로 버릴 묶음은 부르는 쪽이 넘긴다.
+    func discard(_ item: DrawerItem) async {
         discardTarget = nil
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        // 버리기 전에 떠난 목록 응답이 늦게 와서 뺀 묶음을 되살리지 않게 한다.
+        loadGeneration += 1
+        DSMotion.perform { remove(sessionId: item.sessionId) }
         do {
             try await cancelAPI.cancelSession(id: item.sessionId)
-            DSMotion.perform { self.remove(sessionId: item.sessionId) }
+            finishDiscard(item)
         } catch APIError.server(status: 404, _, _) {
-            remove(sessionId: item.sessionId)
+            finishDiscard(item)
         } catch {
-            // 실패 줄이 흐려지며 들어온다.
-            DSMotion.perform { message = ErrorText.message(for: error) }
+            // 묶음이 제자리로 돌아오고 실패 줄이 흐려지며 들어온다.
+            DSMotion.perform {
+                restore(item, at: index)
+                message = ErrorText.message(for: error)
+            }
         }
+    }
+
+    /// 서버에서 지워졌다. 지우는 동안 받은 목록에 묶음이 남아 있으면 마저 뺀다.
+    private func finishDiscard(_ item: DrawerItem) {
+        loadGeneration += 1
+        guard items.contains(where: { $0.id == item.id }) else { return }
+        DSMotion.perform { remove(sessionId: item.sessionId) }
+    }
+
+    /// 버리지 못한 묶음을 있던 자리로 되돌린다. 그사이 목록을 다시 받아 이미 있으면 그대로 둔다.
+    private func restore(_ item: DrawerItem, at index: Int) {
+        guard !items.contains(where: { $0.id == item.id }) else { return }
+        items.insert(item, at: min(index, items.count))
+        pageCount += item.photoCount
     }
 
     /// 목록에서 묶음을 빼고 쪽 수도 그만큼 줄인다.

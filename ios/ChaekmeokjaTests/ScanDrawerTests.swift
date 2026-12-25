@@ -201,8 +201,7 @@ struct ScanDrawerTests {
         let cancelAPI = FakeSessionCancelAPI(.success(()))
         let (model, _) = drawer(FakeDrawerAPI(items: [ScanDrawerFixtures.item("s1", photos: 2)]), cancelAPI: cancelAPI)
         await model.load()
-        model.askDiscard(try #require(model.items.first))
-        await model.discard()
+        await model.discard(try #require(model.items.first))
         #expect(cancelAPI.calls == ["s1"])
         #expect(model.items.isEmpty)
         #expect(model.message == nil)
@@ -210,10 +209,56 @@ struct ScanDrawerTests {
         let failing = FakeSessionCancelAPI(.failure(.server(status: 500, code: "INTERNAL", message: "")))
         let (failed, _) = drawer(FakeDrawerAPI(items: [ScanDrawerFixtures.item("s1", photos: 2)]), cancelAPI: failing)
         await failed.load()
-        failed.askDiscard(try #require(failed.items.first))
-        await failed.discard()
+        await failed.discard(try #require(failed.items.first))
         #expect(failed.items.map(\.sessionId) == ["s1"])
         #expect(failed.message != nil)
+    }
+
+    @Test("버리기를 눌러 알림창이 먼저 닫히고 버릴 묶음이 비어도 → cancel(s1), s1이 빠지고 s2는 남는다. 대조군: 취소하면 cancel 없이 둘 다 남는다")
+    func discardAfterAlertClosed() async throws {
+        let items = [ScanDrawerFixtures.item("s1", photos: 2), ScanDrawerFixtures.item("s2", photos: 1)]
+        let cancelAPI = FakeSessionCancelAPI(.success(()))
+        let (model, _) = drawer(FakeDrawerAPI(items: items), cancelAPI: cancelAPI)
+        await model.load()
+        model.askDiscard(try #require(model.items.first))
+        let asked = try #require(model.discardTarget)
+        // 시스템은 버튼을 누르면 알림창을 닫으며 값을 비운다. 버튼의 Task는 그 뒤에 돈다.
+        model.discardTarget = nil
+        await model.discard(asked)
+        #expect(cancelAPI.calls == ["s1"])
+        #expect(model.items.map(\.sessionId) == ["s2"])
+        #expect(model.pageCount == 1)
+
+        let untouched = FakeSessionCancelAPI(.success(()))
+        let (kept, _) = drawer(FakeDrawerAPI(items: items), cancelAPI: untouched)
+        await kept.load()
+        kept.askDiscard(try #require(kept.items.first))
+        kept.discardTarget = nil
+        #expect(untouched.calls.isEmpty)
+        #expect(kept.items.map(\.sessionId) == ["s1", "s2"])
+    }
+
+    @Test("가운데 묶음 s2(1장) 버리기가 500으로 실패 → s1, s2, s3 차례와 6쪽 그대로, 문구. 대조군: 404면 이미 없으니 s2가 빠지고 5쪽, 문구 없음")
+    func failedDiscardRestoresPlace() async {
+        let items = [
+            ScanDrawerFixtures.item("s1", photos: 3), ScanDrawerFixtures.item("s2", photos: 1),
+            ScanDrawerFixtures.item("s3", photos: 2),
+        ]
+        let failing = FakeSessionCancelAPI(.failure(.server(status: 500, code: "INTERNAL", message: "")))
+        let (failed, _) = drawer(FakeDrawerAPI(items: items), cancelAPI: failing)
+        await failed.load()
+        await failed.discard(items[1])
+        #expect(failed.items.map(\.sessionId) == ["s1", "s2", "s3"])
+        #expect(failed.pageCount == 6)
+        #expect(failed.message != nil)
+
+        let missing = FakeSessionCancelAPI(.failure(.server(status: 404, code: "NOT_FOUND", message: "")))
+        let (gone, _) = drawer(FakeDrawerAPI(items: items), cancelAPI: missing)
+        await gone.load()
+        await gone.discard(items[1])
+        #expect(gone.items.map(\.sessionId) == ["s1", "s3"])
+        #expect(gone.pageCount == 5)
+        #expect(gone.message == nil)
     }
 
     // MARK: QA 후보 고침
@@ -227,8 +272,7 @@ struct ScanDrawerTests {
         await model.load()
         #expect(model.pageCount == 120)
 
-        model.askDiscard(try #require(model.items.first))
-        await model.discard()
+        await model.discard(try #require(model.items.first))
         #expect(model.pageCount == 117)
     }
 
