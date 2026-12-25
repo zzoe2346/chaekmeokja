@@ -124,7 +124,7 @@ public class PhotoService implements Photos {
     public RegisteredPhoto register(
             String userPublicId, String sessionPublicId, String idempotencyKey, RegisterPhoto request) {
         String clientOcr = validate(idempotencyKey, request);
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         String requestHash = fingerprint(sessionPublicId, request, clientOcr);
         Optional<RegisteredPhoto> again = sameKey(userId, idempotencyKey, requestHash, sessionPublicId);
         if (again.isPresent()) {
@@ -215,7 +215,7 @@ public class PhotoService implements Photos {
      * 409 UPLOAD_NOT_FOUND
      */
     public PhotoView markUploaded(String userPublicId, String photoPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         PageImage image = images.findByPublicIdAndUserId(photoPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         if (image.status() == PhotoStatus.REPLACED) {
@@ -267,7 +267,7 @@ public class PhotoService implements Photos {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED, Map.of("fields", Map.of("pageNumber", "객체로 보내 주세요")));
         }
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         Integer changed = pageNumber;
         PageImage image = tx.execute(status -> {
             PageImage locked = images.findOwnedForUpdate(photoPublicId, userId)
@@ -368,7 +368,7 @@ public class PhotoService implements Photos {
      * 409 INVALID_STATE
      */
     public PhotoImage image(String userPublicId, String photoPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         PageImage image = images.findByPublicIdAndUserId(photoPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         if (image.status() == PhotoStatus.REGISTERED || image.status() == PhotoStatus.REPLACED) {
@@ -478,13 +478,5 @@ public class PhotoService implements Photos {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 }

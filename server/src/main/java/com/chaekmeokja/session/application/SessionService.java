@@ -101,10 +101,10 @@ public class SessionService implements Sessions {
     @Transactional
     public SessionView start(String userPublicId, String bookPublicId, Boolean scan) {
         if (bookPublicId == null) {
-            return startWithoutBook(userId(userPublicId));
+            return startWithoutBook(userAccounts.requireId(userPublicId));
         }
         requireBookIdShape(bookPublicId);
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         Instant now = clock.instant();
         // 책 행을 먼저 잠근다. 책 고치기·지우기도 책 행 → 세션 행 순서라, 만료 닫기(세션 행 UPDATE)와 엇갈려 교착하지 않는다
         BookRef book = books.startReading(userId, bookPublicId, now);
@@ -147,7 +147,7 @@ public class SessionService implements Sessions {
                     ErrorCode.VALIDATION_FAILED, Map.of("fields", Map.of("bookId", "읽은 책을 골라 주세요")));
         }
         requireBookIdShape(bookPublicId);
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         BookRef book = books.lockOwned(userId, bookPublicId);
         closeExpired(userId);
         ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
@@ -176,7 +176,7 @@ public class SessionService implements Sessions {
     /** @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND */
     @Transactional
     public SessionView get(String userPublicId, String sessionPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         closeExpired(userId);
         ReadingSession session = sessions.findByPublicIdAndUserId(sessionPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
@@ -192,7 +192,7 @@ public class SessionService implements Sessions {
     @Transactional
     public SessionView end(String userPublicId, String sessionPublicId, String endedAt) {
         Instant requested = parseEndedAt(endedAt);
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         closeExpired(userId);
         ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
@@ -210,7 +210,7 @@ public class SessionService implements Sessions {
      */
     @Transactional
     public void cancel(String userPublicId, String sessionPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         closeExpired(userId);
         ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
@@ -406,7 +406,7 @@ public class SessionService implements Sessions {
 
     /**
      * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다(SES-04). 예약 작업 없이 모든 입구가 부른다.
-     * 그래서 그 시간이 지난 뒤에는 어느 API로 보든 {@code done}이다.
+     * 그래서 그 시간이 지난 뒤에는 어느 API로 보든 열려 있지 않다(사진이 있으면 {@code reviewing}, 없으면 {@code done}).
      */
     private void closeExpired(long userId) {
         Instant now = clock.instant();
@@ -461,13 +461,5 @@ public class SessionService implements Sessions {
                 session.photoCount(),
                 session.readSeconds(),
                 session.scan());
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 }

@@ -127,14 +127,11 @@ public class ReviewService implements Reviews {
      */
     @Transactional
     public ReviewView get(String userPublicId, String sessionPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         ReviewSession session = sessions.findForReview(userId, sessionPublicId);
         List<PhotoRef> refs = photos.forSession(session.id());
         Map<Long, PageSheet> sheets = sheets(refs);
-        Map<Long, ReviewDraft> saved = refs.isEmpty()
-                ? Map.of()
-                : drafts.findByImageIdIn(refs.stream().map(PhotoRef::id).toList()).stream()
-                        .collect(Collectors.toMap(ReviewDraft::imageId, d -> d));
+        Map<Long, ReviewDraft> saved = draftsOf(refs);
         List<ReviewView.Photo> items = refs.stream()
                 .map(ref -> photo(
                         ref,
@@ -158,18 +155,17 @@ public class ReviewService implements Reviews {
      * 사진 한 장의 선택을 통째로 저장한다(REV-04·05·10·13, CAP-06). 한 트랜잭션에서 세션 행을 잠그고(R1) 검사한 뒤 바꾼다. 같은 내용을
      * 여러 번 보내도 결과가 같다.
      *
-     * @param body 요청 본문 그대로
-     * 읽는 중({@code open}) 세션도 받는다. 찍은 직후 고르기 시트가 독서를 마치기 전에 부른다.
-     * 책 없는 세션(서랍)도 받는다. 스캔은 책을 정하기 전에 문장을 고르고, 문장은 책을 고른 뒤 완료할 때 생긴다.
+     * 읽는 중({@code open}) 세션은 받지 않는다. 앱은 찍은 직후 고른 문장을 기기에 두었다가 독서를 마친 뒤 보낸다.
+     * 책 없는 세션(서랍)은 받는다. 스캔은 책을 정하기 전에 문장을 고르고, 문장은 책을 고른 뒤 완료할 때 생긴다.
      *
-     * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404,
-     * 마친 세션이면 409 SESSION_CLOSED, {@code open}·
+     * @param body 요청 본문 그대로
+     * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED,
      * {@code reviewing}이 아니거나 사진이 {@code replaced}면 409 INVALID_STATE, 분석 전이면 409 REVIEW_NOT_READY, 범위가 틀리면 422 INVALID_SELECTION,
      * 그 밖의 칸이 틀리면 422 VALIDATION_FAILED
      */
     @Transactional
     public DraftView saveDraft(String userPublicId, String sessionPublicId, String photoPublicId, JsonNode body) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
         if (session.reviewCompleted()) {
             throw new BusinessException(ErrorCode.SESSION_CLOSED);
@@ -177,15 +173,7 @@ public class ReviewService implements Reviews {
         if (!"reviewing".equals(session.status())) {
             throw new BusinessException(ErrorCode.INVALID_STATE);
         }
-        PhotoRef photo = photos.find(userId, photoPublicId)
-                .filter(p -> p.sessionId() == session.id())
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        if ("replaced".equals(photo.status())) {
-            throw new BusinessException(ErrorCode.INVALID_STATE);
-        }
-        if (!ANALYZED.contains(photo.status())) {
-            throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
-        }
+        PhotoRef photo = analyzedPhoto(userId, session.id(), photoPublicId);
         DraftRequest request = codec.parse(body);
         checkSelections(
                 request.selections(), sheets(List.of(photo)).get(photo.id()).sentenceCount());
@@ -207,14 +195,15 @@ public class ReviewService implements Reviews {
     /**
      * AI 추천 받기. 사진의 추천 상태가 {@code none}이면 {@code pending}으로 바꾸고 워커 작업({@code rank_photo})을 넣는다. 이미
      * {@code pending}·{@code done}이면 그대로 200(여러 번 눌러도 작업은 하나). 한 트랜잭션에서 세션 행을 잠그고 검사한다.
+     * 읽는 중({@code open}) 세션도 받는다. 찍은 직후 고르기 시트가 독서를 마치기 전에 부른다.
      *
-     * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code reviewing}이
-     * 아니거나 사진이 {@code replaced}·{@code low_ocr}·{@code failed}이거나 문장이 없으면 409 INVALID_STATE, 분석 전이면 409
+     * @throws BusinessException 없거나 남의 세션·이 세션의 사진이 아니면 404, 마친 세션이면 409 SESSION_CLOSED, {@code open}·{@code
+     * reviewing}이 아니거나 사진이 {@code replaced}·{@code low_ocr}·{@code failed}이거나 문장이 없으면 409 INVALID_STATE, 분석 전이면 409
      * REVIEW_NOT_READY
      */
     @Transactional
     public RecommendationView requestRecommendation(String userPublicId, String sessionPublicId, String photoPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         ReviewSession session = sessions.lockForReview(userId, sessionPublicId);
         if (session.reviewCompleted()) {
             throw new BusinessException(ErrorCode.SESSION_CLOSED);
@@ -222,15 +211,7 @@ public class ReviewService implements Reviews {
         if (!"open".equals(session.status()) && !"reviewing".equals(session.status())) {
             throw new BusinessException(ErrorCode.INVALID_STATE);
         }
-        PhotoRef photo = photos.find(userId, photoPublicId)
-                .filter(p -> p.sessionId() == session.id())
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        if ("replaced".equals(photo.status())) {
-            throw new BusinessException(ErrorCode.INVALID_STATE);
-        }
-        if (!ANALYZED.contains(photo.status())) {
-            throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
-        }
+        PhotoRef photo = analyzedPhoto(userId, session.id(), photoPublicId);
         String now = recommendation(photo, sheets(List.of(photo)).get(photo.id()));
         if (ReviewView.Recommendation.UNAVAILABLE.equals(now)) {
             throw new BusinessException(ErrorCode.INVALID_STATE);
@@ -255,7 +236,7 @@ public class ReviewService implements Reviews {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED, Map.of("fields", Map.of("Idempotency-Key", "요청마다 UUID 키를 보내 주세요")));
         }
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         // 장부(ADR 0010): processing을 먼저 커밋하고, 확정과 같은 트랜잭션에서 done으로 바꾼다. 실패하면(4xx 포함) 줄을 지운다
         Optional<String> replay =
                 idempotency.begin(userId, COMPLETE_ENDPOINT, idempotencyKey, fingerprint(sessionPublicId));
@@ -304,10 +285,7 @@ public class ReviewService implements Reviews {
         List<PhotoRef> analyzed =
                 refs.stream().filter(r -> ANALYZED.contains(r.status())).toList();
         Map<Long, PageSheet> sheets = sheets(analyzed);
-        Map<Long, ReviewDraft> saved = analyzed.isEmpty()
-                ? Map.of()
-                : drafts.findByImageIdIn(analyzed.stream().map(PhotoRef::id).toList()).stream()
-                        .collect(Collectors.toMap(ReviewDraft::imageId, d -> d));
+        Map<Long, ReviewDraft> saved = draftsOf(analyzed);
         List<NewHighlight> rows = new ArrayList<>();
         for (PhotoRef photo : analyzed) {
             ReviewDraft draft = saved.get(photo.id());
@@ -368,7 +346,7 @@ public class ReviewService implements Reviews {
      */
     @Transactional(readOnly = true)
     public SentencesView sentences(String userPublicId, String photoPublicId) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         PhotoRef photo =
                 photos.find(userId, photoPublicId).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         if ("replaced".equals(photo.status())) {
@@ -379,6 +357,33 @@ public class ReviewService implements Reviews {
                 .map(s -> new SentencesView.Sentence(
                         s.idx(), s.rawText(), sheet.isMarked(s.idx()), sheet.isRecommended(s.idx())))
                 .toList());
+    }
+
+    /**
+     * 이 세션의 분석이 끝난 사진.
+     *
+     * @throws BusinessException 이 세션의 사진이 아니면 404 NOT_FOUND, {@code replaced}면 409 INVALID_STATE, 분석 전이면 409
+     * REVIEW_NOT_READY
+     */
+    private PhotoRef analyzedPhoto(long userId, long sessionId, String photoPublicId) {
+        PhotoRef photo = photos.find(userId, photoPublicId)
+                .filter(p -> p.sessionId() == sessionId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        if ("replaced".equals(photo.status())) {
+            throw new BusinessException(ErrorCode.INVALID_STATE);
+        }
+        if (!ANALYZED.contains(photo.status())) {
+            throw new BusinessException(ErrorCode.REVIEW_NOT_READY);
+        }
+        return photo;
+    }
+
+    /** 사진 내부 ID별 임시 저장. 저장한 것이 없는 사진은 빠진다 */
+    private Map<Long, ReviewDraft> draftsOf(List<PhotoRef> refs) {
+        return refs.isEmpty()
+                ? Map.of()
+                : drafts.findByImageIdIn(refs.stream().map(PhotoRef::id).toList()).stream()
+                        .collect(Collectors.toMap(ReviewDraft::imageId, d -> d));
     }
 
     /** 문장을 보이는 사진({@code ready})의 문장표. 다른 사진은 빈 표 */
@@ -488,13 +493,5 @@ public class ReviewService implements Reviews {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 }

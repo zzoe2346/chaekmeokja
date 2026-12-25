@@ -55,7 +55,7 @@ public class StatsService {
 
     @Transactional
     public MonthlyStats monthly(String userPublicId, String monthParam) {
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         ZoneId zone = userAccounts
                 .reminderProfile(userId)
                 .map(ReminderProfile::zoneId)
@@ -171,13 +171,5 @@ public class StatsService {
         } catch (DateTimeParseException e) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED);
         }
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 }

@@ -245,9 +245,6 @@ public class HighlightQueryService {
     }
 
     long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
+        return userAccounts.requireId(userPublicId);
     }
 }

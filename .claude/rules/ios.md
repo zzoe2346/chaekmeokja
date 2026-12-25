@@ -40,7 +40,7 @@ paths:
 | 탭 큰 제목 | `.tabTitle(_:)` 하나. 본명조 `brandTitle` 글자만 왼쪽에 그린다. 그림·아이콘·움직임을 붙이지 않는다. 접힌 작은 제목과 뒤로 가기 이름은 시스템 `navigationTitle` | `TabTitleSourceTests`, `DSTabTitleTests` |
 | 바탕 | 화면 바탕은 `DSColor.bg` 하나로 칠한다. 값은 `DesignSystem` 에셋에 있다. 바꿀 때는 `bg` 토큰 값만 바꾸고 화면은 고치지 않는다 | |
 | 세션 세 단계 | 독서 중 → 되짚어 보기 → 독서 끝은 전체 화면 하나(`SessionFlowView`) 안에서 단계만 바뀐다. 단계마다 새 화면을 띄우거나 밀어 넣지 않는다 | `WrapProtoSourceTests` |
-| 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`)과 문장 탭 목록 머리(책 거르기)에만 | `LibrarySectionHeaderTests` |
+| 카드 소제목 | 카드 안 맨 위 `DSCardTitle`. 목록 화면은 `Section { DSCardTitle(…) … }`. 카드 밖 `DSSectionHeader`는 한 장 결산(`SummaryView`), 문장 탭 목록 머리(책 거르기), 공유 시트(`FinishShareSheet`)에만 | `LibrarySectionHeaderTests` |
 
 ### 본문 버튼
 

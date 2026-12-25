@@ -1,8 +1,6 @@
 package com.chaekmeokja.library.application;
 
 import com.chaekmeokja.common.config.PolicyProperties;
-import com.chaekmeokja.common.error.BusinessException;
-import com.chaekmeokja.common.error.ErrorCode;
 import com.chaekmeokja.photo.PhotoRef;
 import com.chaekmeokja.photo.Photos;
 import com.chaekmeokja.session.DrawerSession;
@@ -46,10 +44,7 @@ public class DrawerService {
      */
     @Transactional
     public Drawer drawer(String userPublicId) {
-        long userId = userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
+        long userId = userAccounts.requireId(userPublicId);
         List<DrawerSession> drawer = sessions.drawer(userId, policies.drawerLimit());
         if (drawer.isEmpty()) {
             return new Drawer(List.of(), 0);

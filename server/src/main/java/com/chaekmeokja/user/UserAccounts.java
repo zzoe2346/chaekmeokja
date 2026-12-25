@@ -30,6 +30,13 @@ public interface UserAccounts {
     /** 액세스 토큰의 사용자 ID(us_…)로 찾는다. 없거나 지운 계정이면 빈 값 */
     Optional<UserAccount> findByPublicId(String publicId);
 
+    /**
+     * 액세스 토큰의 사용자 ID(us_…)를 내부 ID로 바꾼다. 로그인이 필요한 유스케이스가 맨 먼저 부른다.
+     *
+     * @throws com.chaekmeokja.common.error.BusinessException 토큰은 맞는데 계정이 없거나 지웠으면 401 UNAUTHORIZED(다시 로그인하게)
+     */
+    long requireId(String publicId);
+
     /** 알림 시간을 이미 물었는지(ACT-06). 없거나 지운 계정이면 {@code true}(묻지 않게) */
     boolean notificationAsked(long userId);
 

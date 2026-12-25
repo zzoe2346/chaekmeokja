@@ -88,7 +88,7 @@ public class BookService {
         if (!invalid.isEmpty()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, Map.of("fields", invalid));
         }
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         String titleKey = BookKey.of(cleanTitle);
         String authorKey = BookKey.of(cleanAuthor);
         String publicId = ids.generate(IdPrefix.BOOK);
@@ -124,7 +124,7 @@ public class BookService {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED, Map.of("fields", Map.of("status", "reading이나 finished로 보내 주세요")));
         }
-        long userId = userId(userPublicId);
+        long userId = userAccounts.requireId(userPublicId);
         List<Book> fetched = page.cursor() == null
                 ? books.findPage(userId, status, page.fetchSize())
                 : books.findPageAfter(
@@ -219,7 +219,7 @@ public class BookService {
      */
     @Transactional
     public void delete(String userPublicId, String bookPublicId) {
-        Book book = books.findOwnedForUpdate(bookPublicId, userId(userPublicId))
+        Book book = books.findOwnedForUpdate(bookPublicId, userAccounts.requireId(userPublicId))
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         deleteLocked(book);
     }
@@ -236,14 +236,6 @@ public class BookService {
     private Book owned(String bookPublicId, long userId) {
         return books.findByPublicIdAndUserId(bookPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-    }
-
-    /** 토큰은 맞는데 계정이 없으면 401 UNAUTHORIZED(다시 로그인하게) */
-    private long userId(String userPublicId) {
-        return userAccounts
-                .findByPublicId(userPublicId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
-                .id();
     }
 
     static BusinessException duplicate(Book existing) {
