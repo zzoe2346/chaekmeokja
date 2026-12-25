@@ -125,17 +125,15 @@ private struct HighlightDetailContent: View {
         case .failed:
             LoadFailedState(title: model.statusMessage ?? "") { Task { await model.retry() } }
         case .loaded:
-            loaded
+            // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄. 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래.
+            DSErrorHost(model.deleteError) { loaded(error: $0) }
         }
     }
 
-    private var loaded: some View {
+    private func loaded(error: DSInlineError?) -> some View {
         List {
-            // 지우기 실패는 알림창이 아니라 내용 맨 위 한 줄. 쪽수 저장 실패는 고치기 시트의 쪽수 줄 아래.
-            if let error = model.deleteError {
-                Section {
-                    DSInlineError(error)
-                }
+            if let error {
+                Section { error }
             }
             if let detail = model.detail {
                 Section {
@@ -164,17 +162,15 @@ private struct HighlightDetailContent: View {
             sections
         }
         .dsListBackground()
-        // 지우기 실패 줄이 튀지 않게.
-        .dsAnimation(value: model.deleteError)
-        .alert(HighlightDetailModel.deleteConfirmTitle, isPresented: $model.isDeleteConfirmPresented) {
-            Button(String(localized: .highlightCancel), role: .cancel) { model.cancelDelete() }
-            Button(String(localized: .highlightDeleteConfirm), role: .destructive) {
-                Task { await model.confirmDelete() }
-            }
-            .disabled(model.isDeleting)
-        } message: {
-            Text(HighlightDetailModel.deleteConfirmMessage)
-        }
+        .dsAlert(
+            HighlightDetailModel.deleteConfirmTitle, isPresented: model.isDeleteConfirmPresented,
+            message: HighlightDetailModel.deleteConfirmMessage,
+            onDismiss: { model.cancelDelete() },
+            buttons: [
+                .cancel(String(localized: .highlightCancel)),
+                .destructive(String(localized: .highlightDeleteConfirm)) { _ in await model.confirmDelete() },
+            ]
+        )
         // 감상 저장 실패는 화면 아래 띠. 칸(`Section`)에는 띠를 붙일 수 없어 목록에 붙인다.
         .feelingErrorToast(model.feelingEditor)
         .sheet(isPresented: $model.isEditSheetPresented) {

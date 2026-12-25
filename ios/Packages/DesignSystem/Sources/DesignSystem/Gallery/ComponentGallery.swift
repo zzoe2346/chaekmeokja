@@ -572,6 +572,14 @@
                     cells: [
                         Cell("입력 칸 아래") { DSInlineError("저장하지 못했어요. 다시 해 주세요") },
                         Cell("버튼 위, 가운데") { DSInlineError("로그인하지 못했어요", alignment: .center) },
+                        Cell("생기고 없어짐") { ErrorHostSample() },
+                    ]
+                ),
+                Section(
+                    component: "DSAlert",
+                    cells: [
+                        Cell("가운데 알림창") { AlertSample() },
+                        Cell("누른 버튼에서 펼침") { CloseConfirmSample() },
                     ]
                 ),
                 Section(
@@ -759,6 +767,47 @@
                             DSColor.separator, lineWidth: DSStroke.hairline))
                 }
             }
+        }
+    }
+
+    /// 버튼을 누르면 오류 줄이 생기고 없어진다.
+    private struct ErrorHostSample: View {
+        @State private var message: String?
+
+        var body: some View {
+            DSErrorHost(message, alignment: .center) { error in
+                VStack(spacing: DSSpacing.s2) {
+                    error
+                    Button("저장") { message = message == nil ? "저장하지 못했어요. 다시 해 주세요" : nil }
+                        .dsPrimary()
+                }
+            }
+        }
+    }
+
+    /// 대상이 있는 알림창. 닫히는 동안 "사진 3장"이 바뀌지 않는다.
+    private struct AlertSample: View {
+        @State private var photoCount: Int?
+
+        var body: some View {
+            Button("버리기") { photoCount = 3 }
+                .dsSecondary()
+                .dsAlert(
+                    item: photoCount, title: { _ in "버릴까요?" }, message: { "사진 \($0)장이 지워져요" },
+                    onDismiss: { photoCount = nil },
+                    buttons: [.cancel("취소"), .destructive("버리기") { _ in }])
+        }
+    }
+
+    private struct CloseConfirmSample: View {
+        @State private var isPresented = false
+
+        var body: some View {
+            Button("취소") { isPresented = true }
+                .dsText()
+                .dsCloseConfirm(
+                    "쓰던 글을 버릴까요?", isPresented: $isPresented,
+                    buttons: [.destructive("버리기") { _ in }, .cancel("계속 쓰기")])
         }
     }
 

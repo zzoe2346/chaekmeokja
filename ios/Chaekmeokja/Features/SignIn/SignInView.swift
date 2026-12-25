@@ -14,11 +14,13 @@ struct SignInView: View {
     }
 
     var body: some View {
+        DSErrorHost(model.errorMessage, alignment: .center) { content(error: $0) }
+    }
+
+    private func content(error: DSInlineError?) -> some View {
         VStack(spacing: DSSpacing.s3) {
             SignInQuotes()
-            if let message = model.errorMessage {
-                DSInlineError(message, alignment: .center)
-            }
+            error
             // 시작하기 → 게스트 계정(약관은 처음 찍기 직전에 받는다). 계정이 있으면 Apple로 로그인.
             Button(String(localized: .signInStart)) { Task { await model.startAsGuest() } }
                 .dsPrimary(fullWidth: true)

@@ -31,17 +31,15 @@ struct DrawerView: View {
                 BookPickerSheet(model: bookPicker)
             }
         }
-        // 버릴 묶음을 `presenting`으로 넘긴다. 알림창이 닫히며 `discardTarget`이 비어도 버튼과 문구는 그 묶음을 쓴다.
-        .alert(
-            String(localized: .drawerDiscardTitle),
-            isPresented: Binding(get: { model.discardTarget != nil }, set: { if !$0 { model.discardTarget = nil } }),
-            presenting: model.discardTarget
-        ) { item in
-            Button(String(localized: .drawerCancel), role: .cancel) {}
-            Button(String(localized: .drawerDiscard), role: .destructive) { Task { await model.discard(item) } }
-        } message: { item in
-            Text(.drawerDiscardMessage(item.photoCount))
-        }
+        .dsAlert(
+            item: model.discardTarget,
+            title: { _ in String(localized: .drawerDiscardTitle) },
+            message: { String(localized: .drawerDiscardMessage($0.photoCount)) },
+            onDismiss: { model.discardTarget = nil },
+            buttons: [
+                .cancel(String(localized: .drawerCancel)),
+                .destructive(String(localized: .drawerDiscard)) { await model.discard($0) },
+            ])
     }
 
     @ViewBuilder
@@ -60,16 +58,14 @@ struct DrawerView: View {
                 }
                 .refreshable { await model.load() }
             } else {
-                list
+                DSErrorHost(model.message) { list(error: $0) }
             }
         }
     }
 
-    private var list: some View {
+    private func list(error: DSInlineError?) -> some View {
         List {
-            if let message = model.message {
-                DSInlineError(message)
-            }
+            error
             Section {
                 ForEach(model.items) { item in
                     Button {

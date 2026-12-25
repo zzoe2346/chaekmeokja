@@ -88,21 +88,21 @@ private struct DeleteReasonContent: View {
             }
         }
         .safeAreaBar(edge: .bottom) {
-            VStack(spacing: DSSpacing.s2) {
-                // 지우기 실패는 띠가 아니라 버튼 바로 위 한 줄. 버튼 동작 실패라서.
-                if let banner = model.banner {
-                    DSInlineError(banner, alignment: .center)
+            // 지우기 실패는 띠가 아니라 버튼 바로 위 한 줄. 버튼 동작 실패라서.
+            DSErrorHost(model.banner, alignment: .center) { error in
+                VStack(spacing: DSSpacing.s2) {
+                    error
+                    // 지우는 동안 버튼 글자 옆에 작은 돌림표. 화면 전체는 아래 `.disabled`가 끈다.
+                    Button {
+                        Task { await model.requestDelete() }
+                    } label: {
+                        DSBusyLabel(String(localized: .accountDeleteContinue), isBusy: model.isDeleting)
+                    }
+                    .dsPrimary(fullWidth: true)
                 }
-                // 지우는 동안 버튼 글자 옆에 작은 돌림표. 화면 전체는 아래 `.disabled`가 끈다.
-                Button {
-                    Task { await model.requestDelete() }
-                } label: {
-                    DSBusyLabel(String(localized: .accountDeleteContinue), isBusy: model.isDeleting)
-                }
-                .dsPrimary(fullWidth: true)
+                .padding(.horizontal, DSSpacing.s4)
+                .padding(.bottom, DSSpacing.s2)
             }
-            .padding(.horizontal, DSSpacing.s4)
-            .padding(.bottom, DSSpacing.s2)
         }
         .disabled(model.isDeleting)
         // 나가는 길은 위 "취소" 하나다. 뒤로 가기 단추를 숨기면 가장자리 밀기도 꺼져
@@ -119,19 +119,14 @@ private struct DeleteReasonContent: View {
         .onChange(of: model.banner) { _, banner in
             if let banner { AccessibilityNotification.Announcement(banner).post() }
         }
-        .alert(
+        .dsAlert(
             String(localized: .accountDeleteConfirmTitle),
-            isPresented: Binding(
-                get: { model.isConfirmPresented && !model.isDeleting },
-                set: { if !$0 && !model.isDeleting { model.cancelDelete() } }
-            )
-        ) {
-            Button(String(localized: .accountDeleteCancel), role: .cancel) { model.cancelDelete() }
-            Button(String(localized: .accountDeleteConfirmDelete), role: .destructive) {
-                Task { await model.confirmDelete() }
-            }
-        } message: {
-            Text(model.confirmMessage)
-        }
+            isPresented: model.isConfirmPresented && !model.isDeleting,
+            message: model.confirmMessage,
+            onDismiss: { model.cancelDelete() },
+            buttons: [
+                .cancel(String(localized: .accountDeleteCancel)),
+                .destructive(String(localized: .accountDeleteConfirmDelete)) { _ in await model.confirmDelete() },
+            ])
     }
 }
