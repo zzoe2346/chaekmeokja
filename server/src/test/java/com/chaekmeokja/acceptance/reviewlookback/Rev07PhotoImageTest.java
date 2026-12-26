@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-07 원본 사진을 크게 본다: {@code GET /photos/{photoId}/image}가 원본 GET 서명 주소를 {@code photo-view-url-ttl}(5분)로
+ * 원본 사진을 크게 본다: {@code GET /photos/{photoId}/image}가 원본 GET 서명 주소를 {@code photo-view-url-ttl}(5분)로
  * 준다. {@code registered}·{@code replaced}는
  * {@code 409 INVALID_STATE}.
  * <p>

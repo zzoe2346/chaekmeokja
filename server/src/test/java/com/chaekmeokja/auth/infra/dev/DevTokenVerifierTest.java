@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 개발용 로그인 검증기. 켠 서버를 따로 띄우면 컨텍스트가 하나 더 생겨 전체 테스트의 DB 연결이 모자라서, 검증기만 확인한다.
- * 꺼진 기본값(404)은 {@code DevLoginOffTest}, 계정 찾기·만들기는 AUTH-01 인수 테스트가 본다.
+ * 꺼진 기본값(404)은 {@code DevLoginOffTest}, 계정 찾기·만들기는 인수 테스트가 본다.
  */
 class DevTokenVerifierTest {
 

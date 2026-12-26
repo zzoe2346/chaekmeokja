@@ -3,7 +3,7 @@ package com.chaekmeokja.highlight.application;
 import java.util.List;
 
 /**
- * AI로 고치기의 LLM(MY-05). 구현은 highlight infra의 Anthropic 호출이다. 사용자 ID·이메일·책 제목은 받지 않는다.
+ * AI로 고치기의 LLM. 구현은 highlight infra의 Anthropic 호출이다. 사용자 ID·이메일·책 제목은 받지 않는다.
  */
 public interface TextCorrector {
 

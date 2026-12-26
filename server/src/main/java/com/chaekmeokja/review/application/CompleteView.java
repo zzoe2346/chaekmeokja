@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 되짚어 보기 완료 응답.
  *
- * @param savedCount 확정한 문장 수(묶음은 1, P-REV-06)
+ * @param savedCount 확정한 문장 수(묶음은 1)
  * @param sentenceCount 확정한 문장들의 문장 수 합(직접 입력은 1)
  * @param highlightIds 확정한 문장의 공개 ID(hl_…), {@code shotOrder} → {@code start} 순, 직접 입력은 그 사진의 끝
  * @param next 늘 {@code summary}. 해보기를 뺀 뒤에도 2.2.0 이하 앱이 꼭 있어야 하는 칸으로 읽는다(없으면 마치기가 실패한다).

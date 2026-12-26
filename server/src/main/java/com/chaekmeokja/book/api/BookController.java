@@ -38,7 +38,7 @@ class BookController {
         this.policies = policies;
     }
 
-    /** LIB-03. 201 + 책 한 권 */
+    /** 201 + 책 한 권 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     BookResponse add(Principal principal, @RequestBody AddBookRequest request) {
@@ -54,7 +54,7 @@ class BookController {
         return BookSearchResponse.from(bookSearchService.search(principal.getName(), query));
     }
 
-    /** LIB-01. limit은 숫자가 아니어도 422로 답하려고 문자열로 받는다 */
+    /** limit은 숫자가 아니어도 422로 답하려고 문자열로 받는다 */
     @GetMapping
     CursorPage<BookResponse> list(
             Principal principal,
@@ -66,7 +66,7 @@ class BookController {
                 .map(BookResponse::from);
     }
 
-    /** LIB-05. 204, 본문 없음 */
+    /** 204, 본문 없음 */
     @DeleteMapping("/{bookId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(Principal principal, @PathVariable String bookId) {

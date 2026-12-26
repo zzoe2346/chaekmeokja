@@ -12,7 +12,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SET-02 알림 미리보기 숨김을 켜고 끈다. {@code PATCH /me/settings}의 {@code hidePreview}.
+ * 알림 미리보기 숨김을 켜고 끈다. {@code PATCH /me/settings}의 {@code hidePreview}.
  */
 class Set02HidePreviewTest extends AcceptanceTest {
 

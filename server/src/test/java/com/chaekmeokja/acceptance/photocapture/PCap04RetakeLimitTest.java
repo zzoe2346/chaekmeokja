@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * P-CAP-04 다시 찍기로 바뀐 사진은 세지 않는다(설정 {@code max-photos-per-session} 기본 50).
+ * 다시 찍기로 바뀐 사진은 세지 않는다(설정 {@code max-photos-per-session} 기본 50).
  * <p>
  * 준비 사진은 API로 서로 다른 키와 {@code shotOrder}로 등록한다(업로드는 하지 않는다).
  */

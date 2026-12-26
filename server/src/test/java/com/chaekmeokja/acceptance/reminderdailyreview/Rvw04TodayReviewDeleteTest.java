@@ -21,7 +21,7 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-04·P-RVW-03 오늘 문장을 지우면 그날은 복습이 없다. 다른 문장으로 바꾸지 않고, 행은 남아 그날 다시 고르지 않는다. 날짜는 {@code Asia/Seoul} 현지 날짜다.
+ * 오늘 문장을 지우면 그날은 복습이 없다. 다른 문장으로 바꾸지 않고, 행은 남아 그날 다시 고르지 않는다. 날짜는 {@code Asia/Seoul} 현지 날짜다.
  */
 class Rvw04TodayReviewDeleteTest extends AcceptanceTest {
 

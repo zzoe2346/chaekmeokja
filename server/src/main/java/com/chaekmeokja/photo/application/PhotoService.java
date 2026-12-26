@@ -113,7 +113,7 @@ public class PhotoService implements Photos {
     }
 
     /**
-     * 사진을 등록하고 업로드 주소를 준다(CAP-01). 세션 행을 잠근 트랜잭션에서 세션의 사진 수를 늘리고 사진 행을 넣는다.
+     * 사진을 등록하고 업로드 주소를 준다. 세션 행을 잠근 트랜잭션에서 세션의 사진 수를 늘리고 사진 행을 넣는다.
      * <p>
      * 같은 키로 이미 등록한 사진이 있으면(ADR 0010) 세션 검사보다 먼저 본다. 지문이 같으면 그 사진에 새 업로드 주소를 붙여 200,
      * 다르면 422 IDEMPOTENCY_KEY_REUSED. 같은 키가 동시에 오면 유일 인덱스가 하나만 넣고, 진 쪽은 되돌린 뒤 이긴 사진을 읽는다.
@@ -167,7 +167,7 @@ public class PhotoService implements Photos {
                 return created;
             });
         } catch (BusinessException e) {
-            // 같은 키가 동시에 와서 이긴 쪽이 50번째 자리를 채웠거나 이전 사진을 이미 바꿨으면, 진 쪽은 같은 키가 먼저다(CAP-05)
+            // 같은 키가 동시에 와서 이긴 쪽이 50번째 자리를 채웠거나 이전 사진을 이미 바꿨으면, 진 쪽은 같은 키가 먼저다
             if (e.errorCode() != ErrorCode.PHOTO_LIMIT_REACHED && e.errorCode() != ErrorCode.INVALID_STATE) {
                 throw e;
             }
@@ -181,7 +181,7 @@ public class PhotoService implements Photos {
     }
 
     /**
-     * 다시 찍을 이전 사진을 잠근다(REV-08). 같은 이전 사진을 동시에 다시 찍어도 세션 행 잠금 뒤라 하나만 바꾼다.
+     * 다시 찍을 이전 사진을 잠근다. 같은 이전 사진을 동시에 다시 찍어도 세션 행 잠금 뒤라 하나만 바꾼다.
      *
      * @throws BusinessException 이 세션의 사진이 아니면 404 NOT_FOUND, 이미 {@code replaced}면 409 INVALID_STATE
      */
@@ -208,7 +208,7 @@ public class PhotoService implements Photos {
     }
 
     /**
-     * 올렸다고 알린다(CAP-04). {@code registered}이면 트랜잭션 밖에서 저장소에 파일이 있고 크기가 맞는지 본 뒤, 한 트랜잭션에서 사진을
+     * 올렸다고 알린다. {@code registered}이면 트랜잭션 밖에서 저장소에 파일이 있고 크기가 맞는지 본 뒤, 한 트랜잭션에서 사진을
      * {@code queued}로 바꾸고 분석 작업을 넣는다. 이미 {@code registered}가 아니면 아무것도 하지 않고 지금 상태를 준다(멱등).
      *
      * @throws BusinessException 없거나 남의 사진이면 404, {@code replaced}면 409 INVALID_STATE, 파일이 없거나 크기가 다르면
@@ -244,7 +244,7 @@ public class PhotoService implements Photos {
     }
 
     /**
-     * 쪽수를 고치거나 지운다(CAP-06). 본문에 {@code pageNumber}가 없으면 아무것도 바꾸지 않는다(PATCH 규칙). 세션 상태는 따지지 않는다.
+     * 쪽수를 고치거나 지운다. 본문에 {@code pageNumber}가 없으면 아무것도 바꾸지 않는다(PATCH 규칙). 세션 상태는 따지지 않는다.
      *
      * @param body 요청 본문 그대로. {@code pageNumber}가 {@code null}이면 지운다
      * @throws BusinessException 범위 밖이거나 숫자가 아니면 422 VALIDATION_FAILED, 없거나 남의 사진이면 404,
@@ -362,7 +362,7 @@ public class PhotoService implements Photos {
     }
 
     /**
-     * 원본을 받을 서명 주소(REV-07). 서명만 하고 저장소는 부르지 않는다. 세션 상태는 따지지 않는다(문장 상세에서도 쓴다).
+     * 원본을 받을 서명 주소. 서명만 하고 저장소는 부르지 않는다. 세션 상태는 따지지 않는다(문장 상세에서도 쓴다).
      *
      * @throws BusinessException 없거나 남의 사진이면 404, 아직 안 올라갔거나({@code registered}) 파일을 지웠으면({@code replaced})
      * 409 INVALID_STATE
@@ -438,7 +438,7 @@ public class PhotoService implements Photos {
         }
         String clientOcr = null;
         if (request.clientOcr() != null && !request.clientOcr().isNull()) {
-            // 받은 객체 그대로 저장하고 지문에 넣는다(ADR 0010). 모양은 version 1만(CAP-08)
+            // 받은 객체 그대로 저장하고 지문에 넣는다(ADR 0010). 모양은 version 1만
             clientOcr = json.writeValueAsString(request.clientOcr());
             if (clientOcr.getBytes(StandardCharsets.UTF_8).length
                     > policies.photoClientOcrMaxBytes().toBytes()) {

@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 독서 세션 시작·조회·끝·취소({@code POST /sessions}, {@code GET /sessions/{id}}, {@code POST /sessions/{id}/end},
  * {@code POST /sessions/{id}/cancel}). 남의 세션과 없는 세션은 같은 404 NOT_FOUND다.
- * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다(SES-04). 다른 모듈에는 {@link Sessions}로 보인다.
+ * 모든 입구가 먼저 그 사용자의 만료 세션을 닫는다. 다른 모듈에는 {@link Sessions}로 보인다.
  */
 @Service
 public class SessionService implements Sessions {
@@ -88,10 +88,10 @@ public class SessionService implements Sessions {
     }
 
     /**
-     * 독서를 시작한다(SES-01). 한 트랜잭션에서 책 행을 잠가 읽는 중으로·{@code last_read_at}을 시작 시각으로 고치고, 만료 세션을
+     * 독서를 시작한다. 한 트랜잭션에서 책 행을 잠가 읽는 중으로·{@code last_read_at}을 시작 시각으로 고치고, 만료 세션을
      * 닫은 뒤 세션을 넣는다.
      * 열린 세션이 있으면 409 SESSION_ALREADY_OPEN과 그 세션 ID이고 책은 그대로다(트랜잭션이 되돌아간다).
-     * 동시에 와도 부분 유일 인덱스가 하나만 넣는다(P-SES-01).
+     * 동시에 와도 부분 유일 인덱스가 하나만 넣는다.
      * bookId를 보내지 않으면 책 없는 세션(서랍)을 만든다. 책 없는 세션은 열린 세션 하나 규칙에서 빠진다.
      * {@code scan}이면 스캔 세션(사진만 찍기)이다. 책 없는 세션은 늘 스캔 세션이다. 스캔 세션은 기록과 책 상세의 세션 목록에서 빠진다.
      *
@@ -184,7 +184,7 @@ public class SessionService implements Sessions {
     }
 
     /**
-     * 독서를 끝낸다(SES-03). 이미 끝난 세션이면 아무것도 바꾸지 않고 지금 값을 준다(멱등).
+     * 독서를 끝낸다. 이미 끝난 세션이면 아무것도 바꾸지 않고 지금 값을 준다(멱등).
      *
      * @param endedAt 앱이 독서 끝을 누른 시각(ISO-8601). 없으면 서버 시각
      * @throws BusinessException endedAt 형식이 틀리면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404 NOT_FOUND
@@ -229,7 +229,7 @@ public class SessionService implements Sessions {
         closeExpired(userId);
         ReadingSession session = sessions.findOwnedForUpdate(sessionPublicId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        // 되짚어 보기를 마친 세션에는 사진이 들어가지 않는다(CAP-05). 사진 수 검사보다 먼저 본다
+        // 되짚어 보기를 마친 세션에는 사진이 들어가지 않는다. 사진 수 검사보다 먼저 본다
         if (session.reviewCompletedAt() != null) {
             throw new BusinessException(ErrorCode.SESSION_CLOSED);
         }
@@ -405,7 +405,7 @@ public class SessionService implements Sessions {
     }
 
     /**
-     * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다(SES-04). 예약 작업 없이 모든 입구가 부른다.
+     * 시작 후 {@code session-auto-end-after}가 지난 열린 세션을 먼저 닫는다. 예약 작업 없이 모든 입구가 부른다.
      * 그래서 그 시간이 지난 뒤에는 어느 API로 보든 열려 있지 않다(사진이 있으면 {@code reviewing}, 없으면 {@code done}).
      */
     private void closeExpired(long userId) {

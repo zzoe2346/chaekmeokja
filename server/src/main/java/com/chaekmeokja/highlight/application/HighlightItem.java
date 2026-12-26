@@ -6,7 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 내 문장 목록의 한 줄(MY-01).
+ * 내 문장 목록의 한 줄.
  *
  * @param id hl_…
  * @param text 고친 글이 있으면 그것

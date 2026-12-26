@@ -27,7 +27,7 @@ final class TodayReviewRequests {
         return library(user).get("todayReview");
     }
 
-    /** {@code PATCH /highlights/{id}}로 글을 고친다(MY-05) */
+    /** {@code PATCH /highlights/{id}}로 글을 고친다 */
     static void editHighlight(TestUser user, String highlightId, String editedText) {
         expectJson(
                 user.api()
@@ -39,7 +39,7 @@ final class TodayReviewRequests {
                 200);
     }
 
-    /** {@code DELETE /books/{id}}(LIB-05) */
+    /** {@code DELETE /books/{id}} */
     static void deleteBook(TestUser user, String bookId) {
         user.api()
                 .delete()

@@ -3,7 +3,7 @@ package com.chaekmeokja.highlight;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 서재 "최근 문장" 한 줄(LIB-01). 책 제목은 library가 book에서 붙인다.
+ * 서재 "최근 문장" 한 줄. 책 제목은 library가 book에서 붙인다.
  *
  * @param id 문장의 내부 ID
  * @param publicId hl_…

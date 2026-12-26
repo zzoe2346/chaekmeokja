@@ -57,7 +57,7 @@ final class BookRequests {
                 .exchange();
     }
 
-    /** 다 읽음으로 바꾼다(LIB-05). 목록·서재 테스트의 준비에 쓴다 */
+    /** 다 읽음으로 바꾼다. 목록·서재 테스트의 준비에 쓴다 */
     static void finish(TestUser user, String bookId) {
         expectJson(patch(user, bookId, Map.of("status", "finished")), 200);
     }

@@ -115,7 +115,7 @@ public class PageImage {
         return image;
     }
 
-    /** 원본이 저장소에 올라갔다(CAP-04). 분석 작업과 같은 트랜잭션에서 부른다 */
+    /** 원본이 저장소에 올라갔다. 분석 작업과 같은 트랜잭션에서 부른다 */
     public void markQueued(Instant now) {
         this.status = PhotoStatus.QUEUED;
         this.uploadedAt = now;
@@ -123,7 +123,7 @@ public class PageImage {
     }
 
     /**
-     * 다시 찍기로 이 사진이 바뀐다(REV-08). 새 사진을 넣기 전에 불러, 같은 자리의 살아 있는 사진이 하나로 남게 한다
+     * 다시 찍기로 이 사진이 바뀐다. 새 사진을 넣기 전에 불러, 같은 자리의 살아 있는 사진이 하나로 남게 한다
      * (부분 유일 인덱스). 새 사진을 넣은 뒤 {@link #replacedBy}로 잇는다
      */
     public void markReplaced(Instant now) {
@@ -136,7 +136,7 @@ public class PageImage {
         this.replacedBy = newImageId;
     }
 
-    /** 쪽수를 고치거나({@code null}이면) 지운다(CAP-06) */
+    /** 쪽수를 고치거나({@code null}이면) 지운다 */
     public void changePageNumber(Integer pageNumber, Instant now) {
         this.pageNumber = pageNumber;
         this.updatedAt = now;

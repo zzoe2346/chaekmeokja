@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * 책마다 남긴 문장 수({@code GET /books} 항목의 {@code highlightCount}, LIB-01). highlight가 구현한다. 순환을 피하려고 받는 쪽인
+ * 책마다 남긴 문장 수({@code GET /books} 항목의 {@code highlightCount}). highlight가 구현한다. 순환을 피하려고 받는 쪽인
  * book이 둔다. 구현이 없으면 모두 0이다.
  */
 public interface BookHighlightCounts {

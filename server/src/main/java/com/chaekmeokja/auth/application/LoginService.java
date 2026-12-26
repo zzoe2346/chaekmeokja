@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 소셜 로그인과 첫 가입({@code POST /auth/{provider}/login}, AUTH-01).
+ * 소셜 로그인과 첫 가입({@code POST /auth/{provider}/login}).
  * <p>
  * 순서: ① 공급자 검증(외부 HTTP, 트랜잭션 밖) → ② 한 트랜잭션에서 계정 찾기·만들기와 리프레시 토큰 발급.
  * 검증이나 애플 코드 교환이 실패하면 ②에 가지 않으므로 계정이 생기지 않는다.
@@ -28,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 진 쪽은 새 트랜잭션에서 한 번 더 찾으므로 이긴 쪽 계정으로 로그인한다. 그래서 모두 200, 계정은 하나,
  * {@code isNewUser} true는 한 번이다.
  * <p>
- * 이미 있는 계정이면 리프레시 토큰을 내기 전에 {@link UserTokenLock}을 잡아 계정 삭제와 줄을 선다(SET-05). 잠그지 않으면
+ * 이미 있는 계정이면 리프레시 토큰을 내기 전에 {@link UserTokenLock}을 잡아 계정 삭제와 줄을 선다. 잠그지 않으면
  * 삭제의 "모두 폐기"가 지나간 뒤 이 로그인의 토큰이 들어가 지운 계정에 살아 있는 토큰이 남는다. 잠금을 기다리는 사이 계정이
  * 지워졌으면 새 트랜잭션에서 한 번 더 찾는다. 공급자 연결도 지워졌으므로 새 계정으로 가입한다(D02).
  */

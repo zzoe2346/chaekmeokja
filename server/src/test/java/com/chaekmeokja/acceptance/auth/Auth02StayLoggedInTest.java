@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * AUTH-02 로그인 유지. {@code POST /auth/refresh}, {@code POST /auth/logout}.
+ * 로그인 유지. {@code POST /auth/refresh}, {@code POST /auth/logout}.
  * 시간에 따른 만료는 {@link PAuth01TokenLifetimeTest}가 본다.
  */
 class Auth02StayLoggedInTest extends AcceptanceTest {

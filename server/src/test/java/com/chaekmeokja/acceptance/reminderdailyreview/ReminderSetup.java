@@ -143,7 +143,7 @@ final class ReminderSetup {
         settings(user, Map.of("reviewEnabled", true, "reviewTime", "21:00", "timeZone", "Asia/Seoul"));
     }
 
-    /** {@code DELETE /highlights/{id}}로 문장을 지운다(MY-05) */
+    /** {@code DELETE /highlights/{id}}로 문장을 지운다 */
     static void deleteHighlight(TestUser user, String highlightId) {
         user.api()
                 .delete()

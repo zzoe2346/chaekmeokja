@@ -151,7 +151,7 @@ public class BookService {
     }
 
     /**
-     * 보낸 칸만 바꾼다(LIB-05, LIB-06). 표지 주소·ISBN·출판사도 보낸 칸만 바꾼다(책 찾기에서 고르면 셋을 함께 보낸다). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
+     * 보낸 칸만 바꾼다. 표지 주소·ISBN·출판사도 보낸 칸만 바꾼다(책 찾기에서 고르면 셋을 함께 보낸다). 하나라도 틀리면 아무것도 바꾸지 않고 422 VALIDATION_FAILED.
      * 책 행을 잠그고 고쳐서, 서로 다른 칸을 바꾼 동시 요청이 모두 반영된다.
      *
      * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND, 바꾼 뒤 다른 책과 같아지면 409 BOOK_DUPLICATE
@@ -212,7 +212,7 @@ public class BookService {
     }
 
     /**
-     * 책을 바로 지운다(LIB-05, P-DATA-02). 한 트랜잭션에서 {@link BookDeleted}를 동기로 내 듣는 모듈이 자기 행을 지운 뒤
+     * 책을 바로 지운다. 한 트랜잭션에서 {@link BookDeleted}를 동기로 내 듣는 모듈이 자기 행을 지운 뒤
      * {@code books} 행을 지운다. 리스너가 실패하면 아무것도 지워지지 않는다. 책 행을 잠가 같은 책의 PATCH와 줄을 선다.
      *
      * @throws BusinessException 없거나 남의 책이면(이미 지웠어도) 404 NOT_FOUND
@@ -225,8 +225,8 @@ public class BookService {
     }
 
     /**
-     * 잠근 책 하나를 지운다. {@link BookDeleted}를 내 듣는 모듈이 자기 행을 지운 뒤 책 행을 지운다. 책 삭제(LIB-05)와 계정 완전
-     * 삭제(P-DATA-01, {@code BookAccountPurgingListener})가 같은 길을 쓴다. 트랜잭션 안에서 부른다
+     * 잠근 책 하나를 지운다. {@link BookDeleted}를 내 듣는 모듈이 자기 행을 지운 뒤 책 행을 지운다. 책 삭제와 계정 완전
+     * 삭제({@code BookAccountPurgingListener})가 같은 길을 쓴다. 트랜잭션 안에서 부른다
      */
     void deleteLocked(Book book) {
         events.publishEvent(new BookDeleted(book.id()));

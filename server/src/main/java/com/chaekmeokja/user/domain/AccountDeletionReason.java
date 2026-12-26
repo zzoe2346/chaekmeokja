@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 /**
- * 계정 삭제 사유(ACCOUNT_DELETION_REASONS, SET-05). 누가 지웠는지 알 수 없게 사용자 ID 없이, 날짜(UTC)만 남긴다.
+ * 계정 삭제 사유(ACCOUNT_DELETION_REASONS). 누가 지웠는지 알 수 없게 사용자 ID 없이, 날짜(UTC)만 남긴다.
  */
 @Entity
 @Table(name = "account_deletion_reasons")

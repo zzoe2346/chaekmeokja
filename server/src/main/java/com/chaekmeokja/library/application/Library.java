@@ -15,7 +15,7 @@ import java.util.Map;
  * @param readingBookTotal 읽는 책 전체 수. 넘으면 앱이 {@code GET /books?status=reading}으로 모두 보여 준다
  * @param recentHighlights 최근에 남긴 문장, 최대 {@code library-recent-highlights-limit}개
  * @param highlightCounts 읽는 책의 공개 ID별 문장 수. 없는 책은 0
- * @param todayReview 오늘의 복습 문장(RVW-04), 없으면 {@code null}
+ * @param todayReview 오늘의 복습 문장, 없으면 {@code null}
  */
 public record Library(
         OpenSession openSession,

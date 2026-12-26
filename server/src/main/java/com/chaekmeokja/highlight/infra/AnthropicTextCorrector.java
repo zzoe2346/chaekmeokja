@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Anthropic으로 문장의 OCR 오타를 고친다(MY-05). 지시문은 시스템 프롬프트에, 사용자 메시지에는 {@code 고칠 글: } 한 줄과 맥락 문장마다
+ * Anthropic으로 문장의 OCR 오타를 고친다. 지시문은 시스템 프롬프트에, 사용자 메시지에는 {@code 고칠 글: } 한 줄과 맥락 문장마다
  * {@code 맥락: } 한 줄만 둔다. 글 안의 줄바꿈은 공백으로 바꾼다. 답은 고친 글 그대로다. 글은 로그에 남기지 않고 토큰 수만 남긴다.
  */
 @Component

@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 내 문장(MY-01~05). 로그인이 필요하다.
+ * 내 문장. 로그인이 필요하다.
  */
 @RestController
 class HighlightController {

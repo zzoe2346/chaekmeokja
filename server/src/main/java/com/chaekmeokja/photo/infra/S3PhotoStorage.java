@@ -83,7 +83,7 @@ class S3PhotoStorage implements PhotoStorage, DisposableBean {
                         .key(key)
                         .contentType(contentType)
                         .contentLength(byteSize)
-                        // 같은 초에 다시 서명해도 주소가 달라지게(같은 키로 다시 등록하면 새 주소, CAP-05). 서명에 들어가 바꿀 수 없다
+                        // 같은 초에 다시 서명해도 주소가 달라지게(같은 키로 다시 등록하면 새 주소). 서명에 들어가 바꿀 수 없다
                         .overrideConfiguration(o -> o.putRawQueryParameter(
                                 "upload", UUID.randomUUID().toString()))
                         .build()));

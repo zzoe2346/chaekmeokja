@@ -21,13 +21,13 @@ public record AppConfigResponse(
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean bookSearchEnabled) {
 
     /**
-     * 지금 약관·개인정보 처리방침 버전. 앱은 {@code GET /me}의 agreements와 다르면 동의 화면을 다시 띄운다(AUTH-04).
+     * 지금 약관·개인정보 처리방침 버전. 앱은 {@code GET /me}의 agreements와 다르면 동의 화면을 다시 띄운다.
      */
     public record Agreements(String termsVersion, String privacyVersion) {}
 
     /**
-     * {@code blurWarnBelow}(P-CAP-02)는 늘 값이 있지만 문서에서 필수로 두지 않는다. 칸을 더하기 전의 응답을 생성 클라이언트로 읽는
-     * 앱 테스트와 캐시가 깨지지 않게 한다. {@code photoClientOcr*}(CAP-08), {@code feelingMemoMaxLength},
+     * {@code blurWarnBelow}는 늘 값이 있지만 문서에서 필수로 두지 않는다. 칸을 더하기 전의 응답을 생성 클라이언트로 읽는
+     * 앱 테스트와 캐시가 깨지지 않게 한다. {@code photoClientOcr*}, {@code feelingMemoMaxLength},
      * {@code loadingIndicatorDelayMs}도 같은 이유로 필수로 두지 않는다.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)

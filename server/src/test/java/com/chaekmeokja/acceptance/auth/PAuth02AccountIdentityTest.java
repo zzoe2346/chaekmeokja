@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * P-AUTH-02 계정은 공급자 + 공급자 사용자 ID로 구분하고, 이메일은 없을 수 있으며 계정 연결 질문에만 쓴다.
+ * 계정은 공급자 + 공급자 사용자 ID로 구분하고, 이메일은 없을 수 있으며 계정 연결 질문에만 쓴다.
  */
 class PAuth02AccountIdentityTest extends AcceptanceTest {
 

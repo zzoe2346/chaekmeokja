@@ -109,7 +109,7 @@ public class User {
     }
 
     /**
-     * 계정 삭제(SET-05). 이메일을 지우고 지운 시각을 찍는다. 행은 남는다(데이터를 가진 모듈이 이 시각으로 찾아 완전 삭제한다).
+     * 계정 삭제. 이메일을 지우고 지운 시각을 찍는다. 행은 남는다(데이터를 가진 모듈이 이 시각으로 찾아 완전 삭제한다).
      */
     public void markDeleted(Instant now) {
         this.email = null;

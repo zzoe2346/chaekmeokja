@@ -3,7 +3,7 @@ package com.chaekmeokja.library.application;
 import java.time.Instant;
 
 /**
- * 서재 홈의 정리할 독서 한 줄, 되짚어 보기({@code type: review}, REV-13).
+ * 서재 홈의 정리할 독서 한 줄, 되짚어 보기({@code type: review}).
  *
  * @param sessionId 세션의 공개 ID(se_…)
  * @param remainingPhotoCount 사진 수 − 임시 저장이 있는 살아 있는 사진 수

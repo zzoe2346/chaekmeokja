@@ -11,7 +11,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * P-DATA-01 계정 완전 삭제 설정이 맞지 않으면 서버가 뜨지 않는다: {@code account-purge-after}가 {@code account-purge-within}보다 작고,
+ * 계정 완전 삭제 설정이 맞지 않으면 서버가 뜨지 않는다: {@code account-purge-after}가 {@code account-purge-within}보다 작고,
  * {@code session-auto-end-after}와 {@code photo-upload-url-ttl} 이상이어야 한다.
  * <p>
  * 인수 테스트 자리(acceptance)에 두지 않는다. {@code AcceptanceTest}는 서버가 떠야 테스트가 돌고, 뜨지 않는 컨텍스트를 테스트 컨텍스트로

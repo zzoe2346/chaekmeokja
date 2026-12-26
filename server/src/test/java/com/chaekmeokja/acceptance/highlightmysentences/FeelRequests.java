@@ -42,7 +42,7 @@ final class FeelRequests {
         return put(user, highlightId, body(rating, emotions, memo));
     }
 
-    /** {@code GET /highlights/{highlightId}}(MY-03) */
+    /** {@code GET /highlights/{highlightId}} */
     static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
         return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
     }

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 다른 모듈이 되짚어 보기를 읽는 공개 인터페이스. library가 서재 홈의 정리할 독서({@code pending})를 만든다(REV-13).
+ * 다른 모듈이 되짚어 보기를 읽는 공개 인터페이스. library가 서재 홈의 정리할 독서({@code pending})를 만든다.
  */
 public interface Reviews {
 

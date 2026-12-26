@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 이 기기의 푸시 토큰 등록·해제({@code PUT}·{@code DELETE /me/devices/{deviceId}}, RVW-01 등록, SET-04).
+ * 이 기기의 푸시 토큰 등록·해제({@code PUT}·{@code DELETE /me/devices/{deviceId}}, 등록).
  * 푸시를 보내는 것은 reminder다.
  */
 @Service

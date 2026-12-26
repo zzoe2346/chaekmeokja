@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-01 사용자는 책을 골라 독서를 시작한다, P-SES-01. {@code POST /sessions}.
+ * 사용자는 책을 골라 독서를 시작한다. {@code POST /sessions}.
  */
 class Ses01StartSessionTest extends AcceptanceTest {
 

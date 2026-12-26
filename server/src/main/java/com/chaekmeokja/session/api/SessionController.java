@@ -25,20 +25,19 @@ class SessionController {
         this.sessionService = sessionService;
     }
 
-    /** SES-01. 201 + 세션 한 개 */
+    /** 201 + 세션 한 개 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     SessionResponse start(Principal principal, @RequestBody StartSessionRequest request) {
         return SessionResponse.from(sessionService.start(principal.getName(), request.bookId(), request.scan()));
     }
 
-    /** SES-02 */
     @GetMapping("/{sessionId}")
     SessionResponse get(Principal principal, @PathVariable String sessionId) {
         return SessionResponse.from(sessionService.get(principal.getName(), sessionId));
     }
 
-    /** SES-03. 이미 끝난 세션이면 지금 값을 그대로 준다 */
+    /** 이미 끝난 세션이면 지금 값을 그대로 준다 */
     @PostMapping("/{sessionId}/end")
     SessionResponse end(
             Principal principal,

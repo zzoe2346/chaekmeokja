@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 첫 가입 때 약관·개인정보 처리방침 동의를 남긴다({@code POST /me/agreements}, AUTH-04). 서버는 다른 API를 막지 않는다.
+ * 첫 가입 때 약관·개인정보 처리방침 동의를 남긴다({@code POST /me/agreements}). 서버는 다른 API를 막지 않는다.
  * 앱이 이 화면을 지나야 서재로 간다.
  */
 @Service

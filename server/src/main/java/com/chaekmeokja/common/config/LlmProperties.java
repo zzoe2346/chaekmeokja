@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
  * 서버는 뜨고 AI로 고치기는 503이다.
  *
  * @param apiKey Anthropic API 키({@code ANTHROPIC_API_KEY}). 빈 값이면 호출하지 않는다
- * @param correctionModel AI로 고치기 모델(MY-05)
+ * @param correctionModel AI로 고치기 모델
  * @param baseUrl Anthropic API 주소. 테스트는 가짜 서버로 바꾼다
  */
 @Validated

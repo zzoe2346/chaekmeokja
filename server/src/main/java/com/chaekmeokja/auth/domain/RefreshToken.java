@@ -15,7 +15,7 @@ import java.util.HexFormat;
 
 /**
  * 리프레시 토큰(REFRESH_TOKENS). 원문은 앱만 가지고, 서버는 해시만 저장한다.
- * 쓸 때마다 폐기하고 새 토큰을 준다(P-AUTH-01, AUTH-02).
+ * 쓸 때마다 폐기하고 새 토큰을 준다.
  */
 @Entity
 @Table(name = "refresh_tokens")
@@ -79,7 +79,7 @@ public class RefreshToken {
         return revokedReason;
     }
 
-    /** 발급 후 딱 유효 기간이 되는 순간부터 만료(P-AUTH-01) */
+    /** 발급 후 딱 유효 기간이 되는 순간부터 만료 */
     public boolean isExpiredAt(Instant now) {
         return !now.isBefore(expiresAt);
     }

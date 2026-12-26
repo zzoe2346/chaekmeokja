@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * REV-04 임시 저장은 {@code reviewing} 세션의 분석이 끝난 이 세션 사진에만 된다
+ * 임시 저장은 {@code reviewing} 세션의 분석이 끝난 이 세션 사진에만 된다
  * (2번). 세션 상태를
  * 사진보다 먼저 본다.
  */

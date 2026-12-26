@@ -29,27 +29,27 @@ class PhotoController {
         this.photoService = photoService;
     }
 
-    /** CAP-04. 202 + 사진 한 장 */
+    /** 202 + 사진 한 장 */
     @PostMapping("/photos/{photoId}/uploaded")
     @ResponseStatus(HttpStatus.ACCEPTED)
     PhotoResponse uploaded(Principal principal, @PathVariable String photoId) {
         return PhotoResponse.from(photoService.markUploaded(principal.getName(), photoId));
     }
 
-    /** REV-07. 200 + 원본을 받을 서명 주소 */
+    /** 200 + 원본을 받을 서명 주소 */
     @GetMapping("/photos/{photoId}/image")
     PhotoImage image(Principal principal, @PathVariable String photoId) {
         return photoService.image(principal.getName(), photoId);
     }
 
-    /** CAP-06. 200 + 사진 한 장. 본문의 {@code pageNumber}가 없으면 그대로, {@code null}이면 지운다 */
+    /** 200 + 사진 한 장. 본문의 {@code pageNumber}가 없으면 그대로, {@code null}이면 지운다 */
     @PatchMapping("/photos/{photoId}")
     PhotoResponse changePageNumber(
             Principal principal, @PathVariable String photoId, @RequestBody(required = false) JsonNode body) {
         return PhotoResponse.from(photoService.changePageNumber(principal.getName(), photoId, body));
     }
 
-    /** CAP-01. 처음이면 201, 같은 키로 다시 오면 200 + 새 업로드 주소 */
+    /** 처음이면 201, 같은 키로 다시 오면 200 + 새 업로드 주소 */
     @PostMapping("/sessions/{sessionId}/photos")
     ResponseEntity<RegisterPhotoResponse> register(
             Principal principal,

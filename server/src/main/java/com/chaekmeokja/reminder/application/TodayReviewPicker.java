@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 사용자의 현지 오늘 행을 찾고, 없으면 오늘의 문장을 골라 만든다(P-RVW-03).
+ * 사용자의 현지 오늘 행을 찾고, 없으면 오늘의 문장을 골라 만든다.
  * <ul>
  * <li>오늘 = 사용자 시간대로 본 지금의 날짜. 시간대를 바꿔 날짜가 뒤로 가면 이미 있는 그 날짜 행을 쓴다</li>
  * <li>후보: 확정되고 지우지 않은 문장 중 오늘 현지 0시 전에 남긴 것(highlight가 고른다)</li>

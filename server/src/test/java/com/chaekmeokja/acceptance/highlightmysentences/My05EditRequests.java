@@ -37,7 +37,7 @@ final class My05EditRequests {
         return patch(user, highlightId, body(editedText, editMethod));
     }
 
-    /** {@code GET /highlights/{highlightId}}(MY-03) */
+    /** {@code GET /highlights/{highlightId}} */
     static RestTestClient.ResponseSpec detail(TestUser user, String highlightId) {
         return user.api().get().uri("/highlights/{highlightId}", highlightId).exchange();
     }

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RVW-01 푸시 로그에 문장·토큰·JWT를 남기지 않는다(위험: 데이터노출).
+ * 푸시 로그에 문장·토큰·JWT를 남기지 않는다(위험: 데이터노출).
  * 남기는 것은 {@code reviewId}, 기기 수, HTTP 상태, APNs {@code reason}, 예외 종류다. 서버 로그는 HTTP로 볼 수 없어 같은 JVM의 로그를 모아
  * 본다({@link LogCapture}).
  * <p>

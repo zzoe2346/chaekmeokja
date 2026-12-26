@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * CAP-01 사용자는 찍은 페이지를 저장한다, 남의 세션에는 닿지 않는다. {@code POST /sessions/{sessionId}/photos}.
+ * 사용자는 찍은 페이지를 저장한다, 남의 세션에는 닿지 않는다. {@code POST /sessions/{sessionId}/photos}.
  */
 class Cap01RegisterPhotoTest extends AcceptanceTest {
 

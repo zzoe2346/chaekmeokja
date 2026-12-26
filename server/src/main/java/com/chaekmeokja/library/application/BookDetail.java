@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 책 상세에 모은 값({@code GET·PATCH /books/{bookId}}, LIB-04).
+ * 책 상세에 모은 값({@code GET·PATCH /books/{bookId}}).
  *
  * @param sessions 끝난 세션, 최근 순으로 최대 {@code book-detail-sessions-limit}개
  * @param sessionTotal 끝난 세션 전체 수

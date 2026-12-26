@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** P-AUTH-01 경계: 만료 시각과 같은 순간부터 만료(인수 테스트는 HTTP로, 여기서는 검사기만) */
+/** 경계: 만료 시각과 같은 순간부터 만료(인수 테스트는 HTTP로, 여기서는 검사기만) */
 class AccessTokenExpiryTest {
 
     private static final Instant EXP = Instant.parse("2026-11-02T01:00:00Z");

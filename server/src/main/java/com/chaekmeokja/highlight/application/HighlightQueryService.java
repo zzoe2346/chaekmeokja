@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 내 문장 목록과 검색(MY-01·02). 다루는 것은 그 사용자의 {@code confirmed}이고 지우지 않은 문장뿐이다.
+ * 내 문장 목록과 검색. 다루는 것은 그 사용자의 {@code confirmed}이고 지우지 않은 문장뿐이다.
  */
 @Service
 public class HighlightQueryService {
@@ -96,7 +96,7 @@ public class HighlightQueryService {
         return new CursorPage<>(items, rows.nextCursor());
     }
 
-    /** 상세(MY-03). @throws BusinessException 남의 것·없는 것·dismissed·지운 것은 모두 404 */
+    /** 상세. @throws BusinessException 남의 것·없는 것·dismissed·지운 것은 모두 404 */
     @Transactional(readOnly = true)
     public HighlightDetail detail(String userPublicId, String highlightPublicId) {
         long userId = userId(userPublicId);
@@ -124,7 +124,7 @@ public class HighlightQueryService {
     }
 
     /**
-     * 연관 있는 문장(MY-04, P-MY-01). 대상의 임베딩이 없으면 빈 목록.
+     * 연관 있는 문장. 대상의 임베딩이 없으면 빈 목록.
      *
      * @throws BusinessException 남의 것·없는 것·dismissed·지운 것은 404
      */

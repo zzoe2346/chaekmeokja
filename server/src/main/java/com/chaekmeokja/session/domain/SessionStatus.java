@@ -5,7 +5,7 @@ package com.chaekmeokja.session.domain;
  */
 public enum SessionStatus {
     OPEN("open"),
-    /** 사진이 있는 세션이 끝났다. 되짚어 보기로 간다(SES-03·04, CAP-05) */
+    /** 사진이 있는 세션이 끝났다. 되짚어 보기로 간다 */
     REVIEWING("reviewing"),
     DONE("done");
 

@@ -24,7 +24,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
     List<Highlight> findBySessionIdAndReviewStatusAndDeletedAtIsNullOrderByIdAsc(Long sessionId, String reviewStatus);
 
     /**
-     * 목록 한 쪽(MY-01·02): 그 사용자의 {@code confirmed}이고 지우지 않은 문장, {@code created_at} 내림차순, 같으면 내부 ID 내림차순.
+     * 목록 한 쪽: 그 사용자의 {@code confirmed}이고 지우지 않은 문장, {@code created_at} 내림차순, 같으면 내부 ID 내림차순.
      * 책을 주면 그 책만. 무늬({@code \\}로 이스케이프한 LIKE)를 주면 보이는 글이 맞거나 책이 {@code patternBookIds} 안인 것만.
      * 커서가 있으면 그 항목(공개 ID) 뒤부터.
      *
@@ -52,7 +52,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
             String afterId,
             int limit);
 
-    /** {@link #findTarget}을 잠가 읽는다({@code FOR UPDATE}). 고치기가 겹치면 차례로 지나간다(V38) */
+    /** {@link #findTarget}을 잠가 읽는다({@code FOR UPDATE}). 고치기가 겹치면 차례로 지나간다 */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
 			SELECT h FROM Highlight h WHERE h.publicId = :publicId AND h.userId = :userId
@@ -79,7 +79,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
     Optional<Highlight> findTarget(String publicId, Long userId);
 
     /**
-     * 연관 있는 문장(MY-04): 대상과 같은 사용자, {@code confirmed}이고 지우지 않은 다른 문장 중 임베딩 모델이 같은 것을 코사인 점수(소수
+     * 연관 있는 문장: 대상과 같은 사용자, {@code confirmed}이고 지우지 않은 다른 문장 중 임베딩 모델이 같은 것을 코사인 점수(소수
      * 둘째 자리 반올림) 내림차순, 같으면 내부 ID 내림차순으로. 대상 벡터는 SQL 안에서 읽는다. 대상에 임베딩이 없으면 빈 목록
      */
     @Query(value = """
@@ -103,7 +103,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
         BigDecimal getScore();
     }
 
-    /** 최근에 남긴 내 문장({@code confirmed}이고 지우지 않은 것), {@code created_at} 내림차순, 같으면 내부 ID 내림차순(LIB-01) */
+    /** 최근에 남긴 내 문장({@code confirmed}이고 지우지 않은 것), {@code created_at} 내림차순, 같으면 내부 ID 내림차순 */
     List<Highlight> findByUserIdAndReviewStatusAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(
             Long userId, String reviewStatus, Limit limit);
 
@@ -125,7 +125,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 			""", nativeQuery = true)
     List<IdCount> countBySessionIds(long userId, Collection<Long> sessionIds);
 
-    /** 오늘의 복습 후보(P-RVW-03): {@code confirmed}이고 지우지 않았고 그 시각 전에 남긴 내 문장 */
+    /** 오늘의 복습 후보: {@code confirmed}이고 지우지 않았고 그 시각 전에 남긴 내 문장 */
     @Query(value = """
 			SELECT h.id AS id, h.created_at AS createdAt FROM highlights h
 			WHERE h.user_id = :userId AND h.review_status = 'confirmed' AND h.deleted_at IS NULL
@@ -168,7 +168,7 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
         Long getN();
     }
 
-    /** 지운 시각을 쓴다(MY-05). 이미 지웠으면 그대로 두고 0을 돌려준다 */
+    /** 지운 시각을 쓴다. 이미 지웠으면 그대로 두고 0을 돌려준다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
 			UPDATE highlights SET deleted_at = :now, updated_at = :now
@@ -176,18 +176,18 @@ public interface HighlightRepository extends JpaRepository<Highlight, Long> {
 			""", nativeQuery = true)
     int markDeleted(long id, Instant now);
 
-    /** 지운 것까지 포함한 그 사용자의 {@code confirmed} 문장 하나(MY-05 지우기의 대상, 지운 것은 다시 지워도 204) */
+    /** 지운 것까지 포함한 그 사용자의 {@code confirmed} 문장 하나(지우기의 대상, 지운 것은 다시 지워도 204) */
     Optional<Highlight> findByPublicIdAndUserIdAndReviewStatus(String publicId, Long userId, String reviewStatus);
 
     /**
-     * 계정 완전 삭제(P-DATA-01) 때 그 계정에 남은 문장을 지운다. 문장은 사진을 지울 때 대개 함께 지워져 있다
+     * 계정 완전 삭제 때 그 계정에 남은 문장을 지운다. 문장은 사진을 지울 때 대개 함께 지워져 있다
      * ({@code image_id ON DELETE CASCADE}). 임베딩 작업은 함께 지워지고, 복습의 문장 칸은 비워진다
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "DELETE FROM highlights WHERE user_id = :userId", nativeQuery = true)
     int deleteAllOfUser(long userId);
 
-    /** 계정 완전 삭제(P-DATA-01) 때 그 계정의 AI 교정 횟수를 지운다 */
+    /** 계정 완전 삭제 때 그 계정의 AI 교정 횟수를 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "DELETE FROM ai_correction_usage WHERE user_id = :userId", nativeQuery = true)
     int deleteCorrectionUsageOfUser(long userId);

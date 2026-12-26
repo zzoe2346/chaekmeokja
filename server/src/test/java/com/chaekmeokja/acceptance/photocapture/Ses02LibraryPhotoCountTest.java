@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-02 서재의 열린 세션이 사진 수를 보인다. {@code GET /library}의 {@code openSession.photoCount}.
+ * 서재의 열린 세션이 사진 수를 보인다. {@code GET /library}의 {@code openSession.photoCount}.
  * <p>
- * V27의 "다시 찍기는 세지 않음"은 다시 찍기({@code replacesPhotoId})가 단위 6(REV-08)에서 생기므로 여기서는 빼고,
+ * V27의 "다시 찍기는 세지 않음"은 다시 찍기({@code replacesPhotoId})가 단위 6에서 생기므로 여기서는 빼고,
  * 등록한 수만 확인한다.
  */
 class Ses02LibraryPhotoCountTest extends AcceptanceTest {

@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * 계정에 연결한 로그인 공급자(AUTH_PROVIDERS). 계정은 {@code (provider, providerUserId)}로 찾는다(P-AUTH-02).
+ * 계정에 연결한 로그인 공급자(AUTH_PROVIDERS). 계정은 {@code (provider, providerUserId)}로 찾는다.
  * 계정(users)은 user 모듈 것이라 연관관계 없이 ID 값으로만 가진다.
  */
 @Entity

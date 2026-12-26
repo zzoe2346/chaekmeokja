@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-01 남긴 문장을 모아 본다: 최근 남긴 순, 문장·책 제목·쪽수, 책으로 거르기, 지운 문장·{@code dismissed} 빼기.
+ * 남긴 문장을 모아 본다: 최근 남긴 순, 문장·책 제목·쪽수, 책으로 거르기, 지운 문장·{@code dismissed} 빼기.
  */
 class My01HighlightListTest extends AcceptanceTest {
 

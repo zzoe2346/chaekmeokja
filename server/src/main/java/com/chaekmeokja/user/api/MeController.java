@@ -34,13 +34,13 @@ class MeController {
         return MeResponse.from(meService.find(principal.getName()));
     }
 
-    /** 보낸 칸만 바꾸고 {@code GET /me}와 같은 본문을 돌려준다(SET-01, SET-02, ACT-06) */
+    /** 보낸 칸만 바꾸고 {@code GET /me}와 같은 본문을 돌려준다 */
     @PatchMapping("/settings")
     MeResponse changeSettings(Principal principal, @RequestBody JsonNode body) {
         return MeResponse.from(meService.changeSettings(principal.getName(), SettingsRequest.read(body)));
     }
 
-    /** 계정 삭제(SET-05). 202, 본문 없음. 본문이 없으면 confirm이 없는 것과 같다(422) */
+    /** 계정 삭제. 202, 본문 없음. 본문이 없으면 confirm이 없는 것과 같다(422) */
     @DeleteMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     void delete(Principal principal, @RequestBody(required = false) DeleteAccountRequest request) {

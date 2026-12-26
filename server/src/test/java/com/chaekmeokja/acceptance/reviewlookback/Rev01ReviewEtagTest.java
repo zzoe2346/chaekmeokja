@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 /**
- * REV-01 조회 되풀이: {@code GET /sessions/{sessionId}/review}가 {@code ETag}를 주고, {@code If-None-Match}가 같으면
+ * 조회 되풀이: {@code GET /sessions/{sessionId}/review}가 {@code ETag}를 주고, {@code If-None-Match}가 같으면
  * {@code 304}, 본문 없음.
  */
 class Rev01ReviewEtagTest extends AcceptanceTest {

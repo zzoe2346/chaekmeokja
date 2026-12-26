@@ -21,13 +21,13 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "볼 수 없는 내용이에요"),
     /** 없거나 지운 리소스, 다른 사용자의 리소스(있는지 알리지 않는다). 앱: 목록으로 돌아감 */
     NOT_FOUND(HttpStatus.NOT_FOUND, "찾을 수 없어요"),
-    /** 같은 이메일, 다른 공급자. 앱: 계정 연결 안내(AUTH-03) */
+    /** 같은 이메일, 다른 공급자. 앱: 계정 연결 안내 */
     ACCOUNT_EXISTS(HttpStatus.CONFLICT, "같은 이메일로 가입한 계정이 있어요"),
-    /** 같은 책이 이미 있음. 앱: 그 책으로 이동(LIB-03) */
+    /** 같은 책이 이미 있음. 앱: 그 책으로 이동 */
     BOOK_DUPLICATE(HttpStatus.CONFLICT, "이미 서재에 있는 책이에요"),
     /** 읽는 중인 책 삭제. 앱: 세션을 끝내라고 안내 */
     BOOK_HAS_OPEN_SESSION(HttpStatus.CONFLICT, "읽고 있는 책이에요. 독서를 먼저 끝내 주세요"),
-    /** 세션이 이미 열려 있음. 앱: 열린 세션의 독서 중 화면으로 이동(P-SES-01) */
+    /** 세션이 이미 열려 있음. 앱: 열린 세션의 독서 중 화면으로 이동 */
     SESSION_ALREADY_OPEN(HttpStatus.CONFLICT, "이미 읽고 있는 책이 있어요"),
     /** 되짚어 보기를 마친 세션에 사진 추가. 앱: 새 세션 시작 안내 */
     SESSION_CLOSED(HttpStatus.CONFLICT, "이미 정리를 마친 독서예요. 새로 시작해 주세요"),
@@ -35,7 +35,7 @@ public enum ErrorCode {
     SESSION_BOOK_ALREADY_SET(HttpStatus.CONFLICT, "이미 책을 고른 사진이에요"),
     /** 책을 고르지 않은 세션(서랍)에서 문장을 남기려 함(되짚어 보기 임시 저장·완료). 앱: 책 고르기부터 */
     SESSION_NO_BOOK(HttpStatus.CONFLICT, "먼저 어떤 책인지 골라 주세요"),
-    /** 세션당 사진 한도 초과. 앱: 세션 끝내기 안내(P-CAP-04) */
+    /** 세션당 사진 한도 초과. 앱: 세션 끝내기 안내 */
     PHOTO_LIMIT_REACHED(HttpStatus.CONFLICT, "이번 독서에서 찍을 수 있는 사진을 다 찍었어요"),
     /** 파일이 저장소에 없음. 앱: 업로드부터 다시 */
     UPLOAD_NOT_FOUND(HttpStatus.CONFLICT, "사진이 올라가지 않았어요. 다시 올려 주세요"),
@@ -55,7 +55,7 @@ public enum ErrorCode {
     IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "요청을 처리하지 못했어요"),
     /** 요청 제한. 앱: {@code Retry-After} 후 재시도 */
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 많아요. 잠시 뒤 다시 시도해 주세요"),
-    /** AI 교정 LLM 실패·시간 초과. 앱: "지금은 고치지 못했어요", 직접 고치기는 그대로 가능(MY-05) */
+    /** AI 교정 LLM 실패·시간 초과. 앱: "지금은 고치지 못했어요", 직접 고치기는 그대로 가능 */
     AI_CORRECTION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 고치지 못했어요"),
     /** 책 찾기(카카오)를 못 씀: 키 없음, 카카오 오류·시간 초과. 앱: 직접 입력 칸을 보인다 */
     BOOK_SEARCH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 책을 찾지 못했어요"),

@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 /**
- * 가입 동의 기록(USER_AGREEMENTS, AUTH-04). 한 번 남기면 바꾸지 않고, 다시 확인하면 새 줄을 쌓는다.
+ * 가입 동의 기록(USER_AGREEMENTS). 한 번 남기면 바꾸지 않고, 다시 확인하면 새 줄을 쌓는다.
  */
 @Entity
 @Table(name = "user_agreements")

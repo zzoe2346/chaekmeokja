@@ -28,11 +28,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 /**
- * 애플 로그인 검증(AUTH-01). ① identityToken: 애플 공개키(JWKS)로 서명, 발급자, 대상(우리 앱), 만료, nonce
+ * 애플 로그인 검증. ① identityToken: 애플 공개키(JWKS)로 서명, 발급자, 대상(우리 앱), 만료, nonce
  * ② authorizationCode를 애플 토큰 API로 바로 교환해 리프레시 토큰을 받는다(코드는 5분 안에 한 번만 쓸 수 있다, D01).
  * 교환 응답의 id_token도 같은 방법으로 검증해, 코드의 주인이 identityToken의 주인과 같은지 본다(다른 사람의 코드를 섞어 보내면
- * 그 사람의 애플 토큰이 저장돼 계정 삭제 때 해지하지 못한다). 하나라도 실패하면 401 PROVIDER_TOKEN_INVALID이고 계정을 만들지 않는다
- * (검토표 해석 4).
+ * 그 사람의 애플 토큰이 저장돼 계정 삭제 때 해지하지 못한다). 하나라도 실패하면 401 PROVIDER_TOKEN_INVALID이고 계정을 만들지 않는다.
  */
 @Component
 class AppleTokenVerifier implements ProviderTokenVerifier {
@@ -108,7 +107,7 @@ class AppleTokenVerifier implements ProviderTokenVerifier {
         }
     }
 
-    /** 앱은 원래 nonce를 보내고, 애플은 그 SHA-256 16진수를 토큰에 넣는다(검토표 해석 3) */
+    /** 앱은 원래 nonce를 보내고, 애플은 그 SHA-256 16진수를 토큰에 넣는다 */
     private static boolean nonceMatches(Jwt identityToken, String rawNonce) {
         String signed = identityToken.getClaimAsString("nonce");
         if (rawNonce == null || signed == null) {

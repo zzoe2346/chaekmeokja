@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-08 되짚어 보기에서 사진을 다시 찍는다. {@code replacesPhotoId}로 등록하면 새 사진이 같은 순서 자리에 들어가고
+ * 되짚어 보기에서 사진을 다시 찍는다. {@code replacesPhotoId}로 등록하면 새 사진이 같은 순서 자리에 들어가고
  * 이전 사진은 {@code replaced}가 된다.
  * <p>
  * 사진 상태·{@code replaced_by}·작업 행·{@code storage_deletions}는 읽는 API가 없어 DB로 본다. 동시 요청은

@@ -22,7 +22,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 계정 삭제({@code DELETE /me}, SET-05, P-DATA-01). 요청 때 할 일을 한 트랜잭션에서 모두 하거나 하나도 하지 않는다.
+ * 계정 삭제({@code DELETE /me}). 요청 때 할 일을 한 트랜잭션에서 모두 하거나 하나도 하지 않는다.
  * <ul>
  * <li>user: 사용자 행에 지운 시각을 찍고 이메일을 지운다. 그 계정의 기기를 지운다. 사유를 사용자 ID 없이 남긴다</li>
  * <li>auth({@link LinkedProviders#disconnect}): 리프레시 토큰을 모두 폐기하고(account_deleted) 공급자 연결을 지운다</li>

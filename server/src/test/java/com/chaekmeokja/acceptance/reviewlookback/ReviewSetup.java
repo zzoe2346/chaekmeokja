@@ -45,7 +45,7 @@ final class ReviewSetup {
                 .asString();
     }
 
-    /** 이 사진을 다시 찍어 등록하고(REV-08, {@code replacesPhotoId}) 새 사진 ID(ph_…)를 돌려준다 */
+    /** 이 사진을 다시 찍어 등록하고({@code replacesPhotoId}) 새 사진 ID(ph_…)를 돌려준다 */
     static String retakePhoto(TestUser user, String sessionId, String replacesPhotoId) {
         return expectJson(register(user, sessionId, photoBody(1, replacesPhotoId)), 201)
                 .get("photoId")

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-02 미리보기 숨김을 켜면 푸시에 문장 본문이 실리지 않는다( 본문).
+ * 미리보기 숨김을 켜면 푸시에 문장 본문이 실리지 않는다( 본문).
  * 요청 본문은 가짜 APNs가 받은 그대로 본다. 대조는 같은 사용자가 숨김을 끈 다음 날의 푸시다(문장이 하나라 다음 날도 같은 문장이 뽑힌다).
  */
 class Rvw02PushHidePreviewTest extends ReminderPushTest {
