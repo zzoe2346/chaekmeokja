@@ -120,8 +120,8 @@ public class ReviewService implements Reviews {
     }
 
     /**
-     * 세션의 사진을 {@code shotOrder} 순으로, 표시 묶음·추천과 함께(REV-01·02·03·06). 세션 상태는 따지지 않는다.
-     * 만료 세션을 먼저 닫으므로(SES-04) 쓰기 트랜잭션이다.
+     * 세션의 사진을 {@code shotOrder} 순으로, 표시 묶음·추천과 함께. 세션 상태는 따지지 않는다.
+     * 만료 세션을 먼저 닫으므로 쓰기 트랜잭션이다.
      *
      * @throws BusinessException 없거나 남의 세션이면 404 NOT_FOUND
      */
@@ -152,7 +152,7 @@ public class ReviewService implements Reviews {
     }
 
     /**
-     * 사진 한 장의 선택을 통째로 저장한다(REV-04·05·10·13, CAP-06). 한 트랜잭션에서 세션 행을 잠그고(R1) 검사한 뒤 바꾼다. 같은 내용을
+     * 사진 한 장의 선택을 통째로 저장한다. 한 트랜잭션에서 세션 행을 잠그고 검사한 뒤 바꾼다. 같은 내용을
      * 여러 번 보내도 결과가 같다.
      *
      * 읽는 중({@code open}) 세션은 받지 않는다. 앱은 찍은 직후 고른 문장을 기기에 두었다가 독서를 마친 뒤 보낸다.
@@ -223,8 +223,8 @@ public class ReviewService implements Reviews {
     }
 
     /**
-     * 되짚어 보기를 마친다(REV-12, ADR 0013). 한 트랜잭션에서 세션 행을 잠그고, 분석이 끝난 사진마다 문장을 확정·해제로 남긴 뒤
-     * 세션을 {@code done}으로 하고 {@code ReviewCompleted}를 낸다. {@code registered} 사진은 막지 않고 확정에서 뺀다(R3).
+     * 되짚어 보기를 마친다(ADR 0013). 한 트랜잭션에서 세션 행을 잠그고, 분석이 끝난 사진마다 문장을 확정·해제로 남긴 뒤
+     * 세션을 {@code done}으로 하고 {@code ReviewCompleted}를 낸다. {@code registered} 사진은 막지 않고 확정에서 뺀다.
      * 이미 마친 세션이면 확정한 문장으로 같은 모양의 응답을 다시 만들어 준다(200, ADR 0010 7번).
      *
      * @throws BusinessException 키가 없거나 UUID가 아니면 422 VALIDATION_FAILED, 없거나 남의 세션이면 404, 책 없는 세션(서랍)이면
@@ -340,7 +340,7 @@ public class ReviewService implements Reviews {
     }
 
     /**
-     * 사진의 페이지 문장 전체를 {@code idx} 순으로, 표시·추천 꼬리표와 함께(REV-14). 분석 전이면 빈 목록.
+     * 사진의 페이지 문장 전체를 {@code idx} 순으로, 표시·추천 꼬리표와 함께. 분석 전이면 빈 목록.
      *
      * @throws BusinessException 없거나 남의 사진이면 404, 다시 찍기로 바뀌었으면({@code replaced}) 409 INVALID_STATE
      */

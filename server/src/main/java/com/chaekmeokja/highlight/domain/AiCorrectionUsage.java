@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * AI로 고치기 하루 횟수({@code ai_correction_usage}, P-MY-03). 한 문장으로 올려 동시 요청도 한도를 넘지 않는다(R1).
+ * AI로 고치기 하루 횟수({@code ai_correction_usage}). 한 문장으로 올려 동시 요청도 한도를 넘지 않는다.
  */
 @Repository
 public class AiCorrectionUsage {

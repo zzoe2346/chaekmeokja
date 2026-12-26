@@ -1,7 +1,7 @@
 package com.chaekmeokja.acceptance.support;
 
 /**
- * 공급자 쪽 사용자 한 명. 책먹자 계정은 {@code (provider, id)}로 찾는다(P-AUTH-02).
+ * 공급자 쪽 사용자 한 명. 책먹자 계정은 {@code (provider, id)}로 찾는다.
  *
  * @param provider 공급자. 이 단계는 {@code apple}뿐이다
  * @param id 공급자 사용자 ID(애플 identityToken의 sub)

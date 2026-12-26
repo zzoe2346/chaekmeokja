@@ -64,7 +64,7 @@ public final class ApiAssertions {
      * 로그인이 필요한 엔드포인트의 공통 검사: 토큰 없이, 그리고 책먹자가 발급하지 않은 토큰으로 부르면 모두
      * {@code 401 UNAUTHORIZED}. 발급하지 않은 토큰은 네 가지다: 모양부터 틀린 값, 서명 없는 JWT({@code alg none}),
      * 모르는 키로 서명한 JWT, 애플 identityToken을 액세스 토큰처럼 보낸 것. 서명을 보지 않고 JWT를 풀기만 하는 구현을 잡는다.
-     * 만료된 토큰은 시간을 움직여야 해서 P-AUTH-01 테스트가 따로 본다.
+     * 만료된 토큰은 시간을 움직여야 해서 테스트가 따로 본다.
      *
      * @param anonymous 인증 없는 클라이언트({@code api()})
      * @param call 클라이언트를 받아 요청을 보내는 함수. 예: {@code c -> c.get().uri("/me").exchange()}

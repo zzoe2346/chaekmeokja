@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 서재 홈({@code GET /library}, LIB-01)과 책 상세({@code GET·PATCH /books/{bookId}}, LIB-04). 다른 모듈의 공개
+ * 서재 홈({@code GET /library})과 책 상세({@code GET·PATCH /books/{bookId}}). 다른 모듈의 공개
  * 인터페이스를 모아 응답을 만든다. 표가 없다.
  * book·session·review·highlight·reminder(오늘의 복습)를 부른다.
  */
@@ -65,7 +65,7 @@ public class LibraryService {
 
     /**
      * 수와 목록은 따로 읽는다(READ COMMITTED). 그 사이에 책이 더해지면 한 권 어긋날 수 있고, 다음에 열 때 맞는다.
-     * 열린 세션을 읽을 때 만료 세션을 닫으므로(SES-04) 쓰기 트랜잭션이다.
+     * 열린 세션을 읽을 때 만료 세션을 닫으므로 쓰기 트랜잭션이다.
      */
     @Transactional
     public Library find(String userPublicId) {
@@ -88,7 +88,7 @@ public class LibraryService {
                 todayReview(userId));
     }
 
-    /** LIB-01. 문장의 책 제목은 book에서 붙인다 */
+    /** 문장의 책 제목은 book에서 붙인다 */
     private List<RecentHighlightLine> recentHighlights(long userId) {
         List<RecentHighlight> recent = highlights.recent(userId, policies.libraryRecentHighlightsLimit());
         Map<Long, String> titles = books.titles(
@@ -98,7 +98,7 @@ public class LibraryService {
                 .toList();
     }
 
-    /** RVW-04. 오늘 행이 없으면 reminder가 그 자리에서 만든다. 글·쪽·남긴 시각은 highlight, 책 제목은 book에서 붙인다 */
+    /** 오늘 행이 없으면 reminder가 그 자리에서 만든다. 글·쪽·남긴 시각은 highlight, 책 제목은 book에서 붙인다 */
     private TodayReviewLine todayReview(long userId) {
         return todayReviews
                 .today(userId)
@@ -116,7 +116,7 @@ public class LibraryService {
     }
 
     /**
-     * 책 상세(LIB-04). 끝난 세션을 읽을 때 만료 세션을 닫으므로(SES-04) 쓰기 트랜잭션이다.
+     * 책 상세. 끝난 세션을 읽을 때 만료 세션을 닫으므로 쓰기 트랜잭션이다.
      *
      * @throws BusinessException 없거나 남의 책이면 404 NOT_FOUND
      */
@@ -127,7 +127,7 @@ public class LibraryService {
     }
 
     /**
-     * 책을 고치고 상세를 돌려준다(LIB-05, LIB-06). 한 트랜잭션이다.
+     * 책을 고치고 상세를 돌려준다. 한 트랜잭션이다.
      *
      * @throws BusinessException 칸이 틀리면 422, 없거나 남의 책이면 404, 다른 책과 같아지면 409 BOOK_DUPLICATE
      */
@@ -137,7 +137,7 @@ public class LibraryService {
         return detail(userId, books.change(userId, bookPublicId, change));
     }
 
-    /** REV-13. 세션·임시 저장·책 제목을 한 번씩 모아 읽는다 */
+    /** 세션·임시 저장·책 제목을 한 번씩 모아 읽는다 */
     private List<PendingReview> pendingReviews(long userId) {
         List<ReviewingSession> reviewing = sessions.reviewing(userId, policies.libraryPendingLimit());
         if (reviewing.isEmpty()) {

@@ -19,7 +19,6 @@ class LibraryController {
         this.libraryService = libraryService;
     }
 
-    /** LIB-01 */
     @GetMapping
     LibraryResponse get(Principal principal) {
         return LibraryResponse.from(libraryService.find(principal.getName()));

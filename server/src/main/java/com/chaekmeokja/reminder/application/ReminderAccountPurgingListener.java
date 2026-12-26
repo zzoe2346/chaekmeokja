@@ -6,7 +6,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 계정을 완전히 지울 때 그 계정의 복습 기록을 지운다(P-DATA-01, {@link AccountPurging}) */
+/** 계정을 완전히 지울 때 그 계정의 복습 기록을 지운다({@link AccountPurging}) */
 @Component
 class ReminderAccountPurgingListener {
 

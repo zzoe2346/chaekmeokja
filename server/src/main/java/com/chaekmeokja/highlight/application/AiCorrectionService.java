@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * AI로 고치기 미리 보기(MY-05, P-MY-02·03·04). 대상 확인과 하루 횟수는 한
+ * AI로 고치기 미리 보기. 대상 확인과 하루 횟수는 한
  * 트랜잭션에서 먼저 커밋하고(실패도 센다), LLM은 트랜잭션 밖에서 부른다. 저장하지 않는다. 로그에는 문장 ID·성공 여부·지연만 남긴다.
  */
 @Service
@@ -35,7 +35,7 @@ public class AiCorrectionService implements DisposableBean {
     /** 프롬프트 판. 프롬프트를 바꾸면 올린다 */
     static final String PROMPT_VERSION = "fix-v1";
 
-    /** 길이 차이 기준의 최소 글자 수(P-MY-04 {@code max(5, 길이 × 비율)}) */
+    /** 길이 차이 기준의 최소 글자 수({@code max(5, 길이 × 비율)}) */
     private static final int MIN_CHANGE = 5;
 
     private static final Logger log = LoggerFactory.getLogger(AiCorrectionService.class);
@@ -129,7 +129,7 @@ public class AiCorrectionService implements DisposableBean {
         }
     }
 
-    /** P-MY-04 검증: 비었거나 같거나 길이가 너무 바뀌면 버린다 */
+    /** 검증: 비었거나 같거나 길이가 너무 바뀌면 버린다 */
     private AiCorrection checked(String current, String answer) {
         String suggested = answer == null ? "" : answer.strip();
         int length = length(current);

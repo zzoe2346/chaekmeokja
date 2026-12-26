@@ -15,7 +15,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * SET-05 온보딩 예시 책을 받은 계정도 완전히 지워진다. {@code sample_books}가 사용자 행을 가리키므로 지우지 않으면 사용자 행 삭제가 막힌다.
+ * 온보딩 예시 책을 받은 계정도 완전히 지워진다. {@code sample_books}가 사용자 행을 가리키므로 지우지 않으면 사용자 행 삭제가 막힌다.
  */
 class Set05PurgeSampleBookTest extends AcceptanceTest {
 

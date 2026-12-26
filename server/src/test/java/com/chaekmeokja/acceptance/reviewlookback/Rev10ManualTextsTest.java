@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-10 직접 입력을 임시 저장한다: {@code manualTexts}는 각 1~500자, 사진당 10개까지(P-REV-04). 어긋나면
+ * 직접 입력을 임시 저장한다: {@code manualTexts}는 각 1~500자, 사진당 10개까지. 어긋나면
  * {@code 422 VALIDATION_FAILED}.
  */
 class Rev10ManualTextsTest extends AcceptanceTest {

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * MY-05·MY-04 고침과 임베딩 작업: 문장마다 {@code queued} 하나, 동시 고침에도 버전은 모두 오르고, 워커는 읽은 버전이 그대로인
+ * 고침과 임베딩 작업: 문장마다 {@code queued} 하나, 동시 고침에도 버전은 모두 오르고, 워커는 읽은 버전이 그대로인
  * 지우지 않은 문장에만 쓴다.
  */
 class My05EditEmbedJobTest extends AcceptanceTest {

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 오늘의 독서 요약(ACT-05·06). 세션·문장·알림 물음 여부를 모은다. 표가 없다.
+ * 오늘의 독서 요약. 세션·문장·알림 물음 여부를 모은다. 표가 없다.
  */
 @Service
 public class SessionSummaryService {

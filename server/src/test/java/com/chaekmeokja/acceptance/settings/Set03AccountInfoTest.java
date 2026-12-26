@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SET-03 로그인한 계정과 공급자를 본다. {@code GET /me}의 {@code providers}, {@code emailMasked}.
+ * 로그인한 계정과 공급자를 본다. {@code GET /me}의 {@code providers}, {@code emailMasked}.
  */
 class Set03AccountInfoTest extends AcceptanceTest {
 

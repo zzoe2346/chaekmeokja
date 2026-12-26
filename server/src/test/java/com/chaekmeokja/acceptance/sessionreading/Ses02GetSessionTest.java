@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SES-02 사용자는 읽는 중에 사진 수와 읽은 시간을 본다. {@code GET /sessions/{sessionId}}.
+ * 사용자는 읽는 중에 사진 수와 읽은 시간을 본다. {@code GET /sessions/{sessionId}}.
  */
 class Ses02GetSessionTest extends AcceptanceTest {
 

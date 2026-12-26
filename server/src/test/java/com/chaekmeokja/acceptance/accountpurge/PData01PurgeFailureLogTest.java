@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 /**
- * P-DATA-01 지우기 실패 로그에는 예외 종류와 내부 사용자 ID(bigint)만 남기고, 이메일·{@code us_} 사용자 ID·문장은 남기지 않는다
+ * 지우기 실패 로그에는 예외 종류와 내부 사용자 ID(bigint)만 남기고, 이메일·{@code us_} 사용자 ID·문장은 남기지 않는다
  * (V8). V5(실패)와 V7(기한 넘김) 장면을 다시 만든다.
  * A는 문장이 있는 계정({@link PurgeSetup#fullAccount})이라 로그에 실릴 수 있는 글이 있다.
  * <p>

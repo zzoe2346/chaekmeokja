@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SET-01 복습 알림을 켜고 끄고 시간과 시간대를 바꾼다, ACT-06 알림을 물어봤음을 남긴다(칸만).
+ * 복습 알림을 켜고 끄고 시간과 시간대를 바꾼다, 알림을 물어봤음을 남긴다(칸만).
  * {@code GET /me}, {@code PATCH /me/settings}.
  */
 class Set01ReviewNotificationTest extends AcceptanceTest {

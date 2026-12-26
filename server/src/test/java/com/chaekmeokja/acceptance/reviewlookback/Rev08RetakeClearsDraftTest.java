@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * REV-08 다시 찍으면 이전 사진의 결과가 남지 않는다: 다시 찍기 등록 때 이전 사진의 {@code page_sentences}·{@code review_drafts}가
+ * 다시 찍으면 이전 사진의 결과가 남지 않는다: 다시 찍기 등록 때 이전 사진의 {@code page_sentences}·{@code review_drafts}가
  * 지워진다. {@code replaced} 사진은 조회에 나오지 않아 DB로 본다.
  */
 class Rev08RetakeClearsDraftTest extends AcceptanceTest {

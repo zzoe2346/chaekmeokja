@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 /**
- * 찾는 메서드는 모두 지운 계정({@code deleted_at}이 찍힌 계정)을 빼고 찾는다(SET-05).
+ * 찾는 메서드는 모두 지운 계정({@code deleted_at}이 찍힌 계정)을 빼고 찾는다.
  */
 public interface UserRepository extends JpaRepository<User, Long> {
 
@@ -37,7 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findActiveByPublicIdForUpdate(String publicId);
 
     /**
-     * 완전히 지울 차례가 된 계정(계정 완전 삭제, P-DATA-01): {@code deleted_at}이 {@code cutoff} 이전인 계정의 내부 ID를 지운 순으로.
+     * 완전히 지울 차례가 된 계정(계정 완전 삭제): {@code deleted_at}이 {@code cutoff} 이전인 계정의 내부 ID를 지운 순으로.
      * {@code skip}은 이번 실행에서 지우지 못해 앞줄에 남은 계정 수다(지운 계정은 표에서 사라진다)
      */
     @Query(value = """

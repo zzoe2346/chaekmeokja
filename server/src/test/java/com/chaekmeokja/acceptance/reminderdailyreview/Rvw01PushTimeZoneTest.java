@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * RVW-01 정한 시각은 사용자 시간대의 현지 시각이다(위험: 시간).
+ * 정한 시각은 사용자 시간대의 현지 시각이다(위험: 시간).
  * 현지 시각이 서머타임으로 없으면 {@code ZonedDateTime.of}의 규칙대로 뒤로 민다. 시각은 모두 UTC로 적고 옆에 현지 시각을 단다.
  */
 class Rvw01PushTimeZoneTest extends ReminderPushTest {

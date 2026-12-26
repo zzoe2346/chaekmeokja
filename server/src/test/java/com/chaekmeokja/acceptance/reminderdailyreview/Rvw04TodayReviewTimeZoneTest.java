@@ -21,7 +21,7 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * RVW-04 시간대를 바꾼 사용자의 오늘(위험: 시간, 시간대를 바꾸는 경우).
+ * 시간대를 바꾼 사용자의 오늘(위험: 시간, 시간대를 바꾸는 경우).
  * 날짜가 앞으로 가면 그 날짜의 새 행, 뒤로 가면 이미 있는 그 날짜 행을 쓴다. 시각은 UTC로 적고 주석에 현지 시각을 단다.
  * 바꾸는 시각은 모두 UTC 11/5 03:00(서울 11/5 12:00, 뉴욕 11/4 22:00)이다.
  */

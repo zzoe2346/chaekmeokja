@@ -23,13 +23,12 @@ class BookDetailController {
         this.libraryService = libraryService;
     }
 
-    /** LIB-04 */
     @GetMapping("/{bookId}")
     BookDetailResponse get(Principal principal, @PathVariable String bookId) {
         return BookDetailResponse.from(libraryService.bookDetail(principal.getName(), bookId));
     }
 
-    /** LIB-05, LIB-06. 보낸 칸만 바꾸고 {@code GET /books/{bookId}}와 같은 본문을 돌려준다 */
+    /** 보낸 칸만 바꾸고 {@code GET /books/{bookId}}와 같은 본문을 돌려준다 */
     @PatchMapping("/{bookId}")
     BookDetailResponse change(Principal principal, @PathVariable String bookId, @RequestBody JsonNode body) {
         return BookDetailResponse.from(

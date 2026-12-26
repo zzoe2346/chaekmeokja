@@ -60,7 +60,7 @@ public class Book {
     protected Book() {}
 
     /**
-     * 제목·저자를 바꾼다(LIB-06). 값은 부르는 쪽이 앞뒤 공백을 지우고 검사한 것이다. 비교용 키도 함께 바뀐다.
+     * 제목·저자를 바꾼다. 값은 부르는 쪽이 앞뒤 공백을 지우고 검사한 것이다. 비교용 키도 함께 바뀐다.
      *
      * @param author 저자 없음이면 {@code null}
      */
@@ -80,17 +80,17 @@ public class Book {
         this.updatedAt = now;
     }
 
-    /** 다 읽음(LIB-05). 이미 다 읽은 책이어도 된다 */
+    /** 다 읽음. 이미 다 읽은 책이어도 된다 */
     public void finish(Instant now) {
         changeStatus(BookStatus.FINISHED, now);
     }
 
-    /** 다시 읽는 중(LIB-06). 이미 읽는 중이어도 된다 */
+    /** 다시 읽는 중. 이미 읽는 중이어도 된다 */
     public void resume(Instant now) {
         changeStatus(BookStatus.READING, now);
     }
 
-    /** 독서를 시작했다(SES-01). 다 읽은 책이면 읽는 중으로 돌리고, 마지막으로 읽은 시각을 시작 시각으로 */
+    /** 독서를 시작했다. 다 읽은 책이면 읽는 중으로 돌리고, 마지막으로 읽은 시각을 시작 시각으로 */
     public void startReading(Instant startedAt) {
         this.status = BookStatus.READING;
         this.lastReadAt = startedAt;

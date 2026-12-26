@@ -39,7 +39,7 @@ class ReviewController {
         this.json = json;
     }
 
-    /** REV-01. 200 + 사진별 표시 묶음·추천·임시 저장. {@code ETag}가 {@code If-None-Match}와 같으면 304, 본문 없음 */
+    /** 200 + 사진별 표시 묶음·추천·임시 저장. {@code ETag}가 {@code If-None-Match}와 같으면 304, 본문 없음 */
     @GetMapping("/sessions/{sessionId}/review")
     ResponseEntity<ReviewView> review(Principal principal, @PathVariable String sessionId, WebRequest request) {
         ReviewView view = reviewService.get(principal.getName(), sessionId);
@@ -60,7 +60,7 @@ class ReviewController {
         return reviewService.requestRecommendation(principal.getName(), sessionId, photoId);
     }
 
-    /** REV-04·05·10·13. 200 + 저장한 선택 */
+    /** 200 + 저장한 선택 */
     @PutMapping("/sessions/{sessionId}/review/photos/{photoId}")
     Map<String, DraftView> saveDraft(
             Principal principal,
@@ -70,7 +70,7 @@ class ReviewController {
         return Map.of("draft", reviewService.saveDraft(principal.getName(), sessionId, photoId, body));
     }
 
-    /** REV-12. 200 + 확정한 문장 수·ID와 다음 화면 */
+    /** 200 + 확정한 문장 수·ID와 다음 화면 */
     @PostMapping("/sessions/{sessionId}/review/complete")
     CompleteView complete(
             Principal principal,
@@ -79,7 +79,7 @@ class ReviewController {
         return reviewService.complete(principal.getName(), sessionId, idempotencyKey);
     }
 
-    /** REV-14. 200 + 페이지 문장 전체 */
+    /** 200 + 페이지 문장 전체 */
     @GetMapping("/photos/{photoId}/sentences")
     SentencesView sentences(Principal principal, @PathVariable String photoId) {
         return reviewService.sentences(principal.getName(), photoId);

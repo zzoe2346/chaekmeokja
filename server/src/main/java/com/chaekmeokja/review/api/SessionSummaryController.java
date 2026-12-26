@@ -19,7 +19,7 @@ class SessionSummaryController {
         this.summaries = summaries;
     }
 
-    /** ACT-05·06. 200 + 오늘의 독서 요약 */
+    /** 200 + 오늘의 독서 요약 */
     @GetMapping("/sessions/{sessionId}/summary")
     SessionSummary get(Principal principal, @PathVariable String sessionId) {
         return summaries.summary(principal.getName(), sessionId);

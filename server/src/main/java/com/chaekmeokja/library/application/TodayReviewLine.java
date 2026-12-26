@@ -3,7 +3,7 @@ package com.chaekmeokja.library.application;
 import java.time.Instant;
 
 /**
- * 서재의 오늘의 복습(RVW-04).
+ * 서재의 오늘의 복습.
  *
  * @param reviewId rv_…
  * @param highlightId hl_…

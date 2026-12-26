@@ -9,7 +9,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code GET /books/{bookId}}(LIB-04): 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}.
+ * {@code GET /books/{bookId}}: 책 한 권의 모양 + {@code sessions}, {@code sessionTotal}.
  * {@code highlightCount}는 highlight가 센다. {@code actionCount}는 늘 0이다(아래 {@link #from}). {@code coverUrl}·{@code publisher}는 있을 때만 내보낸다.
  */
 record BookDetailResponse(

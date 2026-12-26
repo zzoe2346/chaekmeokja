@@ -42,7 +42,7 @@ public class ReviewDraft {
         return draft;
     }
 
-    /** 사진 한 장의 선택을 통째로 바꾼다(REV-13) */
+    /** 사진 한 장의 선택을 통째로 바꾼다 */
     public void replace(String selections, String manualTexts, boolean skipped, Instant now) {
         this.selections = selections;
         this.manualTexts = manualTexts;

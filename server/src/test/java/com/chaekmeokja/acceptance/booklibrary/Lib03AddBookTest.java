@@ -21,7 +21,7 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-03 사용자는 제목과 저자를 입력해 책을 추가한다. {@code POST /books}.
+ * 사용자는 제목과 저자를 입력해 책을 추가한다. {@code POST /books}.
  */
 class Lib03AddBookTest extends AcceptanceTest {
 

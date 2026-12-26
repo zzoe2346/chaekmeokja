@@ -8,7 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
- * 책 추가·삭제 요청(LIB-05). photocapture 패키지의 같은 이름 도우미는
+ * 책 추가·삭제 요청. photocapture 패키지의 같은 이름 도우미는
  * package-private이라 필요한 만큼 따로 둔다.
  */
 final class BookRequests {
@@ -37,7 +37,7 @@ final class BookRequests {
         return expectJson(response, 201).get("id").asString();
     }
 
-    /** {@code DELETE /books/{bookId}}(LIB-05) */
+    /** {@code DELETE /books/{bookId}} */
     static RestTestClient.ResponseSpec delete(TestUser user, String bookId) {
         return user.api().delete().uri("/books/{bookId}", bookId).exchange();
     }

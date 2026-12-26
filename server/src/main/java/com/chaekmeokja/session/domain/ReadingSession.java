@@ -12,7 +12,7 @@ import java.time.Instant;
 
 /**
  * 독서 세션(READING_SESSIONS). 사용자와 책은 ID 값({@code userId}, {@code bookId})으로만 가리킨다.
- * 행은 {@link SessionRepository#insertIfNoneOpen}으로 넣는다(사용자당 열린 세션 하나, P-SES-01).
+ * 행은 {@link SessionRepository#insertIfNoneOpen}으로 넣는다(사용자당 열린 세션 하나).
  */
 @Entity
 @Table(name = "reading_sessions")
@@ -47,7 +47,7 @@ public class ReadingSession {
     @Convert(converter = EndedReasonConverter.class)
     private EndedReason endedReason;
 
-    /** 살아 있는(다시 찍기로 바뀌지 않은) 사진 수. 아직 안 올라간 사진도 센다(CAP-01) */
+    /** 살아 있는(다시 찍기로 바뀌지 않은) 사진 수. 아직 안 올라간 사진도 센다 */
     @Column(nullable = false)
     private int photoCount;
 
@@ -63,7 +63,7 @@ public class ReadingSession {
     protected ReadingSession() {}
 
     /**
-     * 사용자가 독서를 끝냈다(SES-03). 사진이 있으면 {@code reviewing}, 없으면 {@code done}. 앱이 보낸 시각을 [{@code startedAt}, min({@code now}, {@code startedAt + autoEndAfter})]로
+     * 사용자가 독서를 끝냈다. 사진이 있으면 {@code reviewing}, 없으면 {@code done}. 앱이 보낸 시각을 [{@code startedAt}, min({@code now}, {@code startedAt + autoEndAfter})]로
      * 잘라 맞춘다(거절하지 않는다). 이미 끝난 세션이면 아무것도 바꾸지 않는다(멱등).
      *
      * @param requested 앱이 독서 끝을 누른 시각. 없으면 {@code now}
@@ -87,8 +87,8 @@ public class ReadingSession {
     }
 
     /**
-     * 사진 한 장이 이 세션에 들어왔다(CAP-01). 세션 행을 잠근 트랜잭션에서 부른다. 사진 없이 끝난 세션({@code done})에 늦게 온
-     * 사진이면 되짚어 보기로 돌린다(CAP-05). 끝난 시각과 이유는 그대로 둔다
+     * 사진 한 장이 이 세션에 들어왔다. 세션 행을 잠근 트랜잭션에서 부른다. 사진 없이 끝난 세션({@code done})에 늦게 온
+     * 사진이면 되짚어 보기로 돌린다. 끝난 시각과 이유는 그대로 둔다
      */
     public void addPhoto(Instant now) {
         if (status == SessionStatus.DONE && photoCount == 0) {
@@ -114,7 +114,7 @@ public class ReadingSession {
         this.updatedAt = now;
     }
 
-    /** 되짚어 보기를 마쳤다(REV-12). 세션 행을 잠근 트랜잭션에서 {@code reviewing}일 때만 부른다 */
+    /** 되짚어 보기를 마쳤다. 세션 행을 잠근 트랜잭션에서 {@code reviewing}일 때만 부른다 */
     public void completeReview(Instant now) {
         this.status = SessionStatus.DONE;
         this.reviewCompletedAt = now;

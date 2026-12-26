@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-06 임시 저장하면서 쪽 번호를 고친다: {@code pageNumber}가 본문에 있으면 바꾸고({@code null}이면 지움, 1~9999), 없으면
+ * 임시 저장하면서 쪽 번호를 고친다: {@code pageNumber}가 본문에 있으면 바꾸고({@code null}이면 지움, 1~9999), 없으면
  * 그대로 둔다( 4번).
  * 등록 때 쪽 번호는 158이다({@link ReviewSetup}).
  */

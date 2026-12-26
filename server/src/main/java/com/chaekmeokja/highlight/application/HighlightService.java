@@ -92,7 +92,7 @@ public class HighlightService implements Highlights {
         return saved;
     }
 
-    /** 세션마다 확정한 문장으로 {@link HighlightsConfirmed}를 낸다(MY-04 임베딩 작업). 확정한 것이 없으면 내지 않는다 */
+    /** 세션마다 확정한 문장으로 {@link HighlightsConfirmed}를 낸다(임베딩 작업). 확정한 것이 없으면 내지 않는다 */
     private void publishConfirmed(List<NewHighlight> rows, List<SavedHighlight> saved) {
         Map<Long, List<Long>> bySession = new LinkedHashMap<>();
         Map<Long, Long> users = new HashMap<>();

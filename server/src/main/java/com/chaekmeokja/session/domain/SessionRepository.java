@@ -23,7 +23,7 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
     @Query("select s from ReadingSession s where s.publicId = :publicId and s.userId = :userId")
     Optional<ReadingSession> findOwnedForUpdate(String publicId, Long userId);
 
-    /** 책이 있는 그 상태의 세션. 열린 세션 하나 규칙(P-SES-01)은 책이 있는 세션에만 있다 */
+    /** 책이 있는 그 상태의 세션. 열린 세션 하나 규칙은 책이 있는 세션에만 있다 */
     Optional<ReadingSession> findByUserIdAndStatusAndBookIdIsNotNull(Long userId, SessionStatus status);
 
     /** 서랍(책 없는 세션) 중 그 상태가 아닌 것({@code DONE}을 넘긴다), 시작 최근 순(인덱스 {@code ix_reading_sessions_user_drawer}) */
@@ -34,7 +34,7 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
     List<ReadingSession> findByUserIdAndBookIdAndStatusNotAndScanFalseOrderByStartedAtDesc(
             Long userId, Long bookId, SessionStatus status, Limit limit);
 
-    /** 서재 홈의 정리할 독서(REV-13), 끝난 시각 최근 순. 책 없는 세션(서랍)은 빠진다 */
+    /** 서재 홈의 정리할 독서, 끝난 시각 최근 순. 책 없는 세션(서랍)은 빠진다 */
     List<ReadingSession> findByUserIdAndStatusAndBookIdIsNotNullOrderByEndedAtDescIdDesc(
             Long userId, SessionStatus status, Limit limit);
 
@@ -95,7 +95,7 @@ public interface SessionRepository extends JpaRepository<ReadingSession, Long> {
     int insertWithoutBook(String publicId, Long userId, Instant now);
 
     /**
-     * 그 사용자의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다(SES-04, P-SES-02). 사진이 있으면
+     * 그 사용자의 열린 세션 중 {@code cutoff} 이전에 시작한 것을 자동 종료로 닫는다. 사진이 있으면
      * {@code reviewing}, 없으면 {@code done}.
      * {@code ended_at}은 시작 + {@code autoEndSeconds}다. 조건부라 동시에 여러 번 돌아도 결과가 같다(뒤에 온 쪽은 0행).
      * 영속성 컨텍스트를 비워, 뒤에 읽는 엔티티가 닫힌 값을 본다.

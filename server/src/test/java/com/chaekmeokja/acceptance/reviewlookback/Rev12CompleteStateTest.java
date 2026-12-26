@@ -17,7 +17,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * 완료할 수 있는 세션과 사진 상태(
- * 처리 트랜잭션 1·2번, R3). 세션 상태는 {@code GET /sessions/{id}}로, 행은 {@link HighlightRows}로 본다.
+ * 처리 트랜잭션 1·2번). 세션 상태는 {@code GET /sessions/{id}}로, 행은 {@link HighlightRows}로 본다.
  */
 class Rev12CompleteStateTest extends AcceptanceTest {
 

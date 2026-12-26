@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 토큰 갱신과 로그아웃({@code POST /auth/refresh}, {@code POST /auth/logout}, AUTH-02).
+ * 토큰 갱신과 로그아웃({@code POST /auth/refresh}, {@code POST /auth/logout}).
  * <p>
  * 갱신은 쓴 토큰을 폐기하고 새 토큰을 준다. 폐기된 토큰이 다시 오면 이유를 본다.
  * <ul>

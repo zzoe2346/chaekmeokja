@@ -12,7 +12,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code GET /library}. {@code pending}은 되짚어 보기 줄(REV-13)이다. {@code todayReview}는
+ * {@code GET /library}. {@code pending}은 되짚어 보기 줄이다. {@code todayReview}는
  * reminder가, {@code recentHighlights}는 highlight가 채운다.
  */
 record LibraryResponse(
@@ -39,7 +39,7 @@ record LibraryResponse(
                 library.recentHighlights().stream().map(RecentHighlight::from).toList());
     }
 
-    /** 오늘의 복습(RVW-04). 없으면 {@code null} */
+    /** 오늘의 복습. 없으면 {@code null} */
     record TodayReviewItem(String reviewId, ReviewHighlightItem highlight) {
 
         static TodayReviewItem from(TodayReviewLine line) {
@@ -60,7 +60,7 @@ record LibraryResponse(
             @Nullable Integer page,
             Instant savedAt) {}
 
-    /** 최근에 남긴 문장 한 줄(LIB-01). 어느 책 몇 쪽인지 함께 준다 */
+    /** 최근에 남긴 문장 한 줄. 어느 책 몇 쪽인지 함께 준다 */
     record RecentHighlight(
             String id,
             String text,

@@ -33,7 +33,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
             "update RefreshToken t set t.revokedAt = :now, t.revokedReason = :reason where t.userId = :userId and t.revokedAt is null")
     int revokeAllActive(Long userId, Instant now, RevokeReason reason);
 
-    /** 계정 완전 삭제(P-DATA-01) 때 그 계정의 리프레시 토큰을 모두 지운다 */
+    /** 계정 완전 삭제 때 그 계정의 리프레시 토큰을 모두 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "DELETE FROM refresh_tokens WHERE user_id = :userId", nativeQuery = true)
     int deleteAllOfUser(long userId);

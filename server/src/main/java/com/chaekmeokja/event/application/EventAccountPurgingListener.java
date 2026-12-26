@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 계정을 완전히 지울 때 그 계정의 멱등성 장부를 지운다(P-DATA-01, {@link AccountPurging}, ADR 0010) */
+/** 계정을 완전히 지울 때 그 계정의 멱등성 장부를 지운다({@link AccountPurging}, ADR 0010) */
 @Component
 class EventAccountPurgingListener {
 

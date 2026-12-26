@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 제목·저자 칸 검사(LIB-03, LIB-06). 앞뒤 공백을 지운 값으로 검사하고, 그 값을 저장한다.
+ * 제목·저자 칸 검사. 앞뒤 공백을 지운 값으로 검사하고, 그 값을 저장한다.
  * 길이는 NFC로 맞춘 뒤 글자(코드 포인트) 수로 센다. 한글 한 글자가 1자다.
  */
 final class BookText {

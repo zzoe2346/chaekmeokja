@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** AI로 고치기의 맥락 문장을 페이지 문장에서 읽는다(MY-05). highlight가 둔 인터페이스를 구현한다 */
+/** AI로 고치기의 맥락 문장을 페이지 문장에서 읽는다. highlight가 둔 인터페이스를 구현한다 */
 @Component
 class ReviewHighlightContexts implements HighlightContexts {
 

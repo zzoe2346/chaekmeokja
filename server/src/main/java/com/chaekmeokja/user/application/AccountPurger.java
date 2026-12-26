@@ -17,7 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 지운 계정의 데이터를 완전히 지운다(SET-05, P-DATA-01).
+ * 지운 계정의 데이터를 완전히 지운다.
  * <ol>
  * <li>{@code deleted_at}이 {@code account-purge-after}보다 오래된 계정을 지운 순으로 {@code batch-size}개씩 골라, 더 고를 것이 없을 때까지
  * 간다</li>

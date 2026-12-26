@@ -44,7 +44,7 @@ public interface DailyReviewRepository extends JpaRepository<DailyReview, Long> 
 
     Optional<DailyReview> findByUserIdAndReviewDate(Long userId, LocalDate reviewDate);
 
-    /** 그 사용자의 문장별 마지막으로 뽑힌 날. 고를 때 쓴다(P-RVW-03) */
+    /** 그 사용자의 문장별 마지막으로 뽑힌 날. 고를 때 쓴다 */
     @Query(value = """
 			select highlight_id as highlightId, max(review_date) as lastDate from reviews
 			where user_id = :userId and highlight_id is not null
@@ -59,7 +59,7 @@ public interface DailyReviewRepository extends JpaRepository<DailyReview, Long> 
         LocalDate getLastDate();
     }
 
-    /** 계정 완전 삭제(P-DATA-01) 때 그 계정의 복습 기록을 지운다 */
+    /** 계정 완전 삭제 때 그 계정의 복습 기록을 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "DELETE FROM reviews WHERE user_id = :userId", nativeQuery = true)
     int deleteAllOfUser(long userId);

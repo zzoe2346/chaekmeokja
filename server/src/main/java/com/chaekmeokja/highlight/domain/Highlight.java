@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * 내 문장(HIGHLIGHTS). 사용자·세션·사진은 ID 값으로만 가리킨다. 되짚어 보기 완료가 만든다(REV-12).
+ * 내 문장(HIGHLIGHTS). 사용자·세션·사진은 ID 값으로만 가리킨다. 되짚어 보기 완료가 만든다.
  */
 @Entity
 @Table(name = "highlights")
@@ -50,11 +50,11 @@ public class Highlight {
     @Column(nullable = false, updatable = false)
     private String text;
 
-    /** MY-05가 쓴다. 있으면 보여 줄 글이다 */
+    /** 문장 고치기가 쓴다. 있으면 보여 줄 글이다 */
     @Column(insertable = false, updatable = false)
     private String editedText;
 
-    /** {@code manual}·{@code ai}, 고치지 않았으면 {@code null}(MY-05) */
+    /** {@code manual}·{@code ai}, 고치지 않았으면 {@code null} */
     @Column(insertable = false, updatable = false)
     private String editMethod;
 
@@ -67,7 +67,7 @@ public class Highlight {
     @Column(nullable = false)
     private String reviewStatus;
 
-    /** MY-05 지우기가 {@link HighlightRepository#markDeleted}로 쓴다 */
+    /** 지우기가 {@link HighlightRepository#markDeleted}로 쓴다 */
     @Column(insertable = false, updatable = false)
     private Instant deletedAt;
 
@@ -111,7 +111,7 @@ public class Highlight {
         return h;
     }
 
-    /** 지운 문장이면 참(MY-05) */
+    /** 지운 문장이면 참 */
     public boolean deleted() {
         return deletedAt != null;
     }

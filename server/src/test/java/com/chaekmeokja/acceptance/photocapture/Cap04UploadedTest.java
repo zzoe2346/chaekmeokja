@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * CAP-04 사진은 뒤에서 올라간다. 받은 주소로 저장소에 올린 뒤 {@code POST /photos/{photoId}/uploaded}를 부르면
+ * 사진은 뒤에서 올라간다. 받은 주소로 저장소에 올린 뒤 {@code POST /photos/{photoId}/uploaded}를 부르면
  * {@code queued}이고 분석 작업 하나가 큐에 있다.
  * <p>
  * 작업 행은 큐를 읽는 API가 없어 {@link PhotoRows#jobsOfPhoto}로 DB에서 본다. 동시 요청은 {@link Concurrently}로 보낸다

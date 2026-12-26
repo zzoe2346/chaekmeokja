@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * LIB-05 사용자는 책을 지운다, P-DATA-02(이번 몫: 책 행). {@code DELETE /books/{bookId}}.
+ * 사용자는 책을 지운다(이번 몫: 책 행). {@code DELETE /books/{bookId}}.
  */
 class Lib05DeleteBookTest extends AcceptanceTest {
 

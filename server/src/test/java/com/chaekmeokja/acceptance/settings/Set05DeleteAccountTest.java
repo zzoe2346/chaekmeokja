@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SET-05 사용자는 계정을 지운다, P-DATA-01 지우면 바로 접근이 막힌다. {@code DELETE /me}. 애플 토큰 해지(D01)는 가짜 애플이 받은 요청으로 본다.
+ * 사용자는 계정을 지운다, 지우면 바로 접근이 막힌다. {@code DELETE /me}. 애플 토큰 해지(D01)는 가짜 애플이 받은 요청으로 본다.
  */
 class Set05DeleteAccountTest extends AcceptanceTest {
 

@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * MY-05 AI로 고치기는 저장하지 않고 결과만 준다. 결과가 지금 글과 같거나 너무 많이 바뀌면 버린다(P-MY-04).
+ * AI로 고치기는 저장하지 않고 결과만 준다. 결과가 지금 글과 같거나 너무 많이 바뀌면 버린다.
  */
 class My05AiCorrectionTest extends TextCorrectorTest {
 

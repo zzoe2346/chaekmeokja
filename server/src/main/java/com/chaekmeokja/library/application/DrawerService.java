@@ -40,7 +40,7 @@ public class DrawerService {
 
     /**
      * 내 책 없는 세션 중 {@code done}이 아닌 것, 시작 최근 순으로 최대 {@code drawer-limit}개와 서랍 전체의 사진 수. 만료 세션을
-     * 닫으므로(SES-04) 쓰기 트랜잭션이다.
+     * 닫으므로 쓰기 트랜잭션이다.
      */
     @Transactional
     public Drawer drawer(String userPublicId) {

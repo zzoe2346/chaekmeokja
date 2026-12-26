@@ -4,7 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 /**
- * 리프레시 토큰을 폐기한 이유({@code refresh_tokens.revoked_reason}). 탈취 감지는 이 값으로 가른다(AUTH-02).
+ * 리프레시 토큰을 폐기한 이유({@code refresh_tokens.revoked_reason}). 탈취 감지는 이 값으로 가른다.
  */
 public enum RevokeReason {
 
@@ -14,7 +14,7 @@ public enum RevokeReason {
     LOGOUT("logout"),
     /** 탈취를 감지해 그 계정의 토큰을 모두 끊었다 */
     REUSE("reuse"),
-    /** 계정을 지워 그 계정의 토큰을 모두 끊었다(SET-05) */
+    /** 계정을 지워 그 계정의 토큰을 모두 끊었다 */
     ACCOUNT_DELETED("account_deleted");
 
     private final String value;

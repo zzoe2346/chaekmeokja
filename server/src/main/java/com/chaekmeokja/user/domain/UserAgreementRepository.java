@@ -10,7 +10,7 @@ public interface UserAgreementRepository extends JpaRepository<UserAgreement, Lo
     /** 가장 최근 기록 */
     Optional<UserAgreement> findFirstByUserIdOrderByIdDesc(Long userId);
 
-    /** 계정 완전 삭제(P-DATA-01) 때 그 계정의 동의 기록을 지운다 */
+    /** 계정 완전 삭제 때 그 계정의 동의 기록을 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "DELETE FROM user_agreements WHERE user_id = :userId", nativeQuery = true)
     int deleteAllOfUser(long userId);

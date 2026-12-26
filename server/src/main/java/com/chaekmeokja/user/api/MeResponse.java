@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * {@code GET /me} 응답. 값이 없는 칸도 키는 내려준다({@code emailMasked}, {@code agreements}가 {@code null}).
  *
- * @param agreements 가입 동의 기록. {@code null}이면 아직 거치지 않았다(AUTH-04)
+ * @param agreements 가입 동의 기록. {@code null}이면 아직 거치지 않았다
  */
 public record MeResponse(
         String id,

@@ -94,7 +94,7 @@ public class HighlightFeelings {
                 .update();
     }
 
-    /** 계정을 완전히 지울 때(P-DATA-01) */
+    /** 계정을 완전히 지울 때 */
     public int deleteAllOfUser(long userId) {
         return jdbc.sql("DELETE FROM highlight_feelings WHERE user_id = :userId")
                 .param("userId", userId)

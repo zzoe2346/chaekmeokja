@@ -45,7 +45,7 @@ class JwtConfig {
     }
 
     /**
-     * 발급 후 딱 유효 기간이 되는 순간부터 만료(P-AUTH-01). Spring 기본 검사기({@code JwtTimestampValidator})는 60초 여유를
+     * 발급 후 딱 유효 기간이 되는 순간부터 만료. Spring 기본 검사기({@code JwtTimestampValidator})는 60초 여유를
      * 두고 만료 시각과 같은 순간도 통과시켜서 쓰지 않는다. 우리가 발급하고 우리가 검증하니 시계 차이가 없다.
      */
     static OAuth2TokenValidator<Jwt> notExpired(Clock clock) {
@@ -55,7 +55,7 @@ class JwtConfig {
     }
 
     /**
-     * 서명·만료가 맞아도, 지운 계정(또는 없는 계정)의 토큰이면 401이다(SET-05, P-DATA-01). 만료까지 두면 기능 모듈마다 지운 계정을
+     * 서명·만료가 맞아도, 지운 계정(또는 없는 계정)의 토큰이면 401이다. 만료까지 두면 기능 모듈마다 지운 계정을
      * 거르는 것을 잊을 수 있어 여기 한 곳에서 본다. 검사기는 서명을 확인한 뒤에 돌므로 DB에는 우리가 서명한 토큰만 묻는다(요청마다 유일 인덱스 조회 한 번).
      */
     static OAuth2TokenValidator<Jwt> activeAccount(UserAccounts userAccounts) {

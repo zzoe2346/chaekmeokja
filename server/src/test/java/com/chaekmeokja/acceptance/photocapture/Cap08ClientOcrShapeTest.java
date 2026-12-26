@@ -29,7 +29,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * CAP-08 사용자가 보낸 기기 OCR 결과는 정해진 모양일 때만 저장된다. {@code POST /sessions/{sessionId}/photos}의
+ * 사용자가 보낸 기기 OCR 결과는 정해진 모양일 때만 저장된다. {@code POST /sessions/{sessionId}/photos}의
  * {@code clientOcr} .
  * <p>
  * 어기면 {@code 422 VALIDATION_FAILED}, {@code details.fields.clientOcr}, 사진 행 없음. 사진 행과 저장된 {@code client_ocr}는

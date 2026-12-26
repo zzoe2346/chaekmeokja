@@ -1,7 +1,7 @@
 package com.chaekmeokja.user;
 
 /**
- * 지운 계정의 데이터를 완전히 지운다(SET-05, P-DATA-01). 그 계정의 데이터를 가진 모듈(book, highlight, reminder, event, auth)이
+ * 지운 계정의 데이터를 완전히 지운다. 그 계정의 데이터를 가진 모듈(book, highlight, reminder, event, auth)이
  * 받아 자기 행을 지운다.
  * <p>
  * Spring 동기 이벤트로, user의 예약 작업이 {@code users} 행을 잠근 뒤({@code FOR UPDATE SKIP LOCKED}) 같은 트랜잭션에서 낸다.

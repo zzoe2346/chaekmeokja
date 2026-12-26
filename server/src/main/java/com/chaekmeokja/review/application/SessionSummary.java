@@ -1,7 +1,7 @@
 package com.chaekmeokja.review.application;
 
 /**
- * 오늘의 독서 요약(ACT-05·06).
+ * 오늘의 독서 요약.
  *
  * @param readSeconds 세션의 읽은 시간(초)
  * @param photoCount 세션의 사진 수

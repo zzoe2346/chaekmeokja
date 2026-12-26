@@ -26,7 +26,7 @@ final class BookRequests {
         return expectJson(response, 201).get("id").asString();
     }
 
-    /** {@code DELETE /books/{bookId}}(LIB-05) */
+    /** {@code DELETE /books/{bookId}} */
     static RestTestClient.ResponseSpec delete(TestUser user, String bookId) {
         return user.api().delete().uri("/books/{bookId}", bookId).exchange();
     }

@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SET-05 지운 계정의 문장 감상({@code highlight_feelings}) 행도 계정 완전 삭제에서 없어진다. 지우지 않은 계정의 감상은 그대로다.
+ * 지운 계정의 문장 감상({@code highlight_feelings}) 행도 계정 완전 삭제에서 없어진다. 지우지 않은 계정의 감상은 그대로다.
  * 계정 데이터와 시작 시각은 {@link Set05PurgeAllRowsTest}와 같게 {@link PurgeSetup}으로 만들고, 감상은 API로 남긴다.
  */
 class Set05PurgeFeelingTest extends AcceptanceTest {

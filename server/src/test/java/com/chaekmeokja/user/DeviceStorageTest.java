@@ -13,7 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 덮어쓴 푸시 토큰이 실제로 저장되는지(RVW-01 "갱신"). 푸시 토큰은 API로 다시 읽을 수 없어(reminder가 읽는다) DB를 본다.
+ * 덮어쓴 푸시 토큰이 실제로 저장되는지("갱신"). 푸시 토큰은 API로 다시 읽을 수 없어(reminder가 읽는다) DB를 본다.
  * 그래서 인수 테스트(acceptance) 밖에 둔다.
  */
 class DeviceStorageTest extends AcceptanceTest {

@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-10 직접 입력의 글자 상한이 1000자다: {@code manualTexts}는 각 1~1000자, 사진당 10개까지(P-REV-04 바뀜). 어긋나면
+ * 직접 입력의 글자 상한이 1000자다: {@code manualTexts}는 각 1~1000자, 사진당 10개까지(바뀜). 어긋나면
  * {@code 422 VALIDATION_FAILED}.
  */
 class Rev10ManualTextsLimit1000Test extends AcceptanceTest {

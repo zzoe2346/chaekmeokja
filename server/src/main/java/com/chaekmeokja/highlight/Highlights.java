@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 다른 모듈이 내 문장을 만들고 읽는 공개 인터페이스. review가 되짚어 보기 완료에서 문장을 확정한다(REV-12).
+ * 다른 모듈이 내 문장을 만들고 읽는 공개 인터페이스. review가 되짚어 보기 완료에서 문장을 확정한다.
  * 부른 쪽 트랜잭션에 함께 묶인다.
  */
 public interface Highlights {
@@ -18,23 +18,23 @@ public interface Highlights {
     /** 그 세션의 {@code confirmed} 문장, 만든 순서(내부 ID 순). 마친 세션의 완료 응답을 다시 만들 때 쓴다 */
     List<SavedHighlight> forSession(long sessionId);
 
-    /** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 오늘의 독서 요약이 센다(ACT-05) */
+    /** 그 세션의 {@code confirmed} 문장 중 지우지 않은 것, 만든 순서(내부 ID 순). 오늘의 독서 요약이 센다 */
     List<HighlightText> confirmedOf(long sessionId);
 
-    /** 그 사용자가 처음 {@code confirmed} 문장을 만든 세션의 내부 ID(지운 문장도 센다, ACT-06). 없으면 빈 값 */
+    /** 그 사용자가 처음 {@code confirmed} 문장을 만든 세션의 내부 ID(지운 문장도 센다). 없으면 빈 값 */
     Optional<Long> firstConfirmedSessionId(long userId);
 
-    /** 그 사용자가 최근에 남긴 문장({@code confirmed}이고 지우지 않은 것) 최대 {@code limit}개, 최근 순(LIB-01 서재) */
+    /** 그 사용자가 최근에 남긴 문장({@code confirmed}이고 지우지 않은 것) 최대 {@code limit}개, 최근 순(서재) */
     List<RecentHighlight> recent(long userId, int limit);
 
-    /** 책 내부 ID별 문장 수({@code confirmed}이고 지우지 않은 것). 문장이 없는 책은 빠진다(LIB-01·04) */
+    /** 책 내부 ID별 문장 수({@code confirmed}이고 지우지 않은 것). 문장이 없는 책은 빠진다 */
     Map<Long, Integer> countByBook(long userId, Collection<Long> bookIds);
 
-    /** 세션 내부 ID별 문장 수. 규칙은 {@link #countByBook}과 같다(LIB-04 책 상세의 세션 줄) */
+    /** 세션 내부 ID별 문장 수. 규칙은 {@link #countByBook}과 같다(책 상세의 세션 줄) */
     Map<Long, Integer> countBySession(long userId, Collection<Long> sessionIds);
 
     /**
-     * 오늘의 복습 후보(reminder, P-RVW-03): 그 사용자의 {@code confirmed}이고 지우지 않은 문장 중 {@code createdBefore} 전에 남긴 것.
+     * 오늘의 복습 후보(reminder): 그 사용자의 {@code confirmed}이고 지우지 않은 문장 중 {@code createdBefore} 전에 남긴 것.
      * 순서는 정하지 않는다(고르는 쪽이 정한다)
      */
     List<ReviewCandidate> reviewCandidates(long userId, Instant createdBefore);

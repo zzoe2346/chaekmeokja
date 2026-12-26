@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 오늘의 독서 요약(ACT-05). 해보기를 뺀 뒤에도 남는 칸만 본다.
+ * 오늘의 독서 요약. 해보기를 뺀 뒤에도 남는 칸만 본다.
  */
 class Act05SummaryTest extends AcceptanceTest {
 

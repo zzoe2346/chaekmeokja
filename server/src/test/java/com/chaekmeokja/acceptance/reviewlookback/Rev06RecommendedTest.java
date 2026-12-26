@@ -15,8 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
- * REV-06 추천 문장은 {@code llm_rank} 순으로 보고 표시 묶음에 든 문장을 뺀 뒤 위에서 2개, 늘 한 문장이다
- * (P-REV-02).
+ * 추천 문장은 {@code llm_rank} 순으로 보고 표시 묶음에 든 문장을 뺀 뒤 위에서 2개, 늘 한 문장이다.
  * <p>
  * 워커 결과는 {@link WorkerResults}가 워커처럼 DB에 쓴다.
  */

@@ -8,11 +8,11 @@ import java.util.Optional;
  * <p>
  * 호출한 쪽의 트랜잭션에 함께 묶인다. auth는 공급자 연결 저장이 실패하면 만든 계정도 함께 되돌린다.
  * <p>
- * 지운 계정({@code users.deleted_at}이 찍힌 계정)은 찾지 않는다(SET-05).
+ * 지운 계정({@code users.deleted_at}이 찍힌 계정)은 찾지 않는다.
  */
 public interface UserAccounts {
 
-    /** 새 계정. 이메일은 공급자가 주지 않으면 {@code null}이다(P-AUTH-02) */
+    /** 새 계정. 이메일은 공급자가 주지 않으면 {@code null}이다 */
     UserAccount register(String email);
 
     /** @throws com.chaekmeokja.common.error.BusinessException 없거나 지운 계정이면 404 NOT_FOUND */
@@ -37,7 +37,7 @@ public interface UserAccounts {
      */
     long requireId(String publicId);
 
-    /** 알림 시간을 이미 물었는지(ACT-06). 없거나 지운 계정이면 {@code true}(묻지 않게) */
+    /** 알림 시간을 이미 물었는지. 없거나 지운 계정이면 {@code true}(묻지 않게) */
     boolean notificationAsked(long userId);
 
     /** 살아 있는 계정인지. auth 보안 설정이 요청마다 액세스 토큰의 sub로 본다 */

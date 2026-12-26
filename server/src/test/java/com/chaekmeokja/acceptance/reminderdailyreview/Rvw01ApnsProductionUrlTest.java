@@ -11,7 +11,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
 /**
- * RVW-01 {@code APNS_ENVIRONMENT=production}이면 서버가 운영 APNs 주소로 보낸다. 실제 애플로는 보낼 수 없어 서버가 고른 주소를 설정 빈에서 읽는다({@link ApnsSettings}). 대조("그 밖 → sandbox")는 설정이 다른
+ * {@code APNS_ENVIRONMENT=production}이면 서버가 운영 APNs 주소로 보낸다. 실제 애플로는 보낼 수 없어 서버가 고른 주소를 설정 빈에서 읽는다({@link ApnsSettings}). 대조("그 밖 → sandbox")는 설정이 다른
  * 컨텍스트라 {@link Rvw01ApnsSandboxUrlTest}에 있다.
  */
 class Rvw01ApnsProductionUrlTest extends ApnsProductionTest {
