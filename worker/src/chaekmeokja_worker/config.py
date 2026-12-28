@@ -1,5 +1,7 @@
 """환경 변수 → Settings. 이름과 기본값은 `Settings`와 `from_env`.
 
+분석과 추천만 쓰는 값(`WORKER_LLM_*`, `WORKER_LOW_OCR_*`, `WORKER_MARK_*`)은 여기 없고 `analysis/`가 읽는다.
+
 정책 값(임대, 재시도 간격, 최대 횟수, 제한 시간)은 코드에 박지 않고 여기서 읽는다.
 값이 틀리면 ConfigError에 변수 이름만 담는다. 값(키, 비밀번호)은 메시지에 넣지 않는다.
 """
@@ -39,7 +41,7 @@ class Settings:
     photo_max_bytes: int
     idle_sleep_seconds: float
     analyzer: str
-    vision_fallback: bool  # 기기 OCR을 못 쓸 때 Vision(macOS)으로 대신할지(WRK-08)
+    vision_fallback: bool  # 기기 OCR을 못 쓸 때 Vision(macOS)으로 대신할지
 
     @property
     def conninfo(self) -> str:

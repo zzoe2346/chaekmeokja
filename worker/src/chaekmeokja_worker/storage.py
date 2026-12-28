@@ -34,7 +34,7 @@ class PhotoStorage:
                 s3={"addressing_style": "path"},
                 connect_timeout=settings.storage_timeout_seconds,
                 read_timeout=settings.storage_timeout_seconds,
-                # 재시도는 큐가 한다(WRK-03)
+                # 재시도는 큐가 한다
                 retries={"total_max_attempts": 1},
             ),
         )

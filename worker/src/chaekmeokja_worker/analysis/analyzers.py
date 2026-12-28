@@ -9,7 +9,7 @@
 기본(`WORKER_ANALYZER`가 없거나 빈 문자열)은 `RuleFirstAnalyzer`다(ADR 0032).
 
 `LlmPickAnalyzer`만 사진을 Anthropic으로 보낸다.
-처리방침(`docs/legal/privacy.md` AI 절)은 "사진 파일은 보내지 않음"이므로,
+처리방침(`site/privacy.html` AI 절)은 "사진 파일은 보내지 않음"이므로,
 운영에서 이 분석기를 켜려면 처리방침을 먼저 고친다.
 
 셋 다 같은 OCR과 문장 나누기를 쓴다. 추천 순위(글만 보는 LLM, ADR 0007)는 분석에서 고르지 않는다(LLM 호출 없음).
@@ -17,10 +17,10 @@
 `compare.py`는 `rank`와 `with_ranks`로 바로 붙여 본다.
 
 OCR은 앱이 보낸 기기 OCR 결과(`client_ocr`, ADR 0032)다. 없거나 못 쓰면 `WORKER_VISION_FALLBACK`(기본 켬)이고
-Vision이 있는 OS(macOS)일 때만 Apple Vision으로 대신하고, 아니면 문장 없이 `low_ocr`(WRK-08).
-LLM이 실패하면 추천(과 LlmPick의 표시)만 비고 문장은 저장한다(P-JOB-03).
+Vision이 있는 OS(macOS)일 때만 Apple Vision으로 대신하고, 아니면 문장 없이 `low_ocr`.
+`LlmPickAnalyzer`의 LLM이 실패하면 표시만 비고 문장은 저장한다.
 
-낮은 인식(P-REV-03): 신뢰도 평균이 `WORKER_LOW_OCR_CONFIDENCE`(0.6) 미만이거나 읽은 글자가
+낮은 인식: 신뢰도 평균이 `WORKER_LOW_OCR_CONFIDENCE`(0.6) 미만이거나 읽은 글자가
 `WORKER_LOW_OCR_MIN_CHARS`(30) 미만이면 문장 없이 `low_ocr`.
 """
 
@@ -56,7 +56,7 @@ class Detected:
 
 
 class _Base:
-    """OCR → 문장 → (표시) → 추천 → `AnalysisResult`."""
+    """OCR → 문장 → (표시) → `AnalysisResult`."""
 
     def __init__(self):
         self.llm = Llm()
@@ -82,10 +82,9 @@ class _Base:
             )
 
         detected = self.detect(page, found)
-        built = _build(found, detected, [])
         return AnalysisResult(
             ocr_confidence=confidence,
-            sentences=built,
+            sentences=_build(found, detected),
             client_ocr_status=status,
             ocr_engine=engine,
         )
@@ -154,19 +153,15 @@ def with_ranks(result: AnalysisResult, ranks: list[int]) -> AnalysisResult:
     return replace(result, sentences=sentences)
 
 
-def _build(found: list[PageSentence], detected: Detected, ranks: list[int]) -> tuple[Sentence, ...]:
-    rank_of = {idx: position + 1 for position, idx in enumerate(ranks)}
+def _build(found: list[PageSentence], detected: Detected) -> tuple[Sentence, ...]:
     groups = _groups(len(found), detected.marks)
     result = []
     for idx, sentence in enumerate(found):
         mark = detected.marks.get(idx)
-        rank = rank_of.get(idx)
         result.append(
             Sentence(
                 raw_text=sentence.text,
                 bbox=sentence.bbox(),
-                llm_rank=rank,
-                llm_prompt_version=RANK_PROMPT_VERSION if rank else None,
                 mark_type=mark[0] if mark else None,
                 mark_group=groups.get(idx),
                 mark_detected_by=mark[1] if mark else None,
@@ -176,7 +171,7 @@ def _build(found: list[PageSentence], detected: Detected, ranks: list[int]) -> t
 
 
 def _groups(count: int, found: dict[int, tuple[str, str]]) -> dict[int, int]:
-    """이어진 같은 종류 표시 문장은 같은 묶음 번호(1부터). 서버가 `idx` 연속으로 다시 나눈다(P-REV-01)."""
+    """이어진 같은 종류 표시 문장은 같은 묶음 번호(1부터). 서버가 `idx` 연속으로 다시 나눈다."""
     groups = {}
     group, previous = 0, None
     for idx in range(count):
