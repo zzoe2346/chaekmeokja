@@ -32,7 +32,7 @@ class TokenTheftRaceTest extends AcceptanceTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("AUTH-02 기기 A의 쓴 토큰 재사용과 기기 B의 갱신이 동시에 오면 → 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다")
+    @DisplayName("기기 A의 쓴 토큰 재사용과 기기 B의 갱신이 동시에 오면 → 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다")
     void reuseAndOtherDeviceRefreshLeaveNoActiveToken() {
         for (int round = 0; round < ROUNDS; round++) {
             TestUser phone = signUp();

@@ -17,7 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 class ErrorResponseSchemaTest extends AcceptanceTest {
 
     @Test
-    @DisplayName("API-02 V8 실제 GET /books/{없는 ID} 응답(404) → ErrorResponse 스키마 검증 통과 / 대조: code를 지운 같은 본문 → 검증 실패")
+    @DisplayName("실제 GET /books/{없는 ID} 응답(404) → ErrorResponse 스키마 검증 통과 / 대조: code를 지운 같은 본문 → 검증 실패")
     void notFoundBodyMatchesErrorResponse() {
         TestUser user = signUp();
 

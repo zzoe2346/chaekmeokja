@@ -15,7 +15,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * <li>{@code chaekmeokja.policies.ai-correction-timeout}: 운영 10초를 {@link #CORRECTION_TIMEOUT_SECONDS}초로. 제한 시간을 넘기는
  * 장면에서 실제로 10초를 기다리지 않으려는 것이다. 가짜는 이 값보다 넉넉히 오래 기다려 "제한 시간을 넘김"의 뜻을 지킨다</li>
  * <li>{@code chaekmeokja.llm.base-url}: 가짜 서버 주소. 실제 Anthropic에 나가지 않는다</li>
- * <li>{@code chaekmeokja.llm.api-key}: 테스트용 값. 빈 값이면 서버가 부르지 않으므로(V51) 무언가를 넣는다. 개발자 환경 변수의 실제 키가 끼지 않게 한다</li>
+ * <li>{@code chaekmeokja.llm.api-key}: 테스트용 값. 빈 값이면 서버가 부르지 않으므로 무언가를 넣는다. 개발자 환경 변수의 실제 키가 끼지 않게 한다</li>
  * <li>{@code spring.datasource.hikari.maximum-pool-size}: 작게. 설정이 달라 컨텍스트가 하나 더 뜨는데, 캐시된 컨텍스트마다 연결 풀을 잡고 있어
  * 테스트 DB의 연결 수(100)가 모자라지 않게 한다</li>
  * </ul>

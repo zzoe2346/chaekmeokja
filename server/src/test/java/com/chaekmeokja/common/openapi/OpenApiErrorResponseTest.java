@@ -18,7 +18,7 @@ class OpenApiErrorResponseTest extends OpenApiDocs {
 
     @Test
     @DisplayName(
-            "API-02 V7 ErrorResponse → code·message는 필수 string, details는 null 가능. 모든 엔드포인트의 default 응답 → ErrorResponse를 가리킨다")
+            "ErrorResponse → code·message는 필수 string, details는 null 가능. 모든 엔드포인트의 default 응답 → ErrorResponse를 가리킨다")
     void errorResponseSchemaAndDefaults() {
         JsonNode doc = jsonDoc();
 

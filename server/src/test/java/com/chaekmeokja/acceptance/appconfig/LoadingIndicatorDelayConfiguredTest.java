@@ -32,7 +32,7 @@ class LoadingIndicatorDelayConfiguredTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-217 설정 loading-indicator-delay-ms를 2500으로 바꾸면 → GET /app-config loadingIndicatorDelayMs 정수 2500 / 대조: 같은 응답의 reviewPollMs 2000, feelingMemoMaxLength 500 그대로")
+            "설정 loading-indicator-delay-ms를 2500으로 바꾸면 → GET /app-config loadingIndicatorDelayMs 정수 2500 / 대조: 같은 응답의 reviewPollMs 2000, feelingMemoMaxLength 500 그대로")
     void settingDrivesAppConfig() {
         assertThat(environment.getProperty(DELAY_KEY, Integer.class))
                 .as(DELAY_KEY)

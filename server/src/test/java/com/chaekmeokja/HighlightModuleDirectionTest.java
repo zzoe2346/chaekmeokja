@@ -30,10 +30,10 @@ class HighlightModuleDirectionTest {
 
     @Test
     @DisplayName(
-            "MY-05 V62 모듈 경계: highlight → session·photo·book·job, review·library → highlight 방향만. highlight는 review·library를 모른다(ADR 0008 검사)")
+            "모듈 경계: highlight → session·photo·book·job, review·library → highlight 방향만. highlight는 review·library를 모른다(ADR 0008 검사)")
     void highlightDirections() {
         // highlight가 기대는 것은 이 안이고, 고침·검색·작업 등록이 쓰는 셋은 실제로 있다.
-        // user는 허용 목록에 없지만 로그인 사용자의 공개 ID를 내부 ID로 바꾸는 데 쓴다(review와 같다). V62의 뜻은 방향이다
+        // user는 허용 목록에 없지만 로그인 사용자의 공개 ID를 내부 ID로 바꾸는 데 쓴다(review와 같다). 이 테스트가 보는 것은 방향이다
         // (highlight는 review·library를 모른다)
         List<String> highlightDeps = dependencyNames("highlight").stream()
                 .filter(name -> !name.equals("common"))

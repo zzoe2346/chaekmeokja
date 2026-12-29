@@ -39,7 +39,7 @@ class BookDeletedEventTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("P-DATA-02 책을 지우면 → 리스너가 그 책의 내부 ID로 BookDeleted를 한 번 받는다. 트랜잭션 안이고, 그때 books 행은 아직 있다")
+    @DisplayName("책을 지우면 → 리스너가 그 책의 내부 ID로 BookDeleted를 한 번 받는다. 트랜잭션 안이고, 그때 books 행은 아직 있다")
     void listenerRunsInSameTransactionBeforeRowDeleted() {
         TestUser user = signUp();
         String bookId = addBook(user, "이벤트 볼 책");
@@ -61,7 +61,7 @@ class BookDeletedEventTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("P-DATA-02 리스너가 예외를 던지면 → books 행이 남는다(한 트랜잭션), 그 책은 상세에 그대로 보인다")
+    @DisplayName("리스너가 예외를 던지면 → books 행이 남는다(한 트랜잭션), 그 책은 상세에 그대로 보인다")
     void listenerFailureKeepsBook() {
         TestUser user = signUp();
         String bookId = addBook(user, "남아야 할 책");

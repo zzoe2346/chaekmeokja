@@ -22,7 +22,7 @@ class DeviceStorageTest extends AcceptanceTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("RVW-01 같은 기기를 새 토큰·앱 버전으로 다시 등록하면 → 행은 하나이고 새 값으로 바뀐다(소문자 ID로 저장)")
+    @DisplayName("같은 기기를 새 토큰·앱 버전으로 다시 등록하면 → 행은 하나이고 새 값으로 바뀐다(소문자 ID로 저장)")
     void overwriteStoresNewToken() {
         TestUser user = signUp();
         String deviceId = UUID.randomUUID().toString().toUpperCase();

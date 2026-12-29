@@ -13,10 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 복습 푸시의 상태를 DB에서 함께 본다.
  * <ul>
  * <li>{@code reviews}의 {@code push_status}·{@code push_attempts}·{@code push_sent_at}: 보낸 결과를 읽는 API가 없다</li>
- * <li>행을 {@code sending}으로 두기(V27): "선점한 뒤 보내기 전에 서버가 죽은" 장면은 API로 만들 수 없다</li>
+ * <li>행을 {@code sending}으로 두기: "선점한 뒤 보내기 전에 서버가 죽은" 장면은 API로 만들 수 없다</li>
  * <li>기기 행 보기: 기기를 읽는 API가 없다(등록·해제만)</li>
- * <li>기기 행 넣기(V40·V41): 지운 계정에 남은 기기, 서버가 주소에 넣지 못하는 토큰처럼 API가 받아 주지 않는 기기를 만든다</li>
- * <li>문장 {@code review_status} 바꾸기(V53): {@code confirmed} 문장을 {@code dismissed}로 바꾸는 API가 없다</li>
+ * <li>기기 행 넣기: 지운 계정에 남은 기기, 서버가 주소에 넣지 못하는 토큰처럼 API가 받아 주지 않는 기기를 만든다</li>
+ * <li>문장 {@code review_status} 바꾸기: {@code confirmed} 문장을 {@code dismissed}로 바꾸는 API가 없다</li>
  * </ul>
  */
 final class PushRows {

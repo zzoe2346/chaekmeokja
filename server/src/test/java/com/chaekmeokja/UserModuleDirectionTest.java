@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
 /**
- * 계정 완전 삭제의 모듈 방향( 모듈 사이 지우기, V10).
+ * 계정 완전 삭제의 모듈 방향(모듈 사이 지우기).
  * user는 동기 이벤트 {@code AccountPurging}을 내기만 하고 다른 기능 모듈을 모른다. 데이터를 가진 모듈(book·highlight·reminder·event·auth)이
  * user를 알고 그 이벤트를 받는다. common은 열린 공용 모듈이라 셀 때 뺀다.
  */
@@ -31,7 +31,7 @@ class UserModuleDirectionTest {
 
     @Test
     @DisplayName(
-            "SET-05 V10 모듈 방향: user는 book·session·photo·highlight·action·reminder·event·auth를 모르고, book·highlight·reminder·event·auth는 user를 앎")
+            "모듈 방향: user는 book·session·photo·highlight·action·reminder·event·auth를 모르고, book·highlight·reminder·event·auth는 user를 앎")
     void userDirections() {
         // user는 그 모듈들을 모른다(모듈 단위로도, 클래스 단위로도)
         assertThat(dependencyNames("user")).doesNotContainAnyElementsOf(UNKNOWN_TO_USER);

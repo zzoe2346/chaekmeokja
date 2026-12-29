@@ -108,7 +108,7 @@ final class PurgeSetup {
     record Full(String bookId, String sessionId, List<String> photoIds, List<String> highlightIds) {}
 
     /**
-     * V1의 계정: 책, 끝난 세션, 저장소에 올린 사진 2장과 분석 작업, 페이지 문장(표준 사진), 임시 저장, 문장(완료), 문장의 임베딩 작업,
+     * 모든 표에 행이 있는 계정: 책, 끝난 세션, 저장소에 올린 사진 2장과 분석 작업, 페이지 문장(표준 사진), 임시 저장, 문장(완료), 문장의 임베딩 작업,
      * 오늘의 복습, AI 교정 횟수, 멱등성 장부(완료의 {@code Idempotency-Key}), 기기, 동의 기록, 리프레시 토큰(로그인).
      */
     static Full fullAccount(TestUser user, WorkerResults worker, PurgeRows rows, String title, Instant now) {

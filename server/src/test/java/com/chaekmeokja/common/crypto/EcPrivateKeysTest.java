@@ -19,7 +19,7 @@ class EcPrivateKeysTest {
     private static final List<String> BODY_LINES = bodyLines();
 
     @Test
-    @DisplayName("AUTH-01 실제 줄바꿈으로 이은 PEM → 같은 키로 읽힌다")
+    @DisplayName("실제 줄바꿈으로 이은 PEM → 같은 키로 읽힌다")
     void realNewlines() throws Exception {
         String pem = String.join("\n", pemLines()) + "\n";
 
@@ -28,7 +28,7 @@ class EcPrivateKeysTest {
     }
 
     @Test
-    @DisplayName("AUTH-01 글자 \\n(역슬래시+n)으로 이은 한 줄 PEM → 같은 키로 읽힌다")
+    @DisplayName("글자 \\n(역슬래시+n)으로 이은 한 줄 PEM → 같은 키로 읽힌다")
     void literalBackslashN() throws Exception {
         String pem = String.join("\\n", pemLines());
 
@@ -38,7 +38,7 @@ class EcPrivateKeysTest {
     }
 
     @Test
-    @DisplayName("AUTH-01 줄바꿈 없이 이은 한 줄 PEM → 같은 키로 읽힌다")
+    @DisplayName("줄바꿈 없이 이은 한 줄 PEM → 같은 키로 읽힌다")
     void singleLine() throws Exception {
         String pem = String.join("", pemLines());
 
