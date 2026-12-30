@@ -29,8 +29,8 @@ class Sentence:
 class AnalysisResult:
     ocr_confidence: float | None
     sentences: tuple[Sentence, ...] = ()
-    low_ocr: bool = False  # 글자를 잘 못 읽음(P-REV-03). 참이면 문장 없이 사진을 `low_ocr`로 쓴다
-    # 로그용 종류(WRK-07). 글·좌표는 담지 않는다
+    low_ocr: bool = False  # 글자를 잘 못 읽음. 참이면 문장 없이 사진을 `low_ocr`로 쓴다
+    # 로그용 종류. 글·좌표는 담지 않는다
     client_ocr_status: str | None = None  # used · missing · invalid
     ocr_engine: str | None = None  # client · vision · none
 

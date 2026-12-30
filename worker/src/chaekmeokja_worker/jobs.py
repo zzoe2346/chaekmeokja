@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import psycopg
 from psycopg.types.json import Jsonb
 
-from chaekmeokja_worker.analyzer import AnalysisResult
+from chaekmeokja_worker.analyzer import AnalysisResult, Sentence
 from chaekmeokja_worker.config import Settings
 
 ANALYZE_PHOTO = "analyze_photo"
@@ -64,7 +64,7 @@ FROM failed f
 WHERE f.job_type IN ('analyze_photo', 'rank_photo') AND p.id = f.image_id
 """
 
-# 2·3. 가져갈 수 있는 것 하나를 집어 임대한다. 두 종류는 같은 순서(run_after, id)로 섞어 가져간다
+# 2·3. 가져갈 수 있는 것 하나를 집어 임대한다. 모든 종류를 같은 순서(run_after, id)로 섞어 가져간다
 _CLAIM_ONE = """
 WITH next AS (
     SELECT id FROM processing_jobs
@@ -114,7 +114,7 @@ VALUES (%(image_id)s, %(idx)s, %(raw_text)s, %(bbox)s, %(llm_rank)s, %(llm_promp
         %(mark_type)s, %(mark_group)s, %(mark_detected_by)s, now())
 """
 
-# ready, 또는 분석기가 글자를 잘 못 읽었다고 하면 low_ocr(P-REV-03). 추천은 고르지 않는다(사용자가 누를 때 rank_photo)
+# ready, 또는 분석기가 글자를 잘 못 읽었다고 하면 low_ocr. 추천은 고르지 않는다(사용자가 누를 때 rank_photo)
 _PHOTO_DONE = """
 UPDATE page_images SET status = %(status)s, ocr_confidence = %(ocr_confidence)s, updated_at = now()
 WHERE id = %(image_id)s
@@ -132,7 +132,7 @@ WHERE image_id = %(image_id)s AND idx = %(idx)s
 
 _RANK_DONE = "UPDATE page_images SET rank_status = 'done', updated_at = now() WHERE id = %(image_id)s"
 
-# 실패 쓰기. 횟수가 남았으면 간격 뒤 다시 대기, 다 썼으면 끝(P-JOB-02)
+# 실패 쓰기. 횟수가 남았으면 간격 뒤 다시 대기, 다 썼으면 끝
 _RETRY_JOB = """
 UPDATE processing_jobs
 SET status = 'queued', run_after = now() + make_interval(secs => %(delay)s), locked_until = NULL,
@@ -242,44 +242,23 @@ class JobQueue:
         시도 번호가 내 것이 아니면(다른 워커가 다시 가져갔거나 작업 행이 지워짐) 아무것도 쓰지 않고 False.
         DB 예외는 되돌린 뒤 그대로 낸다.
         """
+        rows = [_sentence_row(job.image_id, idx, sentence) for idx, sentence in enumerate(result.sentences)]
+        photo = {
+            "image_id": job.image_id,
+            "status": "low_ocr" if result.low_ocr else "ready",
+            "ocr_confidence": result.ocr_confidence,
+        }
         try:
-            self._complete_analyze(job, result)
+            with self._transaction() as conn:
+                _finish(conn, job)
+                conn.execute(_DELETE_SENTENCES, {"image_id": job.image_id})
+                if rows:
+                    with conn.cursor() as cur:
+                        cur.executemany(_INSERT_SENTENCE, rows)
+                conn.execute(_PHOTO_DONE, photo)
         except _NotMine:
             return False
         return True
-
-    def _complete_analyze(self, job: ClaimedJob, result: AnalysisResult) -> None:
-        with self._transaction() as conn:
-            if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
-                raise _NotMine
-            conn.execute(_DELETE_SENTENCES, {"image_id": job.image_id})
-            if result.sentences:
-                with conn.cursor() as cur:
-                    cur.executemany(
-                        _INSERT_SENTENCE,
-                        [
-                            {
-                                "image_id": job.image_id,
-                                "idx": idx,
-                                "raw_text": s.raw_text,
-                                "bbox": Jsonb(s.bbox) if s.bbox is not None else None,
-                                "llm_rank": s.llm_rank,
-                                "llm_prompt_version": s.llm_prompt_version,
-                                "mark_type": s.mark_type,
-                                "mark_group": s.mark_group,
-                                "mark_detected_by": s.mark_detected_by,
-                            }
-                            for idx, s in enumerate(result.sentences)
-                        ],
-                    )
-            conn.execute(
-                _PHOTO_DONE,
-                {
-                    "image_id": job.image_id,
-                    "status": "low_ocr" if result.low_ocr else "ready",
-                    "ocr_confidence": result.ocr_confidence,
-                },
-            )
 
     def complete_rank(self, job: ClaimedJob, ranks: list[int], prompt_version: str | None = None) -> bool:
         """작업 done, 그 사진 문장의 추천 순위를 `ranks`(문장 번호, 중요한 순서)로 바꾸고 추천 상태 done.
@@ -289,8 +268,7 @@ class JobQueue:
         """
         try:
             with self._transaction() as conn:
-                if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
-                    raise _NotMine
+                _finish(conn, job)
                 conn.execute(_CLEAR_RANKS, {"image_id": job.image_id})
                 if ranks:
                     with conn.cursor() as cur:
@@ -341,7 +319,7 @@ class JobQueue:
                 status = "queued" if retry else "failed"
                 conn.execute(_PHOTO_STATUS, {"status": status, "image_id": job.image_id})
             elif job.job_type == RANK_PHOTO and not retry:
-                # 마지막 실패: 추천 없이 조용히 끝낸다(P-JOB-03). 문장은 그대로다
+                # 마지막 실패: 추천 없이 조용히 끝낸다. 문장은 그대로다
                 conn.execute(_RANK_DONE, {"image_id": job.image_id})
 
     def complete_embed(self, job: ClaimedJob, vector: list[float] | None, model: str | None = None) -> bool:
@@ -351,8 +329,7 @@ class JobQueue:
         """
         try:
             with self._transaction() as conn:
-                if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
-                    raise _NotMine
+                _finish(conn, job)
                 if vector is not None:
                     conn.execute(
                         _WRITE_EMBEDDING,
@@ -386,8 +363,28 @@ class JobQueue:
             # 조건을 본 뒤 서버가 같은 문장의 queued 작업을 넣었다(23505). 되돌린 뒤 done으로
             pass
         with self._transaction() as conn:
-            if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
-                raise _NotMine
+            _finish(conn, job)
+
+
+def _finish(conn: psycopg.Connection, job: ClaimedJob) -> None:
+    """작업을 done으로. 시도 번호가 내 것이 아니면 _NotMine을 내 트랜잭션째 되돌린다."""
+    if conn.execute(_FINISH_JOB, {"id": job.id, "attempts": job.attempts}).rowcount == 0:
+        raise _NotMine
+
+
+def _sentence_row(image_id: int | None, idx: int, sentence: Sentence) -> dict:
+    """`_INSERT_SENTENCE`의 값."""
+    return {
+        "image_id": image_id,
+        "idx": idx,
+        "raw_text": sentence.raw_text,
+        "bbox": Jsonb(sentence.bbox) if sentence.bbox is not None else None,
+        "llm_rank": sentence.llm_rank,
+        "llm_prompt_version": sentence.llm_prompt_version,
+        "mark_type": sentence.mark_type,
+        "mark_group": sentence.mark_group,
+        "mark_detected_by": sentence.mark_detected_by,
+    }
 
 
 def _vector_literal(vector: list[float]) -> str:
