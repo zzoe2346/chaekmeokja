@@ -43,7 +43,7 @@ class AccountPurgeDailyScheduleTest {
 
     @Test
     @DisplayName(
-            "P-DATA-01 V3 enabled=true로 뜬 앱의 예약 작업 목록에 AccountPurgeSchedule.run이 cron 작업으로 하나, 2026-11-15T00:00:00Z 기준 다음 실행 2026-11-15T18:00:00Z / cron=0 30 4 * * *·zone=UTC → 2026-11-15T04:30:00Z / enabled=false → 목록에 없음")
+            "enabled=true로 뜬 앱의 예약 작업 목록에 AccountPurgeSchedule.run이 cron 작업으로 하나, 2026-11-15T00:00:00Z 기준 다음 실행 2026-11-15T18:00:00Z / cron=0 30 4 * * *·zone=UTC → 2026-11-15T04:30:00Z / enabled=false → 목록에 없음")
     void purgeIsScheduledByCronAndZone() {
         try (ConfigurableApplicationContext context = start(Map.of("chaekmeokja.account-purge.enabled", "true"))) {
             List<ScheduledTask> purgeTasks = purgeTasks(context);
@@ -73,7 +73,7 @@ class AccountPurgeDailyScheduleTest {
     }
 
     @Test
-    @DisplayName("P-DATA-01 V5 account-purge.cron이 빈 값이면 → 서버가 뜨지 않음 / cron=abc → 뜨지 않음 / zone이 빈 값 → 뜨지 않음 / 기본 설정은 뜸")
+    @DisplayName("account-purge.cron이 빈 값이면 → 서버가 뜨지 않음 / cron=abc → 뜨지 않음 / zone이 빈 값 → 뜨지 않음 / 기본 설정은 뜸")
     void invalidCronOrZoneStopsStartup() {
         // 대조를 먼저: 예약을 켠 기본 설정은 뜬다. 아래 실패가 띄우는 방법 탓이 아님을 보인다
         assertThatCode(() -> start(Map.of("chaekmeokja.account-purge.enabled", "true"))

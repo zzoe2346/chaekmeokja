@@ -32,7 +32,7 @@ class FeelHighlightDeleteTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V17 감상을 남긴 문장 DELETE → 204, GET → 404, PUT(저장·세 칸 빈 지우기) → 404 / 대조: 지우기 전 GET feeling 있음, 지우지 않은 옆 문장 GET feeling 그대로")
+            "감상을 남긴 문장 DELETE → 204, GET → 404, PUT(저장·세 칸 빈 지우기) → 404 / 대조: 지우기 전 GET feeling 있음, 지우지 않은 옆 문장 GET feeling 그대로")
     void deletedSentenceHidesFeeling() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

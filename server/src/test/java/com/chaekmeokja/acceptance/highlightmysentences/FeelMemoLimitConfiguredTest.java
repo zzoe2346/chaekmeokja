@@ -44,7 +44,7 @@ class FeelMemoLimitConfiguredTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-214 설정 feeling-memo-max-length를 350으로 바꾸면 → GET /app-config feelingMemoMaxLength 350, PUT memo 351자·500자 → 422 VALIDATION_FAILED / 대조: memo 350자 → 200")
+            "설정 feeling-memo-max-length를 350으로 바꾸면 → GET /app-config feelingMemoMaxLength 350, PUT memo 351자·500자 → 422 VALIDATION_FAILED / 대조: memo 350자 → 200")
     void settingDrivesValidationAndAppConfig() {
         assertThat(environment.getProperty(MEMO_MAX_KEY, Integer.class))
                 .as(MEMO_MAX_KEY)

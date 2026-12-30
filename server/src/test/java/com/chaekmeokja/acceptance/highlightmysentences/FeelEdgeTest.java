@@ -32,7 +32,7 @@ class FeelEdgeTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V20 memo에 NUL 문자(\\u0000)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
+            "memo에 NUL 문자(\\u0000)가 든 PUT → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로(500 아님) / 대조: 같은 문장에 NUL 없는 memo → 200")
     void nulInMemoIsRejected() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -57,7 +57,7 @@ class FeelEdgeTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V21 같은 문장에 감상 PUT과 DELETE /highlights/{id}를 동시에 × 문장 6개 → PUT은 200 또는 404뿐, DELETE는 204, 끝난 뒤 GET 404, PUT이 404를 받은 문장은 highlight_feelings 행 0")
+            "같은 문장에 감상 PUT과 DELETE /highlights/{id}를 동시에 × 문장 6개 → PUT은 200 또는 404뿐, DELETE는 204, 끝난 뒤 GET 404, PUT이 404를 받은 문장은 highlight_feelings 행 0")
     void putRacingDeleteLeavesNoFeelingOnRejectedPut() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

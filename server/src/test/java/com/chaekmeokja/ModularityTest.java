@@ -22,7 +22,7 @@ class ModularityTest {
     }
 
     @Test
-    @DisplayName("LIB-01 library는 book에 기대고, book은 library를 모른다(서재 홈은 모으기만 한다)")
+    @DisplayName("library는 book에 기대고, book은 library를 모른다(서재 홈은 모으기만 한다)")
     void libraryDependsOnBookOnly() {
         assertThat(dependencyNames("library")).contains("book");
         assertThat(dependencyNames("book")).doesNotContain("library");

@@ -30,7 +30,7 @@ class AccountPurgeSettingsStartupTest {
 
     @Test
     @DisplayName(
-            "P-DATA-01 V9 after=7d·within=7d → 서버가 뜨지 않음 / after=5h(session-auto-end-after 6h보다 작음) → 뜨지 않음 / after=5m(photo-upload-url-ttl 10m보다 작음, session-auto-end-after=1m) → 뜨지 않음 / after=6h → 뜸 / 기본 설정은 뜸")
+            "after=7d·within=7d → 서버가 뜨지 않음 / after=5h(session-auto-end-after 6h보다 작음) → 뜨지 않음 / after=5m(photo-upload-url-ttl 10m보다 작음, session-auto-end-after=1m) → 뜨지 않음 / after=6h → 뜸 / 기본 설정은 뜸")
     void invalidPurgeSettingsStopStartup() {
         // 대조를 먼저: 이 방법으로 띄운 서버가 기본 설정과 경계(같음)에서는 뜬다. 아래 실패가 띄우는 방법 탓이 아님을 보인다
         assertThatCode(() -> start(Map.of())).as("기본 설정").doesNotThrowAnyException();

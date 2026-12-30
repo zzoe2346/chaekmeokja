@@ -36,7 +36,7 @@ class FeelSaveTest extends AcceptanceTest {
     private DataSource dataSource;
 
     @Test
-    @DisplayName("FEEL V1 감상을 남기지 않은 문장 GET /highlights/{id} → 200, feeling 키가 있고 null")
+    @DisplayName("감상을 남기지 않은 문장 GET /highlights/{id} → 200, feeling 키가 있고 null")
     void detailWithoutFeelingHasNullFeeling() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -54,7 +54,7 @@ class FeelSaveTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V2 PUT /highlights/{id}/feeling {rating: 4, emotions: [comfort, insight], memo} → 200 문장 상세 모양, feeling = 보낸 값, updatedAt = 지금(UTC) / GET 상세의 feeling도 같음, 옆 문장은 feeling null")
+            "PUT /highlights/{id}/feeling {rating: 4, emotions: [comfort, insight], memo} → 200 문장 상세 모양, feeling = 보낸 값, updatedAt = 지금(UTC) / GET 상세의 feeling도 같음, 옆 문장은 feeling null")
     void savesFeelingAndShowsItInDetail() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -101,7 +101,7 @@ class FeelSaveTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V3 같은 본문을 두 번 PUT → 둘 다 200, 같은 feeling, highlight_feelings 행 1개 / 5분 뒤 다른 본문 PUT → 덮어씀(감정은 합치지 않음), 행 1개, updatedAt = 그때")
+            "같은 본문을 두 번 PUT → 둘 다 200, 같은 feeling, highlight_feelings 행 1개 / 5분 뒤 다른 본문 PUT → 덮어씀(감정은 합치지 않음), 행 1개, updatedAt = 그때")
     void samePutTwiceKeepsOneFeeling() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -140,8 +140,7 @@ class FeelSaveTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName(
-            "FEEL V4 감상 없는 문장에 같은 본문 PUT을 동시에 다섯 번 × 문장 5개 → 모두 200, 문장마다 highlight_feelings 행 1개, GET feeling = 보낸 값")
+    @DisplayName("감상 없는 문장에 같은 본문 PUT을 동시에 다섯 번 × 문장 5개 → 모두 200, 문장마다 highlight_feelings 행 1개, GET feeling = 보낸 값")
     void concurrentFirstPutsKeepOneRow() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -167,7 +166,7 @@ class FeelSaveTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V5 본문에서 빠진 칸·null 칸 → 빈 값: {rating: 3} → emotions [], memo \"\" / {emotions: [resolve]} → rating null, memo \"\" / {memo} → rating null, emotions [] / {rating: 2, emotions: null, memo: null} → emotions [], memo \"\"")
+            "본문에서 빠진 칸·null 칸 → 빈 값: {rating: 3} → emotions [], memo \"\" / {emotions: [resolve]} → rating null, memo \"\" / {memo} → rating null, emotions [] / {rating: 2, emotions: null, memo: null} → emotions [], memo \"\"")
     void missingFieldsAreEmpty() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

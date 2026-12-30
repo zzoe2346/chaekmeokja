@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode;
 class BookListTest extends AcceptanceTest {
 
     @Test
-    @DisplayName("LIB-01 책 45권을 limit=20으로 넘기면 → 20·20·5권, 마지막 nextCursor null, 추가한 시각 내림차순으로 겹침·빠짐 없음")
+    @DisplayName("책 45권을 limit=20으로 넘기면 → 20·20·5권, 마지막 nextCursor null, 추가한 시각 내림차순으로 겹침·빠짐 없음")
     void pagesThroughBooks() {
         TestUser user = signUp();
         List<String> added = new ArrayList<>();
@@ -55,7 +55,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 목록의 책은 책 한 권의 모양(GET /books/{id}와 같은 칸)이다")
+    @DisplayName("목록의 책은 책 한 권의 모양(GET /books/{id}와 같은 칸)이다")
     void itemShape() {
         TestUser user = signUp();
         String bookId = BookRequests.addId(user, "모양 볼 책", "저자");
@@ -70,7 +70,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 같은 시각에 추가한 책은 → id 내림차순, 페이지 경계에서도 겹침·빠짐 없음")
+    @DisplayName("같은 시각에 추가한 책은 → id 내림차순, 페이지 경계에서도 겹침·빠짐 없음")
     void sameTimeOrderedById() {
         TestUser user = signUp();
         List<String> added = new ArrayList<>();
@@ -100,7 +100,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 status=finished면 다 읽은 책만, status=reading이면 읽는 책만, 없으면 둘 다")
+    @DisplayName("status=finished면 다 읽은 책만, status=reading이면 읽는 책만, 없으면 둘 다")
     void filtersByStatus() {
         TestUser user = signUp();
         String reading = BookRequests.addId(user, "읽는 책", null);
@@ -122,7 +122,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 status가 reading·finished가 아니면(done) → 422 VALIDATION_FAILED")
+    @DisplayName("status가 reading·finished가 아니면(done) → 422 VALIDATION_FAILED")
     void unknownStatus() {
         expectError(BookRequests.list(signUp(), "status=done"), 422, "VALIDATION_FAILED");
     }
@@ -161,7 +161,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 다른 사용자의 책은 목록에 없다")
+    @DisplayName("다른 사용자의 책은 목록에 없다")
     void otherUsersBooksHidden() {
         TestUser owner = signUp();
         TestUser other = signUp();
@@ -172,7 +172,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 책이 없으면 → items [], nextCursor null")
+    @DisplayName("책이 없으면 → items [], nextCursor null")
     void empty() {
         JsonNode page = expectJson(BookRequests.list(signUp(), ""), 200);
 
@@ -182,7 +182,7 @@ class BookListTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("LIB-01 로그인하지 않으면 → 401 UNAUTHORIZED")
+    @DisplayName("로그인하지 않으면 → 401 UNAUTHORIZED")
     void loginRequired() {
         expectLoginRequired(api(), c -> c.get().uri("/books").exchange());
     }

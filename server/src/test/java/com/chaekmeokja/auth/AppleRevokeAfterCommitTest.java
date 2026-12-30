@@ -32,7 +32,7 @@ class AppleRevokeAfterCommitTest extends AcceptanceTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("SET-05 애플 해지가 불릴 때 → 트랜잭션 밖이고, 계정 삭제는 이미 커밋돼 다른 연결에서 보인다")
+    @DisplayName("애플 해지가 불릴 때 → 트랜잭션 밖이고, 계정 삭제는 이미 커밋돼 다른 연결에서 보인다")
     void revokeRunsAfterCommit() {
         TestUser user = signUp();
         List<Boolean> inTransaction = new CopyOnWriteArrayList<>();

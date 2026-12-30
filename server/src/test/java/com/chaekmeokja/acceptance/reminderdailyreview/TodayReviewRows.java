@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <ul>
  * <li>{@code reviews} 행의 {@code public_id}와 {@code highlight_id}: 응답의 {@code reviewId}가 그날 행 것인지, 책을 지운 뒤
  * {@code highlight_id}가 정말 null이 됐는지(SET NULL)는 API로 볼 수 없다</li>
- * <li>겹치게 하기(V7): 작업과 {@code GET /library}가 "모두 행이 없다고 본 뒤" 만들게 하는 장면은 API로 만들 수 없다. 그래서 테스트가 그날 행을
+ * <li>겹치게 하기: 작업과 {@code GET /library}가 "모두 행이 없다고 본 뒤" 만들게 하는 장면은 API로 만들 수 없다. 그래서 테스트가 그날 행을
  * 커밋하지 않은 채 넣어 유일 인덱스 {@code (user_id, review_date)}를 잡고, 요청이 모두 그 행 뒤에서 기다리는 것을 {@code pg_locks}로 본 뒤
  * 되돌린다. 되돌린 행은 남지 않으므로 그 뒤 행은 서버가 만든 것뿐이다</li>
  * </ul>

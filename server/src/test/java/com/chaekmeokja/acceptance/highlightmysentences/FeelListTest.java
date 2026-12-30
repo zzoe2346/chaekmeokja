@@ -29,7 +29,7 @@ class FeelListTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V22 감상 남긴 문장과 안 남긴 문장 GET /highlights → 남긴 줄 feeling {rating 5, emotions [awe, resolve]}, memo 없음 / 대조: 안 남긴 줄 feeling null")
+            "감상 남긴 문장과 안 남긴 문장 GET /highlights → 남긴 줄 feeling {rating 5, emotions [awe, resolve]}, memo 없음 / 대조: 안 남긴 줄 feeling null")
     void listShowsFeelingBrief() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

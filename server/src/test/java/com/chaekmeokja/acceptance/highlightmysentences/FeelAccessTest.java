@@ -35,7 +35,7 @@ class FeelAccessTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V14 남의 문장 GET → 404 / PUT(저장·세 칸 빈 지우기) → 404, 주인의 감상 그대로, 감상 없던 문장은 행 0 / 대조: 주인 GET → 200 feeling, 주인 PUT → 200")
+            "남의 문장 GET → 404 / PUT(저장·세 칸 빈 지우기) → 404, 주인의 감상 그대로, 감상 없던 문장은 행 0 / 대조: 주인 GET → 200 feeling, 주인 PUT → 200")
     void othersSentenceIsHidden() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -75,8 +75,7 @@ class FeelAccessTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName(
-            "FEEL V15 dismissed 문장·없는 ID에 PUT → 404 NOT_FOUND, dismissed 문장 행 0 / 대조: 같은 사진의 confirmed 문장 PUT → 200")
+    @DisplayName("dismissed 문장·없는 ID에 PUT → 404 NOT_FOUND, dismissed 문장 행 0 / 대조: 같은 사진의 confirmed 문장 PUT → 200")
     void dismissedOrMissingSentenceIsNotFound() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -102,8 +101,7 @@ class FeelAccessTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName(
-            "FEEL V16 로그인하지 않았거나 발급하지 않은 토큰으로 PUT /highlights/{id}/feeling → 401 UNAUTHORIZED, 행 0 / 대조: 주인 토큰 → 200")
+    @DisplayName("로그인하지 않았거나 발급하지 않은 토큰으로 PUT /highlights/{id}/feeling → 401 UNAUTHORIZED, 행 0 / 대조: 주인 토큰 → 200")
     void putRequiresLogin() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

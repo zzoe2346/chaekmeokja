@@ -25,7 +25,7 @@ class BookAndReviewSchemaTest extends AcceptanceTest {
     private DataSource dataSource;
 
     @Test
-    @DisplayName("API-03 V10 세션 2개, 문장 3개인 책의 실제 GET /books/{bookId} 응답 → 스키마 검증 통과 / 대조: sessions를 지운 본문 → 검증 실패")
+    @DisplayName("세션 2개, 문장 3개인 책의 실제 GET /books/{bookId} 응답 → 스키마 검증 통과 / 대조: sessions를 지운 본문 → 검증 실패")
     void bookDetailMatchesSchema() {
         WorkerResults worker = new WorkerResults(dataSource);
         TestUser user = signUp();
@@ -53,7 +53,7 @@ class BookAndReviewSchemaTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "API-03 V11 표시한 문장과 추천 문장이 있는 사진 1장인 세션의 실제 GET /sessions/{sessionId}/review 응답 → 스키마 검증 통과 / 대조: 맨 위 필수 칸(photos)을 지운 본문 → 검증 실패")
+            "표시한 문장과 추천 문장이 있는 사진 1장인 세션의 실제 GET /sessions/{sessionId}/review 응답 → 스키마 검증 통과 / 대조: 맨 위 필수 칸(photos)을 지운 본문 → 검증 실패")
     void reviewMatchesSchema() {
         WorkerResults worker = new WorkerResults(dataSource);
         TestUser user = signUp();

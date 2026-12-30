@@ -30,7 +30,7 @@ class OpenApiExportTest extends OpenApiDocs {
     Path temp;
 
     @Test
-    @DisplayName("API-04 V16 서버가 만든 문서와 server/openapi.yaml → 바이트가 같다 / 대조: 한 줄 바꾼 사본 → 실패하고 메시지에 다시 만드는 명령")
+    @DisplayName("서버가 만든 문서와 server/openapi.yaml → 바이트가 같다 / 대조: 한 줄 바꾼 사본 → 실패하고 메시지에 다시 만드는 명령")
     void fileMatchesServerDocument() throws IOException {
         byte[] doc = yamlDoc();
 
@@ -45,8 +45,7 @@ class OpenApiExportTest extends OpenApiDocs {
     }
 
     @Test
-    @DisplayName(
-            "API-04 V19 OPENAPI_WRITE=true면 파일이 서버 문서로 덮어써진다 / 대조: 플래그 없으면 파일은 그대로(실패만), .claude/rules/server.md에 같은 명령")
+    @DisplayName("OPENAPI_WRITE=true면 파일이 서버 문서로 덮어써진다 / 대조: 플래그 없으면 파일은 그대로(실패만), .claude/rules/server.md에 같은 명령")
     void writeFlagOverwritesTheFile() throws IOException {
         byte[] doc = yamlDoc();
         byte[] stale = withOneLineChanged(doc);

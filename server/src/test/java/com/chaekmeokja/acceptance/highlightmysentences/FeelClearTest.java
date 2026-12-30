@@ -33,7 +33,7 @@ class FeelClearTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V11 감상이 있는 문장에 {rating: null, emotions: [], memo: \"\"} / {} / {rating: null, emotions: null, memo: null} → 200 feeling: null, GET feeling: null, highlight_feelings 행 0")
+            "감상이 있는 문장에 {rating: null, emotions: [], memo: \"\"} / {} / {rating: null, emotions: null, memo: null} → 200 feeling: null, GET feeling: null, highlight_feelings 행 0")
     void allEmptyDeletesFeeling() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -76,7 +76,7 @@ class FeelClearTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V12 한 칸만 남김: {rating: 1, [], \"\"} / {null, [reflection], \"\"} / {null, [], \"한 줄\"} → 200, feeling 그 값으로 남음, 행 1개")
+            "한 칸만 남김: {rating: 1, [], \"\"} / {null, [reflection], \"\"} / {null, [], \"한 줄\"} → 200, feeling 그 값으로 남음, 행 1개")
     void oneFilledFieldKeepsFeeling() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);
@@ -119,7 +119,7 @@ class FeelClearTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("FEEL V13 감상이 없는 문장에 세 칸 빈 PUT을 두 번 → 둘 다 200 feeling: null, 행 0")
+    @DisplayName("감상이 없는 문장에 세 칸 빈 PUT을 두 번 → 둘 다 200 feeling: null, 행 0")
     void clearingWithoutFeelingIsHarmless() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

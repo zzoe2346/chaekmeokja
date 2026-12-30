@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 class OpenApiDocumentTest extends OpenApiDocs {
 
     @Test
-    @DisplayName("API-01 V1 문서의 (메서드, 경로) 집합과 서버 핸들러 매핑(/error·/actuator 뺌) → 같다 / 대조: 하나를 뺀 집합 → 그 경로를 대며 실패")
+    @DisplayName("문서의 (메서드, 경로) 집합과 서버 핸들러 매핑(/error·/actuator 뺌) → 같다 / 대조: 하나를 뺀 집합 → 그 경로를 대며 실패")
     void documentListsExactlyTheServerEndpoints() {
         Set<String> server = new TreeSet<>(serverEndpoints().keySet());
         Set<String> doc = docEndpoints(jsonDoc());
@@ -43,7 +43,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
     }
 
     @Test
-    @DisplayName("API-01 V2 본문을 받는 POST·PUT·PATCH는 requestBody 스키마가, 모든 엔드포인트는 2xx 응답이 있다 → 빠진 엔드포인트 0개")
+    @DisplayName("본문을 받는 POST·PUT·PATCH는 requestBody 스키마가, 모든 엔드포인트는 2xx 응답이 있다 → 빠진 엔드포인트 0개")
     void everyEndpointHasRequestAndResponseShape() {
         JsonNode doc = jsonDoc();
         Map<String, HandlerMethod> server = serverEndpoints();
@@ -79,7 +79,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
 
     @Test
     @DisplayName(
-            "API-01 V5 요청 본문 required: 로그인 → [token], 갱신 → [refreshToken] / 대조: POST /sessions/{sessionId}/end → required 없음")
+            "요청 본문 required: 로그인 → [token], 갱신 → [refreshToken] / 대조: POST /sessions/{sessionId}/end → required 없음")
     void requestBodyRequiredFollowsValidation() {
         JsonNode doc = jsonDoc();
 
@@ -97,7 +97,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
     }
 
     @Test
-    @DisplayName("API-04 V17 같은 코드로 문서를 두 번 만든다 → 두 번의 바이트가 같다")
+    @DisplayName("같은 코드로 문서를 두 번 만든다 → 두 번의 바이트가 같다")
     void sameCodeGivesSameBytes() {
         byte[] first = yamlDoc();
         byte[] again = yamlDoc();
@@ -111,7 +111,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
 
     @Test
     @DisplayName(
-            "API-04 V18 servers → [{url: https://chaekmeokja-api.jeongseonghun.com/v1}], info.version → v1, /v1·/error·/actuator 경로 0개, 경로·스키마·속성 키가 이름순")
+            "servers → [{url: https://chaekmeokja-api.jeongseonghun.com/v1}], info.version → v1, /v1·/error·/actuator 경로 0개, 경로·스키마·속성 키가 이름순")
     @SuppressWarnings("unchecked")
     void documentShape() {
         Map<String, Object> doc = parseYaml(yamlDoc());
@@ -184,7 +184,7 @@ class OpenApiDocumentTest extends OpenApiDocs {
     }
 
     /**
-     * V17의 두 번째 빌드: {@link OpenApiDocs}와 같은 설정이라 캐시된 같은 컨텍스트를 쓴다(컨텍스트를 더 띄우면 테스트 JVM 힙이 넘친다).
+     * 문서를 두 번째로 만드는 빌드: {@link OpenApiDocs}와 같은 설정이라 캐시된 같은 컨텍스트를 쓴다(컨텍스트를 더 띄우면 테스트 JVM 힙이 넘친다).
      * 문서 주소는 캐시를 꺼 두어(springdoc.cache.disabled) 요청마다 문서를 처음부터 다시 만든다. 그렇게 캐시를 끈 문서 주소가 다시 만든 문서다.
      * 테스트 메서드가 없어 JUnit이 돌리지 않는다. {@link #contextOf(Class)}로만 쓴다.
      */

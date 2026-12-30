@@ -40,8 +40,7 @@ class FeelValidationTest extends AcceptanceTest {
     private Environment environment;
 
     @Test
-    @DisplayName(
-            "FEEL V6 rating 0·6 → 422 VALIDATION_FAILED, details.fields.rating, 있던 감상 그대로 / 대조: rating 1·5·null → 200")
+    @DisplayName("rating 0·6 → 422 VALIDATION_FAILED, details.fields.rating, 있던 감상 그대로 / 대조: rating 1·5·null → 200")
     void ratingMustBeOneToFiveOrNull() {
         TestUser user = signUp();
         String id = sentence(user, "울림을 검사할 책", "울림을 검사할 문장");
@@ -75,7 +74,7 @@ class FeelValidationTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V7 emotions에 목록 밖 값(joy, 위로) 또는 섞임([comfort, joy]) → 422 VALIDATION_FAILED, details.fields.emotions, 있던 감상 그대로 / 대조: 8개 키 모두 → 200, 보낸 순서 그대로")
+            "emotions에 목록 밖 값(joy, 위로) 또는 섞임([comfort, joy]) → 422 VALIDATION_FAILED, details.fields.emotions, 있던 감상 그대로 / 대조: 8개 키 모두 → 200, 보낸 순서 그대로")
     void emotionsMustBeKnownKeys() {
         TestUser user = signUp();
         String id = sentence(user, "감정을 검사할 책", "감정을 검사할 문장");
@@ -102,7 +101,7 @@ class FeelValidationTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V8 emotions [question, awe, question, awe, question] → 200, emotions = [question, awe](같은 키는 하나, 처음 나온 순서)")
+            "emotions [question, awe, question, awe, question] → 200, emotions = [question, awe](같은 키는 하나, 처음 나온 순서)")
     void duplicateEmotionsCountOnce() {
         TestUser user = signUp();
         String id = sentence(user, "감정을 겹쳐 보낼 책", "감정을 겹쳐 보낼 문장");
@@ -117,7 +116,7 @@ class FeelValidationTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V9 설정 feeling-memo-max-length = 500 / memo 501자 → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로 / 대조: 500자 → 200, memo 그대로")
+            "설정 feeling-memo-max-length = 500 / memo 501자 → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로 / 대조: 500자 → 200, memo 그대로")
     void memoLengthLimitIsSetting() {
         assertThat(environment.getProperty(MEMO_MAX_KEY, Integer.class))
                 .as(MEMO_MAX_KEY)
@@ -143,7 +142,7 @@ class FeelValidationTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "FEEL V10 memo 길이는 글자(코드 포인트)로 센다: 이모지 501개 → 422 VALIDATION_FAILED / 대조: 이모지 500개(UTF-16 1000칸) → 200, memo 그대로")
+            "memo 길이는 글자(코드 포인트)로 센다: 이모지 501개 → 422 VALIDATION_FAILED / 대조: 이모지 500개(UTF-16 1000칸) → 200, memo 그대로")
     void memoLengthCountsCodePoints() {
         TestUser user = signUp();
         String id = sentence(user, "이모지 감상 책", "이모지 감상을 남길 문장");

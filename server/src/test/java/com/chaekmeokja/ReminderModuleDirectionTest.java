@@ -29,7 +29,7 @@ class ReminderModuleDirectionTest {
 
     @Test
     @DisplayName(
-            "RVW-04 V43 모듈 경계: reminder → user·highlight 방향만. reminder는 library를 모르고, user·highlight는 reminder를 모름(ADR 0008 검사)")
+            "모듈 경계: reminder → user·highlight 방향만. reminder는 library를 모르고, user·highlight는 reminder를 모름(ADR 0008 검사)")
     void reminderDirections() {
         // reminder 모듈이 있고, 사용자 설정(user)과 후보 문장(highlight)에 기댄다. 그 밖에는 기대지 않는다
         List<String> reminderDeps = dependencyNames("reminder").stream()

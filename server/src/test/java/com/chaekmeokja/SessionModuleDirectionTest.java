@@ -16,7 +16,7 @@ class SessionModuleDirectionTest {
     private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
 
     @Test
-    @DisplayName("LIB-04 V24 library → session → book 방향만 있고, book은 session·library를, session은 library를 모른다")
+    @DisplayName("library → session → book 방향만 있고, book은 session·library를, session은 library를 모른다")
     void libraryToSessionToBook() {
         // 대조: 기대야 할 방향은 실제로 있다
         assertThat(dependencyNames("library")).contains("session", "book");
