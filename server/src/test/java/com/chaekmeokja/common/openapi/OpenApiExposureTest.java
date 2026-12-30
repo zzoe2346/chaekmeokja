@@ -18,10 +18,10 @@ class OpenApiExposureTest extends OpenApiDocs {
 
     @Test
     @DisplayName(
-            "API-04 V20 runtimeClasspath → 문서 주소를 만드는 jar(org.springdoc, swagger-core, swagger-ui) 없음 / 대조: testRuntimeClasspath → springdoc-openapi-starter-webmvc-api 있음")
+            "runtimeClasspath → 문서 주소를 만드는 jar(org.springdoc, swagger-core, swagger-ui) 없음 / 대조: testRuntimeClasspath → springdoc-openapi-starter-webmvc-api 있음")
     void documentLibraryStaysOutOfProduction() throws IOException, InterruptedException {
         // JUnit은 운영 classpath를 볼 수 없어 Gradle에 묻는다.
-        // swagger-annotations, jsonschema-module-swagger-2(anthropic-java가 끌어옴)는 주석·스키마 모듈이라 보지 않는다(V20)
+        // swagger-annotations, jsonschema-module-swagger-2(anthropic-java가 끌어옴)는 주석·스키마 모듈이라 보지 않는다
         String runtime = dependencies("runtimeClasspath");
         String testRuntime = dependencies("testRuntimeClasspath");
 
@@ -33,7 +33,7 @@ class OpenApiExposureTest extends OpenApiDocs {
     }
 
     @Test
-    @DisplayName("API-04 V21 운영과 같은 설정으로 띄운 앱에 GET /v3/api-docs → 2xx가 아니다 / 대조: 문서 설정을 켠 앱 → 200")
+    @DisplayName("운영과 같은 설정으로 띄운 앱에 GET /v3/api-docs → 2xx가 아니다 / 대조: 문서 설정을 켠 앱 → 200")
     void productionHasNoDocumentEndpoint() {
         int productionPort = portOf(contextOf(ProductionLike.class));
         int status = rootClient(productionPort, accessToken())
@@ -76,7 +76,7 @@ class OpenApiExposureTest extends OpenApiDocs {
     }
 
     /**
-     * V21의 운영 쪽: 문서 설정 없이 {@link AcceptanceTest} 그대로 띄운 앱(다른 인수 테스트와 같은 컨텍스트).
+     * 운영 쪽: 문서 설정 없이 {@link AcceptanceTest} 그대로 띄운 앱(다른 인수 테스트와 같은 컨텍스트).
      * 테스트 메서드가 없어 JUnit이 돌리지 않는다. {@link #contextOf(Class)}로만 쓴다.
      */
     static class ProductionLike extends AcceptanceTest {}

@@ -18,7 +18,7 @@ class LibrarySchemaTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "API-03 V9 책 1권, 열린 세션 없음, 오늘의 복습 없음일 때 실제 GET /library 응답 → /library 200 스키마 검증 통과 / 대조: readingBookTotal을 지운 본문 → 검증 실패")
+            "책 1권, 열린 세션 없음, 오늘의 복습 없음일 때 실제 GET /library 응답 → /library 200 스키마 검증 통과 / 대조: readingBookTotal을 지운 본문 → 검증 실패")
     void libraryMatchesSchema() {
         TestUser user = signUp();
         SchemaSetup.addBook(user, "서재 스키마를 볼 책");
@@ -44,7 +44,7 @@ class LibrarySchemaTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("API-03 V14 null이 될 수 없는 칸에 null을 넣은 본문(GET /library의 readingBookTotal: null) → 검증 실패")
+    @DisplayName("null이 될 수 없는 칸에 null을 넣은 본문(GET /library의 readingBookTotal: null) → 검증 실패")
     void nullInNonNullableFieldFails() {
         TestUser user = signUp();
         SchemaSetup.addBook(user, "null을 넣어 볼 책");
@@ -62,7 +62,7 @@ class LibrarySchemaTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "API-03 V15 서재 pending 줄 스키마 → photoCount는 required에 없고 type·sessionId는 있다. 되짚어 보기 줄만 있는 실제 GET /library 응답 → 검증 통과 / 대조: 본문에 없는 칸(suggestionCount)을 required에 넣은 스키마 → 검증 실패")
+            "서재 pending 줄 스키마 → photoCount는 required에 없고 type·sessionId는 있다. 되짚어 보기 줄만 있는 실제 GET /library 응답 → 검증 통과 / 대조: 본문에 없는 칸(suggestionCount)을 required에 넣은 스키마 → 검증 실패")
     void pendingOptionalFields() {
         ObjectNode document = OpenApiSchemas.document();
         String schemaName = DocumentSchemas.okResponse(document, "/library", "get");

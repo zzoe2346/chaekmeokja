@@ -24,7 +24,7 @@ class AppVersionPropertiesTwoVersionsTest {
 
     @Test
     @DisplayName(
-            "AUTH-04 V7 ai-processing-version 키가 없는 설정으로 AppVersionProperties를 묶음 → 기동 성공 / 대조군: terms-version이 빈 값 → 검증 오류로 기동 실패")
+            "ai-processing-version 키가 없는 설정으로 AppVersionProperties를 묶음 → 기동 성공 / 대조군: terms-version이 빈 값 → 검증 오류로 기동 실패")
     void bindsWithoutAiProcessingVersion() {
         runner.withPropertyValues("chaekmeokja.app.terms-version=2026-10-01")
                 .run(context -> assertThat(context).hasNotFailed());

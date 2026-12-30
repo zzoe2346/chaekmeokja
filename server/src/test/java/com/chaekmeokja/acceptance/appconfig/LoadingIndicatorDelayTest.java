@@ -31,8 +31,7 @@ class LoadingIndicatorDelayTest extends AcceptanceTest {
     private Environment environment;
 
     @Test
-    @DisplayName(
-            "SEO-217 GET /app-config → policies.loadingIndicatorDelayMs 정수 1000, 설정 loading-indicator-delay-ms 1000과 같다")
+    @DisplayName("GET /app-config → policies.loadingIndicatorDelayMs 정수 1000, 설정 loading-indicator-delay-ms 1000과 같다")
     void appConfigShowsLoadingIndicatorDelay() {
         assertThat(environment.getProperty(DELAY_KEY, Integer.class))
                 .as(DELAY_KEY)
@@ -50,7 +49,7 @@ class LoadingIndicatorDelayTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-217 OpenAPI 문서의 AppConfigResponsePolicies → loadingIndicatorDelayMs가 integer / 실제 GET /app-config 응답이 문서 스키마에 맞는다")
+            "OpenAPI 문서의 AppConfigResponsePolicies → loadingIndicatorDelayMs가 integer / 실제 GET /app-config 응답이 문서 스키마에 맞는다")
     void openApiDocumentsLoadingIndicatorDelay() {
         JsonNode body = expectJson(api().get().uri("/app-config").exchange(), 200);
 
@@ -73,7 +72,7 @@ class LoadingIndicatorDelayTest extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-217 GET /app-config → 있던 policies 21칸의 값이 그대로이고 더해진 칸은 loadingIndicatorDelayMs 하나 / agreements·minSupportedVersion·latestVersion·updateMessage 그대로")
+            "GET /app-config → 있던 policies 21칸의 값이 그대로이고 더해진 칸은 loadingIndicatorDelayMs 하나 / agreements·minSupportedVersion·latestVersion·updateMessage 그대로")
     void existingAppConfigFieldsUnchanged() {
         JsonNode body = expectJson(api().get().uri("/app-config").exchange(), 200);
         JsonNode policies = body.get("policies");

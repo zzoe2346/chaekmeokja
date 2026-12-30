@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 class OpenApiSecurityTest extends OpenApiDocs {
 
     @Test
-    @DisplayName("API-01 V3 로그인·갱신·앱 설정의 security → [] / 대조: GET /me, GET /library → bearerAuth")
+    @DisplayName("로그인·갱신·앱 설정의 security → [] / 대조: GET /me, GET /library → bearerAuth")
     void publicEndpointsHaveNoSecurity() {
         JsonNode doc = jsonDoc();
 
@@ -42,7 +42,7 @@ class OpenApiSecurityTest extends OpenApiDocs {
 
     @Test
     @DisplayName(
-            "API-01 V4 components.securitySchemes.bearerAuth → type http, scheme bearer, bearerFormat JWT. GET /me가 가리키는 이름이 이것이다")
+            "components.securitySchemes.bearerAuth → type http, scheme bearer, bearerFormat JWT. GET /me가 가리키는 이름이 이것이다")
     void bearerSchemeIsJwt() {
         JsonNode doc = jsonDoc();
 
@@ -62,7 +62,7 @@ class OpenApiSecurityTest extends OpenApiDocs {
     }
 
     @Test
-    @DisplayName("API-01 V6 @PublicApi가 붙은 메서드 수 = 문서에서 security: []인 엔드포인트 수")
+    @DisplayName("@PublicApi가 붙은 메서드 수 = 문서에서 security: []인 엔드포인트 수")
     void publicApiCountMatchesOpenEndpoints() {
         JsonNode doc = jsonDoc();
         Map<String, HandlerMethod> server = serverEndpoints();

@@ -28,7 +28,7 @@ class AccountDeletionRaceTest extends AcceptanceTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("SET-05 계정 삭제와 같은 계정 다른 기기의 토큰 갱신이 동시에 오면 → 삭제는 202, 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다(10번)")
+    @DisplayName("계정 삭제와 같은 계정 다른 기기의 토큰 갱신이 동시에 오면 → 삭제는 202, 끝난 뒤 그 계정에 살아 있는 리프레시 토큰이 없다(10번)")
     void deletionAndRefreshLeaveNoActiveToken() {
         for (int round = 0; round < ROUNDS; round++) {
             TestUser phone = signUp();
@@ -57,7 +57,7 @@ class AccountDeletionRaceTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("SET-05 계정 삭제와 같은 애플 사용자의 로그인이 동시에 오면 → 삭제는 202, 로그인은 200, 지운 계정에 살아 있는 리프레시 토큰이 없다(10번)")
+    @DisplayName("계정 삭제와 같은 애플 사용자의 로그인이 동시에 오면 → 삭제는 202, 로그인은 200, 지운 계정에 살아 있는 리프레시 토큰이 없다(10번)")
     void deletionAndLoginLeaveNoActiveTokenOnDeletedAccount() {
         for (int round = 0; round < ROUNDS; round++) {
             TestUser phone = signUp();
@@ -82,7 +82,7 @@ class AccountDeletionRaceTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("RVW-01 계정 삭제와 같은 계정의 기기 등록이 동시에 오면 → 끝난 뒤 지운 계정에 남은 기기가 없다(10번)")
+    @DisplayName("계정 삭제와 같은 계정의 기기 등록이 동시에 오면 → 끝난 뒤 지운 계정에 남은 기기가 없다(10번)")
     void deletionAndDeviceRegisterLeaveNoDevice() {
         for (int round = 0; round < ROUNDS; round++) {
             TestUser phone = signUp();

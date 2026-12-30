@@ -59,8 +59,7 @@ class ReviewCompletedEventTest extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName(
-            "ADR 0013 V40 완료 → ReviewCompleted 1개, highlightIds가 confirmed 행 ID와 같고, 문장 글을 담은 칸이 없다 / 409로 끝나면 → 0개")
+    @DisplayName("ADR 0013 완료 → ReviewCompleted 1개, highlightIds가 confirmed 행 ID와 같고, 문장 글을 담은 칸이 없다 / 409로 끝나면 → 0개")
     void completionPublishesIdsOnly() {
         TestUser user = signUp();
         WorkerResults worker = new WorkerResults(dataSource);

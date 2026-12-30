@@ -43,8 +43,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
     private Environment environment;
 
     @Test
-    @DisplayName(
-            "SEO-214 memo 501자 → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로 / 대조: memo 500자 → 200, memo 그대로")
+    @DisplayName("memo 501자 → 422 VALIDATION_FAILED, details.fields.memo, 있던 감상 그대로 / 대조: memo 500자 → 200, memo 그대로")
     void memoUpTo500IsSaved() {
         TestUser user = signUp();
         String id = sentence(user, "500자 감상 책", "500자 감상을 남길 문장");
@@ -64,7 +63,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
     }
 
     @Test
-    @DisplayName("SEO-214 GET /app-config → policies.feelingMemoMaxLength 정수 500, 설정 feeling-memo-max-length 500과 같다")
+    @DisplayName("GET /app-config → policies.feelingMemoMaxLength 정수 500, 설정 feeling-memo-max-length 500과 같다")
     void appConfigShowsMemoMaxLength() {
         assertThat(environment.getProperty(MEMO_MAX_KEY, Integer.class))
                 .as(MEMO_MAX_KEY)
@@ -82,7 +81,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-214 OpenAPI 문서의 AppConfigResponsePolicies → feelingMemoMaxLength가 integer / 실제 GET /app-config 응답이 문서 스키마에 맞는다")
+            "OpenAPI 문서의 AppConfigResponsePolicies → feelingMemoMaxLength가 integer / 실제 GET /app-config 응답이 문서 스키마에 맞는다")
     void openApiDocumentsMemoMaxLength() {
         JsonNode body = expectJson(api().get().uri("/app-config").exchange(), 200);
 
@@ -102,7 +101,7 @@ class FeelMemoLimit500Test extends AcceptanceTest {
 
     @Test
     @DisplayName(
-            "SEO-214 GET /app-config → 있던 policies 20칸의 값이 그대로이고 더해진 칸은 feelingMemoMaxLength 하나 / agreements·minSupportedVersion·latestVersion·updateMessage 그대로")
+            "GET /app-config → 있던 policies 20칸의 값이 그대로이고 더해진 칸은 feelingMemoMaxLength 하나 / agreements·minSupportedVersion·latestVersion·updateMessage 그대로")
     void existingAppConfigFieldsUnchanged() {
         JsonNode body = expectJson(api().get().uri("/app-config").exchange(), 200);
         JsonNode policies = body.get("policies");

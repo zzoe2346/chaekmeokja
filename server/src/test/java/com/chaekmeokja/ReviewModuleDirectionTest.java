@@ -20,7 +20,7 @@ class ReviewModuleDirectionTest {
 
     @Test
     @DisplayName(
-            "REV-01 V50 review → photo·session·highlight·event, library → review 방향만 있고, session·photo·highlight·event는 review를 모른다")
+            "review → photo·session·highlight·event, library → review 방향만 있고, session·photo·highlight·event는 review를 모른다")
     void reviewDependsOnPhotoAndSessionOnly() {
         // 대조: review 모듈이 있고, 기대야 할 방향은 실제로 있다
         assertThat(dependencyNames("review")).contains("photo", "session");

@@ -33,7 +33,7 @@ class FeelLogTest extends AcceptanceTest {
     private DataSource dataSource;
 
     @Test
-    @DisplayName("FEEL V18 감상 저장·고침·memo 501자 422·세 칸 빈 지우기 중 남은 로그와 event_publication에 memo 글이 없다")
+    @DisplayName("감상 저장·고침·memo 501자 422·세 칸 빈 지우기 중 남은 로그와 event_publication에 memo 글이 없다")
     void noMemoInLogsOrEvents() {
         WorkerResults worker = new WorkerResults(dataSource);
         MySentenceRows rows = new MySentenceRows(dataSource);

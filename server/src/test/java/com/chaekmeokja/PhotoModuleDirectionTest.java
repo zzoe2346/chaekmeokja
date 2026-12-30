@@ -16,7 +16,7 @@ class PhotoModuleDirectionTest {
     private final ApplicationModules modules = ApplicationModules.of(ChaekmeokjaApplication.class);
 
     @Test
-    @DisplayName("CAP-04 V34 photo → session, photo → job 방향만 있고, session·job은 photo를 모른다")
+    @DisplayName("photo → session, photo → job 방향만 있고, session·job은 photo를 모른다")
     void photoToSessionAndJob() {
         // 대조: 기대야 할 방향은 실제로 있다
         assertThat(dependencyNames("photo")).contains("session", "job");

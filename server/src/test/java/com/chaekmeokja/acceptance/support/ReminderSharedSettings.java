@@ -15,13 +15,13 @@ import org.springframework.test.context.DynamicPropertySource;
  * 설정을 바꾼다:
  * <ul>
  * <li>{@code chaekmeokja.push.apns.team-id}·{@code key-id}·{@code private-key}: 빈 값. 개발자 환경에 키가 없을 때(.env.example의 빈
- * {@code APNS_*})와 같은 장면이다(V38). 서버는 보내는 셈만 치므로 이 컨텍스트의 예약 작업은 밖으로 나가지 않는다. 서버가 그래도 보내려 하면 빈 키로
+ * {@code APNS_*})와 같은 장면이다. 서버는 보내는 셈만 치므로 이 컨텍스트의 예약 작업은 밖으로 나가지 않는다. 서버가 그래도 보내려 하면 빈 키로
  * 서명하지 못해 행이 sent가 되지 않는다</li>
  * <li>{@code chaekmeokja.push.apns.base-url}: 빈 값, {@code APNS_ENVIRONMENT}: {@code production}. 운영처럼 주소를 따로 주지 않아 서버가 환경
- * 변수 이름으로 고르게 한다(V39)</li>
+ * 변수 이름으로 고르게 한다</li>
  * <li>{@code chaekmeokja.book-search.api-key}: 빈 값. 카카오 키가 없을 때(.env.example의 빈 {@code KAKAO_REST_API_KEY})와 같은
  * 장면이다. 키 없는 바탕이라 APNs와 한 컨텍스트에 둔다. 이 컨텍스트의 다른 테스트는 책 찾기를 쓰지 않는다</li>
- * <li>{@code chaekmeokja.reminder.batch-size}: 운영 500을 {@link ReminderSmallBatchTest#BATCH_SIZE}로. 사용자 5명으로 여러 묶음을 만든다(V42)</li>
+ * <li>{@code chaekmeokja.reminder.batch-size}: 운영 500을 {@link ReminderSmallBatchTest#BATCH_SIZE}로. 사용자 5명으로 여러 묶음을 만든다</li>
  * <li>{@code spring.datasource.hikari.maximum-pool-size}: 2. 캐시된 컨텍스트마다 연결 풀을 잡고 있어 테스트 DB의 연결 상한(100)을 넘지 않게
  * 한다({@link TextCorrectorTest}와 같은 이유). 이 바탕의 테스트는 동시 요청을 보내지 않아 둘이면 된다</li>
  * </ul>

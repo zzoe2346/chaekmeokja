@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationContext;
 /**
  * 저장소 파일 지우기 작업({@code StorageDeletionJob})을 테스트가 직접
  * 한 번 돌린다. 짧은 주기로 바꾸면 설정이 다른 스프링 컨텍스트가 하나 더 뜨고, 그 작업이 다른 테스트 동안 살아 있으면
- * {@code storage_deletions}를 보는 테스트의 줄을 먼저 지운다(Lib05StorageDeletionJobTest 주석). 그래서 있는 컨텍스트에서 작업 한 번만 부른다.
+ * {@code storage_deletions}를 보는 테스트의 줄을 먼저 지운다(StorageDeletionJobTest 주석). 그래서 있는 컨텍스트에서 작업 한 번만 부른다.
  * <p>
  * {@link ReminderTicks}처럼 이름 문자열로만 찾는다. 클래스나 빈이 없으면 예외로 실패한다.
  */

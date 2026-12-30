@@ -59,20 +59,20 @@ class AppConfigApiTest {
         assertThat(actual.get("policies")).isEqualTo(expected.get("policies"));
         assertThat(actual.get("agreements")).isEqualTo(expected.get("agreements"));
         assertThat(actual.get("agreements").get("termsVersion").asString())
-                .as("AUTH-04 지금 약관 버전")
+                .as("지금 약관 버전")
                 .isEqualTo("2026-10-01");
         assertThat(actual.get("agreements").get("privacyVersion").asString()).isEqualTo("2026-10-01");
         assertThat(actual.get("policies").get("reviewTimeStepMinutes").asInt())
-                .as("SET-01 알림 시각 단위(분)")
+                .as("알림 시각 단위(분)")
                 .isEqualTo(30);
         assertThat(actual.get("policies").get("deletionReasonMaxLength").asInt())
-                .as("SET-05 삭제 사유 최대 길이")
+                .as("삭제 사유 최대 길이")
                 .isEqualTo(200);
         assertThat(actual.get("policies").get("bookTitleMaxLength").asInt())
-                .as("LIB-03 책 제목 최대 길이")
+                .as("책 제목 최대 길이")
                 .isEqualTo(100);
         assertThat(actual.get("policies").get("bookAuthorMaxLength").asInt())
-                .as("LIB-03 저자 최대 길이")
+                .as("저자 최대 길이")
                 .isEqualTo(100);
         assertThat(actual.get("minSupportedVersion").asString()).isEqualTo("1.0.0");
         assertThat(actual.get("latestVersion").asString()).isNotBlank();
